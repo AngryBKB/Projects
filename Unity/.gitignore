@@ -1,0 +1,9 @@
+# =============== #
+#      Unity      #
+# =============== #
+[Tt]emp/
+[Ll]ibrary/
+[Oo]bj/
+[Ll]ogs/
+[Pp]ackages/
+*.sln
