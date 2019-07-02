@@ -54,9 +54,8 @@ public class ConfigManager {
             if (string.IsNullOrEmpty(name)) {
                 return null;
             }
-            
-            int pos;
-            if (!namePosMaps.TryGetValue(name, out pos)) {
+
+            if (!namePosMaps.TryGetValue(name, out var pos)) {
                 return null;
             }
             

@@ -34,10 +34,8 @@ public class UIManager : Singleton<UIManager> {
 	}
 
 	public void OpenUI(UIType type) {
-		IPanel panel;
-		if (!panels.TryGetValue(type, out panel)) {
-			PanelWrap panelWrap;
-			if (panelWraps.TryGetValue(type, out panelWrap) && InstantiatePanel(panelWrap, out panel)) {
+		if (!panels.TryGetValue(type, out var panel)) {
+			if (panelWraps.TryGetValue(type, out var panelWrap) && InstantiatePanel(panelWrap, out panel)) {
 				types.Add(type);
 				panels.Add(type, panel);
 				EventSystem.DispatchEvent(EventType.OnPanelOpened, type);
@@ -50,8 +48,7 @@ public class UIManager : Singleton<UIManager> {
 	}
 
 	public void CloseUI(UIType type) {
-		IPanel panel;
-		if (panels.TryGetValue(type, out panel)) {
+		if (panels.TryGetValue(type, out var panel)) {
 			panel.Close();
 			panels.Remove(type);
 			types.Remove(type);
@@ -77,8 +74,7 @@ public class UIManager : Singleton<UIManager> {
 	}
 	
 	public void ShowUI(UIType type, bool sibling = true) {
-		IPanel panel;
-		if (panels.TryGetValue(type, out panel)) {
+		if (panels.TryGetValue(type, out var panel)) {
 			if (sibling) {
 				panel.transform.SetAsLastSibling();
 			}
@@ -90,8 +86,7 @@ public class UIManager : Singleton<UIManager> {
 	}
 
 	public void HideUI(UIType type, bool sibling = true) {
-		IPanel panel;
-		if (panels.TryGetValue(type, out panel)) {
+		if (panels.TryGetValue(type, out var panel)) {
 			if (sibling) {
 				panel.transform.SetAsFirstSibling();
 			}
@@ -108,10 +103,8 @@ public class UIManager : Singleton<UIManager> {
 		}
 
 		UIType type = types.Last();
-		PanelWrap panelWrap;
-		if (panelWraps.TryGetValue(type, out panelWrap) && panelWrap.Config.WindowType == WindowType.Popup) {
-			IPanel panel;
-			if (panels.TryGetValue(type, out panel) && panel.Escape()) {
+		if (panelWraps.TryGetValue(type, out var panelWrap) && panelWrap.Config.WindowType == WindowType.Popup) {
+			if (panels.TryGetValue(type, out var panel) && panel.Escape()) {
 				CloseUI(type);
 			}
 		}
