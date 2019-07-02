@@ -10,8 +10,7 @@ public static class SingletonCreator {
             throw new Exception("Non-Public Constructor() not found in " + typeof(T));
         }
 
-        T instance = constructorInfo.Invoke(null) as T;
-        if (instance == null) {
+        if (!(constructorInfo.Invoke(null) is T instance)) {
             throw new Exception("Invoke constructor failed: " + typeof(T));
         }
         

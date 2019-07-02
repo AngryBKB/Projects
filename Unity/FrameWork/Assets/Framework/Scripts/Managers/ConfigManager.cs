@@ -3,15 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class ConfigManager {
-    public static readonly ConfigManager Instance = new ConfigManager();
-    
+public class ConfigManager : Singleton<ConfigManager> {
     private BinaryBuffer buffer;
     private readonly Dictionary<string, int> namePosMaps = new Dictionary<string, int>();
     private readonly Dictionary<Type, ConfigWrap> configWraps = new Dictionary<Type, ConfigWrap>();
 
-    public void ParseConfig() {
-        TextAsset textAsset = Resources.Load<TextAsset>("ConfigBytes/Config"); 
+    private ConfigManager() {
+        
+    }
+    
+    public override void OnSingletonInit() {
+        base.OnSingletonInit();
+        
+        TextAsset textAsset = ResourcesManager.Load<TextAsset>("ConfigBytes/Config"); 
         buffer = new BinaryBuffer(textAsset.bytes);
 
         int count = buffer.ReadInt();

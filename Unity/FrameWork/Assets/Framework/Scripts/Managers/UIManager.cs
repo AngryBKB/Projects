@@ -1,30 +1,24 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using JetBrains.Annotations;
+﻿using System.Linq;
 using UnityEngine;
-
-public class PanelWrap {
-	public readonly PanelConfig Config;
-	public GameObject Prefab;
-	public Transform Parent;
-
-	public PanelWrap([NotNull]PanelConfig config, GameObject prefab = null, Transform parent = null) {
-		Config = config;
-		Prefab = prefab;
-		Parent = parent;
-	}
-}
+using System.Collections.Generic;
+using Object = UnityEngine.Object;
 
 public class UIManager : Singleton<UIManager> {
 	private readonly List<UIType> types = new List<UIType>();
 	private readonly Dictionary<UIType, IPanel> panels = new Dictionary<UIType, IPanel>();
-	private readonly Dictionary<UIType, PanelWrap> panelWraps = new Dictionary<UIType, PanelWrap>();
+	private readonly Dictionary<UIType, PanelConfig> panelConfigs = new Dictionary<UIType, PanelConfig>();
 	private readonly Dictionary<string, Transform> panelParents = new Dictionary<string, Transform>();
 
 	private UIManager() {
+
+	}
+
+	public override void OnSingletonInit() {
+		base.OnSingletonInit();
+		
 		PanelConfig[] configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
 		foreach (var config in configs) {
-			panelWraps.Add(config.UIType, new PanelWrap(config));
+			panelConfigs.Add(config.UIType, config);
 		}
 
 		Transform canvas = GameObject.Find("Canvas").transform;
@@ -35,7 +29,7 @@ public class UIManager : Singleton<UIManager> {
 
 	public void OpenUI(UIType type) {
 		if (!panels.TryGetValue(type, out var panel)) {
-			if (panelWraps.TryGetValue(type, out var panelWrap) && InstantiatePanel(panelWrap, out panel)) {
+			if (panelConfigs.TryGetValue(type, out var panelConfig) && InstantiatePanel(panelConfig, out panel)) {
 				types.Add(type);
 				panels.Add(type, panel);
 				EventSystem.DispatchEvent(EventType.OnPanelOpened, type);
@@ -67,8 +61,18 @@ public class UIManager : Singleton<UIManager> {
 			types.Clear();
 		}
 		else {
-			foreach (var type in types) {
-				CloseUI(type);
+			List<UIType> closeUITypes = new List<UIType>();
+			for (int i = types.Count - 1; i >= 0; i--) {
+				if (panelConfigs.TryGetValue(types[i], out var panelConfig) &&
+				    panelConfig.WindowType == WindowType.Popup) {
+					closeUITypes.Add(types[i]);
+				}
+
+				types.RemoveAt(i);
+			}
+
+			foreach (var uiType in closeUITypes) {
+				CloseUI(uiType);
 			}
 		}
 	}
@@ -103,40 +107,29 @@ public class UIManager : Singleton<UIManager> {
 		}
 
 		UIType type = types.Last();
-		if (panelWraps.TryGetValue(type, out var panelWrap) && panelWrap.Config.WindowType == WindowType.Popup) {
+		if (panelConfigs.TryGetValue(type, out var panelConfig) && panelConfig.WindowType == WindowType.Popup) {
 			if (panels.TryGetValue(type, out var panel) && panel.Escape()) {
 				CloseUI(type);
 			}
 		}
 	}
 
-	private bool InstantiatePanel(PanelWrap panelWrap, out IPanel panel) {
+	private bool InstantiatePanel(PanelConfig panelConfig, out IPanel panel) {
 		panel = null;
-		if (panelWrap.Prefab == null) {
-			panelWrap.Prefab = Resources.Load<GameObject>(panelWrap.Config.Path);
-		}
-		
-		if (panelWrap.Prefab == null) {
-			return false;
+		if (!panels.TryGetValue(panelConfig.UIType, out panel)) {
+			GameObject prefab = ResourcesManager.Load<GameObject>(panelConfig.Path);
+			if (prefab != null && panelParents.TryGetValue(panelConfig.Parent, out var parent)) {
+				GameObject gameObject = Object.Instantiate(prefab, parent, false);
+				gameObject.name = prefab.name;
+
+				panel = gameObject.GetComponent<IPanel>();
+				if (panel != null) {
+					panel.Init();
+					return true;
+				}
+			}
 		}
 
-		if (panelWrap.Parent == null) {
-			panelParents.TryGetValue(panelWrap.Config.Parent, out panelWrap.Parent);
-		}
-
-		if (panelWrap.Parent == null) {
-			return false;
-		}
-
-		GameObject gameObject = Object.Instantiate(panelWrap.Prefab, panelWrap.Parent, false);
-		gameObject.name = panelWrap.Prefab.name;
-
-		panel = gameObject.GetComponent<IPanel>();
-		if (panel == null) {
-			return false;
-		}
-		
-		panel.Init();
-		return true;
+		return false;
 	}
 }

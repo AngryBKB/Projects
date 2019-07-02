@@ -4,7 +4,7 @@ using UnityEngine;
 public class Test : MonoBehaviour {
 	// Use this for initialization
 	void Start () {
-		ConfigManager.Instance.ParseConfig();
+		//ConfigManager.Instance.ParseConfig();
 //		TestConfig testConfig = ConfigManager.Instance.GetConfigByID<TestConfig>(12);
 //		if (testConfig != null) {
 //			Debug.Log(testConfig.ID);
