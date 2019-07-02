@@ -4,7 +4,7 @@ using Spire.Xls;
 using UnityEngine;
 
 public class XlsxHelper {
-	private const string ConfigXlsxPath = "Config.xlsx";
+	private const string ConfigXlsxPath = @"..\..\Config.xlsx";
 	private const string ConfigBytesPath = @"..\..\..\..\..\Unity\FrameWork\Assets\Framework\Resources\ConfigBytes\Config.bytes";
 	
 	public static void ParseXlsx() {
