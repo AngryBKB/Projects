@@ -29,15 +29,13 @@ public class ConfigManager {
 
     public T GetConfigByID<T>(int id) where T : IConfig {
         Type type = typeof(T);
-        ConfigWrap configWrap;
-        if (!configWraps.TryGetValue(type, out configWrap)) {
+        if (!configWraps.TryGetValue(type, out var configWrap)) {
             string name = type.FullName;
             if (string.IsNullOrEmpty(name)) {
                 return null;
             }
 
-            int pos;
-            if (!namePosMaps.TryGetValue(name, out pos)) {
+            if (!namePosMaps.TryGetValue(name, out var pos)) {
                 return null;
             }
 
@@ -51,8 +49,7 @@ public class ConfigManager {
 
     public T[] GetConfigs<T>() where T : IConfig {
         Type type = typeof(T);
-        ConfigWrap configWrap;
-        if (!configWraps.TryGetValue(type, out configWrap)) {
+        if (!configWraps.TryGetValue(type, out var configWrap)) {
             string name = type.FullName;
             if (string.IsNullOrEmpty(name)) {
                 return null;
@@ -107,10 +104,8 @@ public class ConfigManager {
         }
 
         public IConfig GetConfigByID(int id) {
-            IConfig config;
-            if (!configs.TryGetValue(id, out config)) {
-                int pos;
-                if (!idPosMaps.TryGetValue(id, out pos)) {
+            if (!configs.TryGetValue(id, out var config)) {
+                if (!idPosMaps.TryGetValue(id, out var pos)) {
                     return null;
                 }                    
                 
@@ -128,8 +123,7 @@ public class ConfigManager {
             foreach (var idPos in idPosMaps) {
                 if (!configs.ContainsKey(idPos.Key)) {
                     buffer.Position = idPos.Value;
-                    IConfig config = Activator.CreateInstance(type, idPos.Key, buffer) as IConfig;
-                    if (config != null) {
+                    if (Activator.CreateInstance(type, idPos.Key, buffer) is IConfig config) {
                         configs.Add(idPos.Key, config);
                     }
                 }
