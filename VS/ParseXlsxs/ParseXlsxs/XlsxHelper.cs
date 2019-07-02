@@ -68,26 +68,36 @@ public class XlsxHelper {
 					string value = worksheet.Rows[i].Columns[j].Value;
 					bool isValid = !string.IsNullOrEmpty(value);
 					switch (types[j]) {
-						case "byte":
-							buffer.Write(isValid ? byte.Parse(value) : default(byte));
+						case "byte": 
+							buffer.Write(isValid ? byte.Parse(value) : default);
 							break;
 						case "sbyte":
-							buffer.Write(isValid ? sbyte.Parse(value) : default(sbyte));
+							buffer.Write(isValid ? sbyte.Parse(value) : default);
 							break;
 						case "bool":
-							buffer.Write(isValid && bool.Parse(value));
+							if (isValid) {
+								if (bool.TryParse(value, out var res)) {
+									buffer.Write(res);
+								}
+								else if (int.TryParse(value, out var num)) {
+									buffer.Write(num != 0);
+								}
+							}
+							else {
+								buffer.Write(false);
+							}
 							break;
 						case "char":
-							buffer.Write(isValid ? char.Parse(value) : default(char));
+							buffer.Write(isValid ? char.Parse(value) : default);
 							break;
 						case "short":
-							buffer.Write(isValid ? short.Parse(value) : default(short));
+							buffer.Write(isValid ? short.Parse(value) : default);
 							break;
 						case "ushort":
-							buffer.Write(isValid ? ushort.Parse(value) : default(ushort));
+							buffer.Write(isValid ? ushort.Parse(value) : default);
 							break;
 						case "int":
-							buffer.Write(isValid ? int.Parse(value) : default(int));
+							buffer.Write(isValid ? int.Parse(value) : default);
 							break;
 						case "int[]": {
 							int[] res = null;
@@ -99,23 +109,23 @@ public class XlsxHelper {
 						}
 							break;
 						case "uint":
-							buffer.Write(isValid ? uint.Parse(value) : default(uint));
+							buffer.Write(isValid ? uint.Parse(value) : default);
 							break;
 						case "long":
-							buffer.Write(isValid ? long.Parse(value) : default(long));
+							buffer.Write(isValid ? long.Parse(value) : default);
 							break;
 						case "ulong":
-							buffer.Write(isValid ? ulong.Parse(value) : default(ulong));
+							buffer.Write(isValid ? ulong.Parse(value) : default);
 							break;
 						case "float":
-							buffer.Write(isValid ? float.Parse(value) : default(float));
+							buffer.Write(isValid ? float.Parse(value) : default);
 							break;
 						case "double":
-							buffer.Write(isValid ? double.Parse(value) : default(double));
+							buffer.Write(isValid ? double.Parse(value) : default);
 							break;
 						case "string":
 						case "enum":
-							buffer.Write(isValid ? value : default(string));
+							buffer.Write(isValid ? value : default);
 							break;
 						case "string[]": {
 							string[] res = null;
