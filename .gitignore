@@ -1,18 +1,3 @@
 # =============== #
-# Unity generated #
+#        x        #
 # =============== #
-Temp/
-Library/
-obj/
-
-# =============== #
-#  Visual Studio  #
-# =============== #
-.vs
-
-# =============== #
-# JetBrains Rdier #
-# =============== #
-.idea
-packages/
-bin/
