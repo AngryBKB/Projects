@@ -1,10 +1,11 @@
 # =============== #
 #      Unity      #
 # =============== #
+.idea
 [Tt]emp/
 [Ll]ibrary/
 [Oo]bj/
 [Ll]ogs/
 [Pp]ackages/
 *.sln
-.idea
+*.csproj
