@@ -50,8 +50,7 @@ public class Test : MonoBehaviour {
 		
 		EventSystem.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
 		EventSystem.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
-		EventSystem.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
-		
+
 		UIManager.Instance.OpenUI(UIType.Test1);
 		UIManager.Instance.OpenUI(UIType.Test2);
 	}

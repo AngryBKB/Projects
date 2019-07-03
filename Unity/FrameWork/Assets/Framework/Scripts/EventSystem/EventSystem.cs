@@ -11,8 +11,7 @@ public class EventSystem : Singleton<EventSystem> {
     public bool Register(EventType eventType, OnEvent onEvent) {
         if (onEvent == null) throw new System.Exception("null event not allowed!");
 
-        EventWrap eventWrap;
-        if (!allEventMap.TryGetValue(eventType, out eventWrap)) {
+        if (!allEventMap.TryGetValue(eventType, out var eventWrap)) {
             eventWrap = new EventWrap();
             allEventMap.Add(eventType, eventWrap);
         }
@@ -26,15 +25,13 @@ public class EventSystem : Singleton<EventSystem> {
     }
 
     public void Unregister(EventType eventType, OnEvent onEvent) {
-        EventWrap eventWrap;
-        if (allEventMap.TryGetValue(eventType, out eventWrap)) {
+        if (allEventMap.TryGetValue(eventType, out var eventWrap)) {
             eventWrap.RemoveEvent(onEvent);
         }
     }
 
     public void UnregisterAll(EventType eventType) {
-        EventWrap eventWrap;
-        if (allEventMap.TryGetValue(eventType, out eventWrap)) {
+        if (allEventMap.TryGetValue(eventType, out var eventWrap)) {
             eventWrap.RemoveAllEvent();
         }
         
@@ -42,8 +39,7 @@ public class EventSystem : Singleton<EventSystem> {
     }
 
     public void Dispatch(EventType eventType, params object[] args) {
-        EventWrap eventWrap;
-        if (allEventMap.TryGetValue(eventType, out eventWrap)) {
+        if (allEventMap.TryGetValue(eventType, out var eventWrap)) {
             eventWrap.Action(eventType, args);
         }
     }

@@ -1,7 +1,8 @@
 
 public enum UIType {
     Test1,
-    Test2
+    Test2,
+    QuitApp
 }
 
 public enum WindowType {

@@ -103,6 +103,7 @@ public class UIManager : Singleton<UIManager> {
 
 	public void OnEscape() {
 		if (types.Count == 0) {
+			OpenUI(UIType.QuitApp);
 			return;
 		}
 
@@ -111,6 +112,9 @@ public class UIManager : Singleton<UIManager> {
 			if (panels.TryGetValue(type, out var panel) && panel.Escape()) {
 				CloseUI(type);
 			}
+		}
+		else {
+			OpenUI(UIType.QuitApp);
 		}
 	}
 
