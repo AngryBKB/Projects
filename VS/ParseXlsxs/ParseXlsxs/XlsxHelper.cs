@@ -4,12 +4,12 @@ using Spire.Xls;
 using UnityEngine;
 
 public class XlsxHelper {
-	private const string ConfigXlsxPath = @"..\..\Config.xlsx";
-	private const string ConfigBytesPath = @"..\..\..\..\..\Unity\FrameWork\Assets\Framework\Resources\ConfigBytes\Config.bytes";
+//	private const string configXlsxPath = @"..\..\Config.xlsx";
+//	private const string configBytesPath = @"..\..\..\..\..\Unity\FrameWork\Assets\Framework\Resources\ConfigBytes\Config.bytes";
 	
-	public static void ParseXlsx() {
+	public static void ParseXlsx(string configXlsxPath, string configBytesPath) {
 		Workbook workbook = new Workbook();
-		workbook.LoadFromFile(ConfigXlsxPath);
+		workbook.LoadFromFile(configXlsxPath);
 
 		BinaryBuffer buffer = new BinaryBuffer(8);
 
@@ -189,7 +189,7 @@ public class XlsxHelper {
 		buffer.Position = sheetPos;
 		buffer.Write(sheetCount);
 		
-		FileStream stream = new FileStream(ConfigBytesPath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
+		FileStream stream = new FileStream(configBytesPath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
 		stream.Write(buffer.Buffer, 0, buffer.Count);
 		stream.Close();
 	}
