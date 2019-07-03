@@ -1,12 +1,14 @@
-﻿//using System.IO;
+﻿using System.Diagnostics;
+using System.IO;
 //using Spire.Xls;
-//using UnityEditor;
-//using UnityEngine;
-//
-//public class EditorScript {
-//	private const string ConfigXlsxPath = "Assets/Framework/ConfigXlsxs/Config.xlsx";
-//	private const string ConfigBytesPath = "Assets/Framework/Resources/ConfigBytes/Config.bytes";
-//	
+using UnityEditor;
+using UnityEngine;
+
+public class EditorScript {
+	private const string ExeName = "../../VS/ParseXlsxs/ParseXlsxs/bin/Release/ParseXlsxs.exe";
+	private const string ConfigXlsxPath = "Assets/Framework/ConfigXlsxs/Config.xlsx";
+	private const string ConfigBytesPath = "Assets/Framework/Resources/ConfigBytes/Config.bytes";
+	
 //	[MenuItem("Tools/1.ParseXlsx")]
 //	private static void ParseXlsx() {
 //		Workbook workbook = new Workbook();
@@ -118,4 +120,31 @@
 //		stream.Write(buffer.Buffer, 0, buffer.Count);
 //		stream.Close();
 //	}
-//}
+
+	[MenuItem("Tools/Parse Xlsx")]
+	private static void ParseXlsx() {
+		FileInfo exeFileInfo = new FileInfo(ExeName);
+		FileInfo configXlsxFileInfo = new FileInfo(ConfigXlsxPath);
+		FileInfo configBytesFileInfo = new FileInfo(ConfigBytesPath);
+		
+		Process process = CreateProcess(exeFileInfo.FullName, configXlsxFileInfo.FullName + " " + configBytesFileInfo.FullName);
+		process.Start();
+	}
+
+	private static Process CreateProcess(string fileName, string arguments) {
+		Process process = new Process {
+			StartInfo = {
+				FileName = fileName,
+				Arguments = arguments,
+				CreateNoWindow = true
+			}
+		};
+
+		return process;
+	}
+
+	[MenuItem("Assets/Parse Xlsx", priority = 10000)]
+	private static void ParseXlsx2() {
+		EditorApplication.ExecuteMenuItem("Tools/Parse Xlsx");
+	}
+}
