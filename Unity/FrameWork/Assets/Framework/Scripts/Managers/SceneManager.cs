@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+using JetBrains.Annotations;
+
+public class SceneManager : Manager<SceneManager> {
+    private readonly Stack<IScene> scenes = new Stack<IScene>();
+    
+    private SceneManager() {
+          
+    }
+
+    public void SetupStartScene([NotNull]IScene scene) {
+        if (scenes.Count != 0) {
+            throw new Exception("scenes are not empty! please use PushScene(IScene)");
+        }
+
+        scene.Enter();
+        scenes.Push(scene);
+    }
+
+    public void PushScene([NotNull]IScene scene) {
+        if (scenes.Count > 0) {
+            scenes.Peek().Pause();
+        }
+        
+        scene.Enter();
+        scenes.Push(scene);
+    }
+
+    public void PopScene() {
+        if (scenes.Count == 0) {
+            return;
+        }
+
+        IScene scene = scenes.Pop();
+        scene.Leave();
+
+        if (scenes.Count == 0) {
+            return;
+        }
+        
+        scenes.Peek().Resume();
+    }
+
+    public void ChangeScene([NotNull]IScene scene) {
+        if (scenes.Count > 0) {
+            scenes.Pop().Leave();
+        }
+        
+        scene.Enter();
+        scenes.Push(scene);
+    }
+
+    public override void Dispose() {
+        while (scenes.Count != 0) {
+            PopScene();
+        }
+        
+        scenes.Clear();
+        
+        base.Dispose();
+    }
+}
