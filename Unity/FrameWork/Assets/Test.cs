@@ -59,13 +59,14 @@ public class Test : MonoBehaviour {
 		AudioManager.Instance.PlayEffect("Remote");
 		AudioManager.Instance.PlayEffect("Remote");
 		AudioManager.Instance.PlayEffect("Remote");
-
+		AudioManager.Instance.PlayBGM("City_Spring_BG");
+		AudioManager.Instance.EffectVolume = 0.2f;
 		StartCoroutine(A());
 	}
 
 	IEnumerator A() {
 		yield return new WaitForSeconds(1f);
-		AudioManager.Instance.PlayEffect("Fire");
+		AudioManager.Instance.PlayEffect("Fire", 5);
 		AudioManager.Instance.PlayEffect("Fire");
 		AudioManager.Instance.PlayEffect("Fire");
 		AudioManager.Instance.PlayEffect("Fire");
