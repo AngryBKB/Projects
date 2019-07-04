@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
 
 public abstract class IPanel : MonoBehaviour {
-
 	public void Init() {
 		OnInit();
 	}
@@ -30,7 +29,6 @@ public abstract class IPanel : MonoBehaviour {
 
 	public void Close() {
 		OnClose();
-
 		Destroy(gameObject);
 	}
 

@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Test : MonoBehaviour {
+	//private AudioSource audioSource;
 	// Use this for initialization
 	void Start () {
 		//ConfigManager.Instance.ParseConfig();
@@ -53,6 +55,20 @@ public class Test : MonoBehaviour {
 
 		UIManager.Instance.OpenUI(UIType.Test1);
 		UIManager.Instance.OpenUI(UIType.Test2);
+		
+		AudioManager.Instance.PlayEffect("Remote");
+		AudioManager.Instance.PlayEffect("Remote");
+		AudioManager.Instance.PlayEffect("Remote");
+
+		StartCoroutine(A());
+	}
+
+	IEnumerator A() {
+		yield return new WaitForSeconds(1f);
+		AudioManager.Instance.PlayEffect("Fire");
+		AudioManager.Instance.PlayEffect("Fire");
+		AudioManager.Instance.PlayEffect("Fire");
+		AudioManager.Instance.PlayEffect("Fire");
 	}
 
 	private void OnPanelClosed(EventType eventtype, object[] args) {
