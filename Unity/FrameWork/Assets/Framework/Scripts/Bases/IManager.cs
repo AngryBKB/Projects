@@ -6,7 +6,7 @@ public interface IManager {
     void Dispose();
 }
 
-public class ManagerBase<T> : Singleton<T>, IManager where T : ManagerBase<T> {
+public class Manager<T> : Singleton<T>, IManager where T : Manager<T> {
     public virtual void Init() {
         
     }

@@ -1,9 +1,8 @@
 using System;
-using System.Collections;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-public class ResourcesManager : ManagerBase<ResourcesManager> {
+public class ResourcesManager : Manager<ResourcesManager> {
     
     private ResourcesManager() {
     }

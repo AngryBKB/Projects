@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class AudioManager : ManagerBase<AudioManager> {
+public class AudioManager : Manager<AudioManager> {
     private GameObject gameObject;
     private readonly List<AudioSource> audioSourcess = new List<AudioSource>();
 

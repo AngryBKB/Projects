@@ -1,9 +1,12 @@
-﻿public abstract class IConfig {
-    public readonly int ID;
+﻿public interface IConfig {
+    int ID { get; }
 
-    public IConfig() { }
+}
 
-    public IConfig(int id) {
+public abstract class Config : IConfig {
+    public int ID { get; }
+
+    protected Config(int id) {
         ID = id;
     }
 }

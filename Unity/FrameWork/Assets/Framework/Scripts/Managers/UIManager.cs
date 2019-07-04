@@ -4,7 +4,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
-public class UIManager : ManagerBase<UIManager> {
+public class UIManager : Manager<UIManager> {
 	private readonly List<UIType> types = new List<UIType>();
 	private readonly Dictionary<UIType, IPanel> panels = new Dictionary<UIType, IPanel>();
 	private readonly Dictionary<UIType, PanelConfig> panelConfigs = new Dictionary<UIType, PanelConfig>();
@@ -133,9 +133,7 @@ public class UIManager : ManagerBase<UIManager> {
 				gameObject.name = prefab.name;
 
 				panel = gameObject.GetComponent<IPanel>();
-				if (panel != null) {
-					panel.Init();
-				}
+				panel?.Init();
 			}
 
 			callback?.Invoke(panel);

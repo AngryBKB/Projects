@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-public class Test2Panel : IPanel {
+public class Test2Panel : Panel {
 //    protected override void OnInit() {
 //        base.OnInit();
 //        

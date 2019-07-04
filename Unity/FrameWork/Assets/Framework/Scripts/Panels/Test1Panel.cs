@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Test1Panel : IPanel {
+public class Test1Panel : Panel {
 //    protected override void OnInit() {
 //        base.OnInit();
 //        

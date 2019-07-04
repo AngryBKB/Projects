@@ -1,6 +1,21 @@
-﻿using UnityEngine;
+﻿using System.Diagnostics;
+using UnityEngine;
 
-public abstract class IPanel : MonoBehaviour {
+public interface IPanel {
+	Transform transform { get; }
+	
+	void Init();
+
+	void Show();
+	
+	void Hide();
+
+	void Close(bool destroyGameObject = true);
+	
+	bool Escape();
+}
+
+public abstract class Panel : MonoBehaviour, IPanel {
 	public void Init() {
 		OnInit();
 	}
@@ -29,7 +44,7 @@ public abstract class IPanel : MonoBehaviour {
 
 	public void Close(bool destroyGameObject = true) {
 		OnClose();
-		
+
 		if (destroyGameObject) {
 			Destroy(gameObject);
 		}

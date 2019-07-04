@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class ConfigManager : ManagerBase<ConfigManager> {
+public class ConfigManager : Manager<ConfigManager> {
     private BinaryBuffer buffer;
     private readonly Dictionary<string, int> namePosMaps = new Dictionary<string, int>();
     private readonly Dictionary<Type, ConfigWrap> configWraps = new Dictionary<Type, ConfigWrap>();
@@ -38,7 +38,7 @@ public class ConfigManager : ManagerBase<ConfigManager> {
         });
     }
 
-    public T GetConfigByID<T>(int id) where T : IConfig {
+    public T GetConfigByID<T>(int id) where T : Config {
         Type type = typeof(T);
         if (!configWraps.TryGetValue(type, out var configWrap)) {
             string name = type.FullName;
@@ -58,7 +58,7 @@ public class ConfigManager : ManagerBase<ConfigManager> {
         return configWrap.GetConfigByID(id) as T;
     }
 
-    public T[] GetConfigs<T>() where T : IConfig {
+    public T[] GetConfigs<T>() where T : Config {
         Type type = typeof(T);
         if (!configWraps.TryGetValue(type, out var configWrap)) {
             string name = type.FullName;

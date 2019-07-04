@@ -1,3 +1,3 @@
-public class QuitAppPanel : IPanel {
+public class QuitAppPanel : Panel {
         
 }

@@ -1,4 +1,4 @@
-public class PanelConfig : IConfig {
+public class PanelConfig : Config {
     public readonly UIType UIType;
     public readonly WindowType WindowType;
     public readonly string Path;
