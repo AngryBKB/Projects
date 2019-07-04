@@ -10,7 +10,7 @@ public interface IScene {
     void Leave();
 }
 
-public class Scene : IScene {
+public abstract class Scene : IScene {
     public virtual void Enter() {
         
     }

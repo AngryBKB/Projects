@@ -75,7 +75,7 @@ public class ConfigManager : Manager<ConfigManager> {
             configWraps.Add(type, configWrap);
         }
         
-        IConfig[] res = configWrap.GetConfigs();
+        Config[] res = configWrap.GetConfigs();
         return Array.ConvertAll(res, config => config as T);
     }
 
@@ -95,7 +95,7 @@ public class ConfigManager : Manager<ConfigManager> {
         private readonly Type type;
         private readonly BinaryBuffer buffer;
         private readonly Dictionary<int, int> idPosMaps = new Dictionary<int, int>();
-        private readonly Dictionary<int, IConfig> configs = new Dictionary<int, IConfig>();
+        private readonly Dictionary<int, Config> configs = new Dictionary<int, Config>();
 
         public ConfigWrap(BinaryBuffer buffer, Type type) {
             this.type = type;
@@ -115,14 +115,14 @@ public class ConfigManager : Manager<ConfigManager> {
             }
         }
 
-        public IConfig GetConfigByID(int id) {
+        public Config GetConfigByID(int id) {
             if (!configs.TryGetValue(id, out var config)) {
                 if (!idPosMaps.TryGetValue(id, out var pos)) {
                     return null;
                 }                    
                 
                 buffer.Position = pos;
-                config = Activator.CreateInstance(type, id, buffer) as IConfig;
+                config = Activator.CreateInstance(type, id, buffer) as Config;
                 if (config != null) {
                     configs.Add(id, config);
                 }
@@ -131,17 +131,17 @@ public class ConfigManager : Manager<ConfigManager> {
             return config;
         }
 
-        public IConfig[] GetConfigs() {
+        public Config[] GetConfigs() {
             foreach (var idPos in idPosMaps) {
                 if (!configs.ContainsKey(idPos.Key)) {
                     buffer.Position = idPos.Value;
-                    if (Activator.CreateInstance(type, idPos.Key, buffer) is IConfig config) {
+                    if (Activator.CreateInstance(type, idPos.Key, buffer) is Config config) {
                         configs.Add(idPos.Key, config);
                     }
                 }
             }
             
-            return configs.Values.OrderBy(config => config.ID).ToArray();
+            return configs.Values.ToArray();
         }
 
         public void Dispose() {
