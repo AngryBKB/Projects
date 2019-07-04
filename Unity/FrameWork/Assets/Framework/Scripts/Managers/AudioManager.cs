@@ -11,18 +11,20 @@ public class AudioManager : Manager<AudioManager> {
         
     }
 
-    public override void Init() {
-        base.Init();
+    public override void Init(Callback callback, params object[] args) {
+        base.Init(callback, args);
 
-        gameObject = GameObject.Find("AudioManager");
+        gameObject = args[0] as GameObject;
         if (gameObject == null) {
-            gameObject = new GameObject("AudioManager");
+            gameObject = GameObject.Find("AudioManager");
+            if (gameObject == null) {
+                gameObject = new GameObject("AudioManager");
+            }
+
+            Object.DontDestroyOnLoad(gameObject);
         }
-
-        Object.DontDestroyOnLoad(gameObject);
-        //gameObject.hideFlags = HideFlags.HideInHierarchy;
+        
         gameObject.GetComponents(audioSourcess);
-
         if (audioSourcess.Count == 0) {
             audioSourcess.Add(gameObject.AddComponent<AudioSource>());
         }
@@ -57,17 +59,20 @@ public class AudioManager : Manager<AudioManager> {
         }
     }
 
-    public void PlayBGM(string filename, float volume = 1) {
+    public void PlayBGM(string filename, float? volume = null) {
         ResourcesManager.Load<AudioClip>(filename, clip => PlayBGM(clip, volume));
     }
 
-    public void PlayBGM(AudioClip clip, float volume = 1) {
+    public void PlayBGM(AudioClip clip, float? volume = null) {
         if (clip == null) {
             return;
         }
 
         AudioSource audioSource = BGMAudioSource;
-        audioSource.volume = volume;
+        if (volume != null) {
+            audioSource.volume = volume.Value;
+        }
+
         if (audioSource.clip != null && audioSource.clip.name == clip.name) {
             return;
         }
@@ -75,6 +80,18 @@ public class AudioManager : Manager<AudioManager> {
         //audioSource.Stop();
         audioSource.clip = clip;
         audioSource.Play();
+    }
+
+    public void ReplayBGM(float? volume = null) {
+        AudioSource audioSource = BGMAudioSource;
+        AudioClip clip = audioSource.clip;
+        if (clip != null) {
+            if (volume != null) {
+                audioSource.volume = volume.Value;
+            }
+            
+            audioSource.Play();
+        }
     }
 
     public void StopBGM() {
@@ -131,6 +148,7 @@ public class AudioManager : Manager<AudioManager> {
 
     public override void Dispose() {
         audioSourcess.Clear();
+        gameObject = null;
         
         base.Dispose();
     }

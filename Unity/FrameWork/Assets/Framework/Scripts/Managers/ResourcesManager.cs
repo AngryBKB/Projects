@@ -23,12 +23,4 @@ public class ResourcesManager : Manager<ResourcesManager> {
         ResourceRequest request = Resources.LoadAsync(path);
         request.completed += operation => callback?.Invoke(request.asset as T);
     }
-
-//    public static ResourceRequest LoadAsync(string path) {
-//        return Resources.LoadAsync(path);
-//    }
-//
-//    public static ResourceRequest LoadAsync<T>(string path) where T : Object {
-//        return Resources.LoadAsync<T>(path);
-//    }
 }

@@ -59,4 +59,10 @@ public class SceneManager : Manager<SceneManager> {
         
         base.Dispose();
     }
+
+    public void UpdateScene() {
+        if (scenes.Count > 0) {
+            scenes.Peek().Update();
+        }
+    }
 }

@@ -1,7 +1,12 @@
 public interface IScene {
     void Enter();
+    
     void Pause();
+    
+    void Update();
+
     void Resume();
+    
     void Leave();
 }
 
@@ -11,6 +16,10 @@ public class Scene : IScene {
     }
 
     public virtual void Pause() {
+        
+    }
+
+    public virtual void Update() {
         
     }
 

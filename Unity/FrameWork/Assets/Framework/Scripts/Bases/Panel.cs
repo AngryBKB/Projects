@@ -45,7 +45,7 @@ public abstract class Panel : MonoBehaviour, IPanel {
 	public void Close(bool destroyGameObject = true) {
 		OnClose();
 
-		if (destroyGameObject) {
+		if (destroyGameObject && this != null && gameObject != null) {
 			Destroy(gameObject);
 		}
 	}

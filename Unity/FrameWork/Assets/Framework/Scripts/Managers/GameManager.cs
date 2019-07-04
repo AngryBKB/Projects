@@ -8,13 +8,21 @@ public class GameManager : MonoBehaviour {
         ConfigManager.Instance.Init(() => {
             ResourcesManager.Instance.Init();
             UIManager.Instance.Init();
-            AudioManager.Instance.Init();
+            AudioManager.Instance.Init(null, gameObject);
             SceneManager.Instance.Init();
         }, "ConfigBytes/Config");
     }
 
     private void Start() {
         SceneManager.Instance.PushScene(new TestScene());
+    }
+
+    private void Update() {
+        if (Input.GetKeyDown(KeyCode.Escape)) {
+            UIManager.Instance.OnEscape();
+        }
+        
+        SceneManager.Instance.UpdateScene();
     }
 
     private void OnDestroy() {
