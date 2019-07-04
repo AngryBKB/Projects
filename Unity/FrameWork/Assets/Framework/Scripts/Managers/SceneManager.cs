@@ -31,9 +31,8 @@ public class SceneManager : Manager<SceneManager> {
         if (scenes.Count == 0) {
             return;
         }
-
-        IScene scene = scenes.Pop();
-        scene.Leave();
+        
+        scenes.Pop().Leave();
 
         if (scenes.Count == 0) {
             return;

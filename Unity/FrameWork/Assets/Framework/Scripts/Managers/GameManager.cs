@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class GameManager : MonoBehaviour {
     private void Awake() {
+        DontDestroyOnLoad(gameObject);
+        
         ConfigManager.Instance.Init(() => {
             ResourcesManager.Instance.Init();
             UIManager.Instance.Init();
@@ -16,7 +18,7 @@ public class GameManager : MonoBehaviour {
     }
 
     private void OnDestroy() {
-        SceneManager.Instance.Init();
+        SceneManager.Instance.Dispose();
         AudioManager.Instance.Dispose();
         UIManager.Instance.Dispose();
         ResourcesManager.Instance.Dispose();
