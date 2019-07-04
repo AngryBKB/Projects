@@ -12,13 +12,13 @@ public class ConfigManager : Manager<ConfigManager> {
         
     }
 
-    public override void Init(Action callback, params object[] args) {
+    public override void Init(Callback callback, params object[] args) {
         base.Init(callback, args);
 
         ParseConfig(args[0].ToString(), callback);
     }
 
-    private void ParseConfig(string path, Action callback) {
+    private void ParseConfig(string path, Callback callback) {
         ResourcesManager.Load<TextAsset>(path, asset => {
             buffer = new BinaryBuffer(asset.bytes);
 

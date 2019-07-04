@@ -15,12 +15,12 @@ public class ResourcesManager : Manager<ResourcesManager> {
         return Resources.Load<T>(path);
     }
 
-    public static void Load(string path, Action<Object> callback) {
+    public static void Load(string path, Callback<Object> callback) {
         ResourceRequest request = Resources.LoadAsync(path);
         request.completed += operation => callback?.Invoke(request.asset);
     }
 
-    public static void Load<T>(string path, Action<T> callback) where T : Object {
+    public static void Load<T>(string path, Callback<T> callback) where T : Object {
         ResourceRequest request = Resources.LoadAsync(path);
         request.completed += operation => callback?.Invoke(request.asset as T);
     }
