@@ -1,9 +1,10 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using UnityEngine;
 using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
-public class UIManager : Singleton<UIManager> {
+public class UIManager : ManagerBase<UIManager> {
 	private readonly List<UIType> types = new List<UIType>();
 	private readonly Dictionary<UIType, IPanel> panels = new Dictionary<UIType, IPanel>();
 	private readonly Dictionary<UIType, PanelConfig> panelConfigs = new Dictionary<UIType, PanelConfig>();
@@ -13,8 +14,8 @@ public class UIManager : Singleton<UIManager> {
 
 	}
 
-	public override void OnSingletonInit() {
-		base.OnSingletonInit();
+	public override void Init() {
+		base.Init();
 		
 		PanelConfig[] configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
 		foreach (var config in configs) {
@@ -28,29 +29,35 @@ public class UIManager : Singleton<UIManager> {
 	}
 
 	public void OpenUI(UIType type) {
-		if (!panels.TryGetValue(type, out var panel)) {
-			if (panelConfigs.TryGetValue(type, out var panelConfig) && InstantiatePanel(panelConfig, out panel)) {
-				types.Add(type);
-				panels.Add(type, panel);
-				EventSystem.DispatchEvent(EventType.OnPanelOpened, type);
-			}
+		if (panels.ContainsKey(type)) {
+			panels[type].Show();
+			return;
 		}
 
-		if (panel != null) {
-			panel.Show();
+		if (panelConfigs.TryGetValue(type, out var panelConfig)) {
+			InstantiatePanel(panelConfig.Path, panelParents[panelConfig.Parent], panel => {
+				if (panel == null) {
+					return;
+				}
+				
+				panel.Show();
+				types.Add(type);
+                panels.Add(type, panel);
+                EventSystem.DispatchEvent(EventType.OnPanelOpened, type);
+			});
 		}
 	}
 
-	public void CloseUI(UIType type) {
+	public void CloseUI(UIType type, bool destroyGameObject = true) {
 		if (panels.TryGetValue(type, out var panel)) {
-			panel.Close();
+			panel.Close(destroyGameObject);
 			panels.Remove(type);
 			types.Remove(type);
 			EventSystem.DispatchEvent(EventType.OnPanelClosed, type);
 		}
 	}
 
-	public void CloseAllUI(bool closeFull = false) {
+	public void CloseAllUI(bool closeFull = false, bool destroyGameObject = true) {
 		if (closeFull) {
 			foreach (var kv in panels) {
 				kv.Value.Close();
@@ -72,7 +79,7 @@ public class UIManager : Singleton<UIManager> {
 			}
 
 			foreach (var uiType in closeUITypes) {
-				CloseUI(uiType);
+				CloseUI(uiType, destroyGameObject);
 			}
 		}
 	}
@@ -118,22 +125,29 @@ public class UIManager : Singleton<UIManager> {
 		}
 	}
 
-	private bool InstantiatePanel(PanelConfig panelConfig, out IPanel panel) {
-		panel = null;
-		if (!panels.TryGetValue(panelConfig.UIType, out panel)) {
-			GameObject prefab = ResourcesManager.Load<GameObject>(panelConfig.Path);
-			if (prefab != null && panelParents.TryGetValue(panelConfig.Parent, out var parent)) {
-				GameObject gameObject = Object.Instantiate(prefab, parent, false);
+	private static void InstantiatePanel(string path, Transform parent, Action<IPanel> callback) {
+		ResourcesManager.Load<GameObject>(path, prefab => {
+			IPanel panel = null;
+			if (prefab != null) {
+				GameObject gameObject = Object.Instantiate(prefab, parent);
 				gameObject.name = prefab.name;
 
 				panel = gameObject.GetComponent<IPanel>();
 				if (panel != null) {
 					panel.Init();
-					return true;
 				}
 			}
-		}
 
-		return false;
+			callback?.Invoke(panel);
+		});
+	}
+
+	public override void Dispose() {
+		base.Dispose();
+		CloseAllUI(true, false);
+		types.Clear();
+		panels.Clear();
+		panelConfigs.Clear();
+		panelParents.Clear();
 	}
 }

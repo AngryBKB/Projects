@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-public class ConfigManager : Singleton<ConfigManager> {
+public class ConfigManager : ManagerBase<ConfigManager> {
     private BinaryBuffer buffer;
     private readonly Dictionary<string, int> namePosMaps = new Dictionary<string, int>();
     private readonly Dictionary<Type, ConfigWrap> configWraps = new Dictionary<Type, ConfigWrap>();
@@ -11,24 +11,31 @@ public class ConfigManager : Singleton<ConfigManager> {
     private ConfigManager() {
         
     }
-    
-    public override void OnSingletonInit() {
-        base.OnSingletonInit();
-        
-        TextAsset textAsset = ResourcesManager.Load<TextAsset>("ConfigBytes/Config"); 
-        buffer = new BinaryBuffer(textAsset.bytes);
 
-        int count = buffer.ReadInt();
-        for (int i = 0; i < count; i++) {
-            int currPos = buffer.ReadInt();
-            int nextPos = buffer.ReadInt();
-            string name = buffer.ReadString();
-            if (!namePosMaps.ContainsKey(name)) {
-                namePosMaps.Add(name, currPos);
+    public override void Init(Action callback, params object[] args) {
+        base.Init(callback, args);
+
+        ParseConfig(args[0].ToString(), callback);
+    }
+
+    private void ParseConfig(string path, Action callback) {
+        ResourcesManager.Load<TextAsset>(path, asset => {
+            buffer = new BinaryBuffer(asset.bytes);
+
+            int count = buffer.ReadInt();
+            for (int i = 0; i < count; i++) {
+                int currPos = buffer.ReadInt();
+                int nextPos = buffer.ReadInt();
+                string name = buffer.ReadString();
+                if (!namePosMaps.ContainsKey(name)) {
+                    namePosMaps.Add(name, currPos);
+                }
+
+                buffer.Position = nextPos;
             }
-
-            buffer.Position = nextPos;
-        }
+        
+            callback?.Invoke();
+        });
     }
 
     public T GetConfigByID<T>(int id) where T : IConfig {
@@ -72,7 +79,7 @@ public class ConfigManager : Singleton<ConfigManager> {
         return Array.ConvertAll(res, config => config as T);
     }
 
-    public void Dispose() {
+    public override void Dispose() {
         foreach (var configWrap in configWraps.Values) {
             configWrap.Dispose();
         }

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class AudioManager : Singleton<AudioManager> {
+public class AudioManager : ManagerBase<AudioManager> {
     private GameObject gameObject;
     private readonly List<AudioSource> audioSourcess = new List<AudioSource>();
 
@@ -9,8 +9,8 @@ public class AudioManager : Singleton<AudioManager> {
         
     }
 
-    public override void OnSingletonInit() {
-        base.OnSingletonInit();
+    public override void Init() {
+        base.Init();
 
         gameObject = GameObject.Find("AudioManager");
         if (gameObject == null) {
@@ -26,6 +26,12 @@ public class AudioManager : Singleton<AudioManager> {
         }
 
         audioSourcess[0].loop = true;
+        audioSourcess[0].playOnAwake = true;
+
+        for (int i = 1; i < audioSourcess.Count; i++) {
+            audioSourcess[i].loop = false;
+            audioSourcess[i].playOnAwake = false;
+        }
     }
 
     public float BGMVolume {
@@ -34,8 +40,7 @@ public class AudioManager : Singleton<AudioManager> {
     }
 
     public void PlayBGM(string filename, float volume = 1) {
-        AudioClip clip = ResourcesManager.Load<AudioClip>(filename);
-        PlayBGM(clip, volume);
+        ResourcesManager.Load<AudioClip>(filename, clip => PlayBGM(clip, volume));
     }
 
     public void PlayBGM(AudioClip clip, float volume = 1) {
@@ -61,8 +66,7 @@ public class AudioManager : Singleton<AudioManager> {
     }
 
     public void PlayEffect(string filename, float volume = 1) {
-        AudioClip clip = ResourcesManager.Load<AudioClip>(filename);
-        PlayEffect(clip, volume);
+        ResourcesManager.Load<AudioClip>(filename, clip => PlayEffect(clip, volume));
     }
 
     public void PlayEffect(AudioClip clip, float volume = 1) {
@@ -85,9 +89,17 @@ public class AudioManager : Singleton<AudioManager> {
 
         if (audioSource == null) {
             audioSource = gameObject.AddComponent<AudioSource>();
+            audioSource.loop = false;
+            audioSource.playOnAwake = false;
             audioSourcess.Add(audioSource);
         }
         
         return audioSource;
+    }
+
+    public override void Dispose() {
+        base.Dispose();
+        
+        audioSourcess.Clear();
     }
 }

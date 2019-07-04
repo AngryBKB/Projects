@@ -27,9 +27,12 @@ public abstract class IPanel : MonoBehaviour {
 		
 	}
 
-	public void Close() {
+	public void Close(bool destroyGameObject = true) {
 		OnClose();
-		Destroy(gameObject);
+		
+		if (destroyGameObject) {
+			Destroy(gameObject);
+		}
 	}
 
 	protected virtual void OnClose() {
