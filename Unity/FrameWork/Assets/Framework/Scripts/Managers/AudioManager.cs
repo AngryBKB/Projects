@@ -24,6 +24,8 @@ public class AudioManager : Singleton<AudioManager> {
         if (audioSourcess.Count == 0) {
             audioSourcess.Add(gameObject.AddComponent<AudioSource>());
         }
+
+        audioSourcess[0].loop = true;
     }
 
     public float BGMVolume {
