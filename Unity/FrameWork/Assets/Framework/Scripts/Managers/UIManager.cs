@@ -143,11 +143,12 @@ public class UIManager : ManagerBase<UIManager> {
 	}
 
 	public override void Dispose() {
-		base.Dispose();
 		CloseAllUI(true, false);
 		types.Clear();
 		panels.Clear();
 		panelConfigs.Clear();
 		panelParents.Clear();
+		
+		base.Dispose();
 	}
 }

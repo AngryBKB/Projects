@@ -98,8 +98,8 @@ public class AudioManager : ManagerBase<AudioManager> {
     }
 
     public override void Dispose() {
-        base.Dispose();
-        
         audioSourcess.Clear();
+        
+        base.Dispose();
     }
 }

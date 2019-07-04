@@ -87,6 +87,8 @@ public class ConfigManager : ManagerBase<ConfigManager> {
         namePosMaps.Clear();
         configWraps.Clear();
         buffer = null;
+        
+        base.Dispose();
     }
 
     private class ConfigWrap {
