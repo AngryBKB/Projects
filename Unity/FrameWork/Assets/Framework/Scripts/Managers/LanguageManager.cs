@@ -1,6 +1,5 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
+using System.Collections.Generic;
 
 public class LanguageManager : Manager<LanguageManager> {
     private readonly Dictionary<string, string> languages = new Dictionary<string, string>();
