@@ -20,6 +20,7 @@ public abstract class Panel : MonoBehaviour, IPanel {
 	private readonly List<KeyValuePair<Enum, OnEvent>> eventRecord = new List<KeyValuePair<Enum, OnEvent>>();
 
 	public void Init() {
+		eventRecord.Clear();
 		OnInit();
 	}
 
