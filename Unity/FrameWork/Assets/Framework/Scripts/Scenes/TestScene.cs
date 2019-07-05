@@ -4,14 +4,14 @@ using UnityEngine;
 public class TestScene : Scene {
     public override void Enter() {
         Debug.Log("enter scene");
-        EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
-        EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
-        AudioManager.Instance.PlayEffect("Remote");
-        AudioManager.Instance.PlayEffect("Remote");
-        AudioManager.Instance.PlayEffect("Remote");
-        AudioManager.Instance.PlayBGM("City_Spring_BG");
-        AudioManager.Instance.EffectVolume = 0.2f;
-
+//        EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
+//        EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
+//        AudioManager.Instance.PlayEffect("Remote");
+//        AudioManager.Instance.PlayEffect("Remote");
+//        AudioManager.Instance.PlayEffect("Remote");
+//        AudioManager.Instance.PlayBGM("City_Spring_BG");
+//        AudioManager.Instance.EffectVolume = 0.2f;
+//
         UIManager.Instance.OpenUI(UIType.Test1);
         UIManager.Instance.OpenUI(UIType.Test2);
     }
@@ -32,11 +32,13 @@ public class TestScene : Scene {
         if (Input.GetKeyDown(KeyCode.S)) {
             UIManager.Instance.ShowUI(UIType.Test2);
         }
+
+        if (Input.anyKeyDown) {
+            EventManager.DispatchEvent(UIType.Test1, "s");
+        }
     }
 
     public override void Leave() {
-        EventManager.UnregisterEvent(EventType.OnPanelClosed, OnPanelClosed);
-        EventManager.UnregisterEvent(EventType.OnPanelOpened, OnPanelOpened);
         Debug.Log("leave scene");
     }
 }

@@ -11,7 +11,7 @@ public class EventManager : Manager<EventManager> {
 
     public bool Register(Enum key, OnEvent onEvent) {
         if (onEvent == null) {
-            throw new System.Exception("null event not allowed!");
+            throw new Exception("null event not allowed!");
         }
 
         if (!allEventMap.TryGetValue(key, out var eventWrap)) {
@@ -33,8 +33,15 @@ public class EventManager : Manager<EventManager> {
         }
     }
 
-    public void UnregisterAll(Enum key) {
+    public void UnregisterAllEvent(Enum key) {
         if (allEventMap.TryGetValue(key, out var eventWrap)) {
+            eventWrap.RemoveAllEvent();
+            allEventMap.Remove(key);
+        }
+    }
+
+    public void UnregisterAllEvent() {
+        foreach (var eventWrap in allEventMap.Values) {
             eventWrap.RemoveAllEvent();
         }
         
@@ -55,27 +62,23 @@ public class EventManager : Manager<EventManager> {
 //        }
 
     public override void Dispose() {
-        foreach (var eventWrap in allEventMap.Values) {
-            eventWrap.Dispose();
-        }
-        
-        allEventMap.Clear();
+        Instance.UnregisterAllEvent();
         
         base.Dispose();
     }
 
     /// <summary>
-    /// same as EventSystem.Instance.Register(Enum key, OnEvent onEvent)
+    /// same as EventManager.Instance.Register(Enum key, OnEvent onEvent)
     /// </summary>
     /// <param name="key"></param>
     /// <param name="onEvent"></param>
     /// <returns></returns>
-    public static void RegisterEvent(Enum key, OnEvent onEvent) {
-        Instance.Register(key, onEvent);
+    public static bool RegisterEvent(Enum key, OnEvent onEvent) {
+        return Instance.Register(key, onEvent);
     }
 
     /// <summary>
-    /// same as EventSystem.Instance.Unregister(Enum key, OnEvent onEvent)
+    /// same as EventManager.Instance.Unregister(Enum key, OnEvent onEvent)
     /// </summary>
     /// <param name="key"></param>
     /// <param name="onEvent"></param>
@@ -84,26 +87,33 @@ public class EventManager : Manager<EventManager> {
     }
 
     /// <summary>
-    /// same as EventSystem.Instance.UnregisterAll(Enum eventType)
+    /// same as EventManager.Instance.UnregisterAllEvent(Enum key)
     /// </summary>
-    /// <param name="eventType"></param>
-    public static void UnregisterAllEvent(Enum key) {
-        Instance.UnregisterAll(key);
+    /// <param name="key"></param>
+    public static void UnregisterAll(Enum key) {
+        Instance.UnregisterAllEvent(key);
     }
 
     /// <summary>
-    /// same as EventSystem.Instance.Dispatch(Enum key, params object[] args)
+    /// same as EventManager.Instance.UnregisterAllEvent();
     /// </summary>
-    /// <param name="eventType"></param>
+    public static void UnregisterAll() {
+        Instance.UnregisterAllEvent();
+    }
+
+    /// <summary>
+    /// same as EventManager.Instance.Dispatch(Enum key, params object[] args)
+    /// </summary>
+    /// <param name="key"></param>
     /// <param name="args"></param>
     public static void DispatchEvent(Enum key, params object[] args) {
         Instance.Dispatch(key, args);
     }
 
     /// <summary>
-    /// same as EventSystem.Instance.Dispatch(Enum key)
+    /// same as EventManager.Instance.Dispatch(Enum key)
     /// </summary>
-    /// <param name="eventType"></param>
+    /// <param name="key"></param>
 //        public static void DispatchEvent(Enum key) {
 //            Instance.Dispatch(key);
 //        }
@@ -127,10 +137,6 @@ public class EventManager : Manager<EventManager> {
             foreach (var onEvent in events) {
                 onEvent(key, args);
             }
-        }
-
-        public void Dispose() {
-            events.Clear();
         }
     }
 }

@@ -5,8 +5,6 @@ using UnityEngine;
 public class Test1Panel : Panel {
 //    protected override void OnInit() {
 //        base.OnInit();
-//        
-//        Debug.Log("test1 init");
 //    }
 //
 //    protected override void OnShow() {

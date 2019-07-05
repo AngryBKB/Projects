@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
+using System.Collections.Generic;
 
 public interface IPanel {
 	Transform transform { get; }
@@ -15,6 +17,8 @@ public interface IPanel {
 }
 
 public abstract class Panel : MonoBehaviour, IPanel {
+	private readonly List<KeyValuePair<Enum, OnEvent>> eventRecord = new List<KeyValuePair<Enum, OnEvent>>();
+
 	public void Init() {
 		OnInit();
 	}
@@ -43,7 +47,8 @@ public abstract class Panel : MonoBehaviour, IPanel {
 
 	public void Close() {
 		OnClose();
-
+		
+		ClearEvents();
 		if (this != null && gameObject != null) {
 			Destroy(gameObject);
 		}
@@ -59,5 +64,23 @@ public abstract class Panel : MonoBehaviour, IPanel {
 
 	protected virtual bool OnEscape() {
 		return true;
+	}
+	
+	protected void RegisterEvent(Enum key, OnEvent onEvent) {
+		if (EventManager.RegisterEvent(key, onEvent)) {
+			eventRecord.Add(new KeyValuePair<Enum, OnEvent>(key, onEvent));
+		}
+	}
+
+	protected void DispatchEvent(Enum key, params object[] args) {
+		EventManager.DispatchEvent(key, args);
+	}
+
+	private void ClearEvents() {
+		foreach (var _event in eventRecord) {
+			EventManager.UnregisterEvent(_event.Key, _event.Value);
+		}
+
+		eventRecord.Clear();
 	}
 }
