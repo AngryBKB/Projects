@@ -13,8 +13,6 @@ public class ConfigManager : Manager<ConfigManager> {
     }
 
     public override void Init(Callback callback, params object[] args) {
-        base.Init(callback, args);
-
         ParseConfig(args[0] as string, callback);
     }
 
@@ -146,6 +144,7 @@ public class ConfigManager : Manager<ConfigManager> {
 
         public void Dispose() {
             idPosMaps.Clear();
+            configs.Clear();
             configs.Clear();
         }
     }

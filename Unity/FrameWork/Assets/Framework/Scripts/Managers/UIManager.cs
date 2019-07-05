@@ -43,25 +43,25 @@ public class UIManager : Manager<UIManager> {
 				panel.Show();
 				types.Add(type);
                 panels.Add(type, panel);
-                EventSystem.DispatchEvent(EventType.OnPanelOpened, type);
+                EventManager.DispatchEvent(EventType.OnPanelOpened, type);
 			});
 		}
 	}
 
-	public void CloseUI(UIType type, bool destroyGameObject = true) {
+	public void CloseUI(UIType type) {
 		if (panels.TryGetValue(type, out var panel)) {
-			panel.Close(destroyGameObject);
+			panel.Close();
 			panels.Remove(type);
 			types.Remove(type);
-			EventSystem.DispatchEvent(EventType.OnPanelClosed, type);
+			EventManager.DispatchEvent(EventType.OnPanelClosed, type);
 		}
 	}
 
-	public void CloseAllUI(bool closeFull = false, bool destroyGameObject = true) {
+	public void CloseAllUI(bool closeFull = false) {
 		if (closeFull) {
 			foreach (var kv in panels) {
 				kv.Value.Close();
-				EventSystem.DispatchEvent(EventType.OnPanelClosed, kv.Key);
+				EventManager.DispatchEvent(EventType.OnPanelClosed, kv.Key);
 			}
 			
 			panels.Clear();
@@ -79,7 +79,7 @@ public class UIManager : Manager<UIManager> {
 			}
 
 			foreach (var uiType in closeUITypes) {
-				CloseUI(uiType, destroyGameObject);
+				CloseUI(uiType);
 			}
 		}
 	}
@@ -92,7 +92,7 @@ public class UIManager : Manager<UIManager> {
 
 			types.Add(type);
 			panel.Show();
-			EventSystem.DispatchEvent(EventType.OnPanelShowed, type);
+			EventManager.DispatchEvent(EventType.OnPanelShowed, type);
 		}
 	}
 
@@ -104,7 +104,7 @@ public class UIManager : Manager<UIManager> {
 
 			types.Remove(type);
 			panel.Hide();
-			EventSystem.DispatchEvent(EventType.OnPanelHided, type);
+			EventManager.DispatchEvent(EventType.OnPanelHided, type);
 		}
 	}
 
@@ -141,7 +141,7 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	public override void Dispose() {
-		CloseAllUI(true, false);
+		CloseAllUI(true);
 		types.Clear();
 		panels.Clear();
 		panelConfigs.Clear();

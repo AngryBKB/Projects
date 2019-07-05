@@ -12,8 +12,6 @@ public class AudioManager : Manager<AudioManager> {
     }
 
     public override void Init(Callback callback, params object[] args) {
-        base.Init(callback, args);
-
         gameObject = args[0] as GameObject;
         if (gameObject == null) {
             gameObject = GameObject.Find("AudioManager");
@@ -37,6 +35,8 @@ public class AudioManager : Manager<AudioManager> {
             audioSourcess[i].loop = false;
             audioSourcess[i].playOnAwake = false;
         }
+        
+        callback?.Invoke();
     }
 
     public float BGMVolume {
@@ -100,12 +100,32 @@ public class AudioManager : Manager<AudioManager> {
         audioSource.clip = null;
     }
 
+    public void MuteBGM() {
+        BGMAudioSource.mute = true;
+    }
+
+    public void UnmuteBGM() {
+        BGMAudioSource.mute = false;
+    }
+
     public void PauseBGM() {
         BGMAudioSource.Pause();
     }
 
     public void UnPauseBGM() {
         BGMAudioSource.UnPause();
+    }
+
+    public void MuteEffect() {
+        for (int i = 1; i < audioSourcess.Count; i++) {
+            audioSourcess[i].mute = true;
+        }
+    }
+
+    public void UnmuteEffect() {
+        for (int i = 1; i < audioSourcess.Count; i++) {
+            audioSourcess[i].mute = false;
+        }
     }
 
     public void PlayEffect(string filename, float? volume = null) {

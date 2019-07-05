@@ -9,7 +9,7 @@ public interface IPanel {
 	
 	void Hide();
 
-	void Close(bool destroyGameObject = true);
+	void Close();
 	
 	bool Escape();
 }
@@ -41,10 +41,10 @@ public abstract class Panel : MonoBehaviour, IPanel {
 		
 	}
 
-	public void Close(bool destroyGameObject = true) {
+	public void Close() {
 		OnClose();
 
-		if (destroyGameObject && this != null && gameObject != null) {
+		if (this != null && gameObject != null) {
 			Destroy(gameObject);
 		}
 	}

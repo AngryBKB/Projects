@@ -6,6 +6,7 @@ public class GameManager : MonoBehaviour {
         DontDestroyOnLoad(gameObject);
         
         ConfigManager.Instance.Init(() => {
+            EventManager.Instance.Init();
             ResourcesManager.Instance.Init();
             UIManager.Instance.Init();
             AudioManager.Instance.Init(null, gameObject);
@@ -14,7 +15,7 @@ public class GameManager : MonoBehaviour {
     }
 
     private void Start() {
-        SceneManager.Instance.PushScene(new TestScene());
+        SceneManager.Instance.SetupStartScene(new TestScene());
     }
 
     private void Update() {
@@ -30,6 +31,7 @@ public class GameManager : MonoBehaviour {
         AudioManager.Instance.Dispose();
         UIManager.Instance.Dispose();
         ResourcesManager.Instance.Dispose();
+        EventManager.Instance.Dispose();
         ConfigManager.Instance.Dispose();
     }
 }

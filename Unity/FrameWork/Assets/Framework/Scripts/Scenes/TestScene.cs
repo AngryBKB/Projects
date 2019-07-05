@@ -1,8 +1,11 @@
+using System;
 using UnityEngine;
 
 public class TestScene : Scene {
     public override void Enter() {
         Debug.Log("enter scene");
+        EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
+        EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
         AudioManager.Instance.PlayEffect("Remote");
         AudioManager.Instance.PlayEffect("Remote");
         AudioManager.Instance.PlayEffect("Remote");
@@ -11,6 +14,14 @@ public class TestScene : Scene {
 
         UIManager.Instance.OpenUI(UIType.Test1);
         UIManager.Instance.OpenUI(UIType.Test2);
+    }
+
+    private void OnPanelOpened(Enum eventtype, object[] args) {
+        Debug.Log(args[0] + " open");
+    }
+
+    private void OnPanelClosed(Enum key, object[] args) {
+        Debug.Log(args[0] + " close");
     }
 
     public override void Update() {
@@ -24,6 +35,8 @@ public class TestScene : Scene {
     }
 
     public override void Leave() {
+        EventManager.UnregisterEvent(EventType.OnPanelClosed, OnPanelClosed);
+        EventManager.UnregisterEvent(EventType.OnPanelOpened, OnPanelOpened);
         Debug.Log("leave scene");
     }
 }
