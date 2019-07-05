@@ -4,18 +4,19 @@ using UnityEngine;
 public class GameManager : MonoBehaviour {
     private void Awake() {
         DontDestroyOnLoad(gameObject);
-        
-        ConfigManager.Instance.Init(() => {
-            EventManager.Instance.Init();
-            ResourcesManager.Instance.Init();
-            UIManager.Instance.Init();
-            AudioManager.Instance.Init(null, gameObject);
-            SceneManager.Instance.Init();
-        }, "ConfigBytes/Config");
-    }
 
-    private void Start() {
-        SceneManager.Instance.SetupStartScene(new TestScene());
+        ResourcesManager.Instance.Init(() => {
+            LanguageManager.Instance.Init(() => {
+                ConfigManager.Instance.Init(() => {
+                    EventManager.Instance.Init();
+                    UIManager.Instance.Init();
+                    AudioManager.Instance.Init(null, gameObject);
+                    SceneManager.Instance.Init(() => {
+                        SceneManager.Instance.SetupStartScene(new TestScene());
+                    });
+                }, "ConfigBytes/Config");
+            }, "Languages/Language");
+        });
     }
 
     private void Update() {
@@ -30,8 +31,9 @@ public class GameManager : MonoBehaviour {
         SceneManager.Instance.Dispose();
         AudioManager.Instance.Dispose();
         UIManager.Instance.Dispose();
-        ResourcesManager.Instance.Dispose();
         EventManager.Instance.Dispose();
         ConfigManager.Instance.Dispose();
+        LanguageManager.Instance.Dispose();
+        ResourcesManager.Instance.Dispose();
     }
 }

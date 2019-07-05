@@ -9,6 +9,10 @@ public class SceneManager : Manager<SceneManager> {
           
     }
 
+    public override void Init(Callback callback, params object[] args) {
+        callback?.Invoke();
+    }
+
     public void SetupStartScene([NotNull]IScene scene) {
         if (scenes.Count != 0) {
             throw new Exception("scenes are not empty! please use PushScene(IScene)");

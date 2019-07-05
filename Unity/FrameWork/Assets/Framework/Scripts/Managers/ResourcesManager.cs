@@ -4,6 +4,11 @@ using Object = UnityEngine.Object;
 public class ResourcesManager : Manager<ResourcesManager> {
     
     private ResourcesManager() {
+        
+    }
+
+    public override void Init(Callback callback, params object[] args) {
+        callback?.Invoke();
     }
 
     public static Object Load(string path) {

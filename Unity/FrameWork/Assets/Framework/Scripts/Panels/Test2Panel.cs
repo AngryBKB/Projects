@@ -6,6 +6,13 @@ public class Test2Panel : Panel {
 
         Debug.Log("test2 init");
         RegisterEvent(UIType.Test1, (key, args) => { Debug.Log(key + "-" + args[0]); });
+
+        Debug.Log(Language.Get("key1"));
+        Debug.Log(Language.Get("ke2"));
+        Debug.Log(Language.Get("key3", 1));
+        Debug.Log(Language.Get("fji"));
+        Debug.Log(Language.Get("key4", 34, 12));
+        Debug.Log(Language.Get("key4", 12));
     }
 //
 //    protected override void OnShow() {
