@@ -145,7 +145,6 @@ public class ConfigManager : Manager<ConfigManager> {
         public void Dispose() {
             idPosMaps.Clear();
             configs.Clear();
-            configs.Clear();
         }
     }
 }

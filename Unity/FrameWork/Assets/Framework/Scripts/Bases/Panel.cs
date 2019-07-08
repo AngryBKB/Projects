@@ -73,6 +73,11 @@ public abstract class Panel : MonoBehaviour, IPanel {
 		}
 	}
 
+	protected void UnregisterEvent(Enum key, OnEvent onEvent) {
+		EventManager.UnregisterEvent(key, onEvent);
+		eventRecord.RemoveAll(kv => Equals(kv.Key, key) && kv.Value == onEvent);
+	}
+
 	protected void DispatchEvent(Enum key, params object[] args) {
 		EventManager.DispatchEvent(key, args);
 	}

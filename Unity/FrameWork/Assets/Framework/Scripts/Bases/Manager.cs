@@ -1,5 +1,3 @@
-using System;
-
 public interface IManager {
     void Init();
     void Init(Callback callback, params object[] args);
