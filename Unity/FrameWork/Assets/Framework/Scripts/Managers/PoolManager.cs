@@ -68,12 +68,11 @@ public class PoolManager : Manager<PoolManager> {
         }
 
         string name = reusable.name;
-        if (pools.ContainsKey(name)) {
-            pools[name].Unspawn(reusable);
-        }
-        else {
+        if (!pools.ContainsKey(name)) {
             throw new Exception(name + " not belonging to any pool!");
         }
+        
+        pools[name].Unspawn(reusable);
     }
 
     public override void Dispose() {
