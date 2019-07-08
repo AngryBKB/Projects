@@ -1,6 +1,6 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
+using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
 public class PoolManager : Manager<PoolManager> {
@@ -17,8 +17,7 @@ public class PoolManager : Manager<PoolManager> {
         }
 
         if (gameObject == null) {
-            gameObject = GameObject.Find("PoolManager");
-            if (gameObject == null) {
+            if ((gameObject = GameObject.Find("PoolManager")) == null) {
                 gameObject = new GameObject("PoolManager");
             }
             
@@ -34,6 +33,14 @@ public class PoolManager : Manager<PoolManager> {
         }
 
         return pools[name].Spawn() as T;
+    }
+
+    public GameObject Spawn(string name) {
+        if (!pools.ContainsKey(name)) {
+            CreatePool(name);
+        }
+
+        return pools[name].Spawn().gameObject;
     }
 
     private void CreatePool(string name) {
@@ -76,6 +83,7 @@ public class PoolManager : Manager<PoolManager> {
 
     public override void Dispose() {
         pools.Clear();
+        gameObject = null;
         
         base.Dispose();
     }
