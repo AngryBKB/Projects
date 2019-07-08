@@ -1,12 +1,15 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class TestScene : Scene {
+    private readonly List<GO_Reusable> _gos = new List<GO_Reusable>();
     public override void Enter() {
         Debug.Log("enter scene");
 //        EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
 //        EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
-//        AudioManager.Instance.PlayEffect("Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
 //        AudioManager.Instance.PlayEffect("Remote");
 //        AudioManager.Instance.PlayEffect("Remote");
 //        AudioManager.Instance.PlayBGM("City_Spring_BG");
@@ -16,7 +19,7 @@ public class TestScene : Scene {
         UIManager.Instance.OpenUI(UIType.Test2);
     }
 
-    private void OnPanelOpened(Enum eventtype, object[] args) {
+    private void OnPanelOpened(Enum key, object[] args) {
         Debug.Log(args[0] + " open");
     }
 
@@ -35,6 +38,26 @@ public class TestScene : Scene {
 
         if (Input.anyKeyDown) {
             EventManager.DispatchEvent(UIType.Test1, "s");
+        }
+
+        if (Input.GetKeyDown(KeyCode.J)) {
+            GO_Reusable go = PoolManager.Instance.Spawn<GO_Reusable>("Prefabs/Reusables/GO");
+            _gos.Add(go);
+        }
+
+        if (Input.GetKeyDown(KeyCode.K)) {
+            if (_gos.Count == 0) return;
+            GO_Reusable go = _gos.First();
+            _gos.RemoveAt(0);
+            PoolManager.Instance.Unspawn(go);
+        }
+
+        if (Input.GetKeyDown(KeyCode.I)) {
+            foreach (var go in _gos) {
+                go.UnspawnSelf();
+            }
+            
+            _gos.Clear();
         }
     }
 

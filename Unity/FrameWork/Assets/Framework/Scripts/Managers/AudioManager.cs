@@ -72,7 +72,10 @@ public class AudioManager : Manager<AudioManager> {
     }
 
     public override void Init(Callback callback, params object[] args) {
-        gameObject = args[0] as GameObject;
+        if (args != null && args.Length > 1) {
+            gameObject = args[0] as GameObject;
+        }
+
         if (gameObject == null) {
             gameObject = GameObject.Find("AudioManager");
             if (gameObject == null) {
@@ -103,13 +106,23 @@ public class AudioManager : Manager<AudioManager> {
         if (MuteBGM) {
             return;
         }
-        
-        ResourcesManager.Load<AudioClip>(filename, clip => PlayBGM(clip, volume));
+
+        ResourcesManager.Load<AudioClip>(filename, clip => {
+            if (clip == null) {
+                throw new LoadAssetFailedException("clip", filename);
+            }
+            
+            PlayBGM(clip, volume);
+        });
     }
 
     public void PlayBGM(AudioClip clip, float? volume = null) {
-        if (clip == null || MuteBGM) {
+        if (MuteBGM) {
             return;
+        }
+        
+        if (clip == null) {
+            throw new Exception("null clip is not allowed to play!");
         }
 
         AudioSource audioSource = BGMAudioSource;
@@ -153,12 +166,22 @@ public class AudioManager : Manager<AudioManager> {
             return;
         }
         
-        ResourcesManager.Load<AudioClip>(filename, clip => PlayEffect(clip, volume));
+        ResourcesManager.Load<AudioClip>(filename, clip => {
+            if (clip == null) {
+                throw new LoadAssetFailedException("clip", filename);
+            }
+            
+            PlayEffect(clip, volume);
+        });
     }
 
     public void PlayEffect(AudioClip clip, float? volume = null) {
-        if (clip == null || MuteEffect) {
+        if (MuteEffect) {
             return;
+        }
+
+        if (clip == null) {
+            throw new Exception("null clip is not allowed to play!");
         }
 
         AudioSource audioSource = GetUnusedAudioSource();

@@ -7,11 +7,13 @@ public class GameManager : MonoBehaviour {
         ResourcesManager.Instance.Init(() => {
             LanguageManager.Instance.Init(() => {
                 ConfigManager.Instance.Init(() => {
-                    EventManager.Instance.Init();
-                    UIManager.Instance.Init();
-                    AudioManager.Instance.Init(null, gameObject);
-                    SceneManager.Instance.Init(() => {
-                        SceneManager.Instance.SetupStartScene(new TestScene());
+                    PoolManager.Instance.Init(() => {
+                        EventManager.Instance.Init();
+                        UIManager.Instance.Init();
+                        AudioManager.Instance.Init(null, gameObject);
+                        SceneManager.Instance.Init(() => {
+                            SceneManager.Instance.SetupStartScene(new TestScene());
+                        });
                     });
                 }, "ConfigBytes/Config");
             }, "Languages/Language");
@@ -31,6 +33,7 @@ public class GameManager : MonoBehaviour {
         AudioManager.Instance.Dispose();
         UIManager.Instance.Dispose();
         EventManager.Instance.Dispose();
+        PoolManager.Instance.Dispose();
         ConfigManager.Instance.Dispose();
         LanguageManager.Instance.Dispose();
         ResourcesManager.Instance.Dispose();
