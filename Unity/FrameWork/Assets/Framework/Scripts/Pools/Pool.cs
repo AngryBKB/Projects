@@ -38,7 +38,6 @@ public class Pool {
         this.prefab = prefab;
         this.parent = parent;
         this.name = name;
-        poolHashCode = name.GetHashCode();
     }
 
     public IReusable Spawn() {
