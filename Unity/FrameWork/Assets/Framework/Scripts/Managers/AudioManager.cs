@@ -107,13 +107,7 @@ public class AudioManager : Manager<AudioManager> {
             return;
         }
 
-        ResourcesManager.Load<AudioClip>(filename, clip => {
-            if (clip == null) {
-                throw new LoadAssetFailedException("clip", filename);
-            }
-            
-            PlayBGM(clip, volume);
-        });
+        ResourcesManager.Load<AudioClip>(filename, clip =>  PlayBGM(clip, volume));
     }
 
     public void PlayBGM(AudioClip clip, float? volume = null) {
@@ -166,13 +160,7 @@ public class AudioManager : Manager<AudioManager> {
             return;
         }
         
-        ResourcesManager.Load<AudioClip>(filename, clip => {
-            if (clip == null) {
-                throw new LoadAssetFailedException("clip", filename);
-            }
-            
-            PlayEffect(clip, volume);
-        });
+        ResourcesManager.Load<AudioClip>(filename, clip => PlayEffect(clip, volume));
     }
 
     public void PlayEffect(AudioClip clip, float? volume = null) {

@@ -44,19 +44,14 @@ public class PoolManager : Manager<PoolManager> {
     }
 
     private void CreatePool(string name) {
-        GameObject go = ResourcesManager.Load<GameObject>(name);
-        if (go != null) {
-            Transform parent = gameObject.transform.Find(name);
-            if (parent == null) {
-                parent = new GameObject(name + "s").transform;
-                parent.SetParent(gameObject.transform);
-            }
-            Pool pool = new Pool(go, name, parent);
-            pools.Add(name, pool);
+        Transform parent = gameObject.transform.Find(name);
+        if (parent == null) {
+            parent = new GameObject(name + "s").transform;
+            parent.SetParent(gameObject.transform);
         }
-        else {
-            throw new LoadAssetFailedException("prefab", name);
-        }
+        
+        Pool pool = new Pool(ResourcesManager.Load<GameObject>(name), name, parent);
+        pools.Add(name, pool);
     }
 
     public void Unspawn(GameObject go) {
