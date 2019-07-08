@@ -64,12 +64,11 @@ public class Pool {
 
     public void Unspawn(IReusable reusable) {
         if (reusable.name != name || reusable.pool != PoolHashCode) {
-            Debug.LogError(reusable.name + $" not belonging to this pool({prefab.name})");
+            throw new Exception(reusable.name + $" not belonging to this pool({prefab.name})");
         }
-        else {
-            reusable.OnUnspawn();
-            reusable.transform.SetParent(parent);
-            reusable.gameObject.SetActive(false);
-        }
+        
+        reusable.OnUnspawn();
+        reusable.transform.SetParent(parent);
+        reusable.gameObject.SetActive(false);
     }
 }
