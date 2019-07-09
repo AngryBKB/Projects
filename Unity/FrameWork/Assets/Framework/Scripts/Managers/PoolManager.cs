@@ -44,7 +44,7 @@ public class PoolManager : Manager<PoolManager> {
     }
 
     private void CreatePool(string name) {
-        Transform parent = gameObject.transform.Find(name);
+        Transform parent = gameObject.transform.Find(name + "s");
         if (parent == null) {
             parent = new GameObject(name + "s").transform;
             parent.SetParent(gameObject.transform);
