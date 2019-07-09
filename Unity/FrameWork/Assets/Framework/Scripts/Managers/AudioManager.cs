@@ -72,7 +72,7 @@ public class AudioManager : Manager<AudioManager> {
     }
 
     public override void Init(Callback callback, params object[] args) {
-        if (args != null && args.Length > 1) {
+        if (args != null && args.Length > 0) {
             gameObject = args[0] as GameObject;
         }
 
@@ -98,7 +98,9 @@ public class AudioManager : Manager<AudioManager> {
             audioSources[i].loop = false;
             audioSources[i].playOnAwake = false;
         }
-        
+
+        BGMVolume = 1.0f;
+        EffectVolume = 1.0f;
         callback?.Invoke();
     }
     

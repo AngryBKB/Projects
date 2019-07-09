@@ -53,9 +53,8 @@ public class TestScene : Scene {
         }
 
         if (Input.GetKeyDown(KeyCode.I)) {
-            foreach (var go in _gos) {
-                go.UnspawnSelf();
-            }
+            if (_gos.Count == 0) return;
+            PoolManager.Instance.UnspawnAll(_gos[0]);
             
             _gos.Clear();
         }

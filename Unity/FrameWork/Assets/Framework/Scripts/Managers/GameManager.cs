@@ -11,10 +11,8 @@ public class GameManager : MonoBehaviour {
                         EventManager.Instance.Init();
                         UIManager.Instance.Init();
                         AudioManager.Instance.Init(null, gameObject);
-                        SceneManager.Instance.Init(() => {
-                            SceneManager.Instance.SetupStartScene(new TestScene());
-                        });
-                    });
+                        SceneManager.Instance.Init(null, new TestScene());
+                    }, gameObject);
                 }, "ConfigBytes/Config");
             }, "Languages/Language");
         });

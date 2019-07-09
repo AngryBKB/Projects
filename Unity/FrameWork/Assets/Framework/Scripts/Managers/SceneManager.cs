@@ -10,6 +10,11 @@ public class SceneManager : Manager<SceneManager> {
     }
 
     public override void Init(Callback callback, params object[] args) {
+        if (args != null && args.Length > 0) {
+            if (args[0] is IScene scene) {
+                SetupStartScene(scene);
+            }
+        }
         callback?.Invoke();
     }
 

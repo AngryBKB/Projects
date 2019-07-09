@@ -12,18 +12,25 @@ public class PoolManager : Manager<PoolManager> {
     }
 
     public override void Init(Callback callback, params object[] args) {
+        GameObject temp = null;
         if (args != null && args.Length > 0) {
-            gameObject = args[0] as GameObject;
+            temp = args[0] as GameObject;
         }
 
-        if (gameObject == null) {
-            if ((gameObject = GameObject.Find("PoolManager")) == null) {
-                gameObject = new GameObject("PoolManager");
+        if (temp == null) {
+            if ((temp = GameObject.Find("PoolManager")) == null) {
+                temp = new GameObject("PoolManager");
             }
             
-            Object.DontDestroyOnLoad(gameObject);
+            Object.DontDestroyOnLoad(temp);
         }
-        
+        else {
+            GameObject poolsGo = new GameObject("Pools");
+            poolsGo.transform.SetParent(temp.transform);
+            temp = poolsGo;
+        }
+
+        gameObject = temp;
         callback?.Invoke();
     }
 
@@ -73,6 +80,33 @@ public class PoolManager : Manager<PoolManager> {
         }
         
         pools[name].Unspawn(reusable);
+    }
+
+    public void UnspawnAll(GameObject go) {
+        if (go == null) {
+            throw new Exception("null game object not allowed to unspawn into pool!");
+        }
+        
+        UnspawnAll(go.GetComponent<IReusable>());
+    }
+
+    public void UnspawnAll(IReusable reusable) {
+        if (reusable == null) {
+            throw new Exception("null reusable object not allowed to unspawn into pool!");
+        }
+
+        string name = reusable.name;
+        if (!pools.ContainsKey(name)) {
+            throw new Exception(name + " not belonging to any pool!");
+        }
+        
+        pools[name].UnspawnAll();
+    }
+
+    public void UnspawnAll() {
+        foreach (var pool in pools.Values) {
+            pool.UnspawnAll();
+        }
     }
 
     public override void Dispose() {

@@ -8,7 +8,7 @@ public class Pool {
     private readonly Transform parent;
     private readonly string name;
 
-    public int poolHashCode;
+    private int poolHashCode = -1;
     public int PoolHashCode {
         get {
             if (poolHashCode == -1) {
@@ -66,6 +66,18 @@ public class Pool {
             throw new Exception(reusable.name + $" not belonging to this pool({prefab.name})");
         }
         
+        ResetReusable(reusable);
+    }
+
+    public void UnspawnAll() {
+        foreach (var reusable in reusables) {
+            if (reusable.gameObject.activeSelf) {
+                ResetReusable(reusable);
+            }
+        }
+    }
+
+    private void ResetReusable(IReusable reusable) {
         reusable.OnUnspawn();
         reusable.transform.SetParent(parent);
         reusable.gameObject.SetActive(false);
