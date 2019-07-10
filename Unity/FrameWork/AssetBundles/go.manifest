@@ -1,0 +1,22 @@
+ManifestFileVersion: 0
+CRC: 754038235
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 604c2ba9fe13cddc59e4e8e8ed0a1ffe
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 100ac37c6ba3c3cdebc5263ca3c24eab
+HashAppended: 0
+ClassTypes:
+- Class: 1
+  Script: {instanceID: 0}
+- Class: 4
+  Script: {instanceID: 0}
+- Class: 114
+  Script: {fileID: 11500000, guid: 03fbb80a8e63fe349874e04583a05075, type: 3}
+- Class: 115
+  Script: {instanceID: 0}
+Assets:
+- Assets/Framework/Resources/Prefabs/Reusables/GO.prefab
+Dependencies: []

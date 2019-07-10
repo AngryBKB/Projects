@@ -2,7 +2,9 @@
 using System.IO;
 //using Spire.Xls;
 using UnityEditor;
+using UnityEditor.VersionControl;
 using UnityEngine;
+using Debug = UnityEngine.Debug;
 
 public class EditorScript {
 	private const string ExeName = "../../VS/ParseXlsxs/ParseXlsxs/bin/Release/ParseXlsxs.exe";
@@ -146,5 +148,17 @@ public class EditorScript {
 	[MenuItem("Assets/Parse Xlsx", priority = 10000)]
 	private static void ParseXlsx2() {
 		EditorApplication.ExecuteMenuItem("Tools/Parse Xlsx");
+	}
+
+	private const string AssetBundlePath = "AssetBundles";
+
+	[MenuItem("Tools/Build AssetBundle")]
+	private static void BuildAssetBundle() {
+		if (!Directory.Exists(AssetBundlePath)) {
+			Directory.CreateDirectory(AssetBundlePath);
+		}
+		
+		BuildPipeline.BuildAssetBundles(AssetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression,
+			BuildTarget.StandaloneWindows);
 	}
 }

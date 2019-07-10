@@ -1,0 +1,7 @@
+ManifestFileVersion: 0
+CRC: 3910757067
+AssetBundleManifest:
+  AssetBundleInfos:
+    Info_0:
+      Name: gos
+      Dependencies: {}

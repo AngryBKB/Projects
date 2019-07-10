@@ -7,10 +7,13 @@ public class TestScene : Scene {
     private readonly List<GO_Reusable> _gos = new List<GO_Reusable>();
     public override void Enter() {
         Debug.Log("enter scene");
-//        EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
-//        EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
+        EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
+        EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
         AudioManager.Instance.PlayEffect("Audios/Remote");
-//        AudioManager.Instance.PlayEffect("Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
 //        AudioManager.Instance.PlayEffect("Remote");
 //        AudioManager.Instance.PlayBGM("City_Spring_BG");
 //        AudioManager.Instance.EffectVolume = 0.2f;
@@ -19,11 +22,11 @@ public class TestScene : Scene {
         UIManager.Instance.OpenUI(UIType.Test2);
     }
 
-    private void OnPanelOpened(Enum key, object[] args) {
+    private void OnPanelOpened(object[] args) {
         Debug.Log(args[0] + " open");
     }
 
-    private void OnPanelClosed(Enum key, object[] args) {
+    private void OnPanelClosed(object[] args) {
         Debug.Log(args[0] + " close");
     }
 

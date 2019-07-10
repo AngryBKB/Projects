@@ -50,7 +50,7 @@ public class EventManager : Manager<EventManager> {
 
     public void Dispatch(Enum key, params object[] args) {
         if (allEventMap.TryGetValue(key, out var eventWrap)) {
-            eventWrap.Action(key, args);
+            eventWrap.Action(args);
         }
     }
 
@@ -133,9 +133,9 @@ public class EventManager : Manager<EventManager> {
             events.Clear();
         }
 
-        public void Action(Enum key, params object[] args) {
+        public void Action(params object[] args) {
             foreach (var onEvent in events) {
-                onEvent(key, args);
+                onEvent(args);
             }
         }
     }
