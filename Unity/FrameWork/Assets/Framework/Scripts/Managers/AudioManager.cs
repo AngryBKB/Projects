@@ -109,7 +109,7 @@ public class AudioManager : Manager<AudioManager> {
             return;
         }
 
-        ResourcesManager.Load<AudioClip>(filename, clip =>  PlayBGM(clip, volume));
+        ResourcesManager.Load<AudioClip>(filename, obj =>  PlayBGM((AudioClip)obj, volume));
     }
 
     public void PlayBGM(AudioClip clip, float? volume = null) {
@@ -162,7 +162,7 @@ public class AudioManager : Manager<AudioManager> {
             return;
         }
         
-        ResourcesManager.Load<AudioClip>(filename, clip => PlayEffect(clip, volume));
+        ResourcesManager.Load<AudioClip>(filename, obj => PlayEffect((AudioClip)obj, volume));
     }
 
     public void PlayEffect(AudioClip clip, float? volume = null) {

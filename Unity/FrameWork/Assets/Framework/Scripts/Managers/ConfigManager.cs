@@ -17,8 +17,8 @@ public class ConfigManager : Manager<ConfigManager> {
     }
 
     private void ParseConfig(string path, Callback callback) {
-        ResourcesManager.Load<TextAsset>(path, asset => {
-            buffer = new BinaryBuffer(asset.bytes);
+        ResourcesManager.Load<TextAsset>(path, obj => {
+            buffer = new BinaryBuffer(((TextAsset)obj).bytes);
 
             int count = buffer.ReadInt();
             for (int i = 0; i < count; i++) {

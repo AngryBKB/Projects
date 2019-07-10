@@ -9,8 +9,8 @@ public class LanguageManager : Manager<LanguageManager> {
     }
 
     public override void Init(Callback callback, params object[] args) {
-        ResourcesManager.Load<TextAsset>(args[0] as string, asset => {
-            ParseLanguage(asset.text);
+        ResourcesManager.Load<TextAsset>(args[0] as string, obj => {
+            ParseLanguage(((TextAsset)obj).text);
             callback?.Invoke();
         });
     }

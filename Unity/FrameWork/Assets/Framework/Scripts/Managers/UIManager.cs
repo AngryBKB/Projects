@@ -126,15 +126,12 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	private static void InstantiatePanel(string path, Transform parent, Action<IPanel> callback) {
-		ResourcesManager.Load<GameObject>(path, prefab => {
-			IPanel panel = null;
-			if (prefab != null) {
-				GameObject gameObject = Object.Instantiate(prefab, parent);
-				gameObject.name = prefab.name;
+		ResourcesManager.Load<GameObject>(path, obj => {
+			GameObject gameObject = Object.Instantiate((GameObject)obj, parent);
+			gameObject.name = obj.name;
 
-				panel = gameObject.GetComponent<IPanel>();
-				panel?.Init();
-			}
+			var panel = gameObject.GetComponent<IPanel>();
+			panel?.Init();
 
 			callback?.Invoke(panel);
 		});
