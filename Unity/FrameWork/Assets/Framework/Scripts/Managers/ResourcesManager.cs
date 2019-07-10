@@ -5,7 +5,9 @@ using Object = UnityEngine.Object;
 
 public interface IRef {
     int Count { get; }
+    
     void Retain();
+    
     void Release();
 }
 
