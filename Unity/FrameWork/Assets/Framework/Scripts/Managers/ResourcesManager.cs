@@ -51,6 +51,8 @@ public class ResourcesManager : Manager<ResourcesManager> {
     private static readonly Dictionary<string, Res> sharedRes = new Dictionary<string, Res>();
     private static readonly Dictionary<string, List<object>> loadingAssets =
         new Dictionary<string, List<object>>();
+
+//    private static readonly Queue<KeyValuePair<string, object>> waitingLoadAssets = new Queue<KeyValuePair<string, Callback<Object>>>();
     
     private ResourcesManager() {
         
@@ -90,6 +92,8 @@ public class ResourcesManager : Manager<ResourcesManager> {
             return;
         }
 
+//        waitingLoadAssets.Enqueue(new KeyValuePair<string, Callback<Object>>(path, callback));
+
         if (!sharedRes.TryGetValue(path, out Res res)) {
             if (!loadingAssets.TryGetValue(path, out list)) {
                 list = new List<object>();
@@ -103,7 +107,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
                 if (asset == null) {
                     throw new LoadAssetFailedException(typeof(T).Name, path);   
                 }
-
+                
                 res = new Res(asset, path);
                 sharedRes.Add(path, res);
                 foreach (object obj in loadingAssets[path]) {

@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
+class MyClass {
+    private int a;
+}
+
 public class TestScene : Scene {
     private readonly List<GO_Reusable> _gos = new List<GO_Reusable>();
     public override void Enter() {
