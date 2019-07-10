@@ -40,7 +40,7 @@ public class TestScene : Scene {
         }
 
         if (Input.anyKeyDown) {
-            EventManager.DispatchEvent(UIType.Test1, "s");
+            //EventManager.DispatchEvent(UIType.Test1, "s");
         }
 
         if (Input.GetKeyDown(KeyCode.J)) {
