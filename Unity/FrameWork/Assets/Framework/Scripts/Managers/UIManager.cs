@@ -80,24 +80,18 @@ public class UIManager : Manager<UIManager> {
 		}
 	}
 	
-	public void ShowUI(UIType type, bool sibling = true) {
+	public void ShowUI(UIType type) {
 		if (panels.TryGetValue(type, out var panel)) {
-			if (sibling) {
-				panel.transform.SetAsLastSibling();
-			}
-
+			panel.transform.SetAsLastSibling();
 			types.Add(type);
 			panel.Show();
 			EventManager.DispatchEvent(EventType.OnPanelShowed, type);
 		}
 	}
 
-	public void HideUI(UIType type, bool sibling = true) {
+	public void HideUI(UIType type) {
 		if (panels.TryGetValue(type, out var panel)) {
-			if (sibling) {
-				panel.transform.SetAsFirstSibling();
-			}
-
+			panel.transform.SetAsFirstSibling();
 			types.Remove(type);
 			panel.Hide();
 			EventManager.DispatchEvent(EventType.OnPanelHided, type);
@@ -111,7 +105,8 @@ public class UIManager : Manager<UIManager> {
 		}
 
 		UIType type = types.Last();
-		if (panelConfigs.TryGetValue(type, out var panelConfig) && panelConfig.WindowType == WindowType.Popup) {
+		if (panelConfigs.TryGetValue(type, out var panelConfig)
+		    && panelConfig.WindowType == WindowType.Popup) {
 			if (panels.TryGetValue(type, out var panel) && panel.Escape()) {
 				CloseUI(type);
 			}
@@ -135,8 +130,6 @@ public class UIManager : Manager<UIManager> {
 
 	public override void Dispose() {
 		CloseAllUI(true);
-		types.Clear();
-		panels.Clear();
 		panelConfigs.Clear();
 		panelParents.Clear();
 		

@@ -3,24 +3,19 @@ using JetBrains.Annotations;
 
 public class SceneManager : Manager<SceneManager> {
     private IScene currentScene;
-    
+    public IScene CurrentScene {
+        get => currentScene;
+    }
+
     private SceneManager() {
           
     }
 
     public override void Init(Callback callback, params object[] args) {
         if (args != null && args.Length > 0 && args[0] is IScene scene) {
-            SetupStartScene(scene);
+            LoadScene(scene);
         }
         callback?.Invoke();
-    }
-
-    public void SetupStartScene([NotNull]IScene scene) {
-        if (currentScene != null) {
-            throw new Exception("scenes are not empty! please use LoadScene(IScene)");
-        }
-
-        scene.Enter();
     }
 
     public void LoadScene([NotNull]IScene scene) {
@@ -31,7 +26,7 @@ public class SceneManager : Manager<SceneManager> {
     }
 
     public void LoadSceneAsync([NotNull] IScene scene) {
-        
+        LoadScene(scene);
     }
 
     public override void Dispose() {
