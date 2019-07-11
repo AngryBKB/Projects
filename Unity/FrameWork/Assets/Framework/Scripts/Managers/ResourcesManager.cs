@@ -1,6 +1,6 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
+using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
 public interface IRef {
@@ -63,10 +63,18 @@ public class ResourcesManager : Manager<ResourcesManager> {
     }
 
     private Object LoadAsset(string path) {
+        if (string.IsNullOrEmpty(path)) {
+            throw new ArgumentNullException();
+        }
+        
         return LoadAsset<Object>(path);
     }
 
     private T LoadAsset<T>(string path) where T : Object {
+        if (string.IsNullOrEmpty(path)) {
+            throw new ArgumentNullException();
+        }
+        
         if (!sharedRes.TryGetValue(path, out Res res)) {
             T asset = Resources.Load<T>(path);
             if (asset == null) {
@@ -82,10 +90,18 @@ public class ResourcesManager : Manager<ResourcesManager> {
     }
 
     private void LoadAsset(string path, Callback<Object> callback) {
+        if (string.IsNullOrEmpty(path) || callback == null) {
+            throw new ArgumentNullException();
+        }
+        
         LoadAsset<Object>(path, callback);
     }
 
     private void LoadAsset<T>(string path, Callback<Object> callback) where T : Object {
+        if (string.IsNullOrEmpty(path) || callback == null) {
+            throw new ArgumentNullException();
+        }
+        
         waitingLoadAssets.Enqueue(new AssetInfo(path, typeof(T), callback));
         DoLoad();
     }
@@ -150,6 +166,14 @@ public class ResourcesManager : Manager<ResourcesManager> {
             Type = type;
             Callback = callback;
         }
+    }
+
+    public override void Dispose() {
+        isLoadingAsset = false;
+        waitingLoadAssets.Clear();
+        sharedRes.Clear();
+        
+        base.Dispose();
     }
 
     public void Unload(Res res) {
