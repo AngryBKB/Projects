@@ -1,6 +1,6 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
+using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
 public class Pool {
@@ -22,12 +22,8 @@ public class Pool {
     private readonly List<IReusable> reusables = new List<IReusable>();
 
     public Pool(GameObject prefab, string name, Transform parent) {
-        if (prefab == null) {
-            throw new Exception("null prefab for pool is not allowed!");
-        }
-
-        if (string.IsNullOrEmpty(name)) {
-            throw new Exception("null or empty name not allowed!");
+        if (prefab == null || string.IsNullOrEmpty(name) || parent == null) {
+            throw new ArgumentNullException();
         }
 
         if (prefab.GetComponent<IReusable>() == null) {
@@ -42,7 +38,7 @@ public class Pool {
     public IReusable Spawn() {
         IReusable reusable = null;
         foreach (var usable in reusables) {
-            if (!usable.gameObject.activeSelf) {
+            if (!usable.activeSelf) {
                 reusable = usable;
             }
         }
@@ -56,14 +52,14 @@ public class Pool {
         }
 
         reusable.transform.SetParent(null);
-        reusable.gameObject.SetActive(true);
+        reusable.activeSelf = true;
         reusable.OnSpawn();
         return reusable;
     }
 
     public void Unspawn(IReusable reusable) {
         if (reusable.name != name || reusable.pool != PoolHashCode) {
-            throw new Exception(reusable.name + $" not belonging to this pool({prefab.name})");
+            throw new Exception(reusable.name + $" not belonging to this pool({name})");
         }
         
         ResetReusable(reusable);
@@ -71,7 +67,7 @@ public class Pool {
 
     public void UnspawnAll() {
         foreach (var reusable in reusables) {
-            if (reusable.gameObject.activeSelf) {
+            if (reusable.activeSelf) {
                 ResetReusable(reusable);
             }
         }
@@ -80,6 +76,6 @@ public class Pool {
     private void ResetReusable(IReusable reusable) {
         reusable.OnUnspawn();
         reusable.transform.SetParent(parent);
-        reusable.gameObject.SetActive(false);
+        reusable.activeSelf = false;
     }
 }

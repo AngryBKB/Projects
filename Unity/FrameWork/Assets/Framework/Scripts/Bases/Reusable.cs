@@ -5,6 +5,8 @@ public interface IReusable {
     
     Transform transform { get; }
     
+    bool activeSelf { get; set; }
+    
     string name { get; set; }
     
     int pool { get; set; }
@@ -15,6 +17,11 @@ public interface IReusable {
 }
 
 public abstract class ReusableObject : MonoBehaviour, IReusable {
+    public bool activeSelf {
+        get { return gameObject.activeSelf; }
+        set { gameObject.SetActive(value); }
+    }
+    
     public int pool { get; set; }
     
     public virtual void OnSpawn() {
@@ -26,6 +33,6 @@ public abstract class ReusableObject : MonoBehaviour, IReusable {
     }
 
     public void UnspawnSelf() {
-        PoolManager.Instance.Unspawn(gameObject);
+        PoolManager.Instance.Unspawn(this);
     }
 }
