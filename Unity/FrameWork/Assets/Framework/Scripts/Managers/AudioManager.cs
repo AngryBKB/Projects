@@ -67,6 +67,10 @@ public class AudioManager : Manager<AudioManager> {
         }
     }
     
+    private AudioSource BGMAudioSource {
+        get { return audioSources[0]; }
+    }
+    
     private AudioManager() {
         
     }
@@ -178,10 +182,6 @@ public class AudioManager : Manager<AudioManager> {
         audioSource.clip = clip;
         audioSource.volume = volume ?? effectVolume;
         audioSource.Play();
-    }
-
-    private AudioSource BGMAudioSource {
-        get { return audioSources[0]; }
     }
 
     private AudioSource GetUnusedAudioSource() {

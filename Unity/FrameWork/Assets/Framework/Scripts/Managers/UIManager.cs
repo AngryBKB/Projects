@@ -36,10 +36,6 @@ public class UIManager : Manager<UIManager> {
 
 		if (panelConfigs.TryGetValue(type, out var panelConfig)) {
 			InstantiatePanel(panelConfig.Path, panelParents[panelConfig.Parent], panel => {
-				if (panel == null) {
-					return;
-				}
-				
 				panel.Show();
 				types.Add(type);
                 panels.Add(type, panel);
@@ -127,11 +123,11 @@ public class UIManager : Manager<UIManager> {
 
 	private static void InstantiatePanel(string path, Transform parent, Action<IPanel> callback) {
 		ResourcesManager.Load<GameObject>(path, obj => {
-			GameObject gameObject = Object.Instantiate((GameObject)obj, parent);
+			GameObject gameObject = Object.Instantiate((GameObject) obj, parent);
 			gameObject.name = obj.name;
 
 			var panel = gameObject.GetComponent<IPanel>();
-			panel?.Init();
+			panel.Init();
 
 			callback?.Invoke(panel);
 		});

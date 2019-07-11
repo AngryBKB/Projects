@@ -35,30 +35,32 @@ public class PoolManager : Manager<PoolManager> {
     }
 
     public T Spawn<T>(string name) where T : class, IReusable {
-        if (!pools.ContainsKey(name)) {
-            CreatePool(name);
+        if (!pools.TryGetValue(name, out var pool)) {
+            pool = CreatePool(name);
+            pools.Add(name, pool);
         }
 
-        return pools[name].Spawn() as T;
+        return pool.Spawn() as T;
     }
 
     public GameObject Spawn(string name) {
-        if (!pools.ContainsKey(name)) {
-            CreatePool(name);
+        if (!pools.TryGetValue(name, out var pool)) {
+            pool = CreatePool(name);
+            pools.Add(name, pool);
         }
-
-        return pools[name].Spawn().gameObject;
+        
+        return pool.Spawn().gameObject;
     }
 
-    private void CreatePool(string name) {
+    private Pool CreatePool(string name) {
+        GameObject prefab = ResourcesManager.Load<GameObject>(name);
         Transform parent = gameObject.transform.Find(name + "s");
         if (parent == null) {
             parent = new GameObject(name + "s").transform;
             parent.SetParent(gameObject.transform);
         }
         
-        Pool pool = new Pool(ResourcesManager.Load<GameObject>(name), name, parent);
-        pools.Add(name, pool);
+        return new Pool(prefab, name, parent);
     }
 
     public void Unspawn(GameObject go) {

@@ -13,38 +13,33 @@ public class ConfigManager : Manager<ConfigManager> {
     }
 
     public override void Init(Callback callback, params object[] args) {
-        ParseConfig(args[0] as string, callback);
+        ResourcesManager.Load<TextAsset>(args[0] as string, obj => ParseConfig(((TextAsset) obj).bytes, callback));
     }
 
-    private void ParseConfig(string path, Callback callback) {
-        ResourcesManager.Load<TextAsset>(path, obj => {
-            buffer = new BinaryBuffer(((TextAsset)obj).bytes);
+    private void ParseConfig(byte[] bytes, Callback callback) {
+        buffer = new BinaryBuffer(bytes);
 
-            int count = buffer.ReadInt();
-            for (int i = 0; i < count; i++) {
-                int currPos = buffer.ReadInt();
-                int nextPos = buffer.ReadInt();
-                string name = buffer.ReadString();
-                if (!namePosMaps.ContainsKey(name)) {
-                    namePosMaps.Add(name, currPos);
-                }
-
-                buffer.Position = nextPos;
+        int count = buffer.ReadInt();
+        for (int i = 0; i < count; i++) {
+            int currPos = buffer.ReadInt();
+            int nextPos = buffer.ReadInt();
+            string name = buffer.ReadString();
+            if (!namePosMaps.ContainsKey(name)) {
+                namePosMaps.Add(name, currPos);
             }
-        
-            callback?.Invoke();
-        });
+
+            buffer.Position = nextPos;
+        }
+    
+        callback?.Invoke();
     }
 
     public T GetConfigByID<T>(int id) where T : Config {
         Type type = typeof(T);
         if (!configWraps.TryGetValue(type, out var configWrap)) {
             string name = type.FullName;
-            if (string.IsNullOrEmpty(name)) {
-                return null;
-            }
-
-            if (!namePosMaps.TryGetValue(name, out var pos)) {
+            if (string.IsNullOrEmpty(name)
+                || !namePosMaps.TryGetValue(name, out var pos)) {
                 return null;
             }
 
@@ -60,14 +55,11 @@ public class ConfigManager : Manager<ConfigManager> {
         Type type = typeof(T);
         if (!configWraps.TryGetValue(type, out var configWrap)) {
             string name = type.FullName;
-            if (string.IsNullOrEmpty(name)) {
+            if (string.IsNullOrEmpty(name)
+                || !namePosMaps.TryGetValue(name, out var pos)) {
                 return null;
             }
 
-            if (!namePosMaps.TryGetValue(name, out var pos)) {
-                return null;
-            }
-            
             buffer.Position = pos;
             configWrap = new ConfigWrap(buffer, type);
             configWraps.Add(type, configWrap);

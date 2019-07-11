@@ -45,11 +45,11 @@ public class LanguageManager : Manager<LanguageManager> {
                 return string.Format(res, args);
             }
             catch {
-                return "language for <color=#FF0000>" + key + "</color> is not correct format!";
+                return $"language for <color=#FF0000>{key}</color> is not correct format!";
             }
         }
 
-        return "not exist language for <color=#FF0000>" + key + "</color>!";
+        return $"not exist language for <color=#FF0000>{key}</color>!";
     }
 }
 

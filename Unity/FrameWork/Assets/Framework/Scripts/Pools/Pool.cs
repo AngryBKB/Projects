@@ -36,16 +36,10 @@ public class Pool {
     }
 
     public IReusable Spawn() {
-        IReusable reusable = null;
-        foreach (var usable in reusables) {
-            if (!usable.activeSelf) {
-                reusable = usable;
-            }
-        }
+        IReusable reusable = reusables.Find(usable => !usable.activeSelf);
 
         if (reusable == null) {
-            GameObject go = Object.Instantiate(prefab, parent);
-            reusable = go.GetComponent<IReusable>();
+            reusable = Object.Instantiate(prefab, parent).GetComponent<IReusable>();
             reusable.name = name;
             reusable.pool = PoolHashCode;
             reusables.Add(reusable);
