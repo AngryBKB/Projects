@@ -63,7 +63,7 @@ public class PoolManager : Manager<PoolManager> {
 
     public void Unspawn(GameObject go) {
         if (go == null) {
-            throw new Exception("null game object not allowed to unspawn into pool!");
+            throw new ArgumentNullException();
         }
         
         Unspawn(go.GetComponent<IReusable>());
@@ -71,7 +71,7 @@ public class PoolManager : Manager<PoolManager> {
 
     public void Unspawn(IReusable reusable) {
         if (reusable == null) {
-            throw new Exception("null reusable object not allowed to unspawn into pool!");
+            throw new ArgumentNullException();
         }
 
         string name = reusable.name;
@@ -84,7 +84,7 @@ public class PoolManager : Manager<PoolManager> {
 
     public void UnspawnAll(GameObject go) {
         if (go == null) {
-            throw new Exception("null game object not allowed to unspawn into pool!");
+            throw new ArgumentNullException();
         }
         
         UnspawnAll(go.GetComponent<IReusable>());
@@ -92,7 +92,7 @@ public class PoolManager : Manager<PoolManager> {
 
     public void UnspawnAll(IReusable reusable) {
         if (reusable == null) {
-            throw new Exception("null reusable object not allowed to unspawn into pool!");
+            throw new ArgumentNullException();
         }
 
         string name = reusable.name;

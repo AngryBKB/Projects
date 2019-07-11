@@ -18,15 +18,14 @@ public static class SingletonCreator {
         return instance;
     }
 
-    public static T CreateMonoInstance<T>() where T : MonoBehaviour, ISingleton {
+    public static T CreateMonoInstance<T>() where T : MonoBehaviour {
         T instance = UnityEngine.Object.FindObjectOfType<T>();
         if (instance == null) {
             GameObject go = new GameObject("SingletonOf" + typeof(T).Name);
             UnityEngine.Object.DontDestroyOnLoad(go);
             instance = go.AddComponent<T>();
         }
-
-        instance.OnSingletonInit();
+        
         return instance;
     }
 }

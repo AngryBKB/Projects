@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class GameManager : MonoBehaviour {
+public class GameManager : MonoSingleton<GameManager> {
     private void Awake() {
         DontDestroyOnLoad(gameObject);
 

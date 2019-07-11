@@ -118,7 +118,7 @@ public class AudioManager : Manager<AudioManager> {
         }
         
         if (clip == null) {
-            throw new Exception("null clip is not allowed to play!");
+            throw new ArgumentNullException();
         }
 
         AudioSource audioSource = BGMAudioSource;
@@ -171,7 +171,7 @@ public class AudioManager : Manager<AudioManager> {
         }
 
         if (clip == null) {
-            throw new Exception("null clip is not allowed to play!");
+            throw new ArgumentNullException();
         }
 
         AudioSource audioSource = GetUnusedAudioSource();
