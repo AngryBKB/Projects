@@ -1,10 +1,4 @@
 
-public enum UIType {
-    Test1,
-    Test2,
-    QuitApp
-}
-
 public enum WindowType {
     Full,
     Popup
@@ -15,4 +9,5 @@ public enum EventType {
     OnPanelClosed,
     OnPanelHided,
     OnPanelShowed,
+    OnEscape,
 }

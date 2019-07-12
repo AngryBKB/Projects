@@ -4,8 +4,10 @@ using System.Linq;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-class MyClass {
-    private int a;
+public enum UIType {
+    Test1,
+    Test2,
+    QuitApp
 }
 
 public class TestScene : Scene {
@@ -31,6 +33,17 @@ public class TestScene : Scene {
 
         GameObject go = Object.Instantiate(prefab);
         go.name = "instantiate from asset bundle";
+
+        string s = "Test1";
+        object o = Enum.Parse(typeof(UIType), s);
+        Debug.Log(o);
+
+        EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
+    }
+
+    private void OnEscape(object[] args) {
+        Debug.Log("escape");
+        UIManager.Instance.OpenUI(UIType.QuitApp);
     }
 
     private void OnPanelOpened(object[] args) {
@@ -75,6 +88,9 @@ public class TestScene : Scene {
     }
 
     public override void Leave() {
+        EventManager.UnregisterEvent(EventType.OnPanelClosed, OnPanelClosed);
+        EventManager.UnregisterEvent(EventType.OnPanelOpened, OnPanelOpened);
+        EventManager.UnregisterEvent(EventType.OnEscape, OnEscape);
         Debug.Log("leave scene");
     }
 }

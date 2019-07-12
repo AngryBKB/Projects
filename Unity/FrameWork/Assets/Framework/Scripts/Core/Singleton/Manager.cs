@@ -1,6 +1,8 @@
 public interface IManager {
     void Init();
+    
     void Init(Callback callback, params object[] args);
+    
     void Dispose();
 }
 
@@ -18,6 +20,6 @@ public abstract class Manager<T> : Singleton<T>, IManager where T : Manager<T> {
     }
 
     public sealed override void OnSingletonInit() {
-        base.OnSingletonInit();
+        
     }
 }
