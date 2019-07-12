@@ -6,7 +6,7 @@ using UnityEditor.VersionControl;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
-public class EditorScript {
+public class XlsxHelper {
 	private const string ExeName = "../../VS/ParseXlsxs/ParseXlsxs/bin/Release/ParseXlsxs.exe";
 	private const string ConfigXlsxPath = "Assets/Framework/ConfigXlsxs/Config.xlsx";
 	private const string ConfigBytesPath = "Assets/Framework/Resources/ConfigBytes/Config.bytes";
