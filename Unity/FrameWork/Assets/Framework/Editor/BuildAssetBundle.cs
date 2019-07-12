@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -11,6 +10,33 @@ public class BuildAssetBundle
 
     [MenuItem("Tools/AssetBundle/打包")]
     private static void BuildBundle() {
+        string[] allFiles = GetAllRecordFiles();
+
+        RemoveAllAssetBundleName();
+        
+        foreach (var file in allFiles) {
+            AssetImporter.GetAtPath(file).assetBundleName =  file.Substring(0, file.LastIndexOf('.'));
+        }
+        
+        if (!Directory.Exists(AssetBundlePath)) {
+            Directory.CreateDirectory(AssetBundlePath);
+        }
+        
+        BuildPipeline.BuildAssetBundles(AssetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.StandaloneWindows);
+        
+        RemoveAllAssetBundleName();
+        
+        Application.OpenURL(AssetBundlePath);
+    }
+
+    private static void RemoveAllAssetBundleName() {
+        string[] names = AssetDatabase.GetAllAssetBundleNames();
+        foreach (var name in names) {
+            AssetDatabase.RemoveAssetBundleName(name, true);
+        }
+    }
+
+    private static string[] GetAllRecordFiles() {
         AssetBundleRecord record = AssetDatabase.LoadAssetAtPath<AssetBundleRecord>(RecordAssetBundlePath);
         List<string> allFiles = new List<string>();
 
@@ -29,29 +55,7 @@ public class BuildAssetBundle
             }
         }
 
-        if (!Directory.Exists(AssetBundlePath)) {
-            Directory.CreateDirectory(AssetBundlePath);
-        }
-        
-        AssetDatabase.RemoveUnusedAssetBundleNames();
-        string[] names = AssetDatabase.GetAllAssetBundleNames();
-        foreach (var name in names) {
-            AssetDatabase.RemoveAssetBundleName(name, true);
-        }
-        
-        foreach (var file in allFiles) {
-            AssetImporter importer = AssetImporter.GetAtPath(file);
-            importer.assetBundleName = file.Split('.').First();
-        }
-        
-        BuildPipeline.BuildAssetBundles(AssetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.StandaloneWindows);
-        
-        names = AssetDatabase.GetAllAssetBundleNames();
-        foreach (var name in names) {
-            AssetDatabase.RemoveAssetBundleName(name, true);
-        }
-        
-        Application.OpenURL(AssetBundlePath);
+        return allFiles.ToArray();
     }
 
     [MenuItem("Tools/AssetBundle/标记文件夹")]
