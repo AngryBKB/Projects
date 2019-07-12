@@ -1,0 +1,80 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+class MyClass {
+    private int a;
+}
+
+public class TestScene : Scene {
+    //private readonly List<GO_Reusable> _gos = new List<GO_Reusable>();
+    public override void Enter() {
+        Debug.Log("enter scene");
+        EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
+        EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
+        AudioManager.Instance.PlayEffect("Audios/Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
+//        AudioManager.Instance.PlayEffect("Remote");
+//        AudioManager.Instance.PlayBGM("City_Spring_BG");
+//        AudioManager.Instance.EffectVolume = 0.2f;
+//
+        UIManager.Instance.OpenUI(UIType.Test1);
+        UIManager.Instance.OpenUI(UIType.Test2);
+        
+        AssetBundle assetBundle = AssetBundle.LoadFromFile(@"AssetBundles\assets\framework\resources\prefabs\reusables\go");
+        GameObject prefab = assetBundle.LoadAsset<GameObject>("go");
+
+        GameObject go = Object.Instantiate(prefab);
+        go.name = "instantiate from asset bundle";
+    }
+
+    private void OnPanelOpened(object[] args) {
+        Debug.Log(args[0] + " open");
+    }
+
+    private void OnPanelClosed(object[] args) {
+        Debug.Log(args[0] + " close");
+    }
+
+    public override void Update() {
+        if (Input.GetKeyDown(KeyCode.H)) {
+            UIManager.Instance.HideUI(UIType.Test2);
+        }
+
+        if (Input.GetKeyDown(KeyCode.S)) {
+            UIManager.Instance.ShowUI(UIType.Test2);
+        }
+
+        if (Input.anyKeyDown) {
+            //EventManager.DispatchEvent(UIType.Test1, "s");
+        }
+
+//        if (Input.GetKeyDown(KeyCode.J)) {
+//            GO_Reusable go = PoolManager.Instance.Spawn<GO_Reusable>("Prefabs/Reusables/GO");
+//            _gos.Add(go);
+//        }
+//
+//        if (Input.GetKeyDown(KeyCode.K)) {
+//            if (_gos.Count == 0) return;
+//            GO_Reusable go = _gos.First();
+//            _gos.RemoveAt(0);
+//            PoolManager.Instance.Unspawn(go);
+//        }
+//
+//        if (Input.GetKeyDown(KeyCode.I)) {
+//            if (_gos.Count == 0) return;
+//            PoolManager.Instance.UnspawnAll(_gos[0]);
+//            
+//            _gos.Clear();
+//        }
+    }
+
+    public override void Leave() {
+        Debug.Log("leave scene");
+    }
+}

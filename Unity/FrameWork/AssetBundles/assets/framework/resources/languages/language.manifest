@@ -1,0 +1,16 @@
+ManifestFileVersion: 0
+CRC: 1609927863
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 8d294e927b0744d87e9ccb96be06c3a2
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 5ad585dd02dfb5016c0dad519eab8f49
+HashAppended: 0
+ClassTypes:
+- Class: 49
+  Script: {instanceID: 0}
+Assets:
+- Assets/Framework/Resources/Languages/Language.txt
+Dependencies: []

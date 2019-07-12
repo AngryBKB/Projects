@@ -149,16 +149,4 @@ public class EditorScript {
 	private static void ParseXlsx2() {
 		EditorApplication.ExecuteMenuItem("Tools/Parse Xlsx");
 	}
-
-	private const string AssetBundlePath = "AssetBundles";
-
-	[MenuItem("Tools/Build AssetBundle")]
-	private static void BuildAssetBundle() {
-		if (!Directory.Exists(AssetBundlePath)) {
-			Directory.CreateDirectory(AssetBundlePath);
-		}
-		
-		BuildPipeline.BuildAssetBundles(AssetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression,
-			BuildTarget.StandaloneWindows);
-	}
 }

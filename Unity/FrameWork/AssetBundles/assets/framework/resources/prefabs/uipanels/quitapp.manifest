@@ -1,0 +1,26 @@
+ManifestFileVersion: 0
+CRC: 1966797653
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 501882b15a593c8c539db0e2bc703ae6
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 3525701c26db78a9605a4064391396d2
+HashAppended: 0
+ClassTypes:
+- Class: 1
+  Script: {instanceID: 0}
+- Class: 114
+  Script: {fileID: -765806418, guid: f70555f144d8491a825f0804e09c671c, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: 9db97e0da46848fb9ca3320619d5d4a8, type: 3}
+- Class: 115
+  Script: {instanceID: 0}
+- Class: 222
+  Script: {instanceID: 0}
+- Class: 224
+  Script: {instanceID: 0}
+Assets:
+- Assets/Framework/Resources/Prefabs/UIPanels/QuitApp.prefab
+Dependencies: []
