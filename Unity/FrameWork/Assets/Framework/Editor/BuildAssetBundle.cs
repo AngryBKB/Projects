@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 
@@ -15,7 +17,7 @@ public class BuildAssetBundle
         RemoveAllAssetBundleName();
         
         foreach (var file in allFiles) {
-            AssetImporter.GetAtPath(file).assetBundleName =  file.Substring(0, file.LastIndexOf('.'));
+            AssetImporter.GetAtPath(file).assetBundleName = new Regex(@"(?<=Resources/).+(?=\.)").Match(file).Value;
         }
         
         if (!Directory.Exists(AssetBundlePath)) {
@@ -38,18 +40,21 @@ public class BuildAssetBundle
 
     private static string[] GetAllRecordFiles() {
         AssetBundleRecord record = AssetDatabase.LoadAssetAtPath<AssetBundleRecord>(RecordAssetBundlePath);
-        List<string> allFiles = new List<string>();
+        HashSet<string> allFiles = new HashSet<string>();
+        
+        record.files.RemoveAll(str => !(str.Contains("Resources") && File.Exists(str)));
+        record.directorys.RemoveAll(str => !(str.Contains("Resources") && Directory.Exists(str)));
 
         foreach (var file in record.files) {
-            if (!file.ToLower().EndsWith(".meta") && !file.ToLower().EndsWith(".cs") && !allFiles.Contains(file)) {
+            if (!file.ToLower().EndsWith(".meta") && !file.ToLower().EndsWith(".cs")) {
                 allFiles.Add(file);
             }
         }
 
         foreach (var directory in record.directorys) {
-            string[] fiels = Directory.GetFiles(directory, "*", SearchOption.AllDirectories);
-            foreach (var file in fiels) {
-                if (!file.ToLower().EndsWith(".meta") && !file.ToLower().EndsWith(".cs") && !allFiles.Contains(file)) {
+            string[] files = Directory.GetFiles(directory, "*", SearchOption.AllDirectories);
+            foreach (var file in files) {
+                if (!file.ToLower().EndsWith(".meta") && !file.ToLower().EndsWith(".cs")) {
                     allFiles.Add(file.Replace('\\', '/'));
                 }
             }
@@ -68,28 +73,34 @@ public class BuildAssetBundle
         AssetBundleRecord record = AssetDatabase.LoadAssetAtPath<AssetBundleRecord>(RecordAssetBundlePath);
         List<string> recordedDir = record.directorys;
         List<string> recordedFil = record.files;
+        
         foreach (var guid in guids) {
-            string path = AssetDatabase.GUIDToAssetPath(guid);
+            string path = AssetDatabase.GUIDToAssetPath(guid).Replace('\\', '/');
             if (!Directory.Exists(path)) {
+                continue;
+            }
+
+            if (!path.Contains("Resources")) {
+                Debug.LogWarning(path + " 不存在与Resources目录下！");
                 continue;
             }
 
             bool canAddToRecord = true;
             for (int i = recordedDir.Count - 1; i >= 0; i--) {
-                if (path == recordedDir[i] || path.StartsWith(recordedDir[i])) {
+                if (path == recordedDir[i] || path.StartsWith(recordedDir[i]) && path.Replace(recordedDir[i],  "").StartsWith("/")) {
                     Debug.LogWarning(path + " 已经存在于 " + recordedDir[i]);
                     canAddToRecord = false;
                     break;
                 }
-                
-                if (recordedDir[i].StartsWith(path)) {
+
+                if (recordedDir[i].StartsWith(path) && recordedDir[i].Replace(path, "").StartsWith("/")) {
                     Debug.LogWarning("移除：" + recordedDir[i] + ", 其存在于：" + path);
                     recordedDir.RemoveAt(i);
                 }
             }
 
             for (int i = recordedFil.Count - 1; i >= 0; i--) {
-                if (recordedFil[i].StartsWith(path)) {
+                if (recordedFil[i].StartsWith(path) && recordedFil[i].Replace(path, "").StartsWith("/")) {
                     Debug.LogWarning("移除：" + recordedFil[i] + ", 其存在于：" + path);
                     recordedFil.RemoveAt(i);
                 }
@@ -114,17 +125,33 @@ public class BuildAssetBundle
         List<string> recordedDir = record.directorys;
         List<string> recordedFil = record.files;
         foreach (var guid in guids) {
-            string path = AssetDatabase.GUIDToAssetPath(guid);
-            if (!File.Exists(path) || path.ToLower().EndsWith(".cs")) {
+            string path = AssetDatabase.GUIDToAssetPath(guid).Replace('\\', '/');
+            if (!File.Exists(path)) {
+                continue;
+            }
+
+            if (!path.Contains("Resources")) {
+                Debug.Log(path + " 不存在与Resources目录下！");
+                continue;
+            }
+            
+            if (path.ToLower().EndsWith(".cs")) {
                 continue;
             }
 
             bool canAddToRecord = true;
-            foreach (var dir in recordedDir) {
-                if (path.StartsWith(dir) || dir == path) {
-                    Debug.LogWarning(path +" 已经存在于 " + dir);
-                    canAddToRecord = false;
-                    break;
+            if (recordedFil.Contains(path)) {
+                Debug.LogWarning(path + " 已经存在于 " + path);
+                canAddToRecord = false;
+            }
+
+            if (canAddToRecord) {
+                foreach (var dir in recordedDir) {
+                    if (path.StartsWith(dir) && path.Replace(dir, "").StartsWith("/")) {
+                        Debug.LogWarning(path + " 已经存在于 " + dir);
+                        canAddToRecord = false;
+                        break;
+                    }
                 }
             }
 

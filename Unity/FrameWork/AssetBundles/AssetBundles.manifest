@@ -1,31 +1,35 @@
 ManifestFileVersion: 0
-CRC: 2987106099
+CRC: 2050583328
 AssetBundleManifest:
   AssetBundleInfos:
     Info_0:
-      Name: assets/framework/resources/audios/city_spring_bg
+      Name: audios/city_spring_bg
       Dependencies: {}
     Info_1:
-      Name: assets/framework/resources/audios/fire
+      Name: audios/fire
       Dependencies: {}
     Info_2:
-      Name: assets/framework/resources/audios/remote
+      Name: audios/remote
       Dependencies: {}
     Info_3:
-      Name: assets/framework/resources/configbytes/config
+      Name: configbytes/config
       Dependencies: {}
     Info_4:
-      Name: assets/framework/resources/languages/language
+      Name: languages/language
       Dependencies: {}
     Info_5:
-      Name: assets/framework/resources/prefabs/reusables/go
+      Name: materials/go_mat
       Dependencies: {}
     Info_6:
-      Name: assets/framework/resources/prefabs/uipanels/quitapp
-      Dependencies: {}
+      Name: prefabs/reusables/go
+      Dependencies:
+        Dependency_0: materials/go_mat
     Info_7:
-      Name: assets/framework/resources/prefabs/uipanels/test1
+      Name: prefabs/uipanels/quitapp
       Dependencies: {}
     Info_8:
-      Name: assets/framework/resources/prefabs/uipanels/test2
+      Name: prefabs/uipanels/test1
+      Dependencies: {}
+    Info_9:
+      Name: prefabs/uipanels/test2
       Dependencies: {}

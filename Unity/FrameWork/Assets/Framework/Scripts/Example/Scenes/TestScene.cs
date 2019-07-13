@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -28,15 +29,19 @@ public class TestScene : Scene {
         UIManager.Instance.OpenUI(UIType.Test1);
         UIManager.Instance.OpenUI(UIType.Test2);
         
-        AssetBundle assetBundle = AssetBundle.LoadFromFile(@"AssetBundles\assets\framework\resources\prefabs\reusables\go");
-        GameObject prefab = assetBundle.LoadAsset<GameObject>("go");
+//        AssetBundle manifestAssetBundle = AssetBundle.LoadFromFile("AssetBundles/AssetBundles");
+//        AssetBundleManifest manifest = manifestAssetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
+//
+//        AssetBundle assetBundle = AssetBundle.LoadFromFile("AssetBundles/Prefabs/Reusables/GO".ToUpper());
+//
+//        string[] dependencies = manifest.GetAllDependencies("Prefabs/Reusables/GO");
+//        foreach (var dependency in dependencies) {
+//            Debug.Log(dependency);
+//            AssetBundle.LoadFromFile("AssetBundles/" + dependency);
+//        }
 
-        GameObject go = Object.Instantiate(prefab);
-        go.name = "instantiate from asset bundle";
-
-        string s = "Test1";
-        object o = Enum.Parse(typeof(UIType), s);
-        Debug.Log(o);
+        AssetBundleRequest request;
+        ResourceRequest request1;
 
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
     }
