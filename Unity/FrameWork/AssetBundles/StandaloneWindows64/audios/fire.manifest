@@ -1,0 +1,16 @@
+ManifestFileVersion: 0
+CRC: 1755461840
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 9afd4aa8e63ced329b9aedeb58d7d826
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 3f7d0c5e0986ec71841622bcb2f9be1c
+HashAppended: 0
+ClassTypes:
+- Class: 83
+  Script: {instanceID: 0}
+Assets:
+- Assets/Framework/Resources/Audios/Fire.ogg
+Dependencies: []

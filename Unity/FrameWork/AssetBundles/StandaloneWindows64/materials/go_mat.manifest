@@ -1,0 +1,18 @@
+ManifestFileVersion: 0
+CRC: 3275349815
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 7ad5f0d4bcc3f324896106e9a523f159
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 51a16e16d5113854a16091e54ae5bb0d
+HashAppended: 0
+ClassTypes:
+- Class: 21
+  Script: {instanceID: 0}
+- Class: 48
+  Script: {instanceID: 0}
+Assets:
+- Assets/Framework/Resources/Materials/GO_Mat.mat
+Dependencies: []
