@@ -28,6 +28,7 @@ public class TestScene : Scene {
 //
         UIManager.Instance.OpenUI(UIType.Test1);
         UIManager.Instance.OpenUI(UIType.Test2);
+        Debug.Log(Language.Get("key1"));
         
 //        AssetBundle manifestAssetBundle = AssetBundle.LoadFromFile("AssetBundles/AssetBundles");
 //        AssetBundleManifest manifest = manifestAssetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");

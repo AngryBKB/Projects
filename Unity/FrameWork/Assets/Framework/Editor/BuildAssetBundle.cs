@@ -19,16 +19,59 @@ public class BuildAssetBundle
         foreach (var file in allFiles) {
             AssetImporter.GetAtPath(file).assetBundleName = new Regex(@"(?<=Resources/).+(?=\.)").Match(file).Value;
         }
+
+        BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
+        string assetBundlePath = AssetBundlePath + "/" + target;
         
-        if (!Directory.Exists(AssetBundlePath)) {
-            Directory.CreateDirectory(AssetBundlePath);
+        if (!Directory.Exists(assetBundlePath)) {
+            Directory.CreateDirectory(assetBundlePath);
         }
         
-        BuildPipeline.BuildAssetBundles(AssetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.StandaloneWindows);
+        BuildPipeline.BuildAssetBundles(assetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression, target);
         
         RemoveAllAssetBundleName();
+
+        RenameManifest(assetBundlePath, target.ToString(), AssetBundlePath);
+
+        string copyToDir = Application.streamingAssetsPath + "/" + AssetBundlePath;
+        if (Directory.Exists(copyToDir)) {
+            Directory.Delete(copyToDir, true);
+        }
+
+        CopyDir(assetBundlePath, copyToDir);
         
-        Application.OpenURL(AssetBundlePath);
+        Application.OpenURL(Application.streamingAssetsPath + "/" + AssetBundlePath);
+    }
+
+    private static void CopyDir(string from, string to) {
+        if (!Directory.Exists(from)) {
+            return;
+        }
+
+        if (!Directory.Exists(to)) {
+            Directory.CreateDirectory(to);
+        }
+        
+        DirectoryInfo directoryInfo = new DirectoryInfo(from);
+        FileInfo[] fileInfos = directoryInfo.GetFiles();
+        foreach (var fileInfo in fileInfos) {
+            fileInfo.CopyTo(Path.Combine(to, fileInfo.Name));
+        }
+
+        DirectoryInfo[] directoryInfos = directoryInfo.GetDirectories();
+        foreach (var info in directoryInfos) {
+            CopyDir(info.FullName, Path.Combine(to, info.Name));
+        }
+    }
+
+    private static void RenameManifest(string path, string oldName, string newName) {
+        FileInfo fileInfo = new FileInfo(Path.Combine(path, oldName));
+        if (fileInfo.Exists)
+            fileInfo.MoveTo(Path.Combine(path, newName));
+        
+        fileInfo = new FileInfo(Path.Combine(path, oldName + ".manifest"));
+        if (fileInfo.Exists)
+            fileInfo.MoveTo(Path.Combine(path, newName + ".manifest"));
     }
 
     private static void RemoveAllAssetBundleName() {

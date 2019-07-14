@@ -7,5 +7,7 @@
 [Oo]bj/
 [Ll]ogs/
 [Pp]ackages/
+[Bb]uild/
+[Bb]uilds/
 *.sln
 *.csproj

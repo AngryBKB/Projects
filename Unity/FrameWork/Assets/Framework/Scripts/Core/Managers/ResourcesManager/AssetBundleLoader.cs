@@ -1,21 +1,22 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
 public class AssetBundleLoader : AssetLoader {
-    public string assetBundlePath = "AssetBundles/";
+    private string assetBundlePath;
     private AssetBundleManifest manifest;
     private readonly Dictionary<string, AssetBundle> loadedAssetBundles = new Dictionary<string, AssetBundle>();
 
     public override void Init() {
-        string manifestPath = assetBundlePath + new DirectoryInfo(assetBundlePath).Name;
+        assetBundlePath = Application.streamingAssetsPath + "/AssetBundles/";
+        string manifestPath = assetBundlePath + "AssetBundles";
         AssetBundle assetBundle = AssetBundle.LoadFromFile(manifestPath);
         manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
     }
 
     public override Object LoadAsset(string path, Type type) {
+        path = path.ToLower();
         if (!loadedAssetBundles.TryGetValue(path, out AssetBundle assetBundle)) {
             assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
             loadedAssetBundles.Add(path, assetBundle);
@@ -27,6 +28,7 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     public override void LoadAssetAsync(string path, Type type, Callback<Object> onLoaded) {
+        path = path.ToLower();
         if (!loadedAssetBundles.TryGetValue(path, out AssetBundle assetBundle)) {
             assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
             loadedAssetBundles.Add(path, assetBundle);
