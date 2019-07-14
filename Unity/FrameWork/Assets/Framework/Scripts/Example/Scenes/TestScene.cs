@@ -12,7 +12,7 @@ public enum UIType {
 }
 
 public class TestScene : Scene {
-    //private readonly List<GO_Reusable> _gos = new List<GO_Reusable>();
+    private readonly List<GO_Reusable> _gos = new List<GO_Reusable>();
     public override void Enter() {
         Debug.Log("enter scene");
         EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
@@ -40,8 +40,6 @@ public class TestScene : Scene {
 //            AssetBundle.LoadFromFile("AssetBundles/" + dependency);
 //        }
 
-        AssetBundleRequest request;
-        ResourceRequest request1;
 
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
     }
@@ -72,24 +70,24 @@ public class TestScene : Scene {
             //EventManager.DispatchEvent(UIType.Test1, "s");
         }
 
-//        if (Input.GetKeyDown(KeyCode.J)) {
-//            GO_Reusable go = PoolManager.Instance.Spawn<GO_Reusable>("Prefabs/Reusables/GO");
-//            _gos.Add(go);
-//        }
-//
-//        if (Input.GetKeyDown(KeyCode.K)) {
-//            if (_gos.Count == 0) return;
-//            GO_Reusable go = _gos.First();
-//            _gos.RemoveAt(0);
-//            PoolManager.Instance.Unspawn(go);
-//        }
-//
-//        if (Input.GetKeyDown(KeyCode.I)) {
-//            if (_gos.Count == 0) return;
-//            PoolManager.Instance.UnspawnAll(_gos[0]);
-//            
-//            _gos.Clear();
-//        }
+        if (Input.GetKeyDown(KeyCode.J)) {
+            GO_Reusable go = PoolManager.Instance.Spawn<GO_Reusable>("Prefabs/Reusables/GO");
+            _gos.Add(go);
+        }
+
+        if (Input.GetKeyDown(KeyCode.K)) {
+            if (_gos.Count == 0) return;
+            GO_Reusable go = _gos.First();
+            _gos.RemoveAt(0);
+            PoolManager.Instance.Unspawn(go);
+        }
+
+        if (Input.GetKeyDown(KeyCode.I)) {
+            if (_gos.Count == 0) return;
+            PoolManager.Instance.UnspawnAll(_gos[0]);
+            
+            _gos.Clear();
+        }
     }
 
     public override void Leave() {

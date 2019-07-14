@@ -15,7 +15,8 @@ public class ResourcesManager : Manager<ResourcesManager> {
     }
 
     public override void Init(Callback callback, params object[] args) {
-        assetLoader = new UnityResourcesLoader();
+        assetLoader = new AssetBundleLoader();
+        assetLoader.Init();
         //onLoadAssetFailed = args[1] as Callback<string>;
         
         callback?.Invoke();
@@ -66,9 +67,8 @@ public class ResourcesManager : Manager<ResourcesManager> {
         isLoadingAsset = true;
         var assetInfo = waitingLoadAssets.Dequeue();
         if (!sharedAssets.TryGetValue(assetInfo.path, out Asset asset)) {
-            ResourceRequest request = (ResourceRequest)assetLoader.LoadAssetAsync(assetInfo.path, assetInfo.type);
-            request.completed += operation => {
-                Object obj = (Object)Convert.ChangeType(request.asset, assetInfo.type);
+            assetLoader.LoadAssetAsync(assetInfo.path, assetInfo.type, obj => {
+                obj = (Object)Convert.ChangeType(obj, assetInfo.type);
                 if (obj == null) {
                     onLoadAssetFailed(assetInfo.path);
                     return;
@@ -78,7 +78,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
                 sharedAssets.Add(assetInfo.path, asset);
 
                 EndLoadAsync(asset, assetInfo.onLoaded);
-            };
+            });
         }
         else {
             EndLoadAsync(asset, assetInfo.onLoaded);
