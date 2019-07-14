@@ -1,0 +1,31 @@
+ManifestFileVersion: 0
+CRC: 2751855742
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: fb97cbfda99ca56f07244ae6428a75a9
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: e5e34ae91da2e77f059cdf988e32a041
+HashAppended: 0
+ClassTypes:
+- Class: 1
+  Script: {instanceID: 0}
+- Class: 4
+  Script: {instanceID: 0}
+- Class: 21
+  Script: {instanceID: 0}
+- Class: 23
+  Script: {instanceID: 0}
+- Class: 33
+  Script: {instanceID: 0}
+- Class: 43
+  Script: {instanceID: 0}
+- Class: 114
+  Script: {fileID: 11500000, guid: 03fbb80a8e63fe349874e04583a05075, type: 3}
+- Class: 115
+  Script: {instanceID: 0}
+Assets:
+- Assets/Framework/Resources/Prefabs/Reusables/GO.prefab
+Dependencies:
+- E:/YG_DIY/Projects/Unity/FrameWork/AssetBundles/Android/materials/go_mat
