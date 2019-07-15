@@ -9,5 +9,6 @@
 [Pp]ackages/
 [Bb]uild/
 [Bb]uilds/
+[Aa]ssetBundles/
 *.sln
 *.csproj
