@@ -85,7 +85,7 @@ public class BuildAssetBundle
         record.directorys.RemoveAll(str => !(str.Contains("Resources") && Directory.Exists(str)));
 
         foreach (var file in record.files) {
-            if (!file.ToLower().EndsWith(".meta") && !file.ToLower().EndsWith(".cs")) {
+            if (!file.EndsWith(".meta") && !file.EndsWith(".cs")) {
                 allFiles.Add(file);
             }
         }
@@ -93,7 +93,7 @@ public class BuildAssetBundle
         foreach (var directory in record.directorys) {
             string[] files = Directory.GetFiles(directory, "*", SearchOption.AllDirectories);
             foreach (var file in files) {
-                if (!file.ToLower().EndsWith(".meta") && !file.ToLower().EndsWith(".cs")) {
+                if (!file.EndsWith(".meta") && !file.EndsWith(".cs")) {
                     allFiles.Add(file.Replace('\\', '/'));
                 }
             }
@@ -174,7 +174,7 @@ public class BuildAssetBundle
                 continue;
             }
             
-            if (path.ToLower().EndsWith(".cs")) {
+            if (path.EndsWith(".cs")) {
                 continue;
             }
 
