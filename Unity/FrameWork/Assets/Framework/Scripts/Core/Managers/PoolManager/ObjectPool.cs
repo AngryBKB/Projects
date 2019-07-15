@@ -8,16 +8,18 @@ public class ObjectPool {
     private readonly Transform parent;
     private readonly string name;
 
-    private int poolHashCode = -1;
-    public int PoolHashCode {
+    private int poolCode = -1;
+    public int PoolCode {
         get {
-            if (poolHashCode == -1) {
-                poolHashCode = GetHashCode();
+            if (poolCode == -1) {
+                poolCode = GetHashCode();
             }
 
-            return poolHashCode;
+            return poolCode;
         }
     }
+    
+    public int Count { get { return reusables.Count; } }
     
     private readonly List<ReusableObject> reusables = new List<ReusableObject>();
 
@@ -26,7 +28,7 @@ public class ObjectPool {
             throw new ArgumentNullException();
         }
 
-        if (prefab.GetComponent<IReusable>() == null) {
+        if (prefab.GetComponent<ReusableObject>() == null) {
             throw new Exception(prefab.name + " is not a reusable object!");
         }
         
@@ -35,14 +37,14 @@ public class ObjectPool {
         this.name = name;
     }
 
-    public ReusableObject Spawn() {
+    public ReusableObject Get() {
         //TODO optimize
         ReusableObject reusable = reusables.Find(usable => !usable.activeSelf);
 
         if (reusable == null) {
             reusable = Object.Instantiate(prefab, parent).GetComponent<ReusableObject>();
             reusable.name = name;
-            reusable.pool = PoolHashCode;
+            reusable.pool = PoolCode;
             reusables.Add(reusable);
         }
 
@@ -52,15 +54,16 @@ public class ObjectPool {
         return reusable;
     }
 
-    public void Unspawn(ReusableObject reusable) {
-        if (reusable.name != name || reusable.pool != PoolHashCode) {
-            throw new Exception(reusable.name + $" not belonging to this pool({name})");
+    public void Release(ReusableObject reusable) {
+        if (reusable.name != name || reusable.pool != PoolCode) {
+            Debug.LogError(reusable.name + $" not belonging to this object pool({name})");
+            return;
         }
         
         ResetReusable(reusable);
     }
 
-    public void UnspawnAll() {
+    public void ReleaseAll() {
         reusables.ForEach(ResetReusable);
     }
 

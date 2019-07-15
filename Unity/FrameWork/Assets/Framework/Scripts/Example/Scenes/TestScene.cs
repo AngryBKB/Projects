@@ -11,6 +11,10 @@ public enum UIType {
     QuitApp
 }
 
+public class TestClass {
+    
+}
+
 public class TestScene : Scene {
     private readonly List<GO_Reusable> _gos = new List<GO_Reusable>();
     public override void Enter() {
@@ -41,7 +45,12 @@ public class TestScene : Scene {
 //            AssetBundle.LoadFromFile("AssetBundles/" + dependency);
 //        }
 
+        TestClass testClass = new TestClass();
+        Debug.Log(testClass.GetType());
 
+        object o = testClass;
+        Debug.Log(o.GetType());
+        
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
     }
 
@@ -72,7 +81,7 @@ public class TestScene : Scene {
         }
 
         if (Input.GetKeyDown(KeyCode.J)) {
-            GO_Reusable go = PoolManager.Instance.Spawn<GO_Reusable>("Prefabs/Reusables/GO");
+            GO_Reusable go = PoolManager.Instance.Get<GO_Reusable>("Prefabs/Reusables/GO");
             _gos.Add(go);
         }
 
@@ -80,12 +89,12 @@ public class TestScene : Scene {
             if (_gos.Count == 0) return;
             GO_Reusable go = _gos.First();
             _gos.RemoveAt(0);
-            PoolManager.Instance.Unspawn(go);
+            PoolManager.Instance.Release(go);
         }
 
         if (Input.GetKeyDown(KeyCode.I)) {
             if (_gos.Count == 0) return;
-            PoolManager.Instance.UnspawnAll(_gos[0]);
+            PoolManager.Instance.ReleaseAll(_gos[0]);
             
             _gos.Clear();
         }

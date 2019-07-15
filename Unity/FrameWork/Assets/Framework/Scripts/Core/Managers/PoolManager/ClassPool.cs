@@ -1,36 +1,65 @@
-using System.Collections.Generic;
+using System;
 using UnityEngine;
+using System.Collections.Generic;
 
-public class ClassPool<T> where T : ReusableClass, new() {
-    private readonly Stack<T> m_Stack = new Stack<T>();
+public class ClassPool {
+    private readonly Type type;
+    private readonly List<ReusableClass> reusables = new List<ReusableClass>();
 
-    public int countAll { get; private set; }
-    public int countActive { get { return countAll - countInactive; } }
-    public int countInactive { get { return m_Stack.Count; } }
+    private int poolCode = -1;
+    public int PoolCode {
+        get {
+            if (poolCode == -1) {
+                poolCode = GetHashCode();
+            }
+
+            return poolCode;
+        }
+    }
     
+    public int Count { get { return reusables.Count; } }
 
-    public T Get()
-    {
-        T element;
-        if (m_Stack.Count == 0)
-        {
-            element = new T();
-            countAll++;
-        }
-        else
-        {
-            element = m_Stack.Pop();
-        }
-        
-        element.OnSpawn();
-        return element;
+    public ClassPool(Type type) {
+        this.type = type;
     }
 
-    public void Release(T element)
-    {
-        if (m_Stack.Count > 0 && ReferenceEquals(m_Stack.Peek(), element))
-            Debug.LogError("Internal error. Trying to destroy object that is already released to pool.");
-        element.OnUnspawn();
-        m_Stack.Push(element);
+    public ReusableClass Get() {
+        ReusableClass reusable = reusables.Find(usable => !usable.activeSelf);
+        if (reusable == null) {
+            reusable = Activator.CreateInstance(type) as ReusableClass;
+            if (reusable == null) {
+                Debug.LogError("[Class Pool] Create reusable class failed! type: " + type);
+                return null;
+            }
+            
+            reusable.pool = PoolCode;
+            reusables.Add(reusable);
+        }
+
+        reusable.activeSelf = true;
+        reusable.OnSpawn();
+        return reusable;
+    }
+
+    public void Release(ReusableClass reusable) {
+        if (reusable.pool != PoolCode) {
+            Debug.LogError(reusable.pool + $" not belonging to this class pool({PoolCode})");
+            return;
+        }
+
+        ResetReusable(reusable);
+    }
+
+    public void ReleaseAll() {
+        reusables.ForEach(ResetReusable);
+    }
+
+    private void ResetReusable(ReusableClass reusable) {
+        if (!reusable.activeSelf) {
+            return;
+        }
+        
+        reusable.OnUnspawn();
+        reusable.activeSelf = false;
     }
 }

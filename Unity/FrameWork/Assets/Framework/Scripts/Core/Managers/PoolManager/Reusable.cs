@@ -1,6 +1,8 @@
 using UnityEngine;
 
 public interface IReusable {
+    bool activeSelf { get; set; }
+    
     int pool { get; set; }
     
     void OnSpawn();
@@ -25,11 +27,13 @@ public abstract class ReusableObject : MonoBehaviour, IReusable {
     }
 
     public void UnspawnSelf() {
-        PoolManager.Instance.Unspawn(this);
+        PoolManager.Instance.Release(this);
     }
 }
 
 public abstract class ReusableClass : IReusable {
+    public bool activeSelf { get; set; }
+    
     public int pool { get; set; }
     
     public virtual void OnSpawn() {
