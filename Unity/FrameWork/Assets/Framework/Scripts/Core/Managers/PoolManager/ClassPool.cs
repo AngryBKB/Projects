@@ -5,9 +5,11 @@ using System.Collections.Generic;
 public class ClassPool {
     private readonly string name;
     private readonly Type type;
-    private readonly List<ReusableClass> reusables = new List<ReusableClass>();
 
-    public int Count { get { return reusables.Count; } }
+    public int Count { get { return allReusables.Count; } }
+    
+    private readonly List<ReusableClass> allReusables = new List<ReusableClass>();
+    private readonly Stack<ReusableClass> inactiveReusables = new Stack<ReusableClass>();
 
     public ClassPool(string name, Type type) {
         this.name = name;
@@ -15,8 +17,11 @@ public class ClassPool {
     }
 
     public ReusableClass Get() {
-        ReusableClass reusable = reusables.Find(usable => !usable.activeSelf);
-        if (reusable == null) {
+        ReusableClass reusable;
+        if (inactiveReusables.Count > 0) {
+            reusable = inactiveReusables.Pop();
+        }
+        else {
             reusable = Activator.CreateInstance(type) as ReusableClass;
             if (reusable == null) {
                 Debug.LogError("[Class Pool]Create reusable class failed! type: " + type);
@@ -24,11 +29,10 @@ public class ClassPool {
             }
             
             reusable.poolName = name;
-            reusables.Add(reusable);
+            allReusables.Add(reusable);
         }
 
-        reusable.activeSelf = true;
-        reusable.OnSpawn();
+        reusable.Spawn();
         return reusable;
     }
 
@@ -36,16 +40,29 @@ public class ClassPool {
         if (reusable.poolName != name) {
             throw new Exception("[Class Pool]" + reusable.poolName + $" not belonging to this class pool({name})");
         }
+        
+        if (!reusable.isActive) {
+            Debug.LogWarning("[Object Pool]" + reusable + " already inactive!");
+            return;
+        }
 
         ResetReusable(reusable);
     }
 
     public void ReleaseAll() {
-        reusables.ForEach(ResetReusable);
+        inactiveReusables.Clear();
+        allReusables.ForEach(reusable => {
+            if (reusable.isActive) {
+                ResetReusable(reusable);
+            }
+            else {
+                inactiveReusables.Push(reusable);
+            }
+        });
     }
 
     private void ResetReusable(ReusableClass reusable) {
-        reusable.OnUnspawn();
-        reusable.activeSelf = false;
+        reusable.Unspawn();
+        inactiveReusables.Push(reusable);
     }
 }

@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using Object = UnityEngine.Object;
+using Random = UnityEngine.Random;
 
 public enum UIType {
     Test1,
@@ -45,13 +46,12 @@ public class TestScene : Scene {
 //            AssetBundle.LoadFromFile("AssetBundles/" + dependency);
 //        }
 
-        TestClass testClass = new TestClass();
-        Debug.Log(testClass.GetType());
-
-        object o = testClass;
-        Debug.Log(o.GetType());
-        
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
+
+        string s = @"Assets/Framework/Resources/ConfigBytes/test.test/Config.test.bytes";
+        Regex regex = new Regex(@"(?<=Resources/).*(?=\.)");
+        var res = regex.Match(s).Value;
+        Debug.Log(res);
     }
 
     private void OnEscape(object[] args) {
@@ -83,8 +83,9 @@ public class TestScene : Scene {
 
         if (Input.GetKeyDown(KeyCode.K)) {
             if (_gos.Count == 0) return;
-            GO_Reusable go = _gos.First();
-            _gos.RemoveAt(0);
+            int i = Random.Range(0, _gos.Count);
+            GO_Reusable go = _gos[i];
+            _gos.RemoveAt(i);
             PoolManager.Instance.Release(go);
         }
 

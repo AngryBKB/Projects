@@ -7,11 +7,11 @@ public class ObjectPool {
     private readonly GameObject prefab;
     private readonly Transform parent;
     private readonly string name;
-    private int index;
     
-    public int Count { get { return reusables.Count; } }
+    public int Count { get { return allReusables.Count; } }
     
-    private readonly List<ReusableObject> reusables = new List<ReusableObject>();
+    private readonly List<ReusableObject> allReusables = new List<ReusableObject>();
+    private readonly Stack<ReusableObject> inactiveReusables = new Stack<ReusableObject>();
 
     public ObjectPool(GameObject prefab, string name, Transform parent) {
         if (prefab == null || string.IsNullOrEmpty(name) || parent == null) {
@@ -28,28 +28,18 @@ public class ObjectPool {
     }
 
     public ReusableObject Get() {
-        //TODO optimize
-//        ReusableObject reusable = reusables.Find(usable => !usable.activeSelf);
-//        if (reusable == null) {
-//            reusable = Object.Instantiate(prefab, parent).GetComponent<ReusableObject>();
-//            reusable.poolName = name;
-//            reusables.Add(reusable);
-//        }
-
         ReusableObject reusable;
-        if (index > 0) {
-            reusable = reusables[0];
+        if (inactiveReusables.Count > 0) {
+            reusable = inactiveReusables.Pop();
         }
         else {
             reusable = Object.Instantiate(prefab, parent).GetComponent<ReusableObject>();
             reusable.poolName = name;
-            reusables.Add(reusable);
+            allReusables.Add(reusable);
         }
-
-        reusable.transform.SetParent(null);
+        
         reusable.name = prefab.name;
-        reusable.activeSelf = true;
-        reusable.OnSpawn();
+        reusable.Spawn();
         return reusable;
     }
 
@@ -57,18 +47,31 @@ public class ObjectPool {
         if (reusable.poolName != name) {
             throw new Exception("[Object Pool]" + reusable.name + $" not belonging to this object pool({name})");
         }
+
+        if (!reusable.isActive) {
+            Debug.LogWarning("[Object Pool]" + reusable.name + " already inactive!");
+            return;
+        }
         
         ResetReusable(reusable);
     }
 
     public void ReleaseAll() {
-        reusables.ForEach(ResetReusable);
+        inactiveReusables.Clear();
+        allReusables.ForEach(reusable => {
+            if (reusable.isActive) {
+                ResetReusable(reusable);
+            }
+            else {
+                inactiveReusables.Push(reusable);
+            }
+        });
     }
 
     private void ResetReusable(ReusableObject reusable) {
-        reusable.OnUnspawn();
+        reusable.Unspawn();
         reusable.transform.SetParent(parent);
         reusable.name = name;
-        reusable.activeSelf = false;
+        inactiveReusables.Push(reusable);
     }
 }

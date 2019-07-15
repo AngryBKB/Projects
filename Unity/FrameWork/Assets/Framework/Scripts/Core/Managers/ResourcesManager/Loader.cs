@@ -14,8 +14,10 @@ public interface ILoader {
 }
 
 public abstract class AssetLoader : ILoader {
-    public abstract void Init();
-    
+    public virtual void Init() {
+        
+    }
+
     public abstract Object LoadAsset(string path, Type type);
     
     public abstract void LoadAssetAsync(string path, Type type, Callback<Object> onLoaded);

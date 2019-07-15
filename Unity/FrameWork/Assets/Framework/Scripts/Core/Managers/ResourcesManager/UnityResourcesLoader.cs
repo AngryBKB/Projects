@@ -3,10 +3,6 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 public class UnityResourcesLoader : AssetLoader {
-    public override void Init() {
-        
-    }
-
     public override Object LoadAsset(string path, Type type) {
         return Resources.Load(path, type);
     }
