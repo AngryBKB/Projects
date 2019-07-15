@@ -34,7 +34,7 @@ public class LanguageManager : Manager<LanguageManager> {
                 }
             }
             else {
-                Debug.LogWarning("error line in language! lien: " + lan);
+                Debug.LogWarning("error line in language! line: " + lan);
             }
         }
     }

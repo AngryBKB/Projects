@@ -7,7 +7,8 @@ public class ObjectPool {
     private readonly GameObject prefab;
     private readonly Transform parent;
     private readonly string name;
-
+    private int index;
+    
     public int Count { get { return reusables.Count; } }
     
     private readonly List<ReusableObject> reusables = new List<ReusableObject>();
@@ -28,9 +29,18 @@ public class ObjectPool {
 
     public ReusableObject Get() {
         //TODO optimize
-        ReusableObject reusable = reusables.Find(usable => !usable.activeSelf);
+//        ReusableObject reusable = reusables.Find(usable => !usable.activeSelf);
+//        if (reusable == null) {
+//            reusable = Object.Instantiate(prefab, parent).GetComponent<ReusableObject>();
+//            reusable.poolName = name;
+//            reusables.Add(reusable);
+//        }
 
-        if (reusable == null) {
+        ReusableObject reusable;
+        if (index > 0) {
+            reusable = reusables[0];
+        }
+        else {
             reusable = Object.Instantiate(prefab, parent).GetComponent<ReusableObject>();
             reusable.poolName = name;
             reusables.Add(reusable);

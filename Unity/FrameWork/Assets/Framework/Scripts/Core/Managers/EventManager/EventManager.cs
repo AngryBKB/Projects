@@ -20,7 +20,7 @@ public class EventManager : Manager<EventManager> {
         }
         
         if (!eventWrap.AddEvent(onEvent)) {
-            Debug.LogWarning("Already Registered Event: " + key);
+            Debug.LogWarning("Already registered same event: " + key);
             return false;
         }
 
