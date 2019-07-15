@@ -27,9 +27,12 @@ public class BuildAssetBundle
             Directory.CreateDirectory(assetBundlePath);
         }
         
-        BuildPipeline.BuildAssetBundles(assetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression, target);
-        
+        AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(assetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression, target);
+
         RemoveAllAssetBundleName();
+        if (manifest == null) {
+            return;
+        }
 
         string copyToDir = Application.streamingAssetsPath + "/" + AssetBundlePath;
         if (Directory.Exists(copyToDir)) {
