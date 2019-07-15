@@ -70,7 +70,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
             assetLoader.LoadAssetAsync(assetInfo.path, assetInfo.type, obj => {
                 obj = (Object)Convert.ChangeType(obj, assetInfo.type);
                 if (obj == null) {
-                    onLoadAssetFailed(assetInfo.path);
+                    onLoadAssetFailed?.Invoke(assetInfo.path);
                     return;
                 }
 

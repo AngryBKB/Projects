@@ -31,14 +31,15 @@ public class BuildAssetBundle
         
         RemoveAllAssetBundleName();
 
-        RenameManifest(assetBundlePath, target.ToString(), AssetBundlePath);
-
         string copyToDir = Application.streamingAssetsPath + "/" + AssetBundlePath;
         if (Directory.Exists(copyToDir)) {
             Directory.Delete(copyToDir, true);
         }
 
         CopyDir(assetBundlePath, copyToDir);
+        
+        File.Move(copyToDir + "/" + target, copyToDir + "/AssetBundles");
+        File.Copy(assetBundlePath + "/" + target + ".manifest", copyToDir + "/AssetBundles.manifest", true);
         
         Application.OpenURL(Application.streamingAssetsPath + "/" + AssetBundlePath);
     }
@@ -55,23 +56,15 @@ public class BuildAssetBundle
         DirectoryInfo directoryInfo = new DirectoryInfo(from);
         FileInfo[] fileInfos = directoryInfo.GetFiles();
         foreach (var fileInfo in fileInfos) {
-            fileInfo.CopyTo(Path.Combine(to, fileInfo.Name));
+            if (fileInfo.Extension != ".manifest") {
+                fileInfo.CopyTo(Path.Combine(to, fileInfo.Name));
+            }
         }
 
         DirectoryInfo[] directoryInfos = directoryInfo.GetDirectories();
         foreach (var info in directoryInfos) {
             CopyDir(info.FullName, Path.Combine(to, info.Name));
         }
-    }
-
-    private static void RenameManifest(string path, string oldName, string newName) {
-        FileInfo fileInfo = new FileInfo(Path.Combine(path, oldName));
-        if (fileInfo.Exists)
-            fileInfo.MoveTo(Path.Combine(path, newName));
-        
-        fileInfo = new FileInfo(Path.Combine(path, oldName + ".manifest"));
-        if (fileInfo.Exists)
-            fileInfo.MoveTo(Path.Combine(path, newName + ".manifest"));
     }
 
     private static void RemoveAllAssetBundleName() {

@@ -132,7 +132,7 @@ public class UIManager : Manager<UIManager> {
 		}
 	}
 
-	private static void InstantiatePanel(string path, Transform parent, Action<IPanel> callback) {
+	private static void InstantiatePanel(string path, Transform parent, Callback<IPanel> onInstantiated) {
 		ResourcesManager.Load<GameObject>(path, obj => {
 			GameObject gameObject = Object.Instantiate((GameObject) obj, parent);
 			gameObject.name = obj.name;
@@ -140,7 +140,7 @@ public class UIManager : Manager<UIManager> {
 			var panel = gameObject.GetComponent<IPanel>();
 			panel.Init();
 
-			callback?.Invoke(panel);
+			onInstantiated?.Invoke(panel);
 		});
 	}
 

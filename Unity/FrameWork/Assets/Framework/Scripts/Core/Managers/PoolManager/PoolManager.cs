@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 
 public class PoolManager : Manager<PoolManager> {
     private GameObject gameObject;
-    private readonly Dictionary<string, Pool> pools = new Dictionary<string, Pool>();
+    private readonly Dictionary<string, ObjectPool> pools = new Dictionary<string, ObjectPool>();
 
     private PoolManager() {
         
@@ -34,7 +34,7 @@ public class PoolManager : Manager<PoolManager> {
         callback?.Invoke();
     }
 
-    public T Spawn<T>(string name) where T : class, IReusable {
+    public T Spawn<T>(string name) where T : ReusableObject {
         if (!pools.TryGetValue(name, out var pool)) {
             pool = CreatePool(name);
             pools.Add(name, pool);
@@ -52,7 +52,7 @@ public class PoolManager : Manager<PoolManager> {
         return pool.Spawn().gameObject;
     }
 
-    private Pool CreatePool(string name) {
+    private ObjectPool CreatePool(string name) {
         GameObject prefab = ResourcesManager.Load<GameObject>(name);
         Transform parent = gameObject.transform.Find(name + "s");
         if (parent == null) {
@@ -60,7 +60,7 @@ public class PoolManager : Manager<PoolManager> {
             parent.SetParent(gameObject.transform);
         }
         
-        return new Pool(prefab, name, parent);
+        return new ObjectPool(prefab, name, parent);
     }
 
     public void Unspawn(GameObject go) {
@@ -68,10 +68,10 @@ public class PoolManager : Manager<PoolManager> {
             throw new ArgumentNullException();
         }
         
-        Unspawn(go.GetComponent<IReusable>());
+        Unspawn(go.GetComponent<ReusableObject>());
     }
 
-    public void Unspawn(IReusable reusable) {
+    public void Unspawn(ReusableObject reusable) {
         if (reusable == null) {
             throw new ArgumentNullException();
         }
@@ -89,10 +89,10 @@ public class PoolManager : Manager<PoolManager> {
             throw new ArgumentNullException();
         }
         
-        UnspawnAll(go.GetComponent<IReusable>());
+        UnspawnAll(go.GetComponent<ReusableObject>());
     }
 
-    public void UnspawnAll(IReusable reusable) {
+    public void UnspawnAll(ReusableObject reusable) {
         if (reusable == null) {
             throw new ArgumentNullException();
         }
