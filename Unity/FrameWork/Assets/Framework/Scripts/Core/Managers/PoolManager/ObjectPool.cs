@@ -8,17 +8,6 @@ public class ObjectPool {
     private readonly Transform parent;
     private readonly string name;
 
-    private int poolCode = -1;
-    public int PoolCode {
-        get {
-            if (poolCode == -1) {
-                poolCode = GetHashCode();
-            }
-
-            return poolCode;
-        }
-    }
-    
     public int Count { get { return reusables.Count; } }
     
     private readonly List<ReusableObject> reusables = new List<ReusableObject>();
@@ -43,8 +32,7 @@ public class ObjectPool {
 
         if (reusable == null) {
             reusable = Object.Instantiate(prefab, parent).GetComponent<ReusableObject>();
-            reusable.name = name;
-            reusable.pool = PoolCode;
+            reusable.poolName = name;
             reusables.Add(reusable);
         }
 
@@ -56,9 +44,8 @@ public class ObjectPool {
     }
 
     public void Release(ReusableObject reusable) {
-        if (reusable.pool != PoolCode) {
-            Debug.LogError("[Object Pool]" + reusable.name + $" not belonging to this object pool({name})");
-            return;
+        if (reusable.poolName != name) {
+            throw new Exception("[Object Pool]" + reusable.name + $" not belonging to this object pool({name})");
         }
         
         ResetReusable(reusable);

@@ -76,10 +76,6 @@ public class TestScene : Scene {
             UIManager.Instance.ShowUI(UIType.Test2);
         }
 
-        if (Input.anyKeyDown) {
-            //EventManager.DispatchEvent(UIType.Test1, "s");
-        }
-
         if (Input.GetKeyDown(KeyCode.J)) {
             GO_Reusable go = PoolManager.Instance.Get<GO_Reusable>("Prefabs/Reusables/GO");
             _gos.Add(go);
@@ -94,9 +90,12 @@ public class TestScene : Scene {
 
         if (Input.GetKeyDown(KeyCode.I)) {
             if (_gos.Count == 0) return;
-            PoolManager.Instance.ReleaseAll(_gos[0]);
-            
+            PoolManager.Instance.ReleaseAll("Prefabs/Reusables/GO");
             _gos.Clear();
+        }
+
+        if (Input.GetKeyDown(KeyCode.O)) {
+            PoolManager.Instance.ReleaseAllObject();
         }
     }
 

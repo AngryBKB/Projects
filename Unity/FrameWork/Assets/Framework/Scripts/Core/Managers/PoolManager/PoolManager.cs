@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 public class PoolManager : Manager<PoolManager> {
     private GameObject gameObject;
     private readonly Dictionary<string, ObjectPool> objectPools = new Dictionary<string, ObjectPool>();
-    private readonly Dictionary<Type, ClassPool> classPools = new Dictionary<Type, ClassPool>();
+    private readonly Dictionary<string, ClassPool> classPools = new Dictionary<string, ClassPool>();
 
     private PoolManager() {
         
@@ -35,26 +35,14 @@ public class PoolManager : Manager<PoolManager> {
         gameObject = temp;
         callback?.Invoke();
     }
+    
 
+    #region Reusable Object
+    
     public T Get<T>(string name) where T : ReusableObject {
-        if (!objectPools.TryGetValue(name, out var objectPool)) {
-            objectPool = CreateObjectPool(name);
-            objectPools.Add(name, objectPool);
-        }
-
-        return (T) objectPool.Get();
+        return Get(name).GetComponent<T>();
     }
-
-    public T Get<T>() where T : ReusableClass {
-        Type type = typeof(T);
-        if (!classPools.TryGetValue(type, out var classPool)) {
-            classPool = new ClassPool(type);
-            classPools.Add(type, classPool);
-        }
-
-        return (T) classPool.Get();
-    }
-
+    
     public GameObject Get(string name) {
         if (!objectPools.TryGetValue(name, out var objectPool)) {
             objectPool = CreateObjectPool(name);
@@ -62,6 +50,27 @@ public class PoolManager : Manager<PoolManager> {
         }
         
         return objectPool.Get().gameObject;
+    }
+
+    public void Release(ReusableObject reusable) {
+        if (reusable == null) {
+            throw new ArgumentNullException();
+        }
+        
+        string name = reusable.poolName;
+        if (!objectPools.ContainsKey(name)) {
+            throw new Exception("[Pool Manager]" + name + " not belonging to any object pool!");
+        }
+        
+        objectPools[name].Release(reusable);
+    }
+
+    public void ReleaseAll(string name) {
+        if (!objectPools.ContainsKey(name)) {
+            throw new Exception($"[Pool Manager]not exist object pool for {name}");
+        }
+        
+        objectPools[name].ReleaseAll();
     }
 
     private ObjectPool CreateObjectPool(string name) {
@@ -74,86 +83,56 @@ public class PoolManager : Manager<PoolManager> {
         
         return new ObjectPool(prefab, name, parent);
     }
-
-    public void Release(GameObject go) {
-        if (go == null) {
-            throw new ArgumentNullException();
+    
+    public void ReleaseAllObject() {
+        foreach (var objectPool in objectPools.Values) {
+            objectPool.ReleaseAll();
         }
-        
-        Release(go.GetComponent<ReusableObject>());
-    }
-
-    public void Release(ReusableObject reusable) {
-        if (reusable == null) {
-            throw new ArgumentNullException();
-        }
-        
-        string name = reusable.name;
-        if (!objectPools.ContainsKey(name)) {
-            throw new Exception("[Pool Manager]" + name + " not belonging to any object pool!");
-        }
-        
-        objectPools[name].Release(reusable);
-    }
-
-    public void ReleaseAll(GameObject go) {
-        if (go == null) {
-            throw new ArgumentNullException();
-        }
-        
-        ReleaseAll(go.GetComponent<ReusableObject>());
-    }
-
-    public void ReleaseAll(ReusableObject reusable) {
-        if (reusable == null) {
-            throw new ArgumentNullException();
-        }
-
-        string name = reusable.name;
-        if (!objectPools.ContainsKey(name)) {
-            throw new Exception("[Pool Manager]" + name + " not belonging to any object pool!");
-        }
-        
-        objectPools[name].ReleaseAll();
     }
     
+    #endregion
+    
+
+    #region Reusable Class
+    
+    public T Get<T>() where T : ReusableClass {
+        string name = typeof(T).FullName;
+        if (string.IsNullOrEmpty(name)) {
+            return null;
+        }
+        
+        if (!classPools.TryGetValue(name, out var classPool)) {
+            classPool = new ClassPool(name, typeof(T));
+            classPools.Add(name, classPool);
+        }
+
+        return (T) classPool.Get();
+    }
+
     public void Release(ReusableClass reusable) {
         if (reusable == null) {
             throw new ArgumentNullException();
         }
 
-        Type type = reusable.GetType();
-        if (!classPools.ContainsKey(type)) {
-            throw new Exception("[Pool Manager]" + type + " not belonging to any class pool!");
+        string name = reusable.poolName;
+        if (!classPools.ContainsKey(name)) {
+            throw new Exception("[Pool Manager]" + name + " not belonging to any class pool!");
         }
 
-        classPools[type].Release(reusable);
-    }
-
-    public void ReleaseAll(ReusableClass reusable) {
-        if (reusable == null) {
-            throw new ArgumentNullException();
-        }
-
-        ReleaseAllClass(reusable.GetType());
+        classPools[name].Release(reusable);
     }
 
     public void ReleaseAll<T>() where T : ReusableClass {
-        ReleaseAllClass(typeof(T));
-    }
-
-    private void ReleaseAllClass(Type type) {
-        if (!classPools.ContainsKey(type)) {
-            throw new Exception("[Pool Manager]" + type + " not belonging to any class pool!");
+        string name = typeof(T).FullName;
+        if (string.IsNullOrEmpty(name)) {
+            return;
         }
-
-        classPools[type].ReleaseAll();
-    }
-
-    public void ReleaseAllObject() {
-        foreach (var objectPool in objectPools.Values) {
-            objectPool.ReleaseAll();
+        
+        if (!classPools.ContainsKey(name)) {
+            throw new Exception($"[Pool Manager]not exist class pool for {name}");
         }
+        
+        classPools[name].ReleaseAll();
     }
 
     public void ReleaseAllClass() {
@@ -161,6 +140,9 @@ public class PoolManager : Manager<PoolManager> {
             classPool.ReleaseAll();
         }
     }
+    
+    #endregion
+    
 
     public override void Dispose() {
         objectPools.Clear();

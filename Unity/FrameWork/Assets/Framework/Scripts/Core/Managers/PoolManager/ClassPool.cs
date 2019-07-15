@@ -3,23 +3,14 @@ using UnityEngine;
 using System.Collections.Generic;
 
 public class ClassPool {
+    private readonly string name;
     private readonly Type type;
     private readonly List<ReusableClass> reusables = new List<ReusableClass>();
 
-    private int poolCode = -1;
-    public int PoolCode {
-        get {
-            if (poolCode == -1) {
-                poolCode = GetHashCode();
-            }
-
-            return poolCode;
-        }
-    }
-    
     public int Count { get { return reusables.Count; } }
 
-    public ClassPool(Type type) {
+    public ClassPool(string name, Type type) {
+        this.name = name;
         this.type = type;
     }
 
@@ -32,7 +23,7 @@ public class ClassPool {
                 return null;
             }
             
-            reusable.pool = PoolCode;
+            reusable.poolName = name;
             reusables.Add(reusable);
         }
 
@@ -42,9 +33,8 @@ public class ClassPool {
     }
 
     public void Release(ReusableClass reusable) {
-        if (reusable.pool != PoolCode) {
-            Debug.LogError("[Class Pool]" + reusable.pool + $" not belonging to this class pool({PoolCode})");
-            return;
+        if (reusable.poolName != name) {
+            throw new Exception("[Class Pool]" + reusable.poolName + $" not belonging to this class pool({name})");
         }
 
         ResetReusable(reusable);
