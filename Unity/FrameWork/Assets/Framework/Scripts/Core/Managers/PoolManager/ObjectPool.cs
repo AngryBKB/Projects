@@ -29,7 +29,7 @@ public class ObjectPool {
         }
 
         if (prefab.GetComponent<ReusableObject>() == null) {
-            throw new Exception(prefab.name + " is not a reusable object!");
+            throw new Exception("[Object Pool]" + prefab.name + " is not a reusable object!");
         }
         
         this.prefab = prefab;
@@ -49,14 +49,15 @@ public class ObjectPool {
         }
 
         reusable.transform.SetParent(null);
+        reusable.name = prefab.name;
         reusable.activeSelf = true;
         reusable.OnSpawn();
         return reusable;
     }
 
     public void Release(ReusableObject reusable) {
-        if (reusable.name != name || reusable.pool != PoolCode) {
-            Debug.LogError(reusable.name + $" not belonging to this object pool({name})");
+        if (reusable.pool != PoolCode) {
+            Debug.LogError("[Object Pool]" + reusable.name + $" not belonging to this object pool({name})");
             return;
         }
         
@@ -68,12 +69,9 @@ public class ObjectPool {
     }
 
     private void ResetReusable(ReusableObject reusable) {
-        if (!reusable.activeSelf) {
-            return;
-        }
-        
         reusable.OnUnspawn();
         reusable.transform.SetParent(parent);
+        reusable.name = name;
         reusable.activeSelf = false;
     }
 }

@@ -37,12 +37,12 @@ public class PoolManager : Manager<PoolManager> {
     }
 
     public T Get<T>(string name) where T : ReusableObject {
-        if (!objectPools.TryGetValue(name, out var pool)) {
-            pool = CreateObjectPool(name);
-            objectPools.Add(name, pool);
+        if (!objectPools.TryGetValue(name, out var objectPool)) {
+            objectPool = CreateObjectPool(name);
+            objectPools.Add(name, objectPool);
         }
 
-        return pool.Get() as T;
+        return (T) objectPool.Get();
     }
 
     public T Get<T>() where T : ReusableClass {
@@ -52,17 +52,7 @@ public class PoolManager : Manager<PoolManager> {
             classPools.Add(type, classPool);
         }
 
-        return classPool.Get() as T;
-    }
-
-    public void Release(ReusableClass reusable) {
-        if (reusable == null) {
-            throw new ArgumentNullException();
-        }
-        
-        if (classPools.TryGetValue(reusable.GetType(), out var classPool)) {
-            classPool.Release(reusable);
-        }
+        return (T) classPool.Get();
     }
 
     public GameObject Get(string name) {
@@ -100,7 +90,7 @@ public class PoolManager : Manager<PoolManager> {
         
         string name = reusable.name;
         if (!objectPools.ContainsKey(name)) {
-            throw new Exception(name + " not belonging to any pool!");
+            throw new Exception("[Pool Manager]" + name + " not belonging to any object pool!");
         }
         
         objectPools[name].Release(reusable);
@@ -121,10 +111,23 @@ public class PoolManager : Manager<PoolManager> {
 
         string name = reusable.name;
         if (!objectPools.ContainsKey(name)) {
-            throw new Exception(name + " not belonging to any pool!");
+            throw new Exception("[Pool Manager]" + name + " not belonging to any object pool!");
         }
         
         objectPools[name].ReleaseAll();
+    }
+    
+    public void Release(ReusableClass reusable) {
+        if (reusable == null) {
+            throw new ArgumentNullException();
+        }
+
+        Type type = reusable.GetType();
+        if (!classPools.ContainsKey(type)) {
+            throw new Exception("[Pool Manager]" + type + " not belonging to any class pool!");
+        }
+
+        classPools[type].Release(reusable);
     }
 
     public void ReleaseAll(ReusableClass reusable) {
@@ -132,16 +135,16 @@ public class PoolManager : Manager<PoolManager> {
             throw new ArgumentNullException();
         }
 
-        ReleaseAll(reusable.GetType());
+        ReleaseAllClass(reusable.GetType());
     }
 
     public void ReleaseAll<T>() where T : ReusableClass {
-        ReleaseAll(typeof(T));
+        ReleaseAllClass(typeof(T));
     }
 
-    private void ReleaseAll(Type type) {
+    private void ReleaseAllClass(Type type) {
         if (!classPools.ContainsKey(type)) {
-            throw new Exception(type + " not belonging to any pool!");
+            throw new Exception("[Pool Manager]" + type + " not belonging to any class pool!");
         }
 
         classPools[type].ReleaseAll();

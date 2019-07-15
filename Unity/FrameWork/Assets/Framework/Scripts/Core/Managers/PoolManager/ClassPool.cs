@@ -28,7 +28,7 @@ public class ClassPool {
         if (reusable == null) {
             reusable = Activator.CreateInstance(type) as ReusableClass;
             if (reusable == null) {
-                Debug.LogError("[Class Pool] Create reusable class failed! type: " + type);
+                Debug.LogError("[Class Pool]Create reusable class failed! type: " + type);
                 return null;
             }
             
@@ -43,7 +43,7 @@ public class ClassPool {
 
     public void Release(ReusableClass reusable) {
         if (reusable.pool != PoolCode) {
-            Debug.LogError(reusable.pool + $" not belonging to this class pool({PoolCode})");
+            Debug.LogError("[Class Pool]" + reusable.pool + $" not belonging to this class pool({PoolCode})");
             return;
         }
 
@@ -55,10 +55,6 @@ public class ClassPool {
     }
 
     private void ResetReusable(ReusableClass reusable) {
-        if (!reusable.activeSelf) {
-            return;
-        }
-        
         reusable.OnUnspawn();
         reusable.activeSelf = false;
     }
