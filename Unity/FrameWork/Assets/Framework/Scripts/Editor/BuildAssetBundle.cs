@@ -15,9 +15,12 @@ public class BuildAssetBundle
         string[] allFiles = GetAllRecordFiles();
 
         RemoveAllAssetBundleName();
-        
-        foreach (var file in allFiles) {
+
+        int fileCount = allFiles.Length;
+        for (int i = 0; i < fileCount; i++) {
+            var file = allFiles[i];
             AssetImporter.GetAtPath(file).assetBundleName = new Regex(@"(?<=Resources/).+(?=\.)").Match(file).Value;
+            EditorUtility.DisplayProgressBar("AssetBundle", file, i * 1.0f / fileCount);
         }
 
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
@@ -26,7 +29,8 @@ public class BuildAssetBundle
         if (!Directory.Exists(assetBundlePath)) {
             Directory.CreateDirectory(assetBundlePath);
         }
-        
+
+        RemoveUnusedAssetBundle(assetBundlePath);
         AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(assetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression, target);
 
         RemoveAllAssetBundleName();
@@ -44,6 +48,7 @@ public class BuildAssetBundle
         File.Move(copyToDir + "/" + target, copyToDir + "/AssetBundles");
         File.Copy(assetBundlePath + "/" + target + ".manifest", copyToDir + "/AssetBundles.manifest", true);
         
+        EditorUtility.ClearProgressBar();
         Application.OpenURL(Application.streamingAssetsPath + "/" + AssetBundlePath);
     }
 
@@ -74,6 +79,28 @@ public class BuildAssetBundle
         string[] names = AssetDatabase.GetAllAssetBundleNames();
         foreach (var name in names) {
             AssetDatabase.RemoveAssetBundleName(name, true);
+        }
+    }
+
+    private static void RemoveUnusedAssetBundle(string path) {
+        string[] names = AssetDatabase.GetAllAssetBundleNames();
+
+        DirectoryInfo directoryInfo = new DirectoryInfo(path);
+        FileInfo[] fileInfos = directoryInfo.GetFiles("*", SearchOption.AllDirectories);
+        
+        foreach (var info in fileInfos) {
+            string assetBundleName = info.FullName.Replace('\\', '/').Substring(directoryInfo.FullName.Length + 1)
+                .Replace(".manifest", "");
+            if (!names.Contains(assetBundleName)) {
+                info.Delete();
+            }
+        }
+
+        DirectoryInfo[] directoryInfos = directoryInfo.GetDirectories("*", SearchOption.AllDirectories);
+        foreach (var info in directoryInfos) {
+            if (info.Exists && info.GetFiles("*", SearchOption.AllDirectories).Length == 0) {
+                info.Delete(true);
+            }
         }
     }
 
