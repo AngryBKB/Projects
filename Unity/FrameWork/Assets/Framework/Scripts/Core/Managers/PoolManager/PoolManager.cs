@@ -40,16 +40,16 @@ public class PoolManager : Manager<PoolManager> {
     #region Reusable Object
     
     public T Get<T>(string name) where T : ReusableObject {
-        return Get(name).GetComponent<T>();
-    }
-    
-    public GameObject Get(string name) {
         if (!objectPools.TryGetValue(name, out var objectPool)) {
             objectPool = CreateObjectPool(name);
             objectPools.Add(name, objectPool);
         }
-        
-        return objectPool.Get().gameObject;
+
+        return (T) objectPool.Get();
+    }
+    
+    public GameObject Get(string name) {
+        return Get<ReusableObject>(name).gameObject;
     }
 
     public void Release(ReusableObject reusable) {
