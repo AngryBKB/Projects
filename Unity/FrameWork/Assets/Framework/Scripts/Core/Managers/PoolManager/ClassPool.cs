@@ -1,6 +1,8 @@
 using System;
 using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 
 public class ClassPool : IPool {
     public string name { get; }
@@ -12,6 +14,11 @@ public class ClassPool : IPool {
     private readonly Stack<ReusableClass> inactiveReusables = new Stack<ReusableClass>();
 
     public ClassPool(string name, Type type) {
+        ConstructorInfo info = type.GetConstructors(BindingFlags.Instance | BindingFlags.Public).First(ctr => ctr.GetParameters().Length == 0);
+        if (info == null) {
+            throw new Exception("Public Constructor() not found in " + type);
+        }
+        
         this.name = name;
         this.type = type;
     }

@@ -52,7 +52,7 @@ public class PoolManager : Manager<PoolManager> {
             throw new ArgumentNullException();
         }
 
-        return cachePool.Get<T>(name);
+        return (T) cachePool.Get(name);
     }
 
     public void ReleaseCache(string name) {
@@ -177,6 +177,7 @@ public class PoolManager : Manager<PoolManager> {
     
 
     public override void Dispose() {
+        cachePool.Clear();
         objectPools.Clear();
         classPools.Clear();
         gameObject = null;

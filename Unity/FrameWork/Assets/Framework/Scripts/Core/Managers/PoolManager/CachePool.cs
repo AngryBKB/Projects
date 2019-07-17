@@ -12,8 +12,8 @@ public class CachePool {
         caches[name] = value;
     }
 
-    public T Get<T>(string name) {
-        return caches.TryGetValue(name, out var value) ? (T) value : default;
+    public object Get(string name) {
+        return caches.TryGetValue(name, out var value) ? value : default;
     }
 
     public void Release(string name) {
@@ -21,6 +21,10 @@ public class CachePool {
     }
 
     public void ReleaseAll() {
+        caches.Clear();
+    }
+
+    public void Clear() {
         caches.Clear();
     }
 }
