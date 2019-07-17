@@ -16,23 +16,18 @@ public class ResourcesManager : Manager<ResourcesManager> {
 
     public override void Init(Callback callback, params object[] args) {
         assetLoader = new AssetBundleLoader();
-        assetLoader.Init();
-        //onLoadAssetFailed = args[1] as Callback<string>;
+        onLoadAssetFailed = path => Debug.LogError("load asset failed! path: " + path);
         
         callback?.Invoke();
     }
 
-    private Object LoadAsset(string path) {
-        return LoadAsset<Object>(path);
-    }
-
-    private T LoadAsset<T>(string path) where T : Object {
+    private Object LoadAsset(string path, Type type) {
         if (string.IsNullOrEmpty(path)) {
             throw new ArgumentNullException();
         }
         
         if (!sharedAssets.TryGetValue(path, out Asset asset)) {
-            T obj = (T)assetLoader.LoadAsset(path, typeof(T));
+            Object obj = assetLoader.LoadAsset(path, type);
             if (obj == null) {
                 onLoadAssetFailed?.Invoke(path);
                 return default;
@@ -43,19 +38,15 @@ public class ResourcesManager : Manager<ResourcesManager> {
         }
 
         asset.Retain();
-        return asset.asset as T;
+        return asset.asset;
     }
 
-    private void LoadAsset(string path, Callback<Object> onLoaded) {
-        LoadAsset<Object>(path, onLoaded);
-    }
-
-    private void LoadAsset<T>(string path, Callback<Object> onLoaded) where T : Object {
+    private void LoadAsset(string path, Type type, Callback<Object> onLoaded) {
         if (string.IsNullOrEmpty(path) || onLoaded == null) {
             throw new ArgumentNullException();
         }
         
-        waitingLoadAssets.Enqueue(new AssetInfo(path, typeof(T), onLoaded));
+        waitingLoadAssets.Enqueue(new AssetInfo(path, type, onLoaded));
         DoLoadAsync();
     }
 
@@ -94,19 +85,19 @@ public class ResourcesManager : Manager<ResourcesManager> {
     }
 
     public static Object Load(string path) {
-        return Instance.LoadAsset(path);
+        return Load<Object>(path);
     }
 
     public static T Load<T>(string path) where T : Object {
-        return Instance.LoadAsset<T>(path);
+        return (T) Instance.LoadAsset(path, typeof(T));
     }
 
     public static void Load(string path, Callback<Object> onLoaded) {
-        Instance.LoadAsset(path, onLoaded);
+        Load<Object>(path, onLoaded);
     }
 
     public static void Load<T>(string path, Callback<Object> onLoaded) where T : Object {
-        Instance.LoadAsset<T>(path, onLoaded);
+        Instance.LoadAsset(path, typeof(T), onLoaded);
     }
     
     private class AssetInfo {
