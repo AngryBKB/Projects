@@ -36,6 +36,7 @@ public class PoolManager : Manager<PoolManager> {
         gameObject = temp;
         callback?.Invoke();
     }
+    
 
     #region Cache Pool
 
@@ -68,6 +69,7 @@ public class PoolManager : Manager<PoolManager> {
     }
 
     #endregion
+    
 
     #region Reusable Object
     

@@ -48,10 +48,10 @@ public class TestScene : Scene {
 
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
 
-        string s = @"Assets/Framework/Resources/ConfigBytes/test.test/Config.test.bytes";
-        Regex regex = new Regex(@"(?<=Resources/).*(?=\.)");
-        var res = regex.Match(s).Value;
-        Debug.Log(res);
+        Resources.UnloadAsset(null);
+        Resources.UnloadUnusedAssets();
+        
+        
     }
 
     private void OnEscape(object[] args) {
