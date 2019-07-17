@@ -3,10 +3,10 @@ using UnityEngine;
 using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
-public class ObjectPool {
+public class ObjectPool : IPool {
     private readonly GameObject prefab;
     private readonly Transform parent;
-    private readonly string name;
+    public string name { get; }
     
     public int Count { get { return allReusables.Count; } }
     
@@ -34,7 +34,7 @@ public class ObjectPool {
         }
         else {
             reusable = Object.Instantiate(prefab, parent).GetComponent<ReusableObject>();
-            reusable.poolName = name;
+            reusable.Init(this);
             allReusables.Add(reusable);
         }
         
@@ -44,7 +44,7 @@ public class ObjectPool {
     }
 
     public void Release(ReusableObject reusable) {
-        if (reusable.poolName != name) {
+        if (reusable.pool != this) {
             throw new Exception("[Object Pool]" + reusable.name + $" not belonging to this object pool({name})");
         }
 
@@ -71,7 +71,7 @@ public class ObjectPool {
     private void ResetReusable(ReusableObject reusable) {
         reusable.Unspawn();
         reusable.transform.SetParent(parent);
-        reusable.name = name;
         inactiveReusables.Push(reusable);
+        reusable.name = name;
     }
 }

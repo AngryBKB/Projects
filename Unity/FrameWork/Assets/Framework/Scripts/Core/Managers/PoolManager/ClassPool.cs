@@ -2,8 +2,8 @@ using System;
 using UnityEngine;
 using System.Collections.Generic;
 
-public class ClassPool {
-    private readonly string name;
+public class ClassPool : IPool {
+    public string name { get; }
     private readonly Type type;
 
     public int Count { get { return allReusables.Count; } }
@@ -27,8 +27,8 @@ public class ClassPool {
                 Debug.LogError("[Class Pool]Create reusable class failed! type: " + type);
                 return null;
             }
-            
-            reusable.poolName = name;
+
+            reusable.Init(this);
             allReusables.Add(reusable);
         }
 
@@ -37,8 +37,8 @@ public class ClassPool {
     }
 
     public void Release(ReusableClass reusable) {
-        if (reusable.poolName != name) {
-            throw new Exception("[Class Pool]" + reusable.poolName + $" not belonging to this class pool({name})");
+        if (reusable.pool != this) {
+            throw new Exception("[Class Pool]" + reusable + $" not belonging to this class pool({name})");
         }
         
         if (!reusable.isActive) {

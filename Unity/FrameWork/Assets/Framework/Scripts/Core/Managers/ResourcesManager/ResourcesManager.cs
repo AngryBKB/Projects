@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
 public class ResourcesManager : Manager<ResourcesManager> {
-    public bool isLoadingAsset { get; private set; }
-    public Callback<string> onLoadAssetFailed;
     public AssetLoader assetLoader;
+    public Callback<string> onLoadAssetFailed;
+    public bool isLoadingAsset { get; private set; }
     private readonly Dictionary<string, Asset> sharedAssets = new Dictionary<string, Asset>();
     private readonly Queue<AssetInfo> waitingLoadAssets = new Queue<AssetInfo>();
     

@@ -6,6 +6,7 @@ using Object = UnityEngine.Object;
 
 public class PoolManager : Manager<PoolManager> {
     private GameObject gameObject;
+    private readonly CachePool cachePool = new CachePool();
     private readonly Dictionary<string, ObjectPool> objectPools = new Dictionary<string, ObjectPool>();
     private readonly Dictionary<string, ClassPool> classPools = new Dictionary<string, ClassPool>();
 
@@ -35,7 +36,38 @@ public class PoolManager : Manager<PoolManager> {
         gameObject = temp;
         callback?.Invoke();
     }
-    
+
+    #region Cache Pool
+
+    public void CacheToPool(string name, object value) {
+        if (string.IsNullOrEmpty(name) || value == null) {
+            throw new ArgumentNullException();
+        }
+        
+        cachePool.Cache(name, value);
+    }
+
+    public T GetFromCache<T>(string name) {
+        if (string.IsNullOrEmpty(name)) {
+            throw new ArgumentNullException();
+        }
+
+        return cachePool.Get<T>(name);
+    }
+
+    public void ReleaseCache(string name) {
+        if (string.IsNullOrEmpty(name)) {
+            throw new ArgumentNullException();
+        }
+
+        cachePool.Release(name);
+    }
+
+    public void ReleaseAllCache() {
+        cachePool.ReleaseAll();
+    }
+
+    #endregion
 
     #region Reusable Object
     
@@ -57,7 +89,7 @@ public class PoolManager : Manager<PoolManager> {
             throw new ArgumentNullException();
         }
         
-        string name = reusable.poolName;
+        string name = reusable.pool.name;
         if (!objectPools.ContainsKey(name)) {
             throw new Exception("[Pool Manager]" + name + " not belonging to any object pool!");
         }
@@ -114,7 +146,7 @@ public class PoolManager : Manager<PoolManager> {
             throw new ArgumentNullException();
         }
 
-        string name = reusable.poolName;
+        string name = reusable.pool.name;
         if (!classPools.ContainsKey(name)) {
             throw new Exception("[Pool Manager]" + name + " not belonging to any class pool!");
         }

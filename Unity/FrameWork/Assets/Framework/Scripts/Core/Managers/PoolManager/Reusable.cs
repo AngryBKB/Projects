@@ -3,7 +3,9 @@ using UnityEngine;
 public interface IReusable {
     bool isActive { get; }
     
-    string poolName { get; set; }
+    IPool pool { get; }
+
+    void Init(IPool p);
     
     void Spawn();
     
@@ -14,7 +16,11 @@ public interface IReusable {
 public abstract class ReusableObject : MonoBehaviour, IReusable {
     public bool isActive { get; private set; }
     
-    public string poolName { get; set; }
+    public IPool pool { get; private set; }
+
+    public void Init(IPool p) {
+        pool = p;
+    }
     
     public void Spawn() {
         transform.SetParent(null);
@@ -36,16 +42,16 @@ public abstract class ReusableObject : MonoBehaviour, IReusable {
     protected virtual void OnUnspawn() {
         
     }
-
-    public void UnspawnSelf() {
-        PoolManager.Instance.Release(this);
-    }
 }
 
 public abstract class ReusableClass : IReusable {
     public bool isActive { get; private set; }
     
-    public string poolName { get; set; }
+    public IPool pool { get; private set; }
+
+    public void Init(IPool p) {
+        pool = p;
+    }
     
     public void Spawn() {
         isActive = true;
