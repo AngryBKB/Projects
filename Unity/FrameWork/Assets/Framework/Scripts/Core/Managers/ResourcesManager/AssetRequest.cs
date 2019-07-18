@@ -21,10 +21,6 @@ public abstract class AssetRequest : ReusableClass {
 
     protected AsyncOperation asyncOperation;
 
-    protected AssetRequest() {
-        
-    }
-
     public abstract void Init(AsyncOperation operation);
 
     protected override void OnSpawn() {

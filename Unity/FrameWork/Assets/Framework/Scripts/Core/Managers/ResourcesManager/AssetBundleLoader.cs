@@ -15,7 +15,7 @@ public class AssetBundleLoader : AssetLoader {
         manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
     }
 
-    public override Object LoadAsset(string path, Type type) {
+    public override Object LoadAsset(string path) {
         path = path.ToLower();
         if (!loadedAssetBundles.TryGetValue(path, out AssetBundle assetBundle)) {
             assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
@@ -24,7 +24,7 @@ public class AssetBundleLoader : AssetLoader {
 
         LoadAllDependencies(path);
         
-        return assetBundle.LoadAsset(path.Substring(path.LastIndexOf('/') + 1), type);
+        return assetBundle.LoadAsset(path.Substring(path.LastIndexOf('/') + 1));
     }
 
     public override AssetRequest LoadAssetAsync(string path) {
@@ -55,5 +55,9 @@ public class AssetBundleLoader : AssetLoader {
         if (loadedAssetBundles.TryGetValue(asset.path, out var assetBundle)) {
             assetBundle.Unload(unloadAllLoadedObjects);
         }
+    }
+
+    public override void Dispose() {
+        PoolManager.Instance.ReleaseAll<AssetBundleRequest>();
     }
 }
