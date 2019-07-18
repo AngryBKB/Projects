@@ -39,7 +39,6 @@ public class GameManager : MonoSingleton<GameManager> {
     }
 
     public Coroutine AddCoroutine(IEnumerator routine) {
-        Coroutine coroutine = StartCoroutine(routine);
-        return coroutine;
+        return StartCoroutine(routine);
     }
 }
