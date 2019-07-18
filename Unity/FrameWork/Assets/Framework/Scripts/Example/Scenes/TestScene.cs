@@ -47,13 +47,7 @@ public class TestScene : Scene {
 //        }
 
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
-
-        Resources.UnloadAsset(null);
-        Resources.UnloadUnusedAssets();
         
-        AssetBundle.UnloadAllAssetBundles(true);
-        AssetBundle assetBundle = null;
-        assetBundle.Unload(true);
     }
 
     private void OnEscape(object[] args) {

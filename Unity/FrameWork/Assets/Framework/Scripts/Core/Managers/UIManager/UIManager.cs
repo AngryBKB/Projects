@@ -133,7 +133,7 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	private static void InstantiatePanel(string path, Transform parent, Callback<IPanel> onInstantiated) {
-		ResourcesManager.Load<GameObject>(path, obj => {
+		ResourcesManager.Load(path, obj => {
 			GameObject gameObject = Object.Instantiate((GameObject) obj, parent);
 			gameObject.name = obj.name;
 

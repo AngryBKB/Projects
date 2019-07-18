@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 public interface ILoader {
     Object LoadAsset(string path, Type type);
 
-    void LoadAssetAsync(string path, Type type, Callback<Object> onLoaded);
+    AssetRequest LoadAssetAsync(string path);
 
     void UnloadAsset(Asset asset, bool unloadAllLoadedObjects);
 
@@ -17,7 +17,7 @@ public interface ILoader {
 public abstract class AssetLoader : ILoader {
     public abstract Object LoadAsset(string path, Type type);
     
-    public abstract void LoadAssetAsync(string path, Type type, Callback<Object> onLoaded);
+    public abstract AssetRequest LoadAssetAsync(string path);
     
     public abstract void UnloadAsset(Asset asset, bool unloadAllLoadedObjects);
 

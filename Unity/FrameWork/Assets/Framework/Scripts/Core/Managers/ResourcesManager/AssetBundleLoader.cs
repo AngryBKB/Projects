@@ -27,7 +27,7 @@ public class AssetBundleLoader : AssetLoader {
         return assetBundle.LoadAsset(path.Substring(path.LastIndexOf('/') + 1), type);
     }
 
-    public override void LoadAssetAsync(string path, Type type, Callback<Object> onLoaded) {
+    public override AssetRequest LoadAssetAsync(string path) {
         path = path.ToLower();
         if (!loadedAssetBundles.TryGetValue(path, out AssetBundle assetBundle)) {
             assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
@@ -35,9 +35,10 @@ public class AssetBundleLoader : AssetLoader {
         }
 
         LoadAllDependencies(path);
-
-        AssetBundleRequest request = assetBundle.LoadAssetAsync(path.Substring(path.LastIndexOf('/') + 1), type);
-        request.completed += operation => onLoaded?.Invoke(request.asset);
+        
+        AssetBundleRequest request = PoolManager.Instance.Get<AssetBundleRequest>();
+        request.Init(assetBundle.LoadAssetAsync(path.Substring(path.LastIndexOf('/') + 1)));
+        return request;
     }
 
     private void LoadAllDependencies(string assetBundleName) {
