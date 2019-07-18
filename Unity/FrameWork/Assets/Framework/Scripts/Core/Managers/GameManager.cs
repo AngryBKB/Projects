@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class GameManager : MonoSingleton<GameManager> {
@@ -35,5 +36,10 @@ public class GameManager : MonoSingleton<GameManager> {
         ConfigManager.Instance.Dispose();
         LanguageManager.Instance.Dispose();
         ResourcesManager.Instance.Dispose();
+    }
+
+    public Coroutine AddCoroutine(IEnumerator routine) {
+        Coroutine coroutine = StartCoroutine(routine);
+        return coroutine;
     }
 }
