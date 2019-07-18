@@ -9,7 +9,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
     public Callback<string> onLoadAssetFailed;
     private readonly Dictionary<string, Asset> sharedAssets = new Dictionary<string, Asset>();
     private readonly Dictionary<string, AssetInfo> waitingLoadAssets = new Dictionary<string, AssetInfo>();
-    private readonly List<AssetInfo> loadingAssets = new List<AssetInfo>();
+    private readonly Dictionary<string, AssetInfo> loadingAssets = new Dictionary<string, AssetInfo>();
     
     private ResourcesManager() {
         
@@ -27,13 +27,13 @@ public class ResourcesManager : Manager<ResourcesManager> {
         while (true) {
             foreach (var assetInfo in waitingLoadAssets.Values) {
                 assetInfo.request = assetLoader.LoadAssetAsync(assetInfo.path);
-                loadingAssets.Add(assetInfo);
+                loadingAssets.Add(assetInfo.path, assetInfo);
             }
             
             waitingLoadAssets.Clear();
-            
-            for (int i = loadingAssets.Count - 1; i >= 0; i--) {
-                var assetInfo = loadingAssets[i];
+
+            List<string> loadedAssets = new List<string>();
+            foreach (var assetInfo in loadingAssets.Values) {
                 if (assetInfo.request.isDone) {
                     Asset asset = new Asset(assetInfo.request.asset, assetInfo.path);
                     sharedAssets.Add(assetInfo.path, asset);
@@ -42,14 +42,19 @@ public class ResourcesManager : Manager<ResourcesManager> {
                         onLoaded(asset.asset);
                     }
 
-                    loadingAssets.RemoveAt(i);
-                    PoolManager.Instance.Release(assetInfo);
+                    loadedAssets.Add(assetInfo.path);
                 }
                 else {
                     foreach (var onLoading in assetInfo.onLoading) {
                         onLoading(assetInfo.request.progress);
                     }
                 }
+            }
+
+            foreach (var loadedAsset in loadedAssets) {
+                AssetInfo assetInfo = loadingAssets[loadedAsset];
+                loadingAssets.Remove(loadedAsset);
+                PoolManager.Instance.Release(assetInfo);
             }
 
             yield return null;
@@ -88,7 +93,8 @@ public class ResourcesManager : Manager<ResourcesManager> {
             return;
         }
 
-        if (waitingLoadAssets.TryGetValue(path, out var assetInfo)) {
+        if (waitingLoadAssets.TryGetValue(path, out var assetInfo)
+            || loadingAssets.TryGetValue(path, out assetInfo)) {
             assetInfo.onLoaded.Add(onLoaded);
             if (onLoading != null) {
                 assetInfo.onLoading.Add(onLoading);
@@ -177,8 +183,10 @@ public class ResourcesManager : Manager<ResourcesManager> {
     }
 
     public override void Dispose() {
+        GameManager.Instance.StopCoroutine(DoLoadAsync());
         assetLoader.Dispose();
         waitingLoadAssets.Clear();
+        loadingAssets.Clear();
         sharedAssets.Clear();
         assetLoader = null;
         onLoadAssetFailed = null;
