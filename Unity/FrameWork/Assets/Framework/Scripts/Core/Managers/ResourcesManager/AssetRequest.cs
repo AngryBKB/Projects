@@ -46,7 +46,7 @@ public class AssetBundleRequest : AssetRequest {
 
 public class ResourceRequest : AssetRequest {
     public override void Init(AsyncOperation operation) {
-        if (!(operation is UnityEngine.AssetBundleRequest request)) {
+        if (!(operation is UnityEngine.ResourceRequest request)) {
             throw new Exception("Create ResourceRequest failed! " + asyncOperation);
         }
 
