@@ -9,6 +9,10 @@ public class EventManager : Manager<EventManager> {
         
     }
 
+    public override void Init(Callback callback, params object[] args) {
+        callback?.Invoke();
+    }
+
     public bool Register(Enum key, OnEvent onEvent) {
         if (onEvent == null) {
             throw new Exception("null event not allowed!");
