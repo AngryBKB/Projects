@@ -12,11 +12,7 @@ public class UnityResourcesLoader : AssetLoader {
         request.completed += operation => onLoaded?.Invoke(request.asset);
     }
 
-    public override void UnloadAsset(Object asset) {
-        Resources.UnloadAsset(asset);
-    }
-
-    public override void UnloadUnusedAssets() {
-        Resources.UnloadUnusedAssets();
+    public override void UnloadAsset(Asset asset, bool unloadAllLoadedObjects) {
+        Resources.UnloadAsset(asset.asset);
     }
 }

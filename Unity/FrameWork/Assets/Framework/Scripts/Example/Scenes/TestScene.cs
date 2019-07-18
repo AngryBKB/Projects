@@ -51,7 +51,9 @@ public class TestScene : Scene {
         Resources.UnloadAsset(null);
         Resources.UnloadUnusedAssets();
         
-        
+        AssetBundle.UnloadAllAssetBundles(true);
+        AssetBundle assetBundle = null;
+        assetBundle.Unload(true);
     }
 
     private void OnEscape(object[] args) {

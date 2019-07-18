@@ -123,12 +123,6 @@ public class ResourcesManager : Manager<ResourcesManager> {
     }
 
     public void Unload(Asset asset) {
-        if (asset.asset is GameObject) {
-            assetLoader.UnloadUnusedAssets();
-        }
-        else {
-            sharedAssets.Remove(asset.path);
-            assetLoader.UnloadAsset(asset.asset);
-        }
+        assetLoader.UnloadAsset(asset, false);
     }
 }

@@ -50,11 +50,9 @@ public class AssetBundleLoader : AssetLoader {
         }
     }
 
-    public override void UnloadAsset(Object asset) {
-        throw new NotImplementedException();
-    }
-
-    public override void UnloadUnusedAssets() {
-        throw new NotImplementedException();
+    public override void UnloadAsset(Asset asset, bool unloadAllLoadedObjects) {
+        if (loadedAssetBundles.TryGetValue(asset.path, out var assetBundle)) {
+            assetBundle.Unload(unloadAllLoadedObjects);
+        }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 using Object = UnityEngine.Object;
 
 public interface ILoader {
@@ -6,9 +7,11 @@ public interface ILoader {
 
     void LoadAssetAsync(string path, Type type, Callback<Object> onLoaded);
 
-    void UnloadAsset(Object asset);
+    void UnloadAsset(Asset asset, bool unloadAllLoadedObjects);
 
-    void UnloadUnusedAssets();
+    AsyncOperation UnloadUnusedAssets();
+    
+   //void UnloadAllAssetBundles(bool unloadAllObjects);
 }
 
 public abstract class AssetLoader : ILoader {
@@ -16,7 +19,9 @@ public abstract class AssetLoader : ILoader {
     
     public abstract void LoadAssetAsync(string path, Type type, Callback<Object> onLoaded);
     
-    public abstract void UnloadAsset(Object asset);
-    
-    public abstract void UnloadUnusedAssets();
+    public abstract void UnloadAsset(Asset asset, bool unloadAllLoadedObjects);
+
+    public virtual AsyncOperation UnloadUnusedAssets() {
+        return Resources.UnloadUnusedAssets();
+    }
 }
