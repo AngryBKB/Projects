@@ -28,6 +28,8 @@ public class GameManager : MonoSingleton<GameManager> {
     }
 
     private void OnDestroy() {
+        StopAllCoroutines();
+        
         SceneManager.Instance.Dispose();
         AudioManager.Instance.Dispose();
         UIManager.Instance.Dispose();
@@ -40,5 +42,9 @@ public class GameManager : MonoSingleton<GameManager> {
 
     public Coroutine AddCoroutine(IEnumerator routine) {
         return StartCoroutine(routine);
+    }
+
+    public void DeleteCoroutine(Coroutine coroutine) {
+        StopCoroutine(coroutine);
     }
 }
