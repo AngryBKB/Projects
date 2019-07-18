@@ -183,7 +183,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
     }
 
     public override void Dispose() {
-        GameManager.Instance.StopCoroutine(DoLoadAsync());
+        GameManager.Instance.RemoveCoroutine(DoLoadAsync());
         assetLoader.Dispose();
         waitingLoadAssets.Clear();
         loadingAssets.Clear();
