@@ -14,9 +14,8 @@ public class GameManager : MonoSingleton<GameManager> {
                             SceneManager.Instance.Init(null, new TestScene());
                         }, "ConfigBytes/Config")
                     , "Languages/Language")
-                , gameObject)
-            )
-        );
+               ), gameObject)
+            );
     }
 
     private void Update() {

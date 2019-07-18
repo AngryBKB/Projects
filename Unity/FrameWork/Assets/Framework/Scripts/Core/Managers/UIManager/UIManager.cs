@@ -39,7 +39,8 @@ public class UIManager : Manager<UIManager> {
 		}
 
 		if (panelConfigs.TryGetValue(type, out var panelConfig)) {
-			InstantiatePanel(panelConfig.Path, panelParents[panelConfig.Parent], panel => {
+			GetPrefab(panelConfig.Path, panelConfig.Cache, prefab => {
+				IPanel panel = InstantiatePanel(prefab, panelParents[panelConfig.Parent]);
 				panel.Show();
 				types.Add(type);
 				panels.Add(type, panel);
@@ -132,16 +133,32 @@ public class UIManager : Manager<UIManager> {
 		}
 	}
 
-	private static void InstantiatePanel(string path, Transform parent, Callback<IPanel> onInstantiated) {
-		ResourcesManager.Load(path, obj => {
-			GameObject gameObject = Object.Instantiate((GameObject) obj, parent);
-			gameObject.name = obj.name;
+	private void GetPrefab(string path, bool cache, Callback<GameObject> callback) {
+		if (cache) {
+			GameObject prefab = PoolManager.Instance.GetFromCache<GameObject>(path);
+			if (prefab != null) {
+				callback(prefab);
+				return;
+			}
 
-			var panel = gameObject.GetComponent<IPanel>();
-			panel.Init();
+			ResourcesManager.Load(path, obj => {
+				callback((GameObject) obj);
+				PoolManager.Instance.CacheToPool(path, obj);
+			});
+		}
+		else {
+			ResourcesManager.Load(path, obj => callback((GameObject) obj));
+		}
+	}
 
-			onInstantiated?.Invoke(panel);
-		});
+	private static IPanel InstantiatePanel(GameObject prefab, Transform parent) {
+		GameObject gameObject = Object.Instantiate(prefab, parent);
+		gameObject.name = prefab.name;
+
+		var panel = gameObject.GetComponent<IPanel>();
+		panel.Init();
+
+		return panel;
 	}
 
 	public override void Dispose() {
