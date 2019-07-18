@@ -44,7 +44,7 @@ public class GameManager : MonoSingleton<GameManager> {
         return StartCoroutine(routine);
     }
 
-    public void DeleteCoroutine(Coroutine coroutine) {
+    public void RemoveCoroutine(Coroutine coroutine) {
         StopCoroutine(coroutine);
     }
 }
