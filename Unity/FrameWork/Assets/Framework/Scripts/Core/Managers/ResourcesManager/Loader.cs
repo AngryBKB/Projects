@@ -7,7 +7,7 @@ public interface ILoader {
 
     AssetRequest LoadAssetAsync(string path, Type type);
 
-    void UnloadAsset(Asset asset, bool unloadAllLoadedObjects);
+    void UnloadAsset(Asset asset);
 
     AsyncOperation UnloadUnusedAssets();
 
@@ -21,7 +21,7 @@ public abstract class AssetLoader : ILoader {
     
     public abstract AssetRequest LoadAssetAsync(string path, Type type);
     
-    public abstract void UnloadAsset(Asset asset, bool unloadAllLoadedObjects);
+    public abstract void UnloadAsset(Asset asset);
 
     public virtual AsyncOperation UnloadUnusedAssets() {
         return Resources.UnloadUnusedAssets();

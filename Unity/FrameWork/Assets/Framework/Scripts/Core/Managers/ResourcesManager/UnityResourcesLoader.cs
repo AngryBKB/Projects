@@ -13,7 +13,7 @@ public class UnityResourcesLoader : AssetLoader {
         return request;
     }
 
-    public override void UnloadAsset(Asset asset, bool unloadAllLoadedObjects) {
+    public override void UnloadAsset(Asset asset) {
         Resources.UnloadAsset(asset.asset);
     }
 
