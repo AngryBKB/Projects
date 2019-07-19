@@ -19,7 +19,6 @@ public abstract class AssetRequest : ReusableClass {
 
     public event Action<AsyncOperation> completed {
         add { asyncOperation.completed += value; }
-
         remove { asyncOperation.completed -= value; }
     }
 
