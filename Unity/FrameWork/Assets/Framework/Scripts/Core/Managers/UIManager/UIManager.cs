@@ -39,8 +39,7 @@ public class UIManager : Manager<UIManager> {
 		}
 
 		if (panelConfigs.TryGetValue(type, out var panelConfig)) {
-			GetPrefab(panelConfig.Path, panelConfig.Cache, prefab => {
-				IPanel panel = InstantiatePanel(prefab, panelParents[panelConfig.Parent]);
+			InstantiatePanel(panelConfig.Path, panelParents[panelConfig.Parent], panel => {
 				panel.Show();
 				types.Add(type);
 				panels.Add(type, panel);
@@ -59,6 +58,12 @@ public class UIManager : Manager<UIManager> {
 			panels.Remove(type);
 			types.Remove(type);
 			EventManager.DispatchEvent(EventType.OnPanelClosed, type);
+
+			if (panelConfigs.TryGetValue(type, out var panelConfig)) {
+				if (!panelConfig.Cache) {
+					ResourcesManager.Instance.Unload(panelConfig.Path);
+				}
+			}
 		}
 	}
 
@@ -133,32 +138,20 @@ public class UIManager : Manager<UIManager> {
 		}
 	}
 
-	private void GetPrefab(string path, bool cache, Callback<GameObject> callback) {
-		if (cache) {
-			GameObject prefab = PoolManager.Instance.GetFromCache<GameObject>(path);
-			if (prefab != null) {
-				callback(prefab);
-				return;
-			}
-
-			ResourcesManager.Load(path, obj => {
-				callback((GameObject) obj);
-				PoolManager.Instance.CacheToPool(path, obj);
-			});
-		}
-		else {
-			ResourcesManager.Load(path, obj => callback((GameObject) obj));
-		}
+	private static void GetPrefab(string path, Callback<GameObject> callback) {
+		ResourcesManager.Load<GameObject>(path, obj => callback((GameObject) obj));
 	}
 
-	private static IPanel InstantiatePanel(GameObject prefab, Transform parent) {
-		GameObject gameObject = Object.Instantiate(prefab, parent);
-		gameObject.name = prefab.name;
+	private static void InstantiatePanel(string path, Transform parent, Callback<IPanel> onInstantiated) {
+		ResourcesManager.Load<GameObject>(path, prefab => {
+			GameObject gameObject = Object.Instantiate((GameObject) prefab, parent);
+			gameObject.name = prefab.name;
 
-		var panel = gameObject.GetComponent<IPanel>();
-		panel.Init();
+			var panel = gameObject.GetComponent<IPanel>();
+			panel.Init();
 
-		return panel;
+			onInstantiated(panel);
+		});
 	}
 
 	public override void Dispose() {

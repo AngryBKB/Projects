@@ -3,10 +3,10 @@ using UnityEngine;
 using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
-public class ObjectPool : IPool {
-    private readonly GameObject prefab;
-    private readonly Transform parent;
-    public string name { get; }
+public sealed class ObjectPool : IPool {
+    private GameObject prefab;
+    private Transform parent;
+    public string name { get; private set; }
     
     public int Count { get { return allReusables.Count; } }
     
@@ -66,6 +66,21 @@ public class ObjectPool : IPool {
                 inactiveReusables.Push(reusable);
             }
         });
+    }
+
+    public void ClearPool() {
+        ReleaseAll();
+        foreach (var reusable in allReusables) {
+            Object.Destroy(reusable.gameObject);
+        }
+
+        Object.Destroy(parent.gameObject);
+        ResourcesManager.Instance.Unload(name);
+        name = "";
+        prefab = null;
+        parent = null;
+        allReusables.Clear();
+        inactiveReusables.Clear();
     }
 
     private void ResetReusable(ReusableObject reusable) {

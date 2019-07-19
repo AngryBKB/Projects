@@ -4,9 +4,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
-public class ClassPool : IPool {
-    public string name { get; }
-    private readonly Type type;
+public sealed class ClassPool : IPool {
+    public string name { get; private set; }
+    private Type type;
+    private ConstructorInfo constructorInfo;
 
     public int Count { get { return allReusables.Count; } }
     
@@ -14,22 +15,22 @@ public class ClassPool : IPool {
     private readonly Stack<ReusableClass> inactiveReusables = new Stack<ReusableClass>();
 
     public ClassPool(string name, Type type) {
-        ConstructorInfo info = type.GetConstructors(BindingFlags.Instance | BindingFlags.Public).First(ctr => ctr.GetParameters().Length == 0);
-        if (info == null) {
-            throw new Exception("Public Constructor() not found in " + type);
+        constructorInfo = type.GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic).FirstOrDefault(ctr => ctr.GetParameters().Length == 0);
+        if (constructorInfo == null) {
+            throw new Exception("Non-Public Constructor() not found in " + type);
         }
         
         this.name = name;
         this.type = type;
     }
 
-    public ReusableClass Get() {
+    public ReusableClass Get(params object[] args) {
         ReusableClass reusable;
         if (inactiveReusables.Count > 0) {
             reusable = inactiveReusables.Pop();
         }
         else {
-            reusable = Activator.CreateInstance(type) as ReusableClass;
+            reusable = constructorInfo.Invoke(null) as ReusableClass;
             if (reusable == null) {
                 Debug.LogError("[Class Pool]Create reusable class failed! type: " + type);
                 return null;
@@ -39,7 +40,7 @@ public class ClassPool : IPool {
             allReusables.Add(reusable);
         }
 
-        reusable.Spawn();
+        reusable.Spawn(args);
         return reusable;
     }
 
@@ -66,6 +67,16 @@ public class ClassPool : IPool {
                 inactiveReusables.Push(reusable);
             }
         });
+    }
+
+    public void ClearPool() {
+        ReleaseAll();
+
+        name = "";
+        type = null;
+        constructorInfo = null;
+        allReusables.Clear();
+        inactiveReusables.Clear();
     }
 
     private void ResetReusable(ReusableClass reusable) {

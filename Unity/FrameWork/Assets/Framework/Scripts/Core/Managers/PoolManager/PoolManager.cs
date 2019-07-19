@@ -40,28 +40,28 @@ public class PoolManager : Manager<PoolManager> {
 
     #region Cache Pool
 
-    public void CacheToPool(string name, object value) {
-        if (string.IsNullOrEmpty(name) || value == null) {
+    public void CacheToPool(string key, object value) {
+        if (string.IsNullOrEmpty(key) || value == null) {
             throw new ArgumentNullException();
         }
         
-        cachePool.Cache(name, value);
+        cachePool.Cache(key, value);
     }
 
-    public T GetFromCache<T>(string name) {
-        if (string.IsNullOrEmpty(name)) {
+    public T GetFromCache<T>(string key) {
+        if (string.IsNullOrEmpty(key)) {
             throw new ArgumentNullException();
         }
 
-        return (T) cachePool.Get(name);
+        return (T) cachePool.Get(key);
     }
 
-    public void ReleaseCache(string name) {
-        if (string.IsNullOrEmpty(name)) {
+    public void ReleaseCache(string key) {
+        if (string.IsNullOrEmpty(key)) {
             throw new ArgumentNullException();
         }
 
-        cachePool.Release(name);
+        cachePool.Release(key);
     }
 
     public void ReleaseAllCache() {
@@ -73,7 +73,7 @@ public class PoolManager : Manager<PoolManager> {
 
     #region Reusable Object
     
-    public T Get<T>(string name) where T : ReusableObject {
+    public T GetObject<T>(string name) where T : ReusableObject {
         if (!objectPools.TryGetValue(name, out var objectPool)) {
             objectPool = CreateObjectPool(name);
             objectPools.Add(name, objectPool);
@@ -82,11 +82,11 @@ public class PoolManager : Manager<PoolManager> {
         return (T) objectPool.Get();
     }
     
-    public GameObject Get(string name) {
-        return Get<ReusableObject>(name).gameObject;
+    public GameObject GetObject(string name) {
+        return GetObject<ReusableObject>(name).gameObject;
     }
 
-    public void Release(ReusableObject reusable) {
+    public void ReleaseObject(ReusableObject reusable) {
         if (reusable == null) {
             throw new ArgumentNullException();
         }
@@ -99,7 +99,7 @@ public class PoolManager : Manager<PoolManager> {
         objectPools[name].Release(reusable);
     }
 
-    public void ReleaseAll(string name) {
+    public void ReleaseAllObject(string name) {
         if (!objectPools.ContainsKey(name)) {
             throw new Exception($"[Pool Manager]not exist object pool for {name}");
         }
@@ -109,9 +109,10 @@ public class PoolManager : Manager<PoolManager> {
 
     private ObjectPool CreateObjectPool(string name) {
         GameObject prefab = ResourcesManager.Load<GameObject>(name);
-        Transform parent = gameObject.transform.Find(name + "s");
+        string poolName = name.Replace("/", "\\") + "s";
+        Transform parent = gameObject.transform.Find(poolName);
         if (parent == null) {
-            parent = new GameObject(name + "s").transform;
+            parent = new GameObject(poolName).transform;
             parent.SetParent(gameObject.transform);
         }
         
@@ -123,13 +124,30 @@ public class PoolManager : Manager<PoolManager> {
             objectPool.ReleaseAll();
         }
     }
+
+    public void ClearObjectPool(string name) {
+        if (!objectPools.ContainsKey(name)) {
+            throw new Exception($"[Pool Manager]not exist object pool for {name}");
+        }
+        
+        objectPools[name].ClearPool();
+        objectPools.Remove(name);
+    }
+
+    public void ClearObjectPool() {
+        foreach (var objectPool in objectPools.Values) {
+            objectPool.ClearPool();
+        }
+        
+        objectPools.Clear();
+    }
     
     #endregion
     
 
     #region Reusable Class
     
-    public T Get<T>() where T : ReusableClass {
+    public T GetClass<T>(params object[] args) where T : ReusableClass {
         string name = typeof(T).FullName;
         if (string.IsNullOrEmpty(name)) {
             return null;
@@ -140,10 +158,10 @@ public class PoolManager : Manager<PoolManager> {
             classPools.Add(name, classPool);
         }
 
-        return (T) classPool.Get();
+        return (T) classPool.Get(args);
     }
 
-    public void Release(ReusableClass reusable) {
+    public void ReleaseClass(ReusableClass reusable) {
         if (reusable == null) {
             throw new ArgumentNullException();
         }
@@ -156,7 +174,7 @@ public class PoolManager : Manager<PoolManager> {
         classPools[name].Release(reusable);
     }
 
-    public void ReleaseAll<T>() where T : ReusableClass {
+    public void ReleaseAllClass<T>() where T : ReusableClass {
         string name = typeof(T).FullName;
         if (string.IsNullOrEmpty(name)) {
             return;
@@ -173,6 +191,28 @@ public class PoolManager : Manager<PoolManager> {
         foreach (var classPool in classPools.Values) {
             classPool.ReleaseAll();
         }
+    }
+
+    public void ClearClassPool<T>() where T : ReusableClass {
+        string name = typeof(T).FullName;
+        if (string.IsNullOrEmpty(name)) {
+            return;
+        }
+        
+        if (!classPools.ContainsKey(name)) {
+            throw new Exception($"[Pool Manager]not exist class pool for {name}");
+        }
+        
+        classPools[name].ClearPool();
+        classPools.Remove(name);
+    }
+
+    public void ClearClassPoolAll() {
+        foreach (var classPool in classPools.Values) {
+            classPool.ClearPool();
+        }
+        
+        classPools.Clear();
     }
     
     #endregion

@@ -378,6 +378,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 66a2c528a07a43debed2293a5ff99dd3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  resourceManagerContent: 
+  assetBundleContent: 
 --- !u!4 &1186499261
 Transform:
   m_ObjectHideFlags: 0

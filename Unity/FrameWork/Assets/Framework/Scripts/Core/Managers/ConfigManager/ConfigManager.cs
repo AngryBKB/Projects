@@ -13,10 +13,14 @@ public class ConfigManager : Manager<ConfigManager> {
     }
 
     public override void Init(Callback callback, params object[] args) {
-        ResourcesManager.Load(args[0] as string, obj => ParseConfig(((TextAsset) obj).bytes, callback));
+        ResourcesManager.Load<TextAsset>(args[0] as string, obj => {
+            ParseConfig(((TextAsset) obj).bytes);
+            ResourcesManager.Instance.Unload(obj);
+            callback?.Invoke();
+        });
     }
 
-    private void ParseConfig(byte[] bytes, Callback callback) {
+    private void ParseConfig(byte[] bytes) {
         buffer = new BinaryBuffer(bytes);
 
         int count = buffer.ReadInt();
@@ -30,8 +34,6 @@ public class ConfigManager : Manager<ConfigManager> {
 
             buffer.Position = nextPos;
         }
-    
-        callback?.Invoke();
     }
 
     public T GetConfigByID<T>(int id) where T : Config {

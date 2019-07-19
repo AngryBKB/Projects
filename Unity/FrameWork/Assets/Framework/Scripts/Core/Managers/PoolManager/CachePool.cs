@@ -1,23 +1,26 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CachePool {
+public class CachePool : IPool {
+    public string name {
+        get { return "CachePool"; }
+    }
     private readonly Dictionary<string, object> caches = new Dictionary<string, object>();
 
-    public void Cache(string name, object value) {
-        if (caches.ContainsKey(name)) {
-            Debug.LogWarning($"cache pool already exist same key({name}), new value({value}) will replace it");
+    public void Cache(string key, object value) {
+        if (caches.ContainsKey(key)) {
+            Debug.LogWarning($"cache pool already exist same key({key}), new value({value}) will replace it");
         }
 
-        caches[name] = value;
+        caches[key] = value;
     }
 
-    public object Get(string name) {
-        return caches.TryGetValue(name, out var value) ? value : default;
+    public object Get(string key) {
+        return caches.TryGetValue(key, out var value) ? value : default;
     }
 
-    public void Release(string name) {
-        caches.Remove(name);
+    public void Release(string key) {
+        caches.Remove(key);
     }
 
     public void ReleaseAll() {

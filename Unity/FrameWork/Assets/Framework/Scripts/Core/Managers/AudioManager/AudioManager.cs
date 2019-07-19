@@ -5,7 +5,8 @@ using Object = UnityEngine.Object;
 
 public class AudioManager : Manager<AudioManager> {
     private GameObject gameObject;
-    private readonly List<AudioSource> audioSources = new List<AudioSource>();
+    private AudioSource bgmAudioSource;
+    private readonly List<AudioSource> effectAudioSources = new List<AudioSource>();
 
     private bool muteBGM;
     public bool MuteBGM {
@@ -13,7 +14,7 @@ public class AudioManager : Manager<AudioManager> {
         set {
             if (!value.Equals(muteBGM)) {
                 muteBGM = value;
-                BGMAudioSource.mute = muteBGM;
+                bgmAudioSource.mute = muteBGM;
             }
         }
     }
@@ -24,8 +25,8 @@ public class AudioManager : Manager<AudioManager> {
         set {
             if (!value.Equals(muteEffect)) {
                 muteEffect = value;
-                for (int i = 1; i < audioSources.Count; i++) {
-                    audioSources[i].mute = muteEffect;
+                foreach (var audio in effectAudioSources) {
+                    audio.mute = muteEffect;
                 }
             }
         }
@@ -38,18 +39,18 @@ public class AudioManager : Manager<AudioManager> {
             if (value.Equals(pauseBGM)) {
                 pauseBGM = value;
                 if (pauseBGM) {
-                    BGMAudioSource.Pause();
+                    bgmAudioSource.Pause();
                 }
                 else {
-                    BGMAudioSource.UnPause();
+                    bgmAudioSource.UnPause();
                 }
             }
         }
     }
     
     public float BGMVolume {
-        get { return BGMAudioSource.volume; }
-        set { BGMAudioSource.volume = value; }
+        get { return bgmAudioSource.volume; }
+        set { bgmAudioSource.volume = value; }
     }
 
     private float effectVolume;
@@ -61,16 +62,12 @@ public class AudioManager : Manager<AudioManager> {
             }
             
             effectVolume = value;
-            for (int i = 1; i < audioSources.Count; i++) {
-                audioSources[i].volume = effectVolume;
+            foreach (var audio in effectAudioSources) {
+                audio.volume = effectVolume;
             }
         }
     }
-    
-    private AudioSource BGMAudioSource {
-        get { return audioSources[0]; }
-    }
-    
+
     private AudioManager() {
         
     }
@@ -89,18 +86,21 @@ public class AudioManager : Manager<AudioManager> {
             Object.DontDestroyOnLoad(gameObject);
         }
         
-        gameObject.GetComponents(audioSources);
-        if (audioSources.Count == 0) {
-            audioSources.Add(gameObject.AddComponent<AudioSource>());
+        gameObject.GetComponents(effectAudioSources);
+        if (effectAudioSources.Count == 0) {
+            bgmAudioSource = gameObject.AddComponent<AudioSource>();
         }
-
-        AudioSource bgmAudioSource = BGMAudioSource;
+        else {
+            bgmAudioSource = effectAudioSources[0];
+            effectAudioSources.RemoveAt(0);
+        }
+        
         bgmAudioSource.loop = true;
         bgmAudioSource.playOnAwake = true;
 
-        for (int i = 1; i < audioSources.Count; i++) {
-            audioSources[i].loop = false;
-            audioSources[i].playOnAwake = false;
+        foreach (var audio in effectAudioSources) {
+            audio.loop = false;
+            audio.playOnAwake = false;
         }
 
         BGMVolume = 1.0f;
@@ -113,7 +113,7 @@ public class AudioManager : Manager<AudioManager> {
             return;
         }
 
-        ResourcesManager.Load(filename, obj =>  PlayBGM((AudioClip)obj, volume));
+        ResourcesManager.Load<AudioClip>(filename, obj =>  PlayBGM((AudioClip)obj, volume));
     }
 
     public void PlayBGM(AudioClip clip, float? volume = null) {
@@ -125,16 +125,19 @@ public class AudioManager : Manager<AudioManager> {
             throw new ArgumentNullException();
         }
 
-        AudioSource audioSource = BGMAudioSource;
+        AudioSource audioSource = bgmAudioSource;
         if (volume != null) {
             audioSource.volume = volume.Value;
         }
 
-        if (audioSource.clip != null && audioSource.clip.name == clip.name) {
-            return;
+        if (audioSource.clip != null) {
+            if (audioSource.clip.name == clip.name) {
+                return;
+            }
+
+            ResourcesManager.Instance.Unload(audioSource.clip);
         }
         
-        //audioSource.Stop();
         audioSource.clip = clip;
         audioSource.Play();
     }
@@ -144,7 +147,7 @@ public class AudioManager : Manager<AudioManager> {
             return;
         }
 
-        AudioSource audioSource = BGMAudioSource;
+        AudioSource audioSource = bgmAudioSource;
         AudioClip clip = audioSource.clip;
         if (clip != null) {
             if (volume != null) {
@@ -156,7 +159,7 @@ public class AudioManager : Manager<AudioManager> {
     }
 
     public void StopBGM() {
-        AudioSource audioSource = BGMAudioSource;
+        AudioSource audioSource = bgmAudioSource;
         audioSource.Stop();
         audioSource.clip = null;
     }
@@ -166,7 +169,7 @@ public class AudioManager : Manager<AudioManager> {
             return;
         }
         
-        ResourcesManager.Load(filename, obj => PlayEffect((AudioClip)obj, volume));
+        ResourcesManager.Load<AudioClip>(filename, obj => PlayEffect((AudioClip)obj, volume));
     }
 
     public void PlayEffect(AudioClip clip, float? volume = null) {
@@ -179,6 +182,9 @@ public class AudioManager : Manager<AudioManager> {
         }
 
         AudioSource audioSource = GetUnusedAudioSource();
+        if (audioSource.clip != null) {
+            ResourcesManager.Instance.Unload(audioSource.clip);
+        }
         audioSource.clip = clip;
         audioSource.volume = volume ?? effectVolume;
         audioSource.Play();
@@ -186,9 +192,9 @@ public class AudioManager : Manager<AudioManager> {
 
     private AudioSource GetUnusedAudioSource() {
         AudioSource audioSource = null;
-        for (int i = 1; i < audioSources.Count; i++) {
-            if (!audioSources[i].isPlaying) {
-                audioSource = audioSources[i];
+        foreach (var audio in effectAudioSources) {
+            if (!audio.isPlaying) {
+                audioSource = audio;
             }
         }
 
@@ -196,14 +202,14 @@ public class AudioManager : Manager<AudioManager> {
             audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.loop = false;
             audioSource.playOnAwake = false;
-            audioSources.Add(audioSource);
+            effectAudioSources.Add(audioSource);
         }
         
         return audioSource;
     }
 
     public override void Dispose() {
-        audioSources.Clear();
+        effectAudioSources.Clear();
         gameObject = null;
         
         base.Dispose();

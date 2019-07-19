@@ -1,63 +1,127 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
 public class AssetBundleLoader : AssetLoader {
     private readonly string assetBundlePath;
     private readonly AssetBundleManifest manifest;
-    private readonly Dictionary<string, AssetBundle> loadedAssetBundles = new Dictionary<string, AssetBundle>();
+    private readonly Dictionary<string, AssetBundleInfo> loadedAssetBundles = new Dictionary<string, AssetBundleInfo>();
 
     public AssetBundleLoader() {
         assetBundlePath = Application.streamingAssetsPath + "/AssetBundles/";
         string manifestPath = assetBundlePath + "AssetBundles";
         AssetBundle assetBundle = AssetBundle.LoadFromFile(manifestPath);
         manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
+#if UNITY_EDITOR
+        GameManager.Instance.AddCoroutine(Update());
+#endif
     }
+    
+#if UNITY_EDITOR
+    private System.Collections.IEnumerator Update() {
+        while (true) {
+            if (Input.GetKey(KeyCode.F2) == false) {
+                System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+                stringBuilder.Append("Total: " + AssetBundle.GetAllLoadedAssetBundles().Count() + "\n");
+                foreach (var loaded in loadedAssetBundles.Values) {
+                    stringBuilder.Append("bundle: " + loaded.path + "   Count: " + loaded.Count + "\n");
+                }
 
-    public override Object LoadAsset(string path) {
-        path = path.ToLower();
-        if (!loadedAssetBundles.TryGetValue(path, out AssetBundle assetBundle)) {
-            assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
-            loadedAssetBundles.Add(path, assetBundle);
+                GameManager.Instance.assetBundleContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$").Match(stringBuilder.ToString()).Value;
+            }
+
+            yield return null;
         }
+    }
+#endif
+
+    public override Object LoadAsset(string path, Type type) {
+        path = path.ToLower();
+        if (!loadedAssetBundles.TryGetValue(path, out AssetBundleInfo assetBundleInfo)) {
+            AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
+            assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>();
+            assetBundleInfo.path = path;
+            assetBundleInfo.assetBundle = assetBundle;
+            loadedAssetBundles.Add(path, assetBundleInfo);
+        }
+        
+        assetBundleInfo.Retain();
 
         LoadAllDependencies(path);
         
-        return assetBundle.LoadAsset(path.Substring(path.LastIndexOf('/') + 1));
+        return assetBundleInfo.assetBundle.LoadAsset(path.Substring(path.LastIndexOf('/') + 1), type);
     }
 
-    public override AssetRequest LoadAssetAsync(string path) {
+    public override AssetRequest LoadAssetAsync(string path, Type type) {
         path = path.ToLower();
-        if (!loadedAssetBundles.TryGetValue(path, out AssetBundle assetBundle)) {
-            assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
-            loadedAssetBundles.Add(path, assetBundle);
+        if (!loadedAssetBundles.TryGetValue(path, out AssetBundleInfo assetBundleInfo)) {
+            AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
+            assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>();
+            assetBundleInfo.path = path;
+            assetBundleInfo.assetBundle = assetBundle;
+            loadedAssetBundles.Add(path, assetBundleInfo);
         }
 
+        assetBundleInfo.Retain();
+        
         LoadAllDependencies(path);
         
-        AssetBundleRequest request = PoolManager.Instance.Get<AssetBundleRequest>();
-        request.Init(assetBundle.LoadAssetAsync(path.Substring(path.LastIndexOf('/') + 1)));
+        AssetBundleRequest request = PoolManager.Instance.GetClass<AssetBundleRequest>();
+        request.Init(assetBundleInfo.assetBundle.LoadAssetAsync(path.Substring(path.LastIndexOf('/') + 1), type));
         return request;
     }
 
     private void LoadAllDependencies(string assetBundleName) {
         string[] dependencies = manifest.GetAllDependencies(assetBundleName);
         foreach (var dependency in dependencies) {
-            if (!loadedAssetBundles.ContainsKey(dependency)) {
+            if (!loadedAssetBundles.TryGetValue(dependency, out var assetBundleInfo)) {
                 AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + dependency);
-                loadedAssetBundles.Add(dependency, assetBundle);
+                assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>();
+                assetBundleInfo.path = dependency;
+                assetBundleInfo.assetBundle = assetBundle;
+                loadedAssetBundles.Add(dependency, assetBundleInfo);
+            }
+            
+            assetBundleInfo.Retain();
+        }
+    }
+
+    public override void UnloadAsset(Asset asset) {
+        string path = asset.path.ToLower();
+        if (loadedAssetBundles.TryGetValue(path, out var assetBundleInfo)) {
+            if (assetBundleInfo.Release()) {
+                loadedAssetBundles.Remove(path);
             }
         }
     }
 
-    public override void UnloadAsset(Asset asset, bool unloadAllLoadedObjects) {
-        if (loadedAssetBundles.TryGetValue(asset.path, out var assetBundle)) {
-            assetBundle.Unload(unloadAllLoadedObjects);
-        }
+    public override void Dispose() {
+    #if UNITY_EDITOR
+        GameManager.Instance.RemoveCoroutine(Update());
+    #endif
+        PoolManager.Instance.ReleaseAllClass<AssetBundleRequest>();
+        AssetBundle.UnloadAllAssetBundles(true);
+        loadedAssetBundles.Clear();
     }
 
-    public override void Dispose() {
-        PoolManager.Instance.ReleaseAll<AssetBundleRequest>();
+    private class AssetBundleInfo : ReusableReferenceCounter {
+        public string path { get; private set; }
+        public AssetBundle assetBundle { get; private set; }
+
+        protected override void OnSpawn(params object[] args) {
+            base.OnSpawn();
+            path = args[0] as string;
+            assetBundle = null;
+        }
+
+        private AssetBundleInfo() {
+            
+        }
+
+        protected override void OnZeroReference() {
+            assetBundle.Unload(true);
+        }
     }
 }

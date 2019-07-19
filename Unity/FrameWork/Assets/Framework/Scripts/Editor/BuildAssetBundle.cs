@@ -90,7 +90,7 @@ public class BuildAssetBundle
         
         foreach (var info in fileInfos) {
             string assetBundleName = info.FullName.Replace('\\', '/').Substring(directoryInfo.FullName.Length + 1)
-                .Replace(info.Extension, "");
+                .Replace(".manifest", "");
             if (!names.Contains(assetBundleName)) {
                 info.Delete();
             }

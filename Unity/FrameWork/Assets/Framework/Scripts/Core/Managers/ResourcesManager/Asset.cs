@@ -1,13 +1,18 @@
 using UnityEngine;
 
-public class Asset : ReferenceCounter {
-    public Object asset { get; }
+public class Asset : ReusableReferenceCounter {
+    public string path { get; private set; }
     
-    public string path { get; }
+    public Object asset { get; private set; }
 
-    public Asset(Object asset, string path) {
-        this.asset = asset;
-        this.path = path;
+    protected override void OnSpawn(params object[] args) {
+        base.OnSpawn();
+        path = args[0] as string;
+        asset = args[1] as Object;
+    }
+
+    private Asset() {
+        
     }
 
     protected override void OnZeroReference() {
