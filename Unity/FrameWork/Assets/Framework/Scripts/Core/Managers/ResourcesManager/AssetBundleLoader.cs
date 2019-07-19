@@ -41,7 +41,9 @@ public class AssetBundleLoader : AssetLoader {
         path = path.ToLower();
         if (!loadedAssetBundles.TryGetValue(path, out AssetBundleInfo assetBundleInfo)) {
             AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
-            assetBundleInfo = new AssetBundleInfo {path = path, assetBundle = assetBundle};
+            assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>();
+            assetBundleInfo.path = path;
+            assetBundleInfo.assetBundle = assetBundle;
             loadedAssetBundles.Add(path, assetBundleInfo);
         }
         
@@ -56,7 +58,9 @@ public class AssetBundleLoader : AssetLoader {
         path = path.ToLower();
         if (!loadedAssetBundles.TryGetValue(path, out AssetBundleInfo assetBundleInfo)) {
             AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
-            assetBundleInfo = new AssetBundleInfo {path = path, assetBundle = assetBundle};
+            assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>();
+            assetBundleInfo.path = path;
+            assetBundleInfo.assetBundle = assetBundle;
             loadedAssetBundles.Add(path, assetBundleInfo);
         }
 
@@ -74,7 +78,9 @@ public class AssetBundleLoader : AssetLoader {
         foreach (var dependency in dependencies) {
             if (!loadedAssetBundles.TryGetValue(dependency, out var assetBundleInfo)) {
                 AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + dependency);
-                assetBundleInfo = new AssetBundleInfo {path = dependency, assetBundle = assetBundle};
+                assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>();
+                assetBundleInfo.path = dependency;
+                assetBundleInfo.assetBundle = assetBundle;
                 loadedAssetBundles.Add(dependency, assetBundleInfo);
             }
             
@@ -100,9 +106,19 @@ public class AssetBundleLoader : AssetLoader {
         loadedAssetBundles.Clear();
     }
 
-    private class AssetBundleInfo : ReferenceCounter {
+    private class AssetBundleInfo : ReusableReferenceCounter {
         public string path;
         public AssetBundle assetBundle;
+
+        protected override void OnSpawn() {
+            base.OnSpawn();
+            path = "";
+            assetBundle = null;
+        }
+
+        private AssetBundleInfo() {
+            
+        }
 
         protected override void OnZeroReference() {
             assetBundle.Unload(true);

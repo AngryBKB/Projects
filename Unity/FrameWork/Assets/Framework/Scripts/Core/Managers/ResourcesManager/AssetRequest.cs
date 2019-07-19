@@ -6,11 +6,15 @@ public abstract class AssetRequest : ReusableClass {
     public Object asset { get; protected set; }
 
     public float progress {
-        get { return asyncOperation.progress; }
+        get {
+            return asyncOperation?.progress ?? 0;
+        }
     }
 
     public bool isDone {
-        get { return asyncOperation.isDone; }
+        get {
+            return asyncOperation != null && asyncOperation.isDone;
+        }
     }
 
     public event Action<AsyncOperation> completed {
@@ -20,6 +24,10 @@ public abstract class AssetRequest : ReusableClass {
     }
 
     protected AsyncOperation asyncOperation;
+
+    protected AssetRequest() {
+        
+    }
 
     public abstract void Init(AsyncOperation operation);
 
@@ -38,6 +46,10 @@ public class AssetBundleRequest : AssetRequest {
         asyncOperation = operation;
         asset = request.asset;
     }
+
+    private AssetBundleRequest() {
+        
+    }
 }
 
 public class ResourceRequest : AssetRequest {
@@ -48,5 +60,9 @@ public class ResourceRequest : AssetRequest {
 
         asyncOperation = operation;
         asset = request.asset;
+    }
+
+    private ResourceRequest() {
+        
     }
 }

@@ -34,7 +34,9 @@ public class ResourcesManager : Manager<ResourcesManager> {
             foreach (var assetInfo in loadingAssets.Values) {
                 if (assetInfo.request.isDone) {
                     if (assetInfo.request.asset != null) {
-                        Asset asset = new Asset(assetInfo.request.asset, assetInfo.path);
+                        Asset asset = PoolManager.Instance.GetClass<Asset>();
+                        asset.path = assetInfo.path;
+                        asset.asset = assetInfo.request.asset;
                         assetIDMaps.Add(asset.asset.GetInstanceID(), asset);
                         sharedAssets.Add(assetInfo.path, asset);
                         for (int i = 0; i < assetInfo.types.Count; i++) {
@@ -98,8 +100,10 @@ public class ResourcesManager : Manager<ResourcesManager> {
             if (obj == null) {
                 return null;
             }
-            
-            asset = new Asset(obj, path);
+
+            asset = PoolManager.Instance.GetClass<Asset>();
+            asset.path = path;
+            asset.asset = obj;
             sharedAssets.Add(path, asset);
             assetIDMaps.Add(asset.asset.GetInstanceID(), asset);
         }
@@ -205,6 +209,10 @@ public class ResourcesManager : Manager<ResourcesManager> {
         public readonly List<Callback<float>> onLoadings = new List<Callback<float>>();
         public readonly List<Callback<Object>> onLoadeds = new List<Callback<Object>>();
 
+        private AssetInfo() {
+            
+        }
+
         protected override void OnSpawn() {
             path = "";
             request = null;
@@ -234,6 +242,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
         assetLoader.UnloadAsset(asset);
         sharedAssets.Remove(asset.path);
         assetIDMaps.Remove(asset.asset.GetInstanceID());
+        PoolManager.Instance.ReleaseClass(asset);
     }
 
     public void Unload(string path) {

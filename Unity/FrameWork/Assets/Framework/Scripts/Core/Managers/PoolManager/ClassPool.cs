@@ -7,6 +7,7 @@ using System.Reflection;
 public sealed class ClassPool : IPool {
     public string name { get; private set; }
     private Type type;
+    private ConstructorInfo constructorInfo;
 
     public int Count { get { return allReusables.Count; } }
     
@@ -14,9 +15,9 @@ public sealed class ClassPool : IPool {
     private readonly Stack<ReusableClass> inactiveReusables = new Stack<ReusableClass>();
 
     public ClassPool(string name, Type type) {
-        ConstructorInfo info = type.GetConstructors(BindingFlags.Instance | BindingFlags.Public).First(ctr => ctr.GetParameters().Length == 0);
-        if (info == null) {
-            throw new Exception("Public Constructor() not found in " + type);
+        constructorInfo = type.GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic).FirstOrDefault(ctr => ctr.GetParameters().Length == 0);
+        if (constructorInfo == null) {
+            throw new Exception("Non-Public Constructor() not found in " + type);
         }
         
         this.name = name;
@@ -29,7 +30,7 @@ public sealed class ClassPool : IPool {
             reusable = inactiveReusables.Pop();
         }
         else {
-            reusable = Activator.CreateInstance(type) as ReusableClass;
+            reusable = constructorInfo.Invoke(null) as ReusableClass;
             if (reusable == null) {
                 Debug.LogError("[Class Pool]Create reusable class failed! type: " + type);
                 return null;
@@ -73,6 +74,7 @@ public sealed class ClassPool : IPool {
 
         name = "";
         type = null;
+        constructorInfo = null;
         allReusables.Clear();
         inactiveReusables.Clear();
     }

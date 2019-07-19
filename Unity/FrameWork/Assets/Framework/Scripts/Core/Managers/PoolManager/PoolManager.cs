@@ -40,28 +40,28 @@ public class PoolManager : Manager<PoolManager> {
 
     #region Cache Pool
 
-    public void CacheToPool(string name, object value) {
-        if (string.IsNullOrEmpty(name) || value == null) {
+    public void CacheToPool(string key, object value) {
+        if (string.IsNullOrEmpty(key) || value == null) {
             throw new ArgumentNullException();
         }
         
-        cachePool.Cache(name, value);
+        cachePool.Cache(key, value);
     }
 
-    public T GetFromCache<T>(string name) {
-        if (string.IsNullOrEmpty(name)) {
+    public T GetFromCache<T>(string key) {
+        if (string.IsNullOrEmpty(key)) {
             throw new ArgumentNullException();
         }
 
-        return (T) cachePool.Get(name);
+        return (T) cachePool.Get(key);
     }
 
-    public void ReleaseCache(string name) {
-        if (string.IsNullOrEmpty(name)) {
+    public void ReleaseCache(string key) {
+        if (string.IsNullOrEmpty(key)) {
             throw new ArgumentNullException();
         }
 
-        cachePool.Release(name);
+        cachePool.Release(key);
     }
 
     public void ReleaseAllCache() {

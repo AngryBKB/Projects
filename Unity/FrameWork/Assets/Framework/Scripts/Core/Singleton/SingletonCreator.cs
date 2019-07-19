@@ -5,7 +5,7 @@ using UnityEngine;
 
 public static class SingletonCreator {
     public static T CreateInstance<T>() where T : class, ISingleton {
-        ConstructorInfo constructorInfo = typeof(T).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic).First(ctr => ctr.GetParameters().Length == 0);
+        ConstructorInfo constructorInfo = typeof(T).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic).FirstOrDefault(ctr => ctr.GetParameters().Length == 0);
         if (constructorInfo == null) {
             throw new Exception("Non-Public Constructor() not found in " + typeof(T));
         }
