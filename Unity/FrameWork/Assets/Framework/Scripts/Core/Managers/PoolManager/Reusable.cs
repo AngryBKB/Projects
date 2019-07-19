@@ -7,7 +7,7 @@ public interface IReusable {
 
     void Init(IPool p);
     
-    void Spawn();
+    void Spawn(params object[] args);
     
     void Unspawn();
 }
@@ -22,14 +22,14 @@ public abstract class ReusableObject : MonoBehaviour, IReusable {
         pool = p;
     }
     
-    public void Spawn() {
+    public void Spawn(params object[] args) {
         transform.SetParent(null);
         gameObject.SetActive(true);
         isActive = true;
-        OnSpawn();
+        OnSpawn(args);
     }
 
-    protected virtual void OnSpawn() {
+    protected virtual void OnSpawn(params object[] args) {
         
     }
 
@@ -53,12 +53,12 @@ public abstract class ReusableClass : IReusable {
         pool = p;
     }
     
-    public void Spawn() {
+    public void Spawn(params object[] args) {
         isActive = true;
-        OnSpawn();
+        OnSpawn(args);
     }
 
-    protected virtual void OnSpawn() {
+    protected virtual void OnSpawn(params object[] args) {
         
     }
 

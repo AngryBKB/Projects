@@ -34,9 +34,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
             foreach (var assetInfo in loadingAssets.Values) {
                 if (assetInfo.request.isDone) {
                     if (assetInfo.request.asset != null) {
-                        Asset asset = PoolManager.Instance.GetClass<Asset>();
-                        asset.path = assetInfo.path;
-                        asset.asset = assetInfo.request.asset;
+                        Asset asset = PoolManager.Instance.GetClass<Asset>(assetInfo.path, assetInfo.request.asset);
                         assetIDMaps.Add(asset.asset.GetInstanceID(), asset);
                         sharedAssets.Add(assetInfo.path, asset);
                         for (int i = 0; i < assetInfo.types.Count; i++) {
@@ -101,9 +99,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
                 return null;
             }
 
-            asset = PoolManager.Instance.GetClass<Asset>();
-            asset.path = path;
-            asset.asset = obj;
+            asset = PoolManager.Instance.GetClass<Asset>(path, obj);
             sharedAssets.Add(path, asset);
             assetIDMaps.Add(asset.asset.GetInstanceID(), asset);
         }
@@ -140,8 +136,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
             return;
         }
 
-        assetInfo = PoolManager.Instance.GetClass<AssetInfo>();
-        assetInfo.path = path;
+        assetInfo = PoolManager.Instance.GetClass<AssetInfo>(path);
         assetInfo.types.Add(type);
         assetInfo.onLoadeds.Add(onLoaded);
         if (onLoading != null) {
@@ -203,7 +198,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
 //    }
     
     private class AssetInfo : ReusableClass {
-        public string path;
+        public string path { get; private set; }
         public AssetRequest request;
         public readonly List<Type> types = new List<Type>();
         public readonly List<Callback<float>> onLoadings = new List<Callback<float>>();
@@ -211,6 +206,10 @@ public class ResourcesManager : Manager<ResourcesManager> {
 
         private AssetInfo() {
             
+        }
+
+        protected override void OnInit(params object[] args) {
+            path = args[0] as string;
         }
 
         protected override void OnSpawn() {

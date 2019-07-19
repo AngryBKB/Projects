@@ -107,12 +107,16 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     private class AssetBundleInfo : ReusableReferenceCounter {
-        public string path;
-        public AssetBundle assetBundle;
+        public string path { get; private set; }
+        public AssetBundle assetBundle { get; private set; }
 
-        protected override void OnSpawn() {
+        protected override void OnInit() {
+            
+        }
+
+        protected override void OnSpawn(params object[] args) {
             base.OnSpawn();
-            path = "";
+            path = args[0] as string;
             assetBundle = null;
         }
 

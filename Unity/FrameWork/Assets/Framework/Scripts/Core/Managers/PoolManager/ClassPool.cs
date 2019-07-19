@@ -24,7 +24,7 @@ public sealed class ClassPool : IPool {
         this.type = type;
     }
 
-    public ReusableClass Get() {
+    public ReusableClass Get(params object[] args) {
         ReusableClass reusable;
         if (inactiveReusables.Count > 0) {
             reusable = inactiveReusables.Pop();
@@ -40,7 +40,7 @@ public sealed class ClassPool : IPool {
             allReusables.Add(reusable);
         }
 
-        reusable.Spawn();
+        reusable.Spawn(args);
         return reusable;
     }
 

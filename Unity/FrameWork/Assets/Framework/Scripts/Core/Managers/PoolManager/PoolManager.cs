@@ -147,7 +147,7 @@ public class PoolManager : Manager<PoolManager> {
 
     #region Reusable Class
     
-    public T GetClass<T>() where T : ReusableClass {
+    public T GetClass<T>(params object[] args) where T : ReusableClass {
         string name = typeof(T).FullName;
         if (string.IsNullOrEmpty(name)) {
             return null;
@@ -158,7 +158,7 @@ public class PoolManager : Manager<PoolManager> {
             classPools.Add(name, classPool);
         }
 
-        return (T) classPool.Get();
+        return (T) classPool.Get(args);
     }
 
     public void ReleaseClass(ReusableClass reusable) {
