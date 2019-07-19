@@ -14,7 +14,12 @@ public class UnityResourcesLoader : AssetLoader {
     }
 
     public override void UnloadAsset(Asset asset) {
-        Resources.UnloadAsset(asset.asset);
+        if (asset.asset is GameObject) {
+            Resources.UnloadUnusedAssets();
+        }
+        else {
+            Resources.UnloadAsset(asset.asset);
+        }
     }
 
     public override void Dispose() {

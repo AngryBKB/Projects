@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -21,8 +22,9 @@ public class AssetBundleLoader : AssetLoader {
 #if UNITY_EDITOR
     private System.Collections.IEnumerator Update() {
         while (true) {
-            if (Input.GetKey(KeyCode.F2)) {
+            if (Input.GetKey(KeyCode.F2) == false) {
                 System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+                stringBuilder.Append("Total: " + AssetBundle.GetAllLoadedAssetBundles().Count() + "\n");
                 foreach (var loaded in loadedAssetBundles.Values) {
                     stringBuilder.Append("asset: " + loaded.path + "   Count: " + loaded.Count + "\n");
                 }
@@ -81,8 +83,11 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     public override void UnloadAsset(Asset asset) {
-        if (loadedAssetBundles.TryGetValue(asset.path, out var assetBundleInfo)) {
-            assetBundleInfo.Release();
+        string path = asset.path.ToLower();
+        if (loadedAssetBundles.TryGetValue(path, out var assetBundleInfo)) {
+            if (assetBundleInfo.Release()) {
+                loadedAssetBundles.Remove(path);
+            }
         }
     }
 

@@ -23,10 +23,6 @@ public class TestScene : Scene {
         EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
         EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
         AudioManager.Instance.PlayEffect("Audios/Remote");
-        AudioManager.Instance.PlayEffect("Audios/Remote");
-        AudioManager.Instance.PlayEffect("Audios/Remote");
-        AudioManager.Instance.PlayEffect("Audios/Remote");
-        AudioManager.Instance.PlayEffect("Audios/Remote");
 //        AudioManager.Instance.PlayEffect("Remote");
 //        AudioManager.Instance.PlayBGM("City_Spring_BG");
 //        AudioManager.Instance.EffectVolume = 0.2f;
@@ -98,6 +94,14 @@ public class TestScene : Scene {
 
         if (Input.GetKeyDown(KeyCode.O)) {
             PoolManager.Instance.ReleaseAllObject();
+        }
+
+        if (Input.GetKeyDown(KeyCode.A)) {
+            AudioManager.Instance.PlayEffect("Audios/Fire");
+        }
+        
+        if (Input.GetKeyDown(KeyCode.X)) {
+            AudioManager.Instance.PlayEffect("Audios/Remote");
         }
     }
 

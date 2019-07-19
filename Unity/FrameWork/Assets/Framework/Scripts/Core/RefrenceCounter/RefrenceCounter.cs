@@ -5,7 +5,7 @@ public interface IReferenceCounter {
     
     void Retain();
     
-    void Release();
+    bool Release();
 }
 
 public abstract class ReferenceCounter : IReferenceCounter {
@@ -15,7 +15,7 @@ public abstract class ReferenceCounter : IReferenceCounter {
         Count++;
     }
     
-    public void Release() {
+    public bool Release() {
         if (Count == 0) {
             throw new Exception($"release ref failed! Count: {Count}!");
         }
@@ -23,7 +23,10 @@ public abstract class ReferenceCounter : IReferenceCounter {
         Count--;
         if (Count == 0) {
             OnZeroReference();
+            return true;
         }
+
+        return false;
     }
     
     protected virtual void OnZeroReference() {

@@ -48,16 +48,18 @@ public class GameManager : MonoSingleton<GameManager> {
         StopCoroutine(routine);
     }
 #if UNITY_EDITOR
+    [HideInInspector]
     public string resourceManagerContent = string.Empty;
+    [HideInInspector]
     public string assetBundleContent = string.Empty;
     private void OnGUI() {
-        if (Input.GetKey(KeyCode.F1)) {
+        if (Input.GetKey(KeyCode.F1) == false) {
             GUILayout.BeginVertical(new GUIStyle("box"));
             GUILayout.Label(resourceManagerContent);
             GUILayout.EndVertical();
         }
         
-        if (Input.GetKey(KeyCode.F2)) {
+        if (Input.GetKey(KeyCode.F2) == false) {
             GUILayout.BeginVertical(new GUIStyle("box"));
             GUILayout.Label(assetBundleContent);
             GUILayout.EndVertical();

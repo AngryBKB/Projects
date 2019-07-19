@@ -78,7 +78,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
             }
             
 #if UNITY_EDITOR
-            if (Input.GetKey(KeyCode.F1)) {
+            if (Input.GetKey(KeyCode.F1) == false) {
                 System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
                 foreach (var asset in sharedAssets.Values) {
                     stringBuilder.Append("asset: " + asset.path + "   Count: " + asset.Count + "\n");
@@ -238,12 +238,9 @@ public class ResourcesManager : Manager<ResourcesManager> {
         base.Dispose();
     }
 
-    private void Unload(Asset asset) {
-        if (asset == null) {
-            return;
-        }
-
+    public void Unload(Asset asset) {
         assetLoader.UnloadAsset(asset);
+        sharedAssets.Remove(asset.path);
     }
 
     public void Unload(Object obj) {
@@ -251,5 +248,11 @@ public class ResourcesManager : Manager<ResourcesManager> {
             return;
         }
         //assetLoader.UnloadAsset(asset, false);
+        foreach (var asset in sharedAssets.Values) {
+            if (asset.asset == obj) {
+                asset.Release();
+                break;
+            }
+        }
     }
 }
