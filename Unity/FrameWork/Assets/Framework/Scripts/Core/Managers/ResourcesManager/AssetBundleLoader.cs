@@ -110,10 +110,6 @@ public class AssetBundleLoader : AssetLoader {
         public string path { get; private set; }
         public AssetBundle assetBundle { get; private set; }
 
-        protected override void OnInit() {
-            
-        }
-
         protected override void OnSpawn(params object[] args) {
             base.OnSpawn();
             path = args[0] as string;

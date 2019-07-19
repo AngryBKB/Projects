@@ -208,12 +208,8 @@ public class ResourcesManager : Manager<ResourcesManager> {
             
         }
 
-        protected override void OnInit(params object[] args) {
+        protected override void OnSpawn(params object[] args) {
             path = args[0] as string;
-        }
-
-        protected override void OnSpawn() {
-            path = "";
             request = null;
             types.Clear();
             onLoadings.Clear();
