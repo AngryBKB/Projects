@@ -47,7 +47,8 @@ public class TestScene : Scene {
 //        }
 
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
-        
+
+        ResourcesManager.Load<GameObject>("Audios/Remote", obj => Debug.Log(obj == null));
     }
 
     private void OnEscape(object[] args) {

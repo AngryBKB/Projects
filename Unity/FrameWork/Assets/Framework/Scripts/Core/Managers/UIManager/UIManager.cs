@@ -133,7 +133,7 @@ public class UIManager : Manager<UIManager> {
 		}
 	}
 
-	private void GetPrefab(string path, bool cache, Callback<GameObject> callback) {
+	private static void GetPrefab(string path, bool cache, Callback<GameObject> callback) {
 		if (cache) {
 			GameObject prefab = PoolManager.Instance.GetFromCache<GameObject>(path);
 			if (prefab != null) {
@@ -141,13 +141,13 @@ public class UIManager : Manager<UIManager> {
 				return;
 			}
 
-			ResourcesManager.Load(path, obj => {
+			ResourcesManager.Load<GameObject>(path, obj => {
 				callback((GameObject) obj);
 				PoolManager.Instance.CacheToPool(path, obj);
 			});
 		}
 		else {
-			ResourcesManager.Load(path, obj => callback((GameObject) obj));
+			ResourcesManager.Load<GameObject>(path, obj => callback((GameObject) obj));
 		}
 	}
 

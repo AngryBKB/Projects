@@ -11,6 +11,6 @@ public class Asset : ReferenceCounter {
     }
 
     protected override void OnZeroReference() {
-        ResourcesManager.Instance.Unload(this);
+        //ResourcesManager.Instance.Unload(this);
     }
 }

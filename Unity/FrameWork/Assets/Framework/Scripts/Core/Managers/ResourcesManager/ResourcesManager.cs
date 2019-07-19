@@ -6,7 +6,6 @@ using Object = UnityEngine.Object;
 
 public class ResourcesManager : Manager<ResourcesManager> {
     public AssetLoader assetLoader;
-    public Callback<string> onLoadAssetFailed;
     private readonly Dictionary<string, Asset> sharedAssets = new Dictionary<string, Asset>();
     private readonly Dictionary<string, AssetInfo> waitingLoadAssets = new Dictionary<string, AssetInfo>();
     private readonly Dictionary<string, AssetInfo> loadingAssets = new Dictionary<string, AssetInfo>();
@@ -17,8 +16,6 @@ public class ResourcesManager : Manager<ResourcesManager> {
 
     public override void Init(Callback callback, params object[] args) {
         assetLoader = new AssetBundleLoader();
-        onLoadAssetFailed = path => Debug.LogError("load asset failed! path: " + path);
-
         GameManager.Instance.AddCoroutine(DoLoadAsync());
         callback?.Invoke();
     }
@@ -26,7 +23,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
     public IEnumerator DoLoadAsync() {
         while (true) {
             foreach (var assetInfo in waitingLoadAssets.Values) {
-                assetInfo.request = assetLoader.LoadAssetAsync(assetInfo.path);
+                assetInfo.request = assetLoader.LoadAssetAsync(assetInfo.path, typeof(Object));
                 loadingAssets.Add(assetInfo.path, assetInfo);
             }
             
@@ -35,17 +32,40 @@ public class ResourcesManager : Manager<ResourcesManager> {
             List<string> loadedAssets = new List<string>();
             foreach (var assetInfo in loadingAssets.Values) {
                 if (assetInfo.request.isDone) {
-                    Asset asset = new Asset(assetInfo.request.asset, assetInfo.path);
-                    sharedAssets.Add(assetInfo.path, asset);
-                    foreach (var onLoaded in assetInfo.onLoaded) {
-                        asset.Retain();
-                        onLoaded(asset.asset);
+                    if (assetInfo.request.asset != null) {
+                        Asset asset = new Asset(assetInfo.request.asset, assetInfo.path);
+                        for (int i = 0; i < assetInfo.types.Count; i++) {
+                            Object obj = null;
+                            try {
+                                obj = (Object)Convert.ChangeType(asset.asset, assetInfo.types[i]);
+                                if (obj != null) {
+                                    asset.Retain();
+                                }
+                            }
+                            catch {
+                                // ignored
+                            }
+
+                            assetInfo.onLoadeds[i](obj);
+                        }
+
+                        if (asset.Count >= 1) {
+                            sharedAssets.Add(assetInfo.path, asset);
+                        }
+                        else {
+                            Unload(asset);
+                        }
+                    }
+                    else {
+                        foreach (var onLoaded in assetInfo.onLoadeds) {
+                            onLoaded(null);
+                        }
                     }
 
                     loadedAssets.Add(assetInfo.path);
                 }
                 else {
-                    foreach (var onLoading in assetInfo.onLoading) {
+                    foreach (var onLoading in assetInfo.onLoadings) {
                         onLoading(assetInfo.request.progress);
                     }
                 }
@@ -56,6 +76,17 @@ public class ResourcesManager : Manager<ResourcesManager> {
                 loadingAssets.Remove(loadedAsset);
                 PoolManager.Instance.Release(assetInfo);
             }
+            
+#if UNITY_EDITOR
+            if (Input.GetKeyDown(KeyCode.F1)) {
+                System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+                foreach (var asset in sharedAssets.Values) {
+                    stringBuilder.Append("asset: " + asset.path + "   Count: " + asset.Count + "\n");
+                }
+
+                Debug.Log(stringBuilder.ToString());
+            }
+#endif
 
             yield return null;
         }
@@ -67,37 +98,48 @@ public class ResourcesManager : Manager<ResourcesManager> {
         }
         
         if (!sharedAssets.TryGetValue(path, out Asset asset)) {
-            Object obj = assetLoader.LoadAsset(path);
-            if (Convert.ChangeType(obj, type) == null) {
-                onLoadAssetFailed?.Invoke(path);
-                return default;
+            Object obj = assetLoader.LoadAsset(path, type);
+            if (obj != null) {
+                asset = new Asset(obj, path);
+                asset.Retain();
+                sharedAssets.Add(path, asset);
             }
 
-            asset = new Asset(obj, path);
-            sharedAssets.Add(path, asset);
+            return obj;
         }
 
         asset.Retain();
         return asset.asset;
     }
 
-    private void LoadAsset(string path, Callback<Object> onLoaded, Callback<float> onLoading) {
-        if (string.IsNullOrEmpty(path) || onLoaded == null) {
+    private void LoadAsset(string path, Type type, Callback<Object> onLoaded, Callback<float> onLoading) {
+        if (string.IsNullOrEmpty(path) || type == null || onLoaded == null) {
             throw new ArgumentNullException();
         }
 
         if (sharedAssets.TryGetValue(path, out var asset)) {
-            asset.Retain();
             onLoading?.Invoke(1);
-            onLoaded(asset.asset);
+            Object obj = null;
+            try {
+                obj = (Object)Convert.ChangeType(asset.asset, type);
+                if (obj != null) {
+                    asset.Retain();
+                }
+            }
+            catch {
+                // ignored
+            }
+
+            onLoaded(obj);
             return;
         }
 
         if (waitingLoadAssets.TryGetValue(path, out var assetInfo)
             || loadingAssets.TryGetValue(path, out assetInfo)) {
-            assetInfo.onLoaded.Add(onLoaded);
+            assetInfo.types.Add(type);
+            assetInfo.onLoadeds.Add(onLoaded);
             if (onLoading != null) {
-                assetInfo.onLoading.Add(onLoading);
+                assetInfo.onLoadings.Add(onLoading);
             }
 
             return;
@@ -105,9 +147,10 @@ public class ResourcesManager : Manager<ResourcesManager> {
 
         assetInfo = PoolManager.Instance.Get<AssetInfo>();
         assetInfo.path = path;
-        assetInfo.onLoaded.Add(onLoaded);
+        assetInfo.types.Add(type);
+        assetInfo.onLoadeds.Add(onLoaded);
         if (onLoading != null) {
-            assetInfo.onLoading.Add(onLoading);
+            assetInfo.onLoadings.Add(onLoading);
         }
 
         waitingLoadAssets.Add(path, assetInfo);
@@ -156,8 +199,8 @@ public class ResourcesManager : Manager<ResourcesManager> {
         return (T) Instance.LoadAsset(path, typeof(T));
     }
 
-    public static void Load(string path, Callback<Object> onLoaded, Callback<float> onLoading = null) {
-        Instance.LoadAsset(path, onLoaded, onLoading);
+    public static void Load<T>(string path, Callback<Object> onLoaded, Callback<float> onLoading = null) where T : Object {
+        Instance.LoadAsset(path, typeof(T), onLoaded, onLoading);
     }
 
 //    public static void Load<T>(string path, Callback<Object> onLoaded, Callback<float> onLoading = null) where T : Object {
@@ -167,14 +210,16 @@ public class ResourcesManager : Manager<ResourcesManager> {
     private class AssetInfo : ReusableClass {
         public string path;
         public AssetRequest request;
-        public readonly List<Callback<float>> onLoading = new List<Callback<float>>();
-        public readonly List<Callback<Object>> onLoaded = new List<Callback<Object>>();
+        public readonly List<Type> types = new List<Type>();
+        public readonly List<Callback<float>> onLoadings = new List<Callback<float>>();
+        public readonly List<Callback<Object>> onLoadeds = new List<Callback<Object>>();
 
         protected override void OnSpawn() {
             path = "";
             request = null;
-            onLoading.Clear();
-            onLoaded.Clear();
+            types.Clear();
+            onLoadings.Clear();
+            onLoadeds.Clear();
         }
 
         protected override void OnUnspawn() {
@@ -183,18 +228,26 @@ public class ResourcesManager : Manager<ResourcesManager> {
     }
 
     public override void Dispose() {
-        //GameManager.Instance.RemoveCoroutine(DoLoadAsync());
+        GameManager.Instance.RemoveCoroutine(DoLoadAsync());
         assetLoader.Dispose();
         waitingLoadAssets.Clear();
         loadingAssets.Clear();
         sharedAssets.Clear();
         assetLoader = null;
-        onLoadAssetFailed = null;
-        
+
         base.Dispose();
     }
 
-    public void Unload(Asset asset) {
-        assetLoader.UnloadAsset(asset, false);
+    private void Unload(Asset asset) {
+        if (asset == null) {
+            return;
+        }
+    }
+
+    public void Unload(Object asset) {
+        if (asset == null) {
+            return;
+        }
+        //assetLoader.UnloadAsset(asset, false);
     }
 }

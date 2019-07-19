@@ -13,7 +13,7 @@ public class ConfigManager : Manager<ConfigManager> {
     }
 
     public override void Init(Callback callback, params object[] args) {
-        ResourcesManager.Load(args[0] as string, obj => ParseConfig(((TextAsset) obj).bytes, callback));
+        ResourcesManager.Load<TextAsset>(args[0] as string, obj => ParseConfig(((TextAsset) obj).bytes, callback));
     }
 
     private void ParseConfig(byte[] bytes, Callback callback) {

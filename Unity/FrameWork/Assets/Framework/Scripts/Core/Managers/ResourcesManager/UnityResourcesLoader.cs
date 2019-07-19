@@ -3,13 +3,13 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 public class UnityResourcesLoader : AssetLoader {
-    public override Object LoadAsset(string path) {
-        return Resources.Load(path);
+    public override Object LoadAsset(string path, Type type) {
+        return Resources.Load(path, type);
     }
 
-    public override AssetRequest LoadAssetAsync(string path) {
+    public override AssetRequest LoadAssetAsync(string path, Type type) {
         ResourceRequest request = PoolManager.Instance.Get<ResourceRequest>();
-        request.Init(Resources.LoadAsync(path));
+        request.Init(Resources.LoadAsync(path, type));
         return request;
     }
 
