@@ -1,7 +1,7 @@
 using UnityEngine;
 
 public class GO_Reusable : ReusableObject {
-    protected override void OnSpawn() {
+    protected override void OnSpawn(params object[] args) {
         Debug.Log("spawn go");
         transform.SetParent(GameObject.Find("GameObject").transform);
     }

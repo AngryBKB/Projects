@@ -55,7 +55,7 @@ public abstract class ReusableReferenceCounter : ReusableClass, IReferenceCounte
         return false;
     }
 
-    protected override void OnSpawn() {
+    protected override void OnSpawn(params object[] args) {
         Count = 0;
     }
 

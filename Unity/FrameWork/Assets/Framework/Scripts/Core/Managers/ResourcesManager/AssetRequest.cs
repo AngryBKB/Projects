@@ -30,7 +30,7 @@ public abstract class AssetRequest : ReusableClass {
 
     public abstract void Init(AsyncOperation operation);
 
-    protected override void OnSpawn() {
+    protected override void OnSpawn(params object[] args) {
         asset = null;
         asyncOperation = null;
     }
