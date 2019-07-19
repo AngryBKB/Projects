@@ -48,6 +48,7 @@ public class TestScene : Scene {
 
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
         
+        PlayerPrefs.DeleteKey("");
     }
 
     private void OnEscape(object[] args) {
