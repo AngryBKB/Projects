@@ -58,6 +58,12 @@ public class UIManager : Manager<UIManager> {
 			panels.Remove(type);
 			types.Remove(type);
 			EventManager.DispatchEvent(EventType.OnPanelClosed, type);
+
+			if (panelConfigs.TryGetValue(type, out var panelConfig)) {
+				if (!panelConfig.Cache) {
+					ResourcesManager.Instance.Unload(panelConfig.Path);
+				}
+			}
 		}
 	}
 

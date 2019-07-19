@@ -8,7 +8,7 @@ public class UnityResourcesLoader : AssetLoader {
     }
 
     public override AssetRequest LoadAssetAsync(string path, Type type) {
-        ResourceRequest request = PoolManager.Instance.Get<ResourceRequest>();
+        ResourceRequest request = PoolManager.Instance.GetClass<ResourceRequest>();
         request.Init(Resources.LoadAsync(path, type));
         return request;
     }
@@ -23,6 +23,6 @@ public class UnityResourcesLoader : AssetLoader {
     }
 
     public override void Dispose() {
-        PoolManager.Instance.ReleaseAll<ResourceRequest>();
+        PoolManager.Instance.ReleaseAllClass<ResourceRequest>();
     }
 }

@@ -4,9 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 
-public class ClassPool : IPool {
-    public string name { get; }
-    private readonly Type type;
+public sealed class ClassPool : IPool {
+    public string name { get; private set; }
+    private Type type;
 
     public int Count { get { return allReusables.Count; } }
     
@@ -66,6 +66,15 @@ public class ClassPool : IPool {
                 inactiveReusables.Push(reusable);
             }
         });
+    }
+
+    public void ClearPool() {
+        ReleaseAll();
+
+        name = "";
+        type = null;
+        allReusables.Clear();
+        inactiveReusables.Clear();
     }
 
     private void ResetReusable(ReusableClass reusable) {

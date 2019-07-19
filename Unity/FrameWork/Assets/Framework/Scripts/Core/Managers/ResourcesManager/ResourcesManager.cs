@@ -34,6 +34,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
                 if (assetInfo.request.isDone) {
                     if (assetInfo.request.asset != null) {
                         Asset asset = new Asset(assetInfo.request.asset, assetInfo.path);
+                        sharedAssets.Add(assetInfo.path, asset);
                         for (int i = 0; i < assetInfo.types.Count; i++) {
                             Object obj = null;
                             try {
@@ -49,10 +50,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
                             assetInfo.onLoadeds[i](obj);
                         }
 
-                        if (asset.Count >= 1) {
-                            sharedAssets.Add(assetInfo.path, asset);
-                        }
-                        else {
+                        if (asset.Count == 0) {
                             Unload(asset);
                         }
                     }
@@ -74,7 +72,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
             foreach (var loadedAsset in loadedAssets) {
                 AssetInfo assetInfo = loadingAssets[loadedAsset];
                 loadingAssets.Remove(loadedAsset);
-                PoolManager.Instance.Release(assetInfo);
+                PoolManager.Instance.ReleaseClass(assetInfo);
             }
             
 #if UNITY_EDITOR
@@ -145,7 +143,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
             return;
         }
 
-        assetInfo = PoolManager.Instance.Get<AssetInfo>();
+        assetInfo = PoolManager.Instance.GetClass<AssetInfo>();
         assetInfo.path = path;
         assetInfo.types.Add(type);
         assetInfo.onLoadeds.Add(onLoaded);
@@ -223,7 +221,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
         }
 
         protected override void OnUnspawn() {
-            PoolManager.Instance.Release(request);
+            PoolManager.Instance.ReleaseClass(request);
         }
     }
 
@@ -241,6 +239,12 @@ public class ResourcesManager : Manager<ResourcesManager> {
     public void Unload(Asset asset) {
         assetLoader.UnloadAsset(asset);
         sharedAssets.Remove(asset.path);
+    }
+
+    public void Unload(string path) {
+        if (sharedAssets.TryGetValue(path, out var asset)) {
+            Unload(asset);
+        }
     }
 
     public void Unload(Object obj) {

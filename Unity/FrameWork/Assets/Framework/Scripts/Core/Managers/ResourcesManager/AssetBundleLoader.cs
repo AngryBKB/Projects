@@ -26,7 +26,7 @@ public class AssetBundleLoader : AssetLoader {
                 System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
                 stringBuilder.Append("Total: " + AssetBundle.GetAllLoadedAssetBundles().Count() + "\n");
                 foreach (var loaded in loadedAssetBundles.Values) {
-                    stringBuilder.Append("asset: " + loaded.path + "   Count: " + loaded.Count + "\n");
+                    stringBuilder.Append("bundle: " + loaded.path + "   Count: " + loaded.Count + "\n");
                 }
 
                 GameManager.Instance.assetBundleContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$").Match(stringBuilder.ToString()).Value;
@@ -64,7 +64,7 @@ public class AssetBundleLoader : AssetLoader {
         
         LoadAllDependencies(path);
         
-        AssetBundleRequest request = PoolManager.Instance.Get<AssetBundleRequest>();
+        AssetBundleRequest request = PoolManager.Instance.GetClass<AssetBundleRequest>();
         request.Init(assetBundleInfo.assetBundle.LoadAssetAsync(path.Substring(path.LastIndexOf('/') + 1), type));
         return request;
     }
@@ -95,7 +95,7 @@ public class AssetBundleLoader : AssetLoader {
     #if UNITY_EDITOR
         GameManager.Instance.RemoveCoroutine(Update());
     #endif
-        PoolManager.Instance.ReleaseAll<AssetBundleRequest>();
+        PoolManager.Instance.ReleaseAllClass<AssetBundleRequest>();
         AssetBundle.UnloadAllAssetBundles(true);
         loadedAssetBundles.Clear();
     }
