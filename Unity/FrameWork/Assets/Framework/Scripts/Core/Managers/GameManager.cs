@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -46,4 +47,21 @@ public class GameManager : MonoSingleton<GameManager> {
     public void RemoveCoroutine(IEnumerator routine) {
         StopCoroutine(routine);
     }
+#if UNITY_EDITOR
+    public string resourceManagerContent = string.Empty;
+    public string assetBundleContent = string.Empty;
+    private void OnGUI() {
+        if (Input.GetKey(KeyCode.F1)) {
+            GUILayout.BeginVertical(new GUIStyle("box"));
+            GUILayout.Label(resourceManagerContent);
+            GUILayout.EndVertical();
+        }
+        
+        if (Input.GetKey(KeyCode.F2)) {
+            GUILayout.BeginVertical(new GUIStyle("box"));
+            GUILayout.Label(assetBundleContent);
+            GUILayout.EndVertical();
+        }
+    }
+#endif
 }

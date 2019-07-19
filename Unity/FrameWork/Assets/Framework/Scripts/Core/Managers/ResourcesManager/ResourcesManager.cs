@@ -78,13 +78,13 @@ public class ResourcesManager : Manager<ResourcesManager> {
             }
             
 #if UNITY_EDITOR
-            if (Input.GetKeyDown(KeyCode.F1)) {
+            if (Input.GetKey(KeyCode.F1)) {
                 System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
                 foreach (var asset in sharedAssets.Values) {
                     stringBuilder.Append("asset: " + asset.path + "   Count: " + asset.Count + "\n");
                 }
 
-                Debug.Log(stringBuilder.ToString());
+                GameManager.Instance.resourceManagerContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$").Match(stringBuilder.ToString()).Value;
             }
 #endif
 
@@ -242,10 +242,12 @@ public class ResourcesManager : Manager<ResourcesManager> {
         if (asset == null) {
             return;
         }
+
+        assetLoader.UnloadAsset(asset);
     }
 
-    public void Unload(Object asset) {
-        if (asset == null) {
+    public void Unload(Object obj) {
+        if (obj == null) {
             return;
         }
         //assetLoader.UnloadAsset(asset, false);

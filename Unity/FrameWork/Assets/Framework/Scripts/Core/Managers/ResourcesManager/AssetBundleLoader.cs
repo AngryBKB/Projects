@@ -21,13 +21,13 @@ public class AssetBundleLoader : AssetLoader {
 #if UNITY_EDITOR
     private System.Collections.IEnumerator Update() {
         while (true) {
-            if (Input.GetKeyDown(KeyCode.F2)) {
+            if (Input.GetKey(KeyCode.F2)) {
                 System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
                 foreach (var loaded in loadedAssetBundles.Values) {
                     stringBuilder.Append("asset: " + loaded.path + "   Count: " + loaded.Count + "\n");
                 }
 
-                Debug.Log(stringBuilder.ToString());
+                GameManager.Instance.assetBundleContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$").Match(stringBuilder.ToString()).Value;
             }
 
             yield return null;
@@ -91,10 +91,7 @@ public class AssetBundleLoader : AssetLoader {
         GameManager.Instance.RemoveCoroutine(Update());
     #endif
         PoolManager.Instance.ReleaseAll<AssetBundleRequest>();
-        foreach (var loadedAssetBundle in loadedAssetBundles.Values) {
-            loadedAssetBundle.assetBundle.Unload(true);
-        }
-        
+        AssetBundle.UnloadAllAssetBundles(true);
         loadedAssetBundles.Clear();
     }
 
