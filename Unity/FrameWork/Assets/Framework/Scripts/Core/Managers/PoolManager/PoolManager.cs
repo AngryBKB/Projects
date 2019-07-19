@@ -11,8 +11,34 @@ public class PoolManager : Manager<PoolManager> {
     private readonly Dictionary<string, ClassPool> classPools = new Dictionary<string, ClassPool>();
 
     private PoolManager() {
-        
+#if UNITY_EDITOR
+        GameManager.Instance.AddCoroutine(Update());
+#endif
     }
+    
+#if UNITY_EDITOR
+    private System.Collections.IEnumerator Update() {
+        while (true) {
+            if (Input.GetKey(KeyCode.F3) == false) {
+                System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+                stringBuilder.Append("[PoolManger:ObjectPool] Total: " + objectPools.Count + "\n");
+                foreach (var pool in objectPools.Values) {
+                    stringBuilder.Append(pool);
+                }
+
+                stringBuilder.Append("-------------------------------------------------\n");
+                stringBuilder.Append("[PoolManger:ClassPool] Total: " + classPools.Count + "\n");
+                foreach (var pool in classPools.Values) {
+                    stringBuilder.Append(pool);
+                }
+
+                GameManager.Instance.poolManagerContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$").Match(stringBuilder.ToString()).Value;
+            }
+
+            yield return null;
+        }
+    }
+#endif
 
     public override void Init(Callback callback, params object[] args) {
         GameObject temp = null;
@@ -219,6 +245,9 @@ public class PoolManager : Manager<PoolManager> {
     
 
     public override void Dispose() {
+#if UNITY_EDITOR
+        GameManager.Instance.RemoveCoroutine(Update());
+#endif
         cachePool.Clear();
         objectPools.Clear();
         classPools.Clear();

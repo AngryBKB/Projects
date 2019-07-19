@@ -138,10 +138,6 @@ public class UIManager : Manager<UIManager> {
 		}
 	}
 
-	private static void GetPrefab(string path, Callback<GameObject> callback) {
-		ResourcesManager.Load<GameObject>(path, obj => callback((GameObject) obj));
-	}
-
 	private static void InstantiatePanel(string path, Transform parent, Callback<IPanel> onInstantiated) {
 		ResourcesManager.Load<GameObject>(path, prefab => {
 			GameObject gameObject = Object.Instantiate((GameObject) prefab, parent);

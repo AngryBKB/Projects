@@ -41,9 +41,7 @@ public class AssetBundleLoader : AssetLoader {
         path = path.ToLower();
         if (!loadedAssetBundles.TryGetValue(path, out AssetBundleInfo assetBundleInfo)) {
             AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
-            assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>();
-            assetBundleInfo.path = path;
-            assetBundleInfo.assetBundle = assetBundle;
+            assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(path, assetBundle);
             loadedAssetBundles.Add(path, assetBundleInfo);
         }
         
@@ -58,19 +56,17 @@ public class AssetBundleLoader : AssetLoader {
         path = path.ToLower();
         if (!loadedAssetBundles.TryGetValue(path, out AssetBundleInfo assetBundleInfo)) {
             AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
-            assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>();
-            assetBundleInfo.path = path;
-            assetBundleInfo.assetBundle = assetBundle;
+            assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(path, assetBundle);
             loadedAssetBundles.Add(path, assetBundleInfo);
         }
 
         assetBundleInfo.Retain();
         
         LoadAllDependencies(path);
-        
-        AssetBundleRequest request = PoolManager.Instance.GetClass<AssetBundleRequest>();
-        request.Init(assetBundleInfo.assetBundle.LoadAssetAsync(path.Substring(path.LastIndexOf('/') + 1), type));
-        return request;
+
+        AsyncOperation operation =
+            assetBundleInfo.assetBundle.LoadAssetAsync(path.Substring(path.LastIndexOf('/') + 1), type);
+        return PoolManager.Instance.GetClass<AssetBundleRequest>(operation);
     }
 
     private void LoadAllDependencies(string assetBundleName) {
@@ -78,9 +74,7 @@ public class AssetBundleLoader : AssetLoader {
         foreach (var dependency in dependencies) {
             if (!loadedAssetBundles.TryGetValue(dependency, out var assetBundleInfo)) {
                 AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + dependency);
-                assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>();
-                assetBundleInfo.path = dependency;
-                assetBundleInfo.assetBundle = assetBundle;
+                assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(dependency, assetBundle);
                 loadedAssetBundles.Add(dependency, assetBundleInfo);
             }
             
@@ -93,6 +87,20 @@ public class AssetBundleLoader : AssetLoader {
         if (loadedAssetBundles.TryGetValue(path, out var assetBundleInfo)) {
             if (assetBundleInfo.Release()) {
                 loadedAssetBundles.Remove(path);
+                PoolManager.Instance.ReleaseClass(assetBundleInfo);
+                UnloadAllDependencies(path);
+            }
+        }
+    }
+
+    private void UnloadAllDependencies(string assetBundleName) {
+        string[] dependencies = manifest.GetAllDependencies(assetBundleName);
+        foreach (var dependency in dependencies) {
+            if (loadedAssetBundles.TryGetValue(dependency, out var assetBundleInfo)) {
+                if (assetBundleInfo.Release()) {
+                    loadedAssetBundles.Remove(dependency);
+                    PoolManager.Instance.ReleaseClass(assetBundleInfo);
+                }
             }
         }
     }
@@ -102,6 +110,7 @@ public class AssetBundleLoader : AssetLoader {
         GameManager.Instance.RemoveCoroutine(Update());
     #endif
         PoolManager.Instance.ReleaseAllClass<AssetBundleRequest>();
+        PoolManager.Instance.ReleaseAllClass<AssetBundleInfo>();
         AssetBundle.UnloadAllAssetBundles(true);
         loadedAssetBundles.Clear();
     }
@@ -113,7 +122,7 @@ public class AssetBundleLoader : AssetLoader {
         protected override void OnSpawn(params object[] args) {
             base.OnSpawn();
             path = args[0] as string;
-            assetBundle = null;
+            assetBundle = args[1] as AssetBundle;
         }
 
         private AssetBundleInfo() {

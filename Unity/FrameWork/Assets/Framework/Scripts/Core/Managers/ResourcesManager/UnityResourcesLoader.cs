@@ -8,9 +8,8 @@ public class UnityResourcesLoader : AssetLoader {
     }
 
     public override AssetRequest LoadAssetAsync(string path, Type type) {
-        ResourceRequest request = PoolManager.Instance.GetClass<ResourceRequest>();
-        request.Init(Resources.LoadAsync(path, type));
-        return request;
+        AsyncOperation operation = Resources.LoadAsync(path, type);
+        return PoolManager.Instance.GetClass<ResourceRequest>(operation);
     }
 
     public override void UnloadAsset(Asset asset) {

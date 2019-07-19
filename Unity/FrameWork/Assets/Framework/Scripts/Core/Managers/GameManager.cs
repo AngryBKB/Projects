@@ -52,6 +52,7 @@ public class GameManager : MonoSingleton<GameManager> {
     public string resourceManagerContent = string.Empty;
     [HideInInspector]
     public string assetBundleContent = string.Empty;
+    [HideInInspector] public string poolManagerContent = string.Empty;
     private void OnGUI() {
         if (Input.GetKey(KeyCode.F1) == false) {
             GUILayout.BeginVertical(new GUIStyle("box"));
@@ -62,6 +63,12 @@ public class GameManager : MonoSingleton<GameManager> {
         if (Input.GetKey(KeyCode.F2) == false) {
             GUILayout.BeginVertical(new GUIStyle("box"));
             GUILayout.Label(assetBundleContent);
+            GUILayout.EndVertical();
+        }
+
+        if (Input.GetKeyDown(KeyCode.F3) == false) {
+            GUILayout.BeginVertical(new GUIStyle("box"));
+            GUILayout.Label(poolManagerContent);
             GUILayout.EndVertical();
         }
     }

@@ -22,11 +22,10 @@ public class TestScene : Scene {
         Debug.Log("enter scene");
         EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
         EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
-        AudioManager.Instance.PlayEffect("Audios/Remote");
-        AudioManager.Instance.PlayEffect("Audios/Remote");
-        AudioManager.Instance.PlayEffect("Audios/Remote");
-        AudioManager.Instance.PlayEffect("Audios/Remote");
-        AudioManager.Instance.PlayEffect("Audios/Remote");
+//        AudioManager.Instance.PlayEffect("Audios/Remote");
+//        AudioManager.Instance.PlayEffect("Audios/Remote");
+//        AudioManager.Instance.PlayEffect("Audios/Remote");
+
 //        AudioManager.Instance.PlayEffect("Remote");
 //        AudioManager.Instance.PlayBGM("City_Spring_BG");
 //        AudioManager.Instance.EffectVolume = 0.2f;
@@ -74,7 +73,7 @@ public class TestScene : Scene {
         }
 
         if (Input.GetKeyDown(KeyCode.J)) {
-            GO_Reusable go = PoolManager.Instance.Get<GO_Reusable>("Prefabs/Reusables/GO");
+            GO_Reusable go = PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/GO");
             _gos.Add(go);
         }
 
@@ -83,17 +82,32 @@ public class TestScene : Scene {
             int i = Random.Range(0, _gos.Count);
             GO_Reusable go = _gos[i];
             _gos.RemoveAt(i);
-            PoolManager.Instance.Release(go);
+            PoolManager.Instance.ReleaseObject(go);
         }
 
         if (Input.GetKeyDown(KeyCode.I)) {
             if (_gos.Count == 0) return;
-            PoolManager.Instance.ReleaseAll("Prefabs/Reusables/GO");
+            PoolManager.Instance.ReleaseAllObject("Prefabs/Reusables/GO");
             _gos.Clear();
         }
 
         if (Input.GetKeyDown(KeyCode.O)) {
             PoolManager.Instance.ReleaseAllObject();
+        }
+
+        if (Input.GetKeyDown(KeyCode.P)) {
+            PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/GO");
+        }
+
+        if (Input.GetKeyDown(KeyCode.T)) {
+            PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/GO2");
+        }
+        if (Input.GetKeyDown(KeyCode.U)) {
+            PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/GO2");
+        }
+
+        if (Input.GetKeyDown(KeyCode.R)) {
+            UIManager.Instance.OpenUI(UIType.Test2);
         }
     }
 

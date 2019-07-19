@@ -24,20 +24,15 @@ public abstract class AssetRequest : ReusableClass {
 
     protected AsyncOperation asyncOperation;
 
-    protected AssetRequest() {
-        
-    }
-
-    public abstract void Init(AsyncOperation operation);
-
     protected override void OnSpawn(params object[] args) {
         asset = null;
-        asyncOperation = null;
     }
 }
 
 public class AssetBundleRequest : AssetRequest {
-    public override void Init(AsyncOperation operation) {
+    protected override void OnSpawn(params object[] args) {
+        base.OnSpawn(args);
+        AsyncOperation operation = args[0] as AsyncOperation;
         if (!(operation is UnityEngine.AssetBundleRequest request)) {
             throw new Exception("Create AssetBundleRequest failed! " + asyncOperation);
         }
@@ -52,7 +47,9 @@ public class AssetBundleRequest : AssetRequest {
 }
 
 public class ResourceRequest : AssetRequest {
-    public override void Init(AsyncOperation operation) {
+    protected override void OnSpawn(params object[] args) {
+        base.OnSpawn(args);
+        AsyncOperation operation = args[0] as AsyncOperation;
         if (!(operation is UnityEngine.ResourceRequest request)) {
             throw new Exception("Create ResourceRequest failed! " + asyncOperation);
         }

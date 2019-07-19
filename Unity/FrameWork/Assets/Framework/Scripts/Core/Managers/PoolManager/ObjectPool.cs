@@ -89,4 +89,12 @@ public sealed class ObjectPool : IPool {
         inactiveReusables.Push(reusable);
         reusable.name = name;
     }
+    
+#if UNITY_EDITOR
+    public override string ToString() {
+        System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+        stringBuilder.Append("name: " + name + "  all count: " + Count + "   inactive count: " + inactiveReusables.Count + "\n");
+        return stringBuilder.ToString();
+    }
+#endif
 }
