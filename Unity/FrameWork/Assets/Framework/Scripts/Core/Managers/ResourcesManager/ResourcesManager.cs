@@ -6,6 +6,7 @@ using Object = UnityEngine.Object;
 
 public class ResourcesManager : Manager<ResourcesManager> {
     public AssetLoader assetLoader;
+    private readonly Dictionary<int, Asset> assetIDMaps = new Dictionary<int, Asset>();
     private readonly Dictionary<string, Asset> sharedAssets = new Dictionary<string, Asset>();
     private readonly Dictionary<string, AssetInfo> waitingLoadAssets = new Dictionary<string, AssetInfo>();
     private readonly Dictionary<string, AssetInfo> loadingAssets = new Dictionary<string, AssetInfo>();
@@ -34,17 +35,14 @@ public class ResourcesManager : Manager<ResourcesManager> {
                 if (assetInfo.request.isDone) {
                     if (assetInfo.request.asset != null) {
                         Asset asset = new Asset(assetInfo.request.asset, assetInfo.path);
+                        assetIDMaps.Add(asset.asset.GetInstanceID(), asset);
                         sharedAssets.Add(assetInfo.path, asset);
                         for (int i = 0; i < assetInfo.types.Count; i++) {
                             Object obj = null;
-                            try {
-                                obj = (Object)Convert.ChangeType(asset.asset, assetInfo.types[i]);
-                                if (obj != null) {
-                                    asset.Retain();
-                                }
-                            }
-                            catch {
-                                // ignored
+                            if (asset.asset.GetType() == assetInfo.types[i] ||
+                                asset.asset.GetType().IsSubclassOf(assetInfo.types[i])) {
+                                asset.Retain();
+                                obj = asset.asset;
                             }
 
                             assetInfo.onLoadeds[i](obj);
@@ -97,13 +95,13 @@ public class ResourcesManager : Manager<ResourcesManager> {
         
         if (!sharedAssets.TryGetValue(path, out Asset asset)) {
             Object obj = assetLoader.LoadAsset(path, type);
-            if (obj != null) {
-                asset = new Asset(obj, path);
-                asset.Retain();
-                sharedAssets.Add(path, asset);
+            if (obj == null) {
+                return null;
             }
-
-            return obj;
+            
+            asset = new Asset(obj, path);
+            sharedAssets.Add(path, asset);
+            assetIDMaps.Add(asset.asset.GetInstanceID(), asset);
         }
 
         asset.Retain();
@@ -118,14 +116,9 @@ public class ResourcesManager : Manager<ResourcesManager> {
         if (sharedAssets.TryGetValue(path, out var asset)) {
             onLoading?.Invoke(1);
             Object obj = null;
-            try {
-                obj = (Object)Convert.ChangeType(asset.asset, type);
-                if (obj != null) {
-                    asset.Retain();
-                }
-            }
-            catch {
-                // ignored
+            if (asset.asset.GetType() == type || asset.asset.GetType().IsSubclassOf(type)) {
+                asset.Retain();
+                obj = asset.asset;
             }
 
             onLoaded(obj);
@@ -231,6 +224,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
         waitingLoadAssets.Clear();
         loadingAssets.Clear();
         sharedAssets.Clear();
+        assetIDMaps.Clear();
         assetLoader = null;
 
         base.Dispose();
@@ -239,6 +233,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
     public void Unload(Asset asset) {
         assetLoader.UnloadAsset(asset);
         sharedAssets.Remove(asset.path);
+        assetIDMaps.Remove(asset.asset.GetInstanceID());
     }
 
     public void Unload(string path) {
@@ -251,12 +246,9 @@ public class ResourcesManager : Manager<ResourcesManager> {
         if (obj == null) {
             return;
         }
-        //assetLoader.UnloadAsset(asset, false);
-        foreach (var asset in sharedAssets.Values) {
-            if (asset.asset == obj) {
-                asset.Release();
-                break;
-            }
+
+        if (assetIDMaps.TryGetValue(obj.GetInstanceID(), out var asset)) {
+            Unload(asset);
         }
     }
 }
