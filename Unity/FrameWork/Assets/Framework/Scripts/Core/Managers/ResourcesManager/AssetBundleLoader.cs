@@ -13,13 +13,33 @@ public class AssetBundleLoader : AssetLoader {
         string manifestPath = assetBundlePath + "AssetBundles";
         AssetBundle assetBundle = AssetBundle.LoadFromFile(manifestPath);
         manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
+#if UNITY_EDITOR
+        GameManager.Instance.AddCoroutine(Update());
+#endif
     }
+    
+#if UNITY_EDITOR
+    private System.Collections.IEnumerator Update() {
+        while (true) {
+            if (Input.GetKeyDown(KeyCode.F2)) {
+                System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+                foreach (var loaded in loadedAssetBundles.Values) {
+                    stringBuilder.Append("asset: " + loaded.path + "   Count: " + loaded.Count + "\n");
+                }
+
+                Debug.Log(stringBuilder.ToString());
+            }
+
+            yield return null;
+        }
+    }
+#endif
 
     public override Object LoadAsset(string path, Type type) {
         path = path.ToLower();
         if (!loadedAssetBundles.TryGetValue(path, out AssetBundleInfo assetBundleInfo)) {
             AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
-            assetBundleInfo = new AssetBundleInfo {loader = this, path = path, assetBundle = assetBundle};
+            assetBundleInfo = new AssetBundleInfo {path = path, assetBundle = assetBundle};
             loadedAssetBundles.Add(path, assetBundleInfo);
         }
         
@@ -34,7 +54,7 @@ public class AssetBundleLoader : AssetLoader {
         path = path.ToLower();
         if (!loadedAssetBundles.TryGetValue(path, out AssetBundleInfo assetBundleInfo)) {
             AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + path);
-            assetBundleInfo = new AssetBundleInfo {loader = this, path = path, assetBundle = assetBundle};
+            assetBundleInfo = new AssetBundleInfo {path = path, assetBundle = assetBundle};
             loadedAssetBundles.Add(path, assetBundleInfo);
         }
 
@@ -52,7 +72,7 @@ public class AssetBundleLoader : AssetLoader {
         foreach (var dependency in dependencies) {
             if (!loadedAssetBundles.TryGetValue(dependency, out var assetBundleInfo)) {
                 AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + dependency);
-                assetBundleInfo = new AssetBundleInfo {loader = this, path = dependency, assetBundle = assetBundle};
+                assetBundleInfo = new AssetBundleInfo {path = dependency, assetBundle = assetBundle};
                 loadedAssetBundles.Add(dependency, assetBundleInfo);
             }
             
@@ -66,22 +86,24 @@ public class AssetBundleLoader : AssetLoader {
         }
     }
 
-    private void DoUnloadAsset(AssetBundleInfo assetBundleInfo) {
-        assetBundleInfo.assetBundle.Unload(true);
-        loadedAssetBundles.Remove(assetBundleInfo.path);
-    }
-
     public override void Dispose() {
+    #if UNITY_EDITOR
+        GameManager.Instance.RemoveCoroutine(Update());
+    #endif
         PoolManager.Instance.ReleaseAll<AssetBundleRequest>();
+        foreach (var loadedAssetBundle in loadedAssetBundles.Values) {
+            loadedAssetBundle.assetBundle.Unload(true);
+        }
+        
+        loadedAssetBundles.Clear();
     }
 
     private class AssetBundleInfo : ReferenceCounter {
-        public AssetBundleLoader loader;
         public string path;
         public AssetBundle assetBundle;
 
         protected override void OnZeroReference() {
-            loader.DoUnloadAsset(this);
+            assetBundle.Unload(true);
         }
     }
 }

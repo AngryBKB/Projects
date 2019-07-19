@@ -92,6 +92,10 @@ public class TestScene : Scene {
             _gos.Clear();
         }
 
+        if (Input.GetKeyDown(KeyCode.B)) {
+            PoolManager.Instance.Get<GO_Reusable>("Prefabs/Reusables/GO2");
+        }
+
         if (Input.GetKeyDown(KeyCode.O)) {
             PoolManager.Instance.ReleaseAllObject();
         }
