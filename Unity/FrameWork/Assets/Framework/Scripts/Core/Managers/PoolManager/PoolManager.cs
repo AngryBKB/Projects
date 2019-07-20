@@ -21,13 +21,13 @@ public class PoolManager : Manager<PoolManager> {
         while (true) {
             if (Input.GetKey(KeyCode.F3) == false) {
                 System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-                stringBuilder.Append("[PoolManger:ObjectPool] Total: " + objectPools.Count + "\n");
+                stringBuilder.Append("[PoolManger:ObjectPool] total: " + objectPools.Count + "\n");
                 foreach (var pool in objectPools.Values) {
                     stringBuilder.Append(pool);
                 }
 
                 stringBuilder.Append("-------------------------------------------------\n");
-                stringBuilder.Append("[PoolManger:ClassPool] Total: " + classPools.Count + "\n");
+                stringBuilder.Append("[PoolManger:ClassPool] total: " + classPools.Count + "\n");
                 foreach (var pool in classPools.Values) {
                     stringBuilder.Append(pool);
                 }

@@ -7,6 +7,7 @@ using Object = UnityEngine.Object;
 public class AssetBundleLoader : AssetLoader {
     private readonly string assetBundlePath;
     private readonly AssetBundleManifest manifest;
+    private readonly Dictionary<string, int> loadingAssetBundles = new Dictionary<string, int>();
     private readonly Dictionary<string, AssetBundleInfo> loadedAssetBundles = new Dictionary<string, AssetBundleInfo>();
 
     public AssetBundleLoader() {
@@ -53,6 +54,18 @@ public class AssetBundleLoader : AssetLoader {
         return assetBundleInfo.assetBundle.LoadAsset(path.Substring(path.LastIndexOf('/') + 1), type);
     }
 
+    private void LoadAllDependencies(string assetBundleName) {
+        string[] dependencies = manifest.GetAllDependencies(assetBundleName);
+        foreach (var dependency in dependencies) {
+            if (!loadedAssetBundles.TryGetValue(dependency, out var assetBundleInfo)) {
+                AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + dependency);
+                assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(dependency, assetBundle);
+                loadedAssetBundles.Add(dependency, assetBundleInfo);
+            }
+            assetBundleInfo.Retain();
+        }
+    }
+
     public override AssetRequest LoadAssetAsync(string path, Type type) {
         path = path.ToLower();
         if (!loadedAssetBundles.TryGetValue(path, out AssetBundleInfo assetBundleInfo)) {
@@ -63,24 +76,47 @@ public class AssetBundleLoader : AssetLoader {
 
         assetBundleInfo.Retain();
         
-        LoadAllDependencies(path);
+        List<AsyncOperation> operations = LoadAllDependenciesAsync(path);
 
         AsyncOperation operation =
             assetBundleInfo.assetBundle.LoadAssetAsync(path.Substring(path.LastIndexOf('/') + 1), type);
-        return PoolManager.Instance.GetClass<AssetBundleRequest>(operation);
+        operations.Add(operation);
+        return PoolManager.Instance.GetClass<AssetBundleRequest>(operations);
     }
 
-    private void LoadAllDependencies(string assetBundleName) {
+    private List<AsyncOperation> LoadAllDependenciesAsync(string assetBundleName) {
+        List<AsyncOperation> operations = new List<AsyncOperation>();
         string[] dependencies = manifest.GetAllDependencies(assetBundleName);
         foreach (var dependency in dependencies) {
             if (!loadedAssetBundles.TryGetValue(dependency, out var assetBundleInfo)) {
-                AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + dependency);
-                assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(dependency, assetBundle);
-                loadedAssetBundles.Add(dependency, assetBundleInfo);
+                if (!loadingAssetBundles.ContainsKey(dependency)) {
+                    AssetBundleCreateRequest createRequest =
+                        AssetBundle.LoadFromFileAsync(assetBundlePath + dependency);
+                    createRequest.completed += _ => {
+                        assetBundleInfo =
+                            PoolManager.Instance.GetClass<AssetBundleInfo>(dependency, createRequest.assetBundle);
+                        int count = loadingAssetBundles[dependency];
+                        for (int i = 0; i < count; i++) {
+                            assetBundleInfo.Retain();
+                        }
+
+                        loadingAssetBundles.Remove(dependency);
+                        loadedAssetBundles.Add(dependency, assetBundleInfo);
+                    };
+                    
+                    operations.Add(createRequest);
+                    loadingAssetBundles.Add(dependency, 1);
+                }
+                else {
+                    loadingAssetBundles[dependency] += 1;
+                }
             }
-            
-            assetBundleInfo.Retain();
+            else {
+                assetBundleInfo.Retain();
+            }
         }
+
+        return operations;
     }
 
     public override void UnloadAsset(Asset asset) {

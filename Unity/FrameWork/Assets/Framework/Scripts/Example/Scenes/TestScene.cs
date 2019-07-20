@@ -46,8 +46,6 @@ public class TestScene : Scene {
 //        }
 
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
-        
-        PlayerPrefs.DeleteKey("");
     }
 
     private void OnEscape(object[] args) {
@@ -112,6 +110,11 @@ public class TestScene : Scene {
 
         if (Input.GetKeyDown(KeyCode.S)) {
             AudioManager.Instance.PlayEffect("Audios/Fire");
+        }
+
+        if (Input.GetKeyDown(KeyCode.H)) {
+            GO_Reusable go = PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/GO", 99);
+            PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/GO2", 98);
         }
     }
 
