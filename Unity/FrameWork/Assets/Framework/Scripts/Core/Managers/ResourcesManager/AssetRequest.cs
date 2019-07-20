@@ -86,12 +86,11 @@ public class AssetBundleRequest : AssetRequest {
 public class ResourceRequest : AssetRequest {
     protected override void OnSpawn(params object[] args) {
         base.OnSpawn(args);
-        AsyncOperation operation = args[0] as AsyncOperation;
-        if (!(operation is UnityEngine.ResourceRequest request)) {
-            throw new Exception("Create ResourceRequest failed! " + operation);
+        assetOperation = args[0] as AsyncOperation;
+        if (!(assetOperation is UnityEngine.ResourceRequest request)) {
+            throw new Exception("Create ResourceRequest failed! " + assetOperation);
         }
-
-        assetOperation = operation;
+        
         asset = request.asset;
     }
 
