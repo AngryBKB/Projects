@@ -49,7 +49,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
                         }
 
                         if (asset.Count == 0) {
-                            Unload(asset);
+                            Unload(asset.path);
                         }
                     }
                     else {
@@ -76,8 +76,9 @@ public class ResourcesManager : Manager<ResourcesManager> {
 #if UNITY_EDITOR
             if (Input.GetKey(KeyCode.F1) == false) {
                 System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+                stringBuilder.Append("[ResourcesManager] total: " + sharedAssets.Count + "\n");
                 foreach (var asset in sharedAssets.Values) {
-                    stringBuilder.Append("asset: " + asset.path + "   Count: " + asset.Count + "\n");
+                    stringBuilder.Append("asset: " + asset.path + "   count: " + asset.Count + "\n");
                 }
 
                 GameManager.Instance.resourceManagerContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$").Match(stringBuilder.ToString()).Value;
@@ -233,7 +234,7 @@ public class ResourcesManager : Manager<ResourcesManager> {
         base.Dispose();
     }
 
-    public void Unload(Asset asset) {
+    private void DoUnload(Asset asset) {
         assetLoader.UnloadAsset(asset);
         sharedAssets.Remove(asset.path);
         assetIDMaps.Remove(asset.asset.GetInstanceID());
@@ -242,7 +243,9 @@ public class ResourcesManager : Manager<ResourcesManager> {
 
     public void Unload(string path) {
         if (sharedAssets.TryGetValue(path, out var asset)) {
-            Unload(asset);
+            if (asset.Release()) {
+                DoUnload(asset);
+            }
         }
     }
 
@@ -252,7 +255,13 @@ public class ResourcesManager : Manager<ResourcesManager> {
         }
 
         if (assetIDMaps.TryGetValue(obj.GetInstanceID(), out var asset)) {
-            Unload(asset);
+            if (asset.Release()) {
+                DoUnload(asset);
+            }
         }
+    }
+
+    public void UnloadUnusedAssets() {
+        assetLoader.UnloadUnusedAssets();
     }
 }

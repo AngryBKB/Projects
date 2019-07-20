@@ -27,7 +27,7 @@ public sealed class ObjectPool : IPool {
         this.name = name;
     }
 
-    public ReusableObject Get() {
+    public ReusableObject Get(params object[] args) {
         ReusableObject reusable;
         if (inactiveReusables.Count > 0) {
             reusable = inactiveReusables.Pop();
@@ -39,7 +39,7 @@ public sealed class ObjectPool : IPool {
         }
         
         reusable.name = prefab.name;
-        reusable.Spawn();
+        reusable.Spawn(args);
         return reusable;
     }
 
@@ -93,7 +93,7 @@ public sealed class ObjectPool : IPool {
 #if UNITY_EDITOR
     public override string ToString() {
         System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-        stringBuilder.Append("name: " + name + "  all count: " + Count + "   inactive count: " + inactiveReusables.Count + "\n");
+        stringBuilder.Append("name: " + name + "  all: " + Count + "   inactive: " + inactiveReusables.Count + "\n");
         return stringBuilder.ToString();
     }
 #endif

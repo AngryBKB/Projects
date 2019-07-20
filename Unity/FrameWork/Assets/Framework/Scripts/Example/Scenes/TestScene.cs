@@ -22,9 +22,9 @@ public class TestScene : Scene {
         Debug.Log("enter scene");
         EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
         EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
-//        AudioManager.Instance.PlayEffect("Audios/Remote");
-//        AudioManager.Instance.PlayEffect("Audios/Remote");
-//        AudioManager.Instance.PlayEffect("Audios/Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
 
 //        AudioManager.Instance.PlayEffect("Remote");
 //        AudioManager.Instance.PlayBGM("City_Spring_BG");
@@ -73,7 +73,7 @@ public class TestScene : Scene {
         }
 
         if (Input.GetKeyDown(KeyCode.J)) {
-            GO_Reusable go = PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/GO");
+            GO_Reusable go = PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/GO", 99);
             _gos.Add(go);
         }
 
@@ -100,7 +100,7 @@ public class TestScene : Scene {
         }
 
         if (Input.GetKeyDown(KeyCode.T)) {
-            PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/GO2");
+            PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/GO2", 98);
         }
         if (Input.GetKeyDown(KeyCode.U)) {
             PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/GO2");
@@ -108,6 +108,10 @@ public class TestScene : Scene {
 
         if (Input.GetKeyDown(KeyCode.R)) {
             UIManager.Instance.OpenUI(UIType.Test2);
+        }
+
+        if (Input.GetKeyDown(KeyCode.S)) {
+            AudioManager.Instance.PlayEffect("Audios/Fire");
         }
     }
 

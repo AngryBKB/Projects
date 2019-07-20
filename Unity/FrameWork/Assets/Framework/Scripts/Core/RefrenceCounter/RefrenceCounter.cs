@@ -8,33 +8,7 @@ public interface IReferenceCounter {
     bool Release();
 }
 
-public abstract class ReferenceCounter : IReferenceCounter {
-    public int Count { get; private set; }
-    
-    public void Retain() {
-        Count++;
-    }
-    
-    public bool Release() {
-        if (Count == 0) {
-            throw new Exception($"release ref failed! Count: {Count}!");
-        }
-
-        Count--;
-        if (Count == 0) {
-            OnZeroReference();
-            return true;
-        }
-
-        return false;
-    }
-    
-    protected virtual void OnZeroReference() {
-        
-    }
-}
-
-public abstract class ReusableReferenceCounter : ReusableClass, IReferenceCounter {
+public abstract class ReferenceCounter : ReusableClass, IReferenceCounter {
     public int Count { get; private set; }
     
     public void Retain() {

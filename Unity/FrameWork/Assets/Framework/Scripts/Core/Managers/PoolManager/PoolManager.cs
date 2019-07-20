@@ -99,17 +99,17 @@ public class PoolManager : Manager<PoolManager> {
 
     #region Reusable Object
     
-    public T GetObject<T>(string name) where T : ReusableObject {
+    public T GetObject<T>(string name, params object[] args) where T : ReusableObject {
         if (!objectPools.TryGetValue(name, out var objectPool)) {
             objectPool = CreateObjectPool(name);
             objectPools.Add(name, objectPool);
         }
 
-        return (T) objectPool.Get();
+        return (T) objectPool.Get(args);
     }
     
-    public GameObject GetObject(string name) {
-        return GetObject<ReusableObject>(name).gameObject;
+    public GameObject GetObject(string name, params object[] args) {
+        return GetObject<ReusableObject>(name, args).gameObject;
     }
 
     public void ReleaseObject(ReusableObject reusable) {

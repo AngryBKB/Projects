@@ -87,7 +87,7 @@ public sealed class ClassPool : IPool {
 #if UNITY_EDITOR
     public override string ToString() {
         System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-        stringBuilder.Append("name: " + name + "  all count: " + Count + "   inactive count: " + inactiveReusables.Count + "\n");
+        stringBuilder.Append("name: " + name.Split('+').Last() + "   all: " + Count + "   inactive: " + inactiveReusables.Count + "\n");
         return stringBuilder.ToString();
     }
 #endif

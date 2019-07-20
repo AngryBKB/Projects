@@ -24,9 +24,10 @@ public class AssetBundleLoader : AssetLoader {
         while (true) {
             if (Input.GetKey(KeyCode.F2) == false) {
                 System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-                stringBuilder.Append("Total: " + AssetBundle.GetAllLoadedAssetBundles().Count() + "\n");
+                stringBuilder.Append("[AssetBundleLoader] total: " + AssetBundle.GetAllLoadedAssetBundles().Count() + "\n");
+                stringBuilder.Append("bundle[manifest]: " + manifest.name + "\n");
                 foreach (var loaded in loadedAssetBundles.Values) {
-                    stringBuilder.Append("bundle: " + loaded.path + "   Count: " + loaded.Count + "\n");
+                    stringBuilder.Append("bundle: " + loaded.path + "   count: " + loaded.Count + "\n");
                 }
 
                 GameManager.Instance.assetBundleContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$").Match(stringBuilder.ToString()).Value;
@@ -115,7 +116,7 @@ public class AssetBundleLoader : AssetLoader {
         loadedAssetBundles.Clear();
     }
 
-    private class AssetBundleInfo : ReusableReferenceCounter {
+    private class AssetBundleInfo : ReferenceCounter {
         public string path { get; private set; }
         public AssetBundle assetBundle { get; private set; }
 

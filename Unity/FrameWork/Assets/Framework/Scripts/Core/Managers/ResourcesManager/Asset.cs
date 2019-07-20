@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class Asset : ReusableReferenceCounter {
+public class Asset : ReferenceCounter {
     public string path { get; private set; }
     
     public Object asset { get; private set; }
@@ -16,6 +16,6 @@ public class Asset : ReusableReferenceCounter {
     }
 
     protected override void OnZeroReference() {
-        ResourcesManager.Instance.Unload(this);
+
     }
 }
