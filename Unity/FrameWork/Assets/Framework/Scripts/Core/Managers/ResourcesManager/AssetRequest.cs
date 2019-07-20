@@ -9,46 +9,50 @@ public abstract class AssetRequest : ReusableClass {
 
     public virtual float progress {
         get {
-            return asyncOperation?.progress ?? 0;
+            return assetOperation?.progress ?? 0;
         }
     }
 
     public virtual bool isDone {
         get {
-            return asyncOperation != null && asyncOperation.isDone;
+            return assetOperation != null && assetOperation.isDone;
         }
     }
 
     public event Action<AsyncOperation> completed {
-        add { asyncOperation.completed += value; }
-        remove { asyncOperation.completed -= value; }
+        add { assetOperation.completed += value; }
+        remove { assetOperation.completed -= value; }
     }
 
-    protected AsyncOperation asyncOperation;
+    protected AsyncOperation assetOperation;
 
     protected override void OnUnspawn() {
         asset = null;
-        asyncOperation = null;
+        assetOperation = null;
     }
 }
 
 public class AssetBundleRequest : AssetRequest {
-    private List<AsyncOperation> operations;
+    private List<AsyncOperation> dependencyOperations;
 
     public override float progress {
         get {
-            float pro = 0;
-            foreach (var operation in operations) {
+            float pro = assetOperation.progress;
+            foreach (var operation in dependencyOperations) {
                 pro += operation.progress;
             }
 
-            return pro / operations.Count;
+            return pro / (dependencyOperations.Count + 1);
         }
     }
 
     public override bool isDone {
         get {
-            foreach (var operation in operations) {
+            if (!assetOperation.isDone) {
+                return false;
+            }
+            
+            foreach (var operation in dependencyOperations) {
                 if (!operation.isDone) {
                     return false;
                 }
@@ -60,23 +64,18 @@ public class AssetBundleRequest : AssetRequest {
 
     protected override void OnSpawn(params object[] args) {
         base.OnSpawn(args);
-        operations = args[0] as List<AsyncOperation>;
-        if (operations == null) {
-            throw new ArgumentNullException();
+        assetOperation = (AsyncOperation) args[0];
+        dependencyOperations = (List<AsyncOperation>)args[1];
+        if (!(assetOperation is UnityEngine.AssetBundleRequest request)) {
+            throw new Exception("Create AssetBundleRequest failed! " + assetOperation);
         }
-
-        AsyncOperation operation = operations.Last();
-        if (!(operation is UnityEngine.AssetBundleRequest request)) {
-            throw new Exception("Create AssetBundleRequest failed! " + asyncOperation);
-        }
-
-        asyncOperation = operation;
+        
         asset = request.asset;
     }
 
     protected override void OnUnspawn() {
         base.OnUnspawn();
-        operations = null;
+        dependencyOperations = null;
     }
 
     private AssetBundleRequest() {
@@ -89,10 +88,10 @@ public class ResourceRequest : AssetRequest {
         base.OnSpawn(args);
         AsyncOperation operation = args[0] as AsyncOperation;
         if (!(operation is UnityEngine.ResourceRequest request)) {
-            throw new Exception("Create ResourceRequest failed! " + asyncOperation);
+            throw new Exception("Create ResourceRequest failed! " + operation);
         }
 
-        asyncOperation = operation;
+        assetOperation = operation;
         asset = request.asset;
     }
 

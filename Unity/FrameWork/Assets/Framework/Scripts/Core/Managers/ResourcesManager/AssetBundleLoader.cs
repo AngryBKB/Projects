@@ -75,13 +75,10 @@ public class AssetBundleLoader : AssetLoader {
         }
 
         assetBundleInfo.Retain();
-        
         List<AsyncOperation> operations = LoadAllDependenciesAsync(path);
-
         AsyncOperation operation =
             assetBundleInfo.assetBundle.LoadAssetAsync(path.Substring(path.LastIndexOf('/') + 1), type);
-        operations.Add(operation);
-        return PoolManager.Instance.GetClass<AssetBundleRequest>(operations);
+        return PoolManager.Instance.GetClass<AssetBundleRequest>(operation, operations);
     }
 
     private List<AsyncOperation> LoadAllDependenciesAsync(string assetBundleName) {
