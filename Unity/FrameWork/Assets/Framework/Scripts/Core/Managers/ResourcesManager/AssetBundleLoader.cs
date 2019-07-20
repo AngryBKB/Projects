@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 public class AssetBundleLoader : AssetLoader {
     private readonly string assetBundlePath;
     private readonly AssetBundleManifest manifest;
-    private readonly Dictionary<string, int> loadingAssetBundles = new Dictionary<string, int>();
+    private readonly Dictionary<string, AssetBundleCreateRequestInfo> loadingAssetBundles = new Dictionary<string, AssetBundleCreateRequestInfo>();
     private readonly Dictionary<string, AssetBundleInfo> loadedAssetBundles = new Dictionary<string, AssetBundleInfo>();
 
     public AssetBundleLoader() {
@@ -72,27 +72,32 @@ public class AssetBundleLoader : AssetLoader {
         requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>();
         foreach (var assetBundleName in assetBundleNames) {
             if (!loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo)) {
-                if (!loadingAssetBundles.ContainsKey(assetBundleName)) {
-                    AssetBundleCreateRequest createRequest = AssetBundle.LoadFromFileAsync(assetBundlePath + assetBundleName);
+                AssetBundleCreateRequest createRequest;
+                if (!loadingAssetBundles.ContainsKey(assetBundleName)) { 
+                    createRequest = AssetBundle.LoadFromFileAsync(assetBundlePath + assetBundleName);
                     createRequest.completed += _ => {
                         assetBundleInfo =
                             PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, createRequest.assetBundle);
-                        int count = loadingAssetBundles[assetBundleName];
-                        for (int i = 0; i < count; i++) {
+                        var info = loadingAssetBundles[assetBundleName];
+                        for (int i = 0; i < info.count; i++) {
                             assetBundleInfo.Retain();
                         }
 
                         loadingAssetBundles.Remove(assetBundleName);
+                        PoolManager.Instance.ReleaseClass(info);
                         loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
                     };
                     
-                    requests.Add(createRequest);
-                    loadingAssetBundles.Add(assetBundleName, 1);
+                    var createRequestInfo = PoolManager.Instance.GetClass<AssetBundleCreateRequestInfo>(1, createRequest);
+                    loadingAssetBundles.Add(assetBundleName, createRequestInfo);
                 }
                 else {
-                    loadingAssetBundles[assetBundleName] += 1;
+                    var info = loadingAssetBundles[assetBundleName];
+                    info.count++;
+                    createRequest = info.createRequest;
                 }
-
+                
+                requests.Add(createRequest);
                 isLoaded = false;
             }
             else {
@@ -152,6 +157,21 @@ public class AssetBundleLoader : AssetLoader {
 
         protected override void OnZeroReference() {
             assetBundle.Unload(true);
+        }
+    }
+
+    private class AssetBundleCreateRequestInfo : ReusableClass {
+        public int count;
+
+        public AssetBundleCreateRequest createRequest;
+
+        protected override void OnSpawn(params object[] args) {
+            count = (int) args[0];
+            createRequest = (AssetBundleCreateRequest) args[1];
+        }
+
+        private AssetBundleCreateRequestInfo() {
+            
         }
     }
 }

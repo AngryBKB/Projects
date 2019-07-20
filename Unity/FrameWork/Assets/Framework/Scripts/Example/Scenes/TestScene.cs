@@ -117,17 +117,17 @@ public class TestScene : Scene {
             ResourcesManager.Load<GameObject>("Prefabs/Reusables/GO", o => {
                 Debug.Log("GO: " + (o == null).ToString());
                 goo = (GameObject) o;
+                Debug.Log("mat id: " + goo.GetComponent<Renderer>().sharedMaterial.GetInstanceID()
+                                     + "   img id: " +
+                                     goo.GetComponent<Renderer>().sharedMaterial.mainTexture.GetInstanceID());
             });
             
             ResourcesManager.Load<GameObject>("Prefabs/Reusables/GO2", o => {
                 Debug.Log("GO2: " + (o == null).ToString());
             });
-        }
-
-        if (Input.GetKeyDown(KeyCode.G)) {
+            
             ResourcesManager.Load<Material>("Materials/GO_Mat", o => {
-                Debug.Log((o == null).ToString() + " id: " + o.GetInstanceID());
-                Debug.Log("goo id: " + goo.GetComponent<Renderer>().sharedMaterial.GetInstanceID());
+                Debug.Log((o == null).ToString() + "   mat id: " + o.GetInstanceID() + "   img id: " + ((Material)o).mainTexture.GetInstanceID());
             });
         }
     }

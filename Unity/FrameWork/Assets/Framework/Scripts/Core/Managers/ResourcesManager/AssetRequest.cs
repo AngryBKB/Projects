@@ -59,11 +59,8 @@ public class AssetBundleRequest : AssetRequest {
 
     public override bool isDone {
         get {
-            if (requests == null) {
-                return assetOperation != null && assetOperation.isDone;
-            }
-
-            return requests.isDone && assetOperation != null && assetOperation.isDone;
+            bool done = assetOperation != null && assetOperation.isDone;
+            return requests == null ? done : requests.isDone && done;
         }
     }
 
