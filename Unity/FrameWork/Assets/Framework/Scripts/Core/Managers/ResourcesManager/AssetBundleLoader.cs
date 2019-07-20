@@ -135,6 +135,7 @@ public class AssetBundleLoader : AssetLoader {
     #if UNITY_EDITOR
         GameManager.Instance.RemoveCoroutine(Update());
     #endif
+        PoolManager.Instance.ReleaseAllClass<AssetBundleCreateRequests>();
         PoolManager.Instance.ReleaseAllClass<AssetBundleRequest>();
         PoolManager.Instance.ReleaseAllClass<AssetBundleInfo>();
         AssetBundle.UnloadAllAssetBundles(true);

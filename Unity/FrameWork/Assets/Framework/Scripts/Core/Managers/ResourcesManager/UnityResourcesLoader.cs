@@ -9,7 +9,7 @@ public class UnityResourcesLoader : AssetLoader {
 
     public override AssetRequest LoadAssetAsync(string path, Type type) {
         AsyncOperation operation = Resources.LoadAsync(path, type);
-        return PoolManager.Instance.GetClass<ResourceRequest>(operation);
+        return PoolManager.Instance.GetClass<ResourceRequest>(path.Substring(path.LastIndexOf('/') + 1), operation);
     }
 
     public override void UnloadAsset(Asset asset) {

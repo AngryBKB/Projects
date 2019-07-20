@@ -12,8 +12,6 @@ public interface ILoader {
     AsyncOperation UnloadUnusedAssets();
 
     void Dispose();
-
-    //void UnloadAllAssetBundles(bool unloadAllObjects);
 }
 
 public abstract class AssetLoader : ILoader {

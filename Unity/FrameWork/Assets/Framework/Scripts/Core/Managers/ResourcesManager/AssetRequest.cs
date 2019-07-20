@@ -29,6 +29,7 @@ public abstract class AssetRequest : ReusableClass {
         name = "";
         asset = null;
         assetOperation = null;
+        _completed = null;
     }
 }
 

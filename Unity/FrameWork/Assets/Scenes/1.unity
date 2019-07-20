@@ -380,6 +380,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   resourceManagerContent: 
   assetBundleContent: 
+  poolManagerContent: 
 --- !u!4 &1186499261
 Transform:
   m_ObjectHideFlags: 0
