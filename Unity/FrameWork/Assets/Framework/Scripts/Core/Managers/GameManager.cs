@@ -48,10 +48,8 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         StopCoroutine(routine);
     }
 #if UNITY_EDITOR
-    [HideInInspector]
-    public string resourceManagerContent = string.Empty;
-    [HideInInspector]
-    public string assetBundleContent = string.Empty;
+    [HideInInspector] public string resourceManagerContent = string.Empty;
+    [HideInInspector] public string assetBundleContent = string.Empty;
     [HideInInspector] public string poolManagerContent = string.Empty;
     private void OnGUI() {
         if (Input.GetKey(KeyCode.F1) == false) {

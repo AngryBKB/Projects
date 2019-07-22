@@ -9,7 +9,7 @@ public sealed class CachePool : IPool {
 
     public void Cache(string key, object value) {
         if (caches.ContainsKey(key)) {
-            Debug.LogWarning($"cache pool already exist same key({key}), new value({value}) will replace it");
+            Debug.LogWarning($"[Cache Pool:Cache]cache pool already exist same key({key}), new value({value}) will replace it");
         }
 
         caches[key] = value;
