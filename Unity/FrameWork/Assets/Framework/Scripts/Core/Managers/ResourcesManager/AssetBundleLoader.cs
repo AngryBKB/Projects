@@ -145,8 +145,8 @@ public class AssetBundleLoader : AssetLoader {
 
         protected override void OnSpawn(params object[] args) {
             base.OnSpawn();
-            path = args[0] as string;
-            assetBundle = args[1] as AssetBundle;
+            path = (string) args[0];
+            assetBundle = (AssetBundle) args[1];
         }
 
         private AssetBundleInfo() {
