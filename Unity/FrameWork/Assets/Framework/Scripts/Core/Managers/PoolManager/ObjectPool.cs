@@ -19,7 +19,7 @@ public sealed class ObjectPool : IPool {
         }
 
         if (prefab.GetComponent<ReusableObject>() == null) {
-            throw new Exception("[Object Pool]" + prefab.name + " is not a reusable object!");
+            throw new Exception("[Object Pool:ObjectPool]" + prefab.name + " is not a reusable object!");
         }
         
         this.prefab = prefab;
@@ -38,18 +38,21 @@ public sealed class ObjectPool : IPool {
             allReusables.Add(reusable);
         }
         
+#if UNITY_EDITOR
+        reusable.transform.SetParent(null);
         reusable.name = prefab.name;
+#endif
         reusable.Spawn(args);
         return reusable;
     }
 
     public void Release(ReusableObject reusable) {
         if (reusable.pool != this) {
-            throw new Exception("[Object Pool]" + reusable.name + $" not belonging to this object pool({name})");
+            throw new Exception("[Object Pool:Release]" + reusable.name + $" not belonging to this object pool({name})");
         }
 
         if (!reusable.isActive) {
-            Debug.LogWarning("[Object Pool]" + reusable.name + " already inactive!");
+            Debug.LogWarning("[Object Pool:Release]" + reusable.name + " already inactive!");
             return;
         }
         
@@ -85,9 +88,11 @@ public sealed class ObjectPool : IPool {
 
     private void ResetReusable(ReusableObject reusable) {
         reusable.Unspawn();
-        reusable.transform.SetParent(parent);
         inactiveReusables.Push(reusable);
+#if UNITY_EDITOR
+        reusable.transform.SetParent(parent);
         reusable.name = name;
+#endif
     }
     
 #if UNITY_EDITOR

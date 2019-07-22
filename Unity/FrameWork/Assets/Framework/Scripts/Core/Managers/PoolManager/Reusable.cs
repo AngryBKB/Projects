@@ -23,7 +23,6 @@ public abstract class ReusableObject : MonoBehaviour, IReusable {
     }
     
     public void Spawn(params object[] args) {
-        transform.SetParent(null);
         gameObject.SetActive(true);
         isActive = true;
         OnSpawn(args);

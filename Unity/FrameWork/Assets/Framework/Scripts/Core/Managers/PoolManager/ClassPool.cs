@@ -17,7 +17,7 @@ public sealed class ClassPool : IPool {
     public ClassPool(string name, Type type) {
         constructorInfo = type.GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic).FirstOrDefault(ctr => ctr.GetParameters().Length == 0);
         if (constructorInfo == null) {
-            throw new Exception("Non-Public Constructor() not found in " + type);
+            throw new Exception("[Class Pool:ClassPool]Non-Public Constructor() not found in " + type);
         }
         
         this.name = name;
@@ -32,7 +32,7 @@ public sealed class ClassPool : IPool {
         else {
             reusable = constructorInfo.Invoke(null) as ReusableClass;
             if (reusable == null) {
-                Debug.LogError("[Class Pool]Create reusable class failed! type: " + type);
+                Debug.LogError("[Class Pool:Get]Create reusable class failed! type: " + type);
                 return null;
             }
 
@@ -46,11 +46,11 @@ public sealed class ClassPool : IPool {
 
     public void Release(ReusableClass reusable) {
         if (reusable.pool != this) {
-            throw new Exception("[Class Pool]" + reusable + $" not belonging to this class pool({name})");
+            throw new Exception("[Class Pool:Release]" + reusable + $" not belonging to this class pool({name})");
         }
         
         if (!reusable.isActive) {
-            Debug.LogWarning("[Object Pool]" + reusable + " already inactive!");
+            Debug.LogWarning("[Object Pool:Release]" + reusable + " already inactive!");
             return;
         }
 

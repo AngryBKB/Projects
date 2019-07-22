@@ -67,9 +67,8 @@ public class AssetBundleRequest : AssetRequest {
 
     protected override void OnSpawn(params object[] args) {
         base.OnSpawn(args);
-        bool isLoaded = (bool)args[0];
-        name = (string) args[1];
-        Type type = (Type) args[2];
+        name = (string) args[0];
+        Type type = (Type) args[1];
         
         Action<AssetBundle> _ = assetBundle => {
             UnityEngine.AssetBundleRequest request = assetBundle.LoadAssetAsync(name, type);
@@ -80,18 +79,18 @@ public class AssetBundleRequest : AssetRequest {
             };
         };
         
-        if (isLoaded) {
-            _((AssetBundle) args[3]);
+        if (args[2] is AssetBundle bundle) {
+            _(bundle);
         }
-        else {
-            requests = (AssetBundleCreateRequests) args[3];
-            requests.completed += assetBundle => { _(assetBundle); };
+        else if (args[2] is AssetBundleCreateRequests createRequests) {
+            requests = createRequests;
+            requests.completed += _;
         }
     }
 
     protected override void OnUnspawn() {
-        base.OnUnspawn();
         PoolManager.Instance.ReleaseClass(requests);
+        base.OnUnspawn();
     }
 
     private AssetBundleRequest() {

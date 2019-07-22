@@ -63,8 +63,8 @@ public class AssetBundleLoader : AssetLoader {
         path = path.ToLower();
         string assetName = path.Substring(path.LastIndexOf('/') + 1);
         var isLoaded = DoLoadAssetBundlesAsync(new[]{path}.Concat(manifest.GetAllDependencies(path)), out var requests);
-        return isLoaded ? PoolManager.Instance.GetClass<AssetBundleRequest>(true, assetName, type, loadedAssetBundles[path].assetBundle)
-            : PoolManager.Instance.GetClass<AssetBundleRequest>(false, assetName, type, requests);
+        return isLoaded ? PoolManager.Instance.GetClass<AssetBundleRequest>(assetName, type, loadedAssetBundles[path].assetBundle)
+            : PoolManager.Instance.GetClass<AssetBundleRequest>(assetName, type, requests);
     }
 
     private bool DoLoadAssetBundlesAsync(IEnumerable<string> assetBundleNames, out AssetBundleCreateRequests requests) {
