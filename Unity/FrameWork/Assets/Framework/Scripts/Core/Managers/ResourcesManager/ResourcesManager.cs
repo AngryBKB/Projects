@@ -74,21 +74,19 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             }
             
 #if UNITY_EDITOR
-            if (Input.GetKey(KeyCode.F1) == false) {
-                System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-                stringBuilder.Append("[ResourcesManager:SharedAssets] total: " + sharedAssets.Count + "\n");
-                foreach (var asset in sharedAssets.Values) {
-                    stringBuilder.Append("asset: " + asset.path + "   count: " + asset.Count + "\n");
-                }
-
-                stringBuilder.Append("----------------------------------------------\n");
-                stringBuilder.Append("[ResourcesManager:LoadingAssets] total: " + loadingAssets.Count + "\n");
-                foreach (var asset in loadingAssets.Values) {
-                    stringBuilder.Append("asset: " + asset.path + "\n");
-                }
-
-                GameManager.Instance.resourceManagerContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$").Match(stringBuilder.ToString()).Value;
+            System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+            stringBuilder.Append("[ResourcesManager:SharedAssets] total: " + sharedAssets.Count + "\n");
+            foreach (var asset in sharedAssets.Values) {
+                stringBuilder.Append("asset: " + asset.path + "   count: " + asset.Count + "\n");
             }
+
+            stringBuilder.Append("----------------------------------------------\n");
+            stringBuilder.Append("[ResourcesManager:LoadingAssets] total: " + loadingAssets.Count + "\n");
+            foreach (var asset in loadingAssets.Values) {
+                stringBuilder.Append("asset: " + asset.path + "\n");
+            }
+
+            GameManager.Instance.resourceManagerContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$").Match(stringBuilder.ToString()).Value;
 #endif
 
             yield return null;

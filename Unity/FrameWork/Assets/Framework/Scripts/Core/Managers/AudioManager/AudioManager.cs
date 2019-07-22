@@ -125,51 +125,52 @@ public sealed class AudioManager : Manager<AudioManager> {
             throw new ArgumentNullException();
         }
 
-        AudioSource audioSource = bgmAudioSource;
         if (volume != null) {
-            audioSource.volume = volume.Value;
+            bgmAudioSource.volume = volume.Value;
         }
 
-        if (audioSource.clip != null) {
-            if (audioSource.clip.name == clip.name) {
+        AudioClip oldClip = bgmAudioSource.clip;
+        if (oldClip != null) {
+            ResourcesManager.Instance.Unload(oldClip);
+            if (oldClip.name == clip.name) {
                 return;
             }
-
-            ResourcesManager.Instance.Unload(audioSource.clip);
         }
         
-        audioSource.clip = clip;
-        audioSource.Play();
+        bgmAudioSource.clip = clip;
+        bgmAudioSource.Play();
     }
 
     public void ReplayBGM(float? volume = null) {
         if (MuteBGM) {
             return;
         }
-
-        AudioSource audioSource = bgmAudioSource;
-        AudioClip clip = audioSource.clip;
-        if (clip != null) {
+        
+        if (bgmAudioSource.clip != null) {
             if (volume != null) {
-                audioSource.volume = volume.Value;
+                bgmAudioSource.volume = volume.Value;
             }
             
-            audioSource.Play();
+            bgmAudioSource.Play();
         }
     }
 
     public void StopBGM() {
-        AudioSource audioSource = bgmAudioSource;
-        audioSource.Stop();
-        audioSource.clip = null;
+        bgmAudioSource.Stop();
+        AudioClip clip = bgmAudioSource.clip;
+        bgmAudioSource.clip = null;
+
+        if (clip != null) {
+            ResourcesManager.Instance.Unload(clip);
+        }
     }
 
-    public void PlayEffect(string filename, float? volume = null) {
+    public void PlayEffect(string file, float? volume = null) {
         if (MuteEffect) {
             return;
         }
         
-        ResourcesManager.Load<AudioClip>(filename, obj => PlayEffect((AudioClip)obj, volume));
+        ResourcesManager.Load<AudioClip>(file, obj => PlayEffect((AudioClip)obj, volume));
     }
 
     public void PlayEffect(AudioClip clip, float? volume = null) {
@@ -191,13 +192,7 @@ public sealed class AudioManager : Manager<AudioManager> {
     }
 
     private AudioSource GetUnusedAudioSource() {
-        AudioSource audioSource = null;
-        foreach (var audio in effectAudioSources) {
-            if (!audio.isPlaying) {
-                audioSource = audio;
-            }
-        }
-
+        AudioSource audioSource = effectAudioSources.Find(audio => !audio.isPlaying);
         if (audioSource == null) {
             audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.loop = false;
@@ -209,8 +204,9 @@ public sealed class AudioManager : Manager<AudioManager> {
     }
 
     public override void Dispose() {
-        effectAudioSources.Clear();
         gameObject = null;
+        bgmAudioSource = null;
+        effectAudioSources.Clear();
         
         base.Dispose();
     }

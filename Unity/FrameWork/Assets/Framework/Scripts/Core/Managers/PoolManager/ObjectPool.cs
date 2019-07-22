@@ -22,9 +22,9 @@ public sealed class ObjectPool : IPool {
             throw new Exception("[Object Pool:ObjectPool]" + prefab.name + " is not a reusable object!");
         }
         
+        this.name = name;
         this.prefab = prefab;
         this.parent = parent;
-        this.name = name;
     }
 
     public ReusableObject Get(params object[] args) {
@@ -52,7 +52,7 @@ public sealed class ObjectPool : IPool {
         }
 
         if (!reusable.isActive) {
-            Debug.LogWarning("[Object Pool:Release]" + reusable.name + " already inactive!");
+            Debug.LogWarning("[Object Pool:Release]" + reusable.name + " already released!");
             return;
         }
         

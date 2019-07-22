@@ -19,21 +19,19 @@ public sealed class PoolManager : Manager<PoolManager> {
 #if UNITY_EDITOR
     private System.Collections.IEnumerator Update() {
         while (true) {
-            if (Input.GetKey(KeyCode.F3) == false) {
-                System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-                stringBuilder.Append("[PoolManger:ObjectPool] total: " + objectPools.Count + "\n");
-                foreach (var pool in objectPools.Values) {
-                    stringBuilder.Append(pool);
-                }
-
-                stringBuilder.Append("-------------------------------------------------\n");
-                stringBuilder.Append("[PoolManger:ClassPool] total: " + classPools.Count + "\n");
-                foreach (var pool in classPools.Values) {
-                    stringBuilder.Append(pool);
-                }
-
-                GameManager.Instance.poolManagerContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$").Match(stringBuilder.ToString()).Value;
+            System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+            stringBuilder.Append("[PoolManger:ObjectPool] total: " + objectPools.Count + "\n");
+            foreach (var pool in objectPools.Values) {
+                stringBuilder.Append(pool);
             }
+
+            stringBuilder.Append("-------------------------------------------------\n");
+            stringBuilder.Append("[PoolManger:ClassPool] total: " + classPools.Count + "\n");
+            foreach (var pool in classPools.Values) {
+                stringBuilder.Append(pool);
+            }
+
+            GameManager.Instance.poolManagerContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$").Match(stringBuilder.ToString()).Value;
 
             yield return null;
         }

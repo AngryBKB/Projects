@@ -50,7 +50,7 @@ public sealed class ClassPool : IPool {
         }
         
         if (!reusable.isActive) {
-            Debug.LogWarning("[Object Pool:Release]" + reusable + " already inactive!");
+            Debug.LogWarning("[Object Pool:Release]" + reusable + " already released!");
             return;
         }
 

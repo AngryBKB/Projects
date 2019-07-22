@@ -16,16 +16,16 @@ public sealed class LanguageManager : Manager<LanguageManager> {
         });
     }
 
-    private void ParseLanguage(string lang) {
-        string[] langs = lang.Split('\n');
-        foreach (var lan in langs) {
-            if (string.IsNullOrEmpty(lan) || lan.TrimStart().StartsWith("//")) {
+    private void ParseLanguage(string langText) {
+        string[] langs = langText.Split('\n');
+        foreach (var lang in langs) {
+            if (string.IsNullOrEmpty(lang) || lang.TrimStart().StartsWith("//")) {
                 continue;
             }
 
-            string[] kv = lan.Split('=');
-            if (kv.Length >= 2) {
-                string key = kv[0].Trim();
+            string[] kv = lang.Split('=');
+            string key = kv[0].Trim();
+            if (kv.Length == 2 && !string.IsNullOrEmpty(key)) {
                 string value = kv[1].Trim().Replace("\\n", "\n");
                 if (!languages.ContainsKey(key)) {
                     languages.Add(key, value);
@@ -35,7 +35,7 @@ public sealed class LanguageManager : Manager<LanguageManager> {
                 }
             }
             else {
-                Debug.LogWarning("error line in language! line: " + lan);
+                Debug.LogWarning("error line in language! line: " + lang);
             }
         }
     }

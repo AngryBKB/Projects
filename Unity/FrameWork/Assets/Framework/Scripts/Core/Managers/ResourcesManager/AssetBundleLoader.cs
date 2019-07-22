@@ -23,19 +23,16 @@ public class AssetBundleLoader : AssetLoader {
 #if UNITY_EDITOR
     private System.Collections.IEnumerator Update() {
         while (true) {
-            if (Input.GetKey(KeyCode.F2) == false) {
-                System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-                stringBuilder.Append("[AssetBundleLoader] total: " + AssetBundle.GetAllLoadedAssetBundles().Count() +
-                                     "\n");
-                stringBuilder.Append("bundle[manifest]: " + manifest.name + "\n");
-                foreach (var loaded in loadedAssetBundles.Values) {
-                    stringBuilder.Append("bundle: " + loaded.path + "   count: " + loaded.Count + "\n");
-                }
-
-                GameManager.Instance.assetBundleContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$")
-                    .Match(stringBuilder.ToString()).Value;
+            System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+            stringBuilder.Append("[AssetBundleLoader] total: " + AssetBundle.GetAllLoadedAssetBundles().Count() + "\n");
+            stringBuilder.Append("bundle[manifest]: " + manifest.name + "\n");
+            foreach (var loaded in loadedAssetBundles.Values) {
+                stringBuilder.Append("bundle: " + loaded.path + "   count: " + loaded.Count + "\n");
             }
 
+            GameManager.Instance.assetBundleContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$")
+                .Match(stringBuilder.ToString()).Value;
+            
             yield return null;
         }
     }

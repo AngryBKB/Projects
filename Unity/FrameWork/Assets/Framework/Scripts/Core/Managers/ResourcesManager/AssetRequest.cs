@@ -18,8 +18,8 @@ public abstract class AssetRequest : ReusableClass {
         get { return false; }
     }
 
-    protected Action<Object> _completed;
-    public event Action<Object> completed {
+    protected Callback<Object> _completed;
+    public event Callback<Object> completed {
         add { _completed += value; }
         remove { _completed -= value; }
     }
@@ -70,13 +70,11 @@ public class AssetBundleRequest : AssetRequest {
         name = (string) args[0];
         Type type = (Type) args[1];
         
-        Action<AssetBundle> _ = assetBundle => {
+        Callback<AssetBundle> _ = assetBundle => {
             UnityEngine.AssetBundleRequest request = assetBundle.LoadAssetAsync(name, type);
             assetOperation = request;
             asset = request.asset;
-            assetOperation.completed += __ => {
-                _completed?.Invoke(asset);
-            };
+            assetOperation.completed += __ => _completed?.Invoke(asset);
         };
         
         if (args[2] is AssetBundle bundle) {
@@ -125,8 +123,8 @@ public class ResourceRequest : AssetRequest {
 public class AssetBundleCreateRequests : ReusableClass {
     private readonly List<AssetBundleCreateRequest> requests = new List<AssetBundleCreateRequest>();
 
-    private Action<AssetBundle> _completed;
-    public event Action<AssetBundle> completed {
+    private Callback<AssetBundle> _completed;
+    public event Callback<AssetBundle> completed {
         add { _completed += value; }
         remove { _completed -= value; }
     }
@@ -176,7 +174,7 @@ public class AssetBundleCreateRequests : ReusableClass {
 
     public void Add(AssetBundleCreateRequest request) {
         requests.Add(request);
-        request.completed += _ => { DoneCount++; };
+        request.completed += _ =>  DoneCount++;
     }
 
     private AssetBundleCreateRequests() {
