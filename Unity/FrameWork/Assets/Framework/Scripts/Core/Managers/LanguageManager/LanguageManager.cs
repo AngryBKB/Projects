@@ -1,7 +1,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public class LanguageManager : Manager<LanguageManager> {
+public sealed class LanguageManager : Manager<LanguageManager> {
     private readonly Dictionary<string, string> languages = new Dictionary<string, string>();
 
     private LanguageManager() {
@@ -31,7 +31,7 @@ public class LanguageManager : Manager<LanguageManager> {
                     languages.Add(key, value);
                 }
                 else {
-                    Debug.LogWarning("already exist same key in language! key: " + key);
+                    Debug.LogWarning("[Language Manager:ParseLanguage]already exist same key in language! key: " + key);
                 }
             }
             else {
@@ -46,10 +46,10 @@ public class LanguageManager : Manager<LanguageManager> {
                 return string.Format(res, args);
             }
             catch {
-                return $"language for <color=#FF0000>{key}</color> is not correct format!";
+                return $"[Language Manager:Get]language for <color=#FF0000>{key}</color> is not correct format!";
             }
         }
 
-        return $"not exist language for <color=#FF0000>{key}</color>!";
+        return $"[Language Manager:Get]not exist language for <color=#FF0000>{key}</color>!";
     }
 }

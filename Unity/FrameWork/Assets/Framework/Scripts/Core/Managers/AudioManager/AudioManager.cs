@@ -3,7 +3,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
-public class AudioManager : Manager<AudioManager> {
+public sealed class AudioManager : Manager<AudioManager> {
     private GameObject gameObject;
     private AudioSource bgmAudioSource;
     private readonly List<AudioSource> effectAudioSources = new List<AudioSource>();

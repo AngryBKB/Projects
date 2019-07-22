@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 
-public class GameManager : MonoSingleton<GameManager> {
+public sealed class GameManager : MonoSingleton<GameManager> {
     private void Awake() {
         DontDestroyOnLoad(gameObject);
         EventManager.Instance.Init(() => 

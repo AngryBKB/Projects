@@ -4,7 +4,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
-public class ResourcesManager : Manager<ResourcesManager> {
+public sealed class ResourcesManager : Manager<ResourcesManager> {
     public AssetLoader assetLoader;
     private readonly Dictionary<int, Asset> assetIDMaps = new Dictionary<int, Asset>();
     private readonly Dictionary<string, Asset> sharedAssets = new Dictionary<string, Asset>();

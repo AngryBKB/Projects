@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using JetBrains.Annotations;
 using Object = UnityEngine.Object;
 
-public class PoolManager : Manager<PoolManager> {
+public sealed class PoolManager : Manager<PoolManager> {
     private GameObject gameObject;
     private readonly CachePool cachePool = new CachePool();
     private readonly Dictionary<string, ObjectPool> objectPools = new Dictionary<string, ObjectPool>();

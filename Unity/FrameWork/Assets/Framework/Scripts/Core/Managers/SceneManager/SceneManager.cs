@@ -1,7 +1,7 @@
 using System;
 using JetBrains.Annotations;
 
-public class SceneManager : Manager<SceneManager> {
+public sealed class SceneManager : Manager<SceneManager> {
     private IScene currentScene;
     public IScene CurrentScene {
         get => currentScene;

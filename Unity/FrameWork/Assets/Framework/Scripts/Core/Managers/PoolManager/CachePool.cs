@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class CachePool : IPool {
+public sealed class CachePool : IPool {
     public string name {
         get { return "CachePool"; }
     }

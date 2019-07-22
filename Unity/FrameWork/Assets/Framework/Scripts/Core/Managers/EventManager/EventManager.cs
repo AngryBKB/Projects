@@ -2,7 +2,7 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-public class EventManager : Manager<EventManager> {
+public sealed class EventManager : Manager<EventManager> {
     private readonly Dictionary<Enum, EventWrap> allEventMap = new Dictionary<Enum, EventWrap>();
 
     private EventManager() {

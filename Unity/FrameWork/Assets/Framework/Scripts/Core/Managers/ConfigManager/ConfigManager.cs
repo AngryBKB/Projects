@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 using System.Collections.Generic;
 
-public class ConfigManager : Manager<ConfigManager> {
+public sealed class ConfigManager : Manager<ConfigManager> {
     private BinaryBuffer buffer;
     private readonly Dictionary<string, int> namePosMaps = new Dictionary<string, int>();
     private readonly Dictionary<Type, ConfigWrap> configWraps = new Dictionary<Type, ConfigWrap>();
