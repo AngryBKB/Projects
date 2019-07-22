@@ -46,7 +46,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
             }
 
             buffer.Position = pos;
-            configWrap = new ConfigWrap(buffer, type);
+            configWrap = PoolManager.Instance.GetClass<ConfigWrap>(type, buffer);
             configWraps.Add(type, configWrap);
         }
         
@@ -63,7 +63,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
             }
 
             buffer.Position = pos;
-            configWrap = new ConfigWrap(buffer, type);
+            configWrap = PoolManager.Instance.GetClass<ConfigWrap>(type, buffer);
             configWraps.Add(type, configWrap);
         }
         
@@ -74,35 +74,46 @@ public sealed class ConfigManager : Manager<ConfigManager> {
     public void UnloadConfig<T>() where T : Config {
         Type type = typeof(T);
         string name = type.FullName;
-        if (name != null) {
+        if (!string.IsNullOrEmpty(name) && configWraps.TryGetValue(type, out var configWrap)) {
             configWraps.Remove(type);
             namePosMaps.Remove(name);
+
+            PoolManager.Instance.ReleaseClass(configWrap);
         }
     }
 
     public override void Dispose() {
-        foreach (var configWrap in configWraps.Values) {
-            configWrap.Dispose();
-        }
-        
+        PoolManager.Instance.ReleaseAllClass<ConfigWrap>();
+
+        buffer = null;
         namePosMaps.Clear();
         configWraps.Clear();
-        buffer = null;
         
         base.Dispose();
     }
 
-    private class ConfigWrap {
-        private readonly Type type;
-        private readonly BinaryBuffer buffer;
+    private class ConfigWrap : ReusableClass {
+        private Type type;
+        private BinaryBuffer buffer;
         private readonly Dictionary<int, int> idPosMaps = new Dictionary<int, int>();
         private readonly Dictionary<int, Config> configs = new Dictionary<int, Config>();
 
-        public ConfigWrap(BinaryBuffer buffer, Type type) {
-            this.type = type;
-            this.buffer = buffer;
+        private ConfigWrap() {
+
+        }
+
+        protected override void OnSpawn(params object[] args) {
+            type = (Type) args[0];
+            buffer = (BinaryBuffer) args[1];
             
             ParseIDPos();
+        }
+
+        protected override void OnUnspawn() {
+            type = null;
+            buffer = null;
+            idPosMaps.Clear();
+            configs.Clear();
         }
 
         private void ParseIDPos() {
@@ -143,11 +154,6 @@ public sealed class ConfigManager : Manager<ConfigManager> {
             }
             
             return configs.Values.ToArray();
-        }
-
-        public void Dispose() {
-            idPosMaps.Clear();
-            configs.Clear();
         }
     }
 }

@@ -189,6 +189,7 @@ public class XlsxHelper {
 		buffer.Position = sheetPos;
 		buffer.Write(sheetCount);
 		
+		workbook.Dispose();
 		FileStream stream = new FileStream(configBytesPath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
 		stream.Write(buffer.Buffer, 0, buffer.Count);
 		stream.Close();
