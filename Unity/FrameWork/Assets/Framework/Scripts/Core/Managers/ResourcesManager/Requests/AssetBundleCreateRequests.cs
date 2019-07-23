@@ -7,7 +7,12 @@ public class AssetBundleCreateRequests : ReusableClass {
 
     private Callback<AssetBundle> _completed;
     public event Callback<AssetBundle> completed {
-        add { _completed += value; }
+        add {
+            _completed += value;
+            if (isDone) {
+                _completed?.Invoke(assetBundle ? assetBundle : requests[0].assetBundle);
+            }
+        }
         remove { _completed -= value; }
     }
 

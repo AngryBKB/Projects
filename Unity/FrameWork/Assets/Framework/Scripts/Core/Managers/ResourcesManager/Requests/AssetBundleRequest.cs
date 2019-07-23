@@ -2,24 +2,20 @@ using System;
 using UnityEngine;
 
 public class AssetBundleRequest : AssetRequest {
+    public bool error { get; private set; }
     private AssetBundleCreateRequests requests;
     
     public override float progress {
         get {
             float res;
-            if (requests == null) {
-                res = assetOperation.progress;
+            if (!requests.isDone) {
+                res = requests.progress * 0.5f;
+            }
+            else if (assetOperation != null) {
+                res = 0.5f + assetOperation.progress * 0.5f;
             }
             else {
-                if (!requests.isDone) {
-                    res = requests.progress * 0.5f;
-                }
-                else if (assetOperation != null) {
-                    res = 0.5f + assetOperation.progress * 0.5f;
-                }
-                else {
-                    res = 0.5f;
-                }
+                res = 0.5f;
             }
 
             return res;
@@ -28,34 +24,35 @@ public class AssetBundleRequest : AssetRequest {
 
     public override bool isDone {
         get {
-            bool done = assetOperation != null && assetOperation.isDone;
-            return requests == null ? done : requests.isDone && done;
+            return  error || requests.isDone && assetOperation != null && assetOperation.isDone;
         }
     }
 
     protected override void OnSpawn(params object[] args) {
-        base.OnSpawn(args);
         name = (string) args[0];
         Type type = (Type) args[1];
         requests = (AssetBundleCreateRequests) args[2];
-        
-        Callback<AssetBundle> _ = assetBundle => {
-            UnityEngine.AssetBundleRequest request = assetBundle.LoadAssetAsync(name, type);
-            assetOperation = request;
-            asset = request.asset;
-            assetOperation.completed += __ => _completed?.Invoke(asset);
-        };
 
-        if (requests.isDone) {
-            _(requests.assetBundle);
-        }
-        else {
-            requests.completed += _;
-        }
+        error = false;
+        requests.completed += assetBundle => {
+            if (assetBundle == null) {
+                error = true;
+                _completed?.Invoke(asset);
+            }
+            else {
+                UnityEngine.AssetBundleRequest request = assetBundle.LoadAssetAsync(name, type);
+                assetOperation = request;
+                assetOperation.completed += _ => {
+                    asset = ((UnityEngine.AssetBundleRequest)assetOperation).asset;
+                    _completed?.Invoke(asset);
+                };
+            }
+        };
     }
 
     protected override void OnUnspawn() {
         PoolManager.Instance.ReleaseClass(requests);
+        requests = null;
         base.OnUnspawn();
     }
 

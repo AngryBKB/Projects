@@ -46,6 +46,7 @@ public class TestScene : Scene {
 //        }
 
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
+        ResourcesManager.Load<GameObject>("aa/aa", o => { Debug.Log("aa = null " + (o == null).ToString()); });
     }
 
     private void OnEscape(object[] args) {

@@ -219,7 +219,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         }
 
         protected override void OnSpawn(params object[] args) {
-            path = args[0] as string;
+            path = (string)args[0];
             request = null;
             types.Clear();
             onLoadings.Clear();
