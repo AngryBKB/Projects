@@ -18,14 +18,21 @@ public sealed class SceneManager : Manager<SceneManager> {
         callback?.Invoke();
     }
 
-    public void LoadScene([NotNull]IScene scene) {
+    public void LoadScene(IScene scene) {
+        if (scene == null) {
+            throw new ArgumentNullException();
+        }
+        
         currentScene?.Leave();
-
         currentScene = scene;
         currentScene.Enter();
     }
 
-    public void LoadSceneAsync([NotNull] IScene scene) {
+    public void LoadSceneAsync(IScene scene) {
+        if (scene == null) {
+            throw new ArgumentNullException();
+        }
+        
         LoadScene(scene);
     }
 
