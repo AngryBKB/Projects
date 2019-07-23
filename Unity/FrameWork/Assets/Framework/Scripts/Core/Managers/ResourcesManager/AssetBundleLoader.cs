@@ -27,7 +27,7 @@ public class AssetBundleLoader : AssetLoader {
             stringBuilder.Append("[AssetBundleLoader] total: " + AssetBundle.GetAllLoadedAssetBundles().Count() + "\n");
             stringBuilder.Append("bundle[manifest]: " + manifest.name + "\n");
             foreach (var loaded in loadedAssetBundles.Values) {
-                stringBuilder.Append("bundle: " + loaded.path + "   count: " + loaded.Count + "\n");
+                stringBuilder.Append("bundle: " + loaded.path + "   count: " + loaded.Ref + "\n");
             }
 
             GameManager.Instance.assetBundleContent = stringBuilder.ToString().TrimEnd('\n');
