@@ -46,15 +46,15 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         ConfigManager.Instance.Dispose();
         LanguageManager.Instance.Dispose();
         EventManager.Instance.Dispose();
-        PoolManager.Instance.Dispose();
         ResourcesManager.Instance.Dispose();
+        PoolManager.Instance.Dispose();
 
 #if !UNITY_EDITOR
         StopAllCoroutines();
 #endif
         
 #if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
+        //UnityEditor.EditorApplication.isPlaying = false;
 #else
         Application.Quit();
 #endif

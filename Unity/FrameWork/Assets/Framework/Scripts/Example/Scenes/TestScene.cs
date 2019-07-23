@@ -121,24 +121,20 @@ public class TestScene : Scene {
                                      + "   img id: " +
                                      goo.GetComponent<Renderer>().sharedMaterial.mainTexture.GetInstanceID());
             }, f => {
-                Debug.LogError("go f: " + f);
+                Debug.Log("go f: " + f);
             });
             
             ResourcesManager.Load<GameObject>("Prefabs/Reusables/GO2", o => {
                 Debug.Log("GO2: " + (o == null).ToString());
             }, f => {
-                Debug.LogError("go2 f: " + f);
+                Debug.Log("go2 f: " + f);
             });
             
             ResourcesManager.Load<Material>("Materials/GO_Mat", o => {
                 Debug.Log((o == null).ToString() + "   mat id: " + o.GetInstanceID() + "   img id: " + ((Material)o).mainTexture.GetInstanceID());
             }, f => {
-                Debug.LogError("mat f: " + f);
+                Debug.Log("mat f: " + f);
             });
-        }
-
-        if (Input.GetKeyDown(KeyCode.M)) {
-            AudioManager.Instance.MuteEffect = true;
         }
 
         if (Input.GetKeyDown(KeyCode.M)) {
