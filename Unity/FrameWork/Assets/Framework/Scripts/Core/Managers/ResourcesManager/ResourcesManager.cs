@@ -79,7 +79,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                 stringBuilder.Append("asset: " + asset.path + "   count: " + asset.Ref + "\n");
             }
 
-            stringBuilder.Append("----------------------------------------------\n");
+            stringBuilder.Append("-------------------------------------------------\n");
             stringBuilder.Append("[ResourcesManager:LoadingAssets] total: " + loadingAssets.Count + "\n");
             foreach (var loadInfo in loadingAssets.Values) {
                 stringBuilder.Append("asset: " + loadInfo.path + "\n");

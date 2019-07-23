@@ -24,13 +24,19 @@ public class AssetBundleLoader : AssetLoader {
     private System.Collections.IEnumerator Update() {
         while (true) {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-            stringBuilder.Append("[AssetBundleLoader] total: " + AssetBundle.GetAllLoadedAssetBundles().Count() + "\n");
             if (manifest != null) {
-                stringBuilder.Append("bundle[manifest]: " + manifest.name + "\n");
+                stringBuilder.Append("[manifest]: " + manifest.name + "\n");
             }
 
+            stringBuilder.Append("[AssetBundleLoader:LoadedAssetBundles]total: " + (AssetBundle.GetAllLoadedAssetBundles().Count() - 1) + "\n");
             foreach (var loaded in loadedAssetBundles.Values) {
                 stringBuilder.Append("bundle: " + loaded.path + "   count: " + loaded.Ref + "\n");
+            }
+
+            stringBuilder.Append("-------------------------------------------------\n");
+            stringBuilder.Append("[AssetBundleLoader:LoadingAssetBundles]total: " + loadingAssetBundles.Count + "\n");
+            foreach (var assetName in loadingAssetBundles.Keys) {
+                stringBuilder.Append("bundle: " + assetName);
             }
 
             GameManager.Instance.assetBundleContent = stringBuilder.ToString().TrimEnd('\n');
@@ -59,13 +65,16 @@ public class AssetBundleLoader : AssetLoader {
 
     public override AssetRequest LoadAssetAsync(string path, Type type) {
         path = path.ToLower();
-        string assetName = path.Substring(path.LastIndexOf('/') + 1);
+
         AssetBundleCreateRequests requests = null;
         if (loadedAssetBundles.ContainsKey(path)) {
             requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>(loadedAssetBundles[path].assetBundle);
         }
-        DoLoadAssetBundlesAsync(new[]{path}.Concat(manifest.GetAllDependencies(path)), ref requests);
-        return PoolManager.Instance.GetClass<AssetBundleRequest>(assetName, type, requests);
+
+        List<string> assetName = new List<string> {path};
+        assetName.AddRange(manifest.GetAllDependencies(path));
+        DoLoadAssetBundlesAsync(assetName, ref requests);
+        return PoolManager.Instance.GetClass<AssetBundleRequest>(path.Substring(path.LastIndexOf('/') + 1), type, requests);
     }
 
     private void DoLoadAssetBundlesAsync(IEnumerable<string> assetBundleNames, ref AssetBundleCreateRequests requests) {
@@ -76,21 +85,22 @@ public class AssetBundleLoader : AssetLoader {
         foreach (var assetBundleName in assetBundleNames) {
             if (!loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo)) {
                 AssetBundleCreateRequest createRequest;
-                if (!loadingAssetBundles.ContainsKey(assetBundleName)) { 
+                if (!loadingAssetBundles.ContainsKey(assetBundleName)) {
                     createRequest = AssetBundle.LoadFromFileAsync(assetBundlePath + assetBundleName);
                     createRequest.completed += _ => {
-                        assetBundleInfo =
-                            PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, createRequest.assetBundle);
                         var info = loadingAssetBundles[assetBundleName];
-                        for (int i = 0; i < info.count; i++) {
-                            assetBundleInfo.Retain();
-                        }
-
                         loadingAssetBundles.Remove(assetBundleName);
+
+                        if (createRequest.assetBundle != null) {
+                            assetBundleInfo =
+                                PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, createRequest.assetBundle);
+                            assetBundleInfo.Retain(info.count);
+                            loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
+                        }
+                        
                         PoolManager.Instance.ReleaseClass(info);
-                        loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
                     };
-                    
+
                     var createRequestInfo = PoolManager.Instance.GetClass<AssetBundleCreateRequestInfo>(1, createRequest);
                     loadingAssetBundles.Add(assetBundleName, createRequestInfo);
                 }

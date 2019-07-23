@@ -3,7 +3,7 @@ using System;
 public interface IReferenceCounter {
     int Ref { get; }
     
-    void Retain();
+    void Retain(int count = 1);
     
     bool Release();
 }
@@ -11,8 +11,8 @@ public interface IReferenceCounter {
 public abstract class ReferenceCounter : ReusableClass, IReferenceCounter {
     public int Ref { get; private set; }
     
-    public void Retain() {
-        Ref++;
+    public void Retain(int count = 1) {
+        Ref += count;
     }
     
     public bool Release() {
