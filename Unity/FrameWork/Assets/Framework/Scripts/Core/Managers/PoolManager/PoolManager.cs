@@ -55,7 +55,7 @@ public sealed class PoolManager : Manager<PoolManager> {
                 poolsT = new GameObject("Pools").transform;
             }
             
-            poolsT.transform.SetParent(temp.transform);
+            poolsT.SetParent(temp.transform);
             temp = poolsT.gameObject;
         }
 
