@@ -177,17 +177,17 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     }
 
     private void DoUnload(Asset asset) {
-        assetLoader.UnloadAsset(asset);
-        sharedAssets.Remove(asset.path);
-        assetIDMaps.Remove(asset.asset.GetInstanceID());
-        PoolManager.Instance.ReleaseClass(asset);
+        if (asset.Release()) {
+            assetLoader.UnloadAsset(asset);
+            sharedAssets.Remove(asset.path);
+            assetIDMaps.Remove(asset.asset.GetInstanceID());
+            PoolManager.Instance.ReleaseClass(asset);
+        }
     }
 
     public void Unload(string path) {
         if (sharedAssets.TryGetValue(path, out var asset)) {
-            if (asset.Release()) {
-                DoUnload(asset);
-            }
+            DoUnload(asset);
         }
     }
 
@@ -197,9 +197,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         }
 
         if (assetIDMaps.TryGetValue(obj.GetInstanceID(), out var asset)) {
-            if (asset.Release()) {
-                DoUnload(asset);
-            }
+            DoUnload(asset);
         }
     }
 
