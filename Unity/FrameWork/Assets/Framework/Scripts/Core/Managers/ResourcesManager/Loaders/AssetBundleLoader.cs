@@ -25,7 +25,10 @@ public class AssetBundleLoader : AssetLoader {
         while (true) {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
             stringBuilder.Append("[AssetBundleLoader] total: " + AssetBundle.GetAllLoadedAssetBundles().Count() + "\n");
-            stringBuilder.Append("bundle[manifest]: " + manifest.name + "\n");
+            if (manifest != null) {
+                stringBuilder.Append("bundle[manifest]: " + manifest.name + "\n");
+            }
+
             foreach (var loaded in loadedAssetBundles.Values) {
                 stringBuilder.Append("bundle: " + loaded.path + "   count: " + loaded.Ref + "\n");
             }
