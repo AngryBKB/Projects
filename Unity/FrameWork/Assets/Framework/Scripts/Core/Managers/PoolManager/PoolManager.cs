@@ -11,11 +11,9 @@ public sealed class PoolManager : Manager<PoolManager> {
     private readonly Dictionary<string, ClassPool> classPools = new Dictionary<string, ClassPool>();
 
     private PoolManager() {
-#if UNITY_EDITOR
-        GameManager.Instance.AddCoroutine(Update());
-#endif
+        
     }
-    
+
 #if UNITY_EDITOR
     private System.Collections.IEnumerator Update() {
         while (true) {
@@ -44,19 +42,27 @@ public sealed class PoolManager : Manager<PoolManager> {
         }
 
         if (temp == null) {
-            if ((temp = GameObject.Find("PoolManager")) == null) {
+            temp = GameObject.Find("PoolManager");
+            if (temp == null) {
                 temp = new GameObject("PoolManager");
             }
             
             Object.DontDestroyOnLoad(temp);
         }
         else {
-            GameObject poolsGo = new GameObject("Pools");
-            poolsGo.transform.SetParent(temp.transform);
-            temp = poolsGo;
+            Transform poolsT = temp.transform.Find("Pools");
+            if (poolsT == null) {
+                poolsT = new GameObject("Pools").transform;
+            }
+            
+            poolsT.transform.SetParent(temp.transform);
+            temp = poolsT.gameObject;
         }
 
         gameObject = temp;
+#if UNITY_EDITOR
+        GameManager.Instance.AddCoroutine(Update());
+#endif
         callback?.Invoke();
     }
     
