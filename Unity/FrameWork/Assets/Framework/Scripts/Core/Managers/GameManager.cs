@@ -4,6 +4,13 @@ using UnityEngine;
 public sealed class GameManager : MonoSingleton<GameManager> {
     private void Awake() {
         DontDestroyOnLoad(gameObject);
+        InitManagers();
+    }
+
+    private void InitManagers() {
+#if UNITY_EDITOR
+        StopAllCoroutines();
+#endif
         PoolManager.Instance.Init(() => 
             EventManager.Instance.Init(() => 
                 ResourcesManager.Instance.Init(() => 
@@ -24,6 +31,12 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         }
         
         SceneManager.Instance.UpdateScene();
+        
+#if UNITY_EDITOR
+        if (Input.GetKeyDown(KeyCode.V)) {
+            InitManagers();
+        }
+#endif
     }
 
     public void Dispose() {
@@ -36,11 +49,15 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         PoolManager.Instance.Dispose();
         ResourcesManager.Instance.Dispose();
 
+#if !UNITY_EDITOR
         StopAllCoroutines();
-    }
-
-    private void OnDestroy() {
-        Dispose();
+#endif
+        
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     public Coroutine AddCoroutine(IEnumerator routine) {
@@ -50,6 +67,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     public void RemoveCoroutine(IEnumerator routine) {
         StopCoroutine(routine);
     }
+    
 #if UNITY_EDITOR
     [HideInInspector] public string resourceManagerContent = string.Empty;
     [HideInInspector] public string assetBundleContent = string.Empty;

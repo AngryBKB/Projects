@@ -130,9 +130,6 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     public override void Dispose() {
-    #if UNITY_EDITOR
-        GameManager.Instance.RemoveCoroutine(Update());
-    #endif
         PoolManager.Instance.ReleaseAllClass<AssetBundleCreateRequests>();
         PoolManager.Instance.ReleaseAllClass<AssetBundleRequest>();
         PoolManager.Instance.ReleaseAllClass<AssetBundleInfo>();

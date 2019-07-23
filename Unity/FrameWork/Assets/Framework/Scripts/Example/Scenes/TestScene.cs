@@ -140,6 +140,10 @@ public class TestScene : Scene {
         if (Input.GetKeyDown(KeyCode.M)) {
             AudioManager.Instance.MuteEffect = true;
         }
+
+        if (Input.GetKeyDown(KeyCode.M)) {
+            GameManager.Instance.Dispose();
+        }
     }
 
     public override void Leave() {

@@ -50,9 +50,7 @@ public abstract class Panel : MonoBehaviour, IPanel {
 		OnClose();
 		
 		ClearEvents();
-		if (this != null && gameObject != null) {
-			Destroy(gameObject);
-		}
+		Destroy(gameObject);
 	}
 
 	protected virtual void OnClose() {
