@@ -60,14 +60,19 @@ public class AssetBundleLoader : AssetLoader {
     public override AssetRequest LoadAssetAsync(string path, Type type) {
         path = path.ToLower();
         string assetName = path.Substring(path.LastIndexOf('/') + 1);
-        var isLoaded = DoLoadAssetBundlesAsync(new[]{path}.Concat(manifest.GetAllDependencies(path)), out var requests);
-        return isLoaded ? PoolManager.Instance.GetClass<AssetBundleRequest>(assetName, type, loadedAssetBundles[path].assetBundle)
-            : PoolManager.Instance.GetClass<AssetBundleRequest>(assetName, type, requests);
+        AssetBundleCreateRequests requests = null;
+        if (loadedAssetBundles.ContainsKey(path)) {
+            requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>(loadedAssetBundles[path].assetBundle);
+        }
+        DoLoadAssetBundlesAsync(new[]{path}.Concat(manifest.GetAllDependencies(path)), ref requests);
+        return PoolManager.Instance.GetClass<AssetBundleRequest>(assetName, type, requests);
     }
 
-    private bool DoLoadAssetBundlesAsync(IEnumerable<string> assetBundleNames, out AssetBundleCreateRequests requests) {
-        bool isLoaded = true;
-        requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>();
+    private void DoLoadAssetBundlesAsync(IEnumerable<string> assetBundleNames, ref AssetBundleCreateRequests requests) {
+        if (requests == null) {
+            requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>();
+        }
+        
         foreach (var assetBundleName in assetBundleNames) {
             if (!loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo)) {
                 AssetBundleCreateRequest createRequest;
@@ -96,14 +101,11 @@ public class AssetBundleLoader : AssetLoader {
                 }
                 
                 requests.Add(createRequest);
-                isLoaded = false;
             }
             else {
                 assetBundleInfo.Retain();
             }
         }
-
-        return isLoaded;
     }
 
     public override void UnloadAsset(Asset asset) {

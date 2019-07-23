@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class AssetBundleCreateRequests : ReusableClass {
+    public AssetBundle assetBundle { get; private set; }
     private readonly List<AssetBundleCreateRequest> requests = new List<AssetBundleCreateRequest>();
 
     private Callback<AssetBundle> _completed;
@@ -16,14 +17,14 @@ public class AssetBundleCreateRequests : ReusableClass {
         set {
             doneCount = value;
             if (doneCount == requests.Count) {
-                _completed?.Invoke(requests[0].assetBundle);
+                _completed?.Invoke(assetBundle ? assetBundle : requests[0].assetBundle);
             }
         }
     }
 
     public float progress {
         get {
-            if (requests.Count == 0) {
+            if (requests.Count == 0 || assetBundle != null) {
                 return 1;
             }
             
@@ -38,6 +39,10 @@ public class AssetBundleCreateRequests : ReusableClass {
 
     public bool isDone {
         get {
+            if (assetBundle != null && requests.Count == 0) {
+                return true;
+            }
+            
             foreach (var request in requests) {
                 if (!request.isDone) {
                     return false;
@@ -49,6 +54,10 @@ public class AssetBundleCreateRequests : ReusableClass {
     }
 
     protected override void OnSpawn(params object[] args) {
+        if (args.Length > 0 && args[0] is AssetBundle bundle) {
+            assetBundle = bundle;
+        }
+        
         doneCount = 0;
         requests.Clear();
     }

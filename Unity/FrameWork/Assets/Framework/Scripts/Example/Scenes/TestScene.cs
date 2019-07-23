@@ -136,6 +136,12 @@ public class TestScene : Scene {
                 Debug.Log("mat f: " + f);
             });
         }
+
+        if (Input.GetKeyDown(KeyCode.G)) {
+            ResourcesManager.Load<Material>("Materials/GO_Mat", o => {
+                Debug.Log((o == null).ToString() + "   mat id: " + o.GetInstanceID() + "   img id: " + ((Material)o).mainTexture.GetInstanceID());
+            });
+        }
     }
 
     public override void Leave() {

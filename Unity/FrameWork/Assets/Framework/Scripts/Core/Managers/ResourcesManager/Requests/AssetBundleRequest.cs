@@ -37,6 +37,7 @@ public class AssetBundleRequest : AssetRequest {
         base.OnSpawn(args);
         name = (string) args[0];
         Type type = (Type) args[1];
+        requests = (AssetBundleCreateRequests) args[2];
         
         Callback<AssetBundle> _ = assetBundle => {
             UnityEngine.AssetBundleRequest request = assetBundle.LoadAssetAsync(name, type);
@@ -44,12 +45,11 @@ public class AssetBundleRequest : AssetRequest {
             asset = request.asset;
             assetOperation.completed += __ => _completed?.Invoke(asset);
         };
-        
-        if (args[2] is AssetBundle bundle) {
-            _(bundle);
+
+        if (requests.isDone) {
+            _(requests.assetBundle);
         }
-        else if (args[2] is AssetBundleCreateRequests createRequests) {
-            requests = createRequests;
+        else {
             requests.completed += _;
         }
     }
