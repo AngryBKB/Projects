@@ -71,9 +71,10 @@ public class UIManager : Manager<UIManager> {
 		if (closeFull) {
 			foreach (var kv in panels) {
 				kv.Value.Close();
+				ResourcesManager.Instance.Unload(panelConfigs[kv.Key].Path);
 				EventManager.DispatchEvent(EventType.OnPanelClosed, kv.Key);
 			}
-			
+
 			panels.Clear();
 			types.Clear();
 		}

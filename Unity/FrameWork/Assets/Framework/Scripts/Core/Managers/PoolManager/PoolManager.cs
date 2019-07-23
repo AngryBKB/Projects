@@ -236,7 +236,7 @@ public sealed class PoolManager : Manager<PoolManager> {
         classPools.Remove(name);
     }
 
-    public void ClearClassPoolAll() {
+    public void ClearClassPool() {
         foreach (var classPool in classPools.Values) {
             classPool.ClearPool();
         }
@@ -252,8 +252,8 @@ public sealed class PoolManager : Manager<PoolManager> {
         GameManager.Instance.RemoveCoroutine(Update());
 #endif
         cachePool.Clear();
-        objectPools.Clear();
-        classPools.Clear();
+        ClearObjectPool();
+        ClearClassPool();
         gameObject = null;
         
         base.Dispose();

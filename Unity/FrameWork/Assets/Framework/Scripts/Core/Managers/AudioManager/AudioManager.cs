@@ -219,7 +219,19 @@ public sealed class AudioManager : Manager<AudioManager> {
 
     public override void Dispose() {
         gameObject = null;
+        if (bgmAudioSource.clip != null) {
+            ResourcesManager.Instance.Unload(bgmAudioSource.clip);
+            bgmAudioSource.clip = null;
+        }
+        
         bgmAudioSource = null;
+
+        foreach (var audio in effectAudioSources) {
+            if (audio.clip != null) {
+                ResourcesManager.Instance.Unload(audio.clip);
+            }
+        }
+        
         effectAudioSources.Clear();
         
         base.Dispose();

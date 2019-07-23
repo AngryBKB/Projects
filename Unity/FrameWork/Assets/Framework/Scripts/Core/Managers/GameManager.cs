@@ -26,17 +26,21 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         SceneManager.Instance.UpdateScene();
     }
 
-    private void OnDestroy() {
+    public void Dispose() {
         SceneManager.Instance.Dispose();
         AudioManager.Instance.Dispose();
         UIManager.Instance.Dispose();
         ConfigManager.Instance.Dispose();
         LanguageManager.Instance.Dispose();
-        ResourcesManager.Instance.Dispose();
         EventManager.Instance.Dispose();
         PoolManager.Instance.Dispose();
+        ResourcesManager.Instance.Dispose();
 
         StopAllCoroutines();
+    }
+
+    private void OnDestroy() {
+        Dispose();
     }
 
     public Coroutine AddCoroutine(IEnumerator routine) {
