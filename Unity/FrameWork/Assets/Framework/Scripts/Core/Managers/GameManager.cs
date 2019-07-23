@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -36,10 +37,23 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         if (Input.GetKeyDown(KeyCode.V)) {
             InitManagers();
         }
+        
+        if (Input.GetKeyDown(KeyCode.M)) {
+            Dispose();
+        }
 #endif
     }
 
     public void Dispose() {
+        DisposeManagers();
+
+#if !UNITY_EDITOR
+        StopAllCoroutines();
+        Application.Quit();
+#endif
+    }
+
+    private void DisposeManagers() {
         SceneManager.Instance.Dispose();
         AudioManager.Instance.Dispose();
         UIManager.Instance.Dispose();
@@ -48,18 +62,14 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         EventManager.Instance.Dispose();
         ResourcesManager.Instance.Dispose();
         PoolManager.Instance.Dispose();
-
-#if !UNITY_EDITOR
-        StopAllCoroutines();
-#endif
-        
-#if UNITY_EDITOR
-        //UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
     }
 
+#if UNITY_EDITOR
+    private void OnDestroy() {
+        StopAllCoroutines();
+    }
+#endif
+    
     public Coroutine AddCoroutine(IEnumerator routine) {
         return StartCoroutine(routine);
     }

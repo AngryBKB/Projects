@@ -136,10 +136,6 @@ public class TestScene : Scene {
                 Debug.Log("mat f: " + f);
             });
         }
-
-        if (Input.GetKeyDown(KeyCode.M)) {
-            GameManager.Instance.Dispose();
-        }
     }
 
     public override void Leave() {

@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using UnityEngine;
 using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
@@ -164,7 +163,9 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     }
 
     public override void Dispose() {
+#if !UNITY_EDITOR
         GameManager.Instance.RemoveCoroutine(DoLoadAsync());
+#endif
         assetLoader.Dispose();
         waitingLoadAssets.Clear();
         loadingAssets.Clear();

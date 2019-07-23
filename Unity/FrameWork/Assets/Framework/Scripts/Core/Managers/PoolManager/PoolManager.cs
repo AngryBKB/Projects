@@ -254,9 +254,6 @@ public sealed class PoolManager : Manager<PoolManager> {
     
 
     public override void Dispose() {
-#if UNITY_EDITOR
-        GameManager.Instance.RemoveCoroutine(Update());
-#endif
         cachePool.Clear();
         ClearObjectPool();
         ClearClassPool();
