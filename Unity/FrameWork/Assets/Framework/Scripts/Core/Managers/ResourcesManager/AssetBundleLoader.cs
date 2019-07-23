@@ -30,9 +30,7 @@ public class AssetBundleLoader : AssetLoader {
                 stringBuilder.Append("bundle: " + loaded.path + "   count: " + loaded.Count + "\n");
             }
 
-            GameManager.Instance.assetBundleContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$")
-                .Match(stringBuilder.ToString()).Value;
-            
+            GameManager.Instance.assetBundleContent = stringBuilder.ToString().TrimEnd('\n');
             yield return null;
         }
     }

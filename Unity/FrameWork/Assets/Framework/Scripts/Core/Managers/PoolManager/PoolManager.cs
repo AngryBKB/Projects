@@ -31,8 +31,7 @@ public sealed class PoolManager : Manager<PoolManager> {
                 stringBuilder.Append(pool);
             }
 
-            GameManager.Instance.poolManagerContent = new System.Text.RegularExpressions.Regex(@"[\s\S]*(?=\n)$").Match(stringBuilder.ToString()).Value;
-
+            GameManager.Instance.poolManagerContent = stringBuilder.ToString().TrimEnd('\n');
             yield return null;
         }
     }
