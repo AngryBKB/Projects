@@ -3,7 +3,7 @@ using UnityEngine;
 using System.Collections.Generic;
 
 public sealed class EventManager : Manager<EventManager> {
-    private readonly Dictionary<Enum, EventWrap> allEventMap = new Dictionary<Enum, EventWrap>();
+    private readonly Dictionary<Enum, EventWrap> allEventWraps = new Dictionary<Enum, EventWrap>();
 
     private EventManager() {
         
@@ -15,16 +15,16 @@ public sealed class EventManager : Manager<EventManager> {
 
     public bool Register(Enum key, OnEvent onEvent) {
         if (onEvent == null) {
-            throw new Exception("null event not allowed!");
+            throw new Exception("[Event Manager:Register]null event not allowed!");
         }
 
-        if (!allEventMap.TryGetValue(key, out var eventWrap)) {
-            eventWrap = new EventWrap();
-            allEventMap.Add(key, eventWrap);
+        if (!allEventWraps.TryGetValue(key, out var eventWrap)) {
+            eventWrap = PoolManager.Instance.GetClass<EventWrap>();
+            allEventWraps.Add(key, eventWrap);
         }
         
         if (!eventWrap.AddEvent(onEvent)) {
-            Debug.LogWarning("Already registered same event: " + key);
+            Debug.LogWarning("[Event Manager:Register]Already registered same event: " + key);
             return false;
         }
 
@@ -32,38 +32,36 @@ public sealed class EventManager : Manager<EventManager> {
     }
 
     public void Unregister(Enum key, OnEvent onEvent) {
-        if (allEventMap.TryGetValue(key, out var eventWrap)) {
-            eventWrap.RemoveEvent(onEvent);
+        if (allEventWraps.TryGetValue(key, out var eventWrap)) {
+            if (eventWrap.RemoveEvent(onEvent)) {
+                allEventWraps.Remove(key);
+                PoolManager.Instance.ReleaseClass(eventWrap);
+            }
         }
     }
 
     public void UnregisterAllEvent(Enum key) {
-        if (allEventMap.TryGetValue(key, out var eventWrap)) {
+        if (allEventWraps.TryGetValue(key, out var eventWrap)) {
             eventWrap.RemoveAllEvent();
-            allEventMap.Remove(key);
+            allEventWraps.Remove(key);
+            PoolManager.Instance.ReleaseClass(eventWrap);
         }
     }
 
     public void UnregisterAllEvent() {
-        foreach (var eventWrap in allEventMap.Values) {
+        foreach (var eventWrap in allEventWraps.Values) {
             eventWrap.RemoveAllEvent();
+            PoolManager.Instance.ReleaseClass(eventWrap);
         }
         
-        allEventMap.Clear();
+        allEventWraps.Clear();
     }
 
     public void Dispatch(Enum key, params object[] args) {
-        if (allEventMap.TryGetValue(key, out var eventWrap)) {
+        if (allEventWraps.TryGetValue(key, out var eventWrap)) {
             eventWrap.Action(args);
         }
     }
-
-//        public void Dispatch(EventType eventType) {
-//            EventWrap eventWrap;
-//            if (allEventMap.TryGetValue(eventType, out eventWrap)) {
-//                eventWrap.Action(eventType, null);
-//            }
-//        }
 
     public override void Dispose() {
         Instance.UnregisterAllEvent();
@@ -114,23 +112,20 @@ public sealed class EventManager : Manager<EventManager> {
         Instance.Dispatch(key, args);
     }
 
-    /// <summary>
-    /// same as EventManager.Instance.Dispatch(Enum key)
-    /// </summary>
-    /// <param name="key"></param>
-//        public static void DispatchEvent(Enum key) {
-//            Instance.Dispatch(key);
-//        }
-
-    private class EventWrap {
+    private class EventWrap : ReusableClass {
         private readonly HashSet<OnEvent> events = new HashSet<OnEvent>();
+
+        protected override void OnSpawn(params object[] args) {
+            events.Clear();
+        }
 
         public bool AddEvent(OnEvent onEvent) {
             return events.Add(onEvent);
         }
 
-        public void RemoveEvent(OnEvent onEvent) {
+        public bool RemoveEvent(OnEvent onEvent) {
             events.Remove(onEvent);
+            return events.Count == 0;
         }
 
         public void RemoveAllEvent() {

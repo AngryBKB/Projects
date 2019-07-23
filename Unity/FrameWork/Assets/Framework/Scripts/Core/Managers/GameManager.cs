@@ -4,18 +4,18 @@ using UnityEngine;
 public sealed class GameManager : MonoSingleton<GameManager> {
     private void Awake() {
         DontDestroyOnLoad(gameObject);
-        EventManager.Instance.Init(() => 
-            PoolManager.Instance.Init(() => 
+        PoolManager.Instance.Init(() => 
+            EventManager.Instance.Init(() => 
                 ResourcesManager.Instance.Init(() => 
-                    LanguageManager.Instance.Init(() => 
-                        ConfigManager.Instance.Init(() => {
-                            UIManager.Instance.Init();
-                            AudioManager.Instance.Init(null, gameObject);
-                            SceneManager.Instance.Init(null, new TestScene());
-                        }, "ConfigBytes/Config")
-                    , "Languages/Language")
-               ), gameObject)
-            );
+                    LanguageManager.Instance.Init(() =>
+                            ConfigManager.Instance.Init(() => {
+                                UIManager.Instance.Init();
+                                AudioManager.Instance.Init(null, gameObject);
+                                SceneManager.Instance.Init(null, new TestScene());
+                            }, "ConfigBytes/Config")
+                        , "Languages/Language")
+                )
+            ), gameObject);
     }
 
     private void Update() {
