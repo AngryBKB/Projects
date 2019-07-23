@@ -32,6 +32,10 @@ public sealed class AudioManager : Manager<AudioManager> {
                 muteEffect = value;
                 foreach (var audio in effectAudioSources) {
                     audio.mute = muteEffect;
+                    if (muteEffect && audio.clip != null) {
+                        ResourcesManager.Instance.Unload(audio.clip);
+                        audio.clip = null;
+                    }
                 }
             }
         }
@@ -90,19 +94,17 @@ public sealed class AudioManager : Manager<AudioManager> {
 
             Object.DontDestroyOnLoad(gameObject);
         }
-        
-        gameObject.GetComponents(effectAudioSources);
-        if (effectAudioSources.Count == 0) {
+
+        bgmAudioSource = gameObject.GetComponent<AudioSource>();
+        if (bgmAudioSource == null) {
             bgmAudioSource = gameObject.AddComponent<AudioSource>();
         }
-        else {
-            bgmAudioSource = effectAudioSources[0];
-            effectAudioSources.RemoveAt(0);
-        }
-        
+                
         bgmAudioSource.loop = true;
         bgmAudioSource.playOnAwake = true;
-
+        
+        gameObject.GetComponents(effectAudioSources);
+        effectAudioSources.Remove(bgmAudioSource);
         foreach (var audio in effectAudioSources) {
             audio.loop = false;
             audio.playOnAwake = false;
@@ -115,7 +117,7 @@ public sealed class AudioManager : Manager<AudioManager> {
     
     public void PlayBGM(string filename, float? volume = null) {
         if (MuteBGM) {
-            Debug.LogWarning("BGM is muting, can't play any bgm!");
+            Debug.LogWarning("[Audio Manager:PlayBGM]BGM is muting, can't play any bgm!");
             return;
         }
 
@@ -124,7 +126,8 @@ public sealed class AudioManager : Manager<AudioManager> {
 
     public void PlayBGM(AudioClip clip, float? volume = null) {
         if (MuteBGM) {
-            Debug.LogWarning("BGM is muting, can't play any bgm!");
+            ResourcesManager.Instance.Unload(clip);
+            Debug.LogWarning("[Audio Manager:PlayBGM]BGM is muting, can't play any bgm and clip will unload!");
             return;
         }
         
@@ -174,7 +177,7 @@ public sealed class AudioManager : Manager<AudioManager> {
 
     public void PlayEffect(string file, float? volume = null) {
         if (MuteEffect) {
-            Debug.LogWarning("effect is muting, can't play any effect!");
+            Debug.LogWarning("[Audio Manager:PlayEffect]effect is muting, can't play any effect!");
             return;
         }
         
@@ -183,7 +186,8 @@ public sealed class AudioManager : Manager<AudioManager> {
 
     public void PlayEffect(AudioClip clip, float? volume = null) {
         if (MuteEffect) {
-            Debug.LogWarning("effect is muting, can't play any effect!");
+            ResourcesManager.Instance.Unload(clip);
+            Debug.LogWarning("[Audio Manager:PlayEffect]effect is muting, can't play any effect and clip will unload!");
             return;
         }
 

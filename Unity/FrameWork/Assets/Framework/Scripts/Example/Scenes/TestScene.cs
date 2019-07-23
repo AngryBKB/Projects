@@ -136,6 +136,10 @@ public class TestScene : Scene {
                 Debug.LogError("mat f: " + f);
             });
         }
+
+        if (Input.GetKeyDown(KeyCode.M)) {
+            AudioManager.Instance.MuteEffect = true;
+        }
     }
 
     public override void Leave() {
