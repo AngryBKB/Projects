@@ -17,7 +17,7 @@ public abstract class ReferenceCounter : ReusableClass, IReferenceCounter {
     
     public bool Release() {
         if (Ref == 0) {
-            throw new Exception($"release ref failed! Count: {Ref}!");
+            throw new Exception($"release ref failed! Ref: {Ref}!");
         }
 
         Ref--;
