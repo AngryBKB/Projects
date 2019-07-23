@@ -116,7 +116,8 @@ public sealed class PoolManager : Manager<PoolManager> {
         
         string name = reusable.pool.name;
         if (!objectPools.ContainsKey(name)) {
-            throw new Exception("[Pool Manager:ReleaseObject]" + name + " not belonging to any object pool!");
+            Debug.LogWarning("[Pool Manager:ReleaseObject]" + name + " not belonging to any object pool!");
+            return;
         }
         
         objectPools[name].Release(reusable);
@@ -124,7 +125,8 @@ public sealed class PoolManager : Manager<PoolManager> {
 
     public void ReleaseAllObject(string name) {
         if (!objectPools.ContainsKey(name)) {
-            throw new Exception($"[Pool Manager:ReleaseAllObject]not exist object pool for {name}");
+            Debug.LogWarning($"[Pool Manager:ReleaseAllObject]not exist object pool for {name}");
+            return;
         }
         
         objectPools[name].ReleaseAll();
@@ -150,7 +152,8 @@ public sealed class PoolManager : Manager<PoolManager> {
 
     public void ClearObjectPool(string name) {
         if (!objectPools.ContainsKey(name)) {
-            throw new Exception($"[Pool Manager:ClearObjectPool]not exist object pool for {name}");
+            Debug.LogWarning($"[Pool Manager:ClearObjectPool]not exist object pool for {name}");
+            return;
         }
         
         objectPools[name].ClearPool();
@@ -191,7 +194,8 @@ public sealed class PoolManager : Manager<PoolManager> {
 
         string name = reusable.pool.name;
         if (!classPools.ContainsKey(name)) {
-            throw new Exception("[Pool Manager:ReleaseClass]" + name + " not belonging to any class pool!");
+            Debug.LogWarning("[Pool Manager:ReleaseClass]" + name + " not belonging to any class pool!");
+            return;
         }
 
         classPools[name].Release(reusable);
@@ -204,7 +208,8 @@ public sealed class PoolManager : Manager<PoolManager> {
         }
         
         if (!classPools.ContainsKey(name)) {
-            throw new Exception($"[Pool Manager:ReleaseAllClass]not exist class pool for {name}");
+           Debug.LogWarning($"[Pool Manager:ReleaseAllClass]not exist class pool for {name}");
+           return;
         }
         
         classPools[name].ReleaseAll();
@@ -223,7 +228,8 @@ public sealed class PoolManager : Manager<PoolManager> {
         }
         
         if (!classPools.ContainsKey(name)) {
-            throw new Exception($"[Pool Manager:ClearClassPool]not exist class pool for {name}");
+            Debug.LogWarning($"[Pool Manager:ClearClassPool]not exist class pool for {name}");
+            return;
         }
         
         classPools[name].ClearPool();

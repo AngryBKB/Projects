@@ -119,6 +119,10 @@ public sealed class EventManager : Manager<EventManager> {
             events.Clear();
         }
 
+        private EventWrap() {
+            
+        }
+
         public bool AddEvent(OnEvent onEvent) {
             return events.Add(onEvent);
         }

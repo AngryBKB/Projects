@@ -33,8 +33,8 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         ConfigManager.Instance.Dispose();
         LanguageManager.Instance.Dispose();
         ResourcesManager.Instance.Dispose();
-        PoolManager.Instance.Dispose();
         EventManager.Instance.Dispose();
+        PoolManager.Instance.Dispose();
 
         StopAllCoroutines();
     }
