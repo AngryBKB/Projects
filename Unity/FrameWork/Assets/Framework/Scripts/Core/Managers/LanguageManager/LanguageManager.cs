@@ -52,4 +52,8 @@ public sealed class LanguageManager : Manager<LanguageManager> {
 
         return $"[Language Manager:Get]not exist language for <color=#FF0000>{key}</color>!";
     }
+
+    public override void Dispose() {
+        languages.Clear();
+    }
 }
