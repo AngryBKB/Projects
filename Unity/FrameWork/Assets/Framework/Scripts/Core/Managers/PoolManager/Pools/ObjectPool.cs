@@ -38,8 +38,8 @@ public sealed class ObjectPool : IPool {
             allReusables.Add(reusable);
         }
         
-#if UNITY_EDITOR
         reusable.transform.SetParent(null);
+#if UNITY_EDITOR
         reusable.name = prefab.name;
 #endif
         reusable.Spawn(args);
@@ -89,8 +89,8 @@ public sealed class ObjectPool : IPool {
     private void ResetReusable(ReusableObject reusable) {
         reusable.Unspawn();
         inactiveReusables.Push(reusable);
-#if UNITY_EDITOR
         reusable.transform.SetParent(parent);
+#if UNITY_EDITOR
         reusable.name = name;
 #endif
     }
