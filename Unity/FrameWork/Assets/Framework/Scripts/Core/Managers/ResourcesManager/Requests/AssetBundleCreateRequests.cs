@@ -72,7 +72,7 @@ public class AssetBundleCreateRequests : ReusableClass {
     public void Add(AssetBundleCreateRequest request) {
         requests.Add(request);
 
-        if (requests.Count == 1 && assetBundle != null) {
+        if (requests.Count == 1 && assetBundle == null) {
             request.completed += _ => {
                 assetBundle = request.assetBundle;
                 DoneCount++;
