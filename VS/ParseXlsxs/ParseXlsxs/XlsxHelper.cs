@@ -120,6 +120,15 @@ public class XlsxHelper {
 						case "float":
 							buffer.Write(isValid ? float.Parse(value) : default);
 							break;
+						case "float[]": {
+							float[] res = null;
+							if (isValid) {
+								res = Array.ConvertAll(value.Split('+'), float.Parse);
+							}
+							
+							buffer.Write(res);
+						}
+							break;
 						case "double":
 							buffer.Write(isValid ? double.Parse(value) : default);
 							break;

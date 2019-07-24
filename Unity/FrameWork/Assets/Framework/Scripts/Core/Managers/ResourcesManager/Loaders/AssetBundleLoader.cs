@@ -71,9 +71,9 @@ public class AssetBundleLoader : AssetLoader {
             requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>(loadedAssetBundles[path].assetBundle);
         }
 
-        List<string> assetName = new List<string> {path};
-        assetName.AddRange(manifest.GetAllDependencies(path));
-        DoLoadAssetBundlesAsync(assetName, ref requests);
+        List<string> assetNames = new List<string> {path};
+        assetNames.AddRange(manifest.GetAllDependencies(path));
+        DoLoadAssetBundlesAsync(assetNames, ref requests);
         return PoolManager.Instance.GetClass<AssetBundleRequest>(path.Substring(path.LastIndexOf('/') + 1), type, requests);
     }
 

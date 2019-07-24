@@ -240,6 +240,30 @@ public class BinaryBuffer {
         return *(float*) &value;
     }
 
+    public void Write(float[] value) {
+        if (value == null) {
+            value = new float[0];
+        }
+
+        int count = value.Length;
+        Write(count);
+
+        for (int i = 0; i < count; i++) {
+            Write(value[i]);
+        }
+    }
+
+    public float[] ReadFlaotArray() {
+        int count = ReadInt();
+        
+        float[] res = new float[count];
+        for (int i = 0; i < count; i++) {
+            res[i] = ReadFloat();
+        }
+
+        return res;
+    }
+
     public unsafe void Write(double value) {
         Write(*(ulong*) &value);
     }
