@@ -12,32 +12,42 @@ public class BuildAssetBundle
 
     [MenuItem("Tools/AssetBundle/打包")]
     private static void BuildBundle() {
-        string[] allFiles = GetAllRecordFiles();
-
-        RemoveAllAssetBundleName();
-
-        int fileCount = allFiles.Length;
-        for (int i = 0; i < fileCount; i++) {
-            var file = allFiles[i];
-            AssetImporter.GetAtPath(file).assetBundleName = new Regex(@"(?<=Resources/).+(?=\.)").Match(file).Value;
-            EditorUtility.DisplayProgressBar("AssetBundle", file, i * 1.0f / fileCount);
-        }
+        SetAssetBundleName(GetAllRecordFiles());
 
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
         string assetBundlePath = AssetBundlePath + "/" + target;
+        if (DoBuildAssetBundle(target, assetBundlePath)) {
+            CopyFile(target, assetBundlePath);
+            Application.OpenURL(Application.streamingAssetsPath + "/" + AssetBundlePath);   
+        }
+    }
+
+    private static void SetAssetBundleName(string[] fiels) {
+        RemoveAllAssetBundleName();
+
+        int fileCount = fiels.Length;
+        for (int i = 0; i < fileCount; i++) {
+            var file = fiels[i];
+            AssetImporter.GetAtPath(file).assetBundleName = new Regex(@"(?<=Resources/).+(?=\.)").Match(file).Value;
+            EditorUtility.DisplayProgressBar("AssetBundle", file, i * 1.0f / fileCount);
+        }
         
+        EditorUtility.ClearProgressBar();
+    }
+
+    private static bool DoBuildAssetBundle(BuildTarget target, string assetBundlePath) {
         if (!Directory.Exists(assetBundlePath)) {
             Directory.CreateDirectory(assetBundlePath);
         }
 
-        RemoveUnusedAssetBundle(assetBundlePath);
-        AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(assetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression, target);
-
+        RemoveUnusedAssetBundleFile(assetBundlePath);
+        var manifest = BuildPipeline.BuildAssetBundles(assetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression, target);
         RemoveAllAssetBundleName();
-        if (manifest == null) {
-            return;
-        }
 
+        return manifest != null;
+    }
+
+    private static void CopyFile(BuildTarget target, string assetBundlePath) {
         string copyToDir = Application.streamingAssetsPath + "/" + AssetBundlePath;
         if (Directory.Exists(copyToDir)) {
             Directory.Delete(copyToDir, true);
@@ -47,9 +57,6 @@ public class BuildAssetBundle
         
         File.Move(copyToDir + "/" + target, copyToDir + "/AssetBundles");
         File.Copy(assetBundlePath + "/" + target + ".manifest", copyToDir + "/AssetBundles.manifest", true);
-        
-        EditorUtility.ClearProgressBar();
-        Application.OpenURL(Application.streamingAssetsPath + "/" + AssetBundlePath);
     }
 
     private static void CopyDir(string from, string to) {
@@ -82,7 +89,7 @@ public class BuildAssetBundle
         }
     }
 
-    private static void RemoveUnusedAssetBundle(string path) {
+    private static void RemoveUnusedAssetBundleFile(string path) {
         string[] names = AssetDatabase.GetAllAssetBundleNames();
 
         DirectoryInfo directoryInfo = new DirectoryInfo(path);
@@ -126,6 +133,7 @@ public class BuildAssetBundle
             }
         }
 
+        Resources.UnloadAsset(record);
         return allFiles.ToArray();
     }
 
@@ -177,6 +185,7 @@ public class BuildAssetBundle
             }
         }
         
+        Resources.UnloadAsset(record);
         AssetDatabase.Refresh();
     }
 	
@@ -226,6 +235,7 @@ public class BuildAssetBundle
             }
         }
 
+        Resources.UnloadAsset(record);
         AssetDatabase.Refresh();
     }
 }
