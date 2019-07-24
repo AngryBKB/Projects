@@ -101,9 +101,7 @@ public class UIManager : Manager<UIManager> {
 
 	private void ShowUI(string type) {
 		if (panels.TryGetValue(type, out var panel)) {
-#if UNITY_EDITOR
 			panel.transform.SetAsLastSibling();
-#endif
 			types.Add(type);
 			panel.Show();
 			EventManager.DispatchEvent(EventType.OnPanelShowed, type);
@@ -116,9 +114,7 @@ public class UIManager : Manager<UIManager> {
 
 	private void HideUI(string type) {
 		if (panels.TryGetValue(type, out var panel)) {
-#if UNITY_EDITOR
 			panel.transform.SetAsFirstSibling();
-#endif
 			types.Remove(type);
 			panel.Hide();
 			EventManager.DispatchEvent(EventType.OnPanelHided, type);
