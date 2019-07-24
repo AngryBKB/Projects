@@ -10,11 +10,11 @@ public class ResourceRequest : AssetRequest {
     protected override void OnSpawn(params object[] args) {
         base.OnSpawn(args);
         name = (string)args[0];
-        UnityEngine.ResourceRequest request = (UnityEngine.ResourceRequest)args[1];
-        
-        assetOperation = request;
-        asset = request.asset;
-        assetOperation.completed += _ => { _completed?.Invoke(asset); };
+        assetOperation = (UnityEngine.ResourceRequest)args[1];
+        assetOperation.completed += _ => {
+            asset = ((UnityEngine.ResourceRequest)assetOperation).asset;
+            _completed?.Invoke(asset);
+        };
     }
 
     private ResourceRequest() {
