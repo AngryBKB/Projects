@@ -339,6 +339,10 @@ public class BinaryBuffer {
     public T ReadEnum<T>() {
         return (T)Enum.Parse(typeof(T), ReadString());
     }
+    
+    public bool CanRead() {
+        return Position < Count;
+    }
 
     private void CheckRange(int size) {
         if (buffer.Length - Position >= size)

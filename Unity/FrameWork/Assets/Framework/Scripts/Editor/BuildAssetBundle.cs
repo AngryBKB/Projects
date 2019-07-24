@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
@@ -26,11 +27,27 @@ public class BuildAssetBundle
         RemoveAllAssetBundleNames();
 
         int fileCount = fiels.Length;
+        BinaryBuffer buffer = new BinaryBuffer();
         for (int i = 0; i < fileCount; i++) {
             var file = fiels[i];
-            AssetImporter.GetAtPath(file).assetBundleName = new Regex(@"(?<=Resources/).+(?=\.)").Match(file).Value;
-            EditorUtility.DisplayProgressBar("AssetBundle", file, i * 1.0f / fileCount);
+            string path = new Regex(@"(?<=Resources/).+(?=\.)").Match(file).Value;
+            string assetBundleName = path.ToLower();
+            AssetImporter.GetAtPath(file).assetBundleName = assetBundleName;
+            EditorUtility.DisplayProgressBar("set AssetBundle name", file, i * 1.0f / fileCount);
+
+            string assetName = path.Split('/').Last();
+
+            buffer.Write(path);
+            buffer.Write(assetBundleName);
+            buffer.Write(assetName);
         }
+
+        FileStream stream = new FileStream("Assets/AssetBundleConfig.bytes", FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
+		stream.Write(buffer.Buffer, 0, buffer.Count);
+		stream.Close();
+        
+        AssetDatabase.Refresh();
+        AssetImporter.GetAtPath("Assets/AssetBundleConfig.bytes").assetBundleName = "assetbundleconfig";
         
         EditorUtility.ClearProgressBar();
     }

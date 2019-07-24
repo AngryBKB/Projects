@@ -5,8 +5,9 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 public class AssetBundleLoader : AssetLoader {
-    private readonly string assetBundlePath;
-    private readonly AssetBundleManifest manifest;
+    private string assetBundlePath;
+    private AssetBundleManifest manifest;
+    private readonly Dictionary<string, AssetBundlePathMap> assetBundlePathMaps = new Dictionary<string, AssetBundlePathMap>();
     private readonly Dictionary<string, AssetBundleCreateRequestInfo> loadingAssetBundles = new Dictionary<string, AssetBundleCreateRequestInfo>();
     private readonly Dictionary<string, AssetBundleInfo> loadedAssetBundles = new Dictionary<string, AssetBundleInfo>();
 
@@ -15,6 +16,17 @@ public class AssetBundleLoader : AssetLoader {
         string manifestPath = assetBundlePath + "AssetBundles";
         AssetBundle assetBundle = AssetBundle.LoadFromFile(manifestPath);
         manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
+
+        byte[] configBytes = AssetBundle.LoadFromFile(assetBundlePath + "assetbundleconfig").LoadAsset<TextAsset>("AssetBundleConfig").bytes;
+        BinaryBuffer buffer = new BinaryBuffer(configBytes);
+        while (buffer.CanRead()) {
+            AssetBundlePathMap temp = new AssetBundlePathMap {
+                path = buffer.ReadString(), assetBundleName = buffer.ReadString(), assetName = buffer.ReadString()
+            };
+
+            assetBundlePathMaps.Add(temp.path, temp);
+        }
+        
 #if UNITY_EDITOR
         GameManager.Instance.AddCoroutine(Update());
 #endif
@@ -46,9 +58,14 @@ public class AssetBundleLoader : AssetLoader {
 #endif
 
     public override Object LoadAsset(string path, Type type) {
-        path = path.ToLower();
-        DoLoadAssetBundles(manifest.GetAllDependencies(path).Concat(new[] {path}));
-        return loadedAssetBundles[path].assetBundle.LoadAsset(path.Substring(path.LastIndexOf('/') + 1), type);
+        if (assetBundlePathMaps.TryGetValue(path, out var pathMap)) {
+            List<string> assetBundleNames = new List<string> {pathMap.assetBundleName};
+            assetBundleNames.AddRange(manifest.GetAllDependencies(pathMap.assetBundleName));
+            DoLoadAssetBundles(assetBundleNames);
+            return loadedAssetBundles[pathMap.assetBundleName].assetBundle.LoadAsset(pathMap.assetName, type);
+        }
+
+        return null;
     }
 
     private void DoLoadAssetBundles(IEnumerable<string> assetBundleNames) {
@@ -64,17 +81,19 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     public override AssetRequest LoadAssetAsync(string path, Type type) {
-        path = path.ToLower();
+        if (assetBundlePathMaps.TryGetValue(path, out var pathMap)) {
+            AssetBundleCreateRequests requests = null;
+            if (loadedAssetBundles.ContainsKey(pathMap.assetBundleName)) {
+                requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>(loadedAssetBundles[pathMap.assetBundleName].assetBundle);
+            }
 
-        AssetBundleCreateRequests requests = null;
-        if (loadedAssetBundles.ContainsKey(path)) {
-            requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>(loadedAssetBundles[path].assetBundle);
+            List<string> assetNames = new List<string> {pathMap.assetBundleName};
+            assetNames.AddRange(manifest.GetAllDependencies(pathMap.assetBundleName));
+            DoLoadAssetBundlesAsync(assetNames, ref requests);
+            return PoolManager.Instance.GetClass<AssetBundleRequest>(pathMap.assetName, type, requests);
         }
 
-        List<string> assetNames = new List<string> {path};
-        assetNames.AddRange(manifest.GetAllDependencies(path));
-        DoLoadAssetBundlesAsync(assetNames, ref requests);
-        return PoolManager.Instance.GetClass<AssetBundleRequest>(path.Substring(path.LastIndexOf('/') + 1), type, requests);
+        return null;
     }
 
     private void DoLoadAssetBundlesAsync(IEnumerable<string> assetBundleNames, ref AssetBundleCreateRequests requests) {
@@ -146,7 +165,12 @@ public class AssetBundleLoader : AssetLoader {
         PoolManager.Instance.ReleaseAllClass<AssetBundleRequest>();
         PoolManager.Instance.ReleaseAllClass<AssetBundleInfo>();
         AssetBundle.UnloadAllAssetBundles(true);
+
+        assetBundlePath = "";
+        manifest = null;
+        assetBundlePathMaps.Clear();
         loadedAssetBundles.Clear();
+        loadingAssetBundles.Clear();
     }
 
     private class AssetBundleInfo : ReferenceCounter {
@@ -181,5 +205,11 @@ public class AssetBundleLoader : AssetLoader {
         private AssetBundleCreateRequestInfo() {
             
         }
+    }
+
+    private class AssetBundlePathMap {
+        public string path;
+        public string assetBundleName;
+        public string assetName;
     }
 }

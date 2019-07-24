@@ -31,7 +31,14 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 
             List<string> loadedAssets = new List<string>();
             foreach (var loadInfo in loadingAssets.Values) {
-                if (loadInfo.request.isDone) {
+                if (loadInfo.request == null) {
+                    foreach (var onLoaded in loadInfo.onLoadeds) {
+                        onLoaded(null);
+                    }
+                    
+                    loadedAssets.Add(loadInfo.path);
+                }
+                else if (loadInfo.request.isDone) {
                     if (loadInfo.request.asset != null) {
                         Asset asset = PoolManager.Instance.GetClass<Asset>(loadInfo.path, loadInfo.request.asset);
                         assetIDMaps.Add(asset.asset.GetInstanceID(), asset);
@@ -225,7 +232,9 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         }
 
         protected override void OnUnspawn() {
-            PoolManager.Instance.ReleaseClass(request);
+            if (request != null) {
+                PoolManager.Instance.ReleaseClass(request);
+            }
         }
     }
 }
