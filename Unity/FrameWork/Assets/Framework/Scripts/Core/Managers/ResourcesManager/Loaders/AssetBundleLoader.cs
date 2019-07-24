@@ -59,8 +59,7 @@ public class AssetBundleLoader : AssetLoader {
 
     public override Object LoadAsset(string path, Type type) {
         if (assetBundlePathMaps.TryGetValue(path, out var pathMap)) {
-            List<string> assetBundleNames = new List<string> {pathMap.assetBundleName};
-            assetBundleNames.AddRange(manifest.GetAllDependencies(pathMap.assetBundleName));
+            var assetBundleNames = new List<string>(manifest.GetAllDependencies(pathMap.assetBundleName)) {pathMap.assetBundleName};
             DoLoadAssetBundles(assetBundleNames);
             return loadedAssetBundles[pathMap.assetBundleName].assetBundle.LoadAsset(pathMap.assetName, type);
         }
@@ -87,7 +86,7 @@ public class AssetBundleLoader : AssetLoader {
                 requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>(loadedAssetBundles[pathMap.assetBundleName].assetBundle);
             }
 
-            List<string> assetNames = new List<string> {pathMap.assetBundleName};
+            var assetNames = new List<string> {pathMap.assetBundleName};
             assetNames.AddRange(manifest.GetAllDependencies(pathMap.assetBundleName));
             DoLoadAssetBundlesAsync(assetNames, ref requests);
             return PoolManager.Instance.GetClass<AssetBundleRequest>(pathMap.assetName, type, requests);

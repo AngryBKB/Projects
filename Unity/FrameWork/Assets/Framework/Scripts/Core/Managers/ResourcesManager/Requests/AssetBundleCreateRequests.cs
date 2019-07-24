@@ -46,8 +46,8 @@ public class AssetBundleCreateRequests : ReusableClass {
 
     public bool isDone {
         get {
-            if (assetBundle != null) {
-                return true;
+            if (assetBundle == null) {
+                return false;
             }
             
             foreach (var request in requests) {
@@ -61,12 +61,13 @@ public class AssetBundleCreateRequests : ReusableClass {
     }
 
     protected override void OnSpawn(params object[] args) {
+        assetBundle = null;
+        doneCount = 0;
+        requests.Clear();
+        
         if (args.Length > 0 && args[0] is AssetBundle bundle) {
             assetBundle = bundle;
         }
-        
-        doneCount = 0;
-        requests.Clear();
     }
 
     public void Add(AssetBundleCreateRequest request) {
