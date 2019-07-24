@@ -133,6 +133,7 @@ public class BuildAssetBundle
             }
         }
 
+        AssetDatabase.SaveAssets();
         Resources.UnloadAsset(record);
         return allFiles.ToArray();
     }
@@ -185,6 +186,7 @@ public class BuildAssetBundle
             }
         }
         
+        AssetDatabase.SaveAssets();
         Resources.UnloadAsset(record);
         AssetDatabase.Refresh();
     }
@@ -234,7 +236,8 @@ public class BuildAssetBundle
                 recordedFil.Add(path);
             }
         }
-
+        
+        AssetDatabase.SaveAssets();
         Resources.UnloadAsset(record);
         AssetDatabase.Refresh();
     }

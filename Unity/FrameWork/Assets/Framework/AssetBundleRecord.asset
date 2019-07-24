@@ -12,5 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cbc6efd06f00c3e4ebec233a894c6d57, type: 3}
   m_Name: AssetBundleRecord
   m_EditorClassIdentifier: 
-  directorys: []
+  directorys:
+  - Assets/Framework/Resources
   files: []
