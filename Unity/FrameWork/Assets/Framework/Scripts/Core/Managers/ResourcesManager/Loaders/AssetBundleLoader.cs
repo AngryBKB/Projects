@@ -138,21 +138,17 @@ public class AssetBundleLoader : AssetLoader {
 
     public override void UnloadAsset(Asset asset) {
         string path = asset.path.ToLower();
-        if (loadedAssetBundles.TryGetValue(path, out var assetBundleInfo)) {
-            if (assetBundleInfo.Release()) {
-                loadedAssetBundles.Remove(path);
-                PoolManager.Instance.ReleaseClass(assetBundleInfo);
-                UnloadAllDependencies(path);
-            }
+        if (assetBundlePathMaps.TryGetValue(asset.path, out var pathMap)) {
+            var assetNames = new List<string>(manifest.GetAllDependencies(pathMap.assetBundleName)) {pathMap.assetBundleName};
+            DoUnloadAsset(assetNames);
         }
     }
 
-    private void UnloadAllDependencies(string assetBundleName) {
-        string[] dependencies = manifest.GetAllDependencies(assetBundleName);
-        foreach (var dependency in dependencies) {
-            if (loadedAssetBundles.TryGetValue(dependency, out var assetBundleInfo)) {
+    private void DoUnloadAsset(IEnumerable<string> assetBundleNames) {
+        foreach (var assetBundleName in assetBundleNames) {
+            if (loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo)) {
                 if (assetBundleInfo.Release()) {
-                    loadedAssetBundles.Remove(dependency);
+                    loadedAssetBundles.Remove(assetBundleName);
                     PoolManager.Instance.ReleaseClass(assetBundleInfo);
                 }
             }
