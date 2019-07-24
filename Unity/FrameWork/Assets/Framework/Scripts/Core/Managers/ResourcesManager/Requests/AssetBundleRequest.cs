@@ -40,8 +40,7 @@ public class AssetBundleRequest : AssetRequest {
                 _completed?.Invoke(asset);
             }
             else {
-                UnityEngine.AssetBundleRequest request = assetBundle.LoadAssetAsync(name, type);
-                assetOperation = request;
+                assetOperation = assetBundle.LoadAssetAsync(name, type);
                 assetOperation.completed += _ => {
                     asset = ((UnityEngine.AssetBundleRequest)assetOperation).asset;
                     _completed?.Invoke(asset);

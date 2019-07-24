@@ -8,9 +8,11 @@ public class AssetBundleCreateRequests : ReusableClass {
     private Callback<AssetBundle> _completed;
     public event Callback<AssetBundle> completed {
         add {
-            _completed += value;
             if (isDone) {
-                _completed?.Invoke(assetBundle ? assetBundle : requests[0].assetBundle);
+                value(assetBundle);
+            }
+            else {
+                _completed += value;
             }
         }
         remove { _completed -= value; }
@@ -22,7 +24,7 @@ public class AssetBundleCreateRequests : ReusableClass {
         set {
             doneCount = value;
             if (doneCount == requests.Count) {
-                _completed?.Invoke(assetBundle ? assetBundle : requests[0].assetBundle);
+                _completed?.Invoke(assetBundle);
             }
         }
     }
@@ -44,7 +46,7 @@ public class AssetBundleCreateRequests : ReusableClass {
 
     public bool isDone {
         get {
-            if (assetBundle != null && requests.Count == 0) {
+            if (assetBundle != null) {
                 return true;
             }
             
@@ -69,7 +71,16 @@ public class AssetBundleCreateRequests : ReusableClass {
 
     public void Add(AssetBundleCreateRequest request) {
         requests.Add(request);
-        request.completed += _ =>  DoneCount++;
+
+        if (requests.Count == 1) {
+            request.completed += _ => {
+                assetBundle = request.assetBundle;
+                DoneCount++;
+            };
+        }
+        else {
+            request.completed += _ =>  DoneCount++;
+        }
     }
 
     private AssetBundleCreateRequests() {

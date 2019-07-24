@@ -20,7 +20,14 @@ public abstract class AssetRequest : ReusableClass {
 
     protected Callback<Object> _completed;
     public event Callback<Object> completed {
-        add { _completed += value; }
+        add {
+            if (isDone) {
+                value(asset);
+            }
+            else {
+                _completed += value;
+            }
+        }
         remove { _completed -= value; }
     }
 
