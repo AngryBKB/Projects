@@ -18,13 +18,13 @@ public sealed class PoolManager : Manager<PoolManager> {
     private System.Collections.IEnumerator Update() {
         while (true) {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-            stringBuilder.Append("[PoolManger:ObjectPool] total: " + objectPools.Count + "\n");
+            stringBuilder.Append("[Pool Manger:ObjectPool] total: " + objectPools.Count + "\n");
             foreach (var pool in objectPools.Values) {
                 stringBuilder.Append(pool);
             }
 
             stringBuilder.Append("-------------------------------------------------\n");
-            stringBuilder.Append("[PoolManger:ClassPool] total: " + classPools.Count + "\n");
+            stringBuilder.Append("[Pool Manger:ClassPool] total: " + classPools.Count + "\n");
             foreach (var pool in classPools.Values) {
                 stringBuilder.Append(pool);
             }
@@ -122,7 +122,7 @@ public sealed class PoolManager : Manager<PoolManager> {
         
         string name = reusable.pool.name;
         if (!objectPools.ContainsKey(name)) {
-            Debug.LogWarning("[Pool Manager:ReleaseObject]" + name + " not belonging to any object pool!");
+            Debug.LogWarning("[Pool Manager:ReleaseObject] " + name + " not belonging to any object pool!");
             return;
         }
         
@@ -131,7 +131,7 @@ public sealed class PoolManager : Manager<PoolManager> {
 
     public void ReleaseAllObject(string name) {
         if (!objectPools.ContainsKey(name)) {
-            Debug.LogWarning($"[Pool Manager:ReleaseAllObject]not exist object pool for {name}");
+            Debug.LogWarning($"[Pool Manager:ReleaseAllObject] not exist object pool for {name}");
             return;
         }
         
@@ -158,7 +158,7 @@ public sealed class PoolManager : Manager<PoolManager> {
 
     public void ClearObjectPool(string name) {
         if (!objectPools.ContainsKey(name)) {
-            Debug.LogWarning($"[Pool Manager:ClearObjectPool]not exist object pool for {name}");
+            Debug.LogWarning($"[Pool Manager:ClearObjectPool] not exist object pool for {name}");
             return;
         }
         
@@ -200,7 +200,7 @@ public sealed class PoolManager : Manager<PoolManager> {
 
         string name = reusable.pool.name;
         if (!classPools.ContainsKey(name)) {
-            Debug.LogWarning("[Pool Manager:ReleaseClass]" + name + " not belonging to any class pool!");
+            Debug.LogWarning("[Pool Manager:ReleaseClass] " + name + " not belonging to any class pool!");
             return;
         }
 
@@ -214,7 +214,7 @@ public sealed class PoolManager : Manager<PoolManager> {
         }
         
         if (!classPools.ContainsKey(name)) {
-           Debug.LogWarning($"[Pool Manager:ReleaseAllClass]not exist class pool for {name}");
+           Debug.LogWarning($"[Pool Manager:ReleaseAllClass] not exist class pool for {name}");
            return;
         }
         
@@ -234,7 +234,7 @@ public sealed class PoolManager : Manager<PoolManager> {
         }
         
         if (!classPools.ContainsKey(name)) {
-            Debug.LogWarning($"[Pool Manager:ClearClassPool]not exist class pool for {name}");
+            Debug.LogWarning($"[Pool Manager:ClearClassPool] not exist class pool for {name}");
             return;
         }
         

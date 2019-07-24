@@ -74,13 +74,13 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             
 #if UNITY_EDITOR
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-            stringBuilder.Append("[ResourcesManager:SharedAssets] total: " + sharedAssets.Count + "\n");
+            stringBuilder.Append("[Resources Manager:SharedAssets] total: " + sharedAssets.Count + "\n");
             foreach (var asset in sharedAssets.Values) {
-                stringBuilder.Append("asset: " + asset.path + "   count: " + asset.Ref + "\n");
+                stringBuilder.Append("asset: " + asset.path + "   ref: " + asset.Ref + "\n");
             }
 
             stringBuilder.Append("-------------------------------------------------\n");
-            stringBuilder.Append("[ResourcesManager:LoadingAssets] total: " + loadingAssets.Count + "\n");
+            stringBuilder.Append("[Resources Manager:LoadingAssets] total: " + loadingAssets.Count + "\n");
             foreach (var loadInfo in loadingAssets.Values) {
                 stringBuilder.Append("asset: " + loadInfo.path + "\n");
             }

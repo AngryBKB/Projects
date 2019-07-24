@@ -31,11 +31,11 @@ public sealed class LanguageManager : Manager<LanguageManager> {
                     languages.Add(key, value);
                 }
                 else {
-                    Debug.LogWarning("[Language Manager:ParseLanguage]already exist same key in language! key: " + key);
+                    Debug.LogWarning("[Language Manager:ParseLanguage] already exist same key in language! key: " + key);
                 }
             }
             else {
-                Debug.LogWarning("error line in language! line: " + lang);
+                Debug.LogWarning("[Language Manager:ParseLanguage] error line in language! line: " + lang);
             }
         }
     }
@@ -46,11 +46,11 @@ public sealed class LanguageManager : Manager<LanguageManager> {
                 return string.Format(res, args);
             }
             catch {
-                return $"[Language Manager:Get]language for <color=#FF0000>{key}</color> is not correct format!";
+                return $"[Language Manager:Get] language for <color=#FF0000>{key}</color> is not correct format!";
             }
         }
 
-        return $"[Language Manager:Get]not exist language for <color=#FF0000>{key}</color>!";
+        return $"[Language Manager:Get] not exist language for <color=#FF0000>{key}</color>!";
     }
 
     public override void Dispose() {

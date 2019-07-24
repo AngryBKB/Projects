@@ -14,8 +14,8 @@ public sealed class EventManager : Manager<EventManager> {
     }
 
     public bool Register(Enum key, OnEvent onEvent) {
-        if (onEvent == null) {
-            throw new Exception("[Event Manager:Register]null event not allowed!");
+        if (key == null || onEvent == null) {
+            throw new ArgumentNullException();
         }
 
         if (!allEventWraps.TryGetValue(key, out var eventWrap)) {
@@ -24,7 +24,7 @@ public sealed class EventManager : Manager<EventManager> {
         }
         
         if (!eventWrap.AddEvent(onEvent)) {
-            Debug.LogWarning("[Event Manager:Register]Already registered same event: " + key);
+            Debug.LogWarning("[Event Manager:Register] Already registered same event: " + key);
             return false;
         }
 

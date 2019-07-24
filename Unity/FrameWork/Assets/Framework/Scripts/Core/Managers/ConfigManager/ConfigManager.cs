@@ -31,6 +31,9 @@ public sealed class ConfigManager : Manager<ConfigManager> {
             if (!namePosMaps.ContainsKey(name)) {
                 namePosMaps.Add(name, currPos);
             }
+            else {
+                Debug.LogWarning($"[Config Manager:ParseConfig] already exist same config! name: {name}");
+            }
 
             buffer.Position = nextPos;
         }
@@ -42,6 +45,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
             string name = type.FullName;
             if (string.IsNullOrEmpty(name)
                 || !namePosMaps.TryGetValue(name, out var pos)) {
+                Debug.LogWarning($"[Config Manager:GeConfigByID] not exist config for {name}, id: {id}");
                 return null;
             }
 
@@ -59,6 +63,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
             string name = type.FullName;
             if (string.IsNullOrEmpty(name)
                 || !namePosMaps.TryGetValue(name, out var pos)) {
+                Debug.LogWarning($"[Config Manager:GetConfigs] not exist config for {name}");
                 return null;
             }
 
@@ -124,12 +129,16 @@ public sealed class ConfigManager : Manager<ConfigManager> {
                 if (!idPosMaps.ContainsKey(id)) {
                     idPosMaps.Add(id, pos);
                 }
+                else {
+                    Debug.LogWarning($"[Config Wrap:ParseIDPos] already exist same id in {type}! id: {id}");
+                }
             }
         }
 
         public Config GetConfigByID(int id) {
             if (!configs.TryGetValue(id, out var config)) {
                 if (!idPosMaps.TryGetValue(id, out var pos)) {
+                    Debug.LogWarning($"[Config Wrap:GetConfigByID] not exist config for {id} in {type}");
                     return null;
                 }                    
                 
@@ -137,6 +146,9 @@ public sealed class ConfigManager : Manager<ConfigManager> {
                 config = Activator.CreateInstance(type, id, buffer) as Config;
                 if (config != null) {
                     configs.Add(id, config);
+                }
+                else {
+                    Debug.LogWarning($"[Config Wrap:GetConfigByID]: create config({type}) failed!");
                 }
             }
 
@@ -149,6 +161,9 @@ public sealed class ConfigManager : Manager<ConfigManager> {
                     buffer.Position = idPos.Value;
                     if (Activator.CreateInstance(type, idPos.Key, buffer) is Config config) {
                         configs.Add(idPos.Key, config);
+                    }
+                    else {
+                        Debug.LogWarning($"[Config Wrap:GetConfigs]: create config({type}) failed!");
                     }
                 }
             }

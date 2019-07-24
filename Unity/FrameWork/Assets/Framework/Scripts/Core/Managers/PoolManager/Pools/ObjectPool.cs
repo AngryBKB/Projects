@@ -19,7 +19,7 @@ public sealed class ObjectPool : IPool {
         }
 
         if (prefab.GetComponent<ReusableObject>() == null) {
-            throw new Exception("[Object Pool:ObjectPool]" + prefab.name + " is not a reusable object!");
+            throw new Exception("[Object Pool:ObjectPool] " + prefab.name + " is not a reusable object!");
         }
         
         this.name = name;
@@ -48,11 +48,11 @@ public sealed class ObjectPool : IPool {
 
     public void Release(ReusableObject reusable) {
         if (reusable.pool != this) {
-            throw new Exception("[Object Pool:Release]" + reusable.name + $" not belonging to this object pool({name})");
+            throw new Exception("[Object Pool:Release] " + reusable.name + $" not belonging to this object pool({name})");
         }
 
         if (!reusable.isActive) {
-            Debug.LogWarning("[Object Pool:Release]" + reusable.name + " already released!");
+            Debug.LogWarning("[Object Pool:Release] " + reusable.name + " already released!");
             return;
         }
         

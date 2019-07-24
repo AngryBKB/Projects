@@ -28,13 +28,13 @@ public class AssetBundleLoader : AssetLoader {
                 stringBuilder.Append("[manifest]: " + manifest.name + "\n");
             }
 
-            stringBuilder.Append("[AssetBundleLoader:LoadedAssetBundles]total: " + (AssetBundle.GetAllLoadedAssetBundles().Count() - 1) + "\n");
+            stringBuilder.Append("[AssetBundle Loader:LoadedAssetBundles] total: " + (AssetBundle.GetAllLoadedAssetBundles().Count() - 1) + "\n");
             foreach (var loaded in loadedAssetBundles.Values) {
-                stringBuilder.Append("bundle: " + loaded.path + "   count: " + loaded.Ref + "\n");
+                stringBuilder.Append("bundle: " + loaded.path + "   ref: " + loaded.Ref + "\n");
             }
 
             stringBuilder.Append("-------------------------------------------------\n");
-            stringBuilder.Append("[AssetBundleLoader:LoadingAssetBundles]total: " + loadingAssetBundles.Count + "\n");
+            stringBuilder.Append("[AssetBundle Loader:LoadingAssetBundles] total: " + loadingAssetBundles.Count + "\n");
             foreach (var assetName in loadingAssetBundles.Keys) {
                 stringBuilder.Append("bundle: " + assetName);
             }
