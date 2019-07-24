@@ -23,7 +23,7 @@ public class BuildAssetBundle
     }
 
     private static void SetAssetBundleName(string[] fiels) {
-        RemoveAllAssetBundleName();
+        RemoveAllAssetBundleNames();
 
         int fileCount = fiels.Length;
         for (int i = 0; i < fileCount; i++) {
@@ -42,7 +42,7 @@ public class BuildAssetBundle
 
         RemoveUnusedAssetBundleFile(assetBundlePath);
         var manifest = BuildPipeline.BuildAssetBundles(assetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression, target);
-        RemoveAllAssetBundleName();
+        RemoveAllAssetBundleNames();
 
         return manifest != null;
     }
@@ -82,7 +82,7 @@ public class BuildAssetBundle
         }
     }
 
-    private static void RemoveAllAssetBundleName() {
+    private static void RemoveAllAssetBundleNames() {
         string[] names = AssetDatabase.GetAllAssetBundleNames();
         foreach (var name in names) {
             AssetDatabase.RemoveAssetBundleName(name, true);
