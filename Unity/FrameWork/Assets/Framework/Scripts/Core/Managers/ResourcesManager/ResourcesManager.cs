@@ -190,6 +190,15 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         if (Instance.sharedAssets.TryGetValue(path, out var asset)) {
             Instance.DoUnload(asset);
         }
+
+        if (Instance.waitingLoadAssets.TryGetValue(path, out var info)) {
+            PoolManager.Instance.ReleaseClass(info);
+            Instance.waitingLoadAssets.Remove(path);
+        }
+
+        if (Instance.loadingAssets.TryGetValue(path, out info)) {
+            PoolManager.Instance.ReleaseClass(info);
+        }
     }
 
     public static void Unload(Object obj) {
@@ -226,10 +235,10 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         }
 
         protected override void OnUnspawn() {
-            if (request == null) {
-                Debug.Log(path);
+            if (request != null) {
+                PoolManager.Instance.ReleaseClass(request);
+                request = null;
             }
-            PoolManager.Instance.ReleaseClass(request);
         }
     }
 }

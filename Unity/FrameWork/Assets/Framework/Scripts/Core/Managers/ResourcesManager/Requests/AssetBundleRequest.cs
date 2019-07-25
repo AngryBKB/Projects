@@ -54,9 +54,11 @@ public class AssetBundleRequest : AssetRequest {
     }
 
     protected override void OnUnspawn() {
-        if (requests != null)
+        if (requests != null) {
             PoolManager.Instance.ReleaseClass(requests);
-        requests = null;
+            requests = null;
+        }
+
         base.OnUnspawn();
     }
 
