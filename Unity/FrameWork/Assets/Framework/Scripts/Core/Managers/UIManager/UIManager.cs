@@ -61,7 +61,7 @@ public class UIManager : Manager<UIManager> {
 
 			if (panelConfigs.TryGetValue(type, out var panelConfig)) {
 				if (!panelConfig.Cache) {
-					ResourcesManager.Instance.Unload(panelConfig.Path);
+					ResourcesManager.Unload(panelConfig.Path);
 				}
 			}
 		}
@@ -71,7 +71,7 @@ public class UIManager : Manager<UIManager> {
 		if (closeFull) {
 			foreach (var kv in panels) {
 				kv.Value.Close();
-				ResourcesManager.Instance.Unload(panelConfigs[kv.Key].Path);
+				ResourcesManager.Unload(panelConfigs[kv.Key].Path);
 				EventManager.DispatchEvent(EventType.OnPanelClosed, kv.Key);
 			}
 
@@ -140,7 +140,7 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	private static void InstantiatePanel(string path, Transform parent, Callback<IPanel> onInstantiated) {
-		ResourcesManager.Load<GameObject>(path, prefab => {
+		ResourcesManager.LoadAsync<GameObject>(path, prefab => {
 			GameObject gameObject = Object.Instantiate((GameObject) prefab, parent);
 #if UNITY_EDITOR
 			gameObject.name = prefab.name;

@@ -35,7 +35,7 @@ public class TestScene : Scene {
         Debug.Log(Language.Get("key1"));
 
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
-        ResourcesManager.Load<GameObject>("aa/aa", o => { Debug.Log("aa = null " + (o == null).ToString()); });
+        ResourcesManager.LoadAsync<GameObject>("aa/aa", o => { Debug.Log("aa = null " + (o == null).ToString()); });
     }
 
     private void OnEscape(object[] args) {
@@ -104,7 +104,7 @@ public class TestScene : Scene {
         }
 
         if (Input.GetKeyDown(KeyCode.H)) {
-            ResourcesManager.Load<GameObject>("Prefabs/Reusables/GO", o => {
+            ResourcesManager.LoadAsync<GameObject>("Prefabs/Reusables/GO", o => {
                 Debug.Log("GO: " + (o == null).ToString());
                 goo = (GameObject) o;
                 Debug.Log("mat id: " + goo.GetComponent<Renderer>().sharedMaterial.GetInstanceID()
@@ -114,13 +114,13 @@ public class TestScene : Scene {
                 Debug.Log("go f: " + f);
             });
             
-            ResourcesManager.Load<GameObject>("Prefabs/Reusables/GO2", o => {
+            ResourcesManager.LoadAsync<GameObject>("Prefabs/Reusables/GO2", o => {
                 Debug.Log("GO2: " + (o == null).ToString());
             }, f => {
                 Debug.Log("go2 f: " + f);
             });
             
-            ResourcesManager.Load<Material>("Materials/GO_Mat", o => {
+            ResourcesManager.LoadAsync<Material>("Materials/GO_Mat", o => {
                 Debug.Log((o == null).ToString() + "   mat id: " + o.GetInstanceID() + "   img id: " + ((Material)o).mainTexture.GetInstanceID());
             }, f => {
                 Debug.Log("mat f: " + f);
@@ -128,7 +128,7 @@ public class TestScene : Scene {
         }
 
         if (Input.GetKeyDown(KeyCode.G)) {
-            ResourcesManager.Load<Material>("Materials/GO_Mat", o => {
+            ResourcesManager.LoadAsync<Material>("Materials/GO_Mat", o => {
                 Debug.Log((o == null).ToString() + "   mat id: " + o.GetInstanceID() + "   img id: " + ((Material)o).mainTexture.GetInstanceID());
             });
         }

@@ -78,7 +78,7 @@ public sealed class ObjectPool : IPool {
         }
 
         Object.Destroy(parent.gameObject);
-        ResourcesManager.Instance.Unload(name);
+        ResourcesManager.Unload(name);
         name = "";
         prefab = null;
         parent = null;

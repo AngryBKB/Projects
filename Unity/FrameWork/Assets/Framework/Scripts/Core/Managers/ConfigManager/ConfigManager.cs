@@ -13,9 +13,9 @@ public sealed class ConfigManager : Manager<ConfigManager> {
     }
 
     public override void Init(Callback callback, params object[] args) {
-        ResourcesManager.Load<TextAsset>(args[0] as string, obj => {
+        ResourcesManager.LoadAsync<TextAsset>(args[0] as string, obj => {
             ParseConfig(((TextAsset) obj).bytes);
-            ResourcesManager.Instance.Unload(obj);
+            ResourcesManager.Unload(obj);
             callback?.Invoke();
         });
     }

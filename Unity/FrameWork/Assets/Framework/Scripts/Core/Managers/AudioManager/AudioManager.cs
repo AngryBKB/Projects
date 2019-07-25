@@ -17,7 +17,7 @@ public sealed class AudioManager : Manager<AudioManager> {
                 bgmAudioSource.mute = muteBGM;
 
                 if (muteBGM && bgmAudioSource.clip != null) {
-                    ResourcesManager.Instance.Unload(bgmAudioSource.clip);
+                    ResourcesManager.Unload(bgmAudioSource.clip);
                     bgmAudioSource.clip = null;
                 }
             }
@@ -33,7 +33,7 @@ public sealed class AudioManager : Manager<AudioManager> {
                 foreach (var audio in effectAudioSources) {
                     audio.mute = muteEffect;
                     if (muteEffect && audio.clip != null) {
-                        ResourcesManager.Instance.Unload(audio.clip);
+                        ResourcesManager.Unload(audio.clip);
                         audio.clip = null;
                     }
                 }
@@ -121,13 +121,13 @@ public sealed class AudioManager : Manager<AudioManager> {
             return;
         }
 
-        ResourcesManager.Load<AudioClip>(filename, obj =>  PlayBGM((AudioClip)obj, volume));
+        ResourcesManager.LoadAsync<AudioClip>(filename, obj =>  PlayBGM((AudioClip)obj, volume));
     }
 
     public void PlayBGM(AudioClip clip, float? volume = null) {
         if (MuteBGM) {
             Debug.LogWarning($"[Audio Manager:PlayBGM] BGM is muting, can't play any bgm and clip({clip}) will unload!");
-            ResourcesManager.Instance.Unload(clip);
+            ResourcesManager.Unload(clip);
             return;
         }
         
@@ -141,7 +141,7 @@ public sealed class AudioManager : Manager<AudioManager> {
 
         AudioClip oldClip = bgmAudioSource.clip;
         if (oldClip != null) {
-            ResourcesManager.Instance.Unload(oldClip);
+            ResourcesManager.Unload(oldClip);
             if (oldClip.name == clip.name) {
                 return;
             }
@@ -171,7 +171,7 @@ public sealed class AudioManager : Manager<AudioManager> {
         bgmAudioSource.clip = null;
 
         if (clip != null) {
-            ResourcesManager.Instance.Unload(clip);
+            ResourcesManager.Unload(clip);
         }
     }
 
@@ -181,13 +181,13 @@ public sealed class AudioManager : Manager<AudioManager> {
             return;
         }
         
-        ResourcesManager.Load<AudioClip>(file, obj => PlayEffect((AudioClip)obj, volume));
+        ResourcesManager.LoadAsync<AudioClip>(file, obj => PlayEffect((AudioClip)obj, volume));
     }
 
     public void PlayEffect(AudioClip clip, float? volume = null) {
         if (MuteEffect) {
             Debug.LogWarning($"[Audio Manager:PlayEffect] effect is muting, can't play any effect and clip({clip}) will unload!");
-            ResourcesManager.Instance.Unload(clip);
+            ResourcesManager.Unload(clip);
             return;
         }
 
@@ -197,7 +197,7 @@ public sealed class AudioManager : Manager<AudioManager> {
 
         AudioSource audioSource = GetUnusedAudioSource();
         if (audioSource.clip != null) {
-            ResourcesManager.Instance.Unload(audioSource.clip);
+            ResourcesManager.Unload(audioSource.clip);
         }
         audioSource.clip = clip;
         audioSource.volume = volume ?? effectVolume;
@@ -220,7 +220,7 @@ public sealed class AudioManager : Manager<AudioManager> {
     public override void Dispose() {
         gameObject = null;
         if (bgmAudioSource.clip != null) {
-            ResourcesManager.Instance.Unload(bgmAudioSource.clip);
+            ResourcesManager.Unload(bgmAudioSource.clip);
             bgmAudioSource.clip = null;
         }
         
@@ -228,7 +228,7 @@ public sealed class AudioManager : Manager<AudioManager> {
 
         foreach (var audio in effectAudioSources) {
             if (audio.clip != null) {
-                ResourcesManager.Instance.Unload(audio.clip);
+                ResourcesManager.Unload(audio.clip);
             }
         }
         

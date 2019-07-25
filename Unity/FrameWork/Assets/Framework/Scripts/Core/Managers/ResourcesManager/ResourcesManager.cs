@@ -32,14 +32,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 
             List<string> loadedAssets = new List<string>();
             foreach (var loadInfo in loadingAssets.Values) {
-                if (loadInfo.request == null) {
-                    foreach (var onLoaded in loadInfo.onLoadeds) {
-                        onLoaded(null);
-                    }
-                    
-                    loadedAssets.Add(loadInfo.path);
-                }
-                else if (loadInfo.request.isDone) {
+                if (loadInfo.request.isDone) {
                     if (loadInfo.request.asset != null) {
                         Asset asset = PoolManager.Instance.GetClass<Asset>(loadInfo.path, loadInfo.request.asset);
                         assetIDMaps.Add(asset.asset.GetInstanceID(), asset);
@@ -166,7 +159,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         return (T) Instance.LoadAsset(path, typeof(T));
     }
 
-    public static void Load<T>(string path, Callback<Object> onLoaded, Callback<float> onLoading = null) where T : Object {
+    public static void LoadAsync<T>(string path, Callback<Object> onLoaded, Callback<float> onLoading = null) where T : Object {
         Instance.LoadAsset(path, typeof(T), onLoaded, onLoading);
     }
 
@@ -193,19 +186,19 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         }
     }
 
-    public void Unload(string path) {
-        if (sharedAssets.TryGetValue(path, out var asset)) {
-            DoUnload(asset);
+    public static void Unload(string path) {
+        if (Instance.sharedAssets.TryGetValue(path, out var asset)) {
+            Instance.DoUnload(asset);
         }
     }
 
-    public void Unload(Object obj) {
+    public static void Unload(Object obj) {
         if (obj == null) {
             return;
         }
 
-        if (assetIDMaps.TryGetValue(obj.GetInstanceID(), out var asset)) {
-            DoUnload(asset);
+        if (Instance.assetIDMaps.TryGetValue(obj.GetInstanceID(), out var asset)) {
+            Instance.DoUnload(asset);
         }
     }
 

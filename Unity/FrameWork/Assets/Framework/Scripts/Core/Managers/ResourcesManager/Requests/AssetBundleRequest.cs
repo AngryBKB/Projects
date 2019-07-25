@@ -29,6 +29,7 @@ public class AssetBundleRequest : AssetRequest {
     }
 
     protected override void OnSpawn(params object[] args) {
+        error = false;
         if (args == null || args.Length == 0) {
             error = true;
             return;
@@ -37,8 +38,6 @@ public class AssetBundleRequest : AssetRequest {
         name = (string) args[0];
         Type type = (Type) args[1];
         requests = (AssetBundleCreateRequests) args[2];
-
-        error = false;
         requests.completed += assetBundle => {
             if (assetBundle == null) {
                 error = true;
