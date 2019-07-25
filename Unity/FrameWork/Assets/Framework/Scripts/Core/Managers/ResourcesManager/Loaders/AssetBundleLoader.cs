@@ -81,7 +81,6 @@ public class AssetBundleLoader : AssetLoader {
 
     public override AssetRequest LoadAssetAsync(string path, Type type) {
         if (assetBundlePathMaps.TryGetValue(path, out var pathMap)) {
-            // TODO need assetBundleInfo.retain()?
             AssetBundle assetBundle = null;
             if (loadedAssetBundles.ContainsKey(pathMap.assetBundleName)) {
                 assetBundle = loadedAssetBundles[pathMap.assetBundleName].assetBundle;
