@@ -29,6 +29,11 @@ public class AssetBundleRequest : AssetRequest {
     }
 
     protected override void OnSpawn(params object[] args) {
+        if (args == null || args.Length == 0) {
+            error = true;
+            return;
+        }
+        
         name = (string) args[0];
         Type type = (Type) args[1];
         requests = (AssetBundleCreateRequests) args[2];

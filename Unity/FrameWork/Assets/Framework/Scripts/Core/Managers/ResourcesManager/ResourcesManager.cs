@@ -232,9 +232,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         }
 
         protected override void OnUnspawn() {
-            if (request != null) {
-                PoolManager.Instance.ReleaseClass(request);
-            }
+            PoolManager.Instance.ReleaseClass(request);
         }
     }
 }
