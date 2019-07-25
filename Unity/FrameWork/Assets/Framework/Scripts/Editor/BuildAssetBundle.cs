@@ -36,10 +36,12 @@ public class BuildAssetBundle
             EditorUtility.DisplayProgressBar("set AssetBundle name", file, i * 1.0f / fileCount);
 
             string assetName = path.Split('/').Last();
+            string type = AssetDatabase.LoadAssetAtPath<Object>(file).GetType().ToString();
 
             buffer.Write(path);
             buffer.Write(assetBundleName);
             buffer.Write(assetName);
+            buffer.Write(type);
         }
 
         FileStream stream = new FileStream("Assets/AssetBundleConfig.bytes", FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);

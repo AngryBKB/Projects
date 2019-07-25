@@ -21,7 +21,7 @@ public class AssetBundleLoader : AssetLoader {
         BinaryBuffer buffer = new BinaryBuffer(configBytes);
         while (buffer.CanRead()) {
             AssetBundlePathMap temp = new AssetBundlePathMap {
-                path = buffer.ReadString(), assetBundleName = buffer.ReadString(), assetName = buffer.ReadString()
+                path = buffer.ReadString(), assetBundleName = buffer.ReadString(), assetName = buffer.ReadString(), type = buffer.ReadString()
             };
 
             assetBundlePathMaps.Add(temp.path, temp);
@@ -62,10 +62,8 @@ public class AssetBundleLoader : AssetLoader {
             DoLoadAssetBundles(GetAllNeedAssetBundleNames(pathMap.assetBundleName));
             return loadedAssetBundles[pathMap.assetBundleName].assetBundle.LoadAsset(pathMap.assetName, type);
         }
-        else {
-            Debug.LogError($"[AssetBundle Loader:LoadAsset] not exist AssetBundle for path({path})");
-        }
 
+        Debug.LogError($"[AssetBundle Loader:LoadAsset] not exist AssetBundle for path({path})");
         return null;
     }
 
@@ -83,26 +81,22 @@ public class AssetBundleLoader : AssetLoader {
 
     public override AssetRequest LoadAssetAsync(string path, Type type) {
         if (assetBundlePathMaps.TryGetValue(path, out var pathMap)) {
-            AssetBundleCreateRequests requests = null;
+            // TODO need assetBundleInfo.retain()?
+            AssetBundle assetBundle = null;
             if (loadedAssetBundles.ContainsKey(pathMap.assetBundleName)) {
-                requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>(loadedAssetBundles[pathMap.assetBundleName].assetBundle);
+                assetBundle = loadedAssetBundles[pathMap.assetBundleName].assetBundle;
             }
-            
-            DoLoadAssetBundlesAsync(GetAllNeedAssetBundleNames(pathMap.assetBundleName), ref requests);
+
+            var requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>(assetBundle);
+            DoLoadAssetBundlesAsync(GetAllNeedAssetBundleNames(pathMap.assetBundleName), requests);
             return PoolManager.Instance.GetClass<AssetBundleRequest>(pathMap.assetName, type, requests);
         }
-        else {
-            Debug.LogError($"[AssetBundle Loader:LoadAssetAsync] not exist AssetBundle for path({path})");
-        }
 
+        Debug.LogError($"[AssetBundle Loader:LoadAssetAsync] not exist AssetBundle for path({path})");
         return PoolManager.Instance.GetClass<AssetBundleRequest>();
     }
 
-    private void DoLoadAssetBundlesAsync(IEnumerable<string> assetBundleNames, ref AssetBundleCreateRequests requests) {
-        if (requests == null) {
-            requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>();
-        }
-        
+    private void DoLoadAssetBundlesAsync(IEnumerable<string> assetBundleNames, AssetBundleCreateRequests requests) {
         foreach (var assetBundleName in assetBundleNames) {
             if (!loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo)) {
                 AssetBundleCreateRequest createRequest;
@@ -128,13 +122,7 @@ public class AssetBundleLoader : AssetLoader {
 
     private void OnAssetBundleLoaded(string assetBundleName, AssetBundle assetBundle) {
         var createRequestInfo = loadingAssetBundles[assetBundleName];
-        loadingAssetBundles.Remove(assetBundleName);
-        if (createRequestInfo.count == 0 && createRequestInfo.createRequest.assetBundle != null) {
-            createRequestInfo.createRequest.assetBundle.Unload(true);
-            PoolManager.Instance.ReleaseClass(createRequestInfo);
-            return;
-        }
-        
+
         if (assetBundle != null) {
             var assetBundleInfo =  PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, assetBundle);
             assetBundleInfo.Retain(createRequestInfo.count);
@@ -144,6 +132,7 @@ public class AssetBundleLoader : AssetLoader {
             Debug.LogError($"[AssetBundle Loader:OnAssetBundleLoaded] load Asset Bundle failed! asset bundle name:{assetBundleName}");
         }
         
+        loadingAssetBundles.Remove(assetBundleName);
         PoolManager.Instance.ReleaseClass(createRequestInfo);
     }
 
@@ -166,15 +155,6 @@ public class AssetBundleLoader : AssetLoader {
                     loadedAssetBundles.Remove(assetBundleName);
                     PoolManager.Instance.ReleaseClass(assetBundleInfo);
                 }
-            }
-
-            if (loadingAssetBundles.TryGetValue(assetBundleName, out var createRequestInfo)) {
-                if (createRequestInfo.count == 0) {
-                    Debug.LogWarning("[AssetBundle Loader:DoUnloadAsset] the count of AssetBundleCreateRequestInfo is already zero!");
-                    continue;
-                }
-                
-                createRequestInfo.count -= 1;
             }
         }
     }
@@ -241,5 +221,6 @@ public class AssetBundleLoader : AssetLoader {
         public string path;
         public string assetBundleName;
         public string assetName;
+        public string type;
     }
 }
