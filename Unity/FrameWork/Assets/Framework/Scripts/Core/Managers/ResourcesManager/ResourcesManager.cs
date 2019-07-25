@@ -174,8 +174,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             return;
         }
 
-        if (waitingLoadAssets.TryGetValue(path, out var loadInfo)
-            || loadingAssets.TryGetValue(path, out loadInfo)) {
+        if (waitingLoadAssets.TryGetValue(path, out var loadInfo) || loadingAssets.TryGetValue(path, out loadInfo)) {
             loadInfo.types.Add(type);
             loadInfo.onLoadeds.Add(onLoaded);
             if (onLoading != null) {
