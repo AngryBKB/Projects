@@ -108,9 +108,9 @@ public class AssetBundleLoader : AssetLoader {
                     loadingAssetBundles.Add(assetBundleName, createRequestInfo);
                 }
                 else {
-                    var info = loadingAssetBundles[assetBundleName];
-                    info.count++;
-                    createRequest = info.createRequest;
+                    var createRequestInfo = loadingAssetBundles[assetBundleName];
+                    createRequestInfo.count++;
+                    createRequest = createRequestInfo.createRequest;
                 }
                 
                 requests.Add(createRequest);
@@ -122,13 +122,13 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     private void OnAssetBundleLoaded(string assetBundleName, AssetBundle assetBundle) {
-        var info = loadingAssetBundles[assetBundleName];
+        var createRequestInfo = loadingAssetBundles[assetBundleName];
         loadingAssetBundles.Remove(assetBundleName);
-        PoolManager.Instance.ReleaseClass(info);
+        PoolManager.Instance.ReleaseClass(createRequestInfo);
 
         if (assetBundle != null) {
             var assetBundleInfo =  PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, assetBundle);
-            assetBundleInfo.Retain(info.count);
+            assetBundleInfo.Retain(createRequestInfo.count);
             loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
         }
         else {

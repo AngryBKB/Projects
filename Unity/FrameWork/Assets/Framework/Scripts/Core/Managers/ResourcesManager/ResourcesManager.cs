@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 using Object = UnityEngine.Object;
 
 public sealed class ResourcesManager : Manager<ResourcesManager> {
@@ -232,6 +233,9 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         }
 
         protected override void OnUnspawn() {
+            if (request == null) {
+                Debug.Log(path);
+            }
             PoolManager.Instance.ReleaseClass(request);
         }
     }
