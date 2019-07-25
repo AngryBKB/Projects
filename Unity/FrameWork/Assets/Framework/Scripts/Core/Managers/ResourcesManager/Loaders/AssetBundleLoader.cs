@@ -59,7 +59,7 @@ public class AssetBundleLoader : AssetLoader {
 
     public override Object LoadAsset(string path, Type type) {
         if (assetBundlePathMaps.TryGetValue(path, out var pathMap)) {
-            DoLoadAssetBundles(GetAllNeedLoadAssetBundleNames(pathMap.assetBundleName));
+            DoLoadAssetBundles(GetAllNeedAssetBundleNames(pathMap.assetBundleName));
             return loadedAssetBundles[pathMap.assetBundleName].assetBundle.LoadAsset(pathMap.assetName, type);
         }
 
@@ -80,12 +80,16 @@ public class AssetBundleLoader : AssetLoader {
 
     public override AssetRequest LoadAssetAsync(string path, Type type) {
         if (assetBundlePathMaps.TryGetValue(path, out var pathMap)) {
+            string[] assetBundleNames = GetAllNeedAssetBundleNames(pathMap.assetBundleName);
+        }
+
+        if (assetBundlePathMaps.TryGetValue(path, out pathMap)) {
             AssetBundleCreateRequests requests = null;
             if (loadedAssetBundles.ContainsKey(pathMap.assetBundleName)) {
                 requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>(loadedAssetBundles[pathMap.assetBundleName].assetBundle);
             }
             
-            DoLoadAssetBundlesAsync(GetAllNeedLoadAssetBundleNames(pathMap.assetBundleName), ref requests);
+            DoLoadAssetBundlesAsync(GetAllNeedAssetBundleNames(pathMap.assetBundleName), ref requests);
             return PoolManager.Instance.GetClass<AssetBundleRequest>(pathMap.assetName, type, requests);
         }
 
@@ -133,7 +137,7 @@ public class AssetBundleLoader : AssetLoader {
         }
     }
 
-    private string[] GetAllNeedLoadAssetBundleNames(string assetBundleName) {
+    private string[] GetAllNeedAssetBundleNames(string assetBundleName) {
         List<string> res = new List<string> {assetBundleName};
         res.AddRange(manifest.GetAllDependencies(assetBundleName));
         return res.ToArray();
@@ -142,8 +146,7 @@ public class AssetBundleLoader : AssetLoader {
     public override void UnloadAsset(Asset asset) {
         string path = asset.path.ToLower();
         if (assetBundlePathMaps.TryGetValue(asset.path, out var pathMap)) {
-            var assetNames = new List<string>(manifest.GetAllDependencies(pathMap.assetBundleName)) {pathMap.assetBundleName};
-            DoUnloadAsset(assetNames);
+            DoUnloadAsset(GetAllNeedAssetBundleNames(pathMap.assetBundleName));
         }
     }
 
