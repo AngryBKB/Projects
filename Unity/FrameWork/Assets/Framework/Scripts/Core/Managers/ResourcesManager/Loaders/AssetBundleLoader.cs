@@ -129,10 +129,9 @@ public class AssetBundleLoader : AssetLoader {
     private void OnAssetBundleLoaded(string assetBundleName, AssetBundle assetBundle) {
         var createRequestInfo = loadingAssetBundles[assetBundleName];
         loadingAssetBundles.Remove(assetBundleName);
-        PoolManager.Instance.ReleaseClass(createRequestInfo);
-
         if (createRequestInfo.count == 0 && createRequestInfo.createRequest.assetBundle != null) {
             createRequestInfo.createRequest.assetBundle.Unload(true);
+            PoolManager.Instance.ReleaseClass(createRequestInfo);
             return;
         }
         
@@ -144,6 +143,8 @@ public class AssetBundleLoader : AssetLoader {
         else {
             Debug.LogError($"[AssetBundle Loader:OnAssetBundleLoaded] load Asset Bundle failed! asset bundle name:{assetBundleName}");
         }
+        
+        PoolManager.Instance.ReleaseClass(createRequestInfo);
     }
 
     private IEnumerable<string> GetAllNeedAssetBundleNames(string assetBundleName) {

@@ -121,7 +121,7 @@ public sealed class AudioManager : Manager<AudioManager> {
             return;
         }
 
-        ResourcesManager.LoadAsync<AudioClip>(filename, obj =>  PlayBGM((AudioClip)obj, volume));
+        ResourcesManager.LoadAssetAsync<AudioClip>(filename, obj =>  PlayBGM((AudioClip)obj, volume));
     }
 
     public void PlayBGM(AudioClip clip, float? volume = null) {
@@ -181,7 +181,7 @@ public sealed class AudioManager : Manager<AudioManager> {
             return;
         }
         
-        ResourcesManager.LoadAsync<AudioClip>(file, obj => PlayEffect((AudioClip)obj, volume));
+        ResourcesManager.LoadAssetAsync<AudioClip>(file, obj => PlayEffect((AudioClip)obj, volume));
     }
 
     public void PlayEffect(AudioClip clip, float? volume = null) {

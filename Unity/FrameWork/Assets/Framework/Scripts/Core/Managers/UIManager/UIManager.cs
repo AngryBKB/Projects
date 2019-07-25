@@ -140,7 +140,7 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	private static void InstantiatePanel(string path, Transform parent, Callback<IPanel> onInstantiated) {
-		ResourcesManager.LoadAsync<GameObject>(path, prefab => {
+		ResourcesManager.LoadAssetAsync<GameObject>(path, prefab => {
 			GameObject gameObject = Object.Instantiate((GameObject) prefab, parent);
 #if UNITY_EDITOR
 			gameObject.name = prefab.name;

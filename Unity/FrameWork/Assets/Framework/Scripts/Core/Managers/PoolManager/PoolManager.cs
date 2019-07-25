@@ -139,7 +139,7 @@ public sealed class PoolManager : Manager<PoolManager> {
     }
 
     private ObjectPool CreateObjectPool(string name) {
-        GameObject prefab = ResourcesManager.Load<GameObject>(name);
+        GameObject prefab = ResourcesManager.LoadAsset<GameObject>(name);
         string poolName = name.Replace("/", "\\") + "s";
         Transform parent = gameObject.transform.Find(poolName);
         if (parent == null) {

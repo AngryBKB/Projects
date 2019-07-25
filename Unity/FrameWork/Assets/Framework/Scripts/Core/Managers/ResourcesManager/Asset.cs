@@ -1,6 +1,10 @@
 using UnityEngine;
 
 public class Asset : ReferenceCounter {
+    public int id {
+        get { return asset == null ? 0 : asset.GetInstanceID(); }
+    }
+
     public string path { get; private set; }
     
     public Object asset { get; private set; }
