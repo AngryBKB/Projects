@@ -8,7 +8,6 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     public AssetLoader assetLoader;
     private readonly Dictionary<int, Asset> assetIDMaps = new Dictionary<int, Asset>();
     private readonly Dictionary<string, Asset> sharedAssets = new Dictionary<string, Asset>();
-    private readonly Dictionary<string, AssetAsyncLoadInfo> waitingLoadAssets = new Dictionary<string, AssetAsyncLoadInfo>();
     private readonly Dictionary<string, AssetAsyncLoadInfo> loadingAssets = new Dictionary<string, AssetAsyncLoadInfo>();
     private readonly Dictionary<string, Asset> waitingDeleteAssets = new Dictionary<string, Asset>();
 
@@ -127,10 +126,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         if (sharedAssets.TryGetValue(path, out asset)) {
             obj = (T) asset.asset;
             if (obj != null) {
-                asset = PoolManager.Instance.GetClass<Asset>(path, obj);
                 asset.Retain();
-                sharedAssets.Add(path, asset);
-                assetIDMaps.Add(asset.id, asset);
                 return obj;
             }
         }
@@ -151,7 +147,6 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             throw new ArgumentNullException();
         }
 
-        Type type = typeof(T);
         if (waitingDeleteAssets.TryGetValue(path, out var asset)) {
             T obj = (T) asset.asset;
             if (obj != null) {
@@ -173,18 +168,17 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             }
         }
 
-        if (loadingAssets.TryGetValue(path, out var _loadInfo)) {
-            _loadInfo.types.Add(type);
-            _loadInfo.onLoadeds.Add(onLoaded);
+        Type type = typeof(T);
+        if (loadingAssets.TryGetValue(path, out var loadInfo) && (loadInfo.type == type || loadInfo.type.IsSubclassOf(type))) {
+            loadInfo.onLoadeds.Add(onLoaded);
             return;
         }
 
-        _loadInfo = PoolManager.Instance.GetClass<AssetAsyncLoadInfo>(path);
-        _loadInfo.types.Add(type);
-        _loadInfo.onLoadeds.Add(onLoaded);
-        loadingAssets.Add(path, _loadInfo);
+        loadInfo = PoolManager.Instance.GetClass<AssetAsyncLoadInfo>(path, type);
+        loadInfo.onLoadeds.Add(onLoaded);
+        loadingAssets.Add(path, loadInfo);
         
-        var request = assetLoader.LoadAssetAsync<Object>(path);
+        var request = assetLoader.LoadAssetAsync<T>(path);
 
         if (request == null) {
             onLoaded(null);
@@ -193,34 +187,28 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         }
 
         request.completed += o => {
-            var loadInfo = loadingAssets[path];
             if (o != null) {
-                var _asset = PoolManager.Instance.GetClass<Asset>(path, request.asset);
-                assetIDMaps.Add(_asset.id, _asset);
-                sharedAssets.Add(loadInfo.path, _asset);
-                for (int i = 0; i < loadInfo.types.Count; i++) {
-                    Object obj = null;
-                    if (_asset.asset.GetType() == loadInfo.types[i] ||
-                        _asset.asset.GetType().IsSubclassOf(loadInfo.types[i])) {
-                        _asset.Retain();
-                        obj = _asset.asset;
-                    }
-
-                    loadInfo.onLoadeds[i](obj);
+                asset = PoolManager.Instance.GetClass<Asset>(path, request.asset);
+                assetIDMaps.Add(asset.id, asset);
+                sharedAssets.Add(path, asset);
+                foreach (var loaded in loadInfo.onLoadeds) {
+                    asset.Retain();
+                    loaded(o);
                 }
 
-                if (_asset.Ref == 0) {
-                    UnloadAsset(_asset.path);
+                if (asset.Ref == 0) {
+                    UnloadAsset(path);
                 }
             }
             else {
-                foreach (var _onLoaded in loadInfo.onLoadeds) {
-                    _onLoaded(null);
+                foreach (var loaded in loadInfo.onLoadeds) {
+                    loaded(null);
                 }
             }
 
             loadingAssets.Remove(path);
             PoolManager.Instance.ReleaseClass(request);
+            PoolManager.Instance.ReleaseClass(loadInfo);
         };
     }
 
@@ -245,7 +233,6 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         GameManager.Instance.RemoveCoroutine(DoLoadAsync());
 #endif
         assetLoader.Dispose();
-        waitingLoadAssets.Clear();
         loadingAssets.Clear();
         sharedAssets.Clear();
         assetIDMaps.Clear();
@@ -269,12 +256,6 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     }
 
     private void UnloadAsset(string path) {
-        if (waitingLoadAssets.TryGetValue(path, out var info)) {
-            PoolManager.Instance.ReleaseClass(info);
-            waitingLoadAssets.Remove(path);
-            return;
-        }
-        
         if (sharedAssets.TryGetValue(path, out var asset)) {
             UnloadAsset(asset);
         }
@@ -304,8 +285,9 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     
     private class AssetAsyncLoadInfo : ReusableClass {
         public string path { get; private set; }
-        public AssetRequest request;
-        public readonly List<Type> types = new List<Type>();
+        
+        public Type type { get; private set; }
+        
         public readonly List<Callback<Object>> onLoadeds = new List<Callback<Object>>();
 
         private AssetAsyncLoadInfo() {
@@ -313,17 +295,14 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         }
 
         protected override void OnSpawn(params object[] args) {
-            path = (string)args[0];
-            request = null;
-            types.Clear();
-            onLoadeds.Clear();
+            path = (string) args[0];
+            type = (Type) args[1];
         }
 
         protected override void OnUnspawn() {
-            if (request != null) {
-                PoolManager.Instance.ReleaseClass(request);
-                request = null;
-            }
+            path = "";
+            type = null;
+            onLoadeds.Clear();
         }
     }
 }

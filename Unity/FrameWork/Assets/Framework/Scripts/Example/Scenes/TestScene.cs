@@ -21,6 +21,8 @@ public class TestScene : Scene {
         AudioManager.Instance.PlayEffect("Audios/Remote");
         AudioManager.Instance.PlayEffect("Audios/Remote");
         AudioManager.Instance.PlayEffect("Audios/Remote");
+        
+        ResourcesManager.LoadAssetAsync<GameObject>("Audios/Remote", o => { Debug.Log(o == null); });
 
 //        AudioManager.Instance.PlayEffect("Remote");
 //        AudioManager.Instance.PlayBGM("City_Spring_BG");
