@@ -50,6 +50,10 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 
                             loadInfo.onLoadeds[i](obj);
                         }
+
+                        if (asset.Ref == 0) {
+                            UnloadAsset(asset.path);
+                        }
                     }
                     else {
                         foreach (var onLoaded in loadInfo.onLoadeds) {

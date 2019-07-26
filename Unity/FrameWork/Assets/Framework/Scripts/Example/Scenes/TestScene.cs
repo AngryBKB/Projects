@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using UnityEditor.Sprites;
 using UnityEngine;
 using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
@@ -135,6 +136,28 @@ public class TestScene : Scene {
 
         if (Input.GetKeyDown(KeyCode.L)) {
             ResourcesManager.LoadAssetAsync<TextAsset>("Languages/Language", Debug.Log);
+        }
+
+        if (Input.GetKeyDown(KeyCode.X)) {
+            ResourcesManager.LoadAssetAsync<Sprite>("Sprites/apple", obj => {
+                Debug.Log(obj);
+                Debug.Log((Sprite) obj);
+            });
+        }
+
+        if (Input.GetKeyDown(KeyCode.V)) {
+            AssetBundle assetBundle = AssetBundle.LoadFromFile(Application.streamingAssetsPath + "/AssetBundles/" + "sprites/apple");
+            Texture apple = (Texture)assetBundle.LoadAsset("apple", typeof(Texture));
+            Debug.Log(apple.GetInstanceID());
+            
+            Sprite apple2 = (Sprite)assetBundle.LoadAsset("apple", typeof(Sprite));
+            Debug.Log(apple2.GetInstanceID());
+            
+            Texture apple3 = (Texture)assetBundle.LoadAsset("apple", typeof(Texture));
+            Debug.Log(apple3.GetInstanceID());
+            
+            Sprite apple4 = (Sprite)assetBundle.LoadAsset("apple", typeof(Sprite));
+            Debug.Log(apple4.GetInstanceID());
         }
     }
 

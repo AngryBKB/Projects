@@ -15,6 +15,11 @@ public class Asset : ReferenceCounter {
         asset = args[1] as Object;
     }
 
+    protected override void OnUnspawn() {
+        path = "";
+        asset = null;
+    }
+
     private Asset() {
         
     }

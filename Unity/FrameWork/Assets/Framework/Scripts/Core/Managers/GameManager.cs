@@ -34,13 +34,13 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         SceneManager.Instance.UpdateScene();
         
 #if UNITY_EDITOR
-        if (Input.GetKeyDown(KeyCode.V)) {
-            InitManagers();
-        }
-        
-        if (Input.GetKeyDown(KeyCode.M)) {
-            Dispose();
-        }
+//        if (Input.GetKeyDown(KeyCode.V)) {
+//            InitManagers();
+//        }
+//        
+//        if (Input.GetKeyDown(KeyCode.M)) {
+//            Dispose();
+//        }
 #endif
     }
 
