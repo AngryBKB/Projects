@@ -111,7 +111,7 @@ public class AssetBundleLoader : AssetLoader {
                     createRequest = createRequestInfo.createRequest;
                 }
                 
-                requests.Add(createRequest);
+                requests.AddRequest(createRequest);
             }
             else {
                 assetBundleInfo.Retain();

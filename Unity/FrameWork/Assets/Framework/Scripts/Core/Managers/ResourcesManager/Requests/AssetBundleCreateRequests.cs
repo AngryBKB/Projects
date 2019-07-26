@@ -55,7 +55,7 @@ public class AssetBundleCreateRequests : ReusableClass {
         }
     }
 
-    public void Add(AssetBundleCreateRequest request) {
+    public void AddRequest(AssetBundleCreateRequest request) {
         requests.Add(request);
 
         if (requests.Count == 1 && assetBundle == null) {
