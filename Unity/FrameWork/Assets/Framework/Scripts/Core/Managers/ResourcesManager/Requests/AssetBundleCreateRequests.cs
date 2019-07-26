@@ -20,27 +20,12 @@ public class AssetBundleCreateRequests : ReusableClass {
 
     private int doneCount;
     public int DoneCount {
-        get { return doneCount;}
+        get { return doneCount; }
         set {
             doneCount = value;
             if (doneCount == requests.Count) {
                 _completed?.Invoke(assetBundle);
             }
-        }
-    }
-
-    public float progress {
-        get {
-            if (requests.Count == 0 || assetBundle != null) {
-                return 1;
-            }
-            
-            float res = 0;
-            foreach (var request in requests) {
-                res += request.progress;
-            }
-
-            return res / requests.Count;
         }
     }
 
