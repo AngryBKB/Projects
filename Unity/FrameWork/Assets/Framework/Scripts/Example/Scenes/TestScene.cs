@@ -106,20 +106,14 @@ public class TestScene : Scene {
                 Debug.Log("mat id: " + goo.GetComponent<Renderer>().sharedMaterial.GetInstanceID()
                                      + "   img id: " +
                                      goo.GetComponent<Renderer>().sharedMaterial.mainTexture.GetInstanceID());
-            }, f => {
-                Debug.Log("go f: " + f);
             });
             
             ResourcesManager.LoadAssetAsync<GameObject>("Prefabs/Reusables/GO2", o => {
                 Debug.Log("GO2: " + (o == null).ToString());
-            }, f => {
-                Debug.Log("go2 f: " + f);
             });
             
             ResourcesManager.LoadAssetAsync<Material>("Materials/GO_Mat", o => {
                 Debug.Log((o == null).ToString() + "   mat id: " + o.GetInstanceID() + "   img id: " + ((Material)o).mainTexture.GetInstanceID());
-            }, f => {
-                Debug.Log("mat f: " + f);
             });
         }
 

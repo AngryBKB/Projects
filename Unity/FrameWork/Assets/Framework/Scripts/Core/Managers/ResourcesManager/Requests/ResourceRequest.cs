@@ -1,7 +1,4 @@
 public class ResourceRequest : AssetRequest {
-    public override float progress {
-        get { return assetOperation?.progress ?? 0; }
-    }
 
     public override bool isDone {
         get { return assetOperation?.isDone ?? false; }

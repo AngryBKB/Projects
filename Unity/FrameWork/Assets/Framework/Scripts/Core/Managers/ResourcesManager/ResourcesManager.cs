@@ -28,7 +28,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     public IEnumerator DoLoadAsync() {
         while (true) {
             foreach (var loadInfo in waitingLoadAssets.Values) {
-                loadInfo.request = assetLoader.LoadAssetAsync(loadInfo.path, typeof(Object));
+                loadInfo.request = assetLoader.LoadAssetAsync<Object>(loadInfo.path);
                 loadingAssets.Add(loadInfo.path, loadInfo);
             }
             
@@ -62,11 +62,6 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                     }
 
                     loadedAssets.Add(loadInfo.path);
-                }
-                else {
-                    foreach (var onLoading in loadInfo.onLoadings) {
-                        onLoading(loadInfo.request.progress);
-                    }
                 }
             }
 
@@ -112,16 +107,15 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         }
     }
 
-    private Object Load(string path, Type type) {
+    private T Load<T>(string path) where T : Object{
         if (string.IsNullOrEmpty(path)) {
             throw new ArgumentNullException();
         }
 
 
         if (waitingDeleteAssets.TryGetValue(path, out var asset)) {
-            Object obj = null;
-            if (asset.asset.GetType() == type || asset.asset.GetType().IsSubclassOf(type)) {
-                obj = asset.asset;
+            T obj = (T) asset.asset;
+            if (obj != null) {
                 asset.Retain();
                 sharedAssets.Add(path, asset);
                 assetIDMaps.Add(asset.id, asset);
@@ -132,7 +126,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         }
         
         if (!sharedAssets.TryGetValue(path, out asset)) {
-            Object obj = assetLoader.LoadAsset(path, type);
+            T obj = assetLoader.LoadAsset<T>(path);
             if (obj != null) {
                 asset = PoolManager.Instance.GetClass<Asset>(path, obj);
                 asset.Retain();
@@ -146,16 +140,15 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         return null;
     }
 
-    private void LoadAsync(string path, Type type, Callback<Object> onLoaded, Callback<float> onLoading) {
-        if (string.IsNullOrEmpty(path) || type == null || onLoaded == null) {
+    private void LoadAsync<T>(string path, Callback<Object> onLoaded) where T : Object {
+        if (string.IsNullOrEmpty(path) || onLoaded == null) {
             throw new ArgumentNullException();
         }
-        
+
+        Type type = typeof(T);
         if (waitingDeleteAssets.TryGetValue(path, out var asset)) {
-            onLoading?.Invoke(1);
-            Object obj = null;
-            if (asset.asset.GetType() == type || asset.asset.GetType().IsSubclassOf(type)) {
-                obj = asset.asset;
+            T obj = (T) asset.asset;
+            if (obj != null) {
                 asset.Retain();
                 sharedAssets.Add(path, asset);
                 assetIDMaps.Add(asset.id, asset);
@@ -167,7 +160,6 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         }
 
         if (sharedAssets.TryGetValue(path, out asset)) {
-            onLoading?.Invoke(1);
             Object obj = null;
             if (asset.asset.GetType() == type || asset.asset.GetType().IsSubclassOf(type)) {
                 obj = asset.asset;
@@ -181,9 +173,6 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         if (waitingLoadAssets.TryGetValue(path, out var loadInfo) || loadingAssets.TryGetValue(path, out loadInfo)) {
             loadInfo.types.Add(type);
             loadInfo.onLoadeds.Add(onLoaded);
-            if (onLoading != null) {
-                loadInfo.onLoadings.Add(onLoading);
-            }
 
             return;
         }
@@ -191,9 +180,6 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         loadInfo = PoolManager.Instance.GetClass<AssetAsyncLoadInfo>(path);
         loadInfo.types.Add(type);
         loadInfo.onLoadeds.Add(onLoaded);
-        if (onLoading != null) {
-            loadInfo.onLoadings.Add(onLoading);
-        }
 
         waitingLoadAssets.Add(path, loadInfo);
     }
@@ -203,11 +189,11 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     }
 
     public static T LoadAsset<T>(string path) where T : Object {
-        return (T) Instance.Load(path, typeof(T));
+        return Instance.Load<T>(path);
     }
 
-    public static void LoadAssetAsync<T>(string path, Callback<Object> onLoaded, Callback<float> onLoading = null) where T : Object {
-        Instance.LoadAsync(path, typeof(T), onLoaded, onLoading);
+    public static void LoadAssetAsync<T>(string path, Callback<Object> onLoaded) where T : Object {
+        Instance.LoadAsync<T>(path, onLoaded);
     }
 
     public override void Dispose() {
@@ -276,7 +262,6 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         public string path { get; private set; }
         public AssetRequest request;
         public readonly List<Type> types = new List<Type>();
-        public readonly List<Callback<float>> onLoadings = new List<Callback<float>>();
         public readonly List<Callback<Object>> onLoadeds = new List<Callback<Object>>();
 
         private AssetAsyncLoadInfo() {
@@ -287,7 +272,6 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             path = (string)args[0];
             request = null;
             types.Clear();
-            onLoadings.Clear();
             onLoadeds.Clear();
         }
 

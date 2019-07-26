@@ -57,10 +57,10 @@ public class AssetBundleLoader : AssetLoader {
     }
 #endif
 
-    public override Object LoadAsset(string path, Type type) {
+    public override T LoadAsset<T>(string path){
         if (assetBundlePathMaps.TryGetValue(path, out var pathMap)) {
             DoLoadAssetBundles(GetAllNeedAssetBundleNames(pathMap.assetBundleName));
-            return loadedAssetBundles[pathMap.assetBundleName].assetBundle.LoadAsset(pathMap.assetName, type);
+            return (T) loadedAssetBundles[pathMap.assetBundleName].assetBundle.LoadAsset(pathMap.assetName, typeof(T));
         }
 
         Debug.LogError($"[AssetBundle Loader:LoadAsset] not exist AssetBundle for path({path})");
@@ -79,7 +79,7 @@ public class AssetBundleLoader : AssetLoader {
         }
     }
 
-    public override AssetRequest LoadAssetAsync(string path, Type type) {
+    public override AssetRequest LoadAssetAsync<T>(string path) {
         if (assetBundlePathMaps.TryGetValue(path, out var pathMap)) {
             AssetBundle assetBundle = null;
             if (loadedAssetBundles.ContainsKey(pathMap.assetBundleName)) {
@@ -88,7 +88,7 @@ public class AssetBundleLoader : AssetLoader {
 
             var requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>(assetBundle);
             DoLoadAssetBundlesAsync(GetAllNeedAssetBundleNames(pathMap.assetBundleName), requests);
-            return PoolManager.Instance.GetClass<AssetBundleRequest>(pathMap.assetName, type, requests);
+            return PoolManager.Instance.GetClass<AssetBundleRequest>(pathMap.assetName, typeof(T), requests);
         }
 
         Debug.LogError($"[AssetBundle Loader:LoadAssetAsync] not exist AssetBundle for path({path})");

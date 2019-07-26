@@ -10,10 +10,6 @@ public abstract class AssetRequest : ReusableClass {
 
     protected AsyncOperation assetOperation;
 
-    public virtual float progress {
-        get { return 0; }
-    }
-
     public virtual bool isDone {
         get { return false; }
     }

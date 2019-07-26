@@ -4,23 +4,6 @@ using UnityEngine;
 public class AssetBundleRequest : AssetRequest {
     public bool error { get; private set; }
     private AssetBundleCreateRequests requests;
-    
-    public override float progress {
-        get {
-            float res;
-            if (!requests.isDone) {
-                res = requests.progress * 0.5f;
-            }
-            else if (assetOperation != null) {
-                res = 0.5f + assetOperation.progress * 0.5f;
-            }
-            else {
-                res = 0.5f;
-            }
-
-            return res;
-        }
-    }
 
     public override bool isDone {
         get {
