@@ -92,7 +92,7 @@ public class AssetBundleLoader : AssetLoader {
         }
 
         Debug.LogError($"[AssetBundle Loader:LoadAssetAsync] not exist AssetBundle for path({path})");
-        return PoolManager.Instance.GetClass<AssetBundleRequest>();
+        return null;
     }
 
     private void DoLoadAssetBundlesAsync(IEnumerable<string> assetBundleNames, AssetBundleCreateRequests requests) {

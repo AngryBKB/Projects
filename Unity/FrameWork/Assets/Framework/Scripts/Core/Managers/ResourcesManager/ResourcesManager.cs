@@ -27,49 +27,49 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 
     public IEnumerator DoLoadAsync() {
         while (true) {
-            foreach (var loadInfo in waitingLoadAssets.Values) {
-                loadInfo.request = assetLoader.LoadAssetAsync<Object>(loadInfo.path);
-                loadingAssets.Add(loadInfo.path, loadInfo);
-            }
-            
-            waitingLoadAssets.Clear();
+//            foreach (var loadInfo in waitingLoadAssets.Values) {
+//                loadInfo.request = assetLoader.LoadAssetAsync<Object>(loadInfo.path);
+//                loadingAssets.Add(loadInfo.path, loadInfo);
+//            }
+//            
+//            waitingLoadAssets.Clear();
 
-            List<string> loadedAssets = new List<string>();
-            foreach (var loadInfo in loadingAssets.Values) {
-                if (loadInfo.request.isDone) {
-                    if (loadInfo.request.asset != null) {
-                        Asset asset = PoolManager.Instance.GetClass<Asset>(loadInfo.path, loadInfo.request.asset);
-                        assetIDMaps.Add(asset.id, asset);
-                        sharedAssets.Add(loadInfo.path, asset);
-                        for (int i = 0; i < loadInfo.types.Count; i++) {
-                            Object obj = null;
-                            if (asset.asset.GetType() == loadInfo.types[i] || asset.asset.GetType().IsSubclassOf(loadInfo.types[i])) {
-                                asset.Retain();
-                                obj = asset.asset;
-                            }
-
-                            loadInfo.onLoadeds[i](obj);
-                        }
-
-                        if (asset.Ref == 0) {
-                            UnloadAsset(asset.path);
-                        }
-                    }
-                    else {
-                        foreach (var onLoaded in loadInfo.onLoadeds) {
-                            onLoaded(null);
-                        }
-                    }
-
-                    loadedAssets.Add(loadInfo.path);
-                }
-            }
-
-            foreach (var loadedAsset in loadedAssets) {
-                AssetAsyncLoadInfo loadInfo = loadingAssets[loadedAsset];
-                loadingAssets.Remove(loadedAsset);
-                PoolManager.Instance.ReleaseClass(loadInfo);
-            }
+//            List<string> loadedAssets = new List<string>();
+//            foreach (var loadInfo in loadingAssets.Values) {
+//                if (loadInfo.request.isDone) {
+//                    if (loadInfo.request.asset != null) {
+//                        Asset asset = PoolManager.Instance.GetClass<Asset>(loadInfo.path, loadInfo.request.asset);
+//                        assetIDMaps.Add(asset.id, asset);
+//                        sharedAssets.Add(loadInfo.path, asset);
+//                        for (int i = 0; i < loadInfo.types.Count; i++) {
+//                            Object obj = null;
+//                            if (asset.asset.GetType() == loadInfo.types[i] || asset.asset.GetType().IsSubclassOf(loadInfo.types[i])) {
+//                                asset.Retain();
+//                                obj = asset.asset;
+//                            }
+//
+//                            loadInfo.onLoadeds[i](obj);
+//                        }
+//
+//                        if (asset.Ref == 0) {
+//                            UnloadAsset(asset.path);
+//                        }
+//                    }
+//                    else {
+//                        foreach (var onLoaded in loadInfo.onLoadeds) {
+//                            onLoaded(null);
+//                        }
+//                    }
+//
+//                    loadedAssets.Add(loadInfo.path);
+//                }
+//            }
+//
+//            foreach (var loadedAsset in loadedAssets) {
+//                AssetAsyncLoadInfo loadInfo = loadingAssets[loadedAsset];
+//                loadingAssets.Remove(loadedAsset);
+//                PoolManager.Instance.ReleaseClass(loadInfo);
+//            }
 
             time += Time.deltaTime;
             if (time > 10) {
@@ -173,16 +173,59 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             }
         }
 
-        if (waitingLoadAssets.TryGetValue(path, out var loadInfo) || loadingAssets.TryGetValue(path, out loadInfo)) {
-            loadInfo.types.Add(type);
-            loadInfo.onLoadeds.Add(onLoaded);
+        if (loadingAssets.TryGetValue(path, out var _loadInfo)) {
+            _loadInfo.types.Add(type);
+            _loadInfo.onLoadeds.Add(onLoaded);
             return;
         }
 
-        loadInfo = PoolManager.Instance.GetClass<AssetAsyncLoadInfo>(path);
-        loadInfo.types.Add(type);
-        loadInfo.onLoadeds.Add(onLoaded);
-        waitingLoadAssets.Add(path, loadInfo);
+        _loadInfo = PoolManager.Instance.GetClass<AssetAsyncLoadInfo>(path);
+        _loadInfo.types.Add(type);
+        _loadInfo.onLoadeds.Add(onLoaded);
+        loadingAssets.Add(path, _loadInfo);
+        
+        var request = assetLoader.LoadAssetAsync<Object>(path);
+
+        if (request == null) {
+            onLoaded(null);
+            loadingAssets.Remove(path);
+            return;
+        }
+
+        request.completed += o => {
+            var loadInfo = loadingAssets[path];
+            if (o != null) {
+                var _asset = PoolManager.Instance.GetClass<Asset>(path, request.asset);
+                assetIDMaps.Add(_asset.id, _asset);
+                sharedAssets.Add(loadInfo.path, _asset);
+                for (int i = 0; i < loadInfo.types.Count; i++) {
+                    Object obj = null;
+                    if (_asset.asset.GetType() == loadInfo.types[i] ||
+                        _asset.asset.GetType().IsSubclassOf(loadInfo.types[i])) {
+                        _asset.Retain();
+                        obj = _asset.asset;
+                    }
+
+                    loadInfo.onLoadeds[i](obj);
+                }
+
+                if (_asset.Ref == 0) {
+                    UnloadAsset(_asset.path);
+                }
+            }
+            else {
+                foreach (var _onLoaded in loadInfo.onLoadeds) {
+                    _onLoaded(null);
+                }
+            }
+
+            loadingAssets.Remove(path);
+            PoolManager.Instance.ReleaseClass(request);
+        };
+    }
+
+    private void OnAssetLoaded(Object obj) {
+        
     }
 
     public static Object LoadAsset(string path) {
