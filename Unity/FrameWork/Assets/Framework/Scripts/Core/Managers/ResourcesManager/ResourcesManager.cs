@@ -112,32 +112,38 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             throw new ArgumentNullException();
         }
 
-
+        T obj;
         if (waitingDeleteAssets.TryGetValue(path, out var asset)) {
-            T obj = (T) asset.asset;
+            obj = (T) asset.asset;
             if (obj != null) {
                 asset.Retain();
                 sharedAssets.Add(path, asset);
                 assetIDMaps.Add(asset.id, asset);
                 waitingDeleteAssets.Remove(path);
+                return obj;
             }
-
-            return obj;
         }
         
-        if (!sharedAssets.TryGetValue(path, out asset)) {
-            T obj = assetLoader.LoadAsset<T>(path);
+        if (sharedAssets.TryGetValue(path, out asset)) {
+            obj = (T) asset.asset;
             if (obj != null) {
                 asset = PoolManager.Instance.GetClass<Asset>(path, obj);
                 asset.Retain();
                 sharedAssets.Add(path, asset);
                 assetIDMaps.Add(asset.id, asset);
+                return obj;
             }
-
-            return obj;
         }
 
-        return null;
+        obj = assetLoader.LoadAsset<T>(path);
+        if (obj != null) {
+            asset = PoolManager.Instance.GetClass<Asset>(path, obj);
+            asset.Retain();
+            sharedAssets.Add(path, asset);
+            assetIDMaps.Add(asset.id, asset);
+        }
+
+        return obj;
     }
 
     private void LoadAsync<T>(string path, Callback<Object> onLoaded) where T : Object {
@@ -153,34 +159,29 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                 sharedAssets.Add(path, asset);
                 assetIDMaps.Add(asset.id, asset);
                 waitingDeleteAssets.Remove(path);
+                onLoaded(obj);
+                return;
             }
-
-            onLoaded(obj);
-            return;
         }
 
         if (sharedAssets.TryGetValue(path, out asset)) {
-            Object obj = null;
-            if (asset.asset.GetType() == type || asset.asset.GetType().IsSubclassOf(type)) {
-                obj = asset.asset;
+            T obj = (T) asset.asset;
+            if (obj != null) {
                 asset.Retain();
+                onLoaded(obj);
+                return;
             }
-
-            onLoaded(obj);
-            return;
         }
 
         if (waitingLoadAssets.TryGetValue(path, out var loadInfo) || loadingAssets.TryGetValue(path, out loadInfo)) {
             loadInfo.types.Add(type);
             loadInfo.onLoadeds.Add(onLoaded);
-
             return;
         }
 
         loadInfo = PoolManager.Instance.GetClass<AssetAsyncLoadInfo>(path);
         loadInfo.types.Add(type);
         loadInfo.onLoadeds.Add(onLoaded);
-
         waitingLoadAssets.Add(path, loadInfo);
     }
 
