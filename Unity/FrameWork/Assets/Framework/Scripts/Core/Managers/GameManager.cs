@@ -95,7 +95,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
             GUILayout.EndVertical();
         }
 
-        if (Input.GetKeyDown(KeyCode.F3) == false) {
+        if (Input.GetKey(KeyCode.F3) == false) {
             GUILayout.BeginVertical(new GUIStyle("box"));
             GUILayout.Label(poolManagerContent);
             GUILayout.EndVertical();
