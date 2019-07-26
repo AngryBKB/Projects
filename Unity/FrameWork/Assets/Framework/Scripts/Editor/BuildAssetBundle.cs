@@ -41,7 +41,6 @@ public class BuildAssetBundle
             buffer.Write(path);
             buffer.Write(assetBundleName);
             buffer.Write(assetName);
-            buffer.Write(type);
         }
 
         FileStream stream = new FileStream("Assets/AssetBundleConfig.bytes", FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);

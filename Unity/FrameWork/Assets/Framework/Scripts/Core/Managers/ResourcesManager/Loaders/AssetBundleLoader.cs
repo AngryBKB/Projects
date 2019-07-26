@@ -21,7 +21,7 @@ public class AssetBundleLoader : AssetLoader {
         BinaryBuffer buffer = new BinaryBuffer(configBytes);
         while (buffer.CanRead()) {
             AssetBundlePathMap temp = new AssetBundlePathMap {
-                path = buffer.ReadString(), assetBundleName = buffer.ReadString(), assetName = buffer.ReadString(), type = buffer.ReadString()
+                path = buffer.ReadString(), assetBundleName = buffer.ReadString(), assetName = buffer.ReadString()
             };
 
             assetBundlePathMaps.Add(temp.path, temp);
@@ -220,6 +220,5 @@ public class AssetBundleLoader : AssetLoader {
         public string path;
         public string assetBundleName;
         public string assetName;
-        public string type;
     }
 }
