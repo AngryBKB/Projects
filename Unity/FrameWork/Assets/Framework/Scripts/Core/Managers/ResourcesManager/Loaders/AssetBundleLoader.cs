@@ -85,17 +85,19 @@ public class AssetBundleLoader : AssetLoader {
             if (loadedAssetBundles.ContainsKey(pathMap.assetBundleName)) {
                 assetBundle = loadedAssetBundles[pathMap.assetBundleName].assetBundle;
             }
-
-            var requests = PoolManager.Instance.GetClass<AssetBundleCreateRequests>(assetBundle);
-            DoLoadAssetBundlesAsync(GetAllRelevantAssetBundleNames(pathMap.assetBundleName), requests);
-            return PoolManager.Instance.GetClass<AssetBundleRequest>(pathMap.assetName, typeof(T), requests);
+            
+            var request = PoolManager.Instance.GetClass<AssetBundleRequest>(pathMap.assetName, typeof(T),
+                assetBundle);
+            
+            DoLoadAssetBundlesAsync(GetAllRelevantAssetBundleNames(pathMap.assetBundleName), request);
+            return request;
         }
 
         Debug.LogError($"[AssetBundle Loader:LoadAssetAsync] not exist AssetBundle for path({path})");
         return null;
     }
 
-    private void DoLoadAssetBundlesAsync(IEnumerable<string> assetBundleNames, AssetBundleCreateRequests requests) {
+    private void DoLoadAssetBundlesAsync(IEnumerable<string> assetBundleNames, AssetBundleRequest requests) {
         foreach (var assetBundleName in assetBundleNames) {
             if (!loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo)) {
                 AssetBundleCreateRequest createRequest;
@@ -159,7 +161,6 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     public override void Dispose() {
-        PoolManager.Instance.ReleaseAllClass<AssetBundleCreateRequests>();
         PoolManager.Instance.ReleaseAllClass<AssetBundleRequest>();
         PoolManager.Instance.ReleaseAllClass<AssetBundleInfo>();
         AssetBundle.UnloadAllAssetBundles(true);

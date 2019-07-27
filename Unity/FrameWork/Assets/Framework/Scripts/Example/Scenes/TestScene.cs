@@ -150,6 +150,10 @@ public class TestScene : Scene {
             Sprite apple4 = (Sprite)assetBundle.LoadAsset("apple", typeof(Sprite));
             Debug.Log(apple4.GetInstanceID());
         }
+
+        if (Input.GetKeyDown(KeyCode.C)) {
+            UIManager.Instance.CloseUI(UIType.Test1);
+        }
     }
 
     public override void Leave() {

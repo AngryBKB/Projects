@@ -3,9 +3,14 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public class Test1Panel : Panel {
-//    protected override void OnInit() {
-//        base.OnInit();
-//    }
+    private XImage image;
+    
+    protected override void OnInit() {
+        image = transform.Find("Image").GetComponent<XImage>();
+        image.LoadImage("Sprites/axe", img => {
+            img.SetNativeSize();
+        });
+    }
 //
 //    protected override void OnShow() {
 //        base.OnShow();
