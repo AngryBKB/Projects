@@ -53,7 +53,7 @@
     <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
     <PropertyGroup>
         <PostBuildEvent>copy "$(ProjectDir)$(OutDir)BinaryBuffer.dll" "$(ProjectDir)..\..\..\Unity\FrameWork\Assets\Framework\Plugins\"
-        copy "$(ProjectDir)$(OutDir)BinaryBuffer.dll" "$(ProjectDir)..\..\ParseXlsxs\ParseXlsxs\bin\Release"
+        copy "$(ProjectDir)$(OutDir)BinaryBuffer.dll" "$(ProjectDir)..\..\ParseXlsxs\ParseXlsxs\"
     </PostBuildEvent>
     </PropertyGroup>
     <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
