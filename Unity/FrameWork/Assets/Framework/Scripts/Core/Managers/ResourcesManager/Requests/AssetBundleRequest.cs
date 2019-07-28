@@ -9,8 +9,6 @@ public class AssetBundleRequest : AssetRequest {
     
     public AssetBundle assetBundle { get; private set; }
     
-    //private AssetBundleCreateRequests requests;
-    
     private readonly List<AssetBundleCreateRequest> requests = new List<AssetBundleCreateRequest>();
     
     private int doneCount;
@@ -21,7 +19,7 @@ public class AssetBundleRequest : AssetRequest {
             if (doneCount == requests.Count) {
                 if (assetBundle == null) {
                     error = true;
-                    _completed?.Invoke(asset);
+                    _completed?.Invoke(null);
                 }
                 else {
                     assetOperation = assetBundle.LoadAssetAsync(name, type);
