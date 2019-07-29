@@ -28,6 +28,15 @@ public class TestScene : Scene {
 
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
         ResourcesManager.LoadAssetAsync<GameObject>("aa/aa", o => { Log.Debug("aa = null " + (o == null).ToString()); });
+
+        Heap<int> heap = new Heap<int>((l, r) => l > r);
+        heap.Push(3);
+        heap.Push(1);
+        heap.Push(6);
+        heap.Push(0);
+        heap.Push(9);
+        
+        Log.Debug(heap.ToString());
     }
 
     private void OnEscape(object[] args) {
