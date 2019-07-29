@@ -42,12 +42,13 @@ public sealed class GameManager : MonoSingleton<GameManager> {
 //        }
 #endif
     }
-
-    public void Dispose() {
+    
+    public void Quit() {
         DisposeManagers();
-
-#if !UNITY_EDITOR
+#if UNITY_EDITOR
         StopAllCoroutines();
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
         Application.Quit();
 #endif
     }

@@ -1,13 +1,17 @@
 using UnityEngine;
 
 public class QuitAppPanel : Panel {
+    private XButton cancelBtn;
+    private XButton quitBtn;
+    
     protected override void OnInit() {
         base.OnInit();
-//#if UNITY_EDITOR
-//        UnityEditor.EditorApplication.isPlaying = false;
-//#else
-//        Application.Quit();
-//#endif
+
+        cancelBtn = transform.Find("CancelBtn").GetComponent<XButton>();
+        quitBtn = transform.Find("QuitBtn").GetComponent<XButton>();
+        
+        cancelBtn.onClick.AddListener(() => UIManager.Instance.CloseUI(UIType.QuitApp));
+        quitBtn.onClick.AddListener(() => GameManager.Instance.Quit());
     }
 
     protected override bool OnEscape() {
