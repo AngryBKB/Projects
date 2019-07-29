@@ -10,7 +10,7 @@ public class UIManager : Manager<UIManager> {
 
 	private bool isLoadingPanel;
 	private readonly List<string> types = new List<string>();
-	private readonly Queue<string> waitingLoadPanel = new Queue<string>();
+	private readonly Queue<PanelLoadInfo> waitingLoadPanel = new Queue<PanelLoadInfo>();
 	private readonly Dictionary<string, Transform> panelParents = new Dictionary<string, Transform>();
 	private readonly Dictionary<string, PanelData> panelDatas = new Dictionary<string, PanelData>();
 
@@ -52,14 +52,15 @@ public class UIManager : Manager<UIManager> {
 		isLoadingPanel = false;
 	}
 
-	public void OpenUI(Enum type) {
-		OpenUI(type.ToString());
+	public void OpenUI(Enum type, params object[] args) {
+		OpenUI(type.ToString(), args);
 	}
 
-	private void OpenUI(string type) {
+	private void OpenUI(string type, params object[] args) {
 		if (panelDatas.TryGetValue(type, out var panelData)) {
 			if (panelData.panel == null) {
-				waitingLoadPanel.Enqueue(type);
+				var loadInfo = PoolManager.Instance.GetClass<PanelLoadInfo>(type, args);
+				waitingLoadPanel.Enqueue(loadInfo);
 				DoOpenUI();
 			}
 			else {
@@ -74,16 +75,17 @@ public class UIManager : Manager<UIManager> {
 		}
 
 		isLoadingPanel = true;
-		string type = waitingLoadPanel.Dequeue();
-		if (panelDatas.TryGetValue(type, out var panelData)) {
+		var loadInfo = waitingLoadPanel.Dequeue();
+		if (panelDatas.TryGetValue(loadInfo.type, out var panelData)) {
 			GetPrefab(panelData.config, prefab => {
-				IPanel panel = InstantiatePanel(prefab, panelParents[panelData.config.Parent]);
+				IPanel panel = InstantiatePanel(prefab, panelParents[panelData.config.Parent], loadInfo.args);
 				panel.Show();
-				types.Add(type);
+				types.Add(loadInfo.type);
 				panelData.panel = panel;
-				EventManager.DispatchEvent(EventType.OnPanelOpened, type);
-				isLoadingPanel = false;
+				EventManager.DispatchEvent(EventType.OnPanelOpened, loadInfo.type);
 
+				PoolManager.Instance.ReleaseClass(loadInfo);
+				isLoadingPanel = false;
 				DoOpenUI();
 			});
 		}
@@ -167,7 +169,18 @@ public class UIManager : Manager<UIManager> {
 		}
 	}
 
-	public bool isExistPanel(UIType type) {
+	public void SendMessage(Enum type, Dictionary<string, object> arg) {
+		if (isExistPanel(type)) {
+			if (panelDatas.TryGetValue(type.ToString(), out var panelData)) {
+				panelData.panel?.AcceptMessage(arg);
+			}
+		}
+		else {
+			Log.Warning("[UI Manager:SendMessageToPanel] the accept panel is not exist! ui type: " + type);
+		}
+	}
+
+	public bool isExistPanel(Enum type) {
 		return types.Contains(type.ToString());
 	}
 
@@ -189,13 +202,13 @@ public class UIManager : Manager<UIManager> {
 		}
 	}
 
-	private static IPanel InstantiatePanel(GameObject prefab, Transform parent) {
+	private static IPanel InstantiatePanel(GameObject prefab, Transform parent, params object[] args) {
 		GameObject gameObject = Object.Instantiate(prefab, parent);
 #if UNITY_EDITOR
 		gameObject.name = prefab.name;
 #endif
 		var panel = gameObject.GetComponent<IPanel>();
-		panel.Init();
+		panel.Init(args);
 
 		return panel;
 	}
@@ -209,6 +222,25 @@ public class UIManager : Manager<UIManager> {
 		ConfigManager.Instance.UnloadConfig<PanelConfig>();
 		
 		base.Dispose();
+	}
+
+	private class PanelLoadInfo : ReusableClass {
+		public string type { get; private set; }
+		public object[] args { get; private set; }
+
+		protected override void OnSpawn(params object[] args) {
+			type = (string) args[0];
+			this.args = (object[]) args[1];
+		}
+
+		protected override void OnUnspawn() {
+			type = "";
+			args = null;
+		}
+
+		private PanelLoadInfo() {
+			
+		}
 	}
 
 	private class PanelData {

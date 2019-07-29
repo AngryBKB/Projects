@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 public class Test2Panel : Panel {
     protected override void OnInit() {
@@ -13,7 +14,16 @@ public class Test2Panel : Panel {
 
         XButton button = transform.Find("Button").GetComponent<XButton>();
         button.onClick.AddListener(() => {Log.Debug("on click");});
+        
+        Log.Debug(args[0]);
+        Log.Debug(args[1]);
+        Log.Debug(args[2]);
     }
+
+    public override void AcceptMessage(Dictionary<string, object> arg) {
+        Log.Debug(arg["test"]);
+    }
+
 //
 //    protected override void OnShow() {
 //        Debug.Log("test2 show");

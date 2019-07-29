@@ -3,9 +3,11 @@ using UnityEngine;
 using System.Collections.Generic;
 
 public interface IPanel {
+	object[] args { get; }
+	
 	Transform transform { get; }
 	
-	void Init();
+	void Init(params object[] args);
 
 	void Show();
 	
@@ -14,13 +16,20 @@ public interface IPanel {
 	void Close();
 	
 	bool Escape();
+
+	void SendMessage(Enum type, Dictionary<string, object> arg);
+
+	void AcceptMessage(Dictionary<string, object> arg);
 }
 
 public abstract class Panel : MonoBehaviour, IPanel {
+	public object[] args { get; private set; }
+	
 	private readonly List<KeyValuePair<Enum, OnEvent>> eventRecord = new List<KeyValuePair<Enum, OnEvent>>();
 
-	public void Init() {
+	public void Init(object[] args) {
 		eventRecord.Clear();
+		this.args = args;
 		OnInit();
 	}
 
@@ -66,6 +75,14 @@ public abstract class Panel : MonoBehaviour, IPanel {
 
 	public bool Escape() {
 		return OnEscape();
+	}
+
+	public void SendMessage(Enum type, Dictionary<string, object> arg) {
+		UIManager.Instance.SendMessage(type, arg);
+	}
+
+	public virtual void AcceptMessage(Dictionary<string, object> arg) {
+		
 	}
 
 	protected virtual bool OnEscape() {

@@ -22,8 +22,8 @@ public class TestScene : Scene {
         
 //        AudioManager.Instance.EffectVolume = 0.2f;
 
-        UIManager.Instance.OpenUI(UIType.Test1);
-        UIManager.Instance.OpenUI(UIType.Test2);
+        UIManager.Instance.OpenUI(UIType.Test1, 1);
+        UIManager.Instance.OpenUI(UIType.Test2, 2, "a", true);
         Log.Debug(Language.Get("key1"));
 
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
@@ -45,7 +45,9 @@ public class TestScene : Scene {
 
     private GameObject goo;
     public override void Update() {
-        
+        if (Input.GetKeyDown(KeyCode.S)) {
+            UIManager.Instance.SendMessage(UIType.Test2, new Dictionary<string, object>(){ ["test"] = "from test scene"});
+        }
     }
 
     public override void Leave() {

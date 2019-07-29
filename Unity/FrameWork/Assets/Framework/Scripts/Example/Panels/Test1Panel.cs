@@ -12,6 +12,8 @@ public class Test1Panel : Panel {
 //        });
 
         image.UnloadImage();
+        
+        Log.Debug(args[0]);
     }
 //
 //    protected override void OnShow() {
