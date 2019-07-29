@@ -7,10 +7,12 @@ using Object = UnityEngine.Object;
 public class UIManager : Manager<UIManager> {
 	public Canvas canvas { get; private set; }
 	public Camera uiCamera { get; private set; }
-	
+
+	private bool isLoadingPanel;
 	private readonly List<string> types = new List<string>();
 	private readonly Dictionary<string, Transform> panelParents = new Dictionary<string, Transform>();
 	private readonly Dictionary<string, PanelData> panelDatas = new Dictionary<string, PanelData>();
+	private readonly Queue<string> waitingLoadPanel = new Queue<string>();
 
 	private UIManager() {
 
@@ -32,6 +34,8 @@ public class UIManager : Manager<UIManager> {
 		for (int i = 0; i < canvasT.childCount; i++) {
 			panelParents.Add(canvasT.GetChild(i).name, canvasT.GetChild(i));
 		}
+
+		isLoadingPanel = false;
 	}
 
 	public void OpenUI(Enum type) {
@@ -41,16 +45,33 @@ public class UIManager : Manager<UIManager> {
 	private void OpenUI(string type) {
 		if (panelDatas.TryGetValue(type, out var panelData)) {
 			if (panelData.panel == null) {
-				InstantiatePanel(panelData.config.Path, panelParents[panelData.config.Parent], panel => {
-					panel.Show();
-					types.Add(type);
-					panelData.panel = panel;
-					EventManager.DispatchEvent(EventType.OnPanelOpened, type);
-				});
+				waitingLoadPanel.Enqueue(type);
+				DoOpenUI();
 			}
 			else {
 				panelData.panel.Show();
 			}
+		}
+	}
+
+	private void DoOpenUI() {
+		if (isLoadingPanel || waitingLoadPanel.Count == 0) {
+			return;
+		}
+
+		isLoadingPanel = true;
+		string type = waitingLoadPanel.Dequeue();
+		if (panelDatas.TryGetValue(type, out var panelData)) {
+			GetPrefab(panelData.config, prefab => {
+				IPanel panel = InstantiatePanel(prefab, panelParents[panelData.config.Parent]);
+				panel.Show();
+				types.Add(type);
+				panelData.panel = panel;
+				EventManager.DispatchEvent(EventType.OnPanelOpened, type);
+				isLoadingPanel = false;
+
+				DoOpenUI();
+			});
 		}
 	}
 
@@ -136,23 +157,40 @@ public class UIManager : Manager<UIManager> {
 		return types.Contains(type.ToString());
 	}
 
-	private static void InstantiatePanel(string path, Transform parent, Callback<IPanel> onInstantiated) {
-		ResourcesManager.LoadAssetAsync<GameObject>(path, prefab => {
-			GameObject gameObject = Object.Instantiate((GameObject) prefab, parent);
-#if UNITY_EDITOR
-			gameObject.name = prefab.name;
-#endif
-			var panel = gameObject.GetComponent<IPanel>();
-			panel.Init();
+	private static void GetPrefab(PanelConfig config, Callback<GameObject> onGetedPrefab) {
+		if (config.Cache) {
+			GameObject prefab = PoolManager.Instance.GetFromCache<GameObject>(config.Path);
+			if (prefab != null) {
+				onGetedPrefab(prefab);
+			}
+			else {
+				ResourcesManager.LoadAssetAsync<GameObject>(config.Path, obj => {
+					PoolManager.Instance.CacheToPool(config.Path, obj);
+					onGetedPrefab((GameObject) obj);
+				});
+			}
+		}
+		else {
+			ResourcesManager.LoadAssetAsync<GameObject>(config.Path, onLoaded: obj => onGetedPrefab((GameObject) obj));
+		}
+	}
 
-			onInstantiated(panel);
-		});
+	private static IPanel InstantiatePanel(GameObject prefab, Transform parent) {
+		GameObject gameObject = Object.Instantiate((GameObject) prefab, parent);
+#if UNITY_EDITOR
+		gameObject.name = prefab.name;
+#endif
+		var panel = gameObject.GetComponent<IPanel>();
+		panel.Init();
+
+		return panel;
 	}
 
 	public override void Dispose() {
 		CloseAllUI(true);
 		panelDatas.Clear();
 		panelParents.Clear();
+		waitingLoadPanel.Clear();
 		ConfigManager.Instance.UnloadConfig<PanelConfig>();
 		
 		base.Dispose();
