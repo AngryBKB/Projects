@@ -5,6 +5,9 @@ using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
 public class UIManager : Manager<UIManager> {
+	public Canvas canvas { get; private set; }
+	public Camera uiCamera { get; private set; }
+	
 	private readonly List<string> types = new List<string>();
 	private readonly Dictionary<string, Transform> panelParents = new Dictionary<string, Transform>();
 	private readonly Dictionary<string, PanelData> panelDatas = new Dictionary<string, PanelData>();
@@ -22,8 +25,12 @@ public class UIManager : Manager<UIManager> {
 		}
 		
 		Transform uiRoot = GameObject.Find("UIRoot").transform;
-		for (int i = 0; i < uiRoot.childCount; i++) {
-			panelParents.Add(uiRoot.GetChild(i).name, uiRoot.GetChild(i));
+		canvas = uiRoot.Find("Canvas").GetComponent<Canvas>();
+		uiCamera = uiRoot.Find("UI Camera").GetComponent<Camera>();
+
+		Transform canvasT = canvas.transform;
+		for (int i = 0; i < canvasT.childCount; i++) {
+			panelParents.Add(canvasT.GetChild(i).name, canvasT.GetChild(i));
 		}
 	}
 
@@ -56,7 +63,7 @@ public class UIManager : Manager<UIManager> {
 	private void CloseUI(PanelData panelData) {
 		panelData.panel.Close();
 		panelData.panel = null;
-		types.Remove(panelData.type);
+		types.RemoveAt(types.LastIndexOf(panelData.type));
 		EventManager.DispatchEvent(EventType.OnPanelClosed, panelData.type);
 			
 		if (!panelData.config.Cache) {
@@ -90,6 +97,7 @@ public class UIManager : Manager<UIManager> {
 			panelData.panel.transform.SetAsLastSibling();
 			types.Add(type);
 			panelData.panel.Show();
+			panelData.panel.transform.SetParent(panelParents[panelData.config.Parent]);
 			EventManager.DispatchEvent(EventType.OnPanelShowed, type);
 		}
 	}
@@ -101,8 +109,9 @@ public class UIManager : Manager<UIManager> {
 	private void HideUI(string type) {
 		if (panelDatas.TryGetValue(type, out var panelData)) {
 			panelData.panel.transform.SetAsFirstSibling();
-			types.Remove(type);
+			types.RemoveAt(types.LastIndexOf(type));
 			panelData.panel.Hide();
+			panelData.panel.transform.SetParent(panelParents["Hide"]);
 			EventManager.DispatchEvent(EventType.OnPanelHided, type);
 		}
 	}
@@ -123,6 +132,10 @@ public class UIManager : Manager<UIManager> {
 		}
 	}
 
+	public bool isExistPanel(UIType type) {
+		return types.Contains(type.ToString());
+	}
+
 	private static void InstantiatePanel(string path, Transform parent, Callback<IPanel> onInstantiated) {
 		ResourcesManager.LoadAssetAsync<GameObject>(path, prefab => {
 			GameObject gameObject = Object.Instantiate((GameObject) prefab, parent);
@@ -140,6 +153,7 @@ public class UIManager : Manager<UIManager> {
 		CloseAllUI(true);
 		panelDatas.Clear();
 		panelParents.Clear();
+		ConfigManager.Instance.UnloadConfig<PanelConfig>();
 		
 		base.Dispose();
 	}

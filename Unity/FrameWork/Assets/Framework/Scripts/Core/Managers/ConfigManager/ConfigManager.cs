@@ -9,9 +9,33 @@ public sealed class ConfigManager : Manager<ConfigManager> {
     private readonly Dictionary<Type, ConfigWrap> configWraps = new Dictionary<Type, ConfigWrap>();
 
     private ConfigManager() {
-        
+#if UNITY_EDITOR
+        GameManager.Instance.AddCoroutine(Update());
+#endif
     }
+    
+#if UNITY_EDITOR
+    private System.Collections.IEnumerator Update() {
+        while (true) {
+            System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+            
+            stringBuilder.Append("[Config Manager:NamePosMaps] total: " + namePosMaps.Count + "\n");
+            foreach (var namePos in namePosMaps) {
+                stringBuilder.Append("name: " + namePos.Key + "   pos: " + namePos.Value + "\n");
+            }
 
+            stringBuilder.Append("-------------------------------------------------\n");
+            stringBuilder.Append("[Config Manager:ConfigWrap] total: " + configWraps.Count + "\n");
+            foreach (var wrap in configWraps) {
+                stringBuilder.Append("type: " + wrap.Key + "   count: " + wrap.Value._count + "\n");
+            }
+
+            GameManager.Instance.configManagerContent = stringBuilder.ToString().TrimEnd('\n');
+            yield return null;
+        }
+    }
+#endif
+    
     public override void Init(Callback callback, params object[] args) {
         ResourcesManager.LoadAssetAsync<TextAsset>(args[0] as string, obj => {
             ParseConfig(((TextAsset) obj).bytes);
@@ -81,8 +105,6 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         string name = type.FullName;
         if (!string.IsNullOrEmpty(name) && configWraps.TryGetValue(type, out var configWrap)) {
             configWraps.Remove(type);
-            namePosMaps.Remove(name);
-
             PoolManager.Instance.ReleaseClass(configWrap);
         }
     }
@@ -102,6 +124,12 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         private BinaryBuffer buffer;
         private readonly Dictionary<int, int> idPosMaps = new Dictionary<int, int>();
         private readonly Dictionary<int, Config> configs = new Dictionary<int, Config>();
+        
+#if UNITY_EDITOR
+        public int _count {
+            get { return configs.Count; }
+        }
+#endif
 
         private ConfigWrap() {
 

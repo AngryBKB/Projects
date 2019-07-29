@@ -17,7 +17,8 @@ public class AssetBundleLoader : AssetLoader {
         AssetBundle assetBundle = AssetBundle.LoadFromFile(manifestPath);
         manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
 
-        byte[] configBytes = AssetBundle.LoadFromFile(assetBundlePath + "assetbundleconfig").LoadAsset<TextAsset>("AssetBundleConfig").bytes;
+        assetBundle = AssetBundle.LoadFromFile(assetBundlePath + "assetbundleconfig");
+        byte[] configBytes = assetBundle.LoadAsset<TextAsset>("AssetBundleConfig").bytes;
         BinaryBuffer buffer = new BinaryBuffer(configBytes);
         while (buffer.CanRead()) {
             AssetBundlePathMap temp = new AssetBundlePathMap {
@@ -26,6 +27,8 @@ public class AssetBundleLoader : AssetLoader {
 
             assetBundlePathMaps.Add(temp.path, temp);
         }
+
+        assetBundle.Unload(true);
         
 #if UNITY_EDITOR
         GameManager.Instance.AddCoroutine(Update());

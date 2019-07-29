@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 using System.Collections.Generic;
-using JetBrains.Annotations;
 using Object = UnityEngine.Object;
 
 public sealed class PoolManager : Manager<PoolManager> {
