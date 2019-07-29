@@ -10,6 +10,9 @@ public class Test2Panel : Panel {
 //        Debug.Log(Language.Get("key1"));
 //        Debug.Log(Language.Get("ke2"));
 //        Debug.Log(Language.Get("key3", 1));
+
+        XButton button = transform.Find("Button").GetComponent<XButton>();
+        button.onClick.AddListener(() => {Debug.Log("onclide");});
     }
 //
 //    protected override void OnShow() {

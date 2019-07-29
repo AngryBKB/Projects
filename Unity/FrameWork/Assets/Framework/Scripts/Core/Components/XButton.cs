@@ -1,8 +1,9 @@
+using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class XButton : Button {
-    public string buttonSoundPath;
+    public string buttonSoundPath = "Audios/SimpleButton";
     
     public override void OnPointerClick(PointerEventData eventData)
     {
@@ -16,6 +17,10 @@ public class XButton : Button {
             AudioManager.Instance.PlayEffect(buttonSoundPath);
         }
 
-        base.OnPointerClick(eventData);
+        #if UNITY_EDITOR
+        UISystemProfilerApi.AddMarker("Button.onClick", this);
+        #endif
+        
+        onClick.Invoke();
     } 
 }
