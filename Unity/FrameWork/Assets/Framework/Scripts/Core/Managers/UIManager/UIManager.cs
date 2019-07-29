@@ -6,9 +6,8 @@ using Object = UnityEngine.Object;
 
 public class UIManager : Manager<UIManager> {
 	private readonly List<string> types = new List<string>();
-	private readonly Dictionary<string, IPanel> panels = new Dictionary<string, IPanel>();
-	private readonly Dictionary<string, PanelConfig> panelConfigs = new Dictionary<string, PanelConfig>();
 	private readonly Dictionary<string, Transform> panelParents = new Dictionary<string, Transform>();
+	private readonly Dictionary<string, PanelData> panelDatas = new Dictionary<string, PanelData>();
 
 	private UIManager() {
 
@@ -19,9 +18,9 @@ public class UIManager : Manager<UIManager> {
 		
 		PanelConfig[] configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
 		foreach (var config in configs) {
-			panelConfigs.Add(config.UIType, config);
+			panelDatas.Add(config.UIType, new PanelData() {type = config.UIType, panel = null, config = config});
 		}
-
+		
 		Transform uiRoot = GameObject.Find("UIRoot").transform;
 		for (int i = 0; i < uiRoot.childCount; i++) {
 			panelParents.Add(uiRoot.GetChild(i).name, uiRoot.GetChild(i));
@@ -33,64 +32,51 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	private void OpenUI(string type) {
-		if (panels.ContainsKey(type)) {
-			panels[type].Show();
-			return;
-		}
-
-		if (panelConfigs.TryGetValue(type, out var panelConfig)) {
-			InstantiatePanel(panelConfig.Path, panelParents[panelConfig.Parent], panel => {
-				panel.Show();
-				types.Add(type);
-				panels.Add(type, panel);
-				EventManager.DispatchEvent(EventType.OnPanelOpened, type);
-			});
+		if (panelDatas.TryGetValue(type, out var panelData)) {
+			if (panelData.panel == null) {
+				InstantiatePanel(panelData.config.Path, panelParents[panelData.config.Parent], panel => {
+					panel.Show();
+					types.Add(type);
+					panelData.panel = panel;
+					EventManager.DispatchEvent(EventType.OnPanelOpened, type);
+				});
+			}
+			else {
+				panelData.panel.Show();
+			}
 		}
 	}
 
 	public void CloseUI(Enum type) {
-		CloseUI(type.ToString());
+		if (panelDatas.TryGetValue(type.ToString(), out var panelData) && panelData.panel != null) {
+			CloseUI(panelData);
+		}
 	}
 
-	private void CloseUI(string type) {
-		if (panels.TryGetValue(type, out var panel)) {
-			panel.Close();
-			panels.Remove(type);
-			types.Remove(type);
-			EventManager.DispatchEvent(EventType.OnPanelClosed, type);
-
-			if (panelConfigs.TryGetValue(type, out var panelConfig)) {
-				if (!panelConfig.Cache) {
-					ResourcesManager.Unload(panelConfig.Path);
-				}
-			}
+	private void CloseUI(PanelData panelData) {
+		panelData.panel.Close();
+		panelData.panel = null;
+		types.Remove(panelData.type);
+		EventManager.DispatchEvent(EventType.OnPanelClosed, panelData.type);
+			
+		if (!panelData.config.Cache) {
+			ResourcesManager.Unload(panelData.config.Path);
 		}
 	}
 
 	public void CloseAllUI(bool closeFull = false) {
 		if (closeFull) {
-			foreach (var kv in panels) {
-				kv.Value.Close();
-				ResourcesManager.Unload(panelConfigs[kv.Key].Path);
-				EventManager.DispatchEvent(EventType.OnPanelClosed, kv.Key);
+			foreach (var panelData in panelDatas.Values) {
+				if (panelData.panel != null) {
+					CloseUI(panelData);
+				}
 			}
-
-			panels.Clear();
-			types.Clear();
 		}
 		else {
-			List<string> closeUITypes = new List<string>();
-			for (int i = types.Count - 1; i >= 0; i--) {
-				if (panelConfigs.TryGetValue(types[i], out var panelConfig) &&
-				    panelConfig.WindowType == WindowType.Popup) {
-					closeUITypes.Add(types[i]);
+			foreach (var panelData in panelDatas.Values) {
+				if (panelData.panel != null && panelData.config.WindowType == WindowType.Popup) {
+					CloseUI(panelData);
 				}
-
-				types.RemoveAt(i);
-			}
-
-			foreach (var uiType in closeUITypes) {
-				CloseUI(uiType);
 			}
 		}
 	}
@@ -100,10 +86,10 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	private void ShowUI(string type) {
-		if (panels.TryGetValue(type, out var panel)) {
-			panel.transform.SetAsLastSibling();
+		if (panelDatas.TryGetValue(type, out var panelData) && panelData.panel != null) {
+			panelData.panel.transform.SetAsLastSibling();
 			types.Add(type);
-			panel.Show();
+			panelData.panel.Show();
 			EventManager.DispatchEvent(EventType.OnPanelShowed, type);
 		}
 	}
@@ -113,10 +99,10 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	private void HideUI(string type) {
-		if (panels.TryGetValue(type, out var panel)) {
-			panel.transform.SetAsFirstSibling();
+		if (panelDatas.TryGetValue(type, out var panelData)) {
+			panelData.panel.transform.SetAsFirstSibling();
 			types.Remove(type);
-			panel.Hide();
+			panelData.panel.Hide();
 			EventManager.DispatchEvent(EventType.OnPanelHided, type);
 		}
 	}
@@ -128,11 +114,9 @@ public class UIManager : Manager<UIManager> {
 		}
 
 		string type = types.Last();
-		if (panelConfigs.TryGetValue(type, out var panelConfig)
-		    && panelConfig.WindowType == WindowType.Popup) {
-			if (panels.TryGetValue(type, out var panel) && panel.Escape()) {
-				CloseUI(type);
-			}
+		if (panelDatas.TryGetValue(type, out var panelData) && panelData.panel != null &&
+		    panelData.config.WindowType == WindowType.Popup && panelData.panel.Escape()) {
+			CloseUI(panelData);
 		}
 		else {
 			EventManager.DispatchEvent(EventType.OnEscape);
@@ -145,7 +129,6 @@ public class UIManager : Manager<UIManager> {
 #if UNITY_EDITOR
 			gameObject.name = prefab.name;
 #endif
-
 			var panel = gameObject.GetComponent<IPanel>();
 			panel.Init();
 
@@ -155,9 +138,15 @@ public class UIManager : Manager<UIManager> {
 
 	public override void Dispose() {
 		CloseAllUI(true);
-		panelConfigs.Clear();
+		panelDatas.Clear();
 		panelParents.Clear();
 		
 		base.Dispose();
+	}
+
+	private class PanelData {
+		public string type;
+		public IPanel panel;
+		public PanelConfig config;
 	}
 }

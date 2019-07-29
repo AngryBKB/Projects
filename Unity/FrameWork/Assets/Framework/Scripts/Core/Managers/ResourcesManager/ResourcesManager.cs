@@ -19,57 +19,13 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 
     public override void Init(Callback callback, params object[] args) {
         time = 0;
-        assetLoader = new UnityResourcesLoader();
+        assetLoader = new AssetBundleLoader();
         GameManager.Instance.AddCoroutine(DoLoadAsync());
         callback?.Invoke();
     }
 
     public IEnumerator DoLoadAsync() {
         while (true) {
-//            foreach (var loadInfo in waitingLoadAssets.Values) {
-//                loadInfo.request = assetLoader.LoadAssetAsync<Object>(loadInfo.path);
-//                loadingAssets.Add(loadInfo.path, loadInfo);
-//            }
-//            
-//            waitingLoadAssets.Clear();
-
-//            List<string> loadedAssets = new List<string>();
-//            foreach (var loadInfo in loadingAssets.Values) {
-//                if (loadInfo.request.isDone) {
-//                    if (loadInfo.request.asset != null) {
-//                        Asset asset = PoolManager.Instance.GetClass<Asset>(loadInfo.path, loadInfo.request.asset);
-//                        assetIDMaps.Add(asset.id, asset);
-//                        sharedAssets.Add(loadInfo.path, asset);
-//                        for (int i = 0; i < loadInfo.types.Count; i++) {
-//                            Object obj = null;
-//                            if (asset.asset.GetType() == loadInfo.types[i] || asset.asset.GetType().IsSubclassOf(loadInfo.types[i])) {
-//                                asset.Retain();
-//                                obj = asset.asset;
-//                            }
-//
-//                            loadInfo.onLoadeds[i](obj);
-//                        }
-//
-//                        if (asset.Ref == 0) {
-//                            UnloadAsset(asset.path);
-//                        }
-//                    }
-//                    else {
-//                        foreach (var onLoaded in loadInfo.onLoadeds) {
-//                            onLoaded(null);
-//                        }
-//                    }
-//
-//                    loadedAssets.Add(loadInfo.path);
-//                }
-//            }
-//
-//            foreach (var loadedAsset in loadedAssets) {
-//                AssetAsyncLoadInfo loadInfo = loadingAssets[loadedAsset];
-//                loadingAssets.Remove(loadedAsset);
-//                PoolManager.Instance.ReleaseClass(loadInfo);
-//            }
-
             time += Time.deltaTime;
             if (time > 10) {
                 foreach (var asset in waitingDeleteAssets.Values) {
@@ -295,8 +251,8 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         Instance.UnloadAsset(obj);
     }
 
-    public void UnloadUnusedAssets() {
-        assetLoader.UnloadUnusedAssets();
+    public static void UnloadUnusedAssets() {
+        Instance.assetLoader.UnloadUnusedAssets();
     }
     
     private class AssetAsyncLoadInfo : ReusableClass {
