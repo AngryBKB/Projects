@@ -19,7 +19,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 
     public override void Init(Callback callback, params object[] args) {
         time = 0;
-        assetLoader = new AssetBundleLoader();
+        assetLoader = new UnityResourcesLoader();
         GameManager.Instance.AddCoroutine(DoLoadAsync());
         callback?.Invoke();
     }

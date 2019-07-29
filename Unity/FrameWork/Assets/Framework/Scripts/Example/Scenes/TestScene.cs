@@ -18,11 +18,7 @@ public class TestScene : Scene {
         Debug.Log("enter scene");
         EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
         EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
-        AudioManager.Instance.PlayEffect("Audios/Remote");
-        AudioManager.Instance.PlayEffect("Audios/Remote");
-        AudioManager.Instance.PlayEffect("Audios/Remote");
-        
-        ResourcesManager.LoadAssetAsync<GameObject>("Audios/Remote", o => { Debug.Log(o == null); });
+        AudioManager.Instance.PlayBGM("Audios/City_Spring_BG");
 
 //        AudioManager.Instance.PlayEffect("Remote");
 //        AudioManager.Instance.PlayBGM("City_Spring_BG");
