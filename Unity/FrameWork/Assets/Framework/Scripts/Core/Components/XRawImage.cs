@@ -5,7 +5,7 @@ public class XRawImage : RawImage {
 
     public void LoadTexture(string path, Callback<XRawImage> onLoaded) {
         ResourcesManager.LoadAssetAsync<Texture>(path, obj => {
-            UnLoadAsset();
+            UnloadTexture();
             
             texture = (Texture) obj;
             onLoaded?.Invoke(this);
@@ -13,12 +13,12 @@ public class XRawImage : RawImage {
     }
 
     protected override void OnDestroy() {
-        UnLoadAsset();
+        UnloadTexture();
         
         base.OnDestroy();
     }
     
-    public void UnLoadAsset() {
+    public void UnloadTexture() {
         if (texture != null) {
             ResourcesManager.Unload(texture);
             texture = null;

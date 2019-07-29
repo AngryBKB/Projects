@@ -5,7 +5,7 @@ public class XText : Text {
 
     public void LoadFont(string path, Callback<XText> onLoaded) {
         ResourcesManager.LoadAssetAsync<Font>(path, obj => {
-            UnloadAsset();
+            UnloadFont();
 
             font = (Font) obj;
             onLoaded?.Invoke(this);
@@ -13,12 +13,12 @@ public class XText : Text {
     }
 
     protected override void OnDestroy() {
-        UnloadAsset();
+        UnloadFont();
         
         base.OnDestroy();
     }
 
-    public void UnloadAsset() {
+    public void UnloadFont() {
         if (font != null) {
             ResourcesManager.Unload(font);
             font = null;

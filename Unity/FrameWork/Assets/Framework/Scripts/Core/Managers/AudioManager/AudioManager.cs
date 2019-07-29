@@ -121,6 +121,10 @@ public sealed class AudioManager : Manager<AudioManager> {
             return;
         }
 
+        if (string.IsNullOrEmpty(filename)) {
+            throw new ArgumentNullException();
+        }
+
         ResourcesManager.LoadAssetAsync<AudioClip>(filename, obj =>  PlayBGM((AudioClip)obj, volume));
     }
 
@@ -181,6 +185,10 @@ public sealed class AudioManager : Manager<AudioManager> {
             return;
         }
         
+        if (string.IsNullOrEmpty(file)) {
+            throw new ArgumentNullException();
+        }
+
         ResourcesManager.LoadAssetAsync<AudioClip>(file, obj => PlayEffect((AudioClip)obj, volume));
     }
 
