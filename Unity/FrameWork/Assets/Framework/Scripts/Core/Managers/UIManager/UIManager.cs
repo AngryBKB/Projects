@@ -202,7 +202,7 @@ public class UIManager : Manager<UIManager> {
 		}
 	}
 
-	private static IPanel InstantiatePanel(GameObject prefab, Transform parent, params object[] args) {
+	private static IPanel InstantiatePanel(GameObject prefab, Transform parent, object[] args) {
 		GameObject gameObject = Object.Instantiate(prefab, parent);
 #if UNITY_EDITOR
 		gameObject.name = prefab.name;

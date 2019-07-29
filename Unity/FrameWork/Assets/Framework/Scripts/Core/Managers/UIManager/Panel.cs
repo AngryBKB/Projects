@@ -7,7 +7,7 @@ public interface IPanel {
 	
 	Transform transform { get; }
 	
-	void Init(params object[] args);
+	void Init(object[] args);
 
 	void Show();
 	
@@ -57,7 +57,8 @@ public abstract class Panel : MonoBehaviour, IPanel {
 
 	public void Close() {
 		OnClose();
-		
+
+		args = null;
 		ClearEvents();
 		
 #if UNITY_EDITOR
