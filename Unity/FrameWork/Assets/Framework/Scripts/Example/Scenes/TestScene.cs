@@ -19,11 +19,9 @@ public class TestScene : Scene {
         EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
         EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
         AudioManager.Instance.PlayBGM("Audios/City_Spring_BG");
-
-//        AudioManager.Instance.PlayEffect("Remote");
-//        AudioManager.Instance.PlayBGM("City_Spring_BG");
+        
 //        AudioManager.Instance.EffectVolume = 0.2f;
-//
+
         UIManager.Instance.OpenUI(UIType.Test1);
         UIManager.Instance.OpenUI(UIType.Test2);
         Log.Debug(Language.Get("key1"));

@@ -10,9 +10,9 @@ public class UIManager : Manager<UIManager> {
 
 	private bool isLoadingPanel;
 	private readonly List<string> types = new List<string>();
+	private readonly Queue<string> waitingLoadPanel = new Queue<string>();
 	private readonly Dictionary<string, Transform> panelParents = new Dictionary<string, Transform>();
 	private readonly Dictionary<string, PanelData> panelDatas = new Dictionary<string, PanelData>();
-	private readonly Queue<string> waitingLoadPanel = new Queue<string>();
 
 	private UIManager() {
 
@@ -23,16 +23,30 @@ public class UIManager : Manager<UIManager> {
 		
 		PanelConfig[] configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
 		foreach (var config in configs) {
-			panelDatas.Add(config.UIType, new PanelData() {type = config.UIType, panel = null, config = config});
+			panelDatas.Add(config.UIType, new PanelData {type = config.UIType, panel = null, config = config});
 		}
 		
+#if UNITY_EDITOR
+		Transform temp = GameObject.Find("UIRoot").transform;
+		Transform uiRoot = Object.Instantiate(temp);
+		temp.gameObject.SetActive(false);
+		uiRoot.name = temp.name;
+#else
 		Transform uiRoot = GameObject.Find("UIRoot").transform;
+#endif
+		
 		canvas = uiRoot.Find("Canvas").GetComponent<Canvas>();
 		uiCamera = uiRoot.Find("UI Camera").GetComponent<Camera>();
 
 		Transform canvasT = canvas.transform;
 		for (int i = 0; i < canvasT.childCount; i++) {
 			panelParents.Add(canvasT.GetChild(i).name, canvasT.GetChild(i));
+#if UNITY_EDITOR
+			Transform child = canvasT.GetChild(i);
+			for (int j = 0; j < child.childCount; j++) {
+				Object.DestroyImmediate(child.GetChild(j).gameObject);
+			}
+#endif
 		}
 
 		isLoadingPanel = false;
@@ -176,7 +190,7 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	private static IPanel InstantiatePanel(GameObject prefab, Transform parent) {
-		GameObject gameObject = Object.Instantiate((GameObject) prefab, parent);
+		GameObject gameObject = Object.Instantiate(prefab, parent);
 #if UNITY_EDITOR
 		gameObject.name = prefab.name;
 #endif
@@ -187,6 +201,7 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	public override void Dispose() {
+		isLoadingPanel = false;
 		CloseAllUI(true);
 		panelDatas.Clear();
 		panelParents.Clear();
