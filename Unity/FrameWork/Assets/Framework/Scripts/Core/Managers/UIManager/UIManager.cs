@@ -176,7 +176,7 @@ public class UIManager : Manager<UIManager> {
 			}
 		}
 		else {
-			Log.Warning("[UI Manager:SendMessageToPanel] the accept panel is not exist! ui type: " + type);
+			Log.Warning($"[UI Manager:SendMessage] the accept panel({type}) not opened!");
 		}
 	}
 
@@ -198,7 +198,7 @@ public class UIManager : Manager<UIManager> {
 			}
 		}
 		else {
-			ResourcesManager.LoadAssetAsync<GameObject>(config.Path, onLoaded: obj => onGetedPrefab((GameObject) obj));
+			ResourcesManager.LoadAssetAsync<GameObject>(config.Path, obj => onGetedPrefab((GameObject) obj));
 		}
 	}
 
