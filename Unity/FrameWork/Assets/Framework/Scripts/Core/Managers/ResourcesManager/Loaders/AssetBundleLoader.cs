@@ -66,7 +66,7 @@ public class AssetBundleLoader : AssetLoader {
             return (T) loadedAssetBundles[pathMap.assetBundleName].assetBundle.LoadAsset(pathMap.assetName, typeof(T));
         }
 
-        Debug.LogError($"[AssetBundle Loader:LoadAsset] not exist AssetBundle for path({path})");
+        Log.Error($"[AssetBundle Loader:LoadAsset] not exist AssetBundle for path({path})");
         return null;
     }
 
@@ -92,7 +92,7 @@ public class AssetBundleLoader : AssetLoader {
             return request;
         }
 
-        Debug.LogError($"[AssetBundle Loader:LoadAssetAsync] not exist AssetBundle for path({path})");
+        Log.Error($"[AssetBundle Loader:LoadAssetAsync] not exist AssetBundle for path({path})");
         return null;
     }
 
@@ -128,14 +128,14 @@ public class AssetBundleLoader : AssetLoader {
                 loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
             }
             else {
-                Debug.LogError($"[AssetBundle Loader:OnAssetBundleLoaded] load Asset Bundle failed! asset bundle name: {assetBundleName}");
+                Log.Error($"[AssetBundle Loader:OnAssetBundleLoaded] load Asset Bundle failed! asset bundle name: {assetBundleName}");
             }
         
             loadingAssetBundles.Remove(assetBundleName);
             PoolManager.Instance.ReleaseClass(createRequestInfo);
         }
         else {
-            Debug.LogWarning($"[AssetBundle Loader:OnAssetBundleLoaded] loading AssetBundles Dictionary not contains the assetBundleName{assetBundleName}, and the loaded AssetBundle will unload!");
+            Log.Warning($"[AssetBundle Loader:OnAssetBundleLoaded] loading AssetBundles Dictionary not contains the assetBundleName: {assetBundleName}, and the loaded AssetBundle will unload!");
             assetBundle.Unload(true);
         }
     }

@@ -15,7 +15,6 @@ public class XImage : Image {
 
     protected override void OnDestroy() {
         UnloadImage();
-        
         base.OnDestroy();
     }
 

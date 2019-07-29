@@ -15,7 +15,7 @@ public class TestClass {
 public class TestScene : Scene {
     private readonly List<GO_Reusable> _gos = new List<GO_Reusable>();
     public override void Enter() {
-        Debug.Log("enter scene");
+        Log.Debug("enter scene");
         EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
         EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
         AudioManager.Instance.PlayBGM("Audios/City_Spring_BG");
@@ -26,23 +26,23 @@ public class TestScene : Scene {
 //
         UIManager.Instance.OpenUI(UIType.Test1);
         UIManager.Instance.OpenUI(UIType.Test2);
-        Debug.Log(Language.Get("key1"));
+        Log.Debug(Language.Get("key1"));
 
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
-        ResourcesManager.LoadAssetAsync<GameObject>("aa/aa", o => { Debug.Log("aa = null " + (o == null).ToString()); });
+        ResourcesManager.LoadAssetAsync<GameObject>("aa/aa", o => { Log.Debug("aa = null " + (o == null).ToString()); });
     }
 
     private void OnEscape(object[] args) {
-        Debug.Log("escape");
+        Log.Debug("escape");
         UIManager.Instance.OpenUI(UIType.QuitApp);
     }
 
     private void OnPanelOpened(object[] args) {
-        Debug.Log(args[0] + " open");
+        Log.Debug(args[0] + " open");
     }
 
     private void OnPanelClosed(object[] args) {
-        Debug.Log(args[0] + " close");
+        Log.Debug(args[0] + " close");
     }
 
     private GameObject goo;
@@ -54,6 +54,6 @@ public class TestScene : Scene {
         EventManager.UnregisterEvent(EventType.OnPanelClosed, OnPanelClosed);
         EventManager.UnregisterEvent(EventType.OnPanelOpened, OnPanelOpened);
         EventManager.UnregisterEvent(EventType.OnEscape, OnEscape);
-        Debug.Log("leave scene");
+        Log.Debug("leave scene");
     }
 }

@@ -2,6 +2,15 @@ using System.Collections;
 using UnityEngine;
 
 public sealed class GameManager : MonoSingleton<GameManager> {
+    private PoolManager poolManager;
+    private EventManager eventManager;
+    private ResourcesManager resourcesManager;
+    private LanguageManager languageManager;
+    private ConfigManager configManager;
+    private UIManager uiManager;
+    private AudioManager audioManager;
+    private SceneManager sceneManager;
+    
     private void Awake() {
         DontDestroyOnLoad(gameObject);
         InitManagers();
@@ -11,18 +20,32 @@ public sealed class GameManager : MonoSingleton<GameManager> {
 #if UNITY_EDITOR
         StopAllCoroutines();
 #endif
-        PoolManager.Instance.Init(() => 
-            EventManager.Instance.Init(() => 
-                ResourcesManager.Instance.Init(() => 
-                    LanguageManager.Instance.Init(() =>
-                            ConfigManager.Instance.Init(() => {
-                                UIManager.Instance.Init();
-                                AudioManager.Instance.Init(null, gameObject);
-                                SceneManager.Instance.Init(null, new TestScene());
+
+        poolManager = PoolManager.Instance;
+        eventManager = EventManager.Instance;
+        resourcesManager = ResourcesManager.Instance;
+        languageManager = LanguageManager.Instance;
+        configManager = ConfigManager.Instance;
+        uiManager = UIManager.Instance;
+        audioManager = AudioManager.Instance;
+        sceneManager = SceneManager.Instance;
+        
+        poolManager.Init(() => 
+            eventManager.Init(() => 
+                resourcesManager.Init(() => 
+                    languageManager.Init(() =>
+                            configManager.Init(() => {
+                                uiManager.Init();
+                                audioManager.Init(null, gameObject);
+                                sceneManager.Init(null, new TestScene());
                             }, "ConfigBytes/Config")
                         , "Languages/Language")
                 )
             ), gameObject);
+    }
+
+    public void GetManager<T>() where T : Manager<T> {
+        
     }
 
     private void Update() {
@@ -54,14 +77,14 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     }
 
     private void DisposeManagers() {
-        SceneManager.Instance.Dispose();
-        AudioManager.Instance.Dispose();
-        UIManager.Instance.Dispose();
-        ConfigManager.Instance.Dispose();
-        LanguageManager.Instance.Dispose();
-        EventManager.Instance.Dispose();
-        ResourcesManager.Instance.Dispose();
-        PoolManager.Instance.Dispose();
+        sceneManager.Dispose();
+        audioManager.Dispose();
+        uiManager.Dispose();
+        configManager.Dispose();
+        languageManager.Dispose();
+        eventManager.Dispose();
+        resourcesManager.Dispose();
+        poolManager.Dispose();
     }
 
 #if UNITY_EDITOR

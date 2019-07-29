@@ -24,7 +24,7 @@ public sealed class EventManager : Manager<EventManager> {
         }
         
         if (!eventWrap.AddEvent(onEvent)) {
-            Debug.LogWarning("[Event Manager:Register] Already registered same event: " + key);
+            Log.Warning("[Event Manager:Register] Already registered same event: " + key);
             return false;
         }
 

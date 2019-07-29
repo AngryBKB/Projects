@@ -83,7 +83,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                 asset.Retain();
             }
             else {
-                Debug.LogWarning($"the asset for {path} is already loaded, but the type not match with the new type, please unload the asset first and reload it with new type!");
+                Log.Warning($"the asset for {path} is already loaded, but the type not match with the new type, please unload the asset first and reload it with new type!");
             }
 
             return obj;
@@ -118,7 +118,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                 asset.Retain();
             }
             else {
-                Debug.LogWarning($"the asset for {path} is already loaded, but the type not match with the new type, please unload the asset first and reload it with new type!");
+                Log.Warning($"the asset for {path} is already loaded, but the type not match with the new type, please unload the asset first and reload it with new type!");
             }
 
             onLoaded(obj);
@@ -131,7 +131,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                 loadInfo.onLoadeds.Add(onLoaded);
             }
             else {
-                Debug.LogWarning($"the asset for {path} is loading, but the type not match with the new type, please make sure the new type correct with before!");
+               Log.Warning($"the asset for {path} is loading, but the type not match with the new type, please make sure the new type correct with before!");
                 onLoaded(null);
             }
             return;

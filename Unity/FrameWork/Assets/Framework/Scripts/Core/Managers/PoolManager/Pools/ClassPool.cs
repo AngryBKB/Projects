@@ -32,7 +32,7 @@ public sealed class ClassPool : IPool {
         else {
             reusable = constructorInfo.Invoke(null) as ReusableClass;
             if (reusable == null) {
-                Debug.LogError("[Class Pool:Get] Create reusable class failed! type: " + type);
+                Log.Error("[Class Pool:Get] Create reusable class failed! type: " + type);
                 return null;
             }
 
@@ -50,7 +50,7 @@ public sealed class ClassPool : IPool {
         }
         
         if (!reusable.isActive) {
-            Debug.LogWarning("[Object Pool:Release] " + reusable + " already released!");
+           Log.Warning("[Object Pool:Release] " + reusable + " already released!");
             return;
         }
 

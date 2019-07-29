@@ -14,7 +14,6 @@ public class XText : Text {
 
     protected override void OnDestroy() {
         UnloadFont();
-        
         base.OnDestroy();
     }
 

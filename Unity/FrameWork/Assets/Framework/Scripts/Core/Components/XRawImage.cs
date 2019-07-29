@@ -7,6 +7,7 @@ public class XRawImage : RawImage {
         ResourcesManager.LoadAssetAsync<Texture>(path, obj => {
             UnloadTexture();
             
+            color = Color.white;
             texture = (Texture) obj;
             onLoaded?.Invoke(this);
         });
@@ -14,7 +15,6 @@ public class XRawImage : RawImage {
 
     protected override void OnDestroy() {
         UnloadTexture();
-        
         base.OnDestroy();
     }
     
@@ -22,6 +22,7 @@ public class XRawImage : RawImage {
         if (texture != null) {
             ResourcesManager.Unload(texture);
             texture = null;
+            color = Color.clear;
         }
     }
 }

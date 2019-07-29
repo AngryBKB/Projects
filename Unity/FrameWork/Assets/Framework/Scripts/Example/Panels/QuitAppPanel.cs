@@ -12,6 +12,7 @@ public class QuitAppPanel : Panel {
         
         cancelBtn.onClick.AddListener(() => UIManager.Instance.CloseUI(UIType.QuitApp));
         quitBtn.onClick.AddListener(() => GameManager.Instance.Quit());
+        quitBtn.buttonSoundPath = "";
     }
 
     protected override bool OnEscape() {
