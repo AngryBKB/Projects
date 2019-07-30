@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: AssetBundleRecord
   m_EditorClassIdentifier: 
   directorys:
-  - Assets/Framework/Resources
+  - Assets/Resources
   files: []

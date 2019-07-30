@@ -19,8 +19,10 @@ public class TimerManager : Manager<TimerManager> {
         while (true) {
             float deltaTime = Time.deltaTime;
             for (int i = timerInfos.Count - 1; i >= 0; i--) {
+                var info = timerInfos[i];
                 if (!timerInfos[i].Update(deltaTime)) {
                     timerInfos.RemoveAt(i);
+                    PoolManager.Instance.ReleaseClass(info);
                 }
             }
             
@@ -53,7 +55,7 @@ public class TimerManager : Manager<TimerManager> {
         }
 
         if (rate < 0.015f) {
-            throw new Exception("Timer repeat rate has to be larger than frame rate(1/60 or 1/30)");
+            throw new Exception("Timer repeat rate has to be larger than frame rate(1/60 or 1/30)!");
         }
         
         var info = PoolManager.Instance.GetClass<TimerInfo>(action, delay, rate, true);
@@ -61,11 +63,19 @@ public class TimerManager : Manager<TimerManager> {
     }
 
     public void RemoveTimer(Callback action) {
-        timerInfos.RemoveAll(info => info.action == action);
+        timerInfos.RemoveAll(info => {
+            if (info.action == action) {
+                PoolManager.Instance.ReleaseClass(info);
+                return true;
+            }
+
+            return false;
+        });
     }
 
     public override void Dispose() {
         GameManager.Instance.RemoveCoroutine(Update());
+        PoolManager.Instance.ReleaseAllClass<TimerInfo>();
         timerInfos.Clear();
     }
 
