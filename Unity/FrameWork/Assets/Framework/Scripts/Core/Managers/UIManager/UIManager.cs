@@ -19,8 +19,6 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	public override void Init() {
-		base.Init();
-		
 		PanelConfig[] configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
 		foreach (var config in configs) {
 			panelDatas.Add(config.UIType, new PanelData {type = config.UIType, panel = null, config = config});
@@ -64,6 +62,7 @@ public class UIManager : Manager<UIManager> {
 				DoOpenUI();
 			}
 			else {
+				Log.Warning($"[UI Manager:OpenUI] panel({type}) already opened!");
 				panelData.panel.Show();
 			}
 		}
@@ -109,18 +108,9 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	public void CloseAllUI(bool closeFull = false) {
-		if (closeFull) {
-			foreach (var panelData in panelDatas.Values) {
-				if (panelData.panel != null) {
-					CloseUI(panelData);
-				}
-			}
-		}
-		else {
-			foreach (var panelData in panelDatas.Values) {
-				if (panelData.panel != null && panelData.config.WindowType == WindowType.Popup) {
-					CloseUI(panelData);
-				}
+		foreach (var panelData in panelDatas.Values) {
+			if (panelData.panel != null && (closeFull || panelData.config.WindowType == WindowType.Popup)) {
+				CloseUI(panelData);
 			}
 		}
 	}
@@ -144,7 +134,7 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	private void HideUI(string type) {
-		if (panelDatas.TryGetValue(type, out var panelData)) {
+		if (panelDatas.TryGetValue(type, out var panelData) && panelData.panel != null) {
 			panelData.panel.transform.SetAsFirstSibling();
 			types.RemoveAt(types.LastIndexOf(type));
 			panelData.panel.Hide();
@@ -214,7 +204,7 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	public override void Dispose() {
-		isLoadingPanel = false;
+		isLoadingPanel = true;
 		CloseAllUI(true);
 		panelDatas.Clear();
 		panelParents.Clear();
