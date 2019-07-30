@@ -10,6 +10,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private UIManager uiManager;
     private AudioManager audioManager;
     private SceneManager sceneManager;
+    private TimerManager timerManager;
     
     private void Awake() {
         DontDestroyOnLoad(gameObject);
@@ -22,6 +23,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
 #endif
 
         poolManager = PoolManager.Instance;
+        timerManager = TimerManager.Instance;
         eventManager = EventManager.Instance;
         resourcesManager = ResourcesManager.Instance;
         languageManager = LanguageManager.Instance;
@@ -29,17 +31,19 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         uiManager = UIManager.Instance;
         audioManager = AudioManager.Instance;
         sceneManager = SceneManager.Instance;
-        
-        poolManager.Init(() => 
-            eventManager.Init(() => 
-                resourcesManager.Init(() => 
-                    languageManager.Init(() =>
+
+        poolManager.Init(() =>
+            timerManager.Init(() =>
+                eventManager.Init(() =>
+                    resourcesManager.Init(() =>
+                        languageManager.Init(() =>
                             configManager.Init(() => {
-                                uiManager.Init();
-                                audioManager.Init(null, gameObject);
-                                sceneManager.Init(null, new TestScene());
-                            }, "ConfigBytes/Config")
-                        , "Languages/Language")
+                                    uiManager.Init();
+                                    audioManager.Init(null, gameObject);
+                                    sceneManager.Init(null, new TestScene());
+                                }, "ConfigBytes/Config"
+                            ), "Languages/Language")
+                    )
                 )
             ), gameObject);
     }
@@ -70,6 +74,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         languageManager.Dispose();
         eventManager.Dispose();
         resourcesManager.Dispose();
+        timerManager.Dispose();
         poolManager.Dispose();
     }
 
@@ -92,6 +97,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     [HideInInspector] public string assetBundleContent = string.Empty;
     [HideInInspector] public string poolManagerContent = string.Empty;
     [HideInInspector] public string configManagerContent = string.Empty;
+    [HideInInspector] public string timerManagerContent = string.Empty;
     private void OnGUI() {
         if (Input.GetKey(KeyCode.F1) == false) {
             GUILayout.BeginVertical(new GUIStyle("box"));
@@ -114,6 +120,12 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         if (Input.GetKey(KeyCode.F4) == false) {
             GUILayout.BeginVertical(new GUIStyle("box"));
             GUILayout.Label(configManagerContent);
+            GUILayout.EndVertical();
+        }
+
+        if (Input.GetKey(KeyCode.F5) == false) {
+            GUILayout.BeginVertical(new GUIStyle("box"));
+            GUILayout.Label(timerManagerContent);
             GUILayout.EndVertical();
         }
     }

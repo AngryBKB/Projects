@@ -23,6 +23,17 @@ public class TestScene : Scene {
         Log.Debug(Language.Get("key1"));
 
         ResourcesManager.LoadAssetAsync<GameObject>("aa/aa", o => { Log.Debug("aa = null " + (o == null).ToString()); });
+
+        TimerManager.Instance.AddTimer(TimerTest , 1);
+        TimerManager.Instance.AddTimerRepeating(TimerTest2, 5, 0.4f);
+    }
+
+    private void TimerTest() {
+        Debug.Log("update");
+    }
+    
+    private void TimerTest2() {
+        Debug.Log("update2");
     }
 
     private void OnEscape(object[] args) {
@@ -40,7 +51,7 @@ public class TestScene : Scene {
     
     public override void Update() {
         if (Input.GetKeyDown(KeyCode.S)) {
-            UIManager.Instance.SendMessage(UIType.Test2, new Dictionary<string, object>(){ ["test"] = "from test scene"});
+            TimerManager.Instance.RemoveTimer(TimerTest2);
         }
     }
 
