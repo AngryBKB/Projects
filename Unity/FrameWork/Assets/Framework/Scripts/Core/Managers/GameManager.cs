@@ -44,26 +44,12 @@ public sealed class GameManager : MonoSingleton<GameManager> {
             ), gameObject);
     }
 
-    public void GetManager<T>() where T : Manager<T> {
-        
-    }
-
     private void Update() {
         if (Input.GetKeyDown(KeyCode.Escape)) {
             UIManager.Instance.OnEscape();
         }
         
         SceneManager.Instance.UpdateScene();
-        
-#if UNITY_EDITOR
-//        if (Input.GetKeyDown(KeyCode.V)) {
-//            InitManagers();
-//        }
-//        
-//        if (Input.GetKeyDown(KeyCode.M)) {
-//            Dispose();
-//        }
-#endif
     }
     
     public void Quit() {
