@@ -11,5 +11,5 @@
 [Bb]uilds/
 [Aa]ssetBundles/
 [Aa]ssetBundles.meta
-*.sln
+*.sln*
 *.csproj
