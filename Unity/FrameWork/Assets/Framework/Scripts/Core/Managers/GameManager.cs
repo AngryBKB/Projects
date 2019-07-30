@@ -98,6 +98,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     [HideInInspector] public string poolManagerContent = string.Empty;
     [HideInInspector] public string configManagerContent = string.Empty;
     [HideInInspector] public string timerManagerContent = string.Empty;
+   
     private void OnGUI() {
         if (Input.GetKey(KeyCode.F1) == false) {
             GUILayout.BeginVertical(new GUIStyle("box"));
