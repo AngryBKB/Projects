@@ -1,10 +1,6 @@
 ﻿using System.Diagnostics;
 using System.IO;
-//using Spire.Xls;
 using UnityEditor;
-using UnityEditor.VersionControl;
-using UnityEngine;
-using Debug = UnityEngine.Debug;
 
 public class XlsxHelper {
 	private const string ExeName = "../../VS/ParseXlsxs/ParseXlsxs/bin/Release/ParseXlsxs.exe";
