@@ -121,10 +121,10 @@ public class UIManager : Manager<UIManager> {
 
 	private void ShowUI(string type) {
 		if (panelDatas.TryGetValue(type, out var panelData) && panelData.panel != null) {
-			panelData.panel.transform.SetAsLastSibling();
 			types.Add(type);
 			panelData.panel.Show();
 			panelData.panel.transform.SetParent(panelParents[panelData.config.Parent]);
+			panelData.panel.transform.SetAsLastSibling();
 			EventManager.DispatchEvent(EventType.OnPanelShowed, type);
 		}
 	}
@@ -135,7 +135,6 @@ public class UIManager : Manager<UIManager> {
 
 	private void HideUI(string type) {
 		if (panelDatas.TryGetValue(type, out var panelData) && panelData.panel != null) {
-			panelData.panel.transform.SetAsFirstSibling();
 			types.RemoveAt(types.LastIndexOf(type));
 			panelData.panel.Hide();
 			panelData.panel.transform.SetParent(panelParents["Hide"]);
