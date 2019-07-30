@@ -9,7 +9,7 @@ using UnityEngine;
 public class BuildAssetBundle
 {
     private const string AssetBundlePath = "AssetBundles";
-    private const string RecordAssetBundlePath = "Assets/Framework/AssetBundleRecord.asset";
+    private const string RecordAssetBundlePath = "Assets/Framework/ScriptObject/AssetBundleRecord.asset";
 
     [MenuItem("Tools/AssetBundle/打包")]
     private static void BuildBundle() {

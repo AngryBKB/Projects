@@ -1,15 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
-using Random = UnityEngine.Random;
 
 public enum UIType {
     Test1,
     Test2,
     QuitApp
-}
-
-public class TestClass {
-    
 }
 
 public class TestScene : Scene {
@@ -42,8 +37,7 @@ public class TestScene : Scene {
     private void OnPanelClosed(object[] args) {
         Log.Debug(args[0] + " close");
     }
-
-    private GameObject goo;
+    
     public override void Update() {
         if (Input.GetKeyDown(KeyCode.S)) {
             UIManager.Instance.SendMessage(UIType.Test2, new Dictionary<string, object>(){ ["test"] = "from test scene"});
