@@ -18,25 +18,16 @@ public class TestScene : Scene {
         Log.Debug("enter scene");
         EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
         EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
-        AudioManager.Instance.PlayBGM("Audios/City_Spring_BG");
+        EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
         
+        AudioManager.Instance.PlayBGM("Audios/City_Spring_BG");
 //        AudioManager.Instance.EffectVolume = 0.2f;
 
         UIManager.Instance.OpenUI(UIType.Test1, 1);
         UIManager.Instance.OpenUI(UIType.Test2, 2, "a", true);
         Log.Debug(Language.Get("key1"));
 
-        EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
         ResourcesManager.LoadAssetAsync<GameObject>("aa/aa", o => { Log.Debug("aa = null " + (o == null).ToString()); });
-
-        Heap<int> heap = new Heap<int>((l, r) => l > r);
-        heap.Push(3);
-        heap.Push(1);
-        heap.Push(6);
-        heap.Push(0);
-        heap.Push(9);
-        
-        Log.Debug(heap.ToString());
     }
 
     private void OnEscape(object[] args) {
