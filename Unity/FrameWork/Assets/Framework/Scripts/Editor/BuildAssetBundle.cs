@@ -9,7 +9,7 @@ using UnityEngine;
 public class BuildAssetBundle
 {
     private const string AssetBundlePath = "AssetBundles";
-    private const string RecordAssetBundlePath = "Assets/Framework/ScriptObject/AssetBundleRecord.asset";
+    private const string RecordAssetBundlePath = "Assets/Framework/Scripts/Editor/ScriptObject/AssetBundleRecord.asset";
 
     [MenuItem("Tools/AssetBundle/打包")]
     private static void BuildBundle() {
@@ -36,7 +36,6 @@ public class BuildAssetBundle
             EditorUtility.DisplayProgressBar("set AssetBundle name", file, i * 1.0f / fileCount);
 
             string assetName = path.Split('/').Last();
-            string type = AssetDatabase.LoadAssetAtPath<Object>(file).GetType().ToString();
 
             buffer.Write(path);
             buffer.Write(assetBundleName);
