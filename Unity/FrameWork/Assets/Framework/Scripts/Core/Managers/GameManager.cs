@@ -14,9 +14,9 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     
     private void Awake() {
 
-        AssetBundle.UnloadAllAssetBundles(true);
-        if (System.IO.Directory.Exists(Application.persistentDataPath + "/AssetBundles"))
-            System.IO.Directory.Delete(Application.persistentDataPath + "/AssetBundles", true);
+//        AssetBundle.UnloadAllAssetBundles(true);
+//        if (System.IO.Directory.Exists(Application.persistentDataPath + "/AssetBundles"))
+//            System.IO.Directory.Delete(Application.persistentDataPath + "/AssetBundles", true);
 
         DontDestroyOnLoad(gameObject);
         InitManagers();
@@ -45,7 +45,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
                             configManager.Init(() => {
                                     uiManager.Init();
                                     audioManager.Init(null, gameObject);
-                                    sceneManager.Init(null, new LoadingScene());
+                                    sceneManager.Init(null, new TestScene());
                                 }, "ConfigBytes/Config"
                             ), "Languages/Language")
                     )
@@ -72,9 +72,10 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     }
 
     public void Restart() {
-        Log.Debug("restart game!");
         DisposeManagers();
         StopAllCoroutines();
+        
+        Log.Debug("restart game!");
         InitManagers();
     }
     

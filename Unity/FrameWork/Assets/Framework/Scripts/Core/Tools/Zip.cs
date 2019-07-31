@@ -64,7 +64,9 @@ public static class Zip {
             }
             else {
                 string path = Path.Combine(outputPath, entry.Name);
+#if UNITY_EDITOR
                 path = path.Replace('\\', '/');
+#endif
                 Directory.CreateDirectory(path.Substring(0, path.LastIndexOf('/')));
 
                 byte[] buffer = new byte[entry.Size];

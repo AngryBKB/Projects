@@ -1,5 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Text;
+using ICSharpCode.SharpZipLib.Checksums;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -24,6 +26,19 @@ public class TestScene : Scene {
 
         UIManager.Instance.OpenUI(UIType.Test1);
         Log.Debug(Language.Get("key1"));
+        
+        Crc32 crc32 = new Crc32();
+
+        string s = "abc123a";
+        crc32.Update(Encoding.UTF8.GetBytes(s));
+        Log.Debug(crc32.Value.ToString("X"));
+
+        s = "abd12";
+        crc32.Reset();
+        crc32.Update(Encoding.UTF8.GetBytes(s));
+        Log.Debug(crc32.Value.ToString("X"));
+
+        Log.Debug(CRC32.Value(Encoding.UTF8.GetBytes(s)).ToString("X"));
     }
 
     private void OnEscape(object[] args) {
