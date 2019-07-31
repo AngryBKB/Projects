@@ -50,7 +50,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             }
 
             stringBuilder.Append("-------------------------------------------------\n");
-            stringBuilder.Append("[Resources Manager:WaitingDeleteAssets] total: " + waitingDeleteAssets.Count + "   time: " + (10 - time).ToString("0") + "\n");
+            stringBuilder.Append("[Resources Manager:WaitingDeleteAssets] total: " + waitingDeleteAssets.Count + "\n");
             foreach (var asset in waitingDeleteAssets.Values) {
                 stringBuilder.Append("asset: " + asset.path + "\n");
             }
@@ -208,6 +208,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         loadingAssets.Clear();
         sharedAssets.Clear();
         assetIDMaps.Clear();
+        waitingDeleteAssets.Clear();
         assetLoader = null;
 
         base.Dispose();

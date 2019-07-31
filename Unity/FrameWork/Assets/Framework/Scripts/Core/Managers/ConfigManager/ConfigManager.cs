@@ -38,8 +38,11 @@ public sealed class ConfigManager : Manager<ConfigManager> {
     
     public override void Init(Callback callback, params object[] args) {
         ResourcesManager.LoadAssetAsync<TextAsset>(args[0] as string, obj => {
-            ParseConfig(((TextAsset) obj).bytes);
-            ResourcesManager.Unload(obj);
+            if (obj is TextAsset asset) {
+                ParseConfig(asset.bytes);
+                ResourcesManager.Unload(obj);
+            }
+
             callback?.Invoke();
         });
     }

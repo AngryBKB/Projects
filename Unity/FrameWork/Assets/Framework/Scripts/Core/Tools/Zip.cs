@@ -1,8 +1,13 @@
 using System.Collections;
 using System.IO;
 using ICSharpCode.SharpZipLib.Zip;
+using UnityEngine.Networking;
 
 public static class Zip {
+    static Zip() {
+        ZipConstants.DefaultCodePage = System.Text.Encoding.UTF8.CodePage;
+    }
+    
     public static void CompressFile(string inputPath, string outputPath, int level = 6) {
         var outputStream = new ZipOutputStream(File.Create(outputPath));
         outputStream.SetLevel(level);
@@ -43,7 +48,10 @@ public static class Zip {
     }
 
     public static IEnumerator Decompress(string inputPath, string outputPath, Callback<long, long> onLoading) {
-        var stream = File.OpenRead(inputPath);
+        UnityWebRequest webRequest = new UnityWebRequest(inputPath) {downloadHandler = new DownloadHandlerBuffer()};
+        yield return webRequest.SendWebRequest();
+
+        MemoryStream stream = new MemoryStream(((DownloadHandlerBuffer)webRequest.downloadHandler).data);
         var inputStream = new ZipInputStream(stream);
         long unzipSize = 0;
         long totalSize = stream.Length;

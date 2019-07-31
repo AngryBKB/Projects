@@ -19,6 +19,7 @@ public class BuildAssetBundle
         string assetBundlePath = AssetBundlePath + "/" + target;
         if (DoBuildAssetBundle(target, assetBundlePath)) {
             CopyFile(target, assetBundlePath);
+            ZipAssetBundles();
             Application.OpenURL(Application.streamingAssetsPath + "/" + AssetBundlePath);   
         }
     }
@@ -153,6 +154,11 @@ public class BuildAssetBundle
         AssetDatabase.SaveAssets();
         Resources.UnloadAsset(record);
         return allFiles.ToArray();
+    }
+
+    private static void ZipAssetBundles() {
+        Zip.CompressDirectory(Application.streamingAssetsPath + "/" + AssetBundlePath, Application.streamingAssetsPath + "/AssetBundles.zip");
+        AssetDatabase.Refresh();
     }
 
     [MenuItem("Tools/AssetBundle/标记文件夹")]

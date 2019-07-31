@@ -7,6 +7,8 @@ using Object = UnityEngine.Object;
 public class UIManager : Manager<UIManager> {
 	public Canvas canvas { get; private set; }
 	public Camera uiCamera { get; private set; }
+	
+	public Transform uiRoot { get; private set; }
 
 	private bool isLoadingPanel;
 	private readonly List<string> types = new List<string>();
@@ -20,17 +22,23 @@ public class UIManager : Manager<UIManager> {
 
 	public override void Init() {
 		PanelConfig[] configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
+		if (configs == null) {
+			return;
+		}
+		
 		foreach (var config in configs) {
 			panelDatas.Add(config.UIType, new PanelData {type = config.UIType, panel = null, config = config});
 		}
 		
 #if UNITY_EDITOR
-		Transform temp = GameObject.Find("UIRoot").transform;
-		Transform uiRoot = Object.Instantiate(temp);
-		temp.gameObject.SetActive(false);
-		uiRoot.name = temp.name;
+		if (uiRoot == null) {
+			Transform temp = GameObject.Find("UIRoot").transform;
+			uiRoot = Object.Instantiate(temp);
+			temp.gameObject.SetActive(false);
+			uiRoot.name = temp.name;
+		}
 #else
-		Transform uiRoot = GameObject.Find("UIRoot").transform;
+		uiRoot = GameObject.Find("UIRoot").transform;
 #endif
 		
 		canvas = uiRoot.Find("Canvas").GetComponent<Canvas>();
@@ -203,6 +211,11 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	public override void Dispose() {
+		canvas = null;
+		uiCamera = null;
+#if !UNITY_EDITOR
+		uiRoot = null;
+#endif
 		isLoadingPanel = true;
 		CloseAllUI(true);
 		panelDatas.Clear();

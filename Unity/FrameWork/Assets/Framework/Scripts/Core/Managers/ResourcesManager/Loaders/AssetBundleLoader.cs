@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -12,8 +13,12 @@ public class AssetBundleLoader : AssetLoader {
     private readonly Dictionary<string, AssetBundleInfo> loadedAssetBundles = new Dictionary<string, AssetBundleInfo>();
 
     public AssetBundleLoader() {
-        assetBundlePath = Application.streamingAssetsPath + "/AssetBundles/";
+        assetBundlePath = Application.persistentDataPath + "/AssetBundles/";
         string manifestPath = assetBundlePath + "AssetBundles";
+        if (!File.Exists(manifestPath)) {
+            return;
+        }
+        
         AssetBundle assetBundle = AssetBundle.LoadFromFile(manifestPath);
         manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
 

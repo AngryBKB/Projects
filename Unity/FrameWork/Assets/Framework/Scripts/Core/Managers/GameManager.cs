@@ -13,6 +13,11 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private TimerManager timerManager;
     
     private void Awake() {
+
+        AssetBundle.UnloadAllAssetBundles(true);
+        if (System.IO.Directory.Exists(Application.persistentDataPath + "/AssetBundles"))
+            System.IO.Directory.Delete(Application.persistentDataPath + "/AssetBundles", true);
+
         DontDestroyOnLoad(gameObject);
         InitManagers();
     }
@@ -66,6 +71,13 @@ public sealed class GameManager : MonoSingleton<GameManager> {
 #endif
     }
 
+    public void Restart() {
+        Log.Debug("restart game!");
+        DisposeManagers();
+        StopAllCoroutines();
+        InitManagers();
+    }
+    
     private void DisposeManagers() {
         sceneManager.Dispose();
         audioManager.Dispose();

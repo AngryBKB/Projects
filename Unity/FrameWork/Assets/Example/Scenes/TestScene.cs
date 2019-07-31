@@ -12,31 +12,18 @@ public enum UIType {
 
 public class TestScene : Scene {
     private readonly List<GO_Reusable> _gos = new List<GO_Reusable>();
+
     public override void Enter() {
         Log.Debug("enter scene");
         EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
         EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
-        
+
         AudioManager.Instance.PlayBGM("Audios/City_Spring_BG");
 //        AudioManager.Instance.EffectVolume = 0.2f;
 
-        UIManager.Instance.OpenUI(UIType.Test1, 1);
-        UIManager.Instance.OpenUI(UIType.Test2, 2, "a", true);
+        UIManager.Instance.OpenUI(UIType.Test1);
         Log.Debug(Language.Get("key1"));
-
-        ResourcesManager.LoadAssetAsync<GameObject>("aa/aa", o => { Log.Debug("aa = null " + (o == null).ToString()); });
-
-        TimerManager.Instance.AddTimer(TimerTest , 1);
-        TimerManager.Instance.AddTimerRepeating(TimerTest2, 5, 0.4f);
-    }
-
-    private void TimerTest() {
-        Debug.Log("update");
-    }
-    
-    private void TimerTest2() {
-        Debug.Log("update2");
     }
 
     private void OnEscape(object[] args) {
@@ -53,8 +40,8 @@ public class TestScene : Scene {
     }
     
     public override void Update() {
-        if (Input.GetKeyDown(KeyCode.S)) {
-            TimerManager.Instance.RemoveTimer(TimerTest2);
+        if (Input.GetKeyDown(KeyCode.R)) {
+            GameManager.Instance.Restart();
         }
     }
 

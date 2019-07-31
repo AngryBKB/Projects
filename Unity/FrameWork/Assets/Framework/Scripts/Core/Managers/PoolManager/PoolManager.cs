@@ -27,6 +27,10 @@ public sealed class PoolManager : Manager<PoolManager> {
             foreach (var pool in classPools.Values) {
                 stringBuilder.Append(pool);
             }
+            
+            stringBuilder.Append("-------------------------------------------------\n");
+            stringBuilder.Append("[Pool Manger:CachePool] total: " + cachePool.count + "\n");
+            stringBuilder.Append(cachePool);
 
             GameManager.Instance.poolManagerContent = stringBuilder.ToString().TrimEnd('\n');
             yield return null;
