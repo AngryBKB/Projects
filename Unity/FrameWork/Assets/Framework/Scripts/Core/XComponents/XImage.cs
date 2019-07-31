@@ -5,7 +5,7 @@ public class XImage : Image {
 
     public void LoadImage(string path, Callback<XImage> onLoaded) {
         ResourcesManager.LoadAssetAsync<Sprite>(path, obj => {
-            UnLoadAsset();
+            UnloadImag();
             
             sprite = (Sprite) obj;
             onLoaded?.Invoke(this);
@@ -13,12 +13,12 @@ public class XImage : Image {
     }
 
     protected override void OnDestroy() {
-        UnLoadAsset();
+        UnloadImag();
         
         base.OnDestroy();
     }
 
-    public void UnLoadAsset() {
+    public void UnloadImag() {
         if (sprite != null) {
             ResourcesManager.Unload(sprite);
             sprite = null;

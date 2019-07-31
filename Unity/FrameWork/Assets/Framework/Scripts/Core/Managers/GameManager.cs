@@ -13,7 +13,6 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private TimerManager timerManager;
     
     private void Awake() {
-
         AssetBundle.UnloadAllAssetBundles(true);
         if (System.IO.Directory.Exists(Application.persistentDataPath + "/AssetBundles"))
             System.IO.Directory.Delete(Application.persistentDataPath + "/AssetBundles", true);
@@ -23,10 +22,6 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     }
 
     private void InitManagers() {
-#if UNITY_EDITOR
-        StopAllCoroutines();
-#endif
-
         poolManager = PoolManager.Instance;
         timerManager = TimerManager.Instance;
         eventManager = EventManager.Instance;
