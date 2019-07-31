@@ -40,7 +40,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
                             configManager.Init(() => {
                                     uiManager.Init();
                                     audioManager.Init(null, gameObject);
-                                    sceneManager.Init(null, new TestScene());
+                                    sceneManager.Init(null, new LoadingScene());
                                 }, "ConfigBytes/Config"
                             ), "Languages/Language")
                     )
