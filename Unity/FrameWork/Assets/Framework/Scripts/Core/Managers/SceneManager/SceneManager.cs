@@ -15,6 +15,7 @@ public sealed class SceneManager : Manager<SceneManager> {
         if (args != null && args.Length > 0 && args[0] is IScene scene) {
             LoadScene(scene);
         }
+        
         callback?.Invoke();
     }
 

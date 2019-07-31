@@ -52,7 +52,7 @@ public sealed class ObjectPool : IPool {
         }
 
         if (!reusable.isActive) {
-            Debug.LogWarning("[Object Pool:Release] " + reusable.name + " already released!");
+            Log.Warning("[Object Pool:Release] " + reusable.name + " already released!");
             return;
         }
         

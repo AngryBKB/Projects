@@ -26,50 +26,6 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 
     public IEnumerator DoLoadAsync() {
         while (true) {
-//            foreach (var loadInfo in waitingLoadAssets.Values) {
-//                loadInfo.request = assetLoader.LoadAssetAsync<Object>(loadInfo.path);
-//                loadingAssets.Add(loadInfo.path, loadInfo);
-//            }
-//            
-//            waitingLoadAssets.Clear();
-
-//            List<string> loadedAssets = new List<string>();
-//            foreach (var loadInfo in loadingAssets.Values) {
-//                if (loadInfo.request.isDone) {
-//                    if (loadInfo.request.asset != null) {
-//                        Asset asset = PoolManager.Instance.GetClass<Asset>(loadInfo.path, loadInfo.request.asset);
-//                        assetIDMaps.Add(asset.id, asset);
-//                        sharedAssets.Add(loadInfo.path, asset);
-//                        for (int i = 0; i < loadInfo.types.Count; i++) {
-//                            Object obj = null;
-//                            if (asset.asset.GetType() == loadInfo.types[i] || asset.asset.GetType().IsSubclassOf(loadInfo.types[i])) {
-//                                asset.Retain();
-//                                obj = asset.asset;
-//                            }
-//
-//                            loadInfo.onLoadeds[i](obj);
-//                        }
-//
-//                        if (asset.Ref == 0) {
-//                            UnloadAsset(asset.path);
-//                        }
-//                    }
-//                    else {
-//                        foreach (var onLoaded in loadInfo.onLoadeds) {
-//                            onLoaded(null);
-//                        }
-//                    }
-//
-//                    loadedAssets.Add(loadInfo.path);
-//                }
-//            }
-//
-//            foreach (var loadedAsset in loadedAssets) {
-//                AssetAsyncLoadInfo loadInfo = loadingAssets[loadedAsset];
-//                loadingAssets.Remove(loadedAsset);
-//                PoolManager.Instance.ReleaseClass(loadInfo);
-//            }
-
             time += Time.deltaTime;
             if (time > 10) {
                 foreach (var asset in waitingDeleteAssets.Values) {
@@ -94,7 +50,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             }
 
             stringBuilder.Append("-------------------------------------------------\n");
-            stringBuilder.Append("[Resources Manager:WaitingDeleteAssets] total: " + waitingDeleteAssets.Count + "   time: " + (10 - time).ToString("0") + "\n");
+            stringBuilder.Append("[Resources Manager:WaitingDeleteAssets] total: " + waitingDeleteAssets.Count + "\n");
             foreach (var asset in waitingDeleteAssets.Values) {
                 stringBuilder.Append("asset: " + asset.path + "\n");
             }
@@ -127,7 +83,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                 asset.Retain();
             }
             else {
-                Debug.LogWarning($"the asset for {path} is already loaded, but the type not match with the new type, please unload the asset first and reload it with new type!");
+                Log.Warning($"the asset for {path} is already loaded, but the type not match with the new type, please unload the asset first and reload it with new type!");
             }
 
             return obj;
@@ -162,7 +118,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                 asset.Retain();
             }
             else {
-                Debug.LogWarning($"the asset for {path} is already loaded, but the type not match with the new type, please unload the asset first and reload it with new type!");
+                Log.Warning($"the asset for {path} is already loaded, but the type not match with the new type, please unload the asset first and reload it with new type!");
             }
 
             onLoaded(obj);
@@ -175,7 +131,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                 loadInfo.onLoadeds.Add(onLoaded);
             }
             else {
-                Debug.LogWarning($"the asset for {path} is loading, but the type not match with the new type, please make sure the new type correct with before!");
+               Log.Warning($"the asset for {path} is loading, but the type not match with the new type, please make sure the new type correct with before!");
                 onLoaded(null);
             }
             return;
@@ -252,6 +208,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         loadingAssets.Clear();
         sharedAssets.Clear();
         assetIDMaps.Clear();
+        waitingDeleteAssets.Clear();
         assetLoader = null;
 
         base.Dispose();
@@ -295,8 +252,8 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         Instance.UnloadAsset(obj);
     }
 
-    public void UnloadUnusedAssets() {
-        assetLoader.UnloadUnusedAssets();
+    public static void UnloadUnusedAssets() {
+        Instance.assetLoader.UnloadUnusedAssets();
     }
     
     private class AssetAsyncLoadInfo : ReusableClass {

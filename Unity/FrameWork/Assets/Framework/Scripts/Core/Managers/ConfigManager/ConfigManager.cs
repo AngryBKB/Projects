@@ -9,13 +9,40 @@ public sealed class ConfigManager : Manager<ConfigManager> {
     private readonly Dictionary<Type, ConfigWrap> configWraps = new Dictionary<Type, ConfigWrap>();
 
     private ConfigManager() {
-        
+#if UNITY_EDITOR
+        GameManager.Instance.AddCoroutine(Update());
+#endif
     }
+    
+#if UNITY_EDITOR
+    private System.Collections.IEnumerator Update() {
+        while (true) {
+            System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+            
+            stringBuilder.Append("[Config Manager:NamePosMaps] total: " + namePosMaps.Count + "\n");
+            foreach (var namePos in namePosMaps) {
+                stringBuilder.Append("name: " + namePos.Key + "   pos: " + namePos.Value + "\n");
+            }
 
+            stringBuilder.Append("-------------------------------------------------\n");
+            stringBuilder.Append("[Config Manager:ConfigWrap] total: " + configWraps.Count + "\n");
+            foreach (var wrap in configWraps) {
+                stringBuilder.Append("type: " + wrap.Key + "   count: " + wrap.Value._count + "\n");
+            }
+
+            GameManager.Instance.configManagerContent = stringBuilder.ToString().TrimEnd('\n');
+            yield return null;
+        }
+    }
+#endif
+    
     public override void Init(Callback callback, params object[] args) {
         ResourcesManager.LoadAssetAsync<TextAsset>(args[0] as string, obj => {
-            ParseConfig(((TextAsset) obj).bytes);
-            ResourcesManager.Unload(obj);
+            if (obj is TextAsset asset) {
+                ParseConfig(asset.bytes);
+                ResourcesManager.Unload(obj);
+            }
+
             callback?.Invoke();
         });
     }
@@ -32,7 +59,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
                 namePosMaps.Add(name, currPos);
             }
             else {
-                Debug.LogWarning($"[Config Manager:ParseConfig] already exist same config! name: {name}");
+                Log.Warning($"[Config Manager:ParseConfig] already exist same config! name: {name}");
             }
 
             buffer.Position = nextPos;
@@ -45,7 +72,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
             string name = type.FullName;
             if (string.IsNullOrEmpty(name)
                 || !namePosMaps.TryGetValue(name, out var pos)) {
-                Debug.LogWarning($"[Config Manager:GeConfigByID] not exist config for {name}, id: {id}");
+                Log.Warning($"[Config Manager:GeConfigByID] not exist config for {name}, id: {id}");
                 return null;
             }
 
@@ -63,7 +90,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
             string name = type.FullName;
             if (string.IsNullOrEmpty(name)
                 || !namePosMaps.TryGetValue(name, out var pos)) {
-                Debug.LogWarning($"[Config Manager:GetConfigs] not exist config for {name}");
+                Log.Warning($"[Config Manager:GetConfigs] not exist config for {name}");
                 return null;
             }
 
@@ -81,8 +108,6 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         string name = type.FullName;
         if (!string.IsNullOrEmpty(name) && configWraps.TryGetValue(type, out var configWrap)) {
             configWraps.Remove(type);
-            namePosMaps.Remove(name);
-
             PoolManager.Instance.ReleaseClass(configWrap);
         }
     }
@@ -102,6 +127,12 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         private BinaryBuffer buffer;
         private readonly Dictionary<int, int> idPosMaps = new Dictionary<int, int>();
         private readonly Dictionary<int, Config> configs = new Dictionary<int, Config>();
+        
+#if UNITY_EDITOR
+        public int _count {
+            get { return configs.Count; }
+        }
+#endif
 
         private ConfigWrap() {
 
@@ -130,7 +161,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
                     idPosMaps.Add(id, pos);
                 }
                 else {
-                    Debug.LogWarning($"[Config Wrap:ParseIDPos] already exist same id in {type}! id: {id}");
+                    Log.Warning($"[Config Wrap:ParseIDPos] already exist same id in {type}! id: {id}");
                 }
             }
         }
@@ -138,7 +169,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         public Config GetConfigByID(int id) {
             if (!configs.TryGetValue(id, out var config)) {
                 if (!idPosMaps.TryGetValue(id, out var pos)) {
-                    Debug.LogWarning($"[Config Wrap:GetConfigByID] not exist config for {id} in {type}");
+                    Log.Warning($"[Config Wrap:GetConfigByID] not exist config for {id} in {type}");
                     return null;
                 }                    
                 
@@ -148,7 +179,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
                     configs.Add(id, config);
                 }
                 else {
-                    Debug.LogWarning($"[Config Wrap:GetConfigByID]: create config({type}) failed!");
+                    Log.Warning($"[Config Wrap:GetConfigByID]: create config({type}) failed!");
                 }
             }
 
@@ -163,7 +194,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
                         configs.Add(idPos.Key, config);
                     }
                     else {
-                        Debug.LogWarning($"[Config Wrap:GetConfigs]: create config({type}) failed!");
+                        Log.Warning($"[Config Wrap:GetConfigs]: create config({type}) failed!");
                     }
                 }
             }

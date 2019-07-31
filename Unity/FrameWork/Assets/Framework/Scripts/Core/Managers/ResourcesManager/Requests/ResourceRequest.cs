@@ -1,3 +1,5 @@
+using UnityEngine;
+
 public class ResourceRequest : AssetRequest {
 
     public override bool isDone {
@@ -7,7 +9,7 @@ public class ResourceRequest : AssetRequest {
     protected override void OnSpawn(params object[] args) {
         base.OnSpawn(args);
         name = (string)args[0];
-        assetOperation = (UnityEngine.ResourceRequest)args[1];
+        assetOperation = (AsyncOperation)args[1];
         assetOperation.completed += _ => {
             asset = ((UnityEngine.ResourceRequest)assetOperation).asset;
             _completed?.Invoke(asset);

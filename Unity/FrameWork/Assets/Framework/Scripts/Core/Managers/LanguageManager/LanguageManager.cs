@@ -10,8 +10,11 @@ public sealed class LanguageManager : Manager<LanguageManager> {
 
     public override void Init(Callback callback, params object[] args) {
         ResourcesManager.LoadAssetAsync<TextAsset>(args[0] as string, obj => {
-            ParseLanguage(((TextAsset)obj).text);
-            ResourcesManager.Unload(obj);
+            if (obj is TextAsset asset) {
+                ParseLanguage(asset.text);
+                ResourcesManager.Unload(obj);
+            }
+
             callback?.Invoke();
         });
     }
@@ -31,11 +34,11 @@ public sealed class LanguageManager : Manager<LanguageManager> {
                     languages.Add(key, value);
                 }
                 else {
-                    Debug.LogWarning("[Language Manager:ParseLanguage] already exist same key in language! key: " + key);
+                    Log.Warning("[Language Manager:ParseLanguage] already exist same key in language! key: " + key);
                 }
             }
             else {
-                Debug.LogWarning("[Language Manager:ParseLanguage] error line in language! line: " + lang);
+                Log.Warning("[Language Manager:ParseLanguage] error line in language! line: " + lang);
             }
         }
     }

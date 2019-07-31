@@ -9,7 +9,7 @@ using UnityEngine;
 public class BuildAssetBundle
 {
     private const string AssetBundlePath = "AssetBundles";
-    private const string RecordAssetBundlePath = "Assets/Framework/AssetBundleRecord.asset";
+    private const string RecordAssetBundlePath = "Assets/Framework/Scripts/Editor/ScriptObject/AssetBundleRecord.asset";
 
     [MenuItem("Tools/AssetBundle/打包")]
     private static void BuildBundle() {
@@ -19,6 +19,7 @@ public class BuildAssetBundle
         string assetBundlePath = AssetBundlePath + "/" + target;
         if (DoBuildAssetBundle(target, assetBundlePath)) {
             CopyFile(target, assetBundlePath);
+            ZipAssetBundles();
             Application.OpenURL(Application.streamingAssetsPath + "/" + AssetBundlePath);   
         }
     }
@@ -36,7 +37,6 @@ public class BuildAssetBundle
             EditorUtility.DisplayProgressBar("set AssetBundle name", file, i * 1.0f / fileCount);
 
             string assetName = path.Split('/').Last();
-            string type = AssetDatabase.LoadAssetAtPath<Object>(file).GetType().ToString();
 
             buffer.Write(path);
             buffer.Write(assetBundleName);
@@ -154,6 +154,11 @@ public class BuildAssetBundle
         AssetDatabase.SaveAssets();
         Resources.UnloadAsset(record);
         return allFiles.ToArray();
+    }
+
+    private static void ZipAssetBundles() {
+        Zip.CompressDirectory(Application.streamingAssetsPath + "/" + AssetBundlePath, Application.streamingAssetsPath + "/AssetBundles.zip");
+        AssetDatabase.Refresh();
     }
 
     [MenuItem("Tools/AssetBundle/标记文件夹")]
