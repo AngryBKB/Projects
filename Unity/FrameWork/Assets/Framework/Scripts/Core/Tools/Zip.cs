@@ -64,7 +64,8 @@ public static class Zip {
             }
             else {
                 string path = Path.Combine(outputPath, entry.Name);
-                Directory.CreateDirectory(path.Substring(0, path.LastIndexOf('\\')));
+                path = path.Replace('\\', '/');
+                Directory.CreateDirectory(path.Substring(0, path.LastIndexOf('/')));
 
                 byte[] buffer = new byte[entry.Size];
                 inputStream.Read(buffer, 0, buffer.Length);

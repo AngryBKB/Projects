@@ -12,7 +12,6 @@ public class Test1Panel : Panel {
         image = transform.Find("Image").GetComponent<XImage>();
         image.LoadImage("Sprites/axe", img => {
             img.SetNativeSize();
-            image.UnloadImage();
         });
     }
 }

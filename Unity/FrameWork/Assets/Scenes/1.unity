@@ -382,6 +382,7 @@ MonoBehaviour:
   assetBundleContent: 
   poolManagerContent: 
   configManagerContent: 
+  timerManagerContent: 
 --- !u!4 &1186499261
 Transform:
   m_ObjectHideFlags: 0
