@@ -24,15 +24,15 @@ public class BuildAssetBundle
         }
     }
 
-    private static void SetAssetBundleName(string[] fiels) {
+    private static void SetAssetBundleName(string[] files) {
         RemoveAllAssetBundleNames();
 
-        int fileCount = fiels.Length;
+        int fileCount = files.Length;
         BinaryBuffer buffer = new BinaryBuffer();
         for (int i = 0; i < fileCount; i++) {
-            var file = fiels[i];
+            var file = files[i];
             string path = new Regex(@"(?<=Resources/).+(?=\.)").Match(file).Value;
-            string assetBundleName = path.ToLower();
+            string assetBundleName = CRC32.Value(path).ToString("X");
             AssetImporter.GetAtPath(file).assetBundleName = assetBundleName;
             EditorUtility.DisplayProgressBar("set AssetBundle name", file, i * 1.0f / fileCount);
 
@@ -43,12 +43,12 @@ public class BuildAssetBundle
             buffer.Write(assetName);
         }
 
-        FileStream stream = new FileStream("Assets/AssetBundleConfig.bytes", FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
+        FileStream stream = new FileStream("Assets/AssetBundlePathMap.bytes", FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
 		stream.Write(buffer.Buffer, 0, buffer.Count);
 		stream.Close();
         
         AssetDatabase.Refresh();
-        AssetImporter.GetAtPath("Assets/AssetBundleConfig.bytes").assetBundleName = "assetbundleconfig";
+        AssetImporter.GetAtPath("Assets/AssetBundlePathMap.bytes").assetBundleName = CRC32.Value("AssetBundlePathMap").ToString("X");
         
         EditorUtility.ClearProgressBar();
     }
@@ -74,7 +74,6 @@ public class BuildAssetBundle
         CopyDir(assetBundlePath, copyToDir);
         
         File.Move(copyToDir + "/" + target, copyToDir + "/AssetBundles");
-        File.Copy(assetBundlePath + "/" + target + ".manifest", copyToDir + "/AssetBundles.manifest", true);
     }
 
     private static void CopyDir(string from, string to) {

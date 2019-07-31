@@ -72,7 +72,7 @@ public static class Zip {
                 byte[] buffer = new byte[entry.Size];
                 inputStream.Read(buffer, 0, buffer.Length);
                 File.WriteAllBytes(path, buffer);
-
+                
                 unzipSize += entry.CompressedSize;
                 onLoading?.Invoke(unzipSize, totalSize);
             }

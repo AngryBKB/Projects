@@ -1,9 +1,7 @@
-using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 public class AssetBundleLoader : AssetLoader {
     private string assetBundlePath;
@@ -22,8 +20,8 @@ public class AssetBundleLoader : AssetLoader {
         AssetBundle assetBundle = AssetBundle.LoadFromFile(manifestPath);
         manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
 
-        assetBundle = AssetBundle.LoadFromFile(assetBundlePath + "assetbundleconfig");
-        byte[] configBytes = assetBundle.LoadAsset<TextAsset>("AssetBundleConfig").bytes;
+        assetBundle = AssetBundle.LoadFromFile(assetBundlePath + CRC32.Value("AssetBundlePathMap").ToString("X"));
+        byte[] configBytes = assetBundle.LoadAsset<TextAsset>("AssetBundlePathMap").bytes;
         BinaryBuffer buffer = new BinaryBuffer(configBytes);
         while (buffer.CanRead()) {
             AssetBundlePathMap temp = new AssetBundlePathMap {
