@@ -6,7 +6,8 @@ using UnityEngine.Networking;
 public enum UIType {
     Test1,
     Test2,
-    QuitApp
+    QuitApp,
+    Loading
 }
 
 public class TestScene : Scene {
