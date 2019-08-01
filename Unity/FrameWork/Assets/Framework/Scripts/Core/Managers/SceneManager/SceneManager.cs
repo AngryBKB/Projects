@@ -2,10 +2,7 @@ using System;
 using JetBrains.Annotations;
 
 public sealed class SceneManager : Manager<SceneManager> {
-    private IScene currentScene;
-    public IScene CurrentScene {
-        get => currentScene;
-    }
+    public IScene currentScene { get; private set; }
 
     private SceneManager() {
           
@@ -26,6 +23,7 @@ public sealed class SceneManager : Manager<SceneManager> {
             throw new ArgumentNullException();
         }
         
+        // TODO
         LoadScene(scene);
     }
 

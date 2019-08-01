@@ -17,9 +17,9 @@ public interface IPanel {
 	
 	bool Escape();
 
-	void SendMessage(Enum type, Dictionary<string, object> arg);
+	void SendMessage(Enum type, object arg, Enum from);
 
-	void AcceptMessage(Dictionary<string, object> arg);
+	void AcceptMessage(Enum from, object arg);
 }
 
 public abstract class Panel : MonoBehaviour, IPanel {
@@ -71,11 +71,11 @@ public abstract class Panel : MonoBehaviour, IPanel {
 		return OnEscape();
 	}
 
-	public void SendMessage(Enum type, Dictionary<string, object> arg) {
-		UIManager.Instance.SendMessage(type, arg);
+	public void SendMessage(Enum to, object arg, Enum from = null) {
+		UIManager.Instance.SendMessage(to, arg, from);
 	}
 
-	public virtual void AcceptMessage(Dictionary<string, object> arg) {
+	public virtual void AcceptMessage(Enum from,  object arg) {
 		
 	}
 

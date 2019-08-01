@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Test2Panel : Panel {
@@ -8,7 +9,7 @@ public class Test2Panel : Panel {
         button.onClick.AddListener(() => {Log.Debug("on click");});
     }
 
-    public override void AcceptMessage(Dictionary<string, object> arg) {
-        Log.Debug(arg["test"]);
+    public override void AcceptMessage(Enum from, object arg) {
+        Log.Debug(arg);
     }
 }

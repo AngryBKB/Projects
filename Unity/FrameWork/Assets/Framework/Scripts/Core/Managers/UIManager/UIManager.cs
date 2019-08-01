@@ -156,22 +156,24 @@ public class UIManager : Manager<UIManager> {
 
 		string type = types.Last();
 		if (panelDatas.TryGetValue(type, out var panelData) && panelData.panel != null &&
-		    panelData.config.WindowType == WindowType.Popup && panelData.panel.Escape()) {
-			CloseUI(panelData);
+		    panelData.config.WindowType == WindowType.Popup) {
+			if (panelData.panel.Escape()) {
+				CloseUI(panelData);
+			}
 		}
 		else {
 			EventManager.DispatchEvent(EventType.OnEscape);
 		}
 	}
 
-	public void SendMessage(Enum type, Dictionary<string, object> arg) {
-		if (isExistPanel(type)) {
-			if (panelDatas.TryGetValue(type.ToString(), out var panelData)) {
-				panelData.panel?.AcceptMessage(arg);
+	public void SendMessage(Enum to, object arg, Enum from = null) {
+		if (isExistPanel(to)) {
+			if (panelDatas.TryGetValue(to.ToString(), out var panelData)) {
+				panelData.panel?.AcceptMessage(from, arg);
 			}
 		}
 		else {
-			Log.Warning($"[UI Manager:SendMessage] the accept panel({type}) not opened!");
+			Log.Warning($"[UI Manager:SendMessage] the accept panel({to}) not opened!");
 		}
 	}
 

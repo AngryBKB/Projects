@@ -14,7 +14,9 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     private float time;
         
     private ResourcesManager() {
-        
+#if UNITY_EDITOR
+        GameManager.Instance.AddCoroutine(UpdateContent());
+#endif
     }
 
     public override void Init(params object[] args) {
@@ -29,10 +31,10 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 #else
         assetLoader = new AssetBundleLoader();
 #endif
-        GameManager.Instance.AddCoroutine(DoLoadAsync());
+        GameManager.Instance.AddCoroutine(Update());
     }
 
-    public IEnumerator DoLoadAsync() {
+    public IEnumerator Update() {
         while (true) {
             time += Time.deltaTime;
             if (time > 10) {
@@ -44,7 +46,13 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                 time = 0;
             }
             
+            yield return null;
+        }
+    }
+
 #if UNITY_EDITOR
+    private System.Collections.IEnumerator UpdateContent() {
+        while (true) {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
             stringBuilder.Append("[Resources Manager:SharedAssets] total: " + sharedAssets.Count + "\n");
             foreach (var asset in sharedAssets.Values) {
@@ -64,11 +72,10 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             }
             
             GameManager.Instance.resourceManagerContent = stringBuilder.ToString().TrimEnd('\n');
-#endif
-
             yield return null;
         }
     }
+#endif
 
     private T Load<T>(string path) where T : Object{
         if (string.IsNullOrEmpty(path)) {
@@ -139,24 +146,21 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                 loadInfo.onLoadeds.Add(onLoaded);
             }
             else {
-               Log.Warning($"the asset for {path} is loading, but the type not match with the new type, please make sure the new type correct with before!");
+                Log.Warning($"the asset for {path} is loading, but the type not match with the new type, please make sure the new type correct with before!");
                 onLoaded(null);
             }
             return;
         }
 
+        var request = assetLoader.LoadAssetAsync<T>(path);
+        if (request == null) {
+            onLoaded(null);
+            return;
+        }
+        
         loadInfo = PoolManager.Instance.GetClass<AssetAsyncLoadInfo>(path, type);
         loadInfo.onLoadeds.Add(onLoaded);
         loadingAssets.Add(path, loadInfo);
-        
-        var request = assetLoader.LoadAssetAsync<T>(path);
-
-        if (request == null) {
-            onLoaded(null);
-            loadingAssets.Remove(path);
-            PoolManager.Instance.ReleaseClass(loadInfo);
-            return;
-        }
 
         request.completed += o => {
             if (o != null) {
@@ -197,7 +201,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     }
 
     public static Object LoadAsset(string path) {
-        return LoadAsset<Object>(path);
+        return Instance.Load<Object>(path);
     }
 
     public static T LoadAsset<T>(string path) where T : Object {
@@ -209,8 +213,9 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     }
 
     public override void Dispose() {
-#if !UNITY_EDITOR
-        GameManager.Instance.RemoveCoroutine(DoLoadAsync());
+        GameManager.Instance.RemoveCoroutine(Update());
+#if UNITY_EDITOR
+        GameManager.Instance.RemoveCoroutine(UpdateContent());
 #endif
         assetLoader.Dispose();
         loadingAssets.Clear();

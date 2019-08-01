@@ -22,6 +22,10 @@ public class TestScene : Scene {
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
 
         AudioManager.Instance.PlayBGM("Audios/City_Spring_BG");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
+        AudioManager.Instance.PlayEffect("Audios/Remote");
+
 //        AudioManager.Instance.EffectVolume = 0.2f;
 
         UIManager.Instance.OpenUI(UIType.Test1);

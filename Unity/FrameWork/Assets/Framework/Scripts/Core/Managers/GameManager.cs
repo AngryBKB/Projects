@@ -41,7 +41,6 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         Log.Debug("Start game!");
         DestroyImmediate(GameObject.Find("UIRoot/Canvas/Top/Launcher(Clone)"));
         Resources.UnloadUnusedAssets();
-        StopAllCoroutines();
         InitManagers();
     }
 
@@ -80,7 +79,6 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     public void Quit() {
         DisposeManagers();
 #if UNITY_EDITOR
-        StopAllCoroutines();
         UnityEditor.EditorApplication.isPlaying = false;
 #else
         Application.Quit();
@@ -89,8 +87,6 @@ public sealed class GameManager : MonoSingleton<GameManager> {
 
     public void Restart() {
         DisposeManagers();
-        StopAllCoroutines();
-        
         Log.Debug("Restart game!");
         InitManagers();
     }
@@ -105,6 +101,10 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         resourcesManager.Dispose();
         timerManager.Dispose();
         poolManager.Dispose();
+        
+        #if UNITY_EDITOR
+        StopAllCoroutines();
+        #endif
     }
 
     public Coroutine AddCoroutine(IEnumerator routine) {

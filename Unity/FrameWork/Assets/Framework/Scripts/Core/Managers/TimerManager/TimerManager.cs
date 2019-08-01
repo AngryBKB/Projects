@@ -8,6 +8,10 @@ public class TimerManager : Manager<TimerManager> {
     
     public override void Init(params object[] args) {
         GameManager.Instance.AddCoroutine(Update());
+        
+#if UNITY_EDITOR
+        GameManager.Instance.AddCoroutine(UpdateContent());
+#endif
     }
 
     private TimerManager() {
@@ -25,7 +29,13 @@ public class TimerManager : Manager<TimerManager> {
                 }
             }
             
+            yield return null;
+        }
+    }
+    
 #if UNITY_EDITOR
+    private IEnumerator UpdateContent() {
+        while (true) {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
             stringBuilder.Append("[Timer Manager:TimerInfos] total: " + timerInfos.Count + "\n");
             foreach (var info in timerInfos) {
@@ -33,11 +43,10 @@ public class TimerManager : Manager<TimerManager> {
             }
 
             GameManager.Instance.timerManagerContent = stringBuilder.ToString().TrimEnd('\n');
-#endif
-            
             yield return null;
         }
     }
+#endif
 
     public void AddTimer(Callback action, float delay) {
         if (action == null) {
@@ -74,6 +83,9 @@ public class TimerManager : Manager<TimerManager> {
 
     public override void Dispose() {
         GameManager.Instance.RemoveCoroutine(Update());
+#if UNITY_EDITOR
+        GameManager.Instance.RemoveCoroutine(UpdateContent());
+#endif
         PoolManager.Instance.ReleaseAllClass<TimerInfo>();
         timerInfos.Clear();
     }

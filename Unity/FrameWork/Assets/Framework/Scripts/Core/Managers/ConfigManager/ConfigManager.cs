@@ -10,12 +10,12 @@ public sealed class ConfigManager : Manager<ConfigManager> {
 
     private ConfigManager() {
 #if UNITY_EDITOR
-        GameManager.Instance.AddCoroutine(Update());
+        GameManager.Instance.AddCoroutine(UpdateContent());
 #endif
     }
     
 #if UNITY_EDITOR
-    private System.Collections.IEnumerator Update() {
+    private System.Collections.IEnumerator UpdateContent() {
         while (true) {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
             
@@ -108,8 +108,10 @@ public sealed class ConfigManager : Manager<ConfigManager> {
     }
 
     public override void Dispose() {
+#if UNITY_EDITOR
+        GameManager.Instance.RemoveCoroutine(UpdateContent());
+#endif
         PoolManager.Instance.ReleaseAllClass<ConfigWrap>();
-
         buffer = null;
         namePosMaps.Clear();
         configWraps.Clear();

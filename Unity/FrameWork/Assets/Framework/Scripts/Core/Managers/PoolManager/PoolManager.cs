@@ -10,11 +10,13 @@ public sealed class PoolManager : Manager<PoolManager> {
     private readonly Dictionary<string, ClassPool> classPools = new Dictionary<string, ClassPool>();
 
     private PoolManager() {
-        
+#if UNITY_EDITOR
+        GameManager.Instance.AddCoroutine(UpdateContent());
+#endif
     }
 
 #if UNITY_EDITOR
-    private System.Collections.IEnumerator Update() {
+    private System.Collections.IEnumerator UpdateContent() {
         while (true) {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
             stringBuilder.Append("[Pool Manger:ObjectPool] total: " + objectPools.Count + "\n");
@@ -47,9 +49,6 @@ public sealed class PoolManager : Manager<PoolManager> {
         }
         
         gameObject = poolsT.gameObject;
-#if UNITY_EDITOR
-        GameManager.Instance.AddCoroutine(Update());
-#endif
     }
     
 
@@ -240,6 +239,9 @@ public sealed class PoolManager : Manager<PoolManager> {
     
 
     public override void Dispose() {
+#if UNITY_EDITOR
+        GameManager.Instance.RemoveCoroutine(UpdateContent());
+#endif
         cachePool.Clear();
         ClearObjectPool();
         ClearClassPool();

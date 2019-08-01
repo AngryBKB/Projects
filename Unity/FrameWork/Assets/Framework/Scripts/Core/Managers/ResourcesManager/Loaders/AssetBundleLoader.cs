@@ -29,12 +29,12 @@ public class AssetBundleLoader : AssetLoader {
         assetBundle.Unload(true);
         
 #if UNITY_EDITOR
-        GameManager.Instance.AddCoroutine(Update());
+        GameManager.Instance.AddCoroutine(UpdateContent());
 #endif
     }
 
 #if UNITY_EDITOR
-    private System.Collections.IEnumerator Update() {
+    private System.Collections.IEnumerator UpdateContent() {
         while (true) {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
             if (manifest != null) {
@@ -168,6 +168,9 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     public override void Dispose() {
+#if UNITY_EDITOR
+        GameManager.Instance.RemoveCoroutine(UpdateContent());
+#endif
         PoolManager.Instance.ReleaseAllClass<AssetBundleRequest>();
         PoolManager.Instance.ReleaseAllClass<AssetBundleInfo>();
         AssetBundle.UnloadAllAssetBundles(true);
