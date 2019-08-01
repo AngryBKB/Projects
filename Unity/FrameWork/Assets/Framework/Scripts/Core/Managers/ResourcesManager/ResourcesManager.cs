@@ -19,7 +19,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 #endif
     }
 
-    public override void Init(params object[] args) {
+    public override void Init() {
         time = 0;
 #if UNITY_EDITOR
         if (GameManager.Instance.useAssetBundle) {

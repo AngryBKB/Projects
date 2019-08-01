@@ -81,8 +81,8 @@ public sealed class AudioManager : Manager<AudioManager> {
         
     }
 
-    public override void Init(params object[] args) {
-        gameObject = (GameObject) args[0];
+    public override void Init() {
+        gameObject = GameManager.Instance.gameObject;
         
         bgmAudioSource = gameObject.GetComponent<AudioSource>();
         if (bgmAudioSource == null) {

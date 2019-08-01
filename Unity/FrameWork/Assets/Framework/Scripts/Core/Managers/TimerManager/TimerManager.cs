@@ -6,7 +6,7 @@ using UnityEngine;
 public class TimerManager : Manager<TimerManager> {
     private readonly List<TimerInfo> timerInfos = new List<TimerInfo>();
     
-    public override void Init(params object[] args) {
+    public override void Init() {
         GameManager.Instance.AddCoroutine(Update());
         
 #if UNITY_EDITOR

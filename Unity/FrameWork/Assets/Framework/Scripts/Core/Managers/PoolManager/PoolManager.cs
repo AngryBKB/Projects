@@ -40,8 +40,8 @@ public sealed class PoolManager : Manager<PoolManager> {
     }
 #endif
 
-    public override void Init(params object[] args) {
-        GameObject temp = (GameObject) args[0];
+    public override void Init() {
+        GameObject temp = GameManager.Instance.gameObject;
         Transform poolsT = temp.transform.Find("Pools");
         if (poolsT == null) {
             poolsT = new GameObject("Pools").transform;

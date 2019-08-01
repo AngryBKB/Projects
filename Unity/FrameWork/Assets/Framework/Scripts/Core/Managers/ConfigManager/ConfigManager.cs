@@ -36,8 +36,8 @@ public sealed class ConfigManager : Manager<ConfigManager> {
     }
 #endif
     
-    public override void Init(params object[] args) {
-        var asset = ResourcesManager.LoadAsset<TextAsset>((string) args[0]);
+    public override void Init() {
+        var asset = ResourcesManager.LoadAsset<TextAsset>("ConfigBytes/Config");
         ParseConfig(asset.bytes);
         ResourcesManager.Unload(asset);
     }

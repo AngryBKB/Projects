@@ -55,13 +55,13 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         audioManager = AudioManager.Instance;
         sceneManager = SceneManager.Instance;
 
-        poolManager.Init(gameObject);
+        poolManager.Init();
         timerManager.Init();
         eventManager.Init();
         resourcesManager.Init();
-        configManager.Init("ConfigBytes/Config");
-        languageManager.Init("Languages/Language");
-        audioManager.Init(gameObject);
+        configManager.Init();
+        languageManager.Init();
+        audioManager.Init();
         uiManager.Init();
         sceneManager.Init();
         
@@ -102,9 +102,9 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         timerManager.Dispose();
         poolManager.Dispose();
         
-        #if UNITY_EDITOR
+#if UNITY_EDITOR
         StopAllCoroutines();
-        #endif
+#endif
     }
 
     public Coroutine AddCoroutine(IEnumerator routine) {

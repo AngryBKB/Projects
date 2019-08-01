@@ -1,5 +1,5 @@
 public interface IManager {
-    void Init(params object[] args);
+    void Init();
     
     //void Init(Callback callback, params object[] args);
     
@@ -7,7 +7,7 @@ public interface IManager {
 }
 
 public abstract class Manager<T> : Singleton<T>, IManager where T : Manager<T> {
-    public virtual void Init(params object[] args) {
+    public virtual void Init() {
         
     }
 

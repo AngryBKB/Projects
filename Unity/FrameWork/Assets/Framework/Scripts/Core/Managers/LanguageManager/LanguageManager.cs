@@ -8,8 +8,8 @@ public sealed class LanguageManager : Manager<LanguageManager> {
         
     }
 
-    public override void Init(params object[] args) {
-        var asset = ResourcesManager.LoadAsset<TextAsset>((string) args[0]);
+    public override void Init() {
+        var asset = ResourcesManager.LoadAsset<TextAsset>("Languages/Language");
         ParseLanguage(asset.text);
         ResourcesManager.Unload(asset);
     }
