@@ -8,11 +8,9 @@ using UnityEngine;
 
 public class BuildAssetBundle
 {
-    private const string AssetBundlePath = "AssetBundles";
-    private const string RecordAssetBundlePath = "Assets/Framework/Scripts/Editor/ScriptObject/AssetBundleRecord.asset";
-
     [MenuItem("Tools/AssetBundle/打包")]
     private static void BuildBundle() {
+        string AssetBundlePath = PathHelper.Editor_BuildAssetBundlePath;
         SetAssetBundleName(GetAllRecordFiles());
 
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
@@ -20,7 +18,7 @@ public class BuildAssetBundle
         if (DoBuildAssetBundle(target, assetBundlePath)) {
             CopyFile(target, assetBundlePath);
             ZipAssetBundles();
-            Application.OpenURL(Application.streamingAssetsPath + "/" + AssetBundlePath);   
+            Application.OpenURL(Application.streamingAssetsPath + "/" + AssetBundlePath);
         }
     }
 
@@ -29,26 +27,26 @@ public class BuildAssetBundle
 
         int fileCount = files.Length;
         BinaryBuffer buffer = new BinaryBuffer();
+        Regex regex = new Regex(@"(?<=Resources/).+(?=\.)");
         for (int i = 0; i < fileCount; i++) {
             var file = files[i];
-            string path = new Regex(@"(?<=Resources/).+(?=\.)").Match(file).Value;
-            string assetBundleName = CRC32.Value(path).ToString("X");
+            string path = regex.Match(file).Value;
+            string assetBundleName = PathHelper.Editor_GetAssetBundleName(path);
             AssetImporter.GetAtPath(file).assetBundleName = assetBundleName;
             EditorUtility.DisplayProgressBar("set AssetBundle name", file, i * 1.0f / fileCount);
-
-            string assetName = path.Split('/').Last();
-
+            
             buffer.Write(path);
             buffer.Write(assetBundleName);
-            buffer.Write(assetName);
+            buffer.Write(Path.GetFileName(path));
         }
 
-        FileStream stream = new FileStream("Assets/AssetBundlePathMap.bytes", FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
+        FileStream stream = new FileStream(PathHelper.Editor_AssetBundlePathMapFilePath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
 		stream.Write(buffer.Buffer, 0, buffer.Count);
 		stream.Close();
         
         AssetDatabase.Refresh();
-        AssetImporter.GetAtPath("Assets/AssetBundlePathMap.bytes").assetBundleName = CRC32.Value("AssetBundlePathMap").ToString("X");
+        AssetImporter.GetAtPath(PathHelper.Editor_AssetBundlePathMapFilePath).assetBundleName =
+            PathHelper.Editor_AssetBundlePathMapAssetBundleName;
         
         EditorUtility.ClearProgressBar();
     }
@@ -66,37 +64,13 @@ public class BuildAssetBundle
     }
 
     private static void CopyFile(BuildTarget target, string assetBundlePath) {
-        string copyToDir = Application.streamingAssetsPath + "/" + AssetBundlePath;
+        string copyToDir = PathHelper.Editor_AssetBundlePathInProject;
         if (Directory.Exists(copyToDir)) {
             Directory.Delete(copyToDir, true);
         }
-
-        CopyDir(assetBundlePath, copyToDir);
         
+        PathHelper.CopyDirectory(assetBundlePath, copyToDir);
         File.Move(copyToDir + "/" + target, copyToDir + "/AssetBundles");
-    }
-
-    private static void CopyDir(string from, string to) {
-        if (!Directory.Exists(from)) {
-            return;
-        }
-
-        if (!Directory.Exists(to)) {
-            Directory.CreateDirectory(to);
-        }
-        
-        DirectoryInfo directoryInfo = new DirectoryInfo(from);
-        FileInfo[] fileInfos = directoryInfo.GetFiles();
-        foreach (var fileInfo in fileInfos) {
-            if (fileInfo.Extension != ".manifest") {
-                fileInfo.CopyTo(Path.Combine(to, fileInfo.Name));
-            }
-        }
-
-        DirectoryInfo[] directoryInfos = directoryInfo.GetDirectories();
-        foreach (var info in directoryInfos) {
-            CopyDir(info.FullName, Path.Combine(to, info.Name));
-        }
     }
 
     private static void RemoveAllAssetBundleNames() {
@@ -129,7 +103,7 @@ public class BuildAssetBundle
     }
 
     private static string[] GetAllRecordFiles() {
-        AssetBundleRecord record = AssetDatabase.LoadAssetAtPath<AssetBundleRecord>(RecordAssetBundlePath);
+        AssetBundleRecord record = AssetDatabase.LoadAssetAtPath<AssetBundleRecord>(PathHelper.Editor_RecordAssetBundlePath);
         HashSet<string> allFiles = new HashSet<string>();
         
         record.files.RemoveAll(str => !(str.Contains("Resources") && File.Exists(str)));
@@ -156,7 +130,7 @@ public class BuildAssetBundle
     }
 
     private static void ZipAssetBundles() {
-        Zip.CompressDirectory(Application.streamingAssetsPath + "/" + AssetBundlePath, Application.streamingAssetsPath + "/AssetBundles.zip");
+        Zip.CompressDirectory(PathHelper.Editor_AssetBundlePathInProject, PathHelper.AssetBundleZipPath);
         AssetDatabase.Refresh();
     }
 
@@ -167,7 +141,7 @@ public class BuildAssetBundle
             return;
         }
 
-        AssetBundleRecord record = AssetDatabase.LoadAssetAtPath<AssetBundleRecord>(RecordAssetBundlePath);
+        AssetBundleRecord record = AssetDatabase.LoadAssetAtPath<AssetBundleRecord>(PathHelper.Editor_RecordAssetBundlePath);
         List<string> recordedDir = record.directorys;
         List<string> recordedFil = record.files;
         
@@ -220,7 +194,7 @@ public class BuildAssetBundle
             return;
         }
         
-        AssetBundleRecord record = AssetDatabase.LoadAssetAtPath<AssetBundleRecord>(RecordAssetBundlePath);
+        AssetBundleRecord record = AssetDatabase.LoadAssetAtPath<AssetBundleRecord>(PathHelper.Editor_RecordAssetBundlePath);
         List<string> recordedDir = record.directorys;
         List<string> recordedFil = record.files;
         foreach (var guid in guids) {

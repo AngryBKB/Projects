@@ -13,11 +13,22 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private TimerManager timerManager;
     
     private void Awake() {
-        AssetBundle.UnloadAllAssetBundles(true);
         if (System.IO.Directory.Exists(Application.persistentDataPath + "/AssetBundles"))
             System.IO.Directory.Delete(Application.persistentDataPath + "/AssetBundles", true);
 
         DontDestroyOnLoad(gameObject);
+        InitLauncher();
+    }
+
+    private static void InitLauncher() {
+        GameObject prefab = Resources.Load<GameObject>("Prefabs/Launcher");
+        GameObject parent = GameObject.Find("UIRoot/Canvas/Top");
+        Instantiate(prefab, parent.transform, false);
+    }
+
+    public void StartGame() {
+        Log.Debug("Start game!");
+        StopAllCoroutines();
         InitManagers();
     }
 
@@ -40,7 +51,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
                             configManager.Init(() => {
                                     uiManager.Init();
                                     audioManager.Init(null, gameObject);
-                                    sceneManager.Init(null, new LoadingScene());
+                                    sceneManager.Init(null, new TestScene());
                                 }, "ConfigBytes/Config"
                             ), "Languages/Language")
                     )
@@ -86,12 +97,6 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         poolManager.Dispose();
     }
 
-#if UNITY_EDITOR
-    private void OnDestroy() {
-        StopAllCoroutines();
-    }
-#endif
-    
     public Coroutine AddCoroutine(IEnumerator routine) {
         return StartCoroutine(routine);
     }
@@ -108,31 +113,31 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     [HideInInspector] public string timerManagerContent = string.Empty;
    
     private void OnGUI() {
-        if (Input.GetKey(KeyCode.F1) == false) {
+        if (Input.GetKey(KeyCode.F1) == false && resourceManagerContent != string.Empty) {
             GUILayout.BeginVertical(new GUIStyle("box"));
             GUILayout.Label(resourceManagerContent);
             GUILayout.EndVertical();
         }
         
-        if (Input.GetKey(KeyCode.F2) == false) {
+        if (Input.GetKey(KeyCode.F2) == false && assetBundleContent != string.Empty) {
             GUILayout.BeginVertical(new GUIStyle("box"));
             GUILayout.Label(assetBundleContent);
             GUILayout.EndVertical();
         }
 
-        if (Input.GetKey(KeyCode.F3) == false) {
+        if (Input.GetKey(KeyCode.F3) == false && poolManagerContent != string.Empty) {
             GUILayout.BeginVertical(new GUIStyle("box"));
             GUILayout.Label(poolManagerContent);
             GUILayout.EndVertical();
         }
 
-        if (Input.GetKey(KeyCode.F4) == false) {
+        if (Input.GetKey(KeyCode.F4) == false && configManagerContent != string.Empty) {
             GUILayout.BeginVertical(new GUIStyle("box"));
             GUILayout.Label(configManagerContent);
             GUILayout.EndVertical();
         }
 
-        if (Input.GetKey(KeyCode.F5) == false) {
+        if (Input.GetKey(KeyCode.F5) == false && timerManagerContent != string.Empty) {
             GUILayout.BeginVertical(new GUIStyle("box"));
             GUILayout.Label(timerManagerContent);
             GUILayout.EndVertical();

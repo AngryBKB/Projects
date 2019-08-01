@@ -4,24 +4,19 @@ using System.Linq;
 using UnityEngine;
 
 public class AssetBundleLoader : AssetLoader {
-    private string assetBundlePath;
+    private string assetBundleRootPath;
     private AssetBundleManifest manifest;
     private readonly Dictionary<string, AssetBundlePathMap> assetBundlePathMaps = new Dictionary<string, AssetBundlePathMap>();
     private readonly Dictionary<string, AssetBundleCreateRequestInfo> loadingAssetBundles = new Dictionary<string, AssetBundleCreateRequestInfo>();
     private readonly Dictionary<string, AssetBundleInfo> loadedAssetBundles = new Dictionary<string, AssetBundleInfo>();
 
     public AssetBundleLoader() {
-        assetBundlePath = Application.persistentDataPath + "/AssetBundles/";
-        string manifestPath = assetBundlePath + "AssetBundles";
-        if (!File.Exists(manifestPath)) {
-            return;
-        }
-        
-        AssetBundle assetBundle = AssetBundle.LoadFromFile(manifestPath);
+        assetBundleRootPath = PathHelper.AssetBundleRootPath;
+        AssetBundle assetBundle = AssetBundle.LoadFromFile(PathHelper.AssetBundleManifestPath);
         manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
 
-        assetBundle = AssetBundle.LoadFromFile(assetBundlePath + CRC32.Value("AssetBundlePathMap").ToString("X"));
-        byte[] configBytes = assetBundle.LoadAsset<TextAsset>("AssetBundlePathMap").bytes;
+        assetBundle = AssetBundle.LoadFromFile(PathHelper.AssetBundlePathMapPath);
+        byte[] configBytes = assetBundle.LoadAsset<TextAsset>(PathHelper.AssetBundlePathMapAssetName).bytes;
         BinaryBuffer buffer = new BinaryBuffer(configBytes);
         while (buffer.CanRead()) {
             AssetBundlePathMap temp = new AssetBundlePathMap {
@@ -76,7 +71,7 @@ public class AssetBundleLoader : AssetLoader {
     private void DoLoadAssetBundles(IEnumerable<string> assetBundleNames) {
         foreach (var assetBundleName in assetBundleNames) {
             if (!loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo)) {
-                AssetBundle assetBundle = AssetBundle.LoadFromFile(assetBundlePath + assetBundleName);
+                AssetBundle assetBundle = AssetBundle.LoadFromFile(GetAssetPath(assetBundleName));
                 assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, assetBundle);
                 loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
             }
@@ -104,7 +99,7 @@ public class AssetBundleLoader : AssetLoader {
             if (!loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo)) {
                 AssetBundleCreateRequest createRequest;
                 if (!loadingAssetBundles.ContainsKey(assetBundleName)) {
-                    createRequest = AssetBundle.LoadFromFileAsync(assetBundlePath + assetBundleName);
+                    createRequest = AssetBundle.LoadFromFileAsync(GetAssetPath(assetBundleName));
                     createRequest.completed += _ => OnAssetBundleLoaded(assetBundleName, createRequest.assetBundle);
                     var createRequestInfo = PoolManager.Instance.GetClass<AssetBundleCreateRequestInfo>(1, createRequest);
                     loadingAssetBundles.Add(assetBundleName, createRequestInfo);
@@ -143,6 +138,10 @@ public class AssetBundleLoader : AssetLoader {
         }
     }
 
+    private string GetAssetPath(string assetBundleName) {
+        return assetBundleRootPath + assetBundleName;
+    }
+
     private IEnumerable<string> GetAllRelevantAssetBundleNames(string assetBundleName) {
         List<string> res = new List<string> {assetBundleName};
         res.AddRange(manifest.GetAllDependencies(assetBundleName));
@@ -173,7 +172,7 @@ public class AssetBundleLoader : AssetLoader {
         PoolManager.Instance.ReleaseAllClass<AssetBundleInfo>();
         AssetBundle.UnloadAllAssetBundles(true);
 
-        assetBundlePath = "";
+        assetBundleRootPath = "";
         manifest = null;
         assetBundlePathMaps.Clear();
         loadedAssetBundles.Clear();
