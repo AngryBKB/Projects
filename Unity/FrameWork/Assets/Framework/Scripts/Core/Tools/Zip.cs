@@ -48,10 +48,10 @@ public static class Zip {
     }
 
     public static IEnumerator Decompress(string inputPath, string outputPath, Callback<long, long, bool> onLoading) {
-        UnityWebRequest webRequest = new UnityWebRequest(inputPath) {downloadHandler = new DownloadHandlerBuffer()};
+        var webRequest = UnityWebRequest.Get(inputPath);
         yield return webRequest.SendWebRequest();
 
-        MemoryStream stream = new MemoryStream(((DownloadHandlerBuffer)webRequest.downloadHandler).data);
+        MemoryStream stream = new MemoryStream(webRequest.downloadHandler.data);
         var inputStream = new ZipInputStream(stream);
         long unzipSize = 0;
         long totalSize = stream.Length;
@@ -59,14 +59,11 @@ public static class Zip {
         ZipEntry entry = inputStream.GetNextEntry();
         while (entry != null) {
             if (entry.IsDirectory) {
-                string path = Path.Combine(outputPath, entry.Name);
+                string path = Path.Combine(outputPath, entry.Name).Replace('\\', '/');
                 Directory.CreateDirectory(path);
             }
             else {
-                string path = Path.Combine(outputPath, entry.Name);
-#if UNITY_EDITOR
-                path = path.Replace('\\', '/');
-#endif
+                string path = Path.Combine(outputPath, entry.Name).Replace('\\', '/');
                 Directory.CreateDirectory(path.Substring(0, path.LastIndexOf('/')));
 
                 byte[] buffer = new byte[entry.Size];

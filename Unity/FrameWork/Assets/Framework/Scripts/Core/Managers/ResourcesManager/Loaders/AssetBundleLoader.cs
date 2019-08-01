@@ -71,7 +71,7 @@ public class AssetBundleLoader : AssetLoader {
     private void DoLoadAssetBundles(IEnumerable<string> assetBundleNames) {
         foreach (var assetBundleName in assetBundleNames) {
             if (!loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo)) {
-                AssetBundle assetBundle = AssetBundle.LoadFromFile(GetAssetPath(assetBundleName));
+                AssetBundle assetBundle = AssetBundle.LoadFromFile(GetAssetBundlePath(assetBundleName));
                 assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, assetBundle);
                 loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
             }
@@ -99,7 +99,7 @@ public class AssetBundleLoader : AssetLoader {
             if (!loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo)) {
                 AssetBundleCreateRequest createRequest;
                 if (!loadingAssetBundles.ContainsKey(assetBundleName)) {
-                    createRequest = AssetBundle.LoadFromFileAsync(GetAssetPath(assetBundleName));
+                    createRequest = AssetBundle.LoadFromFileAsync(GetAssetBundlePath(assetBundleName));
                     createRequest.completed += _ => OnAssetBundleLoaded(assetBundleName, createRequest.assetBundle);
                     var createRequestInfo = PoolManager.Instance.GetClass<AssetBundleCreateRequestInfo>(1, createRequest);
                     loadingAssetBundles.Add(assetBundleName, createRequestInfo);
@@ -138,7 +138,7 @@ public class AssetBundleLoader : AssetLoader {
         }
     }
 
-    private string GetAssetPath(string assetBundleName) {
+    private string GetAssetBundlePath(string assetBundleName) {
         return assetBundleRootPath + assetBundleName;
     }
 

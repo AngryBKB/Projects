@@ -13,8 +13,8 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private TimerManager timerManager;
     
     private void Awake() {
-        if (System.IO.Directory.Exists(Application.persistentDataPath + "/AssetBundles"))
-            System.IO.Directory.Delete(Application.persistentDataPath + "/AssetBundles", true);
+//        if (System.IO.Directory.Exists(Application.persistentDataPath + "/AssetBundles"))
+//            System.IO.Directory.Delete(Application.persistentDataPath + "/AssetBundles", true);
 
         DontDestroyOnLoad(gameObject);
         InitLauncher();

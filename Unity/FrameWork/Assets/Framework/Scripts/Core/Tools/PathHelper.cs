@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class PathHelper {
     public static string AssetBundleRootPath => Application.persistentDataPath + "/AssetBundles/";
-    public static string AssetBundleManifestPath => AssetBundleRootPath + "/AssetBundles";
+    public static string AssetBundleManifestPath => AssetBundleRootPath + "AssetBundles";
     public static string AssetBundlePathMapAssetName => "AssetBundlePathMap";
     public static string AssetBundlePathMapPath => AssetBundleRootPath + CRC32.Value("AssetBundlePathMap").ToString("x");
     public static string AssetBundleZipPath => Application.streamingAssetsPath + "/AssetBundles.zip";
@@ -18,7 +18,7 @@ public class PathHelper {
 
     public static string Editor_GetAssetBundleName(string path) {
         return path.ToLower();
-        return CRC32.Value(path).ToString("x");
+        //return CRC32.Value(path).ToString("x");
     }
     
     public static void CopyDirectory(string from, string to) {
@@ -31,7 +31,7 @@ public class PathHelper {
         foreach (var filename in filenames) {
             if (File.Exists(filename)) {
                 string fileName = Path.GetFileName(filename);
-                if (!string.IsNullOrEmpty(fileName) && !filename.Contains(".manifest")) {
+                if (!string.IsNullOrEmpty(fileName) && !filename.EndsWith(".manifest")) {
                     File.Copy(filename, Path.Combine(to, fileName));
                 }
             }

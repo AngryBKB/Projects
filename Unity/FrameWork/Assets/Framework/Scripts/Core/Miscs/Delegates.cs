@@ -1,5 +1,3 @@
-using System;
-
 public delegate void Callback();
 
 public delegate void Callback<in T>(T arg1);

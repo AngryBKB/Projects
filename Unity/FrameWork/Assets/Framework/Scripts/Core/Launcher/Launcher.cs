@@ -1,29 +1,53 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class Launcher : MonoBehaviour {
+    private const string isDecompressedAssetBundle = "isDecompressedAssetBundle";
+    
     private Text text;
-    private void Awake() {
-        if (PlayerPrefs.GetString("isFirstLauncherGame") == "False") {
-            GameManager.Instance.StartGame();
-            return;
+    private void Start() {
+        //PlayerPrefs.DeleteAll();
+        text = transform.Find("Text").GetComponent<Text>();
+        SetProgress(0);
+        
+        StartCoroutine(CheckAssetBundle());
+    }
+    
+    private IEnumerator CheckAssetBundle() {
+        if (PlayerPrefs.GetString(isDecompressedAssetBundle, "False") == "True") {
+            DecompressAssetBundleComplete();
+        }
+        else {
+            Log.Debug("Start Decompress AssetBundle");
+            yield return Zip.Decompress(PathHelper.AssetBundleZipPath, PathHelper.AssetBundleRootPath, OnAssetBundleCompressing);
         }
 
-        Log.Debug("Start loading");
+        yield return null;
+    }
 
-        text = transform.Find("Text").GetComponent<Text>();
-        text.text = "0.0%";
-        StartCoroutine(Zip.Decompress(PathHelper.AssetBundleZipPath,
-            PathHelper.AssetBundleRootPath,
-            (unzipSize, totalSize, loaded) => {
-                float progess = (float) unzipSize / totalSize;
-                text.text = progess.ToString("0.0%");
+    private void OnAssetBundleCompressing(long unzipSize, long totalSize, bool completed) {
+        float progess = (float) unzipSize / totalSize;
+        SetProgress(progess);
                 
-                if (loaded) {
-                    //PlayerPrefs.SetString("isFirstLauncherGame", "False");
-                    GameManager.Instance.StartGame();
-                    Destroy(gameObject);
-                }
-            }));
+        if (completed) {
+            PlayerPrefs.SetString(isDecompressedAssetBundle, "True");
+            DecompressAssetBundleComplete();
+        }
+    }
+
+    private void DecompressAssetBundleComplete() {
+        Log.Debug("Decompress AssetBundle completed!");
+        
+        SetProgress(1);
+        
+        
+        // TODO
+        DestroyImmediate(gameObject);
+        GameManager.Instance.StartGame();
+    }
+
+    private void SetProgress(float progress) {
+        text.text = progress.ToString("0.0%");
     }
 }

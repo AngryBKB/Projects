@@ -64,13 +64,10 @@ public class BuildAssetBundle
     }
 
     private static void CopyFile(BuildTarget target, string assetBundlePath) {
-        string copyToDir = PathHelper.Editor_AssetBundlePathInProject;
-        if (Directory.Exists(copyToDir)) {
-            Directory.Delete(copyToDir, true);
-        }
-        
-        PathHelper.CopyDirectory(assetBundlePath, copyToDir);
-        File.Move(copyToDir + "/" + target, copyToDir + "/AssetBundles");
+        string targetDir = PathHelper.Editor_AssetBundlePathInProject;
+        FileUtil.DeleteFileOrDirectory(targetDir);
+        PathHelper.CopyDirectory(assetBundlePath, targetDir);
+        File.Move(targetDir + "/" + target, targetDir + "/AssetBundles");
     }
 
     private static void RemoveAllAssetBundleNames() {
