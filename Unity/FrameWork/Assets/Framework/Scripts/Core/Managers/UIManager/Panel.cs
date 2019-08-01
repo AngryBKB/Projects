@@ -60,14 +60,7 @@ public abstract class Panel : MonoBehaviour, IPanel {
 
 		args = null;
 		ClearEvents();
-		
-#if UNITY_EDITOR
-		if (this != null && gameObject != null) {
-			Destroy(gameObject);
-		}
-#else
 		Destroy(gameObject);
-#endif
 	}
 
 	protected virtual void OnClose() {

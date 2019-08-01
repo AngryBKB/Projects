@@ -64,7 +64,9 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         languageManager.Init("Languages/Language");
         audioManager.Init(gameObject);
         uiManager.Init();
-        sceneManager.Init(new TestScene());
+        sceneManager.Init();
+        
+        sceneManager.LoadScene(new TestScene());
     }
 
     private void Update() {

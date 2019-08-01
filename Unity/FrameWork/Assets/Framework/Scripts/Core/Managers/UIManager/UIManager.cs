@@ -209,13 +209,13 @@ public class UIManager : Manager<UIManager> {
 	}
 
 	public override void Dispose() {
+		isLoadingPanel = true;
+		CloseAllUI(true);
 		canvas = null;
 		uiCamera = null;
 #if !UNITY_EDITOR
 		uiRoot = null;
 #endif
-		isLoadingPanel = true;
-		CloseAllUI(true);
 		panelDatas.Clear();
 		panelParents.Clear();
 		waitingLoadPanel.Clear();

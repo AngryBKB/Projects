@@ -11,10 +11,6 @@ public sealed class SceneManager : Manager<SceneManager> {
           
     }
 
-    public override void Init(params object[] args) {
-        LoadScene((IScene) args[0]);
-    }
-
     public void LoadScene(IScene scene) {
         if (scene == null) {
             throw new ArgumentNullException();
