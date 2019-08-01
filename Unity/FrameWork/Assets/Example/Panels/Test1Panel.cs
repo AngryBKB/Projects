@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections;
-using UnityEngine;
-using UnityEngine.Networking;
-using System.IO;
-using System.Text;
+﻿using UnityEngine;
 
 public class Test1Panel : Panel {
     private XImage image;
@@ -12,6 +7,7 @@ public class Test1Panel : Panel {
         image = transform.Find("Image").GetComponent<XImage>();
         image.LoadImage("Sprites/axe", img => {
             img.SetNativeSize();
+            img.color = Color.clear;
         });
     }
 }

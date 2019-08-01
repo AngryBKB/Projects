@@ -12,9 +12,20 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private SceneManager sceneManager;
     private TimerManager timerManager;
     
+#if UNITY_EDITOR
+    public bool useAssetBundle;
+    public bool recompressAssetBundle;
+#endif
+    
     private void Awake() {
-//        if (System.IO.Directory.Exists(Application.persistentDataPath + "/AssetBundles"))
-//            System.IO.Directory.Delete(Application.persistentDataPath + "/AssetBundles", true);
+#if UNITY_EDITOR
+        if (recompressAssetBundle) {
+            if (System.IO.Directory.Exists(PathHelper.AssetBundleRootPath)) {
+                System.IO.Directory.Delete(PathHelper.AssetBundleRootPath, true);
+                PlayerPrefs.SetString("isDecompressedAssetBundle", "False");
+            }
+        }
+#endif
 
         DontDestroyOnLoad(gameObject);
         InitLauncher();
@@ -28,6 +39,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
 
     public void StartGame() {
         Log.Debug("Start game!");
+        Resources.UnloadUnusedAssets();
         StopAllCoroutines();
         InitManagers();
     }
@@ -81,7 +93,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         DisposeManagers();
         StopAllCoroutines();
         
-        Log.Debug("restart game!");
+        Log.Debug("Restart game!");
         InitManagers();
     }
     

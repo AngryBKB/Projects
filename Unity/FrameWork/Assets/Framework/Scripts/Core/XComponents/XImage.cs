@@ -6,7 +6,8 @@ public class XImage : Image {
     public void LoadImage(string path, Callback<XImage> onLoaded) {
         ResourcesManager.LoadAssetAsync<Sprite>(path, obj => {
             UnloadImage();
-            
+
+            color = Color.white;
             sprite = (Sprite) obj;
             onLoaded?.Invoke(this);
         });
@@ -21,6 +22,7 @@ public class XImage : Image {
         if (sprite != null) {
             ResourcesManager.Unload(sprite);
             sprite = null;
+            color = Color.clear;
         }
     }
 }

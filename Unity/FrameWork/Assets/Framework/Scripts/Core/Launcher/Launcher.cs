@@ -7,7 +7,6 @@ public class Launcher : MonoBehaviour {
     
     private Text text;
     private void Start() {
-        //PlayerPrefs.DeleteAll();
         text = transform.Find("Text").GetComponent<Text>();
         SetProgress(0);
         
@@ -15,14 +14,35 @@ public class Launcher : MonoBehaviour {
     }
     
     private IEnumerator CheckAssetBundle() {
+        yield return CheckCompressAssetBundle();
+
+        yield return CheckHotUpdateAssetBundle();
+
+        yield return StartGame();
+        
+        yield return null;
+    }
+
+    private IEnumerator CheckCompressAssetBundle() {
         if (PlayerPrefs.GetString(isDecompressedAssetBundle, "False") == "True") {
-            DecompressAssetBundleComplete();
+            SetProgress(1);
         }
         else {
             Log.Debug("Start Decompress AssetBundle");
             yield return Zip.Decompress(PathHelper.AssetBundleZipPath, PathHelper.AssetBundleRootPath, OnAssetBundleCompressing);
         }
+        
+        yield return null;
+    }
 
+    private IEnumerator CheckHotUpdateAssetBundle() {
+        // TODO
+        yield return null;
+    }
+
+    private IEnumerator StartGame() {
+        DestroyImmediate(gameObject);
+        GameManager.Instance.StartGame();
         yield return null;
     }
 
@@ -32,19 +52,9 @@ public class Launcher : MonoBehaviour {
                 
         if (completed) {
             PlayerPrefs.SetString(isDecompressedAssetBundle, "True");
-            DecompressAssetBundleComplete();
+            Log.Debug("Decompress AssetBundle completed!");
+            SetProgress(1);
         }
-    }
-
-    private void DecompressAssetBundleComplete() {
-        Log.Debug("Decompress AssetBundle completed!");
-        
-        SetProgress(1);
-        
-        
-        // TODO
-        DestroyImmediate(gameObject);
-        GameManager.Instance.StartGame();
     }
 
     private void SetProgress(float progress) {

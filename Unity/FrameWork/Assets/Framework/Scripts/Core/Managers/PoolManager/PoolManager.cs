@@ -39,30 +39,14 @@ public sealed class PoolManager : Manager<PoolManager> {
 #endif
 
     public override void Init(Callback callback, params object[] args) {
-        GameObject temp = null;
-        if (args != null && args.Length > 0) {
-            temp = args[0] as GameObject;
-        }
-
-        if (temp == null) {
-            temp = GameObject.Find("PoolManager");
-            if (temp == null) {
-                temp = new GameObject("PoolManager");
-            }
-            
-            Object.DontDestroyOnLoad(temp);
-        }
-        else {
-            Transform poolsT = temp.transform.Find("Pools");
-            if (poolsT == null) {
-                poolsT = new GameObject("Pools").transform;
-            }
-            
+        GameObject temp = (GameObject) args[0];
+        Transform poolsT = temp.transform.Find("Pools");
+        if (poolsT == null) {
+            poolsT = new GameObject("Pools").transform;
             poolsT.SetParent(temp.transform);
-            temp = poolsT.gameObject;
         }
-
-        gameObject = temp;
+        
+        gameObject = poolsT.gameObject;
 #if UNITY_EDITOR
         GameManager.Instance.AddCoroutine(Update());
 #endif
