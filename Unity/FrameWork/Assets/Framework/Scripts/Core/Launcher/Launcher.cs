@@ -46,7 +46,6 @@ public class Launcher : MonoBehaviour {
 
     private IEnumerator StartGame() {
         GameManager.Instance.StartGame();
-        DestroyImmediate(gameObject);
         yield return null;
     }
 

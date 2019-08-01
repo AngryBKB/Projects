@@ -38,7 +38,9 @@ public static class Zip {
         else {
             foreach (var filename in filenames) {
                 if (File.Exists(filename)) {
-                    DoCompressFile(filename, filename.Replace(basePath + "\\", ""), outputStream);
+                    if (!filename.EndsWith(".manifest")) {
+                        DoCompressFile(filename, filename.Replace(basePath + "\\", ""), outputStream);
+                    }
                 }
                 else {
                     DoCompressDirectory(filename, basePath, outputStream);

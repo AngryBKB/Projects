@@ -39,6 +39,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
 
     public void StartGame() {
         Log.Debug("Start game!");
+        DestroyImmediate(GameObject.Find("UIRoot/Canvas/Top/Launcher(Clone)"));
         Resources.UnloadUnusedAssets();
         StopAllCoroutines();
         InitManagers();

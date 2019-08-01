@@ -7,10 +7,9 @@ using Object = UnityEngine.Object;
 public class UIManager : Manager<UIManager> {
 	public Canvas canvas { get; private set; }
 	public Camera uiCamera { get; private set; }
-	
 	public Transform uiRoot { get; private set; }
 
-	private bool isLoadingPanel;
+	public bool isLoadingPanel { get; private set; }
 	private readonly List<string> types = new List<string>();
 	private readonly Queue<PanelLoadInfo> waitingLoadPanel = new Queue<PanelLoadInfo>();
 	private readonly Dictionary<string, Transform> panelParents = new Dictionary<string, Transform>();
@@ -25,6 +24,8 @@ public class UIManager : Manager<UIManager> {
 		foreach (var config in configs) {
 			panelDatas.Add(config.UIType, new PanelData {type = config.UIType, panel = null, config = config});
 		}
+		
+		ConfigManager.Instance.UnloadConfig<PanelConfig>();
 		
 #if UNITY_EDITOR
 		if (uiRoot == null) {
@@ -42,9 +43,10 @@ public class UIManager : Manager<UIManager> {
 
 		Transform canvasT = canvas.transform;
 		for (int i = 0; i < canvasT.childCount; i++) {
-			panelParents.Add(canvasT.GetChild(i).name, canvasT.GetChild(i));
-#if UNITY_EDITOR
 			Transform child = canvasT.GetChild(i);
+			panelParents.Add(child.name, child);
+			
+#if UNITY_EDITOR
 			for (int j = 0; j < child.childCount; j++) {
 				Object.DestroyImmediate(child.GetChild(j).gameObject);
 			}
@@ -67,7 +69,7 @@ public class UIManager : Manager<UIManager> {
 			}
 			else {
 				Log.Warning($"[UI Manager:OpenUI] panel({type}) already opened!");
-				panelData.panel.Show();
+				//panelData.panel.Show();
 			}
 		}
 	}
@@ -217,8 +219,7 @@ public class UIManager : Manager<UIManager> {
 		panelDatas.Clear();
 		panelParents.Clear();
 		waitingLoadPanel.Clear();
-		ConfigManager.Instance.UnloadConfig<PanelConfig>();
-		
+
 		base.Dispose();
 	}
 

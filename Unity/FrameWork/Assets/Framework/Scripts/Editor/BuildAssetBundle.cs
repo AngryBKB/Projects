@@ -16,9 +16,10 @@ public class BuildAssetBundle
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
         string assetBundlePath = AssetBundlePath + "/" + target;
         if (DoBuildAssetBundle(target, assetBundlePath)) {
-            CopyFile(target, assetBundlePath);
-            ZipAssetBundles();
-            Application.OpenURL(Application.streamingAssetsPath + "/" + AssetBundlePath);
+            //CopyFile(target, assetBundlePath);
+            File.Move(assetBundlePath + "/" + target, assetBundlePath + "/AssetBundles");
+            ZipAssetBundles(target);
+            Application.OpenURL(Application.streamingAssetsPath + "/");
         }
     }
 
@@ -63,12 +64,12 @@ public class BuildAssetBundle
         return manifest != null;
     }
 
-    private static void CopyFile(BuildTarget target, string assetBundlePath) {
-        string targetDir = PathHelper.Editor_AssetBundlePathInProject;
-        FileUtil.DeleteFileOrDirectory(targetDir);
-        PathHelper.CopyDirectory(assetBundlePath, targetDir);
-        File.Move(targetDir + "/" + target, targetDir + "/AssetBundles");
-    }
+//    private static void CopyFile(BuildTarget target, string assetBundlePath) {
+//        string targetDir = PathHelper.Editor_AssetBundlePathInProject;
+//        FileUtil.DeleteFileOrDirectory(targetDir);
+//        PathHelper.CopyDirectory(assetBundlePath, targetDir);
+//        File.Move(targetDir + "/" + target, targetDir + "/AssetBundles");
+//    }
 
     private static void RemoveAllAssetBundleNames() {
         string[] names = AssetDatabase.GetAllAssetBundleNames();
@@ -126,8 +127,8 @@ public class BuildAssetBundle
         return allFiles.ToArray();
     }
 
-    private static void ZipAssetBundles() {
-        Zip.CompressDirectory(PathHelper.Editor_AssetBundlePathInProject, PathHelper.AssetBundleZipPath);
+    private static void ZipAssetBundles(BuildTarget target) {
+        Zip.CompressDirectory(Path.Combine(PathHelper.Editor_BuildAssetBundlePath, target.ToString()), PathHelper.AssetBundleZipPath);
         AssetDatabase.Refresh();
     }
 
