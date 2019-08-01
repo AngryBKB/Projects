@@ -17,7 +17,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         
     }
 
-    public override void Init(Callback callback, params object[] args) {
+    public override void Init(params object[] args) {
         time = 0;
 #if UNITY_EDITOR
         if (GameManager.Instance.useAssetBundle) {
@@ -30,7 +30,6 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         assetLoader = new AssetBundleLoader();
 #endif
         GameManager.Instance.AddCoroutine(DoLoadAsync());
-        callback?.Invoke();
     }
 
     public IEnumerator DoLoadAsync() {

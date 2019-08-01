@@ -81,20 +81,9 @@ public sealed class AudioManager : Manager<AudioManager> {
         
     }
 
-    public override void Init(Callback callback, params object[] args) {
-        if (args != null && args.Length > 0) {
-            gameObject = args[0] as GameObject;
-        }
-
-        if (gameObject == null) {
-            gameObject = GameObject.Find("AudioManager");
-            if (gameObject == null) {
-                gameObject = new GameObject("AudioManager");
-            }
-
-            Object.DontDestroyOnLoad(gameObject);
-        }
-
+    public override void Init(params object[] args) {
+        gameObject = (GameObject) args[0];
+        
         bgmAudioSource = gameObject.GetComponent<AudioSource>();
         if (bgmAudioSource == null) {
             bgmAudioSource = gameObject.AddComponent<AudioSource>();
@@ -112,7 +101,6 @@ public sealed class AudioManager : Manager<AudioManager> {
 
         BGMVolume = 1.0f;
         EffectVolume = 1.0f;
-        callback?.Invoke();
     }
     
     public void PlayBGM(string filename, float? volume = null) {

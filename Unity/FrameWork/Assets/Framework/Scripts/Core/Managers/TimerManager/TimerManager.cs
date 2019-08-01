@@ -6,9 +6,8 @@ using UnityEngine;
 public class TimerManager : Manager<TimerManager> {
     private readonly List<TimerInfo> timerInfos = new List<TimerInfo>();
     
-    public override void Init(Callback callback, params object[] args) {
+    public override void Init(params object[] args) {
         GameManager.Instance.AddCoroutine(Update());
-        callback?.Invoke();
     }
 
     private TimerManager() {

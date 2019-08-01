@@ -55,20 +55,15 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         audioManager = AudioManager.Instance;
         sceneManager = SceneManager.Instance;
 
-        poolManager.Init(() =>
-            timerManager.Init(() =>
-                eventManager.Init(() =>
-                    resourcesManager.Init(() =>
-                        languageManager.Init(() =>
-                            configManager.Init(() => {
-                                    uiManager.Init();
-                                    audioManager.Init(null, gameObject);
-                                    sceneManager.Init(null, new TestScene());
-                                }, "ConfigBytes/Config"
-                            ), "Languages/Language")
-                    )
-                )
-            ), gameObject);
+        poolManager.Init(gameObject);
+        timerManager.Init();
+        eventManager.Init();
+        resourcesManager.Init();
+        configManager.Init("ConfigBytes/Config");
+        languageManager.Init("Languages/Language");
+        audioManager.Init(gameObject);
+        uiManager.Init();
+        sceneManager.Init(new TestScene());
     }
 
     private void Update() {

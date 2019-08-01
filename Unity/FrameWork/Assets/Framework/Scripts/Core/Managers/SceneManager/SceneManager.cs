@@ -11,12 +11,8 @@ public sealed class SceneManager : Manager<SceneManager> {
           
     }
 
-    public override void Init(Callback callback, params object[] args) {
-        if (args != null && args.Length > 0 && args[0] is IScene scene) {
-            LoadScene(scene);
-        }
-        
-        callback?.Invoke();
+    public override void Init(params object[] args) {
+        LoadScene((IScene) args[0]);
     }
 
     public void LoadScene(IScene scene) {

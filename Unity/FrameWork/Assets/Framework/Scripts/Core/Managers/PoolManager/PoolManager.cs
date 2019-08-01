@@ -38,7 +38,7 @@ public sealed class PoolManager : Manager<PoolManager> {
     }
 #endif
 
-    public override void Init(Callback callback, params object[] args) {
+    public override void Init(params object[] args) {
         GameObject temp = (GameObject) args[0];
         Transform poolsT = temp.transform.Find("Pools");
         if (poolsT == null) {
@@ -50,7 +50,6 @@ public sealed class PoolManager : Manager<PoolManager> {
 #if UNITY_EDITOR
         GameManager.Instance.AddCoroutine(Update());
 #endif
-        callback?.Invoke();
     }
     
 

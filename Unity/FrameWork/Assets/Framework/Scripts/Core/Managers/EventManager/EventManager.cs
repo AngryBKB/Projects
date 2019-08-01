@@ -9,10 +9,6 @@ public sealed class EventManager : Manager<EventManager> {
         
     }
 
-    public override void Init(Callback callback, params object[] args) {
-        callback?.Invoke();
-    }
-
     public bool Register(Enum key, OnEvent onEvent) {
         if (key == null || onEvent == null) {
             throw new ArgumentNullException();

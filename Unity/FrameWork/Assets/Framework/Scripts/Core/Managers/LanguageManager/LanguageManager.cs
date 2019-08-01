@@ -8,15 +8,10 @@ public sealed class LanguageManager : Manager<LanguageManager> {
         
     }
 
-    public override void Init(Callback callback, params object[] args) {
-        ResourcesManager.LoadAssetAsync<TextAsset>(args[0] as string, obj => {
-            if (obj is TextAsset asset) {
-                ParseLanguage(asset.text);
-                ResourcesManager.Unload(obj);
-            }
-
-            callback?.Invoke();
-        });
+    public override void Init(params object[] args) {
+        var asset = ResourcesManager.LoadAsset<TextAsset>((string) args[0]);
+        ParseLanguage(asset.text);
+        ResourcesManager.Unload(asset);
     }
 
     private void ParseLanguage(string langText) {

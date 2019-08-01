@@ -36,15 +36,10 @@ public sealed class ConfigManager : Manager<ConfigManager> {
     }
 #endif
     
-    public override void Init(Callback callback, params object[] args) {
-        ResourcesManager.LoadAssetAsync<TextAsset>(args[0] as string, obj => {
-            if (obj is TextAsset asset) {
-                ParseConfig(asset.bytes);
-                ResourcesManager.Unload(obj);
-            }
-
-            callback?.Invoke();
-        });
+    public override void Init(params object[] args) {
+        var asset = ResourcesManager.LoadAsset<TextAsset>((string) args[0]);
+        ParseConfig(asset.bytes);
+        ResourcesManager.Unload(asset);
     }
 
     private void ParseConfig(byte[] bytes) {

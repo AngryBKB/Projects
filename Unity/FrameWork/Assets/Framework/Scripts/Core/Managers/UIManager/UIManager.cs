@@ -20,12 +20,8 @@ public class UIManager : Manager<UIManager> {
 
 	}
 
-	public override void Init() {
+	public override void Init(params object[] args) {
 		PanelConfig[] configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
-		if (configs == null) {
-			return;
-		}
-		
 		foreach (var config in configs) {
 			panelDatas.Add(config.UIType, new PanelData {type = config.UIType, panel = null, config = config});
 		}

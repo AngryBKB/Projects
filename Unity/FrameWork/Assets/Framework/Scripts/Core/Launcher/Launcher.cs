@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,10 +7,13 @@ public class Launcher : MonoBehaviour {
     private const string isDecompressedAssetBundle = "isDecompressedAssetBundle";
     
     private Text text;
-    private void Start() {
+
+    private void Awake() {
         text = transform.Find("Text").GetComponent<Text>();
+    }
+
+    private void Start() {
         SetProgress(0);
-        
         StartCoroutine(CheckAssetBundle());
     }
     
@@ -41,8 +45,8 @@ public class Launcher : MonoBehaviour {
     }
 
     private IEnumerator StartGame() {
-        DestroyImmediate(gameObject);
         GameManager.Instance.StartGame();
+        DestroyImmediate(gameObject);
         yield return null;
     }
 
@@ -51,8 +55,8 @@ public class Launcher : MonoBehaviour {
         SetProgress(progess);
                 
         if (completed) {
-            PlayerPrefs.SetString(isDecompressedAssetBundle, "True");
             Log.Debug("Decompress AssetBundle completed!");
+            PlayerPrefs.SetString(isDecompressedAssetBundle, "True");
             SetProgress(1);
         }
     }
