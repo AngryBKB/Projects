@@ -24,13 +24,14 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 #else
         assetLoader = new AssetBundleLoader();
 #endif
-        GameManager.Instance.AddCoroutine(Update());
+        coroutine = GameManager.Instance.AddCoroutine(Update());
         
 #if UNITY_EDITOR
-        GameManager.Instance.AddCoroutine(UpdateContent());
+        coroutineContent = GameManager.Instance.AddCoroutine(UpdateContent());
 #endif
     }
 
+    private Coroutine coroutine;
     public IEnumerator Update() {
         while (true) {
             time += Time.deltaTime;
@@ -48,6 +49,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     }
 
 #if UNITY_EDITOR
+    private Coroutine coroutineContent;
     private System.Collections.IEnumerator UpdateContent() {
         while (true) {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
@@ -210,9 +212,11 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     }
 
     public override void Dispose() {
-        GameManager.Instance.RemoveCoroutine(Update());
+        GameManager.Instance.RemoveCoroutine(coroutine);
+        coroutine = null;
 #if UNITY_EDITOR
-        GameManager.Instance.RemoveCoroutine(UpdateContent());
+        GameManager.Instance.RemoveCoroutine(coroutineContent);
+        coroutineContent = null;
 #endif
         assetLoader.Dispose();
         loadingAssets.Clear();

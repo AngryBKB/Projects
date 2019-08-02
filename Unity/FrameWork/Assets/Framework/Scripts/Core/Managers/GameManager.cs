@@ -11,6 +11,8 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private AudioManager audioManager;
     private SceneManager sceneManager;
     private TimerManager timerManager;
+
+    private Coroutine coroutine;
     
 #if UNITY_EDITOR
     public bool useAssetBundle;
@@ -66,14 +68,19 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         sceneManager.Init();
         
         sceneManager.LoadScene(new TestScene());
+        coroutine = StartCoroutine(OnUpdate());
     }
 
-    private void Update() {
-        if (Input.GetKeyDown(KeyCode.Escape)) {
-            UIManager.Instance.OnEscape();
+    private IEnumerator OnUpdate() {
+        while (true) {
+            if (Input.GetKeyDown(KeyCode.Escape)) {
+                UIManager.Instance.OnEscape();
+            }
+
+            timerManager.Update(Time.deltaTime);
+            sceneManager.Update();
+            yield return null;
         }
-        
-        SceneManager.Instance.UpdateScene();
     }
     
     public void Quit() {
@@ -88,7 +95,8 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     public void Restart() {
         DisposeManagers();
         Log.Debug("Restart game!");
-        StopAllCoroutines();
+        StopCoroutine(coroutine);
+        coroutine = null;
         InitManagers();
     }
     
@@ -109,6 +117,10 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     }
 
     public void RemoveCoroutine(IEnumerator routine) {
+        StopCoroutine(routine);
+    }
+
+    public void RemoveCoroutine(Coroutine routine) {
         StopCoroutine(routine);
     }
     

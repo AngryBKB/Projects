@@ -14,6 +14,7 @@ public sealed class PoolManager : Manager<PoolManager> {
     }
 
 #if UNITY_EDITOR
+    private Coroutine coroutineContent;
     private System.Collections.IEnumerator UpdateContent() {
         while (true) {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
@@ -44,7 +45,7 @@ public sealed class PoolManager : Manager<PoolManager> {
         gameObject.transform.SetParent(temp);
         
 #if UNITY_EDITOR
-        GameManager.Instance.AddCoroutine(UpdateContent());
+        coroutineContent = GameManager.Instance.AddCoroutine(UpdateContent());
 #endif
     }
     
@@ -233,7 +234,8 @@ public sealed class PoolManager : Manager<PoolManager> {
 
     public override void Dispose() {
 #if UNITY_EDITOR
-        GameManager.Instance.RemoveCoroutine(UpdateContent());
+        GameManager.Instance.RemoveCoroutine(coroutineContent);
+        coroutineContent = null;
 #endif
         cachePool.Clear();
         ClearObjectPool();

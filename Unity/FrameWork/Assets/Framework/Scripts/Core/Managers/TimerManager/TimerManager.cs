@@ -7,44 +7,36 @@ public class TimerManager : Manager<TimerManager> {
     private readonly List<TimerInfo> timerInfos = new List<TimerInfo>();
     
     public override void Init() {
-        GameManager.Instance.AddCoroutine(Update());
-        
-#if UNITY_EDITOR
-        GameManager.Instance.AddCoroutine(UpdateContent());
-#endif
+
     }
 
     private TimerManager() {
         
     }
 
-    private IEnumerator Update() {
-        while (true) {
-            float deltaTime = Time.deltaTime;
-            for (int i = timerInfos.Count - 1; i >= 0; i--) {
-                var info = timerInfos[i];
-                if (!timerInfos[i].Update(deltaTime)) {
-                    timerInfos.RemoveAt(i);
-                    PoolManager.Instance.ReleaseClass(info);
-                }
+    public void Update(float deltaTime) {
+        for (int i = timerInfos.Count - 1; i >= 0; i--) {
+            var info = timerInfos[i];
+            if (!timerInfos[i].Update(deltaTime)) {
+                timerInfos.RemoveAt(i);
+                PoolManager.Instance.ReleaseClass(info);
             }
-            
-            yield return null;
         }
+        
+#if UNITY_EDITOR
+        UpdateContent();
+#endif
     }
     
 #if UNITY_EDITOR
-    private IEnumerator UpdateContent() {
-        while (true) {
-            System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-            stringBuilder.Append("[Timer Manager:TimerInfos] total: " + timerInfos.Count + "\n");
-            foreach (var info in timerInfos) {
-                stringBuilder.Append(info);
-            }
-
-            GameManager.Instance.timerManagerContent = stringBuilder.ToString().TrimEnd('\n');
-            yield return null;
+    private void UpdateContent() {
+        System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+        stringBuilder.Append("[Timer Manager:TimerInfos] total: " + timerInfos.Count + "\n");
+        foreach (var info in timerInfos) {
+            stringBuilder.Append(info);
         }
+        
+        GameManager.Instance.timerManagerContent = stringBuilder.ToString().TrimEnd('\n');
     }
 #endif
 
@@ -82,10 +74,6 @@ public class TimerManager : Manager<TimerManager> {
     }
 
     public override void Dispose() {
-        GameManager.Instance.RemoveCoroutine(Update());
-#if UNITY_EDITOR
-        GameManager.Instance.RemoveCoroutine(UpdateContent());
-#endif
         PoolManager.Instance.ReleaseAllClass<TimerInfo>();
         timerInfos.Clear();
     }

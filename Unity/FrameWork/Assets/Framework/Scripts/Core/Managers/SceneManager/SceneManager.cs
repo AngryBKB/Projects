@@ -34,7 +34,7 @@ public sealed class SceneManager : Manager<SceneManager> {
         base.Dispose();
     }
 
-    public void UpdateScene() {
+    public void Update() {
         currentScene?.Update();
     }
 }
