@@ -12,6 +12,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private AudioManager audioManager;
     private SceneManager sceneManager;
     private TimerManager timerManager;
+    private FileManager fileManager;
 
     private Coroutine coroutine;
     
@@ -49,6 +50,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
 
     private void InitManagers() {
         poolManager = PoolManager.Instance;
+        fileManager = FileManager.Instance;
         timerManager = TimerManager.Instance;
         eventManager = EventManager.Instance;
         resourcesManager = ResourcesManager.Instance;
@@ -59,6 +61,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         sceneManager = SceneManager.Instance;
 
         poolManager.Init();
+        fileManager.Init();
         timerManager.Init();
         eventManager.Init();
         resourcesManager.Init();
@@ -114,6 +117,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         eventManager.Dispose();
         resourcesManager.Dispose();
         timerManager.Dispose();
+        fileManager.Dispose();
         poolManager.Dispose();
     }
 

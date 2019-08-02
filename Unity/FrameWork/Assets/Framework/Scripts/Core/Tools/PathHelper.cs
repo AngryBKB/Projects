@@ -4,6 +4,8 @@ using System.Text.RegularExpressions;
 using UnityEngine;
 
 public class PathHelper {
+    #region AssetBundle
+
     public static string AssetBundleRootPath => Application.persistentDataPath + "/AssetBundles/";
     public static string AssetBundleManifestPath => AssetBundleRootPath + "AssetBundles";
     public static string AssetBundlePathRecorderAssetName => "AssetBundlePathRecorder";
@@ -11,6 +13,15 @@ public class PathHelper {
     public static string AssetBundlePathRecorderPath => AssetBundleRootPath + AssetBundlePathRecorderAssetBundleName;
     public static string AssetBundleZipPath => Application.streamingAssetsPath + "/AssetBundles.zip";
     public static string AssetBundleZipPassword => CRC32.Value("AssetBundles.zip").ToString("X");    //B30A35FE
+
+    #endregion
+
+
+    #region File
+
+    public static string FileRootPath => Application.persistentDataPath + "/" + CRC32.Value("Files") + "/";
+
+    #endregion
 
 #if UNITY_EDITOR
     public static string Editor_BuildAssetBundlePath => "AssetBundles";

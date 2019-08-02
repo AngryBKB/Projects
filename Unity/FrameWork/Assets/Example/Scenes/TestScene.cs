@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using ICSharpCode.SharpZipLib.Checksums;
@@ -13,6 +14,13 @@ public enum UIType {
     Loading
 }
 
+[System.Serializable]
+public class TestClass {
+    public int a;
+    public string s;
+    public bool b;
+}
+
 public class TestScene : Scene {
     public override void Enter() {
         Log.Debug("enter scene");
@@ -24,6 +32,12 @@ public class TestScene : Scene {
 //        AudioManager.Instance.EffectVolume = 0.2f;
 
         UIManager.Instance.OpenUI(UIType.Test1);
+
+        var t = new TestClass {a = 1, s = "ss", b = true};
+
+        FileManager.Instance.Save("testFile.txt", new Dictionary<string, string>(){["aa"] = "aa"});
+        FileManager.Instance.Save("test11.txt", t);
+
     }
 
     private void OnEscape(object[] args) {
@@ -39,8 +53,7 @@ public class TestScene : Scene {
         Log.Debug(args[0] + " closed");
     }
 
-
-    private Coroutine c;
+    
     public override void Update() {
 
     }
