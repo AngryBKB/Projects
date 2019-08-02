@@ -10,9 +10,7 @@ public sealed class PoolManager : Manager<PoolManager> {
     private readonly Dictionary<string, ClassPool> classPools = new Dictionary<string, ClassPool>();
 
     private PoolManager() {
-#if UNITY_EDITOR
-        GameManager.Instance.AddCoroutine(UpdateContent());
-#endif
+        
     }
 
 #if UNITY_EDITOR
@@ -44,6 +42,10 @@ public sealed class PoolManager : Manager<PoolManager> {
         Transform temp = GameManager.Instance.transform;
         gameObject = new GameObject("Pools");
         gameObject.transform.SetParent(temp);
+        
+#if UNITY_EDITOR
+        GameManager.Instance.AddCoroutine(UpdateContent());
+#endif
     }
     
 

@@ -21,23 +21,9 @@ public class TestScene : Scene {
         EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
 
         AudioManager.Instance.PlayBGM("Audios/City_Spring_BG");
-        AudioManager.Instance.PlayEffect("Audios/Remote");
-        AudioManager.Instance.PlayEffect("Audios/Remote");
-        AudioManager.Instance.PlayEffect("Audios/Remote");
-
 //        AudioManager.Instance.EffectVolume = 0.2f;
 
         UIManager.Instance.OpenUI(UIType.Test1);
-
-        const string s1 = "fwijjefj.manifest";
-        const string s2 = "ajei/fwijefa.few";
-        const string s3 = "fjiewaj.manifestfjiewajo";
-        
-        //^((?!\.jpg$).)*$
-        Regex regex = new Regex(@"^((?!\.manifest$).)*$");
-        Log.Debug(regex.IsMatch(s1));
-        Log.Debug(regex.IsMatch(s2));
-        Log.Debug(regex.IsMatch(s3));
     }
 
     private void OnEscape(object[] args) {
@@ -54,9 +40,9 @@ public class TestScene : Scene {
     }
     
     public override void Update() {
-        if (Input.GetKeyDown(KeyCode.R)) {
-            GameManager.Instance.Restart();
-        }
+//        if (Input.GetKeyDown(KeyCode.R)) {
+//            GameManager.Instance.Restart();
+//        }
     }
 
     public override void Leave() {

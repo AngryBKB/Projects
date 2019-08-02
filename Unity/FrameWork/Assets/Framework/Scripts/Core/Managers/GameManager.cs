@@ -88,6 +88,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     public void Restart() {
         DisposeManagers();
         Log.Debug("Restart game!");
+        StopAllCoroutines();
         InitManagers();
     }
     
@@ -101,10 +102,6 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         resourcesManager.Dispose();
         timerManager.Dispose();
         poolManager.Dispose();
-        
-#if UNITY_EDITOR
-        StopAllCoroutines();
-#endif
     }
 
     public Coroutine AddCoroutine(IEnumerator routine) {

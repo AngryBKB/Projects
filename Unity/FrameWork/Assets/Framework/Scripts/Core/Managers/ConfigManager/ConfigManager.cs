@@ -9,9 +9,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
     private readonly Dictionary<Type, ConfigWrap> configWraps = new Dictionary<Type, ConfigWrap>();
 
     private ConfigManager() {
-#if UNITY_EDITOR
-        GameManager.Instance.AddCoroutine(UpdateContent());
-#endif
+
     }
     
 #if UNITY_EDITOR
@@ -40,6 +38,10 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         var asset = ResourcesManager.LoadAsset<TextAsset>("ConfigBytes/Config");
         ParseConfig(asset.bytes);
         ResourcesManager.Unload(asset);
+        
+#if UNITY_EDITOR
+        GameManager.Instance.AddCoroutine(UpdateContent());
+#endif
     }
 
     private void ParseConfig(byte[] bytes) {

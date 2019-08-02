@@ -14,9 +14,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     private float time;
         
     private ResourcesManager() {
-#if UNITY_EDITOR
-        GameManager.Instance.AddCoroutine(UpdateContent());
-#endif
+        
     }
 
     public override void Init() {
@@ -27,6 +25,10 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         assetLoader = new AssetBundleLoader();
 #endif
         GameManager.Instance.AddCoroutine(Update());
+        
+#if UNITY_EDITOR
+        GameManager.Instance.AddCoroutine(UpdateContent());
+#endif
     }
 
     public IEnumerator Update() {
