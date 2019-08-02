@@ -42,18 +42,7 @@ public class TestScene : Scene {
 
     private Coroutine c;
     public override void Update() {
-//        if (Input.GetKeyDown(KeyCode.R)) {
-//            GameManager.Instance.Restart();
-//        }
 
-        if (Input.GetKeyDown(KeyCode.S)) {
-           c = GameManager.Instance.AddCoroutine(Test());
-        }
-
-        if (Input.GetKeyDown(KeyCode.D)) {
-//            GameManager.Instance.RemoveCoroutine(Test());
-            GameManager.Instance.StopCoroutine(c);
-        }
     }
 
     private IEnumerator Test() {

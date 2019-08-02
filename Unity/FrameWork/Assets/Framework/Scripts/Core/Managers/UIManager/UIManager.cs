@@ -71,7 +71,11 @@ public class UIManager : Manager<UIManager> {
 				Log.Warning($"[UI Manager:OpenUI] panel({type}) already opened!");
 				//panelData.panel.Show();
 			}
+
+			return;
 		}
+		
+		Log.Error($"[UI Manager:OpenUI] not exist PanelConfig for type({type})");
 	}
 
 	private void DoOpenUI() {
@@ -132,7 +136,11 @@ public class UIManager : Manager<UIManager> {
 			panelData.panel.transform.SetParent(panelParents[panelData.config.Parent]);
 			panelData.panel.transform.SetAsLastSibling();
 			EventManager.DispatchEvent(EventType.OnPanelShowed, type);
+
+			return;
 		}
+		
+		Log.Error($"[UI Manager:OpenUI] not exist PanelConfig for type({type})");
 	}
 
 	public void HideUI(Enum type) {
@@ -145,7 +153,11 @@ public class UIManager : Manager<UIManager> {
 			panelData.panel.Hide();
 			panelData.panel.transform.SetParent(panelParents["Hide"]);
 			EventManager.DispatchEvent(EventType.OnPanelHided, type);
+
+			return;
 		}
+		
+		Log.Error($"[UI Manager:OpenUI] not exist PanelConfig for type({type})");
 	}
 
 	public void OnEscape() {
@@ -173,7 +185,7 @@ public class UIManager : Manager<UIManager> {
 			}
 		}
 		else {
-			Log.Warning($"[UI Manager:SendMessage] the accept panel({to}) not opened!");
+			Log.Warning($"[UI Manager:SendMessage] the panel({to}) accept message not opened!");
 		}
 	}
 

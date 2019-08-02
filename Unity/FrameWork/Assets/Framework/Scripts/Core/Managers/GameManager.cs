@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -85,6 +86,8 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     
     public void Quit() {
         DisposeManagers();
+        StopCoroutine(coroutine);
+        coroutine = null;
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -94,9 +97,11 @@ public sealed class GameManager : MonoSingleton<GameManager> {
 
     public void Restart() {
         DisposeManagers();
-        Log.Debug("Restart game!");
         StopCoroutine(coroutine);
         coroutine = null;
+        
+        Log.Debug("Restart game!");
+
         InitManagers();
     }
     
@@ -116,6 +121,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         return StartCoroutine(routine);
     }
 
+    [Obsolete("use RemoveCoroutine(Coroutine)", true)]
     public void RemoveCoroutine(IEnumerator routine) {
         StopCoroutine(routine);
     }
