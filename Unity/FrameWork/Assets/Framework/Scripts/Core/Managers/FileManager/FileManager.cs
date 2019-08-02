@@ -42,9 +42,9 @@ public class FileManager : Manager<FileManager> {
         try {
             string savePath = Path.Combine(fileRootPath + saveInfo.filename);
 
-            long le = Serialize(saveInfo.value, out var bytes);
+            int length = Serialize(saveInfo.value, out var bytes);
             FileStream stream = File.Create(savePath);
-            stream.BeginWrite(bytes, 0, bytes.Length, OnSaveEnd, stream);
+            stream.BeginWrite(bytes, 0, length, OnSaveEnd, stream);
             
             PoolManager.Instance.ReleaseClass(saveInfo);
         }
@@ -64,12 +64,12 @@ public class FileManager : Manager<FileManager> {
         DoSave();
     }
 
-    private long Serialize(object value, out byte[] bytes) {
+    private int Serialize(object value, out byte[] bytes) {
         writeStream.SetLength(0);
         BinaryFormatter formatter = new BinaryFormatter();
         formatter.Serialize(writeStream, value);
         bytes = writeStream.GetBuffer();
-        return writeStream.Length;
+        return (int)writeStream.Length;
     }
 
     public override void Dispose() {
