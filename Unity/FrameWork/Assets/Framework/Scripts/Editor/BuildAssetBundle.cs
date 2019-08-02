@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
@@ -14,13 +13,14 @@ public class BuildAssetBundle
         SetAssetBundleName(GetAllRecordFiles());
 
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
-        string assetBundlePath = AssetBundlePath + "/" + target;
-        if (DoBuildAssetBundle(target, assetBundlePath)) {
-            //CopyFile(target, assetBundlePath);
-            File.Move(assetBundlePath + "/" + target, assetBundlePath + "/AssetBundles");
-            ZipAssetBundles(target);
+        string assetBundleTargetPath = Path.Combine(AssetBundlePath, target.ToString());
+        if (DoBuildAssetBundle(target, assetBundleTargetPath)) {
+            //PathHelper.CopyDirectory(assetBundlePath, Application.streamingAssetsPath + "/AssetBundles", @"^((?!\.manifest$).)*$");
+            Zip.CompressDirectory(assetBundleTargetPath, PathHelper.AssetBundleZipPath, 9, @"^((?!\.manifest$).)*$", PathHelper.AssetBundleZipPassword);
             Application.OpenURL(Application.streamingAssetsPath + "/");
         }
+        
+        AssetDatabase.Refresh();
     }
 
     private static void SetAssetBundleName(string[] files) {
@@ -29,7 +29,6 @@ public class BuildAssetBundle
         int fileCount = files.Length;
         BinaryBuffer buffer = new BinaryBuffer();
         Regex regex = new Regex(@"(?<=Resources/).+(?=\.)");
-        string recorderFilePath = PathHelper.Editor_AssetBundlePathRecorderFilePath;
         for (int i = 0; i < fileCount; i++) {
             var file = files[i];
             string path = regex.Match(file).Value;
@@ -42,6 +41,7 @@ public class BuildAssetBundle
             buffer.Write(Path.GetFileName(path));
         }
 
+        string recorderFilePath = PathHelper.Editor_AssetBundlePathRecorderFilePath;
         FileStream stream = new FileStream(recorderFilePath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
 		stream.Write(buffer.Buffer, 0, buffer.Count);
 		stream.Close();
@@ -52,13 +52,21 @@ public class BuildAssetBundle
         EditorUtility.ClearProgressBar();
     }
 
-    private static bool DoBuildAssetBundle(BuildTarget target, string assetBundlePath) {
-        Directory.CreateDirectory(assetBundlePath);
-        RemoveUnusedAssetBundleFile(assetBundlePath);
-        var manifest = BuildPipeline.BuildAssetBundles(assetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression, target);
+    private static bool DoBuildAssetBundle(BuildTarget target, string assetBundleTargetPath) {
+        Directory.CreateDirectory(assetBundleTargetPath);
+        RemoveUnusedAssetBundleFile(assetBundleTargetPath);
+        var manifest = BuildPipeline.BuildAssetBundles(assetBundleTargetPath, BuildAssetBundleOptions.ChunkBasedCompression, target);
         RemoveAllAssetBundleNames();
 
-        return manifest != null;
+        if (manifest != null) {
+            string manifestPath = Path.Combine(assetBundleTargetPath, target.ToString());
+            File.Move(manifestPath, assetBundleTargetPath + "/AssetBundles");
+            File.Move(manifestPath + ".manifest", assetBundleTargetPath + "/AssetBundles.manifest");
+            
+            return true;
+        }
+
+        return false;
     }
 
     private static void RemoveAllAssetBundleNames() {
@@ -115,11 +123,6 @@ public class BuildAssetBundle
         AssetDatabase.SaveAssets();
         Resources.UnloadAsset(record);
         return allFiles.ToArray();
-    }
-
-    private static void ZipAssetBundles(BuildTarget target) {
-        Zip.CompressDirectory(Path.Combine(PathHelper.Editor_BuildAssetBundlePath, target.ToString()), PathHelper.AssetBundleZipPath, 9, PathHelper.AssetBundleZipPassword);
-        AssetDatabase.Refresh();
     }
 
     [MenuItem("Tools/AssetBundle/标记文件夹")]

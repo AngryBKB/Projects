@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 using ICSharpCode.SharpZipLib.Checksums;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -27,7 +28,16 @@ public class TestScene : Scene {
 //        AudioManager.Instance.EffectVolume = 0.2f;
 
         UIManager.Instance.OpenUI(UIType.Test1);
-        Log.Debug(Language.Get("key1"));
+
+        const string s1 = "fwijjefj.manifest";
+        const string s2 = "ajei/fwijefa.few";
+        const string s3 = "fjiewaj.manifestfjiewajo";
+        
+        //^((?!\.jpg$).)*$
+        Regex regex = new Regex(@"^((?!\.manifest$).)*$");
+        Log.Debug(regex.IsMatch(s1));
+        Log.Debug(regex.IsMatch(s2));
+        Log.Debug(regex.IsMatch(s3));
     }
 
     private void OnEscape(object[] args) {
@@ -40,7 +50,6 @@ public class TestScene : Scene {
     }
 
     private void OnPanelClosed(object[] args) {
-        UIType type = (UIType) args[0];
         Log.Debug(args[0] + " closed");
     }
     

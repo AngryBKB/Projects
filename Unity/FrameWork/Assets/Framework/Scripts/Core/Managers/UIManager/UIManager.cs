@@ -29,9 +29,9 @@ public class UIManager : Manager<UIManager> {
 		
 #if UNITY_EDITOR
 		if (uiRoot == null) {
-			Transform temp = GameObject.Find("UIRoot").transform;
-			uiRoot = Object.Instantiate(temp);
-			temp.gameObject.SetActive(false);
+			GameObject temp = GameObject.Find("UIRoot");
+			uiRoot = Object.Instantiate(temp).transform;
+			temp.SetActive(false);
 			uiRoot.name = temp.name;
 		}
 #else

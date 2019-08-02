@@ -1,11 +1,12 @@
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 public class PathHelper {
     public static string AssetBundleRootPath => Application.persistentDataPath + "/AssetBundles/";
     public static string AssetBundleManifestPath => AssetBundleRootPath + "AssetBundles";
-    public static string AssetBundlePathRecorderAssetName => "AssetBundlePathMap";
+    public static string AssetBundlePathRecorderAssetName => "AssetBundlePathRecorder";
     public static string AssetBundlePathRecorderAssetBundleName => CRC32.Value(AssetBundlePathRecorderAssetName).ToString("x");
     public static string AssetBundlePathRecorderPath => AssetBundleRootPath + AssetBundlePathRecorderAssetBundleName;
     public static string AssetBundleZipPath => Application.streamingAssetsPath + "/AssetBundles.zip";
@@ -21,7 +22,11 @@ public class PathHelper {
         //return CRC32.Value(path).ToString("x");
     }
     
-    public static void CopyDirectory(string from, string to) {
+    public static void CopyDirectory(string from, string to, string patern = @"[\s\S]*") {
+        CopyDirectory(from, to, new Regex(patern));
+    }
+
+    public static void CopyDirectory(string from, string to, Regex regex) {
         if (!Directory.Exists(from)) {
             return;
         }
@@ -29,9 +34,13 @@ public class PathHelper {
         Directory.CreateDirectory(to);
         string[] filenames = Directory.GetFileSystemEntries(from).Select(str => str.Replace('\\', '/')).ToArray();
         foreach (var filename in filenames) {
+            if (!regex.IsMatch(filename)) {
+                continue;
+            }
+            
             if (File.Exists(filename)) {
                 string fileName = Path.GetFileName(filename);
-                if (!string.IsNullOrEmpty(fileName) && !filename.EndsWith(".manifest")) {
+                if (!string.IsNullOrEmpty(fileName)) {
                     File.Copy(filename, Path.Combine(to, fileName));
                 }
             }

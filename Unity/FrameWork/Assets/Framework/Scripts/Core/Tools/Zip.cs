@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Text.RegularExpressions;
 using ICSharpCode.SharpZipLib.Zip;
 using UnityEngine.Networking;
 
@@ -22,28 +23,36 @@ public static class Zip {
         outputStream.Write(bytes, 0, bytes.Length);
     }
 
-    public static void CompressDirectory(string inputPath, string outputPath, int level = 6, string password = null) {
+    public static void CompressDirectory(string inputPath, string outputPath, int level = 6, string patern = @"[\s\S]*", string password = null) {
         var outputStream = new ZipOutputStream(File.Create(outputPath)) {Password = password};
         outputStream.SetLevel(level);
-        DoCompressDirectory(inputPath, inputPath, outputStream);
+        DoCompressDirectory(inputPath, inputPath, outputStream, new Regex(patern));
         outputStream.Dispose();
     }
 
-    private static void DoCompressDirectory(string inputPath, string basePath, ZipOutputStream outputStream) {
+    private static void DoCompressDirectory(string inputPath, string basePath, ZipOutputStream outputStream, Regex regex) {
+        if (!regex.IsMatch(inputPath)) {
+            return;
+        }
+        
         string[] filenames = Directory.GetFileSystemEntries(inputPath);
         if (filenames.Length == 0) {
-            var entry = new ZipEntry(inputPath + "\\");
+            var entry = new ZipEntry(inputPath + "\\"); 
             outputStream.PutNextEntry(entry);
         }
         else {
             foreach (var filename in filenames) {
+                if (!regex.IsMatch(filename)) {
+                    continue;
+                }
+                
                 if (File.Exists(filename)) {
                     if (!filename.EndsWith(".manifest")) {
                         DoCompressFile(filename, filename.Replace(basePath + "\\", ""), outputStream);
                     }
                 }
                 else {
-                    DoCompressDirectory(filename, basePath, outputStream);
+                    DoCompressDirectory(filename, basePath, outputStream, regex);
                 }
             }
         }
