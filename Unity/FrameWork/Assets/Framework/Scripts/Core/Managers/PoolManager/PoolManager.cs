@@ -134,7 +134,7 @@ public sealed class PoolManager : Manager<PoolManager> {
 
     public void ClearObjectPool(string name) {
         if (!objectPools.ContainsKey(name)) {
-           Log.Warning($"[Pool Manager:ClearObjectPool] not exist object pool for {name}");
+            Log.Warning($"[Pool Manager:ClearObjectPool] not exist object pool for {name}");
             return;
         }
         

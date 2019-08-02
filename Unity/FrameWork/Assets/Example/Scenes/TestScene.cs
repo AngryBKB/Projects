@@ -36,11 +36,12 @@ public class TestScene : Scene {
     }
 
     private void OnPanelOpened(object[] args) {
-        Log.Debug(args[0] + " open");
+        Log.Debug(args[0] + " opened");
     }
 
     private void OnPanelClosed(object[] args) {
-        Log.Debug(args[0] + " close");
+        UIType type = (UIType) args[0];
+        Log.Debug(args[0] + " closed");
     }
     
     public override void Update() {

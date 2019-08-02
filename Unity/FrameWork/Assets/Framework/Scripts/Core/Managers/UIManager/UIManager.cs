@@ -60,7 +60,7 @@ public class UIManager : Manager<UIManager> {
 		OpenUI(type.ToString(), args);
 	}
 
-	private void OpenUI(string type, params object[] args) {
+	public void OpenUI(string type, params object[] args) {
 		if (panelDatas.TryGetValue(type, out var panelData)) {
 			if (panelData.panel == null) {
 				var loadInfo = PoolManager.Instance.GetClass<PanelLoadInfo>(type, args);
