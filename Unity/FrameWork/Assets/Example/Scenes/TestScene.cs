@@ -30,6 +30,7 @@ public class TestScene : Scene {
 
         UIManager.Instance.OpenUI(UIType.Test1);
         Log.Debug(Language.Get("key1"));
+        Log.Debug(PathHelper.AssetBundleZipPassword);
     }
 
     private void OnEscape(object[] args) {

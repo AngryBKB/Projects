@@ -8,8 +8,8 @@ public static class Zip {
         ZipConstants.DefaultCodePage = System.Text.Encoding.UTF8.CodePage;
     }
     
-    public static void CompressFile(string inputPath, string outputPath, int level = 6) {
-        var outputStream = new ZipOutputStream(File.Create(outputPath));
+    public static void CompressFile(string inputPath, string outputPath,  int level = 6, string password = null) {
+        var outputStream = new ZipOutputStream(File.Create(outputPath)) {Password = password};
         outputStream.SetLevel(level);
         DoCompressFile(inputPath, inputPath, outputStream);
         outputStream.Dispose();
@@ -22,8 +22,8 @@ public static class Zip {
         outputStream.Write(bytes, 0, bytes.Length);
     }
 
-    public static void CompressDirectory(string inputPath, string outputPath, int level = 6) {
-        var outputStream = new ZipOutputStream(File.Create(outputPath));
+    public static void CompressDirectory(string inputPath, string outputPath, int level = 6, string password = null) {
+        var outputStream = new ZipOutputStream(File.Create(outputPath)) {Password = password};
         outputStream.SetLevel(level);
         DoCompressDirectory(inputPath, inputPath, outputStream);
         outputStream.Dispose();
@@ -49,12 +49,12 @@ public static class Zip {
         }
     }
 
-    public static IEnumerator Decompress(string inputPath, string outputPath, Callback<long, long, bool> onLoading) {
+    public static IEnumerator Decompress(string inputPath, string outputPath, Callback<long, long, bool> onLoading, string password = null) {
         var webRequest = UnityWebRequest.Get(inputPath);
         yield return webRequest.SendWebRequest();
 
         MemoryStream stream = new MemoryStream(webRequest.downloadHandler.data);
-        var inputStream = new ZipInputStream(stream);
+        var inputStream = new ZipInputStream(stream) {Password = password};
         long unzipSize = 0;
         long totalSize = stream.Length;
         onLoading?.Invoke(unzipSize, totalSize, false);

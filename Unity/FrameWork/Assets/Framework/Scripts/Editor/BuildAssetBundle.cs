@@ -128,7 +128,7 @@ public class BuildAssetBundle
     }
 
     private static void ZipAssetBundles(BuildTarget target) {
-        Zip.CompressDirectory(Path.Combine(PathHelper.Editor_BuildAssetBundlePath, target.ToString()), PathHelper.AssetBundleZipPath);
+        Zip.CompressDirectory(Path.Combine(PathHelper.Editor_BuildAssetBundlePath, target.ToString()), PathHelper.AssetBundleZipPath, 9, PathHelper.AssetBundleZipPassword);
         AssetDatabase.Refresh();
     }
 

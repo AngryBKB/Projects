@@ -33,7 +33,7 @@ public class Launcher : MonoBehaviour {
         }
         else {
             Log.Debug("Start Decompress AssetBundle");
-            yield return Zip.Decompress(PathHelper.AssetBundleZipPath, PathHelper.AssetBundleRootPath, OnAssetBundleCompressing);
+            yield return Zip.Decompress(PathHelper.AssetBundleZipPath, PathHelper.AssetBundleRootPath, OnAssetBundleCompressing, PathHelper.AssetBundleZipPassword);
         }
         
         yield return null;
