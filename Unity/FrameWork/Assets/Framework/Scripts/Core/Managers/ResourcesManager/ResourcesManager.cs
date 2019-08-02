@@ -22,12 +22,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     public override void Init() {
         time = 0;
 #if UNITY_EDITOR
-        if (GameManager.Instance.useAssetBundle) {
-            assetLoader = new AssetBundleLoader();
-        }
-        else {
-            assetLoader = new UnityResourcesLoader();
-        }
+        assetLoader = GameManager.Instance.useAssetBundle ? (AssetLoader)new AssetBundleLoader() : new UnityResourcesLoader();
 #else
         assetLoader = new AssetBundleLoader();
 #endif
@@ -234,25 +229,26 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 
     private void UnloadAsset(Asset asset) {
         if (asset.Release()) {
+            if (waitingDeleteAssets.ContainsKey(asset.path)) {
+                var temp = waitingDeleteAssets[asset.path];
+                waitingDeleteAssets.Remove(asset.path);
+                DoUnloadAsset(temp);
+            }
+            
             waitingDeleteAssets.Add(asset.path, asset);
-
             sharedAssets.Remove(asset.path);
             assetIDMaps.Remove(asset.id);
         }
     }
 
     private void UnloadAsset(string path) {
-        if (sharedAssets.TryGetValue(path, out var asset)) {
+        if (path != null && sharedAssets.TryGetValue(path, out var asset)) {
             UnloadAsset(asset);
         }
     }
 
     private void UnloadAsset(Object obj) {
-        if (obj == null) {
-            return;
-        }
-        
-        if (assetIDMaps.TryGetValue(obj.GetInstanceID(), out var asset)) {
+        if (obj != null && assetIDMaps.TryGetValue(obj.GetInstanceID(), out var asset)) {
             UnloadAsset(asset);
         }
     }

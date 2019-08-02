@@ -5,17 +5,16 @@ using UnityEngine;
 public class PathHelper {
     public static string AssetBundleRootPath => Application.persistentDataPath + "/AssetBundles/";
     public static string AssetBundleManifestPath => AssetBundleRootPath + "AssetBundles";
-    public static string AssetBundlePathMapAssetName => "AssetBundlePathMap";
-    public static string AssetBundlePathMapPath => AssetBundleRootPath + CRC32.Value("AssetBundlePathMap").ToString("x");
+    public static string AssetBundlePathRecorderAssetName => "AssetBundlePathMap";
+    public static string AssetBundlePathRecorderAssetBundleName => CRC32.Value(AssetBundlePathRecorderAssetName).ToString("x");
+    public static string AssetBundlePathRecorderPath => AssetBundleRootPath + AssetBundlePathRecorderAssetBundleName;
     public static string AssetBundleZipPath => Application.streamingAssetsPath + "/AssetBundles.zip";
     public static string AssetBundleZipPassword => CRC32.Value("AssetBundles.zip").ToString("X");    //B30A35FE
 
 #if UNITY_EDITOR
     public static string Editor_BuildAssetBundlePath => "AssetBundles";
-    public static string Editor_AssetBundlePathMapFilePath => "Assets/" + AssetBundlePathMapAssetName + ".bytes";
-    public static string Editor_AssetBundlePathMapAssetBundleName => CRC32.Value(AssetBundlePathMapAssetName).ToString("x");
+    public static string Editor_AssetBundlePathRecorderFilePath => "Assets/" + AssetBundlePathRecorderAssetName + ".bytes";
     public static string Editor_RecordAssetBundlePath => "Assets/Framework/Scripts/Editor/ScriptObject/AssetBundleRecord.asset";
-    //public static string Editor_AssetBundlePathInProject => Application.streamingAssetsPath + "/AssetBundles";
 
     public static string Editor_GetAssetBundleName(string path) {
         return path.ToLower();

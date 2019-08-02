@@ -29,6 +29,7 @@ public class BuildAssetBundle
         int fileCount = files.Length;
         BinaryBuffer buffer = new BinaryBuffer();
         Regex regex = new Regex(@"(?<=Resources/).+(?=\.)");
+        string recorderFilePath = PathHelper.Editor_AssetBundlePathRecorderFilePath;
         for (int i = 0; i < fileCount; i++) {
             var file = files[i];
             string path = regex.Match(file).Value;
@@ -41,35 +42,24 @@ public class BuildAssetBundle
             buffer.Write(Path.GetFileName(path));
         }
 
-        FileStream stream = new FileStream(PathHelper.Editor_AssetBundlePathMapFilePath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
+        FileStream stream = new FileStream(recorderFilePath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
 		stream.Write(buffer.Buffer, 0, buffer.Count);
 		stream.Close();
         
         AssetDatabase.Refresh();
-        AssetImporter.GetAtPath(PathHelper.Editor_AssetBundlePathMapFilePath).assetBundleName =
-            PathHelper.Editor_AssetBundlePathMapAssetBundleName;
+        AssetImporter.GetAtPath(recorderFilePath).assetBundleName = PathHelper.AssetBundlePathRecorderAssetBundleName;
         
         EditorUtility.ClearProgressBar();
     }
 
     private static bool DoBuildAssetBundle(BuildTarget target, string assetBundlePath) {
-        if (!Directory.Exists(assetBundlePath)) {
-            Directory.CreateDirectory(assetBundlePath);
-        }
-
+        Directory.CreateDirectory(assetBundlePath);
         RemoveUnusedAssetBundleFile(assetBundlePath);
         var manifest = BuildPipeline.BuildAssetBundles(assetBundlePath, BuildAssetBundleOptions.ChunkBasedCompression, target);
         RemoveAllAssetBundleNames();
 
         return manifest != null;
     }
-
-//    private static void CopyFile(BuildTarget target, string assetBundlePath) {
-//        string targetDir = PathHelper.Editor_AssetBundlePathInProject;
-//        FileUtil.DeleteFileOrDirectory(targetDir);
-//        PathHelper.CopyDirectory(assetBundlePath, targetDir);
-//        File.Move(targetDir + "/" + target, targetDir + "/AssetBundles");
-//    }
 
     private static void RemoveAllAssetBundleNames() {
         string[] names = AssetDatabase.GetAllAssetBundleNames();

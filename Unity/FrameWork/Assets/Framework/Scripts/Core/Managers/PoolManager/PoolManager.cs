@@ -41,14 +41,9 @@ public sealed class PoolManager : Manager<PoolManager> {
 #endif
 
     public override void Init() {
-        GameObject temp = GameManager.Instance.gameObject;
-        Transform poolsT = temp.transform.Find("Pools");
-        if (poolsT == null) {
-            poolsT = new GameObject("Pools").transform;
-            poolsT.SetParent(temp.transform);
-        }
-        
-        gameObject = poolsT.gameObject;
+        Transform temp = GameManager.Instance.transform;
+        gameObject = new GameObject("Pools");
+        gameObject.transform.SetParent(temp);
     }
     
 
@@ -125,13 +120,9 @@ public sealed class PoolManager : Manager<PoolManager> {
 
     private ObjectPool CreateObjectPool(string name) {
         GameObject prefab = ResourcesManager.LoadAsset<GameObject>(name);
-        string poolName = name.Replace("/", "\\") + "s";
-        Transform parent = gameObject.transform.Find(poolName);
-        if (parent == null) {
-            parent = new GameObject(poolName).transform;
-            parent.SetParent(gameObject.transform);
-        }
-        
+        Transform parent = new GameObject(name + "s").transform;
+        parent.SetParent(gameObject.transform);
+
         return new ObjectPool(prefab, name, parent);
     }
     
@@ -245,6 +236,7 @@ public sealed class PoolManager : Manager<PoolManager> {
         cachePool.Clear();
         ClearObjectPool();
         ClearClassPool();
+        Object.Destroy(gameObject);
         gameObject = null;
         
         base.Dispose();

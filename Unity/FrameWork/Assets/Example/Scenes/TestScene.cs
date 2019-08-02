@@ -13,8 +13,6 @@ public enum UIType {
 }
 
 public class TestScene : Scene {
-    private readonly List<GO_Reusable> _gos = new List<GO_Reusable>();
-
     public override void Enter() {
         Log.Debug("enter scene");
         EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
@@ -30,7 +28,6 @@ public class TestScene : Scene {
 
         UIManager.Instance.OpenUI(UIType.Test1);
         Log.Debug(Language.Get("key1"));
-        Log.Debug(PathHelper.AssetBundleZipPassword);
     }
 
     private void OnEscape(object[] args) {
