@@ -15,6 +15,7 @@ public class XlsxHelper {
 		
 		Process process = CreateProcess(exeFileInfo.FullName, configXlsxFileInfo.FullName + " " + configBytesFileInfo.FullName);
 		process.Start();
+		process.WaitForExit();
 	}
 
 	private static Process CreateProcess(string fileName, string arguments) {

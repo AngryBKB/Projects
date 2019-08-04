@@ -22,11 +22,14 @@ public class PathHelper {
     public static string FileRootPath => Application.persistentDataPath + "/" + CRC32.Value("Files") + "/";
 
     #endregion
+    
 
 #if UNITY_EDITOR
     public static string Editor_BuildAssetBundlePath => "AssetBundles";
     public static string Editor_AssetBundlePathRecorderFilePath => "Assets/" + AssetBundlePathRecorderAssetName + ".bytes";
     public static string Editor_RecordAssetBundlePath => "Assets/Framework/Scripts/Editor/ScriptObject/AssetBundleRecord.asset";
+
+    public static string Editor_BuildAndroidPackagePath = "Builds/Android/Debug.apk";
 
     public static string Editor_GetAssetBundleName(string path) {
         return path.ToLower();

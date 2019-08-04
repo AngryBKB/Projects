@@ -32,12 +32,6 @@ public class TestScene : Scene {
 //        AudioManager.Instance.EffectVolume = 0.2f;
 
         UIManager.Instance.OpenUI(UIType.Test1);
-
-        var t = new TestClass {a = 1, s = "ss", b = true};
-
-        FileManager.Instance.Save("testFile.txt", new Dictionary<string, string>(){["aa"] = "aa"});
-        FileManager.Instance.Save("test11.txt", t);
-
     }
 
     private void OnEscape(object[] args) {
@@ -56,13 +50,6 @@ public class TestScene : Scene {
     
     public override void Update() {
 
-    }
-
-    private IEnumerator Test() {
-        while (true) {
-            Log.Debug("test cor");
-            yield return null;
-        }
     }
 
     public override void Leave() {

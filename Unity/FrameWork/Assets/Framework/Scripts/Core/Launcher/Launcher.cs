@@ -7,9 +7,11 @@ public class Launcher : MonoBehaviour {
     private const string isDecompressedAssetBundle = "isDecompressedAssetBundle";
     
     private Text text;
+    private Text text1;
 
     private void Awake() {
         text = transform.Find("Text").GetComponent<Text>();
+        text1 = transform.Find("Text1").GetComponent<Text>();
     }
 
     private void Start() {
@@ -29,9 +31,11 @@ public class Launcher : MonoBehaviour {
 
     private IEnumerator CheckCompressAssetBundle() {
         if (PlayerPrefs.GetString(isDecompressedAssetBundle, "False") == "True") {
+            text1.text = "true";
             SetProgress(1);
         }
         else {
+            text1.text = "false";
             Log.Debug("Start Decompress AssetBundle");
             yield return Zip.Decompress(PathHelper.AssetBundleZipPath, PathHelper.AssetBundleRootPath, OnAssetBundleCompressing, PathHelper.AssetBundleZipPassword);
         }
@@ -50,8 +54,8 @@ public class Launcher : MonoBehaviour {
     }
 
     private void OnAssetBundleCompressing(long unzipSize, long totalSize, bool completed) {
-        float progess = (float) unzipSize / totalSize;
-        SetProgress(progess);
+        float progerss = (float) unzipSize / totalSize;
+        SetProgress(progerss);
                 
         if (completed) {
             Log.Debug("Decompress AssetBundle completed!");
