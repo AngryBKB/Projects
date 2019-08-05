@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -8,8 +7,7 @@ public sealed class ClassPool : IPool {
     public string name { get; private set; }
     private Type type;
     private ConstructorInfo constructorInfo;
-
-    public int Count { get { return allReusables.Count; } }
+    public int count { get { return allReusables.Count; } }
     
     private readonly List<ReusableClass> allReusables = new List<ReusableClass>();
     private readonly Stack<ReusableClass> inactiveReusables = new Stack<ReusableClass>();
@@ -87,7 +85,7 @@ public sealed class ClassPool : IPool {
 #if UNITY_EDITOR
     public override string ToString() {
         System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-        stringBuilder.Append("name: " + name.Split('+').Last() + "   all: " + Count + "   inactive: " + inactiveReusables.Count + "\n");
+        stringBuilder.Append("name: " + name.Split('+').Last() + "   all: " + count + "   inactive: " + inactiveReusables.Count + "\n");
         return stringBuilder.ToString();
     }
 #endif

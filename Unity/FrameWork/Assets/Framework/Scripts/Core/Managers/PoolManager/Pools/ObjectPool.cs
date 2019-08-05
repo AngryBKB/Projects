@@ -7,8 +7,7 @@ public sealed class ObjectPool : IPool {
     private GameObject prefab;
     private Transform parent;
     public string name { get; private set; }
-    
-    public int Count { get { return allReusables.Count; } }
+    public int count { get { return allReusables.Count; } }
     
     private readonly List<ReusableObject> allReusables = new List<ReusableObject>();
     private readonly Stack<ReusableObject> inactiveReusables = new Stack<ReusableObject>();
@@ -98,7 +97,7 @@ public sealed class ObjectPool : IPool {
 #if UNITY_EDITOR
     public override string ToString() {
         System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-        stringBuilder.Append("name: " + name + "  all: " + Count + "   inactive: " + inactiveReusables.Count + "\n");
+        stringBuilder.Append("name: " + name + "  all: " + count + "   inactive: " + inactiveReusables.Count + "\n");
         return stringBuilder.ToString();
     }
 #endif
