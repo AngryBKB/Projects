@@ -8,13 +8,9 @@ public class BuildEditor {
             return;
         }
         
-        PreReady();
+        EditorApplication.ExecuteMenuItem("Tools/Assets/Build");
         BuildPipeline.BuildPlayer(new string[]{ }, PathHelper.Editor_BuildAndroidPackagePath, BuildTarget.Android,
             BuildOptions.None);
-    }
-
-    private static void PreReady() {
-        EditorApplication.ExecuteMenuItem("Tools/Parse Xlsx");
-        EditorApplication.ExecuteMenuItem("Tools/AssetBundle/Build AssetBundle");
+        Log.Debug("Build android installation package success");
     }
 }

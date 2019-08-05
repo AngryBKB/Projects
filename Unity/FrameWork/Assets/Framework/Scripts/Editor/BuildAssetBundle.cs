@@ -17,17 +17,19 @@ public class BuildAssetBundle
     
     [MenuItem("Tools/AssetBundle/Build AssetBundle")]
     private static void BuildBundle() {
-        string AssetBundlePath = PathHelper.Editor_BuildAssetBundleRootPath;
+        EditorApplication.ExecuteMenuItem("Tools/Parse Xlsx");
+
+        string assetBundlePath = PathHelper.Editor_BuildAssetBundleRootPath;
         SetAssetBundleName(GetAllRecordFiles());
 
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
-        string assetBundleTargetPath = Path.Combine(AssetBundlePath, target.ToString());
+        string assetBundleTargetPath = Path.Combine(assetBundlePath, target.ToString());
         if (DoBuildAssetBundle(target, assetBundleTargetPath)) {
             UnityEngine.Windows.Directory.Delete(PathHelper.Editor_BuildAssetBundlesPath);
             PathHelper.CopyDirectory(assetBundleTargetPath, PathHelper.Editor_BuildAssetBundlesPath, @"^((?!\.manifest$).)*$");
             
             string manifestPath = Path.Combine(PathHelper.Editor_BuildAssetBundlesPath, target.ToString());
-            File.Move(manifestPath, PathHelper.Editor_BuildAssetBundlesPath + "/AssetBundles");
+            File.Move(manifestPath, PathHelper.Editor_BuildAssetBundleManifestPath);
             GameManager.Instance.recompressAssetBundle = true;
             Log.Debug("Build AssetBundle Success");
         }

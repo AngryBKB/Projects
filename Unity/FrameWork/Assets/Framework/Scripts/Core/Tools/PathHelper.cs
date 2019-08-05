@@ -23,6 +23,7 @@ public class PathHelper {
     public static string Editor_AppConfigPath => Editor_ProjectPath + "AppConfig";
     public static string Editor_BuildAssetBundleRootPath => Editor_ProjectPath + "AssetBundles";
     public static string Editor_BuildAssetBundlesPath => Editor_ProjectPath + "AssetBundles/AssetBundles";
+    public static string Editor_BuildAssetBundleManifestPath => Editor_BuildAssetBundlesPath + "/AssetBundles";
     public static string Editor_AssetBundlePathRecorderFilePath => "Assets/" + AssetBundlePathRecorderAssetName + ".bytes";
     public static string Editor_RecordAssetBundlePath => "Assets/Framework/Scripts/Editor/ScriptObject/AssetBundleRecord.asset";
     public static string Editor_BuildAndroidPackagePath => "Builds/Android/Debug.apk";
