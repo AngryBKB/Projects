@@ -19,6 +19,7 @@ public class PathHelper {
 
     #region File
 
+    public static string AppConfigVersionPath => AssetBundleRootPath + "AppConfig/Version.txt";
     public static string FileRootPath => Application.persistentDataPath + "/" + CRC32.Value("Files") + "/";
 
     #endregion
@@ -28,8 +29,7 @@ public class PathHelper {
     public static string Editor_BuildAssetBundlePath => "AssetBundles";
     public static string Editor_AssetBundlePathRecorderFilePath => "Assets/" + AssetBundlePathRecorderAssetName + ".bytes";
     public static string Editor_RecordAssetBundlePath => "Assets/Framework/Scripts/Editor/ScriptObject/AssetBundleRecord.asset";
-
-    public static string Editor_BuildAndroidPackagePath = "Builds/Android/Debug.apk";
+    public static string Editor_BuildAndroidPackagePath => "Builds/Android/Debug.apk";
 
     public static string Editor_GetAssetBundleName(string path) {
         return path.ToLower();

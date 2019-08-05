@@ -7,7 +7,7 @@ using UnityEngine;
 
 public class BuildAssetBundle
 {
-    [MenuItem("Tools/AssetBundle/打包")]
+    [MenuItem("Tools/AssetBundle/Build")]
     private static void BuildBundle() {
         string AssetBundlePath = PathHelper.Editor_BuildAssetBundlePath;
         SetAssetBundleName(GetAllRecordFiles());
@@ -16,9 +16,11 @@ public class BuildAssetBundle
         string assetBundleTargetPath = Path.Combine(AssetBundlePath, target.ToString());
         if (DoBuildAssetBundle(target, assetBundleTargetPath)) {
             //PathHelper.CopyDirectory(assetBundlePath, Application.streamingAssetsPath + "/AssetBundles", @"^((?!\.manifest$).)*$");
+            PathHelper.CopyDirectory(Application.dataPath + "/../AppConfig", assetBundleTargetPath + "/AppConfig");
             Zip.CompressDirectory(assetBundleTargetPath, PathHelper.AssetBundleZipPath, 9, @"^((?!\.manifest$).)*$", PathHelper.AssetBundleZipPassword);
             //Application.OpenURL(Application.streamingAssetsPath + "/");
             GameManager.Instance.recompressAssetBundle = true;
+            Log.Debug("Build AssetBundle Success");
         }
         
         AssetDatabase.Refresh();
@@ -126,7 +128,7 @@ public class BuildAssetBundle
         return allFiles.ToArray();
     }
 
-    [MenuItem("Tools/AssetBundle/标记文件夹")]
+    [MenuItem("Tools/AssetBundle/Mark Directory")]
     private static void MarkDirectory() {
         string[] guids = Selection.assetGUIDs;
         if (guids.Length == 0) {
@@ -179,7 +181,7 @@ public class BuildAssetBundle
         AssetDatabase.Refresh();
     }
 	
-    [MenuItem("Tools/AssetBundle/标记文件")]
+    [MenuItem("Tools/AssetBundle/Mark File")]
     private static void MarkFile() {
         string[] guids = Selection.assetGUIDs;
         if (guids.Length == 0) {

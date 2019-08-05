@@ -1,5 +1,6 @@
-using System;
 using System.Collections;
+using System.IO;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -24,9 +25,7 @@ public class Launcher : MonoBehaviour {
 
         yield return CheckHotUpdateAssetBundle();
 
-        yield return StartGame();
-        
-        yield return null;
+        GameManager.Instance.StartGame();
     }
 
     private IEnumerator CheckCompressAssetBundle() {
@@ -45,11 +44,12 @@ public class Launcher : MonoBehaviour {
 
     private IEnumerator CheckHotUpdateAssetBundle() {
         // TODO
-        yield return null;
-    }
+        var reader = File.OpenText(PathHelper.AppConfigVersionPath);
+        string temp = reader.ReadToEnd();
+        reader.Close();
 
-    private IEnumerator StartGame() {
-        GameManager.Instance.StartGame();
+        text1.text = int.TryParse(temp.Split(':').Last().Trim(), out int version) ? version.ToString() : "0";
+        
         yield return null;
     }
 
