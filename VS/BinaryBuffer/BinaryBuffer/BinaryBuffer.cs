@@ -4,38 +4,55 @@ using UnityEngine;
 
 public class BinaryBuffer {
     private int position;
-    private byte[] buffer;
+    public byte[] buffer { get; private set; }
     
-    public int Count { get; private set; }
+    public int count { get; private set; }
 
     public int Position {
         get => position;
         set {
             CheckRange(value - position);
             position = value;
-            if (position > Count) {
-                Count = position;
+            if (position > count) {
+                count = position;
             }
         }
     }
 
-    public byte[] Buffer {
-        get => buffer;
-    }
-
-    public BinaryBuffer(int capacity = 1024) {
-        Count = 0;
+    public BinaryBuffer(int capacity = 128) {
+        count = 0;
         position = 0;
         buffer = new byte[capacity];
     }
 
-    public BinaryBuffer(byte[] buffer) {
-        if (buffer == null)
+    public BinaryBuffer(byte[] bytes) {
+        if (bytes == null) {
+            buffer = new byte[0];
             return;
+        }
         
         position = 0;
-        Count = buffer.Length;
-        this.buffer = buffer;
+        count = bytes.Length;
+        buffer = bytes;
+    }
+
+    public void Reset() {
+        Array.Clear(buffer, 0, count);
+        
+        position = 0;
+        count = 0;
+    }
+
+    public void Reset(byte[] bytes) {
+        position = 0;
+        if (bytes == null) {
+            count = 0;
+            buffer = new byte[0];
+        }
+        else {
+            count = bytes.Length;
+            buffer = bytes;
+        }
     }
 
     public void Write(bool value) {
@@ -341,7 +358,7 @@ public class BinaryBuffer {
     }
     
     public bool CanRead() {
-        return Position < Count;
+        return Position < count;
     }
 
     private void CheckRange(int size) {
@@ -350,7 +367,7 @@ public class BinaryBuffer {
         
         byte[] temp = buffer;
         buffer = new byte[Math.Max(buffer.Length * 2, Position + size)];
-        for (int i = 0; i < Count; i++) {
+        for (int i = 0; i < count; i++) {
             buffer[i] = temp[i];
         }
     }

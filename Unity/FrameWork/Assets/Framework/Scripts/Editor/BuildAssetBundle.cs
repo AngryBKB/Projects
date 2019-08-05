@@ -43,7 +43,7 @@ public class BuildAssetBundle
 
         string recorderFilePath = PathHelper.Editor_AssetBundlePathRecorderFilePath;
         FileStream stream = new FileStream(recorderFilePath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
-		stream.Write(buffer.Buffer, 0, buffer.Count);
+		stream.Write(buffer.buffer, 0, buffer.count);
 		stream.Close();
         
         AssetDatabase.Refresh();

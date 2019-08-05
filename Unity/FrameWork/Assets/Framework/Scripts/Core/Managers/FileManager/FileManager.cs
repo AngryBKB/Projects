@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.Serialization.Formatters.Binary;
 using UnityEngine;
 
 public class FileManager : Manager<FileManager> {
@@ -10,9 +9,8 @@ public class FileManager : Manager<FileManager> {
     public bool isLoading { get; private set; }
     public string fileRootPath { get; private set; }
 
-    private MemoryStream writeStream;
-    private BinaryFormatter writeFormatter;
-    private BinaryFormatter readFormatter;
+    private BinaryBuffer writeBuffer;
+    private BinaryBuffer readBuffer;
     private readonly Queue<FileSaveInfo> waitingSaveFiles = new Queue<FileSaveInfo>();
     private readonly Queue<FileLoadInfo> waitingLoadFiles = new Queue<FileLoadInfo>();
     private readonly Queue<FileSaveInfo> savedFiles = new Queue<FileSaveInfo>();
@@ -26,9 +24,8 @@ public class FileManager : Manager<FileManager> {
     public override void Init() {
         fileRootPath = PathHelper.FileRootPath;
         Directory.CreateDirectory(fileRootPath);
-        writeStream = new MemoryStream();
-        writeFormatter = new BinaryFormatter();
-        readFormatter = new BinaryFormatter();
+        writeBuffer = new BinaryBuffer();
+        readBuffer = new BinaryBuffer();
         
         isSaving = false;
         isLoading = false;
@@ -57,6 +54,11 @@ public class FileManager : Manager<FileManager> {
     public void Save(string filename, Dictionary<string, string> value, Callback<bool> onSaved = null) {
         if (string.IsNullOrEmpty(filename) || value == null) {
             throw new ArgumentNullException();
+        }
+
+        if (value.Count == 0) {
+            Log.Warning("[File Manager:Save] the value is empty and will not save to file!");
+            return;
         }
         
         var saveInfo = PoolManager.Instance.GetClass<FileSaveInfo>(filename, value, onSaved);
@@ -146,7 +148,7 @@ public class FileManager : Manager<FileManager> {
             loadInfo.stream.BeginRead(loadInfo.bytes, 0, loadInfo.bytes.Length, OnLoadComplete, loadInfo);
         }
         else {
-            loadInfo.result = (Dictionary<string, string>)Deserialize(loadInfo.buffer.ToArray());
+            loadInfo.result = Deserialize(loadInfo.buffer.ToArray());
             loadInfo.stream.Close();
             loadedFiles.Enqueue(loadInfo);
             
@@ -155,17 +157,28 @@ public class FileManager : Manager<FileManager> {
         }
     }
 
-    private int Serialize(object value, out byte[] bytes) {
-        writeStream.SetLength(0);
-        writeFormatter.Serialize(writeStream, value);
-        bytes = writeStream.GetBuffer();
-        return (int)writeStream.Length;
+    private int Serialize(Dictionary<string, string> value, out byte[] bytes) {
+        readBuffer.Reset();
+        int count = value.Count;
+        readBuffer.Write(count);
+        foreach (var kv in value) {
+            readBuffer.Write(kv.Key);
+            readBuffer.Write(kv.Value);
+        }
+
+        bytes = readBuffer.buffer;
+        return readBuffer.count;
     }
 
-    private object Deserialize(byte[] bytes) {
-        MemoryStream memoryStream = new MemoryStream(bytes);
-        var result = readFormatter.Deserialize(memoryStream);
-        memoryStream.Close();
+    private Dictionary<string, string> Deserialize(byte[] bytes) {
+        Dictionary<string, string> result = new Dictionary<string, string>();
+        readBuffer.Reset(bytes);
+        int count = readBuffer.ReadInt();
+        for (int i = 0; i < count; i++) {
+            string key = readBuffer.ReadString();
+            string value = readBuffer.ReadString();
+            result[key] = value;
+        }
         return result;
     }
 
@@ -174,15 +187,13 @@ public class FileManager : Manager<FileManager> {
         
         isSaving = true;
         isLoading = true;
-        writeStream.Close();
         waitingSaveFiles.Clear();
         waitingLoadFiles.Clear();
         savedFiles.Clear();
         loadedFiles.Clear();
 
-        writeStream = null;
-        writeFormatter = null;
-        readFormatter = null;
+        writeBuffer = null;
+        readBuffer = null;
         coroutine = null;
         
         base.Dispose();
@@ -191,7 +202,7 @@ public class FileManager : Manager<FileManager> {
     private class FileSaveInfo : ReusableClass {
         public string filename { get; private set; }
         
-        public object value { get; private set; }
+        public Dictionary<string, string> value { get; private set; }
 
         public FileStream stream { get; set; }
         
@@ -205,7 +216,7 @@ public class FileManager : Manager<FileManager> {
 
         protected override void OnSpawn(params object[] args) {
             filename = (string) args[0];
-            value = args[1];
+            value = (Dictionary<string, string>) args[1];
             onSaved = (Callback<bool>) args[2];
         }
 
