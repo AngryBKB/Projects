@@ -47,9 +47,7 @@ public static class Zip {
                 }
                 
                 if (File.Exists(filename)) {
-                    if (!filename.EndsWith(".manifest")) {
-                        DoCompressFile(filename, filename.Replace(basePath + "\\", ""), outputStream);
-                    }
+                    DoCompressFile(filename, filename.Replace(basePath + "\\", ""), outputStream);
                 }
                 else {
                     DoCompressDirectory(filename, basePath, outputStream, regex);
@@ -58,7 +56,7 @@ public static class Zip {
         }
     }
 
-    public static IEnumerator Decompress(string inputPath, string outputPath, Callback<long, long, bool> onLoading, string password = null) {
+    public static IEnumerator Decompress(string inputPath, string outputPath, Callback<long, long, bool> onLoading = null, string password = null) {
         var webRequest = UnityWebRequest.Get(inputPath);
         yield return webRequest.SendWebRequest();
 

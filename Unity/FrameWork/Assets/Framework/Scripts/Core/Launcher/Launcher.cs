@@ -54,13 +54,15 @@ public class Launcher : MonoBehaviour {
     }
 
     private void OnAssetBundleCompressing(long unzipSize, long totalSize, bool completed) {
-        float progerss = (float) unzipSize / totalSize;
-        SetProgress(progerss);
-                
         if (completed) {
             Log.Debug("Decompress AssetBundle completed!");
             PlayerPrefs.SetString(isDecompressedAssetBundle, "True");
+            PlayerPrefs.Save();
             SetProgress(1);
+        }
+        else {
+            float progerss = (float) unzipSize / totalSize;
+            SetProgress(progerss);
         }
     }
 

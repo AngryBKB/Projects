@@ -1,4 +1,6 @@
 ﻿using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
 
 public class Test1Panel : Panel {
     private XText content;

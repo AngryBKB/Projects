@@ -17,7 +17,7 @@ public class BuildAssetBundle
         if (DoBuildAssetBundle(target, assetBundleTargetPath)) {
             //PathHelper.CopyDirectory(assetBundlePath, Application.streamingAssetsPath + "/AssetBundles", @"^((?!\.manifest$).)*$");
             Zip.CompressDirectory(assetBundleTargetPath, PathHelper.AssetBundleZipPath, 9, @"^((?!\.manifest$).)*$", PathHelper.AssetBundleZipPassword);
-            Application.OpenURL(Application.streamingAssetsPath + "/");
+            //Application.OpenURL(Application.streamingAssetsPath + "/");
             GameManager.Instance.recompressAssetBundle = true;
         }
         
