@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using ICSharpCode.SharpZipLib.Zip;
@@ -10,9 +11,15 @@ public static class Zip {
     }
     
     public static void CompressFile(string inputPath, string outputPath,  int level = 6, string password = null) {
+        CompressFiles(new[] {inputPath}, outputPath, level, password);
+    }
+
+    public static void CompressFiles(IEnumerable<string> inputPaths, string outputPath, int level = 6, string password = null) {
         var outputStream = new ZipOutputStream(File.Create(outputPath)) {Password = password};
         outputStream.SetLevel(level);
-        DoCompressFile(inputPath, inputPath, outputStream);
+        foreach (var inputPath in inputPaths) {
+            DoCompressFile(inputPath, inputPath, outputStream);
+        }
         outputStream.Dispose();
     }
 
@@ -24,9 +31,16 @@ public static class Zip {
     }
 
     public static void CompressDirectory(string inputPath, string outputPath, int level = 6, string patern = @"[\s\S]*", string password = null) {
+        CompressDirectorys(new[] {inputPath}, outputPath, level, patern, password);
+    }
+
+    public static void CompressDirectorys(IEnumerable<string> inputPaths, string outputPath, int level = 6, string patern = @"[\s\S]*", string password = null) {
         var outputStream = new ZipOutputStream(File.Create(outputPath)) {Password = password};
         outputStream.SetLevel(level);
-        DoCompressDirectory(inputPath, inputPath, outputStream, new Regex(patern));
+        Regex regex = new Regex(patern);
+        foreach (var inputPath in inputPaths) {
+            DoCompressDirectory(inputPath, inputPath, outputStream, regex);
+        }
         outputStream.Dispose();
     }
 
@@ -47,7 +61,7 @@ public static class Zip {
                 }
                 
                 if (File.Exists(filename)) {
-                    DoCompressFile(filename, filename.Replace(basePath + "\\", ""), outputStream);
+                    DoCompressFile(filename, filename.Replace(basePath, ""), outputStream);
                 }
                 else {
                     DoCompressDirectory(filename, basePath, outputStream, regex);

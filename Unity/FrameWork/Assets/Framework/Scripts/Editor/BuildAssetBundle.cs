@@ -7,18 +7,27 @@ using UnityEngine;
 
 public class BuildAssetBundle
 {
-    [MenuItem("Tools/AssetBundle/Build")]
+    [MenuItem("Tools/Assets/Build")]
+    private static void BuildAssets() {
+        EditorApplication.ExecuteMenuItem("Tools/AssetBundle/Build AssetBundle");
+        Zip.CompressDirectorys(new [] {PathHelper.Editor_BuildAssetBundlesPath, PathHelper.Editor_AppConfigPath}, PathHelper.AssetBundleZipPath, 9, @"^((?!\.manifest$).)*$", PathHelper.AssetBundleZipPassword);
+        AssetDatabase.Refresh();
+        Log.Debug("Build Assets success!");
+    }
+    
+    [MenuItem("Tools/AssetBundle/Build AssetBundle")]
     private static void BuildBundle() {
-        string AssetBundlePath = PathHelper.Editor_BuildAssetBundlePath;
+        string AssetBundlePath = PathHelper.Editor_BuildAssetBundleRootPath;
         SetAssetBundleName(GetAllRecordFiles());
 
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
         string assetBundleTargetPath = Path.Combine(AssetBundlePath, target.ToString());
         if (DoBuildAssetBundle(target, assetBundleTargetPath)) {
-            //PathHelper.CopyDirectory(assetBundlePath, Application.streamingAssetsPath + "/AssetBundles", @"^((?!\.manifest$).)*$");
-            PathHelper.CopyDirectory(Application.dataPath + "/../AppConfig", assetBundleTargetPath + "/AppConfig");
-            Zip.CompressDirectory(assetBundleTargetPath, PathHelper.AssetBundleZipPath, 9, @"^((?!\.manifest$).)*$", PathHelper.AssetBundleZipPassword);
-            //Application.OpenURL(Application.streamingAssetsPath + "/");
+            UnityEngine.Windows.Directory.Delete(PathHelper.Editor_BuildAssetBundlesPath);
+            PathHelper.CopyDirectory(assetBundleTargetPath, PathHelper.Editor_BuildAssetBundlesPath, @"^((?!\.manifest$).)*$");
+            
+            string manifestPath = Path.Combine(PathHelper.Editor_BuildAssetBundlesPath, target.ToString());
+            File.Move(manifestPath, PathHelper.Editor_BuildAssetBundlesPath + "/AssetBundles");
             GameManager.Instance.recompressAssetBundle = true;
             Log.Debug("Build AssetBundle Success");
         }
@@ -61,15 +70,7 @@ public class BuildAssetBundle
         var manifest = BuildPipeline.BuildAssetBundles(assetBundleTargetPath, BuildAssetBundleOptions.ChunkBasedCompression, target);
         RemoveAllAssetBundleNames();
 
-        if (manifest != null) {
-            string manifestPath = Path.Combine(assetBundleTargetPath, target.ToString());
-            File.Move(manifestPath, assetBundleTargetPath + "/AssetBundles");
-            File.Move(manifestPath + ".manifest", assetBundleTargetPath + "/AssetBundles.manifest");
-            
-            return true;
-        }
-
-        return false;
+        return manifest != null;
     }
 
     private static void RemoveAllAssetBundleNames() {

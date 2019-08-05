@@ -4,8 +4,6 @@ using System.Text.RegularExpressions;
 using UnityEngine;
 
 public class PathHelper {
-    #region AssetBundle
-
     public static string AssetBundleRootPath => Application.persistentDataPath + "/AssetBundles/";
     public static string AssetBundleManifestPath => AssetBundleRootPath + "AssetBundles";
     public static string AssetBundlePathRecorderAssetName => "AssetBundlePathRecorder";
@@ -14,19 +12,17 @@ public class PathHelper {
     public static string AssetBundleZipPath => Application.streamingAssetsPath + "/AssetBundles.zip";
     public static string AssetBundleZipPassword => CRC32.Value("AssetBundles.zip").ToString("X");    //B30A35FE
 
-    #endregion
-
-
-    #region File
-
     public static string AppConfigVersionPath => AssetBundleRootPath + "AppConfig/Version.txt";
-    public static string FileRootPath => Application.persistentDataPath + "/" + CRC32.Value("Files") + "/";
+    public static string FileRootPath => Application.persistentDataPath + "/" + "Files" + "/";
 
-    #endregion
-    
+    public static string AssetsZipPath => Application.streamingAssetsPath + "/Assets.zip";
+    public static string AssetsUnzipPath => Application.persistentDataPath + "/Assets";
+    public static string AssetsZipPassword => CRC32.Value("Assets.zip").ToString("X");
 
 #if UNITY_EDITOR
-    public static string Editor_BuildAssetBundlePath => "AssetBundles";
+    public static string Editor_AppConfigPath => "AppConfig";
+    public static string Editor_BuildAssetBundleRootPath => "AssetBundles";
+    public static string Editor_BuildAssetBundlesPath => "AssetBundles/AssetBundles";
     public static string Editor_AssetBundlePathRecorderFilePath => "Assets/" + AssetBundlePathRecorderAssetName + ".bytes";
     public static string Editor_RecordAssetBundlePath => "Assets/Framework/Scripts/Editor/ScriptObject/AssetBundleRecord.asset";
     public static string Editor_BuildAndroidPackagePath => "Builds/Android/Debug.apk";
@@ -35,9 +31,10 @@ public class PathHelper {
         return path.ToLower();
         //return CRC32.Value(path).ToString("x");
     }
+#endif
     
     public static void CopyDirectory(string from, string to, string patern = @"[\s\S]*") {
-        CopyDirectory(from, to, new Regex(patern));
+        CopyDirectory(from.Replace('\\', '/'), to.Replace('\\', '/'), new Regex(patern));
     }
 
     public static void CopyDirectory(string from, string to, Regex regex) {
@@ -66,5 +63,4 @@ public class PathHelper {
             }
         }
     }
-#endif
 }

@@ -1,6 +1,4 @@
 using System.Collections;
-using System.IO;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -38,17 +36,20 @@ public class Launcher : MonoBehaviour {
             Log.Debug("Start Decompress AssetBundle");
             yield return Zip.Decompress(PathHelper.AssetBundleZipPath, PathHelper.AssetBundleRootPath, OnAssetBundleCompressing, PathHelper.AssetBundleZipPassword);
         }
+
+        PathHelper.CopyDirectory(Application.streamingAssetsPath + "/AppConfig", Application.persistentDataPath, @"^((?!\.meta).)*$");
         
         yield return null;
     }
 
     private IEnumerator CheckHotUpdateAssetBundle() {
         // TODO
-        var reader = File.OpenText(PathHelper.AppConfigVersionPath);
-        string temp = reader.ReadToEnd();
-        reader.Close();
-
-        text1.text = int.TryParse(temp.Split(':').Last().Trim(), out int version) ? version.ToString() : "0";
+//        var reader = File.OpenText(PathHelper.AppConfigVersionPath);
+//        string temp = reader.ReadToEnd();
+//        reader.Close();
+//
+//        int localVersoin = int.Parse(temp.Split(':').Last().Trim());
+//        text1.text = localVersoin.ToString();
         
         yield return null;
     }

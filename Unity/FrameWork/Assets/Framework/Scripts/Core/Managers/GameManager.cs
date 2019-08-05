@@ -26,10 +26,10 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         if (recompressAssetBundle) {
             if (System.IO.Directory.Exists(PathHelper.AssetBundleRootPath)) {
                 System.IO.Directory.Delete(PathHelper.AssetBundleRootPath, true);
-                PlayerPrefs.SetString("isDecompressedAssetBundle", "False");
             }
-
-            recompressAssetBundle = false;
+            
+            PlayerPrefs.SetString("isDecompressedAssetBundle", "False");
+            PlayerPrefs.Save();
         }
 #endif
 

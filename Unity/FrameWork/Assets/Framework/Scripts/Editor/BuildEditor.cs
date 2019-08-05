@@ -15,6 +15,6 @@ public class BuildEditor {
 
     private static void PreReady() {
         EditorApplication.ExecuteMenuItem("Tools/Parse Xlsx");
-        EditorApplication.ExecuteMenuItem("Tools/AssetBundle/打包");
+        EditorApplication.ExecuteMenuItem("Tools/AssetBundle/Build AssetBundle");
     }
 }
