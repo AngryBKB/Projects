@@ -158,16 +158,16 @@ public class FileManager : Manager<FileManager> {
     }
 
     private int Serialize(Dictionary<string, string> value, out byte[] bytes) {
-        readBuffer.Reset();
+        writeBuffer.Reset();
         int count = value.Count;
-        readBuffer.Write(count);
+        writeBuffer.Write(count);
         foreach (var kv in value) {
-            readBuffer.Write(kv.Key);
-            readBuffer.Write(kv.Value);
+            writeBuffer.Write(kv.Key);
+            writeBuffer.Write(kv.Value);
         }
 
-        bytes = readBuffer.buffer;
-        return readBuffer.count;
+        bytes = writeBuffer.buffer;
+        return writeBuffer.count;
     }
 
     private Dictionary<string, string> Deserialize(byte[] bytes) {
