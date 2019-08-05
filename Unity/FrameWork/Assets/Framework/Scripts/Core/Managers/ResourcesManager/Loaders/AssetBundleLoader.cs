@@ -140,7 +140,7 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     private string GetAssetBundlePath(string assetBundleName) {
-        return assetBundleRootPath + assetBundleName;
+        return Path.Combine(assetBundleRootPath, assetBundleName);
     }
 
     private IEnumerable<string> GetAllRelevantAssetBundleNames(string assetBundleName) {

@@ -10,6 +10,7 @@ public static class Zip {
         ZipConstants.DefaultCodePage = System.Text.Encoding.UTF8.CodePage;
     }
     
+#if UNITY_EDITOR
     public static void CompressFile(string inputPath, string outputPath,  int level = 6, string password = null) {
         CompressFiles(new[] {inputPath}, outputPath, level, password);
     }
@@ -39,7 +40,7 @@ public static class Zip {
         outputStream.SetLevel(level);
         Regex regex = new Regex(patern);
         foreach (var inputPath in inputPaths) {
-            DoCompressDirectory(inputPath, inputPath, outputStream, regex);
+            DoCompressDirectory(inputPath, inputPath.Substring(0, inputPath.LastIndexOf('/')), outputStream, regex);
         }
         outputStream.Dispose();
     }
@@ -61,7 +62,7 @@ public static class Zip {
                 }
                 
                 if (File.Exists(filename)) {
-                    DoCompressFile(filename, filename.Replace(basePath, ""), outputStream);
+                    DoCompressFile(filename, filename.Replace(basePath + "/", ""), outputStream);
                 }
                 else {
                     DoCompressDirectory(filename, basePath, outputStream, regex);
@@ -69,6 +70,7 @@ public static class Zip {
             }
         }
     }
+#endif
 
     public static IEnumerator Decompress(string inputPath, string outputPath, Callback<long, long, bool> onLoading = null, string password = null) {
         var webRequest = UnityWebRequest.Get(inputPath);

@@ -12,5 +12,6 @@
 [Aa]ssetBundles/
 [Aa]ssetBundles.meta
 [Aa]ssetBundles.zip*
+StreamingAssets/
 *.sln*
 *.csproj

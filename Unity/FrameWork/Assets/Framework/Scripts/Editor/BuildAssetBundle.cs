@@ -10,7 +10,7 @@ public class BuildAssetBundle
     [MenuItem("Tools/Assets/Build")]
     private static void BuildAssets() {
         EditorApplication.ExecuteMenuItem("Tools/AssetBundle/Build AssetBundle");
-        Zip.CompressDirectorys(new [] {PathHelper.Editor_BuildAssetBundlesPath, PathHelper.Editor_AppConfigPath}, PathHelper.AssetBundleZipPath, 9, @"^((?!\.manifest$).)*$", PathHelper.AssetBundleZipPassword);
+        Zip.CompressDirectorys(new [] {PathHelper.Editor_BuildAssetBundlesPath, PathHelper.Editor_AppConfigPath}, PathHelper.AssetsZipPath, 9, @"^((?!\.manifest$).)*$", PathHelper.AssetsZipPassword);
         AssetDatabase.Refresh();
         Log.Debug("Build Assets success!");
     }

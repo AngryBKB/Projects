@@ -4,25 +4,25 @@ using System.Text.RegularExpressions;
 using UnityEngine;
 
 public class PathHelper {
-    public static string AssetBundleRootPath => Application.persistentDataPath + "/AssetBundles/";
-    public static string AssetBundleManifestPath => AssetBundleRootPath + "AssetBundles";
+    public static string AssetsRootPath => Application.persistentDataPath + "/Assets";
+    public static string AssetBundleRootPath => AssetsRootPath + "/AssetBundles";
+    public static string AssetBundleManifestPath => AssetBundleRootPath + "/AssetBundles";
     public static string AssetBundlePathRecorderAssetName => "AssetBundlePathRecorder";
     public static string AssetBundlePathRecorderAssetBundleName => CRC32.Value(AssetBundlePathRecorderAssetName).ToString("x");
-    public static string AssetBundlePathRecorderPath => AssetBundleRootPath + AssetBundlePathRecorderAssetBundleName;
-    public static string AssetBundleZipPath => Application.streamingAssetsPath + "/AssetBundles.zip";
-    public static string AssetBundleZipPassword => CRC32.Value("AssetBundles.zip").ToString("X");    //B30A35FE
+    public static string AssetBundlePathRecorderPath => Path.Combine(AssetBundleRootPath, AssetBundlePathRecorderAssetBundleName);
 
     public static string AppConfigVersionPath => AssetBundleRootPath + "AppConfig/Version.txt";
-    public static string FileRootPath => Application.persistentDataPath + "/" + "Files" + "/";
+    public static string FileRootPath => Application.persistentDataPath + "/Files";
 
     public static string AssetsZipPath => Application.streamingAssetsPath + "/Assets.zip";
     public static string AssetsUnzipPath => Application.persistentDataPath + "/Assets";
     public static string AssetsZipPassword => CRC32.Value("Assets.zip").ToString("X");
 
 #if UNITY_EDITOR
-    public static string Editor_AppConfigPath => "AppConfig";
-    public static string Editor_BuildAssetBundleRootPath => "AssetBundles";
-    public static string Editor_BuildAssetBundlesPath => "AssetBundles/AssetBundles";
+    public static readonly string Editor_ProjectPath = Application.dataPath.Replace("Assets", "");
+    public static string Editor_AppConfigPath => Editor_ProjectPath + "AppConfig";
+    public static string Editor_BuildAssetBundleRootPath => Editor_ProjectPath + "AssetBundles";
+    public static string Editor_BuildAssetBundlesPath => Editor_ProjectPath + "AssetBundles/AssetBundles";
     public static string Editor_AssetBundlePathRecorderFilePath => "Assets/" + AssetBundlePathRecorderAssetName + ".bytes";
     public static string Editor_RecordAssetBundlePath => "Assets/Framework/Scripts/Editor/ScriptObject/AssetBundleRecord.asset";
     public static string Editor_BuildAndroidPackagePath => "Builds/Android/Debug.apk";
