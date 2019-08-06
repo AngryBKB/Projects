@@ -11,6 +11,6 @@ public class BuildEditor {
         EditorApplication.ExecuteMenuItem("Tools/Assets/Build");
         BuildPipeline.BuildPlayer(new string[]{ }, PathHelper.Editor_BuildAndroidPackagePath, BuildTarget.Android,
             BuildOptions.None);
-        Log.Debug("Build android installation package success");
+        Log.Debug("Build Android Installation Package Success!");
     }
 }

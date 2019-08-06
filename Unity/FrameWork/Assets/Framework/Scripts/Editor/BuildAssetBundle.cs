@@ -12,7 +12,7 @@ public class BuildAssetBundle
         EditorApplication.ExecuteMenuItem("Tools/AssetBundle/Build AssetBundle");
         Zip.CompressDirectorys(new [] {PathHelper.Editor_BuildAssetBundlesPath, PathHelper.Editor_AppConfigPath}, PathHelper.AssetsZipPath, 9, @"^((?!\.manifest$).)*$", PathHelper.AssetsZipPassword);
         AssetDatabase.Refresh();
-        Log.Debug("Build Assets success!");
+        Log.Debug("Build Assets Success!");
     }
     
     [MenuItem("Tools/AssetBundle/Build AssetBundle")]
@@ -31,7 +31,7 @@ public class BuildAssetBundle
             string manifestPath = Path.Combine(PathHelper.Editor_BuildAssetBundlesPath, target.ToString());
             File.Move(manifestPath, PathHelper.Editor_BuildAssetBundleManifestPath);
             GameManager.Instance.recompressAssetBundle = true;
-            Log.Debug("Build AssetBundle Success");
+            Log.Debug("Build AssetBundle Success!");
         }
         
         AssetDatabase.Refresh();
