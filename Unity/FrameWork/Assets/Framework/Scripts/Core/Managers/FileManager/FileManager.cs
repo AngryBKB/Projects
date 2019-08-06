@@ -2,15 +2,17 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.Serialization.Formatters.Binary;
 using UnityEngine;
 
 public class FileManager : Manager<FileManager> {
     public bool isSaving { get; private set; }
     public bool isLoading { get; private set; }
     public string fileRootPath { get; private set; }
-
-    private BinaryBuffer writeBuffer;
-    private BinaryBuffer readBuffer;
+    
+    private MemoryStream serializeStrem;
+    private BinaryFormatter serializer;
+    private BinaryFormatter deserializer;
     private readonly Queue<FileSaveInfo> waitingSaveFiles = new Queue<FileSaveInfo>();
     private readonly Queue<FileLoadInfo> waitingLoadFiles = new Queue<FileLoadInfo>();
     private readonly Queue<FileSaveInfo> savedFiles = new Queue<FileSaveInfo>();
@@ -24,9 +26,11 @@ public class FileManager : Manager<FileManager> {
     public override void Init() {
         fileRootPath = PathHelper.FileRootPath;
         Directory.CreateDirectory(fileRootPath);
-        writeBuffer = new BinaryBuffer();
-        readBuffer = new BinaryBuffer();
-        
+
+        serializeStrem = new MemoryStream();
+        serializer = new BinaryFormatter();
+        deserializer = new BinaryFormatter();
+
         isSaving = false;
         isLoading = false;
 
@@ -51,23 +55,40 @@ public class FileManager : Manager<FileManager> {
         }
     }
 
-    public void Save(string filename, Dictionary<string, string> value, Callback<bool> onSaved = null) {
+    public bool Save(string filename, object value) {
+        if (string.IsNullOrEmpty(filename) || value == null) {
+            throw new ArgumentNullException();
+        }
+        
+        try {
+            string savePath = Path.Combine(fileRootPath, filename);
+            string parentDir = savePath.Substring(0, savePath.LastIndexOf('/'));
+            Directory.CreateDirectory(parentDir);
+        
+            int length = Serialize(value, out var bytes);
+            FileStream stream = File.Create(savePath, length);
+            stream.Write(bytes, 0, length);
+            stream.Close();
+            return true;
+        }
+        catch (Exception e) {
+            Log.Error($"[File Manager:Save] save file({filename}) failed! Exception: " + e.Message);
+            return false;
+        }
+    }
+
+    public void SaveAsync(string filename, object value, Callback<bool> onSaved = null) {
         if (string.IsNullOrEmpty(filename) || value == null) {
             throw new ArgumentNullException();
         }
 
-        if (value.Count == 0) {
-            Log.Warning("[File Manager:Save] the value is empty and will not save to file!");
-            return;
-        }
-        
         var saveInfo = PoolManager.Instance.GetClass<FileSaveInfo>(filename, value, onSaved);
         waitingSaveFiles.Enqueue(saveInfo);
         
-        DoSave();
+        DoSaveAsync();
     }
 
-    private void DoSave() {
+    private void DoSaveAsync() {
         if (isSaving || waitingSaveFiles.Count == 0) {
             return;
         }
@@ -80,18 +101,17 @@ public class FileManager : Manager<FileManager> {
             Directory.CreateDirectory(parentDir);
             
             int length = Serialize(saveInfo.value, out var bytes);
-            saveInfo.stream = File.Create(savePath);
+            saveInfo.stream = File.Create(savePath, length);
             saveInfo.stream.BeginWrite(bytes, 0, length, OnSaveComplete, saveInfo);
-            
         }
         catch (Exception e) {
-            Log.Error($"[File Manager:DoSave] save file({saveInfo.filename}) failed! Exception: " + e.Message);
+            Log.Error($"[File Manager:DoSaveAsync] save file({saveInfo.filename}) failed! Exception: " + e.Message);
 
             saveInfo.result = false;
             savedFiles.Enqueue(saveInfo);
 
             isSaving = false;
-            DoSave();
+            DoSaveAsync();
         }
     }
 
@@ -102,20 +122,36 @@ public class FileManager : Manager<FileManager> {
         savedFiles.Enqueue(saveInfo);
         
         isSaving = false;
-        DoSave();
+        DoSaveAsync();
     }
 
-    public void Load(string filename, Callback<Dictionary<string, string>> onLoaded) {
+    public object Load(string filename) {
+        if (string.IsNullOrEmpty(filename)) {
+            throw new ArgumentNullException();
+        }
+
+        try {
+            string loadPath = Path.Combine(fileRootPath, filename);
+            byte[] bytes = File.ReadAllBytes(loadPath);
+            return Deserialize(bytes);
+        }
+        catch (Exception e) {
+            Log.Error($"[File Manager:Load] load file({filename}) failed! Exception: " + e.Message);
+            return null;
+        }
+    }
+
+    public void LoadAsync(string filename, Callback<object> onLoaded) {
         if (string.IsNullOrEmpty(filename) || onLoaded == null) {
             throw new ArgumentNullException();
         }
 
         var loadInfo = PoolManager.Instance.GetClass<FileLoadInfo>(filename, onLoaded);
         waitingLoadFiles.Enqueue(loadInfo);
-        DoLoad();
+        DoLoadAsync();
     }
 
-    private void DoLoad() {
+    private void DoLoadAsync() {
         if (isLoading || waitingLoadFiles.Count == 0) {
             return;
         }
@@ -128,12 +164,12 @@ public class FileManager : Manager<FileManager> {
             loadInfo.stream.BeginRead(loadInfo.bytes, 0, loadInfo.bytes.Length, OnLoadComplete, loadInfo);
         }
         catch (Exception e) {
-            Log.Error($"[File Manager:DoLoad] load file({loadInfo.filename}) failed! Exception: " + e.Message);
+            Log.Error($"[File Manager:DoLoadAsync] load file({loadInfo.filename}) failed! Exception: " + e.Message);
 
             loadedFiles.Enqueue(loadInfo);
             
             isLoading = false;
-            DoLoad();
+            DoLoadAsync();
         }
     }
 
@@ -153,36 +189,32 @@ public class FileManager : Manager<FileManager> {
             loadedFiles.Enqueue(loadInfo);
             
             isLoading = false;
-            DoLoad();
+            DoLoadAsync();
         }
     }
 
-    private int Serialize(Dictionary<string, string> value, out byte[] bytes) {
-        writeBuffer.Reset();
-        int count = value.Count;
-        writeBuffer.Write(count);
-        foreach (var kv in value) {
-            writeBuffer.Write(kv.Key);
-            writeBuffer.Write(kv.Value);
-        }
-
-        bytes = writeBuffer.buffer;
-        return writeBuffer.count;
+    private int Serialize(object value, out byte[] bytes) {
+        serializeStrem.SetLength(0);
+        serializer.Serialize(serializeStrem, value);
+        bytes = serializeStrem.GetBuffer();
+        return (int)serializeStrem.Length;
     }
 
-    private Dictionary<string, string> Deserialize(byte[] bytes) {
-        Dictionary<string, string> result = new Dictionary<string, string>();
-        readBuffer.Reset(bytes);
-        int count = readBuffer.ReadInt();
-        for (int i = 0; i < count; i++) {
-            string key = readBuffer.ReadString();
-            string value = readBuffer.ReadString();
-            result[key] = value;
-        }
-        return result;
+    private object Deserialize(byte[] bytes) {
+        MemoryStream stream = new MemoryStream(bytes);
+        return deserializer.Deserialize(stream);
     }
 
     public override void Dispose() {
+        while (waitingSaveFiles.Count > 0) {
+            var saveInfo = waitingSaveFiles.Dequeue();
+            Save(saveInfo.filename, saveInfo.value);
+        }
+        
+        while (isSaving) {
+            Log.Warning("wait for save end!");
+        }
+
         GameManager.Instance.RemoveCoroutine(coroutine);
         
         isSaving = true;
@@ -191,9 +223,10 @@ public class FileManager : Manager<FileManager> {
         waitingLoadFiles.Clear();
         savedFiles.Clear();
         loadedFiles.Clear();
-
-        writeBuffer = null;
-        readBuffer = null;
+        serializeStrem = null;
+        serializer = null;
+        deserializer = null;
+        
         coroutine = null;
         
         base.Dispose();
@@ -202,7 +235,7 @@ public class FileManager : Manager<FileManager> {
     private class FileSaveInfo : ReusableClass {
         public string filename { get; private set; }
         
-        public Dictionary<string, string> value { get; private set; }
+        public object value { get; private set; }
 
         public FileStream stream { get; set; }
         
@@ -216,7 +249,7 @@ public class FileManager : Manager<FileManager> {
 
         protected override void OnSpawn(params object[] args) {
             filename = (string) args[0];
-            value = (Dictionary<string, string>) args[1];
+            value = args[1];
             onSaved = (Callback<bool>) args[2];
         }
 
@@ -237,9 +270,9 @@ public class FileManager : Manager<FileManager> {
 
         public readonly List<byte> buffer = new List<byte>();
         
-        public Dictionary<string, string> result { get; set; }
+        public object result { get; set; }
 
-        public Callback<Dictionary<string, string>> onLoaded { get; private set; }
+        public Callback<object> onLoaded { get; private set; }
 
         private FileLoadInfo() {
             
@@ -247,7 +280,7 @@ public class FileManager : Manager<FileManager> {
 
         protected override void OnSpawn(params object[] args) {
             filename = (string) args[0];
-            onLoaded = (Callback<Dictionary<string, string>>) args[1];
+            onLoaded = (Callback<object>) args[1];
         }
 
         protected override void OnUnspawn() {

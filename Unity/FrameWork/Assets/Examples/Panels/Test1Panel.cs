@@ -14,17 +14,17 @@ public class Test1Panel : Panel {
         
         var value = new Dictionary<string, string>() {
             ["aa"] = "abc",
-            ["feiw"] = "",
+            ["feiw"] = "nn",
             ["abc"] = "er",
         };
         
         saveBtn.onClick.AddListener(() => {
-            FileManager.Instance.Save("aa/test.txt", value, res => content.text = res.ToString());
+            FileManager.Instance.SaveAsync("aa/test.txt", value, res => content.text = res.ToString());
         });
         
         loadBtn.onClick.AddListener(() => {
-            FileManager.Instance.Load("aa/test.txt", res => {
-                content.text = res == null ? "null" : res["feiw"];
+            FileManager.Instance.LoadAsync("aa/test.txt", res => {
+                content.text = !(res is Dictionary<string, string> dic) ? "null" : dic["feiw"];
             });
         });
     }

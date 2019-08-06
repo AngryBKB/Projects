@@ -36,8 +36,6 @@ public class Launcher : MonoBehaviour {
             Log.Debug("Start Decompress AssetBundle");
             yield return Zip.Decompress(PathHelper.AssetsZipPath, PathHelper.AssetsRootPath, OnAssetBundleCompressing, PathHelper.AssetsZipPassword);
         }
-
-        PathHelper.CopyDirectory(Application.streamingAssetsPath + "/AppConfig", Application.persistentDataPath, @"^((?!\.meta).)*$");
         
         yield return null;
     }
