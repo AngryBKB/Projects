@@ -23,7 +23,7 @@ public class PathHelper {
     public static string Editor_BuildAssetBundleManifestPath => Editor_BuildAssetBundlesPath + "/AssetBundle";
     public static string Editor_AssetBundlePathRecorderFilePath => "Assets/" + AssetBundlePathRecorderAssetName + ".bytes";
     public static string Editor_RecordAssetBundlePath => "Assets/Framework/Scripts/Editor/ScriptObject/AssetBundleRecord.asset";
-    public static string Editor_BuildWindowsPackagePath => "Builds/Windows/Debug";
+    public static string Editor_BuildWindowsPackagePath => "Builds/Windows/Debug.exe";
     public static string Editor_BuildAndroidPackagePath => "Builds/Android/Debug.apk";
     public static string Editor_BuildiOSPackagePath => "Builds/iOS/Debug";
 

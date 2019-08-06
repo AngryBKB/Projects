@@ -3,38 +3,33 @@ using UnityEditor;
 public class BuildEditor {
     [MenuItem("Tools/Build/Windows", priority = 1)]
     private static void BuildWindows() {
-        const BuildTarget target = BuildTarget.StandaloneWindows64;
-        if (EditorUserBuildSettings.activeBuildTarget == target
-            || EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target))
-        {
-            EditorApplication.ExecuteMenuItem("Tools/Assets/Build");
-            BuildPipeline.BuildPlayer(new string[]{ }, PathHelper.Editor_BuildWindowsPackagePath, BuildTarget.StandaloneWindows64,
-                BuildOptions.None);
-            Log.Debug("Build Windows Installation Package Success!");
+        if (Build(BuildTarget.StandaloneWindows64, PathHelper.Editor_BuildWindowsPackagePath)) {
+            Log.Debug("Build Windows Package Success!");
         }
     }
     
     [MenuItem("Tools/Build/Android", priority = 2)]
     private static void BuildAndroid() {
-        const BuildTarget target = BuildTarget.Android;
-        if (EditorUserBuildSettings.activeBuildTarget == target
-            || EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target)) {
-            EditorApplication.ExecuteMenuItem("Tools/Assets/Build");
-            BuildPipeline.BuildPlayer(new string[]{ }, PathHelper.Editor_BuildAndroidPackagePath, BuildTarget.Android,
-                BuildOptions.None);
-            Log.Debug("Build Android Installation Package Success!");
+        if (Build(BuildTarget.Android, PathHelper.Editor_BuildAndroidPackagePath)) {
+            Log.Debug("Build Android Package Success!");
         }
     }
     
     [MenuItem("Tools/Build/iOS", priority = 3)]
     private static void BuildiOS() {
-        const BuildTarget target = BuildTarget.iOS;
+        if (Build(BuildTarget.iOS, PathHelper.Editor_BuildiOSPackagePath)) {
+            Log.Debug("Build iOS Package Success!");
+        }
+    }
+
+    private static bool Build(BuildTarget target, string outputPath) {
         if (EditorUserBuildSettings.activeBuildTarget == target
             || EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target)) {
             EditorApplication.ExecuteMenuItem("Tools/Assets/Build");
-            BuildPipeline.BuildPlayer(new string[] { }, PathHelper.Editor_BuildiOSPackagePath, BuildTarget.iOS,
-                BuildOptions.None);
-            Log.Debug("Build iOS Installation Package Success!");
+            BuildPipeline.BuildPlayer(new string[] { }, outputPath, target, BuildOptions.None);
+            return true;
         }
+
+        return false;
     }
 }
