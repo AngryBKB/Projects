@@ -24,8 +24,8 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private void Awake() {
 #if UNITY_EDITOR
         if (recompressAssetBundle) {
-            if (System.IO.Directory.Exists(PathHelper.AssetBundleRootPath)) {
-                System.IO.Directory.Delete(PathHelper.AssetBundleRootPath, true);
+            if (System.IO.Directory.Exists(PathHelper.AssetsRootPath)) {
+                System.IO.Directory.Delete(PathHelper.AssetsRootPath, true);
             }
             
             PlayerPrefs.SetString("isDecompressedAssetBundle", "False");

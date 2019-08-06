@@ -177,8 +177,8 @@ public class AssetBundleLoader : AssetLoader {
         PoolManager.Instance.ReleaseAllClass<AssetBundleInfo>();
         AssetBundle.UnloadAllAssetBundles(true);
 
-        assetBundleRootPath = "";
         manifest = null;
+        assetBundleRootPath = "";
         assetBundlePathRecorders.Clear();
         loadedAssetBundles.Clear();
         loadingAssetBundles.Clear();

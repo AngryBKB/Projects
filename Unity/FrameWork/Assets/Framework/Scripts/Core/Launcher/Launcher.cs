@@ -34,7 +34,7 @@ public class Launcher : MonoBehaviour {
         else {
             text1.text = "false";
             Log.Debug("Start Decompress AssetBundle");
-            yield return Zip.Decompress(PathHelper.AssetsZipPath, PathHelper.AssetsUnzipPath, OnAssetBundleCompressing, PathHelper.AssetsZipPassword);
+            yield return Zip.Decompress(PathHelper.AssetsZipPath, PathHelper.AssetsRootPath, OnAssetBundleCompressing, PathHelper.AssetsZipPassword);
         }
 
         PathHelper.CopyDirectory(Application.streamingAssetsPath + "/AppConfig", Application.persistentDataPath, @"^((?!\.meta).)*$");
@@ -48,8 +48,8 @@ public class Launcher : MonoBehaviour {
 //        string temp = reader.ReadToEnd();
 //        reader.Close();
 //
-//        int localVersoin = int.Parse(temp.Split(':').Last().Trim());
-//        text1.text = localVersoin.ToString();
+//        int localVersion = int.Parse(temp.Split(':').Last().Trim());
+//        text1.text = localVersion.ToString();
         
         yield return null;
     }
