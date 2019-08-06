@@ -14,7 +14,7 @@ public class Test1Panel : Panel {
         
         var value = new Dictionary<string, string>() {
             ["aa"] = "abc",
-            ["feiw"] = "nn",
+            ["fe"] = "nn",
             ["abc"] = "er",
         };
         
@@ -23,8 +23,8 @@ public class Test1Panel : Panel {
         });
         
         loadBtn.onClick.AddListener(() => {
-            FileManager.Instance.LoadAsync("aa/test.txt", res => {
-                content.text = !(res is Dictionary<string, string> dic) ? "null" : dic["feiw"];
+            FileManager.Instance.LoadAsync("aa/test.txt", obj => {
+                content.text = !(obj is Dictionary<string, string> dic) ? "null" : dic["fe"];
             });
         });
     }
