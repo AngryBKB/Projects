@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.Serialization.Formatters.Binary;
 using UnityEngine;
 
@@ -10,7 +11,6 @@ public class FileManager : Manager<FileManager> {
     public bool isLoading { get; private set; }
     public string fileRootPath { get; private set; }
     
-    private MemoryStream serializeStrem;
     private BinaryFormatter serializer;
     private BinaryFormatter deserializer;
     private readonly Queue<FileSaveInfo> waitingSaveFiles = new Queue<FileSaveInfo>();
@@ -27,7 +27,6 @@ public class FileManager : Manager<FileManager> {
         fileRootPath = PathHelper.FileRootPath;
         Directory.CreateDirectory(fileRootPath);
 
-        serializeStrem = new MemoryStream();
         serializer = new BinaryFormatter();
         deserializer = new BinaryFormatter();
 
@@ -72,7 +71,7 @@ public class FileManager : Manager<FileManager> {
             return true;
         }
         catch (Exception e) {
-            Log.Error($"[File Manager:Save] save file({filename}) failed! Exception: " + e.Message);
+            Log.Error($"[File Manager:Save] save file failed! Exception: " + e.Message);
             return false;
         }
     }
@@ -105,7 +104,7 @@ public class FileManager : Manager<FileManager> {
             saveInfo.stream.BeginWrite(bytes, 0, length, OnSaveComplete, saveInfo);
         }
         catch (Exception e) {
-            Log.Error($"[File Manager:DoSaveAsync] save file({saveInfo.filename}) failed! Exception: " + e.Message);
+            Log.Error($"[File Manager:DoSaveAsync] save file failed! Exception: " + e.Message);
 
             saveInfo.result = false;
             savedFiles.Enqueue(saveInfo);
@@ -136,7 +135,7 @@ public class FileManager : Manager<FileManager> {
             return Deserialize(bytes);
         }
         catch (Exception e) {
-            Log.Error($"[File Manager:Load] load file({filename}) failed! Exception: " + e.Message);
+            Log.Error($"[File Manager:Load] load file failed! Exception: " + e.Message);
             return null;
         }
     }
@@ -164,7 +163,7 @@ public class FileManager : Manager<FileManager> {
             loadInfo.stream.BeginRead(loadInfo.bytes, 0, loadInfo.bytes.Length, OnLoadComplete, loadInfo);
         }
         catch (Exception e) {
-            Log.Error($"[File Manager:DoLoadAsync] load file({loadInfo.filename}) failed! Exception: " + e.Message);
+            Log.Error($"[File Manager:DoLoadAsync] load file failed! Exception: " + e.Message);
 
             loadedFiles.Enqueue(loadInfo);
             
@@ -194,15 +193,17 @@ public class FileManager : Manager<FileManager> {
     }
 
     private int Serialize(object value, out byte[] bytes) {
-        serializeStrem.SetLength(0);
-        serializer.Serialize(serializeStrem, value);
-        bytes = serializeStrem.GetBuffer();
-        return (int)serializeStrem.Length;
+        using (MemoryStream stream = new MemoryStream()) { 
+            serializer.Serialize(stream, value);
+            bytes = stream.GetBuffer();
+            return (int) stream.Length;
+        }
     }
 
     private object Deserialize(byte[] bytes) {
-        MemoryStream stream = new MemoryStream(bytes);
-        return deserializer.Deserialize(stream);
+        using (MemoryStream stream = new MemoryStream(bytes)) {
+            return deserializer.Deserialize(stream);
+        }
     }
 
     public override void Dispose() {
@@ -223,7 +224,7 @@ public class FileManager : Manager<FileManager> {
         waitingLoadFiles.Clear();
         savedFiles.Clear();
         loadedFiles.Clear();
-        serializeStrem = null;
+
         serializer = null;
         deserializer = null;
         
