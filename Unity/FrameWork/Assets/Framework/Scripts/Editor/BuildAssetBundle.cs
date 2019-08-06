@@ -201,7 +201,7 @@ public class BuildAssetBundle
             }
 
             if (!path.Contains("Resources")) {
-                Debug.Log(path + " 不存在与Resources目录下！");
+                Debug.Log(path + " 不存在于Resources目录下！");
                 continue;
             }
             
