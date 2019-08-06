@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Runtime.Serialization.Formatters.Binary;
 using UnityEngine;
 
@@ -71,7 +70,7 @@ public class FileManager : Manager<FileManager> {
             return true;
         }
         catch (Exception e) {
-            Log.Error($"[File Manager:Save] save file failed! Exception: " + e.Message);
+            Log.Error("[File Manager:Save] save file failed! Exception: " + e.Message);
             return false;
         }
     }
@@ -104,7 +103,7 @@ public class FileManager : Manager<FileManager> {
             saveInfo.stream.BeginWrite(bytes, 0, length, OnSaveComplete, saveInfo);
         }
         catch (Exception e) {
-            Log.Error($"[File Manager:DoSaveAsync] save file failed! Exception: " + e.Message);
+            Log.Error("[File Manager:DoSaveAsync] save file failed! Exception: " + e.Message);
 
             saveInfo.result = false;
             savedFiles.Enqueue(saveInfo);
@@ -135,7 +134,7 @@ public class FileManager : Manager<FileManager> {
             return Deserialize(bytes);
         }
         catch (Exception e) {
-            Log.Error($"[File Manager:Load] load file failed! Exception: " + e.Message);
+            Log.Error("[File Manager:Load] load file failed! Exception: " + e.Message);
             return null;
         }
     }
@@ -163,7 +162,7 @@ public class FileManager : Manager<FileManager> {
             loadInfo.stream.BeginRead(loadInfo.bytes, 0, loadInfo.bytes.Length, OnLoadComplete, loadInfo);
         }
         catch (Exception e) {
-            Log.Error($"[File Manager:DoLoadAsync] load file failed! Exception: " + e.Message);
+            Log.Error("[File Manager:DoLoadAsync] load file failed! Exception: " + e.Message);
 
             loadedFiles.Enqueue(loadInfo);
             

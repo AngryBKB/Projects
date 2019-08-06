@@ -1,9 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Text;
-using Newtonsoft.Json;
-using UnityEngine.Windows;
-
-public class Test1Panel : Panel {
+﻿public class Test1Panel : Panel {
     private XText content;
     private XButton saveBtn;
     private XButton loadBtn;
