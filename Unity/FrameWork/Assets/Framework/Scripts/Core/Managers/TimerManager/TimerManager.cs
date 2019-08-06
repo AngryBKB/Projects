@@ -2,27 +2,29 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Events;
 
 public class TimerManager : Manager<TimerManager> {
-    private readonly List<TimerInfo> timerInfos = new List<TimerInfo>();
-    
-    public override void Init() {
-
-    }
+    private readonly Dictionary<int, TimerInfo> timerInfos = new Dictionary<int, TimerInfo>();
 
     private TimerManager() {
         
     }
 
     public void Update(float deltaTime) {
-        for (int i = timerInfos.Count - 1; i >= 0; i--) {
-            var info = timerInfos[i];
-            if (!timerInfos[i].Update(deltaTime)) {
-                timerInfos.RemoveAt(i);
-                PoolManager.Instance.ReleaseClass(info);
+        List<int> waitToDeleteTimer = new List<int>();
+        foreach (var info in timerInfos.Values) {
+            if (!info.Update(deltaTime)) {
+                waitToDeleteTimer.Add(info.action.GetHashCode());
             }
         }
-        
+
+        foreach (var id in waitToDeleteTimer) {
+            var info = timerInfos[id];
+            timerInfos.Remove(id);
+            PoolManager.Instance.ReleaseClass(info);
+        }
+
 #if UNITY_EDITOR
         UpdateContent();
 #endif
@@ -32,7 +34,7 @@ public class TimerManager : Manager<TimerManager> {
     private void UpdateContent() {
         System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
         stringBuilder.Append("[Timer Manager:TimerInfos] total: " + timerInfos.Count + "\n");
-        foreach (var info in timerInfos) {
+        foreach (var info in timerInfos.Values) {
             stringBuilder.Append(info);
         }
         
@@ -46,31 +48,28 @@ public class TimerManager : Manager<TimerManager> {
         }
         
         var info = PoolManager.Instance.GetClass<TimerInfo>(action, delay, 0f, false);
-        timerInfos.Add(info);
+        timerInfos.Add(info.id, info);
     }
     
     public void AddTimerRepeating(Callback action, float delay, float rate) {
         if (action == null) {
             throw new ArgumentNullException();
         }
-
+        
         if (rate < 0.015f) {
             throw new Exception("Timer repeat rate has to be larger than frame rate(1/60 or 1/30)!");
         }
         
         var info = PoolManager.Instance.GetClass<TimerInfo>(action, delay, rate, true);
-        timerInfos.Add(info);
+        timerInfos.Add(info.id, info);
     }
 
     public void RemoveTimer(Callback action) {
-        timerInfos.RemoveAll(info => {
-            if (info.action == action) {
-                PoolManager.Instance.ReleaseClass(info);
-                return true;
-            }
-
-            return false;
-        });
+        int id = action.GetHashCode();
+        if (timerInfos.TryGetValue(id, out var info)) {
+            timerInfos.Remove(id);
+            PoolManager.Instance.ReleaseClass(info);
+        }
     }
 
     public override void Dispose() {
@@ -79,6 +78,10 @@ public class TimerManager : Manager<TimerManager> {
     }
 
     private class TimerInfo : ReusableClass {
+        public int id {
+            get { return action?.GetHashCode() ?? 0; }
+        }
+
         public Callback action { get; private set; }
         
         public float delay { get; private set; }
@@ -134,8 +137,10 @@ public class TimerManager : Manager<TimerManager> {
             actionDelayed = false;
         }
 
+#if UNITY_EDITOR
         public override string ToString() {
             return $"name: {action.Method.Name}   delay: {delay}   rate: {rate}   repeat: {repeat}\n";
         }
+#endif
     }
 }

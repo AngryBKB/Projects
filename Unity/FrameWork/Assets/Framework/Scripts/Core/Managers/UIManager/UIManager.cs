@@ -111,7 +111,7 @@ public class UIManager : Manager<UIManager> {
 		panelData.panel = null;
 		types.RemoveAt(types.LastIndexOf(panelData.type));
 		EventManager.DispatchEvent(EventType.OnPanelClosed, panelData.type);
-			
+		
 		if (!panelData.config.Cache) {
 			ResourcesManager.Unload(panelData.config.Path);
 		}
