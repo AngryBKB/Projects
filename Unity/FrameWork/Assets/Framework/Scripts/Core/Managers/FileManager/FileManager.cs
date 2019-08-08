@@ -159,11 +159,13 @@ public class FileManager : Manager<FileManager> {
         try {
             string loadPath = Path.Combine(fileRootPath, loadInfo.filename);
             loadInfo.stream = File.Open(loadPath, FileMode.Open);
+            loadInfo.bytes = new byte[loadInfo.stream.Length];
             loadInfo.stream.BeginRead(loadInfo.bytes, 0, loadInfo.bytes.Length, OnLoadComplete, loadInfo);
         }
         catch (Exception e) {
             Log.Error("[File Manager:DoLoadAsync] load file failed! Exception: " + e.Message);
 
+            loadInfo.result = null;
             loadedFiles.Enqueue(loadInfo);
             
             isLoading = false;
@@ -173,26 +175,33 @@ public class FileManager : Manager<FileManager> {
 
     private void OnLoadComplete(IAsyncResult ar) {
         var loadInfo = (FileLoadInfo) ar.AsyncState;
-        int length = loadInfo.stream.EndRead(ar);
-        if (length > 0) {
-            byte[] bytes = new byte[length];
-            Array.Copy(loadInfo.bytes, 0, bytes, 0, length);
-            loadInfo.buffer.AddRange(bytes);
-
-            loadInfo.stream.BeginRead(loadInfo.bytes, 0, loadInfo.bytes.Length, OnLoadComplete, loadInfo);
-        }
-        else {
-            loadInfo.result = Deserialize(loadInfo.buffer.ToArray());
-            loadInfo.stream.Close();
-            loadedFiles.Enqueue(loadInfo);
-            
-            isLoading = false;
-            DoLoadAsync();
-        }
+        loadInfo.stream.EndRead(ar);
+        
+        loadInfo.result = Deserialize(loadInfo.bytes);
+        loadInfo.stream.Close();
+        loadedFiles.Enqueue(loadInfo);
+        
+        isLoading = false;
+        DoLoadAsync();
+//        if (length > 0) {
+//            byte[] bytes = new byte[length];
+//            Array.Copy(loadInfo.bytes, 0, bytes, 0, length);
+//            loadInfo.buffer.AddRange(bytes);
+//
+//            loadInfo.stream.BeginRead(loadInfo.bytes, 0, loadInfo.bytes.Length, OnLoadComplete, loadInfo);
+//        }
+//        else {
+//            loadInfo.result = Deserialize(loadInfo.buffer.ToArray());
+//            loadInfo.stream.Close();
+//            loadedFiles.Enqueue(loadInfo);
+//            
+//            isLoading = false;
+//            DoLoadAsync();
+//        }
     }
 
     private int Serialize(object value, out byte[] bytes) {
-        using (MemoryStream stream = new MemoryStream()) { 
+        using (MemoryStream stream = new MemoryStream()) {
             serializer.Serialize(stream, value);
             bytes = stream.GetBuffer();
             return (int) stream.Length;
@@ -215,6 +224,9 @@ public class FileManager : Manager<FileManager> {
             Log.Warning("wait for save end!");
         }
 
+        PoolManager.Instance.ReleaseAllClass<FileSaveInfo>();
+        PoolManager.Instance.ReleaseAllClass<FileLoadInfo>();
+
         GameManager.Instance.RemoveCoroutine(coroutine);
         
         isSaving = true;
@@ -226,7 +238,6 @@ public class FileManager : Manager<FileManager> {
 
         serializer = null;
         deserializer = null;
-        
         coroutine = null;
         
         base.Dispose();
@@ -265,10 +276,8 @@ public class FileManager : Manager<FileManager> {
         public string filename { get; private set; }
         
         public FileStream stream { get; set; }
-        
-        public readonly byte[] bytes = new byte[1024];
 
-        public readonly List<byte> buffer = new List<byte>();
+        public byte[] bytes { get; set; }
         
         public object result { get; set; }
 
@@ -285,10 +294,10 @@ public class FileManager : Manager<FileManager> {
 
         protected override void OnUnspawn() {
             filename = "";
-            buffer.Clear();
-            onLoaded = null;
-            result = null;
             stream = null;
+            bytes = null;
+            result = null;
+            onLoaded = null;
         }
     }
 }

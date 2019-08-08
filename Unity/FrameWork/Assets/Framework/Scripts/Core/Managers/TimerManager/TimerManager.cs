@@ -84,10 +84,7 @@ public class TimerManager : Manager<TimerManager> {
     }
 
     public override void Dispose() {
-        foreach (var timerInfo in timerInfos.Values) {
-            PoolManager.Instance.ReleaseClass(timerInfo);
-        }
-
+        PoolManager.Instance.ReleaseAllClass<TimerInfo>();
         timerInfos.Clear();
     }
 
