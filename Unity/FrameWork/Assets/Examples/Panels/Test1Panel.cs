@@ -23,14 +23,16 @@ public class Test1Panel : Panel {
 
         value.s = stringBuilder.ToString();
         saveBtn.onClick.AddListener(() => {
-            FileManager.Instance.SaveAsync("aa/test.txt", value, res => content.text = res.ToString());
+            FileManager.Instance.SaveAsync("aa/test.txt", value, res => {
+                Log.Debug("save done");
+                content.text = res.ToString();
+            });
         });
         
         loadBtn.onClick.AddListener(() => {
             FileManager.Instance.LoadAsync("aa/test.txt", obj => {
-                //content.text = !(obj is TestClass dic) ? "null" : dic["fe"];
                 var tc = obj as TestClass;
-                //Log.Debug(tc.a + "--" + tc.b + "--" + tc.s);
+                Log.Debug("load done");
             });
         });
     }

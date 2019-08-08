@@ -98,9 +98,8 @@ public class FileManager : Manager<FileManager> {
             string parentDir = savePath.Substring(0, savePath.LastIndexOf('/'));
             Directory.CreateDirectory(parentDir);
             
-            int length = Serialize(saveInfo.value, out var bytes);
-            saveInfo.stream = File.Create(savePath, length);
-            saveInfo.stream.BeginWrite(bytes, 0, length, OnSaveComplete, saveInfo);
+            saveInfo.stream = File.Create(savePath);
+            saveInfo.stream.BeginWrite(new byte[1], 0, 1, OnSaveComplete, saveInfo);
         }
         catch (Exception e) {
             Log.Error("[File Manager:DoSaveAsync] save file failed! Exception: " + e.Message);
@@ -115,12 +114,20 @@ public class FileManager : Manager<FileManager> {
 
     private void OnSaveComplete(IAsyncResult ar) {
         var saveInfo = (FileSaveInfo) ar.AsyncState;
-        saveInfo.stream.Close();
-        saveInfo.result = true;
-        savedFiles.Enqueue(saveInfo);
+        saveInfo.stream.EndWrite(ar);
+        if (saveInfo.stream.Length == 1) {
+            saveInfo.stream.Position = 0;
+            int length = Serialize(saveInfo.value, out var bytes);
+            saveInfo.stream.BeginWrite(bytes, 0, length, OnSaveComplete, saveInfo);
+        }
+        else {
+            saveInfo.stream.Close();
+            saveInfo.result = true;
+            savedFiles.Enqueue(saveInfo);
         
-        isSaving = false;
-        DoSaveAsync();
+            isSaving = false;
+            DoSaveAsync();
+        }
     }
 
     public object Load(string filename) {
@@ -183,21 +190,6 @@ public class FileManager : Manager<FileManager> {
         
         isLoading = false;
         DoLoadAsync();
-//        if (length > 0) {
-//            byte[] bytes = new byte[length];
-//            Array.Copy(loadInfo.bytes, 0, bytes, 0, length);
-//            loadInfo.buffer.AddRange(bytes);
-//
-//            loadInfo.stream.BeginRead(loadInfo.bytes, 0, loadInfo.bytes.Length, OnLoadComplete, loadInfo);
-//        }
-//        else {
-//            loadInfo.result = Deserialize(loadInfo.buffer.ToArray());
-//            loadInfo.stream.Close();
-//            loadedFiles.Enqueue(loadInfo);
-//            
-//            isLoading = false;
-//            DoLoadAsync();
-//        }
     }
 
     private int Serialize(object value, out byte[] bytes) {
