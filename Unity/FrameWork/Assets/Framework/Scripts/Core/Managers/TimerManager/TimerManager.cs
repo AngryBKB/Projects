@@ -1,8 +1,5 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.Events;
 
 public class TimerManager : Manager<TimerManager> {
     private readonly Dictionary<int, TimerInfo> timerInfos = new Dictionary<int, TimerInfo>();
@@ -12,14 +9,14 @@ public class TimerManager : Manager<TimerManager> {
     }
 
     public void Update(float deltaTime) {
-        List<int> waitToDeleteTimer = new List<int>();
+        List<int> waitingDeleteTimer = new List<int>();
         foreach (var info in timerInfos.Values) {
             if (!info.Update(deltaTime)) {
-                waitToDeleteTimer.Add(info.action.GetHashCode());
+                waitingDeleteTimer.Add(info.id);
             }
         }
 
-        foreach (var id in waitToDeleteTimer) {
+        foreach (var id in waitingDeleteTimer) {
             var info = timerInfos[id];
             timerInfos.Remove(id);
             PoolManager.Instance.ReleaseClass(info);
@@ -47,6 +44,11 @@ public class TimerManager : Manager<TimerManager> {
             throw new ArgumentNullException();
         }
         
+        if (timerInfos.ContainsKey(action.GetHashCode())) {
+            Log.Warning("[Timer Manager:AddTimerRepeating] action already exist in timers!");
+            return;
+        }
+        
         var info = PoolManager.Instance.GetClass<TimerInfo>(action, delay, 0f, false);
         timerInfos.Add(info.id, info);
     }
@@ -58,6 +60,11 @@ public class TimerManager : Manager<TimerManager> {
         
         if (rate < 0.015f) {
             throw new Exception("Timer repeat rate has to be larger than frame rate(1/60 or 1/30)!");
+        }
+
+        if (timerInfos.ContainsKey(action.GetHashCode())) {
+            Log.Warning("[Timer Manager:AddTimerRepeating] action already exist in timers!");
+            return;
         }
         
         var info = PoolManager.Instance.GetClass<TimerInfo>(action, delay, rate, true);
@@ -72,8 +79,15 @@ public class TimerManager : Manager<TimerManager> {
         }
     }
 
+    public bool isExist(Callback action) {
+        return timerInfos.ContainsKey(action.GetHashCode());
+    }
+
     public override void Dispose() {
-        PoolManager.Instance.ReleaseAllClass<TimerInfo>();
+        foreach (var timerInfo in timerInfos.Values) {
+            PoolManager.Instance.ReleaseClass(timerInfo);
+        }
+
         timerInfos.Clear();
     }
 
