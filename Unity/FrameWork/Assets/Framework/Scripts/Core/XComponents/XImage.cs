@@ -3,12 +3,12 @@ using UnityEngine.UI;
 
 public class XImage : Image {
 
-    public void LoadImage(string path, Callback<XImage> onLoaded) {
+    public void LoadImage(string path, Callback<XImage> onLoaded = null) {
         ResourcesManager.LoadAssetAsync<Sprite>(path, obj => {
             UnloadImage();
 
-            color = Color.white;
             sprite = (Sprite) obj;
+            color = sprite != null ? Color.white : Color.clear;
             onLoaded?.Invoke(this);
         });
     }

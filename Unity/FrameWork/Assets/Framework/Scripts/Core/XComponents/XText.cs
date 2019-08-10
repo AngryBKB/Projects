@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 public class XText : Text {
 
-    public void LoadFont(string path, Callback<XText> onLoaded) {
+    public void LoadFont(string path, Callback<XText> onLoaded = null) {
         ResourcesManager.LoadAssetAsync<Font>(path, obj => {
             UnloadFont();
 

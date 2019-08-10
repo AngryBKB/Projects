@@ -10,11 +10,17 @@ public class PathHelper {
     public static string AssetBundlePathRecorderAssetName => "AssetBundlePathRecorder";
     public static string AssetBundlePathRecorderAssetBundleName => AssetBundlePathRecorderAssetName.ToLower();//CRC32.Value(AssetBundlePathRecorderAssetName).ToString("x");
     public static string AssetBundlePathRecorderPath => Path.Combine(AssetBundleRootPath, AssetBundlePathRecorderAssetBundleName);
-    public static string AppConfigVersionPath => AssetsRootPath + "/AppConfig/Version.txt";
+    public static string AppVersionPath => AssetsRootPath + "/AppConfig/Version.txt";
     public static string AssetBundleMD5FilePath => AssetsRootPath + "/AppConfig/AssetBundleMD5.txt";
     public static string FileRootPath => Application.persistentDataPath + "/Files";
     public static string AssetsZipPath => Application.streamingAssetsPath + "/Assets.zip";
     public static string AssetsZipPassword => CRC32.Value("Assets.zip").ToString("X");
+    
+    
+    public const string ServerPath = "http://192.168.199.130/FrameWork";
+    public static string AssetBundleServerPath => ServerPath + "/AssetBundle";
+    public static string AssetBundleMD5FileServerPath => ServerPath + "/AppConfig/AssetBundleMD5.txt";
+    public static string AppVersionServerPath => ServerPath + "/AppConfig/Version.txt";
 
 #if UNITY_EDITOR
     public static readonly string Editor_ProjectPath = Application.dataPath.Replace("/Assets", "");
@@ -28,6 +34,9 @@ public class PathHelper {
     public static string Editor_BuildWindowsPackagePath => "Builds/Windows/Debug.exe";
     public static string Editor_BuildAndroidPackagePath => "Builds/Android/Debug.apk";
     public static string Editor_BuildiOSPackagePath => "Builds/iOS/Debug";
+    public const string Editor_UploadServerPath = "../../Web/Server/FrameWork";
+    public static string Editor_AssetBundleServerPath => Editor_UploadServerPath + "/AssetBundle";
+    public static string Editor_AppConfigServerPath => Editor_UploadServerPath + "/AppConfig";
 
     public static string Editor_GetAssetBundleName(string path) {
         return path.ToLower();

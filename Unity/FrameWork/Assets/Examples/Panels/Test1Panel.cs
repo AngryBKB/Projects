@@ -6,11 +6,15 @@ public class Test1Panel : Panel {
     private XText content;
     private XButton saveBtn;
     private XButton loadBtn;
+    private XRawImage rawImage;
 
     protected override void OnInit() {
         content = transform.Find("Text").GetComponent<XText>();
         saveBtn = transform.Find("Save").GetComponent<XButton>();
         loadBtn = transform.Find("Load").GetComponent<XButton>();
+        rawImage = transform.Find("Image").GetComponent<XRawImage>();
+
+        rawImage.LoadTexture("Textures/ttt");
         
         TestClass value = new TestClass { a = 1, b = true, s = "a" };
         saveBtn.onClick.AddListener(() => {
@@ -25,15 +29,6 @@ public class Test1Panel : Panel {
                 Log.Debug("load done");
             });
         });
-        
-        BinaryBuffer buffer = new BinaryBuffer(File.ReadAllBytes(PathHelper.AssetBundleMD5FilePath));
-        while (buffer.CanRead()) {
-            string s = buffer.ReadString();
-            s += "-";
-            s += buffer.ReadString();
-
-            Log.Debug(s);
-        }
     }
     
     private int i;

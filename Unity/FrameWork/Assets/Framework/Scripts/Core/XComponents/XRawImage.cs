@@ -3,12 +3,12 @@ using UnityEngine.UI;
 
 public class XRawImage : RawImage {
 
-    public void LoadTexture(string path, Callback<XRawImage> onLoaded) {
+    public void LoadTexture(string path, Callback<XRawImage> onLoaded = null) {
         ResourcesManager.LoadAssetAsync<Texture>(path, obj => {
             UnloadTexture();
             
-            color = Color.white;
             texture = (Texture) obj;
+            color = texture != null ? Color.white : Color.clear;
             onLoaded?.Invoke(this);
         });
     }

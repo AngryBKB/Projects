@@ -141,13 +141,40 @@ public class BuildAssetBundle
 
         BinaryBuffer binaryBuffer = new BinaryBuffer();
         foreach (var fileInfo in fileInfos) {
-            binaryBuffer.Write(fileInfo.FullName.Substring(path.Length + 1).Replace('\\', '/'));
-            binaryBuffer.Write(MD5.GetMD5FromFile(fileInfo.FullName));
+            string name = fileInfo.FullName.Substring(path.Length + 1).Replace('\\', '/');
+
+            FileStream stream = File.Open(fileInfo.FullName, FileMode.Open);
+            string md5 = MD5.Value(stream);
+
+            int size = (int)stream.Length;
+
+            binaryBuffer.Write(name);
+            binaryBuffer.Write(md5);
+            binaryBuffer.Write(size);
+            
+            stream.Close();
         }
 
-        FileStream stream = File.Create(PathHelper.Editor_AssetBundleMD5FilePath);
-        stream.Write(binaryBuffer.buffer, 0, binaryBuffer.count);
-        stream.Close();
+        FileStream fileStream = File.Create(PathHelper.Editor_AssetBundleMD5FilePath);
+        fileStream.Write(binaryBuffer.buffer, 0, binaryBuffer.count);
+        fileStream.Close();
+    }
+
+    [MenuItem("Tools/AssetBundle/Up Load AssetBundle")]
+    private static void UploadAssetBundle() {
+        if (Directory.Exists(PathHelper.Editor_AssetBundleServerPath)) {
+            Directory.Delete(PathHelper.Editor_AssetBundleServerPath, true);
+        }
+        
+        PathHelper.CopyDirectory(PathHelper.Editor_BuildAssetBundlePath, PathHelper.Editor_AssetBundleServerPath);
+
+        if (Directory.Exists(PathHelper.Editor_AppConfigServerPath)) {
+            Directory.Delete(PathHelper.Editor_AppConfigServerPath, true);
+        }
+        
+        PathHelper.CopyDirectory(PathHelper.Editor_AppConfigPath, PathHelper.Editor_AppConfigServerPath);
+        
+        Log.Debug("Upload AssetBundle Success!");
     }
 
     [MenuItem("Tools/AssetBundle/Mark Directory")]
