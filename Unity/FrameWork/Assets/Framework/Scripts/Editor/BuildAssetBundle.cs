@@ -10,7 +10,7 @@ public class BuildAssetBundle
     [MenuItem("Tools/Assets/Build")]
     private static void BuildAssets() {
         EditorApplication.ExecuteMenuItem("Tools/AssetBundle/Build AssetBundle");
-        Zip.CompressDirectorys(new [] {PathHelper.Editor_BuildAssetBundlesPath, PathHelper.Editor_AppConfigPath}, PathHelper.AssetsZipPath, 9, @"^((?!\.manifest$).)*$", PathHelper.AssetsZipPassword);
+        Zip.CompressDirectories(new [] {PathHelper.Editor_BuildAssetBundlePath, PathHelper.Editor_AppConfigPath}, PathHelper.AssetsZipPath, 9, @"^((?!\.manifest$).)*$", PathHelper.AssetsZipPassword);
         AssetDatabase.Refresh();
         Log.Debug("Build Assets Success!");
     }
@@ -25,11 +25,8 @@ public class BuildAssetBundle
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
         string assetBundleTargetPath = Path.Combine(assetBundlePath, target.ToString());
         if (DoBuildAssetBundle(target, assetBundleTargetPath)) {
-            UnityEngine.Windows.Directory.Delete(PathHelper.Editor_BuildAssetBundlesPath);
-            PathHelper.CopyDirectory(assetBundleTargetPath, PathHelper.Editor_BuildAssetBundlesPath, @"^((?!\.manifest$).)*$");
-            
-            string manifestPath = Path.Combine(PathHelper.Editor_BuildAssetBundlesPath, target.ToString());
-            File.Move(manifestPath, PathHelper.Editor_BuildAssetBundleManifestPath);
+            CopyAssetBundle(assetBundleTargetPath, target);
+            ComputeMD5(PathHelper.Editor_BuildAssetBundlePath);
             GameManager.Instance.recompressAssetBundle = true;
             Log.Debug("Build AssetBundle Success!");
         }
@@ -129,6 +126,28 @@ public class BuildAssetBundle
         AssetDatabase.SaveAssets();
         Resources.UnloadAsset(record);
         return allFiles.ToArray();
+    }
+
+    private static void CopyAssetBundle(string path, BuildTarget target) {
+        UnityEngine.Windows.Directory.Delete(PathHelper.Editor_BuildAssetBundlePath);
+        PathHelper.CopyDirectory(path, PathHelper.Editor_BuildAssetBundlePath, @"^((?!\.manifest$).)*$");
+            
+        string manifestPath = Path.Combine(PathHelper.Editor_BuildAssetBundlePath, target.ToString());
+        File.Move(manifestPath, PathHelper.Editor_BuildAssetBundleManifestPath);
+    }
+
+    private static void ComputeMD5(string path) {
+        FileInfo[] fileInfos = new DirectoryInfo(path).GetFiles("*", SearchOption.AllDirectories);
+
+        BinaryBuffer binaryBuffer = new BinaryBuffer();
+        foreach (var fileInfo in fileInfos) {
+            binaryBuffer.Write(fileInfo.FullName.Substring(path.Length + 1).Replace('\\', '/'));
+            binaryBuffer.Write(MD5.GetMD5FromFile(fileInfo.FullName));
+        }
+
+        FileStream stream = File.Create(PathHelper.Editor_AssetBundleMD5FilePath);
+        stream.Write(binaryBuffer.buffer, 0, binaryBuffer.count);
+        stream.Close();
     }
 
     [MenuItem("Tools/AssetBundle/Mark Directory")]

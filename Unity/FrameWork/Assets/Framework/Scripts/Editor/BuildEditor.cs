@@ -27,23 +27,10 @@ public class BuildEditor {
         if (EditorUserBuildSettings.activeBuildTarget == target
             || EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target)) {
             EditorApplication.ExecuteMenuItem("Tools/Assets/Build");
-            HideResources(() => BuildPipeline.BuildPlayer(new string[] { }, outputPath, target, BuildOptions.None));
+            BuildPipeline.BuildPlayer(new string[] { }, outputPath, target, BuildOptions.None);
             return true;
         }
 
         return false;
-    }
-
-    private static void HideResources(Callback onHiding) {
-        DirectoryInfo directoryInfo = new DirectoryInfo("Assets/Resources");
-        directoryInfo.MoveTo("Assets/..Resources");
-        File.Delete("Assets/Resources.meta");
-        AssetDatabase.Refresh();
-
-        onHiding();
-        
-        directoryInfo = new DirectoryInfo("Assets/..Resources");
-        directoryInfo.MoveTo("Assets/Resources");
-        AssetDatabase.Refresh();
     }
 }

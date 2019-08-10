@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.IO;
+using System.Text;
 using UnityEngine;
 
 public class Test1Panel : Panel {
@@ -10,18 +11,8 @@ public class Test1Panel : Panel {
         content = transform.Find("Text").GetComponent<XText>();
         saveBtn = transform.Find("Save").GetComponent<XButton>();
         loadBtn = transform.Find("Load").GetComponent<XButton>();
-
-        var t = ResourcesManager.LoadAsset<TextAsset>("Texts/TestTexts");
-        Log.Debug(t.text);
-
-        TestClass value = new TestClass() { a = 1, b = true, s = "a" };
-
-        StringBuilder stringBuilder = new StringBuilder();
-        for (int i = 0; i < 5000; i++) {
-            stringBuilder.Append(t.text);
-        }
-
-        value.s = stringBuilder.ToString();
+        
+        TestClass value = new TestClass { a = 1, b = true, s = "a" };
         saveBtn.onClick.AddListener(() => {
             FileManager.Instance.SaveAsync("aa/test.txt", value, res => {
                 Log.Debug("save done");
@@ -31,13 +22,21 @@ public class Test1Panel : Panel {
         
         loadBtn.onClick.AddListener(() => {
             FileManager.Instance.LoadAsync("aa/test.txt", obj => {
-                var tc = obj as TestClass;
                 Log.Debug("load done");
             });
         });
+        
+        BinaryBuffer buffer = new BinaryBuffer(File.ReadAllBytes(PathHelper.AssetBundleMD5FilePath));
+        while (buffer.CanRead()) {
+            string s = buffer.ReadString();
+            s += "-";
+            s += buffer.ReadString();
+
+            Log.Debug(s);
+        }
     }
     
-    private int i = 0;
+    private int i;
     private void Update(){
         content.text = (i++).ToString();
     }

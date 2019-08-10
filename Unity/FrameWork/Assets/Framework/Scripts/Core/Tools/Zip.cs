@@ -24,21 +24,21 @@ public static class Zip {
         outputStream.Dispose();
     }
 
-    private static void DoCompressFile(string filename, string entryname, ZipOutputStream outputStream) {
+    private static void DoCompressFile(string filename, string entryName, ZipOutputStream outputStream) {
         byte[] bytes = File.ReadAllBytes(filename);
-        ZipEntry entry = new ZipEntry(entryname) {Size = bytes.Length};
+        ZipEntry entry = new ZipEntry(entryName) {Size = bytes.Length};
         outputStream.PutNextEntry(entry);
         outputStream.Write(bytes, 0, bytes.Length);
     }
 
-    public static void CompressDirectory(string inputPath, string outputPath, int level = 6, string patern = @"[\s\S]*", string password = null) {
-        CompressDirectorys(new[] {inputPath}, outputPath, level, patern, password);
+    public static void CompressDirectory(string inputPath, string outputPath, int level = 6, string pattern = @"[\s\S]*", string password = null) {
+        CompressDirectories(new[] {inputPath}, outputPath, level, pattern, password);
     }
 
-    public static void CompressDirectorys(IEnumerable<string> inputPaths, string outputPath, int level = 6, string patern = @"[\s\S]*", string password = null) {
+    public static void CompressDirectories(IEnumerable<string> inputPaths, string outputPath, int level = 6, string pattern = @"[\s\S]*", string password = null) {
         var outputStream = new ZipOutputStream(File.Create(outputPath)) {Password = password};
         outputStream.SetLevel(level);
-        Regex regex = new Regex(patern);
+        Regex regex = new Regex(pattern);
         foreach (var inputPath in inputPaths) {
             DoCompressDirectory(inputPath, inputPath.Substring(0, inputPath.LastIndexOf('/')), outputStream, regex);
         }
