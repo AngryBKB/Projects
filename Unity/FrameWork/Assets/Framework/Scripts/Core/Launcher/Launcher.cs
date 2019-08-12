@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -10,9 +9,7 @@ using UnityEngine.UI;
 public enum LauncherState{
     None,
     Compressing,
-    CheckVersion,
-    DownMD5,
-    DownAB,
+    DownloadAsset,
     End
 }
 
@@ -51,7 +48,7 @@ public class Launcher : MonoBehaviour {
         
         sureBtn.onClick.AddListener(() => {
             HideTip();
-            state = LauncherState.DownAB;
+            state = LauncherState.DownloadAsset;
         });
     }
 
@@ -125,14 +122,15 @@ public class Launcher : MonoBehaviour {
 
         ShowTip(totalSize);
 
-        while (state != LauncherState.DownAB) {
+        while (state != LauncherState.DownloadAsset) {
             yield return null;
         }
 
         yield return DownLoadABFiles(needDownLoadFiles, totalSize);
-        
+
         //File.WriteAllBytes(PathHelper.AssetBundleMD5FilePath, serverData);
 
+        state = LauncherState.End;
         SetProgress(1);
         yield return null;
     }
@@ -188,7 +186,7 @@ public class Launcher : MonoBehaviour {
         text1.text = "下载资源";
         SetProgress(0);
 
-        state = LauncherState.DownAB;
+        state = LauncherState.DownloadAsset;
 
         float downedSize = 0;
         foreach (var file in files) {
