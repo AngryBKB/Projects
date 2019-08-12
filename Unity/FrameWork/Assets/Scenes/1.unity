@@ -379,8 +379,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   useAssetBundle: 1
-  recompressAssetBundle: 0
-  checkHotUpdate: 0
+  recompressAssetBundle: 1
+  checkHotUpdate: 1
   resourceManagerContent: 
   assetBundleContent: 
   poolManagerContent: 
