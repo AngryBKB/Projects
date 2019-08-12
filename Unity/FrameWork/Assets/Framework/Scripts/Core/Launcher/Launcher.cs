@@ -76,6 +76,12 @@ public class Launcher : MonoBehaviour {
     }
 
     private IEnumerator CheckHotUpdateAssetBundle() {
+#if UNITY_EDITOR
+        if (!GameManager.Instance.checkHotUpdate) {
+            yield break;
+        }
+#endif
+        
         text1.text = "检查更新";
         SetProgress(0);
 

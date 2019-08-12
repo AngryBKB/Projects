@@ -19,6 +19,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
 #if UNITY_EDITOR
     public bool useAssetBundle;
     public bool recompressAssetBundle;
+    public bool checkHotUpdate;
 #endif
     
     private void Awake() {
