@@ -78,7 +78,18 @@ public class Zip {
         var webRequest = UnityWebRequest.Get(inputPath);
         yield return webRequest.SendWebRequest();
 
-        MemoryStream stream = new MemoryStream(webRequest.downloadHandler.data);
+        byte[] bytes = webRequest.downloadHandler.data;
+        webRequest.Dispose();
+        
+        yield return Decompress(bytes, outputPath, onLoading, password);
+    }
+
+    public static IEnumerator Decompress(byte[] bytes, string outputPath, Callback<long, long, bool> onLoading = null,
+        string password = null) {
+        yield return Decompress(new MemoryStream(bytes), outputPath, onLoading, password);
+    }
+
+    public static IEnumerator Decompress(Stream stream, string outputPath, Callback<long, long, bool> onLoading = null, string password = null) {
         var inputStream = new ZipInputStream(stream) {Password = password};
         
         long unzipSize = 0;
@@ -100,7 +111,7 @@ public class Zip {
                 Directory.CreateDirectory(path.Substring(0, path.LastIndexOf('/')));
                 File.WriteAllBytes(path, buffer);
                 
-                unzipSize += entry.Size;
+                unzipSize += entry.CompressedSize;
                 onLoading?.Invoke(unzipSize, totalSize, false);
             }
 
@@ -108,8 +119,9 @@ public class Zip {
             entry = inputStream.GetNextEntry();
         }
 
-        Log.Debug("unzipsize: " + unzipSize + "   totalsize: " + totalSize);
         onLoading?.Invoke(totalSize, totalSize, true);
         inputStream.Dispose();
+
+        yield return null;
     }
 }

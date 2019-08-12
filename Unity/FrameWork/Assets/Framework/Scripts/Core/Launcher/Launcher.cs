@@ -9,7 +9,9 @@ using UnityEngine.UI;
 public enum LauncherState {
     None,
     Compressing,
+    CheckVersion,
     DownloadAsset,
+    Error,
     End
 }
 
@@ -64,20 +66,33 @@ public class Launcher : MonoBehaviour {
         state = LauncherState.Compressing;
         text1.text = "解压";
         SetProgress(0);
-        if (PlayerPrefs.GetString(isDecompressedAssetBundle, "False") == "True") {
-            SetProgress(1);
-        }
-        else {
-            Log.Debug("Start Decompress AssetBundle");
-            yield return Zip.Decompress(PathHelper.AssetsZipPath, PathHelper.AssetsRootPath, OnAssetBundleCompressing, PathHelper.AssetsZipPassword);
+        
+        if (PlayerPrefs.GetString(isDecompressedAssetBundle, "False") != "True") {
+            Log.Debug("Start Load AssetBundle Zip");
+            
+            var webRequest = UnityWebRequest.Get(PathHelper.AssetsZipPath);
+            var operation = webRequest.SendWebRequest();
+            while (!operation.isDone) {
+                SetProgress(operation.progress);
+            }
+
+            byte[] bytes = webRequest.downloadHandler.data;
+            webRequest.Dispose();
+            
+            Log.Debug("Start Decompress AssetBundle Zip");
+            
+            SetProgress(0);
+            yield return Zip.Decompress(bytes, PathHelper.AssetsRootPath, OnAssetBundleCompressing, PathHelper.AssetsZipPassword);
         }
         
+        SetProgress(1);
         yield return null;
     }
 
     private IEnumerator CheckHotUpdateAssetBundle() {
 #if UNITY_EDITOR
         if (!GameManager.Instance.checkHotUpdate) {
+            state = LauncherState.End;
             yield break;
         }
 #endif
@@ -85,16 +100,24 @@ public class Launcher : MonoBehaviour {
         text1.text = "检查更新";
         SetProgress(0);
 
+#if !UNITY_EDITOR
         CheckInternet();
         yield return new WaitUntil(() => Application.internetReachability != NetworkReachability.NotReachable);
+#endif
 
+        state = LauncherState.CheckVersion;
         string version = File.ReadAllText(PathHelper.AppVersionPath);
         int localAppVersion = int.Parse(version.Split(':')[1]);
 
         var webRequest = UnityWebRequest.Get(PathHelper.AppVersionServerPath);
+        webRequest.timeout = 2;
         yield return webRequest.SendWebRequest();
 
         SetProgress(0.5f);
+        
+        if (CheckRequestError(webRequest, () => StartCoroutine(CheckHotUpdateAssetBundle()))) {
+            yield break;
+        }
 
         version = webRequest.downloadHandler.text;
         webRequest.Dispose();
@@ -103,24 +126,31 @@ public class Launcher : MonoBehaviour {
         SetProgress(1);
 
         if (localAppVersion == serverAppVersion) {
-            Log.Debug("version一致，跳过更新");
+            Log.Debug("[Launcher] version一致，跳过更新");
+            state = LauncherState.End;
             yield break;
         }
 
-        Log.Debug("version不一致，更新资源");
+        Log.Debug("[Launcher] version不一致，更新资源");
         text1.text = "下载资源";
         SetProgress(0);
         
         webRequest = UnityWebRequest.Get(PathHelper.AssetBundleMD5FileServerPath);
+        webRequest.timeout = 5;
         yield return webRequest.SendWebRequest();
         
+        if (CheckRequestError(webRequest, () => StartCoroutine(CheckHotUpdateAssetBundle()))) {
+            yield break;
+        }
+
         byte[] serverData = webRequest.downloadHandler.data;
         byte[] localData = File.ReadAllBytes(PathHelper.AssetBundleMD5FilePath);
         webRequest.Dispose();
 
-        List<DownLoadFileInfo> needDownLoadFiles = CompareFiles(localData, serverData, out var totalSize);
+        Queue<DownLoadFileInfo> needDownLoadFiles = CompareFiles(localData, serverData, out var totalSize);
         if (needDownLoadFiles.Count == 0) {
             Log.Warning("没有可更新的资源");
+            state = LauncherState.End;
             yield break;
         }
 
@@ -130,9 +160,10 @@ public class Launcher : MonoBehaviour {
         yield return new WaitUntil(() => state == LauncherState.DownloadAsset);
         yield return DownLoadABFiles(needDownLoadFiles, totalSize);
 
-        //File.WriteAllBytes(PathHelper.AssetBundleMD5FilePath, serverData);
+        File.WriteAllBytes(PathHelper.AssetBundleMD5FilePath, serverData);
+        
+        yield return new WaitUntil(() => state == LauncherState.End);
 
-        state = LauncherState.End;
         SetProgress(1);
         yield return null;
     }
@@ -150,9 +181,9 @@ public class Launcher : MonoBehaviour {
         }
     }
 
-    private static List<DownLoadFileInfo> CompareFiles(byte[] localData, byte[] serverData, out int size) {
+    private static Queue<DownLoadFileInfo> CompareFiles(byte[] localData, byte[] serverData, out int size) {
         size = 0;
-        List<DownLoadFileInfo> needDownLoadFiles = new List<DownLoadFileInfo>();
+        Queue<DownLoadFileInfo> needDownLoadFiles = new Queue<DownLoadFileInfo>();
         
         Dictionary<string, DownLoadFileInfo> localFiles = new Dictionary<string, DownLoadFileInfo>();
         var binaryBuffer = new BinaryBuffer(localData);
@@ -176,7 +207,7 @@ public class Launcher : MonoBehaviour {
         
         foreach (var serverFile in serverFiles) {
             if (!localFiles.ContainsKey(serverFile.name) || localFiles[serverFile.name].md5 != serverFile.md5) {
-                needDownLoadFiles.Add(serverFile);
+                needDownLoadFiles.Enqueue(serverFile);
                 size += serverFile.size;
             }
         }
@@ -186,24 +217,40 @@ public class Launcher : MonoBehaviour {
 
     private void CheckInternet() {
         if (Application.internetReachability == NetworkReachability.NotReachable) {
-            ShowTip("检测更新失败，请检查网络连接是否通畅！", CheckInternet);
+            ShowTip("检测更新失败，请检查网络连接是否正常！\n是否重试？", CheckInternet);
         }
     }
 
-    private IEnumerator DownLoadABFiles(IEnumerable<DownLoadFileInfo> files, int totalSize) {
+    private IEnumerator DownLoadABFiles(Queue<DownLoadFileInfo> files, int totalSize, int maxDoneCount = 3) {
         text1.text = "下载资源";
         SetProgress(0);
 
         state = LauncherState.DownloadAsset;
 
         float downedSize = 0;
-        foreach (var file in files) {
+        while (files.Count > 0) {
+            var file = files.Dequeue();
+            if (file.downedCount > maxDoneCount) {
+                state = LauncherState.Error;
+                files.Enqueue(file);
+                ShowTip("资源下载失败，前检查网络是否正常！\n是否重试？", 
+                    () => StartCoroutine(DownLoadABFiles(files, totalSize - (int)downedSize, maxDoneCount + 3)));
+                yield break;
+            }
+            
+            file.downedCount++;
             string url = Path.Combine(PathHelper.AssetBundleServerPath, file.name);
             var webRequest = UnityWebRequest.Get(url);
+            webRequest.timeout = 5;
             var operation = webRequest.SendWebRequest();
             while (!operation.isDone) {
                 SetProgress((downedSize + webRequest.downloadedBytes) / totalSize);
                 yield return null;
+            }
+
+            if (CheckRequestError(webRequest,
+                () => StartCoroutine(DownLoadABFiles(files, totalSize - (int)downedSize, maxDoneCount)))) {
+                yield break;   
             }
 
             byte[] data = webRequest.downloadHandler.data;
@@ -212,6 +259,7 @@ public class Launcher : MonoBehaviour {
             var md5 = MD5.Value(data);
             if (md5 != file.md5) {
                 Log.Error("[Launcher] down load file failed: " + file.name);
+                files.Enqueue(file);
                 continue;
             }
             
@@ -223,11 +271,27 @@ public class Launcher : MonoBehaviour {
             downedSize += file.size;
             SetProgress(downedSize / totalSize);
             
-            Log.Warning("[Launcher] down load file: " + file.name);
+            Log.Debug("[Launcher] down loaded file: " + file.name);
         }
 
+        if (files.Count == 0) {
+            state = LauncherState.End;
+        }
+        
         SetProgress(1);
         yield return null;
+    }
+
+    private bool CheckRequestError(UnityWebRequest webRequest, Callback onError) {
+        if (webRequest.isNetworkError) {
+            Log.Debug("[Launcher] web request error: " + webRequest.error);
+            state = LauncherState.Error;
+            webRequest.Dispose();
+            ShowTip("下载资源失败，请检查网络连接是否正常！\n是否重试？", onError);
+            return true;
+        }
+        
+        return false;
     }
 
     private void ShowTip(string content, Callback onOk) {
@@ -253,5 +317,6 @@ public class Launcher : MonoBehaviour {
         public string name;
         public string md5;
         public int size;
+        public int downedCount;
     }
 }
