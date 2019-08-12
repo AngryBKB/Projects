@@ -91,7 +91,7 @@ public class UIManager : Manager<UIManager> {
 				panel.Show();
 				types.Add(loadInfo.type);
 				panelData.panel = panel;
-				EventManager.DispatchEvent(EventType.OnPanelOpened, loadInfo.type);
+				EventManager.Dispatch(EventType.OnPanelOpened, loadInfo.type);
 
 				PoolManager.Instance.ReleaseClass(loadInfo);
 				isLoadingPanel = false;
@@ -110,7 +110,7 @@ public class UIManager : Manager<UIManager> {
 		panelData.panel.Close();
 		panelData.panel = null;
 		types.RemoveAt(types.LastIndexOf(panelData.type));
-		EventManager.DispatchEvent(EventType.OnPanelClosed, panelData.type);
+		EventManager.Dispatch(EventType.OnPanelClosed, panelData.type);
 		
 		if (!panelData.config.Cache) {
 			ResourcesManager.Unload(panelData.config.Path);
@@ -135,7 +135,7 @@ public class UIManager : Manager<UIManager> {
 			panelData.panel.Show();
 			panelData.panel.transform.SetParent(panelParents[panelData.config.Parent]);
 			panelData.panel.transform.SetAsLastSibling();
-			EventManager.DispatchEvent(EventType.OnPanelShowed, type);
+			EventManager.Dispatch(EventType.OnPanelShowed, type);
 
 			return;
 		}
@@ -152,7 +152,7 @@ public class UIManager : Manager<UIManager> {
 			types.RemoveAt(types.LastIndexOf(type));
 			panelData.panel.Hide();
 			panelData.panel.transform.SetParent(panelParents["Hide"]);
-			EventManager.DispatchEvent(EventType.OnPanelHided, type);
+			EventManager.Dispatch(EventType.OnPanelHided, type);
 
 			return;
 		}
@@ -162,7 +162,7 @@ public class UIManager : Manager<UIManager> {
 
 	public void OnEscape() {
 		if (types.Count == 0) {
-			EventManager.DispatchEvent(EventType.OnEscape);
+			EventManager.Dispatch(EventType.OnEscape);
 			return;
 		}
 
@@ -174,7 +174,7 @@ public class UIManager : Manager<UIManager> {
 			}
 		}
 		else {
-			EventManager.DispatchEvent(EventType.OnEscape);
+			EventManager.Dispatch(EventType.OnEscape);
 		}
 	}
 

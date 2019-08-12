@@ -17,7 +17,7 @@ public class PathHelper {
     public static string AssetsZipPassword => CRC32.Value("Assets.zip").ToString("X");
     
     
-    public const string ServerPath = "http://192.168.199.130/FrameWork";
+    public const string ServerPath = "http://192.168.10.97/FrameWork";
     public static string AssetBundleServerPath => ServerPath + "/AssetBundle";
     public static string AssetBundleMD5FileServerPath => ServerPath + "/AppConfig/AssetBundleMD5.txt";
     public static string AppVersionServerPath => ServerPath + "/AppConfig/Version.txt";

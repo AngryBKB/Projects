@@ -24,9 +24,9 @@ public class TestClass {
 public class TestScene : Scene {
     public override void Enter() {
         Log.Debug("enter scene");
-        EventManager.RegisterEvent(EventType.OnPanelOpened, OnPanelOpened);
-        EventManager.RegisterEvent(EventType.OnPanelClosed, OnPanelClosed);
-        EventManager.RegisterEvent(EventType.OnEscape, OnEscape);
+        EventManager.Register(EventType.OnPanelOpened, OnPanelOpened);
+        EventManager.Register(EventType.OnPanelClosed, OnPanelClosed);
+        EventManager.Register(EventType.OnEscape, OnEscape);
 
         AudioManager.Instance.PlayBGM("Audios/City_Spring_BG");
 //        AudioManager.Instance.EffectVolume = 0.2f;
@@ -53,9 +53,9 @@ public class TestScene : Scene {
     }
 
     public override void Leave() {
-        EventManager.UnregisterEvent(EventType.OnPanelClosed, OnPanelClosed);
-        EventManager.UnregisterEvent(EventType.OnPanelOpened, OnPanelOpened);
-        EventManager.UnregisterEvent(EventType.OnEscape, OnEscape);
+        EventManager.Unregister(EventType.OnPanelClosed, OnPanelClosed);
+        EventManager.Unregister(EventType.OnPanelOpened, OnPanelOpened);
+        EventManager.Unregister(EventType.OnEscape, OnEscape);
         Log.Debug("leave scene");
     }
 }

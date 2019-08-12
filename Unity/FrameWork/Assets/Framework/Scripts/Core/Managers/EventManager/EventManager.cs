@@ -9,7 +9,7 @@ public sealed class EventManager : Manager<EventManager> {
         
     }
 
-    public bool Register(Enum key, OnEvent onEvent) {
+    public bool RegisterEvent(Enum key, OnEvent onEvent) {
         if (key == null || onEvent == null) {
             throw new ArgumentNullException();
         }
@@ -20,14 +20,14 @@ public sealed class EventManager : Manager<EventManager> {
         }
         
         if (!eventWrap.AddEvent(onEvent)) {
-            Log.Warning("[Event Manager:Register] Already registered same event: " + key);
+            Log.Warning("[Event Manager:RegisterEvent] Already registered same event: " + key);
             return false;
         }
 
         return true;
     }
 
-    public void Unregister(Enum key, OnEvent onEvent) {
+    public void UnregisterEvent(Enum key, OnEvent onEvent) {
         if (allEventWraps.TryGetValue(key, out var eventWrap)) {
             if (eventWrap.RemoveEvent(onEvent)) {
                 allEventWraps.Remove(key);
@@ -53,7 +53,7 @@ public sealed class EventManager : Manager<EventManager> {
         allEventWraps.Clear();
     }
 
-    public void Dispatch(Enum key, params object[] args) {
+    public void DispatchEvent(Enum key, params object[] args) {
         if (allEventWraps.TryGetValue(key, out var eventWrap)) {
             eventWrap.Action(args);
         }
@@ -66,22 +66,22 @@ public sealed class EventManager : Manager<EventManager> {
     }
 
     /// <summary>
-    /// same as EventManager.Instance.Register(Enum key, OnEvent onEvent)
+    /// same as EventManager.Instance.RegisterEvent(Enum key, OnEvent onEvent)
     /// </summary>
     /// <param name="key"></param>
     /// <param name="onEvent"></param>
     /// <returns></returns>
-    public static bool RegisterEvent(Enum key, OnEvent onEvent) {
-        return Instance.Register(key, onEvent);
+    public static bool Register(Enum key, OnEvent onEvent) {
+        return Instance.RegisterEvent(key, onEvent);
     }
 
     /// <summary>
-    /// same as EventManager.Instance.Unregister(Enum key, OnEvent onEvent)
+    /// same as EventManager.Instance.UnregisterEvent(Enum key, OnEvent onEvent)
     /// </summary>
     /// <param name="key"></param>
     /// <param name="onEvent"></param>
-    public static void UnregisterEvent(Enum key, OnEvent onEvent) {
-        Instance.Unregister(key, onEvent);
+    public static void Unregister(Enum key, OnEvent onEvent) {
+        Instance.UnregisterEvent(key, onEvent);
     }
 
     /// <summary>
@@ -100,12 +100,12 @@ public sealed class EventManager : Manager<EventManager> {
     }
 
     /// <summary>
-    /// same as EventManager.Instance.Dispatch(Enum key, params object[] args)
+    /// same as EventManager.Instance.DispatchEvent(Enum key, params object[] args)
     /// </summary>
     /// <param name="key"></param>
     /// <param name="args"></param>
-    public static void DispatchEvent(Enum key, params object[] args) {
-        Instance.Dispatch(key, args);
+    public static void Dispatch(Enum key, params object[] args) {
+        Instance.DispatchEvent(key, args);
     }
 
     private class EventWrap : ReusableClass {

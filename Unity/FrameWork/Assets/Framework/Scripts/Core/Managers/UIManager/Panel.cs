@@ -84,23 +84,23 @@ public abstract class Panel : MonoBehaviour, IPanel {
 	}
 	
 	protected void RegisterEvent(Enum key, OnEvent onEvent) {
-		if (EventManager.RegisterEvent(key, onEvent)) {
+		if (EventManager.Register(key, onEvent)) {
 			eventRecord.Add(new KeyValuePair<Enum, OnEvent>(key, onEvent));
 		}
 	}
 
 	protected void UnregisterEvent(Enum key, OnEvent onEvent) {
-		EventManager.UnregisterEvent(key, onEvent);
+		EventManager.Unregister(key, onEvent);
 		eventRecord.RemoveAll(kv => Equals(kv.Key, key) && kv.Value == onEvent);
 	}
 
 	protected void DispatchEvent(Enum key, params object[] args) {
-		EventManager.DispatchEvent(key, args);
+		EventManager.Dispatch(key, args);
 	}
 
 	private void ClearEvents() {
 		foreach (var _event in eventRecord) {
-			EventManager.UnregisterEvent(_event.Key, _event.Value);
+			EventManager.Unregister(_event.Key, _event.Value);
 		}
 
 		eventRecord.Clear();

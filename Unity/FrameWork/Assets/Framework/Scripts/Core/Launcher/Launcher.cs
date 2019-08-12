@@ -45,11 +45,6 @@ public class Launcher : MonoBehaviour {
             Application.Quit();
 #endif
         });
-        
-        sureBtn.onClick.AddListener(() => {
-            HideTip();
-            state = LauncherState.DownloadAsset;
-        });
     }
 
     private void Start() {
@@ -83,7 +78,13 @@ public class Launcher : MonoBehaviour {
     private IEnumerator CheckHotUpdateAssetBundle() {
         text1.text = "检查更新";
         SetProgress(0);
-        
+
+        CheckInternet();
+
+        while (Application.internetReachability == NetworkReachability.NotReachable) {
+            yield return null;
+        }
+
         string version = File.ReadAllText(PathHelper.AppVersionPath);
         int localAppVersion = int.Parse(version.Split(':')[1]);
 
@@ -120,7 +121,8 @@ public class Launcher : MonoBehaviour {
             yield break;
         }
 
-        ShowTip(totalSize);
+        string content = "发现需要更新的资源，大小" + (totalSize / 1048576f).ToString("F1") + "M\n是否更新？（请确保Wifi环境下更新！）";
+        ShowTip(content, () => state = LauncherState.DownloadAsset);
 
         while (state != LauncherState.DownloadAsset) {
             yield return null;
@@ -182,6 +184,12 @@ public class Launcher : MonoBehaviour {
         return needDownLoadFiles;
     }
 
+    private void CheckInternet() {
+        if (Application.internetReachability == NetworkReachability.NotReachable) {
+            ShowTip("检测资源失败，请检查网络连接是否通畅！", CheckInternet);
+        }
+    }
+
     private IEnumerator DownLoadABFiles(IEnumerable<DownLoadFileInfo> files, int totalSize) {
         text1.text = "下载资源";
         SetProgress(0);
@@ -222,9 +230,15 @@ public class Launcher : MonoBehaviour {
         yield return null;
     }
 
-    private void ShowTip(int size) {
-        tipTxt.text = "发现需要更新的资源，大小" + (size / 1048576f).ToString(".0") + "M\n是否更新？";
+    private void ShowTip(string content, Callback onOk) {
+        tipTxt.text = content;
         tipGo.SetActive(true);
+        
+        sureBtn.onClick.RemoveAllListeners();
+        sureBtn.onClick.AddListener(() => {
+            HideTip();
+            onOk?.Invoke();
+        });
     }
 
     private void HideTip() {
