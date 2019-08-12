@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 
-public enum LauncherState{
+public enum LauncherState {
     None,
     Compressing,
     DownloadAsset,
