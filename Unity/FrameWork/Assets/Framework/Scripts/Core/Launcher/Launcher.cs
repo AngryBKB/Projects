@@ -86,10 +86,7 @@ public class Launcher : MonoBehaviour {
         SetProgress(0);
 
         CheckInternet();
-
-        while (Application.internetReachability == NetworkReachability.NotReachable) {
-            yield return null;
-        }
+        yield return new WaitUntil(() => Application.internetReachability != NetworkReachability.NotReachable);
 
         string version = File.ReadAllText(PathHelper.AppVersionPath);
         int localAppVersion = int.Parse(version.Split(':')[1]);
@@ -129,11 +126,8 @@ public class Launcher : MonoBehaviour {
 
         string content = "发现需要更新的资源，大小" + (totalSize / 1048576f).ToString("F1") + "M\n是否更新？（请确保Wifi环境下更新！）";
         ShowTip(content, () => state = LauncherState.DownloadAsset);
-
-        while (state != LauncherState.DownloadAsset) {
-            yield return null;
-        }
-
+        
+        yield return new WaitUntil(() => state == LauncherState.DownloadAsset);
         yield return DownLoadABFiles(needDownLoadFiles, totalSize);
 
         //File.WriteAllBytes(PathHelper.AssetBundleMD5FilePath, serverData);
@@ -192,7 +186,7 @@ public class Launcher : MonoBehaviour {
 
     private void CheckInternet() {
         if (Application.internetReachability == NetworkReachability.NotReachable) {
-            ShowTip("检测资源失败，请检查网络连接是否通畅！", CheckInternet);
+            ShowTip("检测更新失败，请检查网络连接是否通畅！", CheckInternet);
         }
     }
 
@@ -240,7 +234,6 @@ public class Launcher : MonoBehaviour {
         tipTxt.text = content;
         tipGo.SetActive(true);
         
-        sureBtn.onClick.RemoveAllListeners();
         sureBtn.onClick.AddListener(() => {
             HideTip();
             onOk?.Invoke();
@@ -249,6 +242,7 @@ public class Launcher : MonoBehaviour {
 
     private void HideTip() {
         tipGo.SetActive(false);
+        sureBtn.onClick.RemoveAllListeners();
     }
 
     private void SetProgress(float progress) {

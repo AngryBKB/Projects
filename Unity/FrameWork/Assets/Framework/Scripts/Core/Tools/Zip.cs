@@ -1,11 +1,13 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using ICSharpCode.SharpZipLib.Zip;
+using UnityEngine;
 using UnityEngine.Networking;
 
-public static class Zip {
+public class Zip {
     static Zip() {
         ZipConstants.DefaultCodePage = System.Text.Encoding.UTF8.CodePage;
     }
@@ -78,31 +80,35 @@ public static class Zip {
 
         MemoryStream stream = new MemoryStream(webRequest.downloadHandler.data);
         var inputStream = new ZipInputStream(stream) {Password = password};
+        
         long unzipSize = 0;
         long totalSize = stream.Length;
         onLoading?.Invoke(unzipSize, totalSize, false);
+        
         ZipEntry entry = inputStream.GetNextEntry();
         while (entry != null) {
+            DateTime dateTime = DateTime.Now;
             if (entry.IsDirectory) {
                 string path = Path.Combine(outputPath, entry.Name).Replace('\\', '/');
                 Directory.CreateDirectory(path);
             }
             else {
-                string path = Path.Combine(outputPath, entry.Name).Replace('\\', '/');
-                Directory.CreateDirectory(path.Substring(0, path.LastIndexOf('/')));
-
                 byte[] buffer = new byte[entry.Size];
                 inputStream.Read(buffer, 0, buffer.Length);
+                
+                string path = Path.Combine(outputPath, entry.Name).Replace('\\', '/');
+                Directory.CreateDirectory(path.Substring(0, path.LastIndexOf('/')));
                 File.WriteAllBytes(path, buffer);
                 
-                unzipSize += entry.CompressedSize;
+                unzipSize += entry.Size;
                 onLoading?.Invoke(unzipSize, totalSize, false);
             }
 
-            yield return null;
+            yield return new WaitForSeconds((DateTime.Now - dateTime).Milliseconds / 2000f);
             entry = inputStream.GetNextEntry();
         }
 
+        Log.Debug("unzipsize: " + unzipSize + "   totalsize: " + totalSize);
         onLoading?.Invoke(totalSize, totalSize, true);
         inputStream.Dispose();
     }
