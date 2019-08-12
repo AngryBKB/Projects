@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -5,6 +6,15 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
+
+public enum LauncherState{
+    None,
+    Compressing,
+    CheckVersion,
+    DownMD5,
+    DownAB,
+    End
+}
 
 public class Launcher : MonoBehaviour {
     private const string isDecompressedAssetBundle = "isDecompressedAssetBundle";
@@ -17,7 +27,7 @@ public class Launcher : MonoBehaviour {
     private Button cancelBtn;
     private Button sureBtn;
 
-    private bool isDownLoad;
+    public LauncherState state { get; private set; }
 
     private void Awake() {
         text = transform.Find("Text").GetComponent<Text>();
@@ -27,9 +37,11 @@ public class Launcher : MonoBehaviour {
         tipTxt = transform.Find("Image/Text").GetComponent<Text>();
         cancelBtn = transform.Find("Image/CancelBtn").GetComponent<Button>();
         sureBtn = transform.Find("Image/SureBtn").GetComponent<Button>();
+
+        HideTip();
+        state = LauncherState.None;
         
         cancelBtn.onClick.AddListener(() => {
-            isDownLoad = false;
 #if UNITY_EDITOR
             EditorApplication.isPlaying = false;
 #else
@@ -39,18 +51,15 @@ public class Launcher : MonoBehaviour {
         
         sureBtn.onClick.AddListener(() => {
             HideTip();
-            isDownLoad = true;
+            state = LauncherState.DownAB;
         });
-
-        HideTip();
-        isDownLoad = false;
     }
 
     private void Start() {
         SetProgress(0);
         StartCoroutine(CheckAssetBundle());
     }
-    
+
     private IEnumerator CheckAssetBundle() {
         yield return CheckCompressAssetBundle();
 
@@ -60,6 +69,7 @@ public class Launcher : MonoBehaviour {
     }
 
     private IEnumerator CheckCompressAssetBundle() {
+        state = LauncherState.Compressing;
         text1.text = "解压";
         SetProgress(0);
         if (PlayerPrefs.GetString(isDecompressedAssetBundle, "False") == "True") {
@@ -74,8 +84,6 @@ public class Launcher : MonoBehaviour {
     }
 
     private IEnumerator CheckHotUpdateAssetBundle() {
-        // TODO
-
         text1.text = "检查更新";
         SetProgress(0);
         
@@ -89,7 +97,7 @@ public class Launcher : MonoBehaviour {
 
         version = webRequest.downloadHandler.text;
         webRequest.Dispose();
-        Log.Error("version: " + version);
+
         int serverAppVersion = int.Parse(version.Split(':')[1]);
         SetProgress(1);
 
@@ -117,11 +125,11 @@ public class Launcher : MonoBehaviour {
 
         ShowTip(totalSize);
 
-        while (!isDownLoad) {
+        while (state != LauncherState.DownAB) {
             yield return null;
         }
 
-        yield return DownLoadFiles(needDownLoadFiles, totalSize);
+        yield return DownLoadABFiles(needDownLoadFiles, totalSize);
         
         //File.WriteAllBytes(PathHelper.AssetBundleMD5FilePath, serverData);
 
@@ -176,17 +184,30 @@ public class Launcher : MonoBehaviour {
         return needDownLoadFiles;
     }
 
-    private IEnumerator DownLoadFiles(List<DownLoadFileInfo> files, int totalSize) {
+    private IEnumerator DownLoadABFiles(IEnumerable<DownLoadFileInfo> files, int totalSize) {
+        text1.text = "下载资源";
         SetProgress(0);
+
+        state = LauncherState.DownAB;
 
         float downedSize = 0;
         foreach (var file in files) {
             string url = Path.Combine(PathHelper.AssetBundleServerPath, file.name);
             var webRequest = UnityWebRequest.Get(url);
-            yield return webRequest.SendWebRequest();
+            var operation = webRequest.SendWebRequest();
+            while (!operation.isDone) {
+                SetProgress((downedSize + webRequest.downloadedBytes) / totalSize);
+                yield return null;
+            }
 
             byte[] data = webRequest.downloadHandler.data;
             webRequest.Dispose();
+
+            var md5 = MD5.Value(data);
+            if (md5 != file.md5) {
+                Log.Error("[Launcher] down load file failed: " + file.name);
+                continue;
+            }
             
             string path = Path.Combine(PathHelper.AssetBundleRootPath, file.name);
             string directory = path.Substring(0, path.LastIndexOf('/'));
@@ -195,8 +216,8 @@ public class Launcher : MonoBehaviour {
             
             downedSize += file.size;
             SetProgress(downedSize / totalSize);
-
-            Log.Debug("down load file: " + file.name);
+            
+            Log.Warning("[Launcher] down load file: " + file.name);
         }
 
         SetProgress(1);
