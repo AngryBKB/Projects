@@ -1,12 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.IO;
-using System.Text;
-using System.Text.RegularExpressions;
-using ICSharpCode.SharpZipLib.Checksums;
-using UnityEngine;
-using UnityEngine.Networking;
-
 public enum UIType {
     Test1,
     Test2,
