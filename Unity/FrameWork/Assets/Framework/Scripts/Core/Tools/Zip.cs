@@ -36,7 +36,7 @@ public class Zip {
         var zipArchive = ZipFile.Open(outputPath, ZipArchiveMode.Create);
         Regex regex = new Regex(pattern);
         foreach (var inputPath in inputPaths) {
-            DoCompressDirectory(inputPath, inputPath.Substring(0, inputPath.LastIndexOf('/')), zipArchive, regex);
+            DoCompressDirectory(inputPath, inputPath.Substring(0, inputPath.LastIndexOf('/') + 1), zipArchive, regex);
         }
         
         zipArchive.Dispose();
@@ -49,7 +49,7 @@ public class Zip {
 
         string[] files = Directory.GetFileSystemEntries(inputPath);
         if (files.Length == 0) {
-            string path = inputPath.Replace(basePath + "/", "") + "\\";
+            string path = inputPath.Replace(basePath, "") + "\\";
             zipArchive.CreateEntry(path, CompressionLevel.Optimal);
         }
         else {
@@ -59,7 +59,7 @@ public class Zip {
                 }
                 
                 if (File.Exists(file)) {
-                    DoCompressFile(file, file.Replace(basePath + "/", ""), zipArchive);
+                    DoCompressFile(file, file.Replace(basePath, ""), zipArchive);
                 }
                 else {
                     DoCompressDirectory(file, basePath, zipArchive, regex);
