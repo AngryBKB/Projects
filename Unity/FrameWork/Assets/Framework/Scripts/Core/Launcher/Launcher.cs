@@ -59,6 +59,7 @@ public class Launcher : MonoBehaviour {
 
         yield return CheckHotUpdateAssetBundle();
 
+        yield return new WaitUntil(() => state == LauncherState.End);
         GameManager.Instance.StartGame();
     }
 
@@ -228,14 +229,13 @@ public class Launcher : MonoBehaviour {
         state = LauncherState.DownloadAsset;
 
         float downedSize = 0;
+        Queue<DownLoadFileInfo> errorFiles = new Queue<DownLoadFileInfo>();
         while (files.Count > 0) {
             var file = files.Dequeue();
+            
             if (file.downedCount > maxDoneCount) {
-                state = LauncherState.Error;
-                files.Enqueue(file);
-                ShowTip("资源下载失败，前检查网络是否正常！\n是否重试？", 
-                    () => StartCoroutine(DownLoadABFiles(files, totalSize - (int)downedSize, maxDoneCount + 3)));
-                yield break;
+                errorFiles.Enqueue(file);
+                continue;
             }
             
             file.downedCount++;
@@ -274,10 +274,13 @@ public class Launcher : MonoBehaviour {
             Log.Debug("[Launcher] down loaded file: " + file.name);
         }
 
-        if (files.Count == 0) {
-            state = LauncherState.End;
+        if (errorFiles.Count > 0) {
+            ShowTip("资源下载失败，前检查网络是否正常！\n是否重试？", 
+                () => StartCoroutine(DownLoadABFiles(errorFiles, totalSize - (int)downedSize, maxDoneCount + 3)));
+            yield break;
         }
-        
+
+        state = LauncherState.End;
         SetProgress(1);
         yield return null;
     }
