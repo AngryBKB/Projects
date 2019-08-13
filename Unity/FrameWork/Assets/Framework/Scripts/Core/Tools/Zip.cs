@@ -2,36 +2,30 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Text.RegularExpressions;
-using ICSharpCode.SharpZipLib.Zip;
 using UnityEngine;
 using UnityEngine.Networking;
+using CompressionLevel = System.IO.Compression.CompressionLevel;
 
 public class Zip {
-    static Zip() {
-        ZipConstants.DefaultCodePage = System.Text.Encoding.UTF8.CodePage;
-    }
-    
+
 #if UNITY_EDITOR
     public static void CompressFile(string inputPath, string outputPath,  int level = 6, string password = null) {
         CompressFiles(new[] {inputPath}, outputPath, level, password);
     }
 
     public static void CompressFiles(IEnumerable<string> inputPaths, string outputPath, int level = 6, string password = null) {
-        var outputStream = new ZipOutputStream(File.Create(outputPath)) {Password = password};
-        outputStream.SetLevel(level);
+        var zipArchive = ZipFile.Open(outputPath, ZipArchiveMode.Create);
+
         foreach (var inputPath in inputPaths) {
-            DoCompressFile(inputPath, inputPath, outputStream);
+            DoCompressFile(inputPath, inputPath, zipArchive);
         }
-        
-        outputStream.Dispose();
+        zipArchive.Dispose();
     }
 
-    private static void DoCompressFile(string file, string entryName, ZipOutputStream outputStream) {
-        byte[] bytes = File.ReadAllBytes(file);
-        ZipEntry entry = new ZipEntry(entryName) {Size = bytes.Length};
-        outputStream.PutNextEntry(entry);
-        outputStream.Write(bytes, 0, bytes.Length);
+    private static void DoCompressFile(string file, string entryName, ZipArchive zipArchive) {
+        zipArchive.CreateEntryFromFile(file, entryName, CompressionLevel.Optimal);
     }
 
     public static void CompressDirectory(string inputPath, string outputPath, int level = 6, string pattern = @"[\s\S]*", string password = null) {
@@ -39,25 +33,24 @@ public class Zip {
     }
 
     public static void CompressDirectories(IEnumerable<string> inputPaths, string outputPath, int level = 6, string pattern = @"[\s\S]*", string password = null) {
-        var outputStream = new ZipOutputStream(File.Create(outputPath)) {Password = password};
-        outputStream.SetLevel(level);
+        var zipArchive = ZipFile.Open(outputPath, ZipArchiveMode.Create);
         Regex regex = new Regex(pattern);
         foreach (var inputPath in inputPaths) {
-            DoCompressDirectory(inputPath, inputPath.Substring(0, inputPath.LastIndexOf('/')), outputStream, regex);
+            DoCompressDirectory(inputPath, inputPath.Substring(0, inputPath.LastIndexOf('/')), zipArchive, regex);
         }
         
-        outputStream.Dispose();
+        zipArchive.Dispose();
     }
 
-    private static void DoCompressDirectory(string inputPath, string basePath, ZipOutputStream outputStream, Regex regex) {
+    private static void DoCompressDirectory(string inputPath, string basePath, ZipArchive zipArchive, Regex regex) {
         if (!regex.IsMatch(inputPath)) {
             return;
         }
-        
+
         string[] files = Directory.GetFileSystemEntries(inputPath);
         if (files.Length == 0) {
-            var entry = new ZipEntry(inputPath + "\\");
-            outputStream.PutNextEntry(entry);
+            string path = inputPath.Replace(basePath + "/", "") + "\\";
+            zipArchive.CreateEntry(path, CompressionLevel.Optimal);
         }
         else {
             foreach (var file in files) {
@@ -66,10 +59,10 @@ public class Zip {
                 }
                 
                 if (File.Exists(file)) {
-                    DoCompressFile(file, file.Replace(basePath + "/", ""), outputStream);
+                    DoCompressFile(file, file.Replace(basePath + "/", ""), zipArchive);
                 }
                 else {
-                    DoCompressDirectory(file, basePath, outputStream, regex);
+                    DoCompressDirectory(file, basePath, zipArchive, regex);
                 }
             }
         }
@@ -91,37 +84,27 @@ public class Zip {
     }
 
     public static IEnumerator Decompress(Stream stream, string outputPath, Callback<long, long, bool> onLoading = null, string password = null) {
-        var inputStream = new ZipInputStream(stream) {Password = password};
+        ZipArchive zipArchive = new ZipArchive(stream);
         
         long unzipSize = 0;
         long totalSize = stream.Length;
-        onLoading?.Invoke(unzipSize, totalSize, false);
         
-        ZipEntry entry = inputStream.GetNextEntry();
-        while (entry != null) {
+        onLoading?.Invoke(unzipSize, totalSize, false);
+        foreach (var entry in zipArchive.Entries) {
             DateTime dateTime = DateTime.Now;
-            if (entry.IsDirectory) {
-                string path = Path.Combine(outputPath, entry.Name).Replace('\\', '/');
-                Directory.CreateDirectory(path);
-            }
-            else {
-                byte[] buffer = new byte[entry.Size];
-                inputStream.Read(buffer, 0, buffer.Length);
-                
-                string path = Path.Combine(outputPath, entry.Name).Replace('\\', '/');
-                Directory.CreateDirectory(path.Substring(0, path.LastIndexOf('/')));
-                File.WriteAllBytes(path, buffer);
-                
-                unzipSize += entry.CompressedSize;
-                onLoading?.Invoke(unzipSize, totalSize, false);
-            }
-
+            
+            string path = Path.Combine(outputPath, entry.FullName).Replace('\\', '/');;
+            string dir = path.Substring(0, path.LastIndexOf('/'));
+            Directory.CreateDirectory(dir);
+            entry.ExtractToFile(path);
+            
+            unzipSize += entry.CompressedLength;
+            onLoading?.Invoke(unzipSize, totalSize, false);
             yield return new WaitForSeconds((DateTime.Now - dateTime).Milliseconds / 2000f);
-            entry = inputStream.GetNextEntry();
         }
 
         onLoading?.Invoke(totalSize, totalSize, true);
-        inputStream.Dispose();
+        zipArchive.Dispose();
         yield return null;
     }
 }

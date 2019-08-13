@@ -1,6 +1,8 @@
 ﻿using System.IO;
+using System.IO.Compression;
 using System.Text;
 using UnityEngine;
+using CompressionLevel = System.IO.Compression.CompressionLevel;
 
 public class Test1Panel : Panel {
     private XText content;

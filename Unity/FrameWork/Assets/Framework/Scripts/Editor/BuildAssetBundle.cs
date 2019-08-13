@@ -10,6 +10,10 @@ public class BuildAssetBundle
     [MenuItem("Tools/Assets/Build")]
     private static void BuildAssets() {
         EditorApplication.ExecuteMenuItem("Tools/AssetBundle/Build AssetBundle");
+        if (File.Exists(PathHelper.AssetsZipPath)) {
+            File.Delete(PathHelper.AssetsZipPath);
+        }
+        
         Zip.CompressDirectories(new [] {PathHelper.Editor_BuildAssetBundlePath, PathHelper.Editor_AppConfigPath}, PathHelper.AssetsZipPath, 9, @"^((?!\.manifest$).)*$", PathHelper.AssetsZipPassword);
         AssetDatabase.Refresh();
         Log.Debug("Build Assets Success!");
