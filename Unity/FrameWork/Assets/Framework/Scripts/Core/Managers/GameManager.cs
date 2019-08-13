@@ -29,7 +29,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
                 System.IO.Directory.Delete(PathHelper.AssetsRootPath, true);
             }
             
-            PlayerPrefs.SetString("isDecompressedAssetBundle", "False");
+            PlayerPrefs.SetString("isDecompressedAssets", "False");
             PlayerPrefs.Save();
         }
 #endif
