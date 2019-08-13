@@ -23,11 +23,12 @@ public class Zip {
         foreach (var inputPath in inputPaths) {
             DoCompressFile(inputPath, inputPath, outputStream);
         }
+        
         outputStream.Dispose();
     }
 
-    private static void DoCompressFile(string filename, string entryName, ZipOutputStream outputStream) {
-        byte[] bytes = File.ReadAllBytes(filename);
+    private static void DoCompressFile(string file, string entryName, ZipOutputStream outputStream) {
+        byte[] bytes = File.ReadAllBytes(file);
         ZipEntry entry = new ZipEntry(entryName) {Size = bytes.Length};
         outputStream.PutNextEntry(entry);
         outputStream.Write(bytes, 0, bytes.Length);
@@ -44,6 +45,7 @@ public class Zip {
         foreach (var inputPath in inputPaths) {
             DoCompressDirectory(inputPath, inputPath.Substring(0, inputPath.LastIndexOf('/')), outputStream, regex);
         }
+        
         outputStream.Dispose();
     }
 
@@ -52,22 +54,22 @@ public class Zip {
             return;
         }
         
-        string[] filenames = Directory.GetFileSystemEntries(inputPath);
-        if (filenames.Length == 0) {
-            var entry = new ZipEntry(inputPath + "\\"); 
+        string[] files = Directory.GetFileSystemEntries(inputPath);
+        if (files.Length == 0) {
+            var entry = new ZipEntry(inputPath + "\\");
             outputStream.PutNextEntry(entry);
         }
         else {
-            foreach (var filename in filenames) {
-                if (!regex.IsMatch(filename)) {
+            foreach (var file in files) {
+                if (!regex.IsMatch(file)) {
                     continue;
                 }
                 
-                if (File.Exists(filename)) {
-                    DoCompressFile(filename, filename.Replace(basePath + "/", ""), outputStream);
+                if (File.Exists(file)) {
+                    DoCompressFile(file, file.Replace(basePath + "/", ""), outputStream);
                 }
                 else {
-                    DoCompressDirectory(filename, basePath, outputStream, regex);
+                    DoCompressDirectory(file, basePath, outputStream, regex);
                 }
             }
         }
@@ -84,8 +86,7 @@ public class Zip {
         yield return Decompress(bytes, outputPath, onLoading, password);
     }
 
-    public static IEnumerator Decompress(byte[] bytes, string outputPath, Callback<long, long, bool> onLoading = null,
-        string password = null) {
+    public static IEnumerator Decompress(byte[] bytes, string outputPath, Callback<long, long, bool> onLoading = null, string password = null) {
         yield return Decompress(new MemoryStream(bytes), outputPath, onLoading, password);
     }
 
@@ -121,7 +122,6 @@ public class Zip {
 
         onLoading?.Invoke(totalSize, totalSize, true);
         inputStream.Dispose();
-
         yield return null;
     }
 }
