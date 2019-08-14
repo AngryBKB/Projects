@@ -58,7 +58,7 @@ public class BuildEditor {
         string assetBundleTargetPath = Path.Combine(assetBundlePath, target.ToString());
         if (DoBuildAssetBundle(target, assetBundleTargetPath)) {
             CopyAssetBundle(assetBundleTargetPath, PathHelper.Editor_BuildAssetBundlePath, target);
-            ComputeMD5(PathHelper.Editor_BuildAssetBundlePath);
+            ComputeAssetBundleFileMD5(PathHelper.Editor_BuildAssetBundlePath);
             GameManager.Instance.recompressAssetBundle = true;
             Log.Debug("Build AssetBundle Success!");
         }
@@ -111,23 +111,26 @@ public class BuildEditor {
 
     private static void RemoveUnusedAssetBundleFile(string path) {
         string[] names = AssetDatabase.GetAllAssetBundleNames();
+        DoRemoveUnusedAssetBundleFile(path, path, names);
+    }
 
-        DirectoryInfo directoryInfo = new DirectoryInfo(path);
-        FileInfo[] fileInfos = directoryInfo.GetFiles("*", SearchOption.AllDirectories);
+    private static void DoRemoveUnusedAssetBundleFile(string currentPath, string basePath, string[] names) {
+        string[] directories = Directory.GetDirectories(currentPath, "*", SearchOption.TopDirectoryOnly);
+        foreach (var directory in directories) {
+            DoRemoveUnusedAssetBundleFile(directory, basePath, names);
+        }
         
-        foreach (var info in fileInfos) {
-            string assetBundleName = info.FullName.Replace('\\', '/').Substring(directoryInfo.FullName.Length + 1)
+        string[] files = Directory.GetFiles(currentPath, "*", SearchOption.TopDirectoryOnly);
+        foreach (var file in files) {
+            string assetBundleName = file.Replace('\\', '/').Substring(basePath.Length + 1)
                 .Replace(".manifest", "");
             if (!names.Contains(assetBundleName)) {
-                info.Delete();
+                File.Delete(file);
             }
         }
 
-        DirectoryInfo[] directoryInfos = directoryInfo.GetDirectories("*", SearchOption.AllDirectories);
-        foreach (var info in directoryInfos) {
-            if (info.Exists && info.GetFiles("*", SearchOption.AllDirectories).Length == 0) {
-                info.Delete(true);
-            }
+        if (Directory.GetFileSystemEntries(currentPath).Length == 0) {
+            Directory.Delete(currentPath);
         }
     }
 
@@ -136,7 +139,7 @@ public class BuildEditor {
         HashSet<string> allFiles = new HashSet<string>();
         
         record.files.RemoveAll(str => !(str.Contains("Resources") && File.Exists(str)));
-        record.directorys.RemoveAll(str => !(str.Contains("Resources") && Directory.Exists(str)));
+        record.directories.RemoveAll(str => !(str.Contains("Resources") && Directory.Exists(str)));
 
         foreach (var file in record.files) {
             if (!file.EndsWith(".meta") && !file.EndsWith(".cs")) {
@@ -144,7 +147,7 @@ public class BuildEditor {
             }
         }
 
-        foreach (var directory in record.directorys) {
+        foreach (var directory in record.directories) {
             string[] files = Directory.GetFiles(directory, "*", SearchOption.AllDirectories);
             foreach (var file in files) {
                 if (!file.EndsWith(".meta") && !file.EndsWith(".cs")) {
@@ -166,7 +169,7 @@ public class BuildEditor {
         IOHelper.MoveFile(manifestPath, PathHelper.Editor_BuildAssetBundleManifestPath);
     }
 
-    private static void ComputeMD5(string path) {
+    private static void ComputeAssetBundleFileMD5(string path) {
         FileInfo[] fileInfos = new DirectoryInfo(path).GetFiles("*", SearchOption.AllDirectories);
 
         BinaryBuffer binaryBuffer = new BinaryBuffer();
@@ -199,16 +202,16 @@ public class BuildEditor {
         Log.Debug("Upload AssetBundle Success!");
     }
 
-    [MenuItem("Tools/Assets/Mark Directory")]
-    private static void MarkDirectory() {
+    [MenuItem("Tools/Assets/Mark Directories")]
+    private static void MarkDirectories() {
         string[] guids = Selection.assetGUIDs;
         if (guids.Length == 0) {
             return;
         }
 
         AssetBundleRecord record = AssetDatabase.LoadAssetAtPath<AssetBundleRecord>(PathHelper.Editor_RecordAssetBundlePath);
-        List<string> recordedDir = record.directorys;
-        List<string> recordedFil = record.files;
+        List<string> recordedDirs = record.directories;
+        List<string> recordedFils = record.files;
         
         foreach (var guid in guids) {
             string path = AssetDatabase.GUIDToAssetPath(guid).Replace('\\', '/');
@@ -217,33 +220,33 @@ public class BuildEditor {
             }
 
             if (!path.Contains("Resources")) {
-                Debug.LogWarning(path + " 不存在与Resources目录下！");
+                Log.Warning(path + " 不存在与Resources目录下！");
                 continue;
             }
 
             bool canAddToRecord = true;
-            for (int i = recordedDir.Count - 1; i >= 0; i--) {
-                if (path == recordedDir[i] || path.StartsWith(recordedDir[i]) && path.Replace(recordedDir[i],  "").StartsWith("/")) {
-                    Debug.LogWarning(path + " 已经存在于 " + recordedDir[i]);
+            for (int i = recordedDirs.Count - 1; i >= 0; i--) {
+                if (path == recordedDirs[i] || path.StartsWith(recordedDirs[i]) && path.Replace(recordedDirs[i],  "").StartsWith("/")) {
+                    Log.Warning(path + " 已经存在于 " + recordedDirs[i]);
                     canAddToRecord = false;
                     break;
                 }
 
-                if (recordedDir[i].StartsWith(path) && recordedDir[i].Replace(path, "").StartsWith("/")) {
-                    Debug.LogWarning("移除：" + recordedDir[i] + ", 其存在于：" + path);
-                    recordedDir.RemoveAt(i);
+                if (recordedDirs[i].StartsWith(path) && recordedDirs[i].Replace(path, "").StartsWith("/")) {
+                    Log.Warning("移除：" + recordedDirs[i] + ", 其存在于：" + path);
+                    recordedDirs.RemoveAt(i);
                 }
             }
 
-            for (int i = recordedFil.Count - 1; i >= 0; i--) {
-                if (recordedFil[i].StartsWith(path) && recordedFil[i].Replace(path, "").StartsWith("/")) {
-                    Debug.LogWarning("移除：" + recordedFil[i] + ", 其存在于：" + path);
-                    recordedFil.RemoveAt(i);
+            for (int i = recordedFils.Count - 1; i >= 0; i--) {
+                if (recordedFils[i].StartsWith(path) && recordedFils[i].Replace(path, "").StartsWith("/")) {
+                    Log.Warning("移除：" + recordedFils[i] + ", 其存在于：" + path);
+                    recordedFils.RemoveAt(i);
                 }
             }
 
             if (canAddToRecord) {
-                recordedDir.Add(path);
+                recordedDirs.Add(path);
             }
         }
         
@@ -252,16 +255,16 @@ public class BuildEditor {
         AssetDatabase.Refresh();
     }
 	
-    [MenuItem("Tools/Assets/Mark File")]
-    private static void MarkFile() {
+    [MenuItem("Tools/Assets/Mark Files")]
+    private static void MarkFiles() {
         string[] guids = Selection.assetGUIDs;
         if (guids.Length == 0) {
             return;
         }
         
         AssetBundleRecord record = AssetDatabase.LoadAssetAtPath<AssetBundleRecord>(PathHelper.Editor_RecordAssetBundlePath);
-        List<string> recordedDir = record.directorys;
-        List<string> recordedFil = record.files;
+        List<string> recordedDirs = record.directories;
+        List<string> recordedFils = record.files;
         foreach (var guid in guids) {
             string path = AssetDatabase.GUIDToAssetPath(guid).Replace('\\', '/');
             if (!File.Exists(path)) {
@@ -269,7 +272,7 @@ public class BuildEditor {
             }
 
             if (!path.Contains("Resources")) {
-                Debug.Log(path + " 不存在于Resources目录下！");
+                Log.Warning(path + " 不存在于Resources目录下！");
                 continue;
             }
             
@@ -278,15 +281,15 @@ public class BuildEditor {
             }
 
             bool canAddToRecord = true;
-            if (recordedFil.Contains(path)) {
-                Debug.LogWarning(path + " 已经存在于 " + path);
+            if (recordedFils.Contains(path)) {
+                Log.Warning(path + " 已经存在于 " + path);
                 canAddToRecord = false;
             }
 
             if (canAddToRecord) {
-                foreach (var dir in recordedDir) {
+                foreach (var dir in recordedDirs) {
                     if (path.StartsWith(dir) && path.Replace(dir, "").StartsWith("/")) {
-                        Debug.LogWarning(path + " 已经存在于 " + dir);
+                        Log.Warning(path + " 已经存在于 " + dir);
                         canAddToRecord = false;
                         break;
                     }
@@ -294,7 +297,7 @@ public class BuildEditor {
             }
 
             if (canAddToRecord) {
-                recordedFil.Add(path);
+                recordedFils.Add(path);
             }
         }
         
