@@ -29,6 +29,19 @@ public sealed class GameManager : MonoSingleton<GameManager> {
             PlayerPrefs.SetString("isDecompressedAssets", "False");
             PlayerPrefs.Save();
         }
+
+        GameObject temp = GameObject.Find("UIRoot");
+        var uiRoot = Instantiate(temp).transform;
+        temp.SetActive(false);
+        uiRoot.name = temp.name;
+        
+        Transform canvasT = uiRoot.Find("Canvas").GetComponent<Canvas>().transform;
+        for (int i = 0; i < canvasT.childCount; i++) {
+            Transform child = canvasT.GetChild(i);
+            for (int j = 0; j < child.childCount; j++) {
+                DestroyImmediate(child.GetChild(j).gameObject);
+            }
+        }
 #endif
 
         DontDestroyOnLoad(gameObject);
@@ -37,15 +50,16 @@ public sealed class GameManager : MonoSingleton<GameManager> {
 
     private static void InitLauncher() {
         GameObject prefab = Resources.Load<GameObject>("Prefabs/Launcher");
-        GameObject parent = GameObject.Find("UIRoot/Canvas/Top");
+        GameObject parent = GameObject.Find("UIRoot/Canvas");
         Instantiate(prefab, parent.transform, false);
     }
 
     public void StartGame() {
         Log.Debug("Start game!");
-        DestroyImmediate(GameObject.Find("UIRoot/Canvas/Top/Launcher(Clone)"));
         Resources.UnloadUnusedAssets();
         InitManagers();
+        
+        Destroy(GameObject.Find("UIRoot/Canvas/Launcher(Clone)"));
     }
 
     private void InitManagers() {

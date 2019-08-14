@@ -27,17 +27,7 @@ public class UIManager : Manager<UIManager> {
 		
 		ConfigManager.Instance.UnloadConfig<PanelConfig>();
 		
-#if UNITY_EDITOR
-		if (uiRoot == null) {
-			GameObject temp = GameObject.Find("UIRoot");
-			uiRoot = Object.Instantiate(temp).transform;
-			temp.SetActive(false);
-			uiRoot.name = temp.name;
-		}
-#else
 		uiRoot = GameObject.Find("UIRoot").transform;
-#endif
-		
 		canvas = uiRoot.Find("Canvas").GetComponent<Canvas>();
 		uiCamera = uiRoot.Find("UI Camera").GetComponent<Camera>();
 
@@ -45,12 +35,6 @@ public class UIManager : Manager<UIManager> {
 		for (int i = 0; i < canvasT.childCount; i++) {
 			Transform child = canvasT.GetChild(i);
 			panelParents.Add(child.name, child);
-			
-#if UNITY_EDITOR
-			for (int j = 0; j < child.childCount; j++) {
-				Object.DestroyImmediate(child.GetChild(j).gameObject);
-			}
-#endif
 		}
 
 		isLoadingPanel = false;
@@ -227,9 +211,7 @@ public class UIManager : Manager<UIManager> {
 		CloseAllUI(true);
 		canvas = null;
 		uiCamera = null;
-#if !UNITY_EDITOR
 		uiRoot = null;
-#endif
 		panelDatas.Clear();
 		panelParents.Clear();
 		waitingLoadPanel.Clear();
