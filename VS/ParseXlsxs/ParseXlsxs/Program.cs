@@ -3,11 +3,12 @@
 namespace ParseXlsxs {
     internal class Program {
         public static void Main(string[] args) {
-            if (args == null || args.Length < 2) {
+            if (args.Length < 2) {
                 return;
             }
-            
-            XlsxHelper.ParseXlsx(args[0], args[1]);
+
+            string nameSpacePre = args.Length >= 3 ? args[2] : "";
+            XlsxHelper.ParseXlsx(args[0], args[1], nameSpacePre);
         }
     }
 }

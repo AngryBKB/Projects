@@ -7,17 +7,16 @@ public class XlsxHelper {
 //	private const string configXlsxPath = @"..\..\Config.xlsx";
 //	private const string configBytesPath = @"..\..\..\..\..\Unity\FrameWork\Assets\Framework\Resources\ConfigBytes\Config.bytes";
 	
-	public static void ParseXlsx(string configXlsxPath, string configBytesPath) {
+	public static void ParseXlsx(string configXlsxPath, string configBytesPath, string nameSpacePre = "") {
 		Workbook workbook = new Workbook();
 		workbook.LoadFromFile(configXlsxPath);
 
-		BinaryBuffer buffer = new BinaryBuffer(8);
+		BinaryBuffer buffer = new BinaryBuffer(2048);
 
 		int sheetCount = 0;
 		int sheetPos = buffer.Position;
 		buffer.Position += sizeof(int);
-
-		const string nameSpacePre = "";
+		
 		foreach (var worksheet in workbook.Worksheets) {
 			if (worksheet.Name.StartsWith("--")) {
 				continue;
@@ -66,125 +65,9 @@ public class XlsxHelper {
 				
 				for (int j = 1; j < worksheet.Columns.Length; j++) {
 					string value = worksheet.Rows[i].Columns[j].Value;
-					bool isValid = !string.IsNullOrEmpty(value);
-					switch (types[j]) {
-						case "byte": 
-							buffer.Write(isValid ? byte.Parse(value) : default);
-							break;
-						case "sbyte":
-							buffer.Write(isValid ? sbyte.Parse(value) : default);
-							break;
-						case "bool":
-							if (isValid) {
-								if (bool.TryParse(value, out var res)) {
-									buffer.Write(res);
-								}
-								else if (int.TryParse(value, out var num)) {
-									buffer.Write(num != 0);
-								}
-							}
-							else {
-								buffer.Write(false);
-							}
-							break;
-						case "char":
-							buffer.Write(isValid ? char.Parse(value) : default);
-							break;
-						case "short":
-							buffer.Write(isValid ? short.Parse(value) : default);
-							break;
-						case "ushort":
-							buffer.Write(isValid ? ushort.Parse(value) : default);
-							break;
-						case "int":
-							buffer.Write(isValid ? int.Parse(value) : default);
-							break;
-						case "int[]": {
-							int[] res = null;
-							if (isValid) {
-								res = Array.ConvertAll(value.Split('+'), int.Parse);
-							}
-							
-							buffer.Write(res);
-						}
-							break;
-						case "uint":
-							buffer.Write(isValid ? uint.Parse(value) : default);
-							break;
-						case "long":
-							buffer.Write(isValid ? long.Parse(value) : default);
-							break;
-						case "ulong":
-							buffer.Write(isValid ? ulong.Parse(value) : default);
-							break;
-						case "float":
-							buffer.Write(isValid ? float.Parse(value) : default);
-							break;
-						case "float[]": {
-							float[] res = null;
-							if (isValid) {
-								res = Array.ConvertAll(value.Split('+'), float.Parse);
-							}
-							
-							buffer.Write(res);
-						}
-							break;
-						case "double":
-							buffer.Write(isValid ? double.Parse(value) : default);
-							break;
-						case "string":
-						case "enum":
-							buffer.Write(isValid ? value : default);
-							break;
-						case "string[]": {
-							string[] res = null;
-							if (isValid) {
-								res = value.Split('+');
-							}
-							
-							buffer.Write(res);
-						}
-							break;
-						case "vector2": {
-							Vector2 vec2 = new Vector2();
-							if (isValid) {
-								float[] floats = Array.ConvertAll(value.Split('+'), float.Parse);
-								if (floats.Length == 1) {
-									vec2.x = floats[0];
-								}
-								else if (floats.Length >= 2) {
-									vec2.x = floats[0];
-									vec2.y = floats[1];
-								}
-							}
-							
-							buffer.Write(vec2);
-						}
-							break;
-						case "vector3": {
-							Vector3 vec3 = new Vector3();
-							if (isValid) {
-								float[] floats = Array.ConvertAll(value.Split('+'), float.Parse);
-								if (floats.Length == 1) {
-									vec3.x = floats[0];
-								}
-								else if (floats.Length == 2) {
-									vec3.x = floats[0];
-									vec3.y = floats[1];
-								}
-								else if (floats.Length >= 3) {
-									vec3.x = floats[0];
-									vec3.y = floats[1];
-									vec3.z = floats[2];
-								}
-							}
-
-							buffer.Write(vec3);
-						}
-							break;
-						default:
-							Console.WriteLine("[Parse Xlsx] " + workbook.FileName + "-" + j + "-" + types[j]);
-							break;
+					string type = types[j];
+					if (!WriteData(buffer, type, value)) {
+						Console.WriteLine("[Parse Xlsx] " + workbook.FileName + "-" + j + "-" + types[j]);
 					}
 				}
 			}
@@ -200,7 +83,132 @@ public class XlsxHelper {
 		
 		workbook.Dispose();
 		FileStream stream = new FileStream(configBytesPath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
-		stream.Write(buffer.Buffer, 0, buffer.Count);
+		stream.Write(buffer.buffer, 0, buffer.count);
 		stream.Close();
+	}
+
+	private static bool WriteData(BinaryBuffer buffer, string type, string value) {
+		bool isValid = !string.IsNullOrEmpty(value);
+		switch (type) {
+			case "byte":
+				buffer.Write(isValid ? byte.Parse(value) : default);
+				break;
+			case "sbyte":
+				buffer.Write(isValid ? sbyte.Parse(value) : default);
+				break;
+			case "bool":
+				if (isValid) {
+					if (bool.TryParse(value, out var res)) {
+						buffer.Write(res);
+					}
+					else if (int.TryParse(value, out var num)) {
+						buffer.Write(num != 0);
+					}
+				}
+				else {
+					buffer.Write(false);
+				}
+
+				break;
+			case "char":
+				buffer.Write(isValid ? char.Parse(value) : default);
+				break;
+			case "short":
+				buffer.Write(isValid ? short.Parse(value) : default);
+				break;
+			case "ushort":
+				buffer.Write(isValid ? ushort.Parse(value) : default);
+				break;
+			case "int":
+				buffer.Write(isValid ? int.Parse(value) : default);
+				break;
+			case "int[]": {
+				int[] res = null;
+				if (isValid) {
+					res = Array.ConvertAll(value.Split('+'), int.Parse);
+				}
+
+				buffer.Write(res);
+			}
+				break;
+			case "uint":
+				buffer.Write(isValid ? uint.Parse(value) : default);
+				break;
+			case "long":
+				buffer.Write(isValid ? long.Parse(value) : default);
+				break;
+			case "ulong":
+				buffer.Write(isValid ? ulong.Parse(value) : default);
+				break;
+			case "float":
+				buffer.Write(isValid ? float.Parse(value) : default);
+				break;
+			case "float[]": {
+				float[] res = null;
+				if (isValid) {
+					res = Array.ConvertAll(value.Split('+'), float.Parse);
+				}
+
+				buffer.Write(res);
+			}
+				break;
+			case "double":
+				buffer.Write(isValid ? double.Parse(value) : default);
+				break;
+			case "string":
+			case "enum":
+				buffer.Write(isValid ? value : default);
+				break;
+			case "string[]": {
+				string[] res = null;
+				if (isValid) {
+					res = value.Split('+');
+				}
+
+				buffer.Write(res);
+			}
+				break;
+			case "vector2": {
+				Vector2 vec2 = new Vector2();
+				if (isValid) {
+					float[] floats = Array.ConvertAll(value.Split('+'), float.Parse);
+					if (floats.Length == 1) {
+						vec2.x = floats[0];
+					}
+					else if (floats.Length >= 2) {
+						vec2.x = floats[0];
+						vec2.y = floats[1];
+					}
+				}
+
+				buffer.Write(vec2);
+			}
+				break;
+			case "vector3": {
+				Vector3 vec3 = new Vector3();
+				if (isValid) {
+					float[] floats = Array.ConvertAll(value.Split('+'), float.Parse);
+					if (floats.Length == 1) {
+						vec3.x = floats[0];
+					}
+					else if (floats.Length == 2) {
+						vec3.x = floats[0];
+						vec3.y = floats[1];
+					}
+					else if (floats.Length >= 3) {
+						vec3.x = floats[0];
+						vec3.y = floats[1];
+						vec3.z = floats[2];
+					}
+				}
+
+				buffer.Write(vec3);
+			}
+				break;
+			default:
+				return false;
+		}
+
+		return true;
 	}
 }

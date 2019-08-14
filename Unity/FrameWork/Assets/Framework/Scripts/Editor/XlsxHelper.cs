@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.IO;
+using OfficeOpenXml;
 using UnityEditor;
 
 public class XlsxHelper {
@@ -34,5 +35,23 @@ public class XlsxHelper {
 	[MenuItem("Assets/Parse Xlsx", priority = 10000)]
 	private static void ParseXlsx2() {
 		EditorApplication.ExecuteMenuItem("Tools/Parse Xlsx");
+	}
+
+	[MenuItem("Tools/TestXlsx")]
+	public static void TestXlsx() {
+		ExcelPackage excelPackage = new ExcelPackage(new FileInfo(ConfigXlsxPath));
+		var workbook = excelPackage.Workbook;
+		var worksheets = workbook.Worksheets;
+		foreach (var worksheet in worksheets) {
+			var rows = worksheet.Dimension.End.Row;
+			var cols = worksheet.Dimension.End.Column;
+			
+			for (int i = worksheet.Dimension.Start.Row; i < rows; i++) {
+				for (int j = worksheet.Dimension.Start.Column; j < cols; j++)
+					Log.Debug(worksheet.Cells[i, j].Value);
+			}
+		}
+		
+		excelPackage.Dispose();
 	}
 }
