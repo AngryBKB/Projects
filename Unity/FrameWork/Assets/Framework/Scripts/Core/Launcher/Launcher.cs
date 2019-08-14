@@ -110,7 +110,7 @@ public class Launcher : MonoBehaviour {
                     float progress = (float) unzip / total;
                     SetProgress(progress);
                 }
-            }, PathHelper.AssetsZipPassword);
+            });
         }
         
         SetProgress(1);
@@ -124,12 +124,12 @@ public class Launcher : MonoBehaviour {
             return;
         }
 #endif
-
-        descTxt.text = "检测网络";
+        
         StartCoroutine(CheckInternet(OnCheckInternetEnd));
     }
 
     private IEnumerator CheckInternet(Callback onCheckInternetEnd) {
+        descTxt.text = "检测网络";
         if (Application.internetReachability == NetworkReachability.NotReachable) {
             yield return new WaitForSeconds(0.5f);
             ShowTip("检测更新失败，请检测网络连接是否正常！\n是否继续？", OnCompressEnd);
@@ -290,7 +290,7 @@ public class Launcher : MonoBehaviour {
             }
             
             string path = Path.Combine(PathHelper.AssetBundleRootPath, file.name);
-            WriteAllBytesToFile(path, data);
+            IOHelper.WriteAllBytes(path, data);
             
             downedSize += file.size;
             SetProgress(downedSize / totalSize);
@@ -312,12 +312,6 @@ public class Launcher : MonoBehaviour {
         File.WriteAllText(PathHelper.AppVersionPath, serverVersionData);
         File.WriteAllBytes(PathHelper.AssetBundleMD5FilePath, serverMD5FileData);
         OnFinished();
-    }
-
-    private static void WriteAllBytesToFile(string path, byte[] data) {
-        string directory = path.Substring(0, path.LastIndexOf('/'));
-        Directory.CreateDirectory(directory);
-        File.WriteAllBytes(path, data);
     }
 
     private class DownloadFileInfo {

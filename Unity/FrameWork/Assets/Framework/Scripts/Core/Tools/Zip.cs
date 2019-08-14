@@ -12,10 +12,10 @@ public class Zip {
 
 #if UNITY_EDITOR
     public static void CompressFile(string inputPath, string outputPath,  int level = 6, string password = null) {
-        CompressFiles(new[] {inputPath}, outputPath, level, password);
+        CompressFiles(new[] {inputPath}, outputPath, level);
     }
 
-    public static void CompressFiles(IEnumerable<string> inputPaths, string outputPath, int level = 6, string password = null) {
+    public static void CompressFiles(IEnumerable<string> inputPaths, string outputPath, int level = 6) {
         var zipArchive = ZipFile.Open(outputPath, ZipArchiveMode.Create);
 
         foreach (var inputPath in inputPaths) {
@@ -29,10 +29,10 @@ public class Zip {
     }
 
     public static void CompressDirectory(string inputPath, string outputPath, int level = 6, string pattern = @"[\s\S]*", string password = null) {
-        CompressDirectories(new[] {inputPath}, outputPath, level, pattern, password);
+        CompressDirectories(new[] {inputPath}, outputPath, level, pattern);
     }
 
-    public static void CompressDirectories(IEnumerable<string> inputPaths, string outputPath, int level = 6, string pattern = @"[\s\S]*", string password = null) {
+    public static void CompressDirectories(IEnumerable<string> inputPaths, string outputPath, int level = 6, string pattern = @"[\s\S]*") {
         var zipArchive = ZipFile.Open(outputPath, ZipArchiveMode.Create);
         Regex regex = new Regex(pattern);
         foreach (var inputPath in inputPaths) {
@@ -69,21 +69,21 @@ public class Zip {
     }
 #endif
 
-    public static IEnumerator Decompress(string inputPath, string outputPath, Callback<long, long, bool> onLoading = null, string password = null) {
+    public static IEnumerator Decompress(string inputPath, string outputPath, Callback<long, long, bool> onLoading = null) {
         var webRequest = UnityWebRequest.Get(inputPath);
         yield return webRequest.SendWebRequest();
 
         byte[] bytes = webRequest.downloadHandler.data;
         webRequest.Dispose();
         
-        yield return Decompress(bytes, outputPath, onLoading, password);
+        yield return Decompress(bytes, outputPath, onLoading);
     }
 
-    public static IEnumerator Decompress(byte[] bytes, string outputPath, Callback<long, long, bool> onLoading = null, string password = null) {
-        yield return Decompress(new MemoryStream(bytes), outputPath, onLoading, password);
+    public static IEnumerator Decompress(byte[] bytes, string outputPath, Callback<long, long, bool> onLoading = null) {
+        yield return Decompress(new MemoryStream(bytes), outputPath, onLoading);
     }
 
-    public static IEnumerator Decompress(Stream stream, string outputPath, Callback<long, long, bool> onLoading = null, string password = null) {
+    public static IEnumerator Decompress(Stream stream, string outputPath, Callback<long, long, bool> onLoading = null) {
         ZipArchive zipArchive = new ZipArchive(stream);
         
         long unzipSize = 0;
@@ -94,8 +94,8 @@ public class Zip {
             DateTime dateTime = DateTime.Now;
             
             string path = Path.Combine(outputPath, entry.FullName).Replace('\\', '/');;
-            string dir = path.Substring(0, path.LastIndexOf('/'));
-            Directory.CreateDirectory(dir);
+            IOHelper.MakeSureParentDirectory(path);
+            
             entry.ExtractToFile(path);
             
             unzipSize += entry.CompressedLength;

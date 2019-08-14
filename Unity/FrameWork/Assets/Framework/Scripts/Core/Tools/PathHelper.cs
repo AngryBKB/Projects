@@ -14,7 +14,7 @@ public class PathHelper {
     public static string AssetBundleMD5FilePath => AssetsRootPath + "/AppConfig/AssetBundleMD5.txt";
     public static string FileRootPath => Application.persistentDataPath + "/Files";
     public static string AssetsZipPath => Application.streamingAssetsPath + "/Assets.zip";
-    public static string AssetsZipPassword => CRC32.Value("Assets.zip").ToString("X");
+    //public static string AssetsZipPassword => CRC32.Value("Assets.zip").ToString("X");
     
     
     public const string ServerPath = "http://192.168.10.97/FrameWork";
@@ -41,37 +41,6 @@ public class PathHelper {
     public static string Editor_GetAssetBundleName(string path) {
         return path.ToLower();
         //return CRC32.Value(path).ToString("x");
-    }
-
-    public static void CopyDirectory(string from, string to, string pattern = @"[\s\S]*") {
-        CopyDirectory(from.Replace('\\', '/'), to.Replace('\\', '/'), new Regex(pattern));
-    }
-
-    public static void CopyDirectory(string from, string to, Regex regex) {
-        if (!Directory.Exists(from)) {
-            return;
-        }
-
-        Directory.CreateDirectory(to);
-        string[] files = Directory.GetFileSystemEntries(from).Select(str => str.Replace('\\', '/')).ToArray();
-        foreach (var file in files) {
-            if (!regex.IsMatch(file)) {
-                continue;
-            }
-            
-            if (File.Exists(file)) {
-                string fileName = Path.GetFileName(file);
-                if (!string.IsNullOrEmpty(fileName)) {
-                    File.Copy(file, Path.Combine(to, fileName));
-                }
-            }
-            else {
-                string directoryName = file.Split('/').Last();
-                if (!string.IsNullOrEmpty(directoryName)) {
-                    CopyDirectory(file, Path.Combine(to, directoryName), regex);
-                }
-            }
-        }
     }
 #endif
 }

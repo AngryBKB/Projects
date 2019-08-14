@@ -10,11 +10,8 @@ public class BuildAssetBundle
     [MenuItem("Tools/Assets/Build")]
     private static void BuildAssets() {
         EditorApplication.ExecuteMenuItem("Tools/AssetBundle/Build AssetBundle");
-        if (File.Exists(PathHelper.AssetsZipPath)) {
-            File.Delete(PathHelper.AssetsZipPath);
-        }
-        
-        Zip.CompressDirectories(new [] {PathHelper.Editor_BuildAssetBundlePath, PathHelper.Editor_AppConfigPath}, PathHelper.AssetsZipPath, 9, @"^((?!\.manifest$).)*$", PathHelper.AssetsZipPassword);
+        IOHelper.DeleteFile(PathHelper.AssetsZipPath);
+        Zip.CompressDirectories(new [] {PathHelper.Editor_BuildAssetBundlePath, PathHelper.Editor_AppConfigPath}, PathHelper.AssetsZipPath, 9, @"^((?!\.manifest$).)*$");
         AssetDatabase.Refresh();
         Log.Debug("Build Assets Success!");
     }
@@ -29,7 +26,7 @@ public class BuildAssetBundle
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
         string assetBundleTargetPath = Path.Combine(assetBundlePath, target.ToString());
         if (DoBuildAssetBundle(target, assetBundleTargetPath)) {
-            CopyAssetBundle(assetBundleTargetPath, target);
+            CopyAssetBundle(assetBundleTargetPath, PathHelper.Editor_BuildAssetBundlePath, target);
             ComputeMD5(PathHelper.Editor_BuildAssetBundlePath);
             GameManager.Instance.recompressAssetBundle = true;
             Log.Debug("Build AssetBundle Success!");
@@ -57,9 +54,7 @@ public class BuildAssetBundle
         }
 
         string recorderFilePath = PathHelper.Editor_AssetBundlePathRecorderFilePath;
-        FileStream stream = new FileStream(recorderFilePath, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite);
-		stream.Write(buffer.buffer, 0, buffer.count);
-		stream.Close();
+        IOHelper.WriteAllBytes(recorderFilePath, buffer.buffer, buffer.count);
         
         AssetDatabase.Refresh();
         AssetImporter.GetAtPath(recorderFilePath).assetBundleName = PathHelper.AssetBundlePathRecorderAssetBundleName;
@@ -132,12 +127,12 @@ public class BuildAssetBundle
         return allFiles.ToArray();
     }
 
-    private static void CopyAssetBundle(string path, BuildTarget target) {
-        UnityEngine.Windows.Directory.Delete(PathHelper.Editor_BuildAssetBundlePath);
-        PathHelper.CopyDirectory(path, PathHelper.Editor_BuildAssetBundlePath, @"^((?!\.manifest$).)*$");
+    private static void CopyAssetBundle(string from, string to, BuildTarget target) {
+        IOHelper.DeleteDirectory(to, true);
+        IOHelper.CopyDirectory(from, to, @"^((?!\.manifest$).)*$");
             
-        string manifestPath = Path.Combine(PathHelper.Editor_BuildAssetBundlePath, target.ToString());
-        File.Move(manifestPath, PathHelper.Editor_BuildAssetBundleManifestPath);
+        string manifestPath = Path.Combine(to, target.ToString());
+        IOHelper.MoveFile(manifestPath, PathHelper.Editor_BuildAssetBundleManifestPath);
     }
 
     private static void ComputeMD5(string path) {
@@ -158,25 +153,17 @@ public class BuildAssetBundle
             
             stream.Close();
         }
-
-        FileStream fileStream = File.Create(PathHelper.Editor_AssetBundleMD5FilePath);
-        fileStream.Write(binaryBuffer.buffer, 0, binaryBuffer.count);
-        fileStream.Close();
+        
+        IOHelper.WriteAllBytes(PathHelper.Editor_AssetBundleMD5FilePath, binaryBuffer.buffer, binaryBuffer.count);
     }
 
     [MenuItem("Tools/AssetBundle/Up Load AssetBundle")]
     private static void UploadAssetBundle() {
-        if (Directory.Exists(PathHelper.Editor_AssetBundleServerPath)) {
-            Directory.Delete(PathHelper.Editor_AssetBundleServerPath, true);
-        }
+        IOHelper.DeleteDirectory(PathHelper.Editor_AssetBundleServerPath, true);
+        IOHelper.CopyDirectory(PathHelper.Editor_BuildAssetBundlePath, PathHelper.Editor_AssetBundleServerPath);
         
-        PathHelper.CopyDirectory(PathHelper.Editor_BuildAssetBundlePath, PathHelper.Editor_AssetBundleServerPath);
-
-        if (Directory.Exists(PathHelper.Editor_AppConfigServerPath)) {
-            Directory.Delete(PathHelper.Editor_AppConfigServerPath, true);
-        }
-        
-        PathHelper.CopyDirectory(PathHelper.Editor_AppConfigPath, PathHelper.Editor_AppConfigServerPath);
+        IOHelper.DeleteDirectory(PathHelper.Editor_AppConfigPath, true);
+        IOHelper.CopyDirectory(PathHelper.Editor_AppConfigPath, PathHelper.Editor_AppConfigServerPath);
         
         Log.Debug("Upload AssetBundle Success!");
     }
