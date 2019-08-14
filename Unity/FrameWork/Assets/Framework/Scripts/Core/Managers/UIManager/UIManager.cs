@@ -25,7 +25,7 @@ public class UIManager : Manager<UIManager> {
 			panelDatas.Add(config.UIType, new PanelData {type = config.UIType, panel = null, config = config});
 		}
 		
-		ConfigManager.Instance.UnloadConfig<PanelConfig>();
+		//ConfigManager.Instance.UnloadConfig<PanelConfig>();
 		
 		uiRoot = GameObject.Find("UIRoot").transform;
 		canvas = uiRoot.Find("Canvas").GetComponent<Canvas>();

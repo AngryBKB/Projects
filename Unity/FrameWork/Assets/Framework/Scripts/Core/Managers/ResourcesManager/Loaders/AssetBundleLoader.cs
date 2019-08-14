@@ -6,7 +6,7 @@ using UnityEngine;
 public class AssetBundleLoader : AssetLoader {
     private string assetBundleRootPath;
     private AssetBundleManifest manifest;
-    private readonly Dictionary<string, AssetBundlePathRecorder> assetBundlePathRecorders = new Dictionary<string, AssetBundlePathRecorder>();
+    private readonly Dictionary<string, AssetBundleRecorder> assetBundleRecorders = new Dictionary<string, AssetBundleRecorder>();
     private readonly Dictionary<string, AssetBundleCreateRequestInfo> loadingAssetBundles = new Dictionary<string, AssetBundleCreateRequestInfo>();
     private readonly Dictionary<string, AssetBundleInfo> loadedAssetBundles = new Dictionary<string, AssetBundleInfo>();
 
@@ -15,15 +15,15 @@ public class AssetBundleLoader : AssetLoader {
         AssetBundle assetBundle = AssetBundle.LoadFromFile(PathHelper.AssetBundleManifestPath);
         manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
 
-        assetBundle = AssetBundle.LoadFromFile(PathHelper.AssetBundlePathRecorderPath);
-        byte[] configBytes = assetBundle.LoadAsset<TextAsset>(PathHelper.AssetBundlePathRecorderAssetName).bytes;
+        assetBundle = AssetBundle.LoadFromFile(PathHelper.AssetBundleRecorderPath);
+        byte[] configBytes = assetBundle.LoadAsset<TextAsset>(PathHelper.AssetBundleRecorderAssetName).bytes;
         BinaryBuffer buffer = new BinaryBuffer(configBytes);
         while (buffer.CanRead()) {
-            AssetBundlePathRecorder temp = new AssetBundlePathRecorder {
+            AssetBundleRecorder temp = new AssetBundleRecorder {
                 path = buffer.ReadString(), assetBundleName = buffer.ReadString(), assetName = buffer.ReadString()
             };
 
-            assetBundlePathRecorders.Add(temp.path, temp);
+            assetBundleRecorders.Add(temp.path, temp);
         }
 
         assetBundle.Unload(true);
@@ -60,9 +60,9 @@ public class AssetBundleLoader : AssetLoader {
 #endif
 
     public override T LoadAsset<T>(string path){
-        if (assetBundlePathRecorders.TryGetValue(path, out var pathRecorder)) {
-            DoLoadAssetBundles(GetAllRelevantAssetBundleNames(pathRecorder.assetBundleName));
-            return (T) loadedAssetBundles[pathRecorder.assetBundleName].assetBundle.LoadAsset(pathRecorder.assetName, typeof(T));
+        if (assetBundleRecorders.TryGetValue(path, out var recorder)) {
+            DoLoadAssetBundles(GetAllRelevantAssetBundleNames(recorder.assetBundleName));
+            return (T) loadedAssetBundles[recorder.assetBundleName].assetBundle.LoadAsset(recorder.assetName, typeof(T));
         }
 
         Log.Error($"[AssetBundle Loader:LoadAsset] not exist AssetBundle for path({path})");
@@ -82,12 +82,12 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     public override AssetRequest LoadAssetAsync<T>(string path) {
-        if (assetBundlePathRecorders.TryGetValue(path, out var pathRecorder)) {
-            loadedAssetBundles.TryGetValue(pathRecorder.assetBundleName, out var assetBundle);
-            var request = PoolManager.Instance.GetClass<AssetBundleRequest>(pathRecorder.assetName, typeof(T),
+        if (assetBundleRecorders.TryGetValue(path, out var recorder)) {
+            loadedAssetBundles.TryGetValue(recorder.assetBundleName, out var assetBundle);
+            var request = PoolManager.Instance.GetClass<AssetBundleRequest>(recorder.assetName, typeof(T),
                 assetBundle);
             
-            DoLoadAssetBundlesAsync(GetAllRelevantAssetBundleNames(pathRecorder.assetBundleName), request);
+            DoLoadAssetBundlesAsync(GetAllRelevantAssetBundleNames(recorder.assetBundleName), request);
             return request;
         }
 
@@ -150,8 +150,8 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     public override void UnloadAsset(Asset asset) {
-        if (assetBundlePathRecorders.TryGetValue(asset.path, out var pathRecorder)) {
-           var assetBundleNames = GetAllRelevantAssetBundleNames(pathRecorder.assetBundleName);
+        if (assetBundleRecorders.TryGetValue(asset.path, out var recorder)) {
+           var assetBundleNames = GetAllRelevantAssetBundleNames(recorder.assetBundleName);
             foreach (var assetBundleName in assetBundleNames) {
                 if (loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo) && assetBundleInfo.Release()) {
                     loadedAssetBundles.Remove(assetBundleName);
@@ -179,7 +179,7 @@ public class AssetBundleLoader : AssetLoader {
 
         manifest = null;
         assetBundleRootPath = "";
-        assetBundlePathRecorders.Clear();
+        assetBundleRecorders.Clear();
         loadedAssetBundles.Clear();
         loadingAssetBundles.Clear();
     }
@@ -229,7 +229,7 @@ public class AssetBundleLoader : AssetLoader {
         }
     }
 
-    private class AssetBundlePathRecorder {
+    private class AssetBundleRecorder {
         public string path;
         public string assetBundleName;
         public string assetName;

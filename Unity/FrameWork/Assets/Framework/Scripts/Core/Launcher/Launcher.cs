@@ -101,7 +101,7 @@ public class Launcher : MonoBehaviour {
             
             yield return Zip.Decompress(bytes, PathHelper.AssetsRootPath, (unzip, total, completed) => {
                 if (completed) {
-                    Log.Debug("Decompress AssetBundle completed!");
+                    Log.Debug("Decompress AssetBundle Completed!");
                     PlayerPrefs.SetString(isDecompressedAssets, "True");
                     PlayerPrefs.Save();
                     SetProgress(1);
