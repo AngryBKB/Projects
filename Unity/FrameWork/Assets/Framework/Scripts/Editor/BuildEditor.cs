@@ -30,7 +30,7 @@ public class BuildEditor {
     private static bool Build(BuildTarget target, string outputPath) {
         if (EditorUserBuildSettings.activeBuildTarget == target
             || EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target)) {
-            EditorApplication.ExecuteMenuItem("Tools/Assets/Build");
+            EditorApplication.ExecuteMenuItem("Tools/Assets/Build Assets");
             BuildPipeline.BuildPlayer(new string[] { }, outputPath, target, BuildOptions.None);
             return true;
         }
@@ -77,7 +77,7 @@ public class BuildEditor {
             string path = regex.Match(file).Value;
             string assetBundleName = PathHelper.Editor_GetAssetBundleName(path);
             AssetImporter.GetAtPath(file).assetBundleName = assetBundleName;
-            EditorUtility.DisplayProgressBar("set AssetBundle name", file, i * 1.0f / fileCount);
+            EditorUtility.DisplayProgressBar("Set AssetBundle Name", file, i * 1.0f / fileCount);
             
             buffer.Write(path);
             buffer.Write(assetBundleName);
@@ -128,10 +128,8 @@ public class BuildEditor {
                 File.Delete(file);
             }
         }
-
-        if (Directory.GetFileSystemEntries(currentPath).Length == 0) {
-            Directory.Delete(currentPath);
-        }
+        
+        IOHelper.DeleteDirectoryIfEmpty(currentPath);
     }
 
     private static string[] GetAllRecordFiles() {

@@ -41,6 +41,12 @@ public static class IOHelper {
         }
     }
 
+    public static void DeleteDirectoryIfEmpty(string path) {
+        if (Directory.Exists(path) && Directory.GetFileSystemEntries(path).Length == 0) {
+            Directory.Delete(path);
+        }
+    }
+
     public static void DeleteFile(string path) {
         if (File.Exists(path)) {
             File.Delete(path);

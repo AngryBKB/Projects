@@ -26,7 +26,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
             stringBuilder.Append("-------------------------------------------------\n");
             stringBuilder.Append("[Config Manager:ConfigWrap] total: " + configWraps.Count + "\n");
             foreach (var wrap in configWraps) {
-                stringBuilder.Append("type: " + wrap.Key + "   count: " + wrap.Value._count + "\n");
+                stringBuilder.Append("type: " + wrap.Key + "   count: " + wrap.Value.Count + "\n");
             }
 
             GameManager.Instance.configManagerContent = stringBuilder.ToString().TrimEnd('\n');
@@ -125,7 +125,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         private readonly Dictionary<int, Config> configs = new Dictionary<int, Config>();
         
 #if UNITY_EDITOR
-        public int _count {
+        public int Count {
             get { return configs.Count; }
         }
 #endif

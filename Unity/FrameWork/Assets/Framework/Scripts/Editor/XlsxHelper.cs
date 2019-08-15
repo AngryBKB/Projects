@@ -217,10 +217,8 @@ public class XlsxHelper {
 				File.Delete(file);
 			}
 		}
-
-		if (Directory.GetFileSystemEntries(currentPath).Length == 0) {
-			Directory.Delete(currentPath);
-		}
+		
+		IOHelper.DeleteDirectoryIfEmpty(currentPath);
 	}
 
 	private static void WriteConfigRecorder(HashSet<string> recorder) {

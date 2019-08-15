@@ -211,7 +211,7 @@ public class Launcher : MonoBehaviour {
             OnFinished();
         }
         else {
-            string content = "发现需要更新的资源，大小" + (size / 1048576f).ToString("F1") + "M\n是否更新？（请确保Wifi环境下更新！）";
+            string content = "发现需要更新的资源，大小" + (size / 1048576f).ToString("F") + "M\n是否更新？（请确保Wifi环境下更新！）";
             ShowTip(content, () => DownloadAssets(files, size));
         }
     }
