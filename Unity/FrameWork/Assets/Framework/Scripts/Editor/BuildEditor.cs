@@ -95,7 +95,7 @@ public class BuildEditor {
 
     private static bool DoBuildAssetBundle(BuildTarget target, string assetBundleTargetPath) {
         Directory.CreateDirectory(assetBundleTargetPath);
-        RemoveUnusedAssetBundleFile(assetBundleTargetPath);
+        RemoveUnusedAssetBundleFiles(assetBundleTargetPath);
         var manifest = BuildPipeline.BuildAssetBundles(assetBundleTargetPath, BuildAssetBundleOptions.ChunkBasedCompression, target);
         RemoveAllAssetBundleNames();
 
@@ -109,15 +109,15 @@ public class BuildEditor {
         }
     }
 
-    private static void RemoveUnusedAssetBundleFile(string path) {
+    private static void RemoveUnusedAssetBundleFiles(string path) {
         string[] names = AssetDatabase.GetAllAssetBundleNames();
-        DoRemoveUnusedAssetBundleFile(path, path, names);
+        DoRemoveUnusedAssetBundleFiles(path, path, names);
     }
 
-    private static void DoRemoveUnusedAssetBundleFile(string currentPath, string basePath, string[] names) {
+    private static void DoRemoveUnusedAssetBundleFiles(string currentPath, string basePath, string[] names) {
         string[] directories = Directory.GetDirectories(currentPath, "*", SearchOption.TopDirectoryOnly);
         foreach (var directory in directories) {
-            DoRemoveUnusedAssetBundleFile(directory, basePath, names);
+            DoRemoveUnusedAssetBundleFiles(directory, basePath, names);
         }
         
         string[] files = Directory.GetFiles(currentPath, "*", SearchOption.TopDirectoryOnly);
