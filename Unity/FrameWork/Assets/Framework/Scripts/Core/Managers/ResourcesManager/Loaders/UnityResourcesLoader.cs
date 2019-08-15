@@ -1,14 +1,13 @@
 using System;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 public class UnityResourcesLoader : AssetLoader {
     public override T LoadAsset<T>(string path) {
         return (T) Resources.Load(path, typeof(T));
     }
 
-    public override AssetRequest LoadAssetAsync<T>(string path) {
-        AsyncOperation operation = Resources.LoadAsync(path, typeof(T));
+    public override AssetRequest LoadAssetAsync(string path, Type type) {
+        AsyncOperation operation = Resources.LoadAsync(path, type);
         return PoolManager.Instance.GetClass<ResourceRequest>(path.Substring(path.LastIndexOf('/') + 1), operation);
     }
 

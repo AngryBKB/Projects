@@ -1,6 +1,6 @@
 using System;
 
-public interface IReferenceCounter {
+public interface IRefCounter {
     int Ref { get; }
     
     void Retain(int count = 1);
@@ -8,7 +8,7 @@ public interface IReferenceCounter {
     bool Release();
 }
 
-public abstract class ReferenceCounter : ReusableClass, IReferenceCounter {
+public abstract class RefCounter : ReusableClass, IRefCounter {
     public int Ref { get; private set; }
     
     public void Retain(int count = 1) {
@@ -29,7 +29,7 @@ public abstract class ReferenceCounter : ReusableClass, IReferenceCounter {
         return false;
     }
 
-    protected override void OnSpawn(params object[] args) {
+    protected override void OnUnspawn() {
         Ref = 0;
     }
 

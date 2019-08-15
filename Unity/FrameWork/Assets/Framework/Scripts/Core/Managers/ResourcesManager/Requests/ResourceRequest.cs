@@ -1,13 +1,11 @@
 using UnityEngine;
 
 public class ResourceRequest : AssetRequest {
-
     public override bool isDone {
         get { return assetOperation?.isDone ?? false; }
     }
     
     protected override void OnSpawn(params object[] args) {
-        base.OnSpawn(args);
         name = (string)args[0];
         assetOperation = (AsyncOperation)args[1];
         assetOperation.completed += _ => {

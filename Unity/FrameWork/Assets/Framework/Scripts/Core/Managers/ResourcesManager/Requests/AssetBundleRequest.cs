@@ -4,11 +4,8 @@ using UnityEngine;
 
 public class AssetBundleRequest : AssetRequest {
     public bool error { get; private set; }
-    
     public Type type { get; private set; }
-    
     public AssetBundle assetBundle { get; private set; }
-    
     private readonly List<AssetBundleCreateRequest> requests = new List<AssetBundleCreateRequest>();
     
     private int doneCount;

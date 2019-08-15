@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -81,10 +82,10 @@ public class AssetBundleLoader : AssetLoader {
         }
     }
 
-    public override AssetRequest LoadAssetAsync<T>(string path) {
+    public override AssetRequest LoadAssetAsync(string path, Type type) {
         if (assetBundleRecorders.TryGetValue(path, out var recorder)) {
             loadedAssetBundles.TryGetValue(recorder.assetBundleName, out var assetBundle);
-            var request = PoolManager.Instance.GetClass<AssetBundleRequest>(recorder.assetName, typeof(T),
+            var request = PoolManager.Instance.GetClass<AssetBundleRequest>(recorder.assetName, type,
                 assetBundle);
             
             DoLoadAssetBundlesAsync(GetAllRelevantAssetBundleNames(recorder.assetBundleName), request);
@@ -184,13 +185,12 @@ public class AssetBundleLoader : AssetLoader {
         loadingAssetBundles.Clear();
     }
 
-    private class AssetBundleInfo : ReferenceCounter {
+    private class AssetBundleInfo : RefCounter {
         public string path { get; private set; }
         
         public AssetBundle assetBundle { get; private set; }
 
         protected override void OnSpawn(params object[] args) {
-            base.OnSpawn();
             path = (string) args[0];
             assetBundle = (AssetBundle) args[1];
         }
@@ -198,6 +198,8 @@ public class AssetBundleLoader : AssetLoader {
         protected override void OnUnspawn() {
             path = "";
             assetBundle = null;
+            
+            base.OnUnspawn();
         }
 
         private AssetBundleInfo() {

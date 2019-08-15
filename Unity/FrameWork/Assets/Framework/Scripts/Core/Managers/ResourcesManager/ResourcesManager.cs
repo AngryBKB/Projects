@@ -151,7 +151,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             return;
         }
 
-        var request = assetLoader.LoadAssetAsync<T>(path);
+        var request = assetLoader.LoadAssetAsync(path, type);
         if (request == null) {
             onLoaded(null);
             return;
@@ -161,11 +161,11 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
         loadInfo.onLoadeds.Add(onLoaded);
         loadingAssets.Add(path, loadInfo);
 
-        request.completed += o => {
-            if (o != null) {
-                asset = OnAssetLoaded(path, o, loadInfo.onLoadeds.Count);
+        request.completed += obj => {
+            if (obj != null) {
+                asset = OnAssetLoaded(path, obj, loadInfo.onLoadeds.Count);
                 foreach (var loaded in loadInfo.onLoadeds) {
-                    loaded(o);
+                    loaded(obj);
                 }
 
                 if (asset.Ref == 0) {
