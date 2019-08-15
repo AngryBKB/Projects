@@ -22,8 +22,6 @@ public class XlsxHelper {
 	}
 
 	private static void DoParseXlsx(FileInfo fileInfo, HashSet<string> recorder) {
-		string filename = Path.GetFileNameWithoutExtension(fileInfo.Name);
-		
 		ExcelPackage excelPackage = new ExcelPackage(fileInfo);
 		var worksheets = excelPackage.Workbook.Worksheets;
 		foreach (var worksheet in worksheets) {
@@ -232,10 +230,5 @@ public class XlsxHelper {
 		}
 		
 		IOHelper.WriteAllBytes(PathHelper.Editor_ConfigRecorderPath, buffer.buffer, buffer.count);
-	}
-	
-	[MenuItem("Assets/Parse Xlsx", priority = 10000)]
-	private static void ParseXlsx2() {
-		EditorApplication.ExecuteMenuItem("Tools/Parse Xlsx");
 	}
 }
