@@ -116,7 +116,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
                     idPosMaps.Add(id, pos);
                 }
                 else {
-                    Log.Warning($"[Config Wrap:ParseIDPos] already exist same id in {type}! id: {id}");
+                    Log.Warning($"[Config Wrap:ParseIDPos] already exist same id for {id} in {type}");
                 }
             }
         }

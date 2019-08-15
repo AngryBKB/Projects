@@ -49,6 +49,7 @@ public static class IOHelper {
 
     public static void MoveFile(string sourceFileName, string destFileName) {
         MakeSureParentDirectory(destFileName);
+        DeleteFile(destFileName);
         File.Move(sourceFileName, destFileName);
     }
 
