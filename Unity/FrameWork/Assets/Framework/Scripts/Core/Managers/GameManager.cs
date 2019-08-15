@@ -20,6 +20,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     public bool useAssetBundle;
     public bool recompressAssetBundle;
     public bool checkHotUpdate;
+    public bool debugInfo;
 #endif
     
     private void Awake() {
@@ -156,6 +157,10 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     [HideInInspector] public string timerManagerContent = string.Empty;
    
     private void OnGUI() {
+        if (!debugInfo) {
+            return;
+        }
+        
         if (Input.GetKey(KeyCode.F1) == false && resourceManagerContent != string.Empty) {
             GUILayout.BeginVertical(new GUIStyle("box"));
             GUILayout.Label(resourceManagerContent);
