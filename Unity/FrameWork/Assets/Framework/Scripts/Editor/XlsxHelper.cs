@@ -35,9 +35,8 @@ public class XlsxHelper {
 			if (worksheetname.StartsWith("--") || worksheetname.StartsWith("//")) {
 				continue;
 			}
-
-			string configname = filename + "/" + worksheetname;
-			if (!recorder.Add(configname)) {
+			
+			if (!recorder.Add(worksheetname)) {
 				Log.Warning($"[XlsxHelper:DoParseXlsx] already exist same sheet({worksheetname}) in excels");
 				continue;
 			}
@@ -72,7 +71,7 @@ public class XlsxHelper {
 				}
 			}
 			
-			IOHelper.WriteAllBytes(Path.Combine(PathHelper.Editor_ConfigBytesPath, configname + ".bytes"), buffer.buffer, buffer.count);
+			IOHelper.WriteAllBytes(Path.Combine(PathHelper.Editor_ConfigBytesPath, worksheetname + ".bytes"), buffer.buffer, buffer.count);
 		}
 		
 		excelPackage.Dispose();
