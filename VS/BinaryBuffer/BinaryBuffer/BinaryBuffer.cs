@@ -54,6 +54,25 @@ public class BinaryBuffer {
             buffer = bytes;
         }
     }
+    
+    public int AddBuffer(byte[] bytes){
+        if (bytes == null) {
+            throw new ArgumentNullException();
+        }
+
+        int total = count + bytes.Length;
+        if (total > buffer.Length) {
+            var temp = new byte[Math.Max(buffer.Length * 2, buffer.Length + bytes.Length)];
+            Array.Copy(buffer, 0, temp, 0, count);
+            Array.Copy(bytes, 0, temp, count, bytes.Length);
+            buffer = temp;
+        }
+        else {
+            Array.Copy(bytes, 0, buffer, count, bytes.Length);
+        }
+
+        return count = total;
+    }
 
     public void Write(bool value) {
         CheckRange(1);

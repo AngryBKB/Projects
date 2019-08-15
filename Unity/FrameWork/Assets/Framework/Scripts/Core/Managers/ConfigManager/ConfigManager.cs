@@ -2,9 +2,10 @@
 using System.Linq;
 using UnityEngine;
 using System.Collections.Generic;
-using System.Reflection;
 
 public sealed class ConfigManager : Manager<ConfigManager> {
+    private BinaryBuffer buffer;
+    private readonly Dictionary<string, int> namePosMaps = new Dictionary<string, int>();
     private readonly Dictionary<Type, ConfigWrap> configWraps = new Dictionary<Type, ConfigWrap>();
 
     private ConfigManager() {
@@ -16,9 +17,16 @@ public sealed class ConfigManager : Manager<ConfigManager> {
     private System.Collections.IEnumerator UpdateContent() {
         while (true) {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+            
+            stringBuilder.Append("[Config Manager:NamePosMaps] total: " + namePosMaps.Count + "\n");
+            foreach (var namePos in namePosMaps) {
+                stringBuilder.Append("name: " + namePos.Key + "   pos: " + namePos.Value + "\n");
+            }
+
+            stringBuilder.Append("-------------------------------------------------\n");
             stringBuilder.Append("[Config Manager:ConfigWrap] total: " + configWraps.Count + "\n");
             foreach (var wrap in configWraps) {
-                stringBuilder.Append("type: " + wrap.Key + "   count: " + wrap.Value.Count + "\n");
+                stringBuilder.Append("type: " + wrap.Key + "   count: " + wrap.Value._count + "\n");
             }
 
             GameManager.Instance.configManagerContent = stringBuilder.ToString().TrimEnd('\n');
@@ -37,46 +45,66 @@ public sealed class ConfigManager : Manager<ConfigManager> {
 #endif
     }
 
-    private void ParseConfig(byte[] recorder) {
-        var buffer = new BinaryBuffer(recorder);
-
-        Assembly assembly = GetType().Assembly;
-        while (buffer.CanRead()) {
-            string name = buffer.ReadString();
-            Type type = assembly.GetType(name);
-            if (type != null) {
-                if (!configWraps.ContainsKey(type)) {
-                    TextAsset textAsset = ResourcesManager.LoadAsset<TextAsset>("ConfigBytes/" + name);
-                    var configWrap = new ConfigWrap(type, textAsset.bytes);
-                    configWraps.Add(type, configWrap);
-                }
-                else {
-                    Log.Warning($"[Config Manager:ParseConfig] already exist same config({name})");
-                }
+    private void ParseConfig(byte[] recorderBytes) {
+        var recorderBuffer = new BinaryBuffer(recorderBytes);
+        buffer = new BinaryBuffer();
+        while (recorderBuffer.CanRead()) {
+            string name = recorderBuffer.ReadString();
+            if (!namePosMaps.ContainsKey(name)) {
+                var asset = ResourcesManager.LoadAsset<TextAsset>("ConfigBytes/" + name);
+                int pos = buffer.count;
+                buffer.AddBuffer(asset.bytes);
+                namePosMaps.Add(name, pos);
             }
             else {
-                Log.Warning($"[Config Manager:ParseConfig] not find suitable type for config({name})");
+                Log.Warning($"[Config Manager:ParseConfig] already exist same config({name})");
             }
         }
     }
 
     public T GetConfigByID<T>(int id) where T : Config {
-        if (configWraps.TryGetValue(typeof(T), out var configWrap)) {
-            return configWrap.GetConfigByID(id) as T;
+        Type type = typeof(T);
+        if (!configWraps.TryGetValue(type, out var configWrap)) {
+            string name = type.FullName;
+            if (string.IsNullOrEmpty(name)
+                || !namePosMaps.TryGetValue(name, out var pos)) {
+                Log.Warning($"[Config Manager:GeConfigByID] not exist config for {name}, id: {id}");
+                return null;
+            }
+
+            buffer.Position = pos;
+            configWrap = PoolManager.Instance.GetClass<ConfigWrap>(type, buffer);
+            configWraps.Add(type, configWrap);
         }
         
-        Log.Warning($"[Config Manager:GeConfigByID] not exist config for type:{typeof(T)}, id: {id}");
-        return null;
+        return configWrap.GetConfigByID(id) as T;
     }
 
     public T[] GetConfigs<T>() where T : Config {
-        if (configWraps.TryGetValue(typeof(T), out var configWrap)) {
-            Config[] res = configWrap.GetConfigs();
-            return Array.ConvertAll(res, config => config as T);
-        }
+        Type type = typeof(T);
+        if (!configWraps.TryGetValue(type, out var configWrap)) {
+            string name = type.FullName;
+            if (string.IsNullOrEmpty(name)
+                || !namePosMaps.TryGetValue(name, out var pos)) {
+                Log.Warning($"[Config Manager:GetConfigs] not exist config for {name}");
+                return null;
+            }
 
-        Log.Warning($"[Config Manager:GeConfigByID] not exist config for type:{typeof(T)}");
-        return null;
+            buffer.Position = pos;
+            configWrap = PoolManager.Instance.GetClass<ConfigWrap>(type, buffer);
+            configWraps.Add(type, configWrap);
+        }
+        
+        Config[] res = configWrap.GetConfigs();
+        return Array.ConvertAll(res, config => config as T);
+    }
+
+    public void UnloadConfig<T>() where T : Config {
+        Type type = typeof(T);
+        if (configWraps.TryGetValue(type, out var configWrap)) {
+            configWraps.Remove(type);
+            PoolManager.Instance.ReleaseClass(configWrap);
+        }
     }
 
     public override void Dispose() {
@@ -84,27 +112,40 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         GameManager.Instance.RemoveCoroutine(coroutineContent);
         coroutineContent = null;
 #endif
-        
+        PoolManager.Instance.ReleaseAllClass<ConfigWrap>();
+        buffer = null;
+        namePosMaps.Clear();
         configWraps.Clear();
     }
 
-    private class ConfigWrap {
-        private readonly Type type;
-        private readonly BinaryBuffer buffer;
+    private class ConfigWrap : ReusableClass {
+        private Type type;
+        private BinaryBuffer buffer;
         private readonly Dictionary<int, int> idPosMaps = new Dictionary<int, int>();
         private readonly Dictionary<int, Config> configs = new Dictionary<int, Config>();
         
 #if UNITY_EDITOR
-        public int Count {
+        public int _count {
             get { return configs.Count; }
         }
 #endif
 
-        public ConfigWrap(Type type, byte[] bytes) {
-            this.type = type;
-            buffer = new BinaryBuffer(bytes);
+        private ConfigWrap() {
+
+        }
+
+        protected override void OnSpawn(params object[] args) {
+            type = (Type) args[0];
+            buffer = (BinaryBuffer) args[1];
             
             ParseIDPos();
+        }
+
+        protected override void OnUnspawn() {
+            type = null;
+            buffer = null;
+            idPosMaps.Clear();
+            configs.Clear();
         }
 
         private void ParseIDPos() {
@@ -116,7 +157,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
                     idPosMaps.Add(id, pos);
                 }
                 else {
-                    Log.Warning($"[Config Wrap:ParseIDPos] already exist same id for {id} in {type}");
+                    Log.Warning($"[Config Wrap:ParseIDPos] already exist same {id} in {type}");
                 }
             }
         }

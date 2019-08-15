@@ -1,5 +1,3 @@
-using System;
-
 public class PanelConfig : Config {
     public readonly string UIType;
     public readonly WindowType WindowType;

@@ -246,6 +246,7 @@ public class BuildEditor {
             }
 
             if (canAddToRecord) {
+                Log.Debug($"add directory({path}) to recorder");
                 recordedDirs.Add(path);
             }
         }
@@ -297,6 +298,7 @@ public class BuildEditor {
             }
 
             if (canAddToRecord) {
+                Log.Debug($"add file({path}) to recorder");
                 recordedFils.Add(path);
             }
         }

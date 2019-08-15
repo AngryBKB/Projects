@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using OfficeOpenXml;
 using UnityEditor;
@@ -9,17 +10,20 @@ public class XlsxHelper {
 	private static void ParseXlsx() {
 		FileInfo[] fileInfos = new DirectoryInfo(PathHelper.Editor_ConfigExcelsPath).GetFiles("*.xlsx", SearchOption.AllDirectories);
 
-		BinaryBuffer recroder = new BinaryBuffer();
+		HashSet<string> recorder = new HashSet<string>();
 		foreach (var fileInfo in fileInfos) {
-			DoParseXlsx(fileInfo, recroder);
+			DoParseXlsx(fileInfo, recorder);
 		}
 
-		IOHelper.WriteAllBytes(PathHelper.Editor_ConfigRecorderPath, recroder.buffer, recroder.count);
+		RemoveUnusedConfigBytes("Assets/Resources/ConfigBytes", "Assets/Resources/ConfigBytes", recorder);
+		WriteConfigRecorder(recorder);
 		AssetDatabase.Refresh();
 		Log.Debug("Parse Xlsx Success!");
 	}
 
-	private static void DoParseXlsx(FileInfo fileInfo, BinaryBuffer recroder) {
+	private static void DoParseXlsx(FileInfo fileInfo, HashSet<string> recorder) {
+		string filename = Path.GetFileNameWithoutExtension(fileInfo.Name);
+		
 		ExcelPackage excelPackage = new ExcelPackage(fileInfo);
 		var worksheets = excelPackage.Workbook.Worksheets;
 		foreach (var worksheet in worksheets) {
@@ -29,6 +33,12 @@ public class XlsxHelper {
 
 			string worksheetname = worksheet.Name;
 			if (worksheetname.StartsWith("--") || worksheetname.StartsWith("//")) {
+				continue;
+			}
+
+			string configname = filename + "/" + worksheetname;
+			if (!recorder.Add(configname)) {
+				Log.Warning($"[XlsxHelper:DoParseXlsx] already exist same sheet({worksheetname}) in excels");
 				continue;
 			}
 			
@@ -62,8 +72,7 @@ public class XlsxHelper {
 				}
 			}
 			
-			recroder.Write(worksheetname);
-			IOHelper.WriteAllBytes(Path.Combine(PathHelper.Editor_ConfigBytesPath, worksheetname + ".bytes"), buffer.buffer, buffer.count);
+			IOHelper.WriteAllBytes(Path.Combine(PathHelper.Editor_ConfigBytesPath, configname + ".bytes"), buffer.buffer, buffer.count);
 		}
 		
 		excelPackage.Dispose();
@@ -195,7 +204,36 @@ public class XlsxHelper {
 		}
 
 		return true;
-	}	
+	}
+
+	private static void RemoveUnusedConfigBytes(string currentPath, string basePath, HashSet<string> recorder) {
+		string[] directories = Directory.GetDirectories(currentPath, "*", SearchOption.TopDirectoryOnly);
+		foreach (var directory in directories) {
+			RemoveUnusedConfigBytes(directory, basePath, recorder);
+		}
+        
+		string[] files = Directory.GetFiles(currentPath, "*", SearchOption.TopDirectoryOnly);
+		foreach (var file in files) {
+			string configname = file.Replace('\\', '/').Substring(basePath.Length + 1)
+				.Replace(".bytes", "");
+			if (!recorder.Contains(configname)) {
+				File.Delete(file);
+			}
+		}
+
+		if (Directory.GetFileSystemEntries(currentPath).Length == 0) {
+			Directory.Delete(currentPath);
+		}
+	}
+
+	private static void WriteConfigRecorder(HashSet<string> recorder) {
+		BinaryBuffer buffer = new BinaryBuffer();
+		foreach (var config in recorder) {
+			buffer.Write(config);
+		}
+		
+		IOHelper.WriteAllBytes(PathHelper.Editor_ConfigRecorderPath, buffer.buffer, buffer.count);
+	}
 	
 	[MenuItem("Assets/Parse Xlsx", priority = 10000)]
 	private static void ParseXlsx2() {
