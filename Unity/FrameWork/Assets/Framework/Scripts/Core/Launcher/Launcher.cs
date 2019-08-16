@@ -45,7 +45,7 @@ public class Launcher : MonoBehaviour {
         if (GameManager.Instance.useAssetBundle) {
             string launcherAB = PathHelper.AssetBundleRootPath + "/launcher";
             if (Directory.Exists(launcherAB)) {
-                Log.Debug("[Launcher] load from AB");
+                Log.Debug("[Launcher] Load From AssetBundle");
                 var assetBundle = AssetBundle.LoadFromFile(launcherAB + "/background");
                 bgImage.texture = assetBundle.LoadAsset<Texture>("BackGround");
                 assetBundle.Unload(false);
@@ -55,20 +55,20 @@ public class Launcher : MonoBehaviour {
                 assetBundle.Unload(false);
             }
             else {
-                Log.Debug("[Launcher] load from resources");
+                Log.Debug("[Launcher] Load From Resources");
                 bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
                 audioSource.clip = Resources.Load<AudioClip>("Launcher/BGM");
             }
         }
         else {
-            Log.Debug("[Launcher] load from resources");
+            Log.Debug("[Launcher] Load From Resources");
             bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
             audioSource.clip = Resources.Load<AudioClip>("Launcher/BGM");
         }
 #else
         string launcherAB = PathHelper.AssetBundleRootPath + "/launcher";
         if (Directory.Exists(launcherAB)) {
-            Log.Debug("[Launcher] load from AB");
+            Log.Debug("[Launcher] Load From AssetBundle");
             var assetBundle = AssetBundle.LoadFromFile(launcherAB + "/background");
             bgImage.texture = assetBundle.LoadAsset<Texture>("BackGround");
             assetBundle.Unload(false);
@@ -78,17 +78,17 @@ public class Launcher : MonoBehaviour {
             assetBundle.Unload(false);
         }
         else {
-            Log.Debug("[Launcher] load from resources");
+            Log.Debug("[Launcher] Load From Resources");
             bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
             audioSource.clip = Resources.Load<AudioClip>("Launcher/BGM");
         }
 #endif
 
+        bgImage.color = Color.white;
         audioSource.Play();
     }
 
     private void Start() {
-        SetProgress(0);
         CheckAssets();
     }
     
@@ -98,13 +98,13 @@ public class Launcher : MonoBehaviour {
         
         sureBtn.onClick.AddListener(() => {
             HideTip();
-            onOk?.Invoke();
+            onOk();
         });
     }
 
     private void HideTip() {
-        tipGo.SetActive(false);
         sureBtn.onClick.RemoveAllListeners();
+        tipGo.SetActive(false);
     }
 
     private void SetProgress(float progress) {
@@ -385,10 +385,9 @@ public class Launcher : MonoBehaviour {
         Log.Warning("Fake Update Progress");
 
         int count = 0;
-        float final = Application.targetFrameRate;
+        const float final = 45;
         while (count <= final) {
-            SetProgress(count / final);
-            count++;
+            SetProgress(count++ / final);
             yield return null;
         }
         

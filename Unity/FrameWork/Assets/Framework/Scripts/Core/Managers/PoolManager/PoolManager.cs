@@ -18,19 +18,19 @@ public sealed class PoolManager : Manager<PoolManager> {
     private System.Collections.IEnumerator UpdateContent() {
         while (true) {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-            stringBuilder.Append("[Pool Manger:ObjectPool] total: " + objectPools.Count + "\n");
+            stringBuilder.Append("[Pool Manager:ObjectPool] total: " + objectPools.Count + "\n");
             foreach (var pool in objectPools.Values) {
                 stringBuilder.Append(pool);
             }
 
             stringBuilder.Append("-------------------------------------------------\n");
-            stringBuilder.Append("[Pool Manger:ClassPool] total: " + classPools.Count + "\n");
+            stringBuilder.Append("[Pool Manager:ClassPool] total: " + classPools.Count + "\n");
             foreach (var pool in classPools.Values) {
                 stringBuilder.Append(pool);
             }
             
             stringBuilder.Append("-------------------------------------------------\n");
-            stringBuilder.Append("[Pool Manger:CachePool] total: " + cachePool.count + "\n");
+            stringBuilder.Append("[Pool Manager:CachePool] total: " + cachePool.count + "\n");
             stringBuilder.Append(cachePool);
 
             GameManager.Instance.poolManagerContent = stringBuilder.ToString().TrimEnd('\n');
@@ -40,9 +40,8 @@ public sealed class PoolManager : Manager<PoolManager> {
 #endif
 
     public override void Init() {
-        Transform temp = GameManager.Instance.transform;
         gameObject = new GameObject("Pools");
-        gameObject.transform.SetParent(temp);
+        gameObject.transform.SetParent(GameManager.Instance.transform);
         
 #if UNITY_EDITOR
         coroutineContent = GameManager.Instance.AddCoroutine(UpdateContent());
