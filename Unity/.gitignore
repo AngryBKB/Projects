@@ -11,5 +11,6 @@
 [Bb]uilds/
 [Aa]ssetBundles/
 StreamingAssets/
+StreamingAssets.*
 *.sln*
 *.csproj
