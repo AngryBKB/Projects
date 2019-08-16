@@ -33,6 +33,7 @@ public class Zip {
     }
 
     public static void CompressDirectories(IEnumerable<string> inputPaths, string outputPath, int level = 6, string pattern = @"[\s\S]*") {
+        IOHelper.MakeSureParentDirectory(outputPath);
         var zipArchive = ZipFile.Open(outputPath, ZipArchiveMode.Create);
         Regex regex = new Regex(pattern);
         foreach (var inputPath in inputPaths) {
