@@ -381,6 +381,8 @@ MonoBehaviour:
   useAssetBundle: 1
   recompressAssetBundle: 0
   checkHotUpdate: 1
+  debugInfo: 1
+  forceHotUpdate: 0
   resourceManagerContent: 
   assetBundleContent: 
   poolManagerContent: 
@@ -525,7 +527,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 1000
+  far clip plane: 200
   field of view: 60
   orthographic: 1
   orthographic size: 5

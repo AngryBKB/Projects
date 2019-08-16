@@ -16,6 +16,9 @@ public class Launcher : MonoBehaviour {
     private Text tipTxt;
     private Button cancelBtn;
     private Button sureBtn;
+
+    private RawImage bgImage;
+    private AudioSource audioSource;
     
     private void Awake() {
         progressTxt = transform.Find("Text").GetComponent<Text>();
@@ -25,6 +28,8 @@ public class Launcher : MonoBehaviour {
         tipTxt = transform.Find("Image/Text").GetComponent<Text>();
         cancelBtn = transform.Find("Image/CancelBtn").GetComponent<Button>();
         sureBtn = transform.Find("Image/SureBtn").GetComponent<Button>();
+        bgImage = GetComponent<RawImage>();
+        audioSource = GetComponent<AudioSource>();
         
         HideTip();
         
@@ -35,6 +40,25 @@ public class Launcher : MonoBehaviour {
             Application.Quit();
 #endif
         });
+
+        string launcherAB = PathHelper.AssetBundleRootPath + "/launcher";
+        if (Directory.Exists(launcherAB)) {
+            Log.Debug("load from AB");
+            var assetBundle = AssetBundle.LoadFromFile(launcherAB + "/background");
+            bgImage.texture = assetBundle.LoadAsset<Texture>("BackGround");
+            assetBundle.Unload(false);
+            
+            assetBundle = AssetBundle.LoadFromFile(launcherAB + "/bgm");
+            audioSource.clip = assetBundle.LoadAsset<AudioClip>("BGM");
+            assetBundle.Unload(false);
+        }
+        else {
+            Log.Debug("load from resources");
+            bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
+            audioSource.clip = Resources.Load<AudioClip>("Launcher/BGM");
+        }
+        
+        audioSource.Play();
     }
 
     private void Start() {
@@ -63,6 +87,13 @@ public class Launcher : MonoBehaviour {
 
     private static void OnFinished() {
         GameManager.Instance.StartGame();
+    }
+
+    private void OnDestroy() {
+        Resources.UnloadAsset(audioSource.clip);
+        Resources.UnloadAsset(bgImage.texture);
+
+        Resources.UnloadUnusedAssets();
     }
 
 //----------------------------------------------------------
@@ -120,7 +151,7 @@ public class Launcher : MonoBehaviour {
     private void OnCompressEnd() {
 #if UNITY_EDITOR
         if (!GameManager.Instance.checkHotUpdate) {
-            OnFinished();
+            StartCoroutine(FakeUpateProgress(OnFinished));
             return;
         }
 #endif
@@ -148,6 +179,7 @@ public class Launcher : MonoBehaviour {
         SetProgress(0);
 
         var webRequest = UnityWebRequest.Get(PathHelper.AppVersionServerPath);
+        webRequest.timeout = 5;
         var operation = webRequest.SendWebRequest();
         
         while (!operation.isDone) {
@@ -170,16 +202,23 @@ public class Launcher : MonoBehaviour {
     }
 
     private void OnDownloadVersionEnd() {
+#if UNITY_EDITOR
+        if (GameManager.Instance.forceHotUpdate) {
+            Log.Debug("[Launcher] Force Hot Update!");
+            ShowTip("[Launcher] Force Hot Update!", () => StartCoroutine(DownloadMD5File(OnDownloadMD5FileEnd)));
+            return;
+        }
+#endif
         int localVersion = int.Parse(localVersionData.Split(':')[1]);
         int serverVersion = int.Parse(serverVersionData.Split(':')[1]);
         
         if (localVersion != serverVersion) {
-            Log.Debug("[Launcher] version不一致，更新资源");
+            Log.Debug("[Launcher] version不一致，更新资源!");
             StartCoroutine(DownloadMD5File(OnDownloadMD5FileEnd));
         }
         else {
-            Log.Debug("[Launcher] version一致，跳过更新");
-            OnFinished();
+            Log.Debug("[Launcher] version一致，跳过更新!");
+            StartCoroutine(FakeUpateProgress(OnFinished));
         }
     }
 
@@ -208,7 +247,7 @@ public class Launcher : MonoBehaviour {
         
         if (files.Count == 0) {
             Log.Warning("没有可更新的资源");
-            OnFinished();
+            StartCoroutine(FakeUpateProgress(OnFinished));
         }
         else {
             string content = "发现需要更新的资源，大小" + (size / 1048576f).ToString("F") + "M\n是否更新？（请确保Wifi环境下更新！）";
@@ -312,6 +351,19 @@ public class Launcher : MonoBehaviour {
         File.WriteAllText(PathHelper.AppVersionPath, serverVersionData);
         File.WriteAllBytes(PathHelper.AssetBundleMD5FilePath, serverMD5FileData);
         OnFinished();
+    }
+
+    private IEnumerator FakeUpateProgress(Callback onFakeUpdateProgressEnd) {
+        Log.Warning("Fake Update Progress");
+
+        int count = 0;
+        while (count <= 100) {
+            SetProgress(count / 100f);
+            yield return null;
+            count++;
+        }
+        
+        onFakeUpdateProgressEnd();
     }
 
     private class DownloadFileInfo {

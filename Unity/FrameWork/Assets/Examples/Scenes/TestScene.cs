@@ -26,7 +26,6 @@ public class TestScene : Scene {
     }
 
     private void OnEscape(object[] args) {
-        Log.Debug("escape");
         UIManager.Instance.OpenUI(UIType.QuitApp);
     }
 

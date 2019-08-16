@@ -1,8 +1,4 @@
-﻿using System.IO;
-using System.IO.Compression;
-using System.Text;
-using UnityEngine;
-using CompressionLevel = System.IO.Compression.CompressionLevel;
+﻿using UnityEngine;
 
 public class Test1Panel : Panel {
     private XText content;
@@ -10,13 +6,14 @@ public class Test1Panel : Panel {
     private XButton loadBtn;
     private XRawImage rawImage;
 
+    private int count;
     protected override void OnInit() {
         content = transform.Find("Text").GetComponent<XText>();
         saveBtn = transform.Find("Save").GetComponent<XButton>();
         loadBtn = transform.Find("Load").GetComponent<XButton>();
         rawImage = transform.Find("Image").GetComponent<XRawImage>();
 
-        rawImage.LoadTexture("Textures/ttt");
+        rawImage.LoadTexture("Textures/BackGround/" + (++count));
         
         TestClass value = new TestClass { a = 1, b = true, s = "a" };
         saveBtn.onClick.AddListener(() => {
@@ -36,5 +33,13 @@ public class Test1Panel : Panel {
     private int i;
     private void Update(){
         content.text = (i++).ToString();
+
+        if (Input.GetKeyDown(KeyCode.A)) {
+            rawImage.LoadTexture("Textures/BackGround/" + (++count));
+            
+            if (count == 7) {
+                count = 0;
+            }
+        }
     }
 }

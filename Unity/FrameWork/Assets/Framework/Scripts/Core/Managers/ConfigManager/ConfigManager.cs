@@ -24,7 +24,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
             }
 
             stringBuilder.Append("-------------------------------------------------\n");
-            stringBuilder.Append("[Config Manager:ConfigWrap] total: " + configWraps.Count + "\n");
+            stringBuilder.Append("[Config Manager:ConfigWraps] total: " + configWraps.Count + "\n");
             foreach (var wrap in configWraps) {
                 stringBuilder.Append("type: " + wrap.Key + "   count: " + wrap.Value.Count + "\n");
             }
@@ -55,6 +55,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
                 int pos = buffer.count;
                 buffer.AddBuffer(asset.bytes);
                 namePosMaps.Add(name, pos);
+                ResourcesManager.Unload(asset);
             }
             else {
                 Log.Warning($"[Config Manager:ParseConfig] already exist same config({name})");

@@ -12,7 +12,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     private readonly Dictionary<string, Asset> waitingDeleteAssets = new Dictionary<string, Asset>();
 
     private float time;
-        
+
     private ResourcesManager() {
         
     }
@@ -35,7 +35,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     public IEnumerator Update() {
         while (true) {
             time += Time.deltaTime;
-            if (time > 10) {
+            if (time > 10f) {
                 foreach (var asset in waitingDeleteAssets.Values) {
                     DoUnloadAsset(asset);
                 }

@@ -21,6 +21,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     public bool recompressAssetBundle;
     public bool checkHotUpdate;
     public bool debugInfo;
+    public bool forceHotUpdate;
 #endif
     
     private void Awake() {
@@ -50,14 +51,13 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     }
 
     private static void InitLauncher() {
-        GameObject prefab = Resources.Load<GameObject>("Prefabs/Launcher");
+        GameObject prefab = Resources.Load<GameObject>("Launcher/Launcher");
         GameObject parent = GameObject.Find("UIRoot/Canvas");
         Instantiate(prefab, parent.transform, false);
     }
 
     public void StartGame() {
         Log.Debug("Start game!");
-        Resources.UnloadUnusedAssets();
         InitManagers();
         
         Destroy(GameObject.Find("UIRoot/Canvas/Launcher(Clone)"));

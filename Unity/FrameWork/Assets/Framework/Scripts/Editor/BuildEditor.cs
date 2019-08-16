@@ -43,6 +43,7 @@ public class BuildEditor {
         EditorApplication.ExecuteMenuItem("Tools/Assets/Build AssetBundle");
         IOHelper.DeleteFile(PathHelper.AssetsZipPath);
         Zip.CompressDirectories(new [] {PathHelper.Editor_BuildAssetBundlePath, PathHelper.Editor_AppConfigPath}, PathHelper.AssetsZipPath, 9, @"^((?!\.manifest$).)*$");
+        GameManager.Instance.recompressAssetBundle = true;
         AssetDatabase.Refresh();
         Log.Debug("Build Assets Success!");
     }
@@ -59,7 +60,6 @@ public class BuildEditor {
         if (DoBuildAssetBundle(target, assetBundleTargetPath)) {
             CopyAssetBundle(assetBundleTargetPath, PathHelper.Editor_BuildAssetBundlePath, target);
             ComputeAssetBundleFileMD5(PathHelper.Editor_BuildAssetBundlePath);
-            GameManager.Instance.recompressAssetBundle = true;
             Log.Debug("Build AssetBundle Success!");
         }
         
