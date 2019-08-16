@@ -17,6 +17,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private Coroutine coroutine;
     
 #if UNITY_EDITOR
+    public int version;
     public bool useAssetBundle;
     public bool recompressAssetBundle;
     public bool checkHotUpdate;
@@ -57,7 +58,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     }
 
     public void StartGame() {
-        Log.Debug("Start game!");
+        Log.Debug("Start Game!");
         InitManagers();
         
         Destroy(GameObject.Find("UIRoot/Canvas/Launcher(Clone)"));

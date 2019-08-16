@@ -191,13 +191,20 @@ public class BuildEditor {
 
     [MenuItem("Tools/Assets/Up Load Assets")]
     private static void UploadAssetBundle() {
-        IOHelper.DeleteDirectory(PathHelper.Editor_AssetBundleServerPath, true);
-        IOHelper.CopyDirectory(PathHelper.Editor_BuildAssetBundlePath, PathHelper.Editor_AssetBundleServerPath);
-        
+        UpdateAppVersion();
         IOHelper.DeleteDirectory(PathHelper.Editor_AppConfigServerPath, true);
         IOHelper.CopyDirectory(PathHelper.Editor_AppConfigPath, PathHelper.Editor_AppConfigServerPath);
         
+        IOHelper.DeleteDirectory(PathHelper.Editor_AssetBundleServerPath, true);
+        IOHelper.CopyDirectory(PathHelper.Editor_BuildAssetBundlePath, PathHelper.Editor_AssetBundleServerPath);
+        
         Log.Debug("Upload AssetBundle Success!");
+    }
+
+    private static void UpdateAppVersion() {
+        string path = PathHelper.Editor_AppConfigPath + "/Version.txt";
+        string versionData = "Version:" + (++GameManager.Instance.version);
+        File.WriteAllText(path, versionData);
     }
 
     [MenuItem("Tools/Assets/Mark Directories")]

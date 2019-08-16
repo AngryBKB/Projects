@@ -43,7 +43,7 @@ public class Launcher : MonoBehaviour {
 
         string launcherAB = PathHelper.AssetBundleRootPath + "/launcher";
         if (Directory.Exists(launcherAB)) {
-            Log.Debug("load from AB");
+            Log.Debug("[Launcher] load from AB");
             var assetBundle = AssetBundle.LoadFromFile(launcherAB + "/background");
             bgImage.texture = assetBundle.LoadAsset<Texture>("BackGround");
             assetBundle.Unload(false);
@@ -53,7 +53,7 @@ public class Launcher : MonoBehaviour {
             assetBundle.Unload(false);
         }
         else {
-            Log.Debug("load from resources");
+            Log.Debug("[Launcher] load from resources");
             bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
             audioSource.clip = Resources.Load<AudioClip>("Launcher/BGM");
         }
