@@ -41,6 +41,31 @@ public class Launcher : MonoBehaviour {
 #endif
         });
 
+#if UNITY_EDITOR
+        if (GameManager.Instance.useAssetBundle) {
+            string launcherAB = PathHelper.AssetBundleRootPath + "/launcher";
+            if (Directory.Exists(launcherAB)) {
+                Log.Debug("[Launcher] load from AB");
+                var assetBundle = AssetBundle.LoadFromFile(launcherAB + "/background");
+                bgImage.texture = assetBundle.LoadAsset<Texture>("BackGround");
+                assetBundle.Unload(false);
+            
+                assetBundle = AssetBundle.LoadFromFile(launcherAB + "/bgm");
+                audioSource.clip = assetBundle.LoadAsset<AudioClip>("BGM");
+                assetBundle.Unload(false);
+            }
+            else {
+                Log.Debug("[Launcher] load from resources");
+                bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
+                audioSource.clip = Resources.Load<AudioClip>("Launcher/BGM");
+            }
+        }
+        else {
+            Log.Debug("[Launcher] load from resources");
+            bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
+            audioSource.clip = Resources.Load<AudioClip>("Launcher/BGM");
+        }
+#else
         string launcherAB = PathHelper.AssetBundleRootPath + "/launcher";
         if (Directory.Exists(launcherAB)) {
             Log.Debug("[Launcher] load from AB");
@@ -57,7 +82,8 @@ public class Launcher : MonoBehaviour {
             bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
             audioSource.clip = Resources.Load<AudioClip>("Launcher/BGM");
         }
-        
+#endif
+
         audioSource.Play();
     }
 
@@ -120,6 +146,7 @@ public class Launcher : MonoBehaviour {
             var operation = webRequest.SendWebRequest();
             while (!operation.isDone) {
                 SetProgress(operation.progress);
+                yield return null;
             }
 
             byte[] bytes = webRequest.downloadHandler.data;
@@ -179,7 +206,7 @@ public class Launcher : MonoBehaviour {
         SetProgress(0);
 
         var webRequest = UnityWebRequest.Get(PathHelper.AppVersionServerPath);
-        webRequest.timeout = 5;
+        webRequest.timeout = 3;
         var operation = webRequest.SendWebRequest();
         
         while (!operation.isDone) {
@@ -247,7 +274,7 @@ public class Launcher : MonoBehaviour {
         
         if (files.Count == 0) {
             Log.Warning("没有可更新的资源");
-            StartCoroutine(FakeUpateProgress(OnFinished));
+            StartCoroutine(FakeUpateProgress(OnDownloadABFilesEnd));
         }
         else {
             string content = "发现需要更新的资源，大小" + (size / 1048576f).ToString("F") + "M\n是否更新？（请确保Wifi环境下更新！）";
@@ -311,6 +338,7 @@ public class Launcher : MonoBehaviour {
             file.downedCount++;
             string url = Path.Combine(PathHelper.AssetBundleServerPath, file.name);
             var webRequest = UnityWebRequest.Get(url);
+            webRequest.timeout = 3;
             var operation = webRequest.SendWebRequest();
             
             while (!operation.isDone) {
@@ -320,9 +348,8 @@ public class Launcher : MonoBehaviour {
 
             byte[] data = webRequest.downloadHandler.data;
             webRequest.Dispose();
-
-            var md5 = MD5.Value(data);
-            if (md5 != file.md5) {
+            
+            if (data == null || MD5.Value(data) != file.md5) {
                 Log.Error("[Launcher] down load file failed: " + file.name);
                 files.Enqueue(file);
                 continue;
@@ -357,10 +384,11 @@ public class Launcher : MonoBehaviour {
         Log.Warning("Fake Update Progress");
 
         int count = 0;
-        while (count <= 100) {
-            SetProgress(count / 100f);
-            yield return null;
+        float final = Application.targetFrameRate;
+        while (count <= final) {
+            SetProgress(count / final);
             count++;
+            yield return null;
         }
         
         onFakeUpdateProgressEnd();
