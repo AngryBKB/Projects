@@ -59,8 +59,8 @@ public sealed class GameManager : MonoSingleton<GameManager> {
 
     public void StartGame() {
         Log.Debug("Start Game!");
-        InitManagers();
         
+        InitManagers();
         Destroy(GameObject.Find("UIRoot/Canvas/Launcher(Clone)"));
     }
 
@@ -119,7 +119,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         StopCoroutine(coroutine);
         coroutine = null;
         
-        Log.Debug("Restart game!");
+        Log.Debug("Restart Game!");
 
         InitManagers();
     }
@@ -141,7 +141,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         return StartCoroutine(routine);
     }
 
-    [Obsolete("use RemoveCoroutine(Coroutine)", true)]
+    [Obsolete("Use RemoveCoroutine(Coroutine)", true)]
     public void RemoveCoroutine(IEnumerator routine) {
         StopCoroutine(routine);
     }

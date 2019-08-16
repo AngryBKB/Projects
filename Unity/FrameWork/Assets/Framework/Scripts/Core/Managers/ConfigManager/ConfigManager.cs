@@ -47,7 +47,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
 
     private void ParseConfig(byte[] recorderBytes) {
         var recorderBuffer = new BinaryBuffer(recorderBytes);
-        buffer = new BinaryBuffer();
+        buffer = new BinaryBuffer(10240);
         while (recorderBuffer.CanRead()) {
             string name = recorderBuffer.ReadString();
             if (!namePosMaps.ContainsKey(name)) {
@@ -67,12 +67,11 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         Type type = typeof(T);
         if (!configWraps.TryGetValue(type, out var configWrap)) {
             string name = type.FullName;
-            if (string.IsNullOrEmpty(name)
-                || !namePosMaps.TryGetValue(name, out var pos)) {
+            if (name == null || !namePosMaps.TryGetValue(name, out var pos)) {
                 Log.Warning($"[Config Manager:GeConfigByID] not exist config for {name}, id: {id}");
                 return null;
             }
-
+            
             buffer.Position = pos;
             configWrap = PoolManager.Instance.GetClass<ConfigWrap>(type, buffer);
             configWraps.Add(type, configWrap);
@@ -85,12 +84,11 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         Type type = typeof(T);
         if (!configWraps.TryGetValue(type, out var configWrap)) {
             string name = type.FullName;
-            if (string.IsNullOrEmpty(name)
-                || !namePosMaps.TryGetValue(name, out var pos)) {
+            if (name == null || !namePosMaps.TryGetValue(name, out var pos)) {
                 Log.Warning($"[Config Manager:GetConfigs] not exist config for {name}");
                 return null;
             }
-
+            
             buffer.Position = pos;
             configWrap = PoolManager.Instance.GetClass<ConfigWrap>(type, buffer);
             configWraps.Add(type, configWrap);
@@ -158,7 +156,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
                     idPosMaps.Add(id, pos);
                 }
                 else {
-                    Log.Warning($"[Config Wrap:ParseIDPos] already exist same {id} in {type}");
+                    Log.Warning($"[Config Wrap:ParseIDPos] already exist same config({id}) in {type}");
                 }
             }
         }

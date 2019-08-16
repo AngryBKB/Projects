@@ -22,10 +22,15 @@ public class UIManager : Manager<UIManager> {
 	public override void Init() {
 		PanelConfig[] configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
 		foreach (var config in configs) {
-			panelDatas.Add(config.UIType, new PanelData {type = config.UIType, panel = null, config = config});
+			if (!panelDatas.ContainsKey(config.UIType)) {
+				panelDatas.Add(config.UIType, new PanelData {type = config.UIType, panel = null, config = config});
+			}
+			else {
+				Log.Debug($"[UI Manager:Init] already exist same panel({config.UIType}) in panels");
+			}
 		}
 		
-		//ConfigManager.Instance.UnloadConfig<PanelConfig>();
+		ConfigManager.Instance.UnloadConfig<PanelConfig>();
 		
 		uiRoot = GameObject.Find("UIRoot").transform;
 		canvas = uiRoot.Find("Canvas").GetComponent<Canvas>();
