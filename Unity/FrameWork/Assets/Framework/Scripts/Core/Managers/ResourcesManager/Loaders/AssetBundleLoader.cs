@@ -16,7 +16,7 @@ public class AssetBundleLoader : AssetLoader {
         AssetBundle assetBundle = AssetBundle.LoadFromFile(PathHelper.AssetBundleManifestPath);
         manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
 
-        assetBundle = AssetBundle.LoadFromFile(PathHelper.AssetBundleRecorderPath);
+        assetBundle = AssetBundle.LoadFromFile(PathHelper.AssetBundleRecorderFilePath);
         byte[] configBytes = assetBundle.LoadAsset<TextAsset>(PathHelper.AssetBundleRecorderAssetName).bytes;
         BinaryBuffer buffer = new BinaryBuffer(configBytes);
         while (buffer.CanRead()) {

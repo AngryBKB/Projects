@@ -4,25 +4,26 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
+using CompressionLevel = System.IO.Compression.CompressionLevel;
 
 public class BuildEditor {
     [MenuItem("Tools/Package/Windows", priority = 1)]
     private static void BuildWindows() {
-        if (Build(BuildTarget.StandaloneWindows64, PathHelper.Editor_BuildWindowsPackagePath)) {
+        if (Build(BuildTarget.StandaloneWindows64, PathHelper.Editor_WindowsPackagePath)) {
             Log.Debug("Build Windows Package Success!");
         }
     }
     
     [MenuItem("Tools/Package/Android", priority = 2)]
     private static void BuildAndroid() {
-        if (Build(BuildTarget.Android, PathHelper.Editor_BuildAndroidPackagePath)) {
+        if (Build(BuildTarget.Android, PathHelper.Editor_AndroidPackagePath)) {
             Log.Debug("Build Android Package Success!");
         }
     }
     
     [MenuItem("Tools/Package/iOS", priority = 3)]
     private static void BuildiOS() {
-        if (Build(BuildTarget.iOS, PathHelper.Editor_BuildiOSPackagePath)) {
+        if (Build(BuildTarget.iOS, PathHelper.Editor_iOSPackagePath)) {
             Log.Debug("Build iOS Package Success!");
         }
     }
@@ -42,7 +43,7 @@ public class BuildEditor {
     private static void Build() {
         EditorApplication.ExecuteMenuItem("Tools/Assets/Build AssetBundle");
         IOHelper.DeleteFile(PathHelper.AssetsZipPath);
-        Zip.CompressDirectories(new [] {PathHelper.Editor_BuildAssetBundlePath, PathHelper.Editor_AppConfigPath}, PathHelper.AssetsZipPath, 9, @"^((?!\.manifest$).)*$");
+        Zip.CompressDirectories(new [] {PathHelper.Editor_AssetBundlePath, PathHelper.Editor_AppConfigPath}, PathHelper.AssetsZipPath, CompressionLevel.Optimal, @"^((?!\.manifest$).)*$");
         GameManager.Instance.recompressAssetBundle = true;
         AssetDatabase.Refresh();
         Log.Debug("Build Assets Success!");
@@ -52,14 +53,14 @@ public class BuildEditor {
     private static void BuildBundle() {
         EditorApplication.ExecuteMenuItem("Tools/Xlsx/Parse Xlsx");
 
-        string assetBundlePath = PathHelper.Editor_BuildAssetBundleRootPath;
+        string assetBundlePath = PathHelper.Editor_AssetBundleRootPath;
         SetAssetBundleName(GetAllRecordFiles());
 
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
         string assetBundleTargetPath = Path.Combine(assetBundlePath, target.ToString());
         if (DoBuildAssetBundle(target, assetBundleTargetPath)) {
-            CopyAssetBundle(assetBundleTargetPath, PathHelper.Editor_BuildAssetBundlePath, target);
-            ComputeAssetBundleFileMD5(PathHelper.Editor_BuildAssetBundlePath);
+            CopyAssetBundle(assetBundleTargetPath, PathHelper.Editor_AssetBundlePath, target);
+            ComputeAssetBundleFileMD5(PathHelper.Editor_AssetBundlePath);
             Log.Debug("Build AssetBundle Success!");
         }
         
@@ -164,7 +165,7 @@ public class BuildEditor {
         IOHelper.CopyDirectory(from, to, @"^((?!\.manifest$).)*$");
             
         string manifestPath = Path.Combine(to, target.ToString());
-        IOHelper.MoveFile(manifestPath, PathHelper.Editor_BuildAssetBundleManifestPath);
+        IOHelper.MoveFile(manifestPath, PathHelper.Editor_AssetBundleManifestPath);
     }
 
     private static void ComputeAssetBundleFileMD5(string path) {
@@ -196,15 +197,14 @@ public class BuildEditor {
         IOHelper.CopyDirectory(PathHelper.Editor_AppConfigPath, PathHelper.Editor_AppConfigServerPath);
         
         IOHelper.DeleteDirectory(PathHelper.Editor_AssetBundleServerPath, true);
-        IOHelper.CopyDirectory(PathHelper.Editor_BuildAssetBundlePath, PathHelper.Editor_AssetBundleServerPath);
+        IOHelper.CopyDirectory(PathHelper.Editor_AssetBundlePath, PathHelper.Editor_AssetBundleServerPath);
         
         Log.Debug("Upload AssetBundle Success!");
     }
 
     private static void UpdateAppVersion() {
-        string path = PathHelper.Editor_AppConfigPath + "/Version.txt";
         string versionData = "Version:" + (++GameManager.Instance.version);
-        File.WriteAllText(path, versionData);
+        File.WriteAllText(PathHelper.Editor_AppVersionFilePath, versionData);
     }
 
     [MenuItem("Tools/Assets/Mark Directories")]

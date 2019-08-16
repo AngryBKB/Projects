@@ -11,39 +11,39 @@ using CompressionLevel = System.IO.Compression.CompressionLevel;
 public class Zip {
 
 #if UNITY_EDITOR
-    public static void CompressFile(string inputPath, string outputPath,  int level = 6, string password = null) {
+    public static void CompressFile(string inputPath, string outputPath, CompressionLevel level = CompressionLevel.Optimal) {
         CompressFiles(new[] {inputPath}, outputPath, level);
     }
 
-    public static void CompressFiles(IEnumerable<string> inputPaths, string outputPath, int level = 6) {
+    public static void CompressFiles(IEnumerable<string> inputPaths, string outputPath,  CompressionLevel level = CompressionLevel.Optimal) {
         var zipArchive = ZipFile.Open(outputPath, ZipArchiveMode.Create);
 
         foreach (var inputPath in inputPaths) {
-            DoCompressFile(inputPath, inputPath, zipArchive);
+            DoCompressFile(inputPath, inputPath, zipArchive, level);
         }
         zipArchive.Dispose();
     }
 
-    private static void DoCompressFile(string file, string entryName, ZipArchive zipArchive) {
-        zipArchive.CreateEntryFromFile(file, entryName, CompressionLevel.Optimal);
+    private static void DoCompressFile(string file, string entryName, ZipArchive zipArchive, CompressionLevel level) {
+        zipArchive.CreateEntryFromFile(file, entryName, level);
     }
 
-    public static void CompressDirectory(string inputPath, string outputPath, int level = 6, string pattern = @"[\s\S]*", string password = null) {
+    public static void CompressDirectory(string inputPath, string outputPath, CompressionLevel level = CompressionLevel.Optimal, string pattern = @"[\s\S]*") {
         CompressDirectories(new[] {inputPath}, outputPath, level, pattern);
     }
 
-    public static void CompressDirectories(IEnumerable<string> inputPaths, string outputPath, int level = 6, string pattern = @"[\s\S]*") {
+    public static void CompressDirectories(IEnumerable<string> inputPaths, string outputPath, CompressionLevel level = CompressionLevel.Optimal, string pattern = @"[\s\S]*") {
         IOHelper.MakeSureParentDirectory(outputPath);
         var zipArchive = ZipFile.Open(outputPath, ZipArchiveMode.Create);
         Regex regex = new Regex(pattern);
         foreach (var inputPath in inputPaths) {
-            DoCompressDirectory(inputPath, inputPath.Substring(0, inputPath.LastIndexOf('/') + 1), zipArchive, regex);
+            DoCompressDirectory(inputPath, inputPath.Substring(0, inputPath.LastIndexOf('/') + 1), zipArchive, level, regex);
         }
         
         zipArchive.Dispose();
     }
 
-    private static void DoCompressDirectory(string inputPath, string basePath, ZipArchive zipArchive, Regex regex) {
+    private static void DoCompressDirectory(string inputPath, string basePath, ZipArchive zipArchive, CompressionLevel level, Regex regex) {
         if (!regex.IsMatch(inputPath)) {
             return;
         }
@@ -60,10 +60,10 @@ public class Zip {
                 }
                 
                 if (File.Exists(file)) {
-                    DoCompressFile(file, file.Replace(basePath, ""), zipArchive);
+                    DoCompressFile(file, file.Replace(basePath, ""), zipArchive, level);
                 }
                 else {
-                    DoCompressDirectory(file, basePath, zipArchive, regex);
+                    DoCompressDirectory(file, basePath, zipArchive, level, regex);
                 }
             }
         }
@@ -106,6 +106,5 @@ public class Zip {
 
         onLoading?.Invoke(totalSize, totalSize, true);
         zipArchive.Dispose();
-        yield return null;
     }
 }
