@@ -44,7 +44,7 @@ public class BuildEditor {
         EditorApplication.ExecuteMenuItem("Tools/Assets/Build AssetBundle");
         IOHelper.DeleteFile(PathHelper.AssetsZipPath);
         Zip.CompressDirectories(new [] {PathHelper.Editor_AssetBundlePath, PathHelper.Editor_AppConfigPath}, PathHelper.AssetsZipPath, CompressionLevel.Optimal, @"^((?!\.manifest$).)*$");
-        GameManager.Instance.recompressAssetBundle = true;
+        GameManager.Instance.decompressAssetBundle = true;
         AssetDatabase.Refresh();
         Log.Debug("Build Assets Success!");
     }
@@ -52,15 +52,12 @@ public class BuildEditor {
     [MenuItem("Tools/Assets/Build AssetBundle")]
     private static void BuildBundle() {
         EditorApplication.ExecuteMenuItem("Tools/Xlsx/Parse Xlsx");
-
-        string assetBundlePath = PathHelper.Editor_AssetBundleRootPath;
         SetAssetBundleName(GetAllRecordFiles());
-
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
-        string assetBundleTargetPath = Path.Combine(assetBundlePath, target.ToString());
+        string assetBundleTargetPath = Path.Combine(PathHelper.Editor_AssetBundleRootPath, target.ToString());
         if (DoBuildAssetBundle(target, assetBundleTargetPath)) {
             CopyAssetBundle(assetBundleTargetPath, PathHelper.Editor_AssetBundlePath, target);
-            ComputeAssetBundleFileMD5(PathHelper.Editor_AssetBundlePath);
+            ComputeAssetBundleMD5File(PathHelper.Editor_AssetBundlePath);
             Log.Debug("Build AssetBundle Success!");
         }
         
@@ -168,10 +165,10 @@ public class BuildEditor {
         IOHelper.MoveFile(manifestPath, PathHelper.Editor_AssetBundleManifestPath);
     }
 
-    private static void ComputeAssetBundleFileMD5(string path) {
+    private static void ComputeAssetBundleMD5File(string path) {
         FileInfo[] fileInfos = new DirectoryInfo(path).GetFiles("*", SearchOption.AllDirectories);
 
-        BinaryBuffer binaryBuffer = new BinaryBuffer();
+        BinaryBuffer buffer = new BinaryBuffer();
         foreach (var fileInfo in fileInfos) {
             string name = fileInfo.FullName.Substring(path.Length + 1).Replace('\\', '/');
 
@@ -180,14 +177,14 @@ public class BuildEditor {
 
             int size = (int)stream.Length;
 
-            binaryBuffer.Write(name);
-            binaryBuffer.Write(md5);
-            binaryBuffer.Write(size);
+            buffer.Write(name);
+            buffer.Write(md5);
+            buffer.Write(size);
             
             stream.Close();
         }
         
-        IOHelper.WriteAllBytes(PathHelper.Editor_AssetBundleMD5FilePath, binaryBuffer.buffer, binaryBuffer.count);
+        IOHelper.WriteAllBytes(PathHelper.Editor_AssetBundleMD5FilePath, buffer.buffer, buffer.count);
     }
 
     [MenuItem("Tools/Assets/Up Load Assets")]
@@ -203,7 +200,7 @@ public class BuildEditor {
     }
 
     private static void UpdateAppVersion() {
-        string versionData = "Version:" + (++GameManager.Instance.version);
+        string versionData = "Version:" + ++GameManager.Instance.version;
         File.WriteAllText(PathHelper.Editor_AppVersionFilePath, versionData);
     }
 
