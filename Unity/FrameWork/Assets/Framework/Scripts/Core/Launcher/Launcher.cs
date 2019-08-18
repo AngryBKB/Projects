@@ -129,7 +129,7 @@ public class Launcher : MonoBehaviour {
     private byte[] localMD5FileData;
     private byte[] serverMD5FileData;
 
-    private const int maxTryCount = 3;
+    private const int MaxTryCount = 3;
 
     private void CheckAssets() {
         StartCoroutine(CompressAssets(OnCompressEnd));
@@ -178,7 +178,7 @@ public class Launcher : MonoBehaviour {
     private void OnCompressEnd() {
 #if UNITY_EDITOR
         if (!GameManager.Instance.checkHotUpdate) {
-            StartCoroutine(FakeUpateProgress(OnFinished));
+            StartCoroutine(FakeUpdateProgress(OnFinished));
             return;
         }
 #endif
@@ -245,7 +245,7 @@ public class Launcher : MonoBehaviour {
         }
         else {
             Log.Debug("[Launcher] version一致，跳过更新!");
-            StartCoroutine(FakeUpateProgress(OnFinished));
+            StartCoroutine(FakeUpdateProgress(OnFinished));
         }
     }
 
@@ -261,11 +261,11 @@ public class Launcher : MonoBehaviour {
         }
         
         serverMD5FileData = webRequest.downloadHandler.data;
-        localMD5FileData = File.ReadAllBytes(PathHelper.AssetBundleMD5FilePath);
-        
         webRequest.Dispose();
-        SetProgress(1);
         
+        localMD5FileData = File.ReadAllBytes(PathHelper.AssetBundleMD5FilePath);
+
+        SetProgress(1);
         onDownloadMD5FileEnd();
     }
 
@@ -274,10 +274,10 @@ public class Launcher : MonoBehaviour {
         
         if (files.Count == 0) {
             Log.Warning("没有可更新的资源");
-            StartCoroutine(FakeUpateProgress(OnDownloadABFilesEnd));
+            StartCoroutine(FakeUpdateProgress(OnDownloadABFilesEnd));
         }
         else {
-            float showSize = Mathf.Max(0.01f, (size / 1048576f));
+            float showSize = Mathf.Max(0.01f, size / 1048576f);
             string content = "发现需要更新的资源，大小" + showSize.ToString("F") + "M\n是否更新？（请确保Wifi环境下更新！）";
             ShowTip(content, () => DownloadAssets(files, size));
         }
@@ -330,7 +330,7 @@ public class Launcher : MonoBehaviour {
         while (files.Count > 0) {
             var file = files.Dequeue();
             
-            if (file.downedCount >= maxTryCount) {
+            if (file.downedCount >= MaxTryCount) {
                 file.downedCount = 0;
                 errorFiles.Enqueue(file);
                 continue;
@@ -381,7 +381,7 @@ public class Launcher : MonoBehaviour {
         OnFinished();
     }
 
-    private IEnumerator FakeUpateProgress(Callback onFakeUpdateProgressEnd) {
+    private IEnumerator FakeUpdateProgress(Callback onFakeUpdateProgressEnd) {
         Log.Warning("Fake Update Progress");
 
         int count = 0;
