@@ -41,8 +41,7 @@ public class NetArray : NetType {
         builder.Append("[");
 
         foreach (var value in values) {
-            builder.Append(value.DString());
-            builder.Append(", ");
+            builder.Append(value.DString() + ", ");
         }
         
         if (builder[builder.Length - 2] == ',') {
