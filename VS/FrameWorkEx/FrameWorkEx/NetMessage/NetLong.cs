@@ -11,6 +11,10 @@ public class NetLong : NetType {
         this.value = value;
     }
     
+    public static implicit operator NetLong(long value) {
+        return new NetLong(value);
+    }
+    
     public override void WriteByte(BinaryBuffer buffer) {
         buffer.Write(tag);
         buffer.Write(value);
@@ -18,5 +22,9 @@ public class NetLong : NetType {
 
     protected override void ReadByte(BinaryBuffer buffer) {
         value = buffer.ReadLong();
+    }
+
+    public override string DString() {
+        return value.ToString();
     }
 }

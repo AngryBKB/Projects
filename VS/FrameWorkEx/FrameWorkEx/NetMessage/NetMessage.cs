@@ -45,8 +45,8 @@ public class NetMessage {
         return Deserialize(new BinaryBuffer(bytes));
     }
 
-    public static NetMessage Deserialize(byte[] bytes, int legth) {
-        return Deserialize(new BinaryBuffer(bytes, legth));
+    public static NetMessage Deserialize(byte[] bytes, int length) {
+        return Deserialize(new BinaryBuffer(bytes, length));
     }
 
     public static NetMessage Deserialize(BinaryBuffer buffer) {
@@ -58,5 +58,27 @@ public class NetMessage {
         }
 
         return message;
+    }
+
+    public string DString() {
+        System.Text.StringBuilder builder = new System.Text.StringBuilder();
+        builder.Append("{cmd : ");
+        builder.Append(cmd);
+        builder.Append(", ");
+        
+        
+        foreach (var value in netValues) {
+            builder.Append(value.Key);
+            builder.Append(" : ");
+            builder.Append(value.Value.DString());
+            builder.Append(", ");
+        }
+
+        if (builder[builder.Length - 2] == ',') {
+            builder.Remove(builder.Length - 2, 2);
+        }
+        
+        builder.Append("}");
+        return builder.ToString();
     }
 }

@@ -16,6 +16,6 @@ public static class NetTypeEx {
     }
     
     public static NetType[] GetArray(this NetType netType) {
-        return ((NetArray)netType).value;
+        return ((NetArray)netType).values;
     }
 }

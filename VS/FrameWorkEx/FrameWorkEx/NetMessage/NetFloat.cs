@@ -1,3 +1,5 @@
+using System.Globalization;
+
 public class NetFloat : NetType {
     public override byte tag => NetTag.FLAOT;
     
@@ -18,5 +20,9 @@ public class NetFloat : NetType {
 
     protected override void ReadByte(BinaryBuffer buffer) {
         value = buffer.ReadFloat();
+    }
+
+    public override string DString() {
+        return value.ToString(CultureInfo.InvariantCulture);
     }
 }

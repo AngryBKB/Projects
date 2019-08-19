@@ -10,6 +10,10 @@ public class NetInt : NetType {
         this.value = value;
     }
 
+    public static implicit operator NetInt(int value) {
+        return new NetInt(value);
+    }
+
     public override void WriteByte(BinaryBuffer buffer) {
         buffer.Write(tag);
         buffer.Write(value);
@@ -17,5 +21,9 @@ public class NetInt : NetType {
 
     protected override void ReadByte(BinaryBuffer buffer) {
         value = buffer.ReadInt();
+    }
+
+    public override string DString() {
+        return value.ToString();
     }
 }

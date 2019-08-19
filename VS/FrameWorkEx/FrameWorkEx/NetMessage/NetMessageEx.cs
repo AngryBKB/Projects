@@ -16,6 +16,6 @@ public static class NetMessageEx {
     }
     
     public static NetType[] GetArray(this NetMessage messsage, string key) {
-        return messsage.Get<NetArray>(key).value;
+        return messsage.Get<NetArray>(key).values;
     }
 }
