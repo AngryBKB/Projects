@@ -7,20 +7,24 @@ public abstract class NetType {
 
     public abstract string DString();
 
-    public static implicit operator NetType(int value) {
-        return new NetInt(value);
+    public static implicit operator NetType(byte value) {
+        return (NetByte)value;
     }
 
-    public static implicit operator NetType(long value) {
-        return new NetLong(value);
+    public static implicit operator NetType(int value) {
+        return (NetInt)value;
     }
     
     public static implicit operator NetType(float value) {
-        return new NetFloat(value);
+        return (NetFloat)value;
+    }
+    
+    public static implicit operator NetType(long value) {
+        return (NetLong)value;
     }
     
     public static implicit operator NetType(string value) {
-        return new NetString(value);
+        return (NetString)value;
     }
 
     public static NetType Read(BinaryBuffer buffer) {
@@ -28,13 +32,16 @@ public abstract class NetType {
         
         var tag = buffer.ReadByte();
         switch (tag) {
+            case NetTag.BYTE:
+                value = new NetByte();
+                break;
             case NetTag.INT:
                 value = new NetInt();
                 break;
             case NetTag.LONG:
                 value = new NetLong();
                 break;
-            case NetTag.FLAOT:
+            case NetTag.FLOAT:
                 value = new NetFloat();
                 break;
             case NetTag.STRING:

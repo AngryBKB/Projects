@@ -3,24 +3,16 @@ public class NetArray : NetType {
     
     public NetType[] values { get; private set; }
 
-    public NetArray() {
-        
-    }
-
-    public NetArray(NetType[] values) {
+    public NetArray(params NetType[] values) {
         this.values = values;
     }
     
     public override void WriteByte(BinaryBuffer buffer) {
         buffer.Write(tag);
-        if (values == null) {
-            buffer.Write(0);
-        }
-        else {
-            buffer.Write(values.Length);
-            foreach (var value in values) {
-                value.WriteByte(buffer);
-            }
+        buffer.Write(values.Length);
+        
+        foreach (var value in values) {
+            value.WriteByte(buffer);
         }
     }
 
@@ -33,10 +25,6 @@ public class NetArray : NetType {
     }
 
     public override string DString() {
-        if (values == null) {
-            return "[ ]";
-        }
-        
         System.Text.StringBuilder builder = new System.Text.StringBuilder();
         builder.Append("[");
 
@@ -44,7 +32,7 @@ public class NetArray : NetType {
             builder.Append(value.DString() + ", ");
         }
         
-        if (builder[builder.Length - 2] == ',') {
+        if (builder.Length > 2 && builder[builder.Length - 2] == ',') {
             builder.Remove(builder.Length - 2, 2);
         }
         

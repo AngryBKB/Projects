@@ -1,7 +1,7 @@
 using System.Globalization;
 
 public class NetFloat : NetType {
-    public override byte tag => NetTag.FLAOT;
+    public override byte tag => NetTag.FLOAT;
     
     public float value { get; private set; }
 
@@ -12,7 +12,11 @@ public class NetFloat : NetType {
     public NetFloat(float value) {
         this.value = value;
     }
-    
+
+    public static implicit operator NetFloat(float value) {
+        return new NetFloat(value);
+    }
+
     public override void WriteByte(BinaryBuffer buffer) {
         buffer.Write(tag);
         buffer.Write(value);

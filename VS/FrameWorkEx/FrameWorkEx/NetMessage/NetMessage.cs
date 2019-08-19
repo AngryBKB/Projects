@@ -2,10 +2,12 @@ using System.Collections.Generic;
 
 public class NetMessage {
     public readonly string cmd;
+    public readonly NetState state;
     private readonly Dictionary<string, NetType> netValues = new Dictionary<string, NetType>();
 
-    public NetMessage(string cmd) {
+    public NetMessage(string cmd, NetState state = NetState.OK) {
         this.cmd = cmd;
+        this.state = state;
     }
     
     public void Add(string key, NetType value) {
@@ -32,6 +34,8 @@ public class NetMessage {
         BinaryBuffer buffer = new BinaryBuffer();
 
         buffer.Write(cmd);
+        buffer.Write((int)state);
+        
         foreach (var value in netValues) {
             buffer.Write(value.Key);
             value.Value.WriteByte(buffer);
@@ -50,7 +54,7 @@ public class NetMessage {
     }
 
     public static NetMessage Deserialize(BinaryBuffer buffer) {
-        NetMessage message = new NetMessage(buffer.ReadString());
+        NetMessage message = new NetMessage(buffer.ReadString(), (NetState)buffer.ReadInt());
         while (buffer.CanRead()) {
             string key = buffer.ReadString();
             NetType value = NetType.Read(buffer);
@@ -62,7 +66,7 @@ public class NetMessage {
 
     public string DString() {
         System.Text.StringBuilder builder = new System.Text.StringBuilder();
-        builder.Append("{cmd : " + cmd + ", ");
+        builder.Append("{cmd : " + cmd + ", state : " + state + ", msg : {");
         
         
         foreach (var value in netValues) {
@@ -73,7 +77,7 @@ public class NetMessage {
             builder.Remove(builder.Length - 2, 2);
         }
         
-        builder.Append("}");
+        builder.Append("}}");
         return builder.ToString();
     }
 }

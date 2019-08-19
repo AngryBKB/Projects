@@ -7,7 +7,7 @@
         <ProjectGuid>{CDB98B0E-8229-40EB-A534-AD7EB856B75D}</ProjectGuid>
         <OutputType>Library</OutputType>
         <AppDesignerFolder>Properties</AppDesignerFolder>
-        <RootNamespace>FrameWorkEx</RootNamespace>
+        <RootNamespace></RootNamespace>
         <AssemblyName>FrameWorkEx</AssemblyName>
         <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
         <FileAlignment>512</FileAlignment>
@@ -49,11 +49,13 @@
         <Compile Include="Heap\MaxHeap.cs" />
         <Compile Include="Heap\MinHeap.cs" />
         <Compile Include="NetMessage\NetArray.cs" />
+        <Compile Include="NetMessage\NetByte.cs" />
         <Compile Include="NetMessage\NetFloat.cs" />
         <Compile Include="NetMessage\NetInt.cs" />
         <Compile Include="NetMessage\NetLong.cs" />
         <Compile Include="NetMessage\NetMessage.cs" />
         <Compile Include="NetMessage\NetMessageEx.cs" />
+        <Compile Include="NetMessage\NetState.cs" />
         <Compile Include="NetMessage\NetString.cs" />
         <Compile Include="NetMessage\NetTag.cs" />
         <Compile Include="NetMessage\NetType.cs" />
