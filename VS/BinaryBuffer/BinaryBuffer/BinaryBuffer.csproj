@@ -38,10 +38,6 @@
         <Reference Include="System.Core" />
         <Reference Include="System.Data" />
         <Reference Include="System.Xml" />
-        <Reference Include="UnityEngine, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
-          <HintPath>..\packages\Unity3D.UnityEngine.2018.3.5.1\lib\UnityEngine.dll</HintPath>
-          <Private>False</Private>
-        </Reference>
     </ItemGroup>
     <ItemGroup>
         <Compile Include="BinaryBuffer.cs" />
@@ -54,6 +50,7 @@
     <PropertyGroup>
         <PostBuildEvent>copy "$(ProjectDir)$(OutDir)BinaryBuffer.dll" "$(ProjectDir)..\..\..\Unity\FrameWork\Assets\Framework\Plugins\"
         copy "$(ProjectDir)$(OutDir)BinaryBuffer.dll" "$(ProjectDir)..\..\ParseXlsxs\ParseXlsxs\"
+        copy "$(ProjectDir)$(OutDir)BinaryBuffer.dll" "$(ProjectDir)..\..\NetMessage\NetMessage\"
     </PostBuildEvent>
     </PropertyGroup>
     <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 

@@ -18,7 +18,7 @@ public class Launcher : MonoBehaviour {
     private Button sureBtn;
 
     private RawImage bgImage;
-    private AudioSource audioSource;
+    private AudioSource bgAudio;
     
     private void Awake() {
         progressTxt = transform.Find("Text").GetComponent<Text>();
@@ -29,7 +29,7 @@ public class Launcher : MonoBehaviour {
         cancelBtn = transform.Find("Image/CancelBtn").GetComponent<Button>();
         sureBtn = transform.Find("Image/SureBtn").GetComponent<Button>();
         bgImage = GetComponent<RawImage>();
-        audioSource = GetComponent<AudioSource>();
+        bgAudio = GetComponent<AudioSource>();
         
         HideTip();
         
@@ -51,19 +51,19 @@ public class Launcher : MonoBehaviour {
                 assetBundle.Unload(false);
             
                 assetBundle = AssetBundle.LoadFromFile(launcherAB + "/bgm");
-                audioSource.clip = assetBundle.LoadAsset<AudioClip>("BGM");
+                bgAudio.clip = assetBundle.LoadAsset<AudioClip>("BGM");
                 assetBundle.Unload(false);
             }
             else {
                 Log.Debug("[Launcher] Load From Resources");
                 bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
-                audioSource.clip = Resources.Load<AudioClip>("Launcher/BGM");
+                bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
             }
         }
         else {
             Log.Debug("[Launcher] Load From Resources");
             bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
-            audioSource.clip = Resources.Load<AudioClip>("Launcher/BGM");
+            bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
         }
 #else
         string launcherAB = PathHelper.AssetBundleRootPath + "/launcher";
@@ -74,18 +74,18 @@ public class Launcher : MonoBehaviour {
             assetBundle.Unload(false);
             
             assetBundle = AssetBundle.LoadFromFile(launcherAB + "/bgm");
-            audioSource.clip = assetBundle.LoadAsset<AudioClip>("BGM");
+            bgAudio.clip = assetBundle.LoadAsset<AudioClip>("BGM");
             assetBundle.Unload(false);
         }
         else {
             Log.Debug("[Launcher] Load From Resources");
             bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
-            audioSource.clip = Resources.Load<AudioClip>("Launcher/BGM");
+            bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
         }
 #endif
 
         bgImage.color = Color.white;
-        audioSource.Play();
+        bgAudio.Play();
     }
 
     private void Start() {
@@ -116,7 +116,7 @@ public class Launcher : MonoBehaviour {
     }
 
     private void OnDestroy() {
-        Resources.UnloadAsset(audioSource.clip);
+        Resources.UnloadAsset(bgAudio.clip);
         Resources.UnloadAsset(bgImage.texture);
 
         Resources.UnloadUnusedAssets();
@@ -284,29 +284,28 @@ public class Launcher : MonoBehaviour {
     }
     
     private static Queue<DownloadFileInfo> CompareFiles(byte[] serverData, byte[] localData, out int size) {
-        size = 0;
-        Queue<DownloadFileInfo> needDownloadFiles = new Queue<DownloadFileInfo>();
-        
-        Dictionary<string, DownloadFileInfo> localFiles = new Dictionary<string, DownloadFileInfo>();
-        var binaryBuffer = new BinaryBuffer(localData);
-        while (binaryBuffer.CanRead()) {
+        var localFiles = new Dictionary<string, DownloadFileInfo>();
+        var buffer = new BinaryBuffer(localData);
+        while (buffer.CanRead()) {
             var info = new DownloadFileInfo {
-                name = binaryBuffer.ReadString(), md5 = binaryBuffer.ReadString(), size = binaryBuffer.ReadInt()
+                name = buffer.ReadString(), md5 = buffer.ReadString(), size = buffer.ReadInt()
             };
             
             localFiles.Add(info.name, info);
         }
         
-        List<DownloadFileInfo> serverFiles = new List<DownloadFileInfo>();
-        binaryBuffer.Reset(serverData);
-        while (binaryBuffer.CanRead()) {
+        var serverFiles = new List<DownloadFileInfo>();
+        buffer = new BinaryBuffer(serverData);
+        while (buffer.CanRead()) {
             var info = new DownloadFileInfo {
-                name = binaryBuffer.ReadString(), md5 = binaryBuffer.ReadString(), size = binaryBuffer.ReadInt()
+                name = buffer.ReadString(), md5 = buffer.ReadString(), size = buffer.ReadInt()
             };
             
             serverFiles.Add(info);
         }
         
+        size = 0;
+        var needDownloadFiles = new Queue<DownloadFileInfo>();
         foreach (var serverFile in serverFiles) {
             if (!localFiles.ContainsKey(serverFile.name) || localFiles[serverFile.name].md5 != serverFile.md5) {
                 needDownloadFiles.Enqueue(serverFile);
@@ -326,7 +325,7 @@ public class Launcher : MonoBehaviour {
         SetProgress(0);
 
         float downedSize = 0;
-        Queue<DownloadFileInfo> errorFiles = new Queue<DownloadFileInfo>();
+        var errorFiles = new Queue<DownloadFileInfo>();
         while (files.Count > 0) {
             var file = files.Dequeue();
             

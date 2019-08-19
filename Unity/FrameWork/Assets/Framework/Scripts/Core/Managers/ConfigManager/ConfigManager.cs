@@ -4,8 +4,7 @@ using UnityEngine;
 using System.Collections.Generic;
 
 public sealed class ConfigManager : Manager<ConfigManager> {
-    private BinaryBuffer buffer;
-    private readonly Dictionary<string, int> namePosMaps = new Dictionary<string, int>();
+    private readonly Dictionary<string, BinaryBuffer> configBuffers = new Dictionary<string, BinaryBuffer>();
     private readonly Dictionary<Type, ConfigWrap> configWraps = new Dictionary<Type, ConfigWrap>();
 
     private ConfigManager() {
@@ -18,9 +17,9 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         while (true) {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
             
-            stringBuilder.Append("[Config Manager:NamePosMaps] total: " + namePosMaps.Count + "\n");
-            foreach (var namePos in namePosMaps) {
-                stringBuilder.Append("name: " + namePos.Key + "   pos: " + namePos.Value + "\n");
+            stringBuilder.Append("[Config Manager:Configs] total: " + configBuffers.Count + "\n");
+            foreach (var namePos in configBuffers) {
+                stringBuilder.Append("name: " + namePos.Key + "   pos: " + namePos.Value.count + "\n");
             }
 
             stringBuilder.Append("-------------------------------------------------\n");
@@ -47,14 +46,13 @@ public sealed class ConfigManager : Manager<ConfigManager> {
 
     private void ParseConfig(byte[] recorderBytes) {
         var recorderBuffer = new BinaryBuffer(recorderBytes);
-        buffer = new BinaryBuffer(10240);
         while (recorderBuffer.CanRead()) {
             string name = recorderBuffer.ReadString();
-            if (!namePosMaps.ContainsKey(name)) {
+            if (!configBuffers.ContainsKey(name)) {
                 var asset = ResourcesManager.LoadAsset<TextAsset>("ConfigBytes/" + name);
-                int pos = buffer.count;
-                buffer.AddBuffer(asset.bytes);
-                namePosMaps.Add(name, pos);
+                var buffer = new BinaryBuffer(asset.bytes);
+                configBuffers.Add(name, buffer);
+
                 ResourcesManager.Unload(asset);
             }
             else {
@@ -67,12 +65,11 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         Type type = typeof(T);
         if (!configWraps.TryGetValue(type, out var configWrap)) {
             string name = type.FullName;
-            if (name == null || !namePosMaps.TryGetValue(name, out var pos)) {
-                Log.Warning($"[Config Manager:GeConfigByID] not exist config for {name}, id: {id}");
+            if (name == null || !configBuffers.TryGetValue(name, out var buffer)) {
+                Log.Warning($"[Config Manager:GeConfigByID] not exist config for {name}");
                 return null;
             }
             
-            buffer.Position = pos;
             configWrap = PoolManager.Instance.GetClass<ConfigWrap>(type, buffer);
             configWraps.Add(type, configWrap);
         }
@@ -84,12 +81,11 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         Type type = typeof(T);
         if (!configWraps.TryGetValue(type, out var configWrap)) {
             string name = type.FullName;
-            if (name == null || !namePosMaps.TryGetValue(name, out var pos)) {
+            if (name == null || !configBuffers.TryGetValue(name, out var buffer)) {
                 Log.Warning($"[Config Manager:GetConfigs] not exist config for {name}");
                 return null;
             }
             
-            buffer.Position = pos;
             configWrap = PoolManager.Instance.GetClass<ConfigWrap>(type, buffer);
             configWraps.Add(type, configWrap);
         }
@@ -112,8 +108,7 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         coroutineContent = null;
 #endif
         PoolManager.Instance.ReleaseAllClass<ConfigWrap>();
-        buffer = null;
-        namePosMaps.Clear();
+        configBuffers.Clear();
         configWraps.Clear();
     }
 
@@ -141,6 +136,8 @@ public sealed class ConfigManager : Manager<ConfigManager> {
         }
 
         protected override void OnUnspawn() {
+            buffer.Position = 0;
+            
             type = null;
             buffer = null;
             idPosMaps.Clear();
