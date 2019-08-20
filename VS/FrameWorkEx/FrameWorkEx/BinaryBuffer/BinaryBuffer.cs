@@ -253,6 +253,10 @@ public class BinaryBuffer {
         return Position < count;
     }
 
+    public void Clear() {
+        Array.Clear(buffer, 0, count);
+    }
+
     private void CheckRange(int size) {
         if (buffer.Length - Position >= size)
             return;

@@ -13,7 +13,7 @@ public class Program {
         int len = message.Serialize(out var bytes);
 
         NetMessage message2 = NetMessage.Deserialize(bytes, len);
-        Console.WriteLine(message.DString());
+        Console.WriteLine(message2.DString());
 
         NetType va = new NetArray(1, 3f, "abc");
     }

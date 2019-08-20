@@ -66,11 +66,11 @@ public class NetMessage {
 
     public string DString() {
         System.Text.StringBuilder builder = new System.Text.StringBuilder();
-        builder.Append("{cmd : " + cmd + ", state : " + state + ", msg : {");
+        builder.Append("{cmd: '" + cmd + "', state: " + state + ", msg: {");
         
         
         foreach (var value in netValues) {
-            builder.Append(value.Key + " : " + value.Value.DString() + ", ");
+            builder.Append(value.Key + ": " + value.Value.DString() + ", ");
         }
 
         if (builder[builder.Length - 2] == ',') {
