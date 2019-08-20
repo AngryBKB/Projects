@@ -13,6 +13,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private SceneManager sceneManager;
     private TimerManager timerManager;
     private FileManager fileManager;
+    private Server server;
 
     private Coroutine coroutine;
     
@@ -75,6 +76,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         uiManager = UIManager.Instance;
         audioManager = AudioManager.Instance;
         sceneManager = SceneManager.Instance;
+        server = Server.Instance;
 
         poolManager.Init();
         fileManager.Init();
@@ -86,9 +88,12 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         audioManager.Init();
         uiManager.Init();
         sceneManager.Init();
+        server.Init();
         
         sceneManager.LoadScene(new TestScene());
         coroutine = StartCoroutine(OnUpdate());
+
+        server.Connect("127.0.0.1", 2345);
     }
 
     private IEnumerator OnUpdate() {
