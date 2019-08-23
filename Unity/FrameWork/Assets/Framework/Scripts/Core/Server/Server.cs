@@ -7,6 +7,10 @@ public class Server : Singleton<Server> {
     private EndPoint remoteEP;
     private byte[] buffer;
 
+    private Server() {
+        
+    }
+
     public void Init() {
         socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
     }

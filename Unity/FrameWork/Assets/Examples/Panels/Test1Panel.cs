@@ -27,6 +27,8 @@ public class Test1Panel : Panel {
                 Log.Debug("load done");
             });
         });
+        
+        SDKManager.Instance.SendUnityMessage(SDKType.Test, "message from unity!!!!!!!!!!!!!!!!", str => Log.Error(str));
     }
     
     private int i;

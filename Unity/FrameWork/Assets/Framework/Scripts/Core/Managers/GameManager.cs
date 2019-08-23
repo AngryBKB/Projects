@@ -13,6 +13,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private SceneManager sceneManager;
     private TimerManager timerManager;
     private FileManager fileManager;
+    private SDKManager sdkManager;
     private Server server;
 
     private Coroutine coroutine;
@@ -66,6 +67,10 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     }
 
     private void InitManagers() {
+        GameObject go = new GameObject("SDKManager");
+        go.AddComponent<SDKManager>();
+        DontDestroyOnLoad(go);
+        
         poolManager = PoolManager.Instance;
         fileManager = FileManager.Instance;
         timerManager = TimerManager.Instance;
@@ -76,12 +81,14 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         uiManager = UIManager.Instance;
         audioManager = AudioManager.Instance;
         sceneManager = SceneManager.Instance;
+        sdkManager = SDKManager.Instance;
         server = Server.Instance;
-
+        
         poolManager.Init();
+        eventManager.Init();
+        sdkManager.Init();
         fileManager.Init();
         timerManager.Init();
-        eventManager.Init();
         resourcesManager.Init();
         configManager.Init();
         languageManager.Init();
@@ -93,7 +100,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         sceneManager.LoadScene(new TestScene());
         coroutine = StartCoroutine(OnUpdate());
 
-        server.Connect("127.0.0.1", 2345);
+        //server.Connect("127.0.0.1", 2345);
     }
 
     private IEnumerator OnUpdate() {
@@ -139,6 +146,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         resourcesManager.Dispose();
         timerManager.Dispose();
         fileManager.Dispose();
+        sdkManager.Dispose();
         poolManager.Dispose();
     }
 
