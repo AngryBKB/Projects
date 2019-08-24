@@ -32,7 +32,7 @@ public class SDKManager : MonoSingleton<SDKManager> {
 
     public void ReceiveASMessage(string message) {
         try {
-            JsonData jsonData = new JsonData(message);
+            JsonData jsonData = JsonMapper.ToObject(message);
             SDKType type = (SDKType) int.Parse(jsonData["type"].ToString());
             if (sdkEvents.TryGetValue(type, out var events)) {
                 string msg = (string)jsonData["msg"];

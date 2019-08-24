@@ -1,7 +1,6 @@
 package com.yanggang.asframework;
 
 import android.os.Bundle;
-
 import com.unity3d.player.UnityPlayer;
 import com.unity3d.player.UnityPlayerActivity;
 

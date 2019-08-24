@@ -58,6 +58,7 @@ public class BuildEditor {
         if (DoBuildAssetBundle(target, assetBundleTargetPath)) {
             CopyAssetBundle(assetBundleTargetPath, PathHelper.Editor_AssetBundlePath, target);
             ComputeAssetBundleMD5File(PathHelper.Editor_AssetBundlePath);
+            UpdateAppVersion(GameManager.Instance.version);
             Log.Debug("Build AssetBundle Success!");
         }
         
@@ -189,7 +190,7 @@ public class BuildEditor {
 
     [MenuItem("Tools/Assets/Up Load Assets")]
     private static void UploadAssetBundle() {
-        UpdateAppVersion();
+        UpdateAppVersion(++GameManager.Instance.version);
         IOHelper.DeleteDirectory(PathHelper.Editor_AppConfigServerPath, true);
         IOHelper.CopyDirectory(PathHelper.Editor_AppConfigPath, PathHelper.Editor_AppConfigServerPath);
         
@@ -199,8 +200,8 @@ public class BuildEditor {
         Log.Debug("Upload AssetBundle Success!");
     }
 
-    private static void UpdateAppVersion() {
-        string versionData = "Version:" + ++GameManager.Instance.version;
+    private static void UpdateAppVersion(int version) {
+        string versionData = "Version:" + version;
         File.WriteAllText(PathHelper.Editor_AppVersionFilePath, versionData);
     }
 

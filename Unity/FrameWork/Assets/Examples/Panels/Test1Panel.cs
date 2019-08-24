@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using LitJson;
+using UnityEngine;
 
 public class Test1Panel : Panel {
     private XText content;
@@ -27,8 +28,10 @@ public class Test1Panel : Panel {
                 Log.Debug("load done");
             });
         });
-        
+
+#if !UNITY_EDITOR && UNITY_ANDROID
         SDKManager.Instance.SendUnityMessage(SDKType.Test, "message from unity!!!!!!!!!!!!!!!!", str => Log.Error(str));
+#endif
     }
     
     private int i;
