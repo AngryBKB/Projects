@@ -50,7 +50,7 @@ public class MessageHelper {
     }
 
     private void DispatchMessage(SDKType type, String msg){
-        switch (type){
+        switch (type) {
             case Test:
                 Test(msg);
                 break;

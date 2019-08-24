@@ -15,7 +15,7 @@ public class MainActivity extends UnityPlayerActivity {
         MessageHelper.getInstance().ReceiveUnityMessage(msg);
     }
 
-    public void SendASMessage(String msg){
+    public void SendASMessage(String msg) {
         UnityPlayer.UnitySendMessage("SDKManager", "ReceiveASMessage", msg);
     }
 }
