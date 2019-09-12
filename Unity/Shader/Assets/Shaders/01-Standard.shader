@@ -50,7 +50,7 @@
             {
                 v2f o;
                 o.vertex = UnityObjectToClipPos(v.vertex);
-                o.pos = mul(unity_ObjectToWorld, v.vertex);
+                o.pos = mul(unity_ObjectToWorld, v.vertex).xyz;
                 o.normal = UnityObjectToWorldNormal(v.normal);
                 o.tangent = UnityObjectToWorldDir(v.tangent.xyz);
                 o.bitangent = cross(o.normal, o.tangent) * v.tangent.w;
