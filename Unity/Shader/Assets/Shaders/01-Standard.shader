@@ -1,4 +1,4 @@
-﻿Shader "Custom/02-Bumped Diffuse"
+﻿Shader "Custom/01-Standard"
 {
     Properties
     {
