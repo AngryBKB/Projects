@@ -76,7 +76,7 @@ public class UIManager : Manager<UIManager> {
 		var loadInfo = waitingLoadPanel.Dequeue();
 		if (panelDatas.TryGetValue(loadInfo.type, out var panelData)) {
 			GetPrefab(panelData.config, prefab => {
-				IPanel panel = InstantiatePanel(prefab, panelParents[panelData.config.Parent], loadInfo.args);
+				IPanel panel = InstantiatePanel((GameObject) prefab, panelParents[panelData.config.Parent], loadInfo.args);
 				panel.Show();
 				types.Add(loadInfo.type);
 				panelData.panel = panel;
@@ -182,7 +182,7 @@ public class UIManager : Manager<UIManager> {
 		return types.Contains(type.ToString());
 	}
 
-	private static void GetPrefab(PanelConfig config, Callback<GameObject> onGetedPrefab) {
+	private static void GetPrefab(PanelConfig config, Callback<Object> onGetedPrefab) {
 		if (config.Cache) {
 			GameObject prefab = PoolManager.Instance.GetFromCache<GameObject>(config.Path);
 			if (prefab != null) {
@@ -191,12 +191,12 @@ public class UIManager : Manager<UIManager> {
 			else {
 				ResourcesManager.LoadAssetAsync<GameObject>(config.Path, obj => {
 					PoolManager.Instance.CacheToPool(config.Path, obj);
-					onGetedPrefab((GameObject) obj);
+					onGetedPrefab(obj);
 				});
 			}
 		}
 		else {
-			ResourcesManager.LoadAssetAsync<GameObject>(config.Path, obj => onGetedPrefab((GameObject) obj));
+			ResourcesManager.LoadAssetAsync<GameObject>(config.Path, onGetedPrefab);
 		}
 	}
 
