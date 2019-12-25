@@ -224,7 +224,7 @@ public class Launcher : MonoBehaviour {
         
         localVersionData = File.ReadAllText(PathHelper.AppVersionPath);
         
-        SetProgress(1);
+        //SetProgress(1);
         onDownloadVersionEnd();
     }
 
@@ -250,8 +250,8 @@ public class Launcher : MonoBehaviour {
     }
 
     private IEnumerator DownloadMD5File(Callback onDownloadMD5FileEnd) {
-        descTxt.text = "下载资源";
-        SetProgress(0);
+        //descTxt.text = "下载资源";
+        //SetProgress(0);
         
         var webRequest = UnityWebRequest.Get(PathHelper.AssetBundleMD5FileServerPath);
         var operation = webRequest.SendWebRequest();
