@@ -148,6 +148,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                 Log.Warning($"the asset for {path} is loading, but the type not match with the new type, please make sure the new type correct with before!");
                 onLoaded(null);
             }
+            
             return;
         }
 

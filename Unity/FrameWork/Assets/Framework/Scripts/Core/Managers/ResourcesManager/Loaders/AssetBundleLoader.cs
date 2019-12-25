@@ -121,16 +121,19 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     private void OnAssetBundleLoaded(string assetBundleName, AssetBundle assetBundle) {
-        if (loadingAssetBundles.TryGetValue(assetBundleName, out var createRequestInfo) && createRequestInfo.count != 0) {
-            if (assetBundle != null) {
-                var assetBundleInfo =  PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, assetBundle);
-                assetBundleInfo.Retain(createRequestInfo.count);
-                loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
+        if (loadingAssetBundles.TryGetValue(assetBundleName, out var createRequestInfo)) {
+            if (createRequestInfo.count != 0) {
+                if (assetBundle != null) {
+                    var assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, assetBundle);
+                    assetBundleInfo.Retain(createRequestInfo.count);
+                    loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
+                }
+                else {
+                    Log.Error(
+                        $"[AssetBundle Loader:OnAssetBundleLoaded] load Asset Bundle failed! asset bundle name: {assetBundleName}");
+                }
             }
-            else {
-                Log.Error($"[AssetBundle Loader:OnAssetBundleLoaded] load Asset Bundle failed! asset bundle name: {assetBundleName}");
-            }
-        
+
             loadingAssetBundles.Remove(assetBundleName);
             PoolManager.Instance.ReleaseClass(createRequestInfo);
         }
