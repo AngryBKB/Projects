@@ -80,8 +80,8 @@ public sealed class ConfigManager : Manager<ConfigManager> {
     public T[] GetConfigs<T>() where T : Config {
         Type type = typeof(T);
         if (!configWraps.TryGetValue(type, out var configWrap)) {
-            string name = type.FullName;
-            if (name == null || !configBuffers.TryGetValue(name, out var buffer)) {
+            string name = type.Name;
+            if (!configBuffers.TryGetValue(name, out var buffer)) {
                 Log.Warning($"[Config Manager:GetConfigs] not exist config for {name}");
                 return null;
             }

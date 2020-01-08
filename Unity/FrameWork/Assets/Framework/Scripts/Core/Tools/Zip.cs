@@ -21,6 +21,7 @@ public class Zip {
         foreach (var inputPath in inputPaths) {
             DoCompressFile(inputPath, inputPath, zipArchive, level);
         }
+        
         zipArchive.Dispose();
     }
 
@@ -28,42 +29,33 @@ public class Zip {
         zipArchive.CreateEntryFromFile(file, entryName, level);
     }
 
-    public static void CompressDirectory(string inputPath, string outputPath, CompressionLevel level = CompressionLevel.Optimal, string pattern = @"[\s\S]*") {
-        CompressDirectories(new[] {inputPath}, outputPath, level, pattern);
-    }
-
-    public static void CompressDirectories(IEnumerable<string> inputPaths, string outputPath, CompressionLevel level = CompressionLevel.Optimal, string pattern = @"[\s\S]*") {
+    // public static void CompressDirectory(string inputPath, string outputPath, CompressionLevel level = CompressionLevel.Optimal, string pattern = @"[\s\S]*") {
+    //     CompressDirectories(new[] {inputPath}, outputPath, level, pattern);
+    // }
+    
+    public static void CompressDirectories(IEnumerable<string> inputPaths, string outputPath, CompressionLevel level = CompressionLevel.Optimal) {
         IOHelper.MakeSureParentDirectory(outputPath);
         var zipArchive = ZipFile.Open(outputPath, ZipArchiveMode.Create);
-        Regex regex = new Regex(pattern);
         foreach (var inputPath in inputPaths) {
-            DoCompressDirectory(inputPath, inputPath.Substring(0, inputPath.LastIndexOf('/') + 1), zipArchive, level, regex);
+            DoCompressDirectory(inputPath, inputPath.Substring(0, inputPath.LastIndexOf('/') + 1), zipArchive, level);
         }
         
         zipArchive.Dispose();
     }
 
-    private static void DoCompressDirectory(string inputPath, string basePath, ZipArchive zipArchive, CompressionLevel level, Regex regex) {
-        if (!regex.IsMatch(inputPath)) {
-            return;
-        }
-
+    private static void DoCompressDirectory(string inputPath, string basePath, ZipArchive zipArchive, CompressionLevel level) {
         string[] files = Directory.GetFileSystemEntries(inputPath);
         if (files.Length == 0) {
             string path = inputPath.Replace(basePath, "") + "\\";
-            zipArchive.CreateEntry(path, CompressionLevel.Optimal);
+            zipArchive.CreateEntry(path, level);
         }
         else {
             foreach (var file in files) {
-                if (!regex.IsMatch(file)) {
-                    continue;
-                }
-                
                 if (File.Exists(file)) {
                     DoCompressFile(file, file.Replace(basePath, ""), zipArchive, level);
                 }
                 else {
-                    DoCompressDirectory(file, basePath, zipArchive, level, regex);
+                    DoCompressDirectory(file, basePath, zipArchive, level);
                 }
             }
         }

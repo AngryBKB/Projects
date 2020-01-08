@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using UnityEngine;
 
@@ -13,13 +12,12 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private SceneManager sceneManager;
     private TimerManager timerManager;
     private FileManager fileManager;
-    private SDKManager sdkManager;
-    private Server server;
+    //private SDKManager sdkManager;
+    //private Server server;
 
     private Coroutine coroutine;
     
 #if UNITY_EDITOR
-    public int version;
     public bool useAssetBundle;
     public bool decompressAssetBundle;
     public bool checkHotUpdate;
@@ -35,19 +33,6 @@ public sealed class GameManager : MonoSingleton<GameManager> {
             PlayerPrefs.Save();
         }
 
-//        GameObject temp = GameObject.Find("UI Root");
-//        var uiRoot = Instantiate(temp).transform;
-//        temp.SetActive(false);
-//        uiRoot.name = temp.name;
-//        
-//        Transform canvasT = uiRoot.Find("Canvas").GetComponent<Canvas>().transform;
-//        for (int i = 0; i < canvasT.childCount; i++) {
-//            Transform child = canvasT.GetChild(i);
-//            for (int j = 0; j < child.childCount; j++) {
-//                DestroyImmediate(child.GetChild(j).gameObject);
-//            }
-//        }
-
         GameObject.Find("UI Root").SetActive(false);
         UIRootCreator.CreateUIRoot();
 #endif
@@ -58,7 +43,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
 
     private static void InitLauncher() {
         GameObject prefab = Resources.Load<GameObject>("Launcher/Launcher");
-        GameObject parent = GameObject.Find("UIRoot/Canvas");
+        GameObject parent = GameObject.Find("UI Root/Canvas");
         Instantiate(prefab, parent.transform, false);
     }
 
@@ -66,13 +51,13 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         Log.Debug("Start Game!");
         
         InitManagers();
-        Destroy(GameObject.Find("UIRoot/Canvas/Launcher(Clone)"));
+        Destroy(GameObject.Find("UI Root/Canvas/Launcher(Clone)"));
     }
 
     private void InitManagers() {
-        GameObject go = new GameObject("SDKManager");
-        go.AddComponent<SDKManager>();
-        DontDestroyOnLoad(go);
+        // GameObject go = new GameObject("SDKManager");
+        // go.AddComponent<SDKManager>();
+        // DontDestroyOnLoad(go);
         
         poolManager = PoolManager.Instance;
         fileManager = FileManager.Instance;
@@ -84,12 +69,12 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         uiManager = UIManager.Instance;
         audioManager = AudioManager.Instance;
         sceneManager = SceneManager.Instance;
-        sdkManager = SDKManager.Instance;
-        server = Server.Instance;
+        //sdkManager = SDKManager.Instance;
+        //server = Server.Instance;
         
         poolManager.Init();
         eventManager.Init();
-        sdkManager.Init();
+        //sdkManager.Init();
         fileManager.Init();
         timerManager.Init();
         resourcesManager.Init();
@@ -98,7 +83,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         audioManager.Init();
         uiManager.Init();
         sceneManager.Init();
-        server.Init();
+        //server.Init();
         
         sceneManager.LoadScene(new TestScene());
         coroutine = StartCoroutine(OnUpdate());
@@ -149,17 +134,12 @@ public sealed class GameManager : MonoSingleton<GameManager> {
         resourcesManager.Dispose();
         timerManager.Dispose();
         fileManager.Dispose();
-        sdkManager.Dispose();
+        //sdkManager.Dispose();
         poolManager.Dispose();
     }
 
     public Coroutine AddCoroutine(IEnumerator routine) {
         return StartCoroutine(routine);
-    }
-
-    [Obsolete("Use RemoveCoroutine(Coroutine)", true)]
-    public void RemoveCoroutine(IEnumerator routine) {
-        StopCoroutine(routine);
     }
 
     public void RemoveCoroutine(Coroutine routine) {

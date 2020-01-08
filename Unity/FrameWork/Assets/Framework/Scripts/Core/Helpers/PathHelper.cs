@@ -21,6 +21,7 @@ public class PathHelper {
 
 #if UNITY_EDITOR
     public static readonly string Editor_ProjectPath = System.Environment.CurrentDirectory;
+    public static string Editor_ResourcePath => "Assets/Resources";
     public static string Editor_AssetBundleRootPath => Editor_ProjectPath + "/AssetBundles";
     public static string Editor_AssetBundlePath => Editor_ProjectPath + "/AssetBundles/AssetBundle";
     public static string Editor_AssetBundleManifestPath => Editor_AssetBundlePath + "/assetbundle";

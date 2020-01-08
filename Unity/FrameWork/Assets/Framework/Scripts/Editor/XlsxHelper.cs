@@ -7,30 +7,23 @@ using UnityEditor;
 using UnityEngine;
 
 public class XlsxHelper {
-	[MenuItem("Tools/Xlsx/Parse Xlsx")]
-	private static void ParseXlsx() {
-		FileInfo[] fileInfos = new DirectoryInfo(PathHelper.Editor_ConfigExcelsPath).GetFiles("*.xlsx", SearchOption.AllDirectories);
-
-		//HashSet<string> recorder = new HashSet<string>();
+	public static void ParseXlsx() {
+		string[] fileInfos = Directory.GetFiles(PathHelper.Editor_ConfigExcelsPath, "*.xlsx", SearchOption.AllDirectories);
+		
 		Dictionary<string, BinaryBuffer> recorder = new Dictionary<string, BinaryBuffer>();
 		foreach (var fileInfo in fileInfos) {
 			DoParseXlsx(fileInfo, recorder);
 		}
 
 		foreach (var record in recorder) {
-			IOHelper.WriteAllBytes(Path.Combine(PathHelper.Editor_ConfigBytesPath, record.Key + ".bytes"), record.Value.buffer, record.Value.count);
+			IOHelper.WriteAllBytes($"{PathHelper.Editor_ConfigBytesPath}/{record.Key}.bytes", record.Value.buffer, record.Value.count);
 		}
 
-		//RemoveUnusedConfigBytes("Assets/Resources/ConfigBytes", "Assets/Resources/ConfigBytes", recorder);
-		
 		WriteConfigRecorder(recorder.Keys.ToArray());
-		
-		Log.Debug("Parse Xlsx Success!");
-		AssetDatabase.Refresh();
 	}
 
-	private static void DoParseXlsx(FileInfo fileInfo, Dictionary<string, BinaryBuffer> recorder) {
-		ExcelPackage excelPackage = new ExcelPackage(fileInfo);
+	private static void DoParseXlsx(string file, Dictionary<string, BinaryBuffer> recorder) {
+		ExcelPackage excelPackage = new ExcelPackage(new FileInfo(file));
 		var worksheets = excelPackage.Workbook.Worksheets;
 		foreach (var worksheet in worksheets) {
 			if (worksheet.Dimension == null) {
@@ -46,12 +39,7 @@ public class XlsxHelper {
 				Log.Warning($"[XlsxHelper:DoParseXlsx] already exist same sheet({worksheetname}) in excels");
 				continue;
 			}
-			
-//			if (!recorder.Add(worksheetname)) {
-//				Log.Warning($"[XlsxHelper:DoParseXlsx] already exist same sheet({worksheetname}) in excels");
-//				continue;
-//			}
-			
+
 			var rows = worksheet.Dimension.End.Row;
 			var cols = worksheet.Dimension.End.Column;
 
