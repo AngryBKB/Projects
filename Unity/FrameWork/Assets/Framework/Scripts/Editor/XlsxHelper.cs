@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using OfficeOpenXml;
 using UnityEditor;
 using UnityEngine;
@@ -10,18 +11,25 @@ public class XlsxHelper {
 	private static void ParseXlsx() {
 		FileInfo[] fileInfos = new DirectoryInfo(PathHelper.Editor_ConfigExcelsPath).GetFiles("*.xlsx", SearchOption.AllDirectories);
 
-		HashSet<string> recorder = new HashSet<string>();
+		//HashSet<string> recorder = new HashSet<string>();
+		Dictionary<string, BinaryBuffer> recorder = new Dictionary<string, BinaryBuffer>();
 		foreach (var fileInfo in fileInfos) {
 			DoParseXlsx(fileInfo, recorder);
 		}
 
+		foreach (var record in recorder) {
+			IOHelper.WriteAllBytes(Path.Combine(PathHelper.Editor_ConfigBytesPath, record.Key + ".bytes"), record.Value.buffer, record.Value.count);
+		}
+
 		RemoveUnusedConfigBytes("Assets/Resources/ConfigBytes", "Assets/Resources/ConfigBytes", recorder);
-		WriteConfigRecorder(recorder);
-		AssetDatabase.Refresh();
+		
+		WriteConfigRecorder(recorder.Keys.ToArray());
+		
 		Log.Debug("Parse Xlsx Success!");
+		AssetDatabase.Refresh();
 	}
 
-	private static void DoParseXlsx(FileInfo fileInfo, HashSet<string> recorder) {
+	private static void DoParseXlsx(FileInfo fileInfo, Dictionary<string, BinaryBuffer> recorder) {
 		ExcelPackage excelPackage = new ExcelPackage(fileInfo);
 		var worksheets = excelPackage.Workbook.Worksheets;
 		foreach (var worksheet in worksheets) {
@@ -33,18 +41,23 @@ public class XlsxHelper {
 			if (worksheetname.StartsWith("--") || worksheetname.StartsWith("//")) {
 				continue;
 			}
-			
-			if (!recorder.Add(worksheetname)) {
+
+			if (recorder.ContainsKey(worksheetname)) {
 				Log.Warning($"[XlsxHelper:DoParseXlsx] already exist same sheet({worksheetname}) in excels");
 				continue;
 			}
+			
+//			if (!recorder.Add(worksheetname)) {
+//				Log.Warning($"[XlsxHelper:DoParseXlsx] already exist same sheet({worksheetname}) in excels");
+//				continue;
+//			}
 			
 			var rows = worksheet.Dimension.End.Row;
 			var cols = worksheet.Dimension.End.Column;
 
 			string[] types = new string[cols - 1];
 			for (int j = 2; j <= cols; j++) {
-				types[j - 2] = worksheet.Cells[1, j].Value.ToString();
+				types[j - 2] = worksheet.Cells[1, j].Value.ToString().ToLower();
 			}
 
 			BinaryBuffer buffer = new BinaryBuffer();
@@ -64,146 +77,153 @@ public class XlsxHelper {
 				for (int j = 2; j <= cols; j++) {
 					string value = worksheet.Cells[i, j].Value.ToString();
 					if (!WriteData(buffer, types[j - 2], value)) {
-						Console.WriteLine("[XlsxHelper:DoParseXlsx] " + worksheetname + "-" + j + "-" + types[j - 2]);
+						excelPackage.Dispose();
+						throw new Exception("[XlsxHelper:DoParseXlsx] parse excel failed: " + worksheetname + "-" + j + "-" + types[j - 2]);
 					}
 				}
 			}
 			
-			IOHelper.WriteAllBytes(Path.Combine(PathHelper.Editor_ConfigBytesPath, worksheetname + ".bytes"), buffer.buffer, buffer.count);
+			//IOHelper.WriteAllBytes(Path.Combine(PathHelper.Editor_ConfigBytesPath, worksheetname + ".bytes"), buffer.buffer, buffer.count);
+			recorder.Add(worksheetname, buffer);
 		}
 		
 		excelPackage.Dispose();
 	}
 
 	private static bool WriteData(BinaryBuffer buffer, string type, string value) {
-		bool isValid = !string.IsNullOrEmpty(value);
-		switch (type) {
-			case "byte":
-				buffer.Write(isValid ? byte.Parse(value) : default);
-				break;
-			case "sbyte":
-				buffer.Write(isValid ? sbyte.Parse(value) : default);
-				break;
-			case "bool":
-				if (isValid) {
-					if (bool.TryParse(value, out var res)) {
+		try {
+			bool isValid = !string.IsNullOrEmpty(value);
+			switch (type) {
+				case "byte":
+					buffer.Write(isValid ? byte.Parse(value) : default);
+					break;
+				case "sbyte":
+					buffer.Write(isValid ? sbyte.Parse(value) : default);
+					break;
+				case "bool":
+					if (isValid) {
+						if (bool.TryParse(value, out var res)) {
+							buffer.Write(res);
+						}
+						else if (int.TryParse(value, out var num)) {
+							buffer.Write(num != 0);
+						}
+					}
+					else {
+						buffer.Write(false);
+					}
+					break;
+				case "char":
+					buffer.Write(isValid ? char.Parse(value) : default);
+					break;
+				case "short":
+					buffer.Write(isValid ? short.Parse(value) : default);
+					break;
+				case "ushort":
+					buffer.Write(isValid ? ushort.Parse(value) : default);
+					break;
+				case "int":
+					buffer.Write(isValid ? int.Parse(value) : default);
+					break;
+				case "int[]":
+					if (isValid) {
+						int[] res = Array.ConvertAll(value.Split('+'), int.Parse);
 						buffer.Write(res);
 					}
-					else if (int.TryParse(value, out var num)) {
-						buffer.Write(num != 0);
+					else {
+						buffer.Write((int[])null);
 					}
-				}
-				else {
-					buffer.Write(false);
-				}
-				break;
-			case "char":
-				buffer.Write(isValid ? char.Parse(value) : default);
-				break;
-			case "short":
-				buffer.Write(isValid ? short.Parse(value) : default);
-				break;
-			case "ushort":
-				buffer.Write(isValid ? ushort.Parse(value) : default);
-				break;
-			case "int":
-				buffer.Write(isValid ? int.Parse(value) : default);
-				break;
-			case "int[]":
-				if (isValid) {
-					int[] res = Array.ConvertAll(value.Split('+'), int.Parse);
-					buffer.Write(res);
-				}
-				else {
-					buffer.Write((int[])null);
-				}
-				break;
-			case "uint":
-				buffer.Write(isValid ? uint.Parse(value) : default);
-				break;
-			case "long":
-				buffer.Write(isValid ? long.Parse(value) : default);
-				break;
-			case "ulong":
-				buffer.Write(isValid ? ulong.Parse(value) : default);
-				break;
-			case "float":
-				buffer.Write(isValid ? float.Parse(value) : default);
-				break;
-			case "float[]": 
-				if (isValid) {
-					float[] res = Array.ConvertAll(value.Split('+'), float.Parse);
-					buffer.Write(res);
-				}
-				else {
-					buffer.Write((float[])null);
-				}
-				break;
-			case "double":
-				buffer.Write(isValid ? double.Parse(value) : default);
-				break;
-			case "string":
-			case "enum":
-				buffer.Write(isValid ? value : default);
-				break;
-			case "string[]": 
-				if (isValid) {
-					string[] res = value.Split('+');
-					buffer.Write(res);
-				}
-				else {
-					buffer.Write((string[])null);	
-				}
-				break;
-			case "vector2":
-				if (isValid) {
-					Vector2 vec2 = Vector2.zero;
-					float[] floats = Array.ConvertAll(value.Split('+'), float.Parse);
-					if (floats.Length == 1) {
-						vec2.x = floats[0];
+					break;
+				case "uint":
+					buffer.Write(isValid ? uint.Parse(value) : default);
+					break;
+				case "long":
+					buffer.Write(isValid ? long.Parse(value) : default);
+					break;
+				case "ulong":
+					buffer.Write(isValid ? ulong.Parse(value) : default);
+					break;
+				case "float":
+					buffer.Write(isValid ? float.Parse(value) : default);
+					break;
+				case "float[]": 
+					if (isValid) {
+						float[] res = Array.ConvertAll(value.Split('+'), float.Parse);
+						buffer.Write(res);
 					}
-					else if (floats.Length >= 2) {
-						vec2.x = floats[0];
-						vec2.y = floats[1];
+					else {
+						buffer.Write((float[])null);
 					}
+					break;
+				case "double":
+					buffer.Write(isValid ? double.Parse(value) : default);
+					break;
+				case "string":
+				case "enum":
+					buffer.Write(isValid ? value : default);
+					break;
+				case "string[]": 
+					if (isValid) {
+						string[] res = value.Split('+');
+						buffer.Write(res);
+					}
+					else {
+						buffer.Write((string[])null);	
+					}
+					break;
+				case "vector2":
+					if (isValid) {
+						Vector2 vec2 = Vector2.zero;
+						float[] floats = Array.ConvertAll(value.Split('+'), float.Parse);
+						if (floats.Length == 1) {
+							vec2.x = floats[0];
+						}
+						else if (floats.Length >= 2) {
+							vec2.x = floats[0];
+							vec2.y = floats[1];
+						}
 
-					buffer.Write(vec2);
-				}
-				else {
-					buffer.Write(Vector2.zero);
-				}
-				break;
-			case "vector3":
-				if (isValid) {
-					Vector3 vec3 = Vector3.zero;
-					float[] floats = Array.ConvertAll(value.Split('+'), float.Parse);
-					if (floats.Length == 1) {
-						vec3.x = floats[0];
+						buffer.Write(vec2);
 					}
-					else if (floats.Length == 2) {
-						vec3.x = floats[0];
-						vec3.y = floats[1];
+					else {
+						buffer.Write(Vector2.zero);
 					}
-					else if (floats.Length >= 3) {
-						vec3.x = floats[0];
-						vec3.y = floats[1];
-						vec3.z = floats[2];
-					}
+					break;
+				case "vector3":
+					if (isValid) {
+						Vector3 vec3 = Vector3.zero;
+						float[] floats = Array.ConvertAll(value.Split('+'), float.Parse);
+						if (floats.Length == 1) {
+							vec3.x = floats[0];
+						}
+						else if (floats.Length == 2) {
+							vec3.x = floats[0];
+							vec3.y = floats[1];
+						}
+						else if (floats.Length >= 3) {
+							vec3.x = floats[0];
+							vec3.y = floats[1];
+							vec3.z = floats[2];
+						}
 
-					buffer.Write(vec3);
-				}
-				else {
-					buffer.Write(Vector3.zero);
-				}
-				break;
-			default:
-				return false;
+						buffer.Write(vec3);
+					}
+					else {
+						buffer.Write(Vector3.zero);
+					}
+					break;
+				default:
+					return false;
+			}
+
+			return true;
 		}
-
-		return true;
+		catch {
+			return false;
+		}
 	}
 
-	private static void RemoveUnusedConfigBytes(string currentPath, string basePath, HashSet<string> recorder) {
+	private static void RemoveUnusedConfigBytes(string currentPath, string basePath, Dictionary<string, BinaryBuffer> recorder) {
 		string[] directories = Directory.GetDirectories(currentPath, "*", SearchOption.TopDirectoryOnly);
 		foreach (var directory in directories) {
 			RemoveUnusedConfigBytes(directory, basePath, recorder);
@@ -213,7 +233,7 @@ public class XlsxHelper {
 		foreach (var file in files) {
 			string configname = file.Replace('\\', '/').Substring(basePath.Length + 1)
 				.Replace(".bytes", "");
-			if (!recorder.Contains(configname)) {
+			if (!recorder.ContainsKey(configname)) {
 				File.Delete(file);
 			}
 		}
@@ -221,7 +241,7 @@ public class XlsxHelper {
 		IOHelper.DeleteDirectoryIfEmpty(currentPath);
 	}
 
-	private static void WriteConfigRecorder(HashSet<string> recorder) {
+	private static void WriteConfigRecorder(string[] recorder) {
 		BinaryBuffer buffer = new BinaryBuffer();
 		foreach (var config in recorder) {
 			buffer.Write(config);
