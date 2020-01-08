@@ -32,7 +32,7 @@ public class UIManager : Manager<UIManager> {
 		
 		ConfigManager.Instance.UnloadConfig<PanelConfig>();
 		
-		uiRoot = GameObject.Find("UIRoot").transform;
+		uiRoot = GameObject.Find("UI Root").transform;
 		canvas = uiRoot.Find("Canvas").GetComponent<Canvas>();
 		uiCamera = uiRoot.Find("UI Camera").GetComponent<Camera>();
 
@@ -75,7 +75,7 @@ public class UIManager : Manager<UIManager> {
 		isLoadingPanel = true;
 		var loadInfo = waitingLoadPanel.Dequeue();
 		if (panelDatas.TryGetValue(loadInfo.type, out var panelData)) {
-			GetPrefab(panelData.config, prefab => {
+			LoadPrefab(panelData.config, prefab => {
 				IPanel panel = InstantiatePanel((GameObject) prefab, panelParents[panelData.config.Parent], loadInfo.args);
 				panel.Show();
 				types.Add(loadInfo.type);
@@ -182,21 +182,21 @@ public class UIManager : Manager<UIManager> {
 		return types.Contains(type.ToString());
 	}
 
-	private static void GetPrefab(PanelConfig config, Callback<Object> onGetedPrefab) {
+	private static void LoadPrefab(PanelConfig config, Callback<Object> onLoadedPrefab) {
 		if (config.Cache) {
 			GameObject prefab = PoolManager.Instance.GetFromCache<GameObject>(config.Path);
 			if (prefab != null) {
-				onGetedPrefab(prefab);
+				onLoadedPrefab(prefab);
 			}
 			else {
 				ResourcesManager.LoadAssetAsync<GameObject>(config.Path, obj => {
 					PoolManager.Instance.CacheToPool(config.Path, obj);
-					onGetedPrefab(obj);
+					onLoadedPrefab(obj);
 				});
 			}
 		}
 		else {
-			ResourcesManager.LoadAssetAsync<GameObject>(config.Path, onGetedPrefab);
+			ResourcesManager.LoadAssetAsync<GameObject>(config.Path, onLoadedPrefab);
 		}
 	}
 

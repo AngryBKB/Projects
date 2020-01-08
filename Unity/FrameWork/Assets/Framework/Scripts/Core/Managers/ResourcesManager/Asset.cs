@@ -2,7 +2,9 @@ using UnityEngine;
 
 public class Asset : RefCounter {
     public int id {
-        get { return asset == null ? 0 : asset.GetInstanceID(); }
+        //get { return asset == null ? 0 : asset.GetInstanceID(); }
+        get;
+        private set;
     }
 
     public string path { get; private set; }
@@ -12,12 +14,15 @@ public class Asset : RefCounter {
     protected override void OnSpawn(params object[] args) {
         path = args[0] as string;
         asset = args[1] as Object;
+
+        id = asset != null ? asset.GetHashCode() : -1;
     }
 
     protected override void OnUnspawn() {
+        id = -1;
         path = "";
         asset = null;
-        
+
         base.OnUnspawn();
     }
 

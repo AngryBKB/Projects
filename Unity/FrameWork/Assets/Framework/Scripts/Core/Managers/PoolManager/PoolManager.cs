@@ -212,7 +212,7 @@ public sealed class PoolManager : Manager<PoolManager> {
         }
         
         if (!classPools.ContainsKey(name)) {
-           Log.Warning($"[Pool Manager:ClearClassPool] not exist class pool for {name}");
+            Log.Warning($"[Pool Manager:ClearClassPool] not exist class pool for {name}");
             return;
         }
         

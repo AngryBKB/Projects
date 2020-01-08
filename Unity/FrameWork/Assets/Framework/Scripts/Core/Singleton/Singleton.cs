@@ -8,7 +8,13 @@ public abstract class Singleton<T> : ISingleton where T : Singleton<T> {
     private static T instance;
 
     public static T Instance {
-        get { return instance ?? (instance = SingletonCreator.CreateInstance<T>()); }
+        get {
+            if (instance == null) {
+                instance = SingletonCreator.CreateInstance<T>();
+            }
+
+            return instance;
+        }
     }
 
     public virtual void OnSingletonInit() {

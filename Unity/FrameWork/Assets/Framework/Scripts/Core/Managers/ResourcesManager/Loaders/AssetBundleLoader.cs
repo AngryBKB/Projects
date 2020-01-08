@@ -45,7 +45,7 @@ public class AssetBundleLoader : AssetLoader {
 
             stringBuilder.Append("[AssetBundle Loader:LoadedAssetBundles] total: " + (AssetBundle.GetAllLoadedAssetBundles().Count() - 1) + "\n");
             foreach (var loaded in loadedAssetBundles.Values) {
-                stringBuilder.Append("bundle: " + loaded.path + "   ref: " + loaded.Ref + "\n");
+                stringBuilder.Append("bundle: " + loaded.path + "   ref: " + loaded.refCount + "\n");
             }
 
             stringBuilder.Append("-------------------------------------------------\n");
@@ -121,24 +121,24 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     private void OnAssetBundleLoaded(string assetBundleName, AssetBundle assetBundle) {
+        if (assetBundle == null) {
+            Log.Error($"[AssetBundle Loader:OnAssetBundleLoaded] load Asset Bundle failed! asset bundle name: {assetBundleName}");
+            loadingAssetBundles.Remove(assetBundleName);
+            return;
+        }
+        
         if (loadingAssetBundles.TryGetValue(assetBundleName, out var createRequestInfo)) {
             if (createRequestInfo.count != 0) {
-                if (assetBundle != null) {
-                    var assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, assetBundle);
-                    assetBundleInfo.Retain(createRequestInfo.count);
-                    loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
-                }
-                else {
-                    Log.Error(
-                        $"[AssetBundle Loader:OnAssetBundleLoaded] load Asset Bundle failed! asset bundle name: {assetBundleName}");
-                }
+                var assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, assetBundle);
+                assetBundleInfo.Retain(createRequestInfo.count);
+                loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
             }
 
             loadingAssetBundles.Remove(assetBundleName);
             PoolManager.Instance.ReleaseClass(createRequestInfo);
         }
         else {
-            Log.Warning($"[AssetBundle Loader:OnAssetBundleLoaded] loading AssetBundles Dictionary not contains the assetBundleName: {assetBundleName}, and the loaded AssetBundle will unload!");
+            Log.Warning($"[AssetBundle Loader:OnAssetBundleLoaded] loading AssetBundles Dictionary not contains the asset bundle name: {assetBundleName}, and the loaded AssetBundle will unload!");
             assetBundle.Unload(true);
         }
     }

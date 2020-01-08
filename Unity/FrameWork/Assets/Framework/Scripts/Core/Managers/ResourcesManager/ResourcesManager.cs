@@ -55,7 +55,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
             stringBuilder.Append("[Resources Manager:SharedAssets] total: " + sharedAssets.Count + "\n");
             foreach (var asset in sharedAssets.Values) {
-                stringBuilder.Append("asset: " + asset.path + "   ref: " + asset.Ref + "\n");
+                stringBuilder.Append("asset: " + asset.path + "   ref: " + asset.refCount + "\n");
             }
 
             stringBuilder.Append("-------------------------------------------------\n");
@@ -169,7 +169,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                     loaded(obj);
                 }
 
-                if (asset.Ref == 0) {
+                if (asset.refCount == 0) {
                     UnloadAsset(path);
                 }
             }

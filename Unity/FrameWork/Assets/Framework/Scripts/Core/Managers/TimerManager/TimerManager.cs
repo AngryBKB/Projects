@@ -90,7 +90,9 @@ public class TimerManager : Manager<TimerManager> {
 
     private class TimerInfo : ReusableClass {
         public int id {
-            get { return action?.GetHashCode() ?? 0; }
+            //get { return action?.GetHashCode() ?? 0; }
+            get;
+            private set;
         }
 
         public Callback action { get; private set; }
@@ -134,12 +136,15 @@ public class TimerManager : Manager<TimerManager> {
             delay = (float) args[1];
             rate = (float) args[2];
             repeat = (bool) args[3];
+
+            id = action.GetHashCode();
             
             sustainTime = 0;
             actionDelayed = false;
         }
 
         protected override void OnUnspawn() {
+            id = -1;
             action = null;
             delay = 0;
             rate = 0;

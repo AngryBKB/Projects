@@ -1,7 +1,7 @@
 using System;
 
 public interface IRefCounter {
-    int Ref { get; }
+    int refCount { get; }
     
     void Retain(int count = 1);
     
@@ -9,19 +9,19 @@ public interface IRefCounter {
 }
 
 public abstract class RefCounter : ReusableClass, IRefCounter {
-    public int Ref { get; private set; }
+    public int refCount { get; private set; }
     
     public void Retain(int count = 1) {
-        Ref += count;
+        refCount += count;
     }
     
     public bool Release() {
-        if (Ref == 0) {
-            throw new Exception($"release ref failed! Ref: {Ref}!");
+        if (refCount == 0) {
+            throw new Exception($"release ref failed! refCount: {refCount}!");
         }
 
-        Ref--;
-        if (Ref == 0) {
+        refCount--;
+        if (refCount == 0) {
             OnZeroReference();
             return true;
         }
@@ -30,7 +30,7 @@ public abstract class RefCounter : ReusableClass, IRefCounter {
     }
 
     protected override void OnUnspawn() {
-        Ref = 0;
+        refCount = 0;
     }
 
     protected virtual void OnZeroReference() {

@@ -35,18 +35,21 @@ public sealed class GameManager : MonoSingleton<GameManager> {
             PlayerPrefs.Save();
         }
 
-        GameObject temp = GameObject.Find("UIRoot");
-        var uiRoot = Instantiate(temp).transform;
-        temp.SetActive(false);
-        uiRoot.name = temp.name;
-        
-        Transform canvasT = uiRoot.Find("Canvas").GetComponent<Canvas>().transform;
-        for (int i = 0; i < canvasT.childCount; i++) {
-            Transform child = canvasT.GetChild(i);
-            for (int j = 0; j < child.childCount; j++) {
-                DestroyImmediate(child.GetChild(j).gameObject);
-            }
-        }
+//        GameObject temp = GameObject.Find("UI Root");
+//        var uiRoot = Instantiate(temp).transform;
+//        temp.SetActive(false);
+//        uiRoot.name = temp.name;
+//        
+//        Transform canvasT = uiRoot.Find("Canvas").GetComponent<Canvas>().transform;
+//        for (int i = 0; i < canvasT.childCount; i++) {
+//            Transform child = canvasT.GetChild(i);
+//            for (int j = 0; j < child.childCount; j++) {
+//                DestroyImmediate(child.GetChild(j).gameObject);
+//            }
+//        }
+
+        GameObject.Find("UI Root").SetActive(false);
+        UIRootCreator.CreateUIRoot();
 #endif
 
         DontDestroyOnLoad(gameObject);
