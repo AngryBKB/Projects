@@ -250,13 +250,9 @@ public class Launcher : MonoBehaviour {
     }
 
     private IEnumerator DownloadMD5File(Callback onDownloadMD5FileEnd) {
-        //descTxt.text = "下载资源";
-        //SetProgress(0);
-        
         var webRequest = UnityWebRequest.Get(PathHelper.AssetBundleMD5FileServerPath);
         var operation = webRequest.SendWebRequest();
         while (!operation.isDone) {
-            SetProgress(operation.progress);
             yield return null;
         }
         
@@ -264,8 +260,6 @@ public class Launcher : MonoBehaviour {
         webRequest.Dispose();
         
         localMD5FileData = File.ReadAllBytes(PathHelper.AssetBundleMD5FilePath);
-
-        SetProgress(1);
         onDownloadMD5FileEnd();
     }
 
@@ -277,9 +271,14 @@ public class Launcher : MonoBehaviour {
             StartCoroutine(FakeUpdateProgress(OnDownloadABFilesEnd));
         }
         else {
-            float showSize = Mathf.Max(0.01f, size / 1048576f);
-            string content = "发现需要更新的资源，大小" + showSize.ToString("F") + "M\n是否更新？（请确保Wifi环境下更新！）";
-            ShowTip(content, () => DownloadAssets(files, size));
+            if (Application.internetReachability == NetworkReachability.ReachableViaLocalAreaNetwork) {
+                DownloadAssets(files, size);
+            }
+            else {
+                float showSize = Mathf.Max(0.01f, size / 1048576f);
+                string content = "发现需要更新的资源，大小" + showSize.ToString("F") + "M\n是否更新？（请确保Wifi环境下更新！）";
+                ShowTip(content, () => DownloadAssets(files, size));
+            }
         }
     }
     

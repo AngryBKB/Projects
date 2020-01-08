@@ -1,7 +1,4 @@
-﻿using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using UnityEditor;
+﻿using UnityEditor;
 
 public class MenuExtensionEditor {
     [MenuItem("Tools/Package/Windows", priority = 1)]
