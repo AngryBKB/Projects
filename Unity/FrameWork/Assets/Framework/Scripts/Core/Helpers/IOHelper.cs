@@ -1,14 +1,20 @@
+using System;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 
 public static class IOHelper {
 #if UNITY_EDITOR
-    public static void CopyDirectory(string from, string to, string pattern = @"[\s\S]*") {
-        CopyDirectory(from.Replace('\\', '/'), to.Replace('\\', '/'), new Regex(pattern));
-    }
+//    public static void CopyDirectory(string from, string to, string pattern = @"[\s\S]*") {
+//        Regex regex = new Regex(pattern);
+//        CopyDirectory(from.Replace("\\", "/"), to.Replace("\\", "/"), regex.IsMatch);
+//    }
 
     public static void CopyDirectory(string from, string to, Regex regex) {
+        CopyDirectory(from, to, regex.IsMatch);
+    }
+    
+    public static void CopyDirectory(string from, string to, Func<string, bool> valid = null) {
         if (!Directory.Exists(from)) {
             return;
         }
@@ -16,7 +22,7 @@ public static class IOHelper {
         Directory.CreateDirectory(to);
         string[] entries = Directory.GetFileSystemEntries(from).Select(str => str.Replace('\\', '/')).ToArray();
         foreach (var entry in entries) {
-            if (!regex.IsMatch(entry)) {
+            if (valid != null && !valid(entry)) {
                 continue;
             }
 
@@ -29,15 +35,35 @@ public static class IOHelper {
             else {
                 string directoryName = entry.Substring(entry.LastIndexOf('/') + 1);
                 if (!string.IsNullOrEmpty(directoryName)) {
-                    CopyDirectory(entry, Path.Combine(to, directoryName), regex);
+                    CopyDirectory(entry, Path.Combine(to, directoryName), valid);
                 }
             }
         }
     }
+    
+    public static void SafeDelete(string path) {
+        if (File.Exists(path)) {
+            File.Delete(path);
+        }
+        else if (Directory.Exists(path)) {
+            Directory.Delete(path, true);
+        }
+    }
+    
+    public static void CopyFile(string sourceFileName, string destFileName) {
+        MakeSureParentDirectory(destFileName);
+        SafeDelete(destFileName);
+        File.Copy(sourceFileName, destFileName);
+    }
 
-    public static void DeleteDirectory(string path, bool recursive = false) {
-        if (Directory.Exists(path)) {
-            Directory.Delete(path, recursive);
+    public static void ClearDirectory(string path) {
+        if (!Directory.Exists(path)) {
+            return;
+        }
+
+        string[] entries = Directory.GetFileSystemEntries(path);
+        foreach (string entry in entries) {
+            SafeDelete(entry);
         }
     }
 
@@ -47,22 +73,10 @@ public static class IOHelper {
         }
     }
 
-    public static void DeleteFile(string path) {
-        if (File.Exists(path)) {
-            File.Delete(path);
-        }
-    }
-
     public static void MoveFile(string sourceFileName, string destFileName) {
         MakeSureParentDirectory(destFileName);
-        DeleteFile(destFileName);
+        SafeDelete(destFileName);
         File.Move(sourceFileName, destFileName);
-    }
-
-    public static void CopyFile(string sourceFileName, string destFileName) {
-        MakeSureParentDirectory(destFileName);
-        DeleteFile(destFileName);
-        File.Copy(sourceFileName, destFileName);
     }
 #endif
 
@@ -79,8 +93,6 @@ public static class IOHelper {
     }
     
     public static void MakeSureParentDirectory(string path) {
-        path = path.Replace('\\', '/');
-        string dir = path.Substring(0, path.LastIndexOf('/'));
-        Directory.CreateDirectory(dir);
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
     }
 }

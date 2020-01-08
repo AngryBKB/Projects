@@ -1,3 +1,4 @@
+using UnityEditor;
 using UnityEngine;
 
 public class PathHelper {
@@ -19,7 +20,7 @@ public class PathHelper {
     public static string AppVersionServerPath => ServerPath + "/AppConfig/Version.txt";
 
 #if UNITY_EDITOR
-    public static readonly string Editor_ProjectPath = Application.dataPath.Replace("/Assets", "");
+    public static readonly string Editor_ProjectPath = System.Environment.CurrentDirectory;
     public static string Editor_AssetBundleRootPath => Editor_ProjectPath + "/AssetBundles";
     public static string Editor_AssetBundlePath => Editor_ProjectPath + "/AssetBundles/AssetBundle";
     public static string Editor_AssetBundleManifestPath => Editor_AssetBundlePath + "/assetbundle";

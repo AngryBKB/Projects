@@ -30,7 +30,7 @@ public sealed class GameManager : MonoSingleton<GameManager> {
     private void Awake() {
 #if UNITY_EDITOR
         if (decompressAssetBundle) {
-            IOHelper.DeleteDirectory(PathHelper.AssetsRootPath, true);
+            IOHelper.SafeDelete(PathHelper.AssetsRootPath);
             PlayerPrefs.SetString("isDecompressedAssets", "False");
             PlayerPrefs.Save();
         }

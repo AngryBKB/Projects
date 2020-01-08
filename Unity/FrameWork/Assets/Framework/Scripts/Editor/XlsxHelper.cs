@@ -21,7 +21,7 @@ public class XlsxHelper {
 			IOHelper.WriteAllBytes(Path.Combine(PathHelper.Editor_ConfigBytesPath, record.Key + ".bytes"), record.Value.buffer, record.Value.count);
 		}
 
-		RemoveUnusedConfigBytes("Assets/Resources/ConfigBytes", "Assets/Resources/ConfigBytes", recorder);
+		//RemoveUnusedConfigBytes("Assets/Resources/ConfigBytes", "Assets/Resources/ConfigBytes", recorder);
 		
 		WriteConfigRecorder(recorder.Keys.ToArray());
 		
@@ -220,6 +220,37 @@ public class XlsxHelper {
 		}
 		catch {
 			return false;
+		}
+	}
+
+	public static void ClearAllConfigBytes(string path) {
+		foreach (string entry in Directory.GetFileSystemEntries(path))
+		{
+			if (File.Exists(entry))
+			{
+				FileInfo fileInfo = new FileInfo(entry) {Attributes = FileAttributes.Normal};
+				File.Delete(entry);
+			}
+			else
+			{
+				DirectoryInfo directoryInfo = new DirectoryInfo(entry);
+				if (directoryInfo.GetFiles().Length != 0)
+				{
+					ClearAllConfigBytes(directoryInfo.FullName);////递归删除子文件夹
+				}
+				
+				Directory.Delete(entry);
+			}
+		}
+	}
+	
+	private static void RemoveUnusedConfigBytes(string path, Dictionary<string, BinaryBuffer> recorder) {
+		FileInfo[] files = new DirectoryInfo(path).GetFiles("*", SearchOption.AllDirectories);
+		foreach (var file in files) {
+			string configname = file.Name.Replace(file.Extension, "");
+			if (!recorder.ContainsKey(configname)) {
+				file.Delete();
+			}
 		}
 	}
 
