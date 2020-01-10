@@ -41,19 +41,37 @@ public static class IOHelper {
         }
     }
     
-    public static void SafeDelete(string path) {
-        if (File.Exists(path)) {
-            File.Delete(path);
-        }
-        else if (Directory.Exists(path)) {
-            Directory.Delete(path, true);
+    public static void CopyFile(string sourceFileName, string destFileName) {
+        SafeDelete(destFileName);
+        MakeSureParentDirectory(destFileName);
+        File.Copy(sourceFileName, destFileName);
+    }
+
+    public static void MoveFile(string sourceFileName, string destFileName) {
+        SafeDelete(destFileName);
+        MakeSureParentDirectory(destFileName);
+        File.Move(sourceFileName, destFileName);
+    }
+
+    public static void DeleteDirectoryIfEmpty(string path) {
+        if (Directory.Exists(path) && Directory.GetFileSystemEntries(path).Length == 0) {
+            Directory.Delete(path);
         }
     }
-    
-    public static void CopyFile(string sourceFileName, string destFileName) {
-        MakeSureParentDirectory(destFileName);
-        SafeDelete(destFileName);
-        File.Copy(sourceFileName, destFileName);
+#endif
+
+    public static void SafeDelete(string path) {
+        try{
+            if (File.Exists(path)) {
+                File.Delete(path);
+            }
+            else if (Directory.Exists(path)) {
+                Directory.Delete(path, true);
+            }
+        }
+        catch {
+
+        }
     }
 
     public static void ClearDirectory(string path) {
@@ -66,19 +84,6 @@ public static class IOHelper {
             SafeDelete(entry);
         }
     }
-
-    public static void DeleteDirectoryIfEmpty(string path) {
-        if (Directory.Exists(path) && Directory.GetFileSystemEntries(path).Length == 0) {
-            Directory.Delete(path);
-        }
-    }
-
-    public static void MoveFile(string sourceFileName, string destFileName) {
-        MakeSureParentDirectory(destFileName);
-        SafeDelete(destFileName);
-        File.Move(sourceFileName, destFileName);
-    }
-#endif
 
     public static void WriteAllBytes(string path, byte[] bytes) {
         WriteAllBytes(path, bytes, bytes.Length);
@@ -93,6 +98,9 @@ public static class IOHelper {
     }
     
     public static void MakeSureParentDirectory(string path) {
-        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        string directoryName = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(directoryName)){
+            Directory.CreateDirectory(directoryName);
+        }
     }
 }

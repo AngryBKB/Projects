@@ -77,18 +77,18 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 #endif
 
     private T Load<T>(string path) where T : Object{
-        if (string.IsNullOrEmpty(path)) {
-            throw new ArgumentNullException();
-        }
-
         T obj;
         if (waitingDeleteAssets.TryGetValue(path, out var asset)) {
             obj = asset.asset as T;
             if (obj != null) {
                 OnAssetLoaded(path, asset);
                 waitingDeleteAssets.Remove(path);
-                return obj;
             }
+            else {
+                Log.Warning($"[Resources Manager:Load<T>] asset already loaded, but type not match! type : {asset.asset.GetType()}-{typeof(T)} path: {path}");
+            }
+
+            return obj;
         }
         
         if (sharedAssets.TryGetValue(path, out asset)) {
@@ -97,7 +97,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                 asset.Retain();
             }
             else {
-                Log.Warning($"the asset for {path} is already loaded, but the type not match with the new type, please unload the asset first and reload it with new type!");
+                Log.Warning($"[Resources Manager:Load<T>] asset already loaded, but type not match! type : {asset.asset.GetType()}-{typeof(T)} path: {path}");
             }
 
             return obj;
@@ -112,8 +112,8 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     }
 
     private void LoadAsync<T>(string path, Callback<Object> onLoaded) where T : Object {
-        if (string.IsNullOrEmpty(path) || onLoaded == null) {
-            throw new ArgumentNullException();
+        if (onLoaded == null) {
+            throw new ArgumentNullException("[Resources Manager:LoadAsync<T>] callback for asset onloaded not allowed null!");
         }
 
         if (waitingDeleteAssets.TryGetValue(path, out var asset)) {
@@ -121,9 +121,13 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             if (obj != null) {
                 OnAssetLoaded(path, asset);
                 waitingDeleteAssets.Remove(path);
-                onLoaded(obj);
-                return;
             }
+            else {
+                Log.Warning($"[Resources Manager:LoadAsync<T>] asset already loaded, but type not match! type : {asset.asset.GetType()}-{typeof(T)} path: {path}");
+            }
+
+            onLoaded(obj);
+            return;
         }
 
         if (sharedAssets.TryGetValue(path, out asset)) {
@@ -132,7 +136,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
                 asset.Retain();
             }
             else {
-                Log.Warning($"the asset for {path} is already loaded, but the type not match with the new type, please unload the asset first and reload it with new type!");
+                Log.Warning($"[Resources Manager:LoadAsync<T>] asset already loaded, but type not match! type : {asset.asset.GetType()}-{typeof(T)} path: {path}");
             }
 
             onLoaded(obj);
@@ -141,11 +145,11 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 
         Type type = typeof(T);
         if (loadingAssets.TryGetValue(path, out var loadInfo)) {
-            if (loadInfo.type == type || loadInfo.type.IsSubclassOf(type)) {
+            if (type.IsAssignableFrom(loadInfo.type)) {
                 loadInfo.onLoadeds.Add(onLoaded);
             }
             else {
-                Log.Warning($"the asset for {path} is loading, but the type not match with the new type, please make sure the new type correct with before!");
+                Log.Warning($"[Resources Manager:LoadAsync<T>] asset are loading, but type not match! type : {loadInfo.type}-{type} path: {path}");
                 onLoaded(null);
             }
             
@@ -187,9 +191,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 
     private Asset OnAssetLoaded(string path, Object obj, int reference = 1) {
         Asset asset = PoolManager.Instance.GetClass<Asset>(path, obj);
-        asset.Retain(reference);
-        assetIDMaps.Add(asset.id, asset);
-        sharedAssets.Add(path, asset);
+        OnAssetLoaded(path, asset, reference);
 
         return asset;
     }
@@ -236,9 +238,10 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 
     private void UnloadAsset(Asset asset) {
         if (asset.Release()) {
-            if (waitingDeleteAssets.ContainsKey(asset.path)) {
-                var temp = waitingDeleteAssets[asset.path];
-                waitingDeleteAssets.Remove(asset.path);
+            if (waitingDeleteAssets.TryGetValue(asset.path, out var temp)){
+                Log.Warning("[Resources Manager:UnloadAsset] unload asset alreayd exist in delete assets queue!");
+
+                waitingDeleteAssets.Remove(temp.path);
                 DoUnloadAsset(temp);
             }
             

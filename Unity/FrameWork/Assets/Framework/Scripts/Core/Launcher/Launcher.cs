@@ -140,9 +140,10 @@ public class Launcher : MonoBehaviour {
         SetProgress(0);
         
         if (!Directory.Exists(PathHelper.AssetsRootPath) || PlayerPrefs.GetString(isDecompressedAssets) != "True") {
-            Log.Debug("Start Load AssetBundle Zip");
+            Log.Debug("Start Load Assets Zip");
             
             var webRequest = UnityWebRequest.Get(PathHelper.AssetsZipPath);
+            webRequest.timeout = 3;
             var operation = webRequest.SendWebRequest();
             while (!operation.isDone) {
                 SetProgress(operation.progress);
@@ -152,14 +153,15 @@ public class Launcher : MonoBehaviour {
             byte[] bytes = webRequest.downloadHandler.data;
             webRequest.Dispose();
             
-            Log.Debug("Start Decompress AssetBundle Zip");
+            Log.Debug("Start Decompress Assets Zip");
 
             descTxt.text = "解压本地资源";
             SetProgress(0);
             
+            IOHelper.ClearDirectory(PathHelper.AssetsRootPath);
             yield return Zip.Decompress(bytes, PathHelper.AssetsRootPath, (unzip, total, completed) => {
                 if (completed) {
-                    Log.Debug("Decompress AssetBundle Completed!");
+                    Log.Debug("Decompress Assets Completed!");
                     PlayerPrefs.SetString(isDecompressedAssets, "True");
                     PlayerPrefs.Save();
                     SetProgress(1);
@@ -251,6 +253,7 @@ public class Launcher : MonoBehaviour {
 
     private IEnumerator DownloadMD5File(Callback onDownloadMD5FileEnd) {
         var webRequest = UnityWebRequest.Get(PathHelper.AssetBundleMD5FileServerPath);
+        webRequest.timeout = 3;
         var operation = webRequest.SendWebRequest();
         while (!operation.isDone) {
             yield return null;

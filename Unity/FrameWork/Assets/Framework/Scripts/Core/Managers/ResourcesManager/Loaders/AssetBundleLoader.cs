@@ -60,7 +60,7 @@ public class AssetBundleLoader : AssetLoader {
     }
 #endif
 
-    public override T LoadAsset<T>(string path){
+    public override T LoadAsset<T>(string path) {
         if (assetBundleRecorders.TryGetValue(path, out var recorder)) {
             DoLoadAssetBundles(GetAllRelevantAssetBundleNames(recorder.assetBundleName));
             return (T) loadedAssetBundles[recorder.assetBundleName].assetBundle.LoadAsset(recorder.assetName, typeof(T));
