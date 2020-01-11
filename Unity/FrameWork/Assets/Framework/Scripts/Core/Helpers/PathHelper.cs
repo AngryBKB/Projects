@@ -8,7 +8,7 @@ namespace Framework.Core {
         public static readonly string AssetBundleManifestAssetBundleName = AssetBundleRootPath + "/" + "assetbundle"; //CRC32.Value("assetbundle").ToString("X");
         public const string AssetBundleRecorderAssetName = "Assets/AssetBundleRecorder.bytes";
         public const string AssetBundleVariant = "unity3d";
-        public static string AssetBundleRecorderAssetBundleName => "assetbundlerecorder"; //CRC32.Value(AssetBundleRecorderAssetName).ToString("X");
+        public const string AssetBundleRecorderAssetBundleName = "assetbundlerecorder"; //CRC32.Value(AssetBundleRecorderAssetName).ToString("X");
         public static readonly string AppVersionPath = AssetsRootPath + "/AppConfig/Version.txt";
         public static readonly string AssetBundleMD5FilePath = AssetsRootPath + "/AppConfig/AssetBundleMD5.txt";
         public static readonly string FileRootPath = Application.persistentDataPath + "/Files";
@@ -29,7 +29,7 @@ namespace Framework.Core {
         public static readonly string EditorProjectPath = System.Environment.CurrentDirectory;
         public const string EditorResourcePath = "Assets/Resources";
         public static readonly string EditorAssetBundleRootPath = EditorProjectPath + "/AssetBundles";
-        public static readonly string EditorAssetBundlePath = EditorProjectPath + "/AssetBundles/AssetBundle";
+        public static readonly string EditorAssetBundlePath = EditorAssetBundleRootPath + "/AssetBundle";
         public static readonly string EditorAssetBundleManifestPath = EditorAssetBundlePath + "/assetbundle";
         public const string EditorWindowsPackagePath = "Builds/Windows/Debug.exe";
         public const string EditorAndroidPackagePath = "Builds/Android/Debug.apk";

@@ -395,12 +395,5 @@ namespace Framework.Core {
         
             onFakeUpdateProgressEnd();
         }
-
-        private class DownloadFileInfo {
-            public string name;
-            public string md5;
-            public int size;
-            public int downedCount;
-        }
     }
 }
