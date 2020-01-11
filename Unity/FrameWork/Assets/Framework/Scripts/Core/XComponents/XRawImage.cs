@@ -2,9 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class XRawImage : RawImage {
-
     public void LoadTexture(string path, Callback<XRawImage> onLoaded = null) {
-        ResourcesManager.LoadAssetAsync<Texture>(path, obj => {
+        ResourcesManager.LoadAssetAsync<Texture2D>(path, obj => {
             UnloadTexture();
             
             texture = (Texture) obj;

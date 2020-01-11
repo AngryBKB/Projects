@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class ResourceRequest : AssetRequest {
     public override bool isDone {
-        get { return assetOperation?.isDone ?? false; }
+        get { return assetOperation != null ? assetOperation.isDone : false; }
     }
     
     protected override void OnSpawn(params object[] args) {

@@ -48,10 +48,10 @@ public class BuildHelper {
         var recorder = new BinaryBuffer();
         foreach (var build in builds.Values) {
             foreach (var asset in build.assetNames) {
-                var length = PathHelper.EditorResourcePath.Length;
-                recorder.Write(asset.Substring(length + 1, asset.Length - Path.GetExtension(asset).Length - length - 1));
+                var length = PathHelper.EditorResourcePath.Length + 1;
+                recorder.Write(asset.Substring(length, asset.Length - Path.GetExtension(asset).Length - length));
                 recorder.Write(asset);
-                recorder.Write(build.assetBundleName);
+                recorder.Write(build.assetBundleName + "." + build.assetBundleVariant);
                 recorder.Write(AssetDatabase.GetMainAssetTypeAtPath(asset).ToString());
             }
         }
@@ -59,7 +59,10 @@ public class BuildHelper {
         IOHelper.WriteAllBytes(PathHelper.AssetBundleRecorderAssetName, recorder.buffer, recorder.count);
         AssetDatabase.Refresh();
         
-        BuildFile(PathHelper.AssetBundleRecorderAssetName, builds, PathHelper.AssetBundleRecorderAssetBundleName);
+        builds[PathHelper.AssetBundleRecorderAssetBundleName] = new AssetBundleBuild {
+            assetNames = new []{PathHelper.AssetBundleRecorderAssetName},
+            assetBundleName = PathHelper.AssetBundleRecorderAssetBundleName
+        };
         
         return builds;
     }

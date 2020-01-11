@@ -13,7 +13,7 @@ public class Test1Panel : Panel {
         loadBtn = transform.Find("Load").GetComponent<XButton>();
         rawImage = transform.Find("Image").GetComponent<XRawImage>();
 
-        rawImage.LoadTexture("Textures/BackGround/2");
+        rawImage.LoadTexture("Textures/BackGround/3");
 
         TestClass value = new TestClass { a = 1, b = true, s = "a" };
         saveBtn.onClick.AddListener(() => {
@@ -37,5 +37,9 @@ public class Test1Panel : Panel {
     private int i;
     private void Update(){
         content.text = (i++).ToString();
+
+        if (Input.GetKeyDown(KeyCode.U)) {
+            UIManager.Instance.CloseUI(UIType.Test1);
+        }
     }
 }

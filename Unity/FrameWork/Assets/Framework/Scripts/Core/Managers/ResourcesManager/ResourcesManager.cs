@@ -113,7 +113,8 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 
     private void LoadAsync<T>(string path, Callback<Object> onLoaded) where T : Object {
         if (onLoaded == null) {
-            throw new ArgumentNullException("[Resources Manager:LoadAsync<T>] callback for asset onloaded not allowed null!");
+            Log.Error("[Resources Manager:LoadAsync<T>] callback for asset onloaded not allowed null!");
+            return;
         }
 
         if (waitingDeleteAssets.TryGetValue(path, out var asset)) {

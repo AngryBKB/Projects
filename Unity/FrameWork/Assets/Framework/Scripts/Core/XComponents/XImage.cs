@@ -2,7 +2,6 @@ using UnityEngine;
 using UnityEngine.UI;
 
 public class XImage : Image {
-
     public void LoadImage(string path, Callback<XImage> onLoaded = null) {
         ResourcesManager.LoadAssetAsync<Sprite>(path, obj => {
             UnloadImage();
