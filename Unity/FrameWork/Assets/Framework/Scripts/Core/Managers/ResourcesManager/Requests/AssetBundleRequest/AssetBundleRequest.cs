@@ -6,14 +6,15 @@ public class AssetBundleRequest : AssetRequest {
     public bool error { get; private set; }
     public Type type { get; private set; }
     public AssetBundle assetBundle { get; private set; }
-    private readonly List<AssetBundleCreateRequest> requests = new List<AssetBundleCreateRequest>();
+    public readonly List<AssetBundleInfo> loadedAssetBundles = new List<AssetBundleInfo>();
+    private readonly List<AssetBundleCreateRequest> loadingAssetBundles = new List<AssetBundleCreateRequest>();
     
     private int doneCount;
     public int DoneCount {
         get { return doneCount; }
         set {
             doneCount = value;
-            if (doneCount == requests.Count) {
+            if (doneCount == loadingAssetBundles.Count) {
                 if (assetBundle == null) {
                     error = true;
                     _completed?.Invoke(null);
@@ -42,8 +43,8 @@ public class AssetBundleRequest : AssetRequest {
     }
     
     public void AddRequest(AssetBundleCreateRequest request) {
-        requests.Add(request);
-        if (requests.Count == 1 && assetBundle == null) {
+        loadingAssetBundles.Add(request);
+        if (loadingAssetBundles.Count == 1 && assetBundle == null) {
             request.completed += _ => {
                 assetBundle = request.assetBundle;
                 DoneCount++;
@@ -59,7 +60,7 @@ public class AssetBundleRequest : AssetRequest {
         type = null;
         assetBundle = null;
         doneCount = 0;
-        requests.Clear();
+        loadingAssetBundles.Clear();
         base.OnUnspawn();
     }
 
