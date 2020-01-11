@@ -1,40 +1,41 @@
 using System;
-using JetBrains.Annotations;
 
-public sealed class SceneManager : Manager<SceneManager> {
-    public IScene currentScene { get; private set; }
+namespace Framework.Core {
+    public sealed class SceneManager : Manager<SceneManager> {
+        public IScene currentScene { get; private set; }
 
-    private SceneManager() {
+        private SceneManager() {
           
-    }
-
-    public void LoadScene(IScene scene) {
-        if (scene == null) {
-            throw new ArgumentNullException();
         }
-        
-        currentScene?.Leave();
-        currentScene = scene;
-        currentScene.Enter();
-    }
 
-    public void LoadSceneAsync(IScene scene) {
-        if (scene == null) {
-            throw new ArgumentNullException();
+        public void LoadScene(IScene scene) {
+            if (scene == null) {
+                throw new ArgumentNullException();
+            }
+        
+            currentScene?.Leave();
+            currentScene = scene;
+            currentScene.Enter();
         }
-        
-        // TODO
-        LoadScene(scene);
-    }
 
-    public override void Dispose() {
-        currentScene?.Leave();
-        currentScene = null;
+        public void LoadSceneAsync(IScene scene) {
+            if (scene == null) {
+                throw new ArgumentNullException();
+            }
         
-        base.Dispose();
-    }
+            // TODO
+            LoadScene(scene);
+        }
 
-    public void Update() {
-        currentScene?.Update();
+        public override void Dispose() {
+            currentScene?.Leave();
+            currentScene = null;
+        
+            base.Dispose();
+        }
+
+        public void Update() {
+            currentScene?.Update();
+        }
     }
 }

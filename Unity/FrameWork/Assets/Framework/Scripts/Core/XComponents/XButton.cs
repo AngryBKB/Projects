@@ -2,25 +2,27 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class XButton : Button {
-    public string buttonSoundPath = "Audios/SimpleButton";
+namespace Framework.Core {
+    public class XButton : Button {
+        public string buttonSoundPath = "Audios/SimpleButton";
     
-    public override void OnPointerClick(PointerEventData eventData)
-    {
-        if (eventData.button != PointerEventData.InputButton.Left)
-            return;
+        public override void OnPointerClick(PointerEventData eventData)
+        {
+            if (eventData.button != PointerEventData.InputButton.Left)
+                return;
         
-        if (!IsActive() || !IsInteractable())
-            return;
+            if (!IsActive() || !IsInteractable())
+                return;
 
-        if (!string.IsNullOrEmpty(buttonSoundPath)) {
-            AudioManager.Instance.PlayEffect(buttonSoundPath);
-        }
+            if (!string.IsNullOrEmpty(buttonSoundPath)) {
+                AudioManager.Instance.PlayEffect(buttonSoundPath);
+            }
 
-        #if UNITY_EDITOR
-        UISystemProfilerApi.AddMarker("Button.onClick", this);
-        #endif
+#if UNITY_EDITOR
+            UISystemProfilerApi.AddMarker("Button.onClick", this);
+#endif
         
-        onClick.Invoke();
-    } 
+            onClick.Invoke();
+        } 
+    }
 }

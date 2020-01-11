@@ -1,10 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 using Object = System.Object;
 
-namespace FrameWork { 
+namespace Framework.Core { 
     public class AtlasManager : Singleton<AtlasManager> {
         private readonly Dictionary<string, Atlas> atlases = new Dictionary<string, Atlas>();
         private readonly Dictionary<string, Atlas> maps = new Dictionary<string, Atlas>();

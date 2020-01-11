@@ -1,7 +1,5 @@
-﻿using System.Diagnostics;
-using LitJson;
+﻿using Framework.Core;
 using UnityEngine;
-using Debug = UnityEngine.Debug;
 
 public class Test1Panel : Panel {
     private XText content;

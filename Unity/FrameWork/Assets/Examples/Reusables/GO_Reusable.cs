@@ -1,3 +1,4 @@
+using Framework.Core;
 using UnityEngine;
 
 public class GO_Reusable : ReusableObject {

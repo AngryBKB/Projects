@@ -1,44 +1,46 @@
 using UnityEngine;
 
-public interface IReusable {
-    bool isActive { get; }
+namespace Framework.Core {
+    public interface IReusable {
+        bool isActive { get; }
     
-    IPool pool { get; }
+        IPool pool { get; }
 
-    void Init(IPool p);
+        void Init(IPool p);
     
-    void Spawn(params object[] args);
+        void Spawn(params object[] args);
     
-    void Unspawn();
-}
-
-[DisallowMultipleComponent]
-public abstract class ReusableObject : MonoBehaviour, IReusable {
-    public bool isActive { get; private set; }
-    
-    public IPool pool { get; private set; }
-
-    public void Init(IPool p) {
-        pool = p;
-    }
-    
-    public void Spawn(params object[] args) {
-        gameObject.SetActive(true);
-        isActive = true;
-        OnSpawn(args);
+        void Unspawn();
     }
 
-    protected virtual void OnSpawn(params object[] args) {
+    [DisallowMultipleComponent]
+    public abstract class ReusableObject : MonoBehaviour, IReusable {
+        public bool isActive { get; private set; }
+    
+        public IPool pool { get; private set; }
+
+        public void Init(IPool p) {
+            pool = p;
+        }
+    
+        public void Spawn(params object[] args) {
+            gameObject.SetActive(true);
+            isActive = true;
+            OnSpawn(args);
+        }
+
+        protected virtual void OnSpawn(params object[] args) {
         
-    }
+        }
 
-    public void Unspawn() {
-        OnUnspawn();
-        gameObject.SetActive(false);
-        isActive = false;
-    }
+        public void Unspawn() {
+            OnUnspawn();
+            gameObject.SetActive(false);
+            isActive = false;
+        }
 
-    protected virtual void OnUnspawn() {
+        protected virtual void OnUnspawn() {
         
+        }
     }
 }

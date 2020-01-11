@@ -1,3 +1,5 @@
+using Framework.Core;
+
 public enum UIType {
     Test1,
     Test2,

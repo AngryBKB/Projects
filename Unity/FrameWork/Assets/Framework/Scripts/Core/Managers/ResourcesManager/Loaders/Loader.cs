@@ -2,35 +2,37 @@ using System;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-public interface ILoader {
-    T LoadAsset<T>(string path) where T : Object;
+namespace Framework.Core {
+    public interface ILoader {
+        T LoadAsset<T>(string path) where T : Object;
 
-    AssetRequest LoadAssetAsync(string path, Type type);
+        AssetRequest LoadAssetAsync(string path, Type type);
 
-    void UnloadAsset(Asset asset);
-    void UnloadAsset(string path);
+        void UnloadAsset(Asset asset);
+        void UnloadAsset(string path);
 
-    AsyncOperation UnloadUnusedAssets();
-    bool CheckAssetType(string path, Type t);
+        AsyncOperation UnloadUnusedAssets();
+        bool CheckAssetType(string path, Type t);
 
-    void Dispose();
-}
-
-public abstract class AssetLoader : ILoader {
-    public abstract T LoadAsset<T>(string path) where T : Object;
-
-    public abstract AssetRequest LoadAssetAsync(string path, Type type);
-    
-    public abstract void UnloadAsset(Asset asset);
-    public abstract void UnloadAsset(string path);
-
-    public virtual AsyncOperation UnloadUnusedAssets() {
-        return Resources.UnloadUnusedAssets();
+        void Dispose();
     }
 
-    public abstract bool CheckAssetType(string path, Type t);
+    public abstract class AssetLoader : ILoader {
+        public abstract T LoadAsset<T>(string path) where T : Object;
 
-    public virtual void Dispose() {
+        public abstract AssetRequest LoadAssetAsync(string path, Type type);
+    
+        public abstract void UnloadAsset(Asset asset);
+        public abstract void UnloadAsset(string path);
+
+        public virtual AsyncOperation UnloadUnusedAssets() {
+            return Resources.UnloadUnusedAssets();
+        }
+
+        public abstract bool CheckAssetType(string path, Type t);
+
+        public virtual void Dispose() {
         
+        }
     }
 }

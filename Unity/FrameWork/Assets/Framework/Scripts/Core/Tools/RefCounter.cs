@@ -1,39 +1,41 @@
 using System;
 
-public interface IRefCounter {
-    int refCount { get; }
+namespace Framework.Core {
+    public interface IRefCounter {
+        int refCount { get; }
     
-    void Retain(int count = 1);
+        void Retain(int count = 1);
     
-    bool Release();
-}
-
-public abstract class RefCounter : ReusableClass, IRefCounter {
-    public int refCount { get; private set; }
-    
-    public void Retain(int count = 1) {
-        refCount += count;
+        bool Release();
     }
+
+    public abstract class RefCounter : ReusableClass, IRefCounter {
+        public int refCount { get; private set; }
     
-    public bool Release() {
-        if (refCount == 0) {
-            throw new Exception($"release ref failed! refCount: {refCount}!");
+        public void Retain(int count = 1) {
+            refCount += count;
+        }
+    
+        public bool Release() {
+            if (refCount == 0) {
+                throw new Exception($"release ref failed! refCount: {refCount}!");
+            }
+
+            refCount--;
+            if (refCount == 0) {
+                OnZeroReference();
+                return true;
+            }
+
+            return false;
         }
 
-        refCount--;
-        if (refCount == 0) {
-            OnZeroReference();
-            return true;
+        protected override void OnUnspawn() {
+            refCount = 0;
         }
 
-        return false;
-    }
-
-    protected override void OnUnspawn() {
-        refCount = 0;
-    }
-
-    protected virtual void OnZeroReference() {
+        protected virtual void OnZeroReference() {
         
+        }
     }
 }

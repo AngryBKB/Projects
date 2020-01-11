@@ -1,3 +1,5 @@
-public interface IPool { 
-    string name { get; }
+namespace Framework.Core {
+    public interface IPool { 
+        string name { get; }
+    }
 }

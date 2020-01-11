@@ -1,6 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using UnityEngine;
+using Framework.Core;
 
 public class Test2Panel : Panel {
     protected override void OnInit() {

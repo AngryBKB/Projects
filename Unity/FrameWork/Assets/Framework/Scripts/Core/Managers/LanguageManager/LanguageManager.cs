@@ -1,57 +1,59 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 
-public sealed class LanguageManager : Manager<LanguageManager> {
-    private readonly Dictionary<string, string> languages = new Dictionary<string, string>();
+namespace Framework.Core {
+    public sealed class LanguageManager : Manager<LanguageManager> {
+        private readonly Dictionary<string, string> languages = new Dictionary<string, string>();
 
-    private LanguageManager() {
+        private LanguageManager() {
         
-    }
+        }
 
-    public override void Init() {
-        var asset = ResourcesManager.LoadAsset<TextAsset>("Languages/Language");
-        ParseLanguage(asset.text);
-        ResourcesManager.Unload(asset);
-    }
+        public override void Init() {
+            var asset = ResourcesManager.LoadAsset<TextAsset>("Languages/Language");
+            ParseLanguage(asset.text);
+            ResourcesManager.Unload(asset);
+        }
 
-    private void ParseLanguage(string langText) {
-        string[] langs = langText.Split('\n');
-        foreach (var lang in langs) {
-            if (string.IsNullOrEmpty(lang) || lang.TrimStart().StartsWith("//")) {
-                continue;
-            }
+        private void ParseLanguage(string langText) {
+            string[] langs = langText.Split('\n');
+            foreach (var lang in langs) {
+                if (string.IsNullOrEmpty(lang) || lang.TrimStart().StartsWith("//")) {
+                    continue;
+                }
 
-            string[] kv = lang.Split('=');
-            string key = kv[0].Trim();
-            if (kv.Length == 2 && !string.IsNullOrEmpty(key)) {
-                string value = kv[1].Trim().Replace("\\n", "\n");
-                if (!languages.ContainsKey(key)) {
-                    languages.Add(key, value);
+                string[] kv = lang.Split('=');
+                string key = kv[0].Trim();
+                if (kv.Length == 2 && !string.IsNullOrEmpty(key)) {
+                    string value = kv[1].Trim().Replace("\\n", "\n");
+                    if (!languages.ContainsKey(key)) {
+                        languages.Add(key, value);
+                    }
+                    else {
+                        Log.Warning("[Language Manager:ParseLanguage] already exist same key in language! key: " + key);
+                    }
                 }
                 else {
-                    Log.Warning("[Language Manager:ParseLanguage] already exist same key in language! key: " + key);
+                    Log.Warning("[Language Manager:ParseLanguage] error line in language! line: " + lang);
                 }
             }
-            else {
-                Log.Warning("[Language Manager:ParseLanguage] error line in language! line: " + lang);
-            }
-        }
-    }
-
-    public string Get(string key, params object[] args) {
-        if (languages.TryGetValue(key, out var res)) {
-            try {
-                return string.Format(res, args);
-            }
-            catch {
-                return $"[Language Manager:Get] language for <color=#FF0000>{key}</color> is not correct format!";
-            }
         }
 
-        return $"[Language Manager:Get] not exist language for <color=#FF0000>{key}</color>!";
-    }
+        public string Get(string key, params object[] args) {
+            if (languages.TryGetValue(key, out var res)) {
+                try {
+                    return string.Format(res, args);
+                }
+                catch {
+                    return $"[Language Manager:Get] language for <color=#FF0000>{key}</color> is not correct format!";
+                }
+            }
 
-    public override void Dispose() {
-        languages.Clear();
+            return $"[Language Manager:Get] not exist language for <color=#FF0000>{key}</color>!";
+        }
+
+        public override void Dispose() {
+            languages.Clear();
+        }
     }
 }

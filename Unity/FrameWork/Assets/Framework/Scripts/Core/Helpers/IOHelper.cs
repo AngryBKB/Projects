@@ -1,101 +1,102 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 
-public static class IOHelper {
+namespace Framework.Core {
+    public static class IOHelper {
 #if UNITY_EDITOR
-    public static void CopyDirectory(string from, string to, Func<string, bool> valid = null) {
-        if (!Directory.Exists(from)) {
-            return;
-        }
-
-        Directory.CreateDirectory(to);
-        string[] entries = Directory.GetFileSystemEntries(from).Select(str => str.Replace('\\', '/')).ToArray();
-        foreach (var entry in entries) {
-            if (valid != null && !valid(entry)) {
-                continue;
+        public static void CopyDirectory(string from, string to, Func<string, bool> valid = null) {
+            if (!Directory.Exists(from)) {
+                return;
             }
 
-            if (File.Exists(entry)) {
-                string filename = Path.GetFileName(entry);
-                if (!string.IsNullOrEmpty(filename)) {
-                    CopyFile(entry, Path.Combine(to, filename));
+            Directory.CreateDirectory(to);
+            string[] entries = Directory.GetFileSystemEntries(from).Select(str => str.Replace('\\', '/')).ToArray();
+            foreach (var entry in entries) {
+                if (valid != null && !valid(entry)) {
+                    continue;
                 }
-            }
-            else {
-                string directoryName = entry.Substring(entry.LastIndexOf('/') + 1);
-                if (!string.IsNullOrEmpty(directoryName)) {
-                    CopyDirectory(entry, Path.Combine(to, directoryName), valid);
+
+                if (File.Exists(entry)) {
+                    string filename = Path.GetFileName(entry);
+                    if (!string.IsNullOrEmpty(filename)) {
+                        CopyFile(entry, Path.Combine(to, filename));
+                    }
+                }
+                else {
+                    string directoryName = entry.Substring(entry.LastIndexOf('/') + 1);
+                    if (!string.IsNullOrEmpty(directoryName)) {
+                        CopyDirectory(entry, Path.Combine(to, directoryName), valid);
+                    }
                 }
             }
         }
-    }
     
-    public static void CopyFile(string sourceFileName, string destFileName) {
-        SafeDelete(destFileName);
-        MakeSureParentDirectory(destFileName);
-        File.Copy(sourceFileName, destFileName);
-    }
-
-    public static void MoveFile(string sourceFileName, string destFileName) {
-        SafeDelete(destFileName);
-        MakeSureParentDirectory(destFileName);
-        File.Move(sourceFileName, destFileName);
-    }
-
-    public static void DeleteDirectoryIfEmpty(string path) {
-        if (Directory.Exists(path) && Directory.GetFileSystemEntries(path).Length == 0) {
-            Directory.Delete(path);
+        public static void CopyFile(string sourceFileName, string destFileName) {
+            SafeDelete(destFileName);
+            MakeSureParentDirectory(destFileName);
+            File.Copy(sourceFileName, destFileName);
         }
-    }
+
+        public static void MoveFile(string sourceFileName, string destFileName) {
+            SafeDelete(destFileName);
+            MakeSureParentDirectory(destFileName);
+            File.Move(sourceFileName, destFileName);
+        }
+
+        public static void DeleteDirectoryIfEmpty(string path) {
+            if (Directory.Exists(path) && Directory.GetFileSystemEntries(path).Length == 0) {
+                Directory.Delete(path);
+            }
+        }
 #endif
 
-    public static void SafeDelete(string path) {
-        try{
-            if (File.Exists(path)) {
-                File.Delete(path);
+        public static void SafeDelete(string path) {
+            try{
+                if (File.Exists(path)) {
+                    File.Delete(path);
+                }
+                else if (Directory.Exists(path)) {
+                    Directory.Delete(path, true);
+                }
             }
-            else if (Directory.Exists(path)) {
-                Directory.Delete(path, true);
+            catch {
+                // TODO
             }
         }
-        catch {
-            // TODO
+
+        public static void ClearDirectory(string path) {
+            if (!Directory.Exists(path)) {
+                return;
+            }
+
+            string[] entries = Directory.GetFileSystemEntries(path);
+            foreach (string entry in entries) {
+                SafeDelete(entry);
+            }
         }
-    }
 
-    public static void ClearDirectory(string path) {
-        if (!Directory.Exists(path)) {
-            return;
+        public static void WriteAllBytes(string path, BinaryBuffer buffer) {
+            WriteAllBytes(path, buffer.buffer, buffer.count);
         }
 
-        string[] entries = Directory.GetFileSystemEntries(path);
-        foreach (string entry in entries) {
-            SafeDelete(entry);
+        public static void WriteAllBytes(string path, byte[] bytes) {
+            WriteAllBytes(path, bytes, bytes.Length);
         }
-    }
 
-    public static void WriteAllBytes(string path, BinaryBuffer buffer) {
-        WriteAllBytes(path, buffer.buffer, buffer.count);
-    }
+        public static void WriteAllBytes(string path, byte[] bytes, int count) {
+            MakeSureParentDirectory(path);
 
-    public static void WriteAllBytes(string path, byte[] bytes) {
-        WriteAllBytes(path, bytes, bytes.Length);
-    }
-
-    public static void WriteAllBytes(string path, byte[] bytes, int count) {
-        MakeSureParentDirectory(path);
-
-        FileStream stream = File.Create(path);
-        stream.Write(bytes, 0, count);
-        stream.Close();
-    }
+            FileStream stream = File.Create(path);
+            stream.Write(bytes, 0, count);
+            stream.Close();
+        }
     
-    public static void MakeSureParentDirectory(string path) {
-        string directoryName = Path.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(directoryName)){
-            Directory.CreateDirectory(directoryName);
+        public static void MakeSureParentDirectory(string path) {
+            string directoryName = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(directoryName)){
+                Directory.CreateDirectory(directoryName);
+            }
         }
     }
 }
