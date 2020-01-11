@@ -5,7 +5,7 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 public sealed class ResourcesManager : Manager<ResourcesManager> {
-    public AssetLoader assetLoader;
+    private AssetLoader assetLoader;
     private readonly Dictionary<int, Asset> assetIDMaps = new Dictionary<int, Asset>();
     private readonly Dictionary<string, Asset> sharedAssets = new Dictionary<string, Asset>();
     private readonly Dictionary<string, AssetAsyncLoadInfo> loadingAssets = new Dictionary<string, AssetAsyncLoadInfo>();
@@ -239,7 +239,7 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     private void UnloadAsset(Asset asset) {
         if (asset.Release()) {
             if (waitingDeleteAssets.TryGetValue(asset.path, out var temp)){
-                Log.Warning("[Resources Manager:UnloadAsset] unload asset alreayd exist in delete assets queue!");
+                Log.Warning("[Resources Manager:UnloadAsset] unload asset already exist in delete assets queue!");
 
                 waitingDeleteAssets.Remove(temp.path);
                 DoUnloadAsset(temp);

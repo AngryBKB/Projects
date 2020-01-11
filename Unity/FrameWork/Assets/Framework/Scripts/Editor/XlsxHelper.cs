@@ -8,7 +8,7 @@ using UnityEngine;
 
 public class XlsxHelper {
 	public static void ParseXlsx() {
-		string[] fileInfos = Directory.GetFiles(PathHelper.Editor_ConfigExcelsPath, "*.xlsx", SearchOption.AllDirectories);
+		string[] fileInfos = Directory.GetFiles(PathHelper.EditorConfigExcelsPath, "*.xlsx", SearchOption.AllDirectories);
 		
 		Dictionary<string, BinaryBuffer> recorder = new Dictionary<string, BinaryBuffer>();
 		foreach (var fileInfo in fileInfos) {
@@ -16,7 +16,7 @@ public class XlsxHelper {
 		}
 
 		foreach (var record in recorder) {
-			IOHelper.WriteAllBytes($"{PathHelper.Editor_ConfigBytesPath}/{record.Key}.bytes", record.Value.buffer, record.Value.count);
+			IOHelper.WriteAllBytes($"{PathHelper.EditorConfigBytesPath}/{record.Key}.bytes", record.Value.buffer, record.Value.count);
 		}
 
 		WriteConfigRecorder(recorder.Keys.ToArray());
@@ -266,6 +266,6 @@ public class XlsxHelper {
 			buffer.Write(config);
 		}
 		
-		IOHelper.WriteAllBytes(PathHelper.Editor_ConfigRecorderPath, buffer.buffer, buffer.count);
+		IOHelper.WriteAllBytes(PathHelper.EditorConfigRecorderPath, buffer.buffer, buffer.count);
 	}
 }

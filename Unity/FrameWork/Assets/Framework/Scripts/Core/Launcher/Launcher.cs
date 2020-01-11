@@ -43,15 +43,14 @@ public class Launcher : MonoBehaviour {
 
 #if UNITY_EDITOR
         if (GameManager.Instance.useAssetBundle) {
-            string launcherAB = PathHelper.AssetBundleRootPath + "/launcher";
-            if (Directory.Exists(launcherAB)) {
+            string launcherAssetBundle = PathHelper.AssetBundleRootPath + "/launcher.unity3d";
+            if (File.Exists(launcherAssetBundle) && PlayerPrefs.GetString(isDecompressedAssets) == "True") {
                 Log.Debug("[Launcher] Load From AssetBundle");
-                var assetBundle = AssetBundle.LoadFromFile(launcherAB + "/background");
-                bgImage.texture = assetBundle.LoadAsset<Texture>("BackGround");
-                assetBundle.Unload(false);
-            
-                assetBundle = AssetBundle.LoadFromFile(launcherAB + "/bgm");
-                bgAudio.clip = assetBundle.LoadAsset<AudioClip>("BGM");
+                
+                var assetBundle = AssetBundle.LoadFromFile(launcherAssetBundle);
+                bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BackGround.jpg");
+                bgAudio.clip = assetBundle.LoadAsset<AudioClip>("Assets/Resources/Launcher/BGM.ogg");
+                
                 assetBundle.Unload(false);
             }
             else {
@@ -62,23 +61,24 @@ public class Launcher : MonoBehaviour {
         }
         else {
             Log.Debug("[Launcher] Load From Resources");
+            
             bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
             bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
         }
 #else
-        string launcherAB = PathHelper.AssetBundleRootPath + "/launcher";
-        if (Directory.Exists(launcherAB)) {
+        string launcherAssetBundle = PathHelper.AssetBundleRootPath + "/launcher.unity3d";
+        if (File.Exists(launcherAssetBundle) && PlayerPrefs.GetString(isDecompressedAssets) == "True") {
             Log.Debug("[Launcher] Load From AssetBundle");
-            var assetBundle = AssetBundle.LoadFromFile(launcherAB + "/background");
-            bgImage.texture = assetBundle.LoadAsset<Texture>("BackGround");
-            assetBundle.Unload(false);
-            
-            assetBundle = AssetBundle.LoadFromFile(launcherAB + "/bgm");
-            bgAudio.clip = assetBundle.LoadAsset<AudioClip>("BGM");
+
+            var assetBundle = AssetBundle.LoadFromFile(launcherAssetBundle);
+            bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BackGround.jpg");
+            bgAudio.clip = assetBundle.LoadAsset<AudioClip>("Assets/Resources/Launcher/BGM.ogg");
+
             assetBundle.Unload(false);
         }
         else {
             Log.Debug("[Launcher] Load From Resources");
+
             bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
             bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
         }

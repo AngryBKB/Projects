@@ -54,7 +54,7 @@ public class CRC32 {
         for (uint i = 0; i < count; i++) {
             crc = (crc << 8) ^ crcTable[(crc >> 24) ^ bytes[i]];
         }
-
+        
         return crc;
     }
 }

@@ -5,15 +5,6 @@ using System.Text.RegularExpressions;
 
 public static class IOHelper {
 #if UNITY_EDITOR
-//    public static void CopyDirectory(string from, string to, string pattern = @"[\s\S]*") {
-//        Regex regex = new Regex(pattern);
-//        CopyDirectory(from.Replace("\\", "/"), to.Replace("\\", "/"), regex.IsMatch);
-//    }
-
-    public static void CopyDirectory(string from, string to, Regex regex) {
-        CopyDirectory(from, to, regex.IsMatch);
-    }
-    
     public static void CopyDirectory(string from, string to, Func<string, bool> valid = null) {
         if (!Directory.Exists(from)) {
             return;
@@ -70,7 +61,7 @@ public static class IOHelper {
             }
         }
         catch {
-
+            // TODO
         }
     }
 

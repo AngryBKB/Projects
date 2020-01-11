@@ -17,7 +17,7 @@ public class TexturePackerExporterEditor {
         string outputPath = Path.Combine(exporterDirectoryInfo.FullName, exporterDirectoryInfo.Name);
         
         ProcessHelper.RunWithCmd("TexturePacker",
-            $"--format unity-texture2d --force-squared --sheet {outputPath}_RGBA.png --data {outputPath}.tpsheet {spritesPath}");
+            $"--format unity-texture2d --force-squared --sheet {outputPath}.png --data {outputPath}.tpsheet {spritesPath}");
         AssetDatabase.Refresh();
     }
 }

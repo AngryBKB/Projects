@@ -13,7 +13,7 @@ public class Test1Panel : Panel {
         loadBtn = transform.Find("Load").GetComponent<XButton>();
         rawImage = transform.Find("Image").GetComponent<XRawImage>();
 
-        rawImage.LoadTexture("Textures/BackGround/6");
+        rawImage.LoadTexture("Textures/BackGround/2");
 
         TestClass value = new TestClass { a = 1, b = true, s = "a" };
         saveBtn.onClick.AddListener(() => {

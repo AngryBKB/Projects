@@ -5,6 +5,7 @@ using System.Linq;
 using UnityEngine;
 
 public class AssetBundleLoader : AssetLoader {
+    private string assetBundleVariant;
     private string assetBundleRootPath;
     private AssetBundleManifest manifest;
     private readonly Dictionary<string, AssetBundleRecorder> assetBundleRecorders = new Dictionary<string, AssetBundleRecorder>();
@@ -12,16 +13,17 @@ public class AssetBundleLoader : AssetLoader {
     private readonly Dictionary<string, AssetBundleInfo> loadedAssetBundles = new Dictionary<string, AssetBundleInfo>();
 
     public AssetBundleLoader() {
+        assetBundleVariant = PathHelper.AssetBundleVariant;
         assetBundleRootPath = PathHelper.AssetBundleRootPath;
-        AssetBundle assetBundle = AssetBundle.LoadFromFile(PathHelper.AssetBundleManifestPath);
+        AssetBundle assetBundle = AssetBundle.LoadFromFile(PathHelper.AssetBundleManifestAssetBundleName);
         manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
 
-        assetBundle = AssetBundle.LoadFromFile(PathHelper.AssetBundleRecorderFilePath);
+        assetBundle = AssetBundle.LoadFromFile(GetAssetBundlePath(PathHelper.AssetBundleRecorderAssetBundleName));
         byte[] configBytes = assetBundle.LoadAsset<TextAsset>(PathHelper.AssetBundleRecorderAssetName).bytes;
         BinaryBuffer buffer = new BinaryBuffer(configBytes);
         while (buffer.CanRead()) {
             AssetBundleRecorder temp = new AssetBundleRecorder {
-                path = buffer.ReadString(), assetBundleName = buffer.ReadString(), assetName = buffer.ReadString()
+                path = buffer.ReadString(), assetName = buffer.ReadString(), assetBundleName = buffer.ReadString(), type =  buffer.ReadString()
             };
 
             assetBundleRecorders.Add(temp.path, temp);
@@ -144,7 +146,7 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     private string GetAssetBundlePath(string assetBundleName) {
-        return Path.Combine(assetBundleRootPath, assetBundleName);
+        return $"{assetBundleRootPath}/{assetBundleName}.{assetBundleVariant}";
     }
 
     private IEnumerable<string> GetAllRelevantAssetBundleNames(string assetBundleName) {
@@ -182,6 +184,7 @@ public class AssetBundleLoader : AssetLoader {
         AssetBundle.UnloadAllAssetBundles(true);
 
         manifest = null;
+        assetBundleVariant = "";
         assetBundleRootPath = "";
         assetBundleRecorders.Clear();
         loadedAssetBundles.Clear();
@@ -235,8 +238,9 @@ public class AssetBundleLoader : AssetLoader {
     }
 
     private class AssetBundleRecorder {
-        public string path;
-        public string assetBundleName;
+        public string path;        
         public string assetName;
+        public string assetBundleName;
+        public string type;
     }
 }
