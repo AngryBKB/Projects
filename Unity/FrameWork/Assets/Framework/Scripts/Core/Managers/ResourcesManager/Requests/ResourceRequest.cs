@@ -10,7 +10,7 @@ public class ResourceRequest : AssetRequest {
         assetOperation = (AsyncOperation)args[1];
         assetOperation.completed += _ => {
             asset = ((UnityEngine.ResourceRequest)assetOperation).asset;
-            _completed?.Invoke(asset);
+            _completed.Invoke(asset);
         };
     }
 

@@ -4,8 +4,7 @@ using UnityEngine;
 public static class PathHelper {
     public static readonly string AssetsRootPath = Application.persistentDataPath + "/Assets";
     public static readonly string AssetBundleRootPath = AssetsRootPath + "/AssetBundle";
-
-    public static readonly string AssetBundleManifestAssetBundleName = AssetBundleRootPath + "/assetbundle";
+    public static readonly string AssetBundleManifestAssetBundleName = AssetBundleRootPath + "/" + "assetbundle"; //CRC32.Value("assetbundle").ToString("X");
     public const string AssetBundleRecorderAssetName = "Assets/AssetBundleRecorder.bytes";
     public const string AssetBundleVariant = "unity3d";
     public static string AssetBundleRecorderAssetBundleName => "assetbundlerecorder"; //CRC32.Value(AssetBundleRecorderAssetName).ToString("X");
@@ -20,6 +19,12 @@ public static class PathHelper {
     public const string AppVersionServerPath = ServerPath + "/AppConfig/Version.txt";
 
 #if UNITY_EDITOR
+    public const string EditorOnly = "EditorOnly";
+    public const string BuildFile = "BuildFile";
+    public const string BuildEachFile = "BuildEachFile";
+    public const string BuildDirectory = "BuildDirectory";
+    public const string BuildEachDirectory = "BuildEachDirectory";
+    
     public static readonly string EditorProjectPath = System.Environment.CurrentDirectory;
     public const string EditorResourcePath = "Assets/Resources";
     public static readonly string EditorAssetBundleRootPath = EditorProjectPath + "/AssetBundles";
@@ -40,7 +45,9 @@ public static class PathHelper {
 
     public static string EditorGetAssetBundleName(string path, bool file = true) {
         if (file) {
-            path = path.Substring(0, path.Length - Path.GetExtension(path).Length);
+            while (Path.HasExtension(path)) {
+                path = path.Substring(0, path.Length - Path.GetExtension(path).Length);
+            }
         }
 
         if (path.StartsWith(EditorResourcePath)) {

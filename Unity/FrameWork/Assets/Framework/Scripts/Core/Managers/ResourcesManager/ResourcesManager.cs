@@ -77,29 +77,21 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
 #endif
 
     private T Load<T>(string path) where T : Object{
+        if (!assetLoader.CheckAssetType(path, typeof(T))) {
+            return null;
+        }
+        
         T obj;
         if (waitingDeleteAssets.TryGetValue(path, out var asset)) {
             obj = asset.asset as T;
-            if (obj != null) {
-                OnAssetLoaded(path, asset);
-                waitingDeleteAssets.Remove(path);
-            }
-            else {
-                Log.Warning($"[Resources Manager:Load<T>] asset already loaded, but type not match! type : {asset.asset.GetType()}-{typeof(T)} path: {path}");
-            }
-
+            OnAssetLoaded(path, asset);
+            waitingDeleteAssets.Remove(path);
             return obj;
         }
         
         if (sharedAssets.TryGetValue(path, out asset)) {
             obj = asset.asset as T;
-            if (obj != null) {
-                asset.Retain();
-            }
-            else {
-                Log.Warning($"[Resources Manager:Load<T>] asset already loaded, but type not match! type : {asset.asset.GetType()}-{typeof(T)} path: {path}");
-            }
-
+            asset.Retain();
             return obj;
         }
 
@@ -117,43 +109,27 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             return;
         }
 
-        if (waitingDeleteAssets.TryGetValue(path, out var asset)) {
-            T obj = asset.asset as T;
-            if (obj != null) {
-                OnAssetLoaded(path, asset);
-                waitingDeleteAssets.Remove(path);
-            }
-            else {
-                Log.Warning($"[Resources Manager:LoadAsync<T>] asset already loaded, but type not match! type : {asset.asset.GetType()}-{typeof(T)} path: {path}");
-            }
+        Type type = typeof(T);
+        if (!assetLoader.CheckAssetType(path, type)) {
+            onLoaded(null);
+            return;
+        }
 
-            onLoaded(obj);
+        if (waitingDeleteAssets.TryGetValue(path, out var asset)) {
+            OnAssetLoaded(path, asset);
+            waitingDeleteAssets.Remove(path);
+            onLoaded(asset.asset as T);
             return;
         }
 
         if (sharedAssets.TryGetValue(path, out asset)) {
-            T obj = asset.asset as T;
-            if (obj != null) {
-                asset.Retain();
-            }
-            else {
-                Log.Warning($"[Resources Manager:LoadAsync<T>] asset already loaded, but type not match! type : {asset.asset.GetType()}-{typeof(T)} path: {path}");
-            }
-
-            onLoaded(obj);
+            asset.Retain();
+            onLoaded(asset.asset as T);
             return;
         }
 
-        Type type = typeof(T);
         if (loadingAssets.TryGetValue(path, out var loadInfo)) {
-            if (type.IsAssignableFrom(loadInfo.type)) {
-                loadInfo.onLoadeds.Add(onLoaded);
-            }
-            else {
-                Log.Warning($"[Resources Manager:LoadAsync<T>] asset are loading, but type not match! type : {loadInfo.type}-{type} path: {path}");
-                onLoaded(null);
-            }
-            
+            loadInfo.onLoadeds.Add(onLoaded);
             return;
         }
 
@@ -171,41 +147,47 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
             if (obj != null) {
                 asset = OnAssetLoaded(path, obj, loadInfo.onLoadeds.Count);
                 foreach (var loaded in loadInfo.onLoadeds) {
-                    loaded(obj);
-                }
-
-                if (asset.refCount == 0) {
-                    UnloadAsset(path);
+                    try {
+                        loaded(obj);
+                    }
+                    catch {
+                        // ignored
+                    }
                 }
             }
             else {
                 foreach (var loaded in loadInfo.onLoadeds) {
-                    loaded(null);
+                    try {
+                        loaded(null);
+                    }
+                    catch {
+                        // ignored
+                    }
                 }
             }
 
             loadingAssets.Remove(path);
             PoolManager.Instance.ReleaseClass(request);
             PoolManager.Instance.ReleaseClass(loadInfo);
+            
         };
     }
 
-    private Asset OnAssetLoaded(string path, Object obj, int reference = 1) {
+    private Asset OnAssetLoaded(string path, Object obj, int refCount = 1) {
         Asset asset = PoolManager.Instance.GetClass<Asset>(path, obj);
-        OnAssetLoaded(path, asset, reference);
-
+        OnAssetLoaded(path, asset, refCount);
         return asset;
     }
 
-    private void OnAssetLoaded(string path, Asset asset, int reference = 1) {
-        asset.Retain(reference);
+    private void OnAssetLoaded(string path, Asset asset, int refCount = 1) {
+        asset.Retain(refCount);
         assetIDMaps.Add(asset.id, asset);
         sharedAssets.Add(path, asset);
     }
 
-    public static Object LoadAsset(string path) {
-        return Instance.Load<Object>(path);
-    }
+    // public static Object LoadAsset(string path) {
+    //     return Instance.Load<Object>(path);
+    // }
 
     public static T LoadAsset<T>(string path) where T : Object {
         return Instance.Load<T>(path);
@@ -253,49 +235,35 @@ public sealed class ResourcesManager : Manager<ResourcesManager> {
     }
 
     private void UnloadAsset(string path) {
-        if (path != null && sharedAssets.TryGetValue(path, out var asset)) {
+        if (loadingAssets.TryGetValue(path, out var loadInfo)) {
+            assetLoader.UnloadAsset(path);
+            loadingAssets.Remove(path);
+            PoolManager.Instance.ReleaseClass(loadInfo);
+        }
+        else if (sharedAssets.TryGetValue(path, out var asset)) {
             UnloadAsset(asset);
         }
     }
 
     private void UnloadAsset(Object obj) {
-        if (obj != null && assetIDMaps.TryGetValue(obj.GetInstanceID(), out var asset)) {
+        if (assetIDMaps.TryGetValue(obj.GetHashCode(), out var asset)) {
             UnloadAsset(asset);
         }
     }
 
     public static void Unload(string path) {
-        Instance.UnloadAsset(path);
+        if (!string.IsNullOrEmpty(path)) {
+            Instance.UnloadAsset(path);
+        }
     }
 
     public static void Unload(Object obj) {
-        Instance.UnloadAsset(obj);
+        if (obj != null) {
+            Instance.UnloadAsset(obj);
+        }
     }
 
     public static void UnloadUnusedAssets() {
         Instance.assetLoader.UnloadUnusedAssets();
-    }
-    
-    private class AssetAsyncLoadInfo : ReusableClass {
-        public string path { get; private set; }
-        
-        public Type type { get; private set; }
-        
-        public readonly List<Callback<Object>> onLoadeds = new List<Callback<Object>>();
-
-        private AssetAsyncLoadInfo() {
-            
-        }
-
-        protected override void OnSpawn(params object[] args) {
-            path = (string) args[0];
-            type = (Type) args[1];
-        }
-
-        protected override void OnUnspawn() {
-            path = "";
-            type = null;
-            onLoadeds.Clear();
-        }
     }
 }

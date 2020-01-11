@@ -8,8 +8,10 @@ public interface ILoader {
     AssetRequest LoadAssetAsync(string path, Type type);
 
     void UnloadAsset(Asset asset);
+    void UnloadAsset(string path);
 
     AsyncOperation UnloadUnusedAssets();
+    bool CheckAssetType(string path, Type t);
 
     void Dispose();
 }
@@ -20,10 +22,13 @@ public abstract class AssetLoader : ILoader {
     public abstract AssetRequest LoadAssetAsync(string path, Type type);
     
     public abstract void UnloadAsset(Asset asset);
+    public abstract void UnloadAsset(string path);
 
     public virtual AsyncOperation UnloadUnusedAssets() {
         return Resources.UnloadUnusedAssets();
     }
+
+    public abstract bool CheckAssetType(string path, Type t);
 
     public virtual void Dispose() {
         

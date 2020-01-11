@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using UnityEngine;
 
 public class UnityResourcesLoader : AssetLoader {
@@ -8,7 +9,11 @@ public class UnityResourcesLoader : AssetLoader {
 
     public override AssetRequest LoadAssetAsync(string path, Type type) {
         AsyncOperation operation = Resources.LoadAsync(path, type);
-        return PoolManager.Instance.GetClass<ResourceRequest>(path.Substring(path.LastIndexOf('/') + 1), operation);
+        if (operation != null) {
+            return PoolManager.Instance.GetClass<ResourceRequest>(System.IO.Path.GetFileNameWithoutExtension(path), operation);
+        }
+        
+        return null;
     }
 
     public override void UnloadAsset(Asset asset) {
@@ -18,6 +23,19 @@ public class UnityResourcesLoader : AssetLoader {
         else {
             Resources.UnloadAsset(asset.asset);
         }
+    }
+
+    public override void UnloadAsset(string path) {
+        
+    }
+
+    public override bool CheckAssetType(string path, Type t) {
+#if UNITY_EDITOR
+        var obj = Resources.Load(path);
+        return obj != null && obj.GetType() == t;
+#else
+        return false;
+#endif
     }
 
     public override void Dispose() {

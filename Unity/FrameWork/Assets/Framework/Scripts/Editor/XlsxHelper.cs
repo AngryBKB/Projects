@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using OfficeOpenXml;
-using UnityEditor;
 using UnityEngine;
 
 public class XlsxHelper {
@@ -16,7 +15,7 @@ public class XlsxHelper {
 		}
 
 		foreach (var record in recorder) {
-			IOHelper.WriteAllBytes($"{PathHelper.EditorConfigBytesPath}/{record.Key}.bytes", record.Value.buffer, record.Value.count);
+			IOHelper.WriteAllBytes($"{PathHelper.EditorConfigBytesPath}/{record.Key}.bytes", record.Value);
 		}
 
 		WriteConfigRecorder(recorder.Keys.ToArray());
@@ -212,52 +211,17 @@ public class XlsxHelper {
 	}
 
 	public static void ClearAllConfigBytes(string path) {
-		foreach (string entry in Directory.GetFileSystemEntries(path))
-		{
-			if (File.Exists(entry))
-			{
-				FileInfo fileInfo = new FileInfo(entry) {Attributes = FileAttributes.Normal};
-				File.Delete(entry);
-			}
-			else
-			{
-				DirectoryInfo directoryInfo = new DirectoryInfo(entry);
-				if (directoryInfo.GetFiles().Length != 0)
-				{
-					ClearAllConfigBytes(directoryInfo.FullName);////递归删除子文件夹
-				}
-				
-				Directory.Delete(entry);
-			}
-		}
+		IOHelper.ClearDirectory(path);
 	}
 	
 	private static void RemoveUnusedConfigBytes(string path, Dictionary<string, BinaryBuffer> recorder) {
-		FileInfo[] files = new DirectoryInfo(path).GetFiles("*", SearchOption.AllDirectories);
+		var files = Directory.GetFiles(path, "*", SearchOption.AllDirectories);
 		foreach (var file in files) {
-			string configname = file.Name.Replace(file.Extension, "");
-			if (!recorder.ContainsKey(configname)) {
-				file.Delete();
+			var configName = Path.GetFileNameWithoutExtension(file);
+			if (!string.IsNullOrEmpty(configName) && !recorder.ContainsKey(configName)) {
+				IOHelper.SafeDelete(file);
 			}
 		}
-	}
-
-	private static void RemoveUnusedConfigBytes(string currentPath, string basePath, Dictionary<string, BinaryBuffer> recorder) {
-		string[] directories = Directory.GetDirectories(currentPath, "*", SearchOption.TopDirectoryOnly);
-		foreach (var directory in directories) {
-			RemoveUnusedConfigBytes(directory, basePath, recorder);
-		}
-        
-		string[] files = Directory.GetFiles(currentPath, "*", SearchOption.TopDirectoryOnly);
-		foreach (var file in files) {
-			string configname = file.Replace('\\', '/').Substring(basePath.Length + 1)
-				.Replace(".bytes", "");
-			if (!recorder.ContainsKey(configname)) {
-				File.Delete(file);
-			}
-		}
-		
-		IOHelper.DeleteDirectoryIfEmpty(currentPath);
 	}
 
 	private static void WriteConfigRecorder(string[] recorder) {

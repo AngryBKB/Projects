@@ -76,6 +76,10 @@ public static class IOHelper {
         }
     }
 
+    public static void WriteAllBytes(string path, BinaryBuffer buffer) {
+        WriteAllBytes(path, buffer.buffer, buffer.count);
+    }
+
     public static void WriteAllBytes(string path, byte[] bytes) {
         WriteAllBytes(path, bytes, bytes.Length);
     }

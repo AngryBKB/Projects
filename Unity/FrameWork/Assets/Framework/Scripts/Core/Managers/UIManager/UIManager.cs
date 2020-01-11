@@ -76,14 +76,17 @@ public class UIManager : Manager<UIManager> {
 		var loadInfo = waitingLoadPanel.Dequeue();
 		if (panelDatas.TryGetValue(loadInfo.type, out var panelData)) {
 			LoadPrefab(panelData.config, prefab => {
-				IPanel panel = InstantiatePanel((GameObject) prefab, panelParents[panelData.config.Parent], loadInfo.args);
-				panel.Show();
-				types.Add(loadInfo.type);
-				panelData.panel = panel;
-				EventManager.Dispatch(EventType.OnPanelOpened, loadInfo.type);
+				if (prefab != null) {
+					IPanel panel = InstantiatePanel((GameObject) prefab, panelParents[panelData.config.Parent], loadInfo.args);
+					panel.Show();
+					types.Add(loadInfo.type);
+					panelData.panel = panel;
+					EventManager.Dispatch(EventType.OnPanelOpened, loadInfo.type);
 
-				PoolManager.Instance.ReleaseClass(loadInfo);
-				isLoadingPanel = false;
+					PoolManager.Instance.ReleaseClass(loadInfo);
+					isLoadingPanel = false;
+				}
+				
 				DoOpenUI();
 			});
 		}

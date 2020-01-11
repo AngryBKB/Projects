@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 public class AssetBundleLoader : AssetLoader {
-    private string assetBundleRootPath;
+    private readonly string assetBundleRootPath;
     private AssetBundleManifest manifest;
     private readonly Dictionary<string, AssetBundleRecorder> assetBundleRecorders = new Dictionary<string, AssetBundleRecorder>();
     private readonly Dictionary<string, AssetBundleCreateRequestInfo> loadingAssetBundles = new Dictionary<string, AssetBundleCreateRequestInfo>();
@@ -111,6 +111,22 @@ public class AssetBundleLoader : AssetLoader {
                 loadedAssetBundles.TryGetValue(recorder.assetBundleName, out var assetBundle);
                 var request = PoolManager.Instance.GetClass<AssetBundleRequest>(recorder.assetName, type, assetBundle);
                 DoLoadAssetBundlesAsync(GetAllRelevantAssetBundleNames(recorder.assetBundleName), request);
+                
+                request.completed += o => {
+                    if (request.error) {
+                        foreach (var info in request.alreadyLoadedAssetBundles.Where(info => info.Release())) {
+                            loadedAssetBundles.Remove(info.assetBundleName);
+                        }
+
+                        foreach (var assetBundleName in request.loadingAssetBundles.Keys) {
+                            if (loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo) 
+                                && assetBundleInfo.Release()) {
+                                loadedAssetBundles.Remove(assetBundleName);
+                            }
+                        }
+                    }
+                };
+                
                 return request;
             }
             
@@ -125,65 +141,59 @@ public class AssetBundleLoader : AssetLoader {
     private void DoLoadAssetBundlesAsync(IEnumerable<string> assetBundleNames, AssetBundleRequest request) {
         foreach (var assetBundleName in assetBundleNames) {
             if (!loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo)) {
-                AssetBundleCreateRequest createRequest;
                 if (!loadingAssetBundles.TryGetValue(assetBundleName, out var createRequestInfo)) {
-                    createRequest = AssetBundle.LoadFromFileAsync(GetAssetBundlePath(assetBundleName));
-                    createRequest.completed += _ => OnAssetBundleLoaded(assetBundleName, createRequest.assetBundle);
+                    var createRequest = AssetBundle.LoadFromFileAsync(GetAssetBundlePath(assetBundleName));
                     createRequestInfo = PoolManager.Instance.GetClass<AssetBundleCreateRequestInfo>(1, createRequest);
                     loadingAssetBundles.Add(assetBundleName, createRequestInfo);
+                    createRequest.completed += _ => OnAssetBundleLoaded(assetBundleName, createRequest.assetBundle);
                 }
                 else {
                     createRequestInfo.count += 1;
-                    createRequest = createRequestInfo.createRequest;
                 }
                 
-                request.AddRequest(createRequest);
+                request.AddLoadingAssetBundle(assetBundleName, createRequestInfo.createRequest);
             }
             else {
                 assetBundleInfo.Retain();
-                request.loadedAssetBundles.Add(assetBundleInfo);
+                request.alreadyLoadedAssetBundles.Add(assetBundleInfo);
             }
         }
     }
 
     private void OnAssetBundleLoaded(string assetBundleName, AssetBundle assetBundle) {
-        if (assetBundle == null) {
-            Log.Error($"[AssetBundle Loader:OnAssetBundleLoaded] load asset bundle file({assetBundleName}) failed!");
-            loadingAssetBundles.Remove(assetBundleName);
-            return;
-        }
-        
         if (loadingAssetBundles.TryGetValue(assetBundleName, out var createRequestInfo)) {
-            if (createRequestInfo.count != 0) {
-                var assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, assetBundle);
-                assetBundleInfo.Retain(createRequestInfo.count);
-                loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
+            if (assetBundle != null) {
+                if (createRequestInfo.count > 0) {
+                    var assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, assetBundle);
+                    assetBundleInfo.Retain(createRequestInfo.count);
+                    loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
+                }
+                else {
+                    Log.Warning($"[AssetBundle Loader:OnAssetBundleLoaded] asset bundle file({assetBundleName}) loaded, but use count is 0, and it will be unload!");
+                    assetBundle.Unload(true);
+                }
             }
             else {
-                assetBundle.Unload(true);
+                Log.Error($"[AssetBundle Loader:OnAssetBundleLoaded] load asset bundle file({assetBundleName}) failed!");
             }
-
+            
             loadingAssetBundles.Remove(assetBundleName);
             PoolManager.Instance.ReleaseClass(createRequestInfo);
         }
         else {
-            Log.Warning($"[AssetBundle Loader:OnAssetBundleLoaded] loading asset bundles not contains the asset bundle name: {assetBundleName}, and the loaded asset bundle will unload!");
-            assetBundle.Unload(true);
+            Log.Warning($"[AssetBundle Loader:OnAssetBundleLoaded] loading asset bundles not contains the asset bundle({assetBundleName}), and it will be unload!");
+            if (assetBundle != null) {
+                assetBundle.Unload(true);
+            }
         }
     }
-
-    private string GetAssetBundlePath(string assetBundleName) {
-        return $"{assetBundleRootPath}/{assetBundleName}";
-    }
-
-    private IEnumerable<string> GetAllRelevantAssetBundleNames(string assetBundleName) {
-        var assetBundleNames = new List<string> {assetBundleName};
-        assetBundleNames.AddRange(manifest.GetAllDependencies(assetBundleName));
-        return assetBundleNames;
-    }
-
+    
     public override void UnloadAsset(Asset asset) {
-        if (assetBundleRecorders.TryGetValue(asset.path, out var recorder)) {
+        UnloadAsset(asset.path);
+    }
+
+    public override void UnloadAsset(string path) {
+        if (assetBundleRecorders.TryGetValue(path, out var recorder)) {
             var assetBundleNames = GetAllRelevantAssetBundleNames(recorder.assetBundleName);
             foreach (var assetBundleName in assetBundleNames) {
                 if (loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo) && assetBundleInfo.Release()) {
@@ -201,6 +211,30 @@ public class AssetBundleLoader : AssetLoader {
         }
     }
 
+    private string GetAssetBundlePath(string assetBundleName) {
+        return $"{assetBundleRootPath}/{assetBundleName}";
+    }
+
+    private IEnumerable<string> GetAllRelevantAssetBundleNames(string assetBundleName) {
+        var assetBundleNames = new List<string> {assetBundleName};
+        assetBundleNames.AddRange(manifest.GetAllDependencies(assetBundleName));
+        return assetBundleNames;
+    }
+
+    public override bool CheckAssetType(string path, Type type) {
+        if (assetBundleRecorders.TryGetValue(path, out var recorder)) {
+            if (recorder.type == type.FullName) {
+                return true;
+            }
+            
+            Debug.LogError($"[AssetBundle Loader:CheckAssetType] asset({path}) type({recorder.type}) not match check type({type})");
+            return false;
+        }
+
+        Log.Error($"[AssetBundle Loader:CheckAssetType] not exist asset bundle for path({path})");
+        return false;
+    }
+
     public override void Dispose() {
 #if UNITY_EDITOR
         GameManager.Instance.RemoveCoroutine(coroutineContent);
@@ -214,25 +248,5 @@ public class AssetBundleLoader : AssetLoader {
         assetBundleRecorders.Clear();
         loadedAssetBundles.Clear();
         loadingAssetBundles.Clear();
-    }
-
-    private class AssetBundleCreateRequestInfo : ReusableClass {
-        public int count;
-
-        public AssetBundleCreateRequest createRequest;
-
-        protected override void OnSpawn(params object[] args) {
-            count = (int) args[0];
-            createRequest = (AssetBundleCreateRequest) args[1];
-        }
-
-        protected override void OnUnspawn() {
-            count = 0;
-            createRequest = null;
-        }
-
-        private AssetBundleCreateRequestInfo() {
-            
-        }
     }
 }

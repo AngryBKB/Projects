@@ -6,25 +6,31 @@ public class AssetBundleRequest : AssetRequest {
     public bool error { get; private set; }
     public Type type { get; private set; }
     public AssetBundle assetBundle { get; private set; }
-    public readonly List<AssetBundleInfo> loadedAssetBundles = new List<AssetBundleInfo>();
-    private readonly List<AssetBundleCreateRequest> loadingAssetBundles = new List<AssetBundleCreateRequest>();
+    public readonly List<AssetBundleInfo> alreadyLoadedAssetBundles = new List<AssetBundleInfo>();
+    public readonly Dictionary<string, AssetBundleCreateRequest> loadingAssetBundles = new Dictionary<string, AssetBundleCreateRequest>();
     
     private int doneCount;
     public int DoneCount {
         get { return doneCount; }
-        set {
+        private set {
             doneCount = value;
             if (doneCount == loadingAssetBundles.Count) {
                 if (assetBundle == null) {
                     error = true;
-                    _completed?.Invoke(null);
+                    _completed.Invoke(null);
                 }
                 else {
                     assetOperation = assetBundle.LoadAssetAsync(name, type);
-                    assetOperation.completed += _ => {
-                        asset = ((UnityEngine.AssetBundleRequest)assetOperation).asset;
-                        _completed?.Invoke(asset);
-                    };
+                    if (assetOperation == null) {
+                        error = true;
+                        _completed.Invoke(null);
+                    }
+                    else {
+                        assetOperation.completed += _ => {
+                            asset = ((UnityEngine.AssetBundleRequest) assetOperation).asset;
+                            _completed.Invoke(asset);
+                        };
+                    }
                 }
             }
         }
@@ -42,16 +48,18 @@ public class AssetBundleRequest : AssetRequest {
         assetBundle = (AssetBundle) args[2];
     }
     
-    public void AddRequest(AssetBundleCreateRequest request) {
-        loadingAssetBundles.Add(request);
+    public void AddLoadingAssetBundle(string assetBundleName, AssetBundleCreateRequest createRequest) {
+        loadingAssetBundles.Add(assetBundleName, createRequest);
         if (loadingAssetBundles.Count == 1 && assetBundle == null) {
-            request.completed += _ => {
-                assetBundle = request.assetBundle;
+            createRequest.completed += _ => {
+                assetBundle = createRequest.assetBundle;
                 DoneCount++;
             };
         }
         else {
-            request.completed += _ =>  DoneCount++;
+            createRequest.completed += _ => {
+                DoneCount++;
+            };
         }
     }
 

@@ -8,12 +8,6 @@ using UnityEngine;
 using CompressionLevel = System.IO.Compression.CompressionLevel;
 
 public class BuildHelper {
-    private const string EDITOR_ONLY = "EditorOnly";
-    private const string BUILD_FILE = "BuildFile";
-    private const string BUILD_EACH_FILE = "BuildEachFile";
-    private const string BUILD_DIRECTORY = "BuildDirectory";
-    private const string BUILD_EATCH_DIRECTORY = "BuildEachDirectory";
-    
     public static void Build(BuildTarget target, string outputPath) {
         if (EditorUserBuildSettings.activeBuildTarget == target
             || EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target)) {
@@ -33,7 +27,7 @@ public class BuildHelper {
         var builds = GetAssetBundleBuilds(PathHelper.EditorResourcePath);
         BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
         string assetBundleTargetPath = Path.Combine(PathHelper.EditorAssetBundleRootPath, target.ToString());
-        //RemoveUnusedAssetBundleFiles(assetBundleTargetPath, builds.Keys.ToArray());
+        RemoveUnusedAssetBundleFiles(assetBundleTargetPath, builds.Keys.ToArray());
         if (DoBuildAssetBundle(builds.Values.ToArray(), target, assetBundleTargetPath)) {
             CopyAssetBundle(assetBundleTargetPath, PathHelper.EditorAssetBundlePath, target);
             ComputeAssetBundleMd5File(PathHelper.EditorAssetBundlePath);
@@ -42,7 +36,6 @@ public class BuildHelper {
 
     private static  Dictionary<string, AssetBundleBuild> GetAssetBundleBuilds(string path) {
         var builds = new Dictionary<string, AssetBundleBuild>();
-
         GetAssetBundleBuilds(path, builds);
 
         var recorder = new BinaryBuffer();
@@ -56,7 +49,7 @@ public class BuildHelper {
             }
         }
 
-        IOHelper.WriteAllBytes(PathHelper.AssetBundleRecorderAssetName, recorder.buffer, recorder.count);
+        IOHelper.WriteAllBytes(PathHelper.AssetBundleRecorderAssetName, recorder);
         AssetDatabase.Refresh();
         
         builds[PathHelper.AssetBundleRecorderAssetBundleName] = new AssetBundleBuild {
@@ -66,51 +59,49 @@ public class BuildHelper {
         
         return builds;
     }
-    
+
     private static void GetAssetBundleBuilds(string path, Dictionary<string, AssetBundleBuild> builds, string label = "", string assetBundleName = "") {
         if (File.Exists(path)) {
             var obj = AssetDatabase.LoadMainAssetAtPath(path);
-            if (obj != null && !AssetDatabase.GetLabels(obj).Contains(EDITOR_ONLY)) {
+            if (obj != null && !AssetDatabase.GetLabels(obj).Contains(PathHelper.EditorOnly)) {
                 BuildFile(path, builds, assetBundleName);
             }
-			
-            return;
         }
-		
-        var entries = Directory.GetFileSystemEntries(path);
-        for (int i = 0; i < entries.Length; i++) {
-            string entry = entries[i].Replace('\\', '/');
-            var obj = AssetDatabase.LoadMainAssetAtPath(entry);
-            if (obj == null) {
-                continue;
-            }
-			
-            var labels = AssetDatabase.GetLabels(obj);
-            if (labels.Contains(EDITOR_ONLY)) {
-                continue;
-            }
-			
-            if (File.Exists(entry)) {
-                BuildFile(entry, builds, assetBundleName);
-            }
-            else {
-                string _label = "", _assetBundleName = assetBundleName;
-                if (labels.Contains(BUILD_FILE) || labels.Contains(BUILD_EACH_FILE)) {
-                    _assetBundleName = "";
-                }
-                else if (label == BUILD_EATCH_DIRECTORY || labels.Contains(BUILD_DIRECTORY)) {
-                    _assetBundleName = PathHelper.EditorGetAssetBundleName(entry, false);
-                }
-                else if (labels.Contains(BUILD_EATCH_DIRECTORY)) {
-                    _assetBundleName = PathHelper.EditorGetAssetBundleName(entry, false);
-                    _label = BUILD_EATCH_DIRECTORY;
+        else {
+            var entries = Directory.GetFileSystemEntries(path).Select(entry => entry.Replace('\\', '/'));
+            foreach (var entry in entries) {
+                var obj = AssetDatabase.LoadMainAssetAtPath(entry);
+                if (obj == null) {
+                    continue;
                 }
 
-                GetAssetBundleBuilds(entry, builds, _label, _assetBundleName);
+                var labels = AssetDatabase.GetLabels(obj);
+                if (labels.Contains(PathHelper.EditorOnly)) {
+                    continue;
+                }
+
+                if (File.Exists(entry)) {
+                    BuildFile(entry, builds, assetBundleName);
+                }
+                else {
+                    string _label = "", _assetBundleName = assetBundleName;
+                    if (labels.Contains(PathHelper.BuildFile) || labels.Contains(PathHelper.BuildEachFile)) {
+                        _assetBundleName = "";
+                    }
+                    else if (label == PathHelper.BuildEachDirectory || labels.Contains(PathHelper.BuildDirectory)) {
+                        _assetBundleName = PathHelper.EditorGetAssetBundleName(entry, false);
+                    }
+                    else if (labels.Contains(PathHelper.BuildEachDirectory)) {
+                        _assetBundleName = PathHelper.EditorGetAssetBundleName(entry, false);
+                        _label = PathHelper.BuildEachDirectory;
+                    }
+
+                    GetAssetBundleBuilds(entry, builds, _label, _assetBundleName);
+                }
             }
         }
     }
-    
+
     private static void BuildFile(string path, Dictionary<string, AssetBundleBuild> builds, string assetBundleName = "") {
         if (string.IsNullOrEmpty(assetBundleName)) {
             assetBundleName = PathHelper.EditorGetAssetBundleName(path);
@@ -137,21 +128,26 @@ public class BuildHelper {
         return manifest != null;
     }
     
-    private static void RemoveUnusedAssetBundleFiles(string currentPath, string[] assetBundleNames) {
+    private static void RemoveUnusedAssetBundleFiles(string currentPath, string[] assetBundleNames, int basePathLength = 0) {
         if (!Directory.Exists(currentPath)) {
             return;
         }
+
+        if (basePathLength == 0) {
+            basePathLength = currentPath.Length;
+        }
         
-        string[] entries = Directory.GetFileSystemEntries(currentPath);
+        var entries = Directory.GetFileSystemEntries(currentPath).Select(entry => entry.Replace('\\', '/'));
         foreach (var entry in entries) {
             if (File.Exists(entry)) {
-                string assetBundleName = entry.Substring(currentPath.Length + 1).Replace('\\', '/');
+                string assetBundleName = PathHelper.EditorGetAssetBundleName(entry.Substring(basePathLength + 1));
                 if (!assetBundleNames.Contains(assetBundleName)) {
                     File.Delete(entry);
+                    Debug.LogWarning($"[BuildHelper:RemoveUnusedAssetBundleFiles] remove unused asset bundle file({entry})");
                 }
             }
             else {
-                RemoveUnusedAssetBundleFiles(entry, assetBundleNames);
+                RemoveUnusedAssetBundleFiles(entry, assetBundleNames, basePathLength);
             }
         }
         
@@ -177,7 +173,7 @@ public class BuildHelper {
             buffer.Write(bytes.Length);
         }
         
-        IOHelper.WriteAllBytes(PathHelper.EditorAssetBundleMD5FilePath, buffer.buffer, buffer.count);
+        IOHelper.WriteAllBytes(PathHelper.EditorAssetBundleMD5FilePath, buffer);
     }
 
     [MenuItem("Tools/Assets/Up Load Assets")]
