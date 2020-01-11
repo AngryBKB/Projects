@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 
 namespace Framework.Core {
-    public class AssetBundleCreateRequestInfo : ReusableClass {
+    internal class AssetBundleCreateRequestInfo : ReusableClass {
         public int count;
         public AssetBundleCreateRequest createRequest;
 

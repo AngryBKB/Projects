@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
-    public class AssetAsyncLoadInfo : ReusableClass {
+    internal class AssetAsyncLoadInfo : ReusableClass {
         public string path { get; private set; }
         
         public Type type { get; private set; }

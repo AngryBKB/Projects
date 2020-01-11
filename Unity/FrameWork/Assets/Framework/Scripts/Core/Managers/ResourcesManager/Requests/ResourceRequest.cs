@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace Framework.Core {
-    public class ResourceRequest : AssetRequest {
+    internal class ResourceRequest : AssetRequest {
         public override bool isDone {
             get { return assetOperation != null ? assetOperation.isDone : false; }
         }

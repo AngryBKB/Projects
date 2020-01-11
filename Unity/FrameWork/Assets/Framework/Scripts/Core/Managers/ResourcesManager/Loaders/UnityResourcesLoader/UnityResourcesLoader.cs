@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 namespace Framework.Core {
-    public class UnityResourcesLoader : AssetLoader {
+    internal class UnityResourcesLoader : AssetLoader {
         public override T LoadAsset<T>(string path) {
             return (T) Resources.Load(path, typeof(T));
         }
@@ -29,10 +29,10 @@ namespace Framework.Core {
         
         }
 
-        public override bool CheckAssetType(string path, Type t) {
+        public override bool CheckAssetType(string path, Type type) {
 #if UNITY_EDITOR
             var obj = Resources.Load(path);
-            return obj != null && obj.GetType() == t;
+            return obj != null && obj.GetType() == type;
 #else
         return false;
 #endif

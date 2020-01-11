@@ -3,7 +3,7 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
-    public interface ILoader {
+    internal interface ILoader {
         T LoadAsset<T>(string path) where T : Object;
 
         AssetRequest LoadAssetAsync(string path, Type type);
@@ -12,12 +12,12 @@ namespace Framework.Core {
         void UnloadAsset(string path);
 
         AsyncOperation UnloadUnusedAssets();
-        bool CheckAssetType(string path, Type t);
+        bool CheckAssetType(string path, Type type);
 
         void Dispose();
     }
 
-    public abstract class AssetLoader : ILoader {
+    internal abstract class AssetLoader : ILoader {
         public abstract T LoadAsset<T>(string path) where T : Object;
 
         public abstract AssetRequest LoadAssetAsync(string path, Type type);
@@ -29,7 +29,7 @@ namespace Framework.Core {
             return Resources.UnloadUnusedAssets();
         }
 
-        public abstract bool CheckAssetType(string path, Type t);
+        public abstract bool CheckAssetType(string path, Type type);
 
         public virtual void Dispose() {
         

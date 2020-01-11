@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 namespace Framework.Core {
-    public class AssetBundleLoader : AssetLoader {
+    internal class AssetBundleLoader : AssetLoader {
         private readonly string assetBundleRootPath;
         private AssetBundleManifest manifest;
         private readonly Dictionary<string, AssetBundleRecorder> assetBundleRecorders = new Dictionary<string, AssetBundleRecorder>();

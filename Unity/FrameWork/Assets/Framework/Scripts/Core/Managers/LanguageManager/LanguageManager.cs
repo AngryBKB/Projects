@@ -17,12 +17,13 @@ namespace Framework.Core {
 
         private void ParseLanguage(string langText) {
             string[] langs = langText.Split('\n');
+            char[] separator = new[] {'='};
             foreach (var lang in langs) {
                 if (string.IsNullOrEmpty(lang) || lang.TrimStart().StartsWith("//")) {
                     continue;
                 }
 
-                string[] kv = lang.Split('=');
+                string[] kv = lang.Split(separator, 2);
                 string key = kv[0].Trim();
                 if (kv.Length == 2 && !string.IsNullOrEmpty(key)) {
                     string value = kv[1].Trim().Replace("\\n", "\n");
@@ -30,11 +31,11 @@ namespace Framework.Core {
                         languages.Add(key, value);
                     }
                     else {
-                        Log.Warning("[Language Manager:ParseLanguage] already exist same key in language! key: " + key);
+                        Log.Warning($"[Language Manager:ParseLanguage] already exist same key({key}) in language!");
                     }
                 }
                 else {
-                    Log.Warning("[Language Manager:ParseLanguage] error line in language! line: " + lang);
+                    Log.Warning($"[Language Manager:ParseLanguage] error line({lang}) in language!");
                 }
             }
         }
@@ -50,6 +51,10 @@ namespace Framework.Core {
             }
 
             return $"[Language Manager:Get] not exist language for <color=#FF0000>{key}</color>!";
+        }
+
+        public bool IsExist(string key) {
+            return languages.ContainsKey(key);
         }
 
         public override void Dispose() {

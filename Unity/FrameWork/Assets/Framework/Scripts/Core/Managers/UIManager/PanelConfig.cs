@@ -1,5 +1,5 @@
 namespace Framework.Core {
-    public class PanelConfig : Config {
+    internal class PanelConfig : Config {
         public readonly string UIType;
         public readonly WindowType WindowType;
         public readonly string Path;

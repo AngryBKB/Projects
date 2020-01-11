@@ -1,37 +1,39 @@
 using UnityEngine;
 
-public interface ISingleton {
-    void OnSingletonInit();
-}
+namespace Framework.Core {
+    public interface ISingleton {
+        void OnSingletonInit();
+    }
 
-public abstract class Singleton<T> : ISingleton where T : Singleton<T> {
-    private static T instance;
+    public abstract class Singleton<T> : ISingleton where T : Singleton<T> {
+        private static T instance;
 
-    public static T Instance {
-        get {
-            if (instance == null) {
-                instance = SingletonCreator.CreateInstance<T>();
+        public static T Instance {
+            get {
+                if (instance == null) {
+                    instance = SingletonCreator.CreateInstance<T>();
+                }
+
+                return instance;
             }
+        }
 
-            return instance;
+        public virtual void OnSingletonInit() {
+        
         }
     }
 
-    public virtual void OnSingletonInit() {
-        
-    }
-}
+    public abstract class MonoSingleton<T> : MonoBehaviour where T : MonoSingleton<T> {
+        private static T instance;
 
-public abstract class MonoSingleton<T> : MonoBehaviour where T : MonoSingleton<T> {
-    private static T instance;
+        public static T Instance {
+            get {
+                if (instance == null) {
+                    instance = SingletonCreator.CreateMonoInstance<T>();
+                }
 
-    public static T Instance {
-        get {
-            if (instance == null) {
-                instance = SingletonCreator.CreateMonoInstance<T>();
+                return instance;
             }
-
-            return instance;
         }
     }
 }

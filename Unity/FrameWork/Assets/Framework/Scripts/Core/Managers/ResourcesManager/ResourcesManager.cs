@@ -23,7 +23,7 @@ namespace Framework.Core {
 #if UNITY_EDITOR
             assetLoader = GameManager.Instance.useAssetBundle ? (AssetLoader)new AssetBundleLoader() : new UnityResourcesLoader();
 #else
-        assetLoader = new AssetBundleLoader();
+            assetLoader = new AssetBundleLoader();
 #endif
             coroutine = GameManager.Instance.AddCoroutine(Update());
         

@@ -1,5 +1,5 @@
 ﻿namespace Framework.Core {
-    public class AssetBundleRecorder {
+    internal class AssetBundleRecorder {
         public string path;        
         public string assetName;
         public string assetBundleName;

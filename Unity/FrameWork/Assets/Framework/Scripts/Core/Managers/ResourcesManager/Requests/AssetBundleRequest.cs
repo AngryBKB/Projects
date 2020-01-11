@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace Framework.Core {
-    public class AssetBundleRequest : AssetRequest {
+    internal class AssetBundleRequest : AssetRequest {
         public bool error { get; private set; }
         public Type type { get; private set; }
         public AssetBundle assetBundle { get; private set; }

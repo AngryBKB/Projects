@@ -1,7 +1,7 @@
 using System;
 
 namespace Framework.Core {
-    public interface IRefCounter {
+    internal interface IRefCounter {
         int refCount { get; }
     
         void Retain(int count = 1);
@@ -9,7 +9,7 @@ namespace Framework.Core {
         bool Release();
     }
 
-    public abstract class RefCounter : ReusableClass, IRefCounter {
+    internal abstract class RefCounter : ReusableClass, IRefCounter {
         public int refCount { get; private set; }
     
         public void Retain(int count = 1) {

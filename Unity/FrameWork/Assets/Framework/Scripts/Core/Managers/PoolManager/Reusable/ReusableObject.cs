@@ -1,26 +1,14 @@
 using UnityEngine;
 
 namespace Framework.Core {
-    public interface IReusable {
-        bool isActive { get; }
-    
-        IPool pool { get; }
-
-        void Init(IPool p);
-    
-        void Spawn(params object[] args);
-    
-        void Unspawn();
-    }
-
     [DisallowMultipleComponent]
     public abstract class ReusableObject : MonoBehaviour, IReusable {
         public bool isActive { get; private set; }
     
         public IPool pool { get; private set; }
 
-        public void Init(IPool p) {
-            pool = p;
+        public void Init(IPool pool) {
+            this.pool = pool;
         }
     
         public void Spawn(params object[] args) {

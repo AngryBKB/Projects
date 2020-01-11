@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace Framework.Core {
-    public class Asset : RefCounter {
+    internal class Asset : RefCounter {
         public int id {
             //get { return asset == null ? 0 : asset.GetInstanceID(); }
             get;

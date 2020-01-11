@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace Framework.Core {
-    public abstract class AssetRequest : ReusableClass {
+    internal abstract class AssetRequest : ReusableClass {
         public string name { get; protected set; }
     
         public Object asset { get; protected set; }

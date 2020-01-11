@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 
 namespace Framework.Core {
-    public class AssetBundleInfo : RefCounter {
+    internal class AssetBundleInfo : RefCounter {
         public string assetBundleName { get; private set; }
         
         public AssetBundle assetBundle { get; private set; }

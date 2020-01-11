@@ -4,8 +4,8 @@
     
         public IPool pool { get; private set; }
 
-        public void Init(IPool p) {
-            pool = p;
+        public void Init(IPool pool) {
+            this.pool = pool;
         }
     
         public void Spawn(params object[] args) {
