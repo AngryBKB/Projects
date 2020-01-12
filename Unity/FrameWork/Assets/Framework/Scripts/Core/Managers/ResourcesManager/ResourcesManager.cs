@@ -134,7 +134,7 @@ namespace Framework.Core {
                 return;
             }
 
-            var request = assetLoader.LoadAssetAsync(path, type);
+            var request = assetLoader.LoadAssetAsync<T>(path);
             if (request == null) {
                 onLoaded(null);
                 return;
@@ -189,32 +189,7 @@ namespace Framework.Core {
         // public static Object LoadAsset(string path) {
         //     return Instance.Load<Object>(path);
         // }
-
-        public static T LoadAsset<T>(string path) where T : Object {
-            return Instance.Load<T>(path);
-        }
-
-        public static void LoadAssetAsync<T>(string path, Callback<Object> onLoaded) where T : Object {
-            Instance.LoadAsync<T>(path, onLoaded);
-        }
-
-        public override void Dispose() {
-            GameManager.Instance.RemoveCoroutine(coroutine);
-            coroutine = null;
-#if UNITY_EDITOR
-            GameManager.Instance.RemoveCoroutine(coroutineContent);
-            coroutineContent = null;
-#endif
-            assetLoader.Dispose();
-            loadingAssets.Clear();
-            sharedAssets.Clear();
-            assetIDMaps.Clear();
-            waitingDeleteAssets.Clear();
-            assetLoader = null;
-
-            base.Dispose();
-        }
-
+        
         private void DoUnloadAsset(Asset asset) {
             assetLoader.UnloadAsset(asset);
             PoolManager.Instance.ReleaseClass(asset);
@@ -244,12 +219,34 @@ namespace Framework.Core {
             else if (sharedAssets.TryGetValue(path, out var asset)) {
                 UnloadAsset(asset);
             }
+            else {
+                Debug.LogError($"[Resources Manager:UnloadAsset] Object({path}) not load from ResourcesManager!");
+            }
         }
 
         private void UnloadAsset(Object obj) {
             if (assetIDMaps.TryGetValue(obj.GetHashCode(), out var asset)) {
                 UnloadAsset(asset);
             }
+            else {
+                Debug.LogError($"[Resources Manager:UnloadAsset] Object({obj.name}) not load from ResourcesManager!");
+            }
+        }
+
+        public static T LoadAsset<T>(string path) where T : Object {
+            return Instance.Load<T>(path);
+        }
+
+        public static Sprite LoadSprite(string atlasPath, string spriteName) {
+            return null;
+        }
+
+        public static void LoadAssetAsync<T>(string path, Callback<Object> onLoaded) where T : Object {
+            Instance.LoadAsync<T>(path, onLoaded);
+        }
+
+        public static void LoadSpriteAsync(string atlasManager, string spriteName, Callback<Sprite> onLoaded) {
+            
         }
 
         public static void Unload(string path) {
@@ -267,5 +264,23 @@ namespace Framework.Core {
         public static void UnloadUnusedAssets() {
             Instance.assetLoader.UnloadUnusedAssets();
         }
+        
+        public override void Dispose() {
+            GameManager.Instance.RemoveCoroutine(coroutine);
+            coroutine = null;
+#if UNITY_EDITOR
+            GameManager.Instance.RemoveCoroutine(coroutineContent);
+            coroutineContent = null;
+#endif
+            assetLoader.Dispose();
+            loadingAssets.Clear();
+            sharedAssets.Clear();
+            assetIDMaps.Clear();
+            waitingDeleteAssets.Clear();
+            assetLoader = null;
+
+            base.Dispose();
+        }
+
     }
 }

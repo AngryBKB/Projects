@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal class AssetBundleLoader : AssetLoader {
@@ -77,8 +78,12 @@ namespace Framework.Core {
                 return null;
             }
 
-            Log.Error($"[AssetBundle Loader:LoadAsset] not exist asset bundle for path({path})");
+            Log.Error($"[AssetBundle Loader:LoadAsset] not exist asset bundle for path({path}) to load");
             return null;
+        }
+
+        public override Object[] LoadAll(string path) {
+            throw new NotImplementedException();
         }
 
         private bool DoLoadAssetBundles(IEnumerable<string> assetBundleNames) {
@@ -106,8 +111,9 @@ namespace Framework.Core {
             return true;
         }
 
-        public override AssetRequest LoadAssetAsync(string path, Type type) {
+        public override AssetRequest LoadAssetAsync<T>(string path) {
             if (assetBundleRecorders.TryGetValue(path, out var recorder)) {
+                var type = typeof(T);
                 if (recorder.type == type.FullName) {
                     loadedAssetBundles.TryGetValue(recorder.assetBundleName, out var assetBundle);
                     var request = PoolManager.Instance.GetClass<AssetBundleRequest>(recorder.assetName, type, assetBundle);
@@ -135,8 +141,12 @@ namespace Framework.Core {
                 return null;
             }
 
-            Log.Error($"[AssetBundle Loader:LoadAssetAsync] not exist asset bundle for path({path})");
+            Log.Error($"[AssetBundle Loader:LoadAssetAsync] not exist asset bundle for path({path}) to load");
             return null;
+        }
+
+        public override AssetRequest LoadAllAsync(string path) {
+            throw new NotImplementedException();
         }
 
         private void DoLoadAssetBundlesAsync(IEnumerable<string> assetBundleNames, AssetBundleRequest request) {
@@ -197,7 +207,8 @@ namespace Framework.Core {
             if (assetBundleRecorders.TryGetValue(path, out var recorder)) {
                 var assetBundleNames = GetAllRelevantAssetBundleNames(recorder.assetBundleName);
                 foreach (var assetBundleName in assetBundleNames) {
-                    if (loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo) && assetBundleInfo.Release()) {
+                    if (loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo) &&
+                        assetBundleInfo.Release()) {
                         loadedAssetBundles.Remove(assetBundleName);
                         PoolManager.Instance.ReleaseClass(assetBundleInfo);
                     }
@@ -209,6 +220,9 @@ namespace Framework.Core {
                         }
                     }
                 }
+            }
+            else {
+                Log.Error($"[AssetBundle Loader:OnAssetBundleLoaded] not exist asset bundle file({path}) to unload!");
             }
         }
 

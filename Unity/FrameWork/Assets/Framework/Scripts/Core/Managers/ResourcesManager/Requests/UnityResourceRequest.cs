@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace Framework.Core {
-    internal class ResourceRequest : AssetRequest {
+    internal class UnityResourceRequest : AssetRequest {
         public override bool isDone {
             get { return assetOperation != null ? assetOperation.isDone : false; }
         }
@@ -10,12 +10,12 @@ namespace Framework.Core {
             name = (string)args[0];
             assetOperation = (AsyncOperation)args[1];
             assetOperation.completed += _ => {
-                asset = ((UnityEngine.ResourceRequest)assetOperation).asset;
+                asset = ((ResourceRequest)assetOperation).asset;
                 _completed.Invoke(asset);
             };
         }
 
-        private ResourceRequest() {
+        private UnityResourceRequest() {
         
         }
     }

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal class UnityResourcesLoader : AssetLoader {
@@ -7,13 +8,21 @@ namespace Framework.Core {
             return (T) Resources.Load(path, typeof(T));
         }
 
-        public override AssetRequest LoadAssetAsync(string path, Type type) {
-            AsyncOperation operation = Resources.LoadAsync(path, type);
+        public override Object[] LoadAll(string path) {
+            return Resources.LoadAll(path);
+        }
+
+        public override AssetRequest LoadAssetAsync<T>(string path) {
+            AsyncOperation operation = Resources.LoadAsync<T>(path);
             if (operation != null) {
-                return PoolManager.Instance.GetClass<ResourceRequest>(System.IO.Path.GetFileNameWithoutExtension(path), operation);
+                return PoolManager.Instance.GetClass<UnityResourceRequest>(System.IO.Path.GetFileNameWithoutExtension(path), operation);
             }
         
             return null;
+        }
+
+        public override AssetRequest LoadAllAsync(string path) {
+            throw new NotImplementedException();
         }
 
         public override void UnloadAsset(Asset asset) {
@@ -26,7 +35,7 @@ namespace Framework.Core {
         }
 
         public override void UnloadAsset(string path) {
-        
+            Resources.UnloadUnusedAssets();
         }
 
         public override bool CheckAssetType(string path, Type type) {
@@ -39,7 +48,7 @@ namespace Framework.Core {
         }
 
         public override void Dispose() {
-            PoolManager.Instance.ReleaseAllClass<ResourceRequest>();
+            PoolManager.Instance.ReleaseAllClass<UnityResourceRequest>();
         }
     }
 }

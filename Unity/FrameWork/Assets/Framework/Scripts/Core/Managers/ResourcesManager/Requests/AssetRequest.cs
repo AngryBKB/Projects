@@ -5,6 +5,8 @@ namespace Framework.Core {
         public string name { get; protected set; }
     
         public Object asset { get; protected set; }
+        
+        public Object[] assets { get; protected set; }
 
         protected AsyncOperation assetOperation;
 
