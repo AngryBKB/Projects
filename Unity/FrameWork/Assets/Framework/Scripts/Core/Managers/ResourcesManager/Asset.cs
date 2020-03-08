@@ -1,38 +1,46 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Framework.Core {
-    internal class Asset : RefCounter {
-        public int id {
-            //get { return asset == null ? 0 : asset.GetInstanceID(); }
-            get;
-            private set;
+    internal class Asset : RefCounterWithEvent {
+        public int id { get; protected set; }
+        
+        public string name { get; protected set; }
+    
+        public Object asset { get; protected set; }
+        
+        public readonly Dictionary<string, Asset> subAssets = new Dictionary<string, Asset>();
+
+        protected Asset() {
+        
         }
 
-        public string path { get; private set; }
-    
-        public Object asset { get; private set; }
-
         protected override void OnSpawn(params object[] args) {
-            path = args[0] as string;
-            asset = args[1] as Object;
-
-            id = asset != null ? asset.GetHashCode() : -1;
+            asset = (Object) args[0];
+            id = asset.GetHashCode();
+            name = asset.name;
         }
 
         protected override void OnUnspawn() {
             id = -1;
-            path = "";
+            name = "";
             asset = null;
+            
+            foreach (var subAsset in subAssets.Values) {
+                PoolManager.Instance.ReleaseClass(subAsset);
+            }
+            
+            subAssets.Clear();
 
             base.OnUnspawn();
         }
 
-        private Asset() {
-        
+        public virtual Asset GetSubAsset(string subAssetName) {
+            return null;
         }
 
-        protected override void OnZeroReference() {
-
+        public virtual Asset[] GetAllAssets() {
+            return null;
         }
     }
 }

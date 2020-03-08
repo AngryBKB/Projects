@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -16,7 +17,7 @@ namespace Framework.Core {
         //private SDKManager sdkManager;
         //private Server server;
 
-        private Coroutine coroutine;
+        public bool running { get; private set; }
     
 #if UNITY_EDITOR
         public bool useAssetBundle;
@@ -29,7 +30,7 @@ namespace Framework.Core {
         private void Awake() {
 #if UNITY_EDITOR
             if (decompressAssetBundle) {
-                IOHelper.SafeDelete(PathHelper.AssetsRootPath);
+                IOUtility.SafeDelete(PathUtility.AssetsRootPath);
                 PlayerPrefs.SetString("isDecompressedAssets", "False");
                 PlayerPrefs.Save();
             }
@@ -53,7 +54,8 @@ namespace Framework.Core {
         
             InitManagers();
             Destroy(GameObject.Find("UI Root/Canvas/Launcher(Clone)"));
-            ResourcesManager.UnloadUnusedAssets();
+            ResourcesManager.Instance.UnloadUnusedAssets();
+            running = true;
         }
 
         private void InitManagers() {
@@ -88,42 +90,40 @@ namespace Framework.Core {
             //server.Init();
         
             sceneManager.LoadScene(new TestScene());
-            coroutine = StartCoroutine(OnUpdate());
-
             //server.Connect("127.0.0.1", 2345);
         }
 
-        private IEnumerator OnUpdate() {
-            while (true) {
+        private void Update() {
+            if (running) {
                 if (Input.GetKeyDown(KeyCode.Escape)) {
                     UIManager.Instance.OnEscape();
                 }
 
-                timerManager.Update(Time.deltaTime);
-                sceneManager.Update();
-                yield return null;
+                var dt = Time.deltaTime;
+                timerManager.Update(dt);
+                sceneManager.Update(dt);
+                resourcesManager.Update(dt);
             }
         }
-    
+
         public void Quit() {
+            running = false;
             DisposeManagers();
-            StopCoroutine(coroutine);
-            coroutine = null;
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
-        Application.Quit();
+            Application.Quit();
 #endif
         }
 
         public void Restart() {
+            running = false;
             DisposeManagers();
-            StopCoroutine(coroutine);
-            coroutine = null;
-        
+
             Log.Debug("Restart Game!");
 
             InitManagers();
+            running = true;
         }
     
         private void DisposeManagers() {
@@ -149,44 +149,32 @@ namespace Framework.Core {
         }
     
 #if UNITY_EDITOR
-        [HideInInspector] public string resourceManagerContent = string.Empty;
-        [HideInInspector] public string assetBundleContent = string.Empty;
-        [HideInInspector] public string poolManagerContent = string.Empty;
-        [HideInInspector] public string configManagerContent = string.Empty;
-        [HideInInspector] public string timerManagerContent = string.Empty;
-   
         private void OnGUI() {
-            if (!debugInfo) {
+            if (!running || !debugInfo) {
                 return;
             }
         
-            if (Input.GetKey(KeyCode.F1) == false && resourceManagerContent != string.Empty) {
+            if (Input.GetKey(KeyCode.F1) == false) {
                 GUILayout.BeginVertical(new GUIStyle("box"));
-                GUILayout.Label(resourceManagerContent);
-                GUILayout.EndVertical();
-            }
-        
-            if (Input.GetKey(KeyCode.F2) == false && assetBundleContent != string.Empty) {
-                GUILayout.BeginVertical(new GUIStyle("box"));
-                GUILayout.Label(assetBundleContent);
+                GUILayout.Label(resourcesManager.ToString());
                 GUILayout.EndVertical();
             }
 
-            if (Input.GetKey(KeyCode.F3) == false && poolManagerContent != string.Empty) {
+            if (Input.GetKey(KeyCode.F2) == false) {
                 GUILayout.BeginVertical(new GUIStyle("box"));
-                GUILayout.Label(poolManagerContent);
+                GUILayout.Label(poolManager.ToString());
                 GUILayout.EndVertical();
             }
 
-            if (Input.GetKey(KeyCode.F4) == false && configManagerContent != string.Empty) {
+            if (Input.GetKey(KeyCode.F3) == false) {
                 GUILayout.BeginVertical(new GUIStyle("box"));
-                GUILayout.Label(configManagerContent);
+                GUILayout.Label(configManager.ToString());
                 GUILayout.EndVertical();
             }
 
-            if (Input.GetKey(KeyCode.F5) == false && timerManagerContent != string.Empty) {
+            if (Input.GetKey(KeyCode.F4) == false) {
                 GUILayout.BeginVertical(new GUIStyle("box"));
-                GUILayout.Label(timerManagerContent);
+                GUILayout.Label(timerManager.ToString());
                 GUILayout.EndVertical();
             }
         }

@@ -9,10 +9,10 @@ namespace Framework.Core {
         
         }
 
-        public void Update(float deltaTime) {
+        public override void Update(float dt) {
             List<int> waitingDeleteTimer = new List<int>();
             foreach (var info in timerInfos.Values) {
-                if (!info.Update(deltaTime)) {
+                if (!info.Update(dt)) {
                     waitingDeleteTimer.Add(info.id);
                 }
             }
@@ -22,27 +22,12 @@ namespace Framework.Core {
                 timerInfos.Remove(id);
                 PoolManager.Instance.ReleaseClass(info);
             }
-
-#if UNITY_EDITOR
-            UpdateContent();
-#endif
         }
-    
-#if UNITY_EDITOR
-        private void UpdateContent() {
-            System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-            stringBuilder.Append("[Timer Manager:TimerInfos] total: " + timerInfos.Count + "\n");
-            foreach (var info in timerInfos.Values) {
-                stringBuilder.Append(info);
-            }
-        
-            GameManager.Instance.timerManagerContent = stringBuilder.ToString().TrimEnd('\n');
-        }
-#endif
 
         public void AddTimer(Callback action, float delay) {
             if (action == null) {
-                throw new ArgumentNullException();
+                Log.Warning("[Timer Manager:AddTimerRepeating] action not allowed null!");
+                return;
             }
         
             if (timerInfos.ContainsKey(action.GetHashCode())) {
@@ -56,7 +41,8 @@ namespace Framework.Core {
     
         public void AddTimerRepeating(Callback action, float delay, float rate) {
             if (action == null) {
-                throw new ArgumentNullException();
+                Log.Warning("[Timer Manager:AddTimerRepeating] action not allowed null!");
+                return;
             }
         
             if (rate < 0.015f) {
@@ -88,5 +74,17 @@ namespace Framework.Core {
             PoolManager.Instance.ReleaseAllClass<TimerInfo>();
             timerInfos.Clear();
         }
+        
+#if UNITY_EDITOR
+        public override string ToString() {
+            var stringBuilder = new System.Text.StringBuilder();
+            stringBuilder.AppendLine($"[Timer Manager:TimerInfos] total: {timerInfos.Count}");
+            foreach (var info in timerInfos.Values) {
+                stringBuilder.AppendLine(info.ToString());
+            }
+        
+            return stringBuilder.ToString().TrimEnd('\n');
+        }
+#endif
     }
 }

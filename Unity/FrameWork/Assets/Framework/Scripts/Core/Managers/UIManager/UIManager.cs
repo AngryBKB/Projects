@@ -76,21 +76,31 @@ namespace Framework.Core {
 			isLoadingPanel = true;
 			var loadInfo = waitingLoadPanel.Dequeue();
 			if (panelDatas.TryGetValue(loadInfo.type, out var panelData)) {
-				LoadPrefab(panelData.config, prefab => {
-					if (prefab != null) {
-						IPanel panel = InstantiatePanel((GameObject) prefab, panelParents[panelData.config.Parent], loadInfo.args);
-						panel.Show();
-						types.Add(loadInfo.type);
-						panelData.panel = panel;
-						EventManager.Dispatch(EventType.OnPanelOpened, loadInfo.type);
-
-						PoolManager.Instance.ReleaseClass(loadInfo);
-						isLoadingPanel = false;
-					}
-				
-					DoOpenUI();
-				});
+				if (panelData.prefab != null) {
+					DoCreatePanel(loadInfo, panelData);
+				}
+				else {
+					LoadPrefab(panelData.config, prefab => {
+						panelData.prefab = (GameObject) prefab;
+						DoCreatePanel(loadInfo, panelData);
+					});
+				}
 			}
+		}
+
+		private void DoCreatePanel(PanelLoadInfo loadInfo, PanelData panelData) {
+			if (panelData.prefab != null) {
+				var panel = InstantiatePanel(panelData.prefab, panelParents[panelData.config.Parent], loadInfo.args);
+				panel.Show();
+				types.Add(loadInfo.type);
+				panelData.panel = panel;
+				EventManager.Dispatch(EventType.OnPanelOpened, loadInfo.type);
+
+				PoolManager.Instance.ReleaseClass(loadInfo);
+				isLoadingPanel = false;
+			}
+
+			DoOpenUI();
 		}
 
 		public void CloseUI(Enum type) {
@@ -104,10 +114,13 @@ namespace Framework.Core {
 			panelData.panel = null;
 			types.RemoveAt(types.LastIndexOf(panelData.type));
 			EventManager.Dispatch(EventType.OnPanelClosed, panelData.type);
-		
-			if (!panelData.config.Cache) {
-				ResourcesManager.Unload(panelData.config.Path);
+
+			if (panelData.config.Cache) {
+				return;
 			}
+			
+			ResourcesManager.Instance.UnloadAsset(panelData.prefab);
+			panelData.prefab = null;
 		}
 
 		public void CloseAllUI(bool closeFull = false) {
@@ -193,14 +206,14 @@ namespace Framework.Core {
 					onLoadedPrefab(prefab);
 				}
 				else {
-					ResourcesManager.LoadAssetAsync<GameObject>(config.Path, obj => {
+					ResourcesManager.Instance.LoadAssetAsync<GameObject>(config.Path, obj => {
 						PoolManager.Instance.CacheToPool(config.Path, obj);
 						onLoadedPrefab(obj);
 					});
 				}
 			}
 			else {
-				ResourcesManager.LoadAssetAsync<GameObject>(config.Path, onLoadedPrefab);
+				ResourcesManager.Instance.LoadAssetAsync<GameObject>(config.Path, onLoadedPrefab);
 			}
 		}
 
@@ -226,31 +239,6 @@ namespace Framework.Core {
 			waitingLoadPanel.Clear();
 
 			base.Dispose();
-		}
-
-		private class PanelLoadInfo : ReusableClass {
-			public string type { get; private set; }
-			public object[] args { get; private set; }
-
-			protected override void OnSpawn(params object[] args) {
-				type = (string) args[0];
-				this.args = (object[]) args[1];
-			}
-
-			protected override void OnUnspawn() {
-				type = "";
-				args = null;
-			}
-
-			private PanelLoadInfo() {
-			
-			}
-		}
-
-		private class PanelData {
-			public string type;
-			public IPanel panel;
-			public PanelConfig config;
 		}
 	}
 }

@@ -2,7 +2,7 @@ using System.IO;
 using UnityEngine;
 
 namespace Framework.Core {
-    public static class PathHelper {
+    public static class PathUtility {
         public static readonly string AssetsRootPath = Application.persistentDataPath + "/Assets";
         public static readonly string AssetBundleRootPath = AssetsRootPath + "/AssetBundle";
         public static readonly string AssetBundleManifestAssetBundleName = AssetBundleRootPath + "/" + "assetbundle"; //CRC32.Value("assetbundle").ToString("X");

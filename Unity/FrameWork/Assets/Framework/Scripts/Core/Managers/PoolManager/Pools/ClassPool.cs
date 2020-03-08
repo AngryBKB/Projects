@@ -85,9 +85,7 @@ namespace Framework.Core {
     
 #if UNITY_EDITOR
         public override string ToString() {
-            System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-            stringBuilder.Append("name: " + name.Split('+').Last() + "   all: " + count + "   inactive: " + inactiveReusables.Count + "\n");
-            return stringBuilder.ToString();
+            return $"name: {name.Split('.').Last()}   all: {count}   inactive: {inactiveReusables.Count}";
         }
 #endif
     }

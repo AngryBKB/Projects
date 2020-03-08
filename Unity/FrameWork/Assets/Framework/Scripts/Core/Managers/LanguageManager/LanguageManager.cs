@@ -10,9 +10,9 @@ namespace Framework.Core {
         }
 
         public override void Init() {
-            var asset = ResourcesManager.LoadAsset<TextAsset>("Languages/Language");
+            var asset = ResourcesManager.Instance.LoadAsset<TextAsset>("Languages/Language");
             ParseLanguage(asset.text);
-            ResourcesManager.Unload(asset);
+            ResourcesManager.Instance.UnloadAsset(asset);
         }
 
         private void ParseLanguage(string langText) {

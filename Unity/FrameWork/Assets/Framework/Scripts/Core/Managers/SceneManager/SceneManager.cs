@@ -34,7 +34,7 @@ namespace Framework.Core {
             base.Dispose();
         }
 
-        public void Update() {
+        public override void Update(float dt) {
             currentScene?.Update();
         }
     }

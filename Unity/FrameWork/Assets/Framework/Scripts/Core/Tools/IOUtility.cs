@@ -3,7 +3,7 @@ using System.IO;
 using System.Linq;
 
 namespace Framework.Core {
-    public static class IOHelper {
+    public static class IOUtility {
 #if UNITY_EDITOR
         public static void CopyDirectory(string from, string to, Func<string, bool> valid = null) {
             if (!Directory.Exists(from)) {

@@ -34,7 +34,7 @@ namespace Framework.Core {
         // }
     
         public static void CompressDirectories(IEnumerable<string> inputPaths, string outputPath, CompressionLevel level = CompressionLevel.Optimal) {
-            IOHelper.MakeSureParentDirectory(outputPath);
+            IOUtility.MakeSureParentDirectory(outputPath);
             var zipArchive = ZipFile.Open(outputPath, ZipArchiveMode.Create);
             foreach (var inputPath in inputPaths) {
                 DoCompressDirectory(inputPath, inputPath.Substring(0, inputPath.LastIndexOf('/') + 1), zipArchive, level);
@@ -87,7 +87,7 @@ namespace Framework.Core {
                 DateTime dateTime = DateTime.Now;
             
                 string path = Path.Combine(outputPath, entry.FullName).Replace('\\', '/');;
-                IOHelper.MakeSureParentDirectory(path);
+                IOUtility.MakeSureParentDirectory(path);
             
                 entry.ExtractToFile(path);
             

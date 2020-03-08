@@ -1,268 +1,385 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal class AssetBundleLoader : AssetLoader {
-        private readonly string assetBundleRootPath;
         private AssetBundleManifest manifest;
-        private readonly Dictionary<string, AssetBundleRecorder> assetBundleRecorders = new Dictionary<string, AssetBundleRecorder>();
-        private readonly Dictionary<string, AssetBundleCreateRequestInfo> loadingAssetBundles = new Dictionary<string, AssetBundleCreateRequestInfo>();
-        private readonly Dictionary<string, AssetBundleInfo> loadedAssetBundles = new Dictionary<string, AssetBundleInfo>();
+        private static string assetBundleRootPath;
 
-        public AssetBundleLoader() {
-            assetBundleRootPath = PathHelper.AssetBundleRootPath;
-            var assetBundle = AssetBundle.LoadFromFile(PathHelper.AssetBundleManifestAssetBundleName);
+        private readonly Dictionary<string, AssetBundleRecorder> recorders = new Dictionary<string, AssetBundleRecorder>();
+        private readonly Dictionary<string, AssetBundleFile> loadedFiles = new Dictionary<string, AssetBundleFile>();
+        private readonly Dictionary<string, AssetBundleFile> loadingFiles = new Dictionary<string, AssetBundleFile>();
+        private readonly Dictionary<int, Asset> assetIdMaps = new Dictionary<int, Asset>();
+        private readonly Dictionary<string, Dictionary<string, List<AssetAsyncLoadInfo>>> loadAsyncInfos = new Dictionary<string, Dictionary<string, List<AssetAsyncLoadInfo>>>();
+
+        public override void Init() {
+            assetBundleRootPath = PathUtility.AssetBundleRootPath;
+
+            var assetBundle = AssetBundle.LoadFromFile(PathUtility.AssetBundleManifestAssetBundleName);
             manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
-        
-            assetBundle = AssetBundle.LoadFromFile(GetAssetBundlePath(PathHelper.AssetBundleRecorderAssetBundleName));
-            var configBytes = assetBundle.LoadAsset<TextAsset>(PathHelper.AssetBundleRecorderAssetName).bytes;
+
+            assetBundle = AssetBundle.LoadFromFile(GetAssetBundlePath(PathUtility.AssetBundleRecorderAssetBundleName));
+            var configBytes = assetBundle.LoadAsset<TextAsset>(PathUtility.AssetBundleRecorderAssetName).bytes;
             var buffer = new BinaryBuffer(configBytes);
             while (buffer.CanRead()) {
-                var temp = new AssetBundleRecorder {
+                var recorder = new AssetBundleRecorder {
                     path = buffer.ReadString(),
                     assetName = buffer.ReadString(),
                     assetBundleName = buffer.ReadString(),
-                    type =  buffer.ReadString()
                 };
 
-                assetBundleRecorders.Add(temp.path, temp);
+                recorders.Add(recorder.path, recorder);
             }
 
             assetBundle.Unload(true);
-        
-#if UNITY_EDITOR
-            coroutineContent = GameManager.Instance.AddCoroutine(UpdateContent());
-#endif
+
+            loadAsyncInfos.Add("AssetAsync", new Dictionary<string, List<AssetAsyncLoadInfo>>());
+            loadAsyncInfos.Add("SubAssetAsync", new Dictionary<string, List<AssetAsyncLoadInfo>>());
+            loadAsyncInfos.Add("WithSubAssetsAsync", new Dictionary<string, List<AssetAsyncLoadInfo>>());
+
+            AssetBundleFile.onLoadedAssetAsync = OnLoadedAssetAsync;
+            AssetBundleFile.onLoadedSubAssetAsync = OnLoadedSubAssetAsync;
+            AssetBundleFile.onLoadedWithSubAssetsAsync = OnLoadedWithSubAssetsAsync;
         }
 
-#if UNITY_EDITOR
-        private Coroutine coroutineContent;
-        private System.Collections.IEnumerator UpdateContent() {
-            while (true) {
-                System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-                if (manifest != null) {
-                    stringBuilder.Append("manifest: " + manifest.name + "\n");
-                }
+        private readonly List<AssetBundleFile> temps = new List<AssetBundleFile>();
 
-                stringBuilder.Append("[AssetBundle Loader:LoadedAssetBundles] total: " + (AssetBundle.GetAllLoadedAssetBundles().Count() - 1) + "\n");
-                foreach (var loaded in loadedAssetBundles.Values) {
-                    stringBuilder.Append("bundle: " + loaded.assetBundleName + "   ref: " + loaded.refCount + "\n");
+        public override void Update() {
+            foreach (var file in loadingFiles.Values) {
+                if (file.isDone) {
+                    temps.Add(file);
                 }
-
-                stringBuilder.Append("-------------------------------------------------\n");
-                stringBuilder.Append("[AssetBundle Loader:LoadingAssetBundles] total: " + loadingAssetBundles.Count + "\n");
-                foreach (var assetName in loadingAssetBundles.Keys) {
-                    stringBuilder.Append("bundle: " + assetName);
-                }
-
-                GameManager.Instance.assetBundleContent = stringBuilder.ToString().TrimEnd('\n');
-                yield return null;
             }
+
+            foreach (var temp in temps) {
+                loadingFiles.Remove(temp.assetBundleName);
+                loadedFiles.Add(temp.assetBundleName, temp);
+                
+                temp.AllAssetsLoaded();
+            }
+
+            temps.Clear();
         }
-#endif
 
         public override T LoadAsset<T>(string path) {
-            if (assetBundleRecorders.TryGetValue(path, out var recorder)) {
-                if (recorder.type == typeof(T).FullName) {
-                    if (DoLoadAssetBundles(GetAllRelevantAssetBundleNames(recorder.assetBundleName))) {
-                        return loadedAssetBundles[recorder.assetBundleName].assetBundle.LoadAsset<T>(recorder.assetName);
-                    }
-
-                    return null;
-                }
-
-                Debug.LogError($"[AssetBundle Loader:LoadAsset] asset({path}) type({recorder.type}) not match load type({typeof(T)})");
+            if (!recorders.TryGetValue(path, out var recorder)) {
                 return null;
             }
 
-            Log.Error($"[AssetBundle Loader:LoadAsset] not exist asset bundle for path({path}) to load");
-            return null;
-        }
-
-        public override Object[] LoadAll(string path) {
-            throw new NotImplementedException();
-        }
-
-        private bool DoLoadAssetBundles(IEnumerable<string> assetBundleNames) {
-            var caches = new List<AssetBundleInfo>();
-            foreach (var assetBundleName in assetBundleNames) {
-                if (!loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo)) {
-                    var assetBundle = AssetBundle.LoadFromFile(GetAssetBundlePath(assetBundleName));
-                    if (assetBundle == null) {
-                        Log.Error($"[AssetBundle Loader:DoLoadAssetBundles] load asset bundle file({assetBundleName}) failed!");
-                        foreach (var cache in caches.Where(c => c.Release())) {
-                            loadedAssetBundles.Remove(cache.assetBundleName);
-                        }
-                    
-                        return false;
-                    }
-                
-                    assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, assetBundle);
-                    loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
-                }
-
-                assetBundleInfo.Retain();
-                caches.Add(assetBundleInfo);
-            }
-
-            return true;
-        }
-
-        public override AssetRequest LoadAssetAsync<T>(string path) {
-            if (assetBundleRecorders.TryGetValue(path, out var recorder)) {
-                var type = typeof(T);
-                if (recorder.type == type.FullName) {
-                    loadedAssetBundles.TryGetValue(recorder.assetBundleName, out var assetBundle);
-                    var request = PoolManager.Instance.GetClass<AssetBundleRequest>(recorder.assetName, type, assetBundle);
-                    DoLoadAssetBundlesAsync(GetAllRelevantAssetBundleNames(recorder.assetBundleName), request);
-                
-                    request.completed += o => {
-                        if (request.error) {
-                            foreach (var info in request.alreadyLoadedAssetBundles.Where(info => info.Release())) {
-                                loadedAssetBundles.Remove(info.assetBundleName);
-                            }
-
-                            foreach (var assetBundleName in request.loadingAssetBundles.Keys) {
-                                if (loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo) 
-                                    && assetBundleInfo.Release()) {
-                                    loadedAssetBundles.Remove(assetBundleName);
-                                }
-                            }
-                        }
-                    };
-                
-                    return request;
-                }
-            
-                Debug.LogError($"[AssetBundle Loader:LoadAssetAsync] asset({path}) type({recorder.type}) not match load type({type})");
+            var file = FindOrCreateAssetBundleFile(recorder.assetBundleName, LoadType.Sync);
+            var asset = file.LoadAsset(recorder.assetName);
+            if (asset == null || !(asset.asset is T result)) {
                 return null;
             }
 
-            Log.Error($"[AssetBundle Loader:LoadAssetAsync] not exist asset bundle for path({path}) to load");
-            return null;
+            asset.Retain();
+            assetIdMaps[asset.id] = asset;
+            return result;
         }
 
-        public override AssetRequest LoadAllAsync(string path) {
-            throw new NotImplementedException();
-        }
-
-        private void DoLoadAssetBundlesAsync(IEnumerable<string> assetBundleNames, AssetBundleRequest request) {
-            foreach (var assetBundleName in assetBundleNames) {
-                if (!loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo)) {
-                    if (!loadingAssetBundles.TryGetValue(assetBundleName, out var createRequestInfo)) {
-                        var createRequest = AssetBundle.LoadFromFileAsync(GetAssetBundlePath(assetBundleName));
-                        createRequestInfo = PoolManager.Instance.GetClass<AssetBundleCreateRequestInfo>(1, createRequest);
-                        loadingAssetBundles.Add(assetBundleName, createRequestInfo);
-                        createRequest.completed += _ => OnAssetBundleLoaded(assetBundleName, createRequest.assetBundle);
-                    }
-                    else {
-                        createRequestInfo.count += 1;
-                    }
-                
-                    request.AddLoadingAssetBundle(assetBundleName, createRequestInfo.createRequest);
-                }
-                else {
-                    assetBundleInfo.Retain();
-                    request.alreadyLoadedAssetBundles.Add(assetBundleInfo);
-                }
+        public override void LoadAssetAsync<T>(string path, Callback<Object> onLoadedAsset) {
+            if (onLoadedAsset == null) {
+                return;
             }
-        }
 
-        private void OnAssetBundleLoaded(string assetBundleName, AssetBundle assetBundle) {
-            if (loadingAssetBundles.TryGetValue(assetBundleName, out var createRequestInfo)) {
-                if (assetBundle != null) {
-                    if (createRequestInfo.count > 0) {
-                        var assetBundleInfo = PoolManager.Instance.GetClass<AssetBundleInfo>(assetBundleName, assetBundle);
-                        assetBundleInfo.Retain(createRequestInfo.count);
-                        loadedAssetBundles.Add(assetBundleName, assetBundleInfo);
-                    }
-                    else {
-                        Log.Warning($"[AssetBundle Loader:OnAssetBundleLoaded] asset bundle file({assetBundleName}) loaded, but use count is 0, and it will be unload!");
-                        assetBundle.Unload(true);
-                    }
-                }
-                else {
-                    Log.Error($"[AssetBundle Loader:OnAssetBundleLoaded] load asset bundle file({assetBundleName}) failed!");
-                }
+            if (!recorders.TryGetValue(path, out var recorder)) {
+                onLoadedAsset.SafeInvoke(null);
+                return;
+            }
+
+            var assetAsyncInfos = loadAsyncInfos["AssetAsync"];
+
+            var assetName = recorder.assetName;
+            if (!assetAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
+                asyncInfos = new List<AssetAsyncLoadInfo>();
+                assetAsyncInfos.Add(assetName, asyncInfos);
+            }
             
-                loadingAssetBundles.Remove(assetBundleName);
-                PoolManager.Instance.ReleaseClass(createRequestInfo);
-            }
-            else {
-                Log.Warning($"[AssetBundle Loader:OnAssetBundleLoaded] loading asset bundles not contains the asset bundle({assetBundleName}), and it will be unload!");
-                if (assetBundle != null) {
-                    assetBundle.Unload(true);
-                }
-            }
-        }
-    
-        public override void UnloadAsset(Asset asset) {
-            UnloadAsset(asset.path);
+            asyncInfos.Add(PoolManager.Instance.GetClass<AssetAsyncLoadInfo>(typeof(T), onLoadedAsset, null));
+
+            var file = FindOrCreateAssetBundleFile(recorder.assetBundleName, LoadType.Async);
+            file.LoadAssetAsync(assetName);
         }
 
-        public override void UnloadAsset(string path) {
-            if (assetBundleRecorders.TryGetValue(path, out var recorder)) {
-                var assetBundleNames = GetAllRelevantAssetBundleNames(recorder.assetBundleName);
-                foreach (var assetBundleName in assetBundleNames) {
-                    if (loadedAssetBundles.TryGetValue(assetBundleName, out var assetBundleInfo) &&
-                        assetBundleInfo.Release()) {
-                        loadedAssetBundles.Remove(assetBundleName);
-                        PoolManager.Instance.ReleaseClass(assetBundleInfo);
+        public override T LoadSubAsset<T>(string path, string subAssetName) {
+            if (!recorders.TryGetValue(path, out var recorder)) {
+                return null;
+            }
+
+            var file = FindOrCreateAssetBundleFile(recorder.assetBundleName, LoadType.Sync);
+            var asset = file.LoadSubAsset(recorder.assetName, subAssetName);
+            if (asset == null || !(asset.asset is T result)) {
+                return null;
+            }
+
+            asset.Retain();
+            assetIdMaps[asset.id] = asset;
+            return result;
+        }
+        
+        public override void LoadSubAssetAsync<T>(string path, string subAssetName, Callback<Object> onLoadedSubAsset) {
+            if (onLoadedSubAsset == null) {
+                return;
+            }
+
+            if (!recorders.TryGetValue(path, out var recorder)) {
+                onLoadedSubAsset.SafeInvoke(null);
+                return;
+            }
+
+            var assetAsyncInfos = loadAsyncInfos["SubAssetAsync"];
+            
+            if (!assetAsyncInfos.TryGetValue(recorder.assetName + subAssetName, out var asyncInfos)) {
+                asyncInfos = new List<AssetAsyncLoadInfo>();
+                assetAsyncInfos.Add(recorder.assetName + subAssetName, asyncInfos);
+            }
+
+            asyncInfos.Add(PoolManager.Instance.GetClass<AssetAsyncLoadInfo>(typeof(T), onLoadedSubAsset, null));
+
+            var file = FindOrCreateAssetBundleFile(recorder.assetBundleName, LoadType.Async);
+            file.LoadSubAssetAsync(recorder.assetName, subAssetName);
+        }
+
+        public override T[] LoadWithSubAssets<T>(string path) {
+            if (!recorders.TryGetValue(path, out var recorder)) {
+                return null;
+            }
+
+            var file = FindOrCreateAssetBundleFile(recorder.assetBundleName, LoadType.Sync);
+            var assets = file.LoadWithSubAssets(recorder.assetName);
+            if (assets == null) {
+                return null;
+            }
+
+            List<T> results = new List<T>();
+            foreach (var asset in assets) {
+                if (!(asset.asset is T result)) {
+                    continue;
+                }
+
+                results.Add(result);
+                assetIdMaps[asset.id] = asset;
+                asset.Retain();
+            }
+
+            return results.ToArray();
+        }
+
+        public override void LoadWithSubAssetsAsync<T>(string path, Callback<Object[]> onLoadedWithSubAssets) {
+            if (onLoadedWithSubAssets == null) {
+                return;
+            }
+
+            if (!recorders.TryGetValue(path, out var recorder)) {
+                onLoadedWithSubAssets.SafeInvoke(null);
+                return;
+            }
+
+            var withSubAssetsAsyncInfos = loadAsyncInfos["WithSubAssetsAsync"];
+
+            var assetName = recorder.assetName;
+            if (!withSubAssetsAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
+                asyncInfos = new List<AssetAsyncLoadInfo>();
+                withSubAssetsAsyncInfos.Add(assetName, asyncInfos);
+            }
+
+            asyncInfos.Add(PoolManager.Instance.GetClass<AssetAsyncLoadInfo>(typeof(T), null, onLoadedWithSubAssets));
+
+            var file = FindOrCreateAssetBundleFile(recorder.assetBundleName, LoadType.Async);
+            file.LoadWithSubAssetsAsync(assetName);
+        }
+
+        private void OnLoadedAssetAsync(string assetName, Asset asset) {
+            var assetAsyncInfos = loadAsyncInfos["AssetAsync"];
+            if (!assetAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
+                return;
+            }
+
+            if (asset != null) {
+                foreach (var info in asyncInfos) {
+                    Object result = null;
+                    if (info.type.IsInstanceOfType(asset.asset)) {
+                        asset.Retain();
+                        assetIdMaps[asset.id] = asset;
+                        result = asset.asset;
                     }
 
-                    if (loadingAssetBundles.TryGetValue(assetBundleName, out var loadInfo)) {
-                        loadInfo.count -= 1;
-                        if (loadInfo.count == 0) {
-                            loadingAssetBundles.Remove(assetBundleName);
+                    info.onLoadedAsset.SafeInvoke(result);
+                    PoolManager.Instance.ReleaseClass(info);
+                }
+            }
+            else {
+                foreach (var info in asyncInfos) {
+                    info.onLoadedAsset.SafeInvoke(null);
+                    PoolManager.Instance.ReleaseClass(info);
+                }
+            }
+
+            assetAsyncInfos.Remove(assetName);
+        }
+
+        private void OnLoadedSubAssetAsync(string assetName, string subAssetName, Asset asset) {
+            var subAssetAsyncInfo = loadAsyncInfos["SubAssetAsync"];
+            if (!subAssetAsyncInfo.TryGetValue(assetName + subAssetName, out var asyncInfos)) {
+                return;
+            }
+
+            if (asset != null) {
+                foreach (var info in asyncInfos) {
+                    Object result = null;
+                    if (info.type.IsInstanceOfType(asset.asset)) {
+                        asset.Retain();
+                        assetIdMaps[asset.id] = asset;
+                        result = asset.asset;
+                    }
+
+                    info.onLoadedAsset.SafeInvoke(result);
+                    PoolManager.Instance.ReleaseClass(info);
+                }
+            }
+            else {
+                foreach (var info in asyncInfos) {
+                    info.onLoadedAsset.SafeInvoke(null);
+                    PoolManager.Instance.ReleaseClass(info);
+                }
+            }
+
+            subAssetAsyncInfo.Remove(assetName);
+        }
+
+        private void OnLoadedWithSubAssetsAsync(string assetName, Asset[] assets) {
+            var withSubAssetsAsyncInfos = loadAsyncInfos["WithSubAssetsAsync"];
+            if (!withSubAssetsAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
+                return;
+            }
+
+            if (assets != null) {
+                foreach (var info in asyncInfos) {
+                    List<Object> results = new List<Object>();
+                    foreach (var asset in assets) {
+                        if (!info.type.IsInstanceOfType(asset.asset)) {
+                            continue;
                         }
+
+                        asset.Retain();
+                        assetIdMaps[asset.id] = asset;
+                        results.Add(asset.asset);
                     }
+
+                    info.onLoadedWithSubAssets.SafeInvoke(results.ToArray());
+                    PoolManager.Instance.ReleaseClass(info);
                 }
             }
             else {
-                Log.Error($"[AssetBundle Loader:OnAssetBundleLoaded] not exist asset bundle file({path}) to unload!");
+                foreach (var info in asyncInfos) {
+                    info.onLoadedWithSubAssets.SafeInvoke(null);
+                    PoolManager.Instance.ReleaseClass(info);
+                }
+            }
+
+            withSubAssetsAsyncInfos.Remove(assetName);
+        }
+
+        public override void UnloadAsset(Object obj) {
+            if (obj != null && assetIdMaps.TryGetValue(obj.GetHashCode(), out var asset)){
+                asset.Release();
             }
         }
 
-        private string GetAssetBundlePath(string assetBundleName) {
+        private AssetBundleFile FindOrCreateAssetBundleFile(string assetBundleName, LoadType loadType, bool mainAssetBundle = true) {
+            if (loadType == LoadType.None) {
+                return null;
+            }
+
+            if (!loadingFiles.TryGetValue(assetBundleName, out var file) &&
+                !loadedFiles.TryGetValue(assetBundleName, out file)) {
+                file = PoolManager.Instance.GetClass<AssetBundleFile>(assetBundleName);
+                file.onReleaseZeroRefCount = OnFileReleaseZeroRefCount;
+                file.onAssetZeroRefCount = OnAssetZeroRefCount;
+                
+                if (loadType == LoadType.Sync) {
+                    loadedFiles.Add(assetBundleName, file);
+                }
+                else {
+                    loadingFiles.Add(assetBundleName, file);
+                }
+
+                if (mainAssetBundle) {
+                    var dependencies = manifest.GetAllDependencies(assetBundleName);
+                    foreach (var dependency in dependencies) {
+                        var temp = FindOrCreateAssetBundleFile(dependency, loadType, false);
+                        file.dependencies.Add(temp);
+                    }
+                }
+            }
+
+            if (mainAssetBundle) {
+                file.LoadFile(loadType);
+            }
+
+            return file;
+        }
+
+        public static string GetAssetBundlePath(string assetBundleName) {
             return $"{assetBundleRootPath}/{assetBundleName}";
         }
 
-        private IEnumerable<string> GetAllRelevantAssetBundleNames(string assetBundleName) {
-            var assetBundleNames = new List<string> {assetBundleName};
-            assetBundleNames.AddRange(manifest.GetAllDependencies(assetBundleName));
-            return assetBundleNames;
+        private void OnFileReleaseZeroRefCount(RefCounter refCounter) {
+            if (refCounter is AssetBundleFile assetBundleFile) {
+                loadedFiles.Remove(assetBundleFile.assetBundleName);
+
+                foreach (var dependency in assetBundleFile.dependencies) {
+                    dependency.Release();
+                }
+                
+                PoolManager.Instance.ReleaseClass(assetBundleFile);
+            }
         }
 
-        public override bool CheckAssetType(string path, Type type) {
-            if (assetBundleRecorders.TryGetValue(path, out var recorder)) {
-                if (recorder.type == type.FullName) {
-                    return true;
-                }
-            
-                Debug.LogError($"[AssetBundle Loader:CheckAssetType] asset({path}) type({recorder.type}) not match check type({type})");
-                return false;
-            }
-
-            Log.Error($"[AssetBundle Loader:CheckAssetType] not exist asset bundle for path({path})");
-            return false;
+        private void OnAssetZeroRefCount(Asset asset) {
+            assetIdMaps.Remove(asset.id);
         }
 
         public override void Dispose() {
-#if UNITY_EDITOR
-            GameManager.Instance.RemoveCoroutine(coroutineContent);
-            coroutineContent = null;
-#endif
-            PoolManager.Instance.ReleaseAllClass<AssetBundleRequest>();
-            PoolManager.Instance.ReleaseAllClass<AssetBundleInfo>();
-            AssetBundle.UnloadAllAssetBundles(true);
-
             manifest = null;
-            assetBundleRecorders.Clear();
-            loadedAssetBundles.Clear();
-            loadingAssetBundles.Clear();
+            assetBundleRootPath = "";
+
+            recorders.Clear();
+            loadedFiles.Clear();
+            loadingFiles.Clear();
+            assetIdMaps.Clear();
+            loadAsyncInfos.Clear();
+
+            AssetBundleFile.onLoadedAssetAsync = null;
+            AssetBundleFile.onLoadedSubAssetAsync = null;
+            AssetBundleFile.onLoadedWithSubAssetsAsync = null;
+
+            AssetBundle.UnloadAllAssetBundles(true);
         }
+
+#if UNITY_EDITOR
+        public override string ToString() {
+            var builder = new System.Text.StringBuilder();
+            builder.AppendLine("Loaded AssetBundle Files-----------");
+            foreach (var file in loadedFiles.Values) {
+                builder.AppendLine($"path: {file.assetBundleName}   ref: {file.refCount}");
+            }
+
+            builder.AppendLine("\nLoading AssetBundle Files-----------");
+            foreach (var file in loadingFiles.Values) {
+                builder.AppendLine($"path: {file.assetBundleName}   ref: {file.refCount}");
+                builder.AppendLine(file.ToString());
+            }
+
+            builder.AppendLine("\nAsset ID Maps-----------");
+            foreach (var asset in assetIdMaps.Values) {
+                builder.AppendLine($"id : {asset.id}   name: {asset.name}");
+            }
+
+            return builder.ToString().TrimEnd('\n', '\r');
+        }
+#endif
     }
 }

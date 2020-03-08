@@ -420,16 +420,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 66a2c528a07a43debed2293a5ff99dd3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  useAssetBundle: 0
+  useAssetBundle: 1
   decompressAssetBundle: 0
   checkHotUpdate: 0
   debugInfo: 1
   forceHotUpdate: 0
-  resourceManagerContent: 
-  assetBundleContent: 
-  poolManagerContent: 
-  configManagerContent: 
-  timerManagerContent: 
 --- !u!4 &1186499261
 Transform:
   m_ObjectHideFlags: 0

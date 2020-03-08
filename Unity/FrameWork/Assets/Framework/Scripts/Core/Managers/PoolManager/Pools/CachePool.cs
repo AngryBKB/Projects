@@ -38,12 +38,12 @@ namespace Framework.Core {
     
 #if UNITY_EDITOR
         public override string ToString() {
-            System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+            var stringBuilder = new System.Text.StringBuilder();
             foreach (var cache in caches) {
-                stringBuilder.Append(cache.Key + "  " + cache.Value + "\n");
+                stringBuilder.AppendLine($"{cache.Key}  {cache.Value}");
             }
 
-            return stringBuilder.ToString();
+            return stringBuilder.ToString().TrimEnd('\n');
         }
 #endif
     }

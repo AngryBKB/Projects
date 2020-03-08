@@ -44,7 +44,7 @@ namespace Framework.Core {
 
 #if UNITY_EDITOR
             if (GameManager.Instance.useAssetBundle) {
-                string launcherAssetBundle = PathHelper.AssetBundleRootPath + "/launcher.unity3d";
+                string launcherAssetBundle = PathUtility.AssetBundleRootPath + "/launcher.unity3d";
                 if (File.Exists(launcherAssetBundle) && PlayerPrefs.GetString(isDecompressedAssets) == "True") {
                     Log.Debug("[Launcher] Load From AssetBundle");
                 
@@ -67,7 +67,7 @@ namespace Framework.Core {
                 bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
             }
 #else
-            string launcherAssetBundle = PathHelper.AssetBundleRootPath + "/launcher.unity3d";
+            string launcherAssetBundle = PathUtility.AssetBundleRootPath + "/launcher.unity3d";
             if (File.Exists(launcherAssetBundle) && PlayerPrefs.GetString(isDecompressedAssets) == "True") {
                 Log.Debug("[Launcher] Load From AssetBundle");
 
@@ -140,10 +140,10 @@ namespace Framework.Core {
             descTxt.text = "检测本地资源";
             SetProgress(0);
         
-            if (!Directory.Exists(PathHelper.AssetsRootPath) || PlayerPrefs.GetString(isDecompressedAssets) != "True") {
+            if (!Directory.Exists(PathUtility.AssetsRootPath) || PlayerPrefs.GetString(isDecompressedAssets) != "True") {
                 Log.Debug("Start Load Assets Zip");
             
-                var webRequest = UnityWebRequest.Get(PathHelper.AssetsZipPath);
+                var webRequest = UnityWebRequest.Get(PathUtility.AssetsZipPath);
                 webRequest.timeout = 3;
                 var operation = webRequest.SendWebRequest();
                 while (!operation.isDone) {
@@ -159,8 +159,8 @@ namespace Framework.Core {
                 descTxt.text = "解压本地资源";
                 SetProgress(0);
             
-                IOHelper.ClearDirectory(PathHelper.AssetsRootPath);
-                yield return Zip.Decompress(bytes, PathHelper.AssetsRootPath, (unzip, total, completed) => {
+                IOUtility.ClearDirectory(PathUtility.AssetsRootPath);
+                yield return Zip.Decompress(bytes, PathUtility.AssetsRootPath, (unzip, total, completed) => {
                     if (completed) {
                         Log.Debug("Decompress Assets Completed!");
                         PlayerPrefs.SetString(isDecompressedAssets, "True");
@@ -208,7 +208,7 @@ namespace Framework.Core {
             descTxt.text = "检查更新";
             SetProgress(0);
 
-            var webRequest = UnityWebRequest.Get(PathHelper.AppVersionServerPath);
+            var webRequest = UnityWebRequest.Get(PathUtility.AppVersionServerPath);
             webRequest.timeout = 3;
             var operation = webRequest.SendWebRequest();
         
@@ -225,7 +225,7 @@ namespace Framework.Core {
                 yield break;
             }
         
-            localVersionData = File.ReadAllText(PathHelper.AppVersionPath);
+            localVersionData = File.ReadAllText(PathUtility.AppVersionPath);
         
             //SetProgress(1);
             onDownloadVersionEnd();
@@ -253,7 +253,7 @@ namespace Framework.Core {
         }
 
         private IEnumerator DownloadMD5File(Callback onDownloadMD5FileEnd) {
-            var webRequest = UnityWebRequest.Get(PathHelper.AssetBundleMD5FileServerPath);
+            var webRequest = UnityWebRequest.Get(PathUtility.AssetBundleMD5FileServerPath);
             webRequest.timeout = 3;
             var operation = webRequest.SendWebRequest();
             while (!operation.isDone) {
@@ -263,7 +263,7 @@ namespace Framework.Core {
             serverMD5FileData = webRequest.downloadHandler.data;
             webRequest.Dispose();
         
-            localMD5FileData = File.ReadAllBytes(PathHelper.AssetBundleMD5FilePath);
+            localMD5FileData = File.ReadAllBytes(PathUtility.AssetBundleMD5FilePath);
             onDownloadMD5FileEnd();
         }
 
@@ -339,7 +339,7 @@ namespace Framework.Core {
                 }
             
                 file.downedCount++;
-                string url = Path.Combine(PathHelper.AssetBundleServerPath, file.name);
+                string url = Path.Combine(PathUtility.AssetBundleServerPath, file.name);
                 var webRequest = UnityWebRequest.Get(url);
                 webRequest.timeout = 3;
                 var operation = webRequest.SendWebRequest();
@@ -358,8 +358,8 @@ namespace Framework.Core {
                     continue;
                 }
             
-                string path = Path.Combine(PathHelper.AssetBundleRootPath, file.name);
-                IOHelper.WriteAllBytes(path, data);
+                string path = Path.Combine(PathUtility.AssetBundleRootPath, file.name);
+                IOUtility.WriteAllBytes(path, data);
             
                 downedSize += file.size;
                 SetProgress(downedSize / totalSize);
@@ -378,8 +378,8 @@ namespace Framework.Core {
         }
 
         private void OnDownloadABFilesEnd() {
-            File.WriteAllText(PathHelper.AppVersionPath, serverVersionData);
-            File.WriteAllBytes(PathHelper.AssetBundleMD5FilePath, serverMD5FileData);
+            File.WriteAllText(PathUtility.AppVersionPath, serverVersionData);
+            File.WriteAllBytes(PathUtility.AssetBundleMD5FilePath, serverMD5FileData);
             OnFinished();
         }
 

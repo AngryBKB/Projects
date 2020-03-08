@@ -2,8 +2,8 @@
 namespace Framework.Core {
     public interface IManager {
         void Init();
-    
-        //void Init(Callback callback, params object[] args);
+
+        void Update(float dt);
     
         void Dispose();
     }
@@ -13,9 +13,9 @@ namespace Framework.Core {
         
         }
 
-//    public virtual void Init(Callback callback, params object[] args) {
-//        
-//    }
+        public virtual void Update(float dt) {
+            
+        }
 
         public virtual void Dispose() {
         

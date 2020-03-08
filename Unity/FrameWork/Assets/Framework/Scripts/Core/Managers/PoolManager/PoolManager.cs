@@ -14,39 +14,9 @@ namespace Framework.Core {
         
         }
 
-#if UNITY_EDITOR
-        private Coroutine coroutineContent;
-        private System.Collections.IEnumerator UpdateContent() {
-            while (true) {
-                System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-                stringBuilder.Append("[Pool Manager:ObjectPool] total: " + objectPools.Count + "\n");
-                foreach (var pool in objectPools.Values) {
-                    stringBuilder.Append(pool);
-                }
-
-                stringBuilder.Append("-------------------------------------------------\n");
-                stringBuilder.Append("[Pool Manager:ClassPool] total: " + classPools.Count + "\n");
-                foreach (var pool in classPools.Values) {
-                    stringBuilder.Append(pool);
-                }
-            
-                stringBuilder.Append("-------------------------------------------------\n");
-                stringBuilder.Append("[Pool Manager:CachePool] total: " + cachePool.count + "\n");
-                stringBuilder.Append(cachePool);
-
-                GameManager.Instance.poolManagerContent = stringBuilder.ToString().TrimEnd('\n');
-                yield return null;
-            }
-        }
-#endif
-
         public override void Init() {
             gameObject = new GameObject("Pools");
             gameObject.transform.SetParent(GameManager.Instance.transform);
-        
-#if UNITY_EDITOR
-            coroutineContent = GameManager.Instance.AddCoroutine(UpdateContent());
-#endif
         }
     
 
@@ -122,7 +92,7 @@ namespace Framework.Core {
         }
 
         private ObjectPool CreateObjectPool(string name) {
-            GameObject prefab = ResourcesManager.LoadAsset<GameObject>(name);
+            GameObject prefab = ResourcesManager.Instance.LoadAsset<GameObject>(name);
             Transform parent = new GameObject(name + "s").transform;
             parent.SetParent(gameObject.transform);
 
@@ -233,10 +203,6 @@ namespace Framework.Core {
     
 
         public override void Dispose() {
-#if UNITY_EDITOR
-            GameManager.Instance.RemoveCoroutine(coroutineContent);
-            coroutineContent = null;
-#endif
             cachePool.Clear();
             ClearObjectPool();
             ClearClassPool();
@@ -245,5 +211,27 @@ namespace Framework.Core {
         
             base.Dispose();
         }
+        
+#if UNITY_EDITOR
+        public override string ToString() {
+            System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
+            stringBuilder.AppendLine($"[Pool Manager:ObjectPool] total: {objectPools.Count}");
+            foreach (var pool in objectPools.Values) {
+                stringBuilder.Append(pool);
+            }
+
+            stringBuilder.AppendLine("-------------------------------------------------");
+            stringBuilder.AppendLine($"[Pool Manager:ClassPool] total: {classPools.Count}");
+            foreach (var pool in classPools.Values) {
+                stringBuilder.AppendLine(pool.ToString());
+            }
+        
+            stringBuilder.AppendLine("-------------------------------------------------");
+            stringBuilder.AppendLine($"[Pool Manager:CachePool] total: {cachePool.count}");
+            stringBuilder.AppendLine(cachePool.ToString());
+
+            return stringBuilder.ToString().TrimEnd('\n');
+        }
+#endif
     }
 }

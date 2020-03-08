@@ -24,7 +24,7 @@ namespace Framework.Core {
 
         private Coroutine coroutine;
         public override void Init() {
-            fileRootPath = PathHelper.FileRootPath;
+            fileRootPath = PathUtility.FileRootPath;
             Directory.CreateDirectory(fileRootPath);
 
             serializer = new BinaryFormatter();
@@ -61,7 +61,7 @@ namespace Framework.Core {
         
             try {
                 string savePath = Path.Combine(fileRootPath, filename);
-                IOHelper.MakeSureParentDirectory(savePath);
+                IOUtility.MakeSureParentDirectory(savePath);
         
                 int length = Serialize(value, out var bytes);
                 FileStream stream = File.Create(savePath, length);
@@ -95,7 +95,7 @@ namespace Framework.Core {
             var saveInfo = waitingSaveFiles.Dequeue();
             try {
                 string savePath = Path.Combine(fileRootPath, saveInfo.filename);
-                IOHelper.MakeSureParentDirectory(savePath);
+                IOUtility.MakeSureParentDirectory(savePath);
             
                 saveInfo.stream = File.Create(savePath);
                 saveInfo.stream.BeginWrite(new byte[1], 0, 1, OnSaveComplete, saveInfo);

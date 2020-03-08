@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Framework.Editor {
 	public class XlsxHelper {
 		public static void ParseXlsx() {
-			string[] fileInfos = Directory.GetFiles(PathHelper.EditorConfigExcelsPath, "*.xlsx", SearchOption.AllDirectories);
+			string[] fileInfos = Directory.GetFiles(PathUtility.EditorConfigExcelsPath, "*.xlsx", SearchOption.AllDirectories);
 		
 			Dictionary<string, BinaryBuffer> recorder = new Dictionary<string, BinaryBuffer>();
 			foreach (var fileInfo in fileInfos) {
@@ -17,7 +17,7 @@ namespace Framework.Editor {
 			}
 
 			foreach (var record in recorder) {
-				IOHelper.WriteAllBytes($"{PathHelper.EditorConfigBytesPath}/{record.Key}.bytes", record.Value);
+				IOUtility.WriteAllBytes($"{PathUtility.EditorConfigBytesPath}/{record.Key}.bytes", record.Value);
 			}
 
 			WriteConfigRecorder(recorder.Keys.ToArray());
@@ -53,15 +53,15 @@ namespace Framework.Editor {
 
 				int count = rows - 2;
 				buffer.Write(count);
-				int pos = buffer.Position;
-				buffer.Position += sizeof(int) * count * 2;
+				int pos = buffer.position;
+				buffer.position += sizeof(int) * count * 2;
 			
 				for (int i = 3; i <= rows; i++) {
-					int currentPos = buffer.Position;
-					buffer.Position = pos + (i - 3) * sizeof(int) * 2;
+					int currentPos = buffer.position;
+					buffer.position = pos + (i - 3) * sizeof(int) * 2;
 					buffer.Write(int.Parse(worksheet.Cells[i, 1].Value.ToString()));
 					buffer.Write(currentPos);
-					buffer.Position = currentPos;
+					buffer.position = currentPos;
 				
 					for (int j = 2; j <= cols; j++) {
 						string value = worksheet.Cells[i, j].Value.ToString();
@@ -213,7 +213,7 @@ namespace Framework.Editor {
 		}
 
 		public static void ClearAllConfigBytes(string path) {
-			IOHelper.ClearDirectory(path);
+			IOUtility.ClearDirectory(path);
 		}
 	
 		private static void RemoveUnusedConfigBytes(string path, Dictionary<string, BinaryBuffer> recorder) {
@@ -221,7 +221,7 @@ namespace Framework.Editor {
 			foreach (var file in files) {
 				var configName = Path.GetFileNameWithoutExtension(file);
 				if (!string.IsNullOrEmpty(configName) && !recorder.ContainsKey(configName)) {
-					IOHelper.SafeDelete(file);
+					IOUtility.SafeDelete(file);
 				}
 			}
 		}
@@ -232,7 +232,7 @@ namespace Framework.Editor {
 				buffer.Write(config);
 			}
 		
-			IOHelper.WriteAllBytes(PathHelper.EditorConfigRecorderPath, buffer.buffer, buffer.count);
+			IOUtility.WriteAllBytes(PathUtility.EditorConfigRecorderPath, buffer.buffer, buffer.count);
 		}
 	}
 }

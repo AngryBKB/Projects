@@ -66,7 +66,7 @@
 
 #if UNITY_EDITOR
         public override string ToString() {
-            return $"name: {action.Method.Name}   delay: {delay}   rate: {rate}   repeat: {repeat}\n";
+            return $"name: {action.Method.Name}   delay: {delay}   rate: {rate}   repeat: {repeat}";
         }
 #endif
     }

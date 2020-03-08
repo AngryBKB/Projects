@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Framework.Core {
     public static class BinaryBufferEx {
-        public static T ReadEnum<T>(this BinaryBuffer buffer) {
+        public static T ReadEnum<T>(this BinaryBuffer buffer) where T : Enum {
             return (T)Enum.Parse(typeof(T), buffer.ReadString());
         }
     
@@ -63,7 +63,7 @@ namespace Framework.Core {
             }
         }
 
-        public static float[] ReadFlaotArray(this BinaryBuffer buffer) {
+        public static float[] ReadFloatArray(this BinaryBuffer buffer) {
             int count = buffer.ReadInt();
         
             float[] res = new float[count];

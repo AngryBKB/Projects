@@ -1,28 +1,33 @@
 ﻿using System;
-using System.Collections.Generic;
+
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal class AssetAsyncLoadInfo : ReusableClass {
-        public string path { get; private set; }
+        //public string assetName;
+        //public string subAssetName;
+
+        public Type type;
         
-        public Type type { get; private set; }
-        
-        public readonly List<Callback<Object>> onLoadeds = new List<Callback<Object>>();
+        //public string key => assetName + subAssetName;
+
+        public Callback<Object> onLoadedAsset;
+        public Callback<Object[]> onLoadedWithSubAssets;
 
         private AssetAsyncLoadInfo() {
             
         }
 
         protected override void OnSpawn(params object[] args) {
-            path = (string) args[0];
-            type = (Type) args[1];
+            type = (Type) args[0];
+            onLoadedAsset = (Callback<Object>) args[1];
+            onLoadedWithSubAssets = (Callback<Object[]>) args[2];
         }
 
         protected override void OnUnspawn() {
-            path = "";
             type = null;
-            onLoadeds.Clear();
+            onLoadedAsset = null;
+            onLoadedWithSubAssets = null;
         }
     }
 }
