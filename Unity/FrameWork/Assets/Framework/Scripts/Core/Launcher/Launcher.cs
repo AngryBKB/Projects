@@ -137,21 +137,21 @@ namespace Framework.Core {
 
             UnityWebRequest webRequest = null;
             if (!File.Exists(PathUtility.AssetBundleManifestFilePath)) {
-                webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundleRootPath}/{PathUtility.AssetBundleManifestFile}");
+                webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleManifestFile}");
                 yield return webRequest.SendWebRequest();
                 IOUtility.WriteAllBytes(PathUtility.AssetBundleManifestFilePath, webRequest.downloadHandler.data);
                 webRequest.Dispose();
             }
             
             if (!File.Exists(PathUtility.AssetBundleRecorderFilePath)) {
-                webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundleRootPath}/{PathUtility.AssetBundleRecorderFile}");
+                webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderFile}");
                 yield return webRequest.SendWebRequest();
                 IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderFilePath, webRequest.downloadHandler.data);
                 webRequest.Dispose();
             }
             
             if (!File.Exists(PathUtility.AssetBundleMD5FilePath)) {
-                webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundleRootPath}/{PathUtility.AssetBundleMD5File}");
+                webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
                 yield return webRequest.SendWebRequest();
                 IOUtility.WriteAllBytes(PathUtility.AssetBundleMD5FilePath, webRequest.downloadHandler.data);
                 webRequest.Dispose();
@@ -280,7 +280,7 @@ namespace Framework.Core {
 //         }
 
         private IEnumerator DownloadMD5File(Callback onDownloadMD5FileEnd) {
-            var webRequest = UnityWebRequest.Get(PathUtility.AssetBundleMD5FileServerPath);
+            var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
             webRequest.timeout = 3;
             var operation = webRequest.SendWebRequest();
             while (!operation.isDone) {
@@ -366,7 +366,7 @@ namespace Framework.Core {
                 }
             
                 file.downedCount++;
-                string url = Path.Combine(PathUtility.AssetBundleServerPath, file.name);
+                string url = $"{PathUtility.ServerHotAssetBundlePath}/{file.name}";
                 var webRequest = UnityWebRequest.Get(url);
                 webRequest.timeout = 3;
                 var operation = webRequest.SendWebRequest();
@@ -385,7 +385,7 @@ namespace Framework.Core {
                     continue;
                 }
             
-                string path = Path.Combine(PathUtility.HotAssetBundleRootPath, file.name);
+                string path = $"{PathUtility.HotAssetBundlePath}/{file.name}";
                 IOUtility.WriteAllBytes(path, data);
             
                 downedSize += file.size;

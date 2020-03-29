@@ -11,7 +11,7 @@ namespace Framework.Editor {
             if (EditorUserBuildSettings.activeBuildTarget == target
                 || EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target)) {
                 //BuildAssets();
-                BuildAssetBundle();
+                BuildAssetBundle(target);
                 BuildPipeline.BuildPlayer(new string[] { }, outputPath, target, BuildOptions.None);
             }
         }
@@ -22,20 +22,26 @@ namespace Framework.Editor {
         //     Zip.CompressDirectory(PathUtility.EditorAssetBundlePath, PathUtility.AssetsZipPath);
         // }
     
-        public static void BuildAssetBundle() {
+        public static void BuildAssetBundle(BuildTarget target) {
             XlsxHelper.ParseXlsx();
-            BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
-            string assetBundleTargetPath = Path.Combine(PathUtility.EditorAssetBundleRootPath, target.ToString());
-            
+
             var builds = GetAssetBundleBuilds(PathUtility.EditorResourcePath, out var recorder);
-            RemoveUnusedAssetBundleFiles(assetBundleTargetPath, builds.Keys.ToArray());
-            
-            IOUtility.WriteAllBytes(Path.Combine(assetBundleTargetPath, PathUtility.AssetBundleRecorderFile), recorder);
-            if (DoBuildAssetBundle(builds.Values.ToArray(), target, assetBundleTargetPath)) {
-                CopyAssetBundle(assetBundleTargetPath, PathUtility.EditorAssetBundlePath, target);
-                ComputeAssetBundleMd5File(PathUtility.EditorAssetBundlePath);
-                IOUtility.CopyDirectory(PathUtility.EditorAssetBundlePath, PathUtility.LocalAssetBundleRootPath);
+            if (!DoBuildAssetBundle(builds.Values.ToArray(), target, PathUtility.EditorBuildAssetBundlePath)) {
+                return;
             }
+            
+            IOUtility.WriteAllBytes(Path.Combine(PathUtility.EditorBuildAssetBundlePath, PathUtility.AssetBundleRecorderFile), recorder);
+            ComputeAssetBundleMD5File(PathUtility.EditorBuildAssetBundlePath);
+
+            var assetBundleNames = builds.Keys.ToArray();
+            ArrayUtility.AddRange(ref assetBundleNames, new[] {PathUtility.AssetBundleManifestFile, PathUtility.AssetBundleMD5File, PathUtility.AssetBundleRecorderFile});
+            
+            RemoveUnusedAssetBundleFiles(PathUtility.EditorBuildAssetBundlePath, assetBundleNames);
+            RemoveUnusedAssetBundleFiles(PathUtility.LocalAssetBundlePath, assetBundleNames);
+//            RemoveUnusedAssetBundleFiles(PathUtility.EditorServerAssetBundlePath, assetBundleNames);
+            
+            IOUtility.CopyDirectory(PathUtility.EditorBuildAssetBundlePath, PathUtility.LocalAssetBundlePath, file => !file.EndsWith(".manifest"));
+//            IOUtility.CopyDirectory(PathUtility.EditorBuildAssetBundlePath, PathUtility.EditorServerAssetBundlePath, file => !file.EndsWith(".manifest"));
         }
 
         private static  Dictionary<string, AssetBundleBuild> GetAssetBundleBuilds(string path, out BinaryBuffer recorder) {
@@ -137,9 +143,19 @@ namespace Framework.Editor {
             var entries = Directory.GetFileSystemEntries(currentPath).Select(entry => entry.Replace('\\', '/'));
             foreach (var entry in entries) {
                 if (File.Exists(entry)) {
-                    string assetBundleName = PathUtility.GetAssetBundleName(entry.Substring(basePathLength + 1));
+                    if (Path.GetExtension(entry) == ".meta") {
+                        continue;
+                    }
+                    
+                    string assetBundleName = entry.Substring(basePathLength + 1, entry.Length - Path.GetExtension(entry).Length - basePathLength - 1);
                     if (!assetBundleNames.Contains(assetBundleName)) {
                         File.Delete(entry);
+
+                        var metaFile = entry + ".meta";
+                        if (File.Exists(metaFile)) {
+                            File.Delete(metaFile);
+                        }
+                        
                         Debug.LogWarning($"[BuildHelper:RemoveUnusedAssetBundleFiles] remove unused asset bundle file({entry})");
                     }
                 }
@@ -151,16 +167,13 @@ namespace Framework.Editor {
             IOUtility.DeleteDirectoryIfEmpty(currentPath);
         }
 
-        private static void CopyAssetBundle(string from, string to, BuildTarget target) {
-            IOUtility.SafeDelete(to);
-            IOUtility.CopyDirectory(from, to, str => !str.EndsWith(".manifest"));
-            
-            var manifestPath = Path.Combine(to, target.ToString());
-            IOUtility.MoveFile(manifestPath, PathUtility.EditorAssetBundleManifestPath);
-        }
+        // private static void CopyAssetBundle(string from, string to) {
+        //     IOUtility.SafeDelete(to);
+        //     IOUtility.CopyDirectory(from, to, str => !str.EndsWith(".manifest"));
+        // }
 
-        private static void ComputeAssetBundleMd5File(string path) {
-            var files = Directory.GetFiles(path, "*", SearchOption.AllDirectories).Select(file => file.Replace("\\", "/"));
+        private static void ComputeAssetBundleMD5File(string path) {
+            var files = Directory.GetFiles(path, "*", SearchOption.AllDirectories).Where(file => !file.EndsWith(".manifest")).Select(file => file.Replace("\\", "/"));
             BinaryBuffer buffer = new BinaryBuffer();
             foreach (var file in files) {
                 byte[] bytes = File.ReadAllBytes(file);
@@ -179,8 +192,42 @@ namespace Framework.Editor {
             //IOUtility.SafeDelete(PathUtility.EditorAppConfigServerPath);
             //IOUtility.CopyDirectory(PathUtility.EditorAppConfigPath, PathUtility.EditorAppConfigServerPath);
         
-            IOUtility.SafeDelete(PathUtility.EditorAssetBundleServerPath);
-            IOUtility.CopyDirectory(PathUtility.EditorAssetBundlePath, PathUtility.EditorAssetBundleServerPath);
+            IOUtility.ClearDirectory(PathUtility.EditorServerAssetBundlePath);
+            IOUtility.CopyDirectory(PathUtility.EditorBuildAssetBundlePath, PathUtility.EditorServerAssetBundlePath, file => !file.EndsWith(".manifest"));
+
+            IOUtility.ClearDirectory(PathUtility.EditorServerHotAssetBundlePath);
+            IOUtility.CopyFile($"{PathUtility.EditorServerAssetBundlePath}/{PathUtility.AssetBundleMD5File}", $"{PathUtility.EditorServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
+        }
+
+        public static void GenHotAssetBundle() {
+            IOUtility.ClearDirectory(PathUtility.EditorServerHotAssetBundlePath);
+            
+            var oldFiles = new List<string>();
+            var buffer = new BinaryBuffer(IOUtility.ReadAllBytes($"{PathUtility.EditorServerAssetBundlePath}/{PathUtility.AssetBundleMD5File}"));
+            while (buffer.CanRead()) {
+                oldFiles.Add(buffer.ReadString());
+                
+                buffer.ReadString();
+                buffer.ReadInt();
+            }
+        
+            var newFiles = new List<string>();
+            buffer = new BinaryBuffer(IOUtility.ReadAllBytes($"{PathUtility.EditorBuildAssetBundlePath}/{PathUtility.AssetBundleMD5File}"));
+            while (buffer.CanRead()) {
+                newFiles.Add(buffer.ReadString());
+                
+                buffer.ReadString();
+                buffer.ReadInt();
+            }
+            
+            foreach (var file in newFiles) {
+                if (!oldFiles.Contains(file) 
+                    || MD5.ValueFromFile($"{PathUtility.EditorBuildAssetBundlePath}/{file}") != MD5.ValueFromFile($"{PathUtility.EditorServerAssetBundlePath}/{file}")) {
+                    IOUtility.CopyFile($"{PathUtility.EditorBuildAssetBundlePath}/{file}", $"{PathUtility.EditorServerHotAssetBundlePath}/{file}");
+                }
+            }
+
+            IOUtility.CopyFile($"{PathUtility.EditorServerAssetBundlePath}/{PathUtility.AssetBundleMD5File}", $"{PathUtility.EditorServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
         }
 
         // private static void UpdateAppVersion() {

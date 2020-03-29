@@ -9,7 +9,7 @@
 [Pp]ackages/
 [Bb]uild/
 [Bb]uilds/
-[Aa]ssetBundles/
+[Aa]ssetBundle/
 StreamingAssets/
 StreamingAssets.*
 *.sln*
