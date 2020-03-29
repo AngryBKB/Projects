@@ -14,7 +14,7 @@ namespace Framework.Core {
         
         }
 
-        public override void Init() {
+        public override void Awake() {
             gameObject = new GameObject("Pools");
             gameObject.transform.SetParent(Game.Instance.transform);
         }
@@ -92,7 +92,7 @@ namespace Framework.Core {
         }
 
         private ObjectPool CreateObjectPool(string name) {
-            GameObject prefab = ResourcesManager.Instance.LoadAsset<GameObject>(name);
+            GameObject prefab = ResourceManager.Instance.LoadAsset<GameObject>(name);
             Transform parent = new GameObject(name + "s").transform;
             parent.SetParent(gameObject.transform);
 

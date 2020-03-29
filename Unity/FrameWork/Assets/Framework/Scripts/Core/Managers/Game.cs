@@ -6,7 +6,7 @@ namespace Framework.Core {
     public sealed class Game : MonoSingleton<Game> {
         private PoolManager poolManager;
         private EventManager eventManager;
-        private ResourcesManager resourcesManager;
+        private ResourceManager resourcesManager;
         private LanguageManager languageManager;
         private ConfigManager configManager;
         private UIManager uiManager;
@@ -53,7 +53,7 @@ namespace Framework.Core {
         
             InitManagers();
             Destroy(GameObject.Find("UI Root/Canvas/Launcher(Clone)"));
-            ResourcesManager.Instance.UnloadUnusedAssets();
+            ResourceManager.Instance.UnloadUnusedAssets();
             running = true;
         }
 
@@ -66,7 +66,7 @@ namespace Framework.Core {
             fileManager = FileManager.Instance;
             timerManager = TimerManager.Instance;
             eventManager = EventManager.Instance;
-            resourcesManager = ResourcesManager.Instance;
+            resourcesManager = ResourceManager.Instance;
             languageManager = LanguageManager.Instance;
             configManager = ConfigManager.Instance;
             uiManager = UIManager.Instance;
@@ -75,18 +75,29 @@ namespace Framework.Core {
             //sdkManager = SDKManager.Instance;
             //server = Server.Instance;
         
-            poolManager.Init();
-            eventManager.Init();
-            //sdkManager.Init();
-            fileManager.Init();
-            timerManager.Init();
-            resourcesManager.Init();
-            configManager.Init();
-            languageManager.Init();
-            audioManager.Init();
-            uiManager.Init();
-            sceneManager.Init();
-            //server.Init();
+            poolManager.Awake();
+            eventManager.Awake();
+            //sdkManager.Awake();
+            fileManager.Awake();
+            timerManager.Awake();
+            resourcesManager.Awake();
+            configManager.Awake();
+            languageManager.Awake();
+            audioManager.Awake();
+            uiManager.Awake();
+            sceneManager.Awake();
+
+            poolManager.Start();
+            eventManager.Start();
+            //sdkManager.Start();
+            fileManager.Start();
+            timerManager.Start();
+            resourcesManager.Start();
+            configManager.Start();
+            languageManager.Start();
+            audioManager.Start();
+            uiManager.Start();
+            sceneManager.Start();
         
             sceneManager.LoadScene(new TestScene());
             //server.Connect("127.0.0.1", 2345);

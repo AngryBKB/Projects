@@ -319,8 +319,8 @@ namespace Framework.Core {
         }
 
         public static string GetAssetBundlePath(string assetBundleName) {
-            string path = $"{PathUtility.HotAssetBundleRootPath}/{assetBundleName}";
-            return System.IO.File.Exists(path) ? path : $"{PathUtility.LocalAssetBundleRootPath}/{assetBundleName}";
+            string path = $"{PathUtility.HotAssetBundlePath}/{assetBundleName}";
+            return System.IO.File.Exists(path) ? path : $"{PathUtility.LocalAssetBundlePath}/{assetBundleName}";
         }
 
         private void OnFileReleaseZeroRefCount(RefCounter refCounter) {

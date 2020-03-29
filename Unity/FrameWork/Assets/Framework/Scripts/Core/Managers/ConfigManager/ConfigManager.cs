@@ -12,10 +12,10 @@ namespace Framework.Core {
 
         }
 
-        public override void Init() {
-            var asset = ResourcesManager.Instance.LoadAsset<TextAsset>("ConfigBytes/ConfigRecorder");
+        public override void Start() {
+            var asset = ResourceManager.Instance.LoadAsset<TextAsset>("ConfigBytes/ConfigRecorder");
             ParseConfig(asset.bytes);
-            ResourcesManager.Instance.UnloadAsset(asset);
+            ResourceManager.Instance.UnloadAsset(asset);
         }
 
         private void ParseConfig(byte[] recorderBytes) {
@@ -23,11 +23,11 @@ namespace Framework.Core {
             while (recorderBuffer.CanRead()) {
                 string name = recorderBuffer.ReadString();
                 if (!configBuffers.ContainsKey(name)) {
-                    var asset = ResourcesManager.Instance.LoadAsset<TextAsset>("ConfigBytes/" + name);
+                    var asset = ResourceManager.Instance.LoadAsset<TextAsset>("ConfigBytes/" + name);
                     var buffer = new BinaryBuffer(asset.bytes);
                     configBuffers.Add(name, buffer);
 
-                    ResourcesManager.Instance.UnloadAsset(asset);
+                    ResourceManager.Instance.UnloadAsset(asset);
                 }
                 else {
                     Log.Warning($"[Config Manager:ParseConfig] already exist same config({name})");

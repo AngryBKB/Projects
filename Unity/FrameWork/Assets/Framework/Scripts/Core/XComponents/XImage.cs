@@ -5,13 +5,13 @@ namespace Framework.Core {
     public class XImage : Image {
         public void Load(string spritePath, string spriteName, Callback<XImage> onLoaded = null, string materialPath = null) {
             UnloadImage();
-            ResourcesManager.Instance.LoadSubAssetAsync<Sprite>(spritePath, spriteName, spr => {
+            ResourceManager.Instance.LoadSubAssetAsync<Sprite>(spritePath, spriteName, spr => {
                 sprite = (Sprite) spr;
                 color = sprite != null ? Color.white : Color.clear;
                 
                 if (materialPath != null) {
                     UnloadMaterial();
-                    ResourcesManager.Instance.LoadAssetAsync<Material>(materialPath, mat => {
+                    ResourceManager.Instance.LoadAssetAsync<Material>(materialPath, mat => {
                         material = (Material) mat;
                         onLoaded?.Invoke(this);
                     });
@@ -38,7 +38,7 @@ namespace Framework.Core {
 
         public void UnloadImage() {
             if (sprite != null) {
-                ResourcesManager.Instance.UnloadAsset(sprite);
+                ResourceManager.Instance.UnloadAsset(sprite);
                 sprite = null;
                 color = Color.clear;
             }
@@ -46,7 +46,7 @@ namespace Framework.Core {
 
         public void UnloadMaterial() {
             if (material != null) {
-                ResourcesManager.Instance.UnloadAsset(material);
+                ResourceManager.Instance.UnloadAsset(material);
                 material = null;
             }
         }

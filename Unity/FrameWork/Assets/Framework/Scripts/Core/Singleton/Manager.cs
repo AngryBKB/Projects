@@ -1,7 +1,9 @@
 
 namespace Framework.Core {
     public interface IManager {
-        void Init();
+        void Awake();
+
+        void Start();
 
         void Update(float dt);
     
@@ -9,8 +11,12 @@ namespace Framework.Core {
     }
 
     public abstract class Manager<T> : Singleton<T>, IManager where T : Manager<T> {
-        public virtual void Init() {
+        public virtual void Awake() {
         
+        }
+
+        public virtual void Start() {
+            
         }
 
         public virtual void Update(float dt) {

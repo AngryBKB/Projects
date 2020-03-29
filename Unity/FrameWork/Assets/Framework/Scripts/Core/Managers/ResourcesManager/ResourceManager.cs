@@ -1,14 +1,14 @@
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
-    public sealed class ResourcesManager : Manager<ResourcesManager> {
+    public sealed class ResourceManager : Manager<ResourceManager> {
         private AssetLoader loader;
 
-        private ResourcesManager() {
+        private ResourceManager() {
             
         }
         
-        public override void Init() {
+        public override void Awake() {
 #if UNITY_EDITOR
             loader = Game.Instance.useAssetBundle ? (AssetLoader) new AssetBundleLoader() : new UnityResourcesLoader();
 #else

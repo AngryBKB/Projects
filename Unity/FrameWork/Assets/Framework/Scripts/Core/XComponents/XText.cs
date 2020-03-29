@@ -5,12 +5,12 @@ namespace Framework.Core {
     public class XText : Text {
         public void Load(string fontPath, Callback<XText> onLoaded = null, string materialPath = null) {
             UnloadFont();
-            ResourcesManager.Instance.LoadAssetAsync<Font>(fontPath, fnt => {
+            ResourceManager.Instance.LoadAssetAsync<Font>(fontPath, fnt => {
                 font = (Font) fnt;
 
                 if (materialPath != null) {
                     UnloadMaterial();
-                    ResourcesManager.Instance.LoadAssetAsync<Material>(materialPath, mat => {
+                    ResourceManager.Instance.LoadAssetAsync<Material>(materialPath, mat => {
                         material = (Material) mat;
                         onLoaded?.Invoke(this);
                     });
@@ -37,14 +37,14 @@ namespace Framework.Core {
 
         public void UnloadFont() {
             if (font != null) {
-                ResourcesManager.Instance.UnloadAsset(font);
+                ResourceManager.Instance.UnloadAsset(font);
                 font = null;
             }
         }
         
         public void UnloadMaterial() {
             if (material != null) {
-                ResourcesManager.Instance.UnloadAsset(material);
+                ResourceManager.Instance.UnloadAsset(material);
                 material = null;
             }
         }

@@ -20,14 +20,14 @@ namespace Framework.Core {
 
 		}
 
-		public override void Init() {
+		public override void Start() {
 			PanelConfig[] configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
 			foreach (var config in configs) {
 				if (!panelDatas.ContainsKey(config.UIType)) {
 					panelDatas.Add(config.UIType, new PanelData {type = config.UIType, panel = null, config = config});
 				}
 				else {
-					Log.Debug($"[UI Manager:Init] already exist same panel({config.UIType}) in panels");
+					Log.Debug($"[UI Manager:Start] already exist same panel({config.UIType}) in panels");
 				}
 			}
 		
@@ -119,7 +119,7 @@ namespace Framework.Core {
 				return;
 			}
 			
-			ResourcesManager.Instance.UnloadAsset(panelData.prefab);
+			ResourceManager.Instance.UnloadAsset(panelData.prefab);
 			panelData.prefab = null;
 		}
 
@@ -206,14 +206,14 @@ namespace Framework.Core {
 					onLoadedPrefab(prefab);
 				}
 				else {
-					ResourcesManager.Instance.LoadAssetAsync<GameObject>(config.Path, obj => {
+					ResourceManager.Instance.LoadAssetAsync<GameObject>(config.Path, obj => {
 						PoolManager.Instance.CacheToPool(config.Path, obj);
 						onLoadedPrefab(obj);
 					});
 				}
 			}
 			else {
-				ResourcesManager.Instance.LoadAssetAsync<GameObject>(config.Path, onLoadedPrefab);
+				ResourceManager.Instance.LoadAssetAsync<GameObject>(config.Path, onLoadedPrefab);
 			}
 		}
 

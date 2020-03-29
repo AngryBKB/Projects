@@ -4,7 +4,7 @@ using UnityEngine;
 #if UNITY_EDITOR
 public class Test : MonoBehaviour {
     private void Start() {
-        var assetBundle = AssetBundle.LoadFromFile(PathUtility.EditorAssetBundlePath + "/sprites/login.unity3d");
+        var assetBundle = AssetBundle.LoadFromFile(PathUtility.EditorBuildAssetBundlePath + "/sprites/login.unity3d");
         var request = assetBundle.LoadAssetWithSubAssetsAsync("login");
       
         request.completed += _ => {

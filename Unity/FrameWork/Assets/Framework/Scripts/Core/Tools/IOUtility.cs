@@ -33,6 +33,11 @@ namespace Framework.Core {
         }
 
         public static void MoveFile(string sourceFileName, string destFileName) {
+            if (!File.Exists(sourceFileName)
+                || sourceFileName == destFileName && File.Exists(destFileName) && MD5.ValueFromFile(sourceFileName) == MD5.ValueFromFile(destFileName)) {
+                return;
+            }
+            
             SafeDelete(destFileName);
             MakeSureParentDirectory(destFileName);
             File.Move(sourceFileName, destFileName);
@@ -95,6 +100,11 @@ namespace Framework.Core {
         }
         
         public static void CopyFile(string sourceFileName, string destFileName) {
+            if (!File.Exists(sourceFileName)
+            || sourceFileName == destFileName && File.Exists(destFileName) && MD5.ValueFromFile(sourceFileName) == MD5.ValueFromFile(destFileName)) {
+                return;
+            }
+
             SafeDelete(destFileName);
             MakeSureParentDirectory(destFileName);
             File.Copy(sourceFileName, destFileName);

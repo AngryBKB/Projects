@@ -1,8 +1,6 @@
 ﻿using Framework.Core;
 using UnityEngine;
 
-using ResourcesManager = Framework.Core.ResourcesManager;
-
 public class Test1Panel : Panel {
     private XText content;
     private XButton saveBtn;
@@ -53,45 +51,45 @@ public class Test1Panel : Panel {
             if (num == 1) {
                 Debug.Log("begin frame: " + frame);
 
-                ResourcesManager.Instance.LoadSubAssetAsync<Sprite>("Sprites/Login/Login", "apple", sprite => {
+                ResourceManager.Instance.LoadSubAssetAsync<Sprite>("Sprites/Login/Login", "apple", sprite => {
                     Debug.Log("end frame: " + frame);
                     image0.sprite = sprite as Sprite;
                 });
                 
-                ResourcesManager.Instance.LoadSubAssetAsync<Sprite>("Sprites/Login/Login", "axe", sprite => {
+                ResourceManager.Instance.LoadSubAssetAsync<Sprite>("Sprites/Login/Login", "axe", sprite => {
                     Debug.Log("end frame: " + frame);
                     image1.sprite = sprite as Sprite;
                 });
                 
-                ResourcesManager.Instance.LoadAssetAsync<Material>("Sprites/Login/Login_mat", material => {
+                ResourceManager.Instance.LoadAssetAsync<Material>("Sprites/Login/Login_mat", material => {
                     Debug.Log("end frame: " + frame);
                     image2.material = material as Material;
                 });
 
-                ResourcesManager.Instance.LoadAssetAsync<Texture>("Sprites/Login/Login", texture => {
+                ResourceManager.Instance.LoadAssetAsync<Texture>("Sprites/Login/Login", texture => {
                     Debug.Log("end frame: " + frame);
                     rawImage0.texture = texture as Texture;
                 });
             }
 
             if (num == 2) {
-                ResourcesManager.Instance.UnloadAsset(image0.sprite);
+                ResourceManager.Instance.UnloadAsset(image0.sprite);
                 image0.sprite = null;
             }
 
             if (num == 3) {
-                ResourcesManager.Instance.UnloadAsset(image1.sprite);
+                ResourceManager.Instance.UnloadAsset(image1.sprite);
                 image1.sprite = null;
 
             }
 
             if (num == 4) {
-                ResourcesManager.Instance.UnloadAsset(image2.material);
+                ResourceManager.Instance.UnloadAsset(image2.material);
                 image2.material = null;
             }
 
             if (num == 5) {
-                ResourcesManager.Instance.UnloadAsset(rawImage0.texture);
+                ResourceManager.Instance.UnloadAsset(rawImage0.texture);
                 rawImage0.texture = null;
             }
         });

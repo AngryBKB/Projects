@@ -23,7 +23,7 @@ namespace Framework.Core {
         }
 
         private Coroutine coroutine;
-        public override void Init() {
+        public override void Awake() {
             fileRootPath = PathUtility.FileRootPath;
             Directory.CreateDirectory(fileRootPath);
 

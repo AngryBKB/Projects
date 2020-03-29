@@ -78,7 +78,7 @@ namespace Framework.Core {
             }
 
             Object.Destroy(parent.gameObject);
-            ResourcesManager.Instance.UnloadAsset(prefab);
+            ResourceManager.Instance.UnloadAsset(prefab);
             
             name = "";
             prefab = null;

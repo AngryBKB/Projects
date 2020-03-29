@@ -5,13 +5,13 @@ namespace Framework.Core {
     public class XRawImage : RawImage {
         public void Load(string texturePath, Callback<XRawImage> onLoaded = null, string materialPath = null) {
             UnloadTexture();
-            ResourcesManager.Instance.LoadAssetAsync<Texture2D>(texturePath, tex => {
+            ResourceManager.Instance.LoadAssetAsync<Texture2D>(texturePath, tex => {
                 texture = (Texture) tex;
                 color = texture != null ? Color.white : Color.clear;
                 
                 if (materialPath != null) {
                     UnloadMaterial();
-                    ResourcesManager.Instance.LoadAssetAsync<Material>(materialPath, mat => {
+                    ResourceManager.Instance.LoadAssetAsync<Material>(materialPath, mat => {
                         material = (Material) mat;
                         onLoaded?.Invoke(this);
                     });
@@ -39,7 +39,7 @@ namespace Framework.Core {
     
         public void UnloadTexture() {
             if (texture != null) {
-                ResourcesManager.Instance.UnloadAsset(texture);
+                ResourceManager.Instance.UnloadAsset(texture);
                 texture = null;
                 color = Color.clear;
             }
@@ -47,7 +47,7 @@ namespace Framework.Core {
         
         public void UnloadMaterial() {
             if (material != null) {
-                ResourcesManager.Instance.UnloadAsset(material);
+                ResourceManager.Instance.UnloadAsset(material);
                 material = null;
             }
         }
