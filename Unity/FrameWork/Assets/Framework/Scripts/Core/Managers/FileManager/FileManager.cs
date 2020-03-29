@@ -33,7 +33,7 @@ namespace Framework.Core {
             isSaving = false;
             isLoading = false;
 
-            coroutine = GameManager.Instance.AddCoroutine(Update());
+            coroutine = Game.Instance.AddCoroutine(Update());
         }
 
         private IEnumerator Update() {
@@ -218,7 +218,7 @@ namespace Framework.Core {
             PoolManager.Instance.ReleaseAllClass<FileSaveInfo>();
             PoolManager.Instance.ReleaseAllClass<FileLoadInfo>();
 
-            GameManager.Instance.RemoveCoroutine(coroutine);
+            Game.Instance.RemoveCoroutine(coroutine);
         
             isSaving = true;
             isLoading = true;

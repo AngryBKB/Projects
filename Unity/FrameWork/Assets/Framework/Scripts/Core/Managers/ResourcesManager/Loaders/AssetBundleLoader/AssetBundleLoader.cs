@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal class AssetBundleLoader : AssetLoader {
         private AssetBundleManifest manifest;
-        private static string assetBundleRootPath;
+        ///private static string assetBundleRootPath;
 
         private readonly Dictionary<string, AssetBundleRecorder> recorders = new Dictionary<string, AssetBundleRecorder>();
         private readonly Dictionary<string, AssetBundleFile> loadedFiles = new Dictionary<string, AssetBundleFile>();
@@ -15,13 +14,12 @@ namespace Framework.Core {
         private readonly Dictionary<string, Dictionary<string, List<AssetAsyncLoadInfo>>> loadAsyncInfos = new Dictionary<string, Dictionary<string, List<AssetAsyncLoadInfo>>>();
 
         public override void Init() {
-            assetBundleRootPath = PathUtility.AssetBundleRootPath;
+            //assetBundleRootPath = PathUtility.LocalAssetBundleRootPath;
 
-            var assetBundle = AssetBundle.LoadFromFile(PathUtility.AssetBundleManifestAssetBundleName);
+            var assetBundle = AssetBundle.LoadFromFile(PathUtility.AssetBundleManifestFilePath);
             manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
 
-            assetBundle = AssetBundle.LoadFromFile(GetAssetBundlePath(PathUtility.AssetBundleRecorderAssetBundleName));
-            var configBytes = assetBundle.LoadAsset<TextAsset>(PathUtility.AssetBundleRecorderAssetName).bytes;
+            var configBytes = IOUtility.ReadAllBytes(PathUtility.AssetBundleRecorderFilePath);
             var buffer = new BinaryBuffer(configBytes);
             while (buffer.CanRead()) {
                 var recorder = new AssetBundleRecorder {
@@ -29,11 +27,9 @@ namespace Framework.Core {
                     assetName = buffer.ReadString(),
                     assetBundleName = buffer.ReadString(),
                 };
-
+            
                 recorders.Add(recorder.path, recorder);
             }
-
-            assetBundle.Unload(true);
 
             loadAsyncInfos.Add("AssetAsync", new Dictionary<string, List<AssetAsyncLoadInfo>>());
             loadAsyncInfos.Add("SubAssetAsync", new Dictionary<string, List<AssetAsyncLoadInfo>>());
@@ -323,19 +319,16 @@ namespace Framework.Core {
         }
 
         public static string GetAssetBundlePath(string assetBundleName) {
-            return $"{assetBundleRootPath}/{assetBundleName}";
+            string path = $"{PathUtility.HotAssetBundleRootPath}/{assetBundleName}";
+            return System.IO.File.Exists(path) ? path : $"{PathUtility.LocalAssetBundleRootPath}/{assetBundleName}";
         }
 
         private void OnFileReleaseZeroRefCount(RefCounter refCounter) {
             if (refCounter is AssetBundleFile assetBundleFile) {
                 loadedFiles.Remove(assetBundleFile.assetBundleName);
-
-                foreach (var dependency in assetBundleFile.dependencies) {
-                    dependency.Release();
-                }
-                
-                PoolManager.Instance.ReleaseClass(assetBundleFile);
             }
+            
+            PoolManager.Instance.ReleaseClass(refCounter);
         }
 
         private void OnAssetZeroRefCount(Asset asset) {
@@ -343,8 +336,10 @@ namespace Framework.Core {
         }
 
         public override void Dispose() {
+            PoolManager.Instance.ReleaseAllClass<AssetBundleFile>();
+            
             manifest = null;
-            assetBundleRootPath = "";
+            //assetBundleRootPath = "";
 
             recorders.Clear();
             loadedFiles.Clear();

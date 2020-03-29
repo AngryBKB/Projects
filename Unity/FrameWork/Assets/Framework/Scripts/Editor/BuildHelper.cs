@@ -10,51 +10,50 @@ namespace Framework.Editor {
         public static void Build(BuildTarget target, string outputPath) {
             if (EditorUserBuildSettings.activeBuildTarget == target
                 || EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target)) {
-                BuildAssets();
+                //BuildAssets();
+                BuildAssetBundle();
                 BuildPipeline.BuildPlayer(new string[] { }, outputPath, target, BuildOptions.None);
             }
         }
     
-        public static void BuildAssets() {
-            BuildAssetBundle();
-            IOUtility.SafeDelete(PathUtility.AssetsZipPath);
-            Zip.CompressDirectories(new [] {PathUtility.EditorAssetBundlePath, PathUtility.EditorAppConfigPath}, PathUtility.AssetsZipPath);
-        }
+        // public static void BuildAssets() {
+        //     BuildAssetBundle();
+        //     IOUtility.SafeDelete(PathUtility.AssetsZipPath);
+        //     Zip.CompressDirectory(PathUtility.EditorAssetBundlePath, PathUtility.AssetsZipPath);
+        // }
     
         public static void BuildAssetBundle() {
             XlsxHelper.ParseXlsx();
-            var builds = GetAssetBundleBuilds(PathUtility.EditorResourcePath);
             BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
             string assetBundleTargetPath = Path.Combine(PathUtility.EditorAssetBundleRootPath, target.ToString());
+            
+            var builds = GetAssetBundleBuilds(PathUtility.EditorResourcePath, out var recorder);
             RemoveUnusedAssetBundleFiles(assetBundleTargetPath, builds.Keys.ToArray());
+            
+            IOUtility.WriteAllBytes(Path.Combine(assetBundleTargetPath, PathUtility.AssetBundleRecorderFile), recorder);
             if (DoBuildAssetBundle(builds.Values.ToArray(), target, assetBundleTargetPath)) {
                 CopyAssetBundle(assetBundleTargetPath, PathUtility.EditorAssetBundlePath, target);
                 ComputeAssetBundleMd5File(PathUtility.EditorAssetBundlePath);
+                IOUtility.CopyDirectory(PathUtility.EditorAssetBundlePath, PathUtility.LocalAssetBundleRootPath);
             }
         }
 
-        private static  Dictionary<string, AssetBundleBuild> GetAssetBundleBuilds(string path) {
+        private static  Dictionary<string, AssetBundleBuild> GetAssetBundleBuilds(string path, out BinaryBuffer recorder) {
             var builds = new Dictionary<string, AssetBundleBuild>();
             GetAssetBundleBuilds(path, builds);
 
-            var recorder = new BinaryBuffer();
+            recorder = new BinaryBuffer();
             foreach (var build in builds.Values) {
                 foreach (var asset in build.assetNames) {
                     var length = PathUtility.EditorResourcePath.Length + 1;
                     recorder.Write(asset.Substring(length, asset.Length - Path.GetExtension(asset).Length - length));
                     recorder.Write(asset);
-                    recorder.Write(build.assetBundleName + "." + build.assetBundleVariant);
+
+                    var assetBundleName = string.IsNullOrEmpty(build.assetBundleVariant) ? build.assetBundleName : $"{build.assetBundleName}.{build.assetBundleVariant}";
+                    recorder.Write(assetBundleName);
                 }
             }
 
-            IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderAssetName, recorder);
-            AssetDatabase.Refresh();
-        
-            builds[PathUtility.AssetBundleRecorderAssetBundleName] = new AssetBundleBuild {
-                assetNames = new []{PathUtility.AssetBundleRecorderAssetName},
-                assetBundleName = PathUtility.AssetBundleRecorderAssetBundleName
-            };
-        
             return builds;
         }
 
@@ -87,10 +86,10 @@ namespace Framework.Editor {
                             _assetBundleName = "";
                         }
                         else if (label == PathUtility.BuildEachDirectory || labels.Contains(PathUtility.BuildDirectory)) {
-                            _assetBundleName = PathUtility.EditorGetAssetBundleName(entry, false);
+                            _assetBundleName = PathUtility.GetAssetBundleName(entry, false);
                         }
                         else if (labels.Contains(PathUtility.BuildEachDirectory)) {
-                            _assetBundleName = PathUtility.EditorGetAssetBundleName(entry, false);
+                            _assetBundleName = PathUtility.GetAssetBundleName(entry, false);
                             _label = PathUtility.BuildEachDirectory;
                         }
 
@@ -102,7 +101,7 @@ namespace Framework.Editor {
 
         private static void BuildFile(string path, Dictionary<string, AssetBundleBuild> builds, string assetBundleName = "") {
             if (string.IsNullOrEmpty(assetBundleName)) {
-                assetBundleName = PathUtility.EditorGetAssetBundleName(path);
+                assetBundleName = PathUtility.GetAssetBundleName(path);
             }
         
             if (builds.TryGetValue(assetBundleName, out var build)) {
@@ -138,7 +137,7 @@ namespace Framework.Editor {
             var entries = Directory.GetFileSystemEntries(currentPath).Select(entry => entry.Replace('\\', '/'));
             foreach (var entry in entries) {
                 if (File.Exists(entry)) {
-                    string assetBundleName = PathUtility.EditorGetAssetBundleName(entry.Substring(basePathLength + 1));
+                    string assetBundleName = PathUtility.GetAssetBundleName(entry.Substring(basePathLength + 1));
                     if (!assetBundleNames.Contains(assetBundleName)) {
                         File.Delete(entry);
                         Debug.LogWarning($"[BuildHelper:RemoveUnusedAssetBundleFiles] remove unused asset bundle file({entry})");
@@ -161,7 +160,7 @@ namespace Framework.Editor {
         }
 
         private static void ComputeAssetBundleMd5File(string path) {
-            string[] files = Directory.GetFiles(path, "*", SearchOption.AllDirectories);
+            var files = Directory.GetFiles(path, "*", SearchOption.AllDirectories).Select(file => file.Replace("\\", "/"));
             BinaryBuffer buffer = new BinaryBuffer();
             foreach (var file in files) {
                 byte[] bytes = File.ReadAllBytes(file);
@@ -171,29 +170,29 @@ namespace Framework.Editor {
                 buffer.Write(bytes.Length);
             }
         
-            IOUtility.WriteAllBytes(PathUtility.EditorAssetBundleMD5FilePath, buffer);
+            IOUtility.WriteAllBytes(Path.Combine(path, PathUtility.AssetBundleMD5File), buffer);
         }
-
-        [MenuItem("Tools/Assets/Up Load Assets")]
-        public static void UploadAssetBundle() {
-            UpdateAppVersion();
         
-            IOUtility.SafeDelete(PathUtility.EditorAppConfigServerPath);
-            IOUtility.CopyDirectory(PathUtility.EditorAppConfigPath, PathUtility.EditorAppConfigServerPath);
+        public static void UploadAssetBundle() {
+            //UpdateAppVersion();
+        
+            //IOUtility.SafeDelete(PathUtility.EditorAppConfigServerPath);
+            //IOUtility.CopyDirectory(PathUtility.EditorAppConfigPath, PathUtility.EditorAppConfigServerPath);
         
             IOUtility.SafeDelete(PathUtility.EditorAssetBundleServerPath);
             IOUtility.CopyDirectory(PathUtility.EditorAssetBundlePath, PathUtility.EditorAssetBundleServerPath);
         }
 
-        private static void UpdateAppVersion() {
-            int version = 1;
-            if (File.Exists(PathUtility.EditorAppVersionFilePath)) {
-                string file = File.ReadAllText(PathUtility.EditorAppVersionFilePath);
-                version = int.Parse(file.Split(':')[1]);
-            }
-        
-            string versionData = "Version:" + version;
-            File.WriteAllText(PathUtility.EditorAppVersionFilePath, versionData);
-        }
+        // private static void UpdateAppVersion() {
+        //     int version = 1;
+        //     if (File.Exists(PathUtility.EditorAppVersionFilePath)) {
+        //         string file = File.ReadAllText(PathUtility.EditorAppVersionFilePath);
+        //         version = int.Parse(file.Split(':')[1]);
+        //     }
+        //
+        //     string versionData = "Version:" + version;
+        //     File.WriteAllText(PathUtility.EditorAppVersionFilePath, versionData);
+        //     Debug.Log(PathUtility.EditorAppVersionFilePath);
+        // }
     }
 }

@@ -26,10 +26,10 @@ namespace Framework.Core {
 	public abstract class Panel : MonoBehaviour, IPanel {
 		public object[] args { get; private set; }
 	
-		private readonly List<KeyValuePair<Enum, OnEvent>> eventRecord = new List<KeyValuePair<Enum, OnEvent>>();
+		private readonly List<KeyValuePair<Enum, OnEvent>> eventRecords = new List<KeyValuePair<Enum, OnEvent>>();
 
 		public void Init(object[] args) {
-			eventRecord.Clear();
+			eventRecords.Clear();
 			this.args = args;
 			OnInit();
 		}
@@ -72,6 +72,10 @@ namespace Framework.Core {
 			return OnEscape();
 		}
 
+		protected virtual bool OnEscape() {
+			return true;
+		}
+
 		public void SendMessage(Enum to, object arg, Enum from = null) {
 			UIManager.Instance.SendMessage(to, arg, from);
 		}
@@ -79,20 +83,16 @@ namespace Framework.Core {
 		public virtual void AcceptMessage(Enum from,  object arg) {
 		
 		}
-
-		protected virtual bool OnEscape() {
-			return true;
-		}
 	
 		protected void RegisterEvent(Enum key, OnEvent onEvent) {
 			if (EventManager.Register(key, onEvent)) {
-				eventRecord.Add(new KeyValuePair<Enum, OnEvent>(key, onEvent));
+				eventRecords.Add(new KeyValuePair<Enum, OnEvent>(key, onEvent));
 			}
 		}
 
 		protected void UnregisterEvent(Enum key, OnEvent onEvent) {
 			EventManager.Unregister(key, onEvent);
-			eventRecord.RemoveAll(kv => Equals(kv.Key, key) && kv.Value == onEvent);
+			eventRecords.RemoveAll(kv => Equals(kv.Key, key) && kv.Value == onEvent);
 		}
 
 		protected void DispatchEvent(Enum key, params object[] args) {
@@ -100,11 +100,11 @@ namespace Framework.Core {
 		}
 
 		private void ClearEvents() {
-			foreach (var _event in eventRecord) {
-				EventManager.Unregister(_event.Key, _event.Value);
+			foreach (var eventRecord in eventRecords) {
+				EventManager.Unregister(eventRecord.Key, eventRecord.Value);
 			}
 
-			eventRecord.Clear();
+			eventRecords.Clear();
 		}
 	}
 }

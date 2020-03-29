@@ -3,21 +3,24 @@ using UnityEngine;
 
 namespace Framework.Core {
     public static class PathUtility {
-        public static readonly string AssetsRootPath = Application.persistentDataPath + "/Assets";
-        public static readonly string AssetBundleRootPath = AssetsRootPath + "/AssetBundle";
-        public static readonly string AssetBundleManifestAssetBundleName = AssetBundleRootPath + "/" + "assetbundle"; //CRC32.Value("assetbundle").ToString("X");
-        public const string AssetBundleRecorderAssetName = "Assets/AssetBundleRecorder.bytes";
+        public static readonly string LocalAssetBundleRootPath = $"{Application.streamingAssetsPath}/Assets/AssetBundle";
+        public static readonly string HotAssetBundleRootPath = $"{Application.persistentDataPath}/Assets/AssetBundle";
+        
+        public static readonly string FileRootPath = $"{Application.persistentDataPath}/Files";
         public const string AssetBundleVariant = "unity3d";
-        public const string AssetBundleRecorderAssetBundleName = "assetbundlerecorder"; //CRC32.Value(AssetBundleRecorderAssetName).ToString("X");
-        public static readonly string AppVersionPath = AssetsRootPath + "/AppConfig/Version.txt";
-        public static readonly string AssetBundleMD5FilePath = AssetsRootPath + "/AppConfig/AssetBundleMD5.txt";
-        public static readonly string FileRootPath = Application.persistentDataPath + "/Files";
-        public static readonly string AssetsZipPath = Application.streamingAssetsPath + "/Assets.zip";
+        
+        //public static readonly string AssetsZipPath = Application.streamingAssetsPath + "/Assets.zip";
+        
+        public const string AssetBundleManifestFile = "assetbundle.manifest";
+        public const string AssetBundleRecorderFile = "assetbundlerecorder.byte";
+        public const string AssetBundleMD5File = "assetbundlemd5s.byte";
+        public static readonly string AssetBundleManifestFilePath = $"{HotAssetBundleRootPath}/{AssetBundleManifestFile}";
+        public static readonly string AssetBundleRecorderFilePath = $"{HotAssetBundleRootPath}/{AssetBundleRecorderFile}";
+        public static readonly string AssetBundleMD5FilePath = $"{HotAssetBundleRootPath}/{AssetBundleMD5File}";
 
-        public const string ServerPath = "http://192.168.199.130/FrameWork";
-        public const string AssetBundleServerPath = ServerPath + "/AssetBundle";
-        public const string AssetBundleMD5FileServerPath = ServerPath + "/AppConfig/AssetBundleMD5.txt";
-        public const string AppVersionServerPath = ServerPath + "/AppConfig/Version.txt";
+        public static readonly string ServerPath = "http://192.168.199.131/FrameWork";
+        public static readonly string AssetBundleServerPath = $"{ServerPath}/AssetBundle";
+        public static readonly string AssetBundleMD5FileServerPath = $"{AssetBundleServerPath}/{AssetBundleMD5File}";
 
 #if UNITY_EDITOR
         public const string EditorOnly = "EditorOnly";
@@ -28,23 +31,19 @@ namespace Framework.Core {
     
         public static readonly string EditorProjectPath = System.Environment.CurrentDirectory;
         public const string EditorResourcePath = "Assets/Resources";
-        public static readonly string EditorAssetBundleRootPath = EditorProjectPath + "/AssetBundles";
-        public static readonly string EditorAssetBundlePath = EditorAssetBundleRootPath + "/AssetBundle";
-        public static readonly string EditorAssetBundleManifestPath = EditorAssetBundlePath + "/assetbundle";
+        public static readonly string EditorAssetBundleRootPath = $"{EditorProjectPath}/AssetBundles";
+        public static readonly string EditorAssetBundlePath = $"{EditorAssetBundleRootPath}/AssetBundle";
+        public static readonly string EditorAssetBundleManifestPath = $"{EditorAssetBundlePath}/{AssetBundleManifestFile}";
         public const string EditorWindowsPackagePath = "Builds/Windows/Debug.exe";
         public const string EditorAndroidPackagePath = "Builds/Android/Debug.apk";
         public const string EditoriOSPackagePath = "Builds/iOS/Debug";
         public const string EditorUploadServerPath = "../../Web/Server/FrameWork";
         public const string EditorAssetBundleServerPath = EditorUploadServerPath + "/AssetBundle";
-        public static readonly string EditorAppConfigPath = EditorProjectPath + "/AppConfig";
-        public static readonly string EditorAssetBundleMD5FilePath = EditorAppConfigPath + "/AssetBundleMD5.txt";
-        public static readonly string EditorAppVersionFilePath = EditorAppConfigPath + "/Version.txt";
-        public const string EditorAppConfigServerPath = EditorUploadServerPath + "/AppConfig";
         public const string EditorConfigRecorderPath = "Assets/Resources/ConfigBytes/ConfigRecorder.bytes";
-        public const string EditorConfigExcelsPath = "Assets/ConfigExcels";
+        public const string EditorConfigExcelsPath = "Excels";
         public const string EditorConfigBytesPath = "Assets/Resources/ConfigBytes";
 
-        public static string EditorGetAssetBundleName(string path, bool file = true) {
+        public static string GetAssetBundleName(string path, bool file = true) {
             if (file) {
                 while (Path.HasExtension(path)) {
                     path = path.Substring(0, path.Length - Path.GetExtension(path).Length);
@@ -56,7 +55,7 @@ namespace Framework.Core {
             }
 
             return path.ToLower();
-            //return CRC32.Value(path).ToString("X");
+            //return CRC32.Value(path).ToString("x");
         }
 #endif
     }

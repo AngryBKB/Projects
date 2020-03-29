@@ -3,7 +3,7 @@ using System.Collections;
 using UnityEngine;
 
 namespace Framework.Core {
-    public sealed class GameManager : MonoSingleton<GameManager> {
+    public sealed class Game : MonoSingleton<Game> {
         private PoolManager poolManager;
         private EventManager eventManager;
         private ResourcesManager resourcesManager;
@@ -21,19 +21,18 @@ namespace Framework.Core {
     
 #if UNITY_EDITOR
         public bool useAssetBundle;
-        public bool decompressAssetBundle;
+        //public bool decompressAssetBundle;
         public bool checkHotUpdate;
         public bool debugInfo;
-        public bool forceHotUpdate;
 #endif
     
         private void Awake() {
 #if UNITY_EDITOR
-            if (decompressAssetBundle) {
-                IOUtility.SafeDelete(PathUtility.AssetsRootPath);
-                PlayerPrefs.SetString("isDecompressedAssets", "False");
-                PlayerPrefs.Save();
-            }
+            // if (decompressAssetBundle) {
+            //     IOUtility.SafeDelete(PathUtility.LocalAssetBundleRootPath);
+            //     PlayerPrefs.SetString("isDecompressedAssets", "False");
+            //     PlayerPrefs.Save();
+            // }
 
             GameObject.Find("UI Root").SetActive(false);
             UIRootCreator.CreateUIRoot();

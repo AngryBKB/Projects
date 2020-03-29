@@ -16,7 +16,7 @@ namespace Framework.Core {
 
         public override void Init() {
             gameObject = new GameObject("Pools");
-            gameObject.transform.SetParent(GameManager.Instance.transform);
+            gameObject.transform.SetParent(Game.Instance.transform);
         }
     
 

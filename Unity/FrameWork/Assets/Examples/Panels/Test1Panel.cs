@@ -30,52 +30,25 @@ public class Test1Panel : Panel {
 
         button0 = transform.Find("Button").GetComponent<XButton>();
         button0.onClick.AddListener(() => {
-            PoolManager.Instance.GetObject("Prefabs/Reusables/GO");
+            PoolManager.Instance.GetObject("Prefabs/Reusables/Image", new Vector3(-300, 0, 0));
         });
         
         button1 = transform.Find("Button (1)").GetComponent<XButton>();
         button1.onClick.AddListener(() => {
-            PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/GO");
+            PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image");
         });
         
         button2 = transform.Find("Button (2)").GetComponent<XButton>();
         button2.onClick.AddListener(() => {
-            PoolManager.Instance.GetObject("Prefabs/Reusables/GO2");
+            PoolManager.Instance.GetObject("Prefabs/Reusables/Image2", new Vector3(300, 0, 0));
         });
         
         button3 = transform.Find("Button (3)").GetComponent<XButton>();
         button3.onClick.AddListener(() => {
-            PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/GO2");
+            PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2");
         });
-
-        //rawImage.Load("Textures/BackGround/3", _ => rawImage.gameObject.SetActive(true));
-
-        // TestClass value = new TestClass { a = 1, b = true, s = "a" };
-        // saveBtn.onClick.AddListener(() => {
-        //     FileManager.Instance.SaveAsync("aa/test.txt", value, res => {
-        //         Log.Debug("save done");
-        //         content.text = res.ToString();
-        //     });
-        // });
-        //
-        // loadBtn.onClick.AddListener(() => {
-        //     FileManager.Instance.LoadAsync("aa/test.txt", obj => {
-        //         Log.Debug("load done");
-        //     });
-        // });
-
-#if !UNITY_EDITOR && UNITY_ANDROID
-        SDKManager.Instance.SendUnityMessage(SDKType.Test, "message from unity!!!!!!!!!!!!!!!!", str => Log.Error(str));
-#endif
-    }
-
-    private int num;
-    private int frame;
-    private void Update() {
-        return;
-        frame++;
         
-        if (Input.GetMouseButtonDown(0)) {
+        transform.Find("Button (4)").GetComponent<XButton>().onClick.AddListener(() => {
             num++;
             if (num == 1) {
                 Debug.Log("begin frame: " + frame);
@@ -121,7 +94,33 @@ public class Test1Panel : Panel {
                 ResourcesManager.Instance.UnloadAsset(rawImage0.texture);
                 rawImage0.texture = null;
             }
-        }
+        });
+
+        //rawImage.Load("Textures/BackGround/3", _ => rawImage.gameObject.SetActive(true));
+
+        // TestClass value = new TestClass { a = 1, b = true, s = "a" };
+        // saveBtn.onClick.AddListener(() => {
+        //     FileManager.Instance.SaveAsync("aa/test.txt", value, res => {
+        //         Log.Debug("save done");
+        //         content.text = res.ToString();
+        //     });
+        // });
+        //
+        // loadBtn.onClick.AddListener(() => {
+        //     FileManager.Instance.LoadAsync("aa/test.txt", obj => {
+        //         Log.Debug("load done");
+        //     });
+        // });
+
+#if !UNITY_EDITOR && UNITY_ANDROID
+        SDKManager.Instance.SendUnityMessage(SDKType.Test, "message from unity!!!!!!!!!!!!!!!!", str => Log.Error(str));
+#endif
+    }
+
+    private int num;
+    private int frame;
+    private void Update() {
+        frame++;
 
         if (Input.GetKeyDown(KeyCode.Q)) {
             rawImage.UnloadTexture();

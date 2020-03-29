@@ -82,7 +82,7 @@ namespace Framework.Core {
         }
 
         public override void Init() {
-            gameObject = GameManager.Instance.gameObject;
+            gameObject = Game.Instance.gameObject;
         
             bgmAudioSource = gameObject.GetComponent<AudioSource>();
             if (bgmAudioSource == null) {

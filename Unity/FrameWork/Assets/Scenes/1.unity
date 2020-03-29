@@ -402,7 +402,7 @@ GameObject:
   - component: {fileID: 1186499261}
   - component: {fileID: 1186499260}
   m_Layer: 0
-  m_Name: GameManager
+  m_Name: Game
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -421,10 +421,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   useAssetBundle: 1
-  decompressAssetBundle: 0
-  checkHotUpdate: 0
+  checkHotUpdate: 1
   debugInfo: 1
-  forceHotUpdate: 0
 --- !u!4 &1186499261
 Transform:
   m_ObjectHideFlags: 0

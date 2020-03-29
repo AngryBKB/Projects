@@ -31,12 +31,6 @@ namespace Framework.Core {
                 }
             }
         }
-    
-        public static void CopyFile(string sourceFileName, string destFileName) {
-            SafeDelete(destFileName);
-            MakeSureParentDirectory(destFileName);
-            File.Copy(sourceFileName, destFileName);
-        }
 
         public static void MoveFile(string sourceFileName, string destFileName) {
             SafeDelete(destFileName);
@@ -76,6 +70,14 @@ namespace Framework.Core {
             }
         }
 
+        public static byte[] ReadAllBytes(string path) {
+            if (File.Exists(path)) {
+                return File.ReadAllBytes(path);
+            }
+
+            return null;
+        }
+
         public static void WriteAllBytes(string path, BinaryBuffer buffer) {
             WriteAllBytes(path, buffer.buffer, buffer.count);
         }
@@ -90,6 +92,12 @@ namespace Framework.Core {
             FileStream stream = File.Create(path);
             stream.Write(bytes, 0, count);
             stream.Close();
+        }
+        
+        public static void CopyFile(string sourceFileName, string destFileName) {
+            SafeDelete(destFileName);
+            MakeSureParentDirectory(destFileName);
+            File.Copy(sourceFileName, destFileName);
         }
     
         public static void MakeSureParentDirectory(string path) {

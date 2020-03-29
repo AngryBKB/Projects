@@ -1,7 +1,3 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
@@ -14,7 +10,7 @@ namespace Framework.Core {
         
         public override void Init() {
 #if UNITY_EDITOR
-            loader = GameManager.Instance.useAssetBundle ? (AssetLoader) new AssetBundleLoader() : new UnityResourcesLoader();
+            loader = Game.Instance.useAssetBundle ? (AssetLoader) new AssetBundleLoader() : new UnityResourcesLoader();
 #else
             loader = new AssetBundleLoader();
 #endif

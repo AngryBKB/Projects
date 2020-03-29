@@ -82,15 +82,15 @@ namespace Framework.Core {
         }
 
         protected override void OnUnspawn() {
+            foreach (var dependency in dependencies) {
+                dependency.Release();
+            }
+            
             foreach (var asset in cachedAssets.Values) {
                 PoolManager.Instance.ReleaseClass(asset);
             }
 
-            if (assetBundle != null) {
-                assetBundle.Unload(true);
-                assetBundle = null;
-            }
-
+            assetBundle.Unload(true);
             onAssetZeroRefCount = null;
             m_isDone = false;
             createRequest = null;
@@ -189,7 +189,7 @@ namespace Framework.Core {
         public void LoadSubAssetAsync(string assetName, string subAssetName) {
             if (m_isDone) {
                 var asset = LoadSubAsset(assetName, subAssetName);
-                onLoadedAssetAsync?.Invoke(assetName, asset);
+                onLoadedSubAssetAsync?.Invoke(assetName, subAssetName, asset);
             }
             else {
                 loadSubAssetAsync.Add(new KeyValuePair<string, string>(assetName, subAssetName));

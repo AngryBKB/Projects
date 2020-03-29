@@ -1,12 +1,12 @@
 fileFormatVersion: 2
-guid: a06303a57d635f24c88fe0e0dae74f7d
+guid: bc135a1c52e9b694284d0005a4934892
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
   serializedVersion: 10
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 1
+    enableMipMap: 0
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -48,7 +48,7 @@ TextureImporter:
   spritePixelsToUnits: 100
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
-  alphaUsage: 0
+  alphaUsage: 1
   alphaIsTransparency: 0
   spriteTessellationDetail: -1
   textureType: 0
@@ -112,7 +112,7 @@ TextureImporter:
     outline: []
     physicsShape: []
     bones: []
-    spriteID: 32715f9c51631ec4f9aeb1a376cc32d2
+    spriteID: a716686849f030549901ae3f4eeae9c0
     internalID: 0
     vertices: []
     indices: 
@@ -123,5 +123,5 @@ TextureImporter:
   pSDRemoveMatte: 0
   pSDShowRemoveMatteOption: 0
   userData: 
-  assetBundleName: launcher/background
+  assetBundleName: 
   assetBundleVariant: 

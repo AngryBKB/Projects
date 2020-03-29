@@ -29,13 +29,13 @@ namespace Framework.Editor {
             AssetDatabase.Refresh();
         }
 
-        [MenuItem("Tools/Assets/Build Assets")]
-        private static void BuildAssets() {
-            BuildHelper.BuildAssets();
-         
-            Log.Debug("Build Assets Success!");
-            AssetDatabase.Refresh();
-        }
+        // [MenuItem("Tools/Assets/Build Assets")]
+        // private static void BuildAssets() {
+        //     BuildHelper.BuildAssets();
+        //  
+        //     Log.Debug("Build Assets Success!");
+        //     AssetDatabase.Refresh();
+        // }
     
         [MenuItem("Tools/Assets/Build AssetBundle")]
         private static void BuildAssetBundle() {

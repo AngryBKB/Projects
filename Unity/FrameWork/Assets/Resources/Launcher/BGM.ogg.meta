@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 3710aeb8df7b4e34389464ec3ba9c0fe
+guid: 27c5aa14d9584c94ebdaeed832bbb6b6
 AudioImporter:
   externalObjects: {}
   serializedVersion: 6
@@ -18,5 +18,5 @@ AudioImporter:
   ambisonic: 0
   3D: 1
   userData: 
-  assetBundleName: launcher/bgm
+  assetBundleName: 
   assetBundleVariant: 

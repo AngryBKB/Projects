@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Framework.Core {
     public class Launcher : MonoBehaviour {
-        private const string isDecompressedAssets = "isDecompressedAssets";
+        //private const string isDecompressedAssets = "isDecompressedAssets";
     
         private Text progressTxt;
         private Text descTxt;
@@ -43,9 +43,9 @@ namespace Framework.Core {
             });
 
 #if UNITY_EDITOR
-            if (GameManager.Instance.useAssetBundle) {
-                string launcherAssetBundle = PathUtility.AssetBundleRootPath + "/launcher.unity3d";
-                if (File.Exists(launcherAssetBundle) && PlayerPrefs.GetString(isDecompressedAssets) == "True") {
+            if (Game.Instance.useAssetBundle) {
+                var launcherAssetBundle = AssetBundleLoader.GetAssetBundlePath("launcher.unity3d");
+                if (File.Exists(launcherAssetBundle)) {
                     Log.Debug("[Launcher] Load From AssetBundle");
                 
                     var assetBundle = AssetBundle.LoadFromFile(launcherAssetBundle);
@@ -53,11 +53,6 @@ namespace Framework.Core {
                     bgAudio.clip = assetBundle.LoadAsset<AudioClip>("Assets/Resources/Launcher/BGM.ogg");
                 
                     assetBundle.Unload(false);
-                }
-                else {
-                    Log.Debug("[Launcher] Load From Resources");
-                    bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
-                    bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
                 }
             }
             else {
@@ -67,22 +62,27 @@ namespace Framework.Core {
                 bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
             }
 #else
-            string launcherAssetBundle = PathUtility.AssetBundleRootPath + "/launcher.unity3d";
-            if (File.Exists(launcherAssetBundle) && PlayerPrefs.GetString(isDecompressedAssets) == "True") {
-                Log.Debug("[Launcher] Load From AssetBundle");
+            // string launcherAssetBundle = PathUtility.HotAssetBundleRootPath + "/launcher.unity3d";
+            // if (!File.Exists(launcherAssetBundle)) {
+            //     launcherAssetBundle = PathUtility.LocalAssetBundleRootPath + "/launcher.unity3d";
+            // }
+
+            var launcherAssetBundle = AssetBundleLoader.GetAssetBundlePath("launcher.unity3d");
+            //if (File.Exists(launcherAssetBundle)) {
+                //Log.Debug("[Launcher] Load From AssetBundle");
 
                 var assetBundle = AssetBundle.LoadFromFile(launcherAssetBundle);
                 bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BackGround.jpg");
                 bgAudio.clip = assetBundle.LoadAsset<AudioClip>("Assets/Resources/Launcher/BGM.ogg");
 
                 assetBundle.Unload(false);
-            }
-            else {
-                Log.Debug("[Launcher] Load From Resources");
-
-                bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
-                bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
-            }
+            //}
+            // else {
+            //     Log.Debug("[Launcher] Load From Resources");
+            //
+            //     bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
+            //     bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
+            // }
 #endif
 
             bgImage.color = Color.white;
@@ -90,16 +90,16 @@ namespace Framework.Core {
         }
 
         private void Start() {
-            CheckAssets();
+            StartCoroutine(CheckAssets());
         }
     
-        private void ShowTip(string content, Callback onOk) {
+        private void ShowTip(string content, Callback callback) {
             tipTxt.text = content;
             tipGo.SetActive(true);
         
             sureBtn.onClick.AddListener(() => {
                 HideTip();
-                onOk();
+                callback();
             });
         }
 
@@ -113,7 +113,7 @@ namespace Framework.Core {
         }
 
         private static void OnFinished() {
-            GameManager.Instance.StartGame();
+            Game.Instance.StartGame();
         }
 
         private void OnDestroy() {
@@ -124,63 +124,89 @@ namespace Framework.Core {
         }
 
 //----------------------------------------------------------
-        private string localVersionData;
-        private string serverVersionData;
+        //private string localVersionData;
+        //private string serverVersionData;
 
         private byte[] localMD5FileData;
         private byte[] serverMD5FileData;
 
         private const int MaxTryCount = 3;
 
-        private void CheckAssets() {
-            StartCoroutine(CompressAssets(OnCompressEnd));
-        }
+        private IEnumerator CheckAssets() {
+            //StartCoroutine(CompressAssets(OnCompressEnd));
 
-        private IEnumerator CompressAssets(Callback onCompressEnd) {
-            descTxt.text = "检测本地资源";
-            SetProgress(0);
-        
-            if (!Directory.Exists(PathUtility.AssetsRootPath) || PlayerPrefs.GetString(isDecompressedAssets) != "True") {
-                Log.Debug("Start Load Assets Zip");
-            
-                var webRequest = UnityWebRequest.Get(PathUtility.AssetsZipPath);
-                webRequest.timeout = 3;
-                var operation = webRequest.SendWebRequest();
-                while (!operation.isDone) {
-                    SetProgress(operation.progress);
-                    yield return null;
-                }
-
-                byte[] bytes = webRequest.downloadHandler.data;
+            UnityWebRequest webRequest = null;
+            if (!File.Exists(PathUtility.AssetBundleManifestFilePath)) {
+                webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundleRootPath}/{PathUtility.AssetBundleManifestFile}");
+                yield return webRequest.SendWebRequest();
+                IOUtility.WriteAllBytes(PathUtility.AssetBundleManifestFilePath, webRequest.downloadHandler.data);
                 webRequest.Dispose();
-            
-                Log.Debug("Start Decompress Assets Zip");
-
-                descTxt.text = "解压本地资源";
-                SetProgress(0);
-            
-                IOUtility.ClearDirectory(PathUtility.AssetsRootPath);
-                yield return Zip.Decompress(bytes, PathUtility.AssetsRootPath, (unzip, total, completed) => {
-                    if (completed) {
-                        Log.Debug("Decompress Assets Completed!");
-                        PlayerPrefs.SetString(isDecompressedAssets, "True");
-                        PlayerPrefs.Save();
-                        SetProgress(1);
-                    }
-                    else {
-                        float progress = (float) unzip / total;
-                        SetProgress(progress);
-                    }
-                });
             }
-        
-            SetProgress(1);
-            onCompressEnd();
+            
+            if (!File.Exists(PathUtility.AssetBundleRecorderFilePath)) {
+                webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundleRootPath}/{PathUtility.AssetBundleRecorderFile}");
+                yield return webRequest.SendWebRequest();
+                IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderFilePath, webRequest.downloadHandler.data);
+                webRequest.Dispose();
+            }
+            
+            if (!File.Exists(PathUtility.AssetBundleMD5FilePath)) {
+                webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundleRootPath}/{PathUtility.AssetBundleMD5File}");
+                yield return webRequest.SendWebRequest();
+                IOUtility.WriteAllBytes(PathUtility.AssetBundleMD5FilePath, webRequest.downloadHandler.data);
+                webRequest.Dispose();
+            }
+            
+            OnCompressEnd();
         }
+
+        // private IEnumerator CompressAssets(Callback onCompressEnd) {
+        //     descTxt.text = "检测本地资源";
+        //     SetProgress(0);
+        //
+        //     if (!Directory.Exists(PathUtility.AssetsRootPath) || PlayerPrefs.GetString(isDecompressedAssets) != "True") {
+        //         Log.Debug("Start Load Assets Zip");
+        //     
+        //         var webRequest = UnityWebRequest.Get(PathUtility.AssetsZipPath);
+        //         webRequest.timeout = 3;
+        //         var operation = webRequest.SendWebRequest();
+        //         while (!operation.isDone) {
+        //             SetProgress(operation.progress);
+        //             yield return null;
+        //         }
+        //
+        //         byte[] bytes = webRequest.downloadHandler.data;
+        //         webRequest.Dispose();
+        //     
+        //         Log.Debug("Start Decompress Assets Zip");
+        //
+        //         descTxt.text = "解压本地资源";
+        //         SetProgress(0);
+        //     
+        //         IOUtility.ClearDirectory(PathUtility.AssetsRootPath);
+        //         yield return Zip.Decompress(bytes, PathUtility.AssetsRootPath, (unzip, total, completed) => {
+        //             if (completed) {
+        //                 Log.Debug("Decompress Assets Completed!");
+        //                 PlayerPrefs.SetString(isDecompressedAssets, "True");
+        //                 PlayerPrefs.Save();
+        //                 SetProgress(1);
+        //             }
+        //             else {
+        //                 float progress = (float) unzip / total;
+        //                 SetProgress(progress);
+        //             }
+        //         });
+        //     }
+        //
+        //     SetProgress(1);
+        //     onCompressEnd();
+        // }
 
         private void OnCompressEnd() {
+            // StartCoroutine(FakeUpdateProgress(OnFinished));
+            // return;
 #if UNITY_EDITOR
-            if (!GameManager.Instance.checkHotUpdate) {
+            if (!Game.Instance.checkHotUpdate) {
                 StartCoroutine(FakeUpdateProgress(OnFinished));
                 return;
             }
@@ -201,56 +227,57 @@ namespace Framework.Core {
         }
 
         private void OnCheckInternetEnd() {
-            StartCoroutine(DownloadAppVersion(OnDownloadVersionEnd));
+            //StartCoroutine(DownloadAppVersion(OnDownloadVersionEnd));
+            StartCoroutine(DownloadMD5File(OnDownloadMD5FileEnd));
         }
 
-        private IEnumerator DownloadAppVersion(Callback onDownloadVersionEnd) {
-            descTxt.text = "检查更新";
-            SetProgress(0);
+        // private IEnumerator DownloadAppVersion(Callback onDownloadVersionEnd) {
+        //     descTxt.text = "检查更新";
+        //     SetProgress(0);
+        //
+        //     var webRequest = UnityWebRequest.Get(PathUtility.AppVersionServerPath);
+        //     webRequest.timeout = 3;
+        //     var operation = webRequest.SendWebRequest();
+        //
+        //     while (!operation.isDone) {
+        //         SetProgress(operation.progress);
+        //         yield return null;
+        //     }
+        //
+        //     serverVersionData = webRequest.downloadHandler.text;
+        //     webRequest.Dispose();
+        //
+        //     if (string.IsNullOrEmpty(serverVersionData)) {
+        //         ShowTip("获取资源更新失败，请检测网络连接是否正常！\n是否重试？", OnCheckInternetEnd);
+        //         yield break;
+        //     }
+        //
+        //     localVersionData = File.ReadAllText(PathUtility.AppVersionPath);
+        //
+        //     //SetProgress(1);
+        //     onDownloadVersionEnd();
+        // }
 
-            var webRequest = UnityWebRequest.Get(PathUtility.AppVersionServerPath);
-            webRequest.timeout = 3;
-            var operation = webRequest.SendWebRequest();
-        
-            while (!operation.isDone) {
-                SetProgress(operation.progress);
-                yield return null;
-            }
-
-            serverVersionData = webRequest.downloadHandler.text;
-            webRequest.Dispose();
-
-            if (string.IsNullOrEmpty(serverVersionData)) {
-                ShowTip("获取资源更新失败，请检测网络连接是否正常！\n是否重试？", OnCheckInternetEnd);
-                yield break;
-            }
-        
-            localVersionData = File.ReadAllText(PathUtility.AppVersionPath);
-        
-            //SetProgress(1);
-            onDownloadVersionEnd();
-        }
-
-        private void OnDownloadVersionEnd() {
-#if UNITY_EDITOR
-            if (GameManager.Instance.forceHotUpdate) {
-                Log.Debug("[Launcher] Force Hot Update!");
-                ShowTip("[Launcher] Force Hot Update!", () => StartCoroutine(DownloadMD5File(OnDownloadMD5FileEnd)));
-                return;
-            }
-#endif
-            int localVersion = int.Parse(localVersionData.Split(':')[1]);
-            int serverVersion = int.Parse(serverVersionData.Split(':')[1]);
-        
-            if (localVersion != serverVersion) {
-                Log.Debug("[Launcher] version不一致，更新资源!");
-                StartCoroutine(DownloadMD5File(OnDownloadMD5FileEnd));
-            }
-            else {
-                Log.Debug("[Launcher] version一致，跳过更新!");
-                StartCoroutine(FakeUpdateProgress(OnFinished));
-            }
-        }
+//         private void OnDownloadVersionEnd() {
+// #if UNITY_EDITOR
+//             if (Game.Instance.forceHotUpdate) {
+//                 Log.Debug("[Launcher] Force Hot Update!");
+//                 ShowTip("[Launcher] Force Hot Update!", () => StartCoroutine(DownloadMD5File(OnDownloadMD5FileEnd)));
+//                 return;
+//             }
+// #endif
+//             int localVersion = int.Parse(localVersionData.Split(':')[1]);
+//             int serverVersion = int.Parse(serverVersionData.Split(':')[1]);
+//         
+//             if (localVersion != serverVersion) {
+//                 Log.Debug("[Launcher] version不一致，更新资源!");
+//                 StartCoroutine(DownloadMD5File(OnDownloadMD5FileEnd));
+//             }
+//             else {
+//                 Log.Debug("[Launcher] version一致，跳过更新!");
+//                 StartCoroutine(FakeUpdateProgress(OnFinished));
+//             }
+//         }
 
         private IEnumerator DownloadMD5File(Callback onDownloadMD5FileEnd) {
             var webRequest = UnityWebRequest.Get(PathUtility.AssetBundleMD5FileServerPath);
@@ -263,7 +290,7 @@ namespace Framework.Core {
             serverMD5FileData = webRequest.downloadHandler.data;
             webRequest.Dispose();
         
-            localMD5FileData = File.ReadAllBytes(PathUtility.AssetBundleMD5FilePath);
+            localMD5FileData = IOUtility.ReadAllBytes(PathUtility.AssetBundleMD5FilePath);
             onDownloadMD5FileEnd();
         }
 
@@ -358,7 +385,7 @@ namespace Framework.Core {
                     continue;
                 }
             
-                string path = Path.Combine(PathUtility.AssetBundleRootPath, file.name);
+                string path = Path.Combine(PathUtility.HotAssetBundleRootPath, file.name);
                 IOUtility.WriteAllBytes(path, data);
             
                 downedSize += file.size;
@@ -378,7 +405,7 @@ namespace Framework.Core {
         }
 
         private void OnDownloadABFilesEnd() {
-            File.WriteAllText(PathUtility.AppVersionPath, serverVersionData);
+            //File.WriteAllText(PathUtility.AppVersionPath, serverVersionData);
             File.WriteAllBytes(PathUtility.AssetBundleMD5FilePath, serverMD5FileData);
             OnFinished();
         }
