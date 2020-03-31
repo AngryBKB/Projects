@@ -126,7 +126,9 @@ namespace Framework.Editor {
 
         private static bool DoBuildAssetBundle(AssetBundleBuild[] builds, BuildTarget target, string assetBundleTargetPath) {
             Directory.CreateDirectory(assetBundleTargetPath);
-            var manifest = BuildPipeline.BuildAssetBundles(assetBundleTargetPath, builds, BuildAssetBundleOptions.ChunkBasedCompression, target);
+            
+            BuildPipeline.SetAssetBundleEncryptKey("0123456789abcdef");
+            var manifest = BuildPipeline.BuildAssetBundles(assetBundleTargetPath, builds, BuildAssetBundleOptions.ChunkBasedCompression | BuildAssetBundleOptions.EnableProtection, target);
 
             return manifest != null;
         }

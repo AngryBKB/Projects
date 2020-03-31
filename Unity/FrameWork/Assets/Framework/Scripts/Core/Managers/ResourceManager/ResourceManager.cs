@@ -21,22 +21,14 @@ namespace Framework.Core {
             loader.Update();
         }
 
-        public T LoadAsset<T>(string path) where T : Object {
-            return loader.LoadAsset<T>(path);
+        public T LoadAsset<T>(string path, string subAssetName = "") where T : Object {
+            return loader.LoadAsset<T>(path, subAssetName);
         }
 
-        public void LoadAssetAsync<T>(string path, Callback<Object> onLoadedAsset) where T : Object {
-            loader.LoadAssetAsync<T>(path, onLoadedAsset);
+        public void LoadAssetAsync<T>(string path, Callback<Object> onLoadedAsset, string subAssetName = "") where T : Object {
+            loader.LoadAssetAsync<T>(path, onLoadedAsset, subAssetName);
         }
 
-        public T LoadSubAsset<T>(string path, string subAssetName) where T : Object {
-            return loader.LoadSubAsset<T>(path, subAssetName);
-        }
-
-        public void LoadSubAssetAsync<T>(string path, string subAssetName, Callback<Object> onLoadedSubAsset) where T : Object {
-            loader.LoadSubAssetAsync<T>(path, subAssetName, onLoadedSubAsset);
-        }
-    
         public T[] LoadWithSubAssets<T>(string path) where T : Object {
             return loader.LoadWithSubAssets<T>(path);
         }

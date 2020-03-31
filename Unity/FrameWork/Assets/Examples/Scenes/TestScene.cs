@@ -22,7 +22,7 @@ public class TestScene : Scene {
         EventManager.Register(EventType.OnEscape, OnEscape);
 
         AudioManager.Instance.PlayBGM("Audios/City_Spring_BG");
-//        AudioManager.Instance.EffectVolume = 0.2f;
+        AudioManager.Instance.EffectVolume = 0.1f;
 
         UIManager.Instance.OpenUI(UIType.Test1);
     }

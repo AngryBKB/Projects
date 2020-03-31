@@ -5,31 +5,22 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal class UnityResourcesLoader : AssetLoader {
-        public override T LoadAsset<T>(string path) {
-            return Resources.Load<T>(path);
-        }
-
-        public override void LoadAssetAsync<T>(string path, Callback<Object> onLoadedAsset) {
-            if (onLoadedAsset == null) {
-                return;
+        public override T LoadAsset<T>(string path, string subAssetName) {
+            if (string.IsNullOrEmpty(subAssetName)) {
+                return Resources.Load<T>(path);
             }
 
-            var request = Resources.LoadAsync<T>(path);
-            request.completed += _ => onLoadedAsset.SafeInvoke(request.asset);
-        }
-
-        public override T LoadSubAsset<T>(string path, string subAssetName) {
             var assets = Resources.LoadAll<T>(path);
             return assets.FirstOrDefault(obj => obj.name == subAssetName);
         }
 
-        public override void LoadSubAssetAsync<T>(string path, string subAssetName, Callback<Object> onLoadedSubAsset) {
-            if (onLoadedSubAsset == null) {
+        public override void LoadAssetAsync<T>(string path, Callback<Object> onLoadedAsset, string subAssetName) {
+            if (onLoadedAsset == null) {
                 return;
             }
-
-            var asset = LoadSubAsset<T>(path, subAssetName);
-            onLoadedSubAsset.SafeInvoke(asset);
+            
+            var asset = LoadAsset<T>(path, subAssetName);
+            onLoadedAsset.SafeInvoke(asset);
         }
 
         public override T[] LoadWithSubAssets<T>(string path) {

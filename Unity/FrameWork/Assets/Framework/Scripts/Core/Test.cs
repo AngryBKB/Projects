@@ -13,6 +13,7 @@ public class Test : MonoBehaviour {
                 Debug.Log(obj.name);
             }
         };
+
     }
 
     private void OnDestroy() {

@@ -8,8 +8,8 @@ namespace Framework.Core {
         private GameObject prefab;
         private Transform parent;
         public string name { get; private set; }
-        public int count { get { return allReusables.Count; } }
-    
+        public int count => allReusables.Count;
+
         private readonly List<ReusableObject> allReusables = new List<ReusableObject>();
         private readonly Stack<ReusableObject> inactiveReusables = new Stack<ReusableObject>();
 

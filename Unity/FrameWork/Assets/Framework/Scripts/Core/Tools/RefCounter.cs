@@ -44,15 +44,15 @@ namespace Framework.Core {
     internal abstract class RefCounterWithEvent : RefCounter {
         public Callback<RefCounter> onRetain;
         public Callback<RefCounter> onRelease;
-        public Callback<RefCounter> onRetainOneRefCount;
-        public Callback<RefCounter> onReleaseZeroRefCount;
+        public Callback<RefCounter> onRetainOneRef;
+        public Callback<RefCounter> onReleaseZeroRef;
 
         public override void Retain(int count = 1) {
             base.Retain(count);
             onRetain.SafeInvoke(this);
             
             if (refCount == 1) {
-                onRetainOneRefCount.SafeInvoke(this);
+                onRetainOneRef.SafeInvoke(this);
             }
         }
 
@@ -69,7 +69,7 @@ namespace Framework.Core {
                 return false;
             }
         
-            onReleaseZeroRefCount.SafeInvoke(this);
+            onReleaseZeroRef.SafeInvoke(this);
             OnZeroRefCount();
             return true;
         }
@@ -79,8 +79,8 @@ namespace Framework.Core {
 
             onRetain = null;
             onRelease = null;
-            onRetainOneRefCount = null;
-            onReleaseZeroRefCount = null;
+            onRetainOneRef = null;
+            onReleaseZeroRef = null;
         }
     }
 }

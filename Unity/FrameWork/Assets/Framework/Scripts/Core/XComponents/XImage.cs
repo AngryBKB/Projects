@@ -5,7 +5,7 @@ namespace Framework.Core {
     public class XImage : Image {
         public void Load(string spritePath, string spriteName, Callback<XImage> onLoaded = null, string materialPath = null) {
             UnloadImage();
-            ResourceManager.Instance.LoadSubAssetAsync<Sprite>(spritePath, spriteName, spr => {
+            ResourceManager.Instance.LoadAssetAsync<Sprite>(spritePath, spr => {
                 sprite = (Sprite) spr;
                 color = sprite != null ? Color.white : Color.clear;
                 
@@ -19,7 +19,7 @@ namespace Framework.Core {
                 else {
                     onLoaded?.Invoke(this);
                 }
-            });
+            }, spriteName);
         }
         
         protected override void OnDestroy() {

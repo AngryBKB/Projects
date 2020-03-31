@@ -43,6 +43,8 @@ namespace Framework.Core {
             });
 
 #if UNITY_EDITOR
+            
+            AssetBundle.SetAssetBundleDecryptKey("0123456789abcdef");
             if (Game.Instance.useAssetBundle) {
                 string temp = string.IsNullOrEmpty(PathUtility.AssetBundleVariant) ? "launcher" : $"launcher.{PathUtility.AssetBundleVariant}";
                 var launcherAssetBundle = AssetBundleLoader.GetAssetBundlePath(temp);
@@ -131,7 +133,7 @@ namespace Framework.Core {
         //private string localVersionData;
         //private string serverVersionData;
 
-        private byte[] localMD5FileData;
+        //private byte[] localMD5FileData;
         private byte[] serverMD5FileData;
 
         private const int MaxTryCount = 3;
@@ -293,12 +295,12 @@ namespace Framework.Core {
         
             serverMD5FileData = webRequest.downloadHandler.data;
             webRequest.Dispose();
-        
-            localMD5FileData = IOUtility.ReadAllBytes(PathUtility.AssetBundleMD5FilePath);
+
             onDownloadMD5FileEnd();
         }
 
         private void OnDownloadMD5FileEnd() {
+            var localMD5FileData = IOUtility.ReadAllBytes(PathUtility.AssetBundleMD5FilePath);
             var files = CompareFiles(serverMD5FileData, localMD5FileData, out var size);
         
             if (files.Count == 0) {

@@ -3,14 +3,10 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal interface ILoader {
-        T LoadAsset<T>(string path) where T : Object;
+        T LoadAsset<T>(string path, string subAssetName) where T : Object;
 
-        void LoadAssetAsync<T>(string path, Callback<Object> onLoadedAsset) where T : Object;
-
-        T LoadSubAsset<T>(string path, string subAssetName) where T : Object;
-
-        void LoadSubAssetAsync<T>(string path, string subAssetName, Callback<Object> onLoadedSubAsset) where T : Object;
-
+        void LoadAssetAsync<T>(string path, Callback<Object> onLoadedAsset, string subAssetName) where T : Object;
+        
         T[] LoadWithSubAssets<T>(string path) where T : Object;
 
         void LoadWithSubAssetsAsync<T>(string path, Callback<Object[]> onLoadedWithSubAssets) where T : Object;
@@ -29,13 +25,13 @@ namespace Framework.Core {
         
         }
         
-        public abstract T LoadAsset<T>(string path) where T : Object;
+        public abstract T LoadAsset<T>(string path, string subAssetName) where T : Object;
 
-        public abstract void LoadAssetAsync<T>(string path, Callback<Object> onLoadedAsset) where T : Object;
+        public abstract void LoadAssetAsync<T>(string path, Callback<Object> onLoadedAsset, string subAssetName) where T : Object;
         
-        public abstract T LoadSubAsset<T>(string path, string subAssetName) where T : Object;
+        //public abstract T LoadSubAsset<T>(string path, string subAssetName) where T : Object;
         
-        public abstract void LoadSubAssetAsync<T>(string path, string subAssetName, Callback<Object> onLoadedSubAsset) where T : Object;
+        //public abstract void LoadSubAssetAsync<T>(string path, string subAssetName, Callback<Object> onLoadedSubAsset) where T : Object;
 
         public abstract T[] LoadWithSubAssets<T>(string path) where T : Object;
 

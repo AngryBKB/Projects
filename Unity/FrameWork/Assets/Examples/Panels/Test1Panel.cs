@@ -51,15 +51,15 @@ public class Test1Panel : Panel {
             if (num == 1) {
                 Debug.Log("begin frame: " + frame);
 
-                ResourceManager.Instance.LoadSubAssetAsync<Sprite>("Sprites/Login/Login", "apple", sprite => {
+                ResourceManager.Instance.LoadAssetAsync<Sprite>("Sprites/Login/Login", sprite => {
                     Debug.Log("end frame: " + frame);
                     image0.sprite = sprite as Sprite;
-                });
+                }, "apple");
                 
-                ResourceManager.Instance.LoadSubAssetAsync<Sprite>("Sprites/Login/Login", "axe", sprite => {
+                ResourceManager.Instance.LoadAssetAsync<Sprite>("Sprites/Login/Login", sprite => {
                     Debug.Log("end frame: " + frame);
                     image1.sprite = sprite as Sprite;
-                });
+                }, "axe");
                 
                 ResourceManager.Instance.LoadAssetAsync<Material>("Sprites/Login/Login_mat", material => {
                     Debug.Log("end frame: " + frame);
@@ -94,7 +94,9 @@ public class Test1Panel : Panel {
             }
         });
 
-        //rawImage.Load("Textures/BackGround/3", _ => rawImage.gameObject.SetActive(true));
+        rawImage.Load("Textures/BackGround/3", _ => {
+            rawImage.gameObject.SetActive(true);
+        });
 
         // TestClass value = new TestClass { a = 1, b = true, s = "a" };
         // saveBtn.onClick.AddListener(() => {
