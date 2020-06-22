@@ -66,11 +66,12 @@ namespace Framework.Core {
         public float EffectVolume {
             get { return effectVolume; }
             set {
-                if (Math.Abs(effectVolume - value) < 0.0001f) {
+                if (Mathf.Approximately(effectVolume, value))
+                {
                     return;
                 }
-            
-                effectVolume = value;
+
+                effectVolume = Mathf.Clamp01(value);
                 foreach (var audio in effectAudioSources) {
                     audio.volume = effectVolume;
                 }
@@ -104,39 +105,35 @@ namespace Framework.Core {
         }
     
         public void PlayBGM(string filename, float? volume = null) {
+            if (string.IsNullOrEmpty(filename)) {
+                return;
+            }
+            
             if (MuteBGM) {
                 Log.Warning("[Audio Manager:PlayBGM] BGM is muting, can't play any bgm!");
                 return;
-            }
-
-            if (string.IsNullOrEmpty(filename)) {
-                throw new ArgumentNullException();
             }
 
             ResourceManager.Instance.LoadAssetAsync<AudioClip>(filename, obj =>  PlayBGM((AudioClip)obj, volume));
         }
 
         public void PlayBGM(AudioClip clip, float? volume = null) {
+            if (clip == null) {
+                return;
+            }
+            
             if (MuteBGM) {
                 Log.Warning($"[Audio Manager:PlayBGM] BGM is muting, can't play any bgm and clip({clip}) will unload!");
                 ResourceManager.Instance.UnloadAsset(clip);
                 return;
             }
-        
-            if (clip == null) {
-                throw new ArgumentNullException();
-            }
-
+            
             if (volume != null) {
                 bgmAudioSource.volume = volume.Value;
             }
-
-            AudioClip oldClip = bgmAudioSource.clip;
-            if (oldClip != null) {
-                ResourceManager.Instance.UnloadAsset(oldClip);
-                if (oldClip.name == clip.name) {
-                    return;
-                }
+            
+            if (bgmAudioSource.clip != clip) {
+                ResourceManager.Instance.UnloadAsset(bgmAudioSource.clip);
             }
         
             bgmAudioSource.clip = clip;
@@ -144,17 +141,15 @@ namespace Framework.Core {
         }
 
         public void ReplayBGM(float? volume = null) {
-            if (MuteBGM) {
+            if (MuteBGM || bgmAudioSource.clip == null) {
                 return;
             }
         
-            if (bgmAudioSource.clip != null) {
-                if (volume != null) {
-                    bgmAudioSource.volume = volume.Value;
-                }
-            
-                bgmAudioSource.Play();
+            if (volume != null) {
+                bgmAudioSource.volume = volume.Value;
             }
+        
+            bgmAudioSource.Play();
         }
 
         public void StopBGM() {
@@ -168,31 +163,31 @@ namespace Framework.Core {
         }
 
         public void PlayEffect(string file, float? volume = null) {
+            if (string.IsNullOrEmpty(file)) {
+                return;
+            }
+            
             if (MuteEffect) {
                 Log.Warning("[Audio Manager:PlayEffect] effect is muting, can't play any effect!");
                 return;
-            }
-        
-            if (string.IsNullOrEmpty(file)) {
-                throw new ArgumentNullException();
             }
 
             ResourceManager.Instance.LoadAssetAsync<AudioClip>(file, obj => PlayEffect((AudioClip)obj, volume));
         }
 
-        public void PlayEffect(AudioClip clip, float? volume = null) {
+        public void PlayEffect(AudioClip clip, float? volume = null) {  
+            if (clip == null) {
+                return;
+            }
+            
             if (MuteEffect) {
                 Log.Warning($"[Audio Manager:PlayEffect] effect is muting, can't play any effect and clip({clip}) will unload!");
                 ResourceManager.Instance.UnloadAsset(clip);
                 return;
             }
-
-            if (clip == null) {
-                throw new ArgumentNullException();
-            }
-
+            
             AudioSource audioSource = GetUnusedAudioSource();
-            if (audioSource.clip != null) {
+            if (audioSource.clip != clip) {
                 ResourceManager.Instance.UnloadAsset(audioSource.clip);
             }
             

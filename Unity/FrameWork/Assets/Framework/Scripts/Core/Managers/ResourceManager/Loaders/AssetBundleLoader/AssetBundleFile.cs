@@ -8,7 +8,7 @@ namespace Framework.Core {
     internal class AssetBundleFile : RefCounterWithEvent {
         public static Callback<string, Asset> onLoadedAssetAsync;
         public static Action<AssetBundleFile> markNeedLoadingAssetFile;
-
+        
         public string assetBundleName { get; private set; }
 
         private AssetBundle assetBundle;
@@ -42,9 +42,8 @@ namespace Framework.Core {
                     createRequest = null;
                 }
 
-                OnFileAsyncLoaded();
-                m_IsReady = true;
-                return true;
+                OnReady();
+                return m_IsReady = true;
             }
         }
 
@@ -76,7 +75,7 @@ namespace Framework.Core {
             loadedAssets.Clear();
             loadingAssets.Clear();
         }
-
+        
         public void LoadFile(bool async) {
             if (m_IsReady) {
                 return;
@@ -90,7 +89,6 @@ namespace Framework.Core {
                 createRequest = AssetBundle.LoadFromFileAsync(AssetBundleLoader.GetAssetBundlePath(assetBundleName));
                 foreach (var dependency in dependencies) {
                     dependency.LoadFile(true);
-                    dependency.Retain();
                 }
             }
             else {
@@ -104,8 +102,7 @@ namespace Framework.Core {
                 }
                 else {
                     foreach (var dependency in dependencies) {
-                        dependency.LoadFile(false);
-                        dependency.Retain();
+                        dependency.LoadFile(false); 
                     }
             
                     assetBundle = AssetBundle.LoadFromFile(AssetBundleLoader.GetAssetBundlePath(assetBundleName));
@@ -115,7 +112,7 @@ namespace Framework.Core {
             }
         }
         
-        private void OnFileAsyncLoaded() {
+        private void OnReady() {
             foreach (var assetName in loadAssetAsync) {
                 var assetRequest = assetBundle.LoadAssetWithSubAssetsAsync(assetName);
                 if (assetRequest == null){

@@ -36,15 +36,15 @@ namespace Framework.Core {
         
             cancelBtn.onClick.AddListener(() => {
 #if UNITY_EDITOR
-            EditorApplication.isPlaying = false;
+                EditorApplication.isPlaying = false;
 #else
-            Application.Quit();
+                Application.Quit();
 #endif
             });
 
-#if UNITY_EDITOR
-            
             AssetBundle.SetAssetBundleDecryptKey("0123456789abcdef");
+
+#if UNITY_EDITOR
             if (Game.Instance.useAssetBundle) {
                 string temp = string.IsNullOrEmpty(PathUtility.AssetBundleVariant) ? "launcher" : $"launcher.{PathUtility.AssetBundleVariant}";
                 var launcherAssetBundle = AssetBundleLoader.GetAssetBundlePath(temp);
@@ -141,14 +141,7 @@ namespace Framework.Core {
         private IEnumerator CheckAssets() {
             //StartCoroutine(CompressAssets(OnCompressEnd));
 
-            UnityWebRequest webRequest = null;
-            if (!File.Exists(PathUtility.AssetBundleManifestFilePath)) {
-                webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleManifestFile}");
-                yield return webRequest.SendWebRequest();
-                IOUtility.WriteAllBytes(PathUtility.AssetBundleManifestFilePath, webRequest.downloadHandler.data);
-                webRequest.Dispose();
-            }
-            
+            UnityWebRequest webRequest;
             if (!File.Exists(PathUtility.AssetBundleRecorderFilePath)) {
                 webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderFile}");
                 yield return webRequest.SendWebRequest();

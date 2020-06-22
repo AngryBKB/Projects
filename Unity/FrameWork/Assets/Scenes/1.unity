@@ -421,7 +421,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   useAssetBundle: 1
-  checkHotUpdate: 0
+  checkHotUpdate: 1
   debugInfo: 1
 --- !u!4 &1186499261
 Transform:

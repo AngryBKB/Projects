@@ -11,10 +11,10 @@ namespace Framework.Core {
         
         //public static readonly string AssetsZipPath = Application.streamingAssetsPath + "/Assets.zip";
         
-        public const string AssetBundleManifestFile = "AssetBundle";
+        //public const string AssetBundleManifestFile = "AssetBundle";
         public const string AssetBundleRecorderFile = "assetbundlerecorder";
         public const string AssetBundleMD5File = "assetbundlemd5";
-        public static readonly string AssetBundleManifestFilePath = $"{HotAssetBundlePath}/{AssetBundleManifestFile}";
+        //public static readonly string AssetBundleManifestFilePath = $"{HotAssetBundlePath}/{AssetBundleManifestFile}";
         public static readonly string AssetBundleRecorderFilePath = $"{HotAssetBundlePath}/{AssetBundleRecorderFile}";
         public static readonly string AssetBundleMD5FilePath = $"{HotAssetBundlePath}/{AssetBundleMD5File}";
 

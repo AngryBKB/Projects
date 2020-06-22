@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal class AssetBundleLoader : AssetLoader {
-        private AssetBundleManifest manifest;
+        private Dictionary<string, string[]> directDependencies = new Dictionary<string, string[]>();
         
         private readonly Dictionary<int, Asset> assetIdMaps = new Dictionary<int, Asset>();
         private readonly Dictionary<string, AssetBundleRecorder> recorders = new Dictionary<string, AssetBundleRecorder>();
@@ -15,19 +15,23 @@ namespace Framework.Core {
         private readonly Dictionary<string, List<AssetAsyncLoadInfo>> loadAsyncInfos = new Dictionary<string, List<AssetAsyncLoadInfo>>();
 
         public override void Init() {
-            var assetBundle = AssetBundle.LoadFromFile(PathUtility.AssetBundleManifestFilePath);
-            manifest = assetBundle.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
-
             var configBytes = IOUtility.ReadAllBytes(PathUtility.AssetBundleRecorderFilePath);
             var buffer = new BinaryBuffer(configBytes);
-            while (buffer.CanRead()) {
+
+            var count = buffer.ReadInt();
+            for (var i = 0; i < count; i++) {
                 var recorder = new AssetBundleRecorder {
                     path = buffer.ReadString(),
                     assetName = buffer.ReadString(),
-                    assetBundleName = buffer.ReadString(),
+                    assetBundleName = buffer.ReadString()
                 };
             
                 recorders.Add(recorder.path, recorder);
+            }
+
+            count = buffer.ReadInt();
+            for (var i = 0; i < count; i++) {
+                directDependencies.Add(buffer.ReadString(), buffer.ReadStringArray());
             }
 
             AssetBundleFile.onLoadedAssetAsync = OnLoadedAssetAsync;
@@ -35,7 +39,7 @@ namespace Framework.Core {
         }
 
         public override void Update() {
-            List<string> temps = new List<string>();
+            var temps = new List<string>();
             foreach (var file in preparingFiles) {
                 if (file.Value.isReady) {
                     temps.Add(file.Key);
@@ -213,7 +217,7 @@ namespace Framework.Core {
                             assetIdMaps[temp.GetHashCode()] = asset;
                         }
 
-                        info.onLoadedWithSubAssets(objs.ToArray());
+                        info.onLoadedWithSubAssets.SafeInvoke(objs.ToArray());
                     }
 
                     PoolManager.Instance.ReleaseClass(info);
@@ -223,10 +227,10 @@ namespace Framework.Core {
                 foreach (var info in asyncInfos) {
                     info.onLoadedAsset.SafeInvoke(null);
                     if (info.main == 0 || info.main == 1) {
-                        info.onLoadedAsset(null);
+                        info.onLoadedAsset.SafeInvoke(null);
                     }
                     else if (info.main == 2) {
-                        info.onLoadedWithSubAssets(null);
+                        info.onLoadedWithSubAssets.SafeInvoke(null);
                     }
                     
                     PoolManager.Instance.ReleaseClass(info);
@@ -263,21 +267,25 @@ namespace Framework.Core {
                 else {
                     preparedFiles.Add(assetBundleName, file);
                 }
-
-                if (mainAssetBundle) {
-                    var dependencies = manifest.GetAllDependencies(assetBundleName);
-                    foreach (var dependency in dependencies) {
-                        var temp = GetAssetBundleFile(dependency, async, false);
-                        file.dependencies.Add(temp);
-                    }
+                
+                var dependencies = GetDirectDependencies(assetBundleName);
+                foreach (var dependency in dependencies) {
+                    var temp = GetAssetBundleFile(dependency, async, false);
+                    file.dependencies.Add(temp);
+                    temp.Retain();
                 }
             }
 
             if (mainAssetBundle) {
                 file.LoadFile(async);
             }
-
+            
             return file;
+        }
+
+        private string[] GetDirectDependencies(string assetBundleName) {
+            directDependencies.TryGetValue(assetBundleName, out var dependencies);
+            return dependencies;
         }
 
         public static string GetAssetBundlePath(string assetBundleName) {
@@ -296,7 +304,6 @@ namespace Framework.Core {
         public override void Dispose() {
             PoolManager.Instance.ReleaseAllClass<AssetBundleFile>();
             
-            manifest = null;
             recorders.Clear();
             preparedFiles.Clear();
             preparingFiles.Clear();

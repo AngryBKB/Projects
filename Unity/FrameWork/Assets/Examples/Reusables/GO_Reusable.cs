@@ -10,6 +10,6 @@ public class GO_Reusable : ReusableObject {
     }
 
     protected override void OnUnspawn() {
-        Debug.Log("unspawn go");
+//        Debug.Log("unspawn go");
     }
 }
