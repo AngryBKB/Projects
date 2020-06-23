@@ -7,15 +7,21 @@ namespace Framework.Editor {
     [CanEditMultipleObjects]
     public class XButtonEditor : ButtonEditor {
         private SerializedProperty buttonSoundPathProp;
+        private SerializedProperty enableButtonSoundProp;
 
         protected override void OnEnable() {
             base.OnEnable();
+            
             buttonSoundPathProp = serializedObject.FindProperty("buttonSoundPath");
+            enableButtonSoundProp = serializedObject.FindProperty("enableButtonSound");
         }
 
         public override void OnInspectorGUI() {
             serializedObject.Update();
+            
             EditorGUILayout.PropertyField(buttonSoundPathProp);
+            EditorGUILayout.PropertyField(enableButtonSoundProp);
+            
             serializedObject.ApplyModifiedProperties();
             EditorGUILayout.Space();
         

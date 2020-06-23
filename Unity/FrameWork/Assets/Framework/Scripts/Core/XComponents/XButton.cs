@@ -5,21 +5,20 @@ using UnityEngine.UI;
 namespace Framework.Core {
     public class XButton : Button {
         public string buttonSoundPath = "Audios/SimpleButton";
+        public bool enableButtonSound = true;
     
         public override void OnPointerClick(PointerEventData eventData)
         {
-            if (eventData.button != PointerEventData.InputButton.Left)
+            if (eventData.button != PointerEventData.InputButton.Left || !IsActive() || !IsInteractable()) {
                 return;
-        
-            if (!IsActive() || !IsInteractable())
-                return;
+            }
 
-            if (!string.IsNullOrEmpty(buttonSoundPath)) {
+            if (enableButtonSound && !string.IsNullOrEmpty(buttonSoundPath)) {
                 AudioManager.Instance.PlayEffect(buttonSoundPath);
             }
 
 #if UNITY_EDITOR
-            UISystemProfilerApi.AddMarker("Button.onClick", this);
+            UISystemProfilerApi.AddMarker("XButton.onClick", this);
 #endif
         
             onClick.Invoke();
