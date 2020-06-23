@@ -227,12 +227,12 @@ namespace Framework.Editor {
 		}
 
 		private static void WriteConfigRecorder(string[] recorder) {
-			BinaryBuffer buffer = new BinaryBuffer();
+			var buffer = new BinaryBuffer();
 			foreach (var config in recorder) {
 				buffer.Write(config);
 			}
 		
-			IOUtility.WriteAllBytes(PathUtility.EditorConfigRecorderPath, buffer.buffer, buffer.count);
+			IOUtility.WriteAllBytes(PathUtility.EditorConfigRecorderPath, buffer);
 		}
 	}
 }

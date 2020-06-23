@@ -10,7 +10,7 @@ namespace Framework.Editor {
         };
 
         public static bool ValidAssetBundle(string name) {
-            string extension = Path.GetExtension(name);
+            var extension = Path.GetExtension(name);
             return !filter.Contains(extension);
         }
     }

@@ -176,7 +176,7 @@ namespace Framework.Editor {
                         continue;
                     }
                     
-                    string assetBundleName = entry.Substring(basePathLength + 1, entry.Length - Path.GetExtension(entry).Length - basePathLength - 1);
+                    var assetBundleName = entry.Substring(basePathLength + 1, entry.Length - Path.GetExtension(entry).Length - basePathLength - 1);
                     if (!assetBundleNames.Contains(assetBundleName)) {
                         File.Delete(entry);
 
@@ -203,7 +203,7 @@ namespace Framework.Editor {
 
         private static void ComputeAssetBundleMD5File(string path) {
             var files = Directory.GetFiles(path, "*", SearchOption.AllDirectories).Where(file => !file.EndsWith(".manifest")).Select(file => file.Replace("\\", "/"));
-            BinaryBuffer buffer = new BinaryBuffer();
+            var buffer = new BinaryBuffer();
             foreach (var file in files) {
                 byte[] bytes = File.ReadAllBytes(file);
 
