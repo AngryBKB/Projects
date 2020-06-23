@@ -35,7 +35,7 @@ namespace Framework.Core {
             // }
 
             GameObject.Find("UI Root").SetActive(false);
-            UIRootCreator.CreateUIRoot();
+            UIRoot.CreateUIRoot();
 #endif
 
             DontDestroyOnLoad(gameObject);

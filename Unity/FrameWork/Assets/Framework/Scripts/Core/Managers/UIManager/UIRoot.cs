@@ -1,0 +1,71 @@
+﻿using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Framework.Core {
+    [DisallowMultipleComponent]
+    public class UIRoot : MonoBehaviour {
+        public const float DesignWidth = 1280f;
+        public const float DesignHeight = 720f;
+        public const float OrthographicSize = 5;
+        public static readonly string[] PanelNames = { "Back", "Main", "Top" };
+
+        public Canvas canvas;
+        public Camera uiCamera;
+        public EventSystem eventSystem;
+
+        public readonly Dictionary<string, Transform> panels = new Dictionary<string, Transform>();
+
+        public Transform GetPanel(string panelName) {
+            panels.TryGetValue(panelName, out var panel);
+            return panel;
+        }
+        
+        public static UIRoot CreateUIRoot()
+        {
+            var root = new GameObject("UI Root").AddComponent<UIRoot>();
+
+            var eventSystem = new GameObject("EventSystem").AddComponent<EventSystem>();
+            eventSystem.gameObject.AddComponent<StandaloneInputModule>();
+            eventSystem.transform.SetParent(root.transform, false);
+            root.eventSystem = eventSystem;
+        
+            var uiCamera = new GameObject("UI Camera").AddComponent<Camera>();
+            uiCamera.transform.SetParent(root.transform, false);
+            uiCamera.transform.localPosition = new Vector3(0, 0, -100);
+            uiCamera.clearFlags = CameraClearFlags.Depth;
+            uiCamera.orthographic = true;
+            uiCamera.orthographicSize = OrthographicSize;
+            uiCamera.farClipPlane = 200;
+            root.uiCamera = uiCamera;
+
+            var uiLayer = LayerMask.NameToLayer("UI");
+            var canvas = new GameObject("Canvas"){ layer = uiLayer}.AddComponent<Canvas>();
+            canvas.transform.SetParent(root.transform, false);
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = uiCamera;
+            canvas.planeDistance = 100;
+            root.canvas = canvas;
+
+            var scaler = canvas.gameObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(DesignWidth, DesignHeight);
+
+            var raycaster = canvas.gameObject.AddComponent<GraphicRaycaster>();
+            raycaster.ignoreReversedGraphics = false;
+
+            foreach (var name in PanelNames) {
+                var panel = new GameObject(name) {layer = uiLayer}.AddComponent<RectTransform>();
+                panel.SetParent(canvas.transform, false);
+                panel.anchorMin = Vector2.zero;
+                panel.anchorMax = Vector2.one;
+                panel.offsetMin = Vector2.zero;
+                panel.offsetMax = Vector2.zero;
+                root.panels.Add(name, panel);
+            }
+
+            return root;
+        }
+    }
+}

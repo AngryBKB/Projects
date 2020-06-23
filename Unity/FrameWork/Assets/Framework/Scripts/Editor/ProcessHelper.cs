@@ -14,7 +14,7 @@ namespace Framework.Editor {
                 }
             };
 
-            string output = "";
+            var output = "";
             if (useShell) {
                 process.Start();
             }
@@ -40,7 +40,7 @@ namespace Framework.Editor {
 
                 process.WaitForExit(waitTime);
 
-                string output_pre = Environment.CurrentDirectory.Replace('/', '\\') + ">";
+                var output_pre = Environment.CurrentDirectory.Replace('/', '\\') + ">";
                 _output = _output.Replace(output_pre, "").Trim(' ', '\r', '\n');
                 _error = _error.Replace(output_pre, "").Trim(' ', '\r', '\n');
                 output = _output + "\n" + _error;

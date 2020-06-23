@@ -6,14 +6,11 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Core {
 	public class UIManager : Manager<UIManager> {
-		public Canvas canvas { get; private set; }
-		public Camera uiCamera { get; private set; }
-		public Transform uiRoot { get; private set; }
+		public UIRoot uiRoot { get; private set; }
 
 		public bool isLoadingPanel { get; private set; }
 		private readonly List<string> types = new List<string>();
 		private readonly Queue<PanelLoadInfo> waitingLoadPanel = new Queue<PanelLoadInfo>();
-		private readonly Dictionary<string, Transform> panelParents = new Dictionary<string, Transform>();
 		private readonly Dictionary<string, PanelData> panelDatas = new Dictionary<string, PanelData>();
 
 		private UIManager() {
@@ -32,17 +29,7 @@ namespace Framework.Core {
 			}
 		
 			ConfigManager.Instance.UnloadConfig<PanelConfig>();
-		
-			uiRoot = GameObject.Find("UI Root").transform;
-			canvas = uiRoot.Find("Canvas").GetComponent<Canvas>();
-			uiCamera = uiRoot.Find("UI Camera").GetComponent<Camera>();
-
-			Transform canvasT = canvas.transform;
-			for (int i = 0; i < canvasT.childCount; i++) {
-				Transform child = canvasT.GetChild(i);
-				panelParents.Add(child.name, child);
-			}
-
+			uiRoot = Object.FindObjectOfType<UIRoot>();
 			isLoadingPanel = false;
 		}
 
@@ -90,7 +77,7 @@ namespace Framework.Core {
 
 		private void DoCreatePanel(PanelLoadInfo loadInfo, PanelData panelData) {
 			if (panelData.prefab != null) {
-				var panel = InstantiatePanel(panelData.prefab, panelParents[panelData.config.Parent], loadInfo.args);
+				var panel = InstantiatePanel(panelData.prefab, uiRoot.GetPanel(panelData.config.Parent), loadInfo.args);
 				panel.Show();
 				types.Add(loadInfo.type);
 				panelData.panel = panel;
@@ -139,7 +126,7 @@ namespace Framework.Core {
 			if (panelDatas.TryGetValue(type, out var panelData) && panelData.panel != null) {
 				types.Add(type);
 				panelData.panel.Show();
-				panelData.panel.transform.SetParent(panelParents[panelData.config.Parent]);
+				panelData.panel.transform.SetParent(uiRoot.GetPanel(panelData.config.Parent));
 				panelData.panel.transform.SetAsLastSibling();
 				EventManager.Dispatch(EventType.OnPanelShowed, type);
 
@@ -157,7 +144,7 @@ namespace Framework.Core {
 			if (panelDatas.TryGetValue(type, out var panelData) && panelData.panel != null) {
 				types.RemoveAt(types.LastIndexOf(type));
 				panelData.panel.Hide();
-				panelData.panel.transform.SetParent(panelParents["Hide"]);
+				panelData.panel.transform.SetParent(uiRoot.GetPanel("Hide"));
 				EventManager.Dispatch(EventType.OnPanelHided, type);
 
 				return;
@@ -231,11 +218,8 @@ namespace Framework.Core {
 		public override void Dispose() {
 			isLoadingPanel = true;
 			CloseAllUI(true);
-			canvas = null;
-			uiCamera = null;
 			uiRoot = null;
 			panelDatas.Clear();
-			panelParents.Clear();
 			waitingLoadPanel.Clear();
 
 			base.Dispose();
