@@ -59,6 +59,8 @@ namespace Framework.Core {
 
         public override void Dispose() {
             languages.Clear();
+            
+            base.Dispose();
         }
     }
 }

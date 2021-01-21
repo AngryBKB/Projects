@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -11,7 +12,7 @@ namespace Framework.Core {
             }
 
             Directory.CreateDirectory(to);
-            string[] entries = Directory.GetFileSystemEntries(from).Select(str => str.Replace('\\', '/')).ToArray();
+            string[] entries = Directory.GetFileSystemEntries(from).Select(str => str.AltDirStyle()).ToArray();
             foreach (var entry in entries) {
                 if (valid != null && !valid(entry)) {
                     continue;
@@ -98,6 +99,13 @@ namespace Framework.Core {
             stream.Write(bytes, 0, count);
             stream.Close();
         }
+
+        public static void WriteAllText(string path, string contents)
+        {
+            MakeSureParentDirectory(path);
+
+            File.WriteAllText(path, contents);
+        }
         
         public static void CopyFile(string sourceFileName, string destFileName) {
             if (!File.Exists(sourceFileName)
@@ -115,6 +123,19 @@ namespace Framework.Core {
             if (!string.IsNullOrEmpty(directoryName)){
                 Directory.CreateDirectory(directoryName);
             }
+        }
+
+        public static string[] GetFiles(string path, string searchPattern = "*", SearchOption searchOption = SearchOption.AllDirectories, Func<string, bool> predicate = null, Func<string, string> selector = null) {
+            IEnumerable<string> results = Directory.GetFiles(path, searchPattern, searchOption);
+            if (predicate != null) {
+                results = results.Where(predicate);
+            }
+
+            if (selector != null) {
+                results = results.Select(selector);
+            }
+
+            return results.ToArray();
         }
     }
 }

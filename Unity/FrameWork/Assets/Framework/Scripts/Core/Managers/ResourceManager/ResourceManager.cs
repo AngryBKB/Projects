@@ -38,6 +38,11 @@ namespace Framework.Core {
         }
 
         public void UnloadAsset(Object obj) {
+#if UNITY_EDITOR
+            if (loader == null) {
+                return;
+            }
+#endif
             loader.UnloadAsset(obj);
         }
 
@@ -51,6 +56,7 @@ namespace Framework.Core {
 
         public override void Dispose() {
             loader.Dispose();
+            base.Dispose();
         }
         
 #if UNITY_EDITOR

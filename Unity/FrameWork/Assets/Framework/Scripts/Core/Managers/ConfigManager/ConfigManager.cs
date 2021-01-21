@@ -78,6 +78,8 @@ namespace Framework.Core {
             PoolManager.Instance.ReleaseAllClass<ConfigWrap>();
             configBuffers.Clear();
             configWraps.Clear();
+            
+            base.Dispose();
         }
 
 #if UNITY_EDITOR

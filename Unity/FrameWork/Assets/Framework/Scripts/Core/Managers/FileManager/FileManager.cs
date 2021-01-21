@@ -211,9 +211,9 @@ namespace Framework.Core {
                 Save(saveInfo.filename, saveInfo.value);
             }
         
-            while (isSaving) {
-                Log.Warning("wait for save end!");
-            }
+            // while (isSaving) {
+            //     Log.Warning("wait for save end!");
+            // }
 
             PoolManager.Instance.ReleaseAllClass<FileSaveInfo>();
             PoolManager.Instance.ReleaseAllClass<FileLoadInfo>();

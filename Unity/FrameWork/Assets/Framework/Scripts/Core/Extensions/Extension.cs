@@ -1,9 +1,22 @@
 ﻿using System;
+using System.IO;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     public static class Extension {
+        public static void SafeInvoke(this Callback callback)
+        {
+            try
+            {
+                callback?.Invoke();
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+            }
+        }
+        
         public static void SafeInvoke(this Callback<Object> callback, Object obj) {
             try {
                 callback?.Invoke(obj);
@@ -29,6 +42,26 @@ namespace Framework.Core {
             catch (Exception e) {
                 Debug.LogException(e);
             }
+        }
+
+        public static bool IsMetaFile(this string str) {
+            return Path.GetExtension(str) == PathUtility.MetaExt;
+        }
+        
+        public static bool IsNotMetaFile(this string str) {
+            return Path.GetExtension(str) != PathUtility.MetaExt;
+        }
+
+        public static bool IsManifestFile(this string str) {
+            return Path.GetExtension(str) == PathUtility.ManifestExt;
+        }
+
+        public static bool IsNotManifestFile(this string str) {
+            return Path.GetExtension(str) != PathUtility.ManifestExt;
+        }
+
+        public static string AltDirStyle(this string str) {
+            return str.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         }
     }
 }

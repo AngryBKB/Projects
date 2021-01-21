@@ -15,7 +15,7 @@ namespace Framework.Core {
                 throw new Exception("[Singleton Creator:CreateInstance] Invoke constructor failed: " + typeof(T));
             }
         
-            instance.OnSingletonInit();
+            instance.Init();
             return instance;
         }
 
@@ -23,7 +23,15 @@ namespace Framework.Core {
             T instance = UnityEngine.Object.FindObjectOfType<T>();
             if (instance == null) {
                 GameObject go = new GameObject("SingletonOf" + typeof(T).Name);
+#if UNITY_EDITOR
+                if (Application.isPlaying)
+                {
+                    UnityEngine.Object.DontDestroyOnLoad(go);
+                }
+#else
                 UnityEngine.Object.DontDestroyOnLoad(go);
+#endif
+
                 instance = go.AddComponent<T>();
             }
         

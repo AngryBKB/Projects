@@ -1,7 +1,7 @@
 fileFormatVersion: 2
 guid: 4645e3345f88da74b925722bee9a3a89
 labels:
-- BuildEachFile
+- BuildFile
 folderAsset: yes
 DefaultImporter:
   externalObjects: {}

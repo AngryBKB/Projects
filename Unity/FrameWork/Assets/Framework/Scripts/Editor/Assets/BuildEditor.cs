@@ -1,0 +1,58 @@
+﻿using System;
+using UnityEditor;
+using UnityEngine;
+
+namespace Framework.Editor {
+    public class BuildEditor : EditorWindow {
+        private Vector2 scrPos;
+        
+        [MenuItem("Tools/Build Window")]
+        private static void Open()
+        {
+            GetWindow(typeof(BuildEditor));
+        }
+
+        private void OnEnable()
+        {
+            titleContent = new GUIContent("Build Window");
+        }
+
+        private void OnGUI()
+        {
+            scrPos = GUILayout.BeginScrollView(scrPos, GUILayout.Width(position.width), GUILayout.Height(position.height));
+            if (GUILayout.Button("Build AssetBundle"))
+            {
+                BuildAssetBundle();
+            }
+
+            if (GUILayout.Button("Upload AssetBundle"))
+            {
+                UploadAssetBundle();
+            }
+
+            if (GUILayout.Button("Gen Hot AssetBundle"))
+            {
+                GenHotAssetBundle();
+            }
+            
+            GUILayout.EndScrollView();
+        }
+
+        private static void BuildAssetBundle() {
+            BuildHelper.BuildAssetBundle(EditorUserBuildSettings.activeBuildTarget);
+        
+            Log.Debug("Build AssetBundle Success!");
+            AssetDatabase.Refresh();
+        }
+
+        private static void UploadAssetBundle() {
+            BuildHelper.UploadAssetBundle();
+            Log.Debug("Upload AssetBundle Success!");
+        }
+        
+        private static void GenHotAssetBundle() {
+            BuildHelper.GenHotAssetBundle();
+            Log.Debug("Gen Hot AssetBundle Success!");
+        }
+    }
+}

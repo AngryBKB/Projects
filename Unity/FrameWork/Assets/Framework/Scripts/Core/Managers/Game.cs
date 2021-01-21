@@ -3,7 +3,9 @@ using System.Collections;
 using UnityEngine;
 
 namespace Framework.Core {
-    public sealed class Game : MonoSingleton<Game> {
+    [DisallowMultipleComponent]
+    public sealed class Game : MonoSingleton<Game>
+    {
         private PoolManager poolManager;
         private EventManager eventManager;
         private ResourceManager resourcesManager;
@@ -23,9 +25,9 @@ namespace Framework.Core {
         public bool useAssetBundle;
         //public bool decompressAssetBundle;
         public bool checkHotUpdate;
-        public bool debugInfo;
+        //public bool debugInfo;
 #endif
-    
+
         private void Awake() {
 #if UNITY_EDITOR
             // if (decompressAssetBundle) {
@@ -34,10 +36,13 @@ namespace Framework.Core {
             //     PlayerPrefs.Save();
             // }
 
-            GameObject.Find("UI Root").SetActive(false);
-            UIRoot.CreateUIRoot();
+            var temp = GameObject.Find("UI Root");
+            if (temp != null) {
+                temp.SetActive(false);
+            }
 #endif
 
+            UIRoot.CreateUIRoot();
             DontDestroyOnLoad(gameObject);
             InitLauncher();
         }
@@ -116,7 +121,7 @@ namespace Framework.Core {
             }
         }
 
-        public void Quit() {
+        public void QuitGame() {
             running = false;
             DisposeManagers();
 #if UNITY_EDITOR
@@ -126,7 +131,7 @@ namespace Framework.Core {
 #endif
         }
 
-        public void Restart() {
+        public void RestartGame() {
             running = false;
             DisposeManagers();
 
@@ -137,17 +142,17 @@ namespace Framework.Core {
         }
     
         private void DisposeManagers() {
-            sceneManager.Dispose();
-            audioManager.Dispose();
-            uiManager.Dispose();
-            configManager.Dispose();
-            languageManager.Dispose();
-            eventManager.Dispose();
-            resourcesManager.Dispose();
-            timerManager.Dispose();
-            fileManager.Dispose();
-            //sdkManager.Dispose();
-            poolManager.Dispose();
+            sceneManager?.Dispose();
+            audioManager?.Dispose();
+            uiManager?.Dispose();
+            configManager?.Dispose();
+            languageManager?.Dispose();
+            eventManager?.Dispose();
+            timerManager?.Dispose();
+            fileManager?.Dispose();
+            //sdkManager?.Dispose();
+            poolManager?.Dispose();
+            resourcesManager?.Dispose();
         }
 
         public Coroutine AddCoroutine(IEnumerator routine) {
@@ -158,36 +163,36 @@ namespace Framework.Core {
             StopCoroutine(routine);
         }
     
-#if UNITY_EDITOR
-        private void OnGUI() {
-            if (!running || !debugInfo) {
-                return;
-            }
-        
-            if (Input.GetKey(KeyCode.F1) == false) {
-                GUILayout.BeginVertical(new GUIStyle("box"));
-                GUILayout.Label(resourcesManager.ToString());
-                GUILayout.EndVertical();
-            }
-
-            if (Input.GetKey(KeyCode.F2) == false) {
-                GUILayout.BeginVertical(new GUIStyle("box"));
-                GUILayout.Label(poolManager.ToString());
-                GUILayout.EndVertical();
-            }
-
-            if (Input.GetKey(KeyCode.F3) == false) {
-                GUILayout.BeginVertical(new GUIStyle("box"));
-                GUILayout.Label(configManager.ToString());
-                GUILayout.EndVertical();
-            }
-
-            if (Input.GetKey(KeyCode.F4) == false) {
-                GUILayout.BeginVertical(new GUIStyle("box"));
-                GUILayout.Label(timerManager.ToString());
-                GUILayout.EndVertical();
-            }
-        }
-#endif
+//#if UNITY_EDITOR
+//        private void OnGUI() {
+//            if (!running || !debugInfo) {
+//                return;
+//            }
+//        
+//            if (Input.GetKey(KeyCode.F1) == false) {
+//                GUILayout.BeginVertical(new GUIStyle("box"));
+//                GUILayout.Label(resourcesManager.ToString());
+//                GUILayout.EndVertical();
+//            }
+//
+//            if (Input.GetKey(KeyCode.F2) == false) {
+//                GUILayout.BeginVertical(new GUIStyle("box"));
+//                GUILayout.Label(poolManager.ToString());
+//                GUILayout.EndVertical();
+//            }
+//
+//            if (Input.GetKey(KeyCode.F3) == false) {
+//                GUILayout.BeginVertical(new GUIStyle("box"));
+//                GUILayout.Label(configManager.ToString());
+//                GUILayout.EndVertical();
+//            }
+//
+//            if (Input.GetKey(KeyCode.F4) == false) {
+//                GUILayout.BeginVertical(new GUIStyle("box"));
+//                GUILayout.Label(timerManager.ToString());
+//                GUILayout.EndVertical();
+//            }
+//        }
+//#endif
     }
 }

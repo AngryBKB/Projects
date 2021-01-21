@@ -117,7 +117,7 @@ namespace Framework.Core {
                 var assetRequest = assetBundle.LoadAssetWithSubAssetsAsync(assetName);
                 if (assetRequest == null){
                     onLoadedAssetAsync?.Invoke(assetName, null);
-                    return;
+                    continue;
                 }
 
                 loadingAssets.Add(assetName, assetRequest);

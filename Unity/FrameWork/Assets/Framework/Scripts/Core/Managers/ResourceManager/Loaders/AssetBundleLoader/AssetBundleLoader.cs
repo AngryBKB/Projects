@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal class AssetBundleLoader : AssetLoader {
-        private Dictionary<string, string[]> directDependencies = new Dictionary<string, string[]>();
+        private readonly Dictionary<string, string[]> directDependencies = new Dictionary<string, string[]>();
         
         private readonly Dictionary<int, Asset> assetIdMaps = new Dictionary<int, Asset>();
         private readonly Dictionary<string, AssetBundleRecorder> recorders = new Dictionary<string, AssetBundleRecorder>();

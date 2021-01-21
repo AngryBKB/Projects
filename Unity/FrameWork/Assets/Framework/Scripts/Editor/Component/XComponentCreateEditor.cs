@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine.UI;
 
 namespace Framework.Editor {
-    public class XComponentsCreateEditor {
+    public class XComponentCreateEditor {
         private static UIRoot uiRoot;
         public static UIRoot UIRoot {
             get {

@@ -80,7 +80,7 @@ public class Test1Panel : Panel {
         // });
 
 #if !UNITY_EDITOR && UNITY_ANDROID
-        SDKManager.Instance.SendUnityMessage(SDKType.Test, "message from unity!!!!!!!!!!!!!!!!", str => Log.Error(str));
+        //SDKManager.Instance.SendUnityMessage(SDKType.Test, "message from unity!!!!!!!!!!!!!!!!", str => Log.Error(str));
 #endif
     }
 

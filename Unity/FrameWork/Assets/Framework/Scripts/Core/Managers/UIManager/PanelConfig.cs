@@ -12,10 +12,6 @@ namespace Framework.Core {
             Path = buffer.ReadString();
             Parent = buffer.ReadString();
             Cache = buffer.ReadBool();
-
-            if (string.IsNullOrEmpty(Parent)) {
-                Parent = "Common";
-            }
         }
     }
 }

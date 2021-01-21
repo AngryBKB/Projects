@@ -14,8 +14,8 @@ public class QuitAppPanel : Panel {
         restartBtn = transform.Find("RestartBtn").GetComponent<XButton>();
         
         cancelBtn.onClick.AddListener(() => UIManager.Instance.CloseUI(UIType.QuitApp));
-        quitBtn.onClick.AddListener(Game.Instance.Quit);
-        restartBtn.onClick.AddListener(Game.Instance.Restart);
+        quitBtn.onClick.AddListener(Game.Instance.QuitGame);
+        restartBtn.onClick.AddListener(Game.Instance.RestartGame);
         quitBtn.buttonSoundPath = "";
         restartBtn.buttonSoundPath = "";
     }

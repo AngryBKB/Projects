@@ -1,8 +1,13 @@
+using System;
 using UnityEngine;
 
 namespace Framework.Core {
-    public interface ISingleton {
-        void OnSingletonInit();
+    public interface IDispose {
+        void Dispose();
+    }
+    
+    public interface ISingleton : IDispose {
+        void Init();
     }
 
     public abstract class Singleton<T> : ISingleton where T : Singleton<T> {
@@ -18,8 +23,12 @@ namespace Framework.Core {
             }
         }
 
-        public virtual void OnSingletonInit() {
+        public virtual void Init() {
         
+        }
+
+        public virtual void Dispose() {
+            instance = null;
         }
     }
 
