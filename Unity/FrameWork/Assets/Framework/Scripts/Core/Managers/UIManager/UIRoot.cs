@@ -38,6 +38,9 @@ namespace Framework.Core {
             uiCamera.orthographic = true;
             uiCamera.orthographicSize = OrthographicSize;
             uiCamera.farClipPlane = 200;
+            uiCamera.allowHDR = false;
+            uiCamera.allowMSAA = false;
+            uiCamera.useOcclusionCulling = false;
             root.uiCamera = uiCamera;
 
             var uiLayer = LayerMask.NameToLayer("UI");

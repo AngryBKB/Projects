@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Framework.Editor {
 	public class XlsxHelper {
 		public static void ParseXlsx() {
-			string[] fileInfos = Directory.GetFiles(PathUtility.EditorConfigExcelsPath, "*.xlsx", SearchOption.AllDirectories);
+			string[] fileInfos = IOUtility.GetFiles(PathUtility.EditorConfigExcelsPath, "*.xlsx");
 		
 			Dictionary<string, BinaryBuffer> recorder = new Dictionary<string, BinaryBuffer>();
 			foreach (var fileInfo in fileInfos) {
