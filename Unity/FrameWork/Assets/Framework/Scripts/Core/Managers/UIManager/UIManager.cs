@@ -215,6 +215,11 @@ namespace Framework.Core {
 			return panel;
 		}
 
+		public void EnableEventSystem(bool enable)
+		{
+			uiRoot.eventSystem.enabled = enable;
+		}
+
 		public override void Dispose() {
 			isLoadingPanel = true;
 			CloseAllUI(true);

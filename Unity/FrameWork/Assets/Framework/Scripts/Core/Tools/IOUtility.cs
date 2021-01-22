@@ -12,7 +12,7 @@ namespace Framework.Core {
             }
 
             Directory.CreateDirectory(to);
-            string[] entries = Directory.GetFileSystemEntries(from).Select(str => str.AltDirStyle()).ToArray();
+            var entries = Directory.GetFileSystemEntries(from).Select(str => str.AltDirStyle());
             foreach (var entry in entries) {
                 if (valid != null && !valid(entry)) {
                     continue;

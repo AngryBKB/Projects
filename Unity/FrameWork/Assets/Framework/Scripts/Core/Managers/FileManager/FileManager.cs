@@ -215,8 +215,8 @@ namespace Framework.Core {
             //     Log.Warning("wait for save end!");
             // }
 
-            PoolManager.Instance.ReleaseAllClass<FileSaveInfo>();
-            PoolManager.Instance.ReleaseAllClass<FileLoadInfo>();
+            //PoolManager.Instance.ReleaseAllClass<FileSaveInfo>();
+            //PoolManager.Instance.ReleaseAllClass<FileLoadInfo>();
 
             Game.Instance.RemoveCoroutine(coroutine);
         

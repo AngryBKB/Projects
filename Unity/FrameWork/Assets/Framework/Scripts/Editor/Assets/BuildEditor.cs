@@ -23,16 +23,19 @@ namespace Framework.Editor {
             if (GUILayout.Button("Build AssetBundle"))
             {
                 BuildAssetBundle();
+                GUIUtility.ExitGUI();
             }
 
             if (GUILayout.Button("Upload AssetBundle"))
             {
                 UploadAssetBundle();
+                GUIUtility.ExitGUI();
             }
 
             if (GUILayout.Button("Gen Hot AssetBundle"))
             {
                 GenHotAssetBundle();
+                GUIUtility.ExitGUI();
             }
             
             GUILayout.EndScrollView();

@@ -302,8 +302,7 @@ namespace Framework.Core {
         }
 
         public override void Dispose() {
-            PoolManager.Instance.ReleaseAllClass<AssetBundleFile>();
-            
+            //PoolManager.Instance.ReleaseAllClass<AssetBundleFile>();
             recorders.Clear();
             preparedFiles.Clear();
             preparingFiles.Clear();
@@ -314,6 +313,7 @@ namespace Framework.Core {
             AssetBundleFile.onLoadedAssetAsync = null;
             AssetBundleFile.markNeedLoadingAssetFile = null;
             AssetBundle.UnloadAllAssetBundles(true);
+            base.Dispose();
         }
 
 #if UNITY_EDITOR

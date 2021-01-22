@@ -75,10 +75,9 @@ namespace Framework.Core {
         }
 
         public override void Dispose() {
-            PoolManager.Instance.ReleaseAllClass<ConfigWrap>();
+            //PoolManager.Instance.ReleaseAllClass<ConfigWrap>();
             configBuffers.Clear();
             configWraps.Clear();
-            
             base.Dispose();
         }
 

@@ -61,7 +61,7 @@ public class Test1Panel : Panel {
             }
         });
 
-        rawImage.Load("Textures/BackGround/3", _ => {
+        rawImage.Load("Textures/BackGround/5", _ => {
             rawImage.gameObject.SetActive(true);
         });
 

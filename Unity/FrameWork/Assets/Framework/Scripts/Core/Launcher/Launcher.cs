@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -10,7 +11,6 @@ using UnityEngine.UI;
 namespace Framework.Core {
     public class Launcher : MonoBehaviour {
         //private const string isDecompressedAssets = "isDecompressedAssets";
-
         private GameObject downGo;
         private Text progressPercent;
         private Text progressDesc;
@@ -23,6 +23,8 @@ namespace Framework.Core {
 
         private RawImage bgImage;
         private AudioSource bgAudio;
+
+        private readonly Dictionary<string, string> langs = new Dictionary<string, string>();
     
         private void Awake() {
             bgImage = GetComponent<RawImage>();
@@ -40,65 +42,69 @@ namespace Framework.Core {
             sureBtn = transform.Find("Tip/SureBtn").GetComponent<Button>();
             cancelBtn.onClick.AddListener(QuitGame);
             HideTip();
+        }
 
+        public void Run(AssetBundle assetBundle)
+        {
+            InitAssets(assetBundle);
             if (Application.internetReachability == NetworkReachability.NotReachable) {
-                ShowTip("无网络连接，请退出游戏并检查网络。", QuitGame, false);
+                ShowTip(GetLang("Tip_NoInternet"), QuitGame, false);
             }
             else {
-                InitAssets(); 
-                StartCoroutine(CheckAssets());
+                StartCoroutine(CheckHotUpdate());
             }
         }
 
-        private void InitAssets() {
-            //AssetBundle.SetAssetBundleDecryptKey("0123456789abcdef");
-            var bundleName = PathUtility.GetAssetBundleName("Launcher", withVariant: true);
-
-#if UNITY_EDITOR
-            if (Game.Instance.useAssetBundle) {
-                var launcherAssetBundle = AssetBundleLoader.GetAssetBundlePath(bundleName);
-                if (File.Exists(launcherAssetBundle)) {
-                    Log.Debug("[Launcher] Load From AssetBundle");
-                
-                    var assetBundle = AssetBundle.LoadFromFile(launcherAssetBundle);
-                    bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BackGround.jpg");
-                    bgAudio.clip = assetBundle.LoadAsset<AudioClip>("Assets/Resources/Launcher/BGM.ogg");
-                
-                    assetBundle.Unload(false);
-                }
-            }
-            else {
-                Log.Debug("[Launcher] Load From Resources");
+        private void InitAssets(AssetBundle assetBundle) {
+            TextAsset textAsset;
             
-                bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
-                bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
-            }
-#else
-            // string launcherAssetBundle = PathUtility.HotAssetBundleRootPath + "/launcher.unity3d";
-            // if (!File.Exists(launcherAssetBundle)) {
-            //     launcherAssetBundle = PathUtility.LocalAssetBundleRootPath + "/launcher.unity3d";
-            // }
-
-            var launcherAssetBundle = AssetBundleLoader.GetAssetBundlePath(bundleName);
-            //if (File.Exists(launcherAssetBundle)) {
-                //Log.Debug("[Launcher] Load From AssetBundle");
-
-                var assetBundle = AssetBundle.LoadFromFile(launcherAssetBundle);
+#if UNITY_EDITOR
+            if (assetBundle != null) {
                 bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BackGround.jpg");
                 bgAudio.clip = assetBundle.LoadAsset<AudioClip>("Assets/Resources/Launcher/BGM.ogg");
-
+                textAsset = assetBundle.LoadAsset<TextAsset>("Assets/Resources/Launcher/Lang.txt");
                 assetBundle.Unload(false);
-            //}
-            // else {
-            //     Log.Debug("[Launcher] Load From Resources");
-            //
-            //     bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
-            //     bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
-            // }
+            }
+            else {
+                bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
+                bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
+                textAsset = Resources.Load<TextAsset>("Launcher/Lang");
+            }
+#else
+            bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BackGround.jpg");
+            bgAudio.clip = assetBundle.LoadAsset<AudioClip>("Assets/Resources/Launcher/BGM.ogg");
+            textAsset = assetBundle.LoadAsset<TextAsset>("Assets/Resources/Launcher/Lang.txt");
+            assetBundle.Unload(false);
 #endif
 
-            bgImage.color = Color.white;
             bgAudio.Play();
+            bgImage.color = Color.white;
+            InitLangs(textAsset);
+        }
+
+        private void InitLangs(TextAsset textAsset)
+        {
+            langs.Clear();
+            
+            var langTxts = textAsset.text.Split('\n');
+            foreach (var txt in langTxts)
+            {
+                var txts = txt.Trim('\r').Split('=');
+                if (txts.Length > 1)
+                {
+                    langs[txts[0]] = txts[1];
+                }
+            }
+        }
+
+        public string GetLang(string key, params object[] args)
+        {
+            if (langs.TryGetValue(key, out var result))
+            {
+                result = string.Format(result, args);
+            }
+            
+            return result;
         }
 
         private void ShowTip(string content, Callback callback, bool showCancel = true) {
@@ -130,15 +136,15 @@ namespace Framework.Core {
             if (string.IsNullOrEmpty(error)) {
                 return false;
             }
-            
-            OnWebError();
+
             Log.Error(error);
+            OnWebError();
             return true;
 
         }
 
         private void OnWebError() {
-            ShowTip("下载游戏资源出错，请退出后重启游戏。", QuitGame, false);
+            ShowTip(GetLang("Tip_DownAssetError"), QuitGame, false);
         }
 
         private void OnDestroy() {
@@ -152,11 +158,10 @@ namespace Framework.Core {
 //----------------------------------------------------------
         private int downSize;
         private float downedSize;
-        private BinaryBuffer localBin;
         private BinaryBuffer serverBin;
         private Queue<DownloadFileInfo> downFiles;
 
-        private IEnumerator CheckAssets() {
+        private IEnumerator CheckHotUpdate() {
 #if !UNITY_EDITOR
             if (!File.Exists(PathUtility.AssetBundleRecorderFilePath))
 #endif
@@ -185,7 +190,6 @@ namespace Framework.Core {
             }
 #endif
             
-            localBin = PathUtility.ComputeMD5File(PathUtility.HotAssetBundlePath);
             yield return DownloadMD5File();
         }
 
@@ -290,32 +294,24 @@ namespace Framework.Core {
             
             serverBin = new BinaryBuffer(webRequest.downloadHandler.data);
             webRequest.Dispose();
-            
-            CompareFiles();
-            if (downFiles.Count == 0) {
+
+            if (!CompareFiles() || downFiles.Count == 0) {
                 OnFinished();
             }
             else {
                 if (Application.internetReachability != NetworkReachability.ReachableViaLocalAreaNetwork) {
-                    StartCoroutine(DownloadABFiles());
+                    yield return DownloadABFiles();
                 }
-                else {
-                    var content = $"当前非WiFi环境，是否更新{downSize / 1048576f:F1}m";
+                else
+                {
+                    var content = GetLang("Tip_NotWiFi", (downSize / 1048576f).ToString("F1"));
                     ShowTip(content, () => StartCoroutine(DownloadABFiles()));
                 }
             }
         }
     
-        private void CompareFiles() {
-            var localFiles = new Dictionary<string, DownloadFileInfo>();
-            while (localBin.CanRead()) {
-                var info = new DownloadFileInfo {
-                    name = localBin.ReadString(), md5 = localBin.ReadString(), size = localBin.ReadInt()
-                };
-            
-                localFiles.Add(info.name, info);
-            }
-        
+        private bool CompareFiles()
+        {
             var serverFiles = new List<DownloadFileInfo>();
             while (serverBin.CanRead()) {
                 var info = new DownloadFileInfo {
@@ -324,12 +320,27 @@ namespace Framework.Core {
             
                 serverFiles.Add(info);
             }
+
+            if (serverFiles.Count == 0)
+            {
+                return false;
+            }
+            
+            var localPath = PathUtility.HotAssetBundlePath;
+            var localFiles = IOUtility.GetFiles(localPath, selector: file => file.AltDirStyle());
             
             downFiles = new Queue<DownloadFileInfo>();
-            foreach (var serverFile in serverFiles.Where(serverFile => !localFiles.ContainsKey(serverFile.name) || localFiles[serverFile.name].md5 != serverFile.md5)) {
-                downFiles.Enqueue(serverFile);
-                downSize += serverFile.size;
+            foreach (var serverFile in serverFiles)
+            {
+                var path = $"{localPath}/{serverFile.name}";
+                if (!localFiles.Contains(path) || MD5.ValueFromFile(path) != serverFile.md5)
+                {
+                    downFiles.Enqueue(serverFile);
+                    downSize += serverFile.size;
+                }
             }
+
+            return true;
         }
 
         private IEnumerator DownloadABFiles() {
@@ -364,17 +375,15 @@ namespace Framework.Core {
                 Log.Debug("[Launcher] download file: " + file.name);
 #endif
             }
-
-            downedSize = downSize;
-            SetDownProgress();
             
+            downGo.SetActive(false);
             OnFinished();
         }
         
         private void SetDownProgress() {
             var progress = downedSize / downSize;
             progressSlidre.value = progress;
-            progressDesc.text = $"{downedSize / 1048576f:F0}m/{downSize / 1048576f:F0}m";
+            progressDesc.text = GetLang("Style_Progress", (int)downedSize / 1048576, downSize / 1048576);
             progressPercent.text = progress.ToString("P0");
         }
     }

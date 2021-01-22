@@ -6,6 +6,11 @@ using UnityEngine.UI;
 namespace Framework.Core {
     [DisallowMultipleComponent]
     public class UIRoot : MonoBehaviour {
+        public const float DesignWidth = 1280f;
+        public const float DesignHeight = 720f;
+        public const float OrthographicSize = 5;
+        public static readonly string[] PanelNames = { "Back", "Main", "Top" };
+
         public Canvas canvas;
         public Camera uiCamera;
         public EventSystem eventSystem;
@@ -31,7 +36,7 @@ namespace Framework.Core {
             uiCamera.transform.localPosition = new Vector3(0, 0, -100);
             uiCamera.clearFlags = CameraClearFlags.Depth;
             uiCamera.orthographic = true;
-            uiCamera.orthographicSize = 5;
+            uiCamera.orthographicSize = OrthographicSize;
             uiCamera.farClipPlane = 200;
             root.uiCamera = uiCamera;
 
@@ -45,12 +50,12 @@ namespace Framework.Core {
 
             var scaler = canvas.gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280, 720);
+            scaler.referenceResolution = new Vector2(DesignWidth, DesignHeight);
 
             var raycaster = canvas.gameObject.AddComponent<GraphicRaycaster>();
             raycaster.ignoreReversedGraphics = false;
 
-            foreach (var name in new []{"Back", "Main", "Top"}) {
+            foreach (var name in PanelNames) {
                 var panel = new GameObject(name) {layer = uiLayer}.AddComponent<RectTransform>();
                 panel.SetParent(canvas.transform, false);
                 panel.anchorMin = Vector2.zero;

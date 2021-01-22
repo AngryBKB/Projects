@@ -1,11 +1,11 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using Framework.Core;
 using UnityEditor;
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace Framework.Editor {
     public class BuildHelper {
@@ -191,12 +191,9 @@ namespace Framework.Editor {
             foreach (var build in builds.Values)
             {
                 string line = PathUtility.AssetBundleNameCombineVariant(build.assetBundleName, build.assetBundleVariant) + "\t";
-                foreach (var assetName in build.assetNames)
-                {
-                    line += assetName.Substring(PathUtility.EditorResourcePath.Length + 1) + "+";
-                }
 
-                line = line.TrimEnd('+');
+                var length = PathUtility.EditorResourcePath.Length + 1;
+                line = build.assetNames.Aggregate(line, (curr, name) => $"{curr}{name.Substring(length)}+").TrimEnd('+');
                 builder.AppendLine(line);
             }
             

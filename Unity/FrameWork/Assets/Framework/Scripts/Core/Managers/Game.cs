@@ -1,6 +1,5 @@
-using System;
-using System.Collections;
 using UnityEngine;
+using System.Collections;
 
 namespace Framework.Core {
     [DisallowMultipleComponent]
@@ -29,6 +28,9 @@ namespace Framework.Core {
 #endif
 
         private void Awake() {
+            //AssetBundle.SetAssetBundleDecryptKey("0123456789abcdef");
+            DontDestroyOnLoad(gameObject);
+            
 #if UNITY_EDITOR
             // if (decompressAssetBundle) {
             //     IOUtility.SafeDelete(PathUtility.LocalAssetBundleRootPath);
@@ -42,15 +44,31 @@ namespace Framework.Core {
             }
 #endif
 
-            UIRoot.CreateUIRoot();
-            DontDestroyOnLoad(gameObject);
-            InitLauncher();
+            var uiRoot = UIRoot.CreateUIRoot();
+            var go = InitLauncher();
+            go.transform.SetParent(uiRoot.canvas.transform, false);
         }
 
-        private static void InitLauncher() {
-            GameObject prefab = Resources.Load<GameObject>("Launcher/Launcher");
-            GameObject parent = GameObject.Find("UI Root/Canvas");
-            Instantiate(prefab, parent.transform, false);
+        private GameObject InitLauncher()
+        {
+            AssetBundle assetBundle = null;
+            
+#if UNITY_EDITOR
+            if (useAssetBundle) {
+                var assetBundlePath = AssetBundleLoader.GetAssetBundlePath(PathUtility.AssetBundleLauncherFile);
+                assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
+            }
+#else
+            var assetBundlePath = AssetBundleLoader.GetAssetBundlePath(PathUtility.AssetBundleLauncherFile);
+            assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
+#endif
+
+            var prefab = assetBundle != null ? assetBundle.LoadAsset<GameObject>("Assets/Resources/Launcher/Launcher.prefab") : Resources.Load<GameObject>("Launcher/Launcher");
+            var go = Instantiate(prefab);
+            var launcher = go.GetComponent<Launcher>();
+            launcher.Run(assetBundle);
+            
+            return go;
         }
 
         public void StartGame() {

@@ -2,15 +2,11 @@ using System;
 using UnityEngine;
 
 namespace Framework.Core {
-    public interface IDispose {
-        void Dispose();
-    }
-    
-    public interface ISingleton : IDispose {
+    public interface ISingleton {
         void Init();
     }
 
-    public abstract class Singleton<T> : ISingleton where T : Singleton<T> {
+    public abstract class Singleton<T> : ISingleton, IDisposable where T : Singleton<T> {
         private static T instance;
 
         public static T Instance {

@@ -11,4 +11,11 @@ namespace Framework.Core {
         OnPanelShowed,
         OnEscape,
     }
+
+    public enum Platform
+    {
+        None = 0,
+        iOS = 1,
+        Android = 2
+    }
 }

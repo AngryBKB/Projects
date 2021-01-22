@@ -71,7 +71,7 @@ namespace Framework.Core {
         }
 
         public override void Dispose() {
-            PoolManager.Instance.ReleaseAllClass<TimerInfo>();
+            //PoolManager.Instance.ReleaseAllClass<TimerInfo>();
             timerInfos.Clear();
             base.Dispose();
         }

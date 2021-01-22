@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace Framework.Core {
     public static class PathUtility {
+        public const string MetaExt = ".meta";
+        public const string ManifestExt = ".manifest";
         public const string AssetBundleVariant = "";
 
         public static readonly string LocalAssetBundlePath = $"{Application.streamingAssetsPath}/AssetBundle";
@@ -12,9 +14,16 @@ namespace Framework.Core {
         
         //public static readonly string AssetsZipPath = Application.streamingAssetsPath + "/Assets.zip";
 
+        public const string LauncherPath = "Launcher";
         public const string assetBundleRecorderFile = "recorder";//"assetbundlerecorder";
         public const string assetBundleMD5File = "assetbundlemd5";
         //public const string AssetBundleManifestFile = "AssetBundle";
+
+        public static string AssetBundleLauncherFile
+        {
+            get { return GetAssetBundleName(LauncherPath, withVariant: true); }
+        }
+        
         public static string AssetBundleRecorderFile => GetAssetBundleName(assetBundleRecorderFile, withVariant:true);
 
         public static string AssetBundleMD5File => GetAssetBundleName(assetBundleMD5File, withVariant:true);
@@ -25,9 +34,6 @@ namespace Framework.Core {
 
         public const string ServerPath = "http://192.168.209.1/FrameWork";
         public static readonly string ServerHotAssetBundlePath = $"{ServerPath}/Hot";
-        
-        public const string ManifestExt = ".manifest";
-        public const string MetaExt = ".meta";
 
 #if UNITY_EDITOR
         public const string SceneEx = "_sd";
@@ -37,8 +43,7 @@ namespace Framework.Core {
         public const string BuildEachScene = "BuildEachScene";
         public const string BuildDirectory = "BuildDirectory";
         public const string BuildEachDirectory = "BuildEachDirectory";
-
-    
+        
         public static readonly string EditorProjectPath = System.Environment.CurrentDirectory;
         public const string EditorResourcePath = "Assets/Resources";
         public static readonly string EditorBuildAssetBundlePath = $"{EditorProjectPath}/AssetBundle";
@@ -79,7 +84,7 @@ namespace Framework.Core {
         }
         
         public static BinaryBuffer ComputeMD5File(string path) {
-            var files = IOUtility.GetFiles(path, predicate: file => !file.IsManifestFile(), selector: file => file.AltDirStyle());
+            var files = IOUtility.GetFiles(path, predicate: file => file.IsNotManifestFile(), selector: file => file.AltDirStyle());
             var subLength = path.Length + 1;
             var buffer = new BinaryBuffer();
             foreach (var file in files) {

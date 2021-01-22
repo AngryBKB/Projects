@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -16,11 +17,9 @@ namespace Framework.Core {
         void UnloadAssets<T>(T[] objs) where T : Object;
 
         void UnloadUnusedAssets();
-
-        void Dispose();
     }
 
-    internal abstract class AssetLoader : ILoader {
+    internal abstract class AssetLoader : ILoader, IDisposable {
         public virtual void Init() {
         
         }

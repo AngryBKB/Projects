@@ -208,7 +208,6 @@ namespace Framework.Core {
             ClearClassPool();
             Object.Destroy(gameObject);
             gameObject = null;
-        
             base.Dispose();
         }
         
