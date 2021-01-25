@@ -20,6 +20,12 @@ namespace Framework.Editor {
         private void OnGUI()
         {
             scrPos = GUILayout.BeginScrollView(scrPos, GUILayout.Width(position.width), GUILayout.Height(position.height));
+            if (GUILayout.Button("Parse Xlsx"))
+            {
+                ParseXlsx();
+                GUIUtility.ExitGUI();
+            }
+            
             if (GUILayout.Button("Build AssetBundle"))
             {
                 BuildAssetBundle();
@@ -39,6 +45,13 @@ namespace Framework.Editor {
             }
             
             GUILayout.EndScrollView();
+        }
+        
+        private static void ParseXlsx() {
+            XlsxHelper.ParseXlsx();
+		
+            Log.Debug("Parse Xlsx Success!");
+            AssetDatabase.Refresh();
         }
 
         private static void BuildAssetBundle() {

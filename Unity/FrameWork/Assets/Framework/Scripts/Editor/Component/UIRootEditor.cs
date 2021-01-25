@@ -8,6 +8,11 @@ namespace Framework.Editor
     [CanEditMultipleObjects]
     public class UIRootEditor : UnityEditor.Editor
     {
+        [MenuItem("Tools/Creat UI Root")]
+        private static void CreateUIRoot() {
+            UIRoot.CreateUIRoot();
+        }
+        
         public override void OnInspectorGUI()
         {
             GUI.enabled = false;

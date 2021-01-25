@@ -9,20 +9,20 @@ using System.Collections.Generic;
 
 namespace Framework.Editor {
     public class BuildHelper {
-        public static void Build(BuildTarget target, string outputPath) {
-            if (EditorUserBuildSettings.activeBuildTarget != target)
-            {
-                if (!EditorUtility.DisplayDialog("转换平台", "当前平台与目标平台不一致，是否转换？", "确认", "取消") 
-                    || !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target))
-                {
-                    return;
-                }
-            }
-
-            //BuildAssets();
-            BuildAssetBundle(target);
-            BuildPipeline.BuildPlayer(new string[] { }, outputPath, target, BuildOptions.None);
-        }
+//        public static void Build(BuildTarget target, string outputPath) {
+//            if (EditorUserBuildSettings.activeBuildTarget != target)
+//            {
+//                if (!EditorUtility.DisplayDialog("转换平台", "当前平台与目标平台不一致，是否转换？", "确认", "取消") 
+//                    || !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target))
+//                {
+//                    return;
+//                }
+//            }
+//
+//            //BuildAssets();
+//            BuildAssetBundle(target);
+//            BuildPipeline.BuildPlayer(new string[] { }, outputPath, target, BuildOptions.None);
+//        }
     
         // public static void BuildAssets() {
         //     BuildAssetBundle();
@@ -149,7 +149,7 @@ namespace Framework.Editor {
             IOUtility.CopyDirectory(PathUtility.EditorBuildAssetBundlePath, PathUtility.EditorServerAssetBundlePath, file => file.IsNotManifestFile());
 
             IOUtility.ClearDirectory(PathUtility.EditorServerHotAssetBundlePath);
-            IOUtility.WriteAllBytes($"{PathUtility.EditorServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}", new byte[0]);
+            //IOUtility.WriteAllBytes($"{PathUtility.EditorServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}", new byte[0]);
         }
 
         public static void GenHotAssetBundle() {

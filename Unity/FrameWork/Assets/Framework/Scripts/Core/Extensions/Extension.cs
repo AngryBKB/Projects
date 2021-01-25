@@ -1,6 +1,8 @@
 ﻿using System;
 using System.IO;
 using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
@@ -62,6 +64,16 @@ namespace Framework.Core {
 
         public static string AltDirStyle(this string str) {
             return str.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        }
+
+        public static void AddListener(this Button button, UnityAction call, bool clearOther = false)
+        {
+            if (clearOther)
+            {
+                button.onClick.RemoveAllListeners();
+            }
+
+            button.onClick.AddListener(call);
         }
     }
 }

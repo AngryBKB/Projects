@@ -25,7 +25,7 @@ namespace Framework.Core {
         private AudioSource bgAudio;
 
         private readonly Dictionary<string, string> langs = new Dictionary<string, string>();
-    
+
         private void Awake() {
             bgImage = GetComponent<RawImage>();
             bgAudio = GetComponent<AudioSource>();
@@ -41,7 +41,7 @@ namespace Framework.Core {
             cancelBtn = transform.Find("Tip/CancelBtn").GetComponent<Button>();
             sureBtn = transform.Find("Tip/SureBtn").GetComponent<Button>();
             cancelBtn.onClick.AddListener(QuitGame);
-            HideTip();
+            tipGo.SetActive(false);
         }
 
         public void Run(AssetBundle assetBundle)
@@ -85,7 +85,6 @@ namespace Framework.Core {
         private void InitLangs(TextAsset textAsset)
         {
             langs.Clear();
-            
             var langTxts = textAsset.text.Split('\n');
             foreach (var txt in langTxts)
             {
@@ -108,19 +107,15 @@ namespace Framework.Core {
         }
 
         private void ShowTip(string content, Callback callback, bool showCancel = true) {
-            tipTxt.text = content;
             tipGo.SetActive(true);
+            tipTxt.text = content;
             cancelBtn.gameObject.SetActive(showCancel);
-        
-            sureBtn.onClick.AddListener(() => {
-                HideTip();
+            
+            sureBtn.AddListener(() =>
+            {
                 callback();
-            });
-        }
-
-        private void HideTip() {
-            sureBtn.onClick.RemoveAllListeners();
-            tipGo.SetActive(false);
+                tipGo.SetActive(false);
+            }, true);
         }
 
         private static void QuitGame() {
@@ -140,7 +135,6 @@ namespace Framework.Core {
             Log.Error(error);
             OnWebError();
             return true;
-
         }
 
         private void OnWebError() {
@@ -181,16 +175,13 @@ namespace Framework.Core {
 //                 IOUtility.WriteAllBytes(PathUtility.AssetBundleMD5FilePath, webRequest.downloadHandler.data);
 //                 webRequest.Dispose();
 //             }
-            
 
 #if UNITY_EDITOR
-            if (!Game.Instance.checkHotUpdate) {
+            if (!Game.Instance.checkHotUpdate)
                 OnFinished();
-                yield break;
-            }
+            else
 #endif
-            
-            yield return DownloadMD5File();
+                yield return DownloadMD5File();
         }
 
         // private IEnumerator CompressAssets(Callback onCompressEnd) {
@@ -288,6 +279,12 @@ namespace Framework.Core {
             
             webRequest.timeout = 3;
             yield return webRequest.SendWebRequest();
+            if (webRequest.responseCode == 404)
+            {
+                OnFinished();
+                yield break;
+            }
+            
             if (CheckWebError(webRequest)) {
                 yield break;
             }
@@ -312,6 +309,11 @@ namespace Framework.Core {
     
         private bool CompareFiles()
         {
+            if (!serverBin.CanRead())
+            {
+                return false;
+            }
+            
             var serverFiles = new List<DownloadFileInfo>();
             while (serverBin.CanRead()) {
                 var info = new DownloadFileInfo {
@@ -321,11 +323,6 @@ namespace Framework.Core {
                 serverFiles.Add(info);
             }
 
-            if (serverFiles.Count == 0)
-            {
-                return false;
-            }
-            
             var localPath = PathUtility.HotAssetBundlePath;
             var localFiles = IOUtility.GetFiles(localPath, selector: file => file.AltDirStyle());
             

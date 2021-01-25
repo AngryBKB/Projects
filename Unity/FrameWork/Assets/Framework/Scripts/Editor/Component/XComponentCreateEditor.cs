@@ -75,26 +75,22 @@ namespace Framework.Editor {
             return component;
         }
         
-        private static void PlaceUIElementRoot(GameObject gameObject, GameObject parent = null) {
-            if (parent == null) {
-                parent = GetUIElementParent();
-            }
-
+        private static void PlaceUIElementRoot(GameObject gameObject) {
+            var parent = GetUIElementParent();
             GameObjectUtility.SetParentAndAlign(gameObject, parent);
             GameObjectUtility.EnsureUniqueNameForSibling(gameObject);
             Undo.RegisterCreatedObjectUndo(gameObject, "Create " + gameObject.name);
         }
 
         private static GameObject GetUIElementParent() {
-            GameObject parent = null;
-
+            GameObject parent;
             var selectObjs = Selection.gameObjects;
             if (selectObjs.Length > 0 && selectObjs[0].GetComponentsInParent<Canvas>(true).Length > 0) {
                 parent = selectObjs[0];
             }
-
-            if (parent == null) {
-                parent = UIRoot.transform.Find("Canvas/Main").gameObject;
+            else
+            {
+                parent = UIRoot.GetPanel("Main").gameObject;
             }
 
             return parent;

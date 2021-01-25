@@ -26,7 +26,7 @@ namespace Framework.Editor
                 return m_PreviewLabelStyle;
             }
         }
-        
+
         public override bool HasPreviewGUI()
         {
             return Application.isPlaying;
