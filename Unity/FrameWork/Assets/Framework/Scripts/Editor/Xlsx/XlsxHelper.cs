@@ -1,13 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using Framework.Core;
 using OfficeOpenXml;
 using UnityEngine;
 
 namespace Framework.Editor {
-	public class XlsxHelper {
+	public class XlsxHelper
+	{
+		private const int INT_LENGTH = sizeof(int);
+		
 		public static void ParseXlsx() {
 			string[] fileInfos = IOUtility.GetFiles(PathUtility.EditorConfigExcelsPath, "*.xlsx");
 		
@@ -51,14 +53,14 @@ namespace Framework.Editor {
 
 				BinaryBuffer buffer = new BinaryBuffer();
 
-				int count = rows - 2;
+				int count = rows - 3;
 				buffer.Write(count);
 				int pos = buffer.position;
-				buffer.position += sizeof(int) * count * 2;
+				buffer.position += INT_LENGTH * count * 2;
 			
-				for (int i = 3; i <= rows; i++) {
+				for (int i = 4; i <= rows; i++) {
 					int currentPos = buffer.position;
-					buffer.position = pos + (i - 3) * sizeof(int) * 2;
+					buffer.position = pos + (i - 4) * INT_LENGTH * 2;
 					buffer.Write(int.Parse(worksheet.Cells[i, 1].Value.ToString()));
 					buffer.Write(currentPos);
 					buffer.position = currentPos;
@@ -71,8 +73,7 @@ namespace Framework.Editor {
 						}
 					}
 				}
-			
-				//IOHelper.WriteAllBytes(Path.Combine(PathHelper.Editor_ConfigBytesPath, worksheetname + ".bytes"), buffer.buffer, buffer.count);
+				
 				recorder.Add(worksheetname, buffer);
 			}
 		

@@ -1,10 +1,10 @@
 using Framework.Core;
 
 public enum UIType {
-    Test1,
-    Test2,
-    QuitApp,
-    Loading
+    Test1 = 1,
+    Test2 = 2,
+    QuitApp = 3,
+    Loading = 4,
 }
 
 [System.Serializable]
@@ -32,11 +32,11 @@ public class TestScene : Scene {
     }
 
     private void OnPanelOpened(object[] args) {
-        Log.Debug(args[0] + " opened");
+        Log.Debug((UIType)args[0] + " opened");
     }
 
     private void OnPanelClosed(object[] args) {
-        Log.Debug(args[0] + " closed");
+        Log.Debug((UIType)args[0] + " closed");
     }
 
     

@@ -23,6 +23,7 @@ namespace Framework.Core {
 		void AcceptMessage(Enum from, object arg);
 	}
 
+	[DisallowMultipleComponent]
 	public abstract class Panel : MonoBehaviour, IPanel {
 		public object[] args { get; private set; }
 	
