@@ -24,7 +24,6 @@ namespace Framework.Core {
         public bool useAssetBundle;
         //public bool decompressAssetBundle;
         public bool checkHotUpdate;
-        //public bool debugInfo;
 #endif
 
         private void Awake() {

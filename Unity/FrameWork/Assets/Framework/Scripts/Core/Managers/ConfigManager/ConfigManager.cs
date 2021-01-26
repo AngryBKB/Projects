@@ -1,7 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace Framework.Core {
     public sealed class ConfigManager : Manager<ConfigManager> {
