@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
 using UnityEngine;
+using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
@@ -267,8 +267,8 @@ namespace Framework.Core {
                 else {
                     preparedFiles.Add(assetBundleName, file);
                 }
-                
-                var dependencies = GetDirectDependencies(assetBundleName);
+
+                var dependencies = directDependencies[assetBundleName]; //GetDirectDependencies(assetBundleName);
                 foreach (var dependency in dependencies) {
                     var temp = GetAssetBundleFile(dependency, async, false);
                     file.dependencies.Add(temp);
@@ -283,10 +283,10 @@ namespace Framework.Core {
             return file;
         }
 
-        private string[] GetDirectDependencies(string assetBundleName) {
-            directDependencies.TryGetValue(assetBundleName, out var dependencies);
-            return dependencies;
-        }
+//        private string[] GetDirectDependencies(string assetBundleName) {
+//            directDependencies.TryGetValue(assetBundleName, out var dependencies);
+//            return dependencies;
+//        }
 
         public static string GetAssetBundlePath(string assetBundleName) {
             var path = $"{PathUtility.HotAssetBundlePath}/{assetBundleName}";

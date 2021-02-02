@@ -37,7 +37,7 @@ namespace Framework.Core {
 
         public virtual Object GetAsset(string assetName, bool main = true) {
             var temp = asset;
-            if (!main){
+            if (!main) {
                 subAssets.TryGetValue(assetName, out temp);
             }
             

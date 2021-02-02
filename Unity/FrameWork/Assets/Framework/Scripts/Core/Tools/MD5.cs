@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Security.Cryptography;
+using System.Text;
 
 namespace Framework.Core {
     public class MD5 {
@@ -16,13 +17,27 @@ namespace Framework.Core {
             return BitConverter.ToString(values).Replace("-", "");
         }
 
+        public static string Value(string str)
+        {
+            var bytes = Encoding.UTF8.GetBytes(str);
+            return Value(bytes);
+        }
+
         public static string Value(byte[] bytes) {
             return Value(bytes, 0, bytes.Length);
         }
 
         public static string Value(byte[] bytes, int offset, int count) {
             byte[] values = new MD5CryptoServiceProvider().ComputeHash(bytes, offset, count);
-            return BitConverter.ToString(values).Replace("-", "");
+            return ToHash(values);
+        }
+        
+        private static string ToHash(byte[] data)
+        {
+            var sb = new StringBuilder();
+            foreach (var t in data)
+                sb.Append(t.ToString("x2"));
+            return sb.ToString();
         }
     }
 }

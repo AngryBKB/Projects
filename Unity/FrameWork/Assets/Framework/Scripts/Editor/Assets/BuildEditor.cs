@@ -1,4 +1,5 @@
 ﻿using System;
+using Framework.Core;
 using UnityEditor;
 using UnityEngine;
 
@@ -20,6 +21,8 @@ namespace Framework.Editor {
         private void OnGUI()
         {
             scrPos = GUILayout.BeginScrollView(scrPos, GUILayout.Width(position.width), GUILayout.Height(position.height));
+            //PathUtility.assetBundleNameByHash = GUILayout.Toggle(PathUtility.assetBundleNameByHash, "assetBundleNameByHash");
+
             if (GUILayout.Button("Parse Xlsx"))
             {
                 ParseXlsx();
@@ -50,25 +53,25 @@ namespace Framework.Editor {
         private static void ParseXlsx() {
             XlsxHelper.ParseXlsx();
 		
-            Log.Debug("Parse Xlsx Success!");
+            Log.Debug("Parse Xlsx Complete!");
             AssetDatabase.Refresh();
         }
 
         private static void BuildAssetBundle() {
             BuildHelper.BuildAssetBundle(EditorUserBuildSettings.activeBuildTarget);
         
-            Log.Debug("Build AssetBundle Success!");
+            Log.Debug("Build AssetBundle Complete!");
             AssetDatabase.Refresh();
         }
 
         private static void UploadAssetBundle() {
             BuildHelper.UploadAssetBundle();
-            Log.Debug("Upload AssetBundle Success!");
+            Log.Debug("Upload AssetBundle Complete!");
         }
         
         private static void GenHotAssetBundle() {
             BuildHelper.GenHotAssetBundle();
-            Log.Debug("Gen Hot AssetBundle Success!");
+            Log.Debug("Gen Hot AssetBundle Complete!");
         }
     }
 }
