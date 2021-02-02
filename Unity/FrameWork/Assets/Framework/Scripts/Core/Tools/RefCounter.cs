@@ -75,12 +75,12 @@ namespace Framework.Core {
         }
 
         protected override void OnUnspawn() {
-            base.OnUnspawn();
-
             onRetain = null;
             onRelease = null;
             onRetainOneRef = null;
             onReleaseZeroRef = null;
+            
+            base.OnUnspawn();
         }
     }
 }

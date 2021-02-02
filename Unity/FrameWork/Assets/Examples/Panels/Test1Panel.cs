@@ -46,18 +46,37 @@ public class Test1Panel : Panel {
             PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/GO2");
         });
         
+        Object obj11 = null, obj22 = null;
         transform.Find("Button (4)").GetComponent<XButton>().onClick.AddListener(() => {
             num++;
             if (num == 1) {
                 Debug.Log("begin frame: " + frame);
 
-                ResourceManager.Instance.LoadAssetAsync<Material>("Materials/UI_Mat", obj => {
-                    image0.material = (Material) obj;
+                // ResourceManager.Instance.LoadAssetAsync<Material>("Materials/UI_Mat", obj => {
+                //     image0.material = (Material) obj;
+                //     Debug.Log("end frame: " + frame);
+                // });
+                ResourceManager.Instance.LoadAssetAsync<Shader>("Shaders/TestShader", obj => {
+                    obj11 = obj;
+                    Debug.Log("end frame: " + frame + " " + obj.name);
+                    
+                    ResourceManager.Instance.LoadAssetAsync<Shader>("Shaders/TestShader", obj2 => {
+                        obj22 = obj2;
+                        Debug.Log("end frame: " + frame + " " + obj2.name);
+                    });
                 });
             }
 
+            // if (num == 2) {
+            //     ResourceManager.Instance.UnloadAsset(image0.material);
+            //     image0.material = null;
+            // }
             if (num == 2) {
-                ResourceManager.Instance.UnloadAsset(image0.material);
+                ResourceManager.Instance.UnloadAsset(obj11);
+            }
+
+            if (num == 3) {
+                ResourceManager.Instance.UnloadAsset(obj22);
             }
         });
 

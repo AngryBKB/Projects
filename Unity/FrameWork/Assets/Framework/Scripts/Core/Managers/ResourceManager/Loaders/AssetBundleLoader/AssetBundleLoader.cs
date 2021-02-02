@@ -54,11 +54,19 @@ namespace Framework.Core {
 
             temps.Clear();
 
-            foreach (var file in loadingFiles) {
-                if (file.Value.Update()) {
-                    temps.Add(file.Key);
+            var keys = loadingFiles.Keys.ToArray();
+            foreach (var key in keys) {
+                var file = loadingFiles[key];
+                if (file.Update()) {
+                    temps.Add(key);
                 }
             }
+            
+            // foreach (var file in loadingFiles) {
+            //     if (file.Value.Update()) {
+            //         temps.Add(file.Key);
+            //     }
+            // }
 
             foreach (var temp in temps) {
                 loadingFiles.Remove(temp);
@@ -184,6 +192,7 @@ namespace Framework.Core {
                 return;
             }
 
+            loadAsyncInfos.Remove(assetName);
             if (asset != null) {
                 foreach (var info in asyncInfos) {
                     if (info.main == 0) {
@@ -236,8 +245,6 @@ namespace Framework.Core {
                     PoolManager.Instance.ReleaseClass(info);
                 }
             }
-
-            loadAsyncInfos.Remove(assetName);
         }
 
         public override void UnloadAsset(Object obj) {

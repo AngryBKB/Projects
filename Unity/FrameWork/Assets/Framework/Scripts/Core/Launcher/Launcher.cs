@@ -11,7 +11,7 @@ namespace Framework.Core {
         private GameObject downGo;
         private Text progressPercent;
         private Text progressDesc;
-        private Slider progressSlidre;
+        private Slider progressSlider;
 
         private GameObject tipGo;
         private Text tipTxt;
@@ -30,7 +30,7 @@ namespace Framework.Core {
             downGo = transform.Find("Down").gameObject;
             progressPercent = transform.Find("Down/progressPercent").GetComponent<Text>();
             progressDesc = transform.Find("Down/progressDesc").GetComponent<Text>();
-            progressSlidre = transform.Find("Down/progressSlider").GetComponent<Slider>();
+            progressSlider = transform.Find("Down/progressSlider").GetComponent<Slider>();
             downGo.SetActive(false);
 
             tipGo = transform.Find("Tip").gameObject;
@@ -376,7 +376,7 @@ namespace Framework.Core {
         
         private void SetDownProgress() {
             var progress = downedSize / downSize;
-            progressSlidre.value = progress;
+            progressSlider.value = progress;
             progressDesc.text = GetLang("Style_Progress", (int)downedSize / 1048576, downSize / 1048576);
             progressPercent.text = progress.ToString("P0");
         }

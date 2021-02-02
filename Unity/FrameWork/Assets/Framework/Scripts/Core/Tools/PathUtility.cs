@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Framework.Core {
     public static class PathUtility
     {
-        public static readonly bool assetBundleNameByHash = true;
+        public static readonly bool assetBundleNameByHash = false;
 //        public static bool AssetBundleNameByHash
 //        {
 //            get
@@ -29,11 +29,8 @@ namespace Framework.Core {
         public const string assetBundleMD5File = "assetbundlemd5";
         //public const string AssetBundleManifestFile = "AssetBundle";
 
-        public static string AssetBundleLauncherFile
-        {
-            get { return GetAssetBundleName(LauncherPath, withVariant: true); }
-        }
-        
+        public static string AssetBundleLauncherFile => GetAssetBundleName(LauncherPath, withVariant: true);
+
         public static string AssetBundleRecorderFile => GetAssetBundleName(assetBundleRecorderFile, withVariant:true);
 
         public static string AssetBundleMD5File => GetAssetBundleName(assetBundleMD5File, withVariant:true);
