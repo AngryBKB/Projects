@@ -9,6 +9,7 @@ namespace Framework.Editor {
         private static readonly List<string> filter1 = new List<string> {
             ".cs",
             ".lua",
+            ".dll",
             ".meta",
             ".tpsheet",
         };

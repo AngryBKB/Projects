@@ -50,6 +50,7 @@ namespace Framework.Core {
 
         public virtual void UnloadUnusedAssets() {
             Resources.UnloadUnusedAssets();
+            GC.Collect();
         }
 
         public virtual void Update() {

@@ -1,9 +1,19 @@
 using System.IO;
-using System.Linq;
 using UnityEngine;
 
 namespace Framework.Core {
-    public static class PathUtility {
+    public static class PathUtility
+    {
+        public static readonly bool assetBundleNameByHash = true;
+//        public static bool AssetBundleNameByHash
+//        {
+//            get
+//            {
+//                UnityEditor EditorPrefs
+//            }
+//            set { assetBundleNameByHash = value; }
+//        }
+
         public const string MetaExt = ".meta";
         public const string ManifestExt = ".manifest";
         public const string AssetBundleVariant = "";
@@ -70,8 +80,8 @@ namespace Framework.Core {
             }
 #endif
 
-            var name = path.ToLower();
-            //var name = CRC32.Value(path).ToString("x8");
+            var name = assetBundleNameByHash ? MD5.Value(path) : path.ToLower();
+
             if (withVariant) {
                 name = AssetBundleNameCombineVariant(name);
             }
