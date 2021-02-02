@@ -154,7 +154,7 @@ namespace Framework.Core {
 
         private IEnumerator CheckHotUpdate() {
 #if !UNITY_EDITOR
-            if (!File.Exists(PathUtility.AssetBundleRecorderFilePath))
+            if (!System.IO.File.Exists(PathUtility.AssetBundleRecorderFilePath))
 #endif
             {
                 var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderFile}");
