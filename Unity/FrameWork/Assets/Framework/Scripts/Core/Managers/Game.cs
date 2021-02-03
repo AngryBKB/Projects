@@ -75,7 +75,7 @@ namespace Framework.Core {
         
             InitManagers();
             Destroy(GameObject.Find("UI Root/Canvas/Launcher(Clone)"));
-            ResourceManager.Instance.UnloadUnusedAssets();
+            Assets.UnloadUnusedAssets();
             running = true;
         }
 
@@ -96,25 +96,25 @@ namespace Framework.Core {
             sceneManager = SceneManager.Instance;
             //sdkManager = SDKManager.Instance;
             //server = Server.Instance;
-        
+
+            resourcesManager.Awake();
             poolManager.Awake();
             eventManager.Awake();
             //sdkManager.Awake();
             fileManager.Awake();
             timerManager.Awake();
-            resourcesManager.Awake();
             configManager.Awake();
             languageManager.Awake();
             audioManager.Awake();
             uiManager.Awake();
             sceneManager.Awake();
 
+            resourcesManager.Start();
             poolManager.Start();
             eventManager.Start();
             //sdkManager.Start();
             fileManager.Start();
             timerManager.Start();
-            resourcesManager.Start();
             configManager.Start();
             languageManager.Start();
             audioManager.Start();
@@ -179,37 +179,5 @@ namespace Framework.Core {
         public void RemoveCoroutine(Coroutine routine) {
             StopCoroutine(routine);
         }
-    
-//#if UNITY_EDITOR
-//        private void OnGUI() {
-//            if (!running || !debugInfo) {
-//                return;
-//            }
-//        
-//            if (Input.GetKey(KeyCode.F1) == false) {
-//                GUILayout.BeginVertical(new GUIStyle("box"));
-//                GUILayout.Label(resourcesManager.ToString());
-//                GUILayout.EndVertical();
-//            }
-//
-//            if (Input.GetKey(KeyCode.F2) == false) {
-//                GUILayout.BeginVertical(new GUIStyle("box"));
-//                GUILayout.Label(poolManager.ToString());
-//                GUILayout.EndVertical();
-//            }
-//
-//            if (Input.GetKey(KeyCode.F3) == false) {
-//                GUILayout.BeginVertical(new GUIStyle("box"));
-//                GUILayout.Label(configManager.ToString());
-//                GUILayout.EndVertical();
-//            }
-//
-//            if (Input.GetKey(KeyCode.F4) == false) {
-//                GUILayout.BeginVertical(new GUIStyle("box"));
-//                GUILayout.Label(timerManager.ToString());
-//                GUILayout.EndVertical();
-//            }
-//        }
-//#endif
     }
 }

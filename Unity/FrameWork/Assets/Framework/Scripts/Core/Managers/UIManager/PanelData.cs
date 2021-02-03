@@ -6,7 +6,7 @@ namespace Framework.Core {
         public IPanel panel;
         public PanelState state;
         public PanelConfig config;
-        public GameObject prefab;
+        public Asset asset;
         public object[] args;
 
         public void Waite(params object[] args)

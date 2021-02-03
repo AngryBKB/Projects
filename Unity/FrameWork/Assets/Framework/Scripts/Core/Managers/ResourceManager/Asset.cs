@@ -1,38 +1,24 @@
-﻿using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
+using System.Collections.Generic;
 
 namespace Framework.Core {
-    internal class Asset : RefCounterWithEvent {
-        public int id { get; protected set; }
+    public partial class Asset : RefCounter {
+        //public int id { get; protected set; }
         
-        public string name { get; protected set; }
+        //public string name { get; protected set; }
     
-        public Object asset { get; protected set; }
+        public Object asset { get; }
         
         public readonly Dictionary<string, Object> subAssets = new Dictionary<string, Object>();
 
-        protected Asset() {
-        
-        }
-
-        protected override void OnSpawn(params object[] args) {
-            var assets = (Object[]) args[0];
-            
+        public Asset(Object[] assets) {
             asset = assets[0];
-            id = asset.GetHashCode();
-            name = asset.name;
-
-            for (int i = 1; i < assets.Length; i++) {
+            //id = asset.GetHashCode();
+            //name = asset.name;
+            
+            for (var i = 1; i < assets.Length; i++) {
                 subAssets.Add(assets[i].name, assets[i]);
             }
-        }
-
-        protected override void OnUnspawn() {
-            id = -1;
-            name = "";
-            asset = null;
-
-            base.OnUnspawn();
         }
 
         public virtual Object GetAsset(string assetName, bool main = true) {
@@ -55,6 +41,49 @@ namespace Framework.Core {
             }
 
             return assets;
+        }
+    }
+
+    public partial class Asset {
+        public TextAsset textAsset {
+            get {
+                return asset as TextAsset;
+            }
+        }
+
+        public Font font {
+            get {
+                return asset as Font;
+            }
+        }
+
+        public Material material {
+            get {
+                return asset as Material;
+            }
+        }
+
+        public Texture texture {
+            get {
+                return asset as Texture;
+            }
+        }
+
+        public GameObject prefab {
+            get {
+                return asset as GameObject;
+            }
+        }
+
+        public AudioClip audioClip {
+            get {
+                return asset as AudioClip;
+            }
+        }
+
+        public Sprite GetSprite(string spriteName) {
+            subAssets.TryGetValue(spriteName, out var obj);
+            return obj as Sprite;
         }
     }
 }

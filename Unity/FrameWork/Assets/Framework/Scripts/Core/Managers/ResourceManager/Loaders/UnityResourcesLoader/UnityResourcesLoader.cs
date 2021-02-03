@@ -5,40 +5,39 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal class UnityResourcesLoader : AssetLoader {
-        public override T LoadAsset<T>(string path, string subAssetName) {
-            if (string.IsNullOrEmpty(subAssetName)) {
-                return Resources.Load<T>(path);
-            }
-
+        public override Asset LoadAsset<T>(string path) {
             var assets = Resources.LoadAll<T>(path);
-            return assets.FirstOrDefault(obj => obj.name == subAssetName);
+            //return assets.FirstOrDefault(obj => obj.name == subAssetName);
+            var asset = new Asset(Array.ConvertAll(assets, a => a as Object));
+            asset.Retain();
+            return asset;
         }
 
-        public override void LoadAssetAsync<T>(string path, Callback<Object> onLoadedAsset, string subAssetName) {
+        public override void LoadAssetAsync<T>(string path, Callback<Asset> onLoadedAsset) {
             if (onLoadedAsset == null) {
                 return;
             }
             
-            var asset = LoadAsset<T>(path, subAssetName);
+            var asset = LoadAsset<T>(path);
             onLoadedAsset.SafeInvoke(asset);
         }
 
-        public override T[] LoadWithSubAssets<T>(string path) {
-            return Resources.LoadAll<T>(path);
-        }
-
-        public override void LoadWithSubAssetsAsync<T>(string path, Callback<Object[]> onLoadedWithSubAssets) {
-            if (onLoadedWithSubAssets == null) {
-                return;
-            }
-
-            var assets = LoadWithSubAssets<T>(path);
-            onLoadedWithSubAssets.SafeInvoke(Array.ConvertAll(assets, asset => asset as Object));
-        }
-
-        public override void UnloadAsset(Object obj) {
-
-        }
+        // public override T[] LoadWithSubAssets<T>(string path) {
+        //     return Resources.LoadAll<T>(path);
+        // }
+        //
+        // public override void LoadWithSubAssetsAsync<T>(string path, Callback<Object[]> onLoadedWithSubAssets) {
+        //     if (onLoadedWithSubAssets == null) {
+        //         return;
+        //     }
+        //
+        //     var assets = LoadWithSubAssets<T>(path);
+        //     onLoadedWithSubAssets.SafeInvoke(Array.ConvertAll(assets, asset => asset as Object));
+        // }
+        //
+        // public override void UnloadAsset(Object obj) {
+        //
+        // }
     }
 }
 

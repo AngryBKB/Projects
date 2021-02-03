@@ -5,10 +5,7 @@ using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
-    internal class AssetBundleFile : RefCounterWithEvent {
-        public static Callback<string, Asset> onLoadedAssetAsync;
-        public static Action<AssetBundleFile> markNeedLoadingAssetFile;
-        
+    public class AssetBundleFile : RefCounter {
         public string assetBundleName { get; private set; }
 
         private AssetBundle assetBundle;
@@ -17,11 +14,11 @@ namespace Framework.Core {
         public readonly List<AssetBundleFile> dependencies = new List<AssetBundleFile>();
         private readonly Dictionary<string, AssetBundleAsset> loadedAssets = new Dictionary<string, AssetBundleAsset>();
         private readonly Dictionary<string, AssetBundleRequest> loadingAssets = new Dictionary<string, AssetBundleRequest>();
-        
-        private readonly HashSet<string> loadAssetAsync = new HashSet<string>();
+
+        private static readonly Dictionary<string, List<AssetAsyncLoadInfo>> loadAsyncInfos = new Dictionary<string, List<AssetAsyncLoadInfo>>();
 
         private bool m_IsReady;
-        public bool isReady {
+        internal bool isReady {
             get {
                 if (m_IsReady) {
                     return true;
@@ -41,42 +38,50 @@ namespace Framework.Core {
                     assetBundle = createRequest.assetBundle;
                     createRequest = null;
                 }
-
-                OnReady();
+                
                 return m_IsReady = true;
             }
         }
 
-        private AssetBundleFile() {
-            
+        internal static void Init() {
+            loadAsyncInfos.Clear();
         }
 
-        protected override void OnSpawn(params object[] args) {
-            assetBundleName = (string) args[0];
+        internal static void Clear() {
+            loadAsyncInfos.Clear();
         }
 
-        protected override void OnUnspawn() {
-            foreach (var dependency in dependencies) {
-                dependency.Release();
-            }
-            
-            foreach (var asset in loadedAssets.Values) {
-                PoolManager.Instance.ReleaseClass(asset);
-            }
-
-            assetBundle.Unload(true);
-            
-            m_IsReady = false;
-            assetBundle = null;
-            createRequest = null;
-            assetBundleName = "";
-            dependencies.Clear();
-            loadAssetAsync.Clear();
-            loadedAssets.Clear();
-            loadingAssets.Clear();
+        internal AssetBundleFile(string assetBundleName) {
+            this.assetBundleName = assetBundleName;
         }
         
-        public void LoadFile(bool async) {
+        internal bool Update() {
+            if (!isReady) {
+                return true;
+            }
+
+            var temps = new List<string>();
+            foreach (var key in loadingAssets.Keys.ToArray()) {
+                var request = loadingAssets[key];
+                if (request == null) {
+                    request = assetBundle.LoadAssetWithSubAssetsAsync(key);
+                    loadingAssets[key] = request;
+                }
+
+                if (request.isDone) {
+                    temps.Add(key);
+                }
+            }
+
+            foreach (var temp in temps) {
+                var request = loadingAssets[temp];
+                OnLoadedAsset(temp, request.allAssets);
+            }
+            
+            return loadingAssets.Count > 0;
+        }
+
+        private void LoadFile(bool async) {
             if (m_IsReady) {
                 return;
             }
@@ -92,121 +97,117 @@ namespace Framework.Core {
                 }
             }
             else {
+                foreach (var dependency in dependencies) {
+                    dependency.LoadFile(false);
+                }
+                
                 if (createRequest != null) {
-                    foreach (var dependency in dependencies) {
-                        dependency.LoadFile(false);
-                    }
-
                     assetBundle = createRequest.assetBundle;
                     createRequest = null;
                 }
                 else {
-                    foreach (var dependency in dependencies) {
-                        dependency.LoadFile(false); 
-                    }
-            
                     assetBundle = AssetBundle.LoadFromFile(AssetBundleLoader.GetAssetBundlePath(assetBundleName));
                 }
                 
                 m_IsReady = true;
             }
         }
-        
-        private void OnReady() {
-            foreach (var assetName in loadAssetAsync) {
-                var assetRequest = assetBundle.LoadAssetWithSubAssetsAsync(assetName);
-                if (assetRequest == null){
-                    onLoadedAssetAsync?.Invoke(assetName, null);
-                    continue;
-                }
 
-                loadingAssets.Add(assetName, assetRequest);
-                markNeedLoadingAssetFile?.Invoke(this);
-            }
-        }
-
-        public bool Update() {
-            if (!m_IsReady) {
-                return false;
-            }
-
-            var temps = (from request in loadingAssets where request.Value.isDone select request.Key).ToArray();
-            foreach (var temp in temps) {
-                var assetRequest = loadingAssets[temp];
-                loadingAssets.Remove(temp);
-
-                var asset = PoolManager.Instance.GetClass<AssetBundleAsset>(new object[] { assetRequest.allAssets });
-                asset.onRetainOneRef = OnAssetRetainOneRef;
-                asset.onReleaseZeroRef = OnAssetReleaseZeroRef;
-            
-                loadedAssets.Add(temp, asset);
-                onLoadedAssetAsync?.Invoke(temp, asset);
-            }
-
-            return loadingAssets.Count == 0;
-        }
-        
-        public Asset LoadAsset(string assetName) {
-            if (!m_IsReady) {
-                LoadFile(false);
+        private AssetBundleAsset OnLoadedAsset(string assetName, Object[] assets) {
+            if (assets.Length == 0) {
+                return null;
             }
             
-            if (loadedAssets.TryGetValue(assetName, out var asset)){
-                return asset;
+            if (!loadedAssets.TryGetValue(assetName, out var asset)) {
+                asset = new AssetBundleAsset(this, assets);
+                loadedAssets.Add(assetName, asset);
             }
 
-            Object[] objects = null;
-            if (loadingAssets.TryGetValue(assetName, out var assetRequest)){
-                objects = assetRequest.allAssets;
-                loadingAssets.Remove(assetName);
+            if (loadingAssets.Remove(assetName)) {
+                OnLoadedAssetAsync(assetName, asset);
             }
-            else {
-                objects = assetBundle.LoadAssetWithSubAssets(assetName);
-            }
-                
-            asset = PoolManager.Instance.GetClass<AssetBundleAsset>(new object[] { objects });
-            asset.onRetainOneRef = OnAssetRetainOneRef;
-            asset.onReleaseZeroRef = OnAssetReleaseZeroRef;
             
-            if (assetRequest != null) {
-                onLoadedAssetAsync?.Invoke(assetName, asset);
-            }
-
-            loadedAssets.Add(assetName, asset);
             return asset;
         }
 
-        public void LoadAssetAsync(string assetName) {
-            if (loadedAssets.TryGetValue(assetName, out var asset)){
-                onLoadedAssetAsync?.Invoke(assetName, asset);
-                return;
+        internal Asset LoadAsset(string assetName, Type type) {
+            LoadFile(false);
+            if (!loadedAssets.TryGetValue(assetName, out var asset)){
+                var assets = assetBundle.LoadAssetWithSubAssets(assetName);
+                asset = OnLoadedAsset(assetName, assets);
             }
 
+            if (asset == null || !type.IsInstanceOfType(asset.asset)) {
+                return null;
+            }
+
+            asset.Retain();
+            return asset;
+        }
+
+        internal void LoadAssetAsync(string assetName, Type type, Callback<Asset> onLoadedAsset) {
+            LoadFile(true);
             if (loadingAssets.TryGetValue(assetName, out var assetRequest)) {
                 return;
             }
 
             if (m_IsReady) {
                 assetRequest = assetBundle.LoadAssetAsync(assetName);
-                if (assetRequest == null){
-                    onLoadedAssetAsync?.Invoke(assetName, null);
-                    return;
-                }
-
-                loadingAssets.Add(assetName, assetRequest);
-                markNeedLoadingAssetFile(this);
             }
-            else {
-                loadAssetAsync.Add(assetName);
+            
+            loadingAssets.Add(assetName, assetRequest);
+            
+            if (!loadAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
+                asyncInfos = new List<AssetAsyncLoadInfo>();
+                loadAsyncInfos.Add(assetName, asyncInfos);
             }
-        }
 
-        private void OnAssetRetainOneRef(RefCounter counter) {
-            Retain();
+            var info = new AssetAsyncLoadInfo(assetName, type, onLoadedAsset);
+            asyncInfos.Add(info);
         }
         
-        private void OnAssetReleaseZeroRef(RefCounter counter) {
-            Release();
+        private static void OnLoadedAssetAsync(string assetName, Asset asset) {
+            if (!loadAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
+                return;
+            }
+
+            loadAsyncInfos.Remove(assetName);
+            if (asset != null) {
+                foreach (var info in asyncInfos) {
+                    if (info.type.IsInstanceOfType(asset.asset)) {
+                        asset.Retain();
+                        info.onLoadedAsset.SafeInvoke(asset);
+                    }
+                    else {
+                        info.onLoadedAsset.SafeInvoke(null);
+                    }
+                }
+            }
+            else {
+                foreach (var info in asyncInfos) {
+                    info.onLoadedAsset.SafeInvoke(null);
+                }
+            }
+        }
+
+        public override void Dispose() {
+            foreach (var dependency in dependencies) {
+                dependency.Release();
+            }
+
+            // foreach (var asset in loadedAssets.Values) {
+            //     asset.Dispose();
+            // }
+            
+            assetBundle.Unload(true);
+            
+            m_IsReady = false;
+            assetBundle = null;
+            createRequest = null;
+            assetBundleName = "";
+            dependencies.Clear();
+            loadedAssets.Clear();
+            loadingAssets.Clear();
         }
 
 #if UNITY_EDITOR

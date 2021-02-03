@@ -1,7 +1,7 @@
 using System;
 
 namespace Framework.Core {
-    internal interface IRefCounter {
+    public interface IRefCounter {
         int refCount { get; }
     
         void Retain(int count = 1);
@@ -9,8 +9,12 @@ namespace Framework.Core {
         bool Release();
     }
 
-    internal abstract class RefCounter : ReusableClass, IRefCounter {
+    public abstract class RefCounter : IRefCounter, IDisposable {
         public int refCount { get; protected set; }
+
+        public bool inUse {
+            get { return refCount > 0; }
+        }
 
         public virtual void Retain(int count = 1) {
             refCount += count;
@@ -21,31 +25,29 @@ namespace Framework.Core {
                 Log.Error($"release ref failed! refCount: {refCount}!");
                 return true;
             }
-
-            --refCount;
-
-            if (refCount == 0) {
+            
+            if (--refCount == 0) {
                 OnZeroRefCount();
                 return true;
             }
 
             return false;
         }
-
-        protected override void OnUnspawn() {
-            refCount = 0;
-        }
-
+        
         protected virtual void OnZeroRefCount() {
         
         }
+
+        public virtual void Dispose() {
+            
+        }
     }
     
-    internal abstract class RefCounterWithEvent : RefCounter {
+    public abstract class RefCounterWithEvent : RefCounter {
         public Callback<RefCounter> onRetain;
         public Callback<RefCounter> onRelease;
-        public Callback<RefCounter> onRetainOneRef;
-        public Callback<RefCounter> onReleaseZeroRef;
+        private Callback<RefCounter> onRetainOneRef;
+        private Callback<RefCounter> onReleaseZeroRef;
 
         public override void Retain(int count = 1) {
             base.Retain(count);
@@ -73,14 +75,14 @@ namespace Framework.Core {
             OnZeroRefCount();
             return true;
         }
-
-        protected override void OnUnspawn() {
+        
+        public override void Dispose() {
             onRetain = null;
             onRelease = null;
             onRetainOneRef = null;
             onReleaseZeroRef = null;
             
-            base.OnUnspawn();
+            base.Dispose();
         }
     }
 }

@@ -92,11 +92,11 @@ namespace Framework.Core {
         }
 
         private ObjectPool CreateObjectPool(string name) {
-            GameObject prefab = ResourceManager.Instance.LoadAsset<GameObject>(name);
-            Transform parent = new GameObject(name + "s").transform;
+            var asset = Assets.Load<GameObject>(name);
+            var parent = new GameObject(name + "s").transform;
             parent.SetParent(gameObject.transform);
 
-            return new ObjectPool(prefab, name, parent);
+            return new ObjectPool(asset, name, parent);
         }
     
         public void ReleaseAllObject() {

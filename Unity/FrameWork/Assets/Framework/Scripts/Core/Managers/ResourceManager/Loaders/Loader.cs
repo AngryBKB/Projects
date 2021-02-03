@@ -4,17 +4,17 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal interface ILoader {
-        T LoadAsset<T>(string path, string subAssetName) where T : Object;
+        Asset LoadAsset<T>(string path) where T : Object;
 
-        void LoadAssetAsync<T>(string path, Callback<Object> onLoadedAsset, string subAssetName) where T : Object;
+        void LoadAssetAsync<T>(string path, Callback<Asset> onLoadedAsset) where T : Object;
         
-        T[] LoadWithSubAssets<T>(string path) where T : Object;
+        // T[] LoadWithSubAssets<T>(string path) where T : Object;
+        //
+        // void LoadWithSubAssetsAsync<T>(string path, Callback<Object[]> onLoadedWithSubAssets) where T : Object;
 
-        void LoadWithSubAssetsAsync<T>(string path, Callback<Object[]> onLoadedWithSubAssets) where T : Object;
+        //void UnloadAsset(Object obj);
 
-        void UnloadAsset(Object obj);
-
-        void UnloadAssets<T>(T[] objs) where T : Object;
+        //void UnloadAssets<T>(T[] objs) where T : Object;
 
         void UnloadUnusedAssets();
     }
@@ -24,29 +24,29 @@ namespace Framework.Core {
         
         }
         
-        public abstract T LoadAsset<T>(string path, string subAssetName) where T : Object;
+        public abstract Asset LoadAsset<T>(string path) where T : Object;
 
-        public abstract void LoadAssetAsync<T>(string path, Callback<Object> onLoadedAsset, string subAssetName) where T : Object;
+        public abstract void LoadAssetAsync<T>(string path, Callback<Asset> onLoadedAsset) where T : Object;
         
         //public abstract T LoadSubAsset<T>(string path, string subAssetName) where T : Object;
         
         //public abstract void LoadSubAssetAsync<T>(string path, string subAssetName, Callback<Object> onLoadedSubAsset) where T : Object;
 
-        public abstract T[] LoadWithSubAssets<T>(string path) where T : Object;
+        // public abstract T[] LoadWithSubAssets<T>(string path) where T : Object;
+        //
+        // public abstract void LoadWithSubAssetsAsync<T>(string path, Callback<Object[]> onLoadedWithSubAssets) where T : Object;
 
-        public abstract void LoadWithSubAssetsAsync<T>(string path, Callback<Object[]> onLoadedWithSubAssets) where T : Object;
+        //public abstract void UnloadAsset(Object obj);
 
-        public abstract void UnloadAsset(Object obj);
-
-        public virtual void UnloadAssets<T>(T[] objs) where T : Object {
-            if (objs == null || objs.Length == 0) {
-                return;
-            }
-
-            foreach (var obj in objs) {
-                UnloadAsset(obj);
-            }
-        }
+        // public virtual void UnloadAssets<T>(T[] objs) where T : Object {
+        //     if (objs == null || objs.Length == 0) {
+        //         return;
+        //     }
+        //
+        //     foreach (var obj in objs) {
+        //         UnloadAsset(obj);
+        //     }
+        // }
 
         public virtual void UnloadUnusedAssets() {
             Resources.UnloadUnusedAssets();

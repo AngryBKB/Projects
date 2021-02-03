@@ -1,7 +1,7 @@
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
-    public sealed class ResourceManager : Manager<ResourceManager> {
+    internal sealed class ResourceManager : Manager<ResourceManager> {
         private AssetLoader loader;
 
         private ResourceManager() {
@@ -21,36 +21,36 @@ namespace Framework.Core {
             loader.Update();
         }
 
-        public T LoadAsset<T>(string path, string subAssetName = "") where T : Object {
-            return loader.LoadAsset<T>(path, subAssetName);
+        internal Asset LoadAsset<T>(string path) where T : Object {
+            return loader.LoadAsset<T>(path);
         }
 
-        public void LoadAssetAsync<T>(string path, Callback<Object> onLoadedAsset, string subAssetName = "") where T : Object {
-            loader.LoadAssetAsync<T>(path, onLoadedAsset, subAssetName);
+        internal void LoadAssetAsync<T>(string path, Callback<Asset> onLoadedAsset) where T : Object {
+            loader.LoadAssetAsync<T>(path, onLoadedAsset);
         }
 
-        public T[] LoadWithSubAssets<T>(string path) where T : Object {
-            return loader.LoadWithSubAssets<T>(path);
-        }
+        // public T[] LoadWithSubAssets<T>(string path) where T : Object {
+        //     return loader.LoadWithSubAssets<T>(path);
+        // }
+        //
+        // public void LoadWithSubAssetsAsync<T>(string path, Callback<Object[]> onLoadedWithSubAssets) where T : Object {
+        //     loader.LoadWithSubAssetsAsync<T>(path, onLoadedWithSubAssets);
+        // }
 
-        public void LoadWithSubAssetsAsync<T>(string path, Callback<Object[]> onLoadedWithSubAssets) where T : Object {
-            loader.LoadWithSubAssetsAsync<T>(path, onLoadedWithSubAssets);
-        }
+//         public void UnloadAsset(Object obj) {
+// #if UNITY_EDITOR
+//             if (loader == null) {
+//                 return;
+//             }
+// #endif
+//             loader.UnloadAsset(obj);
+//         }
 
-        public void UnloadAsset(Object obj) {
-#if UNITY_EDITOR
-            if (loader == null) {
-                return;
-            }
-#endif
-            loader.UnloadAsset(obj);
-        }
+        // public void UnloadAssets<T>(T[] objs) where T : Object {
+        //     loader.UnloadAssets(objs);
+        // }
 
-        public void UnloadAssets<T>(T[] objs) where T : Object {
-            loader.UnloadAssets(objs);
-        }
-
-        public void UnloadUnusedAssets() {
+        internal void UnloadUnusedAssets() {
             loader.UnloadUnusedAssets();
         }
 
@@ -64,5 +64,23 @@ namespace Framework.Core {
             return loader.ToString();
         }
 #endif
+    }
+
+    public static class Assets {
+        public static Asset Load<T>(string path) where T : Object {
+            return ResourceManager.Instance.LoadAsset<T>(path);
+        }
+        
+        public static void LoadAsync<T>(string path, Callback<Asset> onLoadedAsset) where T : Object {
+            ResourceManager.Instance.LoadAssetAsync<T>(path, onLoadedAsset);
+        }
+
+        public static void UnloadUnusedAssets() {
+            ResourceManager.Instance.UnloadUnusedAssets();
+        }
+
+        public new static string ToString() {
+            return ResourceManager.Instance.ToString();
+        }
     }
 }

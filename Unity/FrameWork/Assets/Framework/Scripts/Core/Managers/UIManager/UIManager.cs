@@ -17,7 +17,7 @@ namespace Framework.Core {
 		}
 
 		public override void Start() {
-			PanelConfig[] configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
+			var configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
 			foreach (var config in configs)
 			{
 				var id = config.ID;
@@ -65,14 +65,14 @@ namespace Framework.Core {
 			var id = waitingLoadPanel.Dequeue();
 			var panelData = panelDatas[id];
 			panelData.state = PanelState.Loading;
-			if (panelData.prefab != null) {
+			if (panelData.asset != null) {
 				DoCreatePanel(panelData);
 			}
 			else
 			{
-				ResourceManager.Instance.LoadAssetAsync<GameObject>(panelData.config.Path, prefab =>
+				Assets.LoadAsync<GameObject>(panelData.config.Path, asset =>
 				{
-					panelData.prefab = (GameObject) prefab;
+					panelData.asset = asset;
 					DoCreatePanel(panelData);
 				});
 			}
@@ -80,7 +80,7 @@ namespace Framework.Core {
 
 		private void DoCreatePanel(PanelData panelData)
 		{
-			panelData.panel = InstantiatePanel(panelData.prefab, uiRoot.GetPanel(panelData.config.Parent), panelData.args);
+			panelData.panel = InstantiatePanel(panelData.asset.prefab, uiRoot.GetPanel(panelData.config.Parent), panelData.args);
 			panelData.Show();
 			ids.Add(panelData.id);
 			EventManager.Dispatch(EventType.OnPanelOpened, panelData.id);
@@ -108,8 +108,8 @@ namespace Framework.Core {
 
 			if (clearCache || !panelData.config.Cache)
 			{
-				ResourceManager.Instance.UnloadAsset(panelData.prefab);
-				panelData.prefab = null;
+				panelData.asset.Release();
+				panelData.asset = null;
 			}
 		}
 

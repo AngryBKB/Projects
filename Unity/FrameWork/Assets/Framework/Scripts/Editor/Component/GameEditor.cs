@@ -45,7 +45,7 @@ namespace Framework.Editor
                 return;
             }
 
-            string text = ResourceManager.Instance.ToString();
+            string text = Assets.ToString();
             text += "\n\n" + PoolManager.Instance;
             text += "\n\n" + ConfigManager.Instance;
             text += "\n\n" + TimerManager.Instance;

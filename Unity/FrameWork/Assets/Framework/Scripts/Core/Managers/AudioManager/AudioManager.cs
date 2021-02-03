@@ -17,7 +17,7 @@ namespace Framework.Core {
                     bgmAudioSource.mute = muteBGM;
 
                     if (muteBGM && bgmAudioSource.clip != null) {
-                        ResourceManager.Instance.UnloadAsset(bgmAudioSource.clip);
+                        //ResourceManager.Instance.UnloadAsset(bgmAudioSource.clip); todo
                         bgmAudioSource.clip = null;
                     }
                 }
@@ -33,7 +33,7 @@ namespace Framework.Core {
                     foreach (var audio in effectAudioSources) {
                         audio.mute = muteEffect;
                         if (muteEffect && audio.clip != null) {
-                            ResourceManager.Instance.UnloadAsset(audio.clip);
+                            //ResourceManager.Instance.UnloadAsset(audio.clip); todo
                             audio.clip = null;
                         }
                     }
@@ -114,17 +114,19 @@ namespace Framework.Core {
                 return;
             }
 
-            ResourceManager.Instance.LoadAssetAsync<AudioClip>(filename, obj =>  PlayBGM((AudioClip)obj, volume));
+            Assets.LoadAsync<AudioClip>(filename, asset =>  PlayBGM(asset, volume));
         }
 
-        public void PlayBGM(AudioClip clip, float? volume = null) {
-            if (clip == null) {
+        public void PlayBGM(Asset asset, float? volume = null) {
+            if (asset == null) {
                 return;
             }
-            
+
+            var clip = asset.audioClip;
             if (MuteBGM) {
                 Log.Warning($"[Audio Manager:PlayBGM] BGM is muting, can't play any bgm and clip({clip}) will unload!");
-                ResourceManager.Instance.UnloadAsset(clip);
+                //ResourceManager.Instance.UnloadAsset(clip);
+                
                 return;
             }
             
@@ -133,7 +135,7 @@ namespace Framework.Core {
             }
             
             if (bgmAudioSource.clip != clip) {
-                ResourceManager.Instance.UnloadAsset(bgmAudioSource.clip);
+                //ResourceManager.Instance.UnloadAsset(bgmAudioSource.clip); todo
             }
         
             bgmAudioSource.clip = clip;
@@ -158,7 +160,7 @@ namespace Framework.Core {
             bgmAudioSource.clip = null;
 
             if (clip != null) {
-                ResourceManager.Instance.UnloadAsset(clip);
+                //ResourceManager.Instance.UnloadAsset(clip); todo
             }
         }
 
@@ -172,23 +174,25 @@ namespace Framework.Core {
                 return;
             }
 
-            ResourceManager.Instance.LoadAssetAsync<AudioClip>(file, obj => PlayEffect((AudioClip)obj, volume));
+            Assets.LoadAsync<AudioClip>(file, asset => PlayEffect(asset, volume));
         }
 
-        public void PlayEffect(AudioClip clip, float? volume = null) {  
-            if (clip == null) {
+        public void PlayEffect(Asset asset, float? volume = null) {  
+            if (asset == null) {
                 return;
             }
-            
+
+            var clip = asset.audioClip;
             if (MuteEffect) {
                 Log.Warning($"[Audio Manager:PlayEffect] effect is muting, can't play any effect and clip({clip}) will unload!");
-                ResourceManager.Instance.UnloadAsset(clip);
+                //ResourceManager.Instance.UnloadAsset(clip);
+                asset.Release();
                 return;
             }
             
             AudioSource audioSource = GetUnusedAudioSource();
             if (audioSource.clip != clip) {
-                ResourceManager.Instance.UnloadAsset(audioSource.clip);
+                //ResourceManager.Instance.UnloadAsset(audioSource.clip); todo
             }
             
             audioSource.clip = clip;
@@ -212,7 +216,7 @@ namespace Framework.Core {
         public override void Dispose() {
             gameObject = null;
             if (bgmAudioSource.clip != null) {
-                ResourceManager.Instance.UnloadAsset(bgmAudioSource.clip);
+                //ResourceManager.Instance.UnloadAsset(bgmAudioSource.clip); todo
                 bgmAudioSource.clip = null;
             }
         
@@ -220,7 +224,7 @@ namespace Framework.Core {
 
             foreach (var audio in effectAudioSources) {
                 if (audio.clip != null) {
-                    ResourceManager.Instance.UnloadAsset(audio.clip);
+                    // ResourceManager.Instance.UnloadAsset(audio.clip); todo
                 }
             }
         

@@ -88,7 +88,7 @@ namespace Framework.Editor {
             var assetBundles = manifest.GetAllAssetBundles();
             foreach (var assetBundle in assetBundles) {
                 recorder.Write(assetBundle);
-                recorder.Write(manifest.GetDirectDependencies(assetBundle));
+                recorder.Write(manifest.GetAllDependencies(assetBundle));
             }
 
             var pos2 = recorder.position;

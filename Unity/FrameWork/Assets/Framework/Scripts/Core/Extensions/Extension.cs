@@ -1,48 +1,55 @@
 ﻿using System;
 using System.IO;
-using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     public static class Extension {
-        public static void SafeInvoke(this Callback callback)
-        {
-            try
-            {
-                callback?.Invoke();
-            }
-            catch (Exception e)
-            {
-                Debug.LogException(e);
-            }
-        }
-        
-        public static void SafeInvoke(this Callback<Object> callback, Object obj) {
-            try {
-                callback?.Invoke(obj);
-            }
-            catch (Exception e) {
-                Debug.LogException(e);
-            }
-        }
-    
-        public static void SafeInvoke(this Callback<Object[]> callback, Object[] objs) {
-            try {
-                callback?.Invoke(objs);
-            }
-            catch (Exception e) {
-                Debug.LogException(e);
-            }
-        }
+        // public static void SafeInvoke(this Callback callback)
+        // {
+        //     try
+        //     {
+        //         callback?.Invoke();
+        //     }
+        //     catch (Exception e)
+        //     {
+        //         Log.Exception(e);
+        //     }
+        // }
+        //
+        // public static void SafeInvoke(this Callback<Object> callback, Object obj) {
+        //     try {
+        //         callback?.Invoke(obj);
+        //     }
+        //     catch (Exception e) {
+        //         Log.Exception(e);
+        //     }
+        // }
+        //
+        // public static void SafeInvoke(this Callback<Object[]> callback, Object[] objs) {
+        //     try {
+        //         callback?.Invoke(objs);
+        //     }
+        //     catch (Exception e) {
+        //         Log.Exception(e);
+        //     }
+        // }
 
         internal static void SafeInvoke(this Callback<RefCounter> callback, RefCounter refCounter) {
             try {
                 callback?.Invoke(refCounter);
             }
             catch (Exception e) {
-                Debug.LogException(e);
+                Log.Exception(e);
+            }
+        }
+        
+        internal static void SafeInvoke(this Callback<Asset> callback, Asset asset) {
+            try {
+                callback?.Invoke(asset);
+            }
+            catch (Exception e) {
+                Log.Exception(e);
             }
         }
 
@@ -68,8 +75,7 @@ namespace Framework.Core {
 
         public static void AddListener(this Button button, UnityAction call, bool clearOther = false)
         {
-            if (clearOther)
-            {
+            if (clearOther) {
                 button.onClick.RemoveAllListeners();
             }
 

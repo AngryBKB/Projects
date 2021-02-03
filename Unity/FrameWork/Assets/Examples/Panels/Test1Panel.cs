@@ -46,7 +46,7 @@ public class Test1Panel : Panel {
             PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/GO2");
         });
         
-        Object obj11 = null, obj22 = null;
+        Asset asset1 = null, asset2 = null;
         transform.Find("Button (4)").GetComponent<XButton>().onClick.AddListener(() => {
             num++;
             if (num == 1) {
@@ -56,13 +56,25 @@ public class Test1Panel : Panel {
                 //     image0.material = (Material) obj;
                 //     Debug.Log("end frame: " + frame);
                 // });
-                ResourceManager.Instance.LoadAssetAsync<Shader>("Shaders/TestShader", obj => {
-                    obj11 = obj;
-                    Debug.Log("end frame: " + frame + " " + obj.name);
+                // ResourceManager.Instance.LoadAssetAsync<Shader>("Shaders/TestShader", a1 => {
+                //     asset1 = a1;
+                //     Debug.Log("end frame: " + frame + " " + a1.refCount);
+                //     
+                //     ResourceManager.Instance.LoadAssetAsync<Shader>("Shaders/TestShader", a2 => {
+                //         asset2 = a2;
+                //         Debug.Log("end frame: " + frame + " " + a2.refCount);
+                //     });
+                // });
+                
+                Assets.LoadAsync<Object>("Prefabs/XImage", asset => {
+                    asset1 = asset;
+                    Debug.Log("end frame: " + frame + " " + asset1.refCount);
+                    Instantiate(asset.prefab, transform, false);
                     
-                    ResourceManager.Instance.LoadAssetAsync<Shader>("Shaders/TestShader", obj2 => {
-                        obj22 = obj2;
-                        Debug.Log("end frame: " + frame + " " + obj2.name);
+                    Assets.LoadAsync<GameObject>("Prefabs/XImage", a2 => {
+                        asset2 = a2;
+                        Debug.Log("end frame: " + frame + " " + asset2.refCount);
+                        Instantiate(asset.prefab, transform, false);
                     });
                 });
             }
@@ -72,17 +84,19 @@ public class Test1Panel : Panel {
             //     image0.material = null;
             // }
             if (num == 2) {
-                ResourceManager.Instance.UnloadAsset(obj11);
+                //ResourceManager.Instance.UnloadAsset(obj11);
+                asset1?.Release();
             }
 
             if (num == 3) {
-                ResourceManager.Instance.UnloadAsset(obj22);
+                //ResourceManager.Instance.UnloadAsset(obj22);
+                asset2?.Release();
             }
         });
 
-        rawImage.Load("Textures/BackGround/5", _ => {
-            rawImage.gameObject.SetActive(true);
-        });
+        // rawImage.LoadTexture("Textures/BackGround/5", _ => {
+        //     rawImage.gameObject.SetActive(true);
+        // });
 
         // TestClass value = new TestClass { a = 1, b = true, s = "a" };
         // saveBtn.onClick.AddListener(() => {
@@ -109,7 +123,7 @@ public class Test1Panel : Panel {
         frame++;
 
         if (Input.GetKeyDown(KeyCode.Q)) {
-            rawImage.UnloadTexture();
+            rawImage.TexAsset = null;
         }
 
         if (Input.GetKeyDown(KeyCode.W)) {

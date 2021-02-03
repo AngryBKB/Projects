@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     public sealed class ObjectPool : IPool {
-        private GameObject prefab;
+        private Asset asset;
         private Transform parent;
         public string name { get; private set; }
         public int count => allReusables.Count;
@@ -13,17 +13,17 @@ namespace Framework.Core {
         private readonly List<ReusableObject> allReusables = new List<ReusableObject>();
         private readonly Stack<ReusableObject> inactiveReusables = new Stack<ReusableObject>();
 
-        public ObjectPool(GameObject prefab, string name, Transform parent) {
-            if (prefab == null || string.IsNullOrEmpty(name) || parent == null) {
+        public ObjectPool(Asset asset, string name, Transform parent) {
+            if (asset == null || string.IsNullOrEmpty(name) || parent == null) {
                 throw new ArgumentNullException();
             }
 
-            if (prefab.GetComponent<ReusableObject>() == null) {
-                throw new Exception("[Object Pool:ObjectPool] " + prefab.name + " is not a reusable object!");
+            if (asset.prefab.GetComponent<ReusableObject>() == null) {
+                throw new Exception("[Object Pool:ObjectPool] " + asset.prefab.name + " is not a reusable object!");
             }
         
             this.name = name;
-            this.prefab = prefab;
+            this.asset = asset;
             this.parent = parent;
         }
 
@@ -33,14 +33,14 @@ namespace Framework.Core {
                 reusable = inactiveReusables.Pop();
             }
             else {
-                reusable = Object.Instantiate(prefab, parent).GetComponent<ReusableObject>();
+                reusable = Object.Instantiate(asset.prefab, parent).GetComponent<ReusableObject>();
                 reusable.Init(this);
                 allReusables.Add(reusable);
             }
         
             reusable.transform.SetParent(null);
 #if UNITY_EDITOR
-            reusable.name = prefab.name;
+            reusable.name = asset.prefab.name;
 #endif
             reusable.Spawn(args);
             return reusable;
@@ -78,10 +78,11 @@ namespace Framework.Core {
             }
 
             Object.Destroy(parent.gameObject);
-            ResourceManager.Instance.UnloadAsset(prefab);
+            //ResourceManager.Instance.UnloadAsset(prefab);
+            asset.Release();
             
             name = "";
-            prefab = null;
+            asset = null;
             parent = null;
             allReusables.Clear();
             inactiveReusables.Clear();

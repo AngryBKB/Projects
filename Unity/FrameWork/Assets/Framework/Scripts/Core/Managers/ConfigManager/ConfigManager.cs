@@ -12,9 +12,9 @@ namespace Framework.Core {
         }
 
         public override void Start() {
-            var asset = ResourceManager.Instance.LoadAsset<TextAsset>("ConfigBytes/ConfigRecorder");
-            ParseConfig(asset.bytes);
-            ResourceManager.Instance.UnloadAsset(asset);
+            var asset = Assets.Load<TextAsset>("ConfigBytes/ConfigRecorder");
+            ParseConfig(asset.textAsset.bytes);
+            asset.Release();
         }
 
         private void ParseConfig(byte[] recorderBytes) {
@@ -22,11 +22,11 @@ namespace Framework.Core {
             while (recorderBuffer.CanRead()) {
                 string name = recorderBuffer.ReadString();
                 if (!configBuffers.ContainsKey(name)) {
-                    var asset = ResourceManager.Instance.LoadAsset<TextAsset>("ConfigBytes/" + name);
-                    var buffer = new BinaryBuffer(asset.bytes);
+                    var asset = Assets.Load<TextAsset>("ConfigBytes/" + name);
+                    var buffer = new BinaryBuffer(asset.textAsset.bytes);
                     configBuffers.Add(name, buffer);
-
-                    ResourceManager.Instance.UnloadAsset(asset);
+                    
+                    asset.Release();
                 }
                 else {
                     Log.Warning($"[Config Manager:ParseConfig] already exist same config({name})");
@@ -66,7 +66,7 @@ namespace Framework.Core {
         }
 
         public void UnloadConfig<T>() where T : Config {
-            Type type = typeof(T);
+            var type = typeof(T);
             if (configWraps.TryGetValue(type, out var configWrap)) {
                 configWraps.Remove(type);
                 PoolManager.Instance.ReleaseClass(configWrap);
