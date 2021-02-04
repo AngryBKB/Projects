@@ -46,9 +46,9 @@ namespace Framework.Editor
             }
 
             string text = Assets.ToString();
-            text += "\n\n" + PoolManager.Instance;
-            text += "\n\n" + ConfigManager.Instance;
-            text += "\n\n" + TimerManager.Instance;
+            text += "\n\n\n" + PoolManager.Instance;
+            text += "\n\n\n" + ConfigManager.Instance;
+            text += "\n\n\n" + TimerManager.Instance;
 
             GUI.Label(r, text, previewLabelStyle);
         }

@@ -12,7 +12,7 @@ namespace Framework.Core {
     public abstract class RefCounter : IRefCounter, IDisposable {
         public int refCount { get; protected set; }
 
-        public bool inUse {
+        public virtual bool inUse {
             get { return refCount > 0; }
         }
 

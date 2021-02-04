@@ -1,7 +1,6 @@
 ﻿using System.Linq;
 using UnityEngine;
 using System.Collections.Generic;
-using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal class AssetBundleLoader : AssetLoader {
@@ -43,16 +42,6 @@ namespace Framework.Core {
                 var file = loadingFiles[key];
                 if (!file.Update()) {
                     loadingFiles.Remove(key);
-                }
-            }
-
-            foreach (var file in allFiles) {
-                if (loadingFiles.ContainsKey(file.Key)) {
-                    continue;
-                }
-
-                if (!file.Value.inUse) {
-                    file.Value.Dispose();
                 }
             }
         }
@@ -112,6 +101,26 @@ namespace Framework.Core {
             return System.IO.File.Exists(path) ? path : $"{PathUtility.LocalAssetBundlePath}/{assetBundleName}";
         }
 
+        public override void UnloadUnusedAssets()
+        {
+            var temps = new List<string>();
+            foreach (var file in allFiles.Values)
+            {
+                if (!file.inUse)
+                {
+                    temps.Add(file.assetBundleName);
+                    file.Dispose();
+                }
+            }
+
+            foreach (var temp in temps)
+            {
+                allFiles.Remove(temp);
+            }
+            
+            base.UnloadUnusedAssets();
+        }
+
         public override void Dispose() {
             recorders.Clear();
             allFiles.Clear();
@@ -124,14 +133,15 @@ namespace Framework.Core {
 #if UNITY_EDITOR
         public override string ToString() {
             var builder = new System.Text.StringBuilder();
-            builder.AppendLine("all AssetBundle Files-----------");
+            builder.AppendLine($"[AssetBundle Loader]----------------------------------------");
+            builder.AppendLine($"all AssetBundle Files({allFiles.Count}):");
             foreach (var file in allFiles.Values) {
-                builder.AppendLine($"path:{file.assetBundleName}  ref:{file.refCount}  {file}");
+                builder.AppendLine($"{file}");
             }
 
-            builder.AppendLine("\nloading AssetBundle Files-----------");
+            builder.AppendLine($"\nloading AssetBundle Files({loadingFiles.Count}):");
             foreach (var file in loadingFiles.Values) {
-                builder.AppendLine($"path:{file.assetBundleName}  ref:{file.refCount}  {file}");
+                builder.AppendLine($"{file}");
             }
 
             return builder.ToString().TrimEnd('\n', '\r');

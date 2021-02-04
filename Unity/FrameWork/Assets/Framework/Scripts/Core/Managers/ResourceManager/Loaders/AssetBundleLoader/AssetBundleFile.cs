@@ -43,6 +43,26 @@ namespace Framework.Core {
             }
         }
 
+        public override bool inUse {
+            get
+            {
+                if (base.inUse || loadingAssets.Count > 0)
+                {
+                    return true;
+                }
+
+                foreach (var asset in loadedAssets.Values)
+                {
+                    if (asset.inUse)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
         internal static void Init() {
             loadAsyncInfos.Clear();
         }
@@ -146,6 +166,14 @@ namespace Framework.Core {
         }
 
         internal void LoadAssetAsync(string assetName, Type type, Callback<Asset> onLoadedAsset) {
+            if (!loadAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
+                asyncInfos = new List<AssetAsyncLoadInfo>();
+                loadAsyncInfos.Add(assetName, asyncInfos);
+            }
+
+            var info = new AssetAsyncLoadInfo(assetName, type, onLoadedAsset);
+            asyncInfos.Add(info);
+            
             LoadFile(true);
             if (loadingAssets.TryGetValue(assetName, out var assetRequest)) {
                 return;
@@ -156,14 +184,6 @@ namespace Framework.Core {
             }
             
             loadingAssets.Add(assetName, assetRequest);
-            
-            if (!loadAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
-                asyncInfos = new List<AssetAsyncLoadInfo>();
-                loadAsyncInfos.Add(assetName, asyncInfos);
-            }
-
-            var info = new AssetAsyncLoadInfo(assetName, type, onLoadedAsset);
-            asyncInfos.Add(info);
         }
         
         private static void OnLoadedAssetAsync(string assetName, Asset asset) {
@@ -195,9 +215,9 @@ namespace Framework.Core {
                 dependency.Release();
             }
 
-            // foreach (var asset in loadedAssets.Values) {
-            //     asset.Dispose();
-            // }
+            foreach (var asset in loadedAssets.Values) {
+                asset.Dispose();
+            }
             
             assetBundle.Unload(true);
             
@@ -212,7 +232,7 @@ namespace Framework.Core {
 
 #if UNITY_EDITOR
         public override string ToString() {
-            return $"loaded: {loadedAssets.Count}   loading: {loadingAssets.Count}";
+            return $"name:{assetBundleName}   ref:{refCount}   loaded:{loadedAssets.Count}   loading:{loadingAssets.Count}";
         }
 #endif
     }

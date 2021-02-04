@@ -28,7 +28,13 @@ public class Test1Panel : Panel {
 
         button0 = transform.Find("Button").GetComponent<XButton>();
         button0.onClick.AddListener(() => {
-            PoolManager.Instance.GetObject("Prefabs/Reusables/Image", new Vector3(-300, 0, 0));
+            PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image", reusable =>
+                {
+                }, args: new Vector3(-300, 0, 0));
+            
+            PoolManager.Instance.GetObject("Prefabs/Reusables/Image", reusable =>
+            {
+            }, args: new Vector3(-300, 0, 0));
         });
         
         button1 = transform.Find("Button (1)").GetComponent<XButton>();
@@ -38,16 +44,22 @@ public class Test1Panel : Panel {
         
         button2 = transform.Find("Button (2)").GetComponent<XButton>();
         button2.onClick.AddListener(() => {
-            PoolManager.Instance.GetObject("Prefabs/Reusables/GO2", new Vector3(300, 0, 0));
+            PoolManager.Instance.GetObject("Prefabs/Reusables/GO2", go =>
+            {
+                Log.Error(go.name);
+            }, args : new Vector3(300, 0, 0));
         });
         
         button3 = transform.Find("Button (3)").GetComponent<XButton>();
         button3.onClick.AddListener(() => {
             PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/GO2");
+            //Assets.UnloadUnusedAssets();
         });
         
         Asset asset1 = null, asset2 = null;
         transform.Find("Button (4)").GetComponent<XButton>().onClick.AddListener(() => {
+            Assets.UnloadUnusedAssets();
+            return;
             num++;
             if (num == 1) {
                 Debug.Log("begin frame: " + frame);
@@ -111,6 +123,7 @@ public class Test1Panel : Panel {
         //         Log.Debug("load done");
         //     });
         // });
+
 
 #if !UNITY_EDITOR && UNITY_ANDROID
         //SDKManager.Instance.SendUnityMessage(SDKType.Test, "message from unity!!!!!!!!!!!!!!!!", str => Log.Error(str));

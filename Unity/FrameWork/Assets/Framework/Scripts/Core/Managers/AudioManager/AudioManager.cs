@@ -233,4 +233,26 @@ namespace Framework.Core {
             base.Dispose();
         }
     }
+
+    internal class AudioSourceData
+    {
+        public AudioSource audioSource;
+        private Asset clipAsset;
+
+        public Asset ClipAsset
+        {
+            get { return clipAsset; }
+            set
+            {
+                clipAsset?.Release();
+
+                clipAsset = value;
+            }
+        }
+
+        public AudioSourceData(AudioSource audioSource)
+        {
+            this.audioSource = audioSource;
+        }
+    }
 }

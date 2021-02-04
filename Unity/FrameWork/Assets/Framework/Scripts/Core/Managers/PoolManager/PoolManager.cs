@@ -54,18 +54,29 @@ namespace Framework.Core {
     
 
         #region Reusable Object
-    
-        public T GetObject<T>(string name, params object[] args) where T : ReusableObject {
-            if (!objectPools.TryGetValue(name, out var objectPool)) {
-                objectPool = CreateObjectPool(name);
-                objectPools.Add(name, objectPool);
+
+        public void GetObject<T>(string name, Callback<T> callback, Transform parent = null, params object[] args) where T : ReusableObject
+        {
+            if (callback == null)
+            {
+                return;
+            }
+            
+            RequireObjectPool(name, objectPool =>
+            {
+                var reusable = objectPool.Get(parent, args);
+                callback((T) reusable);
+            });
+        }
+
+        public void GetObject(string name, Callback<GameObject> callback, Transform parent = null, params object[] args)
+        {
+            if (callback == null)
+            {
+                return;
             }
 
-            return (T) objectPool.Get(args);
-        }
-    
-        public GameObject GetObject(string name, params object[] args) {
-            return GetObject<ReusableObject>(name, args).gameObject;
+            GetObject<ReusableObject>(name, reusable =>  callback(reusable.gameObject), parent, args);
         }
 
         public void ReleaseObject(ReusableObject reusable) {
@@ -91,12 +102,34 @@ namespace Framework.Core {
             objectPools[name].ReleaseAll();
         }
 
-        private ObjectPool CreateObjectPool(string name) {
-            var asset = Assets.Load<GameObject>(name);
+        private void RequireObjectPool(string name, Callback<ObjectPool> callback)
+        {
+            if (objectPools.TryGetValue(name, out var objectPool))
+            {
+                callback(objectPool);
+            }
+            else
+            {
+                Assets.LoadAsync<GameObject>(name, asset =>
+                {
+                    objectPool = CreateObjectPool(name, asset);
+                    callback(objectPool);
+                });
+            }
+        }
+
+        private ObjectPool CreateObjectPool(string name, Asset asset) {
+            if (objectPools.TryGetValue(name, out var objectPool))
+            {
+                asset.Release();
+                return objectPool;
+            }
+            
             var parent = new GameObject(name + "s").transform;
             parent.SetParent(gameObject.transform);
-
-            return new ObjectPool(asset, name, parent);
+            objectPool = new ObjectPool(asset, name, parent);
+            objectPools.Add(name, objectPool);
+            return objectPool;
         }
     
         public void ReleaseAllObject() {
@@ -213,23 +246,22 @@ namespace Framework.Core {
         
 #if UNITY_EDITOR
         public override string ToString() {
-            System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-            stringBuilder.AppendLine($"[Pool Manager:ObjectPool] total: {objectPools.Count}");
+            var builder = new System.Text.StringBuilder();
+            builder.AppendLine($"[Pool Manager]----------------------------------------------");
+            builder.AppendLine($"ObjectPool({objectPools.Count}):");
             foreach (var pool in objectPools.Values) {
-                stringBuilder.Append(pool);
+                builder.AppendLine($"{pool}");
             }
 
-            stringBuilder.AppendLine("-------------------------------------------------");
-            stringBuilder.AppendLine($"[Pool Manager:ClassPool] total: {classPools.Count}");
+            builder.AppendLine($"\nClassPool({classPools.Count}):");
             foreach (var pool in classPools.Values) {
-                stringBuilder.AppendLine(pool.ToString());
+                builder.AppendLine($"{pool}");
             }
         
-            stringBuilder.AppendLine("-------------------------------------------------");
-            stringBuilder.AppendLine($"[Pool Manager:CachePool] total: {cachePool.count}");
-            stringBuilder.AppendLine(cachePool.ToString());
+            builder.AppendLine($"\nCachePool({cachePool.count}):");
+            builder.AppendLine($"{cachePool}");
 
-            return stringBuilder.ToString().TrimEnd('\n');
+            return builder.ToString().TrimEnd('\n', '\r');
         }
 #endif
     }

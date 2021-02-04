@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 namespace Framework.Core {
     public partial class Asset : RefCounter {
-        //public int id { get; protected set; }
-        
         //public string name { get; protected set; }
     
         public Object asset { get; }
@@ -13,7 +11,6 @@ namespace Framework.Core {
 
         public Asset(Object[] assets) {
             asset = assets[0];
-            //id = asset.GetHashCode();
             //name = asset.name;
             
             for (var i = 1; i < assets.Length; i++) {
@@ -22,6 +19,11 @@ namespace Framework.Core {
         }
 
         public virtual Object GetAsset(string assetName, bool main = true) {
+            if (string.IsNullOrEmpty(assetName))
+            {
+                return null;
+            }
+            
             var temp = asset;
             if (!main) {
                 subAssets.TryGetValue(assetName, out temp);
@@ -69,6 +71,14 @@ namespace Framework.Core {
             }
         }
 
+        public Sprite sprite
+        {
+            get
+            {
+                return asset as Sprite;
+            }
+        }
+
         public GameObject prefab {
             get {
                 return asset as GameObject;
@@ -81,9 +91,9 @@ namespace Framework.Core {
             }
         }
 
-        public Sprite GetSprite(string spriteName) {
-            subAssets.TryGetValue(spriteName, out var obj);
-            return obj as Sprite;
+        public Sprite GetSprite(string spriteName)
+        {
+            return GetAsset(spriteName, false) as Sprite;
         }
     }
 }

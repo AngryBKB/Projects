@@ -78,13 +78,14 @@ namespace Framework.Core {
         
 #if UNITY_EDITOR
         public override string ToString() {
-            var stringBuilder = new System.Text.StringBuilder();
-            stringBuilder.AppendLine($"[Timer Manager:TimerInfos] total: {timerInfos.Count}");
+            var builder = new System.Text.StringBuilder();
+            builder.AppendLine($"[Timer Manager]---------------------------------------------");
+            builder.AppendLine($"TimerInfos({timerInfos.Count}):");
             foreach (var info in timerInfos.Values) {
-                stringBuilder.AppendLine(info.ToString());
+                builder.AppendLine(info.ToString());
             }
         
-            return stringBuilder.ToString().TrimEnd('\n');
+            return builder.ToString().TrimEnd('\n', '\r');
         }
 #endif
     }

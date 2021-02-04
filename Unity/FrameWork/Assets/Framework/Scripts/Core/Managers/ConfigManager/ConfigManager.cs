@@ -82,19 +82,19 @@ namespace Framework.Core {
 
 #if UNITY_EDITOR
         public override string ToString() {
-            System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-            stringBuilder.AppendLine($"[Config Manager:Configs] total: {configBuffers.Count}");
+            var builder = new System.Text.StringBuilder();
+            builder.AppendLine($"[Config Manager]--------------------------------------------");
+            builder.AppendLine($"Configs({configBuffers.Count}):");
             foreach (var namePos in configBuffers) {
-                stringBuilder.AppendLine($"name: {namePos.Key}   pos: {namePos.Value.count}");
+                builder.AppendLine($"name:{namePos.Key}   length:{namePos.Value.count}");
             }
 
-            stringBuilder.AppendLine("-------------------------------------------------");
-            stringBuilder.AppendLine($"[Config Manager:ConfigWraps] total: {configWraps.Count}");
+            builder.AppendLine($"\nConfigWraps({configWraps.Count}):");
             foreach (var wrap in configWraps) {
-                stringBuilder.AppendLine($"type: {wrap.Key}   count: {wrap.Value.Count}");
+                builder.AppendLine($"type:{wrap.Key}   count:{wrap.Value.Count}");
             }
 
-            return stringBuilder.ToString().TrimEnd('\n');
+            return builder.ToString().TrimEnd('\n', '\r');
         }
 #endif
     }

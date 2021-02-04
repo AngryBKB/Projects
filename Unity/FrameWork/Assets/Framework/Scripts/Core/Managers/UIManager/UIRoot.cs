@@ -34,7 +34,10 @@ namespace Framework.Core {
             var uiCamera = new GameObject("UI Camera").AddComponent<Camera>();
             uiCamera.transform.SetParent(root.transform, false);
             uiCamera.transform.localPosition = new Vector3(0, 0, -100);
+            uiCamera.cullingMask = LayerMask.GetMask("UI");
             uiCamera.clearFlags = CameraClearFlags.Depth;
+            uiCamera.backgroundColor = Color.clear;
+            uiCamera.depth = 100;
             uiCamera.orthographic = true;
             uiCamera.orthographicSize = OrthographicSize;
             uiCamera.farClipPlane = 200;

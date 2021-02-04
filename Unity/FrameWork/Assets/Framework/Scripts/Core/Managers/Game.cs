@@ -75,7 +75,7 @@ namespace Framework.Core {
         
             InitManagers();
             Destroy(GameObject.Find("UI Root/Canvas/Launcher(Clone)"));
-            Assets.UnloadUnusedAssets();
+            //Assets.UnloadUnusedAssets();
             running = true;
         }
 

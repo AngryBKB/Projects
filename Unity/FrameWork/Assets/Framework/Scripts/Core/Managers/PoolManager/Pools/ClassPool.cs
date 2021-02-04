@@ -4,19 +4,20 @@ using System.Linq;
 using System.Reflection;
 
 namespace Framework.Core {
-    public sealed class ClassPool : IPool {
-        public string name { get; private set; }
+    internal sealed class ClassPool : IPool {
         private Type type;
         private ConstructorInfo constructorInfo;
+        
+        public string name { get; private set; }
         public int count { get { return allReusables.Count; } }
     
         private readonly List<ReusableClass> allReusables = new List<ReusableClass>();
         private readonly Stack<ReusableClass> inactiveReusables = new Stack<ReusableClass>();
 
         public ClassPool(string name, Type type) {
-            constructorInfo = type.GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic).FirstOrDefault(ctr => ctr.GetParameters().Length == 0);
+            constructorInfo = type.GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).FirstOrDefault(ctr => ctr.GetParameters().Length == 0);
             if (constructorInfo == null) {
-                throw new Exception("[Class Pool:ClassPool] Non-Public Constructor() not found in " + type);
+                throw new Exception($"[Class Pool:ClassPool] Constructor() not found in {type}");
             }
         
             this.name = name;
@@ -31,7 +32,7 @@ namespace Framework.Core {
             else {
                 reusable = constructorInfo.Invoke(null) as ReusableClass;
                 if (reusable == null) {
-                    Log.Error("[Class Pool:Get] Create reusable class failed! type: " + type);
+                    Log.Error($"[Class Pool:Get] Create reusable class failed! type:{type}");
                     return null;
                 }
 
@@ -45,11 +46,12 @@ namespace Framework.Core {
 
         public void Release(ReusableClass reusable) {
             if (reusable.pool != this) {
-                throw new Exception("[Class Pool:Release] " + reusable + $" not belonging to this class pool({name})");
+                Log.Error($"[Class Pool:Release] {reusable} not belonging to this class pool({name})");
+                return;
             }
         
             if (!reusable.isActive) {
-                Log.Warning("[Object Pool:Release] " + reusable + " already released!");
+                Log.Warning($"[Object Pool:Release] {reusable} already released!");
                 return;
             }
 
@@ -85,7 +87,7 @@ namespace Framework.Core {
     
 #if UNITY_EDITOR
         public override string ToString() {
-            return $"name: {name.Split('.').Last()}   all: {count}   inactive: {inactiveReusables.Count}";
+            return $"name:{name.Split('.').Last()}   all:{count}   inactive:{inactiveReusables.Count}";
         }
 #endif
     }

@@ -4,55 +4,57 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
-    public sealed class ObjectPool : IPool {
+    internal sealed class ObjectPool : IPool {
         private Asset asset;
-        private Transform parent;
+        private Transform root;
+        
         public string name { get; private set; }
         public int count => allReusables.Count;
 
         private readonly List<ReusableObject> allReusables = new List<ReusableObject>();
         private readonly Stack<ReusableObject> inactiveReusables = new Stack<ReusableObject>();
 
-        public ObjectPool(Asset asset, string name, Transform parent) {
-            if (asset == null || string.IsNullOrEmpty(name) || parent == null) {
+        public ObjectPool(Asset asset, string name, Transform root) {
+            if (asset == null || string.IsNullOrEmpty(name)) {
                 throw new ArgumentNullException();
             }
 
             if (asset.prefab.GetComponent<ReusableObject>() == null) {
-                throw new Exception("[Object Pool:ObjectPool] " + asset.prefab.name + " is not a reusable object!");
+                throw new Exception($"[Object Pool:ObjectPool] {asset.prefab.name} is not a reusable object!");
             }
         
             this.name = name;
             this.asset = asset;
-            this.parent = parent;
+            this.root = root;
         }
 
-        public ReusableObject Get(params object[] args) {
+        public ReusableObject Get(Transform parent, params object[] args) {
             ReusableObject reusable;
             if (inactiveReusables.Count > 0) {
                 reusable = inactiveReusables.Pop();
             }
             else {
-                reusable = Object.Instantiate(asset.prefab, parent).GetComponent<ReusableObject>();
+                reusable = Object.Instantiate(asset.prefab).GetComponent<ReusableObject>();
                 reusable.Init(this);
                 allReusables.Add(reusable);
             }
         
-            reusable.transform.SetParent(null);
-#if UNITY_EDITOR
+            reusable.transform.SetParent(parent);
+//#if UNITY_EDITOR
             reusable.name = asset.prefab.name;
-#endif
+//#endif
             reusable.Spawn(args);
             return reusable;
         }
 
         public void Release(ReusableObject reusable) {
             if (reusable.pool != this) {
-                throw new Exception("[Object Pool:Release] " + reusable.name + $" not belonging to this object pool({name})");
+                Log.Error($"[Object Pool:Release] {reusable.name} not belonging to this object pool({name})");
+                return;
             }
 
             if (!reusable.isActive) {
-                Log.Warning("[Object Pool:Release] " + reusable.name + " already released!");
+                Log.Warning($"[Object Pool:Release] {reusable.name} already released!");
                 return;
             }
         
@@ -77,13 +79,16 @@ namespace Framework.Core {
                 Object.Destroy(reusable.gameObject);
             }
 
-            Object.Destroy(parent.gameObject);
-            //ResourceManager.Instance.UnloadAsset(prefab);
+            if (root != null)
+            {
+                Object.Destroy(root.gameObject);
+            }
+            
             asset.Release();
             
             name = "";
             asset = null;
-            parent = null;
+            root = null;
             allReusables.Clear();
             inactiveReusables.Clear();
         }
@@ -91,17 +96,15 @@ namespace Framework.Core {
         private void ResetReusable(ReusableObject reusable) {
             reusable.Unspawn();
             inactiveReusables.Push(reusable);
-            reusable.transform.SetParent(parent);
-#if UNITY_EDITOR
+            reusable.transform.SetParent(root);
+//#if UNITY_EDITOR
             reusable.name = name;
-#endif
+//#endif
         }
     
 #if UNITY_EDITOR
         public override string ToString() {
-            System.Text.StringBuilder stringBuilder = new System.Text.StringBuilder();
-            stringBuilder.Append("name: " + name + "  all: " + count + "   inactive: " + inactiveReusables.Count + "\n");
-            return stringBuilder.ToString();
+           return $"name:{name}   all:{count}   inactive:{inactiveReusables.Count}";
         }
 #endif
     }
