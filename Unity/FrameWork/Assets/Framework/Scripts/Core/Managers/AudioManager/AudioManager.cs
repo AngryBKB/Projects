@@ -5,58 +5,37 @@ using UnityEngine;
 namespace Framework.Core {
     public sealed class AudioManager : Manager<AudioManager> {
         private GameObject gameObject;
-        private AudioSourceData bgmAudioSource;
-        private readonly List<AudioSourceData> effectAudioSources = new List<AudioSourceData>();
+        private AudioSourceData bgmAudio;
+        private readonly List<AudioSourceData> effectAudios = new List<AudioSourceData>();
 
-        private bool muteBGM;
         public bool MuteBGM {
-            get { return muteBGM;}
-            set {
-                if (!value.Equals(muteBGM)) {
-                    muteBGM = value;
-                    bgmAudioSource.mute = muteBGM;
-                    if (muteBGM) {
-                        bgmAudioSource.ClipAsset = null;
-                    }
-                }
-            }
+            get { return bgmAudio.mute;}
+            set { bgmAudio.mute = value; }
         }
 
         private bool muteEffect;
         public bool MuteEffect {
             get { return muteEffect; }
             set {
-                if (!value.Equals(muteEffect)) {
-                    muteEffect = value;
-                    foreach (var audio in effectAudioSources) {
-                        audio.mute = muteEffect;
-                        if (muteEffect) {
-                            audio.ClipAsset = null;
-                        }
-                    }
+                if (muteEffect == value) {
+                    return;
+                }
+                
+                muteEffect = value;
+                foreach (var audio in effectAudios) {
+                    audio.mute = muteEffect;
                 }
             }
         }
 
-        private bool pauseBGM;
         public bool PauseBGM {
-            get { return pauseBGM; }
-            set {
-                if (value.Equals(pauseBGM)) {
-                    pauseBGM = value;
-                    if (pauseBGM) {
-                        bgmAudioSource.Pause();
-                    }
-                    else {
-                        bgmAudioSource.UnPause();
-                    }
-                }
-            }
+            get { return bgmAudio.Pause; }
+            set { bgmAudio.Pause = value; }
         }
     
         public float BGMVolume {
-            get { return bgmAudioSource.volume; }
-            set { bgmAudioSource.volume = value; }
+            get { return bgmAudio.volume; }
+            set { bgmAudio.volume = value; }
         }
 
         private float effectVolume;
@@ -69,7 +48,7 @@ namespace Framework.Core {
                 }
 
                 effectVolume = Mathf.Clamp01(value);
-                foreach (var audio in effectAudioSources) {
+                foreach (var audio in effectAudios) {
                     audio.volume = effectVolume;
                 }
             }
@@ -86,12 +65,12 @@ namespace Framework.Core {
             gameObject.GetComponents(sources);
 
             var bgmSource = sources.Count > 0 ? sources[0] : gameObject.RequireComponent<AudioSource>();
-            bgmAudioSource = new AudioSourceData(bgmSource) {loop = true, playOnAwake = true};
+            bgmAudio = new AudioSourceData(bgmSource) {loop = true, playOnAwake = true};
 
             for (int i = 1; i < sources.Count; i++)
             {
                 var effectSource = new AudioSourceData(sources[i]) {loop = false, playOnAwake = false};
-                effectAudioSources.Add(effectSource);
+                effectAudios.Add(effectSource);
             }
 
             BGMVolume = 1.0f;
@@ -108,7 +87,7 @@ namespace Framework.Core {
 //                return;
 //            }
 
-            Assets.LoadAsync<AudioClip>(filename, asset =>  PlayBGM(asset, volume));
+            Assets.LoadAsync<AudioClip>(filename, asset => PlayBGM(asset, volume));
         }
 
         public void PlayBGM(Asset asset, float? volume = null) {
@@ -123,27 +102,26 @@ namespace Framework.Core {
             }
             
             if (volume != null) {
-                bgmAudioSource.volume = volume.Value;
+                bgmAudio.volume = volume.Value;
             }
 
-            bgmAudioSource.ClipAsset = asset;
-            bgmAudioSource.Play();
+            bgmAudio.ClipAsset = asset;
         }
 
         public void ReplayBGM(float? volume = null) {
-            if (MuteBGM || bgmAudioSource.ClipAsset == null) {
+            if (MuteBGM || bgmAudio.ClipAsset == null) {
                 return;
             }
         
             if (volume != null) {
-                bgmAudioSource.volume = volume.Value;
+                bgmAudio.volume = volume.Value;
             }
 
-            bgmAudioSource.Play();
+            bgmAudio.Play();
         }
 
         public void StopBGM() {
-            bgmAudioSource.Stop();
+            bgmAudio.Stop();
         }
 
         public void PlayEffect(string file, float? volume = null) {
@@ -170,31 +148,30 @@ namespace Framework.Core {
                 return;
             }
             
-            var effectSource = GetUnusedAudioSource();
-            effectSource.ClipAsset = asset;
-            effectSource.volume = volume ?? effectVolume;
-            effectSource.Play();
+            var effectAudio = GetUnusedAudio();
+            effectAudio.volume = volume ?? effectVolume;
+            effectAudio.ClipAsset = asset;
         }
 
-        private AudioSourceData GetUnusedAudioSource() {
+        private AudioSourceData GetUnusedAudio() {
             // TODO
-            var effectSource = effectAudioSources.Find(audio => !audio.isPlaying);
-            if (effectSource == null) {
+            var effectAudio = effectAudios.Find(audio => !audio.isPlaying);
+            if (effectAudio == null) {
                 var source = gameObject.AddComponent<AudioSource>();
-                effectSource = new AudioSourceData(source) {loop = false, playOnAwake = false};
-                effectAudioSources.Add(effectSource);
+                effectAudio = new AudioSourceData(source) {loop = false, playOnAwake = false};
+                effectAudios.Add(effectAudio);
             }
         
-            return effectSource;
+            return effectAudio;
         }
 
         public override void Dispose() {
             gameObject = null;
-            bgmAudioSource.ClipAsset = null;
-            effectAudioSources.ForEach(effectSource => effectSource.ClipAsset = null);
+            bgmAudio.ClipAsset = null;
+            effectAudios.ForEach(effectAudio => effectAudio.ClipAsset = null);
             
-            bgmAudioSource = null;
-            effectAudioSources.Clear();
+            bgmAudio = null;
+            effectAudios.Clear();
         
             base.Dispose();
         }
@@ -214,6 +191,12 @@ namespace Framework.Core {
 
                 clipAsset = value;
                 source.clip = clipAsset?.audioClip;
+                if (source.clip != null) {
+                    Play();
+                }
+                else {
+                    Stop();
+                }
             }
         }
 
@@ -262,14 +245,23 @@ namespace Framework.Core {
             ClipAsset = null;
         }
 
-        public void Pause()
-        {
-            source.Pause();
-        }
+        private bool pause;
 
-        public void UnPause()
-        {
-            source.UnPause();
+        public bool Pause {
+            get { return pause; }
+            set {
+                if (pause == value) {
+                    return;
+                }
+
+                pause = value;
+                if (pause) {
+                    source.Pause();
+                }
+                else {
+                    source.UnPause();
+                }
+            }
         }
     }
 }
