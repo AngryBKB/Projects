@@ -2,7 +2,17 @@
 using System.Collections.Generic;
 
 namespace Framework.Core {
-    public static class AssetLoadAsyncHelper {
+    internal class AssetAsyncLoadInfo {
+        public readonly Type type;
+        public readonly Callback<Asset> onLoadedAsset;
+
+        public AssetAsyncLoadInfo(Type type, Callback<Asset> onLoadedAsset) {
+            this.type = type;
+            this.onLoadedAsset = onLoadedAsset;
+        }
+    }
+    
+    internal static class AssetLoadAsyncHelper {
         private static readonly Dictionary<string, List<AssetAsyncLoadInfo>> loadAsyncInfos = new Dictionary<string, List<AssetAsyncLoadInfo>>();
 
         public static void Init() {
@@ -16,16 +26,16 @@ namespace Framework.Core {
                 loadAsyncInfos.Add(assetName, asyncInfos);
             }
 
-            var info = new AssetAsyncLoadInfo(assetName, type, onLoadedAsset);
+            var info = new AssetAsyncLoadInfo(type, onLoadedAsset);
             asyncInfos.Add(info);
         }
         
-        public static void OnLoadedAssetAsync(string path, Asset asset) {
-            if (!loadAsyncInfos.TryGetValue(path, out var asyncInfos)) {
+        public static void OnLoadedAssetAsync(string assetName, Asset asset) {
+            if (!loadAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
                 return;
             }
 
-            loadAsyncInfos.Remove(path);
+            loadAsyncInfos.Remove(assetName);
             if (asset != null) {
                 foreach (var info in asyncInfos) {
                     if (info.type.IsInstanceOfType(asset.asset)) {
