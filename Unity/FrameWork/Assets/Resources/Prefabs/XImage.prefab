@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7687933897500446181}
   - component: {fileID: 564761953714835595}
-  - component: {fileID: 6034455971681276876}
+  - component: {fileID: 6880392935954936987}
   m_Layer: 5
   m_Name: XImage
   m_TagString: Untagged
@@ -45,7 +45,7 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7303536991219840036}
   m_CullTransparentMesh: 0
---- !u!114 &6034455971681276876
+--- !u!114 &6880392935954936987
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -54,7 +54,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 7303536991219840036}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 098ab759b5b64963a3d2d67877200beb, type: 3}
+  m_Script: {fileID: 11500000, guid: 18be8ec188aed44468ff9dd5d238d4a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 2100000, guid: 7549f3c419f164c43a97abbe9072be48, type: 2}

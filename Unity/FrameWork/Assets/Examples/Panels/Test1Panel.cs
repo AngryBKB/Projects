@@ -31,10 +31,6 @@ public class Test1Panel : Panel {
             PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image", reusable =>
                 {
                 }, args: new Vector3(-300, 0, 0));
-            
-            PoolManager.Instance.GetObject("Prefabs/Reusables/Image", reusable =>
-            {
-            }, args: new Vector3(-300, 0, 0));
         });
         
         button1 = transform.Find("Button (1)").GetComponent<XButton>();
@@ -46,7 +42,6 @@ public class Test1Panel : Panel {
         button2.onClick.AddListener(() => {
             PoolManager.Instance.GetObject("Prefabs/Reusables/GO2", go =>
             {
-                Log.Error(go.name);
             }, args : new Vector3(300, 0, 0));
         });
         
@@ -63,7 +58,7 @@ public class Test1Panel : Panel {
             if (num == 1) {
                 Debug.Log("begin frame: " + frame);
 
-//                ResourceManager.Instance.LoadAssetAsync<Material>("Materials/UI_Mat", obj => {
+//                Assets.LoadAsync<Material>("Materials/UI_Mat", obj => {
 //                    image0.material = (Material) obj;
 //                    Debug.Log("end frame: " + frame);
 //                });
@@ -71,7 +66,7 @@ public class Test1Panel : Panel {
                     asset1 = a1;
                     Debug.Log("end frame: " + frame + " " + a1.refCount);
                     
-//                    ResourceManager.Instance.LoadAssetAsync<Shader>("Shaders/TestShader", a2 => {
+//                    Assets.LoadAsync<Shader>("Shaders/TestShader", a2 => {
 //                        asset2 = a2;
 //                        Debug.Log("end frame: " + frame + " " + a2.refCount);
 //                    });
