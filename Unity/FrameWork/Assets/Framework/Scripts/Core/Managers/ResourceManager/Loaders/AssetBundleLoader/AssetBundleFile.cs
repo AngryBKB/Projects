@@ -79,8 +79,7 @@ namespace Framework.Core {
             if (!isReady) {
                 return true;
             }
-
-            //var temps = new List<string>();
+            
             foreach (var key in loadingAssets.Keys.ToArray()) {
                 var request = loadingAssets[key];
                 if (request == null) {
