@@ -79,8 +79,10 @@ namespace Framework.Core {
             ResourceManager.Instance.UnloadUnusedAssets();
         }
 
+#if UNITY_EDITOR
         public new static string ToString() {
             return ResourceManager.Instance.ToString();
         }
+#endif
     }
 }
