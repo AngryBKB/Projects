@@ -80,7 +80,7 @@ namespace Framework.Core {
                 return true;
             }
 
-            var temps = new List<string>();
+            //var temps = new List<string>();
             foreach (var key in loadingAssets.Keys.ToArray()) {
                 var request = loadingAssets[key];
                 if (request == null) {
@@ -89,13 +89,8 @@ namespace Framework.Core {
                 }
 
                 if (request.isDone) {
-                    temps.Add(key);
+                    OnLoadedAsset(key, request.allAssets);
                 }
-            }
-
-            foreach (var temp in temps) {
-                var request = loadingAssets[temp];
-                OnLoadedAsset(temp, request.allAssets);
             }
             
             return loadingAssets.Count > 0;
