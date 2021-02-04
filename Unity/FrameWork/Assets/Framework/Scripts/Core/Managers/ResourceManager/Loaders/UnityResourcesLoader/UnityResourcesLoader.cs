@@ -10,8 +10,6 @@ namespace Framework.Core {
         private readonly Dictionary<string, ResourcesAsset> allAssets = new Dictionary<string, ResourcesAsset>();
         private readonly HashSet<string> loadingAssets = new HashSet<string>();
         
-        protected static readonly Dictionary<string, List<AssetAsyncLoadInfo>> loadAsyncInfos = new Dictionary<string, List<AssetAsyncLoadInfo>>();
-
         public override void Update() {
             if (loadingAssets.Count == 0)
             {
@@ -49,7 +47,7 @@ namespace Framework.Core {
             }
 
             if (loadingAssets.Remove(path)) {
-                OnLoadedAssetAsync(path, asset);
+                AssetLoadAsyncHelper.OnLoadedAssetAsync(path, asset);
             }
             
             return asset;
@@ -60,44 +58,13 @@ namespace Framework.Core {
                 return;
             }
             
-            AddToLoadAsync(path, typeof(T), onLoadedAsset);
+            AssetLoadAsyncHelper.AddToLoadAsync(path, typeof(T), onLoadedAsset);
             loadingAssets.Add(path);
         }
                
-        protected static void OnLoadedAssetAsync(string path, Asset asset) {
-            if (!loadAsyncInfos.TryGetValue(path, out var asyncInfos)) {
-                return;
-            }
 
-            loadAsyncInfos.Remove(path);
-            if (asset != null) {
-                foreach (var info in asyncInfos) {
-                    if (info.type.IsInstanceOfType(asset.asset)) {
-                        asset.Retain();
-                        info.onLoadedAsset.SafeInvoke(asset);
-                    }
-                    else {
-                        info.onLoadedAsset.SafeInvoke(null);
-                    }
-                }
-            }
-            else {
-                foreach (var info in asyncInfos) {
-                    info.onLoadedAsset.SafeInvoke(null);
-                }
-            }
-        }
         
-        protected static void AddToLoadAsync(string assetName, Type type, Callback<Asset> onLoadedAsset)
-        {
-            if (!loadAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
-                asyncInfos = new List<AssetAsyncLoadInfo>();
-                loadAsyncInfos.Add(assetName, asyncInfos);
-            }
-
-            var info = new AssetAsyncLoadInfo(assetName, type, onLoadedAsset);
-            asyncInfos.Add(info);
-        }
+ 
 
         public override void UnloadUnusedAssets()
         {

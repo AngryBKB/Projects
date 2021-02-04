@@ -15,8 +15,6 @@ namespace Framework.Core {
         private readonly Dictionary<string, AssetBundleAsset> allAssets = new Dictionary<string, AssetBundleAsset>();
         private readonly Dictionary<string, AssetBundleRequest> loadingAssets = new Dictionary<string, AssetBundleRequest>();
 
-        private static readonly Dictionary<string, List<AssetAsyncLoadInfo>> loadAsyncInfos = new Dictionary<string, List<AssetAsyncLoadInfo>>();
-
         private bool m_IsReady;
         internal bool isReady {
             get {
@@ -61,14 +59,6 @@ namespace Framework.Core {
 
                 return false;
             }
-        }
-
-        internal static void Init() {
-            loadAsyncInfos.Clear();
-        }
-
-        internal static void Clear() {
-            loadAsyncInfos.Clear();
         }
 
         internal AssetBundleFile(string assetBundleName) {
@@ -144,7 +134,7 @@ namespace Framework.Core {
 
         internal void LoadAssetAsync(string assetName, Type type, Callback<Asset> onLoadedAsset)
         {
-            AddToLoadAsync(assetName, type, onLoadedAsset);
+            AssetLoadAsyncHelper.AddToLoadAsync(assetName, type, onLoadedAsset);
             
             LoadFile(true);
             if (loadingAssets.TryGetValue(assetName, out var assetRequest)) {
@@ -158,17 +148,6 @@ namespace Framework.Core {
             loadingAssets.Add(assetName, assetRequest);
         }
 
-        private static void AddToLoadAsync(string assetName, Type type, Callback<Asset> onLoadedAsset)
-        {
-            if (!loadAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
-                asyncInfos = new List<AssetAsyncLoadInfo>();
-                loadAsyncInfos.Add(assetName, asyncInfos);
-            }
-
-            var info = new AssetAsyncLoadInfo(assetName, type, onLoadedAsset);
-            asyncInfos.Add(info);
-        }
-        
         private AssetBundleAsset OnLoadedAsset(string assetName, Object[] assets) {
             if (!allAssets.TryGetValue(assetName, out var asset)) {
                 if (assets.Length > 0)
@@ -179,34 +158,10 @@ namespace Framework.Core {
             }
 
             if (loadingAssets.Remove(assetName)) {
-                OnLoadedAssetAsync(assetName, asset);
+                AssetLoadAsyncHelper.OnLoadedAssetAsync(assetName, asset);
             }
             
             return asset;
-        }
-        
-        private static void OnLoadedAssetAsync(string assetName, Asset asset) {
-            if (!loadAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
-                return;
-            }
-
-            loadAsyncInfos.Remove(assetName);
-            if (asset != null) {
-                foreach (var info in asyncInfos) {
-                    if (info.type.IsInstanceOfType(asset.asset)) {
-                        asset.Retain();
-                        info.onLoadedAsset.SafeInvoke(asset);
-                    }
-                    else {
-                        info.onLoadedAsset.SafeInvoke(null);
-                    }
-                }
-            }
-            else {
-                foreach (var info in asyncInfos) {
-                    info.onLoadedAsset.SafeInvoke(null);
-                }
-            }
         }
 
         public override void Dispose() {

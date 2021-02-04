@@ -29,7 +29,7 @@ namespace Framework.Core {
                 allDependencies.Add(buffer.ReadString(), buffer.ReadStringArray());
             }
             
-            AssetBundleFile.Init();
+            AssetLoadAsyncHelper.Init();
         }
 
         public override void Update() {
@@ -124,7 +124,6 @@ namespace Framework.Core {
             recorders.Clear();
             allFiles.Clear();
             loadingFiles.Clear();
-            AssetBundleFile.Clear();
             AssetBundle.UnloadAllAssetBundles(true);
             base.Dispose();
         }
