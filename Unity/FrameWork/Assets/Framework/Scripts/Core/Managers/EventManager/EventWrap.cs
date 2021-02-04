@@ -4,7 +4,7 @@ namespace Framework.Core {
     internal class EventWrap : ReusableClass {
         private readonly HashSet<OnEvent> events = new HashSet<OnEvent>();
 
-        protected override void OnSpawn(params object[] args) {
+        protected override void OnUnspawn() {
             events.Clear();
         }
 
@@ -27,7 +27,7 @@ namespace Framework.Core {
 
         public void Action(params object[] args) {
             foreach (var onEvent in events) {
-                onEvent(args);
+                onEvent.SafeInvoke(args);
             }
         }
     }

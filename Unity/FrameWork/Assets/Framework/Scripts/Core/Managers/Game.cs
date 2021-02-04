@@ -74,8 +74,7 @@ namespace Framework.Core {
             Log.Debug("Start Game!");
         
             InitManagers();
-            Destroy(GameObject.Find("UI Root/Canvas/Launcher(Clone)"));
-            //Assets.UnloadUnusedAssets();
+            Assets.UnloadUnusedAssets();
             running = true;
         }
 
@@ -121,7 +120,7 @@ namespace Framework.Core {
             uiManager.Start();
             sceneManager.Start();
         
-            sceneManager.LoadScene(new TestScene());
+            //sceneManager.LoadScene(new TestScene());
             //server.Connect("127.0.0.1", 2345);
         }
 
@@ -132,9 +131,10 @@ namespace Framework.Core {
                 }
 
                 var dt = Time.deltaTime;
+                resourcesManager.Update(dt);
                 timerManager.Update(dt);
                 sceneManager.Update(dt);
-                resourcesManager.Update(dt);
+                fileManager.Update(dt);
             }
         }
 
@@ -170,6 +170,11 @@ namespace Framework.Core {
             //sdkManager?.Dispose();
             poolManager?.Dispose();
             resourcesManager?.Dispose();
+        }
+
+        public void LoadScene(IScene scene)
+        {
+            sceneManager.LoadScene(scene);
         }
 
         public Coroutine AddCoroutine(IEnumerator routine) {

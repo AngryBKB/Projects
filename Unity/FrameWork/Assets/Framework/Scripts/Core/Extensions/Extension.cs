@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
@@ -34,6 +35,18 @@ namespace Framework.Core {
         //         Log.Exception(e);
         //     }
         // }
+
+        internal static void SafeInvoke(this OnEvent onEvent, params object[] args)
+        {
+            try
+            {
+                onEvent?.Invoke(args);
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+            }
+        }
 
         internal static void SafeInvoke(this Callback<RefCounter> callback, RefCounter refCounter) {
             try {
@@ -71,6 +84,17 @@ namespace Framework.Core {
 
         public static string AltDirStyle(this string str) {
             return str.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        }
+
+        public static T RequireComponent<T>(this GameObject gameObject) where T : Component
+        {
+            T component = gameObject.GetComponent<T>();
+            if (component == null)
+            {
+                component = gameObject.AddComponent<T>();
+            }
+            
+            return component;
         }
 
         public static void AddListener(this Button button, UnityAction call, bool clearOther = false)

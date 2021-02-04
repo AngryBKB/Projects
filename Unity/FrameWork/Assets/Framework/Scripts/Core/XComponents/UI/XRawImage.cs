@@ -1,0 +1,70 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Framework.Core {
+    public class XRawImage : RawImage {
+        private Asset texAsset;
+        public Asset TexAsset {
+            get { return texAsset; }
+            set {
+                texAsset?.Release();
+                
+                texAsset = value;
+                texture = texAsset?.texture;
+                color = texture == null ? Color.clear : Color.white;
+            }
+        }
+        
+        private Asset matAsset;
+        public Asset MatAsset {
+            get { return matAsset; }
+            set {
+                matAsset?.Release();
+                
+                matAsset = value;
+                material = matAsset?.material;
+            }
+        }
+
+        public void Load(string texturePath, string materilaPath, Callback<XRawImage> onLoaded = null)
+        {
+            int count = 0;
+            Callback<XRawImage> callback = null;
+            if (onLoaded != null)
+            {
+                callback = rawImage =>
+                {
+                    if (++count == 2)
+                    {
+                        onLoaded?.Invoke(rawImage);
+                    }
+                };
+            }
+
+            LoadTexture(texturePath, callback);
+            LoadMaterial(materilaPath, callback);
+        }
+        
+        public void LoadTexture(string texturePath, Callback<XRawImage> onLoaded = null)
+        {
+            Assets.LoadAsync<Texture2D>(texturePath, asset => {
+                TexAsset = asset;
+                onLoaded?.Invoke(this);
+            });
+        }
+
+        public void LoadMaterial(string materialPath, Callback<XRawImage> onLoaded = null) {
+            Assets.LoadAsync<Material>(materialPath, asset => {
+                MatAsset = asset;
+                onLoaded?.Invoke(this);
+            });
+        }
+
+        protected override void OnDestroy() {
+            TexAsset = null;
+            MatAsset = null;
+            base.OnDestroy();
+        }
+        
+    }
+}

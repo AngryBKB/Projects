@@ -22,7 +22,7 @@ namespace Framework.Core {
         public static T CreateMonoInstance<T>() where T : MonoBehaviour {
             T instance = UnityEngine.Object.FindObjectOfType<T>();
             if (instance == null) {
-                GameObject go = new GameObject("SingletonOf" + typeof(T).Name);
+                GameObject go = new GameObject(typeof(T).Name);
 #if UNITY_EDITOR
                 if (Application.isPlaying)
                 {

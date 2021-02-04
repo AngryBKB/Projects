@@ -5,8 +5,8 @@ using UnityEngine;
 namespace Framework.Core {
     public sealed class AudioManager : Manager<AudioManager> {
         private GameObject gameObject;
-        private AudioSource bgmAudioSource;
-        private readonly List<AudioSource> effectAudioSources = new List<AudioSource>();
+        private AudioSourceData bgmAudioSource;
+        private readonly List<AudioSourceData> effectAudioSources = new List<AudioSourceData>();
 
         private bool muteBGM;
         public bool MuteBGM {
@@ -15,10 +15,8 @@ namespace Framework.Core {
                 if (!value.Equals(muteBGM)) {
                     muteBGM = value;
                     bgmAudioSource.mute = muteBGM;
-
-                    if (muteBGM && bgmAudioSource.clip != null) {
-                        //ResourceManager.Instance.UnloadAsset(bgmAudioSource.clip); todo
-                        bgmAudioSource.clip = null;
+                    if (muteBGM) {
+                        bgmAudioSource.ClipAsset = null;
                     }
                 }
             }
@@ -32,9 +30,8 @@ namespace Framework.Core {
                     muteEffect = value;
                     foreach (var audio in effectAudioSources) {
                         audio.mute = muteEffect;
-                        if (muteEffect && audio.clip != null) {
-                            //ResourceManager.Instance.UnloadAsset(audio.clip); todo
-                            audio.clip = null;
+                        if (muteEffect) {
+                            audio.ClipAsset = null;
                         }
                     }
                 }
@@ -84,20 +81,17 @@ namespace Framework.Core {
 
         public override void Awake() {
             gameObject = Game.Instance.gameObject;
-        
-            bgmAudioSource = gameObject.GetComponent<AudioSource>();
-            if (bgmAudioSource == null) {
-                bgmAudioSource = gameObject.AddComponent<AudioSource>();
-            }
-                
-            bgmAudioSource.loop = true;
-            bgmAudioSource.playOnAwake = true;
-        
-            gameObject.GetComponents(effectAudioSources);
-            effectAudioSources.Remove(bgmAudioSource);
-            foreach (var audio in effectAudioSources) {
-                audio.loop = false;
-                audio.playOnAwake = false;
+            
+            var sources = new List<AudioSource>();
+            gameObject.GetComponents(sources);
+
+            var bgmSource = sources.Count > 0 ? sources[0] : gameObject.RequireComponent<AudioSource>();
+            bgmAudioSource = new AudioSourceData(bgmSource) {loop = true, playOnAwake = true};
+
+            for (int i = 1; i < sources.Count; i++)
+            {
+                var effectSource = new AudioSourceData(sources[i]) {loop = false, playOnAwake = false};
+                effectAudioSources.Add(effectSource);
             }
 
             BGMVolume = 1.0f;
@@ -105,14 +99,14 @@ namespace Framework.Core {
         }
     
         public void PlayBGM(string filename, float? volume = null) {
-            if (string.IsNullOrEmpty(filename)) {
+            if (string.IsNullOrEmpty(filename) || MuteBGM) {
                 return;
             }
             
-            if (MuteBGM) {
-                Log.Warning("[Audio Manager:PlayBGM] BGM is muting, can't play any bgm!");
-                return;
-            }
+//            if (MuteBGM) {
+//                Log.Warning("[Audio Manager:PlayBGM] BGM is muting, can't play any bgm!");
+//                return;
+//            }
 
             Assets.LoadAsync<AudioClip>(filename, asset =>  PlayBGM(asset, volume));
         }
@@ -122,57 +116,45 @@ namespace Framework.Core {
                 return;
             }
 
-            var clip = asset.audioClip;
             if (MuteBGM) {
-                Log.Warning($"[Audio Manager:PlayBGM] BGM is muting, can't play any bgm and clip({clip}) will unload!");
-                //ResourceManager.Instance.UnloadAsset(clip);
-                
+                //Log.Warning($"[Audio Manager:PlayBGM] BGM is muting, can't play any bgm and clip({asset.audioClip}) will unload!");
+                asset.Release();
                 return;
             }
             
             if (volume != null) {
                 bgmAudioSource.volume = volume.Value;
             }
-            
-            if (bgmAudioSource.clip != clip) {
-                //ResourceManager.Instance.UnloadAsset(bgmAudioSource.clip); todo
-            }
-        
-            bgmAudioSource.clip = clip;
+
+            bgmAudioSource.ClipAsset = asset;
             bgmAudioSource.Play();
         }
 
         public void ReplayBGM(float? volume = null) {
-            if (MuteBGM || bgmAudioSource.clip == null) {
+            if (MuteBGM || bgmAudioSource.ClipAsset == null) {
                 return;
             }
         
             if (volume != null) {
                 bgmAudioSource.volume = volume.Value;
             }
-        
+
             bgmAudioSource.Play();
         }
 
         public void StopBGM() {
             bgmAudioSource.Stop();
-            AudioClip clip = bgmAudioSource.clip;
-            bgmAudioSource.clip = null;
-
-            if (clip != null) {
-                //ResourceManager.Instance.UnloadAsset(clip); todo
-            }
         }
 
         public void PlayEffect(string file, float? volume = null) {
-            if (string.IsNullOrEmpty(file)) {
+            if (MuteEffect || string.IsNullOrEmpty(file)) {
                 return;
             }
             
-            if (MuteEffect) {
-                Log.Warning("[Audio Manager:PlayEffect] effect is muting, can't play any effect!");
-                return;
-            }
+//            if (MuteEffect) {
+//                Log.Warning("[Audio Manager:PlayEffect] effect is muting, can't play any effect!");
+//                return;
+//            }
 
             Assets.LoadAsync<AudioClip>(file, asset => PlayEffect(asset, volume));
         }
@@ -182,52 +164,36 @@ namespace Framework.Core {
                 return;
             }
 
-            var clip = asset.audioClip;
             if (MuteEffect) {
-                Log.Warning($"[Audio Manager:PlayEffect] effect is muting, can't play any effect and clip({clip}) will unload!");
-                //ResourceManager.Instance.UnloadAsset(clip);
+                //Log.Warning($"[Audio Manager:PlayEffect] effect is muting, can't play any effect and clip({asset.audioClip}) will unload!");
                 asset.Release();
                 return;
             }
             
-            AudioSource audioSource = GetUnusedAudioSource();
-            if (audioSource.clip != clip) {
-                //ResourceManager.Instance.UnloadAsset(audioSource.clip); todo
-            }
-            
-            audioSource.clip = clip;
-            audioSource.volume = volume ?? effectVolume;
-            audioSource.Play();
+            var effectSource = GetUnusedAudioSource();
+            effectSource.ClipAsset = asset;
+            effectSource.volume = volume ?? effectVolume;
+            effectSource.Play();
         }
 
-        private AudioSource GetUnusedAudioSource() {
+        private AudioSourceData GetUnusedAudioSource() {
             // TODO
-            AudioSource audioSource = effectAudioSources.Find(audio => !audio.isPlaying);
-            if (audioSource == null) {
-                audioSource = gameObject.AddComponent<AudioSource>();
-                audioSource.loop = false;
-                audioSource.playOnAwake = false;
-                effectAudioSources.Add(audioSource);
+            var effectSource = effectAudioSources.Find(audio => !audio.isPlaying);
+            if (effectSource == null) {
+                var source = gameObject.AddComponent<AudioSource>();
+                effectSource = new AudioSourceData(source) {loop = false, playOnAwake = false};
+                effectAudioSources.Add(effectSource);
             }
         
-            return audioSource;
+            return effectSource;
         }
 
         public override void Dispose() {
             gameObject = null;
-            if (bgmAudioSource.clip != null) {
-                //ResourceManager.Instance.UnloadAsset(bgmAudioSource.clip); todo
-                bgmAudioSource.clip = null;
-            }
-        
+            bgmAudioSource.ClipAsset = null;
+            effectAudioSources.ForEach(effectSource => effectSource.ClipAsset = null);
+            
             bgmAudioSource = null;
-
-            foreach (var audio in effectAudioSources) {
-                if (audio.clip != null) {
-                    // ResourceManager.Instance.UnloadAsset(audio.clip); todo
-                }
-            }
-        
             effectAudioSources.Clear();
         
             base.Dispose();
@@ -236,23 +202,74 @@ namespace Framework.Core {
 
     internal class AudioSourceData
     {
-        public AudioSource audioSource;
         private Asset clipAsset;
+        private readonly AudioSource source;
 
         public Asset ClipAsset
-        {
+        { 
             get { return clipAsset; }
             set
             {
                 clipAsset?.Release();
 
                 clipAsset = value;
+                source.clip = clipAsset?.audioClip;
             }
         }
 
-        public AudioSourceData(AudioSource audioSource)
+        public AudioSourceData(AudioSource source)
         {
-            this.audioSource = audioSource;
+            this.source = source;
+        }
+
+        public bool loop
+        {
+            get { return source.loop; }
+            set { source.loop = value; }
+        }
+
+        public bool playOnAwake
+        {
+            get { return source.playOnAwake; }
+            set { source.playOnAwake = value; }
+        }
+
+        public bool isPlaying
+        {
+            get { return source.isPlaying; }
+        }
+
+        public bool mute
+        {
+            get { return source.mute; }
+            set { source.mute = value; }
+        }
+        
+        public float volume
+        {
+            get { return source.volume; }
+            set { source.volume = value; }
+        }
+        
+        public void Play()
+        {
+            source.Play();
+        }
+
+        public void Stop()
+        {
+            source.Stop();
+            ClipAsset = null;
+        }
+
+        public void Pause()
+        {
+            source.Pause();
+        }
+
+        public void UnPause()
+        {
+            source.UnPause();
         }
     }
 }

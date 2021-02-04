@@ -3,16 +3,12 @@ using System.Collections.Generic;
 
 namespace Framework.Core {
     public partial class Asset : RefCounter {
-        //public string name { get; protected set; }
-    
         public Object asset { get; }
         
         public readonly Dictionary<string, Object> subAssets = new Dictionary<string, Object>();
 
         public Asset(Object[] assets) {
             asset = assets[0];
-            //name = asset.name;
-            
             for (var i = 1; i < assets.Length; i++) {
                 subAssets.Add(assets[i].name, assets[i]);
             }

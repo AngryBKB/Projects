@@ -37,7 +37,7 @@ namespace Framework.Core {
         public static readonly string AssetBundleRecorderFilePath = $"{HotAssetBundlePath}/{AssetBundleRecorderFile}";
         //public static readonly string AssetBundleMD5FilePath = $"{HotAssetBundlePath}/{AssetBundleMD5File}";
 
-        public const string ServerPath = "http://192.168.1.2:7788/FrameWork";
+        public const string ServerPath = "http://127.0.0.1:7788/FrameWork";
         public static readonly string ServerHotAssetBundlePath = $"{ServerPath}/Hot";
 
 #if UNITY_EDITOR
@@ -62,6 +62,21 @@ namespace Framework.Core {
         public const string EditorConfigExcelsPath = "Excels";
         public const string EditorConfigBytesPath = "Assets/Resources/ConfigBytes";
         public const string EditorAssetBuildLogPath = "Assets/Logs/log.txt";
+        
+        public static BinaryBuffer ComputeMD5File(string path) {
+            var files = IOUtility.GetFiles(path, predicate: file => file.IsNotManifestFile(), selector: file => file.AltDirStyle());
+            var subLength = path.Length + 1;
+            var buffer = new BinaryBuffer();
+            foreach (var file in files) {
+                var bytes = IOUtility.ReadAllBytes(file);
+                buffer.Write(file.Substring(subLength));
+                buffer.Write(MD5.Value(bytes));
+                buffer.Write(bytes.Length);
+            }
+
+            buffer.position = 0;
+            return buffer;
+        }
 #endif
         
         public static string GetAssetBundleName(string path, bool file = true, bool withVariant = false) {
@@ -86,21 +101,6 @@ namespace Framework.Core {
 
         public static string AssetBundleNameCombineVariant(string name, string variant = AssetBundleVariant) {
             return string.IsNullOrEmpty(variant) ? name : $"{name}.{variant}";
-        }
-        
-        public static BinaryBuffer ComputeMD5File(string path) {
-            var files = IOUtility.GetFiles(path, predicate: file => file.IsNotManifestFile(), selector: file => file.AltDirStyle());
-            var subLength = path.Length + 1;
-            var buffer = new BinaryBuffer();
-            foreach (var file in files) {
-                var bytes = IOUtility.ReadAllBytes(file);
-                buffer.Write(file.Substring(subLength));
-                buffer.Write(MD5.Value(bytes));
-                buffer.Write(bytes.Length);
-            }
-
-            buffer.position = 0;
-            return buffer;
         }
     }
 }

@@ -119,8 +119,10 @@ namespace Framework.Core {
             Game.Instance.QuitGame();
         }
 
-        private static void OnFinished() {
+        private void OnFinished() {
             Game.Instance.StartGame();
+            Game.Instance.LoadScene(new TestScene());
+            Destroy(gameObject);
         }
 
         private bool CheckWebError(UnityWebRequest webRequest) {
@@ -149,14 +151,17 @@ namespace Framework.Core {
 //----------------------------------------------------------
         private int downSize;
         private float downedSize;
-        private BinaryBuffer serverBin;
+        //private BinaryBuffer serverBin;
         private Queue<DownloadFileInfo> downFiles;
 
-        private IEnumerator CheckHotUpdate() {
+        private IEnumerator CheckHotUpdate()
+        {
 #if !UNITY_EDITOR
-            if (!System.IO.File.Exists(PathUtility.AssetBundleRecorderFilePath))
+            if (!System.IO.File.Exists(PathUtility.AssetBundleRecorderFilePath) || 
+                Application.version != PlayerPrefs.GetString("AppVersion", ""))
 #endif
             {
+                PlayerPrefs.SetString("AppVersion", Application.version);
                 var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderFile}");
                 yield return webRequest.SendWebRequest();
                 IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderFilePath, webRequest.downloadHandler.data);
@@ -286,10 +291,10 @@ namespace Framework.Core {
                 yield break;
             }
             
-            serverBin = new BinaryBuffer(webRequest.downloadHandler.data);
+            var bytes = webRequest.downloadHandler.data;
             webRequest.Dispose();
 
-            if (!CompareFiles() || downFiles.Count == 0) {
+            if (!CompareFiles(bytes) || downFiles.Count == 0) {
                 OnFinished();
             }
             else {
@@ -304,13 +309,14 @@ namespace Framework.Core {
             }
         }
     
-        private bool CompareFiles()
+        private bool CompareFiles(byte[] bytes)
         {
-            if (!serverBin.CanRead())
+            if (bytes.Length == 0)
             {
                 return false;
             }
-            
+
+            var serverBin = new BinaryBuffer(bytes);
             var serverFiles = new List<DownloadFileInfo>();
             while (serverBin.CanRead()) {
                 var info = new DownloadFileInfo {

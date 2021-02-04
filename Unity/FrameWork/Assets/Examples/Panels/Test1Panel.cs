@@ -53,41 +53,46 @@ public class Test1Panel : Panel {
         button3 = transform.Find("Button (3)").GetComponent<XButton>();
         button3.onClick.AddListener(() => {
             PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/GO2");
-            //Assets.UnloadUnusedAssets();
         });
         
         Asset asset1 = null, asset2 = null;
         transform.Find("Button (4)").GetComponent<XButton>().onClick.AddListener(() => {
-            Assets.UnloadUnusedAssets();
-            return;
+//            Assets.UnloadUnusedAssets();
+//            return;
             num++;
             if (num == 1) {
                 Debug.Log("begin frame: " + frame);
 
-                // ResourceManager.Instance.LoadAssetAsync<Material>("Materials/UI_Mat", obj => {
-                //     image0.material = (Material) obj;
-                //     Debug.Log("end frame: " + frame);
-                // });
-                // ResourceManager.Instance.LoadAssetAsync<Shader>("Shaders/TestShader", a1 => {
-                //     asset1 = a1;
-                //     Debug.Log("end frame: " + frame + " " + a1.refCount);
-                //     
-                //     ResourceManager.Instance.LoadAssetAsync<Shader>("Shaders/TestShader", a2 => {
-                //         asset2 = a2;
-                //         Debug.Log("end frame: " + frame + " " + a2.refCount);
-                //     });
-                // });
-                
-                Assets.LoadAsync<Object>("Prefabs/XImage", asset => {
-                    asset1 = asset;
-                    Debug.Log("end frame: " + frame + " " + asset1.refCount);
-                    Instantiate(asset.prefab, transform, false);
+//                ResourceManager.Instance.LoadAssetAsync<Material>("Materials/UI_Mat", obj => {
+//                    image0.material = (Material) obj;
+//                    Debug.Log("end frame: " + frame);
+//                });
+                Assets.LoadAsync<Shader>("Shaders/TestShader", a1 => {
+                    asset1 = a1;
+                    Debug.Log("end frame: " + frame + " " + a1.refCount);
                     
-                    Assets.LoadAsync<GameObject>("Prefabs/XImage", a2 => {
-                        asset2 = a2;
-                        Debug.Log("end frame: " + frame + " " + asset2.refCount);
-                        Instantiate(asset.prefab, transform, false);
-                    });
+//                    ResourceManager.Instance.LoadAssetAsync<Shader>("Shaders/TestShader", a2 => {
+//                        asset2 = a2;
+//                        Debug.Log("end frame: " + frame + " " + a2.refCount);
+//                    });
+                });
+
+                //asset2 = Assets.Load<Shader>("Shaders/TestShader");
+                
+//                Assets.LoadAsync<Object>("Prefabs/XImage", asset => {
+//                    asset1 = asset;
+//                    Debug.Log("end frame: " + frame + " " + asset1.refCount);
+//                    Instantiate(asset.prefab, transform, false);
+//                    
+//                    Assets.LoadAsync<GameObject>("Prefabs/XImage", a2 => {
+//                        asset2 = a2;
+//                        Debug.Log("end frame: " + frame + " " + asset2.refCount);
+//                        Instantiate(asset.prefab, transform, false);
+//                    });
+//                });
+                image0.LoadSprite("Sprites/Login/Login", "axe", _ =>
+                {
+                    //Log.Error(image0.sprite.name);
                 });
             }
 
@@ -135,12 +140,19 @@ public class Test1Panel : Panel {
     private void Update() {
         frame++;
 
-        if (Input.GetKeyDown(KeyCode.Q)) {
-            rawImage.TexAsset = null;
+        if (Input.GetKeyDown(KeyCode.Q))
+        {
+            //AudioManager.Instance.MuteBGM = true;
+            image0.ImgAsset = null;
         }
 
         if (Input.GetKeyDown(KeyCode.W)) {
             UIManager.Instance.CloseUI(UIType.Test1);
+        }
+
+        if (Input.GetKeyDown(KeyCode.U))
+        {
+            Assets.UnloadUnusedAssets();
         }
     }
 }

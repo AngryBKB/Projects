@@ -22,7 +22,6 @@ namespace Framework.Core {
         
         }
 
-        private Coroutine coroutine;
         public override void Awake() {
             fileRootPath = PathUtility.FileRootPath;
             Directory.CreateDirectory(fileRootPath);
@@ -32,25 +31,19 @@ namespace Framework.Core {
 
             isSaving = false;
             isLoading = false;
-
-            coroutine = Game.Instance.AddCoroutine(Update());
         }
 
-        private IEnumerator Update() {
-            while (true) {
-                while (savedFiles.Count > 0) {
-                    var saveInfo = savedFiles.Dequeue();
-                    saveInfo.onSaved?.Invoke(saveInfo.result);
-                    PoolManager.Instance.ReleaseClass(saveInfo);
-                }
-            
-                while (loadedFiles.Count > 0) {
-                    var loadInfo = loadedFiles.Dequeue();
-                    loadInfo.onLoaded(loadInfo.result);
-                    PoolManager.Instance.ReleaseClass(loadInfo);
-                }
-            
-                yield return null;
+        public override void Update(float dt) {
+            while (savedFiles.Count > 0) {
+                var saveInfo = savedFiles.Dequeue();
+                saveInfo.onSaved?.Invoke(saveInfo.result);
+                PoolManager.Instance.ReleaseClass(saveInfo);
+            }
+        
+            while (loadedFiles.Count > 0) {
+                var loadInfo = loadedFiles.Dequeue();
+                loadInfo.onLoaded(loadInfo.result);
+                PoolManager.Instance.ReleaseClass(loadInfo);
             }
         }
 
@@ -217,8 +210,6 @@ namespace Framework.Core {
 
             //PoolManager.Instance.ReleaseAllClass<FileSaveInfo>();
             //PoolManager.Instance.ReleaseAllClass<FileLoadInfo>();
-
-            Game.Instance.RemoveCoroutine(coroutine);
         
             isSaving = true;
             isLoading = true;
@@ -229,7 +220,6 @@ namespace Framework.Core {
 
             serializer = null;
             deserializer = null;
-            coroutine = null;
         
             base.Dispose();
         }

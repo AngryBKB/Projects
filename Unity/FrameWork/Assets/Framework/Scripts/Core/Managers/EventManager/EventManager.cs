@@ -60,8 +60,7 @@ namespace Framework.Core {
         }
 
         public override void Dispose() {
-            Instance.UnregisterAllEvent();
-        
+            UnregisterAllEvent();
             base.Dispose();
         }
 

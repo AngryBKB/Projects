@@ -12,7 +12,7 @@ namespace Framework.Core {
         private AssetBundleCreateRequest createRequest;
 
         public readonly List<AssetBundleFile> dependencies = new List<AssetBundleFile>();
-        private readonly Dictionary<string, AssetBundleAsset> loadedAssets = new Dictionary<string, AssetBundleAsset>();
+        private readonly Dictionary<string, AssetBundleAsset> allAssets = new Dictionary<string, AssetBundleAsset>();
         private readonly Dictionary<string, AssetBundleRequest> loadingAssets = new Dictionary<string, AssetBundleRequest>();
 
         private static readonly Dictionary<string, List<AssetAsyncLoadInfo>> loadAsyncInfos = new Dictionary<string, List<AssetAsyncLoadInfo>>();
@@ -51,7 +51,7 @@ namespace Framework.Core {
                     return true;
                 }
 
-                foreach (var asset in loadedAssets.Values)
+                foreach (var asset in allAssets.Values)
                 {
                     if (asset.inUse)
                     {
@@ -133,26 +133,9 @@ namespace Framework.Core {
             }
         }
 
-        private AssetBundleAsset OnLoadedAsset(string assetName, Object[] assets) {
-            if (assets.Length == 0) {
-                return null;
-            }
-            
-            if (!loadedAssets.TryGetValue(assetName, out var asset)) {
-                asset = new AssetBundleAsset(this, assets);
-                loadedAssets.Add(assetName, asset);
-            }
-
-            if (loadingAssets.Remove(assetName)) {
-                OnLoadedAssetAsync(assetName, asset);
-            }
-            
-            return asset;
-        }
-
         internal Asset LoadAsset(string assetName, Type type) {
             LoadFile(false);
-            if (!loadedAssets.TryGetValue(assetName, out var asset)){
+            if (!allAssets.TryGetValue(assetName, out var asset)){
                 var assets = assetBundle.LoadAssetWithSubAssets(assetName);
                 asset = OnLoadedAsset(assetName, assets);
             }
@@ -165,14 +148,9 @@ namespace Framework.Core {
             return asset;
         }
 
-        internal void LoadAssetAsync(string assetName, Type type, Callback<Asset> onLoadedAsset) {
-            if (!loadAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
-                asyncInfos = new List<AssetAsyncLoadInfo>();
-                loadAsyncInfos.Add(assetName, asyncInfos);
-            }
-
-            var info = new AssetAsyncLoadInfo(assetName, type, onLoadedAsset);
-            asyncInfos.Add(info);
+        internal void LoadAssetAsync(string assetName, Type type, Callback<Asset> onLoadedAsset)
+        {
+            AddToLoadAsync(assetName, type, onLoadedAsset);
             
             LoadFile(true);
             if (loadingAssets.TryGetValue(assetName, out var assetRequest)) {
@@ -184,6 +162,33 @@ namespace Framework.Core {
             }
             
             loadingAssets.Add(assetName, assetRequest);
+        }
+
+        private static void AddToLoadAsync(string assetName, Type type, Callback<Asset> onLoadedAsset)
+        {
+            if (!loadAsyncInfos.TryGetValue(assetName, out var asyncInfos)) {
+                asyncInfos = new List<AssetAsyncLoadInfo>();
+                loadAsyncInfos.Add(assetName, asyncInfos);
+            }
+
+            var info = new AssetAsyncLoadInfo(assetName, type, onLoadedAsset);
+            asyncInfos.Add(info);
+        }
+        
+        private AssetBundleAsset OnLoadedAsset(string assetName, Object[] assets) {
+            if (!allAssets.TryGetValue(assetName, out var asset)) {
+                if (assets.Length > 0)
+                {
+                    asset = new AssetBundleAsset(this, assets);
+                    allAssets.Add(assetName, asset);
+                }
+            }
+
+            if (loadingAssets.Remove(assetName)) {
+                OnLoadedAssetAsync(assetName, asset);
+            }
+            
+            return asset;
         }
         
         private static void OnLoadedAssetAsync(string assetName, Asset asset) {
@@ -215,7 +220,7 @@ namespace Framework.Core {
                 dependency.Release();
             }
 
-            foreach (var asset in loadedAssets.Values) {
+            foreach (var asset in allAssets.Values) {
                 asset.Dispose();
             }
             
@@ -226,13 +231,13 @@ namespace Framework.Core {
             createRequest = null;
             assetBundleName = "";
             dependencies.Clear();
-            loadedAssets.Clear();
+            allAssets.Clear();
             loadingAssets.Clear();
         }
 
 #if UNITY_EDITOR
         public override string ToString() {
-            return $"name:{assetBundleName}   ref:{refCount}   loaded:{loadedAssets.Count}   loading:{loadingAssets.Count}";
+            return $"name:{assetBundleName}   ref:{refCount}   loaded:{allAssets.Count}   loading:{loadingAssets.Count}";
         }
 #endif
     }
