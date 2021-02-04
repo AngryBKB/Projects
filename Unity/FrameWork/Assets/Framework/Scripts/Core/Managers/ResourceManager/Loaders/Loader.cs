@@ -21,7 +21,7 @@ namespace Framework.Core {
 
     internal abstract class AssetLoader : ILoader, IDisposable {
         public virtual void Init() {
-        
+            AssetLoadAsyncHelper.Init();
         }
         
         public abstract Asset LoadAsset<T>(string path) where T : Object;

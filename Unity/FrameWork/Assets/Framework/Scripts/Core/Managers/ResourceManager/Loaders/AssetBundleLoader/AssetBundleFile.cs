@@ -179,8 +179,8 @@ namespace Framework.Core {
             assetBundle = null;
             createRequest = null;
             assetBundleName = "";
-            dependencies.Clear();
             allAssets.Clear();
+            dependencies.Clear();
             loadingAssets.Clear();
         }
 

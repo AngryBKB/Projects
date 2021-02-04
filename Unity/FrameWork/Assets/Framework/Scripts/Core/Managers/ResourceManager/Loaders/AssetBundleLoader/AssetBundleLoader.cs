@@ -10,6 +10,8 @@ namespace Framework.Core {
         private readonly Dictionary<string, AssetBundleRecorder> recorders = new Dictionary<string, AssetBundleRecorder>();
 
         public override void Init() {
+            base.Init();
+            
             var configBytes = IOUtility.ReadAllBytes(PathUtility.AssetBundleRecorderFilePath);
             var buffer = new BinaryBuffer(configBytes);
 
@@ -28,8 +30,6 @@ namespace Framework.Core {
             for (var i = 0; i < count; i++) {
                 allDependencies.Add(buffer.ReadString(), buffer.ReadStringArray());
             }
-            
-            AssetLoadAsyncHelper.Init();
         }
 
         public override void Update() {

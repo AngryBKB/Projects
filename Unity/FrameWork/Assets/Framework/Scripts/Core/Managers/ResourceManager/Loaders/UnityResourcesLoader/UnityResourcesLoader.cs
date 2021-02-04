@@ -61,11 +61,7 @@ namespace Framework.Core {
             AssetLoadAsyncHelper.AddToLoadAsync(path, typeof(T), onLoadedAsset);
             loadingAssets.Add(path);
         }
-               
-
         
- 
-
         public override void UnloadUnusedAssets()
         {
             var temps = new List<string>();
