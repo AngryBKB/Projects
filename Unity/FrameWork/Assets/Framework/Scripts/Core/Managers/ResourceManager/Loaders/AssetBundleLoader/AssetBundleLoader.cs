@@ -71,7 +71,7 @@ namespace Framework.Core {
         }
 
         private AssetBundleFile GetAssetBundleFile(string assetBundleName) {
-            if (!RequireAssetBundleFile(assetBundleName, out var file)) {
+            if (!RequireAssetBundleFile(assetBundleName, out var file) && file.dependencies.Count > 0) {
                 return file;
             }
             

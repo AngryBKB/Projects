@@ -2,19 +2,17 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Framework.Core;
 using UnityEditor;
 using UnityEngine;
+using Framework.Core;
 using System.Collections.Generic;
 
 namespace Framework.Editor {
     public class BuildHelper {
 //        public static void Build(BuildTarget target, string outputPath) {
-//            if (EditorUserBuildSettings.activeBuildTarget != target)
-//            {
+//            if (EditorUserBuildSettings.activeBuildTarget != target) {
 //                if (!EditorUtility.DisplayDialog("转换平台", "当前平台与目标平台不一致，是否转换？", "确认", "取消") 
-//                    || !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target))
-//                {
+//                    || !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target), target)) {
 //                    return;
 //                }
 //            }
@@ -82,21 +80,59 @@ namespace Framework.Editor {
         }
 
         private static void RecordDependencies(string path, AssetBundleManifest manifest, ref BinaryBuffer recorder) {
+            var allDependencies = GetAllDependencies(manifest);
             var pos1 = recorder.position;
             recorder.Write(0);
-            
-            var assetBundles = manifest.GetAllAssetBundles();
-            foreach (var assetBundle in assetBundles) {
-                recorder.Write(assetBundle);
-                recorder.Write(manifest.GetAllDependencies(assetBundle));
+
+            foreach (var dependency in allDependencies) {
+                recorder.Write(dependency.Key);
+                recorder.Write(dependency.Value);
             }
 
             var pos2 = recorder.position;
             recorder.position = pos1;
-            recorder.Write(assetBundles.Length);
+            recorder.Write(allDependencies.Count);
             recorder.position = pos2;
             
             IOUtility.WriteAllBytes(Path.Combine(path, PathUtility.AssetBundleRecorderFile), recorder);
+        }
+
+        private static Dictionary<string, string[]> GetAllDependencies(AssetBundleManifest manifest) {
+            var circularReferences = new Dictionary<string, string[]>();
+            var allDependencies = new Dictionary<string, string[]>();
+            foreach (var assetBundle in manifest.GetAllAssetBundles()) {
+                var dependencies = manifest.GetAllDependencies(assetBundle);
+                allDependencies.Add(assetBundle, dependencies);
+
+                foreach (var dependency in dependencies) {
+                    if (circularReferences.TryGetValue(dependency, out var references)) {
+                        continue;
+                    }
+                    
+                    var childDependencies = manifest.GetAllDependencies(dependency);
+                    if (childDependencies.Contains(assetBundle)) {
+                        if (!circularReferences.TryGetValue(assetBundle, out references)) {
+                            references = new string[0];
+                        }
+
+                        ArrayUtility.Add(ref references, dependency);
+                        circularReferences[assetBundle] = references;
+                    }
+                }
+            }
+
+            if (circularReferences.Count > 0) {
+                var builder = new StringBuilder();
+                builder.AppendLine("circular reference find, this may cause crash in runtime:\n");
+                foreach (var circularReference in circularReferences) {
+                    var circular = circularReference.Value.Aggregate("", (curr, next) => $"{curr}+{next}").Trim('+');
+                    builder.AppendLine($"{circularReference.Key}<-->{circular}");
+                }
+                
+                Log.Error(builder.ToString());
+            }
+
+            return allDependencies;
         }
 
         private static bool DoBuildAssetBundle(AssetBundleBuild[] builds, BuildTarget target, string assetBundleTargetPath, out AssetBundleManifest manifest) {
@@ -118,16 +154,13 @@ namespace Framework.Editor {
         
             var entries = Directory.GetFileSystemEntries(currentPath).Select(entry => entry.AltDirStyle());
             foreach (var entry in entries) {
-                if (File.Exists(entry))
-                {
+                if (File.Exists(entry)) {
                     var fileName = entry.Substring(basePathLength + 1);
-                    if (fileName.IsMetaFile())
-                    {
+                    if (fileName.IsMetaFile()) {
                         fileName = fileName.Remove(fileName.Length - PathUtility.MetaExt.Length);
                     }
                     
-                    if (fileName.IsManifestFile())
-                    {
+                    if (fileName.IsManifestFile()) {
                         fileName = fileName.Remove(fileName.Length - PathUtility.ManifestExt.Length);
                     }
                     
@@ -185,11 +218,9 @@ namespace Framework.Editor {
         //     Debug.Log(PathUtility.EditorAppVersionFilePath);
         // }
 
-        private static void WriteAssetBuildLog(Dictionary<string, AssetBundleBuild> builds)
-        {
+        private static void WriteAssetBuildLog(Dictionary<string, AssetBundleBuild> builds) {
             var builder = new StringBuilder();
-            foreach (var build in builds.Values)
-            {
+            foreach (var build in builds.Values) {
                 string line = PathUtility.AssetBundleNameCombineVariant(build.assetBundleName, build.assetBundleVariant) + "\t";
 
                 var length = PathUtility.EditorResourcePath.Length + 1;

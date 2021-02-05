@@ -151,7 +151,6 @@ namespace Framework.Core {
 //----------------------------------------------------------
         private int downSize;
         private float downedSize;
-        //private BinaryBuffer serverBin;
         private Queue<DownloadFileInfo> downFiles;
 
         private IEnumerator CheckHotUpdate()
@@ -166,6 +165,7 @@ namespace Framework.Core {
                 yield return webRequest.SendWebRequest();
                 IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderFilePath, webRequest.downloadHandler.data);
                 webRequest.Dispose();
+                PlayerPrefs.Save();
             }
             
 // #if !UNITY_EDITOR
@@ -298,7 +298,7 @@ namespace Framework.Core {
                 OnFinished();
             }
             else {
-                if (Application.internetReachability != NetworkReachability.ReachableViaLocalAreaNetwork) {
+                if (Application.internetReachability == NetworkReachability.ReachableViaLocalAreaNetwork) {
                     yield return DownloadABFiles();
                 }
                 else

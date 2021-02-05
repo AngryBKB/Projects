@@ -26,17 +26,13 @@ namespace Framework.Core {
             }
         }
 
-        public void Load(string texturePath, string materilaPath, Callback<XRawImage> onLoaded = null)
-        {
+        public void Load(string texturePath, string materilaPath, Callback<XRawImage> onLoaded = null) {
             int count = 0;
             Callback<XRawImage> callback = null;
-            if (onLoaded != null)
-            {
-                callback = rawImage =>
-                {
-                    if (++count == 2)
-                    {
-                        onLoaded?.Invoke(rawImage);
+            if (onLoaded != null) {
+                callback = xRawImage => {
+                    if (++count == 2) {
+                        onLoaded(xRawImage);
                     }
                 };
             }
@@ -45,9 +41,12 @@ namespace Framework.Core {
             LoadMaterial(materilaPath, callback);
         }
         
-        public void LoadTexture(string texturePath, Callback<XRawImage> onLoaded = null)
-        {
+        public void LoadTexture(string texturePath, Callback<XRawImage> onLoaded = null) {
             Assets.LoadAsync<Texture2D>(texturePath, asset => {
+                if (IsDestroyed()) {
+                    return;
+                }
+                
                 TexAsset = asset;
                 onLoaded?.Invoke(this);
             });
@@ -55,6 +54,10 @@ namespace Framework.Core {
 
         public void LoadMaterial(string materialPath, Callback<XRawImage> onLoaded = null) {
             Assets.LoadAsync<Material>(materialPath, asset => {
+                if (IsDestroyed()) {
+                    return;
+                }
+                
                 MatAsset = asset;
                 onLoaded?.Invoke(this);
             });

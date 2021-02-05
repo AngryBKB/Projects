@@ -4,6 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Framework.Core {
+    [ExecuteAlways]
     [DisallowMultipleComponent]
     public class UIRoot : MonoBehaviour {
         public const float DesignWidth = 1280f;

@@ -155,6 +155,7 @@ namespace Framework.Core {
             Log.Debug("Restart Game!");
 
             InitManagers();
+            LoadScene(new TestScene());
             running = true;
         }
     

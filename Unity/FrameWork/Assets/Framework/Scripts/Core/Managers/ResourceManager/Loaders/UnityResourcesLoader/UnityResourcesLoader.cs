@@ -1,7 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
 using UnityEngine;
+using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
@@ -38,12 +37,9 @@ namespace Framework.Core {
 
         private ResourcesAsset OnLoadedAsset(string path, Object[] assets)
         {
-            if (!allAssets.TryGetValue(path, out var asset)) {
-                if (assets.Length > 0)
-                {
-                    asset = new ResourcesAsset(assets);
-                    allAssets.Add(path, asset);
-                }
+            if (!allAssets.TryGetValue(path, out var asset) && assets.Length > 0) {
+                asset = new ResourcesAsset(assets);
+                allAssets.Add(path, asset);
             }
 
             if (loadingAssets.Remove(path)) {
@@ -82,6 +78,7 @@ namespace Framework.Core {
             base.UnloadUnusedAssets();
         }
         
+#if UNITY_EDITOR
         public override string ToString() {
             var builder = new System.Text.StringBuilder();
             builder.AppendLine($"[Resources Loader]------------------------------------------");
@@ -98,7 +95,7 @@ namespace Framework.Core {
 
             return builder.ToString().TrimEnd('\n', '\r');
         }
-
+#endif
         // public override T[] LoadWithSubAssets<T>(string path) {
         //     return Resources.LoadAll<T>(path);
         // }

@@ -1,10 +1,10 @@
-using System;
 using System.IO;
-using System.Security.Cryptography;
 using System.Text;
 
 namespace Framework.Core {
     public class MD5 {
+        private static readonly System.Security.Cryptography.MD5 md5 = System.Security.Cryptography.MD5.Create();
+        
         public static string ValueFromFile(string fileName) {
             var stream = File.Open(fileName, FileMode.Open);
             string value = Value(stream);
@@ -13,8 +13,8 @@ namespace Framework.Core {
         }
 
         public static string Value(Stream stream) {
-            byte[] values = new MD5CryptoServiceProvider().ComputeHash(stream);
-            return BitConverter.ToString(values).Replace("-", "");
+            byte[] values = md5.ComputeHash(stream);
+            return ToHash(values);
         }
 
         public static string Value(string str)
@@ -28,7 +28,7 @@ namespace Framework.Core {
         }
 
         public static string Value(byte[] bytes, int offset, int count) {
-            byte[] values = new MD5CryptoServiceProvider().ComputeHash(bytes, offset, count);
+            byte[] values = md5.ComputeHash(bytes, offset, count);
             return ToHash(values);
         }
         

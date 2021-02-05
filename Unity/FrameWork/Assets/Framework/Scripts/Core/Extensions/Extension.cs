@@ -57,6 +57,15 @@ namespace Framework.Core {
             }
         }
         
+//        internal static void SafeInvoke(this Callback<RefCounterWithEvent> callback, RefCounterWithEvent refCounter) {
+//            try {
+//                callback?.Invoke(refCounter);
+//            }
+//            catch (Exception e) {
+//                Log.Exception(e);
+//            }
+//        }
+        
         internal static void SafeInvoke(this Callback<Asset> callback, Asset asset) {
             try {
                 callback?.Invoke(asset);

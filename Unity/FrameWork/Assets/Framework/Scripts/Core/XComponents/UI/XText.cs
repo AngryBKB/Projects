@@ -30,13 +30,10 @@ namespace Framework.Core {
         {
             int count = 0;
             Callback<XText> callback = null;
-            if (onLoaded != null)
-            {
-                callback = xtext =>
-                {
-                    if (++count == 2)
-                    {
-                        onLoaded?.Invoke(xtext);
+            if (onLoaded != null) {
+                callback = xtext => {
+                    if (++count == 2) {
+                        onLoaded(xtext);
                     }
                 };
             }
@@ -47,6 +44,10 @@ namespace Framework.Core {
         
         public void LoadFont(string fontPath, Callback<XText> onLoaded = null) {
             Assets.LoadAsync<Font>(fontPath, asset => {
+                if (IsDestroyed()) {
+                    return;
+                }
+                
                 FontAsset = asset;
                 onLoaded?.Invoke(this);
             });
@@ -54,6 +55,10 @@ namespace Framework.Core {
 
         public void LoadMaterial(string materialPath, Callback<XText> onLoaded = null) {
             Assets.LoadAsync<Material>(materialPath, asset => {
+                if (IsDestroyed()) {
+                    return;
+                }
+                
                 MatAsset = asset;
                 onLoaded?.Invoke(this);
             });

@@ -149,12 +149,9 @@ namespace Framework.Core {
         }
 
         private AssetBundleAsset OnLoadedAsset(string assetName, Object[] assets) {
-            if (!allAssets.TryGetValue(assetName, out var asset)) {
-                if (assets.Length > 0)
-                {
-                    asset = new AssetBundleAsset(this, assets);
-                    allAssets.Add(assetName, asset);
-                }
+            if (!allAssets.TryGetValue(assetName, out var asset) && assets.Length > 0) {
+                asset = new AssetBundleAsset(this, assets);
+                allAssets.Add(assetName, asset);
             }
 
             if (loadingAssets.Remove(assetName)) {

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Framework.Core {
     public static class PathUtility
     {
-        public static readonly bool assetBundleNameByHash = true;
+        public static readonly bool assetBundleNameByHash = false;
 //        public static bool AssetBundleNameByHash
 //        {
 //            get

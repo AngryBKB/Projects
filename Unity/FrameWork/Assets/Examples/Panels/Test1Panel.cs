@@ -52,56 +52,28 @@ public class Test1Panel : Panel {
         
         Asset asset1 = null, asset2 = null;
         transform.Find("Button (4)").GetComponent<XButton>().onClick.AddListener(() => {
-//            Assets.UnloadUnusedAssets();
-//            return;
             num++;
             if (num == 1) {
                 Debug.Log("begin frame: " + frame);
 
-//                Assets.LoadAsync<Material>("Materials/UI_Mat", obj => {
-//                    image0.material = (Material) obj;
-//                    Debug.Log("end frame: " + frame);
-//                });
-                Assets.LoadAsync<Shader>("Shaders/TestShader", a1 => {
-                    asset1 = a1;
-                    Debug.Log("end frame: " + frame + " " + a1.refCount);
-                    
-//                    Assets.LoadAsync<Shader>("Shaders/TestShader", a2 => {
-//                        asset2 = a2;
-//                        Debug.Log("end frame: " + frame + " " + a2.refCount);
-//                    });
-                });
-
-                //asset2 = Assets.Load<Shader>("Shaders/TestShader");
-                
-//                Assets.LoadAsync<Object>("Prefabs/XImage", asset => {
-//                    asset1 = asset;
-//                    Debug.Log("end frame: " + frame + " " + asset1.refCount);
-//                    Instantiate(asset.prefab, transform, false);
-//                    
-//                    Assets.LoadAsync<GameObject>("Prefabs/XImage", a2 => {
-//                        asset2 = a2;
-//                        Debug.Log("end frame: " + frame + " " + asset2.refCount);
-//                        Instantiate(asset.prefab, transform, false);
-//                    });
-//                });
-                image0.LoadSprite("Sprites/Login/Login", "axe", _ =>
+                Assets.LoadAsync<Material>("Materials/UI_Mat", asset =>
                 {
-                    //Log.Error(image0.sprite.name);
+                    asset1 = asset;
+                    image0.material = asset.material;
+                    Debug.Log("end frame: " + frame);
                 });
-            }
 
-            // if (num == 2) {
-            //     ResourceManager.Instance.UnloadAsset(image0.material);
-            //     image0.material = null;
-            // }
+                //image0.LoadSprite("Sprites/Login/Login", "axe", _ =>
+                //{
+                    //Log.Error(image0.sprite.name);
+                //});
+            }
+            
             if (num == 2) {
-                //ResourceManager.Instance.UnloadAsset(obj11);
                 asset1?.Release();
             }
 
             if (num == 3) {
-                //ResourceManager.Instance.UnloadAsset(obj22);
                 asset2?.Release();
             }
         });

@@ -16,8 +16,15 @@ namespace Framework.Core {
             get { return refCount > 0; }
         }
 
-        public virtual void Retain(int count = 1) {
+        public virtual void Retain(int count = 1)
+        {
+            var temp = refCount;
             refCount += count;
+
+            if (temp == 0 && refCount >= 1)
+            {
+                OnRetainOneRef();
+            }
         }
     
         public virtual bool Release() {
@@ -27,14 +34,19 @@ namespace Framework.Core {
             }
             
             if (--refCount == 0) {
-                OnZeroRefCount();
+                OnReleaseZeroRef();
                 return true;
             }
 
             return false;
         }
+
+        protected virtual void OnRetainOneRef()
+        {
+            
+        }
         
-        protected virtual void OnZeroRefCount() {
+        protected virtual void OnReleaseZeroRef() {
         
         }
 
@@ -43,46 +55,43 @@ namespace Framework.Core {
         }
     }
     
-    public abstract class RefCounterWithEvent : RefCounter {
-        public Callback<RefCounter> onRetain;
-        public Callback<RefCounter> onRelease;
-        private Callback<RefCounter> onRetainOneRef;
-        private Callback<RefCounter> onReleaseZeroRef;
-
-        public override void Retain(int count = 1) {
-            base.Retain(count);
-            onRetain.SafeInvoke(this);
-            
-            if (refCount == 1) {
-                onRetainOneRef.SafeInvoke(this);
-            }
-        }
-
-        public override bool Release() {
-            if (refCount == 0) {
-                Log.Error("refCount == 0, can't release!");
-                return true;
-            }
-
-            --refCount;
-            onRelease.SafeInvoke(this);
-
-            if (refCount > 0) {
-                return false;
-            }
-        
-            onReleaseZeroRef.SafeInvoke(this);
-            OnZeroRefCount();
-            return true;
-        }
-        
-        public override void Dispose() {
-            onRetain = null;
-            onRelease = null;
-            onRetainOneRef = null;
-            onReleaseZeroRef = null;
-            
-            base.Dispose();
-        }
-    }
+//    public abstract class RefCounterWithEvent : RefCounter {
+//        public Callback<RefCounterWithEvent> onRetain;
+//        public Callback<RefCounterWithEvent> onRelease;
+//        private Callback<RefCounterWithEvent> onRetainOneRef;
+//        private Callback<RefCounterWithEvent> onReleaseZeroRef;
+//
+//        public override void Retain(int count = 1)
+//        {
+//            base.Retain(count);
+//            onRetain(this);
+//        }
+//
+//        protected override void OnRetainOneRef()
+//        {
+//            base.OnRetainOneRef();
+//            onRetainOneRef(this);
+//        }
+//
+//        public override bool Release()
+//        {
+//            onRelease(this);
+//            return base.Release();
+//        }
+//
+//        protected override void OnReleaseZeroRef()
+//        {
+//            base.OnReleaseZeroRef();
+//            onReleaseZeroRef(this);
+//        }
+//
+//        public override void Dispose() {
+//            onRetain = null;
+//            onRelease = null;
+//            onRetainOneRef = null;
+//            onReleaseZeroRef = null;
+//            
+//            base.Dispose();
+//        }
+//    }
 }

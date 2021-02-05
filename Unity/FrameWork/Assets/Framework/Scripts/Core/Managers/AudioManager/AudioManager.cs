@@ -121,7 +121,7 @@ namespace Framework.Core {
         }
 
         public void StopBGM() {
-            bgmAudio.Stop();
+            bgmAudio.ClipAsset = null;
         }
 
         public void PlayEffect(string file, float? volume = null) {
@@ -185,8 +185,7 @@ namespace Framework.Core {
         public Asset ClipAsset
         { 
             get { return clipAsset; }
-            set
-            {
+            set {
                 clipAsset?.Release();
 
                 clipAsset = value;
@@ -200,49 +199,40 @@ namespace Framework.Core {
             }
         }
 
-        public AudioSourceData(AudioSource source)
-        {
+        public AudioSourceData(AudioSource source) {
             this.source = source;
         }
 
-        public bool loop
-        {
+        public bool loop {
             get { return source.loop; }
             set { source.loop = value; }
         }
 
-        public bool playOnAwake
-        {
+        public bool playOnAwake {
             get { return source.playOnAwake; }
             set { source.playOnAwake = value; }
         }
 
-        public bool isPlaying
-        {
+        public bool isPlaying {
             get { return source.isPlaying; }
         }
 
-        public bool mute
-        {
+        public bool mute {
             get { return source.mute; }
             set { source.mute = value; }
         }
         
-        public float volume
-        {
+        public float volume {
             get { return source.volume; }
             set { source.volume = value; }
         }
         
-        public void Play()
-        {
+        public void Play() {
             source.Play();
         }
 
-        public void Stop()
-        {
+        public void Stop() {
             source.Stop();
-            ClipAsset = null;
         }
 
         private bool pause;
