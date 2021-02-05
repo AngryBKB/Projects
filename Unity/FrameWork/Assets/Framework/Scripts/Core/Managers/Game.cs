@@ -96,6 +96,14 @@ namespace Framework.Core {
             //sdkManager = SDKManager.Instance;
             //server = Server.Instance;
 
+            AwakeManager();
+            StartManager();
+
+            //sceneManager.LoadScene(new TestScene());
+            //server.Connect("127.0.0.1", 2345);
+        }
+
+        private void AwakeManager() {
             resourcesManager.Awake();
             poolManager.Awake();
             eventManager.Awake();
@@ -107,7 +115,9 @@ namespace Framework.Core {
             audioManager.Awake();
             uiManager.Awake();
             sceneManager.Awake();
+        }
 
+        private void StartManager() {
             resourcesManager.Start();
             poolManager.Start();
             eventManager.Start();
@@ -119,9 +129,20 @@ namespace Framework.Core {
             audioManager.Start();
             uiManager.Start();
             sceneManager.Start();
-        
-            //sceneManager.LoadScene(new TestScene());
-            //server.Connect("127.0.0.1", 2345);
+        }
+
+        private void UpdateManager(float dt) {
+            resourcesManager.Update(dt);
+            poolManager.Update(dt);
+            eventManager.Update(dt);
+            //sdkManager.Update(dt);
+            fileManager.Update(dt);
+            timerManager.Update(dt);
+            configManager.Update(dt);
+            languageManager.Update(dt);
+            audioManager.Update(dt);
+            uiManager.Update(dt);
+            sceneManager.Update(dt);
         }
 
         private void Update() {
@@ -130,11 +151,7 @@ namespace Framework.Core {
                     UIManager.Instance.OnEscape();
                 }
 
-                var dt = Time.deltaTime;
-                resourcesManager.Update(dt);
-                timerManager.Update(dt);
-                sceneManager.Update(dt);
-                fileManager.Update(dt);
+                UpdateManager(Time.deltaTime);
             }
         }
 

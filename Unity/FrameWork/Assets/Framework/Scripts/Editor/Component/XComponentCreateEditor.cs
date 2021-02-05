@@ -90,7 +90,7 @@ namespace Framework.Editor {
             }
             else
             {
-                parent = UIRoot.GetPanel("Main").gameObject;
+                parent = UIRoot.transform.Find("Canvas/Main").gameObject;
             }
 
             return parent;

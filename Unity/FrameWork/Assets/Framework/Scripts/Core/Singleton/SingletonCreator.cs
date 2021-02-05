@@ -6,16 +6,16 @@ using UnityEngine;
 namespace Framework.Core {
     public static class SingletonCreator {
         public static T CreateInstance<T>() where T : class, ISingleton {
-            ConstructorInfo constructorInfo = typeof(T).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic).FirstOrDefault(ctr => ctr.GetParameters().Length == 0);
+            ConstructorInfo constructorInfo = typeof(T).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).FirstOrDefault(ctr => ctr.GetParameters().Length == 0);
             if (constructorInfo == null) {
-                throw new Exception("[Singleton Creator:CreateInstance] Non-Public Constructor() not found in " + typeof(T));
+                throw new Exception($"[Singleton Creator:CreateInstance] Constructor() not found in {typeof(T)}");
             }
 
             if (!(constructorInfo.Invoke(null) is T instance)) {
-                throw new Exception("[Singleton Creator:CreateInstance] Invoke constructor failed: " + typeof(T));
+                throw new Exception($"[Singleton Creator:CreateInstance] Invoke constructor failed: {typeof(T)}");
             }
         
-            instance.Init();
+            instance.Awake();
             return instance;
         }
 
@@ -24,8 +24,7 @@ namespace Framework.Core {
             if (instance == null) {
                 GameObject go = new GameObject(typeof(T).Name);
 #if UNITY_EDITOR
-                if (Application.isPlaying)
-                {
+                if (Application.isPlaying) {
                     UnityEngine.Object.DontDestroyOnLoad(go);
                 }
 #else

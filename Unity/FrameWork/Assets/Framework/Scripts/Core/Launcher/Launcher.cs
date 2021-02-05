@@ -79,24 +79,19 @@ namespace Framework.Core {
             InitLangs(textAsset);
         }
 
-        private void InitLangs(TextAsset textAsset)
-        {
+        private void InitLangs(TextAsset textAsset) {
             langs.Clear();
             var langTxts = textAsset.text.Split('\n');
-            foreach (var txt in langTxts)
-            {
+            foreach (var txt in langTxts) {
                 var txts = txt.Trim('\r').Split('=');
-                if (txts.Length > 1)
-                {
+                if (txts.Length > 1) {
                     langs[txts[0]] = txts[1];
                 }
             }
         }
 
-        public string GetLang(string key, params object[] args)
-        {
-            if (langs.TryGetValue(key, out var result))
-            {
+        public string GetLang(string key, params object[] args) {
+            if (langs.TryGetValue(key, out var result)) {
                 result = string.Format(result, args);
             }
             
@@ -108,8 +103,7 @@ namespace Framework.Core {
             tipTxt.text = content;
             cancelBtn.gameObject.SetActive(showCancel);
             
-            sureBtn.AddListener(() =>
-            {
+            sureBtn.AddListener(() => {
                 callback();
                 tipGo.SetActive(false);
             }, true);
@@ -153,8 +147,7 @@ namespace Framework.Core {
         private float downedSize;
         private Queue<DownloadFileInfo> downFiles;
 
-        private IEnumerator CheckHotUpdate()
-        {
+        private IEnumerator CheckHotUpdate() {
 #if !UNITY_EDITOR
             if (!System.IO.File.Exists(PathUtility.AssetBundleRecorderFilePath) || 
                 Application.version != PlayerPrefs.GetString("AppVersion", ""))
@@ -281,8 +274,7 @@ namespace Framework.Core {
             
             webRequest.timeout = 3;
             yield return webRequest.SendWebRequest();
-            if (webRequest.responseCode == 404)
-            {
+            if (webRequest.responseCode == 404) {
                 OnFinished();
                 yield break;
             }
@@ -301,18 +293,15 @@ namespace Framework.Core {
                 if (Application.internetReachability == NetworkReachability.ReachableViaLocalAreaNetwork) {
                     yield return DownloadABFiles();
                 }
-                else
-                {
+                else {
                     var content = GetLang("Tip_NotWiFi", (downSize / 1048576f).ToString("F1"));
                     ShowTip(content, () => StartCoroutine(DownloadABFiles()));
                 }
             }
         }
     
-        private bool CompareFiles(byte[] bytes)
-        {
-            if (bytes.Length == 0)
-            {
+        private bool CompareFiles(byte[] bytes) {
+            if (bytes.Length == 0) {
                 return false;
             }
 
@@ -330,11 +319,9 @@ namespace Framework.Core {
             var localFiles = IOUtility.GetFiles(localPath, selector: file => file.AltDirStyle());
             
             downFiles = new Queue<DownloadFileInfo>();
-            foreach (var serverFile in serverFiles)
-            {
+            foreach (var serverFile in serverFiles) {
                 var path = $"{localPath}/{serverFile.name}";
-                if (!localFiles.Contains(path) || MD5.ValueFromFile(path) != serverFile.md5)
-                {
+                if (!localFiles.Contains(path) || MD5.ValueFromFile(path) != serverFile.md5) {
                     downFiles.Enqueue(serverFile);
                     downSize += serverFile.size;
                 }

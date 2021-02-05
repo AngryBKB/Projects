@@ -9,10 +9,6 @@ namespace Framework.Core {
     }
 
     public abstract class Manager<T> : Singleton<T>, IManager where T : Manager<T> {
-        public virtual void Awake() {
-        
-        }
-
         public virtual void Start() {
             
         }

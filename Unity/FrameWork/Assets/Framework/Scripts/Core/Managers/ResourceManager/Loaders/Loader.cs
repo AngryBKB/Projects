@@ -4,6 +4,8 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal interface ILoader {
+        void Init();
+        
         Asset LoadAsset<T>(string path) where T : Object;
 
         void LoadAssetAsync<T>(string path, Callback<Asset> onLoadedAsset) where T : Object;

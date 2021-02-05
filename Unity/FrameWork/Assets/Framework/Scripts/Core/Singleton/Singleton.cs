@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Framework.Core {
     public interface ISingleton {
-        void Init();
+        void Awake();
     }
 
     public abstract class Singleton<T> : ISingleton, IDisposable where T : Singleton<T> {
@@ -19,7 +19,7 @@ namespace Framework.Core {
             }
         }
 
-        public virtual void Init() {
+        public virtual void Awake() {
         
         }
 

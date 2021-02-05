@@ -12,7 +12,7 @@ namespace Framework.Core {
         
         }
 
-        public override void Init() {
+        public override void Awake() {
             socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
         }
 
