@@ -74,7 +74,6 @@ namespace Framework.Core {
             Log.Debug("Start Game!");
         
             InitManagers();
-            Assets.UnloadUnusedAssets();
             running = true;
         }
 
@@ -96,26 +95,26 @@ namespace Framework.Core {
             //sdkManager = SDKManager.Instance;
             //server = Server.Instance;
 
-            AwakeManager();
+            //AwakeManager();
             StartManager();
 
             //sceneManager.LoadScene(new TestScene());
             //server.Connect("127.0.0.1", 2345);
         }
 
-        private void AwakeManager() {
-            resourcesManager.Awake();
-            poolManager.Awake();
-            eventManager.Awake();
-            //sdkManager.Awake();
-            fileManager.Awake();
-            timerManager.Awake();
-            configManager.Awake();
-            languageManager.Awake();
-            audioManager.Awake();
-            uiManager.Awake();
-            sceneManager.Awake();
-        }
+        // private void AwakeManager() {
+        //     resourcesManager.Awake();
+        //     poolManager.Awake();
+        //     eventManager.Awake();
+        //     //sdkManager.Awake();
+        //     fileManager.Awake();
+        //     timerManager.Awake();
+        //     configManager.Awake();
+        //     languageManager.Awake();
+        //     audioManager.Awake();
+        //     uiManager.Awake();
+        //     sceneManager.Awake();
+        // }
 
         private void StartManager() {
             resourcesManager.Start();
@@ -131,18 +130,18 @@ namespace Framework.Core {
             sceneManager.Start();
         }
 
-        private void UpdateManager(float dt) {
-            resourcesManager.Update(dt);
-            poolManager.Update(dt);
-            eventManager.Update(dt);
-            //sdkManager.Update(dt);
-            fileManager.Update(dt);
-            timerManager.Update(dt);
-            configManager.Update(dt);
-            languageManager.Update(dt);
-            audioManager.Update(dt);
-            uiManager.Update(dt);
-            sceneManager.Update(dt);
+        private void UpdateManager() {
+            resourcesManager.Update();
+            poolManager.Update();
+            eventManager.Update();
+            //sdkManager.Update();
+            fileManager.Update();
+            timerManager.Update();
+            configManager.Update();
+            languageManager.Update();
+            audioManager.Update();
+            uiManager.Update();
+            sceneManager.Update();
         }
 
         private void Update() {
@@ -151,7 +150,7 @@ namespace Framework.Core {
                     UIManager.Instance.OnEscape();
                 }
 
-                UpdateManager(Time.deltaTime);
+                UpdateManager();
             }
         }
 
@@ -190,9 +189,9 @@ namespace Framework.Core {
             resourcesManager?.Dispose();
         }
 
-        public void LoadScene(IScene scene)
-        {
-            sceneManager.LoadScene(scene);
+        public void LoadScene(Scene scene) {
+            var routine = sceneManager.LoadScene(scene);
+            StartCoroutine(routine);
         }
 
         public Coroutine AddCoroutine(IEnumerator routine) {

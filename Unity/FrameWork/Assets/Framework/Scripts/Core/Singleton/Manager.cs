@@ -5,7 +5,7 @@ namespace Framework.Core {
 
         void Start();
 
-        void Update(float dt);
+        void Update();
     }
 
     public abstract class Manager<T> : Singleton<T>, IManager where T : Manager<T> {
@@ -13,7 +13,7 @@ namespace Framework.Core {
             
         }
 
-        public virtual void Update(float dt) {
+        public virtual void Update() {
             
         }
     }

@@ -18,7 +18,7 @@ namespace Framework.Core {
 
         //void UnloadAssets<T>(T[] objs) where T : Object;
 
-        void UnloadUnusedAssets();
+        AsyncOperation UnloadUnusedAssets();
     }
 
     internal abstract class AssetLoader : ILoader, IDisposable {
@@ -50,9 +50,10 @@ namespace Framework.Core {
         //     }
         // }
 
-        public virtual void UnloadUnusedAssets() {
-            Resources.UnloadUnusedAssets();
+        public virtual AsyncOperation UnloadUnusedAssets() {
+            var operation = Resources.UnloadUnusedAssets();
             GC.Collect();
+            return operation;
         }
 
         public virtual void Update() {

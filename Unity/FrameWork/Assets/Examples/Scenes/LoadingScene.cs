@@ -1,9 +1,9 @@
 using System;
 using Framework.Core;
-using UnityEngine;
+using System.Collections;
 
 public class LoadingScene : Scene {
-    public override void Enter() {
-
+    public override IEnumerator Enter() {
+        yield return null;
     }
 }

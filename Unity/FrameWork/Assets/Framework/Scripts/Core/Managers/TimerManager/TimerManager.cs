@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Framework.Core {
     public class TimerManager : Manager<TimerManager> {
@@ -9,8 +10,9 @@ namespace Framework.Core {
         
         }
 
-        public override void Update(float dt) {
-            List<int> waitingDeleteTimer = new List<int>();
+        public override void Update() {
+            var dt = Time.deltaTime;
+            var waitingDeleteTimer = new List<int>();
             foreach (var info in timerInfos.Values) {
                 if (!info.Update(dt)) {
                     waitingDeleteTimer.Add(info.id);

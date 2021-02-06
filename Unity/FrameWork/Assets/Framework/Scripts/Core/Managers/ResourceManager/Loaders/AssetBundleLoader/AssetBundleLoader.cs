@@ -100,7 +100,7 @@ namespace Framework.Core {
             return System.IO.File.Exists(path) ? path : $"{PathUtility.LocalAssetBundlePath}/{assetBundleName}";
         }
 
-        public override void UnloadUnusedAssets()
+        public override AsyncOperation UnloadUnusedAssets()
         {
             var temps = new List<string>();
             foreach (var file in allFiles.Values)
@@ -117,7 +117,7 @@ namespace Framework.Core {
                 allFiles.Remove(temp);
             }
             
-            base.UnloadUnusedAssets();
+            return base.UnloadUnusedAssets();
         }
 
         public override void Dispose() {

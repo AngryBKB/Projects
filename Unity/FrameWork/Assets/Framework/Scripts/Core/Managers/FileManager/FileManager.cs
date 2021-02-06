@@ -33,7 +33,7 @@ namespace Framework.Core {
             isLoading = false;
         }
 
-        public override void Update(float dt) {
+        public override void Update() {
             while (savedFiles.Count > 0) {
                 var saveInfo = savedFiles.Dequeue();
                 saveInfo.onSaved?.Invoke(saveInfo.result);

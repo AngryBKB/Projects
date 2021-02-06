@@ -1,3 +1,4 @@
+using System.Collections;
 using Framework.Core;
 
 public enum UIType {
@@ -15,39 +16,42 @@ public class TestClass {
 }
 
 public class TestScene : Scene {
-    public override void Enter() {
-        Log.Debug("enter scene");
+    public override IEnumerator Enter() {
+        yield return base.Enter();
+        
+        Log.Debug("enter test scene");
         EventManager.Register(EventType.OnPanelOpened, OnPanelOpened);
         EventManager.Register(EventType.OnPanelClosed, OnPanelClosed);
         EventManager.Register(EventType.OnEscape, OnEscape);
 
         AudioManager.Instance.PlayBGM("Audios/City_Spring_BG");
         AudioManager.Instance.EffectVolume = 0.1f;
-
+        
         UIManager.Instance.OpenUI(UIType.Test1);
     }
 
-    private void OnEscape(object[] args) {
+    private static void OnEscape(object[] args) {
         UIManager.Instance.OpenUI(UIType.QuitApp);
     }
 
-    private void OnPanelOpened(object[] args) {
+    private static void OnPanelOpened(object[] args) {
         Log.Debug((UIType)args[0] + " opened");
     }
 
-    private void OnPanelClosed(object[] args) {
+    private static void OnPanelClosed(object[] args) {
         Log.Debug((UIType)args[0] + " closed");
     }
 
-    
     public override void Update() {
 
     }
 
-    public override void Leave() {
+    public override IEnumerator Leave() {
         EventManager.Unregister(EventType.OnPanelClosed, OnPanelClosed);
         EventManager.Unregister(EventType.OnPanelOpened, OnPanelOpened);
         EventManager.Unregister(EventType.OnEscape, OnEscape);
-        Log.Debug("leave scene");
+        UIManager.Instance.CloseUI(UIType.Test1);
+        Log.Debug("leave test scene");
+        return base.Leave();
     }
 }

@@ -119,7 +119,11 @@ public class Test1Panel : Panel {
 
         if (Input.GetKeyDown(KeyCode.U))
         {
-            Assets.UnloadUnusedAssets();
+            //Assets.UnloadUnusedAssets();
+        }
+
+        if (Input.GetKeyDown(KeyCode.T)) {
+            Game.Instance.LoadScene(new TestScene2());
         }
     }
 }

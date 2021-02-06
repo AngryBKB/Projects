@@ -58,7 +58,7 @@ namespace Framework.Core {
             loadingAssets.Add(path);
         }
         
-        public override void UnloadUnusedAssets()
+        public override AsyncOperation UnloadUnusedAssets()
         {
             var temps = new List<string>();
             foreach (var asset in allAssets)
@@ -75,7 +75,7 @@ namespace Framework.Core {
                 allAssets.Remove(temp);
             }
             
-            base.UnloadUnusedAssets();
+            return base.UnloadUnusedAssets();
         }
         
 #if UNITY_EDITOR

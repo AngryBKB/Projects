@@ -1,23 +1,31 @@
+using System.Collections;
+
 namespace Framework.Core {
     public interface IScene {
-        void Enter();
+        IEnumerator Enter();
 
         void Update();
 
-        void Leave();
+        IEnumerator Leave();
+
+        void LeaveImmediate();
     }
 
     public abstract class Scene : IScene {
-        public virtual void Enter() {
-        
+        public virtual IEnumerator Enter() {
+            yield return null;
         }
 
         public virtual void Update() {
         
         }
 
-        public virtual void Leave() {
-        
+        public virtual IEnumerator Leave() {
+            yield return null;
+        }
+
+        public virtual void LeaveImmediate() {
+            
         }
     }
 }

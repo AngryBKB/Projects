@@ -1,3 +1,4 @@
+using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
@@ -17,7 +18,7 @@ namespace Framework.Core {
             loader.Init();
         }
 
-        public override void Update(float dt) {
+        public override void Update() {
             loader.Update();
         }
 
@@ -50,8 +51,8 @@ namespace Framework.Core {
         //     loader.UnloadAssets(objs);
         // }
 
-        internal void UnloadUnusedAssets() {
-            loader.UnloadUnusedAssets();
+        internal AsyncOperation UnloadUnusedAssets() {
+            return loader.UnloadUnusedAssets();
         }
 
         public override void Dispose() {
@@ -75,8 +76,8 @@ namespace Framework.Core {
             ResourceManager.Instance.LoadAssetAsync<T>(path, onLoadedAsset);
         }
 
-        public static void UnloadUnusedAssets() {
-            ResourceManager.Instance.UnloadUnusedAssets();
+        public static AsyncOperation UnloadUnusedAssets() {
+            return ResourceManager.Instance.UnloadUnusedAssets();
         }
 
 #if UNITY_EDITOR
