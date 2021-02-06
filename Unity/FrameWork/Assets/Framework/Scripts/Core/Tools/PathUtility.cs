@@ -37,7 +37,7 @@ namespace Framework.Core {
         public static readonly string AssetBundleRecorderFilePath = $"{HotAssetBundlePath}/{AssetBundleRecorderFile}";
         //public static readonly string AssetBundleMD5FilePath = $"{HotAssetBundlePath}/{AssetBundleMD5File}";
 
-        public const string ServerPath = "http://127.0.0.1:7788/FrameWork";
+        public const string ServerPath = "http://192.168.199.131:7788/FrameWork";
         public static readonly string ServerHotAssetBundlePath = $"{ServerPath}/Hot";
 
 #if UNITY_EDITOR

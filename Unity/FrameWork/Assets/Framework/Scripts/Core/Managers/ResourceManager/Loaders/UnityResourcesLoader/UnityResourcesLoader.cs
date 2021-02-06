@@ -88,7 +88,7 @@ namespace Framework.Core {
                 builder.AppendLine($"path:{asset.Key}   ref:{asset.Value.refCount}");
             }
 
-            builder.AppendLine($"\nloading Resources Assets({loadingAssets.Count})");
+            builder.AppendLine($"\nloading Resources Assets({loadingAssets.Count}):");
             foreach (var asset in loadingAssets) {
                 builder.AppendLine($"path:{asset}");
             }
