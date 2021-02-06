@@ -134,6 +134,8 @@ namespace Framework.Core {
         }
 
         private void OnDestroy() {
+            StopAllCoroutines();
+
             Resources.UnloadAsset(bgAudio.clip);
             Resources.UnloadAsset(bgImage.texture);
 
@@ -266,11 +268,12 @@ namespace Framework.Core {
         private IEnumerator DownloadMD5File() {
 #if UNITY_EDITOR
             if (!Game.Instance.checkHotUpdate) {
+                Log.Error(1);
                 OnFinished();
                 yield break;
             }
 #endif
-            
+            Log.Error(2);
             var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
             yield return webRequest.SendWebRequest();
             if (webRequest.responseCode == 404) {

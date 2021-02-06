@@ -18,6 +18,8 @@ namespace Framework.Core {
         //private SDKManager sdkManager;
         //private Server server;
 
+        public int frame = 0;
+
         public bool running { get; private set; }
     
 #if UNITY_EDITOR
@@ -146,6 +148,7 @@ namespace Framework.Core {
         }
 
         private void Update() {
+            ++frame;
             if (running) {
                 if (Input.GetKeyDown(KeyCode.Escape)) {
                     UIManager.Instance.OnEscape();

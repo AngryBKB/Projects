@@ -25,7 +25,7 @@ namespace Framework.Core {
 					panelDatas.Add(id, new PanelData {id = id, config = config});
 				}
 				else {
-					Log.Debug($"[UI Manager:Start] already exist same panel({id}) in panels");
+					Log.Warning($"[UI Manager:Start] already exist same panel({id}) in panels");
 				}
 			}
 		

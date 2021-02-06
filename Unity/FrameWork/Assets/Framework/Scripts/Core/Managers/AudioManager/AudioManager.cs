@@ -73,7 +73,7 @@ namespace Framework.Core {
                 effectAudios.Add(effectSource);
             }
 
-            BGMVolume = 1.0f;
+            BGMVolume = 0.5f;
             EffectVolume = 1.0f;
         }
     
