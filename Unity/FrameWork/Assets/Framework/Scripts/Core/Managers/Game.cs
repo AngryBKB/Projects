@@ -27,6 +27,7 @@ namespace Framework.Core {
 #endif
 
         private void Awake() {
+            Application.targetFrameRate = 60;
             //AssetBundle.SetAssetBundleDecryptKey("0123456789abcdef");
             DontDestroyOnLoad(gameObject);
             

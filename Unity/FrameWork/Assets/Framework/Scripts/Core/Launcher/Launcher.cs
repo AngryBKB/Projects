@@ -6,7 +6,7 @@ using UnityEngine.Networking;
 using UnityEngine.UI;
 
 namespace Framework.Core {
-    public class Launcher : MonoBehaviour {
+    public class Launcher : MonoBehaviour, IEnumerator {
         //private const string isDecompressedAssets = "isDecompressedAssets";
         private GameObject downGo;
         private Text progressPercent;
@@ -41,11 +41,10 @@ namespace Framework.Core {
             tipGo.SetActive(false);
         }
 
-        public void Run(AssetBundle assetBundle)
-        {
+        public void Run(AssetBundle assetBundle) {
             InitAssets(assetBundle);
             if (Application.internetReachability == NetworkReachability.NotReachable) {
-                ShowTip(GetLang("Tip_NoInternet"), QuitGame, false);
+                ShowTip("Tip_NoInternet", QuitGame, false);
             }
             else {
                 StartCoroutine(CheckHotUpdate());
@@ -98,13 +97,13 @@ namespace Framework.Core {
             return result;
         }
 
-        private void ShowTip(string content, Callback callback, bool showCancel = true) {
+        private void ShowTip(string key, Callback callback = null, bool showCancel = true, params object[] args) {
             tipGo.SetActive(true);
-            tipTxt.text = content;
+            tipTxt.text = GetLang(key, args);
             cancelBtn.gameObject.SetActive(showCancel);
             
             sureBtn.AddListener(() => {
-                callback();
+                callback?.Invoke();
                 tipGo.SetActive(false);
             }, true);
         }
@@ -131,7 +130,7 @@ namespace Framework.Core {
         }
 
         private void OnWebError() {
-            ShowTip(GetLang("Tip_DownAssetError"), QuitGame, false);
+            ShowTip("Tip_DownAssetError", QuitGame, false);
         }
 
         private void OnDestroy() {
@@ -171,12 +170,7 @@ namespace Framework.Core {
 //                 webRequest.Dispose();
 //             }
 
-#if UNITY_EDITOR
-            if (!Game.Instance.checkHotUpdate)
-                OnFinished();
-            else
-#endif
-                yield return DownloadMD5File();
+            yield return DownloadMD5File();
         }
 
         // private IEnumerator CompressAssets(Callback onCompressEnd) {
@@ -270,9 +264,14 @@ namespace Framework.Core {
 //         }
 
         private IEnumerator DownloadMD5File() {
-            var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
+#if UNITY_EDITOR
+            if (!Game.Instance.checkHotUpdate) {
+                OnFinished();
+                yield break;
+            }
+#endif
             
-            webRequest.timeout = 3;
+            var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
             yield return webRequest.SendWebRequest();
             if (webRequest.responseCode == 404) {
                 OnFinished();
@@ -288,16 +287,15 @@ namespace Framework.Core {
 
             if (!CompareFiles(bytes) || downFiles.Count == 0) {
                 OnFinished();
+                yield break;
             }
-            else {
-                if (Application.internetReachability == NetworkReachability.ReachableViaLocalAreaNetwork) {
-                    yield return DownloadABFiles();
-                }
-                else {
-                    var content = GetLang("Tip_NotWiFi", (downSize / 1048576f).ToString("F1"));
-                    ShowTip(content, () => StartCoroutine(DownloadABFiles()));
-                }
-            }
+            
+            if (Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork) {
+                ShowTip("Tip_NotWiFi", args: (downSize / 1048576f).ToString("F1"));
+                yield return this;
+            }                
+            
+            yield return DownloadABFiles();
         }
     
         private bool CompareFiles(byte[] bytes) {
@@ -333,12 +331,11 @@ namespace Framework.Core {
         private IEnumerator DownloadABFiles() {
             downGo.SetActive(true);
             SetDownProgress();
-            
+
+            yield return null;
             while (downFiles.Count > 0) {
                 var file = downFiles.Dequeue();
                 var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{file.name}");
-                
-                webRequest.timeout = 3;
                 yield return webRequest.SendWebRequest();
                 if (CheckWebError(webRequest)) {
                     yield break;
@@ -362,7 +359,8 @@ namespace Framework.Core {
                 Log.Debug("[Launcher] download file: " + file.name);
 #endif
             }
-            
+
+            yield return null;
             downGo.SetActive(false);
             OnFinished();
         }
@@ -373,5 +371,15 @@ namespace Framework.Core {
             progressDesc.text = GetLang("Style_Progress", (int)downedSize / 1048576, downSize / 1048576);
             progressPercent.text = progress.ToString("P0");
         }
+
+        public bool MoveNext() {
+            return tipGo.activeSelf;
+        }
+
+        public void Reset() {
+            
+        }
+
+        public object Current => null;
     }
 }
