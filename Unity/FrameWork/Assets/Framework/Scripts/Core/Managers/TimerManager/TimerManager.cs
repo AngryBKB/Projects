@@ -61,7 +61,7 @@ namespace Framework.Core {
         }
 
         public void RemoveTimer(Callback action) {
-            int id = action.GetHashCode();
+            var id = action.GetHashCode();
             if (timerInfos.TryGetValue(id, out var info)) {
                 timerInfos.Remove(id);
                 PoolManager.Instance.ReleaseClass(info);
