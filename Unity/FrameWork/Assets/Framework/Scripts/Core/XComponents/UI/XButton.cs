@@ -1,14 +1,13 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace Framework.Core {
     public class XButton : Button {
         public string buttonSoundPath = "Audios/SimpleButton";
         public bool enableButtonSound = true;
     
-        public override void OnPointerClick(PointerEventData eventData)
-        {
+        public override void OnPointerClick(PointerEventData eventData) {
             if (eventData.button != PointerEventData.InputButton.Left || !IsActive() || !IsInteractable()) {
                 return;
             }

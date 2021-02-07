@@ -18,11 +18,10 @@ namespace Framework.Core {
         //private SDKManager sdkManager;
         //private Server server;
 
-        public int frame = 0;
-
         public bool running { get; private set; }
     
 #if UNITY_EDITOR
+        public bool clearHotAssets;
         public bool useAssetBundle;
         //public bool decompressAssetBundle;
         public bool checkHotUpdate;
@@ -56,6 +55,11 @@ namespace Framework.Core {
             AssetBundle assetBundle = null;
             
 #if UNITY_EDITOR
+            if (clearHotAssets)
+            {
+                IOUtility.ClearDirectory(PathUtility.HotAssetBundlePath);
+            }
+            
             if (useAssetBundle) {
                 var assetBundlePath = AssetBundleLoader.GetAssetBundlePath(PathUtility.AssetBundleLauncherFile);
                 assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
@@ -148,14 +152,15 @@ namespace Framework.Core {
         }
 
         private void Update() {
-            ++frame;
-            if (running) {
-                if (Input.GetKeyDown(KeyCode.Escape)) {
-                    UIManager.Instance.OnEscape();
-                }
-
-                UpdateManager();
+            if (!running) {
+                return;
             }
+            
+            if (Input.GetKeyDown(KeyCode.Escape)) {
+                UIManager.Instance.OnEscape();
+            }
+
+            UpdateManager();
         }
 
         public void QuitGame() {

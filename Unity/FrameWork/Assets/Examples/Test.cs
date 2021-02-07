@@ -20,9 +20,5 @@ public class Test : MonoBehaviour {
     private void OnDestroy() {
         AssetBundle.UnloadAllAssetBundles(true);
     }
-
-    private void OnTriggerEnter(Collider other) {
-        Log.Error(Game.Instance.frame);
-    }
 }
 #endif

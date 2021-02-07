@@ -125,11 +125,5 @@ public class Test1Panel : Panel {
         if (Input.GetKeyDown(KeyCode.T)) {
             Game.Instance.LoadScene(new TestScene2());
         }
-
-        if (Input.GetKeyDown(KeyCode.B)) {
-            Log.Error(Game.Instance.frame);
-            var asset = Assets.Load<GameObject>("Cube1");
-            Instantiate(asset.prefab);
-        }
     }
 }

@@ -52,7 +52,7 @@ namespace Framework.Core {
 
         public virtual AsyncOperation UnloadUnusedAssets() {
             var operation = Resources.UnloadUnusedAssets();
-            GC.Collect();
+            //GC.Collect();
             return operation;
         }
 
