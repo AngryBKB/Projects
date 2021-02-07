@@ -7,10 +7,6 @@ public class TestScene2 : Scene {
         Log.Debug("enter test scene2");
     }
 
-    public override void Update() {
-        base.Update();
-    }
-
     public override async UniTask Leave() {
         Log.Debug("Leave test scene2");
         await base.Leave();

@@ -483,7 +483,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   clearHotAssets: 0
-  useAssetBundle: 0
+  useAssetBundle: 1
   checkHotUpdate: 0
 --- !u!4 &1186499261
 Transform:

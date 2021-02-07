@@ -22,7 +22,6 @@ namespace Framework.Core {
 #if UNITY_EDITOR
         public bool clearHotAssets;
         public bool useAssetBundle;
-        //public bool decompressAssetBundle;
         public bool checkHotUpdate;
 #endif
 
