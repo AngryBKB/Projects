@@ -13,7 +13,7 @@ namespace Framework.Core {
             yield return currentScene?.Leave();
             currentScene = scene;
             yield return currentScene.Enter();
-            yield return Assets.UnloadUnusedAssets();
+            //yield return Assets.UnloadUnusedAssets();
         }
 
         // public void LoadSceneAsync(Scene scene) {

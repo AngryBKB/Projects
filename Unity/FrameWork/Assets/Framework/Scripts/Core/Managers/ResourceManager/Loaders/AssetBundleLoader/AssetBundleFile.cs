@@ -119,7 +119,7 @@ namespace Framework.Core {
 
         internal Asset LoadAsset(string assetName, Type type) {
             LoadFile(false);
-            if (!allAssets.TryGetValue(assetName, out var asset)){
+            if (!allAssets.TryGetValue(assetName, out var asset)) {
                 var assets = assetBundle.LoadAssetWithSubAssets(assetName);
                 asset = OnLoadedAsset(assetName, assets);
             }
