@@ -1,5 +1,8 @@
 using System.Collections;
+using Cysharp.Threading.Tasks;
 using Framework.Core;
+using UnityEngine;
+using EventType = Framework.Core.EventType;
 
 public enum UIType {
     Test1 = 1,
@@ -16,8 +19,8 @@ public class TestClass {
 }
 
 public class TestScene : Scene {
-    public override IEnumerator Enter() {
-        yield return base.Enter();
+    public override async UniTask Enter() {
+        await base.Enter();
         
         Log.Debug("enter test scene");
         EventManager.Register(EventType.OnPanelOpened, OnPanelOpened);
@@ -25,7 +28,6 @@ public class TestScene : Scene {
         EventManager.Register(EventType.OnEscape, OnEscape);
 
         AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
-
         UIManager.Instance.OpenUI(UIType.Test1);
     }
 
@@ -45,12 +47,12 @@ public class TestScene : Scene {
 
     }
 
-    public override IEnumerator Leave() {
+    public override async UniTask Leave() {
         EventManager.Unregister(EventType.OnPanelClosed, OnPanelClosed);
         EventManager.Unregister(EventType.OnPanelOpened, OnPanelOpened);
         EventManager.Unregister(EventType.OnEscape, OnEscape);
         UIManager.Instance.CloseUI(UIType.Test1);
         Log.Debug("leave test scene");
-        return base.Leave();
+        await base.Leave();
     }
 }

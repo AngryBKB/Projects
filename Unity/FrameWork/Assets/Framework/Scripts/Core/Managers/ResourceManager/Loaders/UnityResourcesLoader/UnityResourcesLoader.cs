@@ -10,8 +10,7 @@ namespace Framework.Core {
         private readonly HashSet<string> loadingAssets = new HashSet<string>();
         
         public override void Update() {
-            if (loadingAssets.Count == 0)
-            {
+            if (loadingAssets.Count == 0) {
                 return;
             }
 
@@ -61,17 +60,14 @@ namespace Framework.Core {
         public override AsyncOperation UnloadUnusedAssets()
         {
             var temps = new List<string>();
-            foreach (var asset in allAssets)
-            {
-                if (!asset.Value.inUse)
-                {
+            foreach (var asset in allAssets) {
+                if (!asset.Value.inUse) {
                     asset.Value.Dispose();
                     temps.Add(asset.Key);
                 }
             }
 
-            foreach (var temp in temps)
-            {
+            foreach (var temp in temps) {
                 allAssets.Remove(temp);
             }
             

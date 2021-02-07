@@ -1,27 +1,28 @@
 using System.Collections;
+using Cysharp.Threading.Tasks;
 
 namespace Framework.Core {
     public interface IScene {
-        IEnumerator Enter();
+        UniTask Enter();
 
         void Update();
 
-        IEnumerator Leave();
+        UniTask Leave();
 
         void LeaveImmediate();
     }
 
     public abstract class Scene : IScene {
-        public virtual IEnumerator Enter() {
-            yield return null;
+        public virtual async UniTask Enter() {
+            await UniTask.NextFrame();
         }
 
         public virtual void Update() {
         
         }
 
-        public virtual IEnumerator Leave() {
-            yield return null;
+        public virtual async UniTask Leave() {
+            await UniTask.NextFrame();
         }
 
         public virtual void LeaveImmediate() {

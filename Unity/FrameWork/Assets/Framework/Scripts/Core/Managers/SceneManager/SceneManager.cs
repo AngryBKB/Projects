@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Cysharp.Threading.Tasks;
 
 namespace Framework.Core {
     public sealed class SceneManager : Manager<SceneManager> {
@@ -9,25 +10,22 @@ namespace Framework.Core {
           
         }
 
-        public IEnumerator LoadScene(Scene scene) {
-            yield return currentScene?.Leave();
+        public async UniTask LoadScene(Scene scene) {
+            if (currentScene != null) {
+                await currentScene.Leave();
+            }
+            
+            await Assets.UnloadUnusedAssets();
+            
             currentScene = scene;
-            yield return currentScene.Enter();
-            //yield return Assets.UnloadUnusedAssets();
+            await currentScene.Enter();
         }
 
-        // public void LoadSceneAsync(Scene scene) {
-        //     if (scene == null) {
-        //         throw new ArgumentNullException();
-        //     }
-        //
-        //     //
-        //     LoadScene(scene);
-        // }
-
         public override void Dispose() {
-            currentScene?.LeaveImmediate();
-            currentScene = null;
+            if (currentScene != null) {
+                currentScene.LeaveImmediate();
+                currentScene = null;
+            }
         
             base.Dispose();
         }

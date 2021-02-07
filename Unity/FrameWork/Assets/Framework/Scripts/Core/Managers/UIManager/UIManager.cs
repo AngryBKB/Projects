@@ -219,10 +219,10 @@ namespace Framework.Core {
 //		}
 
 		private static IPanel InstantiatePanel(GameObject prefab, Transform parent, object[] args) {
-			GameObject gameObject = Object.Instantiate(prefab, parent);
-#if UNITY_EDITOR
+			var gameObject = Object.Instantiate(prefab, parent);
+//#if UNITY_EDITOR
 			gameObject.name = prefab.name;
-#endif
+//#endif
 			var panel = gameObject.GetComponent<IPanel>();
 			panel.Init(args);
 

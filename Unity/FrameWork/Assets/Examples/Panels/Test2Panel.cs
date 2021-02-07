@@ -1,5 +1,6 @@
 ﻿using System;
 using Framework.Core;
+using UnityEngine;
 
 public class Test2Panel : Panel {
     protected override void OnInit() {
@@ -10,5 +11,11 @@ public class Test2Panel : Panel {
 
     public override void AcceptMessage(Enum from, object arg) {
         Log.Debug(arg);
+    }
+
+    private void Update() {
+        if (Input.GetKeyDown(KeyCode.C)) {
+            UIManager.Instance.OpenUI(UIType.Test1);
+        }
     }
 }

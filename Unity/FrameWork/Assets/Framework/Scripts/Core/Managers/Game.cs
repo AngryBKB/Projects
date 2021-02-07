@@ -198,17 +198,8 @@ namespace Framework.Core {
             resourcesManager?.Dispose();
         }
 
-        public void LoadScene(Scene scene) {
-            var routine = sceneManager.LoadScene(scene);
-            StartCoroutine(routine);
-        }
-
-        public Coroutine AddCoroutine(IEnumerator routine) {
-            return StartCoroutine(routine);
-        }
-
-        public void RemoveCoroutine(Coroutine routine) {
-            StopCoroutine(routine);
+        public async void LoadScene(Scene scene) {
+            await sceneManager.LoadScene(scene);
         }
     }
 }
