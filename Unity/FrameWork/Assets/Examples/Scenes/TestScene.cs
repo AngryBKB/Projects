@@ -25,7 +25,6 @@ public class TestScene : Scene {
         EventManager.Register(EventType.OnEscape, OnEscape);
 
         AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
-
         UIManager.Instance.OpenUI(UIType.Test1);
     }
 

@@ -8,7 +8,6 @@ using UnityEngine.Networking;
 
 namespace Framework.Core {
     public class Launcher : MonoBehaviour {
-        //private const string isDecompressedAssets = "isDecompressedAssets";
         private GameObject downGo;
         private Text progressPercent;
         private Text progressDesc;
@@ -19,7 +18,7 @@ namespace Framework.Core {
         private Button cancelBtn;
         private Button sureBtn;
 
-        private GameObject enterGO;
+        private GameObject enterGo;
         private Button enterBtn;
 
         private RawImage bgImage;
@@ -44,10 +43,10 @@ namespace Framework.Core {
             cancelBtn.onClick.AddListener(QuitGame);
             tipGo.SetActive(false);
 
-            enterGO = transform.Find("Enter").gameObject;
+            enterGo = transform.Find("Enter").gameObject;
             enterBtn = transform.Find("Enter/enterBtn").GetComponent<Button>();
             enterBtn.onClick.AddListener(OnFinished);
-            enterGO.SetActive(false);
+            enterGo.SetActive(false);
         }
 
         public async void Run(AssetBundle assetBundle) {
@@ -59,7 +58,7 @@ namespace Framework.Core {
             {
                 var (success, _) = await CheckHotUpdate().WithCancellation(this.GetCancellationTokenOnDestroy()).SuppressCancellationThrow();
                 if (success) {
-                    enterGO.SetActive(true);
+                    enterGo.SetActive(true);
                 }
                 else {
                     ShowTip("Tip_DownAssetError", QuitGame, false);
@@ -164,14 +163,6 @@ namespace Framework.Core {
                 PlayerPrefs.Save();
             }
             
-// #if !UNITY_EDITOR
-//             if (!File.Exists(PathUtility.AssetBundleMD5FilePath)) 
-// #endif
-//             {
-//                 var (data, _, _) = SendWebRequest($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
-//                 IOUtility.WriteAllBytes(PathUtility.AssetBundleMD5FilePath, webRequest.downloadHandler.data);
-//             }
-
             return true;
         }
 
@@ -191,7 +182,7 @@ namespace Framework.Core {
                 return false;
             }
 
-            if (!CompareFiles(data) || downFiles.Count == 0) {
+            if (!CompareFiles(data)) {
                 return true;
             }
             
@@ -232,7 +223,7 @@ namespace Framework.Core {
                 }
             }
 
-            return true;
+            return downFiles.Count > 0;
         }
 
         private async UniTask<bool> DownloadABFiles() {

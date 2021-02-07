@@ -199,16 +199,7 @@ namespace Framework.Core {
         }
 
         public void LoadScene(Scene scene) {
-            var routine = sceneManager.LoadScene(scene);
-            StartCoroutine(routine);
-        }
-
-        public Coroutine AddCoroutine(IEnumerator routine) {
-            return StartCoroutine(routine);
-        }
-
-        public void RemoveCoroutine(Coroutine routine) {
-            StopCoroutine(routine);
+            sceneManager.LoadScene(scene).Forget();
         }
     }
 }
