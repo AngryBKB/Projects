@@ -3,8 +3,7 @@ using System.Collections;
 
 namespace Framework.Core {
     [DisallowMultipleComponent]
-    public sealed class Game : MonoSingleton<Game>
-    {
+    public sealed class Game : MonoSingleton<Game> {
         private PoolManager poolManager;
         private EventManager eventManager;
         private ResourceManager resourcesManager;
@@ -50,13 +49,11 @@ namespace Framework.Core {
             go.transform.SetParent(uiRoot.canvas.transform, false);
         }
 
-        private GameObject InitLauncher()
-        {
+        private GameObject InitLauncher() {
             AssetBundle assetBundle = null;
             
 #if UNITY_EDITOR
-            if (clearHotAssets)
-            {
+            if (clearHotAssets) {
                 IOUtility.ClearDirectory(PathUtility.HotAssetBundlePath);
             }
             

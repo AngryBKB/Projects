@@ -103,17 +103,14 @@ namespace Framework.Core {
         public override AsyncOperation UnloadUnusedAssets()
         {
             var temps = new List<string>();
-            foreach (var file in allFiles.Values)
-            {
-                if (!file.inUse)
-                {
+            foreach (var file in allFiles.Values) {
+                if (!file.inUse) {
                     temps.Add(file.assetBundleName);
                     file.Dispose();
                 }
             }
 
-            foreach (var temp in temps)
-            {
+            foreach (var temp in temps) {
                 allFiles.Remove(temp);
             }
             

@@ -34,8 +34,7 @@ namespace Framework.Core {
             return asset;
         }
 
-        private ResourcesAsset OnLoadedAsset(string path, Object[] assets)
-        {
+        private ResourcesAsset OnLoadedAsset(string path, Object[] assets) {
             if (!allAssets.TryGetValue(path, out var asset) && assets.Length > 0) {
                 asset = new ResourcesAsset(assets);
                 allAssets.Add(path, asset);
@@ -57,8 +56,7 @@ namespace Framework.Core {
             loadingAssets.Add(path);
         }
         
-        public override AsyncOperation UnloadUnusedAssets()
-        {
+        public override AsyncOperation UnloadUnusedAssets() {
             var temps = new List<string>();
             foreach (var asset in allAssets) {
                 if (!asset.Value.inUse) {

@@ -1,7 +1,5 @@
-using System.Collections;
-using Cysharp.Threading.Tasks;
 using Framework.Core;
-using UnityEngine;
+using Cysharp.Threading.Tasks;
 using EventType = Framework.Core.EventType;
 
 public enum UIType {

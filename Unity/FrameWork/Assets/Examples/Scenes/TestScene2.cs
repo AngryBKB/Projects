@@ -1,7 +1,5 @@
-﻿using System.Collections;
-using Cysharp.Threading.Tasks;
+﻿using Cysharp.Threading.Tasks;
 using Framework.Core;
-using UnityEngine;
 
 public class TestScene2 : Scene {
     public override async UniTask Enter() {
