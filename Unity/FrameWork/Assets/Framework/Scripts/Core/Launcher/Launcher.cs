@@ -9,8 +9,9 @@ using UnityEngine.Networking;
 namespace Framework.Core {
     public class Launcher : MonoBehaviour {
         private GameObject downGo;
-        private Text progressPercent;
-        private Text progressDesc;
+        private Text progressPerTxt;
+        private Text speedTxt;
+        private Text progressDescTxt;
         private Slider progressSlider;
 
         private GameObject tipGo;
@@ -24,6 +25,8 @@ namespace Framework.Core {
         private RawImage bgImage;
         private AudioSource bgAudio;
 
+        private Downloader downloader;
+
         private readonly Dictionary<string, string> langs = new Dictionary<string, string>();
 
         private void Awake() {
@@ -31,8 +34,8 @@ namespace Framework.Core {
             bgAudio = GetComponent<AudioSource>();
             
             downGo = transform.Find("Down").gameObject;
-            progressPercent = transform.Find("Down/progressPercent").GetComponent<Text>();
-            progressDesc = transform.Find("Down/progressDesc").GetComponent<Text>();
+            progressPerTxt = transform.Find("Down/progressPercent").GetComponent<Text>();
+            progressDescTxt = transform.Find("Down/progressDesc").GetComponent<Text>();
             progressSlider = transform.Find("Down/progressSlider").GetComponent<Slider>();
             downGo.SetActive(false);
 
@@ -56,13 +59,16 @@ namespace Framework.Core {
             }
             else
             {
-                var (_, success) = await CheckHotUpdate().WithCancellation(this.GetCancellationTokenOnDestroy()).SuppressCancellationThrow();
-                if (success) {
-                    enterGo.SetActive(true);
-                }
-                else {
-                    ShowTip("Tip_DownAssetError", QuitGame, false);
-                }
+                await CheckLocalAssets();
+                downloader.showTipAsync = ShowTipAsync;
+                downloader.Run();
+//                var (_, success) = await CheckHotUpdate().WithCancellation(this.GetCancellationTokenOnDestroy()).SuppressCancellationThrow();
+//                if (success) {
+//                    enterGo.SetActive(true);
+//                }
+//                else {
+//                    ShowTip("Tip_DownAssetError", QuitGame, false);
+//                }
             }
         }
 
@@ -122,6 +128,15 @@ namespace Framework.Core {
                 tipGo.SetActive(false);
             }, true);
         }
+        
+        private async UniTask<bool> ShowTipAsync(string key, bool showCancel = true, params object[] args) {
+            tipGo.SetActive(true);
+            tipTxt.text = GetLang(key, args);
+            cancelBtn.gameObject.SetActive(showCancel);
+            
+            sureBtn.AddListener(() => tipGo.SetActive(false), true);
+            return !await sureBtn.OnClickAsync().SuppressCancellationThrow();
+        }
 
         private static void QuitGame() {
             Game.Instance.QuitGame();
@@ -143,15 +158,17 @@ namespace Framework.Core {
 
 //----------------------------------------------------------
         private int downSize;
-        private float downedSize;
+        private int downedSize;
         private Queue<DownloadFileInfo> downFiles;
 
+        public int maxDownloads = 3;
+
         private async UniTask<bool> CheckHotUpdate() {
-            await CheckLocalAssets();
-            return await DownloadMD5File();
+            CheckLocalAssets().Forget();
+            return await CheckHotAssets();
         }
 
-        private static async UniTask<bool> CheckLocalAssets() {
+        private static async UniTask CheckLocalAssets() {
 #if !UNITY_EDITOR
             if (!System.IO.File.Exists(PathUtility.AssetBundleRecorderFilePath) || 
                 Application.version != PlayerPrefs.GetString("AppVersion", ""))
@@ -162,31 +179,20 @@ namespace Framework.Core {
                 IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderFilePath, data);
                 PlayerPrefs.Save();
             }
-            
-            return true;
         }
 
-        private async UniTask<bool> DownloadMD5File() {
+        private async UniTask<bool> CheckHotAssets() {
 #if UNITY_EDITOR
             if (!Game.Instance.checkHotUpdate) {
                 return true;
             }
 #endif
-            
-            var (data, error, code) = await SendWebRequest($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
-            if (code == 404) {
-                return true;
-            }
-            
-            if (error) {
-                return false;
+            var state = await DownloadMD5File();
+            if (state > 0) {
+                return state == 1;
             }
 
-            if (!CompareFiles(data)) {
-                return true;
-            }
-            
-            if (Application.internetReachability == NetworkReachability.ReachableViaLocalAreaNetwork) {
+            if (Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork) {
                 ShowTip("Tip_NotWiFi", args: (downSize / 1048576f).ToString("F1"));
                 if (await sureBtn.OnClickAsync().SuppressCancellationThrow()) {
                     return false;
@@ -194,6 +200,20 @@ namespace Framework.Core {
             }                
             
             return await DownloadABFiles();
+        }
+
+        private async UniTask<int> DownloadMD5File()
+        {
+            var (data, error, code) = await SendWebRequest($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
+            if (code == 404) {
+                return 1;
+            }
+            
+            if (error) {
+                return 2;
+            }
+
+            return CompareFiles(data) ? 0 : 1;
         }
     
         private bool CompareFiles(byte[] bytes) {
@@ -227,16 +247,31 @@ namespace Framework.Core {
         }
 
         private async UniTask<bool> DownloadABFiles() {
-            SetDownProgress();
+            //SetDownProgress();
             downGo.SetActive(true);
             await UniTask.NextFrame();
             
+            InvokeRepeating(nameof(UpdateDownSpeed), 1, 1);
+
+            int curDownloads = 0;
             while (downFiles.Count > 0) {
-                var file = downFiles.Dequeue();
-                if (!await DownloadABFile(file)) {
-                    return false;
+                for (int i = curDownloads; i < maxDownloads; i++)
+                {
+                    if (downFiles.Count == 0) {
+                        continue;
+                    }
+
+                    curDownloads++;
+                    var file = downFiles.Dequeue();
+                    if (!await DownloadABFile(file)) {
+                        return false;
+                    }
+
+                    curDownloads--;
                 }
             }
+            
+            CancelInvoke(nameof(UpdateDownSpeed));
 
             await UniTask.NextFrame();
             downGo.SetActive(false);
@@ -244,18 +279,29 @@ namespace Framework.Core {
         }
 
         private async UniTask<bool> DownloadABFile(DownloadFileInfo file) {
-            var (data, error, _) = await SendWebRequest($"{PathUtility.ServerHotAssetBundlePath}/{file.name}").WithCancellation(this.GetCancellationTokenOnDestroy());
-            if (error || MD5.Value(data) != file.md5) {
+            var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{file.name}");
+            
+            var lastSize = 0;
+            var operation = webRequest.SendWebRequest();
+            while (!operation.isDone) {
+                var curSize = (int)webRequest.downloadedBytes;
+                UpdateDownProgress(curSize - lastSize);
+                lastSize = curSize;
+                await UniTask.NextFrame();
+            }
+            
+            UpdateDownProgress((int)webRequest.downloadedBytes - lastSize);
+
+            var data = webRequest.downloadHandler.data;
+            if (webRequest.isHttpError || webRequest.isNetworkError || MD5.Value(data) != file.md5) {
                 Log.Error($"[Launcher] download file failed: {file.name}");
                 return false;
             }
+            
+            webRequest.Dispose();
                 
             IOUtility.WriteAllBytes($"{PathUtility.HotAssetBundlePath}/{file.name}", data);
-            
-            downedSize += file.size;
-            SetDownProgress();
-            
-            Log.Error($"[Launcher] download file: {file.name}");
+            Log.Error($"[Launcher] download file success: {file.name}");
             return true;
         }
 
@@ -271,21 +317,35 @@ namespace Framework.Core {
 
             var data = webRequest.downloadHandler.data;
             var responseCode = webRequest.responseCode;
-            var error = webRequest.result > UnityWebRequest.Result.Success;
+            var error = webRequest.isHttpError || webRequest.isNetworkError;
 
-            if (error) {
-                Log.Error(webRequest.error);
-            }
+//            if (error) {
+//                Log.Error(webRequest.error);
+//            }
             
             webRequest.Dispose();
             return (data, error, responseCode);
         }
 
-        private void SetDownProgress() {
-            var progress = downedSize / downSize;
+        private void UpdateDownProgress(int size) {
+            downedSize += size;
+            var progress = (float)downedSize / downSize;
             progressSlider.value = progress;
-            progressDesc.text = GetLang("Style_Progress", (int)downedSize / 1048576, downSize / 1048576);
-            progressPercent.text = progress.ToString("P0");
+            progressDescTxt.text = GetLang("Format_Progress", downedSize / 1048576, downSize / 1048576);
+            progressPerTxt.text = progress.ToString("P0");
+        }
+        
+        private void UpdateDownSpeed()
+        {
+            
+        }
+        
+        private static string GetDownSpeed(float downloadSpeed) {
+            if (downloadSpeed >= 1024) {
+                return $"{downloadSpeed / 1024:f2}KB/s";
+            }
+
+            return $"{downloadSpeed:f2}B/s";
         }
     }
 }
