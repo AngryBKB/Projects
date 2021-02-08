@@ -119,10 +119,15 @@ namespace Framework.Core {
         }
     
         public static void MakeSureParentDirectory(string path) {
-            string directoryName = Path.GetDirectoryName(path);
+            var directoryName = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(directoryName)){
                 Directory.CreateDirectory(directoryName);
             }
+        }
+
+        public static FileStream FileStream(string path, FileMode mode, FileAccess access) {
+            MakeSureParentDirectory(path);
+            return new FileStream(path, mode, access);
         }
 
         public static string[] GetFiles(string path, string searchPattern = "*", SearchOption searchOption = SearchOption.AllDirectories, Func<string, bool> predicate = null, Func<string, string> selector = null) {

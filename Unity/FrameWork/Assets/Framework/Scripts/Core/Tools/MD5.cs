@@ -7,13 +7,13 @@ namespace Framework.Core {
         
         public static string ValueFromFile(string fileName) {
             var stream = File.Open(fileName, FileMode.Open);
-            string value = Value(stream);
+            var value = Value(stream);
             stream.Close();
             return value;
         }
 
         public static string Value(Stream stream) {
-            byte[] values = md5.ComputeHash(stream);
+            var values = md5.ComputeHash(stream);
             return ToHash(values);
         }
 
@@ -28,15 +28,17 @@ namespace Framework.Core {
         }
 
         public static string Value(byte[] bytes, int offset, int count) {
-            byte[] values = md5.ComputeHash(bytes, offset, count);
+            var values = md5.ComputeHash(bytes, offset, count);
             return ToHash(values);
         }
         
         private static string ToHash(byte[] data)
         {
             var sb = new StringBuilder();
-            foreach (var t in data)
-                sb.Append(t.ToString("x2"));
+            foreach (var t in data) {
+                sb.Append($"{t:x2}");
+            }
+            
             return sb.ToString();
         }
     }

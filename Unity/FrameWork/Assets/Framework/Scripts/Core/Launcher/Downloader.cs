@@ -5,63 +5,65 @@ using System.Linq;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using UnityEngine.Networking;
+using UnityEngine.UI;
 
 namespace Framework.Core {
     public class Downloader : MonoBehaviour {
-        private const float BYTES_2_MB = 1f / (1024 * 1024);
-        
         public int maxDownloads = 3;
-
-        private readonly List<Download> _tostart = new List<Download>();
-        private readonly List<Download> _progressing = new List<Download>();
-        public Action<long, long, float> onUpdate;
-        public Action onFinished;
-
+        public float sampleTime = 1;
+        
+        private readonly List<Download> progressing = new List<Download>();
         public Func<string, bool, object[], UniTask<bool>> showTipAsync;
+        public Action<bool> onFinished;
+        
+        public int downloadIndex;
+        public float lastTime;
+        public long lastSize;
+        public bool started;
 
-        private int downSize;
-        private int _finishedIndex;
-        private int _downloadIndex;
-        private float _startTime;
-        private float _lastTime;
-        private long _lastSize;
+        private Text percent;
+        private Text speed;
+        private Text progress;
+        private Slider slider;
+        
+        private long size { get; set; }
+        private long position { get; set; }
 
-        public long size { get; private set; }
+        private List<Download> downloads { get; } = new List<Download>();
+        
+        private long downloadSize {
+            get {
+                var result = 0L;
+                for (var i = 0; i < downloadIndex; i++) {
+                    result += downloads[i].position;
+                }
 
-        public long position { get; private set; }
-
-        public float speed { get; private set; }
-
-        public List<Download> downloads { get; } = new List<Download>();
-
-        private long GetDownloadSize() {
-            var len = 0L;
-            var downloadSize = 0L;
-            foreach (var download in downloads) {
-                downloadSize += download.position;
-                len += download.size;
-            } 
-            
-            return downloadSize - (len - size);
+                return result;
+            }
         }
 
-        private bool _started;
-        public float sampleTime = 1f;
+        private void Awake() {
+            speed = transform.Find("speed").GetComponent<Text>();
+            percent = transform.Find("percent").GetComponent<Text>();
+            progress = transform.Find("desc").GetComponent<Text>();
+            slider = transform.Find("slider").GetComponent<Slider>();
+            gameObject.SetActive(false);
+        }
 
-        public async UniTask<bool> Run() {
+        public async UniTaskVoid Run() {
             var state = await CheckHotAssets();
             if (state >= 0) {
-                return state == 0;
+                OnFinish(state == 0);
+                return;
             }
 
-            if (Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork &&
-            !await showTipAsync("Tip_NotWiFi", false, new object[]{ $"{size / 1048576f:f1}"})) {
-                return false;
+            if (Application.internetReachability == NetworkReachability.ReachableViaLocalAreaNetwork &&
+            !await showTipAsync("Tip_NotWiFi", true, new object[]{ $"{size / 1048576f:f1}"})) {
+                Log.Error("Tip_NotWiFi showTipAsync: " + false);
+                return;
             }
 
             StartDownload();
-            await UniTask.WaitUntil(() => downloads.Count == 0);
-            return true;
         }
         
         private async UniTask<int> CheckHotAssets() {
@@ -70,16 +72,18 @@ namespace Framework.Core {
                 return 0;
             }
 #endif
-            var (data, error, code) = await SendWebRequest($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
-            if (code == 404) {
+
+            using var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
+            await webRequest.SendWebRequest();
+            if (webRequest.responseCode == 404) {
                 return 0;
             }
-            
-            if (error) {
+
+            if (webRequest.result > UnityWebRequest.Result.Success) {
                 return 1;
             }
-
-            return CompareFiles(data) ? -1 : 0;
+                
+            return CompareFiles(webRequest.downloadHandler.data) ? -1 : 0;
         }
         
         private bool CompareFiles(byte[] bytes) {
@@ -93,276 +97,175 @@ namespace Framework.Core {
             var serverBin = new BinaryBuffer(bytes);
             while (serverBin.CanRead()) {
                 var fileName = serverBin.ReadString();
-                var fileMD5 = serverBin.ReadString();
+                var fileMd5 = serverBin.ReadString();
                 var fileSize = serverBin.ReadInt();
 
-                var path = $"{localPath}/{name}";
-                if (!localFiles.Contains(path) || MD5.ValueFromFile(path) != fileMD5) {
-                    var download = new Download {
-                        id = downloads.Count,
-                        name = fileName,
-                        hash = fileMD5,
-                        size = fileSize,
-                        completed = OnFinished
-                    };
-            
-                    downloads.Add(download);
-                    size += fileSize;
+                var path = $"{localPath}/{fileName}";
+                if (localFiles.Contains(path) && MD5.ValueFromFile(path) == fileMd5) {
+                    continue;
                 }
+                
+                var download = new Download(downloads.Count, fileName, fileMd5, fileSize);
+                downloads.Add(download);
+                size += fileSize;
             }
 
             return downloads.Count > 0;
         }
-        
-        private static async UniTask<(byte[], bool, long)> SendWebRequest(string url) {
-            var webRequest = UnityWebRequest.Get(url);
-            
-            try {
-                await webRequest.SendWebRequest();
-            }
-            catch (Exception e) {
-                Log.Error(e);
-            }
 
-            var data = webRequest.downloadHandler.data;
-            var responseCode = webRequest.responseCode;
-            var error = webRequest.isHttpError || webRequest.isNetworkError;
-
-            webRequest.Dispose();
-            return (data, error, responseCode);
+        private void StartDownload() {
+            started = true;
+            gameObject.SetActive(true);
+            Log.Error("StartDownload: " + started);
         }
 
-        public void StartDownload() {
-            _lastTime = 0;
-            _started = true;
-            _downloadIndex = _finishedIndex;
-            _startTime = Time.realtimeSinceStartup;
-
-            var max = Math.Min(downloads.Count, maxDownloads);
-            for (var i = _finishedIndex; i < max; i++) {
-                _tostart.Add(downloads[i]);
-                _downloadIndex++;
-            }
-        }
-        
-        public void Stop() {
-            _tostart.Clear();
-            foreach (var download in _progressing) {
-                download.Complete(true); 
-                downloads[download.id] = download.Clone() as Download;
-            } 
-            
-            _progressing.Clear();
-            _started = false;
-        }
-
-        private void OnFinished(Download download) {
-            if (_downloadIndex < downloads.Count) {
-                _tostart.Add(downloads[_downloadIndex]);
-                _downloadIndex++;    
+        private static string GetDisplaySpeed(float value) {
+            if (value >= 1048576) {
+                return $"{value / 1048576f:f1}MB/s";
             }
             
-            _finishedIndex++;
-            Debug.Log($"OnFinished:{_finishedIndex}, {downloads.Count}");
-            if (_finishedIndex != downloads.Count) {
+            if (value >= 1024) {
+                return $"{value / 1024:f1}KB/s";
+            }
+            
+            return $"{value:f1}B/s";
+        }
+
+        private static string GetDisplaySize(long value) {
+            if (value >= 1048576) {
+                return $"{value / 1048576f:f1}MB";
+            }
+            
+            if (value >= 1024) {
+                return $"{value / 1024:f1}KB";
+            }
+            
+            return $"{value:f1}B";
+        }
+
+        private void Update() {
+            if (!started) {
                 return;
             }
 
-            onFinished?.Invoke();
-            _started = false;
-        }
-
-        public static string GetDisplaySpeed(float downloadSpeed)
-        {
-            if (downloadSpeed >= 1024 * 1024)
-            {
-                return string.Format("{0:f2}MB/s", downloadSpeed * BYTES_2_MB);
-            }
-            if (downloadSpeed >= 1024)
-            {
-                return string.Format("{0:f2}KB/s", downloadSpeed / 1024);
-            }
-            return string.Format("{0:f2}B/s", downloadSpeed);
-        }
-
-        public static string GetDisplaySize(long downloadSize)
-        {
-            if (downloadSize >= 1024 * 1024)
-            {
-                return string.Format("{0:f2}MB", downloadSize * BYTES_2_MB);
-            }
-            if (downloadSize >= 1024)
-            {
-                return string.Format("{0:f2}KB", downloadSize / 1024);
-            }
-            return string.Format("{0:f2}B", downloadSize);
-        }
-
-
-        private void Update()
-        {
-            if (!_started) {
-                return;
-            }
-            
-            for (var i = 0; i < Math.Min(maxDownloads, _tostart.Count); i++) {
-                var item = _tostart[i];
+            if (progressing.Count < maxDownloads && downloadIndex < downloads.Count) {
+                var item = downloads[downloadIndex++];
+                progressing.Add(item);
                 item.Start();
-                _tostart.RemoveAt(i);
-                _progressing.Add(item);
-                i--;
             }
 
-            for (var index = 0; index < _progressing.Count; index++) {
-                var download = _progressing[index];
-                if (!download.finished) {
+            for (var i = 0; i < progressing.Count; i++) {
+                var item = progressing[i];
+                if (!item.finished) {
+                    continue;
+                }
+
+                progressing.RemoveAt(i--);
+                if (!item.isError) {
                     continue;
                 }
                 
-                _progressing.RemoveAt(index);
-                index--;
-            }
-
-            position = GetDownloadSize(); 
-            
-            var elapsed = Time.realtimeSinceStartup - _startTime;
-            if (elapsed - _lastTime < sampleTime) {
+                OnFinish(false);
                 return;
             }
-            
-            var deltaTime = elapsed - _lastTime; 
-            speed = (position - _lastSize) / deltaTime;
-            onUpdate?.Invoke(position, size, speed);
 
-            _lastTime = elapsed;  
-            _lastSize = position;
+            var currTime = Time.realtimeSinceStartup;
+            var deltaTime = currTime - lastTime;
+            if (deltaTime < sampleTime) {
+                return;
+            }
+
+            position = downloadSize;
+            var value = (float) position / size;
+            slider.value = value;
+            speed.text = GetDisplaySpeed((position - lastSize) / deltaTime);
+            percent.text = value.ToString("P0");
+            progress.text = $"({GetDisplaySize(position)}/{GetDisplaySize(size)})";
+
+            lastTime = currTime;
+            lastSize = position;
+            
+            if (progressing.Count == 0 && downloadIndex >= downloads.Count) {
+                OnFinish(true);
+            }
+        }
+
+        private void OnFinish(bool success) {
+            Log.Error("OnDownloaderFinished: " + success);
+            foreach (var download in progressing) {
+                download.Clear();
+            }
+            
+            started = false;
+            gameObject.SetActive(false);
+            onFinished(success);
+        }
+
+        private void OnDestroy() {
+            foreach (var download in progressing) {
+                download.Clear();
+            }
         }
     }
     
-    public class Download : DownloadHandlerScript, ICloneable
-    {
-        #region ICloneable implementation
+    public class Download : DownloadHandlerScript {
+        public int id { get; }
 
-        public object Clone() {
-            return new Download() {
-                id = id,
-                hash = hash,
-                size = size,
-                completed = completed,
-                name = name
-            };
-        }
+        public string name { get; }
 
-        #endregion
+        public int size { get; }
 
-        public int id { get; set; }
-
-        public string error { get; private set; }
-
-        public long size { get; set; }
-
-        public string hash { get; set; }
-
-        public string url {
-            get { return $"{PathUtility.ServerHotAssetBundlePath}/{name}"; }
-        }
-
+        public string md5 { get; }
+        
+        public bool isError { get; private set; }
+        
+        public bool finished { get; private set; }
+        
         public long position { get; private set; }
 
-        public string name { get; set; }
+        private string url => $"{PathUtility.ServerHotAssetBundlePath}/{name}";
 
-        public string savePath {
-            get { return $"{PathUtility.HotAssetBundlePath}/{name}"; }
+        private string savePath => $"{PathUtility.HotAssetBundlePath}/{name}";
+        
+        private UnityWebRequest request;
+        private FileStream stream;
+
+        public Download(int id, string name, string md5, int size) {
+            this.id = id;
+            this.name = name;
+            this.md5 = md5;
+            this.size = size;
         }
 
-        public Action<Download> completed { get; set; }
-        private UnityWebRequest _request;
-        private FileStream _stream;
-        public bool finished { get; private set; }
-
-        protected override float GetProgress() {
-            return position * 1f / size;
-        }
-
-        protected override byte[] GetData() {
-            return null;
-        }
-
-        protected override void ReceiveContentLength(int contentLength) {
-            
-        }
-
-        protected override bool ReceiveData(byte[] buffer, int dataLength) {
-            if (!string.IsNullOrEmpty(_request.error)) {
-                error = _request.error;
-                Complete();
-                return false;
-            }
-
-            _stream.Write(buffer, 0, dataLength);
-            position += dataLength;
+        protected override bool ReceiveData(byte[] buffer, int length) {
+            stream.Write(buffer, 0, length);
+            position += length;
             return !finished;
         }
 
         protected override void CompleteContent() {
-            Complete();
-        }
+            Log.Error($"[Downloader] download file: {name}");
 
-        public override string ToString() {
-            return $"{url}, size:{size}, md5:{hash}";
-        }
-
-        public void Start()
-        {
-            error = null;
-            finished = false;
-
-            _stream = new FileStream(savePath, FileMode.Create, FileAccess.ReadWrite);
-            _request = UnityWebRequest.Get(url);
-            _request.SetRequestHeader("Range", "bytes=" + position + "-");
-            _request.downloadHandler = this;
-            _request.SendWebRequest();
-        }
-
-        public new void Dispose() {
-            if (_stream != null) {
-                _stream.Dispose();
-                _stream = null;
-            } 
+            stream.Seek(0, SeekOrigin.Begin);
+            isError = request.result > UnityWebRequest.Result.Success || MD5.Value(stream) != md5;
             
-            if (_request != null) {
-                _request.Dispose();
-                _request = null;
-            }
-            
+            Clear();
+        }
+        
+        public void Start() {
+            stream = IOUtility.FileStream(savePath, FileMode.Create, FileAccess.ReadWrite);
+            request = UnityWebRequest.Get(url);
+            request.downloadHandler = this;
+            request.SendWebRequest();
+        }
+
+        public void Clear() {
             finished = true;
-            base.Dispose();
-        }
-
-        public void Complete(bool stop = false) {
-            Dispose(); 
-            if (stop) {
-                return;   
-            } 
-            
-            CheckError();
-        }
-
-        private void CheckError() {
-            if (!string.IsNullOrEmpty(error)) {
-                return;
-            }
-
-            if (MD5.ValueFromFile(savePath) != hash) {
-                error = "下载文件哈希异常:" + hash;
-            }
-
-            Log.Error($"[Launcher] download file success: {name}");
-
-            if (completed != null) {
-                completed(this);
-                completed = null;
-            }
+            stream.Dispose();
+            request.Dispose();
+            stream = null;
+            request = null;
+            Dispose();
         }
     }
 }

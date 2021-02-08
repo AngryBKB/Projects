@@ -34,10 +34,10 @@ namespace Framework.Core {
             bgAudio = GetComponent<AudioSource>();
             
             downGo = transform.Find("Down").gameObject;
-            progressPerTxt = transform.Find("Down/progressPercent").GetComponent<Text>();
-            progressDescTxt = transform.Find("Down/progressDesc").GetComponent<Text>();
-            progressSlider = transform.Find("Down/progressSlider").GetComponent<Slider>();
-            downGo.SetActive(false);
+            progressPerTxt = transform.Find("Down/percent").GetComponent<Text>();
+            progressDescTxt = transform.Find("Down/desc").GetComponent<Text>();
+            progressSlider = transform.Find("Down/slider").GetComponent<Slider>();
+            //downGo.SetActive(false);
 
             tipGo = transform.Find("Tip").gameObject;
             tipTxt = transform.Find("Tip/Text").GetComponent<Text>();
@@ -50,6 +50,10 @@ namespace Framework.Core {
             enterBtn = transform.Find("Enter/enterBtn").GetComponent<Button>();
             enterBtn.onClick.AddListener(OnFinished);
             enterGo.SetActive(false);
+
+            downloader = transform.Find("Down").GetComponent<Downloader>();
+            downloader.showTipAsync = ShowTipAsync;
+            downloader.onFinished = OnDownloaderFinished;
         }
 
         public async void Run(AssetBundle assetBundle) {
@@ -57,11 +61,9 @@ namespace Framework.Core {
             if (Application.internetReachability == NetworkReachability.NotReachable) {
                 ShowTip("Tip_NoInternet", QuitGame, false);
             }
-            else
-            {
+            else {
                 await CheckLocalAssets();
-                downloader.showTipAsync = ShowTipAsync;
-                downloader.Run();
+                downloader.Run().Forget();
 //                var (_, success) = await CheckHotUpdate().WithCancellation(this.GetCancellationTokenOnDestroy()).SuppressCancellationThrow();
 //                if (success) {
 //                    enterGo.SetActive(true);
@@ -110,7 +112,7 @@ namespace Framework.Core {
             }
         }
 
-        public string GetLang(string key, params object[] args) {
+        private string GetLang(string key, params object[] args) {
             if (langs.TryGetValue(key, out var result)) {
                 result = string.Format(result, args);
             }
@@ -140,6 +142,15 @@ namespace Framework.Core {
 
         private static void QuitGame() {
             Game.Instance.QuitGame();
+        }
+
+        private void OnDownloaderFinished(bool success) {
+            if (success) {
+                enterGo.SetActive(true);
+            }
+            else {
+                ShowTip("Tip_DownAssetError", QuitGame, false);
+            }
         }
 
         private void OnFinished() {
@@ -255,8 +266,7 @@ namespace Framework.Core {
 
             int curDownloads = 0;
             while (downFiles.Count > 0) {
-                for (int i = curDownloads; i < maxDownloads; i++)
-                {
+                for (int i = curDownloads; i < maxDownloads; i++) {
                     if (downFiles.Count == 0) {
                         continue;
                     }
@@ -293,7 +303,7 @@ namespace Framework.Core {
             UpdateDownProgress((int)webRequest.downloadedBytes - lastSize);
 
             var data = webRequest.downloadHandler.data;
-            if (webRequest.isHttpError || webRequest.isNetworkError || MD5.Value(data) != file.md5) {
+            if (webRequest.result > UnityWebRequest.Result.Success || MD5.Value(data) != file.md5) {
                 Log.Error($"[Launcher] download file failed: {file.name}");
                 return false;
             }
@@ -317,12 +327,8 @@ namespace Framework.Core {
 
             var data = webRequest.downloadHandler.data;
             var responseCode = webRequest.responseCode;
-            var error = webRequest.isHttpError || webRequest.isNetworkError;
+            var error = webRequest.result > UnityWebRequest.Result.Success;
 
-//            if (error) {
-//                Log.Error(webRequest.error);
-//            }
-            
             webRequest.Dispose();
             return (data, error, responseCode);
         }
@@ -335,7 +341,7 @@ namespace Framework.Core {
             progressPerTxt.text = progress.ToString("P0");
         }
         
-        private void UpdateDownSpeed()
+        private static void UpdateDownSpeed()
         {
             
         }

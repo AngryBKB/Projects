@@ -31,12 +31,6 @@ namespace Framework.Core {
             DontDestroyOnLoad(gameObject);
             
 #if UNITY_EDITOR
-            // if (decompressAssetBundle) {
-            //     IOUtility.SafeDelete(PathUtility.LocalAssetBundleRootPath);
-            //     PlayerPrefs.SetString("isDecompressedAssets", "False");
-            //     PlayerPrefs.Save();
-            // }
-
             var temp = GameObject.Find("UI Root");
             if (temp != null) {
                 temp.SetActive(false);

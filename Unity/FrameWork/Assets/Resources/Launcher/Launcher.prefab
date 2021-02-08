@@ -33,7 +33,7 @@ RectTransform:
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 4, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -75,6 +75,85 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &1087426031279964986
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3243643344045971902}
+  - component: {fileID: 2794761836682561445}
+  - component: {fileID: 8869956457608592083}
+  m_Layer: 5
+  m_Name: desc
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &3243643344045971902
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1087426031279964986}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 8918913451307952948}
+  m_RootOrder: 2
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 223.69995, y: 35.399902}
+  m_SizeDelta: {x: 140.03, y: 40}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2794761836682561445
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1087426031279964986}
+  m_CullTransparentMesh: 0
+--- !u!114 &8869956457608592083
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1087426031279964986}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 26
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 2
+    m_MaxSize: 40
+    m_Alignment: 3
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 1
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1
+  m_Text: 
 --- !u!1 &1315487220286609224
 GameObject:
   m_ObjectHideFlags: 0
@@ -165,7 +244,7 @@ GameObject:
   - component: {fileID: 4006294074777532658}
   - component: {fileID: 6167019875263961856}
   m_Layer: 5
-  m_Name: progressSlider
+  m_Name: slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -180,7 +259,7 @@ RectTransform:
   m_GameObject: {fileID: 1642522860804734056}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1, y: 0.6, z: 1}
   m_Children:
   - {fileID: 720684248713695514}
   m_Father: {fileID: 8918913451307952948}
@@ -241,7 +320,19 @@ MonoBehaviour:
   m_Value: 1
   m_OnValueChanged:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2843954045650600016}
+        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
+        m_MethodName: 
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &2399546580086356507
 GameObject:
   m_ObjectHideFlags: 0
@@ -297,6 +388,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db9ca25be04145739462061c3baad599, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  maxDownloads: 3
 --- !u!82 &38729707997788255
 AudioSource:
   m_ObjectHideFlags: 0
@@ -459,7 +551,7 @@ GameObject:
   - component: {fileID: 4886662509566687491}
   - component: {fileID: 5326646669865121632}
   m_Layer: 5
-  m_Name: progressPercent
+  m_Name: percent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -481,7 +573,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 60.27002, y: 112.100006}
+  m_AnchoredPosition: {x: 60.27002, y: 112.1001}
   m_SizeDelta: {x: 72.94507, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4886662509566687491
@@ -525,7 +617,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 99%
+  m_Text: 
 --- !u!1 &2980338379595980699
 GameObject:
   m_ObjectHideFlags: 0
@@ -650,13 +742,14 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8918913451307952948}
+  - component: {fileID: 846358484927439580}
   m_Layer: 5
   m_Name: Down
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &8918913451307952948
 RectTransform:
   m_ObjectHideFlags: 0
@@ -670,6 +763,7 @@ RectTransform:
   m_Children:
   - {fileID: 4741303421355117852}
   - {fileID: 4006294074777532658}
+  - {fileID: 3243643344045971902}
   - {fileID: 954743020769885440}
   m_Father: {fileID: 8762444317629601782}
   m_RootOrder: 1
@@ -679,6 +773,24 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &846358484927439580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3600242387099649555}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d004e338f5b0a8d45aacf28c08208990, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxDownloads: 3
+  sampleTime: 1
+  downloadIndex: 0
+  lastTime: 0
+  lastSize: 0
+  started: 0
 --- !u!1 &5271736007390176238
 GameObject:
   m_ObjectHideFlags: 0
@@ -1110,7 +1222,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 35.399994}
+  m_AnchoredPosition: {x: 0, y: 35.399902}
   m_SizeDelta: {x: 265.0903, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7271910531319446298
@@ -1211,7 +1323,7 @@ GameObject:
   - component: {fileID: 4678385760502911369}
   - component: {fileID: 1415803998239809781}
   m_Layer: 5
-  m_Name: progressDesc
+  m_Name: speed
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1229,12 +1341,12 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 8918913451307952948}
-  m_RootOrder: 2
+  m_RootOrder: 3
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 156.34, y: 35.399994}
-  m_SizeDelta: {x: 265.0903, y: 40}
+  m_AnchoredPosition: {x: 84.26001, y: 35.399902}
+  m_SizeDelta: {x: 120.91, y: 40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4678385760502911369
 CanvasRenderer:
@@ -1277,4 +1389,4 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 99%
+  m_Text: 
