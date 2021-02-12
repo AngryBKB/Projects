@@ -190,8 +190,8 @@ namespace Framework.Editor {
             var hotAssetBundlePath = PathUtility.EditorServerHotAssetBundlePath;
             var buildAssetBundlePath = PathUtility.EditorBuildAssetBundlePath;
 
-            bool Predicate(string file) => file.IsNotManifestFile();
-            string Selector(string file, int length) => file.AltDirStyle().Substring(length);
+            static bool Predicate(string file) => file.IsNotManifestFile();
+            static string Selector(string file, int length) => file.AltDirStyle().Substring(length);
             var oldFiles = IOUtility.GetFiles(assetBundlePath, predicate: Predicate, selector: file => Selector(file, assetBundlePath.Length + 1));
             var newFiles = IOUtility.GetFiles(buildAssetBundlePath, predicate: Predicate, selector: file => Selector(file, buildAssetBundlePath.Length + 1));
             
@@ -221,7 +221,7 @@ namespace Framework.Editor {
         private static void WriteAssetBuildLog(Dictionary<string, AssetBundleBuild> builds) {
             var builder = new StringBuilder();
             foreach (var build in builds.Values) {
-                string line = PathUtility.AssetBundleNameCombineVariant(build.assetBundleName, build.assetBundleVariant) + "\t";
+                var line = PathUtility.AssetBundleNameCombineVariant(build.assetBundleName, build.assetBundleVariant) + "\t";
 
                 var length = PathUtility.EditorResourcePath.Length + 1;
                 line = build.assetNames.Aggregate(line, (curr, name) => $"{curr}{name.Substring(length)}+").TrimEnd('+');

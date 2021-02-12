@@ -108,17 +108,9 @@ namespace Framework.Core {
             }
         }
 
-        private string GetLang(string key, params object[] args) {
-            if (langs.TryGetValue(key, out var result)) {
-                result = string.Format(result, args);
-            }
-            
-            return result;
-        }
-
         private void ShowTip(string key, Callback callback = null, bool showCancel = true, params object[] args) {
             tipGo.SetActive(true);
-            tipTxt.text = GetLang(key, args);
+            tipTxt.text = string.Format(langs[key], args);
             cancelBtn.gameObject.SetActive(showCancel);
             
             sureBtn.AddListener(() => {
@@ -129,7 +121,7 @@ namespace Framework.Core {
         
         private async UniTask<bool> ShowTipAsync(string key, bool showCancel = true, params object[] args) {
             tipGo.SetActive(true);
-            tipTxt.text = GetLang(key, args);
+            tipTxt.text = string.Format(langs[key], args);
             cancelBtn.gameObject.SetActive(showCancel);
             
             sureBtn.AddListener(() => tipGo.SetActive(false), true);
