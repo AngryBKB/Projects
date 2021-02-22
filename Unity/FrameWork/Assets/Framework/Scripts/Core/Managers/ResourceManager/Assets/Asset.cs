@@ -1,9 +1,18 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 using System.Collections.Generic;
+using UnityEditor.Animations;
 
 namespace Framework.Core {
-    public partial class Asset : RefCounter {
-        public Object asset { get; }
+    public partial class Asset : RefCounter, IEnumerator {
+
+        protected bool m_IsDone;
+
+        public virtual bool isDone => m_IsDone;
+        
+        public string name { get; protected set; }
+
+        public Object asset { get; protected set; }
         
         public readonly Dictionary<string, Object> subAssets = new Dictionary<string, Object>();
 
@@ -15,8 +24,7 @@ namespace Framework.Core {
         }
 
         public virtual Object GetAsset(string assetName, bool main = true) {
-            if (string.IsNullOrEmpty(assetName))
-            {
+            if (string.IsNullOrEmpty(assetName)) {
                 return null;
             }
             
@@ -40,6 +48,20 @@ namespace Framework.Core {
 
             return assets;
         }
+
+        public virtual bool Update() {
+            return false;
+        }
+
+        public bool MoveNext() {
+            return !isDone;
+        }
+
+        public void Reset() {
+            
+        }
+
+        public object Current => null;
     }
 
     public partial class Asset {
@@ -67,10 +89,8 @@ namespace Framework.Core {
             }
         }
 
-        public Sprite sprite
-        {
-            get
-            {
+        public Sprite sprite {
+            get {
                 return asset as Sprite;
             }
         }
@@ -87,8 +107,19 @@ namespace Framework.Core {
             }
         }
 
-        public Sprite GetSprite(string spriteName)
-        {
+        public AnimationClip animationClip {
+            get {
+                return asset as AnimationClip;
+            }
+        }
+
+        public AnimatorController animatorController {
+            get {
+                return asset as AnimatorController;
+            }
+        }
+
+        public Sprite GetSprite(string spriteName) {
             return GetAsset(spriteName, false) as Sprite;
         }
     }

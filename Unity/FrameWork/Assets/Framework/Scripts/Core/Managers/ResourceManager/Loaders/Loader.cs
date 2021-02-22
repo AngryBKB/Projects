@@ -8,7 +8,7 @@ namespace Framework.Core {
         
         Asset LoadAsset<T>(string path) where T : Object;
 
-        void LoadAssetAsync<T>(string path, Callback<Asset> onLoadedAsset) where T : Object;
+        Asset LoadAssetAsync<T>(string path) where T : Object;
         
         // T[] LoadWithSubAssets<T>(string path) where T : Object;
         //
@@ -28,7 +28,7 @@ namespace Framework.Core {
         
         public abstract Asset LoadAsset<T>(string path) where T : Object;
 
-        public abstract void LoadAssetAsync<T>(string path, Callback<Asset> onLoadedAsset) where T : Object;
+        public abstract Asset LoadAssetAsync<T>(string path) where T : Object;
         
         //public abstract T LoadSubAsset<T>(string path, string subAssetName) where T : Object;
         

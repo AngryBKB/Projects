@@ -5,8 +5,9 @@ using System.Collections.Generic;
 namespace Framework.Core {
     internal class AssetBundleLoader : AssetLoader {
         private readonly Dictionary<string, string[]> allDependencies = new Dictionary<string, string[]>();
+        private readonly Dictionary<string, AssetBundleAsset> allAssets = new Dictionary<string, AssetBundleAsset>();
+        private readonly Dictionary<string, AssetBundleAsset> loadingAssets = new Dictionary<string, AssetBundleAsset>();
         private readonly Dictionary<string, AssetBundleFile> allFiles = new Dictionary<string, AssetBundleFile>();
-        private readonly Dictionary<string, AssetBundleFile> loadingFiles = new Dictionary<string, AssetBundleFile>();
         private readonly Dictionary<string, AssetBundleRecorder> recorders = new Dictionary<string, AssetBundleRecorder>();
 
         public override void Init() {
@@ -33,66 +34,62 @@ namespace Framework.Core {
         }
 
         public override void Update() {
-            if (loadingFiles.Count == 0) {
+            if (loadingAssets.Count == 0) {
                 return;
             }
             
-            foreach (var key in loadingFiles.Keys.ToArray()) {
-                var file = loadingFiles[key];
+            foreach (var key in loadingAssets.Keys.ToArray()) {
+                var file = loadingAssets[key];
                 if (!file.Update()) {
-                    loadingFiles.Remove(key);
+                    loadingAssets.Remove(key);
                 }
             }
         }
 
         public override Asset LoadAsset<T>(string path) {
-            if (!recorders.TryGetValue(path, out var recorder)) {
-                return null;
-            }
-            
-            var file = GetAssetBundleFile(recorder.assetBundleName);
-            var asset = file.LoadAsset(recorder.assetName, typeof(T));
+            return Load(path);
+        }
+
+        public override Asset LoadAssetAsync<T>(string path) {
+            var asset = Load(path, true);
+            loadingAssets.Add(asset.name, asset);
             return asset;
         }
 
-        public override void LoadAssetAsync<T>(string path, Callback<Asset> onLoadedAsset) {
-            if (onLoadedAsset == null) {
-                return;
-            }
-            
+        private AssetBundleAsset Load(string path, bool async = false) {
             if (!recorders.TryGetValue(path, out var recorder)) {
-                onLoadedAsset.SafeInvoke(null);
-                return;
+                return AssetBundleAsset.Default();
+            }
+
+            var assetName = recorder.assetName;
+            if (!allAssets.TryGetValue(assetName, out var asset)) {
+                var (file, files) = GetAssetBundleFile(recorder.assetBundleName);
+                asset = new AssetBundleAsset(assetName, file, files);
+                allAssets.Add(assetName, asset);
             }
             
-            var file = GetAssetBundleFile(recorder.assetBundleName);
-            file.LoadAssetAsync(recorder.assetName, typeof(T), onLoadedAsset);
-            loadingFiles[file.assetBundleName] = file;
+            asset.Retain();
+            asset.Load(async);
+            return asset;
         }
 
-        private AssetBundleFile GetAssetBundleFile(string assetBundleName) {
-            if (!RequireAssetBundleFile(assetBundleName, out var file) && file.dependencies.Count > 0) {
-                return file;
-            }
-            
+        private (AssetBundleFile, List<AssetBundleFile>) GetAssetBundleFile(string assetBundleName) {
+            var file = RequireAssetBundleFile(assetBundleName);
+
             var dependencies = allDependencies[assetBundleName];
-            foreach (var dependency in dependencies) {
-                RequireAssetBundleFile(dependency, out var temp);
-                file.dependencies.Add(temp);
-                temp.Retain();
-            }
+            var files = dependencies.Select(RequireAssetBundleFile).ToList();
 
-            return file;
+            return (file, files);
         }
 
-        private bool RequireAssetBundleFile(string assetBundleName, out AssetBundleFile file) {
-            if (allFiles.TryGetValue(assetBundleName, out file)) {
-                return false;
+        private AssetBundleFile RequireAssetBundleFile(string assetBundleName) {
+            if (allFiles.TryGetValue(assetBundleName, out var file)) {
+                return file;
             }
             
             file = new AssetBundleFile(assetBundleName);
             allFiles.Add(assetBundleName, file);
-            return true;
+            return file;
         }
 
         public static string GetAssetBundlePath(string assetBundleName) {
@@ -100,8 +97,7 @@ namespace Framework.Core {
             return System.IO.File.Exists(path) ? path : $"{PathUtility.LocalAssetBundlePath}/{assetBundleName}";
         }
 
-        public override AsyncOperation UnloadUnusedAssets()
-        {
+        public override AsyncOperation UnloadUnusedAssets() {
             var temps = new List<string>();
             foreach (var file in allFiles.Values) {
                 if (!file.inUse) {
@@ -120,7 +116,7 @@ namespace Framework.Core {
         public override void Dispose() {
             recorders.Clear();
             allFiles.Clear();
-            loadingFiles.Clear();
+            loadingAssets.Clear();
             AssetBundle.UnloadAllAssetBundles(true);
             base.Dispose();
         }
@@ -129,13 +125,18 @@ namespace Framework.Core {
         public override string ToString() {
             var builder = new System.Text.StringBuilder();
             builder.AppendLine($"[AssetBundle Loader]----------------------------------------");
+            builder.AppendLine($"\nall Assets ({allAssets.Count}):");
+            foreach (var asset in allAssets.Values) {
+                builder.AppendLine($"{asset}");
+            }
+            
             builder.AppendLine($"all AssetBundle Files({allFiles.Count}):");
             foreach (var file in allFiles.Values) {
                 builder.AppendLine($"{file}");
             }
-
-            builder.AppendLine($"\nloading AssetBundle Files({loadingFiles.Count}):");
-            foreach (var file in loadingFiles.Values) {
+            
+            builder.AppendLine($"all AssetBundle Files({allFiles.Count}):");
+            foreach (var file in allFiles.Values) {
                 builder.AppendLine($"{file}");
             }
 

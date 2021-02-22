@@ -8,12 +8,12 @@ namespace Framework.Core {
     public class AssetBundleFile : RefCounter {
         public string assetBundleName { get; private set; }
 
-        private AssetBundle assetBundle;
+        public AssetBundle assetBundle;
         private AssetBundleCreateRequest createRequest;
 
-        public readonly List<AssetBundleFile> dependencies = new List<AssetBundleFile>();
-        private readonly Dictionary<string, AssetBundleAsset> allAssets = new Dictionary<string, AssetBundleAsset>();
-        private readonly Dictionary<string, AssetBundleRequest> loadingAssets = new Dictionary<string, AssetBundleRequest>();
+        //public readonly List<AssetBundleFile> dependencies = new List<AssetBundleFile>();
+        //private readonly Dictionary<string, AssetBundleAsset> allAssets = new Dictionary<string, AssetBundleAsset>();
+        //private readonly Dictionary<string, AssetBundleRequest> loadingAssets = new Dictionary<string, AssetBundleRequest>();
 
         private bool m_IsReady;
         internal bool isReady {
@@ -21,96 +21,38 @@ namespace Framework.Core {
                 if (m_IsReady) {
                     return true;
                 }
-                
-                foreach (var dependency in dependencies) {
-                    if (!dependency.isReady) {
-                        return false;
-                    }
-                }
 
                 if (!createRequest.isDone) {
                     return false;
                 }
-
-                if (assetBundle == null) {
-                    assetBundle = createRequest.assetBundle;
-                    createRequest = null;
-                }
                 
+                assetBundle = createRequest.assetBundle;
+                createRequest = null;
                 return m_IsReady = true;
-            }
-        }
-
-        public override bool inUse {
-            get
-            {
-                if (base.inUse || loadingAssets.Count > 0)
-                {
-                    return true;
-                }
-
-                foreach (var asset in allAssets.Values)
-                {
-                    if (asset.inUse)
-                    {
-                        return true;
-                    }
-                }
-
-                return false;
             }
         }
 
         internal AssetBundleFile(string assetBundleName) {
             this.assetBundleName = assetBundleName;
         }
-        
-        internal bool Update() {
-            if (!isReady) {
-                return true;
-            }
-            
-            foreach (var key in loadingAssets.Keys.ToArray()) {
-                var request = loadingAssets[key];
-                if (request == null) {
-                    request = assetBundle.LoadAssetWithSubAssetsAsync(key);
-                    loadingAssets[key] = request;
-                }
 
-                if (request.isDone) {
-                    OnLoadedAsset(key, request.allAssets);
-                }
-            }
-            
-            return loadingAssets.Count > 0;
-        }
-
-        private void LoadFile(bool async) {
+        internal void LoadFile(bool async) {
             if (m_IsReady) {
                 return;
             }
 
             if (async) {
-                if (createRequest != null) {
-                    return;
-                }
-
-                createRequest = AssetBundle.LoadFromFileAsync(AssetBundleLoader.GetAssetBundlePath(assetBundleName));
-                foreach (var dependency in dependencies) {
-                    dependency.LoadFile(true);
+                if (createRequest == null) {
+                    createRequest = AssetBundle.LoadFromFileAsync(AssetBundleLoader.GetAssetBundlePath(assetBundleName));
                 }
             }
             else {
-                foreach (var dependency in dependencies) {
-                    dependency.LoadFile(false);
-                }
-                
-                if (createRequest != null) {
-                    assetBundle = createRequest.assetBundle;
-                    createRequest = null;
+                if (createRequest == null) {
+                    assetBundle = AssetBundle.LoadFromFile(AssetBundleLoader.GetAssetBundlePath(assetBundleName));
                 }
                 else {
-                    assetBundle = AssetBundle.LoadFromFile(AssetBundleLoader.GetAssetBundlePath(assetBundleName));
+                    assetBundle = createRequest.assetBundle;
+                    createRequest = null;
                 }
                 
                 m_IsReady = true;
@@ -132,8 +74,7 @@ namespace Framework.Core {
             return asset;
         }
 
-        internal void LoadAssetAsync(string assetName, Type type, Callback<Asset> onLoadedAsset)
-        {
+        internal void LoadAssetAsync(string assetName, Type type, Callback<Asset> onLoadedAsset) {
             AssetLoadAsyncHelper.AddToLoadAsync(assetName, type, onLoadedAsset);
             
             LoadFile(true);
