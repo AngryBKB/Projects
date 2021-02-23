@@ -1,25 +1,30 @@
 ﻿using System.Collections;
 using UnityEngine;
 using System.Collections.Generic;
-using UnityEditor.Animations;
 
 namespace Framework.Core {
     public partial class Asset : RefCounter, IEnumerator {
-
-        protected bool m_IsDone;
-
-        public virtual bool isDone => m_IsDone;
+        public bool isDone { get; protected set; }
         
         public string name { get; protected set; }
 
         public Object asset { get; protected set; }
         
         public readonly Dictionary<string, Object> subAssets = new Dictionary<string, Object>();
+        
+        protected Callback<Asset> onComplete;
 
-        public Asset(Object[] assets) {
-            asset = assets[0];
-            for (var i = 1; i < assets.Length; i++) {
-                subAssets.Add(assets[i].name, assets[i]);
+        public event Callback<Asset> OnComplete {
+            add {
+                if (isDone) {
+                    value.SafeInvoke(this);
+                }
+                else {
+                    onComplete += value;
+                }
+            }
+            remove {
+                onComplete -= value;
             }
         }
 
@@ -49,8 +54,24 @@ namespace Framework.Core {
             return assets;
         }
 
-        public virtual bool Update() {
+        internal virtual bool Update() {
             return false;
+        }
+        
+        protected virtual void OnAssetsLoaded(Object[] assets) {
+            asset = assets[0];
+            for (var i = 1; i < assets.Length; i++) {
+                subAssets.Add(assets[i].name, assets[i]);
+            }
+            
+            isDone = true;
+            onComplete.SafeInvoke(this);
+            onComplete = null;
+        }
+        
+        public override void Dispose() {
+            onComplete = null;
+            base.Dispose();
         }
 
         public bool MoveNext() {
@@ -89,6 +110,18 @@ namespace Framework.Core {
             }
         }
 
+        public Texture2D texture2D {
+            get {
+                return asset as Texture2D;
+            }
+        }
+        
+        public Texture3D texture3D {
+            get {
+                return asset as Texture3D;
+            }
+        }
+
         public Sprite sprite {
             get {
                 return asset as Sprite;
@@ -110,12 +143,6 @@ namespace Framework.Core {
         public AnimationClip animationClip {
             get {
                 return asset as AnimationClip;
-            }
-        }
-
-        public AnimatorController animatorController {
-            get {
-                return asset as AnimatorController;
             }
         }
 

@@ -16,13 +16,11 @@ namespace Framework.Core {
             get { return refCount > 0; }
         }
 
-        public virtual void Retain(int count = 1)
-        {
+        public virtual void Retain(int count = 1) {
             var temp = refCount;
             refCount += count;
 
-            if (temp == 0 && refCount >= 1)
-            {
+            if (temp == 0 && refCount >= 1) {
                 OnRetainOneRef();
             }
         }
@@ -41,8 +39,7 @@ namespace Framework.Core {
             return false;
         }
 
-        protected virtual void OnRetainOneRef()
-        {
+        protected virtual void OnRetainOneRef() {
             
         }
         

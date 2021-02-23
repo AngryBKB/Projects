@@ -87,7 +87,7 @@ namespace Framework.Core {
 //                return;
 //            }
 
-            Assets.LoadAsync<AudioClip>(filename, asset => PlayBGM(asset, volume));
+            Assets.LoadAsync(filename).OnComplete += asset => PlayBGM(asset, volume);
         }
 
         public void PlayBGM(Asset asset, float? volume = null) {
@@ -134,7 +134,7 @@ namespace Framework.Core {
 //                return;
 //            }
 
-            Assets.LoadAsync<AudioClip>(file, asset => PlayEffect(asset, volume));
+            Assets.LoadAsync(file).OnComplete += asset => PlayEffect(asset, volume);
         }
 
         public void PlayEffect(Asset asset, float? volume = null) {  

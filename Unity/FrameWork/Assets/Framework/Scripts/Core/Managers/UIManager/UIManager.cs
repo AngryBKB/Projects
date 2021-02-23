@@ -68,13 +68,11 @@ namespace Framework.Core {
 			if (panelData.asset != null) {
 				DoCreatePanel(panelData);
 			}
-			else
-			{
-				Assets.LoadAsync<GameObject>(panelData.config.Path, asset =>
-				{
+			else {
+				Assets.LoadAsync(panelData.config.Path).OnComplete += asset => {
 					panelData.asset = asset;
 					DoCreatePanel(panelData);
-				});
+				};
 			}
 		}
 

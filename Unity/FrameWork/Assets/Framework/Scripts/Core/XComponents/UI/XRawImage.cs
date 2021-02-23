@@ -42,25 +42,25 @@ namespace Framework.Core {
         }
         
         public void LoadTexture(string texturePath, Callback<XRawImage> onLoaded = null) {
-            Assets.LoadAsync<Texture2D>(texturePath, asset => {
+            Assets.LoadAsync(texturePath).OnComplete += asset => {
                 if (IsDestroyed()) {
                     return;
                 }
                 
                 TexAsset = asset;
                 onLoaded?.Invoke(this);
-            });
+            };
         }
 
         public void LoadMaterial(string materialPath, Callback<XRawImage> onLoaded = null) {
-            Assets.LoadAsync<Material>(materialPath, asset => {
+            Assets.LoadAsync(materialPath).OnComplete += asset => {
                 if (IsDestroyed()) {
                     return;
                 }
                 
                 MatAsset = asset;
                 onLoaded?.Invoke(this);
-            });
+            };
         }
 
         protected override void OnDestroy() {

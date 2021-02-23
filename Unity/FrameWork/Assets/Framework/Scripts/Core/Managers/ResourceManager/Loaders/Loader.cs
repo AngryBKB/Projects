@@ -6,9 +6,9 @@ namespace Framework.Core {
     internal interface ILoader {
         void Init();
         
-        Asset LoadAsset<T>(string path) where T : Object;
+        Asset LoadAsset(string path);
 
-        Asset LoadAssetAsync<T>(string path) where T : Object;
+        Asset LoadAssetAsync(string path);
         
         // T[] LoadWithSubAssets<T>(string path) where T : Object;
         //
@@ -26,9 +26,9 @@ namespace Framework.Core {
             AssetLoadAsyncHelper.Init();
         }
         
-        public abstract Asset LoadAsset<T>(string path) where T : Object;
+        public abstract Asset LoadAsset(string path);
 
-        public abstract Asset LoadAssetAsync<T>(string path) where T : Object;
+        public abstract Asset LoadAssetAsync(string path);
         
         //public abstract T LoadSubAsset<T>(string path, string subAssetName) where T : Object;
         

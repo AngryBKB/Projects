@@ -46,7 +46,7 @@ namespace Framework.Core {
         }
         
         public void LoadSprite(string spritePath, string spriteName, Callback<XImage> onLoaded = null) {
-            Assets.LoadAsync<Texture2D>(spritePath, asset => {
+            Assets.LoadAsync(spritePath).OnComplete += asset => {
                 if (IsDestroyed()) {
                     return;
                 }
@@ -54,18 +54,18 @@ namespace Framework.Core {
                 spName = spriteName;
                 ImgAsset = asset;
                 onLoaded?.Invoke(this);
-            });
+            };
         }
         
         public void LoadMaterial(string materialPath, Callback<XImage> onLoaded = null) {
-            Assets.LoadAsync<Material>(materialPath, asset => {
+            Assets.LoadAsync(materialPath).OnComplete += asset => {
                 if (IsDestroyed()) {
                     return;
                 }
                 
                 MatAsset = asset;
                 onLoaded?.Invoke(this);
-            });
+            };
         }
         
         protected override void OnDestroy() {

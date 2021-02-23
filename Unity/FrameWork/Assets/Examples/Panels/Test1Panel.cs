@@ -1,4 +1,5 @@
-﻿using Framework.Core;
+﻿using Cysharp.Threading.Tasks;
+using Framework.Core;
 using UnityEngine;
 
 public class Test1Panel : Panel {
@@ -28,20 +29,18 @@ public class Test1Panel : Panel {
 
         button0 = transform.Find("Button").GetComponent<XButton>();
         button0.onClick.AddListener(() => {
-            PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image", reusable =>
-                {
+            PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2", reusable => {
                 }, args: new Vector3(-300, 0, 0));
         });
         
         button1 = transform.Find("Button (1)").GetComponent<XButton>();
         button1.onClick.AddListener(() => {
-            PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image");
+            PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2");
         });
         
         button2 = transform.Find("Button (2)").GetComponent<XButton>();
         button2.onClick.AddListener(() => {
-            PoolManager.Instance.GetObject("Prefabs/Reusables/GO2", go =>
-            {
+            PoolManager.Instance.GetObject("Prefabs/Reusables/GO2", go => {
             }, args : new Vector3(300, 0, 0));
         });
         
@@ -51,22 +50,28 @@ public class Test1Panel : Panel {
         });
         
         Asset asset1 = null, asset2 = null;
-        transform.Find("Button (4)").GetComponent<XButton>().onClick.AddListener(() => {
+        transform.Find("Button (4)").GetComponent<XButton>().onClick.AddListener( async () => {
             num++;
             if (num == 1) {
                 Debug.Log("begin frame: " + frame);
+                Assets.LoadAsync("Materials/UI_Mat").OnComplete += asset11 => {
+                    asset1 = asset11;
+                    image1.material = asset11.material;
+                    Log.Debug("end frame 1: " + frame);
+                };
 
-                Assets.LoadAsync<Material>("Materials/UI_Mat", asset =>
-                {
-                    asset1 = asset;
-                    image0.material = asset.material;
-                    Debug.Log("end frame: " + frame);
+                //await UniTask.DelayFrame(3);
+                asset2 = Assets.Load("Materials/UI_Mat");
+
+//                Assets.LoadAsync("Materials/UI_Mat").OnComplete += asset22 => {
+//                    asset2 = asset22;
+//                    image2.material = asset22.material;
+//                    Log.Debug("end frame 2: " + frame);
+//                };
+
+                image0.LoadSprite("Sprites/Login/Login", "axe", _ => {
+                    Log.Debug("end frame 3: " + frame);
                 });
-
-                //image0.LoadSprite("Sprites/Login/Login", "axe", _ =>
-                //{
-                    //Log.Error(image0.sprite.name);
-                //});
             }
             
             if (num == 2) {
@@ -77,29 +82,6 @@ public class Test1Panel : Panel {
                 asset2?.Release();
             }
         });
-
-        // rawImage.LoadTexture("Textures/BackGround/5", _ => {
-        //     rawImage.gameObject.SetActive(true);
-        // });
-
-        // TestClass value = new TestClass { a = 1, b = true, s = "a" };
-        // saveBtn.onClick.AddListener(() => {
-        //     FileManager.Instance.SaveAsync("aa/test.txt", value, res => {
-        //         Log.Debug("save done");
-        //         content.text = res.ToString();
-        //     });
-        // });
-        //
-        // loadBtn.onClick.AddListener(() => {
-        //     FileManager.Instance.LoadAsync("aa/test.txt", obj => {
-        //         Log.Debug("load done");
-        //     });
-        // });
-
-
-#if !UNITY_EDITOR && UNITY_ANDROID
-        //SDKManager.Instance.SendUnityMessage(SDKType.Test, "message from unity!!!!!!!!!!!!!!!!", str => Log.Error(str));
-#endif
     }
 
     private int num;
@@ -107,9 +89,7 @@ public class Test1Panel : Panel {
     private void Update() {
         frame++;
 
-        if (Input.GetKeyDown(KeyCode.Q))
-        {
-            //AudioManager.Instance.MuteBGM = true;
+        if (Input.GetKeyDown(KeyCode.Q)) {
             image0.ImgAsset = null;
         }
 
@@ -117,9 +97,8 @@ public class Test1Panel : Panel {
             UIManager.Instance.CloseUI(UIType.Test1);
         }
 
-        if (Input.GetKeyDown(KeyCode.U))
-        {
-            //Assets.UnloadUnusedAssets();
+        if (Input.GetKeyDown(KeyCode.U)) {
+            Assets.UnloadUnusedAssets();
         }
 
         if (Input.GetKeyDown(KeyCode.T)) {

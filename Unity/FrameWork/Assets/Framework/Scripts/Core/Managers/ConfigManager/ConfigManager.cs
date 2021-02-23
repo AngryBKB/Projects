@@ -12,7 +12,7 @@ namespace Framework.Core {
         }
 
         public override void Start() {
-            var asset = Assets.Load<TextAsset>("ConfigBytes/ConfigRecorder");
+            var asset = Assets.Load("ConfigBytes/ConfigRecorder");
             ParseConfig(asset.textAsset.bytes);
             asset.Release();
         }
@@ -22,7 +22,7 @@ namespace Framework.Core {
             while (recorderBuffer.CanRead()) {
                 string name = recorderBuffer.ReadString();
                 if (!configBuffers.ContainsKey(name)) {
-                    var asset = Assets.Load<TextAsset>("ConfigBytes/" + name);
+                    var asset = Assets.Load("ConfigBytes/" + name);
                     var buffer = new BinaryBuffer(asset.textAsset.bytes);
                     configBuffers.Add(name, buffer);
                     

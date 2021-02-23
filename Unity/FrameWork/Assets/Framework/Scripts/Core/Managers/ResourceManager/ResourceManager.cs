@@ -22,12 +22,12 @@ namespace Framework.Core {
             loader.Update();
         }
 
-        internal Asset LoadAsset<T>(string path) where T : Object {
-            return loader.LoadAsset<T>(path);
+        internal Asset LoadAsset(string path) {
+            return loader.LoadAsset(path);
         }
 
-        internal void LoadAssetAsync<T>(string path, Callback<Asset> onLoadedAsset) where T : Object {
-            loader.LoadAssetAsync<T>(path, onLoadedAsset);
+        internal Asset LoadAssetAsync(string path) {
+            return loader.LoadAssetAsync(path);
         }
 
         // public T[] LoadWithSubAssets<T>(string path) where T : Object {
@@ -68,12 +68,12 @@ namespace Framework.Core {
     }
 
     public static class Assets {
-        public static Asset Load<T>(string path) where T : Object {
-            return ResourceManager.Instance.LoadAsset<T>(path);
+        public static Asset Load(string path) {
+            return ResourceManager.Instance.LoadAsset(path);
         }
         
-        public static void LoadAsync<T>(string path, Callback<Asset> onLoadedAsset) where T : Object {
-            ResourceManager.Instance.LoadAssetAsync<T>(path, onLoadedAsset);
+        public static Asset LoadAsync(string path) {
+            return ResourceManager.Instance.LoadAssetAsync(path);
         }
 
         public static AsyncOperation UnloadUnusedAssets() {

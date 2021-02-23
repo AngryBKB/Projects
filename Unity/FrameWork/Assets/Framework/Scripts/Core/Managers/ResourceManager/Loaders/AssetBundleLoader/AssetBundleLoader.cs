@@ -5,9 +5,9 @@ using System.Collections.Generic;
 namespace Framework.Core {
     internal class AssetBundleLoader : AssetLoader {
         private readonly Dictionary<string, string[]> allDependencies = new Dictionary<string, string[]>();
+        private readonly Dictionary<string, AssetBundleFile> allFiles = new Dictionary<string, AssetBundleFile>();
         private readonly Dictionary<string, AssetBundleAsset> allAssets = new Dictionary<string, AssetBundleAsset>();
         private readonly Dictionary<string, AssetBundleAsset> loadingAssets = new Dictionary<string, AssetBundleAsset>();
-        private readonly Dictionary<string, AssetBundleFile> allFiles = new Dictionary<string, AssetBundleFile>();
         private readonly Dictionary<string, AssetBundleRecorder> recorders = new Dictionary<string, AssetBundleRecorder>();
 
         public override void Init() {
@@ -46,13 +46,16 @@ namespace Framework.Core {
             }
         }
 
-        public override Asset LoadAsset<T>(string path) {
+        public override Asset LoadAsset(string path) {
             return Load(path);
         }
 
-        public override Asset LoadAssetAsync<T>(string path) {
+        public override Asset LoadAssetAsync(string path) {
             var asset = Load(path, true);
-            loadingAssets.Add(asset.name, asset);
+            if (!asset.isDone) {
+                loadingAssets[asset.name] = asset;
+            }
+            
             return asset;
         }
 
@@ -63,8 +66,8 @@ namespace Framework.Core {
 
             var assetName = recorder.assetName;
             if (!allAssets.TryGetValue(assetName, out var asset)) {
-                var (file, files) = GetAssetBundleFile(recorder.assetBundleName);
-                asset = new AssetBundleAsset(assetName, file, files);
+                var files = GetAssetBundleFiles(recorder.assetBundleName);
+                asset = new AssetBundleAsset(assetName, files);
                 allAssets.Add(assetName, asset);
             }
             
@@ -73,22 +76,22 @@ namespace Framework.Core {
             return asset;
         }
 
-        private (AssetBundleFile, List<AssetBundleFile>) GetAssetBundleFile(string assetBundleName) {
-            var file = RequireAssetBundleFile(assetBundleName);
+        private List<AssetBundleFile> GetAssetBundleFiles(string assetBundleName) {
+            var files = new List<AssetBundleFile> {RequireAssetBundleFile(assetBundleName)};
 
             var dependencies = allDependencies[assetBundleName];
-            var files = dependencies.Select(RequireAssetBundleFile).ToList();
+            files.AddRange(dependencies.Select(RequireAssetBundleFile));
 
-            return (file, files);
+            return files;
         }
 
         private AssetBundleFile RequireAssetBundleFile(string assetBundleName) {
-            if (allFiles.TryGetValue(assetBundleName, out var file)) {
-                return file;
+            if (!allFiles.TryGetValue(assetBundleName, out var file)) {
+                file = new AssetBundleFile(assetBundleName);
+                allFiles.Add(assetBundleName, file);
             }
             
-            file = new AssetBundleFile(assetBundleName);
-            allFiles.Add(assetBundleName, file);
+            file.Retain();
             return file;
         }
 
@@ -99,6 +102,19 @@ namespace Framework.Core {
 
         public override AsyncOperation UnloadUnusedAssets() {
             var temps = new List<string>();
+
+            foreach (var asset in allAssets.Values) {
+                if (!asset.inUse) {
+                    temps.Add(asset.name);
+                    asset.Dispose();
+                }
+            }
+
+            foreach (var temp in temps) {
+                allAssets.Remove(temp);
+            }
+            
+            temps.Clear();
             foreach (var file in allFiles.Values) {
                 if (!file.inUse) {
                     temps.Add(file.assetBundleName);
@@ -114,9 +130,11 @@ namespace Framework.Core {
         }
 
         public override void Dispose() {
-            recorders.Clear();
             allFiles.Clear();
+            recorders.Clear();
+            allAssets.Clear();
             loadingAssets.Clear();
+            allDependencies.Clear();
             AssetBundle.UnloadAllAssetBundles(true);
             base.Dispose();
         }
@@ -130,12 +148,7 @@ namespace Framework.Core {
                 builder.AppendLine($"{asset}");
             }
             
-            builder.AppendLine($"all AssetBundle Files({allFiles.Count}):");
-            foreach (var file in allFiles.Values) {
-                builder.AppendLine($"{file}");
-            }
-            
-            builder.AppendLine($"all AssetBundle Files({allFiles.Count}):");
+            builder.AppendLine($"\nall AssetBundle Files({allFiles.Count}):");
             foreach (var file in allFiles.Values) {
                 builder.AppendLine($"{file}");
             }

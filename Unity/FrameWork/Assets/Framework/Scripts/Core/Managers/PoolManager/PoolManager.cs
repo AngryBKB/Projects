@@ -102,24 +102,21 @@ namespace Framework.Core {
             objectPools[name].ReleaseAll();
         }
 
-        private void RequireObjectPool(string name, Callback<ObjectPool> callback)
-        {
-            if (objectPools.TryGetValue(name, out var objectPool))
-            {
+        private void RequireObjectPool(string name, Callback<ObjectPool> callback) {
+            if (objectPools.TryGetValue(name, out var objectPool)) {
                 callback(objectPool);
             }
             else
             {
-                Assets.LoadAsync<GameObject>(name, asset =>
-                {
+                Assets.LoadAsync(name).OnComplete += asset => {
                     objectPool = CreateObjectPool(name, asset);
                     callback(objectPool);
-                });
+                };
             }
         }
 
         private ObjectPool CreateObjectPool(string name, Asset asset) {
-            if (objectPools.TryGetValue(name, out var objectPool))
+            if (objectPools.TryGetValue(name, out var objectPool)) 
             {
                 asset.Release();
                 return objectPool;

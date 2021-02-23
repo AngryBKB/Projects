@@ -1,4 +1,4 @@
-using UnityEngine;
+using Cysharp.Threading.Tasks;
 using UnityEngine.UI;
 
 namespace Framework.Core {
@@ -26,42 +26,36 @@ namespace Framework.Core {
             }
         }
 
-        public void Load(string fontPath, string materilaPath, Callback<XText> onLoaded = null)
-        {
-            int count = 0;
-            Callback<XText> callback = null;
-            if (onLoaded != null) {
-                callback = xtext => {
-                    if (++count == 2) {
-                        onLoaded(xtext);
-                    }
-                };
+        public async UniTaskVoid Load(string fontPath, string materilaPath, Callback<XText> onLoaded = null) {
+            await (LoadFont(fontPath), LoadMaterial(materilaPath));
+            if (IsDestroyed()) {
+                return;
             }
 
-            LoadFont(fontPath, callback);
-            LoadMaterial(materilaPath, callback);
+            onLoaded?.Invoke(this);
         }
         
-        public void LoadFont(string fontPath, Callback<XText> onLoaded = null) {
-            Assets.LoadAsync<Font>(fontPath, asset => {
-                if (IsDestroyed()) {
-                    return;
-                }
-                
-                FontAsset = asset;
-                onLoaded?.Invoke(this);
-            });
+        public async UniTask LoadFont(string fontPath, Callback<XText> onLoaded = null) {
+            var asset = Assets.LoadAsync(fontPath);
+            await asset;
+            if (IsDestroyed()) {
+                return;
+            }
+            
+            FontAsset = asset;
+            onLoaded?.Invoke(this);
         }
 
-        public void LoadMaterial(string materialPath, Callback<XText> onLoaded = null) {
-            Assets.LoadAsync<Material>(materialPath, asset => {
-                if (IsDestroyed()) {
-                    return;
-                }
-                
-                MatAsset = asset;
-                onLoaded?.Invoke(this);
-            });
+        public async UniTask LoadMaterial(string materialPath, Callback<XText> onLoaded = null) {
+            var asset = Assets.LoadAsync(materialPath);
+            await asset;
+
+            if (IsDestroyed()) {
+                return;
+            }
+            
+            MatAsset = asset;
+            onLoaded?.Invoke(this);
         }
         
         protected override void OnDestroy() {
