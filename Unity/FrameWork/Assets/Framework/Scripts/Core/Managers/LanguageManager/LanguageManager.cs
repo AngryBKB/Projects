@@ -16,17 +16,17 @@ namespace Framework.Core {
         }
 
         private void ParseLanguage(string langText) {
-            string[] langs = langText.Split('\n');
-            char[] separator = new[] {'='};
+            var langs = langText.Split('\n');
+            var separator = new[] {'='};
             foreach (var lang in langs) {
                 if (string.IsNullOrEmpty(lang) || lang.TrimStart().StartsWith("//")) {
                     continue;
                 }
 
-                string[] kv = lang.Split(separator, 2);
-                string key = kv[0].Trim();
+                var kv = lang.Split(separator, 2);
+                var key = kv[0].Trim();
                 if (kv.Length == 2 && !string.IsNullOrEmpty(key)) {
-                    string value = kv[1].Trim().Replace("\\n", "\n");
+                    var value = kv[1].Trim().Replace("\\n", "\n");
                     if (!languages.ContainsKey(key)) {
                         languages.Add(key, value);
                     }

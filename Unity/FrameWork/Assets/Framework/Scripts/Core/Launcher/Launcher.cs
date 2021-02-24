@@ -45,7 +45,7 @@ namespace Framework.Core {
             downloader.onFinished = OnDownloaderFinished;
         }
 
-        public async void Run(AssetBundle assetBundle) {
+        public async UniTaskVoid Run(AssetBundle assetBundle) {
             InitAssets(assetBundle);
             if (Application.internetReachability == NetworkReachability.NotReachable) {
                 ShowTip("Tip_NoInternet", QuitGame, false);
@@ -141,9 +141,8 @@ namespace Framework.Core {
             }
         }
 
-        private void StartGame() {
+        protected virtual void StartGame() {
             Game.Instance.StartGame();
-            Game.Instance.LoadScene(new TestScene());
             Destroy(gameObject);
         }
 

@@ -14,8 +14,7 @@ namespace Framework.Editor {
             ".tpsheet",
         };
 
-        private static readonly List<Type> filter2 = new List<Type>
-        {
+        private static readonly List<Type> filter2 = new List<Type> {
             typeof(LightingDataAsset)
         };
 
@@ -24,8 +23,7 @@ namespace Framework.Editor {
             return !filter1.Contains(extension);
         }
 
-        public static bool Valid(Object obj)
-        {
+        public static bool Valid(Object obj) {
             return obj != null && !filter2.Contains(obj.GetType());
         }
     }

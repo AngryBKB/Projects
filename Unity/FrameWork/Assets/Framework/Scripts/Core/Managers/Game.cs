@@ -62,7 +62,7 @@ namespace Framework.Core {
             var prefab = assetBundle != null ? assetBundle.LoadAsset<GameObject>("Assets/Resources/Launcher/Launcher.prefab") : Resources.Load<GameObject>("Launcher/Launcher");
             var go = Instantiate(prefab);
             var launcher = go.GetComponent<Launcher>();
-            launcher.Run(assetBundle);
+            launcher.Run(assetBundle).Forget();
             
             return go;
         }
@@ -163,14 +163,14 @@ namespace Framework.Core {
 #endif
         }
 
-        public void RestartGame() {
+        public void RestartGame(Scene scene) {
             running = false;
             DisposeManagers();
 
             Log.Debug("Restart Game!");
 
             InitManagers();
-            LoadScene(new TestScene());
+            LoadScene(scene);
             running = true;
         }
     

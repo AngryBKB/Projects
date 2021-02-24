@@ -1,5 +1,4 @@
 ﻿using UnityEngine;
-using System.Collections.Generic;
 
 namespace Framework.Core {
     public class AssetBundleAsset : Asset {

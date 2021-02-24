@@ -7,9 +7,8 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal sealed class ObjectPool : IPool, IEnumerator {
-        public Asset asset { get; private set; }
         private Transform root;
-        
+        public Asset asset { get; private set; }
         public string name { get; private set; }
         public int count => allReusables.Count;
 
@@ -53,20 +52,25 @@ namespace Framework.Core {
                 Log.Warning($"[Object Pool:Release] {reusable.name} already released!");
                 return;
             }
-        
-            ResetReusable(reusable);
+
+            if (ResetReusable(reusable)) {
+                allReusables.Remove(reusable);
+            }
         }
 
         public void ReleaseAll() {
             inactiveReusables.Clear();
-            allReusables.ForEach(reusable => {
+            for (int i = 0; i < allReusables.Count; i++) {
+                var reusable = allReusables[i];
                 if (reusable.isActive) {
-                    ResetReusable(reusable);
+                    if (ResetReusable(reusable)) {
+                        allReusables.RemoveAt(i--);
+                    }
                 }
                 else {
                     inactiveReusables.Push(reusable);
                 }
-            });
+            }
         }
 
         public void ClearPool() {
@@ -75,25 +79,33 @@ namespace Framework.Core {
                 Object.Destroy(reusable.gameObject);
             }
 
-            if (root != null)
-            {
+            if (root != null) {
                 Object.Destroy(root.gameObject);
             }
             
             asset.Release();
             
             name = "";
-            asset = null;
             root = null;
+            asset = null;
             allReusables.Clear();
-            inactiveReusables.Clear();
         }
 
-        private void ResetReusable(ReusableObject reusable) {
+        private bool ResetReusable(ReusableObject reusable) {
+            bool isDestroyed = false;
+            
             reusable.Unspawn();
-            inactiveReusables.Push(reusable);
-            reusable.transform.SetParent(root);
-            reusable.name = name;
+            if (reusable.isDirty) {
+                Object.Destroy(reusable.gameObject);
+                isDestroyed = true;
+            }
+            else {
+                inactiveReusables.Push(reusable);
+                reusable.transform.SetParent(root);
+                reusable.name = name;
+            }
+
+            return isDestroyed;
         }
         
         public bool MoveNext() {

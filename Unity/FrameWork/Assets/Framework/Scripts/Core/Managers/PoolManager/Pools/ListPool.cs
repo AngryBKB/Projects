@@ -5,13 +5,11 @@ namespace Framework.Core {
 //            get { return "ListPool"; }
 //        }
 //
-//        public IReusable Get()
-//        {
+//        public IReusable Get() {
 //            throw new System.NotImplementedException();
 //        }
 //
-//        public void Release(IReusable reusable)
-//        {
+//        public void Release(IReusable reusable) {
 //            throw new System.NotImplementedException();
 //        }
 //    }

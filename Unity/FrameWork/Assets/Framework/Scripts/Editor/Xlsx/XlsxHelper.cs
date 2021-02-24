@@ -98,8 +98,7 @@ namespace Framework.Editor {
 							else if (int.TryParse(value, out var num)) {
 								buffer.Write(num != 0);
 							}
-							else
-							{
+							else {
 								buffer.Write(false);
 							}
 						}

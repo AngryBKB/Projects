@@ -17,8 +17,7 @@ namespace Framework.Core {
             return ToHash(values);
         }
 
-        public static string Value(string str)
-        {
+        public static string Value(string str) {
             var bytes = Encoding.UTF8.GetBytes(str);
             return Value(bytes);
         }
@@ -32,8 +31,7 @@ namespace Framework.Core {
             return ToHash(values);
         }
         
-        private static string ToHash(byte[] data)
-        {
+        private static string ToHash(byte[] data) {
             var sb = new StringBuilder();
             foreach (var t in data) {
                 sb.Append($"{t:x2}");

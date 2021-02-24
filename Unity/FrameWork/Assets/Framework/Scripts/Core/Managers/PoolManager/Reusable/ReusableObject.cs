@@ -3,9 +3,11 @@ using UnityEngine;
 namespace Framework.Core {
     [DisallowMultipleComponent]
     public abstract class ReusableObject : MonoBehaviour, IReusable {
-        public bool isActive { get; private set; }
-    
+        public bool isDirty { get; set; }
+
         public IPool pool { get; private set; }
+        
+        public bool isActive { get; private set; }
 
         public void Init(IPool pool) {
             this.pool = pool;

@@ -8,14 +8,14 @@ public class QuitAppPanel : Panel {
     
     protected override void OnInit() {
         base.OnInit();
-
-        cancelBtn = transform.Find("CancelBtn").GetComponent<XButton>();
         quitBtn = transform.Find("QuitBtn").GetComponent<XButton>();
+        cancelBtn = transform.Find("CancelBtn").GetComponent<XButton>();
         restartBtn = transform.Find("RestartBtn").GetComponent<XButton>();
         
-        cancelBtn.onClick.AddListener(() => UIManager.Instance.CloseUI(UIType.QuitApp));
-        quitBtn.onClick.AddListener(Game.Instance.QuitGame);
-        restartBtn.onClick.AddListener(Game.Instance.RestartGame);
+        quitBtn.AddListener(Game.Instance.QuitGame, true);
+        cancelBtn.AddListener(() => UIManager.Instance.CloseUI(UIType.QuitApp), true);
+        restartBtn.AddListener(() => Game.Instance.RestartGame(new TestScene()), true);
+        
         quitBtn.buttonSoundPath = "";
         restartBtn.buttonSoundPath = "";
     }

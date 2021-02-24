@@ -88,8 +88,7 @@ namespace Framework.Editor {
             if (selectObjs.Length > 0 && selectObjs[0].GetComponentsInParent<Canvas>(true).Length > 0) {
                 parent = selectObjs[0];
             }
-            else
-            {
+            else {
                 parent = UIRoot.transform.Find("Canvas/Main").gameObject;
             }
 

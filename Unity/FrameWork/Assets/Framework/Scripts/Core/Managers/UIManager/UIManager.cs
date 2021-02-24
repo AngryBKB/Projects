@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -18,8 +19,7 @@ namespace Framework.Core {
 
 		public override void Start() {
 			var configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
-			foreach (var config in configs)
-			{
+			foreach (var config in configs) {
 				var id = config.ID;
 				if (!panelDatas.ContainsKey(id)) {
 					panelDatas.Add(id, new PanelData {id = id, config = config});
@@ -40,11 +40,10 @@ namespace Framework.Core {
 
 		public void OpenUI(int id, params object[] args) {
 			if (panelDatas.TryGetValue(id, out var panelData)) {
-				if (panelData.state == PanelState.None)
-				{
+				if (panelData.state == PanelState.None) {
 					panelData.Waite(args);
 					waitingLoadPanel.Enqueue(id);
-					DoOpenUI();
+					DoOpenUI().Forget();
 				}
 				else {
 					Log.Warning($"[UI Manager:OpenUI] panel({id}) is {panelData.state}");
@@ -56,7 +55,7 @@ namespace Framework.Core {
 			Log.Error($"[UI Manager:OpenUI] not exist PanelConfig for type({id}) to open");
 		}
 
-		private void DoOpenUI() {
+		private async UniTaskVoid DoOpenUI() {
 			if (isLoadingPanel || waitingLoadPanel.Count == 0) {
 				return;
 			}
@@ -65,35 +64,29 @@ namespace Framework.Core {
 			var id = waitingLoadPanel.Dequeue();
 			var panelData = panelDatas[id];
 			panelData.state = PanelState.Loading;
-			if (panelData.asset != null) {
-				DoCreatePanel(panelData);
+			if (panelData.asset == null) {
+				panelData.asset = await Assets.LoadTask(panelData.config.Path);
 			}
-			else {
-				Assets.LoadAsync(panelData.config.Path).OnComplete += asset => {
-					panelData.asset = asset;
-					DoCreatePanel(panelData);
-				};
-			}
-		}
-
-		private void DoCreatePanel(PanelData panelData)
-		{
-			panelData.panel = InstantiatePanel(panelData.asset.prefab, uiRoot.GetPanel(panelData.config.Parent), panelData.args);
+			
+			var gameObject = Object.Instantiate(panelData.asset.prefab, uiRoot.GetPanel(panelData.config.Parent));
+			gameObject.name = panelData.asset.prefab.name;
+			
+			panelData.panel = gameObject.GetComponent<IPanel>();
+			panelData.panel.Init(panelData.args);
+			
 			panelData.Show();
 			ids.Add(panelData.id);
 			EventManager.Dispatch(EventType.OnPanelOpened, panelData.id);
 			
 			isLoadingPanel = false;
-			DoOpenUI();
+			DoOpenUI().Forget();
 		}
 
-		public void CloseUI(Enum type)
-		{
+		public void CloseUI(Enum type) {
 			CloseUI(type.GetHashCode());
 		}
 
-		public void CloseUI(int id)
-		{
+		public void CloseUI(int id) {
 			if (panelDatas.TryGetValue(id, out var panelData) && panelData.state == PanelState.Show) {
 				CloseUI(panelData);
 			}
@@ -104,8 +97,7 @@ namespace Framework.Core {
 			ids.Remove(panelData.id);
 			EventManager.Dispatch(EventType.OnPanelClosed, panelData.id);
 
-			if (clearCache || !panelData.config.Cache)
-			{
+			if (clearCache || !panelData.config.Cache) {
 				panelData.asset.Release();
 				panelData.asset = null;
 			}
@@ -155,8 +147,7 @@ namespace Framework.Core {
 //		}
 
 		public void OnEscape() {
-			if (isLoadingPanel)
-			{
+			if (isLoadingPanel) {
 				return;
 			}
 			
@@ -188,47 +179,15 @@ namespace Framework.Core {
 			}
 		}
 
-		public bool IsExistPanel(Enum type)
-		{
+		public bool IsExistPanel(Enum type) {
 			return IsExistPanel(type.GetHashCode());
 		}
 
-		public bool IsExistPanel(int id)
-		{
+		public bool IsExistPanel(int id) {
 			return ids.Contains(id);
 		}
 
-//		private static void LoadPrefab(PanelConfig config, Callback<Object> onLoadedPrefab) {
-//			if (config.Cache) {
-//				GameObject prefab = PoolManager.Instance.GetFromCache<GameObject>(config.Path);
-//				if (prefab != null) {
-//					onLoadedPrefab(prefab);
-//				}
-//				else {
-//					ResourceManager.Instance.LoadAssetAsync<GameObject>(config.Path, obj => {
-//						PoolManager.Instance.CacheToPool(config.Path, obj);
-//						onLoadedPrefab(obj);
-//					});
-//				}
-//			}
-//			else {
-//				ResourceManager.Instance.LoadAssetAsync<GameObject>(config.Path, onLoadedPrefab);
-//			}
-//		}
-
-		private static IPanel InstantiatePanel(GameObject prefab, Transform parent, object[] args) {
-			var gameObject = Object.Instantiate(prefab, parent);
-//#if UNITY_EDITOR
-			gameObject.name = prefab.name;
-//#endif
-			var panel = gameObject.GetComponent<IPanel>();
-			panel.Init(args);
-
-			return panel;
-		}
-
-		public void EnableEventSystem(bool enable)
-		{
+		public void EnableEventSystem(bool enable) {
 			uiRoot.eventSystem.enabled = enable;
 		}
 
