@@ -67,8 +67,7 @@ namespace Framework.Core {
             var bgmSource = sources.Count > 0 ? sources[0] : gameObject.RequireComponent<AudioSource>();
             bgmAudio = new AudioSourceData(bgmSource) {loop = true, playOnAwake = true};
 
-            for (int i = 1; i < sources.Count; i++)
-            {
+            for (var i = 1; i < sources.Count; i++) {
                 var effectSource = new AudioSourceData(sources[i]) {loop = false, playOnAwake = false};
                 effectAudios.Add(effectSource);
             }

@@ -12,8 +12,7 @@ namespace Framework.Core {
         OnEscape,
     }
 
-    public enum Platform
-    {
+    public enum Platform {
         None = 0,
         iOS = 1,
         Android = 2

@@ -18,30 +18,36 @@ namespace Framework.Core {
                 eventWrap = PoolManager.Instance.GetClass<EventWrap>();
                 allEventWraps.Add(key, eventWrap);
             }
-        
-            if (!eventWrap.AddEvent(onEvent)) {
-                Log.Warning("[Event Manager:RegisterEvent] Already registered same event: " + key);
-                return false;
-            }
 
-            return true;
+            if (eventWrap.AddEvent(onEvent)) {
+                return true;
+            }
+            
+            Log.Warning("[Event Manager:RegisterEvent] Already registered same event: " + key);
+            return false;
         }
 
         public void UnregisterEvent(Enum key, OnEvent onEvent) {
-            if (allEventWraps.TryGetValue(key, out var eventWrap)) {
-                if (eventWrap.RemoveEvent(onEvent)) {
-                    allEventWraps.Remove(key);
-                    PoolManager.Instance.ReleaseClass(eventWrap);
-                }
+            if (!allEventWraps.TryGetValue(key, out var eventWrap)) {
+                return;
             }
+
+            if (!eventWrap.RemoveEvent(onEvent)) {
+                return;
+            }
+            
+            allEventWraps.Remove(key);
+            PoolManager.Instance.ReleaseClass(eventWrap);
         }
 
         public void UnregisterAllEvent(Enum key) {
-            if (allEventWraps.TryGetValue(key, out var eventWrap)) {
-                eventWrap.RemoveAllEvent();
-                allEventWraps.Remove(key);
-                PoolManager.Instance.ReleaseClass(eventWrap);
+            if (!allEventWraps.TryGetValue(key, out var eventWrap)) {
+                return;
             }
+            
+            eventWrap.RemoveAllEvent();
+            allEventWraps.Remove(key);
+            PoolManager.Instance.ReleaseClass(eventWrap);
         }
 
         public void UnregisterAllEvent() {

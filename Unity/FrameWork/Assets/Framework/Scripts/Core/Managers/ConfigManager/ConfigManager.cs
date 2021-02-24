@@ -20,7 +20,7 @@ namespace Framework.Core {
         private void ParseConfig(byte[] recorderBytes) {
             var recorderBuffer = new BinaryBuffer(recorderBytes);
             while (recorderBuffer.CanRead()) {
-                string name = recorderBuffer.ReadString();
+                var name = recorderBuffer.ReadString();
                 if (!configBuffers.ContainsKey(name)) {
                     var asset = Assets.Load("ConfigBytes/" + name);
                     var buffer = new BinaryBuffer(asset.textAsset.bytes);
@@ -35,7 +35,7 @@ namespace Framework.Core {
         }
 
         public T GetConfigByID<T>(int id) where T : Config {
-            Type type = typeof(T);
+            var type = typeof(T);
             if (!configWraps.TryGetValue(type, out var configWrap)) {
                 if (!configBuffers.TryGetValue(type.Name, out var buffer)) {
                     Log.Warning($"[Config Manager:GeConfigByID] not exist config for {type.Name}");
@@ -50,7 +50,7 @@ namespace Framework.Core {
         }
 
         public T[] GetConfigs<T>() where T : Config {
-            Type type = typeof(T);
+            var type = typeof(T);
             if (!configWraps.TryGetValue(type, out var configWrap)) {
                 if (!configBuffers.TryGetValue(type.Name, out var buffer)) {
                     Log.Warning($"[Config Manager:GetConfigs] not exist config for {type.Name}");
@@ -61,7 +61,7 @@ namespace Framework.Core {
                 configWraps.Add(type, configWrap);
             }
         
-            Config[] res = configWrap.GetConfigs();
+            var res = configWrap.GetConfigs();
             return Array.ConvertAll(res, config => config as T);
         }
 

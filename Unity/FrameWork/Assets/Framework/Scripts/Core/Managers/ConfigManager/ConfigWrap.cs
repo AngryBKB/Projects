@@ -36,10 +36,10 @@ namespace Framework.Core {
             }
 
             private void ParseIDPos() {
-                int count = buffer.ReadInt();
-                for (int i = 0; i < count; i++) {
-                    int id = buffer.ReadInt();
-                    int pos = buffer.ReadInt();
+                var count = buffer.ReadInt();
+                for (var i = 0; i < count; i++) {
+                    var id = buffer.ReadInt();
+                    var pos = buffer.ReadInt();
                     if (!idPosMaps.ContainsKey(id)) {
                         idPosMaps.Add(id, pos);
                     }
@@ -70,18 +70,16 @@ namespace Framework.Core {
             }
 
             public Config[] GetConfigs() {
-                foreach (var idPos in idPosMaps) {
-                    if (!configs.ContainsKey(idPos.Key)) {
-                        buffer.position = idPos.Value;
-                        if (Activator.CreateInstance(type, idPos.Key, buffer) is Config config) {
-                            configs.Add(idPos.Key, config);
-                        }
-                        else {
-                            Log.Warning($"[Config Wrap:GetConfigs]: create config({type}) failed!");
-                        }
+                foreach (var idPos in idPosMaps.Where(idPos => !configs.ContainsKey(idPos.Key))) {
+                    buffer.position = idPos.Value;
+                    if (Activator.CreateInstance(type, idPos.Key, buffer) is Config config) {
+                        configs.Add(idPos.Key, config);
+                    }
+                    else {
+                        Log.Warning($"[Config Wrap:GetConfigs]: create config({type}) failed!");
                     }
                 }
-            
+
                 return configs.Values.ToArray();
             }
         }

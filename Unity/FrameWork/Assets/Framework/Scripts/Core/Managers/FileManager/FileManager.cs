@@ -53,11 +53,11 @@ namespace Framework.Core {
             }
         
             try {
-                string savePath = Path.Combine(fileRootPath, filename);
+                var savePath = Path.Combine(fileRootPath, filename);
                 IOUtility.MakeSureParentDirectory(savePath);
         
-                int length = Serialize(value, out var bytes);
-                FileStream stream = File.Create(savePath, length);
+                var length = Serialize(value, out var bytes);
+                var stream = File.Create(savePath, length);
                 stream.Write(bytes, 0, length);
                 stream.Close();
                 return true;
@@ -87,7 +87,7 @@ namespace Framework.Core {
             isSaving = true;
             var saveInfo = waitingSaveFiles.Dequeue();
             try {
-                string savePath = Path.Combine(fileRootPath, saveInfo.filename);
+                var savePath = Path.Combine(fileRootPath, saveInfo.filename);
                 IOUtility.MakeSureParentDirectory(savePath);
             
                 saveInfo.stream = File.Create(savePath);
@@ -109,7 +109,7 @@ namespace Framework.Core {
             saveInfo.stream.EndWrite(ar);
             if (saveInfo.stream.Length == 1) {
                 saveInfo.stream.Position = 0;
-                int length = Serialize(saveInfo.value, out var bytes);
+                var length = Serialize(saveInfo.value, out var bytes);
                 saveInfo.stream.BeginWrite(bytes, 0, length, OnSaveComplete, saveInfo);
             }
             else {
@@ -128,8 +128,8 @@ namespace Framework.Core {
             }
 
             try {
-                string loadPath = Path.Combine(fileRootPath, filename);
-                byte[] bytes = File.ReadAllBytes(loadPath);
+                var loadPath = Path.Combine(fileRootPath, filename);
+                var bytes = File.ReadAllBytes(loadPath);
                 return Deserialize(bytes);
             }
             catch (Exception e) {
@@ -156,7 +156,7 @@ namespace Framework.Core {
             isLoading = true;
             var loadInfo = waitingLoadFiles.Dequeue();
             try {
-                string loadPath = Path.Combine(fileRootPath, loadInfo.filename);
+                var loadPath = Path.Combine(fileRootPath, loadInfo.filename);
                 loadInfo.stream = File.Open(loadPath, FileMode.Open);
                 loadInfo.bytes = new byte[loadInfo.stream.Length];
                 loadInfo.stream.BeginRead(loadInfo.bytes, 0, loadInfo.bytes.Length, OnLoadComplete, loadInfo);
@@ -185,17 +185,15 @@ namespace Framework.Core {
         }
 
         private int Serialize(object value, out byte[] bytes) {
-            using (MemoryStream stream = new MemoryStream()) {
-                serializer.Serialize(stream, value);
-                bytes = stream.GetBuffer();
-                return (int) stream.Length;
-            }
+            using var stream = new MemoryStream();
+            serializer.Serialize(stream, value);
+            bytes = stream.GetBuffer();
+            return (int) stream.Length;
         }
 
         private object Deserialize(byte[] bytes) {
-            using (MemoryStream stream = new MemoryStream(bytes)) {
-                return deserializer.Deserialize(stream);
-            }
+            using var stream = new MemoryStream(bytes);
+            return deserializer.Deserialize(stream);
         }
 
         public override void Dispose() {
@@ -203,14 +201,7 @@ namespace Framework.Core {
                 var saveInfo = waitingSaveFiles.Dequeue();
                 Save(saveInfo.filename, saveInfo.value);
             }
-        
-            // while (isSaving) {
-            //     Log.Warning("wait for save end!");
-            // }
 
-            //PoolManager.Instance.ReleaseAllClass<FileSaveInfo>();
-            //PoolManager.Instance.ReleaseAllClass<FileLoadInfo>();
-        
             isSaving = true;
             isLoading = true;
             waitingSaveFiles.Clear();
