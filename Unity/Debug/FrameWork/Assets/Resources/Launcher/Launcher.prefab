@@ -342,7 +342,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8762444317629601782}
-  - component: {fileID: 8915615029184021410}
+  - component: {fileID: 2306539103229848990}
   - component: {fileID: 5900422934976871466}
   - component: {fileID: 38729707997788255}
   - component: {fileID: 6999984850209414038}
@@ -377,7 +377,7 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &8915615029184021410
+--- !u!114 &2306539103229848990
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
