@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -26,41 +27,33 @@ namespace Framework.Core {
             }
         }
 
-        public void Load(string texturePath, string materilaPath, Callback<XRawImage> onLoaded = null) {
-            int count = 0;
-            Callback<XRawImage> callback = null;
-            if (onLoaded != null) {
-                callback = xRawImage => {
-                    if (++count == 2) {
-                        onLoaded(xRawImage);
-                    }
-                };
+        public async UniTask Load(string texturePath, string materilaPath, Callback<XRawImage> onLoaded = null) {
+            await (LoadTexture(texturePath), LoadMaterial(materilaPath));
+            if (IsDestroyed()) {
+                return;
             }
 
-            LoadTexture(texturePath, callback);
-            LoadMaterial(materilaPath, callback);
+            onLoaded?.Invoke(this);
         }
         
-        public void LoadTexture(string texturePath, Callback<XRawImage> onLoaded = null) {
-            Assets.LoadAsync(texturePath).OnComplete += asset => {
-                if (IsDestroyed()) {
-                    return;
-                }
-                
-                TexAsset = asset;
-                onLoaded?.Invoke(this);
-            };
+        public async UniTask LoadTexture(string texturePath, Callback<XRawImage> onLoaded = null) {
+            var asset = await Assets.LoadTask(texturePath);
+            if (IsDestroyed()) {
+                return;
+            }
+
+            TexAsset = asset;
+            onLoaded?.Invoke(this);
         }
 
-        public void LoadMaterial(string materialPath, Callback<XRawImage> onLoaded = null) {
-            Assets.LoadAsync(materialPath).OnComplete += asset => {
-                if (IsDestroyed()) {
-                    return;
-                }
-                
-                MatAsset = asset;
-                onLoaded?.Invoke(this);
-            };
+        public async UniTask LoadMaterial(string materialPath, Callback<XRawImage> onLoaded = null) {
+            var asset = await Assets.LoadTask(materialPath);
+            if (IsDestroyed()) {
+                return;
+            }
+
+            MatAsset = asset;
+            onLoaded?.Invoke(this);
         }
 
         protected override void OnDestroy() {

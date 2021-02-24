@@ -5,19 +5,19 @@ using System.Collections.Generic;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
-    public class AssetBundleFile : RefCounter {
+    internal class AssetBundleFile : RefCounter {
         public string assetBundleName { get; private set; }
 
         public AssetBundle assetBundle;
         private AssetBundleCreateRequest createRequest;
         
-        internal bool isDone { get; private set; }
+        public bool isDone { get; private set; }
 
-        internal AssetBundleFile(string assetBundleName) {
+        public AssetBundleFile(string assetBundleName) {
             this.assetBundleName = assetBundleName;
         }
 
-        internal void LoadFile(bool async) {
+        public void Load(bool async) {
             if (isDone) {
                 return;
             }
@@ -40,7 +40,7 @@ namespace Framework.Core {
             }
         }
 
-        internal bool Update() {
+        public bool Update() {
             if (isDone) {
                 return false;
             }

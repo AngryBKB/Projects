@@ -1,5 +1,5 @@
-﻿using System.Collections;
-using UnityEngine;
+﻿using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 
 namespace Framework.Core {
@@ -12,7 +12,7 @@ namespace Framework.Core {
         
         public readonly Dictionary<string, Object> subAssets = new Dictionary<string, Object>();
         
-        protected Callback<Asset> onComplete;
+        private Callback<Asset> onComplete;
 
         public event Callback<Asset> OnComplete {
             add {
@@ -28,37 +28,11 @@ namespace Framework.Core {
             }
         }
 
-        public virtual Object GetAsset(string assetName, bool main = true) {
-            if (string.IsNullOrEmpty(assetName)) {
-                return null;
-            }
-            
-            var temp = asset;
-            if (!main) {
-                subAssets.TryGetValue(assetName, out temp);
-            }
-            
-            return temp;
-        }
-
-        public virtual Object[] GetAssets() {
-            var assets = new Object[1 + subAssets.Count];
-
-            int index = 0;
-            assets[index++] = asset;
-            
-            foreach (var subAsset in subAssets.Values) {
-                assets[index++] = subAsset;
-            }
-
-            return assets;
-        }
-
         internal virtual bool Update() {
             return false;
         }
         
-        protected virtual void OnAssetsLoaded(Object[] assets) {
+        protected void OnAssetsLoaded(Object[] assets) {
             asset = assets[0];
             for (var i = 1; i < assets.Length; i++) {
                 subAssets.Add(assets[i].name, assets[i]);
@@ -147,7 +121,12 @@ namespace Framework.Core {
         }
 
         public Sprite GetSprite(string spriteName) {
-            return GetAsset(spriteName, false) as Sprite;
+            if (string.IsNullOrEmpty(spriteName)) {
+                return null;
+            }
+            
+            subAssets.TryGetValue(spriteName, out var obj);
+            return obj as Sprite;
         }
     }
 }

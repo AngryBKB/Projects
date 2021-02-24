@@ -93,13 +93,13 @@ namespace Framework.Core {
             var name = assetBundleNameByHash ? MD5.Value(path) : path.ToLower();
 
             if (withVariant) {
-                name = AssetBundleNameCombineVariant(name);
+                name = AssetBundleNameWithVariant(name);
             }
 
             return name;
         }
 
-        public static string AssetBundleNameCombineVariant(string name, string variant = AssetBundleVariant) {
+        public static string AssetBundleNameWithVariant(string name, string variant = AssetBundleVariant) {
             return string.IsNullOrEmpty(variant) ? name : $"{name}.{variant}";
         }
     }

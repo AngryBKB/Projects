@@ -32,18 +32,14 @@ namespace Framework.Editor {
             XlsxHelper.ParseXlsx();
 
             var builds = AssetBuildsHelper.GetAssetBundleBuilds(PathUtility.EditorResourcePath);
-
-            var recorder = new BinaryBuffer();
-            RecordAssets(builds.Values, ref recorder);
-
             var outputPath = PathUtility.EditorBuildAssetBundlePath;
             if (!DoBuildAssetBundle(builds.Values.ToArray(), target, outputPath, out var manifest)) {
                 return;
             }
+            
+            RecordAssets(outputPath, builds.Values, manifest);
 
-            RecordDependencies(outputPath, manifest, ref recorder);
-
-            var assetBundleNames = Array.ConvertAll(builds.Keys.ToArray(), name => PathUtility.AssetBundleNameCombineVariant(name));
+            var assetBundleNames = Array.ConvertAll(builds.Keys.ToArray(), name => PathUtility.AssetBundleNameWithVariant(name));
             ArrayUtility.Add(ref assetBundleNames, PathUtility.AssetBundleRecorderFile);
 
             RemoveUnusedAssetBundleFiles(outputPath, assetBundleNames);
@@ -55,7 +51,8 @@ namespace Framework.Editor {
             WriteAssetBuildLog(builds);
         }
 
-        private static void RecordAssets(IEnumerable<AssetBundleBuild> builds, ref BinaryBuffer recorder) {
+        private static void RecordAssets(string path, IEnumerable<AssetBundleBuild> builds, AssetBundleManifest manifest) {
+            var recorder = new BinaryBuffer();
             var count = 0;
             var pos1 = recorder.position;
             recorder.Write(count);
@@ -66,8 +63,10 @@ namespace Framework.Editor {
                     recorder.Write(asset.Substring(length, asset.Length - Path.GetExtension(asset).Length - length));
                     recorder.Write(asset);
 
-                    var assetBundleName = PathUtility.AssetBundleNameCombineVariant(build.assetBundleName, build.assetBundleVariant);
-                    recorder.Write(assetBundleName);
+                    var assetBundleName = PathUtility.AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant);
+                    var assetBundleNames = new List<string>() {assetBundleName};
+                    assetBundleNames.AddRange(manifest.GetAllDependencies(assetBundleName));
+                    recorder.Write(assetBundleNames.ToArray());
 
                     ++count;
                 }
@@ -77,69 +76,15 @@ namespace Framework.Editor {
             recorder.position = pos1;
             recorder.Write(count);
             recorder.position = pos2;
-        }
-
-        private static void RecordDependencies(string path, AssetBundleManifest manifest, ref BinaryBuffer recorder) {
-            var allDependencies = GetAllDependencies(manifest);
-            var pos1 = recorder.position;
-            recorder.Write(0);
-
-            foreach (var dependency in allDependencies) {
-                recorder.Write(dependency.Key);
-                recorder.Write(dependency.Value);
-            }
-
-            var pos2 = recorder.position;
-            recorder.position = pos1;
-            recorder.Write(allDependencies.Count);
-            recorder.position = pos2;
             
             IOUtility.WriteAllBytes(Path.Combine(path, PathUtility.AssetBundleRecorderFile), recorder);
         }
 
-        private static Dictionary<string, string[]> GetAllDependencies(AssetBundleManifest manifest) {
-            var circularReferences = new Dictionary<string, string[]>();
-            var allDependencies = new Dictionary<string, string[]>();
-            foreach (var assetBundle in manifest.GetAllAssetBundles()) {
-                var dependencies = manifest.GetAllDependencies(assetBundle);
-                allDependencies.Add(assetBundle, dependencies);
-
-                foreach (var dependency in dependencies) {
-                    if (circularReferences.TryGetValue(dependency, out var references)) {
-                        continue;
-                    }
-                    
-                    var childDependencies = manifest.GetAllDependencies(dependency);
-                    if (childDependencies.Contains(assetBundle)) {
-                        if (!circularReferences.TryGetValue(assetBundle, out references)) {
-                            references = new string[0];
-                        }
-
-                        ArrayUtility.Add(ref references, dependency);
-                        circularReferences[assetBundle] = references;
-                    }
-                }
-            }
-
-            if (circularReferences.Count > 0) {
-                var builder = new StringBuilder();
-                builder.AppendLine("circular reference find, this may cause crash in runtime:\n");
-                foreach (var circularReference in circularReferences) {
-                    var circular = circularReference.Value.Aggregate("", (curr, next) => $"{curr}+{next}").Trim('+');
-                    builder.AppendLine($"{circularReference.Key}<-->{circular}");
-                }
-                
-                Log.Error(builder.ToString());
-            }
-
-            return allDependencies;
-        }
-
-        private static bool DoBuildAssetBundle(AssetBundleBuild[] builds, BuildTarget target, string assetBundleTargetPath, out AssetBundleManifest manifest) {
-            Directory.CreateDirectory(assetBundleTargetPath);
+        private static bool DoBuildAssetBundle(AssetBundleBuild[] builds, BuildTarget target, string outputPath, out AssetBundleManifest manifest) {
+            Directory.CreateDirectory(outputPath);
             
             //BuildPipeline.SetAssetBundleEncryptKey("0123456789abcdef");
-            manifest = BuildPipeline.BuildAssetBundles(assetBundleTargetPath, builds, BuildAssetBundleOptions.ChunkBasedCompression, target);
+            manifest = BuildPipeline.BuildAssetBundles(outputPath, builds, BuildAssetBundleOptions.ChunkBasedCompression, target);
             return manifest != null;
         }
     
@@ -166,7 +111,7 @@ namespace Framework.Editor {
                     
                     if (!assetBundleNames.Contains(fileName)) {
                         File.Delete(entry);
-                        //Debug.LogWarning($"[BuildHelper:RemoveUnusedAssetBundleFiles] remove unused asset bundle file({entry})");
+                        Debug.LogWarning($"[BuildHelper:RemoveUnusedAssetBundleFiles] remove unused asset bundle file({entry})");
                     }
                 }
                 else {
@@ -206,22 +151,10 @@ namespace Framework.Editor {
             IOUtility.WriteAllBytes($"{hotAssetBundlePath}/{PathUtility.AssetBundleMD5File}", buffer);
         }
 
-        // private static void UpdateAppVersion() {
-        //     int version = 1;
-        //     if (File.Exists(PathUtility.EditorAppVersionFilePath)) {
-        //         string file = File.ReadAllText(PathUtility.EditorAppVersionFilePath);
-        //         version = int.Parse(file.Split(':')[1]);
-        //     }
-        //
-        //     string versionData = "Version:" + version;
-        //     File.WriteAllText(PathUtility.EditorAppVersionFilePath, versionData);
-        //     Debug.Log(PathUtility.EditorAppVersionFilePath);
-        // }
-
         private static void WriteAssetBuildLog(Dictionary<string, AssetBundleBuild> builds) {
             var builder = new StringBuilder();
             foreach (var build in builds.Values) {
-                var line = PathUtility.AssetBundleNameCombineVariant(build.assetBundleName, build.assetBundleVariant) + "\t";
+                var line = PathUtility.AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant) + "\t";
 
                 var length = PathUtility.EditorResourcePath.Length + 1;
                 line = build.assetNames.Aggregate(line, (curr, name) => $"{curr}{name.Substring(length)}+").TrimEnd('+');

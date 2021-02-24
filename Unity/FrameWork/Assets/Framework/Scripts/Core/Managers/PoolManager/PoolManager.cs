@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -55,33 +56,21 @@ namespace Framework.Core {
 
         #region Reusable Object
 
-        public void GetObject<T>(string name, Callback<T> callback, Transform parent = null, params object[] args) where T : ReusableObject
-        {
-            if (callback == null)
-            {
-                return;
-            }
-            
-            RequireObjectPool(name, objectPool =>
-            {
-                var reusable = objectPool.Get(parent, args);
-                callback((T) reusable);
-            });
+        public async UniTask<T> GetObject<T>(string name, Transform parent = null, params object[] args) where T : ReusableObject {
+            var objectPool = RequireObjectPool(name);
+            await objectPool;
+            var reusable = objectPool.Get(parent, args);
+            return (T) reusable;
         }
 
-        public void GetObject(string name, Callback<GameObject> callback, Transform parent = null, params object[] args)
-        {
-            if (callback == null)
-            {
-                return;
-            }
-
-            GetObject<ReusableObject>(name, reusable =>  callback(reusable.gameObject), parent, args);
+        public async UniTask<GameObject> GetObject(string name, Transform parent = null, params object[] args) {
+            var reusable = await GetObject<ReusableObject>(name, parent, args);
+            return reusable.gameObject;
         }
 
         public void ReleaseObject(ReusableObject reusable) {
             if (reusable == null) {
-                throw new ArgumentNullException();
+                return;
             }
         
             string name = reusable.pool.name;
@@ -102,33 +91,18 @@ namespace Framework.Core {
             objectPools[name].ReleaseAll();
         }
 
-        private void RequireObjectPool(string name, Callback<ObjectPool> callback) {
-            if (objectPools.TryGetValue(name, out var objectPool)) {
-                callback(objectPool);
-            }
-            else
-            {
-                Assets.LoadAsync(name).OnComplete += asset => {
-                    objectPool = CreateObjectPool(name, asset);
-                    callback(objectPool);
-                };
-            }
-        }
-
-        private ObjectPool CreateObjectPool(string name, Asset asset) {
-            if (objectPools.TryGetValue(name, out var objectPool)) 
-            {
-                asset.Release();
-                return objectPool;
+        private ObjectPool RequireObjectPool(string name) {
+            if (!objectPools.TryGetValue(name, out var objectPool)) {
+                var asset = Assets.LoadAsync(name);
+                var parent = new GameObject(name + "s").transform;
+                parent.SetParent(gameObject.transform);
+                objectPool = new ObjectPool(asset, name, parent);
+                objectPools.Add(name, objectPool);
             }
             
-            var parent = new GameObject(name + "s").transform;
-            parent.SetParent(gameObject.transform);
-            objectPool = new ObjectPool(asset, name, parent);
-            objectPools.Add(name, objectPool);
             return objectPool;
         }
-    
+
         public void ReleaseAllObject() {
             foreach (var objectPool in objectPools.Values) {
                 objectPool.ReleaseAll();
@@ -163,18 +137,23 @@ namespace Framework.Core {
             if (string.IsNullOrEmpty(name)) {
                 return null;
             }
+
+            var classPool = RequireClassPool(name, typeof(T));
+            return (T) classPool.Get(args);
+        }
         
+        private ClassPool RequireClassPool(string name, Type type) {
             if (!classPools.TryGetValue(name, out var classPool)) {
-                classPool = new ClassPool(name, typeof(T));
+                classPool = new ClassPool(name, type);
                 classPools.Add(name, classPool);
             }
-
-            return (T) classPool.Get(args);
+            
+            return classPool;
         }
 
         public void ReleaseClass(ReusableClass reusable) {
             if (reusable == null) {
-                throw new ArgumentNullException();
+                return;
             }
 
             string name = reusable.pool.name;

@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -74,6 +75,12 @@ namespace Framework.Core {
         
         public static Asset LoadAsync(string path) {
             return ResourceManager.Instance.LoadAssetAsync(path);
+        }
+
+        public static async UniTask<Asset> LoadTask(string path) {
+            var asset = ResourceManager.Instance.LoadAssetAsync(path);
+            await asset;
+            return asset;
         }
 
         public static AsyncOperation UnloadUnusedAssets() {

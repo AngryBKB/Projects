@@ -4,7 +4,6 @@ using System.Collections.Generic;
 
 namespace Framework.Core {
     internal class AssetBundleLoader : AssetLoader {
-        private readonly Dictionary<string, string[]> allDependencies = new Dictionary<string, string[]>();
         private readonly Dictionary<string, AssetBundleFile> allFiles = new Dictionary<string, AssetBundleFile>();
         private readonly Dictionary<string, AssetBundleAsset> allAssets = new Dictionary<string, AssetBundleAsset>();
         private readonly Dictionary<string, AssetBundleAsset> loadingAssets = new Dictionary<string, AssetBundleAsset>();
@@ -21,15 +20,10 @@ namespace Framework.Core {
                 var recorder = new AssetBundleRecorder {
                     path = buffer.ReadString(),
                     assetName = buffer.ReadString(),
-                    assetBundleName = buffer.ReadString()
+                    assetBundleNames = buffer.ReadStringArray()
                 };
             
                 recorders.Add(recorder.path, recorder);
-            }
-
-            count = buffer.ReadInt();
-            for (var i = 0; i < count; i++) {
-                allDependencies.Add(buffer.ReadString(), buffer.ReadStringArray());
             }
         }
 
@@ -66,7 +60,7 @@ namespace Framework.Core {
 
             var assetName = recorder.assetName;
             if (!allAssets.TryGetValue(assetName, out var asset)) {
-                var files = GetAssetBundleFiles(recorder.assetBundleName);
+                var files = GetAssetBundleFiles(recorder.assetBundleNames);
                 asset = new AssetBundleAsset(assetName, files);
                 allAssets.Add(assetName, asset);
             }
@@ -76,12 +70,12 @@ namespace Framework.Core {
             return asset;
         }
 
-        private List<AssetBundleFile> GetAssetBundleFiles(string assetBundleName) {
-            var files = new List<AssetBundleFile> {RequireAssetBundleFile(assetBundleName)};
-
-            var dependencies = allDependencies[assetBundleName];
-            files.AddRange(dependencies.Select(RequireAssetBundleFile));
-
+        private AssetBundleFile[] GetAssetBundleFiles(string[] assetbundleNames) {
+            var files = new AssetBundleFile[assetbundleNames.Length];
+            for (int i = 0; i < assetbundleNames.Length; i++) {
+                files[i] = RequireAssetBundleFile(assetbundleNames[i]);
+            }
+            
             return files;
         }
 
@@ -134,7 +128,6 @@ namespace Framework.Core {
             recorders.Clear();
             allAssets.Clear();
             loadingAssets.Clear();
-            allDependencies.Clear();
             AssetBundle.UnloadAllAssetBundles(true);
             base.Dispose();
         }

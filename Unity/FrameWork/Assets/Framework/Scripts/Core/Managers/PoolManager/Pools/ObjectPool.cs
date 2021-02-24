@@ -1,11 +1,13 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
-    internal sealed class ObjectPool : IPool {
-        private Asset asset;
+    internal sealed class ObjectPool : IPool, IEnumerator {
+        public Asset asset { get; private set; }
         private Transform root;
         
         public string name { get; private set; }
@@ -19,10 +21,6 @@ namespace Framework.Core {
                 throw new ArgumentNullException();
             }
 
-            if (asset.prefab.GetComponent<ReusableObject>() == null) {
-                throw new Exception($"[Object Pool:ObjectPool] {asset.prefab.name} is not a reusable object!");
-            }
-        
             this.name = name;
             this.asset = asset;
             this.root = root;
@@ -40,9 +38,7 @@ namespace Framework.Core {
             }
         
             reusable.transform.SetParent(parent);
-//#if UNITY_EDITOR
             reusable.name = asset.prefab.name;
-//#endif
             reusable.Spawn(args);
             return reusable;
         }
@@ -97,9 +93,19 @@ namespace Framework.Core {
             reusable.Unspawn();
             inactiveReusables.Push(reusable);
             reusable.transform.SetParent(root);
-//#if UNITY_EDITOR
             reusable.name = name;
-//#endif
+        }
+        
+        public bool MoveNext() {
+            return !asset.isDone;
+        }
+
+        public void Reset() {
+            
+        }
+
+        public object Current {
+            get { return null; }
         }
     
 #if UNITY_EDITOR

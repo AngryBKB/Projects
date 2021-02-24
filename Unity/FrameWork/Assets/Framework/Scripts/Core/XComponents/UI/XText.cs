@@ -26,7 +26,7 @@ namespace Framework.Core {
             }
         }
 
-        public async UniTaskVoid Load(string fontPath, string materilaPath, Callback<XText> onLoaded = null) {
+        public async UniTask Load(string fontPath, string materilaPath, Callback<XText> onLoaded = null) {
             await (LoadFont(fontPath), LoadMaterial(materilaPath));
             if (IsDestroyed()) {
                 return;
@@ -36,8 +36,7 @@ namespace Framework.Core {
         }
         
         public async UniTask LoadFont(string fontPath, Callback<XText> onLoaded = null) {
-            var asset = Assets.LoadAsync(fontPath);
-            await asset;
+            var asset = await Assets.LoadTask(fontPath);
             if (IsDestroyed()) {
                 return;
             }
@@ -47,9 +46,7 @@ namespace Framework.Core {
         }
 
         public async UniTask LoadMaterial(string materialPath, Callback<XText> onLoaded = null) {
-            var asset = Assets.LoadAsync(materialPath);
-            await asset;
-
+            var asset = await Assets.LoadTask(materialPath);
             if (IsDestroyed()) {
                 return;
             }

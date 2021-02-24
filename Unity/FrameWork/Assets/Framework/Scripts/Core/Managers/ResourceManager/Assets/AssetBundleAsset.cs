@@ -1,14 +1,17 @@
 ﻿using UnityEngine;
 using System.Collections.Generic;
-using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     public class AssetBundleAsset : Asset {
-        private List<AssetBundleFile> files;
-
+        private AssetBundleFile[] files;
         private AssetBundleRequest assetRequest;
 
-
+        private AssetBundle assetBundle {
+            get {
+                return files[0].assetBundle;
+            }
+        }
+        
         internal static AssetBundleAsset Default() {
             var asset = new AssetBundleAsset {isDone = true};
             asset.Retain();
@@ -19,7 +22,7 @@ namespace Framework.Core {
             
         }
 
-        internal AssetBundleAsset(string name, List<AssetBundleFile> files) {
+        internal AssetBundleAsset(string name, AssetBundleFile[] files) {
             this.name = name;
             this.files = files;
         }
@@ -30,11 +33,11 @@ namespace Framework.Core {
             }
             
             foreach (var file in files) {
-                file.LoadFile(async);
+                file.Load(async);
             }
 
             if (!async) {
-                var assets = assetRequest == null ? files[0].assetBundle.LoadAssetWithSubAssets(name) : assetRequest.allAssets;
+                var assets = assetRequest == null ? assetBundle.LoadAssetWithSubAssets(name) : assetRequest.allAssets;
                 OnAssetsLoaded(assets);
             }
         }
@@ -51,7 +54,7 @@ namespace Framework.Core {
                     }
                 }
 
-                assetRequest = files[0].assetBundle.LoadAssetWithSubAssetsAsync(name);
+                assetRequest = assetBundle.LoadAssetWithSubAssetsAsync(name);
             }
 
             if (!assetRequest.isDone) {
@@ -69,7 +72,6 @@ namespace Framework.Core {
             }
 
             files = null;
-            onComplete = null;
             base.Dispose();
         }
         

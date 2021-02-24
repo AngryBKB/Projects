@@ -28,9 +28,13 @@ public class Test1Panel : Panel {
         rawImage = transform.Find("Image").GetComponent<XRawImage>();
 
         button0 = transform.Find("Button").GetComponent<XButton>();
-        button0.onClick.AddListener(() => {
-            PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2", reusable => {
-                }, args: new Vector3(-300, 0, 0));
+        button0.onClick.AddListener(async () => {
+            button2.onClick.Invoke();
+
+            Log.Debug("start frame Button (1) 1: " + frame);
+            var reusable = await PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
+            Log.Debug(reusable.name);
+            Log.Debug("end frame Button (1) 2: " + frame);
         });
         
         button1 = transform.Find("Button (1)").GetComponent<XButton>();
@@ -39,14 +43,20 @@ public class Test1Panel : Panel {
         });
         
         button2 = transform.Find("Button (2)").GetComponent<XButton>();
-        button2.onClick.AddListener(() => {
-            PoolManager.Instance.GetObject("Prefabs/Reusables/GO2", go => {
-            }, args : new Vector3(300, 0, 0));
+        button2.onClick.AddListener(async () => {
+//            Log.Debug("start frame Button (2) 1: " + frame);
+//            var go = await PoolManager.Instance.GetObject("Prefabs/Reusables/GO2", args : new Vector3(300, 0, 0));
+//            Log.Debug(go.name);
+//            Log.Debug("end frame Button (2) 1: " + frame);
+            Log.Debug("start frame Button (2) 1: " + frame);
+            var reusable = await PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
+            Log.Debug(reusable.name);
+            Log.Debug("end frame Button (2) 2: " + frame);
         });
         
         button3 = transform.Find("Button (3)").GetComponent<XButton>();
         button3.onClick.AddListener(() => {
-            PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/GO2");
+            PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2");
         });
         
         Asset asset1 = null, asset2 = null;
@@ -59,8 +69,8 @@ public class Test1Panel : Panel {
                     image1.material = asset11.material;
                     Log.Debug("end frame 1: " + frame);
                 };
-
-                asset2 = Assets.Load("Materials/UI_Mat");
+                
+                //asset2 = Assets.Load("Materials/UI_Mat");
 
 //                Assets.LoadAsync("Materials/UI_Mat").OnComplete += asset22 => {
 //                    asset2 = asset22;
@@ -68,9 +78,12 @@ public class Test1Panel : Panel {
 //                    Log.Debug("end frame 2: " + frame);
 //                };
 
+                asset2 = await Assets.LoadTask("Materials/UI_Mat");
+                Log.Debug("end frame 2: " + frame);
+
                 image0.LoadSprite("Sprites/Login/Login", "axe", _ => {
                     Log.Debug("end frame 3: " + frame);
-                });
+                }).Forget();
                 
                 await UniTask.DelayFrame(1);
             }
