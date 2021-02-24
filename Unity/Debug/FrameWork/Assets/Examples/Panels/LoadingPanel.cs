@@ -1,10 +1,11 @@
 ﻿using Framework.Core;
-using UnityEngine;
 
-public class LoadingPanel : Panel {
-    private XText text;
+namespace Examples {
+    public class LoadingPanel : Panel {
+        private XText text;
 
-    protected override void OnInit() {
+        protected override void OnInit() {
 
+        }
     }
 }
