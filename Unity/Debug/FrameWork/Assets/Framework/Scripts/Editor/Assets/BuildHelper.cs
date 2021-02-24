@@ -147,6 +147,7 @@ namespace Framework.Editor {
                 }
             }
 
+            Directory.CreateDirectory(hotAssetBundlePath);
             var buffer = PathUtility.ComputeMD5File(hotAssetBundlePath);
             IOUtility.WriteAllBytes($"{hotAssetBundlePath}/{PathUtility.AssetBundleMD5File}", buffer);
         }

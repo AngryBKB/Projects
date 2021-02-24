@@ -47,7 +47,7 @@ namespace Framework.Core {
         public const string EditorWindowsPackagePath = "Builds/Windows/Debug.exe";
         public const string EditorAndroidPackagePath = "Builds/Android/Debug.apk";
         public const string EditoriOSPackagePath = "Builds/iOS/Debug";
-        public const string EditorUploadServerPath = "../../Web/Server/FrameWork";
+        public const string EditorUploadServerPath = "../../../Web/Server/FrameWork";
         public const string EditorServerAssetBundlePath = EditorUploadServerPath + "/AssetBundle";
         public const string EditorServerHotAssetBundlePath = EditorUploadServerPath + "/Hot";
         public const string EditorConfigRecorderPath = "Assets/Resources/ConfigBytes/ConfigRecorder.bytes";
