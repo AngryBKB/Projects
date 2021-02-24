@@ -1,0 +1,54 @@
+using System.Security.Cryptography;
+using System.Text;
+
+namespace Framework.Core {
+    public class AES {
+        private string key;
+
+        public string Key {
+            get { return key; }
+            set {
+                if (value != key) {
+                    key = value;
+                    var rijndaelManaged = new RijndaelManaged {
+                        Key = Encoding.UTF8.GetBytes(key), Mode = CipherMode.ECB, Padding = PaddingMode.PKCS7
+                    };
+
+                    encryptoTransform = rijndaelManaged.CreateEncryptor();
+                    decryptoTransform = rijndaelManaged.CreateDecryptor();
+                }
+            }
+        }
+
+        private ICryptoTransform encryptoTransform;
+        private ICryptoTransform decryptoTransform;
+    
+        public AES(string key) {
+            Key = key;
+        }
+
+        public byte[] Encrypt(byte[] encrypt) {
+            return encryptoTransform.TransformFinalBlock(encrypt, 0, encrypt.Length);
+        }
+
+        public byte[] Decrypt(byte[] decrypt) {
+            return decryptoTransform.TransformFinalBlock(decrypt, 0, decrypt.Length);
+        }
+    
+        public static byte[] Encrypt(byte[] encrypt, string key) {
+            RijndaelManaged rijndaelManaged = new RijndaelManaged {
+                Key = Encoding.UTF8.GetBytes(key), Mode = CipherMode.ECB, Padding = PaddingMode.PKCS7
+            };
+        
+            return rijndaelManaged.CreateEncryptor().TransformFinalBlock(encrypt, 0, encrypt.Length);
+        }
+
+        public static byte[] Decrypt(byte[] decrypt, string key) {
+            RijndaelManaged rijndaelManaged = new RijndaelManaged {
+                Key = Encoding.UTF8.GetBytes(key), Mode = CipherMode.ECB, Padding = PaddingMode.PKCS7
+            };
+        
+            return rijndaelManaged.CreateDecryptor().TransformFinalBlock(decrypt, 0, decrypt.Length);
+        }
+    }
+}

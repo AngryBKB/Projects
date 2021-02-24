@@ -1,0 +1,9 @@
+version: 2
+importPivots: 1
+tpsheetFileNames:
+- Assets/Resources/Sprites/Login/Login.tpsheet
+textureFileNames:
+- Assets/Resources/Sprites/Login/Login.png
+normalmapFileNames:
+- 
+enableDebugOutput: 0
