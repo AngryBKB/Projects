@@ -60,7 +60,6 @@ public class Test1Panel : Panel {
                     Log.Debug("end frame 1: " + frame);
                 };
 
-                //await UniTask.DelayFrame(3);
                 asset2 = Assets.Load("Materials/UI_Mat");
 
 //                Assets.LoadAsync("Materials/UI_Mat").OnComplete += asset22 => {
@@ -72,6 +71,8 @@ public class Test1Panel : Panel {
                 image0.LoadSprite("Sprites/Login/Login", "axe", _ => {
                     Log.Debug("end frame 3: " + frame);
                 });
+                
+                await UniTask.DelayFrame(1);
             }
             
             if (num == 2) {
