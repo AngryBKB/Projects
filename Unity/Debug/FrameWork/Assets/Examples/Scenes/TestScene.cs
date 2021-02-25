@@ -40,15 +40,15 @@ namespace Examples {
         }
 
         private static void OnPanelOpened(object[] args) {
-            Log.Debug((UIType)args[0] + " opened");
+            Log.Debug($"{(UIType)args[0]} opened");
         }
 
         private static void OnPanelClosed(object[] args) {
-            Log.Debug((UIType)args[0] + " closed");
+            Log.Debug($"{(UIType)args[0]} closed");
         }
 
         public override void Update() {
-
+            
         }
 
         public override async UniTask Leave() {
