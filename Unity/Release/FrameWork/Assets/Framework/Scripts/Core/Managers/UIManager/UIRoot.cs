@@ -33,8 +33,9 @@ namespace Framework.Core {
             root.eventSystem = eventSystem;
         
             var uiCamera = new GameObject("UI Camera").AddComponent<Camera>();
-            uiCamera.transform.SetParent(root.transform, false);
-            uiCamera.transform.localPosition = new Vector3(0, 0, -100);
+            var cameraTransform = uiCamera.transform;
+            cameraTransform.SetParent(root.transform, false);
+            cameraTransform.localPosition = new Vector3(0, 0, -100);
             uiCamera.cullingMask = LayerMask.GetMask("UI");
             uiCamera.clearFlags = CameraClearFlags.Depth;
             uiCamera.backgroundColor = Color.clear;
