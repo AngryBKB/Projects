@@ -12,5 +12,6 @@
 [Aa]ssetBundle/
 StreamingAssets/
 StreamingAssets.*
+[Ll]ogs.meta
 *.sln*
 *.csproj
