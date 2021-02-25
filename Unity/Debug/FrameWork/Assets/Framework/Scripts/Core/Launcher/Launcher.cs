@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
@@ -110,8 +108,8 @@ namespace Framework.Core {
 
         private void ShowTip(string key, Callback callback = null, bool showCancel = true, params object[] args) {
             tipGo.SetActive(true);
-            tipTxt.text = string.Format(langs[key], args);
             cancelBtn.gameObject.SetActive(showCancel);
+            tipTxt.text = string.Format(langs[key], args);
             
             sureBtn.AddListener(() => {
                 callback?.Invoke();
@@ -121,8 +119,8 @@ namespace Framework.Core {
         
         private async UniTask<bool> ShowTipAsync(string key, bool showCancel = true, params object[] args) {
             tipGo.SetActive(true);
-            tipTxt.text = string.Format(langs[key], args);
             cancelBtn.gameObject.SetActive(showCancel);
+            tipTxt.text = string.Format(langs[key], args);
             
             sureBtn.AddListener(() => tipGo.SetActive(false), true);
             return !await sureBtn.OnClickAsync().SuppressCancellationThrow();

@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections;
+using Cysharp.Threading.Tasks;
 
 namespace Framework.Core {
     [DisallowMultipleComponent]
@@ -170,7 +171,7 @@ namespace Framework.Core {
             Log.Debug("Restart Game!");
 
             InitManagers();
-            LoadScene(scene);
+            sceneManager.LoadScene(scene).Forget();
             running = true;
         }
     
@@ -186,10 +187,6 @@ namespace Framework.Core {
             //sdkManager?.Dispose();
             poolManager?.Dispose();
             resourcesManager?.Dispose();
-        }
-
-        public async void LoadScene(Scene scene) {
-            await sceneManager.LoadScene(scene);
         }
     }
 }

@@ -31,27 +31,6 @@ namespace Framework.Core {
             return loader.LoadAssetAsync(path);
         }
 
-        // public T[] LoadWithSubAssets<T>(string path) where T : Object {
-        //     return loader.LoadWithSubAssets<T>(path);
-        // }
-        //
-        // public void LoadWithSubAssetsAsync<T>(string path, Callback<Object[]> onLoadedWithSubAssets) where T : Object {
-        //     loader.LoadWithSubAssetsAsync<T>(path, onLoadedWithSubAssets);
-        // }
-
-//         public void UnloadAsset(Object obj) {
-// #if UNITY_EDITOR
-//             if (loader == null) {
-//                 return;
-//             }
-// #endif
-//             loader.UnloadAsset(obj);
-//         }
-
-        // public void UnloadAssets<T>(T[] objs) where T : Object {
-        //     loader.UnloadAssets(objs);
-        // }
-
         internal AsyncOperation UnloadUnusedAssets() {
             return loader.UnloadUnusedAssets();
         }

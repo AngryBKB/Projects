@@ -25,6 +25,7 @@ namespace Framework.Editor {
             var xText = CreateUIElementRoot<XText>("XText", new Vector2(160, 30));
             xText.text = "New XText";
             xText.alignment = TextAnchor.MiddleCenter;
+            xText.raycastTarget = false;
             
             PlaceUIElementRoot(xText.gameObject);
             Selection.activeGameObject = xText.gameObject;
@@ -33,6 +34,8 @@ namespace Framework.Editor {
         [MenuItem("GameObject/UI/XImage")]
         private static void CreateXImage() {
             var xImage = CreateUIElementRoot<XImage>("XImage", new Vector2(100, 100));
+            xImage.raycastTarget = false;
+            
             PlaceUIElementRoot(xImage.gameObject);
             Selection.activeGameObject = xImage.gameObject;
         }
@@ -65,6 +68,8 @@ namespace Framework.Editor {
         [MenuItem("GameObject/UI/XRawImage")]
         private static void CreateXRawImage() {
             var xRawImage = CreateUIElementRoot<XRawImage>("XRawImage", new Vector2(100, 100));
+            xRawImage.raycastTarget = false;
+            
             PlaceUIElementRoot(xRawImage.gameObject);
             Selection.activeGameObject = xRawImage.gameObject;
         }

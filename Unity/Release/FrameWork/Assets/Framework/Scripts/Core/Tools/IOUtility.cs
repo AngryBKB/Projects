@@ -4,53 +4,7 @@ using System.IO;
 using System.Linq;
 
 namespace Framework.Core {
-    public static class IOUtility {
-#if UNITY_EDITOR
-        public static void CopyDirectory(string from, string to, Func<string, bool> valid = null) {
-            if (!Directory.Exists(from)) {
-                return;
-            }
-
-            Directory.CreateDirectory(to);
-            var entries = Directory.GetFileSystemEntries(from).Select(str => str.AltDirStyle());
-            foreach (var entry in entries) {
-                if (valid != null && !valid(entry)) {
-                    continue;
-                }
-
-                if (File.Exists(entry)) {
-                    string filename = Path.GetFileName(entry);
-                    if (!string.IsNullOrEmpty(filename)) {
-                        CopyFile(entry, Path.Combine(to, filename));
-                    }
-                }
-                else {
-                    string directoryName = entry.Substring(entry.LastIndexOf('/') + 1);
-                    if (!string.IsNullOrEmpty(directoryName)) {
-                        CopyDirectory(entry, Path.Combine(to, directoryName), valid);
-                    }
-                }
-            }
-        }
-
-        public static void MoveFile(string sourceFileName, string destFileName) {
-            if (!File.Exists(sourceFileName)
-                || sourceFileName == destFileName && File.Exists(destFileName) && MD5.ValueFromFile(sourceFileName) == MD5.ValueFromFile(destFileName)) {
-                return;
-            }
-            
-            SafeDelete(destFileName);
-            MakeSureParentDirectory(destFileName);
-            File.Move(sourceFileName, destFileName);
-        }
-
-        public static void DeleteDirectoryIfEmpty(string path) {
-            if (Directory.Exists(path) && Directory.GetFileSystemEntries(path).Length == 0) {
-                Directory.Delete(path);
-            }
-        }
-#endif
-
+    public static partial class IOUtility {
         public static void SafeDelete(string path) {
             try{
                 if (File.Exists(path)) {
@@ -95,21 +49,26 @@ namespace Framework.Core {
         public static void WriteAllBytes(string path, byte[] bytes, int count) {
             MakeSureParentDirectory(path);
 
-            FileStream stream = File.Create(path);
+            var stream = File.Create(path);
             stream.Write(bytes, 0, count);
             stream.Close();
         }
 
-        public static void WriteAllText(string path, string contents)
-        {
+        public static void WriteAllText(string path, string contents) {
             MakeSureParentDirectory(path);
-
             File.WriteAllText(path, contents);
         }
         
+        public static string ReadAllText(string path) {
+            if (!File.Exists(path)) {
+                return default;
+            }
+            
+            return File.ReadAllText(path);
+        }
+        
         public static void CopyFile(string sourceFileName, string destFileName) {
-            if (!File.Exists(sourceFileName)
-            || sourceFileName == destFileName && File.Exists(destFileName) && MD5.ValueFromFile(sourceFileName) == MD5.ValueFromFile(destFileName)) {
+            if (!File.Exists(sourceFileName) || sourceFileName == destFileName && File.Exists(destFileName) && MD5.ValueFromFile(sourceFileName) == MD5.ValueFromFile(destFileName)) {
                 return;
             }
 
@@ -143,4 +102,52 @@ namespace Framework.Core {
             return results.ToArray();
         }
     }
+
+#if UNITY_EDITOR
+    public static partial class IOUtility {
+        public static void CopyDirectory(string from, string to, Func<string, bool> valid = null) {
+            if (!Directory.Exists(from)) {
+                return;
+            }
+
+            Directory.CreateDirectory(to);
+            var entries = Directory.GetFileSystemEntries(from).Select(str => str.AltDirStyle());
+            foreach (var entry in entries) {
+                if (valid != null && !valid(entry)) {
+                    continue;
+                }
+
+                if (File.Exists(entry)) {
+                    string filename = Path.GetFileName(entry);
+                    if (!string.IsNullOrEmpty(filename)) {
+                        CopyFile(entry, Path.Combine(to, filename));
+                    }
+                }
+                else {
+                    string directoryName = entry.Substring(entry.LastIndexOf('/') + 1);
+                    if (!string.IsNullOrEmpty(directoryName)) {
+                        CopyDirectory(entry, Path.Combine(to, directoryName), valid);
+                    }
+                }
+            }
+        }
+
+        public static void MoveFile(string sourceFileName, string destFileName) {
+            if (!File.Exists(sourceFileName)
+                || sourceFileName == destFileName && File.Exists(destFileName) && MD5.ValueFromFile(sourceFileName) == MD5.ValueFromFile(destFileName)) {
+                return;
+            }
+            
+            SafeDelete(destFileName);
+            MakeSureParentDirectory(destFileName);
+            File.Move(sourceFileName, destFileName);
+        }
+
+        public static void DeleteDirectoryIfEmpty(string path) {
+            if (Directory.Exists(path) && Directory.GetFileSystemEntries(path).Length == 0) {
+                Directory.Delete(path);
+            }
+        }
+    }
+#endif
 }

@@ -46,11 +46,11 @@ namespace Framework.Core {
                     return string.Format(res, args);
                 }
                 catch {
-                    return $"[Language Manager:Get] language for <color=#FF0000>{key}</color> is not correct format!";
+                    return $"format error({key})";
                 }
             }
 
-            return $"[Language Manager:Get] not exist language for <color=#FF0000>{key}</color>!";
+            return $"not exist({key})";
         }
 
         public bool IsExist(string key) {

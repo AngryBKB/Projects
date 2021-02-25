@@ -33,7 +33,7 @@ namespace Framework.Core {
                 return;
             }
 
-            onLoaded?.Invoke(this);
+            onLoaded.SInvoke(this);
         }
         
         public async UniTask LoadTexture(string texturePath, Callback<XRawImage> onLoaded = null) {
@@ -43,7 +43,7 @@ namespace Framework.Core {
             }
 
             TexAsset = asset;
-            onLoaded?.Invoke(this);
+            onLoaded.SInvoke(this);
         }
 
         public async UniTask LoadMaterial(string materialPath, Callback<XRawImage> onLoaded = null) {
@@ -53,7 +53,7 @@ namespace Framework.Core {
             }
 
             MatAsset = asset;
-            onLoaded?.Invoke(this);
+            onLoaded.SInvoke(this);
         }
 
         protected override void OnDestroy() {

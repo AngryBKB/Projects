@@ -176,13 +176,11 @@ namespace Framework.Core {
         }
     }
 
-    internal class AudioSourceData
-    {
+    internal class AudioSourceData {
         private Asset clipAsset;
         private readonly AudioSource source;
 
-        public Asset ClipAsset
-        { 
+        public Asset ClipAsset {
             get { return clipAsset; }
             set {
                 clipAsset?.Release();

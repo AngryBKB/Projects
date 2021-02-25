@@ -7,17 +7,10 @@ namespace Examples {
         protected override void OnInit() {
             base.OnInit();
             XButton button = transform.Find("Button").GetComponent<XButton>();
-            button.onClick.AddListener(() => {Log.Debug("on click");});
-        }
-
-        public override void AcceptMessage(Enum from, object arg) {
-            Log.Debug(arg);
-        }
-
-        private void Update() {
-            if (Input.GetKeyDown(KeyCode.C)) {
-                UIManager.Instance.OpenUI(UIType.Test1);
-            }
+            button.AddListener(() => {
+                Log.Debug("on click");
+                SendMessage(UIType.Test1, "abc12!", UIType.Test2);
+            }, true);
         }
     }
 }

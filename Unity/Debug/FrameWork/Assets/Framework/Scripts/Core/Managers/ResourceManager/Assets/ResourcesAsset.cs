@@ -3,8 +3,8 @@ using UnityEngine;
 namespace Framework.Core
 {
     public class ResourcesAsset : Asset {
-        internal ResourcesAsset(string name) {
-            this.name = name;
+        internal ResourcesAsset(string name) : base(name) {
+
         }
         
         internal void Load(bool async = false) {

@@ -18,7 +18,7 @@ namespace Framework.Core {
 
         public bool RemoveEvent(OnEvent onEvent) {
             events.Remove(onEvent);
-            return events.Count == 0;
+            return events.Count > 0;
         }
 
         public void RemoveAllEvent() {
@@ -27,7 +27,7 @@ namespace Framework.Core {
 
         public void Action(params object[] args) {
             foreach (var onEvent in events) {
-                onEvent.SafeInvoke(args);
+                onEvent.SInvoke(args);
             }
         }
     }

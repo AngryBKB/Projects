@@ -6,21 +6,20 @@ namespace Framework.Editor {
     [CustomEditor(typeof(XButton), true)]
     [CanEditMultipleObjects]
     public class XButtonEditor : ButtonEditor {
-        private SerializedProperty buttonSoundPathProp;
-        private SerializedProperty enableButtonSoundProp;
+        private SerializedProperty soundPathProp;
+        private SerializedProperty enableSoundProp;
 
         protected override void OnEnable() {
             base.OnEnable();
-            
-            buttonSoundPathProp = serializedObject.FindProperty("buttonSoundPath");
-            enableButtonSoundProp = serializedObject.FindProperty("enableButtonSound");
+            soundPathProp = serializedObject.FindProperty("soundPath");
+            enableSoundProp = serializedObject.FindProperty("enableSound");
         }
 
         public override void OnInspectorGUI() {
             serializedObject.Update();
             
-            EditorGUILayout.PropertyField(buttonSoundPathProp);
-            EditorGUILayout.PropertyField(enableButtonSoundProp);
+            EditorGUILayout.PropertyField(soundPathProp);
+            EditorGUILayout.PropertyField(enableSoundProp);
             
             serializedObject.ApplyModifiedProperties();
             EditorGUILayout.Space();

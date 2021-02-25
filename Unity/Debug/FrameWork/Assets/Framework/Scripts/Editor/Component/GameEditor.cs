@@ -2,8 +2,7 @@ using Framework.Core;
 using UnityEditor;
 using UnityEngine;
 
-namespace Framework.Editor
-{
+namespace Framework.Editor {
     [CustomEditor(typeof(Game), true)]
     public class GameEditor : UnityEditor.Editor
     {
@@ -38,9 +37,10 @@ namespace Framework.Editor
             }
 
             string text = Assets.ToString();
-            text += "\n\n\n" + PoolManager.Instance;
-            text += "\n\n\n" + ConfigManager.Instance;
-            text += "\n\n\n" + TimerManager.Instance;
+            text += $"\n\n\n{UIManager.Instance}";
+            text += $"\n\n\n{PoolManager.Instance}";
+            text += $"\n\n\n{ConfigManager.Instance}";
+            text += $"\n\n\n{TimerManager.Instance}";
 
             GUI.Label(r, text, previewLabelStyle);
         }

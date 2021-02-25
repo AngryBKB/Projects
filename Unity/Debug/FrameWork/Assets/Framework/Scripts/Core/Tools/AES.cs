@@ -28,11 +28,19 @@ namespace Framework.Core {
         }
 
         public byte[] Encrypt(byte[] encrypt) {
-            return encryptoTransform.TransformFinalBlock(encrypt, 0, encrypt.Length);
+            return Encrypt(encrypt, encrypt.Length);
+        }
+        
+        public byte[] Encrypt(byte[] encrypt, int inputCount) {
+            return encryptoTransform.TransformFinalBlock(encrypt, 0, inputCount);
         }
 
         public byte[] Decrypt(byte[] decrypt) {
-            return decryptoTransform.TransformFinalBlock(decrypt, 0, decrypt.Length);
+            return Decrypt(decrypt, decrypt.Length);
+        }
+        
+        public byte[] Decrypt(byte[] decrypt, int inputCount) {
+            return decryptoTransform.TransformFinalBlock(decrypt, 0, inputCount);
         }
     
         public static byte[] Encrypt(byte[] encrypt, string key) {

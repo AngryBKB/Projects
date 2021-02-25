@@ -35,7 +35,7 @@ namespace Framework.Core {
                 return;
             }
             
-            onLoaded?.Invoke(this);
+            onLoaded.SInvoke(this);
         }
         
         public async UniTask LoadSprite(string spritePath, string spriteName, Callback<XImage> onLoaded = null) {
@@ -46,7 +46,7 @@ namespace Framework.Core {
 
             spName = spriteName;
             ImgAsset = asset;
-            onLoaded?.Invoke(this);
+            onLoaded.SInvoke(this);
         }
         
         public async UniTask LoadMaterial(string materialPath, Callback<XImage> onLoaded = null) {
@@ -56,7 +56,7 @@ namespace Framework.Core {
             }
 
             MatAsset = asset;
-            onLoaded?.Invoke(this);
+            onLoaded.SInvoke(this);
         }
         
         protected override void OnDestroy() {

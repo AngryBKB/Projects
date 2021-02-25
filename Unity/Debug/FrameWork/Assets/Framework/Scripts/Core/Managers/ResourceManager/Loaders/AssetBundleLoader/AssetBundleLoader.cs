@@ -55,7 +55,7 @@ namespace Framework.Core {
 
         private AssetBundleAsset Load(string path, bool async = false) {
             if (!recorders.TryGetValue(path, out var recorder)) {
-                return AssetBundleAsset.Default();
+                return AssetBundleAsset.Empty(path);
             }
 
             var assetName = recorder.assetName;

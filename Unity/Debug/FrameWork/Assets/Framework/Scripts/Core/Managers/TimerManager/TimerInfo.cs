@@ -1,7 +1,6 @@
 ﻿namespace Framework.Core {
     internal class TimerInfo : ReusableClass {
         public int id {
-            //get { return action?.GetHashCode() ?? 0; }
             get;
             private set;
         }

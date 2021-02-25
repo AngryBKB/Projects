@@ -1,10 +1,25 @@
 using Cysharp.Threading.Tasks;
+using UnityEngine;
 using UnityEngine.UI;
 
 namespace Framework.Core {
     public class XText : Text {
-        private Asset fontAsset;
+        [SerializeField]
+        private string key;
 
+        public string Key {
+            get { return key; }
+            set {
+                if (value == key) {
+                    return;
+                }
+
+                key = value;
+                text = Language.Get(key);
+            }
+        }
+
+        private Asset fontAsset;
         public Asset FontAsset {
             get { return fontAsset; }
             set {
@@ -26,13 +41,21 @@ namespace Framework.Core {
             }
         }
 
+        protected override void Awake() {
+            base.Awake();
+
+            if (!string.IsNullOrEmpty(Key)) {
+                text = Language.Get(Key);
+            }
+        }
+
         public async UniTask Load(string fontPath, string materilaPath, Callback<XText> onLoaded = null) {
             await (LoadFont(fontPath), LoadMaterial(materilaPath));
             if (IsDestroyed()) {
                 return;
             }
 
-            onLoaded?.Invoke(this);
+            onLoaded.SInvoke(this);
         }
         
         public async UniTask LoadFont(string fontPath, Callback<XText> onLoaded = null) {
@@ -42,7 +65,7 @@ namespace Framework.Core {
             }
             
             FontAsset = asset;
-            onLoaded?.Invoke(this);
+            onLoaded.SInvoke(this);
         }
 
         public async UniTask LoadMaterial(string materialPath, Callback<XText> onLoaded = null) {
@@ -52,7 +75,7 @@ namespace Framework.Core {
             }
             
             MatAsset = asset;
-            onLoaded?.Invoke(this);
+            onLoaded.SInvoke(this);
         }
         
         protected override void OnDestroy() {

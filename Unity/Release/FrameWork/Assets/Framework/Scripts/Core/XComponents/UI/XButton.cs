@@ -4,16 +4,16 @@ using UnityEngine.EventSystems;
 
 namespace Framework.Core {
     public class XButton : Button {
-        public string buttonSoundPath = "Audios/SimpleButton";
-        public bool enableButtonSound = true;
+        public string soundPath = "Audios/SimpleButton";
+        public bool enableSound = true;
     
         public override void OnPointerClick(PointerEventData eventData) {
             if (eventData.button != PointerEventData.InputButton.Left || !IsActive() || !IsInteractable()) {
                 return;
             }
 
-            if (enableButtonSound && !string.IsNullOrEmpty(buttonSoundPath)) {
-                AudioManager.Instance.PlayEffect(buttonSoundPath);
+            if (enableSound && !string.IsNullOrEmpty(soundPath)) {
+                AudioManager.Instance.PlayEffect(soundPath);
             }
 
 #if UNITY_EDITOR

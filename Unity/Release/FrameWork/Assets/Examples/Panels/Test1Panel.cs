@@ -1,4 +1,6 @@
-﻿using Cysharp.Threading.Tasks;
+﻿using System;
+using System.Text;
+using Cysharp.Threading.Tasks;
 using Framework.Core;
 using UnityEngine;
 
@@ -21,6 +23,8 @@ namespace Examples {
         public XButton button1;
         public XButton button2;
         public XButton button3;
+        public XText frameTxt;
+
     
         protected override void OnInit() {
             content = transform.Find("Text").GetComponent<XText>();
@@ -60,43 +64,34 @@ namespace Examples {
                 PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2");
             });
         
-            Asset asset1 = null, asset2 = null;
-            transform.Find("Button (4)").GetComponent<XButton>().onClick.AddListener( async () => {
+//            Asset asset1 = null, asset2 = null;
+            var builder = new StringBuilder();
+//            for (int i = 0; i < 500; i++) {
+//                builder.Append(i.ToString());
+//            }
+               
+            var testClass = new TestClass {a = 1, b = true, s = builder.ToString()};
+            transform.Find("Button (4)").GetComponent<XButton>().onClick.AddListener(async () => {
                 num++;
+
                 if (num == 1) {
-                    Debug.Log("begin frame: " + frame);
-                    Assets.LoadAsync("Materials/UI_Mat").OnComplete += asset11 => {
-                        asset1 = asset11;
-                        image1.material = asset11.material;
-                        Log.Debug("end frame 1: " + frame);
-                    };
-                
-                    //asset2 = Assets.Load("Materials/UI_Mat");
-
-//                Assets.LoadAsync("Materials/UI_Mat").OnComplete += asset22 => {
-//                    asset2 = asset22;
-//                    image2.material = asset22.material;
-//                    Log.Debug("end frame 2: " + frame);
-//                };
-
-                    asset2 = await Assets.LoadTask("Materials/UI_Mat");
-                    Log.Debug("end frame 2: " + frame);
-
-                    image0.LoadSprite("Sprites/Login/Login", "axe", _ => {
-                        Log.Debug("end frame 3: " + frame);
+                    Log.Error("start frame: " + frame);
+                    FileManager.Instance.SaveAsync("test.txt", testClass, result => {
+                        Log.Error("end frame: " + frame + "  " + result);
                     }).Forget();
-                
-                    await UniTask.DelayFrame(1);
                 }
-            
-                if (num == 2) {
-                    asset1?.Release();
-                }
-
-                if (num == 3) {
-                    asset2?.Release();
+                else if (num == 2) {
+                    Log.Error("start frame: " + frame);
+                    var result = await FileManager.Instance.LoadAsync<TestClass>("test.txt");
+                    Log.Error("end frame: " + frame);
                 }
             });
+
+            rawImage.LoadTexture("Textures/BackGround/1").Forget();
+        }
+
+        public override void AcceptMessage(Enum from, object arg) {
+            Log.Debug(from + "--" + arg);
         }
 
         private int num;
@@ -117,8 +112,10 @@ namespace Examples {
             }
 
             if (Input.GetKeyDown(KeyCode.T)) {
-                Game.Instance.LoadScene(new TestScene2());
+                SceneManager.Instance.LoadScene(new TestScene2()).Forget();
             }
+
+            frameTxt.text = frame.ToString();
         }
     }
 }

@@ -4,9 +4,9 @@ using System.Collections.Generic;
 
 namespace Framework.Core {
     public partial class Asset : RefCounter, IEnumerator {
+        public string name { get; }
+
         public bool isDone { get; protected set; }
-        
-        public string name { get; protected set; }
 
         public Object asset { get; protected set; }
         
@@ -17,7 +17,7 @@ namespace Framework.Core {
         public event Callback<Asset> OnComplete {
             add {
                 if (isDone) {
-                    value.SafeInvoke(this);
+                    value.SInvoke(this);
                 }
                 else {
                     onComplete += value;
@@ -26,6 +26,10 @@ namespace Framework.Core {
             remove {
                 onComplete -= value;
             }
+        }
+
+        internal Asset(string name) {
+            this.name = name;
         }
 
         internal virtual bool Update() {
@@ -39,7 +43,7 @@ namespace Framework.Core {
             }
             
             isDone = true;
-            onComplete.SafeInvoke(this);
+            onComplete.SInvoke(this);
             onComplete = null;
         }
         

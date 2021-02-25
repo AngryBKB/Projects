@@ -23,7 +23,7 @@ namespace Framework.Core {
                 return true;
             }
             
-            Log.Warning("[Event Manager:RegisterEvent] Already registered same event: " + key);
+            Log.Warning($"[Event Manager:RegisterEvent] Already registered same event: {key}");
             return false;
         }
 
@@ -32,7 +32,7 @@ namespace Framework.Core {
                 return;
             }
 
-            if (!eventWrap.RemoveEvent(onEvent)) {
+            if (eventWrap.RemoveEvent(onEvent)) {
                 return;
             }
             

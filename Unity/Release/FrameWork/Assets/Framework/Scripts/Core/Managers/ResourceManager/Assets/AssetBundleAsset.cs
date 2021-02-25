@@ -4,25 +4,19 @@ namespace Framework.Core {
     public class AssetBundleAsset : Asset {
         private AssetBundleFile[] files;
         private AssetBundleRequest assetRequest;
-
-        private AssetBundle assetBundle {
-            get {
-                return files[0].assetBundle;
-            }
-        }
+        private AssetBundle assetBundle { get { return files[0].assetBundle; } }
         
-        internal static AssetBundleAsset Default() {
-            var asset = new AssetBundleAsset {isDone = true};
+        internal static AssetBundleAsset Empty(string name) {
+            var asset = new AssetBundleAsset(name) {isDone = true};
             asset.Retain();
             return asset;
         }
 
-        internal AssetBundleAsset() {
+        internal AssetBundleAsset(string name) : base(name) {
             
         }
 
-        internal AssetBundleAsset(string name, AssetBundleFile[] files) {
-            this.name = name;
+        internal AssetBundleAsset(string name, AssetBundleFile[] files) : base(name) {
             this.files = files;
         }
 

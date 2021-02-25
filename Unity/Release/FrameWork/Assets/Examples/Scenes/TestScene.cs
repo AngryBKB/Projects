@@ -15,6 +15,10 @@ namespace Examples {
         public int a;
         public string s;
         public bool b;
+
+        public override string ToString() {
+            return $"{a} {b} {s}";
+        }
     }
 
     public class TestScene : Scene {
@@ -28,6 +32,7 @@ namespace Examples {
 
             AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
             UIManager.Instance.OpenUI(UIType.Test1);
+            UIManager.Instance.OpenUI(UIType.Test2);
         }
 
         private static void OnEscape(object[] args) {

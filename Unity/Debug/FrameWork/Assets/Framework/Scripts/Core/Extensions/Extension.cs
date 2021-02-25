@@ -5,8 +5,8 @@ using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace Framework.Core {
-    public static class Extension {
-        internal static void SafeInvoke(this OnEvent onEvent, params object[] args) {
+    public static partial class Extension {
+        internal static void SInvoke(this OnEvent onEvent, params object[] args) {
             try {
                 onEvent?.Invoke(args);
             }
@@ -14,33 +14,15 @@ namespace Framework.Core {
                 Log.Exception(e);
             }
         }
-
-        internal static void SafeInvoke(this Callback<Asset> callback, Asset asset) {
+        
+        internal static void SInvoke<T>(this Callback<T> callback, T t) {
             try {
-                callback?.Invoke(asset);
+                callback?.Invoke(t);
             }
             catch (Exception e) {
                 Log.Exception(e);
             }
         }
-
-#if UNITY_EDITOR
-        public static bool IsMetaFile(this string str) {
-            return Path.GetExtension(str) == PathUtility.MetaExt;
-        }
-        
-        public static bool IsNotMetaFile(this string str) {
-            return Path.GetExtension(str) != PathUtility.MetaExt;
-        }
-
-        public static bool IsManifestFile(this string str) {
-            return Path.GetExtension(str) == PathUtility.ManifestExt;
-        }
-
-        public static bool IsNotManifestFile(this string str) {
-            return Path.GetExtension(str) != PathUtility.ManifestExt;
-        }
-#endif
 
         public static string AltDirStyle(this string str) {
             return str.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
@@ -63,4 +45,24 @@ namespace Framework.Core {
             button.onClick.AddListener(call);
         }
     }
+
+#if UNITY_EDITOR
+    public static partial class Extension {
+        public static bool IsMetaFile(this string str) {
+            return Path.GetExtension(str) == PathUtility.MetaExt;
+        }
+        
+        public static bool IsNotMetaFile(this string str) {
+            return Path.GetExtension(str) != PathUtility.MetaExt;
+        }
+
+        public static bool IsManifestFile(this string str) {
+            return Path.GetExtension(str) == PathUtility.ManifestExt;
+        }
+
+        public static bool IsNotManifestFile(this string str) {
+            return Path.GetExtension(str) != PathUtility.ManifestExt;
+        }
+    }
+#endif
 }

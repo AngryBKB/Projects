@@ -63,20 +63,12 @@ namespace Framework.Core {
 			isLoadingPanel = true;
 			var id = waitingLoadPanel.Dequeue();
 			var panelData = panelDatas[id];
-			panelData.state = PanelState.Loading;
-			if (panelData.asset == null) {
-				panelData.asset = await Assets.LoadTask(panelData.config.Path);
-			}
-			
-			var gameObject = Object.Instantiate(panelData.asset.prefab, uiRoot.GetPanel(panelData.config.Parent));
-			gameObject.name = panelData.asset.prefab.name;
-			
-			panelData.panel = gameObject.GetComponent<IPanel>();
-			panelData.panel.Init(panelData.args);
-			
-			panelData.Show();
-			ids.Add(panelData.id);
-			EventManager.Dispatch(EventType.OnPanelOpened, panelData.id);
+
+			var parent = uiRoot.GetPanel(panelData.config.Parent);
+			await panelData.Load(parent);
+
+			ids.Add(id);
+			EventManager.Dispatch(EventType.OnPanelOpened, id);
 			
 			isLoadingPanel = false;
 			DoOpenUI().Forget();
@@ -169,10 +161,9 @@ namespace Framework.Core {
 		}
 
 		public void SendMessage(Enum to, object arg, Enum from = null) {
-			if (IsExistPanel(to)) {
-				if (panelDatas.TryGetValue(to.GetHashCode(), out var panelData)) {
-					panelData.panel.AcceptMessage(from, arg);
-				}
+			var id = to.GetHashCode();
+			if (IsExistPanel(id)) {
+				panelDatas[id].panel.AcceptMessage(from, arg);
 			}
 			else {
 				Log.Warning($"[UI Manager:SendMessage] the panel({to}) accept message not opened!");
@@ -201,5 +192,26 @@ namespace Framework.Core {
 
 			base.Dispose();
 		}
+
+#if UNITY_EDITOR
+		public override string ToString() {
+			var builder = new System.Text.StringBuilder();
+			builder.AppendLine($"[UI Manager]------------------------------------------------");
+			builder.AppendLine($"Opened Panels({ids.Count}):");
+			var temps = ids.ToArray();
+			for (int i = temps.Length - 1; i >= 0; i--) {
+				var panelData = panelDatas[temps[i]];
+				builder.AppendLine($"id:{panelData.id}");
+			}
+
+			builder.AppendLine($"\nOpening Panels({waitingLoadPanel.Count}):");
+			foreach (var panel in waitingLoadPanel) {
+				var panelData = panelDatas[panel];
+				builder.AppendLine($"id:{panelData.id}   state:{panelData.state}");
+			}
+
+			return builder.ToString().TrimEnd('\n', '\r');
+		}
+#endif
 	}
 }

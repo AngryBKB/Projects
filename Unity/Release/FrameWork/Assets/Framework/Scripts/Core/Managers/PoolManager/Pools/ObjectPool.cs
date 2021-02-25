@@ -1,8 +1,7 @@
 using System;
+using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using Cysharp.Threading.Tasks;
-using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
@@ -10,7 +9,7 @@ namespace Framework.Core {
         private Transform root;
         public Asset asset { get; private set; }
         public string name { get; private set; }
-        public int count => allReusables.Count;
+        public int count { get { return allReusables.Count; } }
 
         private readonly List<ReusableObject> allReusables = new List<ReusableObject>();
         private readonly Stack<ReusableObject> inactiveReusables = new Stack<ReusableObject>();

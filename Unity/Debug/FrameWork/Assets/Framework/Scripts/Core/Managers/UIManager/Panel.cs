@@ -27,10 +27,10 @@ namespace Framework.Core {
 	public abstract class Panel : MonoBehaviour, IPanel {
 		public object[] args { get; private set; }
 	
-		private readonly List<KeyValuePair<Enum, OnEvent>> eventRecords = new List<KeyValuePair<Enum, OnEvent>>();
+//		private readonly List<KeyValuePair<Enum, OnEvent>> eventRecords = new List<KeyValuePair<Enum, OnEvent>>();
 
 		public void Init(object[] args) {
-			eventRecords.Clear();
+//			eventRecords.Clear();
 			this.args = args;
 			OnInit();
 		}
@@ -61,7 +61,7 @@ namespace Framework.Core {
 			OnClose();
 
 			args = null;
-			ClearEvents();
+//			ClearEvents();
 			Destroy(gameObject);
 		}
 
@@ -85,27 +85,27 @@ namespace Framework.Core {
 		
 		}
 	
-		protected void RegisterEvent(Enum key, OnEvent onEvent) {
-			if (EventManager.Register(key, onEvent)) {
-				eventRecords.Add(new KeyValuePair<Enum, OnEvent>(key, onEvent));
-			}
-		}
+//		protected void RegisterEvent(Enum key, OnEvent onEvent) {
+//			if (EventManager.Register(key, onEvent)) {
+//				eventRecords.Add(new KeyValuePair<Enum, OnEvent>(key, onEvent));
+//			}
+//		}
+//
+//		protected void UnregisterEvent(Enum key, OnEvent onEvent) {
+//			EventManager.Unregister(key, onEvent);
+//			eventRecords.RemoveAll(kv => Equals(kv.Key, key) && kv.Value == onEvent);
+//		}
+//
+//		protected void DispatchEvent(Enum key, params object[] args) {
+//			EventManager.Dispatch(key, args);
+//		}
 
-		protected void UnregisterEvent(Enum key, OnEvent onEvent) {
-			EventManager.Unregister(key, onEvent);
-			eventRecords.RemoveAll(kv => Equals(kv.Key, key) && kv.Value == onEvent);
-		}
-
-		protected void DispatchEvent(Enum key, params object[] args) {
-			EventManager.Dispatch(key, args);
-		}
-
-		private void ClearEvents() {
-			foreach (var eventRecord in eventRecords) {
-				EventManager.Unregister(eventRecord.Key, eventRecord.Value);
-			}
-
-			eventRecords.Clear();
-		}
+//		private void ClearEvents() {
+//			foreach (var eventRecord in eventRecords) {
+//				EventManager.Unregister(eventRecord.Key, eventRecord.Value);
+//			}
+//
+//			eventRecords.Clear();
+//		}
 	}
 }

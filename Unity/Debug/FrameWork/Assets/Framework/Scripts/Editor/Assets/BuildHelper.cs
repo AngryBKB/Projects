@@ -33,13 +33,13 @@ namespace Framework.Editor {
 
             var builds = AssetBuildsHelper.GetAssetBundleBuilds(PathUtility.EditorResourcePath);
             var outputPath = PathUtility.EditorBuildAssetBundlePath;
-            if (!DoBuildAssetBundle(builds.Values.ToArray(), target, outputPath, out var manifest)) {
+            if (!DoBuildAssetBundle(outputPath, builds.Values.ToArray(), target, out var manifest)) {
                 return;
             }
             
             RecordAssets(outputPath, builds.Values, manifest);
 
-            var assetBundleNames = Array.ConvertAll(builds.Keys.ToArray(), name => PathUtility.AssetBundleNameWithVariant(name));
+            var assetBundleNames = Array.ConvertAll(builds.ToArray(), build => PathUtility.AssetBundleNameWithVariant(build.Key, build.Value.assetBundleVariant));
             ArrayUtility.Add(ref assetBundleNames, PathUtility.AssetBundleRecorderFile);
 
             RemoveUnusedAssetBundleFiles(outputPath, assetBundleNames);
@@ -48,13 +48,12 @@ namespace Framework.Editor {
             //PathUtility.ComputeAssetBundleMD5File(outputPath);
             IOUtility.CopyDirectory(outputPath, PathUtility.LocalAssetBundlePath, file => file.IsNotManifestFile());
 
-            WriteAssetBuildLog(builds);
+            WriteAssetsLog(builds);
         }
 
         private static void RecordAssets(string path, IEnumerable<AssetBundleBuild> builds, AssetBundleManifest manifest) {
             var recorder = new BinaryBuffer();
             var count = 0;
-            var pos1 = recorder.position;
             recorder.Write(count);
             
             var length = PathUtility.EditorResourcePath.Length + 1;
@@ -64,7 +63,7 @@ namespace Framework.Editor {
                     recorder.Write(asset);
 
                     var assetBundleName = PathUtility.AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant);
-                    var assetBundleNames = new List<string>() {assetBundleName};
+                    var assetBundleNames = new List<string> {assetBundleName};
                     assetBundleNames.AddRange(manifest.GetAllDependencies(assetBundleName));
                     recorder.Write(assetBundleNames.ToArray());
 
@@ -72,15 +71,13 @@ namespace Framework.Editor {
                 }
             }
 
-            var pos2 = recorder.position;
-            recorder.position = pos1;
+            recorder.position = 0;
             recorder.Write(count);
-            recorder.position = pos2;
             
             IOUtility.WriteAllBytes(Path.Combine(path, PathUtility.AssetBundleRecorderFile), recorder);
         }
 
-        private static bool DoBuildAssetBundle(AssetBundleBuild[] builds, BuildTarget target, string outputPath, out AssetBundleManifest manifest) {
+        private static bool DoBuildAssetBundle(string outputPath, AssetBundleBuild[] builds, BuildTarget target, out AssetBundleManifest manifest) {
             Directory.CreateDirectory(outputPath);
             
             //BuildPipeline.SetAssetBundleEncryptKey("0123456789abcdef");
@@ -88,19 +85,19 @@ namespace Framework.Editor {
             return manifest != null;
         }
     
-        private static void RemoveUnusedAssetBundleFiles(string currentPath, string[] assetBundleNames, int basePathLength = 0) {
-            if (!Directory.Exists(currentPath)) {
+        private static void RemoveUnusedAssetBundleFiles(string path, string[] assetBundleNames, int pathLength = 0) {
+            if (!Directory.Exists(path)) {
                 return;
             }
 
-            if (basePathLength == 0) {
-                basePathLength = currentPath.Length;
+            if (pathLength == 0) {
+                pathLength = path.Length;
             }
         
-            var entries = Directory.GetFileSystemEntries(currentPath).Select(entry => entry.AltDirStyle());
+            var entries = Directory.GetFileSystemEntries(path).Select(entry => entry.AltDirStyle());
             foreach (var entry in entries) {
                 if (File.Exists(entry)) {
-                    var fileName = entry.Substring(basePathLength + 1);
+                    var fileName = entry.Substring(pathLength + 1);
                     if (fileName.IsMetaFile()) {
                         fileName = fileName.Remove(fileName.Length - PathUtility.MetaExt.Length);
                     }
@@ -108,18 +105,20 @@ namespace Framework.Editor {
                     if (fileName.IsManifestFile()) {
                         fileName = fileName.Remove(fileName.Length - PathUtility.ManifestExt.Length);
                     }
-                    
-                    if (!assetBundleNames.Contains(fileName)) {
-                        File.Delete(entry);
-                        Debug.LogWarning($"[BuildHelper:RemoveUnusedAssetBundleFiles] remove unused asset bundle file({entry})");
+
+                    if (Array.Exists(assetBundleNames, name => name == fileName || name.StartsWith(fileName + '/'))) {
+                        continue;
                     }
+                    
+                    File.Delete(entry);
+                    Debug.LogWarning($"[BuildHelper:RemoveUnusedAssetBundleFiles] remove unused asset bundle file({entry})");
                 }
                 else {
-                    RemoveUnusedAssetBundleFiles(entry, assetBundleNames, basePathLength);
+                    RemoveUnusedAssetBundleFiles(entry, assetBundleNames, pathLength);
                 }
             }
         
-            IOUtility.DeleteDirectoryIfEmpty(currentPath);
+            IOUtility.DeleteDirectoryIfEmpty(path);
         }
 
         public static void UploadAssetBundle() {
@@ -135,8 +134,8 @@ namespace Framework.Editor {
             var hotAssetBundlePath = PathUtility.EditorServerHotAssetBundlePath;
             var buildAssetBundlePath = PathUtility.EditorBuildAssetBundlePath;
 
-            static bool Predicate(string file) => file.IsNotManifestFile();
-            static string Selector(string file, int length) => file.AltDirStyle().Substring(length);
+            bool Predicate(string file) => file.IsNotManifestFile();
+            string Selector(string file, int length) => file.AltDirStyle().Substring(length);
             var oldFiles = IOUtility.GetFiles(assetBundlePath, predicate: Predicate, selector: file => Selector(file, assetBundlePath.Length + 1));
             var newFiles = IOUtility.GetFiles(buildAssetBundlePath, predicate: Predicate, selector: file => Selector(file, buildAssetBundlePath.Length + 1));
             
@@ -152,7 +151,7 @@ namespace Framework.Editor {
             IOUtility.WriteAllBytes($"{hotAssetBundlePath}/{PathUtility.AssetBundleMD5File}", buffer);
         }
 
-        private static void WriteAssetBuildLog(Dictionary<string, AssetBundleBuild> builds) {
+        private static void WriteAssetsLog(Dictionary<string, AssetBundleBuild> builds) {
             var builder = new StringBuilder();
             foreach (var build in builds.Values) {
                 var line = PathUtility.AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant) + "\t";
@@ -162,7 +161,7 @@ namespace Framework.Editor {
                 builder.AppendLine(line);
             }
             
-            IOUtility.WriteAllText(PathUtility.EditorAssetBuildLogPath, builder.ToString());
+            IOUtility.WriteAllText(PathUtility.EditorAssetsLogPath, builder.ToString());
         }
     }
 }
