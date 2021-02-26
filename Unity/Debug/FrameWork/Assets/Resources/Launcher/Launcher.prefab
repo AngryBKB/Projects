@@ -342,12 +342,12 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8762444317629601782}
-  - component: {fileID: 2306539103229848990}
+  - component: {fileID: 9119024428438062663}
   - component: {fileID: 5900422934976871466}
   - component: {fileID: 38729707997788255}
   - component: {fileID: 6999984850209414038}
   - component: {fileID: 2572726847731642695}
-  - component: {fileID: 5777397238087731883}
+  - component: {fileID: -7417055942888969004}
   m_Layer: 5
   m_Name: Launcher
   m_TagString: Untagged
@@ -377,7 +377,7 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &2306539103229848990
+--- !u!114 &9119024428438062663
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -386,7 +386,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2399546580086356507}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 72b140e3ea640c049a4ab26f2de047ea, type: 3}
+  m_Script: {fileID: 11500000, guid: 6610cad5ab3337846aaa54ebb0ef2ec3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &5900422934976871466
@@ -534,7 +534,7 @@ MonoBehaviour:
     y: 0
     width: 1
     height: 1
---- !u!95 &5777397238087731883
+--- !u!95 &-7417055942888969004
 Animator:
   serializedVersion: 3
   m_ObjectHideFlags: 0
