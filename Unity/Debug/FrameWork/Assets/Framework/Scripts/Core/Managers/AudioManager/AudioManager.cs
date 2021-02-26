@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,7 +5,8 @@ namespace Framework.Core {
     public sealed class AudioManager : Manager<AudioManager> {
         private GameObject gameObject;
         private AudioSourceData bgmAudio;
-        private readonly List<AudioSourceData> effectAudios = new List<AudioSourceData>();
+        private readonly List<AudioSourceData> allEffectAudios = new List<AudioSourceData>();
+        private readonly Queue<AudioSourceData> inactiveAudios = new Queue<AudioSourceData>();
 
         public bool MuteBGM {
             get { return bgmAudio.mute;}
@@ -22,7 +22,7 @@ namespace Framework.Core {
                 }
                 
                 muteEffect = value;
-                foreach (var audio in effectAudios) {
+                foreach (var audio in allEffectAudios) {
                     audio.mute = muteEffect;
                 }
             }
@@ -48,7 +48,7 @@ namespace Framework.Core {
                 }
 
                 effectVolume = Mathf.Clamp01(value);
-                foreach (var audio in effectAudios) {
+                foreach (var audio in allEffectAudios) {
                     audio.volume = effectVolume;
                 }
             }
@@ -69,7 +69,8 @@ namespace Framework.Core {
 
             for (var i = 1; i < sources.Count; i++) {
                 var effectSource = new AudioSourceData(sources[i]) {loop = false, playOnAwake = false};
-                effectAudios.Add(effectSource);
+                allEffectAudios.Add(effectSource);
+                inactiveAudios.Enqueue(effectSource);
             }
 
             BGMVolume = 0.5f;
@@ -150,15 +151,23 @@ namespace Framework.Core {
             var effectAudio = GetUnusedAudio();
             effectAudio.volume = volume ?? effectVolume;
             effectAudio.ClipAsset = asset;
+            if (effectAudio.isPlaying) {
+                TimerManager.Instance.AddTimer(() => inactiveAudios.Enqueue(effectAudio), asset.audioClip.length);
+            }
+            else {
+                inactiveAudios.Enqueue(effectAudio);
+            }
         }
 
         private AudioSourceData GetUnusedAudio() {
-            // TODO
-            var effectAudio = effectAudios.Find(audio => !audio.isPlaying);
-            if (effectAudio == null) {
+            AudioSourceData effectAudio;
+            if (inactiveAudios.Count > 0) {
+                effectAudio = inactiveAudios.Dequeue();
+            }
+            else {
                 var source = gameObject.AddComponent<AudioSource>();
                 effectAudio = new AudioSourceData(source) {loop = false, playOnAwake = false};
-                effectAudios.Add(effectAudio);
+                allEffectAudios.Add(effectAudio);
             }
         
             return effectAudio;
@@ -167,13 +176,31 @@ namespace Framework.Core {
         public override void Dispose() {
             gameObject = null;
             bgmAudio.ClipAsset = null;
-            effectAudios.ForEach(effectAudio => effectAudio.ClipAsset = null);
+            allEffectAudios.ForEach(effectAudio => effectAudio.ClipAsset = null);
             
             bgmAudio = null;
-            effectAudios.Clear();
+            allEffectAudios.Clear();
+            inactiveAudios.Clear();
         
             base.Dispose();
         }
+
+#if UNITY_EDITOR
+        public override string ToString() {
+            var builder = new System.Text.StringBuilder();
+            builder.AppendLine($"[Audio Manager]---------------------------------------------");
+            builder.AppendLine($"BGM Audio:");
+            builder.AppendLine($"isPlaying:{bgmAudio.isPlaying}   clipName:{(bgmAudio.ClipAsset != null && bgmAudio.ClipAsset.audioClip != null ? bgmAudio.ClipAsset.audioClip.name : "")}");
+
+            builder.AppendLine($"\nAll Effect Audios:");
+            for (var i = 0; i < allEffectAudios.Count; i++) {
+                var effectAudio = allEffectAudios[i];
+                builder.AppendLine($"index:{i}   isPlaying:{effectAudio.isPlaying}   clipName:{(bgmAudio.ClipAsset != null && bgmAudio.ClipAsset.audioClip != null ? effectAudio.ClipAsset.audioClip.name : "")}");
+            }
+
+            return builder.ToString().TrimEnd('\n', '\r');
+        }
+#endif
     }
 
     internal class AudioSourceData {

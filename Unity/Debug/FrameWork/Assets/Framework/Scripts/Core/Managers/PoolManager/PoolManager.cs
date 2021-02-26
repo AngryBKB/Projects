@@ -75,7 +75,7 @@ namespace Framework.Core {
         
             string name = reusable.pool.name;
             if (!objectPools.ContainsKey(name)) {
-                Log.Warning("[Pool Manager:ReleaseObject] " + name + " not belonging to any object pool!");
+                Log.Warning($"[Pool Manager:ReleaseObject] {name} not belonging to any object pool!");
                 return;
             }
         
@@ -158,7 +158,7 @@ namespace Framework.Core {
 
             string name = reusable.pool.name;
             if (!classPools.ContainsKey(name)) {
-                Log.Warning("[Pool Manager:ReleaseClass] " + name + " not belonging to any class pool!");
+                Log.Warning($"[Pool Manager:ReleaseClass] {name} not belonging to any class pool!");
                 return;
             }
 

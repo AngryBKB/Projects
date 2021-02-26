@@ -24,8 +24,7 @@ namespace Examples {
         public XButton button2;
         public XButton button3;
         public XText frameTxt;
-
-    
+        
         protected override void OnInit() {
             content = transform.Find("Text").GetComponent<XText>();
             saveBtn = transform.Find("Save").GetComponent<XButton>();
@@ -33,7 +32,7 @@ namespace Examples {
             rawImage = transform.Find("Image").GetComponent<XRawImage>();
 
             button0 = transform.Find("Button").GetComponent<XButton>();
-            button0.onClick.AddListener(async () => {
+            button0.AddListener(async () => {
                 button2.onClick.Invoke();
 
                 Log.Debug("start frame Button (1) 1: " + frame);
@@ -43,12 +42,12 @@ namespace Examples {
             });
         
             button1 = transform.Find("Button (1)").GetComponent<XButton>();
-            button1.onClick.AddListener(() => {
+            button1.AddListener(() => {
                 PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2");
             });
         
             button2 = transform.Find("Button (2)").GetComponent<XButton>();
-            button2.onClick.AddListener(async () => {
+            button2.AddListener(async () => {
 //            Log.Debug("start frame Button (2) 1: " + frame);
 //            var go = await PoolManager.Instance.GetObject("Prefabs/Reusables/GO2", args : new Vector3(300, 0, 0));
 //            Log.Debug(go.name);
@@ -60,7 +59,7 @@ namespace Examples {
             });
         
             button3 = transform.Find("Button (3)").GetComponent<XButton>();
-            button3.onClick.AddListener(() => {
+            button3.AddListener(() => {
                 PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2");
             });
         
@@ -71,19 +70,27 @@ namespace Examples {
 //            }
                
             var testClass = new TestClass {a = 1, b = true, s = builder.ToString()};
-            transform.Find("Button (4)").GetComponent<XButton>().onClick.AddListener(async () => {
+            transform.Find("Button (4)").GetComponent<XButton>().AddListener(async () => {
                 num++;
 
-                if (num == 1) {
-                    Log.Error("start frame: " + frame);
-                    FileManager.Instance.SaveAsync("test.txt", testClass, result => {
-                        Log.Error("end frame: " + frame + "  " + result);
-                    }).Forget();
-                }
-                else if (num == 2) {
-                    Log.Error("start frame: " + frame);
-                    var result = await FileManager.Instance.LoadAsync<TestClass>("test.txt");
-                    Log.Error("end frame: " + frame);
+                switch (num) {
+                    case 1: {
+                        Log.Error("start frame: " + frame);
+                        FileManager.Instance.SaveAsync("test.txt", testClass, result => {
+                            Log.Error("end frame: " + frame + "  " + result);
+                        }).Forget();
+                    } 
+                        break;
+                    case 2: {
+                        Log.Error("start frame: " + frame);
+                        var result = await FileManager.Instance.LoadAsync<TestClass>("test.txt");
+                        Log.Error("end frame: " + frame);
+                    }
+                        break;
+                    default: {
+                        
+                    }
+                        break;
                 }
             });
 

@@ -40,6 +40,7 @@ namespace Framework.Editor {
             text += $"\n\n\n{UIManager.Instance}";
             text += $"\n\n\n{PoolManager.Instance}";
             text += $"\n\n\n{ConfigManager.Instance}";
+            text += $"\n\n\n{AudioManager.Instance}";
             text += $"\n\n\n{TimerManager.Instance}";
 
             GUI.Label(r, text, previewLabelStyle);

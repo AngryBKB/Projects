@@ -23,8 +23,7 @@ namespace Framework.Core {
             return panel;
         }
         
-        public static UIRoot CreateUIRoot()
-        {
+        public static UIRoot CreateUIRoot() {
             var root = new GameObject("UI Root").AddComponent<UIRoot>();
 
             var eventSystem = new GameObject("EventSystem").AddComponent<EventSystem>();

@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
-using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core {
@@ -199,8 +198,8 @@ namespace Framework.Core {
 			builder.AppendLine($"[UI Manager]------------------------------------------------");
 			builder.AppendLine($"Opened Panels({ids.Count}):");
 			var temps = ids.ToArray();
-			for (int i = temps.Length - 1; i >= 0; i--) {
-				var panelData = panelDatas[temps[i]];
+			foreach (var temp in temps) {
+				var panelData = panelDatas[temp];
 				builder.AppendLine($"id:{panelData.id}");
 			}
 

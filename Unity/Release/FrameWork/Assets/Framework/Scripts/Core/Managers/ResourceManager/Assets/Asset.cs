@@ -37,9 +37,11 @@ namespace Framework.Core {
         }
         
         protected void OnAssetsLoaded(Object[] assets) {
-            asset = assets[0];
-            for (var i = 1; i < assets.Length; i++) {
-                subAssets.Add(assets[i].name, assets[i]);
+            if (assets.Length > 0) {
+                asset = assets[0];
+                for (var i = 1; i < assets.Length; i++) {
+                    subAssets.Add(assets[i].name, assets[i]);
+                } 
             }
             
             isDone = true;

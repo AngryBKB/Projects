@@ -32,7 +32,6 @@ namespace Examples {
 
             AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
             UIManager.Instance.OpenUI(UIType.Test1);
-            UIManager.Instance.OpenUI(UIType.Test2);
         }
 
         private static void OnEscape(object[] args) {
