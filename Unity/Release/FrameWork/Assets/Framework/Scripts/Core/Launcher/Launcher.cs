@@ -17,8 +17,6 @@ namespace Framework.Core {
         private RawImage bgImage;
         private AudioSource bgAudio;
 
-        private Animator animator;
-
         private Downloader downloader;
 
         private readonly Dictionary<string, string> langs = new Dictionary<string, string>();
@@ -39,9 +37,6 @@ namespace Framework.Core {
             enterBtn.onClick.AddListener(StartGame);
             enterGo.SetActive(false);
 
-            animator = GetComponent<Animator>();
-            animator.Play("Animation");
-            
             downloader = transform.GetComponent<Downloader>();
             downloader.showTip = ShowTip;
             downloader.showTipAsync = ShowTipAsync;
