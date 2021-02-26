@@ -191,25 +191,27 @@ namespace Framework.Core {
                 case NetworkReachability.NotReachable: {
                     OnFinish(false, false);
                     showTip("Tip_InternetDisconnect", null, false, null);
-                    break;
                 }
+                    break;
                 case NetworkReachability.ReachableViaCarrierDataNetwork: {
                     started = false;
+                    foreach (var download in downloading) {
+                        download.Clear();
+                    }
+
                     if (await showTipAsync("Tip_InternetChanged", true, new object[] {$"{(size - downloadSize) / 1048576f:f1}"})) {
                         for (var i = 0; i < downloading.Count; i++) {
                             var download = downloading[i];
                             var temp = (Download) download.Clone();
                             downloading[i] = temp;
                             allDownloads[temp.id] = temp;
-                            download.Clear();
                             temp.Start();
                         }
 
                         StartDownload();
                     }
-                    
-                    break;
                 }
+                    break;
                 case NetworkReachability.ReachableViaLocalAreaNetwork:
                     reachability = curReachability;
                     break;
@@ -278,9 +280,13 @@ namespace Framework.Core {
         }
 
         protected override bool ReceiveData(byte[] buffer, int length) {
-            stream.Write(buffer, 0, length);
-            position += length;
-            return !finished;
+            if (!finished) {
+                stream.Write(buffer, 0, length);
+                position += length;
+                return true;
+            }
+
+            return false;
         }
 
         protected override void CompleteContent() {
