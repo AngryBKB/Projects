@@ -1,71 +1,50 @@
 ﻿namespace Framework.Core {
-    internal class TimerInfo : ReusableClass {
-        public int id {
-            get;
-            private set;
-        }
+    internal class TimerInfo {
+        public int id { get; }
 
-        public Callback action { get; private set; }
+        public float delay { get; }
     
-        public float delay { get; private set; }
-    
-        public float rate { get; private set; }
-    
-        public bool repeat { get; private set; }
-
-        private float sustainTime;
-        private bool actionDelayed;
-
-        private TimerInfo() {
+        public float rate { get; }
         
-        }
+        public bool timeScale { get; }
 
-        public bool Update(float deltaTime) {
-            sustainTime += deltaTime;
-            if (!actionDelayed) {
-                if (sustainTime > delay) {
-                    action();
-                    sustainTime = 0;
-                    actionDelayed = true;
-                    return repeat;
-                }
-            }
-            else {
-                if (sustainTime > rate) {
-                    action();
-                    sustainTime = 0;
-                    return repeat;
-                }
-            }
+        public float startTime { get; }
+        
+        public Callback action { get; }
 
-            return true;
-        }
+        public float nextTime { get; private set; }
 
-        protected override void OnSpawn(params object[] args) {
-            action = (Callback) args[0];
-            delay = (float) args[1];
-            rate = (float) args[2];
-            repeat = (bool) args[3];
+        public TimerInfo(Callback action, float startTime, float delay, float rate, bool timeScale) {
+            this.action = action;
+            this.startTime = startTime;
+            this.delay = delay;
+            this.rate = rate;
+            this.timeScale = timeScale;
 
             id = action.GetHashCode();
-        
-            sustainTime = 0;
-            actionDelayed = false;
+            nextTime = this.startTime + delay;
         }
 
-        protected override void OnUnspawn() {
-            id = -1;
-            action = null;
-            delay = 0;
-            rate = 0;
-            repeat = false;
-            sustainTime = 0;
-            actionDelayed = false;
+        public (bool, bool) TryAction(float nowTime, float nowUnscaledTime) {
+            var actioned = false;
+            var time = timeScale ? nowTime : nowUnscaledTime;
+            if (time >= nextTime) {
+                action.SInvoke();
+                actioned = true;
+                nextTime += rate;
+#if UNITY_EDITOR
+                if (rate > 0 && time > nextTime) {
+                    nextTime = time + rate;
+                }
+#endif
+            }
+
+            return (nextTime > time, actioned);
         }
 
 #if UNITY_EDITOR
         public override string ToString() {
-            return $"name: {action.Method.Name}   delay: {delay}   rate: {rate}   repeat: {repeat}";
+            return $"name:{action.Method.Name}   id:{id}   delay:{delay}   rate:{rate}   timeScale:{timeScale}   startTime:{startTime}   nextTime:{nextTime}";
         }
 #endif
     }

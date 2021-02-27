@@ -7,6 +7,8 @@ namespace Framework.Core {
         public string name { get; }
 
         public bool isDone { get; protected set; }
+        
+        public bool isError { get; protected set; }
 
         public Object asset { get; protected set; }
         
@@ -36,12 +38,15 @@ namespace Framework.Core {
             return false;
         }
         
-        protected void OnAssetsLoaded(Object[] assets) {
-            if (assets.Length > 0) {
+        protected void OnAssetsLoaded(Object[] assets = null) {
+            if (assets != null && assets.Length > 0) {
                 asset = assets[0];
                 for (var i = 1; i < assets.Length; i++) {
                     subAssets.Add(assets[i].name, assets[i]);
                 } 
+            }
+            else {
+                isError = true;
             }
             
             isDone = true;

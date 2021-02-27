@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Framework.Core {
     public static class SingletonCreator {
         public static T CreateInstance<T>() where T : class, ISingleton {
-            ConstructorInfo constructorInfo = typeof(T).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).FirstOrDefault(ctr => ctr.GetParameters().Length == 0);
+            var constructorInfo = typeof(T).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).FirstOrDefault(ctr => ctr.GetParameters().Length == 0);
             if (constructorInfo == null) {
                 throw new Exception($"[Singleton Creator:CreateInstance] Constructor() not found in {typeof(T)}");
             }
@@ -20,9 +20,9 @@ namespace Framework.Core {
         }
 
         public static T CreateMonoInstance<T>() where T : MonoBehaviour {
-            T instance = UnityEngine.Object.FindObjectOfType<T>();
+            var instance = UnityEngine.Object.FindObjectOfType<T>();
             if (instance == null) {
-                GameObject go = new GameObject(typeof(T).Name);
+                var go = new GameObject(typeof(T).Name);
 #if UNITY_EDITOR
                 if (Application.isPlaying) {
                     UnityEngine.Object.DontDestroyOnLoad(go);

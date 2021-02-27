@@ -63,7 +63,7 @@ namespace Examples {
                 PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2");
             });
         
-//            Asset asset1 = null, asset2 = null;
+            Asset asset1 = null, asset2 = null;
             var builder = new StringBuilder();
 //            for (int i = 0; i < 500; i++) {
 //                builder.Append(i.ToString());
@@ -76,15 +76,12 @@ namespace Examples {
                 switch (num) {
                     case 1: {
                         Log.Error("start frame: " + frame);
-                        FileManager.Instance.SaveAsync("test.txt", testClass, result => {
-                            Log.Error("end frame: " + frame + "  " + result);
-                        }).Forget();
+                        asset1 = await Assets.LoadTask("Textures/BackGround/2");
+                        Log.Error($"end frame: {frame} {asset1.texture.name}");
                     } 
                         break;
                     case 2: {
-                        Log.Error("start frame: " + frame);
-                        var result = await FileManager.Instance.LoadAsync<TestClass>("test.txt");
-                        Log.Error("end frame: " + frame);
+                        asset1?.Release();
                     }
                         break;
                     default: {
@@ -92,9 +89,21 @@ namespace Examples {
                     }
                         break;
                 }
+                
+                await UniTask.NextFrame();
             });
 
             rawImage.LoadTexture("Textures/BackGround/1").Forget();
+            //TimerManager.Instance.AddTimer(TimerCall1, 1, 1, false);
+            //TimerManager.Instance.AddTimer(TimerCall2, 0.5f, 1, false);
+        }
+
+        private static void TimerCall1() {
+            Log.Error($"time call1: {Time.unscaledTime:f2}");
+        }
+        
+        private static void TimerCall2() {
+            Log.Error($"time call2: {Time.unscaledTime:f2}");
         }
 
         public override void AcceptMessage(Enum from, object arg) {
@@ -115,7 +124,8 @@ namespace Examples {
             }
 
             if (Input.GetKeyDown(KeyCode.U)) {
-                Assets.UnloadUnusedAssets();
+                //Assets.UnloadUnusedAssets();
+                Time.timeScale = 0.1f;
             }
 
             if (Input.GetKeyDown(KeyCode.T)) {
@@ -123,6 +133,12 @@ namespace Examples {
             }
 
             frameTxt.text = frame.ToString();
+        }
+
+        protected override void OnClose() {
+            TimerManager.Instance.RemoveTimer(TimerCall1);
+            TimerManager.Instance.RemoveTimer(TimerCall2);
+            base.OnClose();
         }
     }
 }

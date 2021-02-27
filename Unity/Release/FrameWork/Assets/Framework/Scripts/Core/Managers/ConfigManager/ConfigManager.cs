@@ -1,5 +1,4 @@
 ﻿using System;
-using UnityEngine;
 using System.Collections.Generic;
 
 namespace Framework.Core {
@@ -17,12 +16,12 @@ namespace Framework.Core {
             asset.Release();
         }
 
-        private void ParseConfig(byte[] recorderBytes) {
-            var recorderBuffer = new BinaryBuffer(recorderBytes);
-            while (recorderBuffer.CanRead()) {
-                var name = recorderBuffer.ReadString();
+        private void ParseConfig(byte[] bytes) {
+            var recorder = new BinaryBuffer(bytes);
+            while (recorder.CanRead()) {
+                var name = recorder.ReadString();
                 if (!configBuffers.ContainsKey(name)) {
-                    var asset = Assets.Load("ConfigBytes/" + name);
+                    var asset = Assets.Load($"ConfigBytes/{name}");
                     var buffer = new BinaryBuffer(asset.textAsset.bytes);
                     configBuffers.Add(name, buffer);
                     

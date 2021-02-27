@@ -6,6 +6,8 @@ namespace Framework.Core {
         void Start();
 
         void Update();
+
+        void Dispose();
     }
 
     public abstract class Manager<T> : Singleton<T>, IManager where T : Manager<T> {

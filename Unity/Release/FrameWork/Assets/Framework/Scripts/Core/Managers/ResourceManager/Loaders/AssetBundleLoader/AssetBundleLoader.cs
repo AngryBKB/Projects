@@ -31,12 +31,10 @@ namespace Framework.Core {
             if (loadingAssets.Count == 0) {
                 return;
             }
-            
-            foreach (var key in loadingAssets.Keys.ToArray()) {
-                var file = loadingAssets[key];
-                if (!file.Update()) {
-                    loadingAssets.Remove(key);
-                }
+
+            var assets = loadingAssets.Values.Where(asset => !asset.Update()).ToList();
+            foreach (var asset in assets) {
+                loadingAssets.Remove(asset.name);
             }
         }
 
@@ -95,29 +93,17 @@ namespace Framework.Core {
         }
 
         public override AsyncOperation UnloadUnusedAssets() {
-            var temps = new List<string>();
-
-            foreach (var asset in allAssets.Values) {
-                if (!asset.inUse) {
-                    temps.Add(asset.name);
-                    asset.Dispose();
-                }
+            var assets = allAssets.Values.Where(asset => !asset.inUse).ToList();
+            foreach (var asset in assets) {
+                allAssets.Remove(asset.name);
+                asset.Dispose();
             }
 
-            foreach (var temp in temps) {
-                allAssets.Remove(temp);
-            }
-            
-            temps.Clear();
-            foreach (var file in allFiles.Values) {
-                if (!file.inUse) {
-                    temps.Add(file.assetBundleName);
-                    file.Dispose();
-                }
-            }
-
-            foreach (var temp in temps) {
-                allFiles.Remove(temp);
+            var files = allFiles.Values.Where(file => !file.inUse).ToList();
+            foreach (var file in files)
+            {
+                allFiles.Remove(file.assetBundleName);
+                file.Dispose();
             }
             
             return base.UnloadUnusedAssets();

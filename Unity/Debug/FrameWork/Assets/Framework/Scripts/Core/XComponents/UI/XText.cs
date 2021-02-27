@@ -41,12 +41,17 @@ namespace Framework.Core {
             }
         }
 
+        public static Callback<XText> onAwake;
+
+        public static void OnAwake(XText text) {
+            if (!string.IsNullOrEmpty(text.key)) {
+                text.text = Language.Get(text.key);
+            }
+        }
+
         protected override void Awake() {
             base.Awake();
-
-            if (!string.IsNullOrEmpty(Key)) {
-                text = Language.Get(Key);
-            }
+            onAwake.SInvoke(this);
         }
 
         public async UniTask Load(string fontPath, string materilaPath, Callback<XText> onLoaded = null) {

@@ -49,7 +49,7 @@ namespace Framework.Core {
             progress = transform.Find("Down/desc").GetComponent<Text>();
             percent = transform.Find("Down/percent").GetComponent<Text>();
             slider = transform.Find("Down/slider").GetComponent<Slider>();
-            slider.onValueChanged.AddListener(value => percent.text = $"{value:P0}");
+            slider.onValueChanged.AddListener(value => percent.text = $"{value:p0}");
             go.SetActive(false);
         }
 

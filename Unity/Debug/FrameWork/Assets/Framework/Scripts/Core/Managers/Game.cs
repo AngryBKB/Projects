@@ -72,6 +72,7 @@ namespace Framework.Core {
             Log.Debug("Start Game!");
         
             InitManagers();
+            InitComponents();
             running = true;
         }
 
@@ -93,26 +94,15 @@ namespace Framework.Core {
             //sdkManager = SDKManager.Instance;
             //server = Server.Instance;
 
-            //AwakeManager();
             StartManager();
 
             //sceneManager.LoadScene(new TestScene());
             //server.Connect("127.0.0.1", 2345);
         }
 
-        // private void AwakeManager() {
-        //     resourcesManager.Awake();
-        //     poolManager.Awake();
-        //     eventManager.Awake();
-        //     //sdkManager.Awake();
-        //     fileManager.Awake();
-        //     timerManager.Awake();
-        //     configManager.Awake();
-        //     languageManager.Awake();
-        //     audioManager.Awake();
-        //     uiManager.Awake();
-        //     sceneManager.Awake();
-        // }
+        private static void InitComponents() {
+            XText.onAwake = XText.OnAwake;
+        }
 
         private void StartManager() {
             resourcesManager.Start();
@@ -156,6 +146,7 @@ namespace Framework.Core {
 
         public void QuitGame() {
             running = false;
+            DisposeComponents();
             DisposeManagers();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
@@ -166,11 +157,13 @@ namespace Framework.Core {
 
         public void RestartGame(Scene scene) {
             running = false;
+            DisposeComponents();
             DisposeManagers();
 
             Log.Debug("Restart Game!");
 
             InitManagers();
+            InitComponents();
             sceneManager.LoadScene(scene).Forget();
             running = true;
         }
@@ -187,6 +180,10 @@ namespace Framework.Core {
             //sdkManager?.Dispose();
             poolManager?.Dispose();
             resourcesManager?.Dispose();
+        }
+        
+        private static void DisposeComponents() {
+            XText.onAwake = null;
         }
     }
 }

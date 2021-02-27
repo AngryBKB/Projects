@@ -11,6 +11,8 @@ namespace Framework.Core {
         Asset LoadAssetAsync(string path);
 
         AsyncOperation UnloadUnusedAssets();
+
+        void Dispose();
     }
 
     internal abstract class AssetLoader : ILoader, IDisposable {

@@ -1,6 +1,5 @@
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Framework.Core {
     internal sealed class ResourceManager : Manager<ResourceManager> {
@@ -23,15 +22,15 @@ namespace Framework.Core {
             loader.Update();
         }
 
-        internal Asset LoadAsset(string path) {
+        public Asset LoadAsset(string path) {
             return loader.LoadAsset(path);
         }
 
-        internal Asset LoadAssetAsync(string path) {
+        public Asset LoadAssetAsync(string path) {
             return loader.LoadAssetAsync(path);
         }
 
-        internal AsyncOperation UnloadUnusedAssets() {
+        public AsyncOperation UnloadUnusedAssets() {
             return loader.UnloadUnusedAssets();
         }
 

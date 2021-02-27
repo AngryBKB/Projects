@@ -1,11 +1,9 @@
 ﻿using System.Linq;
 using UnityEngine;
 using System.Collections.Generic;
-using Object = UnityEngine.Object;
 
 namespace Framework.Core {
-    internal class UnityResourcesLoader : AssetLoader
-    {
+    internal class UnityResourcesLoader : AssetLoader {
         private readonly Dictionary<string, ResourcesAsset> allAssets = new Dictionary<string, ResourcesAsset>();
         private readonly Dictionary<string, ResourcesAsset> loadingAssets = new Dictionary<string, ResourcesAsset>();
         
@@ -13,12 +11,10 @@ namespace Framework.Core {
             if (loadingAssets.Count == 0) {
                 return;
             }
-            
-            foreach (var key in loadingAssets.Keys.ToArray()) {
-                var file = loadingAssets[key];
-                if (!file.Update()) {
-                    loadingAssets.Remove(key);
-                }
+
+            var assets = loadingAssets.Values.Where(asset => !asset.Update()).ToList();
+            foreach (var asset in assets) {
+                loadingAssets.Remove(asset.name);
             }
         }
         
@@ -47,16 +43,10 @@ namespace Framework.Core {
         }
 
         public override AsyncOperation UnloadUnusedAssets() {
-            var temps = new List<string>();
-            foreach (var asset in allAssets.Values) {
-                if (!asset.inUse) {
-                    asset.Dispose();
-                    temps.Add(asset.name);
-                }
-            }
-
-            foreach (var temp in temps) {
-                allAssets.Remove(temp);
+            var assets = allAssets.Values.Where(asset => !asset.inUse).ToList();
+            foreach (var asset in assets) {
+                allAssets.Remove(asset.name);
+                asset.Dispose();
             }
             
             return base.UnloadUnusedAssets();
@@ -67,6 +57,7 @@ namespace Framework.Core {
             loadingAssets.Clear();
             base.Dispose();
         }
+        
 #if UNITY_EDITOR
         public override string ToString() {
             var builder = new System.Text.StringBuilder();

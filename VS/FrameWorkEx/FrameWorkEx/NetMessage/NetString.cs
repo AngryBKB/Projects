@@ -24,6 +24,6 @@ public class NetString : NetType {
     }
 
     public override string DString() {
-        return "'" + value + "'";
+        return $"'{value}'";
     }
 }

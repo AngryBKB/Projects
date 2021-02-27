@@ -31,7 +31,7 @@ public class NetMessage {
     }
     
     public int Serialize(out byte[] bytes) {
-        BinaryBuffer buffer = new BinaryBuffer();
+        var buffer = new BinaryBuffer();
 
         buffer.Write(cmd);
         buffer.Write((int)state);
@@ -54,10 +54,10 @@ public class NetMessage {
     }
 
     public static NetMessage Deserialize(BinaryBuffer buffer) {
-        NetMessage message = new NetMessage(buffer.ReadString(), (NetState)buffer.ReadInt());
+        var message = new NetMessage(buffer.ReadString(), (NetState)buffer.ReadInt());
         while (buffer.CanRead()) {
-            string key = buffer.ReadString();
-            NetType value = NetType.Read(buffer);
+            var key = buffer.ReadString();
+            var value = NetType.Read(buffer);
             message.Add(key, value);
         }
 
@@ -65,7 +65,7 @@ public class NetMessage {
     }
 
     public string DString() {
-        System.Text.StringBuilder builder = new System.Text.StringBuilder();
+        var builder = new System.Text.StringBuilder();
         builder.Append("{cmd: '" + cmd + "', state: " + state + ", msg: {");
         
         

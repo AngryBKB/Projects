@@ -7,7 +7,7 @@ namespace Framework.Core {
         private AssetBundle assetBundle { get { return files[0].assetBundle; } }
         
         internal static AssetBundleAsset Empty(string name) {
-            var asset = new AssetBundleAsset(name) {isDone = true};
+            var asset = new AssetBundleAsset(name) {isDone = true, isError = true};
             asset.Retain();
             return asset;
         }
@@ -30,7 +30,16 @@ namespace Framework.Core {
             }
 
             if (!async) {
-                var assets = assetRequest == null ? assetBundle.LoadAssetWithSubAssets(name) : assetRequest.allAssets;
+                Object[] assets = null;
+                if (assetRequest == null) {
+                    if (assetBundle != null) {
+                        assets = assetBundle.LoadAssetWithSubAssets(name);
+                    }
+                }
+                else {
+                    assets = assetRequest.allAssets;
+                }
+                
                 OnAssetsLoaded(assets);
             }
         }
@@ -44,6 +53,10 @@ namespace Framework.Core {
                 foreach (var file in files) {
                     if (file.Update()) {
                         return true;
+                    }
+
+                    if (file.isError) {
+                        OnAssetsLoaded();
                     }
                 }
 

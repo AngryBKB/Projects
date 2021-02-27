@@ -17,15 +17,15 @@ public class NetArray : NetType {
     }
 
     protected override void ReadByte(BinaryBuffer buffer) {
-        int length = buffer.ReadInt();
+        var length = buffer.ReadInt();
         values = new NetType[length];
-        for (int i = 0; i < length; i++) {
+        for (var i = 0; i < length; i++) {
             values[i] = Read(buffer);
         }
     }
 
     public override string DString() {
-        System.Text.StringBuilder builder = new System.Text.StringBuilder();
+        var builder = new System.Text.StringBuilder();
         builder.Append("[");
 
         foreach (var value in values) {

@@ -5,7 +5,7 @@ namespace Framework.Core {
         public Scene currentScene { get; private set; }
 
         private SceneManager() {
-          
+            
         }
 
         public async UniTask LoadScene(Scene scene) {

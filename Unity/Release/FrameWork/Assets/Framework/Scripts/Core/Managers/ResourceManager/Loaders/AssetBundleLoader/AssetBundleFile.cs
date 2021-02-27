@@ -1,18 +1,16 @@
-﻿using System;
-using System.Linq;
-using UnityEngine;
-using System.Collections.Generic;
-using Object = UnityEngine.Object;
+﻿using UnityEngine;
 
 namespace Framework.Core {
     internal class AssetBundleFile : RefCounter {
-        public string assetBundleName { get; private set; }
-
         public AssetBundle assetBundle;
         private AssetBundleCreateRequest createRequest;
-        
-        public bool isDone { get; private set; }
 
+        public bool isDone { get; private set; }
+        
+        public bool isError { get; private set; }
+
+        public string assetBundleName { get; private set; }
+        
         public AssetBundleFile(string assetBundleName) {
             this.assetBundleName = assetBundleName;
         }
@@ -24,20 +22,29 @@ namespace Framework.Core {
 
             if (async) {
                 if (createRequest == null) {
-                    createRequest = AssetBundle.LoadFromFileAsync(AssetBundleLoader.GetAssetBundlePath(assetBundleName));
+                    createRequest = (AssetBundleCreateRequest) LoadFromFile(true);
                 }
             }
             else {
                 if (createRequest == null) {
-                    assetBundle = AssetBundle.LoadFromFile(AssetBundleLoader.GetAssetBundlePath(assetBundleName));
+                    assetBundle = (AssetBundle) LoadFromFile();
                 }
                 else {
                     assetBundle = createRequest.assetBundle;
                     createRequest = null;
                 }
-                
-                isDone = true;
+
+                OnAssetBundleLoaded();
             }
+        }
+
+        private object LoadFromFile(bool async = false) {
+            var assetBundlePath = AssetBundleLoader.GetAssetBundlePath(assetBundleName);
+            if (async) {
+                return AssetBundle.LoadFromFileAsync(assetBundlePath);
+            }
+            
+            return AssetBundle.LoadFromFile(assetBundlePath);
         }
 
         public bool Update() {
@@ -50,9 +57,18 @@ namespace Framework.Core {
             }
 
             assetBundle = createRequest.assetBundle;
+            OnAssetBundleLoaded();
+            
             createRequest = null;
-            isDone = true;
             return false;
+        }
+
+        private void OnAssetBundleLoaded() {
+            if (assetBundle == null) {
+                isError = true;
+            }
+            
+            isDone = true;
         }
         
         public override void Dispose() {

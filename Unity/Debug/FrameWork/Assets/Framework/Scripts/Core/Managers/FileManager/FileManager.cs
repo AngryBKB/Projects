@@ -35,7 +35,7 @@ namespace Framework.Core {
                 return true;
             }
             catch (Exception e) {
-                Log.Error("[File Manager:Save] save file failed! Exception: " + e.Message);
+                Log.Error($"[File Manager:Save] save file failed! Exception: {e.Message}");
                 return false;
             }
         }
@@ -59,7 +59,7 @@ namespace Framework.Core {
                 return JsonMapper.ToObject<T>(json);
             }
             catch (Exception e) {
-                Log.Error("[File Manager:Load] load file failed! Exception: " + e.Message);
+                Log.Error($"[File Manager:Load] load file failed! Exception: {e.Message}");
                 return default;
             }
         }

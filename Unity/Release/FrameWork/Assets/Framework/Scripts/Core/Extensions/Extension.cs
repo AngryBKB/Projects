@@ -15,6 +15,15 @@ namespace Framework.Core {
             }
         }
         
+        internal static void SInvoke(this Callback callback) {
+            try {
+                callback?.Invoke();
+            }
+            catch (Exception e) {
+                Log.Exception(e);
+            }
+        }
+        
         internal static void SInvoke<T>(this Callback<T> callback, T t) {
             try {
                 callback?.Invoke(t);
