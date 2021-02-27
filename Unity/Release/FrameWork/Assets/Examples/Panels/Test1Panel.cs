@@ -63,7 +63,7 @@ namespace Examples {
                 PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2");
             });
         
-            Asset asset1 = null, asset2 = null;
+            Asset asset1 = null;//, asset2 = null;
             var builder = new StringBuilder();
 //            for (int i = 0; i < 500; i++) {
 //                builder.Append(i.ToString());
