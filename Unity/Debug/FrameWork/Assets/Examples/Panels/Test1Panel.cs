@@ -75,13 +75,11 @@ namespace Examples {
 
                 switch (num) {
                     case 1: {
-                        Log.Error("start frame: " + frame);
-                        asset1 = await Assets.LoadTask("Textures/BackGround/2");
-                        Log.Error($"end frame: {frame} {asset1.texture.name}");
+                        await rawImage2.LoadTextureFrom($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png");
                     } 
                         break;
                     case 2: {
-                        asset1?.Release();
+                        await image2.LoadImageFrom($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png");
                     }
                         break;
                     default: {

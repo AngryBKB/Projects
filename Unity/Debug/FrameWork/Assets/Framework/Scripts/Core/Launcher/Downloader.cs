@@ -77,6 +77,7 @@ namespace Framework.Core {
 
             using var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
             try {
+                webRequest.timeout = 2;
                 await webRequest.SendWebRequest();
             }
             catch (Exception e) {

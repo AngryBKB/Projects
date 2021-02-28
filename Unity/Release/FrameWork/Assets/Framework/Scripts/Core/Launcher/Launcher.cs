@@ -22,13 +22,13 @@ namespace Framework.Core {
         private readonly Dictionary<string, string> langs = new Dictionary<string, string>();
 
         private void Awake() {
-            bgImage = GetComponent<RawImage>();
             bgAudio = GetComponent<AudioSource>();
+            bgImage = transform.Find("BG").GetComponent<RawImage>();
 
             tipGo = transform.Find("Tip").gameObject;
-            tipTxt = transform.Find("Tip/Text").GetComponent<Text>();
-            cancelBtn = transform.Find("Tip/CancelBtn").GetComponent<Button>();
-            sureBtn = transform.Find("Tip/SureBtn").GetComponent<Button>();
+            tipTxt = transform.Find("Tip/text").GetComponent<Text>();
+            cancelBtn = transform.Find("Tip/cancelBtn").GetComponent<Button>();
+            sureBtn = transform.Find("Tip/sureBtn").GetComponent<Button>();
             cancelBtn.onClick.AddListener(QuitGame);
             tipGo.SetActive(false);
 
