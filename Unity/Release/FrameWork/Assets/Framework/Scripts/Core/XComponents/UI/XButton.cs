@@ -12,7 +12,7 @@ namespace Framework.Core {
                 return;
             }
 
-            if (enableSound && !string.IsNullOrEmpty(soundPath)) {
+            if (enableSound) {
                 AudioManager.Instance.PlayEffect(soundPath);
             }
 
