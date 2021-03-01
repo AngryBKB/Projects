@@ -28,6 +28,8 @@ namespace Framework.Core {
 
                 fontAsset = value;
                 font = fontAsset?.font;
+
+                fntPath = "";
             }
         }
 
@@ -40,6 +42,8 @@ namespace Framework.Core {
                 
                 matAsset = value;
                 material = matAsset?.material;
+
+                matPath = "";
             }
         }
 
@@ -66,6 +70,10 @@ namespace Framework.Core {
         }
         
         public async UniTask LoadFont(string fontPath, Callback<XText> onLoaded = null) {
+            if (string.IsNullOrEmpty(fontPath)) {
+                return;
+            }
+            
             fntPath = fontPath;
             var asset = await Assets.LoadTask(fontPath);
             if (IsDestroyed() || fntPath != fontPath) {
@@ -78,6 +86,10 @@ namespace Framework.Core {
         }
 
         public async UniTask LoadMaterial(string materialPath, Callback<XText> onLoaded = null) {
+            if (string.IsNullOrEmpty(materialPath)) {
+                return;
+            }
+            
             matPath = materialPath;
             var asset = await Assets.LoadTask(materialPath);
             if (IsDestroyed() || matPath != materialPath) {
@@ -90,8 +102,6 @@ namespace Framework.Core {
         }
         
         protected override void OnDestroy() {
-            matPath = "";
-            fntPath = "";
             MatAsset = null;
             FontAsset = null;
             base.OnDestroy();

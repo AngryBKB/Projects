@@ -129,8 +129,8 @@ namespace Examples {
             }
 
             if (Input.GetKeyDown(KeyCode.U)) {
-                //Assets.UnloadUnusedAssets();
-                Time.timeScale = 0.1f;
+                Assets.UnloadUnusedAssets();
+                //Time.timeScale = 0.1f;
             }
 
             if (Input.GetKeyDown(KeyCode.T)) {

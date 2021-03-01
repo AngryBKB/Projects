@@ -16,6 +16,8 @@ namespace Framework.Core {
                 texAsset = value;
                 texture = texAsset?.texture;
                 color = texture == null ? Color.clear : Color.white;
+
+                texPath = "";
             }
         }
 
@@ -28,6 +30,8 @@ namespace Framework.Core {
                 
                 matAsset = value;
                 material = matAsset?.material;
+
+                matPath = "";
             }
         }
 
@@ -41,6 +45,10 @@ namespace Framework.Core {
         }
         
         public async UniTask LoadTexture(string texturePath, Callback<XRawImage> onLoaded = null) {
+            if (string.IsNullOrEmpty(texturePath)) {
+                return;
+            }
+            
             texPath = texturePath;
             var asset = await Assets.LoadTask(texturePath);
             if (IsDestroyed() || texPath != texturePath) {
@@ -53,6 +61,10 @@ namespace Framework.Core {
         }
 
         public async UniTask LoadMaterial(string materialPath, Callback<XRawImage> onLoaded = null) {
+            if (string.IsNullOrEmpty(materialPath)) {
+                return;
+            }
+            
             matPath = materialPath;
             var asset = await Assets.LoadTask(materialPath);
             if (IsDestroyed() || matPath != materialPath) {
@@ -65,8 +77,6 @@ namespace Framework.Core {
         }
 
         protected override void OnDestroy() {
-            texPath = "";
-            matPath = "";
             TexAsset = null;
             MatAsset = null;
             base.OnDestroy();

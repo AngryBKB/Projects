@@ -17,6 +17,9 @@ namespace Framework.Core {
                 imgAsset = value;
                 sprite = imgAsset?.GetSprite(spName);
                 color = sprite == null ? Color.clear : Color.white;
+
+                spName = "";
+                spPath = "";
             }
         }
 
@@ -29,6 +32,8 @@ namespace Framework.Core {
                 
                 matAsset = value;
                 material = matAsset?.material;
+
+                matPath = "";
             }
         }
         
@@ -42,6 +47,10 @@ namespace Framework.Core {
         }
         
         public async UniTask LoadSprite(string spritePath, string spriteName, Callback<XImage> onLoaded = null) {
+            if (string.IsNullOrEmpty(spritePath)) {
+                return;
+            }
+            
             spName = spriteName; spPath = spritePath;
             var asset = await Assets.LoadTask(spritePath);
             if (IsDestroyed() || spPath != spritePath || spName != spriteName) {
@@ -54,6 +63,10 @@ namespace Framework.Core {
         }
         
         public async UniTask LoadMaterial(string materialPath, Callback<XImage> onLoaded = null) {
+            if (string.IsNullOrEmpty(materialPath)) {
+                return;
+            }
+            
             matPath = materialPath;
             var asset = await Assets.LoadTask(materialPath);
             if (IsDestroyed() || matPath != materialPath) {
@@ -66,9 +79,6 @@ namespace Framework.Core {
         }
         
         protected override void OnDestroy() {
-            spName = "";
-            spPath = "";
-            matPath = "";
             ImgAsset = null;
             MatAsset = null;
             base.OnDestroy();

@@ -118,7 +118,7 @@ namespace Examples {
         private int num;
         private int frame;
         private void Update() {
-            frame++;
+            frame += 10000000;
 
             if (Input.GetKeyDown(KeyCode.Q)) {
                 image0.ImgAsset = null;
@@ -129,8 +129,8 @@ namespace Examples {
             }
 
             if (Input.GetKeyDown(KeyCode.U)) {
-                //Assets.UnloadUnusedAssets();
-                Time.timeScale = 0.1f;
+                Assets.UnloadUnusedAssets();
+                //Time.timeScale = 0.1f;
             }
 
             if (Input.GetKeyDown(KeyCode.T)) {

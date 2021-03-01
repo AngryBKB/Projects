@@ -28,10 +28,10 @@ namespace Framework.Core {
                     asset = new WebAsset(path);
                     allAssets.Add(path, asset);
                     loadingAssets[path] = asset;
+                    asset.Load(async);
                 }
 
                 asset.Retain();
-                asset.Load(async);
                 return asset;
             }
             
