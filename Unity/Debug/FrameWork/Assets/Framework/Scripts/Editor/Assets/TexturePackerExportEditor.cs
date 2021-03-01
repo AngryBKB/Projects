@@ -18,6 +18,10 @@ namespace Framework.Editor {
             }
             
             var spritesPath = Path.Combine(exporterDirectoryInfo.FullName, "..Sprites");
+            if (!Directory.Exists(spritesPath)) {
+                return;
+            }
+            
             var outputPath = Path.Combine(exporterDirectoryInfo.FullName, exporterDirectoryInfo.Name);
         
             ProcessHelper.RunWithCmd("TexturePacker", $"--format unity-texture2d --force-squared --sheet {outputPath}.png --data {outputPath}.tpsheet {spritesPath}");

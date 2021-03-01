@@ -78,6 +78,7 @@ namespace Framework.Core {
             }
 
             files = null;
+            assetRequest = null;
             base.Dispose();
         }
         

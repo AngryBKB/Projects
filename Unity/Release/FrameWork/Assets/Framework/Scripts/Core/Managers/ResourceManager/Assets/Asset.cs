@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace Framework.Core {
     public partial class Asset : RefCounter, IEnumerator {
-        public string name { get; }
+        public string name { get; private set; }
 
         public bool isDone { get; protected set; }
         
@@ -67,7 +67,16 @@ namespace Framework.Core {
         }
 
         public object Current => null;
-        
+
+        public override void Dispose() {
+            name = "";
+            isDone = false;
+            isError = false;
+            asset = null;
+            subAssets.Clear();
+            onComplete = null;
+            base.Dispose();
+        }
 #if UNITY_EDITOR
         public override string ToString() {
             return $"name:{name}   ref:{refCount}   isDone:{isDone}   isError:{isError}";

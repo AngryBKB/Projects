@@ -75,6 +75,7 @@ namespace Framework.Core {
             }
             
             isDone = false;
+            isError = false;
             createRequest = null;
             assetBundleName = "";
         }
