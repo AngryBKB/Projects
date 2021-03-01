@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -6,9 +7,7 @@ namespace Framework.Core {
     internal interface ILoader {
         void Init();
         
-        Asset LoadAsset(string path);
-
-        Asset LoadAssetAsync(string path);
+        Asset LoadAsset(string path, bool async);
 
         AsyncOperation UnloadUnusedAssets();
 
@@ -16,13 +15,28 @@ namespace Framework.Core {
     }
 
     internal abstract class AssetLoader : ILoader, IDisposable {
+        protected readonly Dictionary<string, Asset> allAssets = new Dictionary<string, Asset>();
+        protected readonly Dictionary<string, Asset> loadingAssets = new Dictionary<string, Asset>();
+        
         public virtual void Init() {
     
         }
-        
-        public abstract Asset LoadAsset(string path);
 
-        public abstract Asset LoadAssetAsync(string path);
+        public virtual Asset LoadAsset(string path, bool async) {
+            if (path.StartsWith("http://") || path.StartsWith("https://")) {
+                if (!allAssets.TryGetValue(path, out var asset)) {
+                    asset = new WebAsset(path);
+                    allAssets.Add(path, asset);
+                    loadingAssets[path] = asset;
+                }
+
+                asset.Retain();
+                asset.Load(async);
+                return asset;
+            }
+            
+            return null;
+        }
 
         public virtual AsyncOperation UnloadUnusedAssets() {
             var operation = Resources.UnloadUnusedAssets();

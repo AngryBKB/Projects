@@ -87,7 +87,7 @@ namespace Framework.Core {
 //                return;
 //            }
 
-            Assets.LoadAsync(filename).OnComplete += asset => PlayBGM(asset, volume);
+            Assets.Load(filename).OnComplete += asset => PlayBGM(asset, volume);
         }
 
         public void PlayBGM(Asset asset, float? volume = null) {
@@ -95,7 +95,7 @@ namespace Framework.Core {
                 return;
             }
 
-            if (MuteBGM) {
+            if (MuteBGM || bgmAudio == null) {
                 //Log.Warning($"[Audio Manager:PlayBGM] BGM is muting, can't play any bgm and clip({asset.audioClip}) will unload!");
                 asset.Release();
                 return;
@@ -134,7 +134,7 @@ namespace Framework.Core {
 //                return;
 //            }
 
-            Assets.LoadAsync(file).OnComplete += asset => PlayEffect(asset, volume);
+            Assets.Load(file).OnComplete += asset => PlayEffect(asset, volume);
         }
 
         public void PlayEffect(Asset asset, float? volume = null) {  
@@ -190,12 +190,14 @@ namespace Framework.Core {
             var builder = new System.Text.StringBuilder();
             builder.AppendLine($"[Audio Manager]---------------------------------------------");
             builder.AppendLine($"BGM Audio:");
-            builder.AppendLine($"isPlaying:{bgmAudio.isPlaying}   clipName:{(bgmAudio.ClipAsset != null && bgmAudio.ClipAsset.audioClip != null ? bgmAudio.ClipAsset.audioClip.name : "")}");
+            var clipAsset = bgmAudio.ClipAsset;
+            builder.AppendLine($"isPlaying:{bgmAudio.isPlaying}   clipName:{(clipAsset != null && clipAsset.audioClip != null ? clipAsset.audioClip.name : "")}");
 
             builder.AppendLine($"\nAll Effect Audios:");
             for (var i = 0; i < allEffectAudios.Count; i++) {
                 var effectAudio = allEffectAudios[i];
-                builder.AppendLine($"index:{i}   isPlaying:{effectAudio.isPlaying}   clipName:{(bgmAudio.ClipAsset != null && bgmAudio.ClipAsset.audioClip != null ? effectAudio.ClipAsset.audioClip.name : "")}");
+                clipAsset = effectAudio.ClipAsset;
+                builder.AppendLine($"index:{i}   isPlaying:{effectAudio.isPlaying}   clipName:{(clipAsset != null && clipAsset.audioClip != null ? clipAsset.audioClip.name : "")}");
             }
 
             return builder.ToString().TrimEnd('\n', '\r');

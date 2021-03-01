@@ -6,6 +6,7 @@ using UnityEngine.UI;
 
 namespace Framework.Core {
     public class XRawImage : RawImage {
+        private string texPath;
         private Asset texAsset;
         public Asset TexAsset {
             get { return texAsset; }
@@ -17,7 +18,8 @@ namespace Framework.Core {
                 color = texture == null ? Color.clear : Color.white;
             }
         }
-        
+
+        private string matPath;
         private Asset matAsset;
         public Asset MatAsset {
             get { return matAsset; }
@@ -39,59 +41,32 @@ namespace Framework.Core {
         }
         
         public async UniTask LoadTexture(string texturePath, Callback<XRawImage> onLoaded = null) {
+            texPath = texturePath;
             var asset = await Assets.LoadTask(texturePath);
-            if (IsDestroyed()) {
-                return;
+            if (IsDestroyed() || texPath != texturePath) {
+                asset.Release();
             }
-
-            TexAsset = asset;
-            onLoaded.SInvoke(this);
+            else {
+                TexAsset = asset;
+                onLoaded.SInvoke(this); 
+            }
         }
 
         public async UniTask LoadMaterial(string materialPath, Callback<XRawImage> onLoaded = null) {
+            matPath = materialPath;
             var asset = await Assets.LoadTask(materialPath);
-            if (IsDestroyed()) {
-                return;
-            }
-
-            MatAsset = asset;
-            onLoaded.SInvoke(this);
-        }
-
-        public async UniTask LoadTextureFrom(string url, Callback<XRawImage> onLoaded = null) {
-            var webRequest = UnityWebRequest.Get(url);
-            var handler = new DownloadHandlerTexture(true);
-            webRequest.downloadHandler = handler;
-
-            try {
-                await webRequest.SendWebRequest();
-            }
-            catch (Exception e) {
-                Log.Exception(e);
-            }
-  
-            if (IsDestroyed()) {
-                return;
-            }
-
-            if (texAsset != null) {
-                texAsset.Release();
-                texAsset = null;
-            }
-            
-            if (webRequest.result > UnityWebRequest.Result.Success) {
-                Log.Error(webRequest.error);
-                texture = null;
+            if (IsDestroyed() || matPath != materialPath) {
+                asset.Release();
             }
             else {
-                texture = handler.texture;
+                MatAsset = asset;
+                onLoaded.SInvoke(this);
             }
- 
-            color = texture == null ? Color.clear : Color.white;
-            onLoaded.SInvoke(this);
         }
 
         protected override void OnDestroy() {
+            texPath = "";
+            matPath = "";
             TexAsset = null;
             MatAsset = null;
             base.OnDestroy();

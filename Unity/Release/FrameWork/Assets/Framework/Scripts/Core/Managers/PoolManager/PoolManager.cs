@@ -93,7 +93,7 @@ namespace Framework.Core {
 
         private ObjectPool RequireObjectPool(string name) {
             if (!objectPools.TryGetValue(name, out var objectPool)) {
-                var asset = Assets.LoadAsync(name);
+                var asset = Assets.Load(name);
                 var parent = new GameObject(name + "s").transform;
                 parent.SetParent(gameObject.transform);
                 objectPool = new ObjectPool(asset, name, parent);

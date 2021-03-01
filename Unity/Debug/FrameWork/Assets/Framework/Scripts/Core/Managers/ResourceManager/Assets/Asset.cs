@@ -14,7 +14,7 @@ namespace Framework.Core {
         
         public readonly Dictionary<string, Object> subAssets = new Dictionary<string, Object>();
         
-        private Callback<Asset> onComplete;
+        protected Callback<Asset> onComplete;
 
         public event Callback<Asset> OnComplete {
             add {
@@ -33,12 +33,16 @@ namespace Framework.Core {
         internal Asset(string name) {
             this.name = name;
         }
+        
+        internal virtual void Load(bool async) {
+            
+        }
 
         internal virtual bool Update() {
             return false;
         }
         
-        protected void OnAssetsLoaded(Object[] assets = null) {
+        protected virtual void OnAssetsLoaded(Object[] assets = null) {
             if (assets != null && assets.Length > 0) {
                 asset = assets[0];
                 for (var i = 1; i < assets.Length; i++) {
@@ -53,11 +57,6 @@ namespace Framework.Core {
             onComplete.SInvoke(this);
             onComplete = null;
         }
-        
-        public override void Dispose() {
-            onComplete = null;
-            base.Dispose();
-        }
 
         public bool MoveNext() {
             return !isDone;
@@ -68,6 +67,12 @@ namespace Framework.Core {
         }
 
         public object Current => null;
+        
+#if UNITY_EDITOR
+        public override string ToString() {
+            return $"name:{name}   ref:{refCount}   isDone:{isDone}   isError:{isError}";
+        }
+#endif
     }
 
     public partial class Asset {
@@ -89,13 +94,13 @@ namespace Framework.Core {
             }
         }
 
-        public Texture texture {
+        public virtual Texture texture {
             get {
                 return asset as Texture;
             }
         }
 
-        public Texture2D texture2D {
+        public virtual Texture2D texture2D {
             get {
                 return asset as Texture2D;
             }
@@ -107,7 +112,7 @@ namespace Framework.Core {
             }
         }
 
-        public Sprite sprite {
+        public virtual Sprite sprite {
             get {
                 return asset as Sprite;
             }
@@ -119,7 +124,7 @@ namespace Framework.Core {
             }
         }
 
-        public AudioClip audioClip {
+        public virtual AudioClip audioClip {
             get {
                 return asset as AudioClip;
             }
@@ -131,7 +136,7 @@ namespace Framework.Core {
             }
         }
 
-        public Sprite GetSprite(string spriteName) {
+        public virtual Sprite GetSprite(string spriteName) {
             if (string.IsNullOrEmpty(spriteName)) {
                 return null;
             }

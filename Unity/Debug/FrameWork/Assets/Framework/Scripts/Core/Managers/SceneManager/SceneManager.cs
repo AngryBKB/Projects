@@ -21,7 +21,7 @@ namespace Framework.Core {
 
         public override void Dispose() {
             if (currentScene != null) {
-                currentScene.LeaveImmediate();
+                currentScene.Dispose();
                 currentScene = null;
             }
         

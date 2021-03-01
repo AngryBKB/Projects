@@ -1,3 +1,4 @@
+using System;
 using Cysharp.Threading.Tasks;
 
 namespace Framework.Core {
@@ -8,10 +9,10 @@ namespace Framework.Core {
 
         UniTask Leave();
 
-        void LeaveImmediate();
+        void Dispose();
     }
 
-    public abstract class Scene : IScene {
+    public abstract class Scene : IScene, IDisposable {
         public virtual async UniTask Enter() {
             await UniTask.NextFrame();
         }
@@ -24,7 +25,7 @@ namespace Framework.Core {
             await UniTask.NextFrame();
         }
 
-        public virtual void LeaveImmediate() {
+        public void Dispose() {
             
         }
     }

@@ -29,8 +29,8 @@ namespace Framework.Editor {
                 process.StartInfo.StandardOutputEncoding = gbk;
 
                 string _output = "", _error = "";
-                process.OutputDataReceived += (_, received) => _output += received.Data + "\n"; 
-                process.ErrorDataReceived += (_, received) => _error += received.Data + "\n";
+                process.OutputDataReceived += (_, received) => _output += $"{received.Data}\n"; 
+                process.ErrorDataReceived += (_, received) => _error += $"{received.Data}\n";
 
                 process.Start();
                 process.StandardInput.Close();
@@ -40,14 +40,14 @@ namespace Framework.Editor {
 
                 process.WaitForExit(waitTime);
 
-                var output_pre = Environment.CurrentDirectory.Replace('/', '\\') + ">";
+                var output_pre = $"{Environment.CurrentDirectory.Replace('/', '\\')}>";
                 _output = _output.Replace(output_pre, "").Trim(' ', '\r', '\n');
                 _error = _error.Replace(output_pre, "").Trim(' ', '\r', '\n');
-                output = _output + "\n" + _error;
+                output = $"{_output}\n{_error}";
             
                 if (process.ExitCode != 0 || !string.IsNullOrEmpty(_error)) {
                     process.Close();
-                    throw new Exception(output + '\n');
+                    throw new Exception($"{output}\n");
                 }
             
 #if UNITY_EDITOR

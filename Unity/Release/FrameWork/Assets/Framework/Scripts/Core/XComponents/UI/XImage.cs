@@ -1,11 +1,13 @@
+using System;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Networking;
 using UnityEngine.UI;
 
 namespace Framework.Core {
     public class XImage : Image {
         private string spName;
-        
+        private string spPath;
         private Asset imgAsset;
         public Asset ImgAsset {
             get { return imgAsset; }
@@ -18,6 +20,7 @@ namespace Framework.Core {
             }
         }
 
+        private string matPath;
         private Asset matAsset;
         public Asset MatAsset {
             get { return matAsset; }
@@ -39,28 +42,33 @@ namespace Framework.Core {
         }
         
         public async UniTask LoadSprite(string spritePath, string spriteName, Callback<XImage> onLoaded = null) {
+            spName = spriteName; spPath = spritePath;
             var asset = await Assets.LoadTask(spritePath);
-            if (IsDestroyed()) {
-                return;
+            if (IsDestroyed() || spPath != spritePath || spName != spriteName) {
+                asset.Release();
             }
-
-            spName = spriteName;
-            ImgAsset = asset;
-            onLoaded.SInvoke(this);
+            else {
+                ImgAsset = asset;
+                onLoaded.SInvoke(this);
+            }
         }
         
         public async UniTask LoadMaterial(string materialPath, Callback<XImage> onLoaded = null) {
+            matPath = materialPath;
             var asset = await Assets.LoadTask(materialPath);
-            if (IsDestroyed()) {
-                return;
+            if (IsDestroyed() || matPath != materialPath) {
+                asset.Release();
             }
-
-            MatAsset = asset;
-            onLoaded.SInvoke(this);
+            else {
+                MatAsset = asset;
+                onLoaded.SInvoke(this);   
+            }
         }
         
         protected override void OnDestroy() {
             spName = "";
+            spPath = "";
+            matPath = "";
             ImgAsset = null;
             MatAsset = null;
             base.OnDestroy();

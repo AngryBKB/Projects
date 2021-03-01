@@ -20,7 +20,7 @@ namespace Framework.Core {
             this.files = files;
         }
 
-        internal void Load(bool async = false) {
+        internal override void Load(bool async) {
             if (isDone) {
                 return;
             }
@@ -85,7 +85,7 @@ namespace Framework.Core {
         public override string ToString() {
             var length = PathUtility.EditorResourcePath.Length + 1;
             var temp = name.Substring(length, name.Length - System.IO.Path.GetExtension(name).Length - length);
-            return $"name:{temp}   ref:{refCount}   isDone:{isDone}";
+            return $"name:{temp}   ref:{refCount}   isDone:{isDone}   isError:{isError}";
         }
 #endif
     }

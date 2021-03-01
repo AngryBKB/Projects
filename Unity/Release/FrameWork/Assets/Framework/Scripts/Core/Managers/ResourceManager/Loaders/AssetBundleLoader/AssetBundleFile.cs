@@ -64,18 +64,17 @@ namespace Framework.Core {
         }
 
         private void OnAssetBundleLoaded() {
-            if (assetBundle == null) {
-                isError = true;
-            }
-            
             isDone = true;
+            isError = assetBundle == null;
         }
         
         public override void Dispose() {
-            assetBundle.Unload(true);
+            if (assetBundle != null) {
+                assetBundle.Unload(true);
+                assetBundle = null;
+            }
             
             isDone = false;
-            assetBundle = null;
             createRequest = null;
             assetBundleName = "";
         }

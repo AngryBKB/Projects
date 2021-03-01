@@ -10,7 +10,7 @@ namespace Framework.Core {
         }
 
         public override void Start() {
-            var asset = Assets.Load("Languages/Language");
+            var asset = Assets.Load("Languages/Language", false);
             ParseLanguage(asset.textAsset.text);
             asset.Release();
         }

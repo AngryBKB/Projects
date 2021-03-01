@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace Framework.Core {
     public class XImage : Image {
         private string spName;
-        
+        private string spPath;
         private Asset imgAsset;
         public Asset ImgAsset {
             get { return imgAsset; }
@@ -20,6 +20,7 @@ namespace Framework.Core {
             }
         }
 
+        private string matPath;
         private Asset matAsset;
         public Asset MatAsset {
             get { return matAsset; }
@@ -41,63 +42,33 @@ namespace Framework.Core {
         }
         
         public async UniTask LoadSprite(string spritePath, string spriteName, Callback<XImage> onLoaded = null) {
+            spName = spriteName; spPath = spritePath;
             var asset = await Assets.LoadTask(spritePath);
-            if (IsDestroyed()) {
-                return;
+            if (IsDestroyed() || spPath != spritePath || spName != spriteName) {
+                asset.Release();
             }
-
-            spName = spriteName;
-            ImgAsset = asset;
-            onLoaded.SInvoke(this);
+            else {
+                ImgAsset = asset;
+                onLoaded.SInvoke(this);
+            }
         }
         
         public async UniTask LoadMaterial(string materialPath, Callback<XImage> onLoaded = null) {
+            matPath = materialPath;
             var asset = await Assets.LoadTask(materialPath);
-            if (IsDestroyed()) {
-                return;
-            }
-
-            MatAsset = asset;
-            onLoaded.SInvoke(this);
-        }
-        
-        public async UniTask LoadImageFrom(string url, Callback<XImage> onLoaded = null) {
-            var webRequest = UnityWebRequest.Get(url);
-            var handler = new DownloadHandlerTexture(true);
-            webRequest.downloadHandler = handler;
-
-            try {
-                await webRequest.SendWebRequest();
-            }
-            catch (Exception e) {
-                Log.Exception(e);
-            }
-  
-            if (IsDestroyed()) {
-                return;
-            }
-
-            spName = "";
-            if (imgAsset != null) {
-                imgAsset.Release();
-                imgAsset = null;
-            }
-            
-            if (webRequest.result > UnityWebRequest.Result.Success) {
-                Log.Error(webRequest.error);
-                sprite = null;
+            if (IsDestroyed() || matPath != materialPath) {
+                asset.Release();
             }
             else {
-                var texture = handler.texture;
-                sprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), Vector2.zero, 1f);
+                MatAsset = asset;
+                onLoaded.SInvoke(this);   
             }
-
-            color = sprite == null ? Color.clear : Color.white;
-            onLoaded.SInvoke(this);
         }
         
         protected override void OnDestroy() {
             spName = "";
+            spPath = "";
+            matPath = "";
             ImgAsset = null;
             MatAsset = null;
             base.OnDestroy();

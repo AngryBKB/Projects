@@ -63,7 +63,7 @@ namespace Examples {
                 PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2");
             });
         
-            Asset asset1 = null;//, asset2 = null;
+           // Asset asset1 = null;//, asset2 = null;
             var builder = new StringBuilder();
 //            for (int i = 0; i < 500; i++) {
 //                builder.Append(i.ToString());
@@ -75,11 +75,18 @@ namespace Examples {
 
                 switch (num) {
                     case 1: {
-                        await rawImage2.LoadTextureFrom($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png");
+                        Log.Debug("start frame: " + frame);
+                        await rawImage2.LoadTexture($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png");
+                        Log.Debug("end frame: " + frame);
                     } 
                         break;
                     case 2: {
-                        await image2.LoadImageFrom($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png");
+                        await image2.LoadSprite($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png", "");
+                    }
+                        break;
+                    case 3: {
+                        rawImage2.TexAsset = null;
+                        image2.ImgAsset = null;
                     }
                         break;
                     default: {

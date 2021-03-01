@@ -1,13 +1,12 @@
 using UnityEngine;
 
-namespace Framework.Core
-{
+namespace Framework.Core {
     public class ResourcesAsset : Asset {
         internal ResourcesAsset(string name) : base(name) {
 
         }
         
-        internal void Load(bool async = false) {
+        internal override void Load(bool async) {
             if (isDone) {
                 return;
             }
@@ -27,11 +26,5 @@ namespace Framework.Core
             OnAssetsLoaded(assets);
             return false;
         }
-        
-#if UNITY_EDITOR
-        public override string ToString() {
-            return $"name:{name}   ref:{refCount}   isDone:{isDone}";
-        }
-#endif
     }
 }

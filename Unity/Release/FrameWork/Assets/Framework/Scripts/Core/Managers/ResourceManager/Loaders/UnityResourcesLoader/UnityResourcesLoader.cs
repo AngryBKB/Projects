@@ -1,12 +1,8 @@
 ﻿using System.Linq;
 using UnityEngine;
-using System.Collections.Generic;
 
 namespace Framework.Core {
     internal class UnityResourcesLoader : AssetLoader {
-        private readonly Dictionary<string, ResourcesAsset> allAssets = new Dictionary<string, ResourcesAsset>();
-        private readonly Dictionary<string, ResourcesAsset> loadingAssets = new Dictionary<string, ResourcesAsset>();
-        
         public override void Update() {
             if (loadingAssets.Count == 0) {
                 return;
@@ -18,25 +14,21 @@ namespace Framework.Core {
             }
         }
         
-        public override Asset LoadAsset(string path) {
-            return Load(path);
-        }
-        
-        public override Asset LoadAssetAsync(string path) {
-            var asset = Load(path, true);
-            if (!asset.isDone) {
-                loadingAssets[asset.name] = asset;
+        public override Asset LoadAsset(string path, bool async) {
+            var asset = base.LoadAsset(path, async);
+            if (asset != null) {
+                return asset;
             }
             
-            return asset;
-        }
-        
-        private ResourcesAsset Load(string path, bool async = false) {
-            if (!allAssets.TryGetValue(path, out var asset)) {
+            if (!allAssets.TryGetValue(path, out asset)) {
                 asset = new ResourcesAsset(path);
                 allAssets.Add(path, asset);
+
+                if (async) {
+                    loadingAssets[path] = asset;
+                }
             }
-            
+
             asset.Retain();
             asset.Load(async);
             return asset;
