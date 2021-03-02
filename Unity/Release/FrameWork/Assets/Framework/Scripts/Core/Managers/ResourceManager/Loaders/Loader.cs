@@ -1,13 +1,15 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Object = UnityEngine.Object;
+using UnityEngine.SceneManagement;
 
 namespace Framework.Core {
     internal interface ILoader {
         void Init();
         
         Asset LoadAsset(string path, bool async);
+
+        Asset LoadScene(string path);
 
         AsyncOperation UnloadUnusedAssets();
 
@@ -35,6 +37,10 @@ namespace Framework.Core {
                 return asset;
             }
             
+            return null;
+        }
+
+        public virtual Asset LoadScene(string path) {
             return null;
         }
 

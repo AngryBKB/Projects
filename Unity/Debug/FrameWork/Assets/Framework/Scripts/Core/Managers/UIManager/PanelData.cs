@@ -19,7 +19,7 @@ namespace Framework.Core {
             state = PanelState.Loading;
             
             if (asset == null) {
-                asset = await Assets.LoadTask(config.Path);
+                asset = await Assets.LoadAssetTask(config.Path);
             }
 
             var prefab = asset.prefab;

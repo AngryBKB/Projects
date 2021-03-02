@@ -17,7 +17,7 @@ namespace Framework.Core {
                 throw new Exception("web asset must be loaded asynchronously");
             }
 
-            if (webRequest != null) {
+            if (isDone || webRequest != null) {
                 return;
             }
             
@@ -74,7 +74,7 @@ namespace Framework.Core {
         protected override void OnAssetsLoaded(Object[] assets = null) {
             isDone = true;
             //asset = new TextAsset(webRequest.downloadHandler.text);
-            isError = webRequest.result > UnityWebRequest.Result.Success;
+            isError = webRequest.IsError();
             
             if (isError) {
                 Log.Error(webRequest.error);

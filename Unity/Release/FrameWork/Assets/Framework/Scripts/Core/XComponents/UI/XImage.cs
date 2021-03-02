@@ -52,7 +52,7 @@ namespace Framework.Core {
             }
             
             spName = spriteName; spPath = spritePath;
-            var asset = await Assets.LoadTask(spritePath);
+            var asset = await Assets.LoadAssetTask(spritePath);
             if (IsDestroyed() || spPath != spritePath || spName != spriteName) {
                 asset.Release();
             }
@@ -68,7 +68,7 @@ namespace Framework.Core {
             }
             
             matPath = materialPath;
-            var asset = await Assets.LoadTask(materialPath);
+            var asset = await Assets.LoadAssetTask(materialPath);
             if (IsDestroyed() || matPath != materialPath) {
                 asset.Release();
             }

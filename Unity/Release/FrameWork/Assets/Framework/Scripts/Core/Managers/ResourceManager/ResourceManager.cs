@@ -26,6 +26,10 @@ namespace Framework.Core {
             return loader.LoadAsset(path, async);
         }
 
+        public Asset LoadScene(string path) {
+            return loader.LoadScene(path);
+        }
+
         public AsyncOperation UnloadUnusedAssets() {
             return loader.UnloadUnusedAssets();
         }
@@ -44,12 +48,22 @@ namespace Framework.Core {
     }
 
     public static class Assets {
-        public static Asset Load(string path, bool async = true) {
+        public static Asset LoadAsset(string path, bool async = true) {
             return ResourceManager.Instance.LoadAsset(path, async);
         }
 
-        public static async UniTask<Asset> LoadTask(string path) {
+        public static async UniTask<Asset> LoadAssetTask(string path) {
             var asset = ResourceManager.Instance.LoadAsset(path, true);
+            await asset;
+            return asset;
+        }
+
+        public static Asset LoadScene(string path) {
+            return ResourceManager.Instance.LoadScene(path);
+        }
+        
+        public static async UniTask<Asset> LoadSceneTask(string path) {
+            var asset = ResourceManager.Instance.LoadScene(path);
             await asset;
             return asset;
         }

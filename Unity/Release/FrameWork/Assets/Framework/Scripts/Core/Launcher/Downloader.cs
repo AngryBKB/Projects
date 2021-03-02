@@ -88,7 +88,7 @@ namespace Framework.Core {
                 return 0;
             }
 
-            if (webRequest.result > UnityWebRequest.Result.Success) {
+            if (webRequest.IsError()) {
                 return 1;
             }
                 
@@ -292,7 +292,7 @@ namespace Framework.Core {
 
         protected override void CompleteContent() {
             stream.Seek(0, SeekOrigin.Begin);
-            isError = request.result > UnityWebRequest.Result.Success || MD5.Value(stream) != md5;
+            isError = request.IsError() || MD5.Value(stream) != md5;
             Log.Error($"[Downloader] download file({isError}): {name}");
 
             Clear();

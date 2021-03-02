@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Text;
 using Cysharp.Threading.Tasks;
 using Framework.Core;
 using UnityEngine;
@@ -33,12 +32,9 @@ namespace Examples {
 
             button0 = transform.Find("Button").GetComponent<XButton>();
             button0.AddListener(async () => {
-                button2.onClick.Invoke();
-
-                Log.Debug("start frame Button (1) 1: " + frame);
+                Log.Debug($"start frame Button (1) 1: {frame}");
                 var reusable = await PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
-                Log.Debug(reusable.name);
-                Log.Debug("end frame Button (1) 2: " + frame);
+                Log.Debug($"end frame Button (1) 2: {frame} {reusable.name}");
             });
         
             button1 = transform.Find("Button (1)").GetComponent<XButton>();
@@ -48,36 +44,24 @@ namespace Examples {
         
             button2 = transform.Find("Button (2)").GetComponent<XButton>();
             button2.AddListener(async () => {
-//            Log.Debug("start frame Button (2) 1: " + frame);
-//            var go = await PoolManager.Instance.GetObject("Prefabs/Reusables/GO2", args : new Vector3(300, 0, 0));
-//            Log.Debug(go.name);
-//            Log.Debug("end frame Button (2) 1: " + frame);
-                Log.Debug("start frame Button (2) 1: " + frame);
+                Log.Debug($"start frame Button (2) 1: {frame}");
                 var reusable = await PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
-                Log.Debug(reusable.name);
-                Log.Debug("end frame Button (2) 2: " + frame);
+                Log.Debug($"end frame Button (2) 2: {frame} {reusable.name}");
             });
         
             button3 = transform.Find("Button (3)").GetComponent<XButton>();
             button3.AddListener(() => {
                 PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2");
             });
-        
-           // Asset asset1 = null;//, asset2 = null;
-            var builder = new StringBuilder();
-//            for (int i = 0; i < 500; i++) {
-//                builder.Append(i.ToString());
-//            }
-               
-            var testClass = new TestClass {a = 1, b = true, s = builder.ToString()};
+            
             transform.Find("Button (4)").GetComponent<XButton>().AddListener(async () => {
                 num++;
 
                 switch (num) {
                     case 1: {
-                        Log.Debug("start frame: " + frame);
+                        Log.Debug($"start frame: {frame}");
                         await rawImage2.LoadTexture($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png");
-                        Log.Debug("end frame: " + frame);
+                        Log.Debug($"end frame: {frame}");
                     } 
                         break;
                     case 2: {
@@ -112,13 +96,13 @@ namespace Examples {
         }
 
         public override void AcceptMessage(Enum from, object arg) {
-            Log.Debug(from + "--" + arg);
+            Log.Debug($"{from}--{arg}");
         }
 
         private int num;
         private int frame;
         private void Update() {
-            frame += 10000000;
+            frame++;
 
             if (Input.GetKeyDown(KeyCode.Q)) {
                 image0.ImgAsset = null;
@@ -130,7 +114,6 @@ namespace Examples {
 
             if (Input.GetKeyDown(KeyCode.U)) {
                 Assets.UnloadUnusedAssets();
-                //Time.timeScale = 0.1f;
             }
 
             if (Input.GetKeyDown(KeyCode.T)) {

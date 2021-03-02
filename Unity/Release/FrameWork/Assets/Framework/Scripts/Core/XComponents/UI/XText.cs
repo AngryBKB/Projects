@@ -75,7 +75,7 @@ namespace Framework.Core {
             }
             
             fntPath = fontPath;
-            var asset = await Assets.LoadTask(fontPath);
+            var asset = await Assets.LoadAssetTask(fontPath);
             if (IsDestroyed() || fntPath != fontPath) {
                 asset.Release();
             }
@@ -91,7 +91,7 @@ namespace Framework.Core {
             }
             
             matPath = materialPath;
-            var asset = await Assets.LoadTask(materialPath);
+            var asset = await Assets.LoadAssetTask(materialPath);
             if (IsDestroyed() || matPath != materialPath) {
                 asset.Release();
             }

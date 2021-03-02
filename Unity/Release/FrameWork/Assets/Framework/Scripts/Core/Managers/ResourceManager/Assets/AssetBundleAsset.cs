@@ -3,18 +3,8 @@
 namespace Framework.Core {
     public class AssetBundleAsset : Asset {
         private AssetBundleFile[] files;
-        private AssetBundleRequest assetRequest;
+        protected AssetBundleRequest assetRequest;
         private AssetBundle assetBundle { get { return files[0].assetBundle; } }
-        
-        internal static AssetBundleAsset Empty(string name) {
-            var asset = new AssetBundleAsset(name) {isDone = true, isError = true};
-            asset.Retain();
-            return asset;
-        }
-
-        internal AssetBundleAsset(string name) : base(name) {
-            
-        }
 
         internal AssetBundleAsset(string name, AssetBundleFile[] files) : base(name) {
             this.files = files;
@@ -57,6 +47,7 @@ namespace Framework.Core {
 
                     if (file.isError) {
                         OnAssetsLoaded();
+                        return false;
                     }
                 }
 
@@ -81,13 +72,5 @@ namespace Framework.Core {
             assetRequest = null;
             base.Dispose();
         }
-        
-#if UNITY_EDITOR
-        public override string ToString() {
-            var length = PathUtility.EditorResourcePath.Length + 1;
-            var temp = name.Substring(length, name.Length - System.IO.Path.GetExtension(name).Length - length);
-            return $"name:{temp}   ref:{refCount}   isDone:{isDone}   isError:{isError}";
-        }
-#endif
     }
 }

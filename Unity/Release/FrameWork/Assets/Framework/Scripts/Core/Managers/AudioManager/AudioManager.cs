@@ -87,7 +87,7 @@ namespace Framework.Core {
 //                return;
 //            }
 
-            Assets.Load(filename).OnComplete += asset => PlayBGM(asset, volume);
+            Assets.LoadAsset(filename).OnComplete += asset => PlayBGM(asset, volume);
         }
 
         public void PlayBGM(Asset asset, float? volume = null) {
@@ -134,7 +134,7 @@ namespace Framework.Core {
 //                return;
 //            }
 
-            Assets.Load(file).OnComplete += asset => PlayEffect(asset, volume);
+            Assets.LoadAsset(file).OnComplete += asset => PlayEffect(asset, volume);
         }
 
         public void PlayEffect(Asset asset, float? volume = null) {  

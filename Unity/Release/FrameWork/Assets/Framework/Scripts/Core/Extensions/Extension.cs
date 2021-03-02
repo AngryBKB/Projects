@@ -2,6 +2,7 @@
 using System.IO;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Networking;
 using UnityEngine.UI;
 
 namespace Framework.Core {
@@ -52,6 +53,10 @@ namespace Framework.Core {
             }
 
             button.onClick.AddListener(call);
+        }
+
+        public static bool IsError(this UnityWebRequest webRequest) {
+            return webRequest == null || webRequest.isNetworkError || webRequest.isHttpError;
         }
     }
 

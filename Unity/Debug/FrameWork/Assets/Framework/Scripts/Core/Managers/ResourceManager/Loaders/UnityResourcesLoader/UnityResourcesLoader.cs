@@ -34,6 +34,18 @@ namespace Framework.Core {
             return asset;
         }
 
+        public override Asset LoadScene(string path) {
+            if (!allAssets.TryGetValue(path, out var asset)) {
+                asset = new SceneAsset(path, new AssetBundleFile[0]);
+                asset.Load(true);
+                allAssets.Add(path, asset);
+                loadingAssets[path] = asset;
+            } 
+            
+            asset.Retain();
+            return asset;
+        }
+
         public override AsyncOperation UnloadUnusedAssets() {
             var assets = allAssets.Values.Where(asset => !asset.inUse).ToList();
             foreach (var asset in assets) {

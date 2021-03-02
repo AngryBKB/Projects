@@ -43,7 +43,7 @@ namespace Framework.Core {
             }
             
             if (!recorders.TryGetValue(path, out var recorder)) {
-                return AssetBundleAsset.Empty(path);
+                return Asset.Empty(path);
             }
 
             var assetName = recorder.assetName;
@@ -59,6 +59,24 @@ namespace Framework.Core {
             
             asset.Retain();
             asset.Load(async);
+            return asset;
+        }
+
+        public override Asset LoadScene(string path) {
+            if (!recorders.TryGetValue(path, out var recorder)) {
+                return Asset.Empty(path);
+            }
+            
+            var assetName = recorder.assetName;
+            if (!allAssets.TryGetValue(assetName, out var asset)) {
+                var files = GetAssetBundleFiles(recorder.assetBundleNames);
+                asset = new SceneAsset(assetName, files);
+                asset.Load(true);
+                allAssets.Add(assetName, asset);
+                loadingAssets[assetName] = asset;
+            } 
+            
+            asset.Retain();
             return asset;
         }
 

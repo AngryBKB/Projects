@@ -50,7 +50,7 @@ namespace Framework.Core {
             }
             
             texPath = texturePath;
-            var asset = await Assets.LoadTask(texturePath);
+            var asset = await Assets.LoadAssetTask(texturePath);
             if (IsDestroyed() || texPath != texturePath) {
                 asset.Release();
             }
@@ -66,7 +66,7 @@ namespace Framework.Core {
             }
             
             matPath = materialPath;
-            var asset = await Assets.LoadTask(materialPath);
+            var asset = await Assets.LoadAssetTask(materialPath);
             if (IsDestroyed() || matPath != materialPath) {
                 asset.Release();
             }

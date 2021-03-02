@@ -1,5 +1,6 @@
 using System;
 using Cysharp.Threading.Tasks;
+using UnityEngine;
 
 namespace Framework.Core {
     public interface IScene {
@@ -8,6 +9,8 @@ namespace Framework.Core {
         void Update();
 
         UniTask Leave();
+
+        GameObject CreateObject(string name, params Type[] components);
 
         void Dispose();
     }
@@ -23,6 +26,11 @@ namespace Framework.Core {
 
         public virtual async UniTask Leave() {
             await UniTask.NextFrame();
+        }
+
+        public virtual GameObject CreateObject(string name, params Type[] components) {
+            var go = new GameObject(name, components);
+            return go;
         }
 
         public void Dispose() {

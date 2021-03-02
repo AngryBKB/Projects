@@ -29,6 +29,12 @@ namespace Framework.Core {
                 onComplete -= value;
             }
         }
+        
+        internal static Asset Empty(string name) {
+            var asset = new Asset(name) {isDone = true, isError = true};
+            asset.Retain();
+            return asset;
+        }
 
         internal Asset(string name) {
             this.name = name;
@@ -66,7 +72,9 @@ namespace Framework.Core {
             
         }
 
-        public object Current => null;
+        public object Current {
+            get { return null; }
+        }
 
         public override void Dispose() {
             name = "";
@@ -79,7 +87,13 @@ namespace Framework.Core {
         }
 #if UNITY_EDITOR
         public override string ToString() {
-            return $"name:{name}   ref:{refCount}   isDone:{isDone}   isError:{isError}";
+            var temp = name;
+            if (temp.StartsWith(PathUtility.EditorResourcePath)) {
+                var length = PathUtility.EditorResourcePath.Length + 1;
+                temp = name.Substring(length, name.Length - System.IO.Path.GetExtension(name).Length - length); 
+            }
+            
+            return $"name:{temp}   ref:{refCount}   isDone:{isDone}   isError:{isError}";
         }
 #endif
     }
