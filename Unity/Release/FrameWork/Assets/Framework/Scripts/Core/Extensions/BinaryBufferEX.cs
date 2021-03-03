@@ -31,19 +31,19 @@ namespace Framework.Core {
                 value = new int[0];
             }
 
-            int count = value.Length;
+            var count = value.Length;
             buffer.Write(count);
 
-            for (int i = 0; i < count; i++) {
+            for (var i = 0; i < count; i++) {
                 buffer.Write(value[i]);
             }
         }
 
         public static int[] ReadIntArray(this BinaryBuffer buffer) {
-            int count = buffer.ReadInt();
+            var count = buffer.ReadInt();
         
-            int[] res = new int[count];
-            for (int i = 0; i < count; i++) {
+            var res = new int[count];
+            for (var i = 0; i < count; i++) {
                 res[i] = buffer.ReadInt();
             }
 
@@ -55,19 +55,19 @@ namespace Framework.Core {
                 value = new float[0];
             }
 
-            int count = value.Length;
+            var count = value.Length;
             buffer.Write(count);
 
-            for (int i = 0; i < count; i++) {
+            for (var i = 0; i < count; i++) {
                 buffer.Write(value[i]);
             }
         }
 
         public static float[] ReadFloatArray(this BinaryBuffer buffer) {
-            int count = buffer.ReadInt();
+            var count = buffer.ReadInt();
         
-            float[] res = new float[count];
-            for (int i = 0; i < count; i++) {
+            var res = new float[count];
+            for (var i = 0; i < count; i++) {
                 res[i] = buffer.ReadFloat();
             }
 
@@ -79,17 +79,17 @@ namespace Framework.Core {
                 value = new string[0];
             }
 
-            int count = value.Length;
+            var count = value.Length;
             buffer.Write(count);
-            for (int i = 0; i < count; i++) {
+            for (var i = 0; i < count; i++) {
                 buffer.Write(value[i]);
             }
         }
 
         public static string[] ReadStringArray(this BinaryBuffer buffer) {
-            int count = buffer.ReadInt();
-            string[] res = new string[count];
-            for (int i = 0; i < count; i++) {
+            var count = buffer.ReadInt();
+            var res = new string[count];
+            for (var i = 0; i < count; i++) {
                 res[i] = buffer.ReadString();
             }
 

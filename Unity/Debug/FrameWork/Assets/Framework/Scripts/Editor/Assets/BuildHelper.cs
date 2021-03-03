@@ -74,7 +74,7 @@ namespace Framework.Editor {
             recorder.position = 0;
             recorder.Write(count);
             
-            IOUtility.WriteAllBytes(Path.Combine(path, PathUtility.AssetBundleRecorderFile), recorder);
+            IOUtility.WriteAllBytes($"{path}/{PathUtility.AssetBundleRecorderFile}", recorder);
         }
 
         private static bool DoBuildAssetBundle(string outputPath, AssetBundleBuild[] builds, BuildTarget target, out AssetBundleManifest manifest) {
@@ -157,7 +157,7 @@ namespace Framework.Editor {
                 var line = PathUtility.AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant) + "\t";
 
                 var length = PathUtility.EditorResourcePath.Length + 1;
-                line = build.assetNames.Aggregate(line, (curr, name) => $"{curr}{name.Substring(length)}+").TrimEnd('+');
+                line = build.assetNames.Aggregate(line, (cur, nxt) => $"{cur}{nxt.Substring(length)}+").TrimEnd('+');
                 builder.AppendLine(line);
             }
             

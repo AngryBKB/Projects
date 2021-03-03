@@ -83,8 +83,7 @@ namespace Framework.Core {
             
             isDone = true;
             isError = operation == null || !operation.isDone;
-            onComplete.SInvoke(this);
-            onComplete = null;
+            InvokeComplete();
             operation = null;
         }
 

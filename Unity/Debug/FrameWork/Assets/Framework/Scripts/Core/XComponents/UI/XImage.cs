@@ -16,8 +16,7 @@ namespace Framework.Core {
                 sprite = imgAsset?.GetSprite(spName);
                 color = sprite == null ? Color.clear : Color.white;
 
-                spName = "";
-                spPath = "";
+                spName = ""; spPath = "";
             }
         }
 

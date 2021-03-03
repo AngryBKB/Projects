@@ -3,12 +3,18 @@ using UnityEngine;
 
 namespace Framework.Core {
     internal class PanelData {
-        public int id;
+        public readonly int id;
         public Asset asset;
         public IPanel panel;
         public object[] args;
         public PanelState state;
-        public PanelConfig config;
+        public readonly PanelConfig config;
+
+        public PanelData(PanelConfig config)
+        {
+            id = config.ID;
+            this.config = config;
+        }
 
         public void Waite(params object[] args) {
             this.args = args;
@@ -35,8 +41,10 @@ namespace Framework.Core {
 
         public void Close() {
             panel.Close();
+            asset.Release();
             args = null;
             panel = null;
+            asset = null;
             state = PanelState.None;
         }
 

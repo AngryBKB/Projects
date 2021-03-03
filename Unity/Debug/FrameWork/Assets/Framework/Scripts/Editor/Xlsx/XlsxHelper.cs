@@ -6,12 +6,11 @@ using OfficeOpenXml;
 using UnityEngine;
 
 namespace Framework.Editor {
-	public class XlsxHelper
-	{
+	public class XlsxHelper {
 		private const int INT_LENGTH = sizeof(int);
 		
 		public static void ParseXlsx() {
-			string[] fileInfos = IOUtility.GetFiles(PathUtility.EditorConfigExcelsPath, "*.xlsx");
+			var fileInfos = IOUtility.GetFiles(PathUtility.EditorConfigExcelsPath, "*.xlsx");
 		
 			Dictionary<string, BinaryBuffer> recorder = new Dictionary<string, BinaryBuffer>();
 			foreach (var fileInfo in fileInfos) {
@@ -26,14 +25,14 @@ namespace Framework.Editor {
 		}
 
 		private static void DoParseXlsx(string file, Dictionary<string, BinaryBuffer> recorder) {
-			ExcelPackage excelPackage = new ExcelPackage(new FileInfo(file));
+			var excelPackage = new ExcelPackage(new FileInfo(file));
 			var worksheets = excelPackage.Workbook.Worksheets;
 			foreach (var worksheet in worksheets) {
 				if (worksheet.Dimension == null) {
 					continue;
 				}
 
-				string worksheetname = worksheet.Name;
+				var worksheetname = worksheet.Name;
 				if (worksheetname.StartsWith("--") || worksheetname.StartsWith("//")) {
 					continue;
 				}
@@ -46,27 +45,27 @@ namespace Framework.Editor {
 				var rows = worksheet.Dimension.End.Row;
 				var cols = worksheet.Dimension.End.Column;
 
-				string[] types = new string[cols - 1];
-				for (int j = 2; j <= cols; j++) {
+				var types = new string[cols - 1];
+				for (var j = 2; j <= cols; j++) {
 					types[j - 2] = worksheet.Cells[1, j].Value.ToString().ToLower();
 				}
 
-				BinaryBuffer buffer = new BinaryBuffer();
+				var buffer = new BinaryBuffer();
 
-				int count = rows - 3;
+				var count = rows - 3;
 				buffer.Write(count);
-				int pos = buffer.position;
+				var pos = buffer.position;
 				buffer.position += INT_LENGTH * count * 2;
 			
-				for (int i = 4; i <= rows; i++) {
-					int currentPos = buffer.position;
+				for (var i = 4; i <= rows; i++) {
+					var currentPos = buffer.position;
 					buffer.position = pos + (i - 4) * INT_LENGTH * 2;
 					buffer.Write(int.Parse(worksheet.Cells[i, 1].Value.ToString()));
 					buffer.Write(currentPos);
 					buffer.position = currentPos;
 				
-					for (int j = 2; j <= cols; j++) {
-						string value = worksheet.Cells[i, j].Value.ToString();
+					for (var j = 2; j <= cols; j++) {
+						var value = worksheet.Cells[i, j].Value.ToString();
 						if (!WriteData(buffer, types[j - 2], value)) {
 							excelPackage.Dispose();
 							throw new Exception("[XlsxHelper:DoParseXlsx] parse excel failed: " + worksheetname + "-" + j + "-" + types[j - 2]);
@@ -82,7 +81,7 @@ namespace Framework.Editor {
 
 		private static bool WriteData(BinaryBuffer buffer, string type, string value) {
 			try {
-				bool isValid = !string.IsNullOrEmpty(value);
+				var isValid = !string.IsNullOrEmpty(value);
 				switch (type) {
 					case "byte":
 						buffer.Write(isValid ? byte.Parse(value) : default);
@@ -120,7 +119,7 @@ namespace Framework.Editor {
 						break;
 					case "int[]":
 						if (isValid) {
-							int[] res = Array.ConvertAll(value.Split('+'), int.Parse);
+							var res = Array.ConvertAll(value.Split('+'), int.Parse);
 							buffer.Write(res);
 						}
 						else {
@@ -141,7 +140,7 @@ namespace Framework.Editor {
 						break;
 					case "float[]": 
 						if (isValid) {
-							float[] res = Array.ConvertAll(value.Split('+'), float.Parse);
+							var res = Array.ConvertAll(value.Split('+'), float.Parse);
 							buffer.Write(res);
 						}
 						else {
@@ -157,7 +156,7 @@ namespace Framework.Editor {
 						break;
 					case "string[]": 
 						if (isValid) {
-							string[] res = value.Split('+');
+							var res = value.Split('+');
 							buffer.Write(res);
 						}
 						else {
@@ -166,7 +165,7 @@ namespace Framework.Editor {
 						break;
 					case "vector2":
 						if (isValid) {
-							Vector2 vec2 = Vector2.zero;
+							var vec2 = Vector2.zero;
 							float[] floats = Array.ConvertAll(value.Split('+'), float.Parse);
 							if (floats.Length == 1) {
 								vec2.x = floats[0];
@@ -184,8 +183,8 @@ namespace Framework.Editor {
 						break;
 					case "vector3":
 						if (isValid) {
-							Vector3 vec3 = Vector3.zero;
-							float[] floats = Array.ConvertAll(value.Split('+'), float.Parse);
+							var vec3 = Vector3.zero;
+							var floats = Array.ConvertAll(value.Split('+'), float.Parse);
 							if (floats.Length == 1) {
 								vec3.x = floats[0];
 							}

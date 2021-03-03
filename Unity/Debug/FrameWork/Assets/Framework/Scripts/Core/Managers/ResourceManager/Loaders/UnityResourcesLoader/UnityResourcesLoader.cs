@@ -56,12 +56,6 @@ namespace Framework.Core {
             return base.UnloadUnusedAssets();
         }
 
-        public override void Dispose() {
-            allAssets.Clear();
-            loadingAssets.Clear();
-            base.Dispose();
-        }
-        
 #if UNITY_EDITOR
         public override string ToString() {
             var builder = new System.Text.StringBuilder();

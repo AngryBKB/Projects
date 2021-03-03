@@ -82,7 +82,7 @@ namespace Framework.Core {
 
 #if UNITY_EDITOR
         public override string ToString() {
-            return $"name:{assetBundleName}   ref:{refCount}   isDone:{isDone}";
+            return $"name:{assetBundleName}   ref:{refCount}   done:{isDone}   error:{isError}";
         }
 #endif
     }

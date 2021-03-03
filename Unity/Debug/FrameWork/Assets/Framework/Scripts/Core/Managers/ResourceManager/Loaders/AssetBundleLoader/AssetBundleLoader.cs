@@ -121,12 +121,15 @@ namespace Framework.Core {
         }
 
         public override void Dispose() {
+            base.Dispose();
+
+            foreach (var file in allFiles.Values) {
+                file.Dispose();
+            }
+            
             allFiles.Clear();
             recorders.Clear();
-            allAssets.Clear();
-            loadingAssets.Clear();
             AssetBundle.UnloadAllAssetBundles(true);
-            base.Dispose();
         }
 
 #if UNITY_EDITOR

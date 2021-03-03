@@ -10,20 +10,14 @@ namespace Framework.Core {
         public static readonly string HotAssetBundlePath = $"{Application.persistentDataPath}/AssetBundle";
         public static readonly string FileRootPath = $"{Application.persistentDataPath}/Files";
         
-        //public static readonly string AssetsZipPath = Application.streamingAssetsPath + "/Assets.zip";
-
         public const string LauncherPath = "Launcher";
-        public const string assetBundleRecorderFile = "recorder";//"assetbundlerecorder";
-        public const string assetBundleMD5File = "assetbundlemd5";
-        //public const string AssetBundleManifestFile = "AssetBundle";
+        public const string assetBundleRecorderFile = "recorder";
+        public const string assetBundleMD5File = "md5";
 
         public static string AssetBundleLauncherFile => GetAssetBundleName(LauncherPath, withVariant: true);
         public static string AssetBundleRecorderFile => GetAssetBundleName(assetBundleRecorderFile, withVariant:true);
         public static string AssetBundleMD5File => GetAssetBundleName(assetBundleMD5File, withVariant:true);
-
-        //public static readonly string AssetBundleManifestFilePath = $"{HotAssetBundlePath}/{AssetBundleManifestFile}";
         public static readonly string AssetBundleRecorderFilePath = $"{HotAssetBundlePath}/{AssetBundleRecorderFile}";
-        //public static readonly string AssetBundleMD5FilePath = $"{HotAssetBundlePath}/{AssetBundleMD5File}";
 
         public const string ServerPath = "http://192.168.199.131:7788/FrameWork";
         public static readonly string ServerHotAssetBundlePath = $"{ServerPath}/Hot";
@@ -40,7 +34,6 @@ namespace Framework.Core {
 #endif
 
             var name = AssetBundleNameByHash ? MD5.Value(path) : path.ToLower();
-
             if (withVariant) {
                 name = AssetBundleNameWithVariant(name);
             }
