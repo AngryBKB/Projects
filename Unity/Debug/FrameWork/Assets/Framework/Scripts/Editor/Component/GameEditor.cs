@@ -4,8 +4,7 @@ using UnityEngine;
 
 namespace Framework.Editor {
     [CustomEditor(typeof(Game), true)]
-    public class GameEditor : UnityEditor.Editor
-    {
+    public class GameEditor : UnityEditor.Editor {
         private GUIStyle m_PreviewLabelStyle;
 
         protected GUIStyle previewLabelStyle {

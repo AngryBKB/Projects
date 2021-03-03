@@ -55,7 +55,12 @@ namespace Framework.Core {
         }
 
         public virtual void Dispose() {
-        
+            foreach (var asset in allAssets.Values) {
+                asset.Dispose();
+            }
+            
+            allAssets.Clear();
+            loadingAssets.Clear();
         }
     }
 }

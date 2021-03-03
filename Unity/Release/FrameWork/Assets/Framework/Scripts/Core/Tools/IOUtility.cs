@@ -24,7 +24,7 @@ namespace Framework.Core {
                 return;
             }
 
-            string[] entries = Directory.GetFileSystemEntries(path);
+            var entries = Directory.GetFileSystemEntries(path);
             foreach (string entry in entries) {
                 SafeDelete(entry);
             }
@@ -118,13 +118,13 @@ namespace Framework.Core {
                 }
 
                 if (File.Exists(entry)) {
-                    string filename = Path.GetFileName(entry);
+                    var filename = Path.GetFileName(entry);
                     if (!string.IsNullOrEmpty(filename)) {
                         CopyFile(entry, Path.Combine(to, filename));
                     }
                 }
                 else {
-                    string directoryName = entry.Substring(entry.LastIndexOf('/') + 1);
+                    var directoryName = entry.Substring(entry.LastIndexOf('/') + 1);
                     if (!string.IsNullOrEmpty(directoryName)) {
                         CopyDirectory(entry, Path.Combine(to, directoryName), valid);
                     }
@@ -133,8 +133,7 @@ namespace Framework.Core {
         }
 
         public static void MoveFile(string sourceFileName, string destFileName) {
-            if (!File.Exists(sourceFileName)
-                || sourceFileName == destFileName && File.Exists(destFileName) && MD5.ValueFromFile(sourceFileName) == MD5.ValueFromFile(destFileName)) {
+            if (!File.Exists(sourceFileName)) {
                 return;
             }
             

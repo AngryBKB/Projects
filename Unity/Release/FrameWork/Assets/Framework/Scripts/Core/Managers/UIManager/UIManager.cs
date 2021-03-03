@@ -8,7 +8,7 @@ namespace Framework.Core {
 	public class UIManager : Manager<UIManager> {
 		public UIRoot uiRoot { get; private set; }
 		public bool isLoadingPanel { get; private set; }
-		private readonly HashSet<int> ids = new HashSet<int>();
+		private readonly List<int> ids = new List<int>();
 		private readonly Queue<int> waitingLoadPanel = new Queue<int>();
 		private readonly Dictionary<int, PanelData> panelDatas = new Dictionary<int, PanelData>();
 
@@ -21,7 +21,7 @@ namespace Framework.Core {
 			foreach (var config in configs) {
 				var id = config.ID;
 				if (!panelDatas.ContainsKey(id)) {
-					panelDatas.Add(id, new PanelData {id = id, config = config});
+					panelDatas.Add(id, new PanelData(config));
 				}
 				else {
 					Log.Warning($"[UI Manager:Start] already exist same panel({id}) in panels");
@@ -83,21 +83,16 @@ namespace Framework.Core {
 			}
 		}
 
-		private void CloseUI(PanelData panelData, bool clearCache = false) {
+		private void CloseUI(PanelData panelData) {
 			panelData.Close();
 			ids.Remove(panelData.id);
 			EventManager.Dispatch(EventType.OnPanelClosed, panelData.id);
-
-			if (clearCache || !panelData.config.Cache) {
-				panelData.asset.Release();
-				panelData.asset = null;
-			}
 		}
 
-		public void CloseAllUI(bool closeFull = false, bool clearCache = false) {
+		public void CloseAllUI(bool closeFull = false) {
 			foreach (var panelData in panelDatas.Values) {
 				if (panelData.state == PanelState.Show && (closeFull || panelData.config.WindowType == WindowType.Popup)) {
-					CloseUI(panelData, clearCache);
+					CloseUI(panelData);
 				}
 			}
 		}
@@ -137,7 +132,7 @@ namespace Framework.Core {
 //			Log.Error($"[UI Manager:OpenUI] not exist showing panel({id}) to hide");
 //		}
 
-		public void OnEscape() {
+		internal void OnEscape() {
 			if (isLoadingPanel) {
 				return;
 			}
@@ -147,7 +142,7 @@ namespace Framework.Core {
 				return;
 			}
 			
-			int id = ids.Last();
+			var id = ids.Last();
 			if (panelDatas.TryGetValue(id, out var panelData) && panelData.state == PanelState.Show &&
 			    panelData.config.WindowType == WindowType.Popup) {
 				if (panelData.panel.Escape()) {
@@ -183,7 +178,7 @@ namespace Framework.Core {
 
 		public override void Dispose() {
 			isLoadingPanel = true;
-			CloseAllUI(true, true);
+			CloseAllUI(true);
 			uiRoot = null;
 			ids.Clear();
 			panelDatas.Clear();
@@ -197,11 +192,9 @@ namespace Framework.Core {
 			var builder = new System.Text.StringBuilder();
 			builder.AppendLine($"[UI Manager]------------------------------------------------");
 			builder.AppendLine($"Opened Panels({ids.Count}):");
-			var temps = ids.ToArray();
-			foreach (var temp in temps) {
-				var panelData = panelDatas[temp];
-				builder.AppendLine($"id:{panelData.id}");
-			}
+			var temps = Array.ConvertAll(ids.ToArray(), id => id.ToString());
+			var line = temps.Aggregate("", (cur, nxt) => $"{cur}{nxt} ").TrimEnd(' ');
+			builder.AppendLine($"ids:{line}");
 
 			builder.AppendLine($"\nOpening Panels({waitingLoadPanel.Count}):");
 			foreach (var panel in waitingLoadPanel) {

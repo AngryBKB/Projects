@@ -44,7 +44,11 @@ namespace Framework.Core {
         }
     
         public static byte[] Encrypt(byte[] encrypt, string key) {
-            RijndaelManaged rijndaelManaged = new RijndaelManaged {
+            if (string.IsNullOrEmpty(key)) {
+                return encrypt;
+            }
+            
+            var rijndaelManaged = new RijndaelManaged {
                 Key = Encoding.UTF8.GetBytes(key), Mode = CipherMode.ECB, Padding = PaddingMode.PKCS7
             };
         
@@ -52,7 +56,11 @@ namespace Framework.Core {
         }
 
         public static byte[] Decrypt(byte[] decrypt, string key) {
-            RijndaelManaged rijndaelManaged = new RijndaelManaged {
+            if (string.IsNullOrEmpty(key)) {
+                return decrypt;
+            }
+            
+            var rijndaelManaged = new RijndaelManaged {
                 Key = Encoding.UTF8.GetBytes(key), Mode = CipherMode.ECB, Padding = PaddingMode.PKCS7
             };
         

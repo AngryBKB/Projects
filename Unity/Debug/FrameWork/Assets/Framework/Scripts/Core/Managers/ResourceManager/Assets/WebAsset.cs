@@ -80,8 +80,7 @@ namespace Framework.Core {
                 Log.Error(webRequest.error);
             }
 
-            onComplete.SInvoke(this);
-            onComplete = null;
+            InvokeComplete();
         }
 
         private AudioClip clip;

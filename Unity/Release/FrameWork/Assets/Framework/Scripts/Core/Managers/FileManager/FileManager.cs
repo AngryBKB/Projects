@@ -26,7 +26,6 @@ namespace Framework.Core {
         
             try {
                 var path = Path.Combine(rootPath, filename);
-                IOUtility.MakeSureParentDirectory(path);
 
                 var json = JsonMapper.ToJson(value);
                 var bytes = Encoding.UTF8.GetBytes(json);

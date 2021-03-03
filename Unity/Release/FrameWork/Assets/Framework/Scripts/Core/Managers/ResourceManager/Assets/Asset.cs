@@ -14,7 +14,7 @@ namespace Framework.Core {
         
         public readonly Dictionary<string, Object> subAssets = new Dictionary<string, Object>();
         
-        protected Callback<Asset> onComplete;
+        private Callback<Asset> onComplete;
 
         public event Callback<Asset> OnComplete {
             add {
@@ -29,7 +29,7 @@ namespace Framework.Core {
                 onComplete -= value;
             }
         }
-        
+
         internal static Asset Empty(string name) {
             var asset = new Asset(name) {isDone = true, isError = true};
             asset.Retain();
@@ -60,7 +60,14 @@ namespace Framework.Core {
             }
             
             isDone = true;
-            onComplete.SInvoke(this);
+            InvokeComplete();
+        }
+
+        protected void InvokeComplete() {
+            if (inUse) {
+                onComplete.SInvoke(this);
+            }
+            
             onComplete = null;
         }
 

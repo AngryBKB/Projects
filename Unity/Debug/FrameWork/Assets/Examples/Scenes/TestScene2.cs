@@ -21,8 +21,7 @@ namespace Examples {
             UIManager.Instance.OpenUI(UIType.QuitApp);
         }
 
-        public override void Update()
-        {
+        public override void Update() {
             base.Update();
             if (Input.GetKeyDown(KeyCode.T)) {
                 Framework.Core.SceneManager.Instance.LoadScene(new TestScene()).Forget();
