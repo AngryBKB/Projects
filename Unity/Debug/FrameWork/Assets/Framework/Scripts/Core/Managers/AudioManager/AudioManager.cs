@@ -42,8 +42,7 @@ namespace Framework.Core {
         public float EffectVolume {
             get { return effectVolume; }
             set {
-                if (Mathf.Approximately(effectVolume, value))
-                {
+                if (Mathf.Approximately(effectVolume, value)) {
                     return;
                 }
 
@@ -78,14 +77,9 @@ namespace Framework.Core {
         }
     
         public void PlayBGM(string filename, float? volume = null) {
-            if (string.IsNullOrEmpty(filename) || MuteBGM) {
+            if (string.IsNullOrEmpty(filename)) {
                 return;
             }
-            
-//            if (MuteBGM) {
-//                Log.Warning("[Audio Manager:PlayBGM] BGM is muting, can't play any bgm!");
-//                return;
-//            }
 
             Assets.LoadAsset(filename).OnComplete += asset => PlayBGM(asset, volume);
         }
@@ -95,12 +89,6 @@ namespace Framework.Core {
                 return;
             }
 
-            if (MuteBGM || bgmAudio == null) {
-                //Log.Warning($"[Audio Manager:PlayBGM] BGM is muting, can't play any bgm and clip({asset.audioClip}) will unload!");
-                asset.Release();
-                return;
-            }
-            
             if (volume != null) {
                 bgmAudio.volume = volume.Value;
             }
@@ -109,7 +97,7 @@ namespace Framework.Core {
         }
 
         public void ReplayBGM(float? volume = null) {
-            if (MuteBGM || bgmAudio.ClipAsset == null) {
+            if (bgmAudio.ClipAsset == null) {
                 return;
             }
         
@@ -125,14 +113,9 @@ namespace Framework.Core {
         }
 
         public void PlayEffect(string file, float? volume = null) {
-            if (MuteEffect || string.IsNullOrEmpty(file)) {
+            if (string.IsNullOrEmpty(file)) {
                 return;
             }
-            
-//            if (MuteEffect) {
-//                Log.Warning("[Audio Manager:PlayEffect] effect is muting, can't play any effect!");
-//                return;
-//            }
 
             Assets.LoadAsset(file).OnComplete += asset => PlayEffect(asset, volume);
         }
@@ -142,12 +125,6 @@ namespace Framework.Core {
                 return;
             }
 
-            if (MuteEffect) {
-                //Log.Warning($"[Audio Manager:PlayEffect] effect is muting, can't play any effect and clip({asset.audioClip}) will unload!");
-                asset.Release();
-                return;
-            }
-            
             var effectAudio = GetUnusedAudio();
             effectAudio.volume = volume ?? effectVolume;
             effectAudio.ClipAsset = asset;

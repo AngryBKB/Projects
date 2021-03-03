@@ -12,7 +12,7 @@ namespace Framework.Editor {
 		public static void ParseXlsx() {
 			var fileInfos = IOUtility.GetFiles(PathUtility.EditorConfigExcelsPath, "*.xlsx");
 		
-			Dictionary<string, BinaryBuffer> recorder = new Dictionary<string, BinaryBuffer>();
+			var recorder = new Dictionary<string, BinaryBuffer>();
 			foreach (var fileInfo in fileInfos) {
 				DoParseXlsx(fileInfo, recorder);
 			}
