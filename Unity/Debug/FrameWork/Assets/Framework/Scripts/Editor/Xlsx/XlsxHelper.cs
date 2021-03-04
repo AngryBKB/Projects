@@ -210,8 +210,6 @@ namespace Framework.Editor
 							{
 								vec2.y = floats[1];
 							}
-
-							buffer.Write(vec2);
 						}
 			
 						buffer.Write(vec2);
