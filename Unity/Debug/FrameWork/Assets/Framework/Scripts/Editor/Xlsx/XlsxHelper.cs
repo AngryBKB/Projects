@@ -82,8 +82,7 @@ namespace Framework.Editor
 						if (!WriteData(buffer, types[j - 2], value))
 						{
 							excelPackage.Dispose();
-							throw new Exception("[XlsxHelper:DoParseXlsx] parse excel failed: " + worksheetname + "-" +
-							                    j + "-" + types[j - 2]);
+							throw new Exception($"[XlsxHelper:DoParseXlsx] parse excel failed: {worksheetname}-{j}-{types[j - 2]}");
 						}
 					}
 				}
@@ -271,17 +270,17 @@ namespace Framework.Editor
 			foreach (var file in files)
 			{
 				var configName = Path.GetFileNameWithoutExtension(file);
-				if (!string.IsNullOrEmpty(configName) && !recorder.ContainsKey(configName))
+				if (string.IsNullOrEmpty(configName) || !recorder.ContainsKey(configName))
 				{
 					IOUtility.SafeDelete(file);
 				}
 			}
 		}
 
-		private static void WriteConfigRecorder(IEnumerable<string> recorder)
+		private static void WriteConfigRecorder(IEnumerable<string> configs)
 		{
 			var buffer = new BinaryBuffer();
-			foreach (var config in recorder)
+			foreach (var config in configs)
 			{
 				buffer.Write(config);
 			}

@@ -33,7 +33,8 @@ namespace Framework.Core
 
         public void Action(params object[] args)
         {
-            foreach (var onEvent in events) {
+            foreach (var onEvent in events)
+            {
                 onEvent.SInvoke(args);
             }
         }
