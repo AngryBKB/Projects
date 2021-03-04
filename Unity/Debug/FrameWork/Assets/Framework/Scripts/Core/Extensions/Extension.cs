@@ -52,7 +52,7 @@ namespace Framework.Core
 
         public static T RequireComponent<T>(this GameObject gameObject) where T : Component
         {
-            T component = gameObject.GetComponent<T>();
+            var component = gameObject.GetComponent<T>();
             if (component == null)
             {
                 component = gameObject.AddComponent<T>();
@@ -73,7 +73,7 @@ namespace Framework.Core
 
         public static bool IsError(this UnityWebRequest webRequest)
         {
-            return webRequest == null || webRequest.isNetworkError || webRequest.isHttpError;
+            return webRequest == null || webRequest.result > UnityWebRequest.Result.Success;
         }
     }
 

@@ -1,8 +1,10 @@
 ﻿using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-namespace Framework.Core {
-    internal class PanelData {
+namespace Framework.Core
+{
+    internal class PanelData
+    {
         public readonly int id;
         public Asset asset;
         public IPanel panel;
@@ -16,30 +18,34 @@ namespace Framework.Core {
             this.config = config;
         }
 
-        public void Waite(params object[] args) {
+        public void Waite(params object[] args)
+        {
             this.args = args;
             state = PanelState.Waiting;
         }
 
-        public async UniTask Load(Transform parent) {
+        public async UniTask Load(Transform parent)
+        {
             state = PanelState.Loading;
-            
-            if (asset == null) {
+
+            if (asset == null)
+            {
                 asset = await Assets.LoadAssetTask(config.Path);
             }
 
             var prefab = asset.prefab;
             var go = Object.Instantiate(prefab, parent);
             go.name = prefab.name;
-			
+
             panel = go.GetComponent<IPanel>();
-            panel.Init(args);
+            panel.Init(id, args);
             panel.Show();
-            
+
             state = PanelState.Show;
         }
 
-        public void Close() {
+        public void Close()
+        {
             panel.Close();
             asset.Release();
             args = null;
@@ -53,8 +59,9 @@ namespace Framework.Core {
 //            state = PanelState.Hide;
 //        }
     }
-    
-    internal enum PanelState {
+
+    internal enum PanelState
+    {
         None = 0,
         Waiting = 1,
         Loading = 2,

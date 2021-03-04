@@ -4,58 +4,71 @@ using System.Linq;
 using Cysharp.Threading.Tasks;
 using Object = UnityEngine.Object;
 
-namespace Framework.Core {
-	public class UIManager : Manager<UIManager> {
+namespace Framework.Core
+{
+	public class UIManager : Manager<UIManager>
+	{
 		public UIRoot uiRoot { get; private set; }
 		public bool isLoadingPanel { get; private set; }
 		private readonly List<int> ids = new List<int>();
 		private readonly Queue<int> waitingLoadPanel = new Queue<int>();
 		private readonly Dictionary<int, PanelData> panelDatas = new Dictionary<int, PanelData>();
 
-		private UIManager() {
-
+		private UIManager()
+		{
 		}
 
-		public override void Start() {
+		public override void Start()
+		{
 			var configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
-			foreach (var config in configs) {
+			foreach (var config in configs)
+			{
 				var id = config.ID;
-				if (!panelDatas.ContainsKey(id)) {
+				if (!panelDatas.ContainsKey(id))
+				{
 					panelDatas.Add(id, new PanelData(config));
 				}
-				else {
+				else
+				{
 					Log.Warning($"[UI Manager:Start] already exist same panel({id}) in panels");
 				}
 			}
-		
+
 			ConfigManager.Instance.UnloadConfig<PanelConfig>();
 			uiRoot = Object.FindObjectOfType<UIRoot>();
 			isLoadingPanel = false;
 		}
 
-		public void OpenUI(Enum type, params object[] args) {
+		public void OpenUI(Enum type, params object[] args)
+		{
 			OpenUI(type.GetHashCode(), args);
 		}
 
-		public void OpenUI(int id, params object[] args) {
-			if (panelDatas.TryGetValue(id, out var panelData)) {
-				if (panelData.state == PanelState.None) {
+		public void OpenUI(int id, params object[] args)
+		{
+			if (panelDatas.TryGetValue(id, out var panelData))
+			{
+				if (panelData.state == PanelState.None)
+				{
 					panelData.Waite(args);
 					waitingLoadPanel.Enqueue(id);
 					DoOpenUI().Forget();
 				}
-				else {
+				else
+				{
 					Log.Warning($"[UI Manager:OpenUI] panel({id}) is {panelData.state}");
 				}
 
 				return;
 			}
-		
+
 			Log.Error($"[UI Manager:OpenUI] not exist PanelConfig for type({id}) to open");
 		}
 
-		private async UniTaskVoid DoOpenUI() {
-			if (isLoadingPanel || waitingLoadPanel.Count == 0) {
+		private async UniTaskVoid DoOpenUI()
+		{
+			if (isLoadingPanel || waitingLoadPanel.Count == 0)
+			{
 				return;
 			}
 
@@ -68,41 +81,52 @@ namespace Framework.Core {
 
 			ids.Add(id);
 			EventManager.Dispatch(EventType.OnPanelOpened, id);
-			
+
 			isLoadingPanel = false;
 			DoOpenUI().Forget();
 		}
 
-		public void CloseUI(Enum type) {
+		public void CloseUI(Enum type)
+		{
 			CloseUI(type.GetHashCode());
 		}
 
-		public void CloseUI(int id) {
-			if (panelDatas.TryGetValue(id, out var panelData) && panelData.state == PanelState.Show) {
+		public void CloseUI(int id)
+		{
+			if (panelDatas.TryGetValue(id, out var panelData) && panelData.state == PanelState.Show)
+			{
 				CloseUI(panelData);
 			}
 		}
 
-		private void CloseUI(PanelData panelData) {
+		private void CloseUI(PanelData panelData)
+		{
 			panelData.Close();
 			ids.Remove(panelData.id);
 			EventManager.Dispatch(EventType.OnPanelClosed, panelData.id);
 		}
 
-		public void CloseAllUI(bool closeFull = false) {
-			foreach (var panelData in panelDatas.Values) {
-				if (panelData.state == PanelState.Show && (closeFull || panelData.config.WindowType == WindowType.Popup)) {
+		public void CloseAllUI(bool closeFull = false)
+		{
+			foreach (var panelData in panelDatas.Values)
+			{
+				if (panelData.state == PanelState.Show &&
+				    (closeFull || panelData.config.WindowType == WindowType.Popup))
+				{
 					CloseUI(panelData);
 				}
 			}
 		}
-	
-//		public void ShowUI(Enum type) {
+
+//		public void ShowUI(Enum type)
+//		{
 //			ShowUI(type.GetHashCode());
 //		}
 //
-//		private void ShowUI(int id) {
-//			if (panelDatas.TryGetValue(id, out var panelData) && panelData.state == PanelState.Hide) {
+//		private void ShowUI(int id)
+//		{
+//			if (panelDatas.TryGetValue(id, out var panelData) && panelData.state == PanelState.Hide)
+//			{
 //				ids.Add(id);
 //				panelData.Show();
 //				panelData.panel.transform.SetParent(uiRoot.GetPanel(panelData.config.Parent));
@@ -115,12 +139,15 @@ namespace Framework.Core {
 //			Log.Error($"[UI Manager:ShowUI] not exist hiding panel({id}) to show");
 //		}
 //
-//		public void HideUI(Enum type) {
+//		public void HideUI(Enum type)
+//		{
 //			HideUI(type.GetHashCode());
 //		}
 //
-//		private void HideUI(int id) {
-//			if (panelDatas.TryGetValue(id, out var panelData) && panelData.state == PanelState.Show) {
+//		private void HideUI(int id)
+//		{
+//			if (panelDatas.TryGetValue(id, out var panelData) && panelData.state == PanelState.Show)
+//			{
 //				ids.Remove(id);
 //				panelData.Hide();
 //				panelData.panel.transform.SetParent(uiRoot.GetPanel("Hide"));
@@ -132,51 +159,64 @@ namespace Framework.Core {
 //			Log.Error($"[UI Manager:OpenUI] not exist showing panel({id}) to hide");
 //		}
 
-		internal void OnEscape() {
-			if (isLoadingPanel) {
+		internal void OnEscape()
+		{
+			if (isLoadingPanel)
+			{
 				return;
 			}
-			
-			if (ids.Count == 0) {
+
+			if (ids.Count == 0)
+			{
 				EventManager.Dispatch(EventType.OnEscape);
 				return;
 			}
-			
+
 			var id = ids.Last();
 			if (panelDatas.TryGetValue(id, out var panelData) && panelData.state == PanelState.Show &&
-			    panelData.config.WindowType == WindowType.Popup) {
-				if (panelData.panel.Escape()) {
+			    panelData.config.WindowType == WindowType.Popup)
+			{
+				if (panelData.panel.Escape())
+				{
 					CloseUI(panelData);
 				}
 			}
-			else {
+			else
+			{
 				EventManager.Dispatch(EventType.OnEscape);
 			}
 		}
 
-		public void SendMessage(Enum to, object arg, Enum from = null) {
+		public void SendMessage(Enum to, object arg, Enum from = null)
+		{
 			var id = to.GetHashCode();
-			if (IsExistPanel(id)) {
+			if (IsExistPanel(id))
+			{
 				panelDatas[id].panel.AcceptMessage(from, arg);
 			}
-			else {
+			else
+			{
 				Log.Warning($"[UI Manager:SendMessage] the panel({to}) accept message not opened!");
 			}
 		}
 
-		public bool IsExistPanel(Enum type) {
+		public bool IsExistPanel(Enum type)
+		{
 			return IsExistPanel(type.GetHashCode());
 		}
 
-		public bool IsExistPanel(int id) {
+		public bool IsExistPanel(int id)
+		{
 			return ids.Contains(id);
 		}
 
-		public void EnableEventSystem(bool enable) {
+		public void EnableEventSystem(bool enable)
+		{
 			uiRoot.eventSystem.enabled = enable;
 		}
 
-		public override void Dispose() {
+		public override void Dispose()
+		{
 			isLoadingPanel = true;
 			CloseAllUI(true);
 			uiRoot = null;
@@ -188,7 +228,8 @@ namespace Framework.Core {
 		}
 
 #if UNITY_EDITOR
-		public override string ToString() {
+		public override string ToString()
+		{
 			var builder = new System.Text.StringBuilder();
 			builder.AppendLine($"[UI Manager]------------------------------------------------");
 			builder.AppendLine($"Opened Panels({ids.Count}):");
@@ -197,7 +238,8 @@ namespace Framework.Core {
 			builder.AppendLine($"ids:{line}");
 
 			builder.AppendLine($"\nOpening Panels({waitingLoadPanel.Count}):");
-			foreach (var panel in waitingLoadPanel) {
+			foreach (var panel in waitingLoadPanel)
+			{
 				var panelData = panelDatas[panel];
 				builder.AppendLine($"id:{panelData.id}   state:{panelData.state}");
 			}

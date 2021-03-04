@@ -4,8 +4,10 @@ using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using UnityEngine.Networking;
 
-namespace Framework.Core {
-    public class Launcher : MonoBehaviour {
+namespace Framework.Core
+{
+    public class Launcher : MonoBehaviour
+    {
         private GameObject tipGo;
         private Text tipTxt;
         private Button cancelBtn;
@@ -21,7 +23,8 @@ namespace Framework.Core {
 
         private readonly Dictionary<string, string> langs = new Dictionary<string, string>();
 
-        private void Awake() {
+        private void Awake()
+        {
             bgAudio = GetComponent<AudioSource>();
             bgImage = transform.Find("BG").GetComponent<RawImage>();
 
@@ -43,42 +46,51 @@ namespace Framework.Core {
             downloader.onFinished = OnDownloaderFinished;
         }
 
-        public async UniTaskVoid Run(AssetBundle assetBundle) {
+        public async UniTaskVoid Run(AssetBundle assetBundle)
+        {
             InitAssets(assetBundle);
-            if (Application.internetReachability == NetworkReachability.NotReachable) {
+            if (Application.internetReachability == NetworkReachability.NotReachable)
+            {
                 ShowTip("Tip_NoInternet", QuitGame, false);
             }
-            else {
+            else
+            {
                 await CheckLocalAssets();
                 downloader.Run().Forget();
             }
         }
-        
-        private static async UniTask CheckLocalAssets() {
+
+        private static async UniTask CheckLocalAssets()
+        {
 #if !UNITY_EDITOR
             if (!System.IO.File.Exists(PathUtility.AssetBundleRecorderFilePath) || 
                 Application.version != PlayerPrefs.GetString("AppVersion", ""))
 #endif
             {
                 PlayerPrefs.SetString("AppVersion", Application.version);
-                using var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderFile}");
-                await webRequest.SendWebRequest();
-                IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderFilePath, webRequest.downloadHandler.data);
-                PlayerPrefs.Save();
+                using (var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderFile}"))
+                {
+                    await webRequest.SendWebRequest();
+                    IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderFilePath, webRequest.downloadHandler.data);
+                    PlayerPrefs.Save();
+                }
             }
         }
 
-        private void InitAssets(AssetBundle assetBundle) {
+        private void InitAssets(AssetBundle assetBundle)
+        {
             TextAsset textAsset;
-            
+
 #if UNITY_EDITOR
-            if (assetBundle != null) {
+            if (assetBundle != null)
+            {
                 textAsset = assetBundle.LoadAsset<TextAsset>("Assets/Resources/Launcher/Lang.txt");
                 bgAudio.clip = assetBundle.LoadAsset<AudioClip>("Assets/Resources/Launcher/BGM.ogg");
                 bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BackGround.jpg");
                 assetBundle.Unload(false);
             }
-            else {
+            else
+            {
                 textAsset = Resources.Load<TextAsset>("Launcher/Lang");
                 bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
                 bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
@@ -95,56 +107,68 @@ namespace Framework.Core {
             InitLangs(textAsset);
         }
 
-        private void InitLangs(TextAsset textAsset) {
+        private void InitLangs(TextAsset textAsset)
+        {
             langs.Clear();
             var langTxts = textAsset.text.Split('\n');
-            foreach (var txt in langTxts) {
+            foreach (var txt in langTxts)
+            {
                 var txts = txt.Trim('\r').Split('=');
-                if (txts.Length > 1) {
+                if (txts.Length > 1)
+                {
                     langs[txts[0]] = txts[1];
                 }
             }
         }
 
-        private void ShowTip(string key, Callback callback = null, bool showCancel = true, params object[] args) {
+        private void ShowTip(string key, Callback callback = null, bool showCancel = true, params object[] args)
+        {
             tipGo.SetActive(true);
             cancelBtn.gameObject.SetActive(showCancel);
             tipTxt.text = string.Format(langs[key], args);
-            
-            sureBtn.AddListener(() => {
+
+            sureBtn.AddListener(() =>
+            {
                 callback?.Invoke();
                 tipGo.SetActive(false);
             }, true);
         }
-        
-        private async UniTask<bool> ShowTipAsync(string key, bool showCancel = true, params object[] args) {
+
+        private async UniTask<bool> ShowTipAsync(string key, bool showCancel = true, params object[] args)
+        {
             tipGo.SetActive(true);
             cancelBtn.gameObject.SetActive(showCancel);
             tipTxt.text = string.Format(langs[key], args);
-            
+
             sureBtn.AddListener(() => tipGo.SetActive(false), true);
             return !await sureBtn.OnClickAsync().SuppressCancellationThrow();
         }
 
-        private static void QuitGame() {
+        private static void QuitGame()
+        {
             Game.Instance.QuitGame();
         }
 
-        private void OnDownloaderFinished(bool success) {
-            if (success) {
+        private void OnDownloaderFinished(bool success)
+        {
+            if (success)
+            {
                 enterGo.SetActive(true);
             }
-            else {
+            else
+            {
                 ShowTip("Tip_DownAssetError", QuitGame, false);
             }
         }
 
-        protected virtual void StartGame() {
+        protected virtual void StartGame()
+        {
             Game.Instance.StartGame();
             Destroy(gameObject);
         }
 
-        private void OnDestroy() {
+        private void OnDestroy()
+        {
             Resources.UnloadAsset(bgAudio.clip);
             Resources.UnloadAsset(bgImage.texture);
 

@@ -200,8 +200,8 @@ namespace Framework.Editor
 						var vec2 = Vector2.zero;
 						if (isValid)
 						{
-							float[] floats = Array.ConvertAll(value.Split('+'), float.Parse);
-							if (floats.Length > 0)
+							var floats = Array.ConvertAll(value.Split('+'), float.Parse);
+							if (floats.Length == 1)
 							{
 								vec2.x = floats[0];
 							}

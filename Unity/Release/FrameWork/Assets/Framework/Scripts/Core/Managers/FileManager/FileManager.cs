@@ -4,27 +4,33 @@ using Cysharp.Threading.Tasks;
 using System.Text;
 using LitJson;
 
-namespace Framework.Core {
-    public class FileManager : Manager<FileManager> {
+namespace Framework.Core
+{
+    public class FileManager : Manager<FileManager>
+    {
         private AES aes;
         public string rootPath { get; private set; }
 
-        private FileManager() {
-        
+        private FileManager()
+        {
         }
 
-        public override void Awake() {
-            aes = new AES("11111111111111111111111111111111");
+        public override void Awake()
+        {
+            aes = new AES(PathUtility.AESKey);
             rootPath = PathUtility.FileRootPath;
             Directory.CreateDirectory(rootPath);
         }
 
-        public bool Save(string filename, object value) {
-            if (string.IsNullOrEmpty(filename) || value == null) {
+        public bool Save(string filename, object value)
+        {
+            if (string.IsNullOrEmpty(filename) || value == null)
+            {
                 return false;
             }
-        
-            try {
+
+            try
+            {
                 var path = Path.Combine(rootPath, filename);
 
                 var json = JsonMapper.ToJson(value);
@@ -33,43 +39,51 @@ namespace Framework.Core {
                 IOUtility.WriteAllBytes(path, bytes);
                 return true;
             }
-            catch (Exception e) {
+            catch (Exception e)
+            {
                 Log.Error($"[File Manager:Save] save file failed! Exception: {e.Message}");
                 return false;
             }
         }
 
-        public async UniTask<bool> SaveAsync(string filename, object value, Callback<bool> onSaved = null) {
+        public async UniTask<bool> SaveAsync(string filename, object value, Callback<bool> onSaved = null)
+        {
             bool result = await UniTask.Run(() => Save(filename, value));
             onSaved.SInvoke(result);
             return result;
         }
 
-        public T Load<T>(string filename) {
-            if (string.IsNullOrEmpty(filename)) {
+        public T Load<T>(string filename)
+        {
+            if (string.IsNullOrEmpty(filename))
+            {
                 return default;
             }
 
-            try {
+            try
+            {
                 var path = Path.Combine(rootPath, filename);
                 var bytes = IOUtility.ReadAllBytes(path);
                 bytes = aes.Decrypt(bytes);
                 var json = Encoding.UTF8.GetString(bytes);
                 return JsonMapper.ToObject<T>(json);
             }
-            catch (Exception e) {
+            catch (Exception e)
+            {
                 Log.Error($"[File Manager:Load] load file failed! Exception: {e.Message}");
                 return default;
             }
         }
 
-        public async UniTask<T> LoadAsync<T>(string filename, Callback<T> onLoaded = null) {
+        public async UniTask<T> LoadAsync<T>(string filename, Callback<T> onLoaded = null)
+        {
             var result = await UniTask.Run(() => Load<T>(filename));
             onLoaded.SInvoke(result);
             return result;
         }
 
-        public override void Dispose() {
+        public override void Dispose()
+        {
             aes = null;
             rootPath = "";
             base.Dispose();
