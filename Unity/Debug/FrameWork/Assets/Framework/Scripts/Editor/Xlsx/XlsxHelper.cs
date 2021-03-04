@@ -196,55 +196,51 @@ namespace Framework.Editor
 
 						break;
 					case "vector2":
+					{
+						var vec2 = Vector2.zero;
 						if (isValid)
 						{
-							var vec2 = Vector2.zero;
 							float[] floats = Array.ConvertAll(value.Split('+'), float.Parse);
-							if (floats.Length == 1)
+							if (floats.Length > 0)
 							{
 								vec2.x = floats[0];
 							}
-							else if (floats.Length >= 2)
+
+							if (floats.Length > 1)
 							{
-								vec2.x = floats[0];
 								vec2.y = floats[1];
 							}
 
 							buffer.Write(vec2);
 						}
-						else
-						{
-							buffer.Write(Vector2.zero);
-						}
-
+			
+						buffer.Write(vec2);
+					}
 						break;
 					case "vector3":
+					{
+						var vec3 = Vector3.zero;
 						if (isValid)
 						{
-							var vec3 = Vector3.zero;
 							var floats = Array.ConvertAll(value.Split('+'), float.Parse);
-							if (floats.Length == 1)
+							if (floats.Length > 0)
 							{
 								vec3.x = floats[0];
-							}
-							else if (floats.Length == 2)
-							{
-								vec3.x = floats[0];
-								vec3.y = floats[1];
-							}
-							else if (floats.Length >= 3)
-							{
-								vec3.x = floats[0];
-								vec3.y = floats[1];
-								vec3.z = floats[2];
 							}
 
-							buffer.Write(vec3);
+							if (floats.Length > 1)
+							{
+								vec3.y = floats[1];
+							}
+
+							if (floats.Length > 2)
+							{
+								vec3.z = floats[2];
+							}
 						}
-						else
-						{
-							buffer.Write(Vector3.zero);
-						}
+			
+						buffer.Write(vec3);
+					}
 
 						break;
 					default:
@@ -257,11 +253,6 @@ namespace Framework.Editor
 			{
 				return false;
 			}
-		}
-
-		public static void ClearAllConfigBytes(string path)
-		{
-			IOUtility.ClearDirectory(path);
 		}
 
 		private static void RemoveUnusedConfigBytes(string path, Dictionary<string, BinaryBuffer> recorder)
