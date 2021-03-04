@@ -2,8 +2,10 @@ using System;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-namespace Framework.Core {
-    public interface IScene {
+namespace Framework.Core
+{
+    public interface IScene
+    {
         UniTask Enter();
 
         void Update();
@@ -15,26 +17,30 @@ namespace Framework.Core {
         void Dispose();
     }
 
-    public abstract class Scene : IScene, IDisposable {
-        public virtual async UniTask Enter() {
+    public abstract class Scene : IScene, IDisposable
+    {
+        public virtual async UniTask Enter()
+        {
             await UniTask.NextFrame();
         }
 
-        public virtual void Update() {
-        
+        public virtual void Update()
+        {
         }
 
-        public virtual async UniTask Leave() {
+        public virtual async UniTask Leave()
+        {
             await UniTask.NextFrame();
         }
 
-        public virtual GameObject CreateObject(string name, params Type[] components) {
+        public virtual GameObject CreateObject(string name, params Type[] components)
+        {
             var go = new GameObject(name, components);
             return go;
         }
 
-        public void Dispose() {
-            
+        public void Dispose()
+        {
         }
     }
 }

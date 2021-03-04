@@ -1,10 +1,13 @@
-namespace Framework.Core {
-    public enum WindowType {
+namespace Framework.Core
+{
+    public enum WindowType
+    {
         Full = 0,
         Popup = 1,
     }
 
-    public enum EventType {
+    public enum EventType
+    {
         OnPanelOpened = 0,
         OnPanelClosed = 1,
         OnPanelHided = 2,
@@ -12,7 +15,8 @@ namespace Framework.Core {
         OnEscape = 4,
     }
 
-    public enum Platform {
+    public enum Platform
+    {
         None = 0,
         iOS = 1,
         Android = 2

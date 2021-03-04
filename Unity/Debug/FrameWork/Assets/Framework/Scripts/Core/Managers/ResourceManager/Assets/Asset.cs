@@ -2,88 +2,104 @@
 using System.Collections;
 using System.Collections.Generic;
 
-namespace Framework.Core {
-    public partial class Asset : RefCounter, IEnumerator {
+namespace Framework.Core
+{
+    public partial class Asset : RefCounter, IEnumerator
+    {
         public string name { get; private set; }
 
         public bool isDone { get; protected set; }
-        
+
         public bool isError { get; protected set; }
 
         public Object asset { get; protected set; }
-        
+
         public readonly Dictionary<string, Object> subAssets = new Dictionary<string, Object>();
-        
+
         private Callback<Asset> onComplete;
 
-        public event Callback<Asset> OnComplete {
-            add {
-                if (isDone) {
+        public event Callback<Asset> OnComplete
+        {
+            add
+            {
+                if (isDone)
+                {
                     value.SInvoke(this);
                 }
-                else {
+                else
+                {
                     onComplete += value;
                 }
             }
-            remove {
-                onComplete -= value;
-            }
+            remove { onComplete -= value; }
         }
 
-        internal static Asset Empty(string name) {
+        internal static Asset Empty(string name)
+        {
             var asset = new Asset(name) {isDone = true, isError = true};
             asset.Retain();
             return asset;
         }
 
-        internal Asset(string name) {
+        internal Asset(string name)
+        {
             this.name = name;
         }
-        
-        internal virtual void Load(bool async) {
-            
+
+        internal virtual void Load(bool async)
+        {
         }
 
-        internal virtual bool Update() {
+        internal virtual bool Update()
+        {
             return false;
         }
-        
-        protected virtual void OnAssetsLoaded(Object[] assets = null) {
-            if (assets != null && assets.Length > 0) {
+
+        protected virtual void OnAssetsLoaded(Object[] assets = null)
+        {
+            if (assets != null && assets.Length > 0)
+            {
                 asset = assets[0];
-                for (var i = 1; i < assets.Length; i++) {
+                for (var i = 1; i < assets.Length; i++)
+                {
                     subAssets.Add(assets[i].name, assets[i]);
-                } 
+                }
             }
-            else {
+            else
+            {
                 isError = true;
             }
-            
+
             isDone = true;
             InvokeComplete();
         }
 
-        protected void InvokeComplete() {
-            if (inUse) {
+        protected void InvokeComplete()
+        {
+            if (inUse)
+            {
                 onComplete.SInvoke(this);
             }
-            
+
             onComplete = null;
         }
 
-        public bool MoveNext() {
+        public bool MoveNext()
+        {
             return !isDone;
         }
 
-        public void Reset() {
-            
+        public void Reset()
+        {
         }
 
-        public object Current {
+        public object Current
+        {
             get { return null; }
         }
 
-        public override void Dispose() {
+        public override void Dispose()
+        {
             name = "";
             isDone = false;
             isError = false;
@@ -93,84 +109,79 @@ namespace Framework.Core {
             base.Dispose();
         }
 #if UNITY_EDITOR
-        public override string ToString() {
+        public override string ToString()
+        {
             var temp = name;
-            if (temp.StartsWith(PathUtility.EditorResourcePath)) {
+            if (temp.StartsWith(PathUtility.EditorResourcePath))
+            {
                 var length = PathUtility.EditorResourcePath.Length + 1;
-                temp = name.Substring(length, name.Length - System.IO.Path.GetExtension(name).Length - length); 
+                temp = name.Substring(length, name.Length - System.IO.Path.GetExtension(name).Length - length);
             }
-            
+
             return $"name:{temp}   ref:{refCount}   done:{isDone}   error:{isError}";
         }
 #endif
     }
 
-    public partial class Asset {
-        public TextAsset textAsset {
-            get {
-                return asset as TextAsset;
-            }
+    public partial class Asset
+    {
+        public TextAsset textAsset
+        {
+            get { return asset as TextAsset; }
         }
 
-        public Font font {
-            get {
-                return asset as Font;
-            }
+        public Font font
+        {
+            get { return asset as Font; }
         }
 
-        public Material material {
-            get {
-                return asset as Material;
-            }
+        public Material material
+        {
+            get { return asset as Material; }
         }
 
-        public virtual Texture texture {
-            get {
-                return asset as Texture;
-            }
+        public virtual Texture texture
+        {
+            get { return asset as Texture; }
         }
 
-        public virtual Texture2D texture2D {
-            get {
-                return asset as Texture2D;
-            }
-        }
-        
-        public Texture3D texture3D {
-            get {
-                return asset as Texture3D;
-            }
+        public virtual Texture2D texture2D
+        {
+            get { return asset as Texture2D; }
         }
 
-        public virtual Sprite sprite {
-            get {
-                return asset as Sprite;
-            }
+        public Texture3D texture3D
+        {
+            get { return asset as Texture3D; }
         }
 
-        public GameObject prefab {
-            get {
-                return asset as GameObject;
-            }
+        public virtual Sprite sprite
+        {
+            get { return asset as Sprite; }
         }
 
-        public virtual AudioClip audioClip {
-            get {
-                return asset as AudioClip;
-            }
+        public GameObject prefab
+        {
+            get { return asset as GameObject; }
         }
 
-        public AnimationClip animationClip {
-            get {
-                return asset as AnimationClip;
-            }
+        public virtual AudioClip audioClip
+        {
+            get { return asset as AudioClip; }
         }
 
-        public virtual Sprite GetSprite(string spriteName) {
-            if (string.IsNullOrEmpty(spriteName)) {
+        public AnimationClip animationClip
+        {
+            get { return asset as AnimationClip; }
+        }
+
+        public virtual Sprite GetSprite(string spriteName)
+        {
+            if (string.IsNullOrEmpty(spriteName))
+            {
                 return null;
             }
-            
+
             subAssets.TryGetValue(spriteName, out var obj);
             return obj as Sprite;
         }

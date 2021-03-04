@@ -2,15 +2,20 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Framework.Core {
-    public class XText : Text {
+namespace Framework.Core
+{
+    public class XText : Text
+    {
         [SerializeField]
         private string key;
 
-        public string Key {
+        public string Key
+        {
             get { return key; }
-            set {
-                if (value == key) {
+            set
+            {
+                if (value == key)
+                {
                     return;
                 }
 
@@ -21,9 +26,12 @@ namespace Framework.Core {
 
         private string fntPath;
         private Asset fontAsset;
-        public Asset FontAsset {
+
+        public Asset FontAsset
+        {
             get { return fontAsset; }
-            set {
+            set
+            {
                 fontAsset?.Release();
 
                 fontAsset = value;
@@ -35,11 +43,14 @@ namespace Framework.Core {
 
         private string matPath;
         private Asset matAsset;
-        public Asset MatAsset {
+
+        public Asset MatAsset
+        {
             get { return matAsset; }
-            set {
+            set
+            {
                 matAsset?.Release();
-                
+
                 matAsset = value;
                 material = matAsset?.material;
 
@@ -49,59 +60,73 @@ namespace Framework.Core {
 
         public static Callback<XText> onAwake;
 
-        public static void OnAwake(XText text) {
-            if (!string.IsNullOrEmpty(text.key)) {
+        public static void OnAwake(XText text)
+        {
+            if (!string.IsNullOrEmpty(text.key))
+            {
                 text.text = Language.Get(text.key);
             }
         }
 
-        protected override void Awake() {
+        protected override void Awake()
+        {
             base.Awake();
             onAwake.SInvoke(this);
         }
 
-        public async UniTask Load(string fontPath, string materilaPath, Callback<XText> onLoaded = null) {
+        public async UniTask Load(string fontPath, string materilaPath, Callback<XText> onLoaded = null)
+        {
             await (LoadFont(fontPath), LoadMaterial(materilaPath));
-            if (IsDestroyed()) {
+            if (IsDestroyed())
+            {
                 return;
             }
 
             onLoaded.SInvoke(this);
         }
-        
-        public async UniTask LoadFont(string fontPath, Callback<XText> onLoaded = null) {
-            if (string.IsNullOrEmpty(fontPath)) {
+
+        public async UniTask LoadFont(string fontPath, Callback<XText> onLoaded = null)
+        {
+            if (string.IsNullOrEmpty(fontPath))
+            {
                 return;
             }
-            
+
             fntPath = fontPath;
             var asset = await Assets.LoadAssetTask(fontPath);
-            if (IsDestroyed() || fntPath != fontPath) {
+            if (IsDestroyed() || fntPath != fontPath)
+            {
                 asset.Release();
             }
-            else {
+            else
+            {
                 FontAsset = asset;
-                onLoaded.SInvoke(this);  
+                onLoaded.SInvoke(this);
             }
         }
 
-        public async UniTask LoadMaterial(string materialPath, Callback<XText> onLoaded = null) {
-            if (string.IsNullOrEmpty(materialPath)) {
+        public async UniTask LoadMaterial(string materialPath, Callback<XText> onLoaded = null)
+        {
+            if (string.IsNullOrEmpty(materialPath))
+            {
                 return;
             }
-            
+
             matPath = materialPath;
             var asset = await Assets.LoadAssetTask(materialPath);
-            if (IsDestroyed() || matPath != materialPath) {
+            if (IsDestroyed() || matPath != materialPath)
+            {
                 asset.Release();
             }
-            else {
+            else
+            {
                 MatAsset = asset;
-                onLoaded.SInvoke(this);  
+                onLoaded.SInvoke(this);
             }
         }
-        
-        protected override void OnDestroy() {
+
+        protected override void OnDestroy()
+        {
             MatAsset = null;
             FontAsset = null;
             base.OnDestroy();

@@ -1,39 +1,47 @@
 using Cysharp.Threading.Tasks;
 
-namespace Framework.Core {
-    public sealed class SceneManager : Manager<SceneManager> {
+namespace Framework.Core
+{
+    public sealed class SceneManager : Manager<SceneManager>
+    {
         public bool isLoading { get; private set; }
-        
+
         public Scene current { get; private set; }
 
-        private SceneManager() {
-            
+        private SceneManager()
+        {
         }
 
-        public override void Start() {
+        public override void Start()
+        {
             base.Start();
             isLoading = false;
         }
 
-        public async UniTask LoadScene(Scene scene) {
-            if (isLoading) {
+        public async UniTask LoadScene(Scene scene)
+        {
+            if (isLoading)
+            {
                 return;
             }
-            
+
             isLoading = true;
-            if (current != null) {
+            if (current != null)
+            {
                 await current.Leave();
             }
-            
+
             await Assets.UnloadUnusedAssets();
-            
+
             current = scene;
             await current.Enter();
             isLoading = false;
         }
 
-        public override void Dispose() {
-            if (current != null) {
+        public override void Dispose()
+        {
+            if (current != null)
+            {
                 current.Dispose();
                 current = null;
             }
@@ -42,8 +50,10 @@ namespace Framework.Core {
             base.Dispose();
         }
 
-        public override void Update() {
-            if (!isLoading) {
+        public override void Update()
+        {
+            if (!isLoading)
+            {
                 current?.Update();
             }
         }

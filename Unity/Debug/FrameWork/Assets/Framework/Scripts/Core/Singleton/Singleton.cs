@@ -1,17 +1,23 @@
 using System;
 using UnityEngine;
 
-namespace Framework.Core {
-    public interface ISingleton {
+namespace Framework.Core
+{
+    public interface ISingleton
+    {
         void Awake();
     }
 
-    public abstract class Singleton<T> : ISingleton, IDisposable where T : Singleton<T> {
+    public abstract class Singleton<T> : ISingleton, IDisposable where T : Singleton<T>
+    {
         private static T instance;
 
-        public static T Instance {
-            get {
-                if (instance == null) {
+        public static T Instance
+        {
+            get
+            {
+                if (instance == null)
+                {
                     instance = SingletonCreator.CreateInstance<T>();
                 }
 
@@ -19,21 +25,26 @@ namespace Framework.Core {
             }
         }
 
-        public virtual void Awake() {
-        
+        public virtual void Awake()
+        {
         }
 
-        public virtual void Dispose() {
+        public virtual void Dispose()
+        {
             instance = null;
         }
     }
 
-    public abstract class MonoSingleton<T> : MonoBehaviour where T : MonoSingleton<T> {
+    public abstract class MonoSingleton<T> : MonoBehaviour where T : MonoSingleton<T>
+    {
         private static T instance;
 
-        public static T Instance {
-            get {
-                if (instance == null) {
+        public static T Instance
+        {
+            get
+            {
+                if (instance == null)
+                {
                     instance = SingletonCreator.CreateMonoInstance<T>();
                 }
 

@@ -3,50 +3,60 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
-namespace Framework.Core {
-    public static partial class IOUtility {
-        public static void SafeDelete(string path) {
-            try{
-                if (File.Exists(path)) {
+namespace Framework.Core
+{
+    public static partial class IOUtility
+    {
+        public static void SafeDelete(string path)
+        {
+            try
+            {
+                if (File.Exists(path))
+                {
                     File.Delete(path);
                 }
-                else if (Directory.Exists(path)) {
+                else if (Directory.Exists(path))
+                {
                     Directory.Delete(path, true);
                 }
             }
-            catch {
+            catch
+            {
                 // ...
             }
         }
 
-        public static void ClearDirectory(string path) {
-            if (!Directory.Exists(path)) {
+        public static void ClearDirectory(string path)
+        {
+            if (!Directory.Exists(path))
+            {
                 return;
             }
 
             var entries = Directory.GetFileSystemEntries(path);
-            foreach (string entry in entries) {
+            foreach (string entry in entries)
+            {
                 SafeDelete(entry);
             }
         }
 
-        public static byte[] ReadAllBytes(string path) {
-            if (File.Exists(path)) {
-                return File.ReadAllBytes(path);
-            }
-
-            return null;
+        public static byte[] ReadAllBytes(string path)
+        {
+            return File.Exists(path) ? File.ReadAllBytes(path) : null;
         }
 
-        public static void WriteAllBytes(string path, BinaryBuffer buffer) {
+        public static void WriteAllBytes(string path, BinaryBuffer buffer)
+        {
             WriteAllBytes(path, buffer.buffer, buffer.count);
         }
 
-        public static void WriteAllBytes(string path, byte[] bytes) {
+        public static void WriteAllBytes(string path, byte[] bytes)
+        {
             WriteAllBytes(path, bytes, bytes.Length);
         }
 
-        public static void WriteAllBytes(string path, byte[] bytes, int count) {
+        public static void WriteAllBytes(string path, byte[] bytes, int count)
+        {
             MakeSureParentDirectory(path);
 
             var stream = File.Create(path);
@@ -54,21 +64,21 @@ namespace Framework.Core {
             stream.Close();
         }
 
-        public static void WriteAllText(string path, string contents) {
+        public static void WriteAllText(string path, string contents)
+        {
             MakeSureParentDirectory(path);
             File.WriteAllText(path, contents);
         }
-        
-        public static string ReadAllText(string path) {
-            if (!File.Exists(path)) {
-                return default;
-            }
-            
-            return File.ReadAllText(path);
+
+        public static string ReadAllText(string path)
+        {
+            return File.Exists(path) ? File.ReadAllText(path) : null;
         }
-        
-        public static void CopyFile(string sourceFileName, string destFileName) {
-            if (!File.Exists(sourceFileName) || sourceFileName == destFileName && File.Exists(destFileName) && MD5.ValueFromFile(sourceFileName) == MD5.ValueFromFile(destFileName)) {
+
+        public static void CopyFile(string sourceFileName, string destFileName)
+        {
+            if (!File.Exists(sourceFileName))
+            {
                 return;
             }
 
@@ -76,26 +86,32 @@ namespace Framework.Core {
             MakeSureParentDirectory(destFileName);
             File.Copy(sourceFileName, destFileName);
         }
-    
-        public static void MakeSureParentDirectory(string path) {
+
+        public static void MakeSureParentDirectory(string path)
+        {
             var directoryName = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(directoryName)){
+            if (!string.IsNullOrEmpty(directoryName))
+            {
                 Directory.CreateDirectory(directoryName);
             }
         }
 
-        public static FileStream FileStream(string path, FileMode mode, FileAccess access) {
+        public static FileStream FileStream(string path, FileMode mode, FileAccess access)
+        {
             MakeSureParentDirectory(path);
             return new FileStream(path, mode, access);
         }
 
-        public static string[] GetFiles(string path, string searchPattern = "*", SearchOption searchOption = SearchOption.AllDirectories, Func<string, bool> predicate = null, Func<string, string> selector = null) {
+        public static string[] GetFiles(string path, string searchPattern = "*", SearchOption searchOption = SearchOption.AllDirectories, Func<string, bool> predicate = null, Func<string, string> selector = null)
+        {
             IEnumerable<string> results = Directory.GetFiles(path, searchPattern, searchOption);
-            if (predicate != null) {
+            if (predicate != null)
+            {
                 results = results.Where(predicate);
             }
 
-            if (selector != null) {
+            if (selector != null)
+            {
                 results = results.Select(selector);
             }
 
@@ -104,46 +120,59 @@ namespace Framework.Core {
     }
 
 #if UNITY_EDITOR
-    public static partial class IOUtility {
-        public static void CopyDirectory(string from, string to, Func<string, bool> valid = null) {
-            if (!Directory.Exists(from)) {
+    public static partial class IOUtility
+    {
+        public static void CopyDirectory(string from, string to, Func<string, bool> valid = null)
+        {
+            if (!Directory.Exists(from))
+            {
                 return;
             }
 
             Directory.CreateDirectory(to);
             var entries = Directory.GetFileSystemEntries(from).Select(str => str.AltDirStyle());
-            foreach (var entry in entries) {
-                if (valid != null && !valid(entry)) {
+            foreach (var entry in entries)
+            {
+                if (valid != null && !valid(entry))
+                {
                     continue;
                 }
 
-                if (File.Exists(entry)) {
+                if (File.Exists(entry))
+                {
                     var filename = Path.GetFileName(entry);
-                    if (!string.IsNullOrEmpty(filename)) {
+                    if (!string.IsNullOrEmpty(filename))
+                    {
                         CopyFile(entry, Path.Combine(to, filename));
                     }
                 }
-                else {
+                else
+                {
                     var directoryName = entry.Substring(entry.LastIndexOf('/') + 1);
-                    if (!string.IsNullOrEmpty(directoryName)) {
+                    if (!string.IsNullOrEmpty(directoryName))
+                    {
                         CopyDirectory(entry, Path.Combine(to, directoryName), valid);
                     }
                 }
             }
         }
 
-        public static void MoveFile(string sourceFileName, string destFileName) {
-            if (!File.Exists(sourceFileName)) {
+        public static void MoveFile(string sourceFileName, string destFileName)
+        {
+            if (!File.Exists(sourceFileName))
+            {
                 return;
             }
-            
+
             SafeDelete(destFileName);
             MakeSureParentDirectory(destFileName);
             File.Move(sourceFileName, destFileName);
         }
 
-        public static void DeleteDirectoryIfEmpty(string path) {
-            if (Directory.Exists(path) && Directory.GetFileSystemEntries(path).Length == 0) {
+        public static void DeleteDirectoryIfEmpty(string path)
+        {
+            if (Directory.Exists(path) && Directory.GetFileSystemEntries(path).Length == 0)
+            {
                 Directory.Delete(path);
             }
         }

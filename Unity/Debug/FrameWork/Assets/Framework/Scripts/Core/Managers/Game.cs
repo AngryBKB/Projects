@@ -1,9 +1,11 @@
 using UnityEngine;
 using Cysharp.Threading.Tasks;
 
-namespace Framework.Core {
+namespace Framework.Core
+{
     [DisallowMultipleComponent]
-    public sealed class Game : MonoSingleton<Game> {
+    public sealed class Game : MonoSingleton<Game>
+    {
         private PoolManager poolManager;
         private EventManager eventManager;
         private ResourceManager resourcesManager;
@@ -13,26 +15,29 @@ namespace Framework.Core {
         private AudioManager audioManager;
         private SceneManager sceneManager;
         private TimerManager timerManager;
+
         private FileManager fileManager;
         //private SDKManager sdkManager;
         //private Server server;
 
         public bool running { get; private set; }
-    
+
 #if UNITY_EDITOR
         public bool clearHotAssets;
         public bool useAssetBundle;
         public bool checkHotUpdate;
 #endif
 
-        private void Awake() {
+        private void Awake()
+        {
             Application.targetFrameRate = 60;
             //AssetBundle.SetAssetBundleDecryptKey("0123456789abcdef");
             DontDestroyOnLoad(gameObject);
-            
+
 #if UNITY_EDITOR
             var temp = GameObject.Find("UI Root");
-            if (temp != null) {
+            if (temp != null)
+            {
                 temp.SetActive(false);
             }
 #endif
@@ -42,15 +47,18 @@ namespace Framework.Core {
             go.transform.SetParent(uiRoot.canvas.transform, false);
         }
 
-        private GameObject InitLauncher() {
+        private GameObject InitLauncher()
+        {
             AssetBundle assetBundle = null;
-            
+
 #if UNITY_EDITOR
-            if (clearHotAssets) {
+            if (clearHotAssets)
+            {
                 IOUtility.ClearDirectory(PathUtility.HotAssetBundlePath);
             }
-            
-            if (useAssetBundle) {
+
+            if (useAssetBundle)
+            {
                 var assetBundlePath = AssetBundleLoader.GetAssetBundlePath(PathUtility.AssetBundleLauncherFile);
                 assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
             }
@@ -59,27 +67,31 @@ namespace Framework.Core {
             assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
 #endif
 
-            var prefab = assetBundle != null ? assetBundle.LoadAsset<GameObject>("Assets/Resources/Launcher/Launcher.prefab") : Resources.Load<GameObject>("Launcher/Launcher");
+            var prefab = assetBundle != null
+                ? assetBundle.LoadAsset<GameObject>("Assets/Resources/Launcher/Launcher.prefab")
+                : Resources.Load<GameObject>("Launcher/Launcher");
             var go = Instantiate(prefab);
             var launcher = go.GetComponent<Launcher>();
             launcher.Run(assetBundle).Forget();
-            
+
             return go;
         }
 
-        public void StartGame() {
+        public void StartGame()
+        {
             Log.Debug("Start Game!");
-        
+
             InitManagers();
             InitComponents();
             running = true;
         }
 
-        private void InitManagers() {
+        private void InitManagers()
+        {
             // GameObject go = new GameObject("SDKManager");
             // go.AddComponent<SDKManager>();
             // DontDestroyOnLoad(go);
-        
+
             poolManager = PoolManager.Instance;
             fileManager = FileManager.Instance;
             timerManager = TimerManager.Instance;
@@ -99,11 +111,13 @@ namespace Framework.Core {
             //server.Connect("127.0.0.1", 2345);
         }
 
-        private static void InitComponents() {
+        private static void InitComponents()
+        {
             XText.onAwake = XText.OnAwake;
         }
 
-        private void StartManager() {
+        private void StartManager()
+        {
             resourcesManager.Start();
             poolManager.Start();
             eventManager.Start();
@@ -117,7 +131,8 @@ namespace Framework.Core {
             sceneManager.Start();
         }
 
-        private void UpdateManager() {
+        private void UpdateManager()
+        {
             resourcesManager.Update();
             poolManager.Update();
             eventManager.Update();
@@ -131,19 +146,23 @@ namespace Framework.Core {
             sceneManager.Update();
         }
 
-        private void Update() {
-            if (!running) {
+        private void Update()
+        {
+            if (!running)
+            {
                 return;
             }
-            
-            if (Input.GetKeyDown(KeyCode.Escape)) {
+
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
                 UIManager.Instance.OnEscape();
             }
 
             UpdateManager();
         }
 
-        public void QuitGame() {
+        public void QuitGame()
+        {
             running = false;
             DisposeComponents();
             DisposeManagers();
@@ -154,7 +173,8 @@ namespace Framework.Core {
 #endif
         }
 
-        public void RestartGame(Scene scene) {
+        public void RestartGame(Scene scene)
+        {
             running = false;
             DisposeComponents();
             DisposeManagers();
@@ -166,8 +186,9 @@ namespace Framework.Core {
             sceneManager.LoadScene(scene).Forget();
             running = true;
         }
-    
-        private void DisposeManagers() {
+
+        private void DisposeManagers()
+        {
             sceneManager?.Dispose();
             audioManager?.Dispose();
             uiManager?.Dispose();
@@ -180,8 +201,9 @@ namespace Framework.Core {
             poolManager?.Dispose();
             resourcesManager?.Dispose();
         }
-        
-        private static void DisposeComponents() {
+
+        private static void DisposeComponents()
+        {
             XText.onAwake = null;
         }
     }

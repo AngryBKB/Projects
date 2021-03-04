@@ -2,15 +2,21 @@ using Framework.Core;
 using UnityEditor;
 using UnityEngine;
 
-namespace Framework.Editor {
+namespace Framework.Editor
+{
     [CustomEditor(typeof(Game), true)]
-    public class GameEditor : UnityEditor.Editor {
+    public class GameEditor : UnityEditor.Editor
+    {
         private GUIStyle m_PreviewLabelStyle;
 
-        protected GUIStyle previewLabelStyle {
-            get {
-                if (m_PreviewLabelStyle == null) {
-                    m_PreviewLabelStyle = new GUIStyle("PreOverlayLabel") {
+        protected GUIStyle previewLabelStyle
+        {
+            get
+            {
+                if (m_PreviewLabelStyle == null)
+                {
+                    m_PreviewLabelStyle = new GUIStyle("PreOverlayLabel")
+                    {
                         richText = true,
                         alignment = TextAnchor.UpperLeft,
                         fontStyle = FontStyle.Normal
@@ -21,17 +27,21 @@ namespace Framework.Editor {
             }
         }
 
-        public override bool HasPreviewGUI() {
+        public override bool HasPreviewGUI()
+        {
             return Application.isPlaying;
         }
-        
-        public override bool RequiresConstantRepaint() {
+
+        public override bool RequiresConstantRepaint()
+        {
             return Application.isPlaying;
         }
-        
-        public override void OnPreviewGUI(Rect r, GUIStyle background) {
+
+        public override void OnPreviewGUI(Rect r, GUIStyle background)
+        {
             var game = target as Game;
-            if (game == null || !game.running) {
+            if (game == null || !game.running)
+            {
                 return;
             }
 

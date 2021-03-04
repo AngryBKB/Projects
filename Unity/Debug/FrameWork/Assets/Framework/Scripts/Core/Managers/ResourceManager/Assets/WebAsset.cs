@@ -4,36 +4,45 @@ using UnityEngine;
 using UnityEngine.Networking;
 using Object = UnityEngine.Object;
 
-namespace Framework.Core {
-    public class WebAsset : Asset {
+namespace Framework.Core
+{
+    public class WebAsset : Asset
+    {
         private UnityWebRequest webRequest;
-        
-        internal WebAsset(string name) : base(name) {
-            
+
+        internal WebAsset(string name) : base(name)
+        {
         }
 
-        internal override void Load(bool async) {
-            if (!async) {
+        internal override void Load(bool async)
+        {
+            if (!async)
+            {
                 throw new Exception("web asset must be loaded asynchronously");
             }
 
-            if (isDone || webRequest != null) {
+            if (isDone || webRequest != null)
+            {
                 return;
             }
-            
+
             webRequest = UnityWebRequest.Get(name);
             webRequest.downloadHandler = GetHandler();
             webRequest.SendWebRequest();
         }
 
-        private DownloadHandler GetHandler() {
+        private DownloadHandler GetHandler()
+        {
             DownloadHandler handler;
             var extension = Path.GetExtension(name);
-            if (string.IsNullOrEmpty(extension)) {
+            if (string.IsNullOrEmpty(extension))
+            {
                 handler = new DownloadHandlerBuffer();
             }
-            else {
-                switch (extension.ToLower()) {
+            else
+            {
+                switch (extension.ToLower())
+                {
                     case ".mp3":
                         handler = new DownloadHandlerAudioClip(name, AudioType.MPEG);
                         break;
@@ -54,29 +63,34 @@ namespace Framework.Core {
                         break;
                 }
             }
-            
+
             return handler;
         }
 
-        internal override bool Update() {
-            if (isDone) {
+        internal override bool Update()
+        {
+            if (isDone)
+            {
                 return false;
             }
 
-            if (!webRequest.isDone) {
+            if (!webRequest.isDone)
+            {
                 return true;
             }
 
             OnAssetsLoaded();
             return false;
         }
-        
-        protected override void OnAssetsLoaded(Object[] assets = null) {
+
+        protected override void OnAssetsLoaded(Object[] assets = null)
+        {
             isDone = true;
             //asset = new TextAsset(webRequest.downloadHandler.text);
             isError = webRequest.IsError();
-            
-            if (isError) {
+
+            if (isError)
+            {
                 Log.Error(webRequest.error);
             }
 
@@ -84,13 +98,18 @@ namespace Framework.Core {
         }
 
         private AudioClip clip;
-        public override AudioClip audioClip {
-            get {
-                if (isError) {
+
+        public override AudioClip audioClip
+        {
+            get
+            {
+                if (isError)
+                {
                     return null;
                 }
 
-                if (clip == null) {
+                if (clip == null)
+                {
                     clip = DownloadHandlerAudioClip.GetContent(webRequest);
                 }
 
@@ -98,20 +117,24 @@ namespace Framework.Core {
             }
         }
 
-        public override Texture texture {
-            get {
-                return texture2D;
-            }
+        public override Texture texture
+        {
+            get { return texture2D; }
         }
 
         private Texture2D text2d;
-        public override Texture2D texture2D {
-            get {
-                if (isError) {
+
+        public override Texture2D texture2D
+        {
+            get
+            {
+                if (isError)
+                {
                     return null;
                 }
 
-                if (text2d == null) {
+                if (text2d == null)
+                {
                     text2d = DownloadHandlerTexture.GetContent(webRequest);
                 }
 
@@ -120,13 +143,18 @@ namespace Framework.Core {
         }
 
         private Sprite sp;
-        public override Sprite sprite {
-            get {
-                if (isError) {
+
+        public override Sprite sprite
+        {
+            get
+            {
+                if (isError)
+                {
                     return null;
                 }
 
-                if (sp == null) {
+                if (sp == null)
+                {
                     var texture2d = texture2D;
                     sp = Sprite.Create(texture2d, new Rect(0, 0, texture2d.width, texture2d.height), Vector2.zero);
                 }
@@ -135,16 +163,19 @@ namespace Framework.Core {
             }
         }
 
-        public override Sprite GetSprite(string spriteName) {
+        public override Sprite GetSprite(string spriteName)
+        {
             return sprite;
         }
 
-        public override void Dispose() {
-            if (webRequest != null) {
+        public override void Dispose()
+        {
+            if (webRequest != null)
+            {
                 webRequest.Dispose();
                 webRequest = null;
             }
-            
+
             sp = null;
             clip = null;
             text2d = null;

@@ -4,60 +4,75 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-namespace Framework.Core {
-    public class SceneAsset : Asset {
+namespace Framework.Core
+{
+    public class SceneAsset : Asset
+    {
         public UnityEngine.SceneManagement.Scene scene { get; private set; }
-        
+
         private string sceneName;
         private AssetBundleFile[] files;
         private AsyncOperation operation;
         public LoadSceneMode mode = LoadSceneMode.Additive;
 
-        internal SceneAsset(string name, AssetBundleFile[] files) : base(name) {
+        internal SceneAsset(string name, AssetBundleFile[] files) : base(name)
+        {
             this.files = files;
             sceneName = Path.GetFileNameWithoutExtension(name);
         }
 
-        internal override void Load(bool async) {
-            if (!async) {
+        internal override void Load(bool async)
+        {
+            if (!async)
+            {
                 throw new Exception("scene asset must be loaded asynchronously");
             }
-            
-            if (isDone || operation != null) {
+
+            if (isDone || operation != null)
+            {
                 return;
             }
 
-            foreach (var file in files) {
+            foreach (var file in files)
+            {
                 file.Load(true);
             }
         }
 
-        internal override bool Update() {
-            if (isDone) {
+        internal override bool Update()
+        {
+            if (isDone)
+            {
                 return false;
             }
 
-            if (operation == null) {
-                foreach (var file in files) {
-                    if (file.Update()) {
+            if (operation == null)
+            {
+                foreach (var file in files)
+                {
+                    if (file.Update())
+                    {
                         return true;
                     }
 
-                    if (file.isError) {
+                    if (file.isError)
+                    {
                         OnAssetsLoaded();
                         return false;
                     }
-                } 
-                
+                }
+
                 operation = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(sceneName, mode);
             }
 
-            if (operation == null) {
+            if (operation == null)
+            {
                 OnAssetsLoaded();
                 return false;
             }
-            
-            if (!operation.isDone) {
+
+            if (!operation.isDone)
+            {
                 return true;
             }
 
@@ -65,30 +80,36 @@ namespace Framework.Core {
             return false;
         }
 
-        public AsyncOperation Unload(bool release = true) {
-            if (release) {
+        public AsyncOperation Unload(bool release = true)
+        {
+            if (release)
+            {
                 Release();
             }
 
             AsyncOperation asyncOperation = null;
-            if (mode == LoadSceneMode.Additive) {
+            if (mode == LoadSceneMode.Additive)
+            {
                 asyncOperation = UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(sceneName);
             }
 
             return asyncOperation;
         }
-        
-        protected override void OnAssetsLoaded(Object[] assets = null) {
+
+        protected override void OnAssetsLoaded(Object[] assets = null)
+        {
             scene = UnityEngine.SceneManagement.SceneManager.GetSceneByName(sceneName);
-            
+
             isDone = true;
             isError = operation == null || !operation.isDone;
             InvokeComplete();
             operation = null;
         }
 
-        public override void Dispose() {
-            foreach (var file in files) {
+        public override void Dispose()
+        {
+            foreach (var file in files)
+            {
                 file.Release();
             }
 

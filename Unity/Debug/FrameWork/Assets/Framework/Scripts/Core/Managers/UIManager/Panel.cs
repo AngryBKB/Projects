@@ -2,21 +2,27 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Framework.Core {
-	public interface IPanel {
+namespace Framework.Core
+{
+	public interface IPanel
+	{
+		int id { get; }
+
 		object[] args { get; }
-	
+
 		Transform transform { get; }
-	
-		void Init(object[] args);
+
+		void Init(int id, object[] args);
 
 		void Show();
-	
+
 		void Hide();
 
 		void Close();
-	
+
 		bool Escape();
+
+		void CloseSelf();
 
 		void SendMessage(Enum type, object arg, Enum from);
 
@@ -24,40 +30,48 @@ namespace Framework.Core {
 	}
 
 	[DisallowMultipleComponent]
-	public abstract class Panel : MonoBehaviour, IPanel {
+	public abstract class Panel : MonoBehaviour, IPanel
+	{
+		public int id { get; private set; }
+
 		public object[] args { get; private set; }
-	
+
 //		private readonly List<KeyValuePair<Enum, OnEvent>> eventRecords = new List<KeyValuePair<Enum, OnEvent>>();
 
-		public void Init(object[] args) {
+		public void Init(int id, object[] args)
+		{
+			this.id = id;
 //			eventRecords.Clear();
 			this.args = args;
 			OnInit();
 		}
 
-		protected virtual void OnInit() {
-		
+		protected virtual void OnInit()
+		{
 		}
 
-		public void Show() {
+		public void Show()
+		{
 			gameObject.SetActive(true);
 			OnShow();
 		}
 
-		protected virtual void OnShow() {
-		
+		protected virtual void OnShow()
+		{
 		}
 
-		public void Hide() {
+		public void Hide()
+		{
 			OnHide();
 			gameObject.SetActive(false);
 		}
 
-		protected virtual void OnHide() {
-		
+		protected virtual void OnHide()
+		{
 		}
 
-		public void Close() {
+		public void Close()
+		{
 			OnClose();
 
 			args = null;
@@ -65,26 +79,34 @@ namespace Framework.Core {
 			Destroy(gameObject);
 		}
 
-		protected virtual void OnClose() {
-		
+		public void CloseSelf()
+		{
+			UIManager.Instance.CloseUI(id);
 		}
 
-		public bool Escape() {
+		protected virtual void OnClose()
+		{
+		}
+
+		public bool Escape()
+		{
 			return OnEscape();
 		}
 
-		protected virtual bool OnEscape() {
+		protected virtual bool OnEscape()
+		{
 			return true;
 		}
 
-		public void SendMessage(Enum to, object arg, Enum from = null) {
+		public void SendMessage(Enum to, object arg, Enum from = null)
+		{
 			UIManager.Instance.SendMessage(to, arg, from);
 		}
 
-		public virtual void AcceptMessage(Enum from,  object arg) {
-		
+		public virtual void AcceptMessage(Enum from, object arg)
+		{
 		}
-	
+
 //		protected void RegisterEvent(Enum key, OnEvent onEvent) {
 //			if (EventManager.Register(key, onEvent)) {
 //				eventRecords.Add(new KeyValuePair<Enum, OnEvent>(key, onEvent));

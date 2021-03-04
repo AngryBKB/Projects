@@ -7,14 +7,16 @@ using UnityEngine.Networking;
 using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 
-namespace Framework.Core {
-    public class Downloader : MonoBehaviour {
+namespace Framework.Core
+{
+    public class Downloader : MonoBehaviour
+    {
         private Text speed;
         private Text percent;
         private Text progress;
         private Slider slider;
         private GameObject go;
-        
+
         public int maxDownloads = 3;
         public float sampleTime = 1;
 
@@ -32,10 +34,13 @@ namespace Framework.Core {
         private float lastTime;
         private NetworkReachability reachability;
 
-        private long downloadSize {
-            get {
+        private long downloadSize
+        {
+            get
+            {
                 var result = 0L;
-                for (var i = 0; i < index; i++) {
+                for (var i = 0; i < index; i++)
+                {
                     result += allDownloads[i].position;
                 }
 
@@ -43,7 +48,8 @@ namespace Framework.Core {
             }
         }
 
-        private void Awake() {
+        private void Awake()
+        {
             go = transform.Find("Down").gameObject;
             speed = transform.Find("Down/speed").GetComponent<Text>();
             progress = transform.Find("Down/desc").GetComponent<Text>();
@@ -53,67 +59,81 @@ namespace Framework.Core {
             go.SetActive(false);
         }
 
-        public async UniTaskVoid Run() {
+        public async UniTaskVoid Run()
+        {
             var state = await CheckHotAssets();
-            if (state >= 0) {
+            if (state >= 0)
+            {
                 OnFinish(state == 0);
                 return;
             }
 
             if (Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork &&
-            !await showTipAsync("Tip_NotWiFi", true, new object[]{ $"{size / 1048576f:f1}"})) {
+                !await showTipAsync("Tip_NotWiFi", true, new object[] {$"{size / 1048576f:f1}"}))
+            {
                 return;
             }
 
             StartDownload();
         }
-        
-        private async UniTask<int> CheckHotAssets() {
+
+        private async UniTask<int> CheckHotAssets()
+        {
 #if UNITY_EDITOR
-            if (!Game.Instance.checkHotUpdate) {
+            if (!Game.Instance.checkHotUpdate)
+            {
                 return 0;
             }
 #endif
 
-            using var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
-            try {
-                webRequest.timeout = 2;
-                await webRequest.SendWebRequest();
-            }
-            catch (Exception e) {
-                Log.Exception(e);
-            }
-            
-            if (webRequest.responseCode == 404) {
-                return 0;
-            }
+            using (var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}"))
+            {
+                try
+                {
+                    await webRequest.SendWebRequest();
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
 
-            if (webRequest.IsError()) {
-                return 1;
+                if (webRequest.responseCode == 404)
+                {
+                    return 0;
+                }
+
+                if (webRequest.IsError())
+                {
+                    return 1;
+                }
+
+                return CompareFiles(webRequest.downloadHandler.data) ? -1 : 0;
             }
-                
-            return CompareFiles(webRequest.downloadHandler.data) ? -1 : 0;
         }
-        
-        private bool CompareFiles(byte[] bytes) {
-            if (bytes.Length == 0) {
+
+        private bool CompareFiles(byte[] bytes)
+        {
+            if (bytes.Length == 0)
+            {
                 return false;
             }
-            
+
             var localPath = PathUtility.HotAssetBundlePath;
             var localFiles = IOUtility.GetFiles(localPath, selector: file => file.AltDirStyle());
 
             var serverBin = new BinaryBuffer(bytes);
-            while (serverBin.CanRead()) {
+            while (serverBin.CanRead())
+            {
                 var fileName = serverBin.ReadString();
                 var fileMd5 = serverBin.ReadString();
                 var fileSize = serverBin.ReadInt();
 
                 var path = $"{localPath}/{fileName}";
-                if (localFiles.Contains(path) && MD5.ValueFromFile(path) == fileMd5) {
+                if (localFiles.Contains(path) && MD5.ValueFromFile(path) == fileMd5)
+                {
                     continue;
                 }
-                
+
                 var download = new Download(allDownloads.Count, fileName, fileMd5, fileSize);
                 allDownloads.Add(download);
                 size += fileSize;
@@ -122,54 +142,60 @@ namespace Framework.Core {
             return allDownloads.Count > 0;
         }
 
-        private void StartDownload() {
+        private void StartDownload()
+        {
             started = true;
             go.SetActive(true);
             reachability = Application.internetReachability;
         }
 
-        private static string GetDisplaySize(float value) {
-            if (value >= 1024) {
-                return $"{value / 1024:f1}KB";
-            }
-            
-            return $"{value:f1}B";
+        private static string GetDisplaySize(float value)
+        {
+            return value >= 1024 ? $"{value / 1024:f1}KB" : $"{value:f1}B";
         }
 
-        private void Update() {
-            if (!started) {
+        private void Update()
+        {
+            if (!started)
+            {
                 return;
             }
 
-            if (Application.internetReachability != reachability) {
+            if (Application.internetReachability != reachability)
+            {
                 OnNetworkReachabilityChanged().Forget();
                 return;
             }
 
-            if (downloading.Count < maxDownloads && index < allDownloads.Count) {
+            if (downloading.Count < maxDownloads && index < allDownloads.Count)
+            {
                 var download = allDownloads[index++];
                 downloading.Add(download);
                 download.Start();
             }
 
-            for (var i = 0; i < downloading.Count; i++) {
+            for (var i = 0; i < downloading.Count; i++)
+            {
                 var download = downloading[i];
-                if (!download.finished) {
+                if (!download.finished)
+                {
                     continue;
                 }
 
                 downloading.RemoveAt(i--);
-                if (!download.isError) {
+                if (!download.isError)
+                {
                     continue;
                 }
-                
+
                 OnFinish(false);
                 return;
             }
 
             var currTime = Time.realtimeSinceStartup;
             var deltaTime = currTime - lastTime;
-            if (deltaTime < sampleTime) {
+            if (deltaTime < sampleTime)
+            {
                 return;
             }
 
@@ -180,28 +206,36 @@ namespace Framework.Core {
 
             lastTime = currTime;
             lastSize = position;
-            
-            if (downloading.Count == 0 && index == allDownloads.Count) {
+
+            if (downloading.Count == 0 && index == allDownloads.Count)
+            {
                 OnFinish(true);
             }
         }
 
-        private async UniTaskVoid OnNetworkReachabilityChanged() {
+        private async UniTaskVoid OnNetworkReachabilityChanged()
+        {
             var curReachability = Application.internetReachability;
-            switch (curReachability) {
-                case NetworkReachability.NotReachable: {
+            switch (curReachability)
+            {
+                case NetworkReachability.NotReachable:
+                {
                     OnFinish(false, false);
                     showTip("Tip_InternetDisconnect", null, false, null);
                 }
                     break;
-                case NetworkReachability.ReachableViaCarrierDataNetwork: {
+                case NetworkReachability.ReachableViaCarrierDataNetwork:
+                {
                     started = false;
-                    foreach (var download in downloading) {
+                    foreach (var download in downloading)
+                    {
                         download.Clear();
                     }
 
-                    if (await showTipAsync("Tip_InternetChanged", true, new object[] {$"{(size - downloadSize) / 1048576f:f1}"})) {
-                        for (var i = 0; i < downloading.Count; i++) {
+                    if (await showTipAsync("Tip_InternetChanged", true, new object[] {$"{(size - downloadSize) / 1048576f:f1}"}))
+                    {
+                        for (var i = 0; i < downloading.Count; i++)
+                        {
                             var download = downloading[i];
                             var temp = (Download) download.Clone();
                             downloading[i] = temp;
@@ -221,76 +255,87 @@ namespace Framework.Core {
             }
         }
 
-        private void OnFinish(bool success, bool invokeFinished = true) {
+        private void OnFinish(bool success, bool invokeFinished = true)
+        {
             started = false;
             ClearDownloading();
             go.SetActive(false);
 
-            if (invokeFinished) {
+            if (invokeFinished)
+            {
                 onFinished(success);
             }
         }
 
-        private void ClearDownloading() {
-            foreach (var download in downloading) {
+        private void ClearDownloading()
+        {
+            foreach (var download in downloading)
+            {
                 download.Clear();
             }
-            
+
             downloading.Clear();
         }
 
-        private void OnDestroy() {
+        private void OnDestroy()
+        {
             ClearDownloading();
         }
     }
-    
-    public class Download : DownloadHandlerScript, ICloneable {
+
+    public class Download : DownloadHandlerScript, ICloneable
+    {
         public int id { get; }
-        
+
         public int size { get; }
 
         public string md5 { get; }
 
         public string name { get; }
-        
+
         public bool isError { get; private set; }
-        
+
         public int position { get; private set; }
 
         public bool finished { get; private set; }
-        
+
         private string url => $"{PathUtility.ServerHotAssetBundlePath}/{name}";
 
         private string savePath => $"{PathUtility.HotAssetBundlePath}/{name}";
-        
+
         private FileStream stream;
         private UnityWebRequest request;
 
-        public Download(int id, string name, string md5, int size) {
+        public Download(int id, string name, string md5, int size)
+        {
             this.id = id;
             this.name = name;
             this.md5 = md5;
             this.size = size;
         }
-        
-        public void Start() {
+
+        public void Start()
+        {
             stream = IOUtility.FileStream(savePath, FileMode.Create, FileAccess.ReadWrite);
             request = UnityWebRequest.Get(url);
             request.downloadHandler = this;
             request.SendWebRequest();
         }
 
-        protected override bool ReceiveData(byte[] buffer, int length) {
-            if (!finished) {
-                stream.Write(buffer, 0, length);
-                position += length;
-                return true;
+        protected override bool ReceiveData(byte[] buffer, int length)
+        {
+            if (finished)
+            {
+                return false;
             }
 
-            return false;
+            stream.Write(buffer, 0, length);
+            position += length;
+            return true;
         }
 
-        protected override void CompleteContent() {
+        protected override void CompleteContent()
+        {
             stream.Seek(0, SeekOrigin.Begin);
             isError = request.IsError() || MD5.Value(stream) != md5;
             Log.Error($"[Downloader] download file({isError}): {name}");
@@ -298,7 +343,8 @@ namespace Framework.Core {
             Clear();
         }
 
-        public void Clear() {
+        public void Clear()
+        {
             finished = true;
             stream?.Dispose();
             request?.Dispose();
@@ -307,7 +353,8 @@ namespace Framework.Core {
             Dispose();
         }
 
-        public object Clone() {
+        public object Clone()
+        {
             return new Download(id, name, md5, size);
         }
     }

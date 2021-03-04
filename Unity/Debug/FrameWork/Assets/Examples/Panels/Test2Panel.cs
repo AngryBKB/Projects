@@ -1,16 +1,18 @@
-﻿using System;
-using Framework.Core;
-using UnityEngine;
+﻿using Framework.Core;
 
-namespace Examples {
-    public class Test2Panel : Panel {
-        protected override void OnInit() {
+namespace Examples
+{
+    public class Test2Panel : Panel
+    {
+        protected override void OnInit()
+        {
             base.OnInit();
             XButton button = transform.Find("Button").GetComponent<XButton>();
-            button.AddListener(() => {
+            button.AddListener(() =>
+            {
                 Log.Debug("on click");
                 SendMessage(UIType.Test1, "abc12!", UIType.Test2);
-            }, true);
+            });
         }
     }
 }

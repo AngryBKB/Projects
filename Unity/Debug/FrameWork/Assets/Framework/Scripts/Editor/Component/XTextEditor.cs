@@ -2,25 +2,29 @@ using Framework.Core;
 using UnityEditor;
 using TextEditor = UnityEditor.UI.TextEditor;
 
-namespace Framework.Editor {
+namespace Framework.Editor
+{
     [CustomEditor(typeof(XText), true)]
     [CanEditMultipleObjects]
-    public class XTextEditor : TextEditor {
+    public class XTextEditor : TextEditor
+    {
         private SerializedProperty keyProp;
-        
-        protected override void OnEnable() {
+
+        protected override void OnEnable()
+        {
             base.OnEnable();
             keyProp = serializedObject.FindProperty("key");
         }
 
-        public override void OnInspectorGUI() {
+        public override void OnInspectorGUI()
+        {
             serializedObject.Update();
 
             EditorGUILayout.PropertyField(keyProp);
 
             serializedObject.ApplyModifiedProperties();
             EditorGUILayout.Space();
-        
+
             base.OnInspectorGUI();
         }
     }
