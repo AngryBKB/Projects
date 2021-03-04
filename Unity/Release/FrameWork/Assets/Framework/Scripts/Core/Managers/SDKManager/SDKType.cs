@@ -1,5 +1,7 @@
-namespace Framework.Core {
-    public enum SDKType {
+namespace Framework.Core
+{
+    public enum SDKType
+    {
         Test
     }
 }

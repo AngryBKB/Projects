@@ -7,54 +7,69 @@
 // using UnityEngine.Networking;
 // using CompressionLevel = System.IO.Compression.CompressionLevel;
 //
-// namespace Framework.Core {
-//     public class Zip {
+// namespace Framework.Core
+// {
+//     public class Zip
+//     {
 //
 // #if UNITY_EDITOR
-//         private static void CompressFile(string inputPath, string outputPath, CompressionLevel level = CompressionLevel.Optimal) {
+//         private static void CompressFile(string inputPath, string outputPath, CompressionLevel level = CompressionLevel.Optimal)
+//         {
 //             CompressFiles(new[] {inputPath}, outputPath, level);
 //         }
 //
-//         public static void CompressFiles(IEnumerable<string> inputPaths, string outputPath,  CompressionLevel level = CompressionLevel.Optimal) {
+//         public static void CompressFiles(IEnumerable<string> inputPaths, string outputPath,  CompressionLevel level = CompressionLevel.Optimal)
+//         {
 //             var zipArchive = ZipFile.Open(outputPath, ZipArchiveMode.Create);
 //
-//             foreach (var inputPath in inputPaths) {
+//             foreach (var inputPath in inputPaths)
+//             {
 //                 DoCompressFile(inputPath, inputPath, zipArchive, level);
 //             }
 //         
 //             zipArchive.Dispose();
 //         }
 //
-//         private static void DoCompressFile(string file, string entryName, ZipArchive zipArchive, CompressionLevel level) {
+//         private static void DoCompressFile(string file, string entryName, ZipArchive zipArchive, CompressionLevel level)
+//         {
 //             zipArchive.CreateEntryFromFile(file, entryName, level);
 //         }
 //
-//         public static void CompressDirectory(string inputPath, string outputPath, CompressionLevel level = CompressionLevel.Optimal) {
+//         public static void CompressDirectory(string inputPath, string outputPath, CompressionLevel level = CompressionLevel.Optimal)
+//         {
 //             CompressDirectories(new[] {inputPath}, outputPath, level);
 //         }
 //     
-//         public static void CompressDirectories(IEnumerable<string> inputPaths, string outputPath, CompressionLevel level = CompressionLevel.Optimal) {
+//         public static void CompressDirectories(IEnumerable<string> inputPaths, string outputPath, CompressionLevel level = CompressionLevel.Optimal)
+//         {
 //             IOUtility.MakeSureParentDirectory(outputPath);
 //             var zipArchive = ZipFile.Open(outputPath, ZipArchiveMode.Create);
-//             foreach (var inputPath in inputPaths) {
+//             foreach (var inputPath in inputPaths)
+//             {
 //                 DoCompressDirectory(inputPath, inputPath.Substring(0, inputPath.LastIndexOf('/') + 1), zipArchive, level);
 //             }
 //         
 //             zipArchive.Dispose();
 //         }
 //
-//         private static void DoCompressDirectory(string inputPath, string basePath, ZipArchive zipArchive, CompressionLevel level) {
+//         private static void DoCompressDirectory(string inputPath, string basePath, ZipArchive zipArchive, CompressionLevel level)
+//         {
 //             string[] files = Directory.GetFileSystemEntries(inputPath);
-//             if (files.Length == 0) {
+//             if (files.Length == 0)
+//             {
 //                 string path = inputPath.Replace(basePath, "") + "\\";
 //                 zipArchive.CreateEntry(path, level);
 //             }
-//             else {
-//                 foreach (var file in files) {
-//                     if (File.Exists(file)) {
+//             else
+//             {
+//                 foreach (var file in files)
+//                 {
+//                     if (File.Exists(file))
+//                     {
 //                         DoCompressFile(file, file.Replace(basePath, ""), zipArchive, level);
 //                     }
-//                     else {
+//                     else
+//                     {
 //                         DoCompressDirectory(file, basePath, zipArchive, level);
 //                     }
 //                 }
@@ -62,7 +77,8 @@
 //         }
 // #endif
 //
-//         public static IEnumerator Decompress(string inputPath, string outputPath, Callback<long, long, bool> onLoading = null) {
+//         public static IEnumerator Decompress(string inputPath, string outputPath, Callback<long, long, bool> onLoading = null)
+//         {
 //             var webRequest = UnityWebRequest.Get(inputPath);
 //             yield return webRequest.SendWebRequest();
 //
@@ -72,18 +88,21 @@
 //             yield return Decompress(bytes, outputPath, onLoading);
 //         }
 //
-//         public static IEnumerator Decompress(byte[] bytes, string outputPath, Callback<long, long, bool> onLoading = null) {
+//         public static IEnumerator Decompress(byte[] bytes, string outputPath, Callback<long, long, bool> onLoading = null)
+//         {
 //             yield return Decompress(new MemoryStream(bytes), outputPath, onLoading);
 //         }
 //
-//         public static IEnumerator Decompress(Stream stream, string outputPath, Callback<long, long, bool> onLoading = null) {
+//         public static IEnumerator Decompress(Stream stream, string outputPath, Callback<long, long, bool> onLoading = null)
+//         {
 //             ZipArchive zipArchive = new ZipArchive(stream);
 //         
 //             long unzipSize = 0;
 //             long totalSize = stream.Length;
 //         
 //             onLoading?.Invoke(unzipSize, totalSize, false);
-//             foreach (var entry in zipArchive.Entries) {
+//             foreach (var entry in zipArchive.Entries)
+//             {
 //                 DateTime dateTime = DateTime.Now;
 //             
 //                 string path = Path.Combine(outputPath, entry.FullName).Replace('\\', '/');;

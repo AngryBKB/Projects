@@ -3,34 +3,59 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace Framework.Core {
+namespace Framework.Core
+{
     [ExecuteAlways]
     [DisallowMultipleComponent]
-    public class UIRoot : MonoBehaviour {
+    public class UIRoot : MonoBehaviour
+    {
         public const float DesignWidth = 1280f;
         public const float DesignHeight = 720f;
         public const float OrthographicSize = 5;
-        public static readonly string[] PanelNames = { "Back", "Main", "Top" };
+        public static readonly string[] PanelNames = {"Back", "Main", "Top"};
 
         public Canvas canvas;
         public Camera uiCamera;
         public EventSystem eventSystem;
 
-        public readonly Dictionary<string, Transform> panels = new Dictionary<string, Transform>();
+        public readonly Dictionary<string, RectTransform> panels = new Dictionary<string, RectTransform>();
 
-        public Transform GetPanel(string panelName) {
+        private float m_Offset;
+
+        public float offset
+        {
+            get { return m_Offset; }
+            set
+            {
+                if (Mathf.Approximately(m_Offset, value))
+                {
+                    return;
+                }
+
+                m_Offset = value;
+                foreach (var panel in panels.Values)
+                {
+                    panel.offsetMin = new Vector2(m_Offset, 0);
+                    panel.offsetMax = new Vector2(-m_Offset, 0);
+                }
+            }
+        }
+
+        public Transform GetPanel(string panelName)
+        {
             panels.TryGetValue(panelName, out var panel);
             return panel;
         }
-        
-        public static UIRoot CreateUIRoot() {
+
+        public static UIRoot CreateUIRoot()
+        {
             var root = new GameObject("UI Root").AddComponent<UIRoot>();
 
             var eventSystem = new GameObject("EventSystem").AddComponent<EventSystem>();
             eventSystem.gameObject.AddComponent<StandaloneInputModule>();
             eventSystem.transform.SetParent(root.transform, false);
             root.eventSystem = eventSystem;
-        
+
             var uiCamera = new GameObject("UI Camera").AddComponent<Camera>();
             var cameraTransform = uiCamera.transform;
             cameraTransform.SetParent(root.transform, false);
@@ -48,7 +73,7 @@ namespace Framework.Core {
             root.uiCamera = uiCamera;
 
             var uiLayer = LayerMask.NameToLayer("UI");
-            var canvas = new GameObject("Canvas"){ layer = uiLayer}.AddComponent<Canvas>();
+            var canvas = new GameObject("Canvas") {layer = uiLayer}.AddComponent<Canvas>();
             canvas.transform.SetParent(root.transform, false);
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = uiCamera;
@@ -62,7 +87,8 @@ namespace Framework.Core {
             var raycaster = canvas.gameObject.AddComponent<GraphicRaycaster>();
             raycaster.ignoreReversedGraphics = false;
 
-            foreach (var name in PanelNames) {
+            foreach (var name in PanelNames)
+            {
                 var panel = new GameObject(name) {layer = uiLayer}.AddComponent<RectTransform>();
                 panel.SetParent(canvas.transform, false);
                 panel.anchorMin = Vector2.zero;

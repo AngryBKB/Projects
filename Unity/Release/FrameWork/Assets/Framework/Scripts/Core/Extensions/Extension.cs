@@ -5,76 +5,98 @@ using UnityEngine.Events;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 
-namespace Framework.Core {
-    public static partial class Extension {
-        internal static void SInvoke(this OnEvent onEvent, params object[] args) {
-            try {
+namespace Framework.Core
+{
+    public static partial class Extension
+    {
+        internal static void SInvoke(this OnEvent onEvent, params object[] args)
+        {
+            try
+            {
                 onEvent?.Invoke(args);
             }
-            catch (Exception e) {
-                Log.Exception(e);
-            }
-        }
-        
-        internal static void SInvoke(this Callback callback) {
-            try {
-                callback?.Invoke();
-            }
-            catch (Exception e) {
-                Log.Exception(e);
-            }
-        }
-        
-        internal static void SInvoke<T>(this Callback<T> callback, T t) {
-            try {
-                callback?.Invoke(t);
-            }
-            catch (Exception e) {
+            catch (Exception e)
+            {
                 Log.Exception(e);
             }
         }
 
-        public static string AltDirStyle(this string str) {
+        internal static void SInvoke(this Callback callback)
+        {
+            try
+            {
+                callback?.Invoke();
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+            }
+        }
+
+        internal static void SInvoke<T>(this Callback<T> callback, T t)
+        {
+            try
+            {
+                callback?.Invoke(t);
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+            }
+        }
+
+        public static string AltDirStyle(this string str)
+        {
             return str.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         }
 
-        public static T RequireComponent<T>(this GameObject gameObject) where T : Component {
-            T component = gameObject.GetComponent<T>();
-            if (component == null) {
+        public static T RequireComponent<T>(this GameObject gameObject) where T : Component
+        {
+            var component = gameObject.GetComponent<T>();
+            if (component == null)
+            {
                 component = gameObject.AddComponent<T>();
             }
-            
+
             return component;
         }
 
-        public static void AddListener(this Button button, UnityAction call, bool clearOther = false) {
-            if (clearOther) {
+        public static void AddListener(this Button button, UnityAction call, bool clearOther = false)
+        {
+            if (clearOther)
+            {
                 button.onClick.RemoveAllListeners();
             }
 
             button.onClick.AddListener(call);
         }
 
-        public static bool IsError(this UnityWebRequest webRequest) {
+        public static bool IsError(this UnityWebRequest webRequest)
+        {
             return webRequest == null || webRequest.result > UnityWebRequest.Result.Success;
         }
     }
 
 #if UNITY_EDITOR
-    public static partial class Extension {
-        public static bool IsMetaFile(this string str) {
+    public static partial class Extension
+    {
+        public static bool IsMetaFile(this string str)
+        {
             return Path.GetExtension(str) == PathUtility.MetaExt;
         }
-        
-        public static bool IsNotMetaFile(this string str) {
+
+        public static bool IsNotMetaFile(this string str)
+        {
             return Path.GetExtension(str) != PathUtility.MetaExt;
         }
 
-        public static bool IsManifestFile(this string str) {
+        public static bool IsManifestFile(this string str)
+        {
             return Path.GetExtension(str) == PathUtility.ManifestExt;
         }
 
-        public static bool IsNotManifestFile(this string str) {
+        public static bool IsNotManifestFile(this string str)
+        {
             return Path.GetExtension(str) != PathUtility.ManifestExt;
         }
     }

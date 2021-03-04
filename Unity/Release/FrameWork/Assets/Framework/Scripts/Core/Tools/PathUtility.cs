@@ -1,56 +1,67 @@
 using System.IO;
 using UnityEngine;
 
-namespace Framework.Core {
-    public static partial class PathUtility {
+namespace Framework.Core
+{
+    public static partial class PathUtility
+    {
         public const bool AssetBundleNameByHash = false;
         public const string AssetBundleVariant = "";
+
+        public const byte RecorderKey = 0xb;
+        public const string AESKey = "0123456789abcdefghijklmnoqprstuv";
 
         public static readonly string LocalAssetBundlePath = $"{Application.streamingAssetsPath}/AssetBundle";
         public static readonly string HotAssetBundlePath = $"{Application.persistentDataPath}/AssetBundle";
         public static readonly string FileRootPath = $"{Application.persistentDataPath}/Files";
-        
+
         public const string LauncherPath = "Launcher";
         public const string assetBundleRecorderFile = "recorder";
         public const string assetBundleMD5File = "md5";
 
         public static string AssetBundleLauncherFile => GetAssetBundleName(LauncherPath, withVariant: true);
-        public static string AssetBundleRecorderFile => GetAssetBundleName(assetBundleRecorderFile, withVariant:true);
-        public static string AssetBundleMD5File => GetAssetBundleName(assetBundleMD5File, withVariant:true);
+        public static string AssetBundleRecorderFile => GetAssetBundleName(assetBundleRecorderFile, withVariant: true);
+        public static string AssetBundleMD5File => GetAssetBundleName(assetBundleMD5File, withVariant: true);
         public static readonly string AssetBundleRecorderFilePath = $"{HotAssetBundlePath}/{AssetBundleRecorderFile}";
 
         public const string ServerPath = "http://192.168.199.131:7788/FrameWork";
         public static readonly string ServerHotAssetBundlePath = $"{ServerPath}/Hot";
 
-        public static string GetAssetBundleName(string path, bool file = true, bool withVariant = false) {
-            if (file && Path.HasExtension(path)) {
+        public static string GetAssetBundleName(string path, bool file = true, bool withVariant = false)
+        {
+            if (file && Path.HasExtension(path))
+            {
                 path = path.Substring(0, path.Length - Path.GetExtension(path).Length);
             }
 
 #if UNITY_EDITOR
-            if (path.StartsWith(EditorResourcePath)) {
+            if (path.StartsWith(EditorResourcePath))
+            {
                 path = path.Substring(EditorResourcePath.Length + 1);
             }
 #endif
 
             var name = AssetBundleNameByHash ? MD5.Value(path) : path.ToLower();
-            if (withVariant) {
+            if (withVariant)
+            {
                 name = AssetBundleNameWithVariant(name);
             }
 
             return name;
         }
 
-        public static string AssetBundleNameWithVariant(string name, string variant = AssetBundleVariant) {
+        public static string AssetBundleNameWithVariant(string name, string variant = AssetBundleVariant)
+        {
             return string.IsNullOrEmpty(variant) ? name : $"{name}.{variant}";
         }
     }
 
 #if UNITY_EDITOR
-    public static partial class PathUtility {
+    public static partial class PathUtility
+    {
         public const string MetaExt = ".meta";
         public const string ManifestExt = ".manifest";
-        
+
         public const string SceneEx = "_sd";
         public const string EditorOnly = "EditorOnly";
         public const string BuildFile = "BuildFile";
@@ -58,7 +69,7 @@ namespace Framework.Core {
         public const string BuildEachScene = "BuildEachScene";
         public const string BuildDirectory = "BuildDirectory";
         public const string BuildEachDirectory = "BuildEachDirectory";
-        
+
         public static readonly string EditorProjectPath = System.Environment.CurrentDirectory;
         public const string EditorResourcePath = "Assets/Resources";
         public static readonly string EditorBuildAssetBundlePath = $"{EditorProjectPath}/AssetBundle";
@@ -72,12 +83,15 @@ namespace Framework.Core {
         public const string EditorConfigExcelsPath = "Excels";
         public const string EditorConfigBytesPath = "Assets/Resources/ConfigBytes";
         public const string EditorAssetsLogPath = "Assets/Logs/AssetLogs.txt";
-        
-        public static BinaryBuffer ComputeMD5File(string path) {
-            var files = IOUtility.GetFiles(path, predicate: file => file.IsNotManifestFile(), selector: file => file.AltDirStyle());
+
+        public static BinaryBuffer ComputeMD5File(string path)
+        {
+            var files = IOUtility.GetFiles(path, predicate: file => file.IsNotManifestFile(),
+                selector: file => file.AltDirStyle());
             var subLength = path.Length + 1;
             var buffer = new BinaryBuffer();
-            foreach (var file in files) {
+            foreach (var file in files)
+            {
                 var bytes = IOUtility.ReadAllBytes(file);
                 buffer.Write(file.Substring(subLength));
                 buffer.Write(MD5.Value(bytes));
