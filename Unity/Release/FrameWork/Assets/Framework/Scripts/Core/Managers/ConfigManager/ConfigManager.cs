@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 using System.Collections.Generic;
 
 namespace Framework.Core
@@ -35,7 +36,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Log.Warning($"[Config Manager:ParseConfig] already exist same config({name})");
+                    Debug.LogWarning($"[Config Manager:ParseConfig] already exist same config({name})");
                 }
             }
         }
@@ -47,7 +48,7 @@ namespace Framework.Core
             {
                 if (!configBuffers.TryGetValue(type.Name, out var buffer))
                 {
-                    Log.Warning($"[Config Manager:GeConfigByID] not exist config for {type.Name}");
+                    Debug.LogWarning($"[Config Manager:GeConfigByID] not exist config for {type.Name}");
                     return null;
                 }
 
@@ -65,7 +66,7 @@ namespace Framework.Core
             {
                 if (!configBuffers.TryGetValue(type.Name, out var buffer))
                 {
-                    Log.Warning($"[Config Manager:GetConfigs] not exist config for {type.Name}");
+                    Debug.LogWarning($"[Config Manager:GetConfigs] not exist config for {type.Name}");
                     return null;
                 }
 

@@ -76,6 +76,7 @@ namespace Framework.Core
 
             if (!webRequest.isDone)
             {
+                progress = webRequest.downloadProgress;
                 return true;
             }
 
@@ -85,15 +86,15 @@ namespace Framework.Core
 
         protected override void OnAssetsLoaded(Object[] assets = null)
         {
+            progress = 1;
             isDone = true;
-            //asset = new TextAsset(webRequest.downloadHandler.text);
             isError = webRequest.IsError();
 
             if (isError)
             {
-                Log.Error(webRequest.error);
+                Debug.LogError(webRequest.error);
             }
-
+            
             InvokeComplete();
         }
 

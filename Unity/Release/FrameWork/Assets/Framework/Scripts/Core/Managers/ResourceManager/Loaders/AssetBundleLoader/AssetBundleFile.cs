@@ -10,6 +10,8 @@ namespace Framework.Core
         public bool isDone { get; private set; }
 
         public bool isError { get; private set; }
+        
+        public float progress { get; protected set; }
 
         public string assetBundleName { get; private set; }
 
@@ -68,6 +70,7 @@ namespace Framework.Core
 
             if (!createRequest.isDone)
             {
+                progress = createRequest.progress;
                 return true;
             }
 
@@ -81,6 +84,7 @@ namespace Framework.Core
         private void OnAssetBundleLoaded()
         {
             isDone = true;
+            progress = 1;
             isError = assetBundle == null;
         }
 
@@ -92,6 +96,7 @@ namespace Framework.Core
                 assetBundle = null;
             }
 
+            progress = 0;
             isDone = false;
             isError = false;
             createRequest = null;

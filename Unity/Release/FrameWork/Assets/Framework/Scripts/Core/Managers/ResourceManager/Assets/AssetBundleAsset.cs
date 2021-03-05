@@ -57,10 +57,13 @@ namespace Framework.Core
 
             if (assetRequest == null)
             {
+                var temp = 0f;
                 foreach (var file in files)
                 {
+                    temp += file.progress;
                     if (file.Update())
                     {
+                        progress = temp * 0.5f;
                         return true;
                     }
 
@@ -76,6 +79,7 @@ namespace Framework.Core
 
             if (!assetRequest.isDone)
             {
+                progress = (assetRequest.progress + 1f) * 0.5f;
                 return true;
             }
 

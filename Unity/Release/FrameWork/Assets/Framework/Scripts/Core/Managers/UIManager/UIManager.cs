@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
+using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core
@@ -30,7 +31,7 @@ namespace Framework.Core
 				}
 				else
 				{
-					Log.Warning($"[UI Manager:Start] already exist same panel({id}) in panels");
+					Debug.LogWarning($"[UI Manager:Start] already exist same panel({id}) in panels");
 				}
 			}
 
@@ -56,13 +57,13 @@ namespace Framework.Core
 				}
 				else
 				{
-					Log.Warning($"[UI Manager:OpenUI] panel({id}) is {panelData.state}");
+					Debug.LogWarning($"[UI Manager:OpenUI] panel({id}) is {panelData.state}");
 				}
 
 				return;
 			}
 
-			Log.Error($"[UI Manager:OpenUI] not exist PanelConfig for type({id}) to open");
+			Debug.LogError($"[UI Manager:OpenUI] not exist PanelConfig for type({id}) to open");
 		}
 
 		private async UniTaskVoid DoOpenUI()
@@ -110,8 +111,7 @@ namespace Framework.Core
 		{
 			foreach (var panelData in panelDatas.Values)
 			{
-				if (panelData.state == PanelState.Show &&
-				    (closeFull || panelData.config.WindowType == WindowType.Popup))
+				if (panelData.state == PanelState.Show && (closeFull || panelData.config.WindowType == WindowType.Popup))
 				{
 					CloseUI(panelData);
 				}
@@ -196,7 +196,7 @@ namespace Framework.Core
 			}
 			else
 			{
-				Log.Warning($"[UI Manager:SendMessage] the panel({to}) accept message not opened!");
+				Debug.LogWarning($"[UI Manager:SendMessage] the panel({to}) accept message not opened!");
 			}
 		}
 

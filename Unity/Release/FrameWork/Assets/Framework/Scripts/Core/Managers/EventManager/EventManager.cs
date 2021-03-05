@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Framework.Core
 {
@@ -15,7 +16,7 @@ namespace Framework.Core
         {
             if (key == null || onEvent == null)
             {
-                throw new ArgumentNullException();
+                return false;
             }
 
             if (!allEventWraps.TryGetValue(key, out var eventWrap))
@@ -29,7 +30,7 @@ namespace Framework.Core
                 return true;
             }
 
-            Log.Warning($"[Event Manager:RegisterEvent] Already registered same event: {key}");
+            Debug.LogWarning($"[Event Manager:RegisterEvent] Already registered same event: {key}");
             return false;
         }
 
