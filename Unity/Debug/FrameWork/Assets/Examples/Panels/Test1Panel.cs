@@ -28,7 +28,6 @@ namespace Examples
 
         public XButton settingBtn;
 
-        [IFix.Patch]
         protected override void OnInit()
         {
             content = transform.Find("Text").GetComponent<XText>();

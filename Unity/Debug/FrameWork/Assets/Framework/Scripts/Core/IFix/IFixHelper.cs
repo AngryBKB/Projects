@@ -10,7 +10,7 @@ namespace IFix
         public static void Init()
         {
             VirtualMachine.Info = Debug.Log;
-            var patchesPath = AssetBundleLoader.GetAssetBundlePath(PathUtility.AssetBundlePatchesFile);
+            var patchesPath = $"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundlePatchesFile}";
             if (!File.Exists(patchesPath))
             {
                 return;
@@ -27,6 +27,11 @@ namespace IFix
             }
 
             assetBundle.Unload(true);
+        }
+
+        public static void Dispose()
+        {
+            VirtualMachine.Info = null;
         }
     }
 }

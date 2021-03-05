@@ -175,6 +175,7 @@ namespace Framework.Core
             running = false;
             DisposeComponents();
             DisposeManagers();
+            IFixHelper.Dispose();
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else

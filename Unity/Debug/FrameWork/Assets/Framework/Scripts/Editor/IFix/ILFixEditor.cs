@@ -892,7 +892,7 @@ namespace IFix.Editor
             EditorUtility.DisplayProgressBar("Generate Patch for IOS", "patching...", 0);
             try
             {
-                GenPlatformPatch(Platform.ios, "");
+                GenPlatformPatch(Platform.ios, PathUtility.EditorPatchesPath + "/");
             }
             catch(Exception e)
             {
