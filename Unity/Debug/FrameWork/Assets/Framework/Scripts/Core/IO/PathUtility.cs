@@ -27,7 +27,7 @@ namespace Framework.Core
         public static string AssetBundleMD5File => GetAssetBundleName(assetBundleMD5File, withVariant: true);
         public static readonly string AssetBundleRecorderFilePath = $"{HotAssetBundlePath}/{AssetBundleRecorderFile}";
 
-        public const string ServerPath = "http://192.168.10.97:7788/FrameWork";
+        public const string ServerPath = "http://192.168.199.131:7788/FrameWork";
         public static readonly string ServerHotAssetBundlePath = $"{ServerPath}/Hot";
 
         public static string GetAssetBundleName(string path, bool file = true, bool withVariant = false)
