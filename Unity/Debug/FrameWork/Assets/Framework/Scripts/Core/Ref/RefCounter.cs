@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace Framework.Core
 {
@@ -35,7 +36,7 @@ namespace Framework.Core
         {
             if (refCount == 0)
             {
-                Log.Error($"release ref failed! refCount: {refCount}!");
+                Debug.LogError($"release ref failed! refCount: {refCount}!");
                 return true;
             }
 

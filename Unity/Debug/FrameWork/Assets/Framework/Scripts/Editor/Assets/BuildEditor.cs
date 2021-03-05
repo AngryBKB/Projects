@@ -1,5 +1,6 @@
 ﻿using UnityEditor;
 using UnityEngine;
+using Framework.Core;
 
 namespace Framework.Editor
 {
@@ -54,7 +55,7 @@ namespace Framework.Editor
         {
             XlsxHelper.ParseXlsx();
 
-            Log.Debug("Parse Xlsx Complete!");
+            Debug.Log("Parse Xlsx Complete!");
             AssetDatabase.Refresh();
         }
 
@@ -62,20 +63,20 @@ namespace Framework.Editor
         {
             BuildHelper.BuildAssetBundle(EditorUserBuildSettings.activeBuildTarget);
 
-            Log.Debug("Build AssetBundle Complete!");
+            Debug.Log("Build AssetBundle Complete!");
             AssetDatabase.Refresh();
         }
 
         private static void UploadAssetBundle()
         {
             BuildHelper.UploadAssetBundle();
-            Log.Debug("Upload AssetBundle Complete!");
+            Debug.Log("Upload AssetBundle Complete!");
         }
 
         private static void GenHotAssetBundle()
         {
             BuildHelper.GenHotAssetBundle();
-            Log.Debug("Gen Hot AssetBundle Complete!");
+            Debug.Log("Gen Hot AssetBundle Complete!");
         }
     }
 }

@@ -17,7 +17,7 @@ namespace Framework.Core
 
             var configBytes = IOUtility.ReadAllBytes(PathUtility.AssetBundleRecorderFilePath);
             var buffer = new BinaryBuffer(configBytes);
-            buffer.Decrypt(PathUtility.RecorderKey);
+            buffer.Xor(PathUtility.RecorderKey);
 
             var count = buffer.ReadInt();
             for (var i = 0; i < count; i++)

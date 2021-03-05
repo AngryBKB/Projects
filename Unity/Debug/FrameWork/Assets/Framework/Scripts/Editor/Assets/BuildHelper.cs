@@ -89,7 +89,7 @@ namespace Framework.Editor
             recorder.position = 0;
             recorder.Write(count);
 
-            recorder.Encrypt(PathUtility.RecorderKey);
+            recorder.Xor(PathUtility.RecorderKey);
             IOUtility.WriteAllBytes($"{path}/{PathUtility.AssetBundleRecorderFile}", recorder);
         }
 
@@ -176,8 +176,7 @@ namespace Framework.Editor
             IOUtility.ClearDirectory(hotAssetBundlePath);
             foreach (var file in newFiles)
             {
-                if (!oldFiles.Contains(file) || MD5.ValueFromFile($"{buildAssetBundlePath}/{file}") !=
-                    MD5.ValueFromFile($"{assetBundlePath}/{file}"))
+                if (!oldFiles.Contains(file) || MD5.ValueFromFile($"{buildAssetBundlePath}/{file}") != MD5.ValueFromFile($"{assetBundlePath}/{file}"))
                 {
                     IOUtility.CopyFile($"{buildAssetBundlePath}/{file}", $"{hotAssetBundlePath}/{file}");
                 }

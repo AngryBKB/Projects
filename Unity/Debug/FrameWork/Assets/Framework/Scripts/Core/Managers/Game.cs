@@ -1,5 +1,6 @@
 using UnityEngine;
 using Cysharp.Threading.Tasks;
+using IFix;
 
 namespace Framework.Core
 {
@@ -28,11 +29,17 @@ namespace Framework.Core
         public bool checkHotUpdate;
 #endif
 
+        public bool logEnabled;
+        public LogType logType;
+
         private void Awake()
         {
+            gameObject.AddComponent<XDontDestroy>();
+
             Application.targetFrameRate = 60;
+            Debug.unityLogger.logEnabled = logEnabled;
+            Debug.unityLogger.filterLogType = logType;
             //AssetBundle.SetAssetBundleDecryptKey("0123456789abcdef");
-            DontDestroyOnLoad(gameObject);
 
 #if UNITY_EDITOR
             var temp = GameObject.Find("UI Root");
@@ -79,7 +86,9 @@ namespace Framework.Core
 
         public void StartGame()
         {
-            Log.Debug("Start Game!");
+            Debug.Log("Start Game!");
+            
+            IFixHelper.Init();
 
             InitManagers();
             InitComponents();
@@ -179,7 +188,7 @@ namespace Framework.Core
             DisposeComponents();
             DisposeManagers();
 
-            Log.Debug("Restart Game!");
+            Debug.Log("Restart Game!");
 
             InitManagers();
             InitComponents();

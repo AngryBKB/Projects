@@ -15,16 +15,19 @@ namespace Framework.Core
         public static readonly string HotAssetBundlePath = $"{Application.persistentDataPath}/AssetBundle";
         public static readonly string FileRootPath = $"{Application.persistentDataPath}/Files";
 
+        public const string PatchesPath = "Patches";
         public const string LauncherPath = "Launcher";
-        public const string assetBundleRecorderFile = "recorder";
         public const string assetBundleMD5File = "md5";
+        public const string assetBundleRecorderFile = "recorder";
+
+        public static string AssetBundlePatchesFile => GetAssetBundleName(PatchesPath, withVariant: true);
 
         public static string AssetBundleLauncherFile => GetAssetBundleName(LauncherPath, withVariant: true);
         public static string AssetBundleRecorderFile => GetAssetBundleName(assetBundleRecorderFile, withVariant: true);
         public static string AssetBundleMD5File => GetAssetBundleName(assetBundleMD5File, withVariant: true);
         public static readonly string AssetBundleRecorderFilePath = $"{HotAssetBundlePath}/{AssetBundleRecorderFile}";
 
-        public const string ServerPath = "http://192.168.199.131:7788/FrameWork";
+        public const string ServerPath = "http://192.168.10.97:7788/FrameWork";
         public static readonly string ServerHotAssetBundlePath = $"{ServerPath}/Hot";
 
         public static string GetAssetBundleName(string path, bool file = true, bool withVariant = false)
@@ -79,10 +82,11 @@ namespace Framework.Core
         public const string EditorUploadServerPath = "../../../Web/Server/FrameWork";
         public const string EditorServerAssetBundlePath = EditorUploadServerPath + "/AssetBundle";
         public const string EditorServerHotAssetBundlePath = EditorUploadServerPath + "/Hot";
-        public const string EditorConfigRecorderPath = "Assets/Resources/ConfigBytes/ConfigRecorder.bytes";
         public const string EditorConfigExcelsPath = "Excels";
         public const string EditorConfigBytesPath = "Assets/Resources/ConfigBytes";
+        public const string EditorConfigRecorderPath = EditorConfigBytesPath + "/ConfigRecorder.bytes";
         public const string EditorAssetsLogPath = "Assets/Logs/AssetLogs.txt";
+        public const string EditorPatchesPath = EditorResourcePath + "/" + PatchesPath;
 
         public static BinaryBuffer ComputeMD5File(string path)
         {

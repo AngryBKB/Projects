@@ -3,6 +3,7 @@ using System.IO;
 using Cysharp.Threading.Tasks;
 using System.Text;
 using LitJson;
+using UnityEngine;
 
 namespace Framework.Core
 {
@@ -41,7 +42,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Error($"[File Manager:Save] save file failed! Exception: {e.Message}");
+                Debug.LogError($"[File Manager:Save] save file failed! Exception: {e.Message}");
                 return false;
             }
         }
@@ -70,7 +71,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Error($"[File Manager:Load] load file failed! Exception: {e.Message}");
+                Debug.LogError($"[File Manager:Load] load file failed! Exception: {e.Message}");
                 return default;
             }
         }

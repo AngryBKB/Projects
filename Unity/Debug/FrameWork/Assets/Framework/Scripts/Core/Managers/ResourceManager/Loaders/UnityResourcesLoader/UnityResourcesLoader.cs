@@ -74,7 +74,6 @@ namespace Framework.Core
         {
             var builder = new System.Text.StringBuilder();
             builder.AppendLine($"[Resources Loader]------------------------------------------");
-
             builder.AppendLine($"all Resources Assets({allAssets.Count}):");
             foreach (var asset in allAssets.Values)
             {

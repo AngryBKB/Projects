@@ -17,7 +17,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Exception(e);
+                Debug.LogException(e);
             }
         }
 
@@ -29,7 +29,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Exception(e);
+                Debug.LogException(e);
             }
         }
 
@@ -41,7 +41,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Exception(e);
+                Debug.LogException(e);
             }
         }
 
@@ -73,7 +73,7 @@ namespace Framework.Core
 
         public static bool IsError(this UnityWebRequest webRequest)
         {
-            return webRequest == null || webRequest.result > UnityWebRequest.Result.Success;
+            return webRequest == null || webRequest.isNetworkError || webRequest.isHttpError;
         }
     }
 

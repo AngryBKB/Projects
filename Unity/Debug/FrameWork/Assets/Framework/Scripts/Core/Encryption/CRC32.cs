@@ -10,11 +10,11 @@ namespace Framework.Core
         private const uint DefaultPolynomial = 0xedb88320u;
         private const uint DefaultSeed = 0xffffffffu;
 
-        static uint[] _defaultTable;
+        private static uint[] defaultTable;
 
-        readonly uint _seed;
-        readonly uint[] _table;
-        uint _hash;
+        private uint hash;
+        private readonly uint seed;
+        private readonly uint[] table;
 
         public CRC32() : this(DefaultPolynomial, DefaultSeed)
         {
@@ -25,8 +25,8 @@ namespace Framework.Core
             if (!BitConverter.IsLittleEndian)
                 throw new PlatformNotSupportedException("Not supported on Big Endian processors");
 
-            _table = InitializeTable(polynomial);
-            _seed = _hash = seed;
+            table = InitializeTable(polynomial);
+            this.seed = hash = seed;
         }
 
         public override int HashSize
@@ -36,17 +36,17 @@ namespace Framework.Core
 
         public override void Initialize()
         {
-            _hash = _seed;
+            hash = seed;
         }
 
         protected override void HashCore(byte[] array, int ibStart, int cbSize)
         {
-            _hash = CalculateHash(_table, _hash, array, ibStart, cbSize);
+            hash = CalculateHash(table, hash, array, ibStart, cbSize);
         }
 
         protected override byte[] HashFinal()
         {
-            var hashBuffer = UInt32ToBigEndianBytes(~_hash);
+            var hashBuffer = UInt32ToBigEndianBytes(~hash);
             HashValue = hashBuffer;
             return hashBuffer;
         }
@@ -74,9 +74,9 @@ namespace Framework.Core
 
         private static uint[] InitializeTable(uint polynomial)
         {
-            if (polynomial == DefaultPolynomial && _defaultTable != null)
+            if (polynomial == DefaultPolynomial && defaultTable != null)
             {
-                return _defaultTable;
+                return defaultTable;
             }
 
             var createTable = new uint[256];
@@ -100,7 +100,7 @@ namespace Framework.Core
 
             if (polynomial == DefaultPolynomial)
             {
-                _defaultTable = createTable;
+                defaultTable = createTable;
             }
 
             return createTable;

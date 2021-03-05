@@ -48,7 +48,7 @@ namespace Framework.Editor
 
 				if (recorder.ContainsKey(worksheetname))
 				{
-					Log.Warning($"[XlsxHelper:DoParseXlsx] already exist same sheet({worksheetname}) in excels");
+					Debug.LogWarning($"[XlsxHelper:DoParseXlsx] already exist same sheet({worksheetname}) in excels");
 					continue;
 				}
 
@@ -201,7 +201,7 @@ namespace Framework.Editor
 						if (isValid)
 						{
 							var floats = Array.ConvertAll(value.Split('+'), float.Parse);
-							if (floats.Length == 1)
+							if (floats.Length > 1)
 							{
 								vec2.x = floats[0];
 							}

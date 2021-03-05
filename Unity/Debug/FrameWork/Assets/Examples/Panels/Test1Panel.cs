@@ -28,6 +28,7 @@ namespace Examples
 
         public XButton settingBtn;
 
+        [IFix.Patch]
         protected override void OnInit()
         {
             content = transform.Find("Text").GetComponent<XText>();
@@ -36,11 +37,9 @@ namespace Examples
             button0 = transform.Find("Button").GetComponent<XButton>();
             button0.AddListener(async () =>
             {
-                Log.Debug($"start frame Button (1) 1: {frame}");
-                var reusable =
-                    await PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2",
-                        args: new Vector3(-300, 0, 0));
-                Log.Debug($"end frame Button (1) 2: {frame} {reusable.name}");
+                Debug.Log($"start frame Button (1) 1: {frame}");
+                var reusable = await PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
+                Debug.Log($"end frame Button (1) 2: {frame} {reusable.name}");
             });
 
             button1 = transform.Find("Button (1)").GetComponent<XButton>();
@@ -49,11 +48,11 @@ namespace Examples
             button2 = transform.Find("Button (2)").GetComponent<XButton>();
             button2.AddListener(async () =>
             {
-                Log.Debug($"start frame Button (2) 1: {frame}");
+                Debug.Log($"start frame Button (2) 1: {frame}");
                 var reusable =
                     await PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2",
                         args: new Vector3(-300, 0, 0));
-                Log.Debug($"end frame Button (2) 2: {frame} {reusable.name}");
+                Debug.Log($"end frame Button (2) 2: {frame} {reusable.name}");
             });
 
             button3 = transform.Find("Button (3)").GetComponent<XButton>();
@@ -67,9 +66,9 @@ namespace Examples
                 {
                     case 1:
                     {
-                        Log.Debug($"start frame: {frame}");
+                        Debug.Log($"start frame: {frame}");
                         await rawImage2.LoadTexture($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png");
-                        Log.Debug($"end frame: {frame}");
+                        Debug.Log($"end frame: {frame}");
                     }
                         break;
                     case 2:
@@ -101,17 +100,17 @@ namespace Examples
 
         private static void TimerCall1()
         {
-            Log.Error($"time call1: {Time.unscaledTime:f2}");
+            Debug.LogError($"time call1: {Time.unscaledTime:f2}");
         }
 
         private static void TimerCall2()
         {
-            Log.Error($"time call2: {Time.unscaledTime:f2}");
+            Debug.LogError($"time call2: {Time.unscaledTime:f2}");
         }
 
         public override void AcceptMessage(Enum from, object arg)
         {
-            Log.Debug($"{from}--{arg}");
+            Debug.Log($"{from}--{arg}");
         }
 
         private int num;

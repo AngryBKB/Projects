@@ -48,10 +48,13 @@ namespace Framework.Core
 
             if (operation == null)
             {
+                var temp = 0f;
                 foreach (var file in files)
                 {
+                    temp += file.progress;
                     if (file.Update())
                     {
+                        progress = temp * 0.5f;
                         return true;
                     }
 
@@ -73,6 +76,7 @@ namespace Framework.Core
 
             if (!operation.isDone)
             {
+                progress = (operation.progress + 1f) * 0.5f;
                 return true;
             }
 
@@ -100,6 +104,7 @@ namespace Framework.Core
         {
             scene = UnityEngine.SceneManagement.SceneManager.GetSceneByName(sceneName);
 
+            progress = 1;
             isDone = true;
             isError = operation == null || !operation.isDone;
             InvokeComplete();

@@ -1,12 +1,24 @@
+using System;
 using Framework.Core;
 using UnityEditor;
+using UnityEditor.AnimatedValues;
+using UnityEditor.UI;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Framework.Editor
 {
     [CustomEditor(typeof(Game), true)]
     public class GameEditor : UnityEditor.Editor
     {
+        private SerializedProperty clearHotAssetsProp;
+        private SerializedProperty useAssetBundleProp;
+        private SerializedProperty checkHotUpdateProp;
+        private SerializedProperty logEnabledProp;
+        private SerializedProperty logTypeProp;
+
+        private AnimBool showLogEnable;
+
         private GUIStyle m_PreviewLabelStyle;
 
         protected GUIStyle previewLabelStyle
@@ -25,6 +37,44 @@ namespace Framework.Editor
 
                 return m_PreviewLabelStyle;
             }
+        }
+
+        private void OnEnable()
+        {
+            clearHotAssetsProp = serializedObject.FindProperty("clearHotAssets");
+            useAssetBundleProp = serializedObject.FindProperty("useAssetBundle");
+            checkHotUpdateProp = serializedObject.FindProperty("checkHotUpdate");
+            logEnabledProp = serializedObject.FindProperty("logEnabled");
+            logTypeProp = serializedObject.FindProperty("logType");
+            
+            showLogEnable = new AnimBool(logEnabledProp.boolValue);
+            showLogEnable.valueChanged.AddListener(Repaint);
+        }
+
+        public override void OnInspectorGUI()
+        {
+            serializedObject.Update();
+
+            EditorGUILayout.PropertyField(clearHotAssetsProp);
+            EditorGUILayout.PropertyField(useAssetBundleProp);
+            EditorGUILayout.PropertyField(checkHotUpdateProp);
+            
+            EditorGUILayout.Space();
+            EditorGUILayout.PropertyField(logEnabledProp);
+
+            showLogEnable.target = logEnabledProp.boolValue;
+            if (EditorGUILayout.BeginFadeGroup(showLogEnable.faded))
+            {
+                ++EditorGUI.indentLevel;
+                {
+                    EditorGUILayout.PropertyField(logTypeProp);
+                }
+                --EditorGUI.indentLevel;
+            }
+            
+            EditorGUILayout.EndFadeGroup();
+
+            serializedObject.ApplyModifiedProperties();
         }
 
         public override bool HasPreviewGUI()
