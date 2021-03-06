@@ -485,7 +485,7 @@ MonoBehaviour:
   clearHotAssets: 0
   enablePatches: 0
   useAssetBundle: 1
-  checkHotUpdate: 0
+  checkHotUpdate: 1
   logEnabled: 1
   logType: 3
 --- !u!4 &1186499261
