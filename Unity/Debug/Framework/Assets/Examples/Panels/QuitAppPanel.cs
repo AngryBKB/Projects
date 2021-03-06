@@ -18,9 +18,6 @@ namespace Examples
             quitBtn.AddListener(Game.Instance.QuitGame, true);
             cancelBtn.AddListener(() => UIManager.Instance.CloseUI(UIType.QuitApp), true);
             restartBtn.AddListener(() => Game.Instance.RestartGame(new TestScene()), true);
-
-            quitBtn.enableSound = false;
-            restartBtn.enableSound = false;
         }
 
         protected override bool OnEscape()

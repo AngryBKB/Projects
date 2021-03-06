@@ -480,7 +480,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-  soundPath: Audios/SimpleButton
+  soundPath: Audios/uiClickBtn
   enableSound: 1
 --- !u!1 &568572361163399183
 GameObject:
@@ -640,7 +640,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-  soundPath: Audios/SimpleButton
+  soundPath: Audios/uiClickBtn
   enableSound: 1
 --- !u!222 &6730166995236928243
 CanvasRenderer:
@@ -1181,7 +1181,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-  soundPath: Audios/SimpleButton
+  soundPath: Audios/uiClickBtn
   enableSound: 1
 --- !u!1 &2786337357707194131
 GameObject:
@@ -1459,7 +1459,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-  soundPath: Audios/SimpleButton
+  soundPath: Audios/uiClickBtn
   enableSound: 1
 --- !u!1 &3818136546201990457
 GameObject:
@@ -1904,7 +1904,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-  soundPath: Audios/SimpleButton
+  soundPath: Audios/uiClickBtn
   enableSound: 1
 --- !u!1 &4885984964189182936
 GameObject:
@@ -2069,7 +2069,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-  soundPath: Audios/SimpleButton
+  soundPath: Audios/uiClickBtn
   enableSound: 1
 --- !u!222 &8233567417216734439
 CanvasRenderer:
@@ -2230,7 +2230,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-  soundPath: Audios/SimpleButton
+  soundPath: Audios/uiClickBtn
   enableSound: 1
 --- !u!1 &5747309738486000517
 GameObject:
@@ -2659,7 +2659,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-  soundPath: Audios/SimpleButton
+  soundPath: Audios/uiClickBtn
   enableSound: 1
 --- !u!1 &6917998193209896184
 GameObject:
@@ -2941,7 +2941,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-  soundPath: Audios/SimpleButton
+  soundPath: Audios/uiClickBtn
   enableSound: 1
 --- !u!1 &8075753472322324036
 GameObject:
