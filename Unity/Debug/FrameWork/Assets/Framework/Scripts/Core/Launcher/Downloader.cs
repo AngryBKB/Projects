@@ -154,6 +154,11 @@ namespace Framework.Core
             return value >= 1024 ? $"{value / 1024:f1}KB" : $"{value:f1}B";
         }
 
+        private static string GetDisplaySize2(float value)
+        {
+            return value >= 1048576 ? $"{value / 1048576:f1}MB" : GetDisplaySize(value);
+        }
+
         private void Update()
         {
             if (!started)
@@ -202,7 +207,7 @@ namespace Framework.Core
             var position = downloadSize;
             slider.value = (float) position / size;
             speed.text = $"{GetDisplaySize(Mathf.Max(position - lastSize, 0) / deltaTime)}/s";
-            progress.text = $"({GetDisplaySize(position)}/{GetDisplaySize(size)})";
+            progress.text = $"({GetDisplaySize2(position)}/{GetDisplaySize2(size)})";
 
             lastTime = currTime;
             lastSize = position;

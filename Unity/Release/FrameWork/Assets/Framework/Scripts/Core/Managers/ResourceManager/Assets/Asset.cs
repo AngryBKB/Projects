@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.Video;
 
 namespace Framework.Core
 {
@@ -178,6 +179,14 @@ namespace Framework.Core
         public AnimationClip animationClip
         {
             get { return asset as AnimationClip; }
+        }
+
+        public VideoClip videoClip
+        {
+            get
+            {
+                return asset as VideoClip;
+            }
         }
 
         public virtual Sprite GetSprite(string spriteName)

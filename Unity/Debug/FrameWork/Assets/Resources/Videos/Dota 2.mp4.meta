@@ -1,13 +1,13 @@
 fileFormatVersion: 2
-guid: c660faa16d6714a439cb4a72aa32fe61
+guid: 4b4981db93bead54a902404b19f6e038
 VideoClipImporter:
   externalObjects: {}
   serializedVersion: 2
   frameRange: 0
   startFrame: -1
   endFrame: -1
-  colorSpace: 0
-  deinterlace: 0
+  colorSpace: 3
+  deinterlace: 1
   encodeAlpha: 0
   flipVertical: 0
   flipHorizontal: 0
@@ -18,19 +18,10 @@ VideoClipImporter:
       codec: 0
       resizeFormat: 0
       aspectRatio: 0
-      customWidth: 1280
-      customHeight: 720
+      customWidth: 1920
+      customHeight: 1080
       bitrateMode: 2
-      spatialQuality: 2
-    7:
-      enableTranscoding: 1
-      codec: 0
-      resizeFormat: 0
-      aspectRatio: 0
-      customWidth: 1280
-      customHeight: 720
-      bitrateMode: 2
-      spatialQuality: 2
+      spatialQuality: 1
   userData: 
   assetBundleName: 
   assetBundleVariant: 

@@ -12,6 +12,7 @@ namespace Examples
         QuitApp = 3,
         Loading = 4,
         Setting = 5,
+        VideoPlayer = 6,
     }
 
     [System.Serializable]

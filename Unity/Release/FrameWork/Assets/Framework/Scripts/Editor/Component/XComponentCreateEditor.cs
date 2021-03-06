@@ -65,6 +65,7 @@ namespace Framework.Editor
             xText.text = "New XButton";
             xText.alignment = TextAnchor.MiddleCenter;
             xText.color = new Color32(50, 50, 50, 255);
+            xText.raycastTarget = false;
             var textRectTransform = xText.GetComponent<RectTransform>();
             textRectTransform.anchorMin = Vector2.zero;
             textRectTransform.anchorMax = Vector2.one;

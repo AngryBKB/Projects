@@ -12,6 +12,7 @@ namespace Framework.Editor
     public class GameEditor : UnityEditor.Editor
     {
         private SerializedProperty clearHotAssetsProp;
+        private SerializedProperty enablePatchesProp;
         private SerializedProperty useAssetBundleProp;
         private SerializedProperty checkHotUpdateProp;
         private SerializedProperty logEnabledProp;
@@ -42,6 +43,7 @@ namespace Framework.Editor
         private void OnEnable()
         {
             clearHotAssetsProp = serializedObject.FindProperty("clearHotAssets");
+            enablePatchesProp = serializedObject.FindProperty("enablePatches");
             useAssetBundleProp = serializedObject.FindProperty("useAssetBundle");
             checkHotUpdateProp = serializedObject.FindProperty("checkHotUpdate");
             logEnabledProp = serializedObject.FindProperty("logEnabled");
@@ -56,6 +58,7 @@ namespace Framework.Editor
             serializedObject.Update();
 
             EditorGUILayout.PropertyField(clearHotAssetsProp);
+            EditorGUILayout.PropertyField(enablePatchesProp);
             EditorGUILayout.PropertyField(useAssetBundleProp);
             EditorGUILayout.PropertyField(checkHotUpdateProp);
             

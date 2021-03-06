@@ -25,6 +25,7 @@ namespace Framework.Core
 
 #if UNITY_EDITOR
         public bool clearHotAssets;
+        public bool enablePatches;
         public bool useAssetBundle;
         public bool checkHotUpdate;
 #endif
@@ -88,7 +89,14 @@ namespace Framework.Core
         {
             Debug.Log("Start Game!");
             
+#if UNITY_EDITOR
+            if (enablePatches)
+            {
+                IFixHelper.Init();
+            }
+#else
             IFixHelper.Init();
+#endif
 
             InitManagers();
             InitComponents();
@@ -175,10 +183,15 @@ namespace Framework.Core
             running = false;
             DisposeComponents();
             DisposeManagers();
-            IFixHelper.Dispose();
+
 #if UNITY_EDITOR
+            if (enablePatches)
+            {
+                IFixHelper.Dispose();
+            }
             UnityEditor.EditorApplication.isPlaying = false;
 #else
+            IFixHelper.Dispose();
             Application.Quit();
 #endif
         }

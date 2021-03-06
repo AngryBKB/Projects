@@ -27,6 +27,7 @@ namespace Examples
         public XText frameTxt;
 
         public XButton settingBtn;
+        public XButton playBtn;
 
         protected override void OnInit()
         {
@@ -95,6 +96,7 @@ namespace Examples
             //TimerManager.Instance.AddTimer(TimerCall2, 0.5f, 1, false);
 
             settingBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.Setting));
+            playBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.VideoPlayer));
         }
 
         private static void TimerCall1()
