@@ -485,6 +485,8 @@ MonoBehaviour:
   clearHotAssets: 0
   useAssetBundle: 1
   checkHotUpdate: 0
+  logEnabled: 0
+  logType: 0
 --- !u!4 &1186499261
 Transform:
   m_ObjectHideFlags: 0

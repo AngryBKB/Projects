@@ -1,11 +1,10 @@
 using System.IO;
-using Framework.Core;
 using IFix.Core;
 using UnityEngine;
 
-namespace IFix
+namespace Framework.Core
 {
-    public class IFixHelper
+    public static class IFixHelper
     {
         public static void Init()
         {

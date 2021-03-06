@@ -1,0 +1,108 @@
+using System;
+using Framework.Core;
+using UnityEditor;
+using UnityEditor.AnimatedValues;
+using UnityEditor.UI;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace Framework.Editor
+{
+    [CustomEditor(typeof(Game), true)]
+    public class GameEditor : UnityEditor.Editor
+    {
+        private SerializedProperty clearHotAssetsProp;
+        private SerializedProperty useAssetBundleProp;
+        private SerializedProperty checkHotUpdateProp;
+        private SerializedProperty logEnabledProp;
+        private SerializedProperty logTypeProp;
+
+        private AnimBool showLogEnable;
+
+        private GUIStyle m_PreviewLabelStyle;
+
+        protected GUIStyle previewLabelStyle
+        {
+            get
+            {
+                if (m_PreviewLabelStyle == null)
+                {
+                    m_PreviewLabelStyle = new GUIStyle("PreOverlayLabel")
+                    {
+                        richText = true,
+                        alignment = TextAnchor.UpperLeft,
+                        fontStyle = FontStyle.Normal
+                    };
+                }
+
+                return m_PreviewLabelStyle;
+            }
+        }
+
+        private void OnEnable()
+        {
+            clearHotAssetsProp = serializedObject.FindProperty("clearHotAssets");
+            useAssetBundleProp = serializedObject.FindProperty("useAssetBundle");
+            checkHotUpdateProp = serializedObject.FindProperty("checkHotUpdate");
+            logEnabledProp = serializedObject.FindProperty("logEnabled");
+            logTypeProp = serializedObject.FindProperty("logType");
+            
+            showLogEnable = new AnimBool(logEnabledProp.boolValue);
+            showLogEnable.valueChanged.AddListener(Repaint);
+        }
+
+        public override void OnInspectorGUI()
+        {
+            serializedObject.Update();
+
+            EditorGUILayout.PropertyField(clearHotAssetsProp);
+            EditorGUILayout.PropertyField(useAssetBundleProp);
+            EditorGUILayout.PropertyField(checkHotUpdateProp);
+            
+            EditorGUILayout.Space();
+            EditorGUILayout.PropertyField(logEnabledProp);
+
+            showLogEnable.target = logEnabledProp.boolValue;
+            if (EditorGUILayout.BeginFadeGroup(showLogEnable.faded))
+            {
+                ++EditorGUI.indentLevel;
+                {
+                    EditorGUILayout.PropertyField(logTypeProp);
+                }
+                --EditorGUI.indentLevel;
+            }
+            
+            EditorGUILayout.EndFadeGroup();
+
+            serializedObject.ApplyModifiedProperties();
+        }
+
+        public override bool HasPreviewGUI()
+        {
+            return Application.isPlaying;
+        }
+
+        public override bool RequiresConstantRepaint()
+        {
+            return Application.isPlaying;
+        }
+
+        public override void OnPreviewGUI(Rect r, GUIStyle background)
+        {
+            var game = target as Game;
+            if (game == null || !game.running)
+            {
+                return;
+            }
+
+            string text = Assets.ToString();
+            text += $"\n\n\n{UIManager.Instance}";
+            text += $"\n\n\n{PoolManager.Instance}";
+            text += $"\n\n\n{ConfigManager.Instance}";
+            text += $"\n\n\n{AudioManager.Instance}";
+            text += $"\n\n\n{TimerManager.Instance}";
+
+            GUI.Label(r, text, previewLabelStyle);
+        }
+    }
+}
