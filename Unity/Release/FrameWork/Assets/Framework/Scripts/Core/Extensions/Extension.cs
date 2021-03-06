@@ -17,7 +17,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Exception(e);
+                Debug.LogException(e);
             }
         }
 
@@ -29,7 +29,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Exception(e);
+                Debug.LogException(e);
             }
         }
 
@@ -41,7 +41,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Exception(e);
+                Debug.LogException(e);
             }
         }
 

@@ -1,4 +1,5 @@
 ﻿using Framework.Core;
+using UnityEngine;
 
 namespace Examples
 {
@@ -10,7 +11,7 @@ namespace Examples
             XButton button = transform.Find("Button").GetComponent<XButton>();
             button.AddListener(() =>
             {
-                Log.Debug("on click");
+                Debug.Log("on click");
                 SendMessage(UIType.Test1, "abc12!", UIType.Test2);
             });
         }

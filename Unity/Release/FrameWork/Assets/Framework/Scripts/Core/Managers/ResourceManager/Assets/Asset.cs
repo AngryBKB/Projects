@@ -13,6 +13,8 @@ namespace Framework.Core
         public bool isError { get; protected set; }
 
         public Object asset { get; protected set; }
+        
+        public float progress { get; protected set; }
 
         public readonly Dictionary<string, Object> subAssets = new Dictionary<string, Object>();
 
@@ -70,6 +72,7 @@ namespace Framework.Core
                 isError = true;
             }
 
+            progress = 1;
             isDone = true;
             InvokeComplete();
         }
@@ -101,6 +104,7 @@ namespace Framework.Core
         public override void Dispose()
         {
             name = "";
+            progress = 0;
             isDone = false;
             isError = false;
             asset = null;
@@ -108,6 +112,7 @@ namespace Framework.Core
             onComplete = null;
             base.Dispose();
         }
+        
 #if UNITY_EDITOR
         public override string ToString()
         {

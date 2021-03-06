@@ -28,6 +28,7 @@ namespace Examples
 
         public XButton settingBtn;
 
+        [IFix.Patch]
         protected override void OnInit()
         {
             content = transform.Find("Text").GetComponent<XText>();
@@ -90,7 +91,7 @@ namespace Examples
                 await UniTask.NextFrame();
             });
 
-            rawImage.LoadTexture("Textures/BackGround/1").Forget();
+            rawImage.LoadTexture("Textures/BackGround/5").Forget();
             //TimerManager.Instance.AddTimer(TimerCall1, 1, 1, false);
             //TimerManager.Instance.AddTimer(TimerCall2, 0.5f, 1, false);
 

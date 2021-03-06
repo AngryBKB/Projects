@@ -94,7 +94,7 @@ namespace Framework.Core
                 }
                 catch (Exception e)
                 {
-                    Log.Exception(e);
+                    Debug.LogException(e);
                 }
 
                 if (webRequest.responseCode == 404)
@@ -338,7 +338,7 @@ namespace Framework.Core
         {
             stream.Seek(0, SeekOrigin.Begin);
             isError = request.IsError() || MD5.Value(stream) != md5;
-            Log.Error($"[Downloader] download file({isError}): {name}");
+            Debug.LogError($"[Downloader] download file({isError}): {name}");
 
             Clear();
         }

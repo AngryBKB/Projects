@@ -73,7 +73,7 @@ namespace Framework.Core
 
         public static bool IsError(this UnityWebRequest webRequest)
         {
-            return webRequest == null || webRequest.isNetworkError || webRequest.isHttpError;
+            return webRequest == null || webRequest.result > UnityWebRequest.Result.Success;
         }
     }
 

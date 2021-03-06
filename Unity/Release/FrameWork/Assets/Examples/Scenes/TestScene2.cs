@@ -15,7 +15,7 @@ namespace Examples
         public override async UniTask Enter()
         {
             await base.Enter();
-            Log.Debug("enter test scene2");
+            Debug.Log("enter test scene2");
             sceneAsset = (SceneAsset) await Assets.LoadSceneTask("Scenes/Scene1");
             EventManager.Register(EventType.OnEscape, OnEscape);
         }
@@ -48,7 +48,7 @@ namespace Examples
 
         public override async UniTask Leave()
         {
-            Log.Debug("Leave test scene2");
+            Debug.Log("Leave test scene2");
             EventManager.Unregister(EventType.OnEscape, OnEscape);
             await sceneAsset.Unload();
 

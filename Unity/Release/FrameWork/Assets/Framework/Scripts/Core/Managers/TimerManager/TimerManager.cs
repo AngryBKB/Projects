@@ -55,19 +55,19 @@ namespace Framework.Core
         {
             if (action == null)
             {
-                Log.Warning("[Timer Manager:AddTimer] action not allowed null");
+                Debug.LogWarning("[Timer Manager:AddTimer] action not allowed null");
                 return;
             }
 
             if (rate < 0)
             {
-                Log.Warning($"[Timer Manager:AddTimer] rate({rate}) < 0 not allowed");
+                Debug.LogWarning($"[Timer Manager:AddTimer] rate({rate}) < 0 not allowed");
                 return;
             }
 
             if (ids.Contains(action.GetHashCode()))
             {
-                Log.Warning("[Timer Manager:AddTimer] action already exist in timers");
+                Debug.LogWarning("[Timer Manager:AddTimer] action already exist in timers");
                 return;
             }
 

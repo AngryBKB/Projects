@@ -30,7 +30,7 @@ namespace Framework.Core
 
                 if (!events.Add(onReceiveASMessage))
                 {
-                    Log.Warning($"[SDKManager:SendUnityMessage] send message to AS with same callback: {type}");
+                    Debug.LogWarning($"[SDKManager:SendUnityMessage] send message to AS with same callback: {type}");
                     return;
                 }
             }
@@ -58,7 +58,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Error($"[SDKManager:ReceiveASMessage] error message from AS: {message}   exception: {e.Message}");
+                Debug.LogError($"[SDKManager:ReceiveASMessage] error message from AS: {message}   exception: {e.Message}");
             }
         }
 

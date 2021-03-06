@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 namespace Framework.Core
 {
@@ -53,7 +54,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Log.Warning($"[Config Wrap:ParseIDPos] already exist same config({id}) in {type}");
+                    Debug.LogWarning($"[Config Wrap:ParseIDPos] already exist same config({id}) in {type}");
                 }
             }
         }
@@ -64,7 +65,7 @@ namespace Framework.Core
             {
                 if (!idPosMaps.TryGetValue(id, out var pos))
                 {
-                    Log.Warning($"[Config Wrap:GetConfigByID] not exist config for {id} in {type}");
+                    Debug.LogWarning($"[Config Wrap:GetConfigByID] not exist config for {id} in {type}");
                     return null;
                 }
 
@@ -76,7 +77,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Log.Warning($"[Config Wrap:GetConfigByID]: create config({type}) failed!");
+                    Debug.LogWarning($"[Config Wrap:GetConfigByID]: create config({type}) failed!");
                 }
             }
 
@@ -94,7 +95,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Log.Warning($"[Config Wrap:GetConfigs]: create config({type}) failed!");
+                    Debug.LogWarning($"[Config Wrap:GetConfigs]: create config({type}) failed!");
                 }
             }
 

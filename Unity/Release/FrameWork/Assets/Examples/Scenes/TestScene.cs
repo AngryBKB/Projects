@@ -1,4 +1,5 @@
 using Framework.Core;
+using UnityEngine;
 using Cysharp.Threading.Tasks;
 using EventType = Framework.Core.EventType;
 
@@ -32,7 +33,7 @@ namespace Examples
         {
             await base.Enter();
 
-            Log.Debug("enter test scene");
+            Debug.Log("enter test scene");
             EventManager.Register(EventType.OnPanelOpened, OnPanelOpened);
             EventManager.Register(EventType.OnPanelClosed, OnPanelClosed);
             EventManager.Register(EventType.OnEscape, OnEscape);
@@ -48,12 +49,12 @@ namespace Examples
 
         private static void OnPanelOpened(object[] args)
         {
-            Log.Debug($"{(UIType) args[0]} opened");
+            Debug.Log($"{(UIType) args[0]} opened");
         }
 
         private static void OnPanelClosed(object[] args)
         {
-            Log.Debug($"{(UIType) args[0]} closed");
+            Debug.Log($"{(UIType) args[0]} closed");
         }
 
         public override void Update()
@@ -66,7 +67,7 @@ namespace Examples
             EventManager.Unregister(EventType.OnPanelOpened, OnPanelOpened);
             EventManager.Unregister(EventType.OnEscape, OnEscape);
             UIManager.Instance.CloseUI(UIType.Test1);
-            Log.Debug("leave test scene");
+            Debug.Log("leave test scene");
             await base.Leave();
         }
     }

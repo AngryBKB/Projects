@@ -32,15 +32,7 @@ namespace Framework.Core
             if (instance == null)
             {
                 var go = new GameObject(typeof(T).Name);
-#if UNITY_EDITOR
-                if (Application.isPlaying)
-                {
-                    UnityEngine.Object.DontDestroyOnLoad(go);
-                }
-#else
-                UnityEngine.Object.DontDestroyOnLoad(go);
-#endif
-
+                go.AddComponent<XDontDestroy>();
                 instance = go.AddComponent<T>();
             }
 
