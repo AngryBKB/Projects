@@ -34,7 +34,7 @@ namespace Framework.Core
             }
 
             var entries = Directory.GetFileSystemEntries(path);
-            foreach (string entry in entries)
+            foreach (var entry in entries)
             {
                 SafeDelete(entry);
             }

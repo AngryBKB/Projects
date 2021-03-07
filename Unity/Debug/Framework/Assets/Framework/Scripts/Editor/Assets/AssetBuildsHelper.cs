@@ -60,7 +60,7 @@ namespace Framework.Editor
                 }
                 else if (label == PathUtility.BuildScene)
                 {
-                    newAssetBundleName = PathUtility.GetAssetBundleName(entry + PathUtility.SceneEx, false);
+                    newAssetBundleName = PathUtility.GetAssetBundleName(entry + PathUtility.SceneData, false);
                 }
                 else if (labels.Contains(PathUtility.BuildEachScene))
                 {

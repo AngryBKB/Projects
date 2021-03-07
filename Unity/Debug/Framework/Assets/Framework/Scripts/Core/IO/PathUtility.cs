@@ -65,7 +65,7 @@ namespace Framework.Core
         public const string MetaExt = ".meta";
         public const string ManifestExt = ".manifest";
 
-        public const string SceneEx = "_sd";
+        public const string SceneData = "_sd";
         public const string EditorOnly = "EditorOnly";
         public const string BuildFile = "BuildFile";
         public const string BuildScene = "BuildScene";
