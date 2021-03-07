@@ -8,7 +8,7 @@ namespace Examples
         protected override void OnInit()
         {
             base.OnInit();
-            XButton button = transform.Find("Button").GetComponent<XButton>();
+            var button = transform.Find("Button").GetComponent<XButton>();
             button.AddListener(() =>
             {
                 Debug.Log("on click");

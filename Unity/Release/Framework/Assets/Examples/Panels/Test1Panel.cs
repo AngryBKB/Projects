@@ -1,5 +1,6 @@
 ﻿using System;
 using Cysharp.Threading.Tasks;
+using DG.Tweening;
 using Framework.Core;
 using UnityEngine;
 
@@ -97,6 +98,7 @@ namespace Examples
 
             settingBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.Setting));
             playBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.VideoPlayer));
+            image0.transform.DOLocalMoveX(100, 1);
         }
 
         private static void TimerCall1()

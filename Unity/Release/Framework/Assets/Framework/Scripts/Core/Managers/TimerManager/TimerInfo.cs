@@ -51,8 +51,7 @@
 #if UNITY_EDITOR
         public override string ToString()
         {
-            return
-                $"name:{action.Method.Name}   id:{id}   delay:{delay}   rate:{rate}   timeScale:{timeScale}   startTime:{startTime}   nextTime:{nextTime}";
+            return $"name:{action.Method.Name}   id:{id}   delay:{delay}   rate:{rate}   timeScale:{timeScale}   startTime:{startTime}   nextTime:{nextTime}";
         }
 #endif
     }

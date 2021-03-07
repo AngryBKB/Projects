@@ -68,12 +68,10 @@ namespace Framework.Core
 #endif
             {
                 PlayerPrefs.SetString("AppVersion", Application.version);
-                using (var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderFile}"))
-                {
-                    await webRequest.SendWebRequest();
-                    IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderFilePath, webRequest.downloadHandler.data);
-                    PlayerPrefs.Save();
-                }
+                using var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderFile}");
+                await webRequest.SendWebRequest();
+                IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderFilePath, webRequest.downloadHandler.data);
+                PlayerPrefs.Save();
             }
         }
 
