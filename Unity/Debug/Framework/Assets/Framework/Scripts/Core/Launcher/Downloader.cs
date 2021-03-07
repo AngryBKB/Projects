@@ -86,29 +86,27 @@ namespace Framework.Core
             }
 #endif
 
-            using (var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}"))
+            using var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5File}");
+            try
             {
-                try
-                {
-                    await webRequest.SendWebRequest();
-                }
-                catch (Exception e)
-                {
-                    Debug.LogException(e);
-                }
-
-                if (webRequest.responseCode == 404)
-                {
-                    return 0;
-                }
-
-                if (webRequest.IsError())
-                {
-                    return 1;
-                }
-
-                return CompareFiles(webRequest.downloadHandler.data) ? -1 : 0;
+                await webRequest.SendWebRequest();
             }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+            }
+
+            if (webRequest.responseCode == 404)
+            {
+                return 0;
+            }
+
+            if (webRequest.IsError())
+            {
+                return 1;
+            }
+
+            return CompareFiles(webRequest.downloadHandler.data) ? -1 : 0;
         }
 
         private bool CompareFiles(byte[] bytes)
