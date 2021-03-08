@@ -40,6 +40,14 @@ namespace Framework.Core
 			isLoadingPanel = false;
 		}
 
+		public override void Update()
+		{
+			if (Input.GetKeyDown(KeyCode.Escape))
+			{
+				OnEscape();
+			}
+		}
+
 		public void OpenUI(Enum type, params object[] args)
 		{
 			OpenUI(type.GetHashCode(), args);
@@ -159,6 +167,7 @@ namespace Framework.Core
 //			Log.Error($"[UI Manager:OpenUI] not exist showing panel({id}) to hide");
 //		}
 
+		[System.Diagnostics.Conditional("ENABLE_ESCAPE")]
 		internal void OnEscape()
 		{
 			if (isLoadingPanel)

@@ -15,8 +15,7 @@ namespace Framework.Editor
             return builds;
         }
 
-        private static void GetAssetBundleBuilds(string path, ref Dictionary<string, AssetBundleBuild> builds,
-            string label = "", string assetBundleName = "")
+        private static void GetAssetBundleBuilds(string path, ref Dictionary<string, AssetBundleBuild> builds, string label = "", string assetBundleName = "")
         {
             var entries = Directory.GetFileSystemEntries(path).Select(entry => entry.AltDirStyle());
             foreach (var entry in entries)
@@ -71,8 +70,7 @@ namespace Framework.Editor
             }
         }
 
-        private static void BuildFile(string path, ref Dictionary<string, AssetBundleBuild> builds,
-            string assetBundleName)
+        private static void BuildFile(string path, ref Dictionary<string, AssetBundleBuild> builds, string assetBundleName)
         {
             if (string.IsNullOrEmpty(assetBundleName))
             {

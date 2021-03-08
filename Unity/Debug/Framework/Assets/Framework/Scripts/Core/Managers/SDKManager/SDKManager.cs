@@ -8,14 +8,11 @@ namespace Framework.Core
     public class SDKManager : MonoSingleton<SDKManager>
     {
         private AndroidJavaObject javaObject;
-
-        private readonly Dictionary<SDKType, HashSet<Callback<string>>> sdkEvents =
-            new Dictionary<SDKType, HashSet<Callback<string>>>();
+        private readonly Dictionary<SDKType, HashSet<Callback<string>>> sdkEvents = new Dictionary<SDKType, HashSet<Callback<string>>>();
 
         public void Init()
         {
-            javaObject =
-                new AndroidJavaClass("com.unity3d.player.UnityPlayer").GetStatic<AndroidJavaObject>("currentActivity");
+            javaObject = new AndroidJavaClass("com.unity3d.player.UnityPlayer").GetStatic<AndroidJavaObject>("currentActivity");
         }
 
         public void SendUnityMessage(SDKType type, string msg = "", Callback<string> onReceiveASMessage = null)

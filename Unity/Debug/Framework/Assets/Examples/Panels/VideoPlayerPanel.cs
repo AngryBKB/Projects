@@ -25,7 +25,6 @@ namespace Examples
         
         protected override async void OnInit()
         {
-            base.OnInit();
             videoPlayer = transform.Find("player").GetComponent<VideoPlayer>();
             rawRenderer = transform.Find("renderer").GetComponent<RawImage>();
             touchBtn = transform.Find("touchBtn").GetComponent<XButton>();
@@ -42,7 +41,7 @@ namespace Examples
             skipBtnKeepTime = SkipBtnKeepTime;
             skipBtnDisappearTime = SkipBtnDisappearTime;
             
-            asset = await Assets.LoadAssetTask("Videos/Dota 2");
+            asset = await Assets.LoadAssetTask(args[0] as string);
             videoPlayer.clip = asset.videoClip;
             rawRenderer.color = Color.white;
 
@@ -53,6 +52,7 @@ namespace Examples
             }
             
             videoPlayer.loopPointReached += OnPlayEnd;
+            videoPlayer.errorReceived += ErrorReceived;
             skipBtn.AddListener(() => OnPlayEnd(null));
             touchBtn.AddListener(() =>
             {
@@ -100,6 +100,12 @@ namespace Examples
             }
         }
 
+        private void ErrorReceived(VideoPlayer player, string message)
+        {
+            Debug.LogError(message);
+            OnPlayEnd(player);
+        }
+
         private void OnPlayEnd(VideoPlayer source)
         {
             CloseSelf();
@@ -124,7 +130,9 @@ namespace Examples
             }
 
             videoPlayer.loopPointReached -= OnPlayEnd;
+            videoPlayer.errorReceived -= ErrorReceived;
             RenderTexture.ReleaseTemporary(renderTexture);
+            videoPlayer.targetTexture = null;
             renderTexture = null;
         }
     }

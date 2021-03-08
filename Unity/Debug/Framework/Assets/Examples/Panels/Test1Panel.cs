@@ -97,7 +97,7 @@ namespace Examples
             //TimerManager.Instance.AddTimer(TimerCall2, 0.5f, 1, false);
 
             settingBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.Setting));
-            playBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.VideoPlayer));
+            playBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.VideoPlayer, "Videos/Dota 2"));
             image0.transform.DOLocalMoveX(100, 1);
         }
 

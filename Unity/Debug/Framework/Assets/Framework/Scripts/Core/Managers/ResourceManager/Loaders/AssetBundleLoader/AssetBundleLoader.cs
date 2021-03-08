@@ -7,9 +7,7 @@ namespace Framework.Core
     internal class AssetBundleLoader : AssetLoader
     {
         private readonly Dictionary<string, AssetBundleFile> allFiles = new Dictionary<string, AssetBundleFile>();
-
-        private readonly Dictionary<string, AssetBundleRecorder> recorders =
-            new Dictionary<string, AssetBundleRecorder>();
+        private readonly Dictionary<string, AssetBundleRecorder> recorders = new Dictionary<string, AssetBundleRecorder>();
 
         public override void Init()
         {

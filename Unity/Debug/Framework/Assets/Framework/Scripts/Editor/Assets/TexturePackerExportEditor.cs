@@ -16,8 +16,7 @@ namespace Framework.Editor
         private static void Export()
         {
             var assetPath = AssetDatabase.GUIDToAssetPath(Selection.assetGUIDs[0]);
-            var exporterDirectoryInfo =
-                File.Exists(assetPath) ? new FileInfo(assetPath).Directory : new DirectoryInfo(assetPath);
+            var exporterDirectoryInfo = File.Exists(assetPath) ? new FileInfo(assetPath).Directory : new DirectoryInfo(assetPath);
             if (exporterDirectoryInfo == null)
             {
                 return;
@@ -31,8 +30,7 @@ namespace Framework.Editor
 
             var outputPath = Path.Combine(exporterDirectoryInfo.FullName, exporterDirectoryInfo.Name);
 
-            ProcessHelper.RunWithCmd("TexturePacker",
-                $"--format unity-texture2d --force-squared --sheet {outputPath}.png --data {outputPath}.tpsheet {spritesPath}");
+            ProcessHelper.RunWithCmd("TexturePacker", $"--format unity-texture2d --force-squared --sheet {outputPath}.png --data {outputPath}.tpsheet {spritesPath}");
             AssetDatabase.Refresh();
         }
     }

@@ -1,6 +1,6 @@
 using UnityEngine;
 using Cysharp.Threading.Tasks;
-using IFix;
+using DG.Tweening;
 
 namespace Framework.Core
 {
@@ -37,6 +37,7 @@ namespace Framework.Core
         {
             gameObject.AddComponent<XDontDestroy>();
 
+            DOTween.Init();
             Application.targetFrameRate = 60;
             Debug.unityLogger.logEnabled = logEnabled;
             Debug.unityLogger.filterLogType = logType;
@@ -98,6 +99,7 @@ namespace Framework.Core
             IFixHelper.Init();
 #endif
 
+            DOTween.KillAll();
             InitManagers();
             InitComponents();
             running = true;
@@ -170,11 +172,6 @@ namespace Framework.Core
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.Escape))
-            {
-                UIManager.Instance.OnEscape();
-            }
-
             UpdateManager();
         }
 
@@ -189,6 +186,7 @@ namespace Framework.Core
             {
                 IFixHelper.Dispose();
             }
+            
             UnityEditor.EditorApplication.isPlaying = false;
 #else
             IFixHelper.Dispose();
@@ -203,7 +201,7 @@ namespace Framework.Core
             DisposeManagers();
 
             Debug.Log("Restart Game!");
-
+            
             InitManagers();
             InitComponents();
             sceneManager.LoadScene(scene).Forget();
@@ -228,6 +226,7 @@ namespace Framework.Core
         private static void DisposeComponents()
         {
             XText.onAwake = null;
+            DOTween.KillAll();
         }
     }
 }

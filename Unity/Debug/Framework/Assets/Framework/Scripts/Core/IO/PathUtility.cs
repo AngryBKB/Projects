@@ -65,7 +65,7 @@ namespace Framework.Core
         public const string MetaExt = ".meta";
         public const string ManifestExt = ".manifest";
 
-        public const string SceneData = "_sd";
+        public const string SceneData = "_scenedata";
         public const string EditorOnly = "EditorOnly";
         public const string BuildFile = "BuildFile";
         public const string BuildScene = "BuildScene";
@@ -90,8 +90,7 @@ namespace Framework.Core
 
         public static BinaryBuffer ComputeMD5File(string path)
         {
-            var files = IOUtility.GetFiles(path, predicate: file => file.IsNotManifestFile(),
-                selector: file => file.AltDirStyle());
+            var files = IOUtility.GetFiles(path, predicate: file => file.IsNotManifestFile(), selector: file => file.AltDirStyle());
             var subLength = path.Length + 1;
             var buffer = new BinaryBuffer();
             foreach (var file in files)

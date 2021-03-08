@@ -126,7 +126,6 @@ namespace Framework.Editor
 						{
 							buffer.Write(false);
 						}
-
 						break;
 					case "char":
 						buffer.Write(isValid ? char.Parse(value) : default);
@@ -150,7 +149,6 @@ namespace Framework.Editor
 						{
 							buffer.Write((int[]) null);
 						}
-
 						break;
 					case "uint":
 						buffer.Write(isValid ? uint.Parse(value) : default);
@@ -174,7 +172,6 @@ namespace Framework.Editor
 						{
 							buffer.Write((float[]) null);
 						}
-
 						break;
 					case "double":
 						buffer.Write(isValid ? double.Parse(value) : default);
@@ -193,7 +190,6 @@ namespace Framework.Editor
 						{
 							buffer.Write((string[]) null);
 						}
-
 						break;
 					case "vector2":
 					{
@@ -239,7 +235,6 @@ namespace Framework.Editor
 			
 						buffer.Write(vec3);
 					}
-
 						break;
 					default:
 						return false;
@@ -253,13 +248,13 @@ namespace Framework.Editor
 			}
 		}
 
-		private static void RemoveUnusedConfigBytes(string path, Dictionary<string, BinaryBuffer> recorder)
+		private static void RemoveUnusedConfigBytes(string path, HashSet<string> names)
 		{
 			var files = IOUtility.GetFiles(path);
 			foreach (var file in files)
 			{
-				var configName = Path.GetFileNameWithoutExtension(file);
-				if (string.IsNullOrEmpty(configName) || !recorder.ContainsKey(configName))
+				var name = Path.GetFileNameWithoutExtension(file);
+				if (string.IsNullOrEmpty(name) || !names.Contains(name))
 				{
 					IOUtility.SafeDelete(file);
 				}

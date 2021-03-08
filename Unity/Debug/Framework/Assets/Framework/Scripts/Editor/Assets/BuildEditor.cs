@@ -21,8 +21,7 @@ namespace Framework.Editor
 
         private void OnGUI()
         {
-            scrPos = GUILayout.BeginScrollView(scrPos, GUILayout.Width(position.width),
-                GUILayout.Height(position.height));
+            scrPos = GUILayout.BeginScrollView(scrPos, GUILayout.Width(position.width), GUILayout.Height(position.height));
 
             if (GUILayout.Button("Parse Xlsx"))
             {
