@@ -20,13 +20,7 @@ namespace Framework.Core
             var count = buffer.ReadInt();
             for (var i = 0; i < count; i++)
             {
-                var recorder = new AssetBundleRecorder
-                {
-                    path = buffer.ReadString(),
-                    assetName = buffer.ReadString(),
-                    assetBundleNames = buffer.ReadStringArray()
-                };
-
+                var recorder = new AssetBundleRecorder(buffer);
                 recorders.Add(recorder.path, recorder);
             }
         }
