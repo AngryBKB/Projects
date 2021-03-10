@@ -5,17 +5,6 @@ using EventType = Framework.Core.EventType;
 
 namespace Examples
 {
-    public enum UIType
-    {
-        Login = 1,
-        Test1 = 2,
-        Test2 = 3,
-        QuitApp = 4,
-        Loading = 5,
-        Setting = 6,
-        VideoPlayer = 7,
-    }
-
     [System.Serializable]
     public class TestClass
     {
@@ -38,8 +27,7 @@ namespace Examples
             Debug.Log("enter test scene");
             EventManager.Register(EventType.OnPanelOpened, OnPanelOpened);
             EventManager.Register(EventType.OnPanelClosed, OnPanelClosed);
-
-
+            
             AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
             UIManager.Instance.OpenUI(UIType.Login);
         }
