@@ -8,7 +8,7 @@ namespace Examples
         protected override void StartGame()
         {
             base.StartGame();
-            SceneManager.Instance.LoadScene(new TestScene()).Forget();
+            SceneManager.Instance.LoadScene(new MainScene()).Forget();
         }
     }
 }

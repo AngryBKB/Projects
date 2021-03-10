@@ -5,40 +5,23 @@ using UnityEngine;
 
 namespace Framework.Core
 {
-    internal class ConfigWrap : ReusableClass
+    internal class ConfigWrap : IDisposable
     {
         private Type type;
         private BinaryBuffer buffer;
         private readonly Dictionary<int, int> idPosMaps = new Dictionary<int, int>();
         private readonly Dictionary<int, Config> configs = new Dictionary<int, Config>();
-
-#if UNITY_EDITOR
+        
         public int Count
         {
             get { return configs.Count; }
         }
-#endif
 
-        private ConfigWrap()
+        public ConfigWrap(Type type, BinaryBuffer buffer)
         {
-        }
-
-        protected override void OnSpawn(params object[] args)
-        {
-            type = (Type) args[0];
-            buffer = (BinaryBuffer) args[1];
-
+            this.type = type;
+            this.buffer = buffer;
             ParseIDPos();
-        }
-
-        protected override void OnUnspawn()
-        {
-            buffer.position = 0;
-
-            type = null;
-            buffer = null;
-            idPosMaps.Clear();
-            configs.Clear();
         }
 
         private void ParseIDPos()
@@ -100,6 +83,16 @@ namespace Framework.Core
             }
 
             return configs.Values.ToArray();
+        }
+
+        public void Dispose()
+        {
+            buffer.position = 0;
+
+            type = null;
+            buffer = null;
+            idPosMaps.Clear();
+            configs.Clear();
         }
     }
 }

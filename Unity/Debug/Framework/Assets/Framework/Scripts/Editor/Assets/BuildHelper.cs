@@ -37,7 +37,7 @@ namespace Framework.Editor
 
         public static void BuildAssetBundle(BuildTarget target)
         {
-            XlsxHelper.ParseXlsx();
+            ExcelHelper.ParseExcels();
 
             var builds = AssetBuildsHelper.GetAssetBundleBuilds(PathUtility.EditorResourcePath);
             var outputPath = PathUtility.EditorBuildAssetBundlePath;
@@ -53,8 +53,7 @@ namespace Framework.Editor
 
             RemoveUnusedAssetBundleFiles(outputPath, assetBundleNames);
             RemoveUnusedAssetBundleFiles(PathUtility.LocalAssetBundlePath, assetBundleNames);
-
-            //PathUtility.ComputeAssetBundleMD5File(outputPath);
+            
             IOUtility.CopyDirectory(outputPath, PathUtility.LocalAssetBundlePath, file => file.IsNotManifestFile());
 
             WriteAssetsLog(builds);

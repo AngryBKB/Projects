@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
 using Framework.Core;
 using JetBrains.Annotations;
 using OfficeOpenXml;
@@ -9,25 +8,18 @@ using UnityEngine;
 
 namespace Framework.Editor
 {
-	public class XlsxHelper
+	public class ExcelHelper
 	{
 		private const int INT_LENGTH = sizeof(int);
-
-		//bool int float double string vector2 vector3
-		public static void ParseXlsx()
+		
+		public static void ParseExcels()
 		{
-			//test
-			{
-				Type type = Type.GetType("Framework.Core.PanelConfig,Framework.Core");
-				Debug.Log(type.IsValueType);
-				return;
-			}
-			var fileInfos = IOUtility.GetFiles(PathUtility.EditorConfigExcelsPath, "*.xlsx");
+			var files = IOUtility.GetFiles(PathUtility.EditorConfigExcelsPath, "*.xlsx", selector: file => file.AltDirStyle());
 
 			var recorder = new Dictionary<string, BinaryBuffer>();
-			foreach (var fileInfo in fileInfos)
+			foreach (var file in files)
 			{
-				DoParseXlsx(fileInfo, recorder);
+				DoParseExcel(file, recorder);
 			}
 
 			foreach (var record in recorder)
@@ -38,7 +30,7 @@ namespace Framework.Editor
 			WriteConfigRecorder(recorder.Keys);
 		}
 
-		private static void DoParseXlsx(string file, Dictionary<string, BinaryBuffer> recorder)
+		private static void DoParseExcel(string file, Dictionary<string, BinaryBuffer> recorder)
 		{
 			var excelPackage = new ExcelPackage(new FileInfo(file));
 			var worksheets = excelPackage.Workbook.Worksheets;
@@ -49,15 +41,23 @@ namespace Framework.Editor
 					continue;
 				}
 
-				var worksheetname = worksheet.Name;
-				if (worksheetname.StartsWith("--") || worksheetname.StartsWith("//"))
+				var name = worksheet.Name;
+				if (name.StartsWith("--") || name.StartsWith("//"))
 				{
 					continue;
 				}
 
-				if (recorder.ContainsKey(worksheetname))
+				var key = name;
+				var index1 = file.IndexOf('/');
+				var index2 = file.LastIndexOf('/');
+				if (index1 != index2)
 				{
-					Debug.LogWarning($"[XlsxHelper:DoParseXlsx] already exist same sheet({worksheetname}) in excels");
+					key = file.Substring(index1 + 1, index2 - index1) + key;
+				}
+				
+				if (recorder.TryGetValue(key, out var buffer))
+				{
+					Debug.LogWarning($"[XlsxHelper:DoParseXlsx] already exist same sheet({key}) in excels");
 					continue;
 				}
 
@@ -70,7 +70,7 @@ namespace Framework.Editor
 					types[j - 2] = worksheet.Cells[1, j].Value.ToString().ToLower();
 				}
 
-				var buffer = new BinaryBuffer();
+				buffer = new BinaryBuffer();
 
 				var count = rows - 3;
 				buffer.Write(count);
@@ -87,16 +87,16 @@ namespace Framework.Editor
 
 					for (var j = 2; j <= cols; j++)
 					{
-						var value = worksheet.Cells[i, j].Value.ToString();
+						var value = worksheet.Cells[i, j].Value?.ToString();
 						if (!WriteData(buffer, types[j - 2], value))
 						{
 							excelPackage.Dispose();
-							throw new Exception($"[XlsxHelper:DoParseXlsx] parse excel failed: {worksheetname}-{j}-{types[j - 2]}");
+							throw new Exception($"[XlsxHelper:DoParseXlsx] parse excel failed: {types[j - 2]}-'{key}'-'{value}'({i},{j})");
 						}
 					}
 				}
 
-				recorder.Add(worksheetname, buffer);
+				recorder.Add(key, buffer);
 			}
 
 			excelPackage.Dispose();
@@ -105,9 +105,20 @@ namespace Framework.Editor
 		private static bool WriteData(BinaryBuffer buffer, string type, string value)
 		{
 			bool result;
-			if (type.Contains("[]"))
+			if (type.Contains("[][][]"))
 			{
-				result = WriteArray(buffer, type, value);
+				type = type.Replace("[]", "");
+				result = WriteArray3(buffer, type, value);
+			}
+			else if (type.Contains("[][]"))
+			{
+				type = type.Replace("[]", "");
+				result = WriteArray2(buffer, type, value);
+			}
+			else if (type.Contains("[]"))
+			{
+				type = type.Replace("[]", "");
+				result = WriteArray1(buffer, type, value);
 			}
 			else
 			{
@@ -116,17 +127,17 @@ namespace Framework.Editor
 
 			return result;
 		}
-
-		private static bool WriteArray(BinaryBuffer buffer, string type, [NotNull]string value)
+		
+		private static bool WriteArray3(BinaryBuffer buffer, string type, [NotNull] string value)
 		{
 			var result = true;
-			var values = value.Split(',');
+			var values = value.Split('&');
 			var length = values.Length;
 			buffer.Write(length);
-
+			
 			for (int i = 0; i < length; i++)
 			{
-				if (!WriteBase(buffer, type, values[i]))
+				if (!WriteArray2(buffer, type, values[i]))
 				{
 					result = false;
 					break;
@@ -136,42 +147,32 @@ namespace Framework.Editor
 			return result;
 		}
 
-		private static bool WriteArrayArray(BinaryBuffer buffer, string type, [NotNull] string value)
+		private static bool WriteArray2(BinaryBuffer buffer, string type, [NotNull] string value)
 		{
 			var result = true;
-			if (type.Contains("[][]"))
+			var values = value.Split('|');
+			var length = values.Length;
+			buffer.Write(length);
+			
+			for (int i = 0; i < length; i++)
 			{
-				var values = value.Split('|');
-				var length = values.Length;
-				buffer.Write(length);
-				
-				type = type.Replace("[][]", "");
-				for (int i = 0; i < length; i++)
+				if (!WriteArray1(buffer, type, values[i]))
 				{
-					if (!WriteArray(buffer, type, values[i]))
-					{
-						result = false;
-						break;
-					}
+					result = false;
+					break;
 				}
-			}
-			else
-			{
-				result = false;
 			}
 			
 			return result;
 		}
-		
-		private static bool WriteArrayArrayArray(BinaryBuffer buffer, string type, [NotNull] string value)
+
+		private static bool WriteArray1(BinaryBuffer buffer, string type, [NotNull]string value)
 		{
 			var result = true;
-			
 			var values = value.Split('+');
 			var length = values.Length;
 			buffer.Write(length);
-			
-			type = type.Replace("[][][]", "");
+
 			for (int i = 0; i < length; i++)
 			{
 				if (!WriteBase(buffer, type, values[i]))
@@ -187,21 +188,20 @@ namespace Framework.Editor
 		private static bool WriteBase(BinaryBuffer buffer, string type, [NotNull]string value)
 		{
 			bool result = true;
+			if (string.IsNullOrEmpty(value) && type != "string")
+			{
+				value = "0";
+			}
+			
 			try
 			{
 				switch (type)
 				{
 					case "byte":
-					{
-						byte.TryParse(value, out var data);
-						buffer.Write(data);
-					}
+						buffer.Write(byte.Parse(value));
 						break;
 					case "sbyte":
-					{
-						sbyte.TryParse(value, out var data);
-						buffer.Write(data);
-					}
+						buffer.Write(sbyte.Parse(value));
 						break;
 					case "bool":
 						if (bool.TryParse(value, out var res))
@@ -218,58 +218,31 @@ namespace Framework.Editor
 						}
 						break;
 					case "char":
-					{
-						char.TryParse(value, out var data);
-						buffer.Write(data);
-					}
+						buffer.Write(char.Parse(value));
 						break;
 					case "short":
-					{
-						short.TryParse(value, out var data);
-						buffer.Write(data);
-					}
+						buffer.Write(short.Parse(value));
 						break;
 					case "ushort":
-					{
-						ushort.TryParse(value, out var data);
-						buffer.Write(data);
-					}
+						buffer.Write(ushort.Parse(value));
 						break;
 					case "int":
-					{
-						int.TryParse(value, out var data);
-						buffer.Write(data);
-					}
+						buffer.Write(int.Parse(value));
 						break;
 					case "uint":
-					{
-						uint.TryParse(value, out var data);
-						buffer.Write(data);
-					}
+						buffer.Write(uint.Parse(value));
 						break;
 					case "long":
-					{
-						long.TryParse(value, out var data);
-						buffer.Write(data);
-					}
+						buffer.Write(long.Parse(value));
 						break;
 					case "ulong":
-					{
-						ulong.TryParse(value, out var data);
-						buffer.Write(data);
-					}
+						buffer.Write(ulong.Parse(value));
 						break;
 					case "float":
-					{
-						float.TryParse(value, out var data);
-						buffer.Write(data);
-					}
+						buffer.Write(float.Parse(value));
 						break;
 					case "double":
-					{
-						double.TryParse(value, out var data);
-						buffer.Write(data);
-					}
+						buffer.Write(double.Parse(value));
 						break;
 					case "string":
 						buffer.Write(value);
@@ -277,7 +250,7 @@ namespace Framework.Editor
 					case "vector2":
 					{
 						var vec2 = Vector2.zero;
-						var floats = Array.ConvertAll(value.Split('+'), float.Parse);
+						var floats = Array.ConvertAll(value.Split(','), float.Parse);
 						if (floats.Length > 0)
 						{
 							vec2.x = floats[0];
@@ -294,7 +267,7 @@ namespace Framework.Editor
 					case "vector3":
 					{
 						var vec3 = Vector3.zero;
-						var floats = Array.ConvertAll(value.Split('+'), float.Parse);
+						var floats = Array.ConvertAll(value.Split(','), float.Parse);
 						if (floats.Length > 0)
 						{
 							vec3.x = floats[0];

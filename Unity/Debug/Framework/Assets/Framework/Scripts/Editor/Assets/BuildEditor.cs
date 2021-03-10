@@ -25,7 +25,7 @@ namespace Framework.Editor
 
             if (GUILayout.Button("Parse Xlsx"))
             {
-                ParseXlsx();
+                ParseExels();
                 GUIUtility.ExitGUI();
             }
 
@@ -50,11 +50,11 @@ namespace Framework.Editor
             GUILayout.EndScrollView();
         }
 
-        private static void ParseXlsx()
+        private static void ParseExels()
         {
-            XlsxHelper.ParseXlsx();
+            ExcelHelper.ParseExcels();
 
-            Debug.Log("Parse Xlsx Complete!");
+            Debug.Log("Parse Excels Complete!");
             AssetDatabase.Refresh();
         }
 

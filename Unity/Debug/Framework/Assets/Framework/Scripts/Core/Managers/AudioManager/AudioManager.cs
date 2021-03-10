@@ -231,7 +231,7 @@ namespace Framework.Core
 
                 clipAsset = value;
                 source.clip = clipAsset?.audioClip;
-                if (source.clip != null)
+                if (source.clip != null && !Pause)
                 {
                     Play();
                 }
