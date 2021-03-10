@@ -17,7 +17,7 @@ namespace Framework.Core
 
         public Func<T, T, bool> compare { get; protected set; }
 
-        protected Heap(int capacity = 8)
+        public Heap(int capacity = 8)
         {
             count = 0;
             values = new T[capacity];
@@ -185,7 +185,7 @@ namespace Framework.Core
 
             public T Current { get; private set; }
 
-            object IEnumerator.Current => Current;
+            object IEnumerator.Current { get { return Current; } }
 
             public void Dispose()
             {

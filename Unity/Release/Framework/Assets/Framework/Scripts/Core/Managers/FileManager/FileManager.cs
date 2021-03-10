@@ -32,11 +32,11 @@ namespace Framework.Core
 
             try
             {
-                var path = Path.Combine(rootPath, filename);
-
                 var json = JsonMapper.ToJson(value);
                 var bytes = Encoding.UTF8.GetBytes(json);
                 bytes = aes.Encrypt(bytes);
+                
+                var path = Path.Combine(rootPath, filename);
                 IOUtility.WriteAllBytes(path, bytes);
                 return true;
             }

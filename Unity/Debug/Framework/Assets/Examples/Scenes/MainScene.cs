@@ -7,12 +7,13 @@ namespace Examples
 {
     public enum UIType
     {
-        Test1 = 1,
-        Test2 = 2,
-        QuitApp = 3,
-        Loading = 4,
-        Setting = 5,
-        VideoPlayer = 6,
+        Login = 1,
+        Test1 = 2,
+        Test2 = 3,
+        QuitApp = 4,
+        Loading = 5,
+        Setting = 6,
+        VideoPlayer = 7,
     }
 
     [System.Serializable]
@@ -40,7 +41,7 @@ namespace Examples
 
 
             AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
-            UIManager.Instance.OpenUI(UIType.Test1);
+            UIManager.Instance.OpenUI(UIType.Login);
         }
         
         private static void OnPanelOpened(object[] args)
@@ -57,7 +58,6 @@ namespace Examples
         {
             EventManager.Unregister(EventType.OnPanelClosed, OnPanelClosed);
             EventManager.Unregister(EventType.OnPanelOpened, OnPanelOpened);
-            UIManager.Instance.CloseUI(UIType.Test1);
             Debug.Log("leave test scene");
             await base.Leave();
         }

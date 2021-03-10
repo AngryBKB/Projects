@@ -13,15 +13,13 @@ namespace IFix
         {
             get
             {
-                var types1 = from type in Assembly.Load("Assembly-CSharp").GetTypes()
+                var types1 = from type in Assembly.Load("Examples").GetTypes()
                     where type.Namespace == "Examples" select type;
                 
                 var types2 = from type in Assembly.Load("Framework.Core").GetTypes()
                     where type.Namespace == "Framework.Core" select type;
 
-                types1 = types1.Concat(types2).ToArray();
-  
-                return types1;
+                return types1.Concat(types2).ToArray();
             }
         }
     }

@@ -7,12 +7,13 @@ namespace Examples
 {
     public enum UIType
     {
-        Test1 = 1,
-        Test2 = 2,
-        QuitApp = 3,
-        Loading = 4,
-        Setting = 5,
-        VideoPlayer = 6,
+        Login = 1,
+        Test1 = 2,
+        Test2 = 3,
+        QuitApp = 4,
+        Loading = 5,
+        Setting = 6,
+        VideoPlayer = 7,
     }
 
     [System.Serializable]
@@ -28,7 +29,7 @@ namespace Examples
         }
     }
 
-    public class TestScene : Scene
+    public class MainScene : ExampleScene
     {
         public override async UniTask Enter()
         {
@@ -37,17 +38,12 @@ namespace Examples
             Debug.Log("enter test scene");
             EventManager.Register(EventType.OnPanelOpened, OnPanelOpened);
             EventManager.Register(EventType.OnPanelClosed, OnPanelClosed);
-            EventManager.Register(EventType.OnEscape, OnEscape);
+
 
             AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
-            UIManager.Instance.OpenUI(UIType.Test1);
+            UIManager.Instance.OpenUI(UIType.Login);
         }
-
-        private static void OnEscape(object[] args)
-        {
-            UIManager.Instance.OpenUI(UIType.QuitApp);
-        }
-
+        
         private static void OnPanelOpened(object[] args)
         {
             Debug.Log($"{(UIType) args[0]} opened");
@@ -58,16 +54,10 @@ namespace Examples
             Debug.Log($"{(UIType) args[0]} closed");
         }
 
-        public override void Update()
-        {
-        }
-
         public override async UniTask Leave()
         {
             EventManager.Unregister(EventType.OnPanelClosed, OnPanelClosed);
             EventManager.Unregister(EventType.OnPanelOpened, OnPanelOpened);
-            EventManager.Unregister(EventType.OnEscape, OnEscape);
-            UIManager.Instance.CloseUI(UIType.Test1);
             Debug.Log("leave test scene");
             await base.Leave();
         }

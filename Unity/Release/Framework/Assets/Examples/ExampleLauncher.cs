@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using Framework.Core;
+using UnityEngine;
 
 namespace Examples
 {
@@ -8,7 +9,7 @@ namespace Examples
         protected override void StartGame()
         {
             base.StartGame();
-            SceneManager.Instance.LoadScene(new TestScene()).Forget();
+            SceneManager.Instance.LoadScene(new MainScene()).Forget();
         }
     }
 }

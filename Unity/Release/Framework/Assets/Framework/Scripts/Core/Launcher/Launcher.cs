@@ -12,20 +12,14 @@ namespace Framework.Core
         private Text tipTxt;
         private Button cancelBtn;
         private Button sureBtn;
-
-        private GameObject enterGo;
-        private Button enterBtn;
-
         private RawImage bgImage;
-        private AudioSource bgAudio;
-
+        
         private Downloader downloader;
 
         private readonly Dictionary<string, string> langs = new Dictionary<string, string>();
 
         private void Awake()
         {
-            bgAudio = GetComponent<AudioSource>();
             bgImage = transform.Find("BG").GetComponent<RawImage>();
 
             tipGo = transform.Find("Tip").gameObject;
@@ -34,11 +28,6 @@ namespace Framework.Core
             sureBtn = transform.Find("Tip/sureBtn").GetComponent<Button>();
             cancelBtn.onClick.AddListener(QuitGame);
             tipGo.SetActive(false);
-
-            enterGo = transform.Find("Enter").gameObject;
-            enterBtn = transform.Find("Enter/enterBtn").GetComponent<Button>();
-            enterBtn.onClick.AddListener(StartGame);
-            enterGo.SetActive(false);
 
             downloader = transform.GetComponent<Downloader>();
             downloader.showTip = ShowTip;
@@ -68,10 +57,12 @@ namespace Framework.Core
 #endif
             {
                 PlayerPrefs.SetString("AppVersion", Application.version);
-                using var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderFile}");
-                await webRequest.SendWebRequest();
-                IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderFilePath, webRequest.downloadHandler.data);
-                PlayerPrefs.Save();
+                using (var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderFile}"))
+                {
+                    await webRequest.SendWebRequest();
+                    IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderFilePath, webRequest.downloadHandler.data);
+                    PlayerPrefs.Save();
+                }
             }
         }
 
@@ -83,24 +74,20 @@ namespace Framework.Core
             if (assetBundle != null)
             {
                 textAsset = assetBundle.LoadAsset<TextAsset>("Assets/Resources/Launcher/Lang.txt");
-                bgAudio.clip = assetBundle.LoadAsset<AudioClip>("Assets/Resources/Launcher/BGM.ogg");
                 bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BackGround.jpg");
                 assetBundle.Unload(false);
             }
             else
             {
                 textAsset = Resources.Load<TextAsset>("Launcher/Lang");
-                bgAudio.clip = Resources.Load<AudioClip>("Launcher/BGM");
                 bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
             }
 #else
             textAsset = assetBundle.LoadAsset<TextAsset>("Assets/Resources/Launcher/Lang.txt");
-            bgAudio.clip = assetBundle.LoadAsset<AudioClip>("Assets/Resources/Launcher/BGM.ogg");
             bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BackGround.jpg");
             assetBundle.Unload(false);
 #endif
 
-            bgAudio.Play();
             bgImage.color = Color.white;
             InitLangs(textAsset);
         }
@@ -151,7 +138,7 @@ namespace Framework.Core
         {
             if (success)
             {
-                enterGo.SetActive(true);
+                StartGame();
             }
             else
             {
@@ -167,10 +154,7 @@ namespace Framework.Core
 
         private void OnDestroy()
         {
-            Resources.UnloadAsset(bgAudio.clip);
             Resources.UnloadAsset(bgImage.texture);
-
-            bgAudio.clip = null;
             bgImage.texture = null;
         }
     }

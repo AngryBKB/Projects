@@ -9,8 +9,8 @@ namespace Framework.Core
     [DisallowMultipleComponent]
     public class UIRoot : MonoBehaviour
     {
-        public const float DesignWidth = 1280f;
-        public const float DesignHeight = 720f;
+        public const float DesignWidth = 1280;
+        public const float DesignHeight = 720;
         public const float OrthographicSize = 5;
         public static readonly string[] PanelNames = {"Back", "Main", "Top"};
 

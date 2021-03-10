@@ -1,10 +1,7 @@
-using System;
 using Framework.Core;
 using UnityEditor;
 using UnityEditor.AnimatedValues;
-using UnityEditor.UI;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace Framework.Editor
 {

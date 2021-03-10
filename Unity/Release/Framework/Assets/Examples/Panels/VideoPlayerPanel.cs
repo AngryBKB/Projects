@@ -1,5 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
-using Framework.Core;
+﻿using Framework.Core;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
@@ -25,7 +24,6 @@ namespace Examples
         
         protected override async void OnInit()
         {
-            base.OnInit();
             videoPlayer = transform.Find("player").GetComponent<VideoPlayer>();
             rawRenderer = transform.Find("renderer").GetComponent<RawImage>();
             touchBtn = transform.Find("touchBtn").GetComponent<XButton>();
@@ -38,21 +36,19 @@ namespace Examples
             rawRenderer.texture = renderTexture;
             videoPlayer.renderMode = VideoRenderMode.RenderTexture;
             videoPlayer.targetTexture = renderTexture;
+            
+            videoPlayer.loopPointReached += OnPlayEnd;
+            videoPlayer.errorReceived += ErrorReceived;
 
             skipBtnKeepTime = SkipBtnKeepTime;
             skipBtnDisappearTime = SkipBtnDisappearTime;
             
-            asset = await Assets.LoadAssetTask("Videos/Dota 2");
-            videoPlayer.clip = asset.videoClip;
-            rawRenderer.color = Color.white;
-
             pauseBgm = AudioManager.Instance.PauseBGM;
             if (!pauseBgm)
             {
                 AudioManager.Instance.PauseBGM = true;
             }
-            
-            videoPlayer.loopPointReached += OnPlayEnd;
+
             skipBtn.AddListener(() => OnPlayEnd(null));
             touchBtn.AddListener(() =>
             {
@@ -71,6 +67,10 @@ namespace Examples
                     canvasGroup.interactable = false;
                 }
             });
+            
+            asset = await Assets.LoadAssetTask(args[0] as string);
+            videoPlayer.clip = asset.videoClip;
+            rawRenderer.color = Color.white;
         }
 
         private void Update()
@@ -100,6 +100,12 @@ namespace Examples
             }
         }
 
+        private void ErrorReceived(VideoPlayer player, string message)
+        {
+            Debug.LogError(message);
+            OnPlayEnd(player);
+        }
+
         private void OnPlayEnd(VideoPlayer source)
         {
             CloseSelf();
@@ -124,7 +130,9 @@ namespace Examples
             }
 
             videoPlayer.loopPointReached -= OnPlayEnd;
+            videoPlayer.errorReceived -= ErrorReceived;
             RenderTexture.ReleaseTemporary(renderTexture);
+            videoPlayer.targetTexture = null;
             renderTexture = null;
         }
     }

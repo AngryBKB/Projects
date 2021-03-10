@@ -44,38 +44,63 @@ namespace Framework.Core
         public T GetConfigByID<T>(int id) where T : Config
         {
             var type = typeof(T);
+            return GetConfigByID(type, id) as T;
+        }
+        
+        public Config GetConfigByID(Type type, int id)
+        {
             if (!configWraps.TryGetValue(type, out var configWrap))
             {
-                if (!configBuffers.TryGetValue(type.Name, out var buffer))
+                var name = type.FullName;
+                if (string.IsNullOrEmpty(name))
                 {
-                    Debug.LogWarning($"[Config Manager:GeConfigByID] not exist config for {type.Name}");
+                    Debug.LogWarning($"[Config Manager:GeConfigByID] not exist config for {type}");
                     return null;
                 }
 
-                configWrap = PoolManager.Instance.GetClass<ConfigWrap>(type, buffer);
+                name = name.Replace('.', '/');
+                if (!configBuffers.TryGetValue(name, out var buffer))
+                {
+                    Debug.LogWarning($"[Config Manager:GeConfigByID] not exist config for {name}");
+                    return null;
+                }
+
+                configWrap = new ConfigWrap(type, buffer);
                 configWraps.Add(type, configWrap);
             }
 
-            return configWrap.GetConfigByID(id) as T;
+            return configWrap.GetConfigByID(id);
         }
 
         public T[] GetConfigs<T>() where T : Config
         {
-            var type = typeof(T);
+            var res = GetConfigs(typeof(T));
+            return Array.ConvertAll(res, config => config as T);
+        }
+        
+        public Config[] GetConfigs(Type type)
+        {
             if (!configWraps.TryGetValue(type, out var configWrap))
             {
-                if (!configBuffers.TryGetValue(type.Name, out var buffer))
+                var name = type.FullName;
+                if (string.IsNullOrEmpty(name))
                 {
-                    Debug.LogWarning($"[Config Manager:GetConfigs] not exist config for {type.Name}");
+                    Debug.LogWarning($"[Config Manager:GetConfigs] not exist config for {type}");
+                    return null;
+                }
+                
+                name = name.Replace('.', '/');
+                if (!configBuffers.TryGetValue(name, out var buffer))
+                {
+                    Debug.LogWarning($"[Config Manager:GetConfigs] not exist config for {name}");
                     return null;
                 }
 
-                configWrap = PoolManager.Instance.GetClass<ConfigWrap>(type, buffer);
+                configWrap = new ConfigWrap(type, buffer);
                 configWraps.Add(type, configWrap);
             }
 
-            var res = configWrap.GetConfigs();
-            return Array.ConvertAll(res, config => config as T);
+            return configWrap.GetConfigs();
         }
 
         public void UnloadConfig<T>() where T : Config
@@ -83,14 +108,13 @@ namespace Framework.Core
             var type = typeof(T);
             if (configWraps.TryGetValue(type, out var configWrap))
             {
+                configWrap.Dispose();
                 configWraps.Remove(type);
-                PoolManager.Instance.ReleaseClass(configWrap);
             }
         }
 
         public override void Dispose()
         {
-            //PoolManager.Instance.ReleaseAllClass<ConfigWrap>();
             configBuffers.Clear();
             configWraps.Clear();
             base.Dispose();

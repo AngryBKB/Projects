@@ -50,9 +50,7 @@ namespace Examples
             button2.AddListener(async () =>
             {
                 Debug.Log($"start frame Button (2) 1: {frame}");
-                var reusable =
-                    await PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2",
-                        args: new Vector3(-300, 0, 0));
+                var reusable = await PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
                 Debug.Log($"end frame Button (2) 2: {frame} {reusable.name}");
             });
 
@@ -62,7 +60,6 @@ namespace Examples
             transform.Find("Button (4)").GetComponent<XButton>().AddListener(async () =>
             {
                 num++;
-
                 switch (num)
                 {
                     case 1:
@@ -97,8 +94,11 @@ namespace Examples
             //TimerManager.Instance.AddTimer(TimerCall2, 0.5f, 1, false);
 
             settingBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.Setting));
-            playBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.VideoPlayer));
+            playBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.VideoPlayer, "Videos/Dota 2"));
             image0.transform.DOLocalMoveX(100, 1);
+
+            var config = ConfigManager.Instance.GetConfigByID<TestConfig>(1);
+            Debug.LogError(config);
         }
 
         private static void TimerCall1()
@@ -143,7 +143,7 @@ namespace Examples
                 SceneManager.Instance.LoadScene(new TestScene2()).Forget();
             }
 
-            frameTxt.text = frame.ToString();
+            frameTxt.text = "";// frame.ToString();
         }
 
         protected override void OnClose()

@@ -23,7 +23,9 @@ namespace Framework.Core
         public CRC32(uint polynomial, uint seed)
         {
             if (!BitConverter.IsLittleEndian)
+            {
                 throw new PlatformNotSupportedException("Not supported on Big Endian processors");
+            }
 
             table = InitializeTable(polynomial);
             this.seed = hash = seed;

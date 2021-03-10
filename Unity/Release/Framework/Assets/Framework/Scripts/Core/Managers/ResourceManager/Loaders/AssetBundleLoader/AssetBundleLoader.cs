@@ -7,9 +7,7 @@ namespace Framework.Core
     internal class AssetBundleLoader : AssetLoader
     {
         private readonly Dictionary<string, AssetBundleFile> allFiles = new Dictionary<string, AssetBundleFile>();
-
-        private readonly Dictionary<string, AssetBundleRecorder> recorders =
-            new Dictionary<string, AssetBundleRecorder>();
+        private readonly Dictionary<string, AssetBundleRecorder> recorders = new Dictionary<string, AssetBundleRecorder>();
 
         public override void Init()
         {
@@ -22,13 +20,7 @@ namespace Framework.Core
             var count = buffer.ReadInt();
             for (var i = 0; i < count; i++)
             {
-                var recorder = new AssetBundleRecorder
-                {
-                    path = buffer.ReadString(),
-                    assetName = buffer.ReadString(),
-                    assetBundleNames = buffer.ReadStringArray()
-                };
-
+                var recorder = new AssetBundleRecorder(buffer);
                 recorders.Add(recorder.path, recorder);
             }
         }

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Framework.Editor
 {
-    public class XComponentCreateEditor
+    public static class XUICreateEditor
     {
         private static UIRoot uiRoot;
 
@@ -98,7 +98,7 @@ namespace Framework.Editor
             var parent = GetUIElementParent();
             GameObjectUtility.SetParentAndAlign(gameObject, parent);
             GameObjectUtility.EnsureUniqueNameForSibling(gameObject);
-            Undo.RegisterCreatedObjectUndo(gameObject, "Create " + gameObject.name);
+            Undo.RegisterCreatedObjectUndo(gameObject, $"Create {gameObject.name}");
         }
 
         private static GameObject GetUIElementParent()
