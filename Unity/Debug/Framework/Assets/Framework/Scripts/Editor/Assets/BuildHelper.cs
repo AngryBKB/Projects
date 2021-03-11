@@ -6,6 +6,7 @@ using UnityEditor;
 using UnityEngine;
 using Framework.Core;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 
 namespace Framework.Editor
 {
@@ -35,11 +36,44 @@ namespace Framework.Editor
 //            Zip.CompressDirectory(PathUtility.EditorAssetBundlePath, PathUtility.AssetsZipPath);
 //        }
 
+        public static void SetAssetBundleLabel()
+        {
+            var entries = Directory.GetFileSystemEntries(PathUtility.EditorResourcePath, "*", SearchOption.AllDirectories).Select(entry => entry.AltDirStyle());
+            foreach (var entry in entries)
+            {
+                var obj = AssetDatabase.LoadMainAssetAtPath(entry);
+                if (obj == null)
+                {
+                    continue;
+                }
+
+                AssetDatabase.ClearLabels(obj);
+            }
+            
+            var labelSetting = AssetDatabase.LoadAssetAtPath<AssetLabelSetting>(PathUtility.AssetLabelSettingFile);
+            if (labelSetting == null)
+            {
+                return;
+            }
+            
+            foreach (var setting in labelSetting.Settings)
+            {
+                var obj = AssetDatabase.LoadMainAssetAtPath(setting.path);
+                if (obj == null)
+                {
+                    continue;
+                }
+                
+                AssetDatabase.SetLabels(obj, new []{setting.label.ToString()});
+            }
+        }
+
         public static void BuildAssetBundle(BuildTarget target)
         {
             ExcelHelper.ParseExcels();
 
-            var builds = AssetBuildsHelper.GetAssetBundleBuilds(PathUtility.EditorResourcePath);
+            AssetBuildsHelper.Init();
+            var builds = AssetBuildsHelper.GetAssetBundleBuilds();
             var outputPath = PathUtility.EditorBuildAssetBundlePath;
             if (!DoBuildAssetBundle(outputPath, builds.Values.ToArray(), target, out var manifest))
             {
@@ -49,7 +83,7 @@ namespace Framework.Editor
             RecordAssets(outputPath, builds.Values, manifest);
 
             var assetBundleNames = Array.ConvertAll(builds.ToArray(), build => PathUtility.AssetBundleNameWithVariant(build.Key, build.Value.assetBundleVariant));
-            ArrayUtility.Add(ref assetBundleNames, PathUtility.AssetBundleRecorderFile);
+            ArrayUtility.Add(ref assetBundleNames, PathUtility.AssetBundleRecorderName);
 
             RemoveUnusedAssetBundleFiles(outputPath, assetBundleNames);
             RemoveUnusedAssetBundleFiles(PathUtility.LocalAssetBundlePath, assetBundleNames);
@@ -86,7 +120,7 @@ namespace Framework.Editor
             recorder.Write(count);
 
             recorder.Xor(PathUtility.RecorderKey);
-            IOUtility.WriteAllBytes($"{path}/{PathUtility.AssetBundleRecorderFile}", recorder);
+            IOUtility.WriteAllBytes($"{path}/{PathUtility.AssetBundleRecorderName}", recorder);
         }
 
         private static bool DoBuildAssetBundle(string outputPath, AssetBundleBuild[] builds, BuildTarget target, out AssetBundleManifest manifest)
@@ -180,7 +214,7 @@ namespace Framework.Editor
             }
 
             var buffer = PathUtility.ComputeMD5File(hotPath);
-            IOUtility.WriteAllBytes($"{hotPath}/{PathUtility.AssetBundleMD5File}", buffer);
+            IOUtility.WriteAllBytes($"{hotPath}/{PathUtility.AssetBundleMD5Name}", buffer);
         }
 
         private static void WriteAssetsLog(Dictionary<string, AssetBundleBuild> builds)
@@ -196,7 +230,7 @@ namespace Framework.Editor
                 builder.AppendLine(line);
             }
 
-            IOUtility.WriteAllText(PathUtility.EditorAssetsLogPath, builder.ToString());
+            IOUtility.WriteAllText(PathUtility.EditorAssetsLogFile, builder.ToString());
         }
     }
 }

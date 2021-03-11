@@ -320,7 +320,7 @@ namespace Framework.Editor
 				buffer.Write(config);
 			}
 
-			IOUtility.WriteAllBytes(PathUtility.EditorConfigRecorderPath, buffer);
+			IOUtility.WriteAllBytes(PathUtility.EditorConfigRecorderFile, buffer);
 		}
 	}
 }

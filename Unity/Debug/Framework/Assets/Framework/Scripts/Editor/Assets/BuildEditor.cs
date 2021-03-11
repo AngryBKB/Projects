@@ -1,6 +1,5 @@
 ﻿using UnityEditor;
 using UnityEngine;
-using Framework.Core;
 
 namespace Framework.Editor
 {
@@ -22,10 +21,28 @@ namespace Framework.Editor
         private void OnGUI()
         {
             scrPos = GUILayout.BeginScrollView(scrPos, GUILayout.Width(position.width), GUILayout.Height(position.height));
-
-            if (GUILayout.Button("Parse Xlsx"))
+            
+            if (GUILayout.Button("Test"))
             {
-                ParseExels();
+                string path = "aei/few/i/ifewi/ms.png";
+                path = System.IO.Path.GetDirectoryName(path);
+                Debug.LogError(path);
+                
+                path = System.IO.Path.GetDirectoryName(path);
+                Debug.LogError(path);
+                
+                GUIUtility.ExitGUI();
+            }
+
+            if (GUILayout.Button("Parse Excels"))
+            {
+                ParseExcels();
+                GUIUtility.ExitGUI();
+            }
+            
+            if (GUILayout.Button("Set AssetBundle Label"))
+            {
+                SetAssetBundleLabel();
                 GUIUtility.ExitGUI();
             }
 
@@ -50,31 +67,41 @@ namespace Framework.Editor
             GUILayout.EndScrollView();
         }
 
-        private static void ParseExels()
+        private static void ParseExcels()
         {
             ExcelHelper.ParseExcels();
-
-            Debug.Log("Parse Excels Complete!");
             AssetDatabase.Refresh();
+            
+            Debug.Log("Parse Excels Complete!");
+        }
+
+        private static void SetAssetBundleLabel()
+        {
+            BuildHelper.SetAssetBundleLabel();
+            AssetDatabase.Refresh();
+            
+            Debug.Log("Set AssetBundle Label Complete!");
         }
 
         private static void BuildAssetBundle()
         {
             BuildHelper.BuildAssetBundle(EditorUserBuildSettings.activeBuildTarget);
-
-            Debug.Log("Build AssetBundle Complete!");
             AssetDatabase.Refresh();
+            
+            Debug.Log("Build AssetBundle Complete!");
         }
 
         private static void UploadAssetBundle()
         {
             BuildHelper.UploadAssetBundle();
+            
             Debug.Log("Upload AssetBundle Complete!");
         }
 
         private static void GenHotAssetBundle()
         {
             BuildHelper.GenHotAssetBundle();
+            
             Debug.Log("Gen Hot AssetBundle Complete!");
         }
     }

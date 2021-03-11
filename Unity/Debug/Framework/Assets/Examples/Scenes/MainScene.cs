@@ -29,7 +29,7 @@ namespace Examples
             EventManager.Register(EventType.OnPanelClosed, OnPanelClosed);
             
             AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
-            UIManager.Instance.OpenUI(UIType.Login);
+            await UIManager.Instance.OpenUITask(UIType.Login);
         }
         
         private static void OnPanelOpened(object[] args)

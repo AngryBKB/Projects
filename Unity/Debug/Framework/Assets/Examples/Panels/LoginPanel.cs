@@ -1,4 +1,5 @@
-﻿using Framework.Core;
+﻿using Cysharp.Threading.Tasks;
+using Framework.Core;
 using UnityEngine.UI;
 
 namespace Examples
@@ -15,8 +16,7 @@ namespace Examples
 
         private void StartGame()
         {
-            CloseSelf();
-            UIManager.Instance.OpenUI(UIType.Test1);
+            OpenUI(UIType.Test1, true).Forget();
         }
     }
 }

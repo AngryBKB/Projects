@@ -16,10 +16,7 @@ namespace Framework.Core
         private AudioManager audioManager;
         private SceneManager sceneManager;
         private TimerManager timerManager;
-
         private FileManager fileManager;
-        //private SDKManager sdkManager;
-        //private Server server;
 
         public bool running { get; private set; }
 
@@ -68,18 +65,16 @@ namespace Framework.Core
 
             if (useAssetBundle)
             {
-                var assetBundlePath = AssetBundleLoader.GetAssetBundlePath(PathUtility.AssetBundleLauncherFile);
+                var assetBundlePath = AssetBundleLoader.GetAssetBundlePath(PathUtility.AssetBundleLauncherName);
                 assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
             }
 #else
-            var assetBundlePath = AssetBundleLoader.GetAssetBundlePath(PathUtility.AssetBundleLauncherFile);
+            var assetBundlePath = AssetBundleLoader.GetAssetBundlePath(PathUtility.AssetBundleLauncherName);
             assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
 #endif
 
-            var prefab = assetBundle != null
-                ? assetBundle.LoadAsset<GameObject>("Assets/Resources/Launcher/Launcher.prefab")
-                : Resources.Load<GameObject>("Launcher/Launcher");
-            var go = Instantiate(prefab);
+            var prefab = assetBundle != null ? assetBundle.LoadAsset("Assets/Resources/Launcher/Launcher.prefab") : Resources.Load("Launcher/Launcher");
+            var go = Instantiate((GameObject)prefab);
             var launcher = go.GetComponent<Launcher>();
             launcher.Run(assetBundle).Forget();
 
@@ -107,10 +102,6 @@ namespace Framework.Core
 
         private void InitManagers()
         {
-            // GameObject go = new GameObject("SDKManager");
-            // go.AddComponent<SDKManager>();
-            // DontDestroyOnLoad(go);
-
             poolManager = PoolManager.Instance;
             fileManager = FileManager.Instance;
             timerManager = TimerManager.Instance;
@@ -121,13 +112,8 @@ namespace Framework.Core
             uiManager = UIManager.Instance;
             audioManager = AudioManager.Instance;
             sceneManager = SceneManager.Instance;
-            //sdkManager = SDKManager.Instance;
-            //server = Server.Instance;
-
+            
             StartManager();
-
-            //sceneManager.LoadScene(new TestScene());
-            //server.Connect("127.0.0.1", 2345);
         }
 
         private static void InitComponents()
@@ -140,7 +126,6 @@ namespace Framework.Core
             resourcesManager.Start();
             poolManager.Start();
             eventManager.Start();
-            //sdkManager.Start();
             fileManager.Start();
             timerManager.Start();
             configManager.Start();
@@ -155,7 +140,6 @@ namespace Framework.Core
             resourcesManager.Update();
             poolManager.Update();
             eventManager.Update();
-            //sdkManager.Update();
             fileManager.Update();
             timerManager.Update();
             configManager.Update();
@@ -218,7 +202,6 @@ namespace Framework.Core
             eventManager?.Dispose();
             timerManager?.Dispose();
             fileManager?.Dispose();
-            //sdkManager?.Dispose();
             poolManager?.Dispose();
             resourcesManager?.Dispose();
         }

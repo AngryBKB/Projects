@@ -1,4 +1,5 @@
 ﻿using System;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace Framework.Core
@@ -104,6 +105,15 @@ namespace Framework.Core
 
 		public virtual void AcceptMessage(Enum from, object arg)
 		{
+		}
+
+		protected async UniTask OpenUI(Enum type, bool closeSelf = false)
+		{
+			await UIManager.Instance.OpenUITask(type.GetHashCode());
+			if (closeSelf)
+			{
+				UIManager.Instance.CloseUI(id);
+			}
 		}
 
 //		protected void RegisterEvent(Enum key, OnEvent onEvent) {
