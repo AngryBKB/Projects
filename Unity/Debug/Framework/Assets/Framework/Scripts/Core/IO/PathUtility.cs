@@ -62,7 +62,7 @@ namespace Framework.Core
 #if UNITY_EDITOR
     public enum LabelType
     {
-        None = 0,
+        //None = 0,
         Editor = 1,
         File = 2,
         Scene = 3,
@@ -75,14 +75,7 @@ namespace Framework.Core
     {
         public const string MetaExt = ".meta";
         public const string ManifestExt = ".manifest";
-        
         public const string SceneData = "_SceneData";
-//        public static readonly string EditorOnly = LabelType.Editor.ToString();//"EditorOnly";
-//        public static readonly string BuildFile = LabelType.File.ToString();//"BuildFile";
-//        public static readonly string BuildScene = LabelType.Scene.ToString();//"BuildScene";
-//        public static readonly string BuildEachScene = LabelType.EachScene.ToString();//"BuildEachScene";
-//        public static readonly string BuildDirectory = LabelType.Directory.ToString();//"BuildDirectory";
-//        public static readonly string BuildEachDirectory = LabelType.EachDirectory.ToString();//"BuildEachDirectory";
         
         public const string AssetLabelSettingFile = "Assets/Settings/AssetLabelSetting.asset";
 

@@ -36,38 +36,6 @@ namespace Framework.Editor
 //            Zip.CompressDirectory(PathUtility.EditorAssetBundlePath, PathUtility.AssetsZipPath);
 //        }
 
-        public static void SetAssetBundleLabel()
-        {
-            var entries = Directory.GetFileSystemEntries(PathUtility.EditorResourcePath, "*", SearchOption.AllDirectories).Select(entry => entry.AltDirStyle());
-            foreach (var entry in entries)
-            {
-                var obj = AssetDatabase.LoadMainAssetAtPath(entry);
-                if (obj == null)
-                {
-                    continue;
-                }
-
-                AssetDatabase.ClearLabels(obj);
-            }
-            
-            var labelSetting = AssetDatabase.LoadAssetAtPath<AssetLabelSetting>(PathUtility.AssetLabelSettingFile);
-            if (labelSetting == null)
-            {
-                return;
-            }
-            
-            foreach (var setting in labelSetting.Settings)
-            {
-                var obj = AssetDatabase.LoadMainAssetAtPath(setting.path);
-                if (obj == null)
-                {
-                    continue;
-                }
-                
-                AssetDatabase.SetLabels(obj, new []{setting.label.ToString()});
-            }
-        }
-
         public static void BuildAssetBundle(BuildTarget target)
         {
             ExcelHelper.ParseExcels();

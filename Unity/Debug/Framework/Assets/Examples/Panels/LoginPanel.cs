@@ -11,12 +11,17 @@ namespace Examples
         protected override void OnInit()
         {
             enterBtn = transform.Find("Enter/enterBtn").GetComponent<Button>();
-            enterBtn.AddListener(StartGame);
+            enterBtn.AddListener(() =>
+            {
+                enterBtn.interactable = false;
+                StartGame().Forget();
+            });
         }
 
-        private void StartGame()
+        private async UniTaskVoid StartGame()
         {
-            OpenUI(UIType.Test1, true).Forget();
+            await SceneManager.Instance.LoadScene(new MainScene());
+            CloseSelf();
         }
     }
 }

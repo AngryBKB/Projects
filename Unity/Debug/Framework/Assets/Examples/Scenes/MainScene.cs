@@ -5,31 +5,19 @@ using EventType = Framework.Core.EventType;
 
 namespace Examples
 {
-    [System.Serializable]
-    public class TestClass
-    {
-        public int a;
-        public string s;
-        public bool b;
-
-        public override string ToString()
-        {
-            return $"{a} {b} {s}";
-        }
-    }
-
     public class MainScene : ExampleScene
     {
         public override async UniTask Enter()
         {
-            await base.Enter();
-
             Debug.Log("enter test scene");
+
+            await base.Enter();
             EventManager.Register(EventType.OnPanelOpened, OnPanelOpened);
             EventManager.Register(EventType.OnPanelClosed, OnPanelClosed);
             
             AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
-            await UIManager.Instance.OpenUITask(UIType.Login);
+
+            await UIManager.Instance.OpenUITask(UIType.Test1);
         }
         
         private static void OnPanelOpened(object[] args)

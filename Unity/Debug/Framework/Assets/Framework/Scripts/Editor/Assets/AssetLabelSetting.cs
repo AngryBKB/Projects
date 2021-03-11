@@ -5,6 +5,7 @@ using System.Linq;
 using Framework.Core;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Framework.Editor
 {
@@ -14,34 +15,125 @@ namespace Framework.Editor
         public string path;
         public LabelType label;
     }
-    
-    //[CreateAssetMenu(menuName = "Settings/Asset Label")]
+  
     public class AssetLabelSetting : ScriptableObject
     {
-        public string RootPath = PathUtility.EditorResourcePath;
-        public List<AssetLabel> Settings = new List<AssetLabel>();
+        public string rootPath = PathUtility.EditorResourcePath;
+        public List<AssetLabel> settings = new List<AssetLabel>();
 
-        public LabelType GetLabel(string path, LabelType defaultType)
+        public bool GetLabel(string path, out LabelType type)
         {
-            AssetLabel assetLabel = null;
-            foreach (var setting in Settings)
+            var assetLabel = settings.FirstOrDefault(setting => setting.path == path);
+            if (assetLabel == null)
             {
-                if (path.StartsWith(setting.path))
+                type = 0;
+                return false;
+            }
+
+            type = assetLabel.label;
+            return true;
+        }
+
+        public AssetLabelSetting Process()
+        {
+            var labelSetting = CreateInstance<AssetLabelSetting>();
+            foreach (var setting in settings)
+            {
+                if (setting.label == LabelType.EachScene)
                 {
-                    if (assetLabel == null || setting.path.Length > assetLabel.path.Length)
+                    var directories = Directory.GetDirectories(setting.path).Select(directory => directory.AltDirStyle());
+                    foreach (var directory in directories)
                     {
-                        assetLabel = setting;
+                        var asset = AssetDatabase.LoadMainAssetAtPath(directory);
+                        if (asset == null)
+                        {
+                            continue;
+                        }
+
+                        var assetLabel = new AssetLabel {path = directory, label = LabelType.Scene};
+                        labelSetting.settings.Add(assetLabel);
                     }
+                }
+                else if (setting.label == LabelType.EachDirectory)
+                {
+                    var directories = Directory.GetDirectories(setting.path).Select(directory => directory.AltDirStyle());;
+                    foreach (var directory in directories)
+                    {
+                        var asset = AssetDatabase.LoadMainAssetAtPath(directory);
+                        if (asset == null)
+                        {
+                            continue;
+                        }
+
+                        var assetLabel = new AssetLabel {path = directory, label = LabelType.Directory};
+                        labelSetting.settings.Add(assetLabel);
+                    }
+                }
+                else
+                {
+                    labelSetting.settings.Add(setting);
                 }
             }
 
-            return assetLabel?.label ?? defaultType;
+            return labelSetting;
         }
 
-        [MenuItem("Assets/AssetLabel/None")]
-        private static void MarkAsNone()
+        [MenuItem("Assets/AssetLabel/Clear Select")]
+        private static void ClearSelect()
         {
-            MarkAs(LabelType.None);
+            var paths = Selection.assetGUIDs.Select(AssetDatabase.GUIDToAssetPath);
+            var labelSetting = AssetDatabase.LoadAssetAtPath<AssetLabelSetting>(PathUtility.AssetLabelSettingFile);
+            if (labelSetting == null)
+            {
+                return;
+            }
+            
+            foreach (var path in paths)
+            {
+                Clear(path, labelSetting);
+            }
+            
+            EditorUtility.SetDirty(labelSetting);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
+        
+        [MenuItem("Assets/AssetLabel/Clear Recursive")]
+        private static void ClearRecursive()
+        {
+            var paths = Selection.assetGUIDs.Select(AssetDatabase.GUIDToAssetPath);
+            var labelSetting = AssetDatabase.LoadAssetAtPath<AssetLabelSetting>(PathUtility.AssetLabelSettingFile);
+            if (labelSetting == null)
+            {
+                return;
+            }
+            
+            foreach (var path in paths)
+            {
+                var entries = Directory.GetFileSystemEntries(path, "*", SearchOption.AllDirectories).Select(entry => entry.AltDirStyle());
+                foreach (var entry in entries)
+                {
+                    Clear(entry, labelSetting);
+                }
+            }
+            
+            EditorUtility.SetDirty(labelSetting);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
+
+        private static void Clear(string path, AssetLabelSetting setting)
+        {
+            for (var i = 0; i < setting.settings.Count; i++)
+            {
+                if (setting.settings[i].path != path)
+                {
+                    continue;
+                }
+                    
+                setting.settings.RemoveAt(i);
+                break;
+            }
         }
 
         [MenuItem("Assets/AssetLabel/Editor Only")]
@@ -79,6 +171,7 @@ namespace Framework.Editor
         {
             MarkAs(LabelType.EachDirectory);
         }
+        
 
         private static void MarkAs(LabelType label)
         {
@@ -87,48 +180,20 @@ namespace Framework.Editor
             if (labelSetting == null)
             {
                 labelSetting = CreateInstance<AssetLabelSetting>();
+                IOUtility.MakeSureParentDirectory(PathUtility.AssetLabelSettingFile);
                 AssetDatabase.CreateAsset(labelSetting, PathUtility.AssetLabelSettingFile);
             }
 
             foreach (var path in paths)
             {
-                var asset = AssetDatabase.LoadMainAssetAtPath(path);
-                if (asset != null)
+                var assetLabel = labelSetting.settings.FirstOrDefault(setting => setting.path == path);
+                if (assetLabel == null)
                 {
-                    if (label == LabelType.None)
-                    {
-                        AssetDatabase.ClearLabels(asset);
-                    }
-                    else
-                    {
-                        AssetDatabase.SetLabels(asset, new []{label.ToString()});
-                    }
+                    assetLabel = new AssetLabel {path = path};
+                    labelSetting.settings.Add(assetLabel);
                 }
                 
-                AssetLabel assetLabel = null;
-                foreach (var setting in labelSetting.Settings)
-                {
-                    if (setting.path == path)
-                    {
-                        assetLabel = setting;
-                        break;
-                    }
-                }
-
-                if (label == LabelType.None)
-                {
-                    labelSetting.Settings.Remove(assetLabel);
-                }
-                else
-                {
-                    if (assetLabel == null)
-                    {
-                        assetLabel = new AssetLabel {path = path};
-                        labelSetting.Settings.Add(assetLabel);
-                    }
-                    
-                    assetLabel.label = label;
-                }
+                assetLabel.label = label;
             }
             
             EditorUtility.SetDirty(labelSetting);

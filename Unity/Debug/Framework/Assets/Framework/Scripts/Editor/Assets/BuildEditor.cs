@@ -21,28 +21,9 @@ namespace Framework.Editor
         private void OnGUI()
         {
             scrPos = GUILayout.BeginScrollView(scrPos, GUILayout.Width(position.width), GUILayout.Height(position.height));
-            
-            if (GUILayout.Button("Test"))
-            {
-                string path = "aei/few/i/ifewi/ms.png";
-                path = System.IO.Path.GetDirectoryName(path);
-                Debug.LogError(path);
-                
-                path = System.IO.Path.GetDirectoryName(path);
-                Debug.LogError(path);
-                
-                GUIUtility.ExitGUI();
-            }
-
             if (GUILayout.Button("Parse Excels"))
             {
                 ParseExcels();
-                GUIUtility.ExitGUI();
-            }
-            
-            if (GUILayout.Button("Set AssetBundle Label"))
-            {
-                SetAssetBundleLabel();
                 GUIUtility.ExitGUI();
             }
 
@@ -73,14 +54,6 @@ namespace Framework.Editor
             AssetDatabase.Refresh();
             
             Debug.Log("Parse Excels Complete!");
-        }
-
-        private static void SetAssetBundleLabel()
-        {
-            BuildHelper.SetAssetBundleLabel();
-            AssetDatabase.Refresh();
-            
-            Debug.Log("Set AssetBundle Label Complete!");
         }
 
         private static void BuildAssetBundle()

@@ -14,17 +14,18 @@ namespace Framework.Editor
         
         public static void Init()
         {
-            setting = AssetDatabase.LoadAssetAtPath<AssetLabelSetting>(PathUtility.AssetLabelSettingFile);
+            var labelSetting = AssetDatabase.LoadAssetAtPath<AssetLabelSetting>(PathUtility.AssetLabelSettingFile);
+            setting = labelSetting.Process();
             builds.Clear();
         }
         
         public static Dictionary<string, AssetBundleBuild> GetAssetBundleBuilds()
         {
-            GetAssetBundleBuilds(setting.RootPath);
+            GetAssetBundleBuilds(setting.rootPath);
             return builds;
         }
 
-        private static void GetAssetBundleBuilds(string path, LabelType parentLabel = LabelType.File, string parentAssetBundleName = "")
+        private static void GetAssetBundleBuilds(string path, string assetBundleName = "")
         {
             var entries = Directory.GetFileSystemEntries(path).Select(entry => entry.AltDirStyle());
             foreach (var entry in entries)
@@ -33,9 +34,8 @@ namespace Framework.Editor
                 {
                     continue;
                 }
-                
-                var curLabel = setting.GetLabel(entry, parentLabel);
-                if (curLabel <= LabelType.Editor)
+
+                if (setting.GetLabel(entry, out var curLabel) && curLabel == LabelType.Editor)
                 {
                     continue;
                 }
@@ -48,88 +48,26 @@ namespace Framework.Editor
 
                 if (File.Exists(entry))
                 {
-                    BuildFile(entry, parentAssetBundleName);
+                    BuildFile(entry, assetBundleName);
                     continue;
                 }
 
-                LabelType childLabel = curLabel;
-                string childAssetBundleName = "";
-
-                switch (curLabel)
+                var childAssetBundleName = assetBundleName;
+                if (curLabel == LabelType.File)
                 {
-                    case LabelType.None:
-                    case LabelType.Editor:
-                        throw new NotSupportedException();
-                    case LabelType.File:
-                        break;
-                    case LabelType.Scene:
-                        childAssetBundleName = PathUtility.GetAssetBundleName(entry + PathUtility.SceneData, false);
-                        break;
-                    case LabelType.EachScene:
-                        childLabel = LabelType.Scene;
-                        break;
-                    case LabelType.Directory:
-                        childAssetBundleName = PathUtility.GetAssetBundleName(entry, false);
-                        break;
-                    case LabelType.EachDirectory:
-                        childAssetBundleName = PathUtility.GetAssetBundleName(entry, false);
-                        childLabel = LabelType.Directory;
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
+                    childAssetBundleName = "";
                 }
-                
-//                string newLabel = "", newAssetBundleName = "";
-//                if (labels.Contains(PathUtility.BuildFile))
-//                {
-//                    newLabel = PathUtility.BuildFile;
-//                }
-//                else if (label == PathUtility.BuildEachDirectory || labels.Contains(PathUtility.BuildEachDirectory))
-//                {
-//                    newAssetBundleName = PathUtility.GetAssetBundleName(entry, false);
-//                    newLabel = PathUtility.BuildDirectory;
-//                }
-//                else if (label == PathUtility.BuildDirectory || labels.Contains(PathUtility.BuildDirectory))
-//                {
-//                    newAssetBundleName = PathUtility.GetAssetBundleName(entry, false);
-//                }
-//                else if (label == PathUtility.BuildScene)
-//                {
-//                    newAssetBundleName = PathUtility.GetAssetBundleName(entry + PathUtility.SceneData, false);
-//                }
-//                else if (labels.Contains(PathUtility.BuildEachScene))
-//                {
-//                    newLabel = PathUtility.BuildScene;
-//                }
+                else if (curLabel == LabelType.Scene)
+                {
+                    childAssetBundleName = PathUtility.GetAssetBundleName(entry + PathUtility.SceneData, false);
+                }
+                else if (curLabel == LabelType.Directory)
+                {
+                    childAssetBundleName = PathUtility.GetAssetBundleName(entry, false);
+                }
 
-                GetAssetBundleBuilds(entry, childLabel, childAssetBundleName);
+                GetAssetBundleBuilds(entry, childAssetBundleName);
             }
-        }
-
-        private static string GetAssetBundleName(string path, LabelType label)
-        {
-            var assetBundleName = "";
-            switch (label)
-            {
-                case LabelType.None:
-                case LabelType.Editor:
-                    break;
-                case LabelType.File:
-                    assetBundleName = PathUtility.GetAssetBundleName(path);
-                    break;
-                case LabelType.Scene:
-                    break;
-                case LabelType.EachScene:
-                    break;
-                case LabelType.Directory:
-                case LabelType.EachDirectory:
-                    assetBundleName = PathUtility.GetAssetBundleName(path, false);
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
-            
-            return assetBundleName;
         }
 
         private static void BuildFile(string path, string assetBundleName)
