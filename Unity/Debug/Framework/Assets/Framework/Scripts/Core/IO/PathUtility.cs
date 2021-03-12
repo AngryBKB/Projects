@@ -6,7 +6,7 @@ namespace Framework.Core
     public static partial class PathUtility
     {
         public const bool AssetBundleNameByHash = false;
-        public const string AssetBundleVariant = "unity3d";
+        public const string AssetBundleVariant = "";
 
         public const byte RecorderKey = 0xb;
         public const string AESKey = "0123456789abcdefghijklmnoqprstuv";
