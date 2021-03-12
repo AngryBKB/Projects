@@ -16,7 +16,6 @@ namespace Examples
             EventManager.Register(EventType.OnPanelClosed, OnPanelClosed);
             
             AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
-
             await UIManager.Instance.OpenUITask(UIType.Test1);
         }
         
@@ -34,6 +33,7 @@ namespace Examples
         {
             EventManager.Unregister(EventType.OnPanelClosed, OnPanelClosed);
             EventManager.Unregister(EventType.OnPanelOpened, OnPanelOpened);
+            UIManager.Instance.CloseUI(UIType.Test1);
             Debug.Log("leave test scene");
             await base.Leave();
         }

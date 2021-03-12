@@ -20,7 +20,7 @@ namespace Examples
         public override void Update()
         {
             base.Update();
-            if (Input.GetKeyDown(KeyCode.T))
+            if (Input.GetKeyDown(KeyCode.Y))
             {
                 Framework.Core.SceneManager.Instance.LoadScene(new MainScene()).Forget();
             }
