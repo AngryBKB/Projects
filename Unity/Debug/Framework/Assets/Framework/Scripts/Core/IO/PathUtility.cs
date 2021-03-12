@@ -21,11 +21,8 @@ namespace Framework.Core
         public const string assetBundleRecorderName = "recorder";
 
         public static string AssetBundlePatchesName => GetAssetBundleName(PatchesPath, withVariant: true);
-
         public static string AssetBundleLauncherName => GetAssetBundleName(LauncherPath, withVariant: true);
         public static string AssetBundleRecorderName => GetAssetBundleName(assetBundleRecorderName, withVariant: true);
-        public static string AssetBundleMD5Name => GetAssetBundleName(assetBundleMD5Name, withVariant: true);
-        public static readonly string AssetBundleRecorderFile = $"{HotAssetBundlePath}/{AssetBundleRecorderName}";
 
         public const string ServerPath = "http://192.168.199.131:7788/Framework";
         public static readonly string ServerHotAssetBundlePath = $"{ServerPath}/Hot";
@@ -60,24 +57,13 @@ namespace Framework.Core
     }
 
 #if UNITY_EDITOR
-    public enum LabelType
-    {
-        //None = 0,
-        Editor = 1,
-        File = 2,
-        Scene = 3,
-        EachScene = 4,
-        Directory = 5,
-        EachDirectory = 6,
-    }
-    
     public static partial class PathUtility
     {
         public const string MetaExt = ".meta";
         public const string ManifestExt = ".manifest";
         public const string SceneData = "_SceneData";
         
-        public const string AssetLabelSettingFile = "Assets/Settings/AssetLabelSetting.asset";
+        public const string AssetBundleSettingFile = "Assets/Settings/AssetBundleSetting.asset";
 
         public static readonly string EditorProjectPath = System.Environment.CurrentDirectory;
         public const string EditorResourcePath = "Assets/Resources";

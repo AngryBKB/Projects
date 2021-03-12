@@ -19,7 +19,7 @@ namespace Framework.Editor
 			var recorder = new Dictionary<string, BinaryBuffer>();
 			foreach (var file in files)
 			{
-				DoParseExcel(file, recorder);
+				ParseExcel(file, recorder);
 			}
 
 			foreach (var record in recorder)
@@ -30,7 +30,7 @@ namespace Framework.Editor
 			WriteConfigRecorder(recorder.Keys);
 		}
 
-		private static void DoParseExcel(string file, Dictionary<string, BinaryBuffer> recorder)
+		private static void ParseExcel(string file, Dictionary<string, BinaryBuffer> recorder)
 		{
 			var excelPackage = new ExcelPackage(new FileInfo(file));
 			var worksheets = excelPackage.Workbook.Worksheets;
@@ -91,7 +91,7 @@ namespace Framework.Editor
 						if (!WriteData(buffer, types[j - 2], value))
 						{
 							excelPackage.Dispose();
-							throw new Exception($"[XlsxHelper:DoParseXlsx] parse excel failed: {types[j - 2]}-'{key}'-'{value}'({i},{j})");
+							throw new FormatException($"[XlsxHelper:DoParseXlsx] parse excel failed: {types[j - 2]}-'{key}'-'{value}'({i},{j})");
 						}
 					}
 				}
@@ -105,20 +105,26 @@ namespace Framework.Editor
 		private static bool WriteData(BinaryBuffer buffer, string type, string value)
 		{
 			bool result;
-			if (type.Contains("[][][]"))
+			if (type.EndsWith("]"))
 			{
-				type = type.Replace("[]", "");
-				result = WriteArray3(buffer, type, value);
-			}
-			else if (type.Contains("[][]"))
-			{
-				type = type.Replace("[]", "");
-				result = WriteArray2(buffer, type, value);
-			}
-			else if (type.Contains("[]"))
-			{
-				type = type.Replace("[]", "");
-				result = WriteArray1(buffer, type, value);
+				var temp = type;
+				type = type.TrimEnd('[', ']');
+				if (temp.EndsWith("[][][]"))
+				{
+					result = WriteArray3(buffer, type, value);
+				}
+				else if (temp.EndsWith("[][]"))
+				{
+					result = WriteArray2(buffer, type, value);
+				}
+				else if (temp.EndsWith("[]"))
+				{
+					result = WriteArray1(buffer, type, value);
+				}
+				else
+				{
+					result = false;
+				}
 			}
 			else
 			{
@@ -210,7 +216,7 @@ namespace Framework.Editor
 						}
 						else if (int.TryParse(value, out var num))
 						{
-							buffer.Write(num != 0);
+							buffer.Write(num > 0);
 						}
 						else
 						{
@@ -299,18 +305,18 @@ namespace Framework.Editor
 			return result;
 		}
 
-		private static void RemoveUnusedConfigBytes(string path, HashSet<string> names)
-		{
-			var files = IOUtility.GetFiles(path);
-			foreach (var file in files)
-			{
-				var name = Path.GetFileNameWithoutExtension(file);
-				if (string.IsNullOrEmpty(name) || !names.Contains(name))
-				{
-					IOUtility.SafeDelete(file);
-				}
-			}
-		}
+//		private static void RemoveUnusedConfigBytes(string path, HashSet<string> names)
+//		{
+//			var files = IOUtility.GetFiles(path);
+//			foreach (var file in files)
+//			{
+//				var name = Path.GetFileNameWithoutExtension(file);
+//				if (string.IsNullOrEmpty(name) || !names.Contains(name))
+//				{
+//					IOUtility.SafeDelete(file);
+//				}
+//			}
+//		}
 
 		private static void WriteConfigRecorder(IEnumerable<string> configs)
 		{

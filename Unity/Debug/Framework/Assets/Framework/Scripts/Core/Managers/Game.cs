@@ -27,6 +27,8 @@ namespace Framework.Core
         public bool checkHotUpdate;
 #endif
 
+        [Range(30, 120)]
+        public int frameRate;
         public bool logEnabled;
         public LogType logType;
 
@@ -35,7 +37,7 @@ namespace Framework.Core
             gameObject.AddComponent<XDontDestroy>();
 
             DOTween.Init();
-            Application.targetFrameRate = 60;
+            Application.targetFrameRate = frameRate;
             Debug.unityLogger.logEnabled = logEnabled;
             Debug.unityLogger.filterLogType = logType;
             //AssetBundle.SetAssetBundleDecryptKey("0123456789abcdef");

@@ -12,13 +12,13 @@ namespace Framework.Editor
         private SerializedProperty enablePatchesProp;
         private SerializedProperty useAssetBundleProp;
         private SerializedProperty checkHotUpdateProp;
+        private SerializedProperty frameRateProp;
         private SerializedProperty logEnabledProp;
         private SerializedProperty logTypeProp;
 
         private AnimBool showLogEnable;
 
         private GUIStyle m_PreviewLabelStyle;
-
         protected GUIStyle previewLabelStyle
         {
             get
@@ -43,6 +43,7 @@ namespace Framework.Editor
             enablePatchesProp = serializedObject.FindProperty("enablePatches");
             useAssetBundleProp = serializedObject.FindProperty("useAssetBundle");
             checkHotUpdateProp = serializedObject.FindProperty("checkHotUpdate");
+            frameRateProp = serializedObject.FindProperty("frameRate");
             logEnabledProp = serializedObject.FindProperty("logEnabled");
             logTypeProp = serializedObject.FindProperty("logType");
             
@@ -60,6 +61,7 @@ namespace Framework.Editor
             EditorGUILayout.PropertyField(checkHotUpdateProp);
             
             EditorGUILayout.Space();
+            EditorGUILayout.PropertyField(frameRateProp);
             EditorGUILayout.PropertyField(logEnabledProp);
 
             showLogEnable.target = logEnabledProp.boolValue;

@@ -13,7 +13,7 @@ namespace Framework.Core
         {
             base.Init();
 
-            var configBytes = IOUtility.ReadAllBytes(PathUtility.AssetBundleRecorderFile);
+            var configBytes = IOUtility.ReadAllBytes($"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundleRecorderName}");
             var buffer = new BinaryBuffer(configBytes);
             buffer.Xor(PathUtility.RecorderKey);
 

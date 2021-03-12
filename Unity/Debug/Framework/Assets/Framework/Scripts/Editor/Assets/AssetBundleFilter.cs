@@ -6,7 +6,7 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Editor
 {
-    public class AssetBuildsFilter
+    public class AssetBundleFilter
     {
         private static readonly List<string> filter1 = new List<string>
         {

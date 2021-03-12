@@ -75,16 +75,16 @@ namespace Framework.Core
             return File.Exists(path) ? File.ReadAllText(path) : null;
         }
 
-        public static void CopyFile(string sourceFileName, string destFileName)
+        public static void CopyFile(string sourceName, string destName)
         {
-            if (!File.Exists(sourceFileName))
+            if (!File.Exists(sourceName))
             {
                 return;
             }
 
-            SafeDelete(destFileName);
-            MakeSureParentDirectory(destFileName);
-            File.Copy(sourceFileName, destFileName);
+            SafeDelete(destName);
+            MakeSureParentDirectory(destName);
+            File.Copy(sourceName, destName);
         }
 
         public static void MakeSureParentDirectory(string path)
@@ -130,7 +130,7 @@ namespace Framework.Core
             }
 
             Directory.CreateDirectory(to);
-            var entries = Directory.GetFileSystemEntries(from).Select(str => str.AltDirStyle());
+            var entries = GetFileSystemEntries(from);
             foreach (var entry in entries)
             {
                 if (valid != null && !valid(entry))
@@ -157,16 +157,16 @@ namespace Framework.Core
             }
         }
 
-        public static void MoveFile(string sourceFileName, string destFileName)
+        public static void MoveFile(string sourceName, string destName)
         {
-            if (!File.Exists(sourceFileName))
+            if (!File.Exists(sourceName))
             {
                 return;
             }
 
-            SafeDelete(destFileName);
-            MakeSureParentDirectory(destFileName);
-            File.Move(sourceFileName, destFileName);
+            SafeDelete(destName);
+            MakeSureParentDirectory(destName);
+            File.Move(sourceName, destName);
         }
 
         public static void DeleteDirectoryIfEmpty(string path)
@@ -175,6 +175,28 @@ namespace Framework.Core
             {
                 Directory.Delete(path);
             }
+        }
+
+        public static string[] GetFileSystemEntries(string path, string searchPattern = "*", SearchOption searchOption = SearchOption.TopDirectoryOnly)
+        {
+            var entries = Directory.GetFileSystemEntries(path, searchPattern, searchOption);
+            return entries.Select(entry => entry.AltDirStyle()).ToArray();
+        }
+
+        public static string[] GetDirectories(string path, string searchPattern = "*", SearchOption searchOption = SearchOption.TopDirectoryOnly, Func<string, bool> predicate = null, Func<string, string> selector = null)
+        {
+            IEnumerable<string> results = Directory.GetDirectories(path, searchPattern, searchOption);
+            if (predicate != null)
+            {
+                results = results.Where(predicate);
+            }
+
+            if (selector != null)
+            {
+                results = results.Select(selector);
+            }
+
+            return results.ToArray();
         }
     }
 #endif

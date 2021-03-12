@@ -52,7 +52,7 @@ namespace Framework.Core
         private static async UniTask CheckLocalAssets()
         {
 #if !UNITY_EDITOR
-            if (!System.IO.File.Exists(PathUtility.AssetBundleRecorderFile) || 
+            if (!System.IO.File.Exists($"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundleRecorderName}") || 
                 Application.version != PlayerPrefs.GetString("AppVersion", ""))
 #endif
             {
@@ -60,7 +60,7 @@ namespace Framework.Core
                 using (var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderName}"))
                 {
                     await webRequest.SendWebRequest();
-                    IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderFile, webRequest.downloadHandler.data);
+                    IOUtility.WriteAllBytes($"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundleRecorderName}", webRequest.downloadHandler.data);
                     PlayerPrefs.Save();
                 }
             }

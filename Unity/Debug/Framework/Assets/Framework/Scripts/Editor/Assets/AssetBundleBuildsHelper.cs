@@ -1,72 +1,77 @@
 using System;
 using System.IO;
-using System.Linq;
 using Framework.Core;
 using UnityEditor;
 using System.Collections.Generic;
 
 namespace Framework.Editor
 {
-    public class AssetBuildsHelper
+    public class AssetBundleBuildsHelper
     {
-        private static AssetLabelSetting setting;
+        private static AssetBundleSetting setting;
         private static readonly Dictionary<string, AssetBundleBuild> builds = new Dictionary<string, AssetBundleBuild>();
-        
-        public static void Init()
-        {
-            var labelSetting = AssetDatabase.LoadAssetAtPath<AssetLabelSetting>(PathUtility.AssetLabelSettingFile);
-            setting = labelSetting.Process();
-            builds.Clear();
-        }
         
         public static Dictionary<string, AssetBundleBuild> GetAssetBundleBuilds()
         {
+            builds.Clear();
+            setting = AssetBundleSetting.GetProcessSetting(PathUtility.AssetBundleSettingFile);
             GetAssetBundleBuilds(setting.rootPath);
             return builds;
         }
 
         private static void GetAssetBundleBuilds(string path, string assetBundleName = "")
         {
-            var entries = Directory.GetFileSystemEntries(path).Select(entry => entry.AltDirStyle());
+            var entries = IOUtility.GetFileSystemEntries(path);
             foreach (var entry in entries)
             {
-                if (!AssetBuildsFilter.Valid(entry))
+                if (!AssetBundleFilter.Valid(entry))
                 {
                     continue;
                 }
 
-                if (setting.GetLabel(entry, out var curLabel) && curLabel == LabelType.Editor)
+                if (setting.GetLabel(entry, out var label) && label == LabelType.Editor)
                 {
                     continue;
                 }
 
                 var obj = AssetDatabase.LoadMainAssetAtPath(entry);
-                if (!AssetBuildsFilter.Valid(obj))
+                if (!AssetBundleFilter.Valid(obj))
                 {
                     continue;
                 }
 
+                string nowAssetBundleName;
+                switch (label)
+                {
+                    case LabelType.Editor:
+                    case LabelType.EachScene:
+                    case LabelType.EachDirectory:
+                        throw new NotSupportedException();
+                    case LabelType.File:
+                        nowAssetBundleName = "";
+                        break;
+                    case LabelType.Scene:
+                        nowAssetBundleName = PathUtility.GetAssetBundleName(entry);
+                        break;
+                    case LabelType.SceneData:
+                        nowAssetBundleName = PathUtility.GetAssetBundleName(entry + PathUtility.SceneData, false);
+                        break;
+                    case LabelType.Directory:
+                        nowAssetBundleName = PathUtility.GetAssetBundleName(entry, false);
+                        break;
+                    default:
+                        nowAssetBundleName = assetBundleName;
+                        break;
+                }
+                
                 if (File.Exists(entry))
                 {
-                    BuildFile(entry, assetBundleName);
-                    continue;
+                    BuildFile(entry, nowAssetBundleName);
                 }
-
-                var childAssetBundleName = assetBundleName;
-                if (curLabel == LabelType.File)
+                else
                 {
-                    childAssetBundleName = "";
+                    GetAssetBundleBuilds(entry, nowAssetBundleName);
                 }
-                else if (curLabel == LabelType.Scene)
-                {
-                    childAssetBundleName = PathUtility.GetAssetBundleName(entry + PathUtility.SceneData, false);
-                }
-                else if (curLabel == LabelType.Directory)
-                {
-                    childAssetBundleName = PathUtility.GetAssetBundleName(entry, false);
-                }
-
-                GetAssetBundleBuilds(entry, childAssetBundleName);
             }
         }
 

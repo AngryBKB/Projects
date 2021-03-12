@@ -10,21 +10,21 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 37f64f9b58d31af46abb191a36d91d92, type: 3}
-  m_Name: AssetLabelSetting
+  m_Name: AssetBundleSetting
   m_EditorClassIdentifier: 
   rootPath: Assets/Resources
-  settings:
-  - path: Assets/Resources/Animations
-    label: 6
+  units:
   - path: Assets/Resources/Animations/UI
+    label: 7
+  - path: Assets/Resources/Animations
+    label: 7
+  - path: Assets/Resources/Launcher
+    label: 6
+  - path: Assets/Resources/Patches
+    label: 6
+  - path: Assets/Resources/Sprites
+    label: 7
+  - path: Assets/Resources/Shaders
     label: 6
   - path: Assets/Resources/Scenes
     label: 4
-  - path: Assets/Resources/Launcher
-    label: 5
-  - path: Assets/Resources/Patches
-    label: 5
-  - path: Assets/Resources/Shaders
-    label: 5
-  - path: Assets/Resources/Sprites
-    label: 6

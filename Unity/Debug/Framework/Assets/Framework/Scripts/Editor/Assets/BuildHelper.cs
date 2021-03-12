@@ -6,42 +6,16 @@ using UnityEditor;
 using UnityEngine;
 using Framework.Core;
 using System.Collections.Generic;
-using Cysharp.Threading.Tasks;
 
 namespace Framework.Editor
 {
     public class BuildHelper
     {
-//        public static void Build(BuildTarget target, string outputPath)
-//        {
-//            if (EditorUserBuildSettings.activeBuildTarget != target)
-//            {
-//                if (!EditorUtility.DisplayDialog("转换平台", "当前平台与目标平台不一致，是否转换？", "确认", "取消")
-//                    || !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildPipeline.GetBuildTargetGroup(target),
-//                        target))
-//                {
-//                    return;
-//                }
-//            }
-//
-//            //BuildAssets();
-//            BuildAssetBundle(target);
-//            BuildPipeline.BuildPlayer(new string[] { }, outputPath, target, BuildOptions.None);
-//        }
-//
-//        public static void BuildAssets()
-//        {
-//            BuildAssetBundle();
-//            IOUtility.SafeDelete(PathUtility.AssetsZipPath);
-//            Zip.CompressDirectory(PathUtility.EditorAssetBundlePath, PathUtility.AssetsZipPath);
-//        }
-
         public static void BuildAssetBundle(BuildTarget target)
         {
             ExcelHelper.ParseExcels();
 
-            AssetBuildsHelper.Init();
-            var builds = AssetBuildsHelper.GetAssetBundleBuilds();
+            var builds = AssetBundleBuildsHelper.GetAssetBundleBuilds();
             var outputPath = PathUtility.EditorBuildAssetBundlePath;
             if (!DoBuildAssetBundle(outputPath, builds.Values.ToArray(), target, out var manifest))
             {
@@ -112,7 +86,7 @@ namespace Framework.Editor
                 pathLength = path.Length;
             }
 
-            var entries = Directory.GetFileSystemEntries(path).Select(entry => entry.AltDirStyle());
+            var entries = IOUtility.GetFileSystemEntries(path);
             foreach (var entry in entries)
             {
                 if (File.Exists(entry))
@@ -128,7 +102,7 @@ namespace Framework.Editor
                         fileName = fileName.Remove(fileName.Length - PathUtility.ManifestExt.Length);
                     }
 
-                    if (Array.Exists(assetBundleNames, name => name == fileName || name.StartsWith(fileName + '/')))
+                    if (Array.Exists(assetBundleNames, name => name == fileName || name.StartsWith($"{fileName}/")))
                     {
                         continue;
                     }
@@ -182,7 +156,7 @@ namespace Framework.Editor
             }
 
             var buffer = PathUtility.ComputeMD5File(hotPath);
-            IOUtility.WriteAllBytes($"{hotPath}/{PathUtility.AssetBundleMD5Name}", buffer);
+            IOUtility.WriteAllBytes($"{hotPath}/{PathUtility.assetBundleMD5Name}", buffer);
         }
 
         private static void WriteAssetsLog(Dictionary<string, AssetBundleBuild> builds)

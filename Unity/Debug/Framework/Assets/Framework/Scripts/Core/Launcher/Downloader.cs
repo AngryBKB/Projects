@@ -86,7 +86,7 @@ namespace Framework.Core
             }
 #endif
 
-            using (var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5Name}"))
+            using (var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.assetBundleMD5Name}"))
             {
                 try
                 {
@@ -343,7 +343,7 @@ namespace Framework.Core
         {
             stream.Seek(0, SeekOrigin.Begin);
             isError = request.IsError() || MD5.Value(stream) != md5;
-            Debug.LogError($"[Downloader] download file({isError}): {name}");
+            Debug.LogError($"[Downloader] download file({isError}):{name}");
 
             Clear();
         }
