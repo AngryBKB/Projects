@@ -156,7 +156,7 @@ namespace Framework.Editor
             }
 
             var buffer = PathUtility.ComputeMD5File(hotPath);
-            IOUtility.WriteAllBytes($"{hotPath}/{PathUtility.assetBundleMD5Name}", buffer);
+            IOUtility.WriteAllBytes($"{hotPath}/{PathUtility.AssetBundleMD5Name}", buffer);
         }
 
         private static void WriteAssetsLog(Dictionary<string, AssetBundleBuild> builds)

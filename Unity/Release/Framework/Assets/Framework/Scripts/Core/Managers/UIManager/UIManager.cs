@@ -55,6 +55,27 @@ namespace Framework.Core
 
 		public void OpenUI(int id, params object[] args)
 		{
+			DoOpenUI(id, args);
+		}
+
+		public async UniTask OpenUITask(Enum type, params object[] args)
+		{
+			await OpenUITask(type.GetHashCode(), args);
+		}
+		
+		public async UniTask OpenUITask(int id, params object[] args)
+		{
+			var panelData = DoOpenUI(id, args);
+			if (panelData == null)
+			{
+				return;
+			}
+			
+			await panelData;
+		}
+
+		private PanelData DoOpenUI(int id, params object[] args)
+		{
 			if (panelDatas.TryGetValue(id, out var panelData))
 			{
 				if (panelData.state == PanelState.None)
@@ -65,13 +86,14 @@ namespace Framework.Core
 				}
 				else
 				{
-					Debug.LogWarning($"[UI Manager:OpenUI] panel({id}) is {panelData.state}");
+					Debug.LogWarning($"[UI Manager:DoOpenUI] panel({id}) is {panelData.state}");
 				}
 
-				return;
+				return panelData;
 			}
 
-			Debug.LogError($"[UI Manager:OpenUI] not exist PanelConfig for type({id}) to open");
+			Debug.LogError($"[UI Manager:DoOpenUI] not exist PanelConfig for type({id}) to open");
+			return null;
 		}
 
 		private async UniTaskVoid DoOpenUI()

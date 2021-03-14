@@ -86,7 +86,7 @@ namespace Framework.Core
             }
 #endif
 
-            using (var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.assetBundleMD5Name}"))
+            using (var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5Name}"))
             {
                 try
                 {

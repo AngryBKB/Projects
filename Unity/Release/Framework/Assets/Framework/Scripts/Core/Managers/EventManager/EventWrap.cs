@@ -5,14 +5,14 @@ namespace Framework.Core
     internal class EventWrap : ReusableClass
     {
         private readonly HashSet<OnEvent> events = new HashSet<OnEvent>();
-
+        
+        private EventWrap()
+        {
+        }
+        
         protected override void OnUnspawn()
         {
             events.Clear();
-        }
-
-        private EventWrap()
-        {
         }
 
         public bool AddEvent(OnEvent onEvent)

@@ -52,15 +52,15 @@ namespace Framework.Core
         private static async UniTask CheckLocalAssets()
         {
 #if !UNITY_EDITOR
-            if (!System.IO.File.Exists(PathUtility.AssetBundleRecorderFilePath) || 
+            if (!System.IO.File.Exists($"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundleRecorderName}") || 
                 Application.version != PlayerPrefs.GetString("AppVersion", ""))
 #endif
             {
                 PlayerPrefs.SetString("AppVersion", Application.version);
-                using (var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderFile}"))
+                using (var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderName}"))
                 {
                     await webRequest.SendWebRequest();
-                    IOUtility.WriteAllBytes(PathUtility.AssetBundleRecorderFilePath, webRequest.downloadHandler.data);
+                    IOUtility.WriteAllBytes($"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundleRecorderName}", webRequest.downloadHandler.data);
                     PlayerPrefs.Save();
                 }
             }
@@ -74,17 +74,17 @@ namespace Framework.Core
             if (assetBundle != null)
             {
                 textAsset = assetBundle.LoadAsset<TextAsset>("Assets/Resources/Launcher/Lang.txt");
-                bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BackGround.jpg");
+                bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BG.jpg");
                 assetBundle.Unload(false);
             }
             else
             {
                 textAsset = Resources.Load<TextAsset>("Launcher/Lang");
-                bgImage.texture = Resources.Load<Texture>("Launcher/BackGround");
+                bgImage.texture = Resources.Load<Texture>("Launcher/BG");
             }
 #else
             textAsset = assetBundle.LoadAsset<TextAsset>("Assets/Resources/Launcher/Lang.txt");
-            bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BackGround.jpg");
+            bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BG.jpg");
             assetBundle.Unload(false);
 #endif
 
@@ -138,7 +138,7 @@ namespace Framework.Core
         {
             if (success)
             {
-                StartGame();
+                StartGame().Forget();
             }
             else
             {
@@ -146,9 +146,10 @@ namespace Framework.Core
             }
         }
 
-        protected virtual void StartGame()
+        protected virtual async UniTaskVoid StartGame()
         {
             Game.Instance.StartGame();
+            await UniTask.NextFrame();
             Destroy(gameObject);
         }
 

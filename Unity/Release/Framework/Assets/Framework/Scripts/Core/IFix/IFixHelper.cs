@@ -9,13 +9,13 @@ namespace Framework.Core
         public static void Init()
         {
             VirtualMachine.Info = Debug.Log;
-            var patchesPath = $"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundlePatchesFile}";
-            if (!File.Exists(patchesPath))
+            var patchesFile = $"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundlePatchesName}";
+            if (!File.Exists(patchesFile))
             {
                 return;
             }
             
-            var assetBundle = AssetBundle.LoadFromFile(patchesPath);
+            var assetBundle = AssetBundle.LoadFromFile(patchesFile);
             var assets = assetBundle.LoadAllAssets();
             foreach (var asset in assets)
             {

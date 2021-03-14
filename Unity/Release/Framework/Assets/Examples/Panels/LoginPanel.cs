@@ -1,4 +1,5 @@
-﻿using Framework.Core;
+﻿using Cysharp.Threading.Tasks;
+using Framework.Core;
 using UnityEngine.UI;
 
 namespace Examples
@@ -10,13 +11,17 @@ namespace Examples
         protected override void OnInit()
         {
             enterBtn = transform.Find("Enter/enterBtn").GetComponent<Button>();
-            enterBtn.AddListener(StartGame);
+            enterBtn.AddListener(() =>
+            {
+                enterBtn.interactable = false;
+                StartGame().Forget();
+            });
         }
 
-        private void StartGame()
+        private async UniTaskVoid StartGame()
         {
+            await SceneManager.Instance.LoadScene(new MainScene());
             CloseSelf();
-            UIManager.Instance.OpenUI(UIType.Test1);
         }
     }
 }

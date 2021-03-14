@@ -1,9 +1,10 @@
-﻿using Cysharp.Threading.Tasks;
+﻿using System.Collections;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace Framework.Core
 {
-    internal class PanelData
+    internal class PanelData : IEnumerator
     {
         public readonly int id;
         public Asset asset;
@@ -58,6 +59,21 @@ namespace Framework.Core
 //            panel.Hide();
 //            state = PanelState.Hide;
 //        }
+
+        public bool MoveNext()
+        {
+            return state != PanelState.Show;
+        }
+
+        public void Reset()
+        {
+            
+        }
+
+        public object Current
+        {
+            get { return null; }
+        }
     }
 
     internal enum PanelState

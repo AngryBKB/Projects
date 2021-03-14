@@ -115,6 +115,12 @@ namespace Framework.Core
                 bgmAudio.volume = volume.Value;
             }
 
+            if (bgmAudio.ClipAsset == asset)
+            {
+                asset.Release();
+                return;
+            }
+            
             bgmAudio.ClipAsset = asset;
         }
 
@@ -219,9 +225,9 @@ namespace Framework.Core
 
     internal class AudioSourceData
     {
-        private Asset clipAsset;
         private readonly AudioSource source;
 
+        private Asset clipAsset;
         public Asset ClipAsset
         {
             get { return clipAsset; }

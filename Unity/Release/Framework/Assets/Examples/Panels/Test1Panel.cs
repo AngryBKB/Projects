@@ -98,7 +98,7 @@ namespace Examples
             image0.transform.DOLocalMoveX(100, 1);
 
             var config = ConfigManager.Instance.GetConfigByID<TestConfig>(1);
-            Debug.LogError(config);
+            Debug.Log(config);
         }
 
         private static void TimerCall1()

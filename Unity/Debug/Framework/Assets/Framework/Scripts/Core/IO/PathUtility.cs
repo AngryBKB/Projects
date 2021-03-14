@@ -17,7 +17,7 @@ namespace Framework.Core
 
         public const string PatchesPath = "Patches";
         public const string LauncherPath = "Launcher";
-        public const string assetBundleMD5Name = "md5";
+        public const string AssetBundleMD5Name = "md5";
         public const string assetBundleRecorderName = "recorder";
 
         public static string AssetBundlePatchesName => GetAssetBundleName(PatchesPath, withVariant: true);
