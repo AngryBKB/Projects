@@ -180,7 +180,7 @@ namespace Framework.Core
 #endif
         }
 
-        public void RestartGame(Scene scene)
+        public void RestartGame()
         {
             running = false;
             DisposeComponents();
@@ -190,7 +190,6 @@ namespace Framework.Core
             
             InitManagers();
             InitComponents();
-            sceneManager.LoadScene(scene).Forget();
             running = true;
         }
 

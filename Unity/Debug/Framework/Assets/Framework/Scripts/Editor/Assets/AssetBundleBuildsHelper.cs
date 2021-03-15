@@ -15,7 +15,7 @@ namespace Framework.Editor
         {
             builds.Clear();
             setting = AssetBundleSetting.GetProcessSetting(PathUtility.AssetBundleSettingFile);
-            GetAssetBundleBuilds(setting.rootPath);
+            GetAssetBundleBuilds(PathUtility.EditorResourcePath);
             return builds;
         }
 

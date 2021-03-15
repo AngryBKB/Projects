@@ -21,7 +21,6 @@ namespace Framework.Core
         public readonly Dictionary<string, RectTransform> panels = new Dictionary<string, RectTransform>();
 
         private float m_Offset;
-
         public float offset
         {
             get { return m_Offset; }
@@ -43,8 +42,7 @@ namespace Framework.Core
 
         public Transform GetPanel(string panelName)
         {
-            panels.TryGetValue(panelName, out var panel);
-            return panel;
+            return panels.TryGetValue(panelName, out var panel) ? panel : canvas.transform;
         }
 
         public static UIRoot CreateUIRoot()
@@ -57,9 +55,8 @@ namespace Framework.Core
             root.eventSystem = eventSystem;
 
             var uiCamera = new GameObject("UI Camera").AddComponent<Camera>();
-            var cameraTransform = uiCamera.transform;
-            cameraTransform.SetParent(root.transform, false);
-            cameraTransform.localPosition = new Vector3(0, 0, -100);
+            uiCamera.SetParent(root.transform, false);
+            uiCamera.SetLocalPosition(0, 0, -100);
             uiCamera.cullingMask = LayerMask.GetMask("UI");
             uiCamera.clearFlags = CameraClearFlags.Depth;
             uiCamera.backgroundColor = Color.clear;
@@ -74,7 +71,7 @@ namespace Framework.Core
 
             var uiLayer = LayerMask.NameToLayer("UI");
             var canvas = new GameObject("Canvas") {layer = uiLayer}.AddComponent<Canvas>();
-            canvas.transform.SetParent(root.transform, false);
+            canvas.SetParent(root.transform, false);
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = uiCamera;
             canvas.planeDistance = 100;

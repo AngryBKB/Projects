@@ -22,7 +22,7 @@ namespace Examples
             base.Update();
             if (Input.GetKeyDown(KeyCode.Y))
             {
-                Framework.Core.SceneManager.Instance.LoadScene(new MainScene()).Forget();
+                Framework.Core.SceneManager.Instance.LoadScene<MainScene>().Forget();
             }
 
             if (Input.GetKeyDown(KeyCode.A))
@@ -44,6 +44,12 @@ namespace Examples
             Debug.Log("Leave test scene2");
             await sceneAsset.Unload();
             await base.Leave();
+        }
+
+        public override void Dispose()
+        {
+            sceneAsset.Unload();
+            base.Dispose();
         }
     }
 }

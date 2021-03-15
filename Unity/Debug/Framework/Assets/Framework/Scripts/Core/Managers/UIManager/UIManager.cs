@@ -14,6 +14,31 @@ namespace Framework.Core
 		private readonly List<int> ids = new List<int>();
 		private readonly Queue<int> waitingLoadPanel = new Queue<int>();
 		private readonly Dictionary<int, PanelData> panelDatas = new Dictionary<int, PanelData>();
+		
+		public List<int> curOpenedPanels
+		{
+			get
+			{
+				var temp = new List<int>();
+				temp.AddRange(ids);
+				return temp;
+			}
+		}
+
+		public List<KeyValuePair<int, object[]>> curOpenedPanelsWithArgs
+		{
+			get
+			{
+				var temp = new List<KeyValuePair<int, object[]>>();
+				foreach (var id in ids)
+				{
+					var panel = panelDatas[id];
+					temp.Add(new KeyValuePair<int, object[]>(panel.id, panel.args));
+				}
+				
+				return temp;
+			}
+		}
 
 		private UIManager()
 		{
@@ -197,15 +222,8 @@ namespace Framework.Core
 				return;
 			}
 
-			if (ids.Count == 0)
-			{
-				EventManager.Dispatch(EventType.OnEscape);
-				return;
-			}
-
-			var id = ids.Last();
-			if (panelDatas.TryGetValue(id, out var panelData) && panelData.state == PanelState.Show &&
-			    panelData.config.WindowType == WindowType.Popup)
+			if (ids.Count > 0 && panelDatas.TryGetValue(ids.Last(), out var panelData) &&
+			    panelData.state == PanelState.Show && panelData.config.WindowType == WindowType.Popup)
 			{
 				if (panelData.panel.Escape())
 				{

@@ -11,7 +11,6 @@ namespace Framework.Editor
 {
     public class AssetBundleSetting : ScriptableObject
     {
-        public string rootPath = PathUtility.EditorResourcePath;
         public List<AssetBundleSettingUnit> units = new List<AssetBundleSettingUnit>();
 
         public bool GetLabel(string path, out LabelType label)
@@ -161,7 +160,7 @@ namespace Framework.Editor
 
         private static void Clear(bool recursive)
         {
-            Do(labelSetting =>
+            Do(setting =>
             {
                 var paths = Selection.assetGUIDs.Select(AssetDatabase.GUIDToAssetPath);
                 foreach (var path in paths)
@@ -171,11 +170,11 @@ namespace Framework.Editor
                         var entries = IOUtility.GetFileSystemEntries(path, searchOption: SearchOption.AllDirectories);
                         foreach (var entry in entries)
                         {
-                            Clear(entry, labelSetting);
+                            Clear(entry, setting);
                         }
                     }
 
-                    Clear(path, labelSetting);
+                    Clear(path, setting);
                 }
             });
         }
@@ -194,19 +193,19 @@ namespace Framework.Editor
         
         private static void MarkAs(LabelType label)
         {
-            Do(labelSetting =>
+            Do(setting =>
             {
                 var paths = Selection.assetGUIDs.Select(AssetDatabase.GUIDToAssetPath);
                 foreach (var path in paths)
                 {
-                    var assetLabel = labelSetting.units.FirstOrDefault(setting => setting.path == path);
-                    if (assetLabel == null)
+                    var unit = setting.units.FirstOrDefault(item => item.path == path);
+                    if (unit == null)
                     {
-                        labelSetting.units.Add(new AssetBundleSettingUnit(path, label));
+                        setting.units.Add(new AssetBundleSettingUnit(path, label));
                     }
                     else
                     {
-                        assetLabel.label = label;
+                        unit.label = label;
                     }
                 }
             });
@@ -214,17 +213,17 @@ namespace Framework.Editor
         
         private static void Do(Callback<AssetBundleSetting> callback)
         {
-            var labelSetting = AssetDatabase.LoadAssetAtPath<AssetBundleSetting>(PathUtility.AssetBundleSettingFile);
-            if (labelSetting == null)
+            var setting = AssetDatabase.LoadAssetAtPath<AssetBundleSetting>(PathUtility.AssetBundleSettingFile);
+            if (setting == null)
             {
-                labelSetting = CreateInstance<AssetBundleSetting>();
+                setting = CreateInstance<AssetBundleSetting>();
                 IOUtility.MakeSureParentDirectory(PathUtility.AssetBundleSettingFile);
-                AssetDatabase.CreateAsset(labelSetting, PathUtility.AssetBundleSettingFile);
+                AssetDatabase.CreateAsset(setting, PathUtility.AssetBundleSettingFile);
             }
 
-            callback(labelSetting);
+            callback(setting);
             
-            EditorUtility.SetDirty(labelSetting);
+            EditorUtility.SetDirty(setting);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
         }

@@ -343,7 +343,7 @@ namespace Framework.Core
         {
             stream.Seek(0, SeekOrigin.Begin);
             isError = request.IsError() || MD5.Value(stream) != md5;
-            Debug.LogError($"[Downloader] download file({isError}):{name}");
+            Debug.LogError($"[Downloader] download file(isError:{isError}):{name}");
 
             Clear();
         }

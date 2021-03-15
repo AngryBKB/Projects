@@ -3,7 +3,7 @@ using Framework.Core;
 
 namespace Examples
 {
-    public class ExampleScene : Scene
+    public abstract class ExampleScene : Scene
     {
         public override async UniTask Enter()
         {

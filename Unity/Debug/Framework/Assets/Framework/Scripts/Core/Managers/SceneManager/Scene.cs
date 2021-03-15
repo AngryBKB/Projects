@@ -6,19 +6,21 @@ namespace Framework.Core
 {
     public interface IScene
     {
+        SceneData sceneData { get; set; }
+        
         UniTask Enter();
 
         void Update();
 
         UniTask Leave();
 
-        GameObject CreateObject(string name, params Type[] components);
-
         void Dispose();
     }
 
     public abstract class Scene : IScene, IDisposable
     {
+        public SceneData sceneData { get; set; }
+
         public virtual async UniTask Enter()
         {
             await UniTask.NextFrame();
@@ -39,7 +41,7 @@ namespace Framework.Core
             return go;
         }
 
-        public void Dispose()
+        public virtual void Dispose()
         {
         }
     }

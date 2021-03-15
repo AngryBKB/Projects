@@ -19,7 +19,7 @@ namespace Framework.Core
 
             while (true)
             {
-                if (timerInfos.count == 0)
+                if (timerInfos.isEmpty)
                 {
                     break;
                 }

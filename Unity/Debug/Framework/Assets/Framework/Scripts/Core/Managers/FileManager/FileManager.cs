@@ -49,7 +49,7 @@ namespace Framework.Core
 
         public async UniTask<bool> SaveAsync(string filename, object value, Callback<bool> onSaved = null)
         {
-            bool result = await UniTask.Run(() => Save(filename, value));
+            bool result = await UniTask.RunOnThreadPool(() => Save(filename, value));
             onSaved.SInvoke(result);
             return result;
         }
@@ -78,7 +78,7 @@ namespace Framework.Core
 
         public async UniTask<T> LoadAsync<T>(string filename, Callback<T> onLoaded = null)
         {
-            var result = await UniTask.Run(() => Load<T>(filename));
+            var result = await UniTask.RunOnThreadPool(() => Load<T>(filename));
             onLoaded.SInvoke(result);
             return result;
         }
