@@ -55,7 +55,7 @@ namespace Framework.Core
             var lastVersion = PlayerPrefs.GetString("AppVersion", "");
             if (Application.version != lastVersion)
             {
-                Debug.LogError($"清理上一版本资源, version: {lastVersion}");
+                Debug.LogError($"娓呯悊涓婁竴鐗堟湰璧勬簮, version: {lastVersion}");
                 IOUtility.ClearDirectory(PathUtility.HotAssetBundlePath);
                 PlayerPrefs.SetString("AppVersion", Application.version);
                 PlayerPrefs.Save();
