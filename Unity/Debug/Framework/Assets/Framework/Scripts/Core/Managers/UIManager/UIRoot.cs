@@ -5,7 +5,6 @@ using UnityEngine.UI;
 
 namespace Framework.Core
 {
-    [ExecuteAlways]
     [DisallowMultipleComponent]
     public class UIRoot : MonoBehaviour
     {
@@ -21,6 +20,7 @@ namespace Framework.Core
         public readonly Dictionary<string, RectTransform> panels = new Dictionary<string, RectTransform>();
 
         private float m_Offset;
+
         public float offset
         {
             get { return m_Offset; }

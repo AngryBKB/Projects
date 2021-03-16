@@ -13,7 +13,7 @@ namespace Framework.Editor
     {
         public static void BuildAssetBundle(BuildTarget target)
         {
-            ExcelHelper.ParseExcels();
+            //ExcelHelper.ParseExcels();
 
             var builds = AssetBundleBuildsHelper.GetAssetBundleBuilds();
             var outputPath = PathUtility.EditorBuildAssetBundlePath;

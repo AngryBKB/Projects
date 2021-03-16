@@ -35,11 +35,11 @@ namespace Framework.Core
             await UniTask.NextFrame();
         }
 
-        public virtual GameObject CreateObject(string name, params Type[] components)
-        {
-            var go = new GameObject(name, components);
-            return go;
-        }
+//        public virtual GameObject CreateObject(string name, params Type[] components)
+//        {
+//            var go = new GameObject(name, components);
+//            return go;
+//        }
 
         public virtual void Dispose()
         {

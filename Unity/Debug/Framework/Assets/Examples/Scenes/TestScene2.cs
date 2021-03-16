@@ -1,8 +1,6 @@
-﻿using System;
-using Cysharp.Threading.Tasks;
+﻿using Cysharp.Threading.Tasks;
 using Framework.Core;
 using UnityEngine;
-using SceneManager = UnityEngine.SceneManagement.SceneManager;
 
 namespace Examples
 {
@@ -19,25 +17,24 @@ namespace Examples
 
         public override void Update()
         {
-            base.Update();
             if (Input.GetKeyDown(KeyCode.Y))
             {
-                Framework.Core.SceneManager.Instance.LoadScene<MainScene>().Forget();
+                SceneManager.Instance.LoadScene<MainScene>().Forget();
             }
 
-            if (Input.GetKeyDown(KeyCode.A))
-            {
-                var go = CreateObject("aaa");
-                go.transform.localPosition = Vector3.zero;
-            }
+//            if (Input.GetKeyDown(KeyCode.A))
+//            {
+//                var go = CreateObject("aaa");
+//                go.transform.localPosition = Vector3.zero;
+//            }
         }
 
-        public override GameObject CreateObject(string name, params Type[] components)
-        {
-            var go = base.CreateObject(name, components);
-            SceneManager.MoveGameObjectToScene(go, sceneAsset.scene);
-            return go;
-        }
+//        public override GameObject CreateObject(string name, params Type[] components)
+//        {
+//            var go = base.CreateObject(name, components);
+//            SceneManager.MoveGameObjectToScene(go, sceneAsset.scene);
+//            return go;
+//        }
 
         public override async UniTask Leave()
         {

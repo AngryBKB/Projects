@@ -20,9 +20,9 @@ namespace Framework.Core
         public const string AssetBundleMD5Name = "md5";
         public const string assetBundleRecorderName = "recorder";
 
-        public static string AssetBundlePatchesName => GetAssetBundleName(PatchesPath, false, true);
-        public static string AssetBundleLauncherName => GetAssetBundleName(LauncherPath, withVariant: true);
-        public static string AssetBundleRecorderName => GetAssetBundleName(assetBundleRecorderName, withVariant: true);
+        public static readonly string AssetBundlePatchesName = GetAssetBundleName(PatchesPath, false, true);
+        public static readonly string AssetBundleLauncherName = GetAssetBundleName(LauncherPath, false, true);
+        public static readonly string AssetBundleRecorderName = GetAssetBundleName(assetBundleRecorderName, withVariant: true);
 
         public const string ServerPath = "http://192.168.199.131:7788/Framework";
         public static readonly string ServerHotAssetBundlePath = $"{ServerPath}/Hot";
@@ -63,7 +63,7 @@ namespace Framework.Core
         public const string ManifestExt = ".manifest";
         public const string SceneData = "_SceneData";
         public const string AssetBundleSettingFile = "Assets/Settings/AssetBundleSetting.asset";
-
+        
         public const string EditorResourcePath = "Assets/Resources";
         public const string EditorBuildAssetBundlePath = "AssetBundle";
         public const string EditorWindowsPackageFile = "Builds/Windows/Debug.exe";

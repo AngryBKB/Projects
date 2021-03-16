@@ -123,7 +123,7 @@ namespace Examples
                 asset.Release();
                 asset = null;
             }
-            
+
             if (!pauseBgm)
             {
                 AudioManager.Instance.PauseBGM = false;

@@ -15,7 +15,7 @@ namespace Examples
     {
         public override async UniTask Enter()
         {
-            Debug.Log("enter test scene");
+            Debug.Log("enter main scene");
 
             await base.Enter();
             EventManager.Register(EventType.OnPanelOpened, OnPanelOpened);
@@ -52,7 +52,7 @@ namespace Examples
             sceneData = new MainSceneData {panels = UIManager.Instance.curOpenedPanelsWithArgs};
             UIManager.Instance.CloseAllUI(true);
 
-            Debug.Log("leave test scene");
+            Debug.Log("leave main scene");
             await base.Leave();
         }
     }
