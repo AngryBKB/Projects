@@ -153,7 +153,7 @@ namespace Framework.Core
         public static bool IsError(this UnityWebRequest self)
         {
 #if UNITY_2020_1_OR_NEWER
-            return self == null || self.result > self.Result.Success;
+            return self == null || self.result > UnityWebRequest.Result.Success;
 #else
             return self == null || self.isNetworkError || self.isHttpError;
 #endif
