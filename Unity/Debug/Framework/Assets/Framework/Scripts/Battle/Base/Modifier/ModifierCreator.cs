@@ -12,6 +12,7 @@ namespace Framework.Battle
             {
                 TimerManager.Instance.AddTimer(modifier.OnDestroy, modifier.duration);
             }
+            
             return modifier;
         }
     }
