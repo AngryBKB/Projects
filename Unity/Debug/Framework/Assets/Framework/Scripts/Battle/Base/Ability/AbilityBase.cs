@@ -7,9 +7,9 @@ namespace Framework.Battle
         public int id;
         public string name;
         public UnitBase owner;
-        protected int level;
+        private int level;
 
-        public Dictionary<int, float> values = new Dictionary<int, float>();
+        public readonly Dictionary<int, float> values = new Dictionary<int, float>();
 
         public virtual void OnCreate()
         {

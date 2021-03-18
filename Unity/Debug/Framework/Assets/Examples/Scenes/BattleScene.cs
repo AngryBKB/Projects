@@ -1,6 +1,5 @@
 ﻿using Cysharp.Threading.Tasks;
 using Framework.Battle;
-using Framework.Core;
 using UnityEngine;
 
 namespace Examples
@@ -72,10 +71,10 @@ namespace Examples
             await base.Leave();
         }
 
-        public override void Dispose()
-        {
-            //sceneAsset.Unload();
-            base.Dispose();
-        }
+        // public override void Dispose()
+        // {
+        //     sceneAsset.Unload();
+        //     base.Dispose();
+        // }
     }
 }
