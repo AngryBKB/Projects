@@ -16,7 +16,7 @@ namespace Framework.Editor
         private SerializedProperty logEnabledProp;
         private SerializedProperty logTypeProp;
 
-        private AnimBool showLogEnable;
+        private AnimBool showLogEnableAnim;
 
         private GUIStyle m_PreviewLabelStyle;
         protected GUIStyle previewLabelStyle
@@ -47,8 +47,8 @@ namespace Framework.Editor
             logEnabledProp = serializedObject.FindProperty("logEnabled");
             logTypeProp = serializedObject.FindProperty("logType");
             
-            showLogEnable = new AnimBool(logEnabledProp.boolValue);
-            showLogEnable.valueChanged.AddListener(Repaint);
+            showLogEnableAnim = new AnimBool(logEnabledProp.boolValue);
+            showLogEnableAnim.valueChanged.AddListener(Repaint);
         }
 
         public override void OnInspectorGUI()
@@ -64,8 +64,8 @@ namespace Framework.Editor
             EditorGUILayout.PropertyField(frameRateProp);
             EditorGUILayout.PropertyField(logEnabledProp);
 
-            showLogEnable.target = logEnabledProp.boolValue;
-            if (EditorGUILayout.BeginFadeGroup(showLogEnable.faded))
+            showLogEnableAnim.target = logEnabledProp.boolValue;
+            if (EditorGUILayout.BeginFadeGroup(showLogEnableAnim.faded))
             {
                 ++EditorGUI.indentLevel;
                 {

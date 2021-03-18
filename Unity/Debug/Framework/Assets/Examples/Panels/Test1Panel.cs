@@ -138,10 +138,10 @@ namespace Examples
                 Assets.UnloadUnusedAssets();
             }
 
-            if (Input.GetKeyDown(KeyCode.T))
-            {
-                SceneManager.Instance.LoadScene<TestScene2>().Forget();
-            }
+//            if (Input.GetKeyDown(KeyCode.T))
+//            {
+//                SceneManager.Instance.LoadScene<BattleScene>().Forget();
+//            }
 
             frameTxt.text = "";// frame.ToString();
         }

@@ -2,6 +2,7 @@
     "name": "Examples",
     "references": [
         "Framework.Core",
+        "Framework.Battle",
         "UniTask",
         "UniTask.Addressables",
         "UniTask.DOTween",
