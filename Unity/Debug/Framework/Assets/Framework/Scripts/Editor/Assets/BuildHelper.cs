@@ -74,27 +74,26 @@ namespace Framework.Editor
             return manifest != null;
         }
 
-        private static void RemoveUnusedAssetBundleFiles(string path, string[] assetBundleNames, int pathLength = 0)
+        private static void RemoveUnusedAssetBundleFiles(string path, string[] assetBundleNames)
         {
             if (!Directory.Exists(path))
             {
                 return;
             }
-
-            if (pathLength == 0)
-            {
-                pathLength = path.Length;
-            }
-
-            var entries = IOUtility.GetFileSystemEntries(path);
+            
+            var entries = IOUtility.GetFileSystemEntries(path, searchOption: SearchOption.AllDirectories).OrderByDescending(item => item.Length).ToArray();
             foreach (var entry in entries)
             {
                 if (File.Exists(entry))
                 {
-                    var fileName = entry.Substring(pathLength + 1);
+                    var fileName = entry.Substring(path.Length + 1);
                     if (fileName.IsMetaFile())
                     {
                         fileName = fileName.Remove(fileName.Length - PathUtility.MetaExt.Length);
+                        if (Array.Exists(assetBundleNames, name => name.StartsWith($"{fileName}/")))
+                        {
+                            continue;
+                        }
                     }
 
                     if (fileName.IsManifestFile())
@@ -102,7 +101,7 @@ namespace Framework.Editor
                         fileName = fileName.Remove(fileName.Length - PathUtility.ManifestExt.Length);
                     }
 
-                    if (Array.Exists(assetBundleNames, name => name == fileName || name.StartsWith($"{fileName}/")))
+                    if (Array.Exists(assetBundleNames, name => name == fileName))
                     {
                         continue;
                     }
@@ -112,11 +111,9 @@ namespace Framework.Editor
                 }
                 else
                 {
-                    RemoveUnusedAssetBundleFiles(entry, assetBundleNames, pathLength);
+                    IOUtility.DeleteDirectoryIfEmpty(entry);
                 }
             }
-
-            IOUtility.DeleteDirectoryIfEmpty(path);
         }
 
         public static void UploadAssetBundle()
@@ -137,16 +134,8 @@ namespace Framework.Editor
             string Selector(string file, int length) => file.AltDirStyle().Substring(length);
             var oldFiles = IOUtility.GetFiles(serverPath, predicate: Predicate, selector: file => Selector(file, serverPath.Length + 1));
             var newFiles = IOUtility.GetFiles(buildPath, predicate: Predicate, selector: file => Selector(file, buildPath.Length + 1));
-
-            if (Directory.Exists(hotPath))
-            {
-                IOUtility.ClearDirectory(hotPath);
-            }
-            else
-            {
-                Directory.CreateDirectory(hotPath);
-            }
             
+            Directory.CreateDirectory(hotPath);
             foreach (var file in newFiles)
             {
                 if (!oldFiles.Contains(file) || MD5.ValueFromFile($"{buildPath}/{file}") != MD5.ValueFromFile($"{serverPath}/{file}"))

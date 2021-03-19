@@ -14,8 +14,8 @@ namespace Examples
         public override void OnCreate()
         {
             duration = ability.values[0];
-            pros.Add(Constants.Modifier_Type_AttackPower_Constant, ability.GetLevel() * 10);
-            pros.Add(Constants.Modifier_Type_AttackPower_Percentage, ability.GetLevel() * 11);
+            pros.Add(Constants.Modifier_Property_AttackPower_Constant, ability.GetLevel() * 10);
+            pros.Add(Constants.Modifier_Property_AttackPower_Percentage, ability.GetLevel() * 11);
         }
     }
 }

@@ -24,18 +24,7 @@ namespace Framework.Editor
             var entries = IOUtility.GetFileSystemEntries(path);
             foreach (var entry in entries)
             {
-                if (!AssetBundleFilter.Valid(entry))
-                {
-                    continue;
-                }
-
-                if (setting.GetLabel(entry, out var label) && label == LabelType.Editor)
-                {
-                    continue;
-                }
-
-                var obj = AssetDatabase.LoadMainAssetAtPath(entry);
-                if (!AssetBundleFilter.Valid(obj))
+                if (!AssetBundleFilter.Valid(entry) || setting.GetLabel(entry, out var label) && label == LabelType.Editor || !AssetBundleFilter.Valid(AssetDatabase.LoadMainAssetAtPath(entry)))
                 {
                     continue;
                 }

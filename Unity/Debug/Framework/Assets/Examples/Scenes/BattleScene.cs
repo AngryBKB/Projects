@@ -19,17 +19,18 @@ namespace Examples
             hero = UnitCreator.Create<Hero>();
 
             var ability1 = AbilityCreator.Create<Ability1001>();
+            ability1.id = 1001;
             hero.AttachAbility(ability1);
             
             var attackPower = new Numeric();
-            attackPower.SetValue(Constants.Numeric_Type_Base, 100);
-            hero.property.AddNumeric(Constants.Property_Type_AttackPower, attackPower);
+            attackPower.SetValue(Constants.Numeric_Base, 100);
+            hero.property.AddNumeric(Constants.Property_AttackPower, attackPower);
         }
 
         public override void Update()
         {
             base.Update();
-            Debug.LogError(hero.property.GetValue(Constants.Property_Type_AttackPower));
+            Debug.LogError(hero.property.GetValue(Constants.Property_AttackPower));
 
             if (Input.GetKeyDown(KeyCode.L))
             {

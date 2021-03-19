@@ -23,13 +23,13 @@ namespace Framework.Battle
         {
             switch (type)
             {
-                case Constants.Numeric_Type_Base:
+                case Constants.Numeric_Base:
                     baseValue = value;
                     break;
-                case Constants.Numeric_Type_Constant:
+                case Constants.Numeric_Constant:
                     constantValue = value;
                     break;
-                case Constants.Numeric_Type_Percentage:
+                case Constants.Numeric_Percentage:
                     percentageValue = value;
                     break;
                 default:
@@ -43,13 +43,13 @@ namespace Framework.Battle
         {
             switch (type)
             {
-                case Constants.Numeric_Type_Base:
+                case Constants.Numeric_Base:
                     baseValue += value;
                     break;
-                case Constants.Numeric_Type_Constant:
+                case Constants.Numeric_Constant:
                     constantValue += value;
                     break;
-                case Constants.Numeric_Type_Percentage:
+                case Constants.Numeric_Percentage:
                     percentageValue += value;
                     break;
                 default:
@@ -63,13 +63,13 @@ namespace Framework.Battle
         {
             switch (type)
             {
-                case Constants.Numeric_Type_Base:
+                case Constants.Numeric_Base:
                     baseValue -= value;
                     break;
-                case Constants.Numeric_Type_Constant:
+                case Constants.Numeric_Constant:
                     constantValue -= value;
                     break;
-                case Constants.Numeric_Type_Percentage:
+                case Constants.Numeric_Percentage:
                     percentageValue -= value;
                     break;
                 default:

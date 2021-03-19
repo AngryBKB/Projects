@@ -18,14 +18,15 @@ namespace Framework.Core
         public const string PatchesPath = "Patches";
         public const string LauncherPath = "Launcher";
         public const string AssetBundleMD5Name = "md5";
-        public const string assetBundleRecorderName = "recorder";
+//        public const string assetBundleRecorderName = "recorder";
+        public const string AssetBundleRecorderName = "recorder";
 
         public static readonly string AssetBundlePatchesName = GetAssetBundleName(PatchesPath, false, true);
         public static readonly string AssetBundleLauncherName = GetAssetBundleName(LauncherPath, false, true);
-        public static readonly string AssetBundleRecorderName = GetAssetBundleName(assetBundleRecorderName, withVariant: true);
+//        public static readonly string AssetBundleRecorderName = GetAssetBundleName(assetBundleRecorderName, withVariant: true);
 
         public const string ServerPath = "http://192.168.199.131:7788/Framework";
-        public static readonly string ServerHotAssetBundlePath = $"{ServerPath}/Hot";
+        public const string ServerHotAssetBundlePath = ServerPath + "/Hot";
 
         public static string GetAssetBundleName(string path, bool file = true, bool withVariant = false)
         {
