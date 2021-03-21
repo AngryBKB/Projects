@@ -1,14 +1,16 @@
 {
     "name": "Framework.Battle",
+    "rootNamespace": "",
     "references": [
-        "Framework.Core"
+        "GUID:fd3a6119ece01024b94d1f54fa389ad5"
     ],
-    "optionalUnityReferences": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": []
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }
