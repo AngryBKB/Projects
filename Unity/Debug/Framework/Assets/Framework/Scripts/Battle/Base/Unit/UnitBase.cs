@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Framework.Battle
@@ -5,7 +6,7 @@ namespace Framework.Battle
     public abstract class UnitBase : Object
     {
         public int uid;
-        
+        public UnitViewer viewer;
         public UnitConfig config;
         
         public readonly Property property = new Property();
@@ -39,6 +40,19 @@ namespace Framework.Battle
         {
             ability.OnDetach();
             abilities.Remove(ability);
+        }
+
+        public void AddModifier<T>(UnitBase caster, AbilityBase ability) where T : ModifierBase, new()
+        {
+            var type = typeof(T);
+            
+            var modifier = Create<T>(ability);
+            modifiers.Add(modifier);
+        }
+
+        public void AddModifier(Type type, UnitBase caster, AbilityBase ability)
+        {
+            var modifier = Create(type, ability);
         }
 
         public void AddModifier(ModifierBase modifier)
@@ -93,6 +107,16 @@ namespace Framework.Battle
             }
 
             return null;
+        }
+
+        protected override void OnDestroy()
+        {
+            base.OnDestroy();
+            if (viewer != null)
+            {
+                UnityEngine.Object.Destroy(viewer.gameObject);
+                viewer = null;
+            }
         }
     }
 }

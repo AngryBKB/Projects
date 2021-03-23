@@ -484,7 +484,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   clearHotAssets: 0
   enablePatches: 0
-  useAssetBundle: 1
+  useAssetBundle: 0
   checkHotUpdate: 0
   frameRate: 60
   logEnabled: 1

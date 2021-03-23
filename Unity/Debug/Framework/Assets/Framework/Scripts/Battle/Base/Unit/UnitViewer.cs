@@ -1,5 +1,11 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Reflection;
 using Framework.Core;
 using UnityEngine;
+using Debug = UnityEngine.Debug;
 
 namespace Framework.Battle
 {
@@ -45,6 +51,14 @@ namespace Framework.Battle
         private void OnDestroy()
         {
             asset.Release();
+        }
+    }
+
+    public class Mod : ModifierBase
+    {
+        public Mod()
+        {
+            Debug.LogError(1);
         }
     }
 }

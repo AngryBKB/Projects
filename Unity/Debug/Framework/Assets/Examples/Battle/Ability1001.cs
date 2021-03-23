@@ -11,8 +11,9 @@ namespace Examples
 
         protected override void OnSpellStart()
         {
-            var modifier = Create<Ability1001BuffModifier>(this);
-            owner.AddModifier(modifier);
+            // var modifier = Create<Ability1001BuffModifier>(this);
+            // owner.AddModifier(modifier);
+            caster.AddModifier<Ability1001BuffModifier>(owner, this);
         }
     }
 }

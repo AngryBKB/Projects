@@ -23,9 +23,7 @@ namespace Framework.Battle
          }
          
          public AbilityBase ability;
-         public UnitBase caster;
-         public UnitBase target;
- 
+
          public virtual Dictionary<uint, float> modifiedProperties
          {
              get { return null; }
@@ -34,6 +32,11 @@ namespace Framework.Battle
          protected override void OnInit(params object[] args)
          {
              ability = (AbilityBase) args[0];
+         }
+
+         public virtual void OnRefresh()
+         {
+             
          }
 
          protected override void OnDestroy()

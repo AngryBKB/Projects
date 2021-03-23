@@ -34,7 +34,7 @@ namespace Framework.Battle
             go.name = prefab.name;
             var viewer = go.AddComponent<UnitViewer>();
             viewer.Init(unit, asset);
-            
+            unit.viewer = viewer;
             return unit;
         }
     }

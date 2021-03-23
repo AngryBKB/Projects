@@ -14,7 +14,12 @@ namespace Framework.Battle
 
         public AbilityConfig config;
         public readonly Dictionary<int, float> values = new Dictionary<int, float>();
-
+        
+        public UnitBase caster
+        {
+            get { return owner; }
+        }
+        
         protected override void OnInit(params object[] args)
         {
             config = (AbilityConfig) args[0];
@@ -79,6 +84,11 @@ namespace Framework.Battle
 
         public void Spell()
         {
+            if (level == 0)
+            {
+                return;
+            }
+            
             if (state == Constants.Ability_State_Ready)
             {
                 if (config.castPoint <= 0)
