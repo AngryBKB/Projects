@@ -1,18 +1,24 @@
+using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Framework.Battle
 {
-    public abstract class AbilityBase
+    public abstract class AbilityBase : Object
     {
-        public int id;
-        public string name;
+        public uint state { get; private set; }
         public UnitBase owner;
-        private int level;
+        protected int level;
+        public float left;
+        public float duration;
 
+        public AbilityConfig config;
         public readonly Dictionary<int, float> values = new Dictionary<int, float>();
 
-        public virtual void OnCreate()
+        protected override void OnInit(params object[] args)
         {
+            config = (AbilityConfig) args[0];
+            state = Constants.Ability_State_Ready;
             values[0] = 3;
         }
 
@@ -31,13 +37,64 @@ namespace Framework.Battle
             return level;
         }
         
-        public void SetLevel(int level)
+        public void SetLevel(int lvl)
         {
-            this.level = level;
+            level = lvl;
             OnUpgrade();
         }
-        
-        public virtual void OnSpellStart()
+
+        protected override void OnUpdate()
+        {
+            switch (state)
+            {
+                case Constants.Ability_State_Ready:
+                    break;
+                case Constants.Ability_State_Spell:
+                    break;
+                case Constants.Ability_State_Cooldown:
+                    left -= Time.deltaTime;
+                    if (left <= 0)
+                    {
+                        state = Constants.Ability_State_Ready;
+                        duration = 0;
+                        left = 0;
+                    }
+                    break;
+                case Constants.Ability_State_CastPoint:
+                {
+                    left -= Time.deltaTime;
+                    if (left <= 0)
+                    {
+                        OnSpellStart();
+                        state = Constants.Ability_State_Cooldown;
+                        duration = config.cooldown;
+                        left = duration;
+                    }
+                    break;
+                }
+                default:
+                    throw new NotSupportedException();
+            }
+        }
+
+        public void Spell()
+        {
+            if (state == Constants.Ability_State_Ready)
+            {
+                if (config.castPoint <= 0)
+                {
+                    OnSpellStart();
+                }
+                else
+                {
+                    state = Constants.Ability_State_CastPoint;
+                    duration = config.castPoint;
+                    left = duration;
+                }
+            }
+        }
+
+        protected virtual void OnSpellStart()
         {
             
         }

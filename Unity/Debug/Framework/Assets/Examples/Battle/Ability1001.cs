@@ -4,9 +4,14 @@ namespace Examples
 {
     public class Ability1001 : AbilityBase
     {
-        public override void OnSpellStart()
+        protected override void OnCreate()
         {
-            var modifier = ModifierCreator.Create<Ability1001BuffModifier>(this);
+            level = 1;
+        }
+
+        protected override void OnSpellStart()
+        {
+            var modifier = Create<Ability1001BuffModifier>(this);
             owner.AddModifier(modifier);
         }
     }

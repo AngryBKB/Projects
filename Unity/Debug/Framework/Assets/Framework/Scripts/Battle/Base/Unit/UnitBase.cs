@@ -2,19 +2,31 @@ using System.Collections.Generic;
 
 namespace Framework.Battle
 {
-    public abstract class UnitBase
+    public abstract class UnitBase : Object
     {
-        public int id;
-        public string name;
+        public int uid;
+        
+        public UnitConfig config;
         
         public readonly Property property = new Property();
         
         public readonly List<AbilityBase> abilities = new List<AbilityBase>();
         public readonly List<ModifierBase> modifiers = new List<ModifierBase>();
 
-        public virtual void OnCreate()
+        protected override void OnInit(params object[] args)
         {
+            config = (UnitConfig) args[0];
             property.Init();
+            
+            var attackPower = new Numeric();
+            attackPower.SetValue(Constants.Numeric_Basic, 100);
+            property.AddNumeric(Constants.Property_AttackPower, attackPower);
+
+            foreach (var ability in config.abilities)
+            {
+                var temp = AbilityCreator.Create(ability);
+                AttachAbility(temp);
+            }
         }
 
         public void AttachAbility(AbilityBase ability)
@@ -32,28 +44,28 @@ namespace Framework.Battle
         public void AddModifier(ModifierBase modifier)
         {
             modifiers.Add(modifier);
-            if (modifier.properties == null)
+            if (modifier.modifiedProperties == null)
             {
                 return;
             }
             
-            foreach (var modifierProperty in modifier.properties)
+            foreach (var modified in modifier.modifiedProperties)
             {
-                property.AddValue(modifierProperty.Key, modifierProperty.Value);
+                property.AddValue(modified.Key, modified.Value);
             }
         }
 
         public void RemoveModifier(ModifierBase modifier)
         {
             modifiers.Remove(modifier);
-            if (modifier.properties == null)
+            if (modifier.modifiedProperties == null)
             {
                 return;
             }
             
-            foreach (var modifierProperty in modifier.properties)
+            foreach (var modified in modifier.modifiedProperties)
             {
-                property.RemoveValue(modifierProperty.Key, modifierProperty.Value);
+                property.RemoveValue(modified.Key, modified.Value);
             }
         }
 
@@ -61,7 +73,7 @@ namespace Framework.Battle
         {
             foreach (var ability in abilities)
             {
-                if (ability.id == abilityId)
+                if (ability.config.ID == abilityId)
                 {
                     return ability;
                 }

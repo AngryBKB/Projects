@@ -6,31 +6,31 @@ namespace Framework.Battle
 {
     public class Numeric
     {
-        public float totalValue { get; private set; }
-        public float baseValue { get; private set; }
-        public float constantValue { get; private set; }
-        public float percentageValue { get; private set; }
+        public float total { get; private set; }
+        public float basic { get; private set; }
+        public float constant { get; private set; }
+        public float percentage { get; private set; }
 
         public void Init()
         {
-            totalValue = 0;
-            baseValue = 0;
-            constantValue = 0;
-            percentageValue = 0;
+            total = 0;
+            basic = 0;
+            constant = 0;
+            percentage = 0;
         }
 
-        public void SetValue(int type, float value)
+        public void SetValue(uint type, float value)
         {
             switch (type)
             {
-                case Constants.Numeric_Base:
-                    baseValue = value;
+                case Constants.Numeric_Basic:
+                    basic = value;
                     break;
                 case Constants.Numeric_Constant:
-                    constantValue = value;
+                    constant = value;
                     break;
                 case Constants.Numeric_Percentage:
-                    percentageValue = value;
+                    percentage = value;
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(type), type, null);
@@ -39,18 +39,18 @@ namespace Framework.Battle
             Update();
         }
 
-        public void AddValue(int type, float value)
+        public void AddValue(uint type, float value)
         {
             switch (type)
             {
-                case Constants.Numeric_Base:
-                    baseValue += value;
+                case Constants.Numeric_Basic:
+                    basic += value;
                     break;
                 case Constants.Numeric_Constant:
-                    constantValue += value;
+                    constant += value;
                     break;
                 case Constants.Numeric_Percentage:
-                    percentageValue += value;
+                    percentage += value;
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(type), type, null);
@@ -59,18 +59,18 @@ namespace Framework.Battle
             Update();
         }
         
-        public void RemoveValue(int type, float value)
+        public void RemoveValue(uint type, float value)
         {
             switch (type)
             {
-                case Constants.Numeric_Base:
-                    baseValue -= value;
+                case Constants.Numeric_Basic:
+                    basic -= value;
                     break;
                 case Constants.Numeric_Constant:
-                    constantValue -= value;
+                    constant -= value;
                     break;
                 case Constants.Numeric_Percentage:
-                    percentageValue -= value;
+                    percentage -= value;
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(type), type, null);
@@ -81,7 +81,7 @@ namespace Framework.Battle
 
         public void Update()
         {
-            totalValue = (baseValue + constantValue) * (1 + percentageValue / 100);
+            total = (basic + constant) * (1 + percentage / 100);
         }
     }
 }

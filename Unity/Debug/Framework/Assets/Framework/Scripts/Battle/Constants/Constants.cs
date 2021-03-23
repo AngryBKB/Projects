@@ -2,14 +2,19 @@ namespace Framework.Battle
 {
     public static class Constants
     {
-        public const int Numeric_Base = 1;
-        public const int Numeric_Constant = 2;
-        public const int Numeric_Percentage = 3;
+        public const uint Numeric_Basic = 1;
+        public const uint Numeric_Constant = 2;
+        public const uint Numeric_Percentage = 3;
 
-        public const int Property_AttackPower = 1;
+        public const uint Ability_State_Ready = 1; //无
+        public const uint Ability_State_CastPoint = 2; //前摇
+        public const uint Ability_State_Spell = 3; //施放,持续施法
+        public const uint Ability_State_Cooldown = 4; //冷却
 
-        public const int Modifier_Property_AttackPower_Base = (Property_AttackPower << 16) | Numeric_Base;
-        public const int Modifier_Property_AttackPower_Constant = (Property_AttackPower << 16) | Numeric_Constant;
-        public const int Modifier_Property_AttackPower_Percentage = (Property_AttackPower << 16) | Numeric_Percentage;
+        public const uint Property_AttackPower = 1 << 16;
+
+        public const uint Modifier_Property_AttackPower_Basic = Property_AttackPower | Numeric_Basic;
+        public const uint Modifier_Property_AttackPower_Constant = Property_AttackPower | Numeric_Constant;
+        public const uint Modifier_Property_AttackPower_Percentage = Property_AttackPower | Numeric_Percentage;
     }
 }

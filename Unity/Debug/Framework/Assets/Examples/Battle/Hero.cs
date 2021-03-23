@@ -4,6 +4,6 @@ namespace Examples
 {
     public class Hero : UnitBase
     {
-        
+
     }
 }

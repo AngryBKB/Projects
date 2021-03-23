@@ -5,13 +5,13 @@ namespace Examples
 {
     public class Ability1001BuffModifier : ModifierBase
     {
-        private readonly Dictionary<int, float> pros = new Dictionary<int, float>();
+        private readonly Dictionary<uint, float> pros = new Dictionary<uint, float>();
         
-        public override Dictionary<int, float> properties {
+        public override Dictionary<uint, float> modifiedProperties {
             get { return pros; }
         }
 
-        public override void OnCreate()
+        protected override void OnCreate()
         {
             duration = ability.values[0];
             pros.Add(Constants.Modifier_Property_AttackPower_Constant, ability.GetLevel() * 10);
