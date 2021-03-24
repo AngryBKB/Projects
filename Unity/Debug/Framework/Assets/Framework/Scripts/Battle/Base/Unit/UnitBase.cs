@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace Framework.Battle
@@ -7,10 +6,9 @@ namespace Framework.Battle
     {
         public int uid;
         public UnitViewer viewer;
-        public UnitConfig config;
+        public UnitConfig config { get; private set; }
         
         public readonly Property property = new Property();
-        
         public readonly List<AbilityBase> abilities = new List<AbilityBase>();
         public readonly List<ModifierBase> modifiers = new List<ModifierBase>();
 
@@ -25,7 +23,7 @@ namespace Framework.Battle
 
             foreach (var ability in config.abilities)
             {
-                var temp = AbilityCreator.Create(ability);
+                var temp = BattleUtil.CreateAbility(ability);
                 AttachAbility(temp);
             }
         }
@@ -42,65 +40,53 @@ namespace Framework.Battle
             abilities.Remove(ability);
         }
 
-        public void AddModifier<T>(UnitBase caster, AbilityBase ability) where T : ModifierBase, new()
+        public void AddModifier(int modifierId, AbilityBase ability, UnitBase caster, float duration = -1)
         {
-            var type = typeof(T);
-            
-            var modifier = Create<T>(ability);
-            modifiers.Add(modifier);
-        }
+            var modifier = GetModifierById(modifierId);
+            if (modifier == null)
+            {
+                modifier = BattleUtil.CreateModifier(modifierId, ability, caster, this, duration);
+                AddModifier(modifier);
+            }
+            else
+            {
+                foreach (var modified in modifier.modifiedProperties)
+                {
+                    property.RemoveValue(modified.property, modified.value);
+                }
 
-        public void AddModifier(Type type, UnitBase caster, AbilityBase ability)
-        {
-            var modifier = Create(type, ability);
+                modifier.Refresh(ability, caster, this, duration);
+                
+                foreach (var modified in modifier.modifiedProperties)
+                {
+                    property.AddValue(modified.property, modified.value);
+                }
+            }
         }
 
         public void AddModifier(ModifierBase modifier)
         {
             modifiers.Add(modifier);
-            if (modifier.modifiedProperties == null)
-            {
-                return;
-            }
-            
             foreach (var modified in modifier.modifiedProperties)
             {
-                property.AddValue(modified.Key, modified.Value);
+                property.AddValue(modified.property, modified.value);
             }
         }
 
         public void RemoveModifier(ModifierBase modifier)
         {
             modifiers.Remove(modifier);
-            if (modifier.modifiedProperties == null)
-            {
-                return;
-            }
-            
             foreach (var modified in modifier.modifiedProperties)
             {
-                property.RemoveValue(modified.Key, modified.Value);
+                property.RemoveValue(modified.property, modified.value);
             }
         }
 
-        public AbilityBase GetAbilityById(int abilityId)
-        {
-            foreach (var ability in abilities)
-            {
-                if (ability.config.ID == abilityId)
-                {
-                    return ability;
-                }
-            }
-
-            return null;
-        }
-
-        public ModifierBase GetModifierById(int modifierId)
+        public ModifierBase GetModifierById(int id)
         {
             foreach (var modifier in modifiers)
             {
-                if (modifier.id == modifierId)
+                if (modifier.id == id)
                 {
                     return modifier;
                 }
@@ -111,10 +97,9 @@ namespace Framework.Battle
 
         protected override void OnDestroy()
         {
-            base.OnDestroy();
             if (viewer != null)
             {
-                UnityEngine.Object.Destroy(viewer.gameObject);
+                viewer.Destroy();
                 viewer = null;
             }
         }

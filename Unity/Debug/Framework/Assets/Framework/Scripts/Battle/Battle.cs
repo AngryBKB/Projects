@@ -17,10 +17,11 @@ namespace Framework.Battle
         public void Create(int id)
         {
             Object.Init();
+            BattleUtil.Init();
             var config = ConfigManager.Instance.GetConfigByID<BattleConfig>(id);
             foreach (var unitId in config.units)
             {
-                var unit = UnitCreator.Create(unitId);
+                var unit = BattleUtil.CreateUnit(unitId);
                 units.Add(unit);
             }
         }
@@ -39,6 +40,7 @@ namespace Framework.Battle
         public override void Dispose()
         {
             Object.Clear();
+            BattleUtil.Clear();
             units.Clear();
         }
     }

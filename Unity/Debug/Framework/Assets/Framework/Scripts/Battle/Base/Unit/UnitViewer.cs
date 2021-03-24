@@ -1,8 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Reflection;
 using Framework.Core;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
@@ -13,16 +8,24 @@ namespace Framework.Battle
     public class UnitViewer : MonoBehaviour
     {
         public UnitBase unit;
-        public Asset asset;
-
+        private Asset asset;
+        
         public uint state;
         public float left;
         public float duration;
 
-        public void Init(UnitBase unitBase, Asset asset)
+        public int modifierCount;
+        
+        [Space(10)]
+        public float modifierid;
+        public float modifierleft;
+        public float modifierDuration;
+
+        public void Init(UnitBase unitBase, Asset ast)
         {
             unit = unitBase;
-            this.asset = asset;
+            asset = ast;
+            name = unit.config.name;
         }
 
         public void Update()
@@ -43,22 +46,27 @@ namespace Framework.Battle
             {
                 var ability = unit.abilities[0];
                 state = ability.state;
-                left = ability.left;
-                duration = ability.duration;
+                left = ability.timer.left;
+                duration = ability.timer.duration;
+
+                modifierCount = unit.modifiers.Count;
+                if (modifierCount > 0)
+                {
+                    modifierid = unit.modifiers[0].id;
+                    modifierleft = unit.modifiers[0].timer.left;
+                    modifierDuration = unit.modifiers[0].timer.duration;
+                }
             }
+        }
+
+        public void Destroy()
+        {
+            UnityEngine.Object.Destroy(gameObject);
         }
 
         private void OnDestroy()
         {
             asset.Release();
-        }
-    }
-
-    public class Mod : ModifierBase
-    {
-        public Mod()
-        {
-            Debug.LogError(1);
         }
     }
 }

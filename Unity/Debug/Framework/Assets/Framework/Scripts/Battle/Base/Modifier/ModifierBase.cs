@@ -1,64 +1,74 @@
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace Framework.Battle
- {
-     public abstract class ModifierBase : Object
-     {
-         public int id;
-         public string name;
-         
-         public float left;
+{
+    public abstract class ModifierBase : Object
+    {
+        public AbilityBase ability { get; private set; }
+        public UnitBase caster { get; private set; }
+        public UnitBase parent { get; private set; }
+        
+        public virtual int id { get { return 0; } }
 
-         private float m_duration;
+        public float duration { get; private set; }
 
-         public float duration
-         {
-             get { return m_duration; }
-             set
-             {
-                 m_duration = value;
-                 left = m_duration;
-             }
-         }
-         
-         public AbilityBase ability;
+        public BattleTimer timer { get; private set; }
 
-         public virtual Dictionary<uint, float> modifiedProperties
-         {
-             get { return null; }
-         }
+        public readonly List<ModifiedProperty> modifiedProperties = new List<ModifiedProperty>();
 
-         protected override void OnInit(params object[] args)
-         {
-             ability = (AbilityBase) args[0];
-         }
+        protected override void OnInit(params object[] args)
+        {
+            InitData(args);
+            ResetTimer();
+        }
 
-         public virtual void OnRefresh()
-         {
-             
-         }
+        public void Refresh(params object[] args)
+        {
+            InitData(args);
+            OnRefresh();
+            ResetTimer();
+        }
 
-         protected override void OnDestroy()
-         {
-             ability.owner.RemoveModifier(this);
-         }
+        private void ResetTimer()
+        {
+            if (duration > 0)
+            {
+                if (timer == null)
+                {
+                    timer = new BattleTimer(duration, OnTimerFinish);
+                }
+                else
+                {
+                    timer.Restart(duration);
+                }
+            }
+            else
+            {
+                timer?.Clear();
+            }
+        }
 
-         protected override void OnUpdate()
-         {
-             if (Mathf.Approximately(duration, -1))
-             {
-                 return;
-             }
-             
-             if (left > 0)
-             {
-                 left -= Time.deltaTime;
-             }
-             else
-             {
-                 Destroy(this);
-             }
-         }
-     }
- }
+        private void InitData(params object[] args)
+        {
+            ability = (AbilityBase) args[0];
+            caster = (UnitBase) args[1];
+            parent = (UnitBase) args[2];
+            duration = (float) args[3];
+        }
+
+        protected virtual void OnRefresh()
+        {
+            
+        }
+
+        private void OnTimerFinish()
+        {
+            Destroy(this);
+        }
+
+        protected override void OnUpdate()
+        {
+            timer?.OnUpdate();
+        }
+    }
+}

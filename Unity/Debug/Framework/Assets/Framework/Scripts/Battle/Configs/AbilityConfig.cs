@@ -8,6 +8,7 @@ namespace Framework.Battle
         public readonly string name;
         public readonly float castPoint;
         public readonly float cooldown;
+        public readonly float[][] values;
 
         public AbilityConfig(int id, BinaryBuffer buffer) : base(id)
         {
@@ -15,6 +16,7 @@ namespace Framework.Battle
             buffer.Read(out name);
             buffer.Read(out castPoint);
             buffer.Read(out cooldown);
+            buffer.Read(out values);
         }
     }
 }

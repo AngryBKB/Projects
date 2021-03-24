@@ -6,7 +6,7 @@ namespace Framework.Battle
     public partial class Object : IDisposable
     {
         public bool disposed { get; private set; }
-        
+
         protected virtual void OnInit(params object[] args)
         {
             
@@ -35,6 +35,8 @@ namespace Framework.Battle
     
     public partial class Object
     {
+        private static int uIndex;
+        private static int uEnd;
         private static readonly List<Object> objects = new List<Object>();
 
         public static bool inDispose { get; private set; }
@@ -48,9 +50,7 @@ namespace Framework.Battle
         public static T Create<T>(params object[] args) where T : Object, new()
         {
             var obj = new T();
-            objects.Add(obj);
-            obj.OnInit(args);
-            obj.OnCreate();
+            InitObject(obj, args);
             return obj;
         }
         
@@ -60,15 +60,25 @@ namespace Framework.Battle
             {
                 return null;
             }
-            
+
+            InitObject(obj, args);
+            return obj;
+        }
+
+        private static void InitObject(Object obj, params object[] args)
+        {
             objects.Add(obj);
             obj.OnInit(args);
             obj.OnCreate();
-            return obj;
         }
 
         public static void Destroy(Object obj)
         {
+            if (obj == null || obj.disposed)
+            {
+                return;
+            }
+            
             obj.OnDestroy();
             obj.Dispose();
 
@@ -76,20 +86,26 @@ namespace Framework.Battle
             {
                 return;
             }
-            
-            objects.Remove(obj);
+
+            var index = objects.IndexOf(obj);
+            if (index < 0)
+            {
+                return;
+            }
+
+            objects.RemoveAt(index);
+            if (index <= uIndex)
+            {
+                --uIndex;
+                --uEnd;
+            }
         }
 
         public static void Update()
         {
-            for (int i = 0; i < objects.Count; i++)
+            for (uIndex = 0, uEnd = objects.Count; uIndex < uEnd; uIndex++)
             {
-                var obj = objects[i];
-                obj.OnUpdate();
-                if (obj.disposed)
-                {
-                    --i;
-                }
+                objects[uIndex].OnUpdate();
             }
         }
 

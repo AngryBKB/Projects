@@ -6,14 +6,13 @@ namespace Examples
     {
         protected override void OnCreate()
         {
-            level = 1;
+            SetLevel(1);
         }
 
         protected override void OnSpellStart()
         {
-            // var modifier = Create<Ability1001BuffModifier>(this);
-            // owner.AddModifier(modifier);
-            caster.AddModifier<Ability1001BuffModifier>(owner, this);
+            var duration = GetSpeicalValue(0);
+            caster.AddModifier(1001_1, this, caster, duration);
         }
     }
 }

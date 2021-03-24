@@ -1,40 +1,52 @@
 using System;
-using System.Collections.Generic;
-using UnityEngine;
 
 namespace Framework.Battle
 {
     public abstract class AbilityBase : Object
     {
-        public uint state { get; private set; }
-        public UnitBase owner;
-        protected int level;
-        public float left;
-        public float duration;
+        public AbilityConfig config { get; private set; }
 
-        public AbilityConfig config;
-        public readonly Dictionary<int, float> values = new Dictionary<int, float>();
-        
+        public UnitBase parent { get; private set; }
+
         public UnitBase caster
         {
-            get { return owner; }
+            get { return parent; }
+        }
+
+        public BattleTimer timer { get; private set; }
+        public uint state { get; private set; } = Constants.Ability_State_Ready;
+
+        private int m_Level;
+
+        public int level
+        {
+            get { return m_Level; }
+            set
+            {
+                if (m_Level == value)
+                {
+                    return;
+                }
+
+                m_Level = value;
+                OnUpgrade();
+            }
         }
         
         protected override void OnInit(params object[] args)
         {
             config = (AbilityConfig) args[0];
-            state = Constants.Ability_State_Ready;
-            values[0] = 3;
+            timer = new BattleTimer(0, OnTimerFinished);
         }
 
         public virtual void OnAttach(UnitBase unit)
         {
-            owner = unit;
+            parent = unit;
         }
         
         public virtual void OnDetach()
         {
-            owner = null;
+            parent = null;
         }
 
         public int GetLevel()
@@ -48,7 +60,7 @@ namespace Framework.Battle
             OnUpgrade();
         }
 
-        protected override void OnUpdate()
+        private void OnTimerFinished()
         {
             switch (state)
             {
@@ -57,29 +69,21 @@ namespace Framework.Battle
                 case Constants.Ability_State_Spell:
                     break;
                 case Constants.Ability_State_Cooldown:
-                    left -= Time.deltaTime;
-                    if (left <= 0)
-                    {
-                        state = Constants.Ability_State_Ready;
-                        duration = 0;
-                        left = 0;
-                    }
+                    state = Constants.Ability_State_Ready;
                     break;
                 case Constants.Ability_State_CastPoint:
-                {
-                    left -= Time.deltaTime;
-                    if (left <= 0)
-                    {
-                        OnSpellStart();
-                        state = Constants.Ability_State_Cooldown;
-                        duration = config.cooldown;
-                        left = duration;
-                    }
+                    OnSpellStart();
+                    state = Constants.Ability_State_Cooldown;
+                    timer.Restart(config.cooldown);
                     break;
-                }
                 default:
                     throw new NotSupportedException();
             }
+        }
+        
+        protected override void OnUpdate()
+        {
+            timer?.OnUpdate();
         }
 
         public void Spell()
@@ -98,8 +102,7 @@ namespace Framework.Battle
                 else
                 {
                     state = Constants.Ability_State_CastPoint;
-                    duration = config.castPoint;
-                    left = duration;
+                    timer.Restart(config.castPoint);
                 }
             }
         }
@@ -112,6 +115,29 @@ namespace Framework.Battle
         protected virtual void OnUpgrade()
         {
             
+        }
+
+        public float GetSpeicalValue(int i)
+        {
+            var values = config.values;
+            if (i >= 0 && i < values.Length)
+            {
+                var value = values[i];
+                var index = level - 1;
+                if (index < 0)
+                {
+                    return 0;
+                }
+                
+                if (index > value.Length - 1)
+                {
+                    index = value.Length - 1;
+                }
+                
+                return value[index];
+            }
+
+            return 0;
         }
     }
 }
