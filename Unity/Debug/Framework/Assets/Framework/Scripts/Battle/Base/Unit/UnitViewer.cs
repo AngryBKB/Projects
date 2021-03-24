@@ -25,7 +25,7 @@ namespace Framework.Battle
         {
             unit = unitBase;
             asset = ast;
-            name = unit.config.name;
+            name = unit.unitConfig.name;
         }
 
         public void Update()

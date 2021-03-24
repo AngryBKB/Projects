@@ -2,9 +2,9 @@ using System;
 
 namespace Framework.Battle
 {
-    public abstract class AbilityBase : Object
+    public abstract class AbilityBase : Entity
     {
-        public AbilityConfig config { get; private set; }
+        public AbilityConfig abilityConfig { get; private set; }
 
         public UnitBase parent { get; private set; }
 
@@ -32,11 +32,16 @@ namespace Framework.Battle
                 OnUpgrade();
             }
         }
-        
-        protected override void OnInit(params object[] args)
+
+        public void OnInit(AbilityConfig config)
         {
-            config = (AbilityConfig) args[0];
+            abilityConfig = config;
             timer = new BattleTimer(0, OnTimerFinished);
+        }
+
+        protected virtual void OnCreate()
+        {
+            
         }
 
         public virtual void OnAttach(UnitBase unit)
@@ -74,7 +79,7 @@ namespace Framework.Battle
                 case Constants.Ability_State_CastPoint:
                     OnSpellStart();
                     state = Constants.Ability_State_Cooldown;
-                    timer.Restart(config.cooldown);
+                    timer.Restart(abilityConfig.cooldown);
                     break;
                 default:
                     throw new NotSupportedException();
@@ -95,14 +100,14 @@ namespace Framework.Battle
             
             if (state == Constants.Ability_State_Ready)
             {
-                if (config.castPoint <= 0)
+                if (abilityConfig.castPoint <= 0)
                 {
                     OnSpellStart();
                 }
                 else
                 {
                     state = Constants.Ability_State_CastPoint;
-                    timer.Restart(config.castPoint);
+                    timer.Restart(abilityConfig.castPoint);
                 }
             }
         }
@@ -119,7 +124,7 @@ namespace Framework.Battle
 
         public float GetSpeicalValue(int i)
         {
-            var values = config.values;
+            var values = abilityConfig.values;
             if (i >= 0 && i < values.Length)
             {
                 var value = values[i];

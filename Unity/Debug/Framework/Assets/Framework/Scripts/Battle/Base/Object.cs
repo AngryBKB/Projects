@@ -3,16 +3,11 @@ using System.Collections.Generic;
 
 namespace Framework.Battle
 {
-    public partial class Object : IDisposable
+    public partial class Object
     {
         public bool disposed { get; private set; }
 
-        protected virtual void OnInit(params object[] args)
-        {
-            
-        }
-
-        protected virtual void OnCreate()
+        protected virtual void OnAwake()
         {
             
         }
@@ -27,7 +22,7 @@ namespace Framework.Battle
             
         }
 
-        public void Dispose()
+        private void Dispose()
         {
             disposed = true;
         }
@@ -37,39 +32,34 @@ namespace Framework.Battle
     {
         private static int uIndex;
         private static int uEnd;
-        private static readonly List<Object> objects = new List<Object>();
+        internal static readonly List<Object> objects = new List<Object>();
 
-        public static bool inDispose { get; private set; }
+        private static bool inDispose;
 
         public static void Init()
         {
             objects.Clear();
             inDispose = false;
         }
+
+        // public static T Create<T>(Entity parent) where T : Component, new()
+        // {
+        //     var component = new T {parent = parent};
+        //     objects.Add(component);
+        //     component.OnAwake();
+        //     return component;
+        // }
         
-        public static T Create<T>(params object[] args) where T : Object, new()
-        {
-            var obj = new T();
-            InitObject(obj, args);
-            return obj;
-        }
-        
-        public static Object Create(Type type, params object[] args)
+        public static Object Create(Type type)
         {
             if (!(Activator.CreateInstance(type) is Object obj))
             {
                 return null;
             }
-
-            InitObject(obj, args);
-            return obj;
-        }
-
-        private static void InitObject(Object obj, params object[] args)
-        {
+            
             objects.Add(obj);
-            obj.OnInit(args);
-            obj.OnCreate();
+            obj.OnAwake();
+            return obj;
         }
 
         public static void Destroy(Object obj)
@@ -94,11 +84,13 @@ namespace Framework.Battle
             }
 
             objects.RemoveAt(index);
-            if (index <= uIndex)
+            if (index > uIndex)
             {
-                --uIndex;
-                --uEnd;
+                return;
             }
+            
+            --uIndex;
+            --uEnd;
         }
 
         public static void Update()

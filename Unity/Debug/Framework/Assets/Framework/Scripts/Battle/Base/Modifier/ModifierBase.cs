@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Framework.Battle
 {
-    public abstract class ModifierBase : Object
+    public abstract class ModifierBase : Entity
     {
         public AbilityBase ability { get; private set; }
         public UnitBase caster { get; private set; }
@@ -16,15 +16,27 @@ namespace Framework.Battle
 
         public readonly List<ModifiedProperty> modifiedProperties = new List<ModifiedProperty>();
 
-        protected override void OnInit(params object[] args)
+        public void OnInit(AbilityBase ability, UnitBase caster, UnitBase parent, float duration)
         {
-            InitData(args);
+            this.ability = ability;
+            this.caster = caster;
+            this.parent = parent;
+            this.duration = duration;
             ResetTimer();
+            OnCreate();
         }
 
-        public void Refresh(params object[] args)
+        protected virtual void OnCreate()
         {
-            InitData(args);
+            
+        }
+
+        public void Refresh(AbilityBase ability, UnitBase caster, UnitBase parent, float duration)
+        {
+            this.ability = ability;
+            this.caster = caster;
+            this.parent = parent;
+            this.duration = duration;
             OnRefresh();
             ResetTimer();
         }
@@ -47,15 +59,7 @@ namespace Framework.Battle
                 timer?.Clear();
             }
         }
-
-        private void InitData(params object[] args)
-        {
-            ability = (AbilityBase) args[0];
-            caster = (UnitBase) args[1];
-            parent = (UnitBase) args[2];
-            duration = (float) args[3];
-        }
-
+        
         protected virtual void OnRefresh()
         {
             

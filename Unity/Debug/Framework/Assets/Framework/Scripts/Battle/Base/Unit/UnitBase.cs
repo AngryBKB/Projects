@@ -2,26 +2,27 @@ using System.Collections.Generic;
 
 namespace Framework.Battle
 {
-    public abstract class UnitBase : Object
+    public abstract class UnitBase : Entity
     {
         public int uid;
-        public UnitViewer viewer;
-        public UnitConfig config { get; private set; }
+        public UnitViewer unitViewer { get; private set; }
+        public UnitConfig unitConfig { get; private set; }
         
         public readonly Property property = new Property();
         public readonly List<AbilityBase> abilities = new List<AbilityBase>();
         public readonly List<ModifierBase> modifiers = new List<ModifierBase>();
 
-        protected override void OnInit(params object[] args)
+        public void OnInit(UnitConfig config, UnitViewer viewer)
         {
-            config = (UnitConfig) args[0];
+            unitConfig = config;
+            unitViewer = viewer;
             property.Init();
             
             var attackPower = new Numeric();
             attackPower.SetValue(Constants.Numeric_Basic, 100);
             property.AddNumeric(Constants.Property_AttackPower, attackPower);
 
-            foreach (var ability in config.abilities)
+            foreach (var ability in unitConfig.abilities)
             {
                 var temp = BattleUtil.CreateAbility(ability);
                 AttachAbility(temp);
@@ -97,10 +98,10 @@ namespace Framework.Battle
 
         protected override void OnDestroy()
         {
-            if (viewer != null)
+            if (unitViewer != null)
             {
-                viewer.Destroy();
-                viewer = null;
+                unitViewer.Destroy();
+                unitViewer = null;
             }
         }
     }

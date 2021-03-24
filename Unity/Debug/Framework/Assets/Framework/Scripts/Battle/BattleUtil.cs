@@ -57,18 +57,19 @@ namespace Framework.Battle
                 return null;
             }
 
-            if (!(Object.Create(type, config) is UnitBase unit))
+            var obj = Object.Create(type);
+            if (obj is UnitBase unit)
             {
-                Debug.LogError($"[BattleUtil:CreateUnit] create unit({id}) instance failed: {type}");
-                return null;
+                var asset = Assets.LoadAsset(config.model, false);
+                var go = asset.Instantiate();
+                var viewer = go.AddComponent<UnitViewer>();
+                unit.OnInit(config, viewer);
+                viewer.Init(unit, asset);
+                return unit;
             }
-
-            var asset = Assets.LoadAsset(config.model, false);
-            var go = asset.Instantiate();
-            var viewer = go.AddComponent<UnitViewer>();
-            viewer.Init(unit, asset);
-            unit.viewer = viewer;
-            return unit;
+            
+            Debug.LogError($"[BattleUtil:CreateUnit] create unit({id}) instance failed: {type}");
+            return null;
         }
         
         public static AbilityBase CreateAbility(int id)
@@ -87,13 +88,16 @@ namespace Framework.Battle
                 return null;
             }
 
-            if (!(Object.Create(type, config) is AbilityBase ability))
+            var obj = Object.Create(type);
+            if (obj is AbilityBase ability)
             {
-                Debug.LogError($"[BattleUtil:CreateAbility] create ability({id}) instance failed: {type}");
-                return null;
+                ability.OnInit(config);
+                return ability;
             }
-            
-            return ability;
+
+            Debug.LogError($"[BattleUtil:CreateAbility] create ability({id}) instance failed: {type}");
+            Object.Destroy(obj);
+            return null;
         }
         
         public static Type GetModifier(int id)
@@ -102,16 +106,19 @@ namespace Framework.Battle
             return modifier;
         }
 
-        public static ModifierBase CreateModifier(int id, params object[] args)
+        public static ModifierBase CreateModifier(int id, AbilityBase ability, UnitBase caster, UnitBase parent, float duration)
         {
             var type = GetModifier(id);
-            if (!(Object.Create(type, args) is ModifierBase modifier))
+            var obj = Object.Create(type);
+            if (obj is ModifierBase modifier)
             {
-                Debug.LogError($"[BattleUtil:CreateModifer] create modifier failed: {id}");
-                return null;
+                modifier.OnInit(ability, caster, parent, duration);
+                return modifier;
             }
             
-            return modifier;
+            Debug.LogError($"[BattleUtil:CreateModifer] create modifier failed: {id}");
+            Object.Destroy(obj);
+            return null;
         }
 
         public static void Clear()
