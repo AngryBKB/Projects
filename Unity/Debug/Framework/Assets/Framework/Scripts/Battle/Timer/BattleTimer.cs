@@ -6,18 +6,28 @@ namespace Framework.Battle
     {
         public float left;
         public float duration;
-        public bool ignoreTimeScale;
         public Callback onFinished;
 
         public bool finished { get; private set; }
-        public float left01 { get { return left / duration; } }
 
-        public BattleTimer(float duration, Callback onFinished, bool ignoreTimeScale = false)
+        public float left01
+        {
+            get
+            {
+                if (duration <= 0)
+                {
+                    return 0;
+                }
+                
+                return left / duration;
+            }
+        }
+
+        public BattleTimer(float duration, Callback onFinished)
         {
             this.duration = duration;
             this.onFinished = onFinished;
-            this.ignoreTimeScale = ignoreTimeScale;
-            
+
             finished = duration <= 0;
             left = duration;
         }
@@ -42,7 +52,7 @@ namespace Framework.Battle
             
             if (left > 0)
             {
-                var delta = ignoreTimeScale ? Time.unscaledDeltaTime : Time.deltaTime;
+                var delta = Time.deltaTime;
                 left -= delta;
             }
             else

@@ -6,7 +6,7 @@ namespace Examples
     {
         protected override void OnCreate()
         {
-            SetLevel(1);
+            level = 1;
         }
 
         protected override void OnSpellStart()

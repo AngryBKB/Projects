@@ -14,6 +14,7 @@ namespace Framework.Battle
 
         public static void Init()
         {
+            Clear();
             var baseType = typeof(ModifierBase);
             var assemblies = AppDomain.CurrentDomain.GetAssemblies();
             foreach (var assembly in assemblies)
@@ -69,10 +70,11 @@ namespace Framework.Battle
             }
             
             Debug.LogError($"[BattleUtil:CreateUnit] create unit({id}) instance failed: {type}");
+            Object.Destroy(obj);
             return null;
         }
         
-        public static AbilityBase CreateAbility(int id)
+        public static AbilityBase CreateAbility(int id, UnitBase parent = null)
         {
             var config = ConfigManager.Instance.GetConfigByID<AbilityConfig>(id);
             if (config == null)
@@ -88,7 +90,7 @@ namespace Framework.Battle
                 return null;
             }
 
-            var obj = Object.Create(type);
+            var obj = Object.Create(type, parent);
             if (obj is AbilityBase ability)
             {
                 ability.OnInit(config);
@@ -99,20 +101,20 @@ namespace Framework.Battle
             Object.Destroy(obj);
             return null;
         }
-        
+
         public static Type GetModifier(int id)
         {
             modifiers.TryGetValue(id, out var modifier);
             return modifier;
         }
 
-        public static ModifierBase CreateModifier(int id, AbilityBase ability, UnitBase caster, UnitBase parent, float duration)
+        public static ModifierBase CreateModifier(int id, UnitBase parent, AbilityBase ability, UnitBase caster, float duration)
         {
             var type = GetModifier(id);
-            var obj = Object.Create(type);
+            var obj = Object.Create(type, parent);
             if (obj is ModifierBase modifier)
             {
-                modifier.OnInit(ability, caster, parent, duration);
+                modifier.OnInit(ability, caster, duration);
                 return modifier;
             }
             

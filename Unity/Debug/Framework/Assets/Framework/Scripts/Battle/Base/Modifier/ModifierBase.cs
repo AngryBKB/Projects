@@ -6,7 +6,7 @@ namespace Framework.Battle
     {
         public AbilityBase ability { get; private set; }
         public UnitBase caster { get; private set; }
-        public UnitBase parent { get; private set; }
+        public UnitBase owner { get { return Parent as UnitBase; } }
         
         public virtual int id { get { return 0; } }
 
@@ -16,11 +16,10 @@ namespace Framework.Battle
 
         public readonly List<ModifiedProperty> modifiedProperties = new List<ModifiedProperty>();
 
-        public void OnInit(AbilityBase ability, UnitBase caster, UnitBase parent, float duration)
+        public void OnInit(AbilityBase ability, UnitBase caster, float duration)
         {
             this.ability = ability;
             this.caster = caster;
-            this.parent = parent;
             this.duration = duration;
             ResetTimer();
             OnCreate();
@@ -31,14 +30,14 @@ namespace Framework.Battle
             
         }
 
-        public void Refresh(AbilityBase ability, UnitBase caster, UnitBase parent, float duration)
+        public void Refresh(AbilityBase ability, UnitBase caster, float duration)
         {
             this.ability = ability;
             this.caster = caster;
-            this.parent = parent;
             this.duration = duration;
-            OnRefresh();
+            modifiedProperties.Clear();
             ResetTimer();
+            OnRefresh();
         }
 
         private void ResetTimer()
@@ -72,6 +71,7 @@ namespace Framework.Battle
 
         protected override void OnUpdate()
         {
+            base.OnUpdate();
             timer?.OnUpdate();
         }
     }

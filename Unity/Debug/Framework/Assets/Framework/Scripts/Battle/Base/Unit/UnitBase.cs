@@ -5,8 +5,8 @@ namespace Framework.Battle
     public abstract class UnitBase : Entity
     {
         public int uid;
-        public UnitViewer unitViewer { get; private set; }
-        public UnitConfig unitConfig { get; private set; }
+        public UnitViewer viewer { get; private set; }
+        public UnitConfig config { get; private set; }
         
         public readonly Property property = new Property();
         public readonly List<AbilityBase> abilities = new List<AbilityBase>();
@@ -14,15 +14,15 @@ namespace Framework.Battle
 
         public void OnInit(UnitConfig config, UnitViewer viewer)
         {
-            unitConfig = config;
-            unitViewer = viewer;
+            this.config = config;
+            this.viewer = viewer;
             property.Init();
             
             var attackPower = new Numeric();
             attackPower.SetValue(Constants.Numeric_Basic, 100);
             property.AddNumeric(Constants.Property_AttackPower, attackPower);
 
-            foreach (var ability in unitConfig.abilities)
+            foreach (var ability in this.config.abilities)
             {
                 var temp = BattleUtil.CreateAbility(ability);
                 AttachAbility(temp);
@@ -32,13 +32,15 @@ namespace Framework.Battle
         public void AttachAbility(AbilityBase ability)
         {
             abilities.Add(ability);
-            ability.OnAttach(this);
+            AttachChild(ability);
+            ability.OnAttach();
         }
 
         public void DetachAbility(AbilityBase ability)
         {
-            ability.OnDetach();
             abilities.Remove(ability);
+            ability.OnDetach();
+            DetachChild(ability);
         }
 
         public void AddModifier(int modifierId, AbilityBase ability, UnitBase caster, float duration = -1)
@@ -46,7 +48,7 @@ namespace Framework.Battle
             var modifier = GetModifierById(modifierId);
             if (modifier == null)
             {
-                modifier = BattleUtil.CreateModifier(modifierId, ability, caster, this, duration);
+                modifier = BattleUtil.CreateModifier(modifierId, this, ability, caster, duration);
                 AddModifier(modifier);
             }
             else
@@ -56,7 +58,7 @@ namespace Framework.Battle
                     property.RemoveValue(modified.property, modified.value);
                 }
 
-                modifier.Refresh(ability, caster, this, duration);
+                modifier.Refresh(ability, caster, duration);
                 
                 foreach (var modified in modifier.modifiedProperties)
                 {
@@ -65,7 +67,7 @@ namespace Framework.Battle
             }
         }
 
-        public void AddModifier(ModifierBase modifier)
+        private void AddModifier(ModifierBase modifier)
         {
             modifiers.Add(modifier);
             foreach (var modified in modifier.modifiedProperties)
@@ -98,10 +100,10 @@ namespace Framework.Battle
 
         protected override void OnDestroy()
         {
-            if (unitViewer != null)
+            if (viewer != null)
             {
-                unitViewer.Destroy();
-                unitViewer = null;
+                viewer.Destroy();
+                viewer = null;
             }
         }
     }

@@ -4,14 +4,11 @@ namespace Framework.Battle
 {
     public abstract class AbilityBase : Entity
     {
-        public AbilityConfig abilityConfig { get; private set; }
+        public AbilityConfig config { get; private set; }
 
-        public UnitBase parent { get; private set; }
+        public UnitBase owner { get { return Parent as UnitBase; } }
 
-        public UnitBase caster
-        {
-            get { return parent; }
-        }
+        public UnitBase caster { get { return owner; } }
 
         public BattleTimer timer { get; private set; }
         public uint state { get; private set; } = Constants.Ability_State_Ready;
@@ -35,8 +32,10 @@ namespace Framework.Battle
 
         public void OnInit(AbilityConfig config)
         {
-            abilityConfig = config;
+            this.config = config;
             timer = new BattleTimer(0, OnTimerFinished);
+            
+            OnCreate();
         }
 
         protected virtual void OnCreate()
@@ -44,25 +43,14 @@ namespace Framework.Battle
             
         }
 
-        public virtual void OnAttach(UnitBase unit)
+        public virtual void OnAttach()
         {
-            parent = unit;
+            
         }
         
         public virtual void OnDetach()
         {
-            parent = null;
-        }
 
-        public int GetLevel()
-        {
-            return level;
-        }
-        
-        public void SetLevel(int lvl)
-        {
-            level = lvl;
-            OnUpgrade();
         }
 
         private void OnTimerFinished()
@@ -79,7 +67,7 @@ namespace Framework.Battle
                 case Constants.Ability_State_CastPoint:
                     OnSpellStart();
                     state = Constants.Ability_State_Cooldown;
-                    timer.Restart(abilityConfig.cooldown);
+                    timer.Restart(config.cooldown);
                     break;
                 default:
                     throw new NotSupportedException();
@@ -88,6 +76,7 @@ namespace Framework.Battle
         
         protected override void OnUpdate()
         {
+            base.OnUpdate();
             timer?.OnUpdate();
         }
 
@@ -100,14 +89,14 @@ namespace Framework.Battle
             
             if (state == Constants.Ability_State_Ready)
             {
-                if (abilityConfig.castPoint <= 0)
+                if (config.castPoint <= 0)
                 {
                     OnSpellStart();
                 }
                 else
                 {
                     state = Constants.Ability_State_CastPoint;
-                    timer.Restart(abilityConfig.castPoint);
+                    timer.Restart(config.castPoint);
                 }
             }
         }
@@ -124,7 +113,7 @@ namespace Framework.Battle
 
         public float GetSpeicalValue(int i)
         {
-            var values = abilityConfig.values;
+            var values = config.values;
             if (i >= 0 && i < values.Length)
             {
                 var value = values[i];
