@@ -9,7 +9,7 @@ namespace Framework.Battle
         public UnitConfig config { get; private set; }
         
         public readonly Property property = new Property();
-        public readonly List<AbilityBase> abilities = new List<AbilityBase>();
+        protected readonly List<AbilityBase> abilities = new List<AbilityBase>();
         public readonly List<ModifierBase> modifiers = new List<ModifierBase>();
 
         public void OnInit(UnitConfig config, UnitViewer viewer)
@@ -22,67 +22,128 @@ namespace Framework.Battle
             attackPower.SetValue(Constants.Numeric_Basic, 100);
             property.AddNumeric(Constants.Property_AttackPower, attackPower);
 
-            foreach (var ability in this.config.abilities)
+            for (var i = 0; i < config.abilities.Length; i++)
             {
-                var temp = BattleUtil.CreateAbility(ability);
-                AttachAbility(temp);
+                var ability = AddAbility(config.abilities[i]);
+                ability.index = i;
             }
         }
 
-        public void AttachAbility(AbilityBase ability)
+        public AbilityBase AddAbility(int id)
         {
+            var ability = BattleUtil.CreateAbility(id, this);
             abilities.Add(ability);
-            AttachChild(ability);
-            ability.OnAttach();
+            ability.OnAdd();
+            return ability;
         }
 
-        public void DetachAbility(AbilityBase ability)
+        public void RemoveAbilityById(int id)
+        {
+            var ability = GetAbilityById(id);
+            RemoveAbility(ability);
+        }
+
+        public void RemoveAbilityByIndex(int index)
+        {
+            var ability = GetAbilityByIndex(index);
+            RemoveAbility(ability);
+        }
+
+        public void RemoveAbility(AbilityBase ability)
         {
             abilities.Remove(ability);
-            ability.OnDetach();
-            DetachChild(ability);
+            ability.OnRemove();
+            Destroy(ability);
+        }
+
+        public void CastAbilityByIndex(int index)
+        {
+            var ability = GetAbilityByIndex(index);
+            if (ability == null)
+            {
+                Log.Error($"not find ability for index:{index}");
+                return;
+            }
+            
+            ability.Spell();
         }
 
         public void AddModifier(int modifierId, AbilityBase ability, UnitBase caster, float duration = -1)
         {
-            var modifier = GetModifierById(modifierId);
+            var modifier = GetModifierByIdAndCaster(modifierId, caster);
             if (modifier == null)
             {
                 modifier = BattleUtil.CreateModifier(modifierId, this, ability, caster, duration);
-                AddModifier(modifier);
+                modifiers.Add(modifier);
             }
             else
             {
-                foreach (var modified in modifier.modifiedProperties)
-                {
-                    property.RemoveValue(modified.property, modified.value);
-                }
-
-                modifier.Refresh(ability, caster, duration);
-                
-                foreach (var modified in modifier.modifiedProperties)
-                {
-                    property.AddValue(modified.property, modified.value);
-                }
+                modifier.Refresh(ability, duration);
             }
-        }
 
-        private void AddModifier(ModifierBase modifier)
-        {
-            modifiers.Add(modifier);
-            foreach (var modified in modifier.modifiedProperties)
-            {
-                property.AddValue(modified.property, modified.value);
-            }
+            CalculateModifierBonus(modifier);
         }
 
         public void RemoveModifier(ModifierBase modifier)
         {
             modifiers.Remove(modifier);
-            foreach (var modified in modifier.modifiedProperties)
+            modifier.OnRemoved();
+            RemoveChild(modifier);
+            CalculateModifierBonus(modifier);
+        }
+
+        private void CalculateModifierBonus(ModifierBase modifier)
+        {
+            var attrs = modifier.GetAttributes();
+            foreach (var attr in attrs)
             {
-                property.RemoveValue(modified.property, modified.value);
+                var value = modifier.GetAttributeValue(attr);
+                property.AddValue(attrs[0], value);
             }
+
+            var states = modifier.GetStates();
+            foreach (var state in states)
+            {
+                var value = modifier.GetStateValue(state);
+            }
+        }
+
+        public void Death()
+        {
+            for (int i = modifiers.Count - 1; i >= 0; i--)
+            {
+                var modifier = modifiers[i];
+                if (modifier.RemoveOnDeath())
+                {
+                    RemoveModifier(modifier);
+                }
+            }
+        }
+
+        public AbilityBase GetAbilityById(int id)
+        {
+            foreach (var ability in abilities)
+            {
+                if (ability.config.ID == id)
+                {
+                    return ability;
+                }
+            }
+
+            return null;
+        }
+
+        public AbilityBase GetAbilityByIndex(int index)
+        {
+            foreach (var ability in abilities)
+            {
+                if (ability.index == index)
+                {
+                    return ability;
+                }
+            }
+
+            return null;
         }
 
         public ModifierBase GetModifierById(int id)
@@ -90,6 +151,19 @@ namespace Framework.Battle
             foreach (var modifier in modifiers)
             {
                 if (modifier.id == id)
+                {
+                    return modifier;
+                }
+            }
+
+            return null;
+        }
+
+        public ModifierBase GetModifierByIdAndCaster(int id, UnitBase caster)
+        {
+            foreach (var modifier in modifiers)
+            {
+                if (modifier.id == id && modifier.caster == caster)
                 {
                     return modifier;
                 }

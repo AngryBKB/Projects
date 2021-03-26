@@ -85,7 +85,7 @@ namespace Framework.Battle
         {
             if (SetParent_Internal(p))
             {
-                OnSetParent();
+                OnParentChange();
             }
         }
 
@@ -101,63 +101,62 @@ namespace Framework.Battle
                 p = null;
             }
             
-            parent?.DetachChild_Internal(this);
-            p?.AttachChild_Internal(this);
-            
+            parent?.RemoveChild_Internal(this);
+            p?.AddChild_Internal(this);
             return true;
         }
 
-        protected virtual void OnSetParent()
+        protected virtual void OnParentChange()
         {
             
         }
 
-        public void AttachChild(Object child)
+        public void AddChild(Object child)
         {
-            if (AttachChild_Internal(child))
+            if (AddChild_Internal(child))
             {
-                child.OnSetParent();
+                child.OnParentChange();
             }
         }
 
-        private bool AttachChild_Internal(Object child)
+        private bool AddChild_Internal(Object child)
         {
             if (childs.IndexOf(child) == -1)
             {
                 childs.Add(child);
                 child.parent = this;
-                OnAttachChild(child);
+                OnAddChild(child);
                 return true;
             }
 
             return false;
         }
 
-        protected virtual void OnAttachChild(Object child)
+        protected virtual void OnAddChild(Object child)
         {
             
         }
 
-        public void DetachChild(Object child)
+        public void RemoveChild(Object child)
         {
-            if (DetachChild_Internal(child))
+            if (RemoveChild_Internal(child))
             {
-                child.OnSetParent();
+                child.OnParentChange();
             }
         }
         
-        private bool DetachChild_Internal(Object child)
+        private bool RemoveChild_Internal(Object child)
         {
             if (childs.Remove(child))
             {
                 child.parent = null;
-                OnDetachChild(child);
+                OnRemoveChild(child);
             }
             
             return false;
         }
 
-        protected virtual void OnDetachChild(Object child)
+        protected virtual void OnRemoveChild(Object child)
         {
             
         }
@@ -183,7 +182,7 @@ namespace Framework.Battle
                 }
                 else
                 {
-                    parent.DetachChild_Internal(this);
+                    parent.RemoveChild_Internal(this);
                 }
             }
         }

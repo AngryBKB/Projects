@@ -1,23 +1,21 @@
-using System.Collections.Generic;
-
 namespace Framework.Battle
 {
     public abstract class ModifierBase : Entity
     {
+        public ModifierConfig config { get; private set; }
         public AbilityBase ability { get; private set; }
+        
+        public int id { get { return config.ID; } }
         public UnitBase caster { get; private set; }
         public UnitBase owner { get { return Parent as UnitBase; } }
-        
-        public virtual int id { get { return 0; } }
 
         public float duration { get; private set; }
 
         public BattleTimer timer { get; private set; }
 
-        public readonly List<ModifiedProperty> modifiedProperties = new List<ModifiedProperty>();
-
-        public void OnInit(AbilityBase ability, UnitBase caster, float duration)
+        internal void OnInit(ModifierConfig config, AbilityBase ability, UnitBase caster, float duration)
         {
+            this.config = config;
             this.ability = ability;
             this.caster = caster;
             this.duration = duration;
@@ -30,12 +28,10 @@ namespace Framework.Battle
             
         }
 
-        public void Refresh(AbilityBase ability, UnitBase caster, float duration)
+        public void Refresh(AbilityBase ability, float duration)
         {
             this.ability = ability;
-            this.caster = caster;
             this.duration = duration;
-            modifiedProperties.Clear();
             ResetTimer();
             OnRefresh();
         }
@@ -64,15 +60,54 @@ namespace Framework.Battle
             
         }
 
+        public virtual uint[] GetAttributes()
+        {
+            return config.attributes;
+        }
+
+        public virtual float GetAttributeValue(uint attribute)
+        {
+            return 0;
+        }
+
+        public virtual uint[] GetStates()
+        {
+            return null;
+        }
+
+        public virtual bool GetStateValue(uint state)
+        {
+            return false;
+        }
+
+        public virtual void OnRemoved()
+        {
+            
+        }
+
         private void OnTimerFinish()
         {
-            Destroy(this);
+            caster.RemoveModifier(this);
+            if (DestroyOnExpire())
+            {
+                Destroy(this);
+            }
         }
 
         protected override void OnUpdate()
         {
             base.OnUpdate();
             timer?.OnUpdate();
+        }
+
+        public bool DestroyOnExpire()
+        {
+            return config.destroyOnExpire;
+        }
+
+        public bool RemoveOnDeath()
+        {
+            return config.removeOnDeath;
         }
     }
 }

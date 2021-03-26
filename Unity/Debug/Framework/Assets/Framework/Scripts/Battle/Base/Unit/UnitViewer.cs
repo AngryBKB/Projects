@@ -35,30 +35,30 @@ namespace Framework.Battle
             asset = ast;
             name = unit.config.name;
             
-            parent = Object.Create<Parent>();
-            parent.name = "parent";
-            
-            child1 = Object.Create<Class1>();
-            child1.name = "child1";
-            //child1.Parent = parent;
-            parent.AttachChild(child1);
-            
-            child2 = Object.Create<Class2>();
-            child2.name = "child2";
-            //child2.Parent = child1;
-            child1.AttachChild(child2);
-            
-            child3 = Object.Create<Class3>();
-            child3.name = "child3";
-            //child3.Parent = parent;
-            parent.AttachChild(child3);
+//            parent = Object.Create<Parent>();
+//            parent.name = "parent";
+//            
+//            child1 = Object.Create<Class1>();
+//            child1.name = "child1";
+//            //child1.Parent = parent;
+//            parent.AddChild(child1);
+//            
+//            child2 = Object.Create<Class2>();
+//            child2.name = "child2";
+//            //child2.Parent = child1;
+//            child1.AddChild(child2);
+//            
+//            child3 = Object.Create<Class3>();
+//            child3.name = "child3";
+//            //child3.Parent = parent;
+//            parent.AddChild(child3);
         }
 
         public void Update()
         {
             if (Input.GetKeyDown(KeyCode.L))
             {
-                var ability = unit.GetChild<AbilityBase>();//unit.abilities[0];
+                var ability = unit.GetAbilityByIndex(0);
                 var level = ability.level;
                 Debug.LogError($"set ability level: {level}  {level + 1}");
                 ability.level = level + 1;
@@ -66,11 +66,11 @@ namespace Framework.Battle
             
             if (Input.GetKeyDown(KeyCode.Q))
             {
-                unit.GetChild<AbilityBase>().Spell();
+                unit.CastAbilityByIndex(0);
             }
 
             {
-                var ability = unit.GetChild<AbilityBase>();
+                var ability = unit.GetAbilityByIndex(0);
                 state = ability.state;
                 left = ability.timer.left;
                 duration = ability.timer.duration;
@@ -78,19 +78,25 @@ namespace Framework.Battle
                 modifierCount = unit.modifiers.Count;
                 if (modifierCount > 0)
                 {
-                    modifierid = unit.modifiers[0].id;
+                    modifierid = unit.modifiers[0].config.ID;
                     modifierleft = unit.modifiers[0].timer.left;
                     modifierDuration = unit.modifiers[0].timer.duration;
+                }
+                else
+                {
+                    modifierid = 0;
+                    modifierleft = 0;
+                    modifierDuration = 0;
                 }
 
                 objectsCount = Object.objects.Count;
             }
 
-            if (Input.GetKeyDown(KeyCode.C))
-            {
-                //Object.Destroy(child1);
-                ((Class1) child1).a = true;
-            }
+//            if (Input.GetKeyDown(KeyCode.C))
+//            {
+//                //Object.Destroy(child1);
+//                ((Class1) child1).a = true;
+//            }
         }
 
         public void Destroy()

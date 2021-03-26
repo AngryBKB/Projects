@@ -12,6 +12,8 @@ namespace Framework.Battle
 
         public BattleTimer timer { get; private set; }
         public uint state { get; private set; } = Constants.Ability_State_Ready;
+        
+        public int index { get; set; }
 
         private int m_Level;
 
@@ -29,7 +31,7 @@ namespace Framework.Battle
                 OnUpgrade();
             }
         }
-
+        
         public void OnInit(AbilityConfig config)
         {
             this.config = config;
@@ -43,12 +45,12 @@ namespace Framework.Battle
             
         }
 
-        public virtual void OnAttach()
+        public virtual void OnAdd()
         {
             
         }
         
-        public virtual void OnDetach()
+        public virtual void OnRemove()
         {
 
         }
@@ -117,21 +119,26 @@ namespace Framework.Battle
             if (i >= 0 && i < values.Length)
             {
                 var value = values[i];
-                var index = level - 1;
-                if (index < 0)
+                var t = level - 1;
+                if (t < 0)
                 {
                     return 0;
                 }
                 
-                if (index > value.Length - 1)
+                if (t > value.Length - 1)
                 {
-                    index = value.Length - 1;
+                    t = value.Length - 1;
                 }
                 
-                return value[index];
+                return value[t];
             }
 
             return 0;
+        }
+
+        public virtual void OnCalculateStatBonus()
+        {
+            
         }
     }
 }
