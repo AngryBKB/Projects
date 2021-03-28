@@ -1,6 +1,5 @@
 using Framework.Core;
 using UnityEngine;
-using Debug = UnityEngine.Debug;
 
 namespace Framework.Battle
 {
@@ -60,8 +59,8 @@ namespace Framework.Battle
             {
                 var ability = unit.GetAbilityByIndex(0);
                 var level = ability.level;
-                Debug.LogError($"set ability level: {level}  {level + 1}");
-                ability.level = level + 1;
+                Log.Error($"set ability level: {level}  {level + 1}");
+                ability.level += 1;
             }
             
             if (Input.GetKeyDown(KeyCode.Q))
@@ -120,7 +119,7 @@ namespace Framework.Battle
 
         protected override bool OnThink()
         {
-            Debug.LogError("on think");
+            Log.Error("on think");
             Destroy(this);
             return false;
         }
@@ -145,7 +144,7 @@ namespace Framework.Battle
 
         protected override void OnDestroy()
         {
-            Debug.LogError($"destroy: {name}");
+            Log.Error($"destroy: {name}");
         }
     }
 
@@ -153,7 +152,7 @@ namespace Framework.Battle
     {
         protected override void OnDestroy()
         {
-            Debug.LogError($"destroy: {name}");
+            Log.Error($"destroy: {name}");
 
 //            var parent = Parent;
 //            var child = parent.GetChild<Class1>();
@@ -165,7 +164,7 @@ namespace Framework.Battle
     {
         protected override void OnDestroy()
         {
-            Debug.LogError($"destroy: {name}");
+            Log.Error($"destroy: {name}");
 
 //            var parent = Parent;
 //            var child = parent.GetChild<Class1>();

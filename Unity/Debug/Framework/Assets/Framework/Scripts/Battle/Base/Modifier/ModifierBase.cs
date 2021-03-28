@@ -72,7 +72,7 @@ namespace Framework.Battle
 
         public virtual uint[] GetStates()
         {
-            return null;
+            return new uint[0];
         }
 
         public virtual bool GetStateValue(uint state)
