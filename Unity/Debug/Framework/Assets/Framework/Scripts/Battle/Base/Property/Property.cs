@@ -30,33 +30,23 @@ namespace Framework.Battle
 
             return 0;
         }
-//
-//        public void SetValue(uint type, float value)
-//        {
-//            var temp = type & 0xffff0000;
-//            if (numerics.TryGetValue(temp, out var numeric))
-//            {
-//                temp = type & 0x0000ffff;
-//                numeric.SetValue(temp, value);
-//            }
-//        }
-        
+
         public void AddValue(uint type, float value)
         {
-            var temp = type & 0xffff0000;
+            var temp = type & 0xffff_0000;
             if (numerics.TryGetValue(temp, out var numeric))
             {
-                temp = type & 0x0000ffff;
+                temp = type & 0x0000_ffff;
                 numeric.AddValue(temp, value);
             }
         }
         
         public void RemoveValue(uint type, float value)
         {
-            var temp = type & 0xffff0000;
+            var temp = type & 0xffff_0000;
             if (numerics.TryGetValue(temp, out var numeric))
             {
-                temp = type & 0x0000ffff;
+                temp = type & 0x0000_ffff;
                 numeric.RemoveValue(temp, value);
             }
         }

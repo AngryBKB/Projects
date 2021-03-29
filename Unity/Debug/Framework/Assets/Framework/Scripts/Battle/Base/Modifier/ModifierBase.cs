@@ -7,11 +7,13 @@ namespace Framework.Battle
         
         public int id { get { return config.ID; } }
         public UnitBase caster { get; private set; }
-        public UnitBase owner { get { return Parent as UnitBase; } }
+        public UnitBase owner { get { return parent as UnitBase; } }
 
         public float duration { get; private set; }
 
         public BattleTimer timer { get; private set; }
+
+        public int stackCount { get; set; } = 1;
 
         internal void OnInit(ModifierConfig config, AbilityBase ability, UnitBase caster, float duration)
         {
@@ -28,9 +30,8 @@ namespace Framework.Battle
             
         }
 
-        public void Refresh(AbilityBase ability, float duration)
+        public void Refresh(float duration)
         {
-            this.ability = ability;
             this.duration = duration;
             ResetTimer();
             OnRefresh();
@@ -64,6 +65,11 @@ namespace Framework.Battle
         {
             return config.attributes;
         }
+        
+        public virtual float[] GetAttributeValues()
+        {
+            return config.attributeValues;
+        }
 
         public virtual float GetAttributeValue(uint attribute)
         {
@@ -72,12 +78,7 @@ namespace Framework.Battle
 
         public virtual uint[] GetStates()
         {
-            return new uint[0];
-        }
-
-        public virtual bool GetStateValue(uint state)
-        {
-            return false;
+            return config.states;
         }
 
         public virtual void OnRemoved()
@@ -88,10 +89,6 @@ namespace Framework.Battle
         private void OnTimerFinish()
         {
             caster.RemoveModifier(this);
-            if (DestroyOnExpire())
-            {
-                Destroy(this);
-            }
         }
 
         protected override void OnUpdate()
@@ -99,12 +96,7 @@ namespace Framework.Battle
             base.OnUpdate();
             timer?.OnUpdate();
         }
-
-        public bool DestroyOnExpire()
-        {
-            return config.destroyOnExpire;
-        }
-
+        
         public bool RemoveOnDeath()
         {
             return config.removeOnDeath;

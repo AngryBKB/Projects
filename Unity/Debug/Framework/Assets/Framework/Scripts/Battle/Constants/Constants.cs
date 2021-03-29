@@ -13,6 +13,8 @@ namespace Framework.Battle
 
         public const uint Property_AttackPower = 1 << 16;
 
+        public const uint Default_State = 0x0000_0000;
+
         public const uint Modifier_Property_AttackPower_Basic = Property_AttackPower | Numeric_Basic;
         public const uint Modifier_Property_AttackPower_Constant = Property_AttackPower | Numeric_Constant;
         public const uint Modifier_Property_AttackPower_Percentage = Property_AttackPower | Numeric_Percentage;

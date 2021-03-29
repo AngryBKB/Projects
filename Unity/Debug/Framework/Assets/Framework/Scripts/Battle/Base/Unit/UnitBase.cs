@@ -7,7 +7,8 @@ namespace Framework.Battle
         public int uid;
         public UnitViewer viewer { get; private set; }
         public UnitConfig config { get; private set; }
-        
+
+        public uint states { get; private set; } = Constants.Default_State;
         public readonly Property property = new Property();
         protected readonly List<AbilityBase> abilities = new List<AbilityBase>();
         public readonly List<ModifierBase> modifiers = new List<ModifierBase>();
@@ -24,15 +25,15 @@ namespace Framework.Battle
 
             for (var i = 0; i < config.abilities.Length; i++)
             {
-                var ability = AddAbility(config.abilities[i]);
-                ability.index = i;
+                AddAbility(config.abilities[i], i);
             }
         }
 
-        public AbilityBase AddAbility(int id)
+        public AbilityBase AddAbility(int id, int index)
         {
             var ability = BattleUtil.CreateAbility(id, this);
             abilities.Add(ability);
+            ability.index = index;
             ability.OnAdd();
             return ability;
         }
@@ -59,26 +60,21 @@ namespace Framework.Battle
         public void CastAbilityByIndex(int index)
         {
             var ability = GetAbilityByIndex(index);
-            if (ability == null)
-            {
-                Log.Error($"not find ability for index:{index}");
-                return;
-            }
-            
             ability.Spell();
         }
 
         public void AddModifier(int modifierId, AbilityBase ability, UnitBase caster, float duration = -1)
         {
             var modifier = GetModifierByIdAndCaster(modifierId, caster);
-            if (modifier == null)
+            if (modifier == null || !modifier.config.isCover)
             {
                 modifier = BattleUtil.CreateModifier(modifierId, this, ability, caster, duration);
                 modifiers.Add(modifier);
             }
             else
             {
-                modifier.Refresh(ability, duration);
+                CalculateModifierBonus(modifier, false, false);
+                modifier.Refresh(duration);
             }
 
             CalculateModifierBonus(modifier);
@@ -87,24 +83,39 @@ namespace Framework.Battle
         public void RemoveModifier(ModifierBase modifier)
         {
             modifiers.Remove(modifier);
+            CalculateModifierBonus(modifier, false);
             modifier.OnRemoved();
-            RemoveChild(modifier);
-            CalculateModifierBonus(modifier);
+            Destroy(modifier);
         }
 
-        private void CalculateModifierBonus(ModifierBase modifier)
+        private void CalculateModifierBonus(ModifierBase modifier, bool add = true, bool calculateState = true)
         {
             var attrs = modifier.GetAttributes();
-            foreach (var attr in attrs)
+            var values = modifier.GetAttributeValues();
+            for (var i = 0; i < attrs.Length; i++)
             {
-                var value = modifier.GetAttributeValue(attr);
-                property.AddValue(attrs[0], value);
+                if (add)
+                {
+                    property.AddValue(attrs[i], values[i]);
+                }
+                else
+                {
+                    property.RemoveValue(attrs[i], values[i]);
+                }
             }
 
-            var states = modifier.GetStates();
-            foreach (var state in states)
+            if (!calculateState)
             {
-                var value = modifier.GetStateValue(state);
+                return;
+            }
+
+            states = Constants.Default_State;
+            foreach (var mod in modifiers)
+            {
+                foreach (var state in mod.GetStates())
+                {
+                    states |= state;
+                }
             }
         }
 

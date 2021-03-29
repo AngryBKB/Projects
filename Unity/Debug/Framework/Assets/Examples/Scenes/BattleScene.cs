@@ -22,7 +22,7 @@ namespace Examples
         {
             base.Update();
             Battle.Instance.Update();
-            //Debug.LogError(Battle.Instance.units[0].property.GetValue(Constants.Property_AttackPower));
+            Debug.LogError(Battle.Instance.units[0].property.GetValue(Constants.Property_AttackPower));
         }
 
         public override async UniTask Leave()

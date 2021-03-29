@@ -6,7 +6,7 @@ namespace Framework.Battle
     {
         public AbilityConfig config { get; private set; }
 
-        public UnitBase owner { get { return Parent as UnitBase; } }
+        public UnitBase owner { get { return parent as UnitBase; } }
 
         public UnitBase caster { get { return owner; } }
 

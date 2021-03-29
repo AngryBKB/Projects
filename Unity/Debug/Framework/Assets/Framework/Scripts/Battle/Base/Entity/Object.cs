@@ -8,17 +8,45 @@ namespace Framework.Battle
         public string name = "Object";
         public bool destroyed { get; private set; }
 
-        private Object parent;
-
-        public Object Parent
+        private bool m_Enable = true;
+        public bool enable
         {
-            get { return parent;}
+            get { return m_Enable;}
+            set
+            {
+                if (m_Enable == value)
+                {
+                    return;
+                }
+                
+                m_Enable = value;
+                if (m_Enable)
+                {
+                    OnEnable();
+                }
+                else
+                {
+                    OnDisable();
+                }
+            }
+        }
+
+        private Object m_Parent;
+
+        public Object parent
+        {
+            get { return m_Parent;}
             set { SetParent(value); }
         }
         
         private readonly List<Object> childs = new List<Object>();
 
         #region life cycle
+
+        public virtual void OnEnable()
+        {
+            
+        }
         
         protected virtual void OnAwake()
         {
@@ -26,6 +54,11 @@ namespace Framework.Battle
         }
 
         protected virtual void OnUpdate()
+        {
+            
+        }
+
+        public virtual void OnDisable()
         {
             
         }
@@ -51,7 +84,7 @@ namespace Framework.Battle
 
         public T GetParent<T>() where T : Object
         {
-            return parent as T;
+            return m_Parent as T;
         }
 
         public T GetChild<T>() where T : Object
@@ -91,7 +124,7 @@ namespace Framework.Battle
 
         public bool SetParent_Internal(Object p)
         {
-            if (destroyed || parent == p)
+            if (destroyed || m_Parent == p)
             {
                 return false;
             }
@@ -101,7 +134,7 @@ namespace Framework.Battle
                 p = null;
             }
             
-            parent?.RemoveChild_Internal(this);
+            m_Parent?.RemoveChild_Internal(this);
             p?.AddChild_Internal(this);
             return true;
         }
@@ -124,7 +157,7 @@ namespace Framework.Battle
             if (childs.IndexOf(child) == -1)
             {
                 childs.Add(child);
-                child.parent = this;
+                child.m_Parent = this;
                 OnAddChild(child);
                 return true;
             }
@@ -149,7 +182,7 @@ namespace Framework.Battle
         {
             if (childs.Remove(child))
             {
-                child.parent = null;
+                child.m_Parent = null;
                 OnRemoveChild(child);
             }
             
@@ -173,16 +206,16 @@ namespace Framework.Battle
             }
             
             childs.Clear();
-            if (parent != null)
+            if (m_Parent != null)
             {
-                if (parent.destroyed)
+                if (m_Parent.destroyed)
                 {
-                    parent.childs.Remove(this);
-                    parent = null;
+                    m_Parent.childs.Remove(this);
+                    m_Parent = null;
                 }
                 else
                 {
-                    parent.RemoveChild_Internal(this);
+                    m_Parent.RemoveChild_Internal(this);
                 }
             }
         }
@@ -282,7 +315,11 @@ namespace Framework.Battle
         {
             for (uIndex = 0, uEnd = objects.Count; uIndex < uEnd; uIndex++)
             {
-                objects[uIndex].OnUpdate();
+                var obj = objects[uIndex];
+                if (obj.enable)
+                {
+                    obj.OnUpdate();
+                }
             }
         }
 

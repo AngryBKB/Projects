@@ -109,6 +109,7 @@ namespace Framework.Editor
 			{
 				var temp = type;
 				type = type.TrimEnd('[', ']');
+				value = value ?? "";
 				if (temp.EndsWith("[][][]"))
 				{
 					result = WriteArray3(buffer, type, value);
@@ -191,14 +192,15 @@ namespace Framework.Editor
 			return result;
 		}
 
-		private static bool WriteBase(BinaryBuffer buffer, string type, [NotNull]string value)
+		private static bool WriteBase(BinaryBuffer buffer, string type, string value)
 		{
-			bool result = true;
 			if (string.IsNullOrEmpty(value) && type != "string")
 			{
 				value = "0";
 			}
 			
+			bool result = true;
+
 			try
 			{
 				switch (type)

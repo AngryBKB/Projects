@@ -1,6 +1,6 @@
 namespace Framework.Battle
 {
-    public class ModifiedState
+    public class UnitData
     {
         
     }
