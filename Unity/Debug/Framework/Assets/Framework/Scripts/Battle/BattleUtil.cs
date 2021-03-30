@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
 using Framework.Core;
 using UnityEngine;
@@ -105,7 +104,7 @@ namespace Framework.Battle
             var type = GetAbilityType(id);
             if (type == null)
             {
-                Debug.LogError($"[BattleUtil:CreateAbility] find ability({id}) type failed");
+                Log.Error($"[BattleUtil:CreateAbility] find ability({id}) type failed");
                 return null;
             }
 
@@ -116,7 +115,7 @@ namespace Framework.Battle
                 return ability;
             }
 
-            Debug.LogError($"[BattleUtil:CreateAbility] create ability({id}) instance failed: {type}");
+            Log.Error($"[BattleUtil:CreateAbility] create ability({id}) instance failed: {type}");
             Object.Destroy(obj);
             return null;
         }
@@ -143,7 +142,7 @@ namespace Framework.Battle
                 return modifier;
             }
             
-            Debug.LogError($"[BattleUtil:CreateModifer] create modifier failed: {id}");
+            Log.Error($"[BattleUtil:CreateModifer] create modifier failed: {id}");
             Object.Destroy(obj);
             return null;
         }

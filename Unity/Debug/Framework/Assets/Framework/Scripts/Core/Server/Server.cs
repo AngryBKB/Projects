@@ -1,7 +1,6 @@
 using System;
 using System.Net;
 using System.Net.Sockets;
-using UnityEngine;
 
 namespace Framework.Core
 {
@@ -43,7 +42,7 @@ namespace Framework.Core
         {
             int length = socket.EndReceiveFrom(ar, ref remoteEP);
             NetMessage message = NetMessage.Deserialize(buffer, length);
-            Debug.Log(message.DString());
+            Log.Debug(message.DString());
 
             ReceiveMessage();
         }

@@ -1,6 +1,7 @@
 {
     "name": "Examples",
     "references": [
+        "Framework.Basic",
         "Framework.Core",
         "Framework.Battle",
         "UniTask",

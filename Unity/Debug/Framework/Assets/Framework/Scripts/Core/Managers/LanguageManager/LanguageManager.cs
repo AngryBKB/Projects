@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
 
 namespace Framework.Core
 {
@@ -41,12 +40,12 @@ namespace Framework.Core
                     }
                     else
                     {
-                        Debug.LogWarning($"[Language Manager:ParseLanguage] already exist same key({key}) in language!");
+                        Log.Warning($"[Language Manager:ParseLanguage] already exist same key({key}) in language!");
                     }
                 }
                 else
                 {
-                    Debug.LogWarning($"[Language Manager:ParseLanguage] error line({lang}) in language!");
+                    Log.Warning($"[Language Manager:ParseLanguage] error line({lang}) in language!");
                 }
             }
         }

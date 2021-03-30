@@ -7,19 +7,13 @@ namespace Framework.Battle
         private float left;
         private float duration;
 
-        protected void ThinkInterval(float interval)
+        protected void StartIntervalThink(float interval)
         {
             left = interval;
-            duration = interval;
+            duration = interval;  
         }
 
-        protected void StopThink()
-        {
-            left = 0;
-            duration = 0;
-        }
-
-        protected virtual bool OnThink()
+        protected virtual bool OnIntervalThink()
         {
             return false;
         }
@@ -34,7 +28,7 @@ namespace Framework.Battle
             left -= Time.deltaTime;
             if (left <= 0)
             {
-                if (OnThink())
+                if (OnIntervalThink())
                 {
                     left = duration;
                 }

@@ -11,9 +11,17 @@ namespace Framework.Battle
 
         public void Init(UnitBase unitBase, Asset ast)
         {
-            unit = unitBase;
             asset = ast;
+            unit = unitBase;
             name = unit.config.name;
+            unitBase.AddEvent(Constants.Unit_Event_StateChange, OnUnitStateChange);
+        }
+
+        private static void OnUnitStateChange(object[] args)
+        {
+            var oldStates = (uint) args[0];
+            var newStates = (uint) args[1];
+            Log.Error($"state changed: {oldStates} -- {newStates}");
         }
 
         public void Update()
@@ -32,14 +40,11 @@ namespace Framework.Battle
             }
         }
 
-        public void Destroy()
-        {
-            UnityEngine.Object.Destroy(gameObject);
-        }
-
-        private void OnDestroy()
+        public virtual void Destroy()
         {
             asset.Release();
+            UnityEngine.Object.Destroy(gameObject);
+            unit.RemoveEvent(Constants.Unit_Event_StateChange, OnUnitStateChange);
         }
     }
 }

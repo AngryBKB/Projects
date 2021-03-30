@@ -37,8 +37,8 @@ namespace Framework.Core
 
             DOTween.Init();
             Application.targetFrameRate = frameRate;
-            Debug.unityLogger.logEnabled = logEnabled;
-            Debug.unityLogger.filterLogType = logType;
+            Log.logEnabled = logEnabled;
+            Log.filterLogType = logType;
             //AssetBundle.SetAssetBundleDecryptKey("0123456789abcdef");
 
 #if UNITY_EDITOR
@@ -84,7 +84,7 @@ namespace Framework.Core
 
         public void StartGame()
         {
-            Debug.Log("Start Game!");
+            Log.Debug("Start Game!");
             
 #if UNITY_EDITOR
             if (enablePatches)
@@ -185,7 +185,7 @@ namespace Framework.Core
             DisposeComponents();
             DisposeManagers();
 
-            Debug.Log("Restart Game!");
+            Log.Debug("Restart Game!");
             
             InitManagers();
             InitComponents();

@@ -6,7 +6,7 @@ namespace Framework.Battle
     {
         public readonly string name;
         public readonly uint[] attributes;
-        public readonly float[] attributeValues;
+        public readonly float[][] attributeValues;
         public readonly uint[] states;
         public readonly bool isDebuff;
         public readonly bool isHidden;

@@ -8,7 +8,7 @@ namespace Examples
         public override async UniTask Enter()
         {
             await base.Enter();
-            EventManager.Register(EventType.OnEscape, OnEscape);
+            EventManager.Add(EventType.OnEscape, OnEscape);
         }
         
         private static void OnEscape(object[] args)
@@ -18,7 +18,7 @@ namespace Examples
 
         public override async UniTask Leave()
         {
-            EventManager.Unregister(EventType.OnEscape, OnEscape);
+            EventManager.Remove(EventType.OnEscape, OnEscape);
             await base.Leave();
         }
     }

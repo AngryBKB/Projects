@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace Framework.Core
 {
@@ -21,7 +20,7 @@ namespace Framework.Core
         {
             if (caches.ContainsKey(key))
             {
-                Debug.LogWarning($"[Cache Pool:Cache] cache pool already exist same key({key}), new value({value}) will replace it");
+                Log.Warning($"[Cache Pool:Cache] cache pool already exist same key({key}), new value({value}) will replace it");
             }
 
             caches[key] = value;
