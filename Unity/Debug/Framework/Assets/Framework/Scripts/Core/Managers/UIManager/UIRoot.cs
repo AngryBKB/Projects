@@ -47,7 +47,9 @@ namespace Framework.Core
 
         public static UIRoot CreateUIRoot()
         {
-            var root = new GameObject("UI Root").AddComponent<UIRoot>();
+            var go = new GameObject("UI Root");
+            go.AddComponent<XDontDestroy>();
+            var root = go.AddComponent<UIRoot>();
 
             var eventSystem = new GameObject("EventSystem").AddComponent<EventSystem>();
             eventSystem.gameObject.AddComponent<StandaloneInputModule>();
