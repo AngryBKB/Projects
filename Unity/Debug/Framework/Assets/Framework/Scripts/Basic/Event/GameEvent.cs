@@ -13,7 +13,7 @@ namespace Framework
                 eventWrap = new EventWrap();
                 eventWraps.Add(key, eventWrap);
             }
-            
+
             return eventWrap.Add(callback);
         }
 

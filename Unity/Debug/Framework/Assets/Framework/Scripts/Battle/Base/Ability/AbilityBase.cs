@@ -10,7 +10,7 @@ namespace Framework.Battle
 
         public UnitBase caster { get { return owner; } }
 
-        public BattleTimer timer { get; private set; } = new BattleTimer();
+        public BattleTimer timer { get; } = new BattleTimer();
         public uint state { get; private set; } = Constants.Ability_State_Ready;
         
         public int index { get; set; }

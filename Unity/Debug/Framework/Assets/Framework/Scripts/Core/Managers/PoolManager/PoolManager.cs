@@ -66,8 +66,7 @@ namespace Framework.Core
 
         #region Reusable Object
 
-        public async UniTask<T> GetObject<T>(string name, Transform parent = null, params object[] args)
-            where T : ReusableObject
+        public async UniTask<T> GetObject<T>(string name, Transform parent = null, params object[] args) where T : ReusableObject
         {
             var objectPool = RequireObjectPool(name);
             await objectPool;

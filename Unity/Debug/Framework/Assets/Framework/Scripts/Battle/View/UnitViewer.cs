@@ -9,6 +9,8 @@ namespace Framework.Battle
         public UnitBase unit;
         private Asset asset;
 
+        private HpBar hpBar;
+
         public void Init(UnitBase unitBase, Asset ast)
         {
             asset = ast;
