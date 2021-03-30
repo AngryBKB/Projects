@@ -10,7 +10,7 @@ namespace Framework.Battle
 
         public UnitBase caster { get { return owner; } }
 
-        public BattleTimer timer { get; private set; }
+        public BattleTimer timer { get; } = new BattleTimer();
         public uint state { get; private set; } = Constants.Ability_State_Ready;
         
         public int index { get; set; }
@@ -35,8 +35,7 @@ namespace Framework.Battle
         public void OnInit(AbilityConfig config)
         {
             this.config = config;
-            timer = new BattleTimer(0, OnTimerFinished);
-            
+            timer.SetOnFinish(OnTimerFinished);
             OnCreate();
         }
 
@@ -79,7 +78,7 @@ namespace Framework.Battle
         protected override void OnUpdate()
         {
             base.OnUpdate();
-            timer?.OnUpdate();
+            timer.OnUpdate();
         }
 
         public void Spell()

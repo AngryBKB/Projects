@@ -56,13 +56,13 @@ namespace Framework.Core
         {
             if (reusable.pool != this)
             {
-                Debug.LogError($"[Object Pool:Release] {reusable.name} not belonging to this object pool({name})");
+                Log.Error($"[Object Pool:Release] {reusable.name} not belonging to this object pool({name})");
                 return;
             }
 
             if (!reusable.isActive)
             {
-                Debug.LogWarning($"[Object Pool:Release] {reusable.name} already released!");
+                Log.Warning($"[Object Pool:Release] {reusable.name} already released!");
                 return;
             }
 

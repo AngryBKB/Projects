@@ -92,7 +92,7 @@ namespace Framework.Core
 
             if (isError)
             {
-                Debug.LogError(webRequest.error);
+                Log.Error(webRequest.error);
             }
             
             InvokeComplete();

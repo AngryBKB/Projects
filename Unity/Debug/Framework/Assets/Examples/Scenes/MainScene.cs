@@ -3,6 +3,7 @@ using Framework.Core;
 using UnityEngine;
 using Cysharp.Threading.Tasks;
 using EventType = Framework.Core.EventType;
+using Framework;
 
 namespace Examples
 {
@@ -15,11 +16,11 @@ namespace Examples
     {
         public override async UniTask Enter()
         {
-            Debug.Log("enter main scene");
+            Log.Debug("enter main scene");
 
             await base.Enter();
-            EventManager.Register(EventType.OnPanelOpened, OnPanelOpened);
-            EventManager.Register(EventType.OnPanelClosed, OnPanelClosed);
+            EventManager.Add(EventType.OnPanelOpened, OnPanelOpened);
+            EventManager.Add(EventType.OnPanelClosed, OnPanelClosed);
             
             AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
             await UIManager.Instance.OpenUITask(UIType.Test1);
@@ -35,24 +36,24 @@ namespace Examples
         
         private static void OnPanelOpened(object[] args)
         {
-            Debug.Log($"{(UIType) args[0]} opened");
+            Log.Debug($"{(UIType) args[0]} opened");
         }
 
         private static void OnPanelClosed(object[] args)
         {
-            Debug.Log($"{(UIType) args[0]} closed");
+            Log.Debug($"{(UIType) args[0]} closed");
         }
 
         public override async UniTask Leave()
         {
-            EventManager.Unregister(EventType.OnPanelClosed, OnPanelClosed);
-            EventManager.Unregister(EventType.OnPanelOpened, OnPanelOpened);
+            EventManager.Remove(EventType.OnPanelClosed, OnPanelClosed);
+            EventManager.Remove(EventType.OnPanelOpened, OnPanelOpened);
             UIManager.Instance.CloseUI(UIType.Test1);
 
             sceneData = new MainSceneData {panels = UIManager.Instance.curOpenedPanelsWithArgs};
             UIManager.Instance.CloseAllUI(true);
 
-            Debug.Log("leave main scene");
+            Log.Debug("leave main scene");
             await base.Leave();
         }
     }

@@ -4,14 +4,14 @@ namespace Framework.Battle
 {
     public abstract class UnitBase : Entity
     {
-        public int uid;
         public UnitViewer viewer { get; private set; }
         public UnitConfig config { get; private set; }
-
-        public uint states { get; private set; } = Constants.Default_State;
+        
+        public uint states { get; private set; }
         public readonly Property property = new Property();
-        protected readonly List<AbilityBase> abilities = new List<AbilityBase>();
+        protected readonly GameEvent<uint> gameEvent = new GameEvent<uint>();
         public readonly List<ModifierBase> modifiers = new List<ModifierBase>();
+        protected readonly List<AbilityBase> abilities = new List<AbilityBase>();
 
         public void OnInit(UnitConfig config, UnitViewer viewer)
         {
@@ -104,18 +104,24 @@ namespace Framework.Battle
                 }
             }
 
-            if (!calculateState)
+            if (!calculateState || modifier.GetStates().Length == 0)
             {
                 return;
             }
 
-            states = Constants.Default_State;
+            var oldStates = states;
+            states = Constants.State_None;
             foreach (var mod in modifiers)
             {
                 foreach (var state in mod.GetStates())
                 {
                     states |= state;
                 }
+            }
+
+            if (oldStates != states)
+            {
+                DispatchEvent(Constants.Unit_Event_StateChange, oldStates, states);
             }
         }
 
@@ -183,6 +189,25 @@ namespace Framework.Battle
             return null;
         }
 
+        #region Events
+
+        public void AddEvent(uint key, OnEvent onEvent)
+        {
+            gameEvent.AddEvent(key, onEvent);
+        }
+
+        public void RemoveEvent(uint key, OnEvent onEvent)
+        {
+            gameEvent.RemoveEvent(key, onEvent);
+        }
+
+        public void DispatchEvent(uint key, params object[] args)
+        {
+            gameEvent.DispatchEvent(key, args);
+        }
+
+        #endregion
+
         protected override void OnDestroy()
         {
             if (viewer != null)
@@ -190,6 +215,8 @@ namespace Framework.Battle
                 viewer.Destroy();
                 viewer = null;
             }
+            
+            gameEvent.Dispose();
         }
     }
 }

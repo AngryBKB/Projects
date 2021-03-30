@@ -56,7 +56,7 @@ namespace Framework.Core
 				}
 				else
 				{
-					Debug.LogWarning($"[UI Manager:Start] already exist same panel({id}) in panels");
+					Log.Warning($"[UI Manager:Start] already exist same panel({id}) in panels");
 				}
 			}
 
@@ -111,13 +111,13 @@ namespace Framework.Core
 				}
 				else
 				{
-					Debug.LogWarning($"[UI Manager:DoOpenUI] panel({id}) is {panelData.state}");
+					Log.Warning($"[UI Manager:DoOpenUI] panel({id}) is {panelData.state}");
 				}
 
 				return panelData;
 			}
 
-			Debug.LogError($"[UI Manager:DoOpenUI] not exist PanelConfig for type({id}) to open");
+			Log.Error($"[UI Manager:DoOpenUI] not exist PanelConfig for type({id}) to open");
 			return null;
 		}
 
@@ -245,7 +245,7 @@ namespace Framework.Core
 			}
 			else
 			{
-				Debug.LogWarning($"[UI Manager:SendMessage] the panel({to}) accept message not opened!");
+				Log.Warning($"[UI Manager:SendMessage] the panel({to}) accept message not opened!");
 			}
 		}
 

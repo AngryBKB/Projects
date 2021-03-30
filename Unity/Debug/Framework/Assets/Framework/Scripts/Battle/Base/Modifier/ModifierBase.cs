@@ -2,16 +2,13 @@ namespace Framework.Battle
 {
     public abstract class ModifierBase : Entity
     {
+        public int id { get { return config.ID; } }
         public ModifierConfig config { get; private set; }
         public AbilityBase ability { get; private set; }
-        
-        public int id { get { return config.ID; } }
         public UnitBase caster { get; private set; }
         public UnitBase owner { get { return parent as UnitBase; } }
-
-        public float duration { get; private set; }
-
-        public BattleTimer timer { get; private set; }
+        
+        public BattleTimer timer { get; } = new BattleTimer();
 
         public int stackCount { get; set; } = 1;
 
@@ -20,8 +17,8 @@ namespace Framework.Battle
             this.config = config;
             this.ability = ability;
             this.caster = caster;
-            this.duration = duration;
-            ResetTimer();
+            timer.SetOnFinish(OnTimerFinished);
+            timer.Restart(duration);
             OnCreate();
         }
 
@@ -32,30 +29,10 @@ namespace Framework.Battle
 
         public void Refresh(float duration)
         {
-            this.duration = duration;
-            ResetTimer();
+            timer.Restart(duration);
             OnRefresh();
         }
 
-        private void ResetTimer()
-        {
-            if (duration > 0)
-            {
-                if (timer == null)
-                {
-                    timer = new BattleTimer(duration, OnTimerFinish);
-                }
-                else
-                {
-                    timer.Restart(duration);
-                }
-            }
-            else
-            {
-                timer?.Clear();
-            }
-        }
-        
         protected virtual void OnRefresh()
         {
             
@@ -68,12 +45,19 @@ namespace Framework.Battle
         
         public virtual float[] GetAttributeValues()
         {
-            return config.attributeValues;
-        }
-
-        public virtual float GetAttributeValue(uint attribute)
-        {
-            return 0;
+            var length = config.attributeValues.Length;
+            if (ability.level < 1 || length == 0)
+            {
+                return new float[0];
+            }
+            
+            var i = ability.level - 1;
+            if (i > length - 1)
+            {
+                i = length - 1;
+            }
+            
+            return config.attributeValues[i];
         }
 
         public virtual uint[] GetStates()
@@ -86,7 +70,7 @@ namespace Framework.Battle
             
         }
 
-        private void OnTimerFinish()
+        private void OnTimerFinished()
         {
             caster.RemoveModifier(this);
         }
@@ -94,7 +78,7 @@ namespace Framework.Battle
         protected override void OnUpdate()
         {
             base.OnUpdate();
-            timer?.OnUpdate();
+            timer.OnUpdate();
         }
         
         public bool RemoveOnDeath()

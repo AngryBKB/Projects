@@ -1,4 +1,3 @@
-
 namespace Framework.Core
 {
     public interface IPool

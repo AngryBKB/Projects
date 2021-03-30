@@ -13,7 +13,12 @@ namespace Framework.Battle
 
         public const uint Property_AttackPower = 1 << 16;
 
-        public const uint Default_State = 0x0000_0000;
+        public const uint State_None= 0;
+        public const uint State_Rooted = 1 << 0;
+        public const uint State_Silenced = 1 << 3;
+        public const uint State_Stunned = 1 << 5;
+
+        public const uint Unit_Event_StateChange = 1;
 
         public const uint Modifier_Property_AttackPower_Basic = Property_AttackPower | Numeric_Basic;
         public const uint Modifier_Property_AttackPower_Constant = Property_AttackPower | Numeric_Constant;

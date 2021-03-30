@@ -3,11 +3,10 @@ using System.IO;
 using Cysharp.Threading.Tasks;
 using System.Text;
 using LitJson;
-using UnityEngine;
 
 namespace Framework.Core
 {
-    public class FileManager : Manager<FileManager>
+    public sealed class FileManager : Manager<FileManager>
     {
         private AES aes;
         public string rootPath { get; private set; }
@@ -42,7 +41,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Debug.LogError($"[File Manager:Save] save file failed! Exception: {e.Message}");
+                Log.Error($"[File Manager:Save] save file failed! Exception: {e.Message}");
                 return false;
             }
         }
@@ -71,7 +70,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Debug.LogError($"[File Manager:Load] load file failed! Exception: {e.Message}");
+                Log.Error($"[File Manager:Load] load file failed! Exception: {e.Message}");
                 return default;
             }
         }
