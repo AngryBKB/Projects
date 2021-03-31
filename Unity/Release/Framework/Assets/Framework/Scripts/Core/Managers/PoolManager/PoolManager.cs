@@ -65,9 +65,14 @@ namespace Framework.Core
 
 
         #region Reusable Object
+        public T GetObject<T>(string name, Transform parent = null, params object[] args) where T : ReusableObject
+        {
+            var objectPool = RequireObjectPool(name, false);
+            var reusable = objectPool.Get(parent, args);
+            return (T) reusable;
+        }
 
-        public async UniTask<T> GetObject<T>(string name, Transform parent = null, params object[] args)
-            where T : ReusableObject
+        public async UniTask<T> GetObjectAsync<T>(string name, Transform parent = null, params object[] args) where T : ReusableObject
         {
             var objectPool = RequireObjectPool(name);
             await objectPool;
@@ -75,9 +80,9 @@ namespace Framework.Core
             return (T) reusable;
         }
 
-        public async UniTask<GameObject> GetObject(string name, Transform parent = null, params object[] args)
+        public async UniTask<GameObject> GetObjectAsync(string name, Transform parent = null, params object[] args)
         {
-            var reusable = await GetObject<ReusableObject>(name, parent, args);
+            var reusable = await GetObjectAsync<ReusableObject>(name, parent, args);
             return reusable.gameObject;
         }
 
@@ -91,7 +96,7 @@ namespace Framework.Core
             string name = reusable.pool.name;
             if (!objectPools.ContainsKey(name))
             {
-                Debug.LogWarning($"[Pool Manager:ReleaseObject] {name} not belonging to any object pool!");
+                Log.Warning($"[Pool Manager:ReleaseObject] {name} not belonging to any object pool!");
                 return;
             }
 
@@ -102,18 +107,18 @@ namespace Framework.Core
         {
             if (!objectPools.ContainsKey(name))
             {
-                Debug.LogWarning($"[Pool Manager:ReleaseAllObject] not exist object pool for {name}");
+                Log.Warning($"[Pool Manager:ReleaseAllObject] not exist object pool for {name}");
                 return;
             }
 
             objectPools[name].ReleaseAll();
         }
 
-        private ObjectPool RequireObjectPool(string name)
+        private ObjectPool RequireObjectPool(string name, bool async = true)
         {
             if (!objectPools.TryGetValue(name, out var objectPool))
             {
-                var asset = Assets.LoadAsset(name);
+                var asset = Assets.LoadAsset(name, async);
                 var parent = new GameObject($"{name}s").transform;
                 parent.SetParent(gameObject.transform);
                 objectPool = new ObjectPool(asset, name, parent);
@@ -135,7 +140,7 @@ namespace Framework.Core
         {
             if (!objectPools.ContainsKey(name))
             {
-                Debug.LogWarning($"[Pool Manager:ClearObjectPool] not exist object pool for {name}");
+                Log.Warning($"[Pool Manager:ClearObjectPool] not exist object pool for {name}");
                 return;
             }
 
@@ -191,7 +196,7 @@ namespace Framework.Core
             string name = reusable.pool.name;
             if (!classPools.ContainsKey(name))
             {
-                Debug.LogWarning($"[Pool Manager:ReleaseClass] {name} not belonging to any class pool!");
+                Log.Warning($"[Pool Manager:ReleaseClass] {name} not belonging to any class pool!");
                 return;
             }
 
@@ -208,7 +213,7 @@ namespace Framework.Core
 
             if (!classPools.ContainsKey(name))
             {
-                Debug.LogWarning($"[Pool Manager:ReleaseAllClass] not exist class pool for {name}");
+                Log.Warning($"[Pool Manager:ReleaseAllClass] not exist class pool for {name}");
                 return;
             }
 
@@ -233,7 +238,7 @@ namespace Framework.Core
 
             if (!classPools.ContainsKey(name))
             {
-                Debug.LogWarning($"[Pool Manager:ClearClassPool] not exist class pool for {name}");
+                Log.Warning($"[Pool Manager:ClearClassPool] not exist class pool for {name}");
                 return;
             }
 

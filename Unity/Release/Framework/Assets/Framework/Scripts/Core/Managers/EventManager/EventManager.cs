@@ -1,138 +1,69 @@
 ﻿using System;
-using System.Collections.Generic;
-using UnityEngine;
 
 namespace Framework.Core
 {
     public sealed class EventManager : Manager<EventManager>
     {
-        private readonly Dictionary<Enum, EventWrap> allEventWraps = new Dictionary<Enum, EventWrap>();
+        private readonly GameEvent<Enum> gameEvent = new GameEvent<Enum>();
 
         private EventManager()
         {
         }
 
-        public bool RegisterEvent(Enum key, OnEvent onEvent)
+        public bool AddEvent(Enum key, OnEvent onEvent)
         {
-            if (key == null || onEvent == null)
-            {
-                return false;
-            }
-
-            if (!allEventWraps.TryGetValue(key, out var eventWrap))
-            {
-                eventWrap = PoolManager.Instance.GetClass<EventWrap>();
-                allEventWraps.Add(key, eventWrap);
-            }
-
-            if (eventWrap.AddEvent(onEvent))
-            {
-                return true;
-            }
-
-            Debug.LogWarning($"[Event Manager:RegisterEvent] Already registered same event: {key}");
-            return false;
+            return gameEvent.AddEvent(key, onEvent);
         }
 
-        public void UnregisterEvent(Enum key, OnEvent onEvent)
+        public void RemoveEvent(Enum key, OnEvent onEvent)
         {
-            if (!allEventWraps.TryGetValue(key, out var eventWrap))
-            {
-                return;
-            }
-
-            if (eventWrap.RemoveEvent(onEvent))
-            {
-                return;
-            }
-
-            allEventWraps.Remove(key);
-            PoolManager.Instance.ReleaseClass(eventWrap);
+            gameEvent.RemoveEvent(key, onEvent);
         }
 
-        public void UnregisterAllEvent(Enum key)
+        public void RemoveEvent(Enum key)
         {
-            if (!allEventWraps.TryGetValue(key, out var eventWrap))
-            {
-                return;
-            }
-
-            eventWrap.RemoveAllEvent();
-            allEventWraps.Remove(key);
-            PoolManager.Instance.ReleaseClass(eventWrap);
-        }
-
-        public void UnregisterAllEvent()
-        {
-            foreach (var eventWrap in allEventWraps.Values)
-            {
-                eventWrap.RemoveAllEvent();
-                PoolManager.Instance.ReleaseClass(eventWrap);
-            }
-
-            allEventWraps.Clear();
+            gameEvent.RemoveEvent(key);
         }
 
         public void DispatchEvent(Enum key, params object[] args)
         {
-            if (allEventWraps.TryGetValue(key, out var eventWrap))
-            {
-                eventWrap.Action(args);
-            }
+            gameEvent.DispatchEvent(key, args);
+        }
+
+        public void ClearEvent()
+        {
+            gameEvent.Clear();
         }
 
         public override void Dispose()
         {
-            UnregisterAllEvent();
+            gameEvent.Dispose();
             base.Dispose();
         }
-
-        /// <summary>
-        /// same as EventManager.Instance.RegisterEvent(Enum key, OnEvent onEvent)
-        /// </summary>
-        /// <param name="key"></param>
-        /// <param name="onEvent"></param>
-        /// <returns></returns>
-        public static bool Register(Enum key, OnEvent onEvent)
+    
+        public static bool Add(Enum key, OnEvent onEvent)
         {
-            return Instance.RegisterEvent(key, onEvent);
+            return Instance.AddEvent(key, onEvent);
         }
 
-        /// <summary>
-        /// same as EventManager.Instance.UnregisterEvent(Enum key, OnEvent onEvent)
-        /// </summary>
-        /// <param name="key"></param>
-        /// <param name="onEvent"></param>
-        public static void Unregister(Enum key, OnEvent onEvent)
+        public static void Remove(Enum key, OnEvent onEvent)
         {
-            Instance.UnregisterEvent(key, onEvent);
+            Instance.RemoveEvent(key, onEvent);
         }
 
-        /// <summary>
-        /// same as EventManager.Instance.UnregisterAllEvent(Enum key)
-        /// </summary>
-        /// <param name="key"></param>
-        public static void UnregisterAll(Enum key)
+        public static void Remove(Enum key)
         {
-            Instance.UnregisterAllEvent(key);
+            Instance.RemoveEvent(key);
         }
 
-        /// <summary>
-        /// same as EventManager.Instance.UnregisterAllEvent();
-        /// </summary>
-        public static void UnregisterAll()
-        {
-            Instance.UnregisterAllEvent();
-        }
-
-        /// <summary>
-        /// same as EventManager.Instance.DispatchEvent(Enum key, params object[] args)
-        /// </summary>
-        /// <param name="key"></param>
-        /// <param name="args"></param>
         public static void Dispatch(Enum key, params object[] args)
         {
             Instance.DispatchEvent(key, args);
+        }
+        
+        public static void Clear()
+        {
+            Instance.ClearEvent();
         }
     }
 }

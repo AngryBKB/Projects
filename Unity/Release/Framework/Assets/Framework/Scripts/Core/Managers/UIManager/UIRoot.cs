@@ -5,16 +5,17 @@ using UnityEngine.UI;
 
 namespace Framework.Core
 {
-    [ExecuteAlways]
     [DisallowMultipleComponent]
     public class UIRoot : MonoBehaviour
     {
         public const float DesignWidth = 1280;
         public const float DesignHeight = 720;
         public const float OrthographicSize = 5;
-        public static readonly string[] PanelNames = {"Back", "Main", "Top"};
+        public static readonly string[] UiPanelNames = {"Back", "Main", "Top"};
 
-        public Canvas canvas;
+        public Canvas backCanvas;
+        public Canvas frontCanvas;
+        public Canvas uiCanvas;
         public Camera uiCamera;
         public EventSystem eventSystem;
 
@@ -43,13 +44,13 @@ namespace Framework.Core
 
         public Transform GetPanel(string panelName)
         {
-            panels.TryGetValue(panelName, out var panel);
-            return panel;
+            return panels.TryGetValue(panelName, out var panel) ? panel : uiCanvas.transform;
         }
 
         public static UIRoot CreateUIRoot()
         {
-            var root = new GameObject("UI Root").AddComponent<UIRoot>();
+            var go = new GameObject("UI Root");
+            var root = go.AddComponent<UIRoot>();
 
             var eventSystem = new GameObject("EventSystem").AddComponent<EventSystem>();
             eventSystem.gameObject.AddComponent<StandaloneInputModule>();
@@ -57,9 +58,8 @@ namespace Framework.Core
             root.eventSystem = eventSystem;
 
             var uiCamera = new GameObject("UI Camera").AddComponent<Camera>();
-            var cameraTransform = uiCamera.transform;
-            cameraTransform.SetParent(root.transform, false);
-            cameraTransform.localPosition = new Vector3(0, 0, -100);
+            uiCamera.SetParent(root.transform, false);
+            uiCamera.SetLocalPosition(0, 0, -100);
             uiCamera.cullingMask = LayerMask.GetMask("UI");
             uiCamera.clearFlags = CameraClearFlags.Depth;
             uiCamera.backgroundColor = Color.clear;
@@ -73,24 +73,24 @@ namespace Framework.Core
             root.uiCamera = uiCamera;
 
             var uiLayer = LayerMask.NameToLayer("UI");
-            var canvas = new GameObject("Canvas") {layer = uiLayer}.AddComponent<Canvas>();
-            canvas.transform.SetParent(root.transform, false);
-            canvas.renderMode = RenderMode.ScreenSpaceCamera;
-            canvas.worldCamera = uiCamera;
-            canvas.planeDistance = 100;
-            root.canvas = canvas;
+            var uiCanvas = new GameObject("UI Canvas") {layer = uiLayer}.AddComponent<Canvas>();
+            uiCanvas.SetParent(root.transform, false);
+            uiCanvas.renderMode = RenderMode.ScreenSpaceCamera;
+            uiCanvas.worldCamera = uiCamera;
+            uiCanvas.planeDistance = 100;
+            root.uiCanvas = uiCanvas;
 
-            var scaler = canvas.gameObject.AddComponent<CanvasScaler>();
+            var scaler = uiCanvas.gameObject.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(DesignWidth, DesignHeight);
 
-            var raycaster = canvas.gameObject.AddComponent<GraphicRaycaster>();
+            var raycaster = uiCanvas.gameObject.AddComponent<GraphicRaycaster>();
             raycaster.ignoreReversedGraphics = false;
 
-            foreach (var name in PanelNames)
+            foreach (var name in UiPanelNames)
             {
                 var panel = new GameObject(name) {layer = uiLayer}.AddComponent<RectTransform>();
-                panel.SetParent(canvas.transform, false);
+                panel.SetParent(uiCanvas.transform, false);
                 panel.anchorMin = Vector2.zero;
                 panel.anchorMax = Vector2.one;
                 panel.offsetMin = Vector2.zero;

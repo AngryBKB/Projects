@@ -152,7 +152,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 66a2c528a07a43debed2293a5ff99dd3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  clearHotAssets: 1
+  clearHotAssets: 0
   enablePatches: 0
   useAssetBundle: 1
   checkHotUpdate: 0
@@ -185,7 +185,7 @@ GameObject:
   - component: {fileID: 1943703305}
   - component: {fileID: 1943703304}
   - component: {fileID: 1943703303}
-  - component: {fileID: 1943703308}
+  - component: {fileID: 1943703307}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -266,18 +266,15 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 6, y: 360, z: 0}
---- !u!114 &1943703308
-MonoBehaviour:
+--- !u!45 &1943703307
+Skybox:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1943703302}
   m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8653acaac9034c14ebdeaaf82f4b42cc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_CustomSkybox: {fileID: 0}
 --- !u!850595691 &1974142094
 LightingSettings:
   m_ObjectHideFlags: 0

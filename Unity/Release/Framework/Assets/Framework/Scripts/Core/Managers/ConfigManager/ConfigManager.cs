@@ -1,5 +1,4 @@
 ﻿using System;
-using UnityEngine;
 using System.Collections.Generic;
 
 namespace Framework.Core
@@ -36,7 +35,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Debug.LogWarning($"[Config Manager:ParseConfig] already exist same config({name})");
+                    Log.Warning($"[Config Manager:ParseConfig] already exist same config({name})");
                 }
             }
         }
@@ -54,14 +53,14 @@ namespace Framework.Core
                 var name = type.FullName;
                 if (string.IsNullOrEmpty(name))
                 {
-                    Debug.LogWarning($"[Config Manager:GeConfigByID] not exist config for {type}");
+                    Log.Warning($"[Config Manager:GeConfigByID] not exist config for {type}");
                     return null;
                 }
 
                 name = name.Replace('.', '/');
                 if (!configBuffers.TryGetValue(name, out var buffer))
                 {
-                    Debug.LogWarning($"[Config Manager:GeConfigByID] not exist config for {name}");
+                    Log.Warning($"[Config Manager:GeConfigByID] not exist config for {name}");
                     return null;
                 }
 
@@ -85,14 +84,14 @@ namespace Framework.Core
                 var name = type.FullName;
                 if (string.IsNullOrEmpty(name))
                 {
-                    Debug.LogWarning($"[Config Manager:GetConfigs] not exist config for {type}");
+                    Log.Warning($"[Config Manager:GetConfigs] not exist config for {type}");
                     return null;
                 }
                 
                 name = name.Replace('.', '/');
                 if (!configBuffers.TryGetValue(name, out var buffer))
                 {
-                    Debug.LogWarning($"[Config Manager:GetConfigs] not exist config for {name}");
+                    Log.Warning($"[Config Manager:GetConfigs] not exist config for {name}");
                     return null;
                 }
 

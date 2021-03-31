@@ -13,7 +13,7 @@ namespace Framework.Core
 
         public int capacity { get; private set; }
 
-        public bool empty { get { return count == 0; } }
+        public bool isEmpty { get { return count == 0; } }
 
         public Func<T, T, bool> compare { get; protected set; }
 

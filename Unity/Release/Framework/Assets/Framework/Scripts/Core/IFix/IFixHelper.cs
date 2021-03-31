@@ -8,7 +8,7 @@ namespace Framework.Core
     {
         public static void Init()
         {
-            VirtualMachine.Info = Debug.Log;
+            VirtualMachine.Info = Log.Error;
             var patchesFile = $"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundlePatchesName}";
             if (!File.Exists(patchesFile))
             {

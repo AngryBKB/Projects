@@ -1,3 +1,4 @@
+using Cysharp.Threading.Tasks;
 using Framework.Core;
 
 namespace Examples
@@ -15,9 +16,13 @@ namespace Examples
             cancelBtn = transform.Find("CancelBtn").GetComponent<XButton>();
             restartBtn = transform.Find("RestartBtn").GetComponent<XButton>();
 
-            quitBtn.AddListener(Game.Instance.QuitGame, true);
-            cancelBtn.AddListener(() => UIManager.Instance.CloseUI(UIType.QuitApp), true);
-            restartBtn.AddListener(() => Game.Instance.RestartGame(new LoginScene()), true);
+            quitBtn.AddListener(Game.Instance.QuitGame);
+            cancelBtn.AddListener(() => UIManager.Instance.CloseUI(UIType.QuitApp));
+            restartBtn.AddListener(() =>
+            {
+                Game.Instance.RestartGame();
+                SceneManager.Instance.LoadScene<LoginScene>().Forget();
+            });
         }
 
         protected override bool OnEscape()

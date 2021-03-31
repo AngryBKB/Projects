@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using UnityEngine;
+using System.Linq;
 
 namespace Framework.Core
 {
@@ -20,32 +20,32 @@ namespace Framework.Core
 
         private void ParseLanguage(string langText)
         {
-            var langs = langText.Split('\n');
+            var langs = langText.Split('\n').Select(str => str.TrimStart());
             var separator = new[] {'='};
             foreach (var lang in langs)
             {
-                if (string.IsNullOrEmpty(lang) || lang.TrimStart().StartsWith("//"))
+                if (string.IsNullOrEmpty(lang) || lang.StartsWith("//"))
                 {
                     continue;
                 }
 
                 var kv = lang.Split(separator, 2);
-                var key = kv[0].Trim();
+                var key = kv[0];
                 if (kv.Length == 2 && !string.IsNullOrEmpty(key))
                 {
-                    var value = kv[1].Trim().Replace("\\n", "\n");
                     if (!languages.ContainsKey(key))
                     {
+                        var value = kv[1].TrimEnd('\r').Replace("\\n", "\n");
                         languages.Add(key, value);
                     }
                     else
                     {
-                        Debug.LogWarning($"[Language Manager:ParseLanguage] already exist same key({key}) in language!");
+                        Log.Warning($"[Language Manager:ParseLanguage] already exist same key({key}) in language!");
                     }
                 }
                 else
                 {
-                    Debug.LogWarning($"[Language Manager:ParseLanguage] error line({lang}) in language!");
+                    Log.Warning($"[Language Manager:ParseLanguage] error line({lang}) in language!");
                 }
             }
         }

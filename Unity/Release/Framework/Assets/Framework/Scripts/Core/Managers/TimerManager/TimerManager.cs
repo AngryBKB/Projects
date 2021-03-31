@@ -19,7 +19,7 @@ namespace Framework.Core
 
             while (true)
             {
-                if (timerInfos.count == 0)
+                if (timerInfos.isEmpty)
                 {
                     break;
                 }
@@ -55,19 +55,19 @@ namespace Framework.Core
         {
             if (action == null)
             {
-                Debug.LogWarning("[Timer Manager:AddTimer] action not allowed null");
+                Log.Warning("[Timer Manager:AddTimer] action not allowed null");
                 return;
             }
 
             if (rate < 0)
             {
-                Debug.LogWarning($"[Timer Manager:AddTimer] rate({rate}) < 0 not allowed");
+                Log.Warning($"[Timer Manager:AddTimer] rate({rate}) < 0 not allowed");
                 return;
             }
 
             if (ids.Contains(action.GetHashCode()))
             {
-                Debug.LogWarning("[Timer Manager:AddTimer] action already exist in timers");
+                Log.Warning("[Timer Manager:AddTimer] action already exist in timers");
                 return;
             }
 

@@ -1,5 +1,3 @@
-using UnityEngine;
-
 namespace Framework.Core
 {
     public abstract class NetType
@@ -63,7 +61,7 @@ namespace Framework.Core
                     value = new NetArray();
                     break;
                 default:
-                    Debug.LogError($"[NetType:Read] unknown net type({tag})");
+                    Log.Error($"[NetType:Read] unknown net type({tag})");
                     return null;
             }
 

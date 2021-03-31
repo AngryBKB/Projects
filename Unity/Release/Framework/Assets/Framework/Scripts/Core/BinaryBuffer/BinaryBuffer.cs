@@ -5,17 +5,15 @@ namespace Framework.Core
 {
     public class BinaryBuffer
     {
-        private int m_Position;
         public byte[] buffer { get; private set; }
 
         public int count { get; private set; }
 
+        private int m_Position;
+
         public int position
         {
-            get
-            {
-                return m_Position;
-            }
+            get { return m_Position; }
             set
             {
                 CheckRange(value - m_Position);

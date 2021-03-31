@@ -206,16 +206,14 @@ namespace Framework.Core
             builder.AppendLine($"[Audio Manager]---------------------------------------------");
             builder.AppendLine($"BGM Audio:");
             var clipAsset = bgmAudio.ClipAsset;
-            builder.AppendLine(
-                $"isPlaying:{bgmAudio.isPlaying}   clipName:{(clipAsset != null && clipAsset.audioClip != null ? clipAsset.audioClip.name : "")}");
+            builder.AppendLine($"isPlaying:{bgmAudio.isPlaying}   clipName:{(clipAsset != null && clipAsset.audioClip != null ? clipAsset.audioClip.name : "")}");
 
             builder.AppendLine($"\nAll Effect Audios:");
             for (var i = 0; i < allEffectAudios.Count; i++)
             {
                 var effectAudio = allEffectAudios[i];
                 clipAsset = effectAudio.ClipAsset;
-                builder.AppendLine(
-                    $"index:{i}   isPlaying:{effectAudio.isPlaying}   clipName:{(clipAsset != null && clipAsset.audioClip != null ? clipAsset.audioClip.name : "")}");
+                builder.AppendLine($"index:{i}   isPlaying:{effectAudio.isPlaying}   clipName:{(clipAsset != null && clipAsset.audioClip != null ? clipAsset.audioClip.name : "")}");
             }
 
             return builder.ToString().TrimEnd('\n', '\r');

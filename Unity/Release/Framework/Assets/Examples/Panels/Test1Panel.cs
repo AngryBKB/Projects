@@ -29,6 +29,7 @@ namespace Examples
 
         public XButton settingBtn;
         public XButton playBtn;
+        public XButton battleBtn;
 
         protected override void OnInit()
         {
@@ -36,10 +37,10 @@ namespace Examples
             rawImage = transform.Find("Image").GetComponent<XRawImage>();
 
             button0 = transform.Find("Button").GetComponent<XButton>();
-            button0.AddListener(async () =>
+            button0.AddListenerAsync(async () =>
             {
                 Debug.Log($"start frame Button (1) 1: {frame}");
-                var reusable = await PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
+                var reusable = await PoolManager.Instance.GetObjectAsync<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
                 Debug.Log($"end frame Button (1) 2: {frame} {reusable.name}");
             });
 
@@ -47,17 +48,17 @@ namespace Examples
             button1.AddListener(() => { PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2"); });
 
             button2 = transform.Find("Button (2)").GetComponent<XButton>();
-            button2.AddListener(async () =>
+            button2.AddListenerAsync(async () =>
             {
                 Debug.Log($"start frame Button (2) 1: {frame}");
-                var reusable = await PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
+                var reusable = await PoolManager.Instance.GetObjectAsync<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
                 Debug.Log($"end frame Button (2) 2: {frame} {reusable.name}");
             });
 
             button3 = transform.Find("Button (3)").GetComponent<XButton>();
             button3.AddListener(() => { PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2"); });
 
-            transform.Find("Button (4)").GetComponent<XButton>().AddListener(async () =>
+            transform.Find("Button (4)").GetComponent<XButton>().AddListenerAsync(async () =>
             {
                 num++;
                 switch (num)
@@ -89,13 +90,14 @@ namespace Examples
                 await UniTask.NextFrame();
             });
 
-            rawImage.LoadTexture("Textures/BackGround/1").Forget();
+            //rawImage.LoadTexture("Textures/BackGround/1").Forget();
             //TimerManager.Instance.AddTimer(TimerCall1, 1, 1, false);
             //TimerManager.Instance.AddTimer(TimerCall2, 0.5f, 1, false);
 
             settingBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.Setting));
             playBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.VideoPlayer, "Videos/Dota 2"));
-            image0.transform.DOLocalMoveX(100, 1);
+            battleBtn.AddListener(() => SceneManager.Instance.LoadScene<BattleScene>().Forget());
+            image0.transform.DOLocalMoveX(-250, 1);
 
             var config = ConfigManager.Instance.GetConfigByID<TestConfig>(1);
             Debug.Log(config);
@@ -138,10 +140,10 @@ namespace Examples
                 Assets.UnloadUnusedAssets();
             }
 
-            if (Input.GetKeyDown(KeyCode.T))
-            {
-                SceneManager.Instance.LoadScene(new TestScene2()).Forget();
-            }
+//            if (Input.GetKeyDown(KeyCode.T))
+//            {
+//                SceneManager.Instance.LoadScene<BattleScene>().Forget();
+//            }
 
             frameTxt.text = "";// frame.ToString();
         }

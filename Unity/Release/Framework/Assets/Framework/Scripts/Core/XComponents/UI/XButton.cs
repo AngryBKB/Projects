@@ -6,8 +6,8 @@ namespace Framework.Core
 {
     public class XButton : Button
     {
-        public string soundPath = "Audios/uiClickBtn";
         public bool enableSound = true;
+        public string soundPath = "Audios/uiClickBtn";
 
         public override void OnPointerClick(PointerEventData eventData)
         {

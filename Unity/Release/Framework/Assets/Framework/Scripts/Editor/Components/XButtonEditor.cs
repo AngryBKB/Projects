@@ -1,5 +1,6 @@
 using Framework.Core;
 using UnityEditor;
+using UnityEditor.AnimatedValues;
 using UnityEditor.UI;
 
 namespace Framework.Editor
@@ -8,22 +9,38 @@ namespace Framework.Editor
     [CanEditMultipleObjects]
     public class XButtonEditor : ButtonEditor
     {
-        private SerializedProperty soundPathProp;
         private SerializedProperty enableSoundProp;
+        private SerializedProperty soundPathProp;
 
+        private AnimBool enableSoundAnim;
+        
         protected override void OnEnable()
         {
             base.OnEnable();
-            soundPathProp = serializedObject.FindProperty("soundPath");
             enableSoundProp = serializedObject.FindProperty("enableSound");
+            soundPathProp = serializedObject.FindProperty("soundPath");
+
+            enableSoundAnim = new AnimBool(enableSoundProp.boolValue);
+            enableSoundAnim.valueChanged.AddListener(Repaint);
         }
 
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
 
-            EditorGUILayout.PropertyField(soundPathProp);
             EditorGUILayout.PropertyField(enableSoundProp);
+            
+            enableSoundAnim.target = enableSoundProp.boolValue;
+            if (EditorGUILayout.BeginFadeGroup(enableSoundAnim.faded))
+            {
+                ++EditorGUI.indentLevel;
+                {
+                    EditorGUILayout.PropertyField(soundPathProp);
+                }
+                --EditorGUI.indentLevel;
+            }
+            
+            EditorGUILayout.EndFadeGroup();
 
             serializedObject.ApplyModifiedProperties();
             EditorGUILayout.Space();

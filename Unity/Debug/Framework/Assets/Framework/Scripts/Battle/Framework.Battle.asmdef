@@ -2,7 +2,6 @@
     "name": "Framework.Battle",
     "rootNamespace": "",
     "references": [
-        "GUID:4d88240056c49c94baae076a4b75d27c",
         "GUID:fd3a6119ece01024b94d1f54fa389ad5"
     ],
     "includePlatforms": [],

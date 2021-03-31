@@ -171,6 +171,20 @@ namespace Framework.Core
             get { return asset as GameObject; }
         }
 
+        public GameObject Instantiate()
+        {
+            if (prefab == null)
+            {
+                return null;
+            }
+
+            var go = Object.Instantiate(prefab);
+            var keeper = go.AddComponent<AssetKeeper>();
+            keeper.Init(this);
+            go.name = prefab.name;
+            return go;
+        }
+
         public virtual AudioClip audioClip
         {
             get { return asset as AudioClip; }

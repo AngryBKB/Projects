@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using UnityEngine;
 
 namespace Framework.Core
 {
@@ -46,7 +45,7 @@ namespace Framework.Core
                 reusable = constructorInfo.Invoke(null) as ReusableClass;
                 if (reusable == null)
                 {
-                    Debug.LogError($"[Class Pool:Get] Create reusable class failed! type:{type}");
+                    Log.Error($"[Class Pool:Get] Create reusable class failed! type:{type}");
                     return null;
                 }
 
@@ -62,13 +61,13 @@ namespace Framework.Core
         {
             if (reusable.pool != this)
             {
-                Debug.LogError($"[Class Pool:Release] {reusable} not belonging to this class pool({name})");
+                Log.Error($"[Class Pool:Release] {reusable} not belonging to this class pool({name})");
                 return;
             }
 
             if (!reusable.isActive)
             {
-                Debug.LogWarning($"[Object Pool:Release] {reusable} already released!");
+                Log.Warning($"[Object Pool:Release] {reusable} already released!");
                 return;
             }
 

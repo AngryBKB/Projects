@@ -7,5 +7,6 @@ namespace Framework.Core
         OnPanelHided = 2,
         OnPanelShowed = 3,
         OnEscape = 4,
+        ScreenResolutionChanged = 5,
     }
 }

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -7,8 +6,8 @@ namespace Framework.Core
 {
     public sealed class CRC32 : HashAlgorithm
     {
-        private const uint DefaultPolynomial = 0xedb88320u;
-        private const uint DefaultSeed = 0xffffffffu;
+        private const uint DefaultPolynomial = 0xedb8_8320;
+        private const uint DefaultSeed = 0xffff_ffff;
 
         private static uint[] defaultTable;
 

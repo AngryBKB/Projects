@@ -9,5 +9,6 @@
         Loading = 5,
         Setting = 6,
         VideoPlayer = 7,
+        Battle = 8,
     }
 }

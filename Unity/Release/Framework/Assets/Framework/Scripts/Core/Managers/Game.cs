@@ -1,5 +1,4 @@
 using UnityEngine;
-using Cysharp.Threading.Tasks;
 using DG.Tweening;
 
 namespace Framework.Core
@@ -35,11 +34,11 @@ namespace Framework.Core
         private void Awake()
         {
             gameObject.AddComponent<XDontDestroy>();
-
+            
             DOTween.Init();
             Application.targetFrameRate = frameRate;
-            Debug.unityLogger.logEnabled = logEnabled;
-            Debug.unityLogger.filterLogType = logType;
+            Log.logEnabled = logEnabled;
+            Log.filterLogType = logType;
             //AssetBundle.SetAssetBundleDecryptKey("0123456789abcdef");
 
 #if UNITY_EDITOR
@@ -49,10 +48,10 @@ namespace Framework.Core
                 temp.SetActive(false);
             }
 #endif
-
+            
             var uiRoot = UIRoot.CreateUIRoot();
             var go = InitLauncher();
-            go.transform.SetParent(uiRoot.canvas.transform, false);
+            go.transform.SetParent(uiRoot.uiCanvas.transform, false);
         }
 
         private GameObject InitLauncher()
@@ -85,7 +84,7 @@ namespace Framework.Core
 
         public void StartGame()
         {
-            Debug.Log("Start Game!");
+            Log.Debug("Start Game!");
             
 #if UNITY_EDITOR
             if (enablePatches)
@@ -180,17 +179,16 @@ namespace Framework.Core
 #endif
         }
 
-        public void RestartGame(Scene scene)
+        public void RestartGame()
         {
             running = false;
             DisposeComponents();
             DisposeManagers();
 
-            Debug.Log("Restart Game!");
+            Log.Debug("Restart Game!");
             
             InitManagers();
             InitComponents();
-            sceneManager.LoadScene(scene).Forget();
             running = true;
         }
 

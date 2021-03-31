@@ -18,14 +18,15 @@ namespace Framework.Core
         public const string PatchesPath = "Patches";
         public const string LauncherPath = "Launcher";
         public const string AssetBundleMD5Name = "md5";
-        public const string assetBundleRecorderName = "recorder";
+//        public const string assetBundleRecorderName = "recorder";
+        public const string AssetBundleRecorderName = "recorder";
 
-        public static string AssetBundlePatchesName => GetAssetBundleName(PatchesPath, withVariant: true);
-        public static string AssetBundleLauncherName => GetAssetBundleName(LauncherPath, withVariant: true);
-        public static string AssetBundleRecorderName => GetAssetBundleName(assetBundleRecorderName, withVariant: true);
+        public static readonly string AssetBundlePatchesName = GetAssetBundleName(PatchesPath, false, true);
+        public static readonly string AssetBundleLauncherName = GetAssetBundleName(LauncherPath, false, true);
+//        public static readonly string AssetBundleRecorderName = GetAssetBundleName(assetBundleRecorderName, withVariant: true);
 
         public const string ServerPath = "http://192.168.199.131:7788/Framework";
-        public static readonly string ServerHotAssetBundlePath = $"{ServerPath}/Hot";
+        public const string ServerHotAssetBundlePath = ServerPath + "/Hot";
 
         public static string GetAssetBundleName(string path, bool file = true, bool withVariant = false)
         {
@@ -62,12 +63,10 @@ namespace Framework.Core
         public const string MetaExt = ".meta";
         public const string ManifestExt = ".manifest";
         public const string SceneData = "_SceneData";
-        
         public const string AssetBundleSettingFile = "Assets/Settings/AssetBundleSetting.asset";
-
-        public static readonly string EditorProjectPath = System.Environment.CurrentDirectory;
+        
         public const string EditorResourcePath = "Assets/Resources";
-        public static readonly string EditorBuildAssetBundlePath = $"{EditorProjectPath}/AssetBundle";
+        public const string EditorBuildAssetBundlePath = "AssetBundle";
         public const string EditorWindowsPackageFile = "Builds/Windows/Debug.exe";
         public const string EditorAndroidPackageFile = "Builds/Android/Debug.apk";
         public const string EditoriOSPackageFile = "Builds/iOS/Debug";

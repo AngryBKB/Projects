@@ -52,16 +52,22 @@ namespace Framework.Core
         private static async UniTask CheckLocalAssets()
         {
 #if !UNITY_EDITOR
-            if (!System.IO.File.Exists($"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundleRecorderName}") || 
-                Application.version != PlayerPrefs.GetString("AppVersion", ""))
+            var lastVersion = PlayerPrefs.GetString("AppVersion", "");
+            if (Application.version != lastVersion)
+            {
+                Log.Error($"clear last version({lastVersion}) assets");
+                IOUtility.ClearDirectory(PathUtility.HotAssetBundlePath);
+                PlayerPrefs.SetString("AppVersion", Application.version);
+                PlayerPrefs.Save();
+            }
+
+            if (!System.IO.File.Exists($"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundleRecorderName}"))
 #endif
             {
-                PlayerPrefs.SetString("AppVersion", Application.version);
                 using (var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderName}"))
                 {
                     await webRequest.SendWebRequest();
                     IOUtility.WriteAllBytes($"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundleRecorderName}", webRequest.downloadHandler.data);
-                    PlayerPrefs.Save();
                 }
             }
         }
@@ -98,7 +104,12 @@ namespace Framework.Core
             var langTxts = textAsset.text.Split('\n');
             foreach (var txt in langTxts)
             {
-                var txts = txt.Trim('\r').Split('=');
+                if (txt.StartsWith("//"))
+                {
+                    continue;
+                }
+                
+                var txts = txt.Trim().Split('=');
                 if (txts.Length > 1)
                 {
                     langs[txts[0]] = txts[1];

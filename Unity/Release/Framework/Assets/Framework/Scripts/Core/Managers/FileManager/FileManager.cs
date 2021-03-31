@@ -3,11 +3,10 @@ using System.IO;
 using Cysharp.Threading.Tasks;
 using System.Text;
 using LitJson;
-using UnityEngine;
 
 namespace Framework.Core
 {
-    public class FileManager : Manager<FileManager>
+    public sealed class FileManager : Manager<FileManager>
     {
         private AES aes;
         public string rootPath { get; private set; }
@@ -42,14 +41,14 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Debug.LogError($"[File Manager:Save] save file failed! Exception: {e.Message}");
+                Log.Error($"[File Manager:Save] save file failed! Exception: {e.Message}");
                 return false;
             }
         }
 
         public async UniTask<bool> SaveAsync(string filename, object value, Callback<bool> onSaved = null)
         {
-            bool result = await UniTask.Run(() => Save(filename, value));
+            bool result = await UniTask.RunOnThreadPool(() => Save(filename, value));
             onSaved.SInvoke(result);
             return result;
         }
@@ -71,14 +70,14 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Debug.LogError($"[File Manager:Load] load file failed! Exception: {e.Message}");
+                Log.Error($"[File Manager:Load] load file failed! Exception: {e.Message}");
                 return default;
             }
         }
 
         public async UniTask<T> LoadAsync<T>(string filename, Callback<T> onLoaded = null)
         {
-            var result = await UniTask.Run(() => Load<T>(filename));
+            var result = await UniTask.RunOnThreadPool(() => Load<T>(filename));
             onLoaded.SInvoke(result);
             return result;
         }

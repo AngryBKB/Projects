@@ -155,7 +155,8 @@ MonoBehaviour:
   clearHotAssets: 1
   enablePatches: 0
   useAssetBundle: 1
-  checkHotUpdate: 1
+  checkHotUpdate: 0
+  frameRate: 60
   logEnabled: 1
   logType: 0
 --- !u!4 &1186499261
@@ -184,6 +185,7 @@ GameObject:
   - component: {fileID: 1943703305}
   - component: {fileID: 1943703304}
   - component: {fileID: 1943703303}
+  - component: {fileID: 1943703307}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -264,6 +266,15 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 27.86, y: 0, z: 0}
+--- !u!45 &1943703307
+Skybox:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1943703302}
+  m_Enabled: 1
+  m_CustomSkybox: {fileID: 0}
 --- !u!850595691 &1974142094
 LightingSettings:
   m_ObjectHideFlags: 0

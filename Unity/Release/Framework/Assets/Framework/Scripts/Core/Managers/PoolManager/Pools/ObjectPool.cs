@@ -46,7 +46,7 @@ namespace Framework.Core
                 allReusables.Add(reusable);
             }
 
-            reusable.transform.SetParent(parent);
+            reusable.SetParent(parent, false);
             reusable.name = asset.prefab.name;
             reusable.Spawn(args);
             return reusable;
@@ -56,13 +56,13 @@ namespace Framework.Core
         {
             if (reusable.pool != this)
             {
-                Debug.LogError($"[Object Pool:Release] {reusable.name} not belonging to this object pool({name})");
+                Log.Error($"[Object Pool:Release] {reusable.name} not belonging to this object pool({name})");
                 return;
             }
 
             if (!reusable.isActive)
             {
-                Debug.LogWarning($"[Object Pool:Release] {reusable.name} already released!");
+                Log.Warning($"[Object Pool:Release] {reusable.name} already released!");
                 return;
             }
 
@@ -126,7 +126,7 @@ namespace Framework.Core
             else
             {
                 inactiveReusables.Push(reusable);
-                reusable.transform.SetParent(root);
+                reusable.SetParent(root);
                 reusable.name = name;
             }
 

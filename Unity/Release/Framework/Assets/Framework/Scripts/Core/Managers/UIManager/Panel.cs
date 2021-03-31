@@ -41,8 +41,8 @@ namespace Framework.Core
 		public void Init(int id, object[] args)
 		{
 			this.id = id;
-//			eventRecords.Clear();
 			this.args = args;
+//			eventRecords.Clear();
 			OnInit();
 		}
 
