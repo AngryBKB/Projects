@@ -1,4 +1,5 @@
 using UnityEngine;
+using Framework.Core;
 
 namespace Framework.Battle
 {
@@ -81,10 +82,10 @@ namespace Framework.Battle
 
         public void Clear()
         {
-            finished = true;
             left = 0;
             duration = 0;
             onFinished = null;
+            finished = true;
         }
     }
 }

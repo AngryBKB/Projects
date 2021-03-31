@@ -13,11 +13,16 @@ namespace Framework.Battle
         {
             
         }
-        
-        public void Create(int id)
+
+        public override void Awake()
         {
             Object.Init();
             BattleUtil.Init();
+            FloatManage.Init();
+        }
+
+        public void Create(int id)
+        {
             var config = ConfigManager.Instance.GetConfigByID<BattleConfig>(id);
             foreach (var unitId in config.units)
             {
@@ -41,7 +46,9 @@ namespace Framework.Battle
         {
             Object.Clear();
             BattleUtil.Clear();
+            FloatManage.Clear();
             units.Clear();
+            base.Dispose();
         }
     }
 }

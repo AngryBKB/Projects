@@ -20,7 +20,7 @@ namespace Examples
 
         private async UniTaskVoid StartGame()
         {
-            await SceneManager.Instance.LoadScene<BattleScene>();
+            await SceneManager.Instance.LoadScene<MainScene>();
             CloseSelf();
         }
     }

@@ -18,7 +18,10 @@ namespace Framework.Battle
         public const uint State_Silenced = 1 << 3;
         public const uint State_Stunned = 1 << 5;
 
-        public const uint Unit_Event_StateChange = 1;
+        public const uint Unit_Event_StateChanged = 1;
+        public const uint Unit_Event_AbilityExecuted = 2;
+        public const uint Unit_Event_Death = 3;
+        public const uint Unit_Event_Respawn = 4;
 
         public const uint Modifier_Property_AttackPower_Basic = Property_AttackPower | Numeric_Basic;
         public const uint Modifier_Property_AttackPower_Constant = Property_AttackPower | Numeric_Constant;

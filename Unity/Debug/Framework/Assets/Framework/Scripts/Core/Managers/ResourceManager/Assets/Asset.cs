@@ -179,6 +179,8 @@ namespace Framework.Core
             }
 
             var go = Object.Instantiate(prefab);
+            var keeper = go.AddComponent<AssetKeeper>();
+            keeper.Init(this);
             go.name = prefab.name;
             return go;
         }

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using Framework.Core;
-using UnityEngine;
 
 namespace Framework.Battle
 {
@@ -74,11 +73,12 @@ namespace Framework.Battle
             var obj = Object.Create(type);
             if (obj is UnitBase unit)
             {
+                unit.name = config.name;
                 var asset = Assets.LoadAsset(config.model, false);
                 var go = asset.Instantiate();
                 var viewer = go.AddComponent<UnitViewer>();
                 unit.OnInit(config, viewer);
-                viewer.Init(unit, asset);
+                viewer.Init(unit);
                 return unit;
             }
             
@@ -111,6 +111,7 @@ namespace Framework.Battle
             var obj = Object.Create(type, parent);
             if (obj is AbilityBase ability)
             {
+                ability.name = config.name;
                 ability.OnInit(config);
                 return ability;
             }
@@ -138,6 +139,7 @@ namespace Framework.Battle
             var obj = Object.Create(type, parent);
             if (obj is ModifierBase modifier)
             {
+                modifier.name = config.name;
                 modifier.OnInit(config, ability, caster, duration);
                 return modifier;
             }

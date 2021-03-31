@@ -43,7 +43,7 @@ namespace Framework.Battle
 
         #region life cycle
 
-        public virtual void OnEnable()
+        protected virtual void OnEnable()
         {
             
         }
@@ -58,7 +58,7 @@ namespace Framework.Battle
             
         }
 
-        public virtual void OnDisable()
+        protected virtual void OnDisable()
         {
             
         }
@@ -75,6 +75,11 @@ namespace Framework.Battle
         public int childCount
         {
             get { return childs.Count; }
+        }
+
+        public Object this[int index]
+        {
+            get { return childs[index]; }
         }
 
         public Object GetChild(int index)
@@ -333,7 +338,6 @@ namespace Framework.Battle
             }
             
             objects.Clear();
-            inDispose = false;
         }
     }
 }

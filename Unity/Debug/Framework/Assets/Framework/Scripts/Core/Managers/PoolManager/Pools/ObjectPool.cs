@@ -46,7 +46,7 @@ namespace Framework.Core
                 allReusables.Add(reusable);
             }
 
-            reusable.SetParent(parent);
+            reusable.SetParent(parent, false);
             reusable.name = asset.prefab.name;
             reusable.Spawn(args);
             return reusable;

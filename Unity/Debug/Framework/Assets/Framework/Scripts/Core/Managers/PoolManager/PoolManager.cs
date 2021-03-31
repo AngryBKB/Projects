@@ -65,8 +65,14 @@ namespace Framework.Core
 
 
         #region Reusable Object
+        public T GetObject<T>(string name, Transform parent = null, params object[] args) where T : ReusableObject
+        {
+            var objectPool = RequireObjectPool(name, false);
+            var reusable = objectPool.Get(parent, args);
+            return (T) reusable;
+        }
 
-        public async UniTask<T> GetObject<T>(string name, Transform parent = null, params object[] args) where T : ReusableObject
+        public async UniTask<T> GetObjectAsync<T>(string name, Transform parent = null, params object[] args) where T : ReusableObject
         {
             var objectPool = RequireObjectPool(name);
             await objectPool;
@@ -74,9 +80,9 @@ namespace Framework.Core
             return (T) reusable;
         }
 
-        public async UniTask<GameObject> GetObject(string name, Transform parent = null, params object[] args)
+        public async UniTask<GameObject> GetObjectAsync(string name, Transform parent = null, params object[] args)
         {
-            var reusable = await GetObject<ReusableObject>(name, parent, args);
+            var reusable = await GetObjectAsync<ReusableObject>(name, parent, args);
             return reusable.gameObject;
         }
 
@@ -108,11 +114,11 @@ namespace Framework.Core
             objectPools[name].ReleaseAll();
         }
 
-        private ObjectPool RequireObjectPool(string name)
+        private ObjectPool RequireObjectPool(string name, bool async = true)
         {
             if (!objectPools.TryGetValue(name, out var objectPool))
             {
-                var asset = Assets.LoadAsset(name);
+                var asset = Assets.LoadAsset(name, async);
                 var parent = new GameObject($"{name}s").transform;
                 parent.SetParent(gameObject.transform);
                 objectPool = new ObjectPool(asset, name, parent);

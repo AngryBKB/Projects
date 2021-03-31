@@ -1,4 +1,5 @@
 using System;
+using Framework.Core;
 
 namespace Framework.Battle
 {
@@ -66,9 +67,7 @@ namespace Framework.Battle
                     state = Constants.Ability_State_Ready;
                     break;
                 case Constants.Ability_State_CastPoint:
-                    OnSpellStart();
-                    state = Constants.Ability_State_Cooldown;
-                    timer.Restart(config.cooldown);
+                    SpellStart();
                     break;
                 default:
                     throw new NotSupportedException();
@@ -92,7 +91,7 @@ namespace Framework.Battle
             {
                 if (config.castPoint <= 0)
                 {
-                    OnSpellStart();
+                    SpellStart();
                 }
                 else
                 {
@@ -100,6 +99,14 @@ namespace Framework.Battle
                     timer.Restart(config.castPoint);
                 }
             }
+        }
+
+        private void SpellStart()
+        {
+            owner.DispatchEvent(Constants.Unit_Event_AbilityExecuted, this);
+            state = Constants.Ability_State_Cooldown;
+            timer.Restart(config.cooldown);
+            OnSpellStart();
         }
 
         protected virtual void OnSpellStart()

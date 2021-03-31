@@ -34,7 +34,7 @@ namespace Framework.Core
         private void Awake()
         {
             gameObject.AddComponent<XDontDestroy>();
-
+            
             DOTween.Init();
             Application.targetFrameRate = frameRate;
             Log.logEnabled = logEnabled;
@@ -48,10 +48,10 @@ namespace Framework.Core
                 temp.SetActive(false);
             }
 #endif
-
+            
             var uiRoot = UIRoot.CreateUIRoot();
             var go = InitLauncher();
-            go.transform.SetParent(uiRoot.canvas.transform, false);
+            go.transform.SetParent(uiRoot.uiCanvas.transform, false);
         }
 
         private GameObject InitLauncher()

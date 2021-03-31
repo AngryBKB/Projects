@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using DG.Tweening;
 
 namespace Framework.Core
 {
@@ -42,6 +43,7 @@ namespace Framework.Core
                 SaveData(current);
             }
 
+            DOTween.KillAll();
             await Assets.UnloadUnusedAssets();
 
             current = scene;

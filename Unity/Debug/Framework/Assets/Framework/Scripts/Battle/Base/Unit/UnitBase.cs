@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Framework.Core;
 
 namespace Framework.Battle
 {
@@ -10,8 +11,11 @@ namespace Framework.Battle
         public uint states { get; private set; }
         public readonly Property property = new Property();
         protected readonly GameEvent<uint> gameEvent = new GameEvent<uint>();
-        public readonly List<ModifierBase> modifiers = new List<ModifierBase>();
+        protected readonly List<ModifierBase> modifiers = new List<ModifierBase>();
         protected readonly List<AbilityBase> abilities = new List<AbilityBase>();
+        
+        public float curHp { get; private set; }
+        public float maxHp { get; private set; }
 
         public void OnInit(UnitConfig config, UnitViewer viewer)
         {
@@ -121,7 +125,7 @@ namespace Framework.Battle
 
             if (oldStates != states)
             {
-                DispatchEvent(Constants.Unit_Event_StateChange, oldStates, states);
+                DispatchEvent(Constants.Unit_Event_StateChanged, oldStates, states);
             }
         }
 

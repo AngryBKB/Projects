@@ -72,8 +72,7 @@ namespace Framework.Core
             self.transform.SetParent(parent, worldPositionStays);
         }
 
-        public static void SetParent<T>(this T self, Transform parent, bool worldPositionStays = true)
-            where T : Component
+        public static void SetParent<T>(this T self, Transform parent, bool worldPositionStays = true) where T : Component
         {
             self.transform.SetParent(parent, worldPositionStays);
         }

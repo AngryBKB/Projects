@@ -29,6 +29,7 @@ namespace Examples
 
         public XButton settingBtn;
         public XButton playBtn;
+        public XButton battleBtn;
 
         protected override void OnInit()
         {
@@ -39,7 +40,7 @@ namespace Examples
             button0.AddListenerAsync(async () =>
             {
                 Debug.Log($"start frame Button (1) 1: {frame}");
-                var reusable = await PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
+                var reusable = await PoolManager.Instance.GetObjectAsync<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
                 Debug.Log($"end frame Button (1) 2: {frame} {reusable.name}");
             });
 
@@ -50,7 +51,7 @@ namespace Examples
             button2.AddListenerAsync(async () =>
             {
                 Debug.Log($"start frame Button (2) 1: {frame}");
-                var reusable = await PoolManager.Instance.GetObject<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
+                var reusable = await PoolManager.Instance.GetObjectAsync<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
                 Debug.Log($"end frame Button (2) 2: {frame} {reusable.name}");
             });
 
@@ -95,6 +96,7 @@ namespace Examples
 
             settingBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.Setting));
             playBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.VideoPlayer, "Videos/Dota 2"));
+            battleBtn.AddListener(() => SceneManager.Instance.LoadScene<BattleScene>().Forget());
             image0.transform.DOLocalMoveX(-250, 1);
 
             var config = ConfigManager.Instance.GetConfigByID<TestConfig>(1);

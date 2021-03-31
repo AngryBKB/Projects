@@ -1,5 +1,5 @@
-using Framework.Core;
 using UnityEngine;
+using Framework.Core;
 
 namespace Framework.Battle
 {
@@ -7,16 +7,17 @@ namespace Framework.Battle
     public class UnitViewer : MonoBehaviour
     {
         public UnitBase unit;
-        private Asset asset;
 
-        private HpBar hpBar;
+        private UnitFloatBar floatBar;
 
-        public void Init(UnitBase unitBase, Asset ast)
+        public void Init(UnitBase unitBase)
         {
-            asset = ast;
             unit = unitBase;
             name = unit.config.name;
-            unitBase.AddEvent(Constants.Unit_Event_StateChange, OnUnitStateChange);
+            unitBase.AddEvent(Constants.Unit_Event_StateChanged, OnUnitStateChange);
+    
+            floatBar = FloatManage.Get<UnitFloatBar>("Prefabs/Battle/UnitFloatBar", Camera.main, transform, Vector3.zero, Vector3.up * 20);
+            floatBar.SetUnit(unit);
         }
 
         private static void OnUnitStateChange(object[] args)
@@ -44,9 +45,9 @@ namespace Framework.Battle
 
         public virtual void Destroy()
         {
-            asset.Release();
+            FloatManage.Release(floatBar);
             UnityEngine.Object.Destroy(gameObject);
-            unit.RemoveEvent(Constants.Unit_Event_StateChange, OnUnitStateChange);
+            unit.RemoveEvent(Constants.Unit_Event_StateChanged, OnUnitStateChange);
         }
     }
 }
