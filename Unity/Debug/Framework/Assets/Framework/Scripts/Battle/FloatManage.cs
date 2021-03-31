@@ -33,9 +33,7 @@ namespace Framework.Battle
 
         public static T Get<T>(string path, Camera camera, Transform target) where T : FloatTracker
         {
-            var tracker = PoolManager.Instance.GetObject<T>(path, parent, camera, target, Vector3.zero, Vector3.zero);
-            trackers.Add(tracker);
-            return tracker;
+            return Get<T>(path, camera, target, Vector3.zero, Vector3.zero);
         }
 
         public static void Release(FloatTracker tracker)
