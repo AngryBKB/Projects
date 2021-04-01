@@ -24,11 +24,6 @@ namespace Framework.Core
 
         public bool Save(string filename, object value)
         {
-            if (string.IsNullOrEmpty(filename) || value == null)
-            {
-                return false;
-            }
-
             try
             {
                 var json = JsonMapper.ToJson(value);
@@ -55,11 +50,6 @@ namespace Framework.Core
 
         public T Load<T>(string filename)
         {
-            if (string.IsNullOrEmpty(filename))
-            {
-                return default;
-            }
-
             try
             {
                 var path = Path.Combine(rootPath, filename);

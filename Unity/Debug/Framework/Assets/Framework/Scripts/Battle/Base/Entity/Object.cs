@@ -237,7 +237,7 @@ namespace Framework.Battle
     {
         private static int uIndex;
         private static int uEnd;
-        internal static readonly List<Object> objects = new List<Object>();
+        private static readonly List<Object> objects = new List<Object>();
 
         private static bool inDispose;
 

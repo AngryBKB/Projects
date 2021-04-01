@@ -11,7 +11,7 @@ namespace Examples
             EventManager.Add(EventType.OnEscape, OnEscape);
         }
         
-        private static void OnEscape(object[] args)
+        protected virtual void OnEscape(params object[] args)
         {
             UIManager.Instance.OpenUI(UIType.QuitApp);
         }

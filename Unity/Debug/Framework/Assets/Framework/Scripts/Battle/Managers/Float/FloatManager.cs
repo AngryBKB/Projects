@@ -5,53 +5,55 @@ using EventType = Framework.Core.EventType;
 
 namespace Framework.Battle
 {
-    public static class FloatManage
+    public class FloatManager : Singleton<FloatManager>
     {
-        public static readonly List<FloatTracker> trackers = new List<FloatTracker>();
-        private static Transform parent;
+        public readonly List<FloatTracker> trackers = new List<FloatTracker>();
+        private Transform root;
 
-        public static void Init()
+        protected override void OnAwake()
         {
-            parent = UIManager.Instance.uiRoot.GetPanel("Back");
+            base.OnAwake();
+            root = UIManager.Instance.uiRoot.GetPanel("Back");
             EventManager.Add(EventType.ScreenResolutionChanged, ScreenResolutionChanged);
         }
 
-        private static void ScreenResolutionChanged(object[] args)
+        private void ScreenResolutionChanged(object[] args)
         {
             foreach (var tracker in trackers)
             {
-                tracker.CaluateOffset();
+                tracker.ScreenResolutionChanged();
             }
         }
         
-        public static T Get<T>(string path, Camera camera, Transform target, Vector3 targetOffset, Vector3 screenOffset) where T : FloatTracker
+        public T Get<T>(string path, Camera camera, Transform target, Vector3 targetOffset, Vector3 screenOffset) where T : FloatTracker
         {
-            var tracker = PoolManager.Instance.GetObject<T>(path, parent, camera, target, targetOffset, screenOffset);
+            var tracker = PoolManager.Instance.GetObject<T>(path, root, camera, target, targetOffset, screenOffset);
             trackers.Add(tracker);
             return tracker;
         }
 
-        public static T Get<T>(string path, Camera camera, Transform target) where T : FloatTracker
+        public T Get<T>(string path, Camera camera, Transform target) where T : FloatTracker
         {
             return Get<T>(path, camera, target, Vector3.zero, Vector3.zero);
         }
 
-        public static void Release(FloatTracker tracker)
+        public void Release(FloatTracker tracker)
         {
             trackers.Remove(tracker);
             PoolManager.Instance.ReleaseObject(tracker);
         }
 
-        public static void Clear()
+        protected override void OnDestroy()
         {
-            parent = null;
             foreach (var tracker in trackers)
             {
                 PoolManager.Instance.ReleaseObject(tracker);
             }
             
+            root = null;
             trackers.Clear();
             EventManager.Remove(EventType.ScreenResolutionChanged, ScreenResolutionChanged);
+            base.OnDestroy();
         }
     }
 }

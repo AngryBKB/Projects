@@ -38,6 +38,11 @@ namespace Framework.Core
             CaluateOffset();
         }
 
+        public void ScreenResolutionChanged()
+        {
+            CaluateOffset();
+        }
+
         public void CaluateOffset()
         {
             rawOffset = targetOffset;

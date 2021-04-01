@@ -242,7 +242,7 @@ namespace Framework.Core
                         for (var i = 0; i < downloading.Count; i++)
                         {
                             var download = downloading[i];
-                            var temp = (Download) download.Clone();
+                            var temp = download.Clone();
                             downloading[i] = temp;
                             allDownloads[temp.id] = temp;
                             temp.Start();
@@ -288,7 +288,7 @@ namespace Framework.Core
         }
     }
 
-    public class Download : DownloadHandlerScript, ICloneable
+    public class Download : DownloadHandlerScript
     {
         public int id { get; }
 
@@ -358,7 +358,7 @@ namespace Framework.Core
             Dispose();
         }
 
-        public object Clone()
+        public Download Clone()
         {
             return new Download(id, name, md5, size);
         }
