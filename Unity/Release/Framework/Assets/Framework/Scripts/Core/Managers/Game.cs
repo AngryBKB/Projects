@@ -75,7 +75,7 @@ namespace Framework.Core
 #endif
 
             var prefab = assetBundle != null ? assetBundle.LoadAsset("Assets/Resources/Launcher/Launcher.prefab") : Resources.Load("Launcher/Launcher");
-            var go = Instantiate((GameObject)prefab);
+            var go = Instantiate((GameObject) prefab);
             var launcher = go.GetComponent<Launcher>();
             launcher.Run(assetBundle).Forget();
 

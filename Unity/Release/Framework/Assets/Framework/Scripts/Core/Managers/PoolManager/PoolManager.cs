@@ -71,6 +71,13 @@ namespace Framework.Core
             var reusable = objectPool.Get(parent, args);
             return (T) reusable;
         }
+        
+        public GameObject GetObject(string name, Transform parent = null, params object[] args)
+        {
+            var objectPool = RequireObjectPool(name, false);
+            var reusable = objectPool.Get(parent, args);
+            return  reusable.gameObject;
+        }
 
         public async UniTask<T> GetObjectAsync<T>(string name, Transform parent = null, params object[] args) where T : ReusableObject
         {

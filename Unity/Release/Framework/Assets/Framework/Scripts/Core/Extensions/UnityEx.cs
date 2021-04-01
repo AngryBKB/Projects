@@ -41,6 +41,11 @@ namespace Framework.Core
         {
             self.transform.localPosition = new Vector3(x, y, z);
         }
+        
+        public static void SetLocalPosition(this GameObject self, Vector3 position)
+        {
+            self.transform.localPosition = position;
+        }
 
         public static void SetLocalPosition<T>(this T self, float x, float y, float z) where T : Component
         {

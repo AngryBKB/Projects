@@ -1,6 +1,3 @@
-using System;
-using Framework.Core;
-
 namespace Framework.Battle
 {
     public abstract class AbilityBase : Entity
@@ -70,7 +67,7 @@ namespace Framework.Battle
                     SpellStart();
                     break;
                 default:
-                    throw new NotSupportedException();
+                    throw new BattleException($"Argument Out Of Range: {state}");
             }
         }
         

@@ -1,4 +1,3 @@
-using System;
 
 namespace Framework.Battle
 {
@@ -31,7 +30,7 @@ namespace Framework.Battle
                     percentage = value;
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(type), type, null);
+                    throw new BattleException($"Argument Out Of Range: {type}");
             }
             
             Update();
@@ -51,7 +50,7 @@ namespace Framework.Battle
                     percentage += value;
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(type), type, null);
+                    throw new BattleException($"Argument Out Of Range: {type}");
             }
             
             Update();
@@ -71,7 +70,7 @@ namespace Framework.Battle
                     percentage -= value;
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(type), type, null);
+                    throw new BattleException($"Argument Out Of Range: {type}");
             }
             
             Update();

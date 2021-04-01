@@ -10,7 +10,6 @@ namespace Examples
     public class BattleScene : ExampleScene
     {
         private SceneAsset sceneAsset;
-        private Asset matAsset;
 
         public override async UniTask Enter()
         {
@@ -23,9 +22,6 @@ namespace Examples
             //sceneAsset = (SceneAsset) await Assets.LoadSceneTask("Scenes/Scene1");
             Battle.Instance.Create(1);
             await UIManager.Instance.OpenUITask(UIType.Battle);
-
-            matAsset = await Assets.LoadAssetTask("Materials/Skybox Cubemap Extended Day");
-            Camera.main.GetComponent<Skybox>().material = matAsset.material;
         }
 
         public override void Update()
@@ -35,24 +31,17 @@ namespace Examples
             //Debug.LogError(Battle.Instance.units[0].property.GetValue(Constants.Property_AttackPower));
         }
 
+        protected override void OnEscape(params object[] args)
+        {
+        }
+
         public override async UniTask Leave()
         {
             Debug.Log("Leave battle scene");
-            matAsset.Release();
-            await sceneAsset.Unload();
             Battle.Instance.Dispose();
             UIManager.Instance.CloseUI(UIType.Battle);
-            Camera.main.GetComponent<Skybox>().material = null;
+            await sceneAsset.Unload();
             await base.Leave();
-        }
-
-        public override void Dispose()
-        {
-            Camera.main.GetComponent<Skybox>().material = null;
-            matAsset.Release();
-            sceneAsset.Unload();
-            Battle.Instance.Dispose();
-            base.Dispose();
         }
     }
 }

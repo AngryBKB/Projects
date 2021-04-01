@@ -16,7 +16,7 @@ namespace Framework.Battle
             name = unit.config.name;
             unitBase.AddEvent(Constants.Unit_Event_StateChanged, OnUnitStateChange);
     
-            floatBar = FloatManage.Get<UnitFloatBar>("Prefabs/Battle/UnitFloatBar", Camera.main, transform, Vector3.zero, Vector3.up * 20);
+            floatBar = FloatManager.Instance.Get<UnitFloatBar>("Prefabs/Battle/UnitFloatBar", Camera.main, transform, Vector3.zero, Vector3.up * 20);
             floatBar.SetUnit(unit);
         }
 
@@ -45,7 +45,7 @@ namespace Framework.Battle
 
         public virtual void Destroy()
         {
-            FloatManage.Release(floatBar);
+            FloatManager.Instance.Release(floatBar);
             UnityEngine.Object.Destroy(gameObject);
             unit.RemoveEvent(Constants.Unit_Event_StateChanged, OnUnitStateChange);
         }

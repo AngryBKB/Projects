@@ -3,7 +3,7 @@ using Framework.Core;
 
 namespace Framework.Battle
 {
-    public class Battle : Singleton<Battle>
+    public class Battle : Framework.Core.Singleton<Battle>
     {
         public int frame;
         public readonly List<UnitBase> units = new List<UnitBase>();
@@ -18,7 +18,6 @@ namespace Framework.Battle
         {
             Object.Init();
             BattleUtil.Init();
-            FloatManage.Init();
         }
 
         public void Create(int id)
@@ -46,7 +45,6 @@ namespace Framework.Battle
         {
             Object.Clear();
             BattleUtil.Clear();
-            FloatManage.Clear();
             units.Clear();
             base.Dispose();
         }
