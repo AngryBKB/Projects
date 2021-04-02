@@ -1,5 +1,6 @@
 using UnityEngine;
 using Framework.Core;
+using UnityEngine.AI;
 
 namespace Framework.Battle
 {
@@ -9,15 +10,22 @@ namespace Framework.Battle
         public UnitBase unit;
 
         private UnitFloatBar floatBar;
+        private NavMeshAgent navMeshAgent;
 
         public void Init(UnitBase unitBase)
         {
             unit = unitBase;
             name = unit.config.name;
+            navMeshAgent = GetComponent<NavMeshAgent>();
             unitBase.AddEvent(Constants.Unit_Event_StateChanged, OnUnitStateChange);
     
             floatBar = FloatManager.Instance.Get<UnitFloatBar>("Prefabs/Battle/UnitFloatBar", Camera.main, transform, Vector3.zero, Vector3.up * 20);
             floatBar.SetUnit(unit);
+
+            navMeshAgent.destination = Vector3.zero;
+            var navPath = navMeshAgent.path;
+            //navPath.corners;
+
         }
 
         private static void OnUnitStateChange(object[] args)

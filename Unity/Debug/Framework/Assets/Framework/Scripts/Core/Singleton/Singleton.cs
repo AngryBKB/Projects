@@ -35,7 +35,7 @@ namespace Framework.Core
         }
     }
 
-    public abstract class MonoSingleton<T> : MonoBehaviour where T : MonoSingleton<T>
+    public abstract class MonoSingleton<T> : MonoBehaviour, IDisposable where T : MonoSingleton<T>
     {
         private static T instance;
 
@@ -50,6 +50,12 @@ namespace Framework.Core
 
                 return instance;
             }
+        }
+
+        public virtual void Dispose()
+        {
+            instance = null;
+            Destroy(gameObject);
         }
     }
 }
