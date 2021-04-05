@@ -59,7 +59,7 @@ namespace Framework.Core
             }
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             javaObject.Dispose();
             sdkEvents.Clear();

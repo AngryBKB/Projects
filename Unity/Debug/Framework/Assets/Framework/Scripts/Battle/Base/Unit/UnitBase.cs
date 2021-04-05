@@ -13,6 +13,8 @@ namespace Framework.Battle
         protected readonly GameEvent<uint> gameEvent = new GameEvent<uint>();
         protected readonly List<ModifierBase> modifiers = new List<ModifierBase>();
         protected readonly List<AbilityBase> abilities = new List<AbilityBase>();
+
+        private readonly List<int> executeOrders = new List<int>();
         
         public float curHp { get; private set; }
         public float maxHp { get; private set; }
