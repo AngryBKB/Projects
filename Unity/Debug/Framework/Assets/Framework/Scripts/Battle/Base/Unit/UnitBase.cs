@@ -10,7 +10,7 @@ namespace Framework.Battle
         
         public uint states { get; private set; }
         public readonly Property property = new Property();
-        protected readonly GameEvent<uint> gameEvent = new GameEvent<uint>();
+        public readonly GameEvent<uint> events = new GameEvent<uint>();
         protected readonly List<ModifierBase> modifiers = new List<ModifierBase>();
         protected readonly List<AbilityBase> abilities = new List<AbilityBase>();
 
@@ -127,7 +127,7 @@ namespace Framework.Battle
 
             if (oldStates != states)
             {
-                DispatchEvent(Constants.Unit_Event_StateChanged, oldStates, states);
+                events.Dispatch(Constants.Unit_Event_StateChanged, oldStates, states);
             }
         }
 
@@ -197,20 +197,20 @@ namespace Framework.Battle
 
         #region Events
 
-        public void AddEvent(uint key, OnEvent onEvent)
-        {
-            gameEvent.AddEvent(key, onEvent);
-        }
-
-        public void RemoveEvent(uint key, OnEvent onEvent)
-        {
-            gameEvent.RemoveEvent(key, onEvent);
-        }
-
-        public void DispatchEvent(uint key, params object[] args)
-        {
-            gameEvent.DispatchEvent(key, args);
-        }
+        // public void AddEvent(uint key, OnEvent onEvent)
+        // {
+        //     gameEvent.Add(key, onEvent);
+        // }
+        //
+        // public void RemoveEvent(uint key, OnEvent onEvent)
+        // {
+        //     gameEvent.Remove(key, onEvent);
+        // }
+        //
+        // public void DispatchEvent(uint key, params object[] args)
+        // {
+        //     gameEvent.Dispatch(key, args);
+        // }
 
         #endregion
 
@@ -222,7 +222,7 @@ namespace Framework.Battle
                 viewer = null;
             }
             
-            gameEvent.Dispose();
+            events.Dispose();
         }
     }
 }

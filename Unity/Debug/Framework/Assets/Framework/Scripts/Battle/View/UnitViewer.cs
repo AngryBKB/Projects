@@ -23,7 +23,7 @@ namespace Framework.Battle
             unit = unitBase;
             name = unit.config.name;
             navMeshAgent = GetComponent<NavMeshAgent>();
-            unitBase.AddEvent(Constants.Unit_Event_StateChanged, OnUnitStateChange);
+            unitBase.events.Add(Constants.Unit_Event_StateChanged, OnUnitStateChange);
     
             floatBar = FloatManager.Instance.Get<UnitFloatBar>("Prefabs/Battle/UnitFloatBar", viewCamera, transform, Vector3.zero, Vector3.up * 20);
             floatBar.SetUnit(unit);
@@ -60,10 +60,6 @@ namespace Framework.Battle
                 if (Physics.Raycast(ray, out var hitInfo, 1000, groundLayer))
                 {
                     navMeshAgent.destination = hitInfo.point;
-                    foreach (var path in navMeshAgent.path.corners)
-                    {
-                        Log.Error(path);
-                    }
                 }
             }
         }
@@ -72,7 +68,7 @@ namespace Framework.Battle
         {
             FloatManager.Instance.Release(floatBar);
             UnityEngine.Object.Destroy(gameObject);
-            unit.RemoveEvent(Constants.Unit_Event_StateChanged, OnUnitStateChange);
+            unit.events.Remove(Constants.Unit_Event_StateChanged, OnUnitStateChange);
         }
     }
 }

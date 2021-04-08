@@ -6,7 +6,7 @@ namespace Framework.Core
     {
         private readonly Dictionary<T, EventWrap> eventWraps = new Dictionary<T, EventWrap>();
 
-        public bool AddEvent(T key, OnEvent callback)
+        public bool Add(T key, OnEvent callback)
         {
             if (!eventWraps.TryGetValue(key, out var eventWrap))
             {
@@ -17,7 +17,7 @@ namespace Framework.Core
             return eventWrap.Add(callback);
         }
 
-        public void RemoveEvent(T key, OnEvent callback)
+        public void Remove(T key, OnEvent callback)
         {
             if (!eventWraps.TryGetValue(key, out var eventWrap))
             {
@@ -32,12 +32,12 @@ namespace Framework.Core
             eventWraps.Remove(key);
         }
         
-        public void RemoveEvent(T key)
+        public void Remove(T key)
         {
             eventWraps.Remove(key);
         }
 
-        public void DispatchEvent(T key, params object[] args)
+        public void Dispatch(T key, params object[] args)
         {
             if (eventWraps.TryGetValue(key, out var eventWrap))
             {

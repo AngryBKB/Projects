@@ -100,7 +100,7 @@ namespace Framework.Battle
 
         private void SpellStart()
         {
-            owner.DispatchEvent(Constants.Unit_Event_AbilityExecuted, this);
+            owner.events.Dispatch(Constants.Unit_Event_AbilityExecuted, this);
             state = Constants.Ability_State_Cooldown;
             timer.Restart(config.cooldown);
             OnSpellStart();

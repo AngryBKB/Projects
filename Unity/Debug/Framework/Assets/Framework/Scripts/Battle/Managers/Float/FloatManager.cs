@@ -14,7 +14,7 @@ namespace Framework.Battle
         {
             base.OnAwake();
             root = UIManager.Instance.uiRoot.GetPanel("Back");
-            EventManager.Add(EventType.ScreenResolutionChanged, ScreenResolutionChanged);
+            Game.events.Add(EventType.ScreenResolutionChanged, ScreenResolutionChanged);
         }
 
         private void ScreenResolutionChanged(object[] args)
@@ -52,7 +52,7 @@ namespace Framework.Battle
             
             root = null;
             trackers.Clear();
-            EventManager.Remove(EventType.ScreenResolutionChanged, ScreenResolutionChanged);
+            Game.events.Remove(EventType.ScreenResolutionChanged, ScreenResolutionChanged);
             base.OnDestroy();
         }
     }

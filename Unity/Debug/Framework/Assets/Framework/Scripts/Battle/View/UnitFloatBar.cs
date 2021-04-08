@@ -16,8 +16,8 @@ namespace Framework.Battle
         public void SetUnit(UnitBase unit)
         {
             this.unit = unit;
-            unit.AddEvent(Constants.Unit_Event_Death, OnUnitDeath);
-            unit.AddEvent(Constants.Unit_Event_Respawn, OnUnitRespawn);
+            unit.events.Add(Constants.Unit_Event_Death, OnUnitDeath);
+            unit.events.Add(Constants.Unit_Event_Respawn, OnUnitRespawn);
         }
 
         private void OnUnitDeath(params object[] args)
@@ -44,8 +44,8 @@ namespace Framework.Battle
 
         private void OnDestroy()
         {
-            unit.RemoveEvent(Constants.Unit_Event_Death, OnUnitDeath);
-            unit.RemoveEvent(Constants.Unit_Event_Respawn, OnUnitRespawn);
+            unit.events.Remove(Constants.Unit_Event_Death, OnUnitDeath);
+            unit.events.Remove(Constants.Unit_Event_Respawn, OnUnitRespawn);
         }
     }
 }

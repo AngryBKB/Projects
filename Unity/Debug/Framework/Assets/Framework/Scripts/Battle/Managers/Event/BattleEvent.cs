@@ -8,22 +8,22 @@ namespace Framework.Battle
 
         public bool AddEvent(uint key, OnEvent onEvent)
         {
-            return gameEvent.AddEvent(key, onEvent);
+            return gameEvent.Add(key, onEvent);
         }
 
         public void RemoveEvent(uint key, OnEvent onEvent)
         {
-            gameEvent.RemoveEvent(key, onEvent);
+            gameEvent.Remove(key, onEvent);
         }
 
         public void RemoveEvent(uint key)
         {
-            gameEvent.RemoveEvent(key);
+            gameEvent.Remove(key);
         }
 
         public void DispatchEvent(uint key, params object[] args)
         {
-            gameEvent.DispatchEvent(key, args);
+            gameEvent.Dispatch(key, args);
         }
 
         public void ClearEvent()

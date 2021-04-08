@@ -136,7 +136,7 @@ namespace Framework.Core
 			await panelData.Load(parent);
 
 			ids.Add(id);
-			EventManager.Dispatch(EventType.OnPanelOpened, id);
+			Game.events.Dispatch(EventType.OnPanelOpened, id);
 
 			isLoadingPanel = false;
 			DoOpenUI().Forget();
@@ -159,7 +159,7 @@ namespace Framework.Core
 		{
 			panelData.Close();
 			ids.Remove(panelData.id);
-			EventManager.Dispatch(EventType.OnPanelClosed, panelData.id);
+			Game.events.Dispatch(EventType.OnPanelClosed, panelData.id);
 		}
 
 		public void CloseAllUI(bool closeFull = false)
@@ -232,7 +232,7 @@ namespace Framework.Core
 			}
 			else
 			{
-				EventManager.Dispatch(EventType.OnEscape);
+				Game.events.Dispatch(EventType.OnEscape);
 			}
 		}
 

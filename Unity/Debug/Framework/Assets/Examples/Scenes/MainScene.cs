@@ -19,8 +19,8 @@ namespace Examples
             Log.Debug("enter main scene");
 
             await base.Enter();
-            EventManager.Add(EventType.OnPanelOpened, OnPanelOpened);
-            EventManager.Add(EventType.OnPanelClosed, OnPanelClosed);
+            Game.events.Add(EventType.OnPanelOpened, OnPanelOpened);
+            Game.events.Add(EventType.OnPanelClosed, OnPanelClosed);
             
             AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
             await UIManager.Instance.OpenUITask(UIType.Test1);
@@ -46,8 +46,10 @@ namespace Examples
 
         public override async UniTask Leave()
         {
-            EventManager.Remove(EventType.OnPanelClosed, OnPanelClosed);
-            EventManager.Remove(EventType.OnPanelOpened, OnPanelOpened);
+            Game.events.Remove(EventType.OnPanelClosed, OnPanelClosed);
+            Game.events.Remove(EventType.OnPanelOpened, OnPanelOpened);
+            PoolManager.Instance.ClearObjectPool();
+            PoolManager.Instance.ClearClassPool();
             UIManager.Instance.CloseUI(UIType.Test1);
 
             sceneData = new MainSceneData {panels = UIManager.Instance.curOpenedPanelsWithArgs};

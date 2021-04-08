@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using DG.Tweening;
 
@@ -6,8 +7,9 @@ namespace Framework.Core
     [DisallowMultipleComponent]
     public sealed class Game : MonoSingleton<Game>
     {
+        public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
+        
         private PoolManager poolManager;
-        private EventManager eventManager;
         private ResourceManager resourcesManager;
         private LanguageManager languageManager;
         private ConfigManager configManager;
@@ -106,7 +108,6 @@ namespace Framework.Core
             poolManager = PoolManager.Instance;
             fileManager = FileManager.Instance;
             timerManager = TimerManager.Instance;
-            eventManager = EventManager.Instance;
             resourcesManager = ResourceManager.Instance;
             languageManager = LanguageManager.Instance;
             configManager = ConfigManager.Instance;
@@ -126,7 +127,6 @@ namespace Framework.Core
         {
             resourcesManager.Start();
             poolManager.Start();
-            eventManager.Start();
             fileManager.Start();
             timerManager.Start();
             configManager.Start();
@@ -140,7 +140,6 @@ namespace Framework.Core
         {
             resourcesManager.Update();
             poolManager.Update();
-            eventManager.Update();
             fileManager.Update();
             timerManager.Update();
             configManager.Update();
@@ -194,12 +193,12 @@ namespace Framework.Core
 
         private void DisposeManagers()
         {
+            events.Dispose();
             sceneManager?.Dispose();
             audioManager?.Dispose();
             uiManager?.Dispose();
             configManager?.Dispose();
             languageManager?.Dispose();
-            eventManager?.Dispose();
             timerManager?.Dispose();
             fileManager?.Dispose();
             poolManager?.Dispose();
