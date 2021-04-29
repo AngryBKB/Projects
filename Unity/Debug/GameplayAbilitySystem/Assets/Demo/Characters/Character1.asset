@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf549c9a7ee8426982ffff73c7d3ffa6, type: 3}
+  m_Name: Character1
+  m_EditorClassIdentifier: 
+  Name: Character1
+  icon: {fileID: 0}
+  model: {fileID: 8263699825282661072, guid: 83f56d44af96fa846a764c789533c0d5, type: 3}
+  attributes:
+  - attribute: {fileID: 11400000, guid: 77e9864ef00090444a6387cfc362fb5c, type: 2}
+    value: 22
+  - attribute: {fileID: 11400000, guid: 3ed50f2f7eb1e914cb79e4c68a72d078, type: 2}
+    value: 18
+  - attribute: {fileID: 11400000, guid: 57f2f53b5a1142047b16e20641fe182e, type: 2}
+    value: 18
+  - attribute: {fileID: 11400000, guid: f0f1c59d3b9219e4f8ffcbc9263b9986, type: 2}
+    value: 2
+  abilities:
+  - {fileID: 11400000, guid: c3e236965503f0542ac10b3be2634a6c, type: 2}
