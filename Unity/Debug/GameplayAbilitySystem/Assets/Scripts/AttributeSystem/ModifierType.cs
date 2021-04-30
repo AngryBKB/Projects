@@ -1,8 +1,13 @@
 namespace BattleSystem
 {
     public enum ModifierType {
-        Add,
-        Multiply,
-        Override,
+        BaseAdd,
+        OtherAdd,
+        
+        BaseMultiply,
+        OtherMultiply,
+        
+        BaseOverride,
+        OtherOverride,
     }
 }

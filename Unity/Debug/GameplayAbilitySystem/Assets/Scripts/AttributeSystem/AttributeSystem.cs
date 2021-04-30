@@ -9,7 +9,7 @@ namespace BattleSystem
         private CharacterSystem characterSystem;
         
         [SerializeField, ReadOnly]
-        private List<AttributeSpec> attributeSpecs;
+        private List<AttributeSpec> attributeSpecs = new List<AttributeSpec>();
         
         private bool attributeCacheDirty;
         private readonly Dictionary<AttributeScriptableObject, int> attributeIndexCache = new Dictionary<AttributeScriptableObject, int>();
@@ -21,24 +21,28 @@ namespace BattleSystem
 
         public void Initialise()
         {
-            var attributeInits = characterSystem.character.attributes;
-            attributeSpecs = new List<AttributeSpec>(attributeInits.Count);
-            foreach (var attribute in attributeInits)
+            attributeSpecs.Clear();
+            foreach (var attribute in characterSystem.character.attributes)
             {
-                var attributeSpec = attribute.attribute.CreateAttributeSpec();
-                attributeSpec.initValue = attribute.value;
+                var attributeSpec = attribute.attribute.CreateAttributeSpec(this);
+                attributeSpec.AddModifier(attribute.modifier);
                 attributeSpecs.Add(attributeSpec);
             }
             
             attributeCacheDirty = true;
         }
 
-        public void AddAttributeModifier(EffectModifier modifier)
+        public void MarkAttributeCacheDirty()
+        {
+            attributeCacheDirty = true;
+        }
+
+        public void AddAttributeModifier(AttributeModifierDefinition modifier)
         {
             AddAttributeModifier(modifier.attribute, modifier.modifier);
         }
         
-        public void RemoveAttributeModifier(EffectModifier modifier)
+        public void RemoveAttributeModifier(AttributeModifierDefinition modifier)
         {
             RemoveAttributeModifier(modifier.attribute, modifier.modifier);
         }
@@ -83,16 +87,68 @@ namespace BattleSystem
             return attributeIndexCache;
         }
 
+        public bool TryGetAttributeSpec(string attributeName, out AttributeSpec attributeSpec)
+        {
+            var result = false;
+            attributeSpec = null;
+            foreach (var attribute in attributeSpecs)
+            {
+                if (attribute.attribute.Name == attributeName)
+                {
+                    attributeSpec = attribute;
+                    result = true;
+                    break;
+                }
+            }
+            
+            return result;
+        }
+
+        public bool TryGetAttributeSpec(AttributeScriptableObject attribute, out AttributeSpec attributeSpec)
+        {
+            var cache = GetAttributeCache();
+            if (cache.TryGetValue(attribute, out var index))
+            {
+                attributeSpec = attributeSpecs[index];
+                return true;
+            }
+
+            attributeSpec = null;
+            return false;
+        }
+
+        public bool CheckAttributeSpec(AttributeScriptableObject attribute, float value)
+        {
+            if (!TryGetAttributeSpec(attribute, out var attributeSpec))
+            {
+                return false;
+            }
+
+            return attributeSpec.currentValue >= value;
+        }
+
+        public bool TryUseAttributeSpec(AttributeScriptableObject attribute, float value)
+        {
+            if (!TryGetAttributeSpec(attribute, out var attributeSpec) || attributeSpec.currentValue < value)
+            {
+                return false;
+            }
+            
+            //attributeSpec.attribute
+            return true;
+        }
+
         public void Tick()
         {
             
         }
 
-        public void UpdateAttributeCurrentValues()
+        private void OnDestroy()
         {
-            foreach (var attribute in attributeSpecs)
+            attributeCacheDirty = false;
+            foreach (var attributeSpec in attributeSpecs)
             {
-                attribute.CalculateCurrentValue();
+                attributeSpec.Destroy();
             }
         }
     }

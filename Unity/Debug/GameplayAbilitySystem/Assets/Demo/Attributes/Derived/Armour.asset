@@ -13,12 +13,7 @@ MonoBehaviour:
   m_Name: Armour
   m_EditorClassIdentifier: 
   Name: Armour
-  beforeCalculate:
-    m_PersistentCalls:
-      m_Calls: []
-  afterCalculate:
-    m_PersistentCalls:
-      m_Calls: []
   attribute: {fileID: 11400000, guid: 3ed50f2f7eb1e914cb79e4c68a72d078, type: 2}
+  ignoreInitialValue: 1
   gradient: 0.16666667
   offset: 0

@@ -4,7 +4,7 @@ namespace BattleSystem
     {
         public AttributeEffectScriptableObject attributeEffect { get; private set; }
 
-        private int level = 1;
+        //private int level = 1;
         
         public AttributeEffectSpec(AttributeEffectScriptableObject effect, CharacterSystem source) : base(effect, source)
         {
@@ -15,7 +15,7 @@ namespace BattleSystem
         {
             foreach (var modifier in attributeEffect.modifiers)
             {
-                modifier.modifier.level = level;
+                //modifier.modifier.level = level;
                 source.attributeSystem.AddAttributeModifier(modifier);
             }
         }

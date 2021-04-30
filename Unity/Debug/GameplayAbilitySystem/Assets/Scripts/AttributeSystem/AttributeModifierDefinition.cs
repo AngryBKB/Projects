@@ -3,7 +3,7 @@ using System;
 namespace BattleSystem
 {
     [Serializable]
-    public class EffectModifier
+    public class AttributeModifierDefinition
     {
         public AttributeScriptableObject attribute;
         public AttributeModifier modifier;
