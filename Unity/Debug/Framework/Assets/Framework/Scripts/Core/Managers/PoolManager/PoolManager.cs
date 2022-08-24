@@ -2,27 +2,14 @@ using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Framework.Core
 {
-    public sealed class PoolManager : Manager<PoolManager>
+    public sealed class PoolManager : Manager
     {
-        private GameObject gameObject;
         private readonly CachePool cachePool = new CachePool();
         private readonly Dictionary<string, ObjectPool> objectPools = new Dictionary<string, ObjectPool>();
         private readonly Dictionary<string, ClassPool> classPools = new Dictionary<string, ClassPool>();
-
-        private PoolManager()
-        {
-        }
-
-        public override void Awake()
-        {
-            gameObject = new GameObject("Pools");
-            gameObject.transform.SetParent(Game.Instance.transform);
-        }
-
 
         #region Cache Pool
 
@@ -127,7 +114,7 @@ namespace Framework.Core
             {
                 var asset = Assets.LoadAsset(name, async);
                 var parent = new GameObject($"{name}s").transform;
-                parent.SetParent(gameObject.transform);
+                parent.SetParent(transform);
                 objectPool = new ObjectPool(asset, name, parent);
                 objectPools.Add(name, objectPool);
             }
@@ -271,8 +258,6 @@ namespace Framework.Core
             cachePool.Clear();
             ClearObjectPool();
             ClearClassPool();
-            Object.Destroy(gameObject);
-            gameObject = null;
             base.Dispose();
         }
 

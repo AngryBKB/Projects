@@ -20,7 +20,7 @@ namespace Framework.Core
                 }
 
                 key = value;
-                text = Language.Get(key);
+                text = GameEntry.localization.Get(key); //Language.Get(key);
             }
         }
 
@@ -64,7 +64,7 @@ namespace Framework.Core
         {
             if (!string.IsNullOrEmpty(text.key))
             {
-                text.text = Language.Get(text.key);
+                text.text = GameEntry.localization.Get(text.key); //Language.Get(text.key);
             }
         }
 

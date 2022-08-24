@@ -29,7 +29,7 @@ namespace Framework.Core
             cancelBtn.onClick.AddListener(QuitGame);
             tipGo.SetActive(false);
 
-            downloader = transform.GetComponent<Downloader>();
+            downloader = GetComponent<Downloader>();
             downloader.showTip = ShowTip;
             downloader.showTipAsync = ShowTipAsync;
             downloader.onFinished = OnDownloaderFinished;
@@ -79,18 +79,19 @@ namespace Framework.Core
 #if UNITY_EDITOR
             if (assetBundle != null)
             {
-                textAsset = assetBundle.LoadAsset<TextAsset>("Assets/Resources/Launcher/Lang.txt");
-                bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BG.jpg");
+                textAsset = assetBundle.LoadAsset<TextAsset>(PathUtility.EditorContentPath + "/Launcher/Lang.txt");
+                bgImage.texture = assetBundle.LoadAsset<Texture>(PathUtility.EditorContentPath + "/Launcher/BG.jpg");
                 assetBundle.Unload(false);
             }
             else
             {
-                textAsset = Resources.Load<TextAsset>("Launcher/Lang");
-                bgImage.texture = Resources.Load<Texture>("Launcher/BG");
+                
+                textAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(PathUtility.EditorContentPath + "/Launcher/Lang.txt");
+                bgImage.texture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture>(PathUtility.EditorContentPath + "/Launcher/BG.jpg");
             }
 #else
-            textAsset = assetBundle.LoadAsset<TextAsset>("Assets/Resources/Launcher/Lang.txt");
-            bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Resources/Launcher/BG.jpg");
+            textAsset = assetBundle.LoadAsset<TextAsset>("Assets/Contents/Launcher/Lang.txt");
+            bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Contents/Launcher/BG.jpg");
             assetBundle.Unload(false);
 #endif
 
@@ -159,7 +160,7 @@ namespace Framework.Core
 
         protected virtual async UniTaskVoid StartGame()
         {
-            Game.Instance.StartGame();
+            await Game.Instance.StartGame();
             await UniTask.NextFrame();
             Destroy(gameObject);
         }

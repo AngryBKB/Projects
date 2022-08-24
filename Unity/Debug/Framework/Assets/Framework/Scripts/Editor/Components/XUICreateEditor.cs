@@ -7,23 +7,17 @@ namespace Framework.Editor
 {
     public static class XUICreateEditor
     {
-        private static UIRoot uiRoot;
-
-        public static UIRoot UIRoot
+        public static UIRoot uiRoot
         {
             get
             {
-                if (uiRoot == null)
+                var root = Object.FindObjectOfType<UIRoot>();
+                if (root == null)
                 {
-                    uiRoot = Object.FindObjectOfType<UIRoot>();
+                    root = UIRoot.CreateUIRoot();
                 }
 
-                if (uiRoot == null)
-                {
-                    uiRoot = UIRoot.CreateUIRoot();
-                }
-
-                return uiRoot;
+                return root;
             }
         }
 
@@ -111,7 +105,7 @@ namespace Framework.Editor
             }
             else
             {
-                parent = UIRoot.transform.Find("Canvas/Main").gameObject;
+                parent = uiRoot.GetPanel("Main").gameObject;
             }
 
             return parent;

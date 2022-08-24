@@ -25,7 +25,7 @@ namespace Framework.Battle
             navMeshAgent = GetComponent<NavMeshAgent>();
             unitBase.events.Add(Constants.Unit_Event_StateChanged, OnUnitStateChange);
     
-            floatBar = FloatManager.Instance.Get<UnitFloatBar>("Prefabs/Battle/UnitFloatBar", viewCamera, transform, Vector3.zero, Vector3.up * 20);
+            floatBar = FloatManager.Instance.Get<UnitFloatBar>("Prefabs/Battle/UnitFloatBar.prefab", viewCamera, transform, Vector3.zero, Vector3.up * 20);
             floatBar.SetUnit(unit);
             
             navMeshAgent.updatePosition = false;

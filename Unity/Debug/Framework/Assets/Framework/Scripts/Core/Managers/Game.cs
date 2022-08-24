@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using DG.Tweening;
 
@@ -7,19 +8,10 @@ namespace Framework.Core
     [DisallowMultipleComponent]
     public sealed class Game : MonoSingleton<Game>
     {
+        private GameEntry gameEntry;
         public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
-        
-        private PoolManager poolManager;
-        private ResourceManager resourcesManager;
-        private LanguageManager languageManager;
-        private ConfigManager configManager;
-        private UIManager uiManager;
-        private AudioManager audioManager;
-        private SceneManager sceneManager;
-        private TimerManager timerManager;
-        private FileManager fileManager;
 
-        public bool running { get; private set; }
+        public bool isStarted { get; private set; }
 
 #if UNITY_EDITOR
         public bool clearHotAssets;
@@ -35,8 +27,6 @@ namespace Framework.Core
 
         private void Awake()
         {
-            gameObject.AddComponent<XDontDestroy>();
-            
             DOTween.Init();
             Application.targetFrameRate = frameRate;
             Log.logEnabled = logEnabled;
@@ -49,44 +39,52 @@ namespace Framework.Core
             {
                 temp.SetActive(false);
             }
-#endif
             
-            var uiRoot = UIRoot.CreateUIRoot();
-            var go = InitLauncher();
-            go.transform.SetParent(uiRoot.uiCanvas.transform, false);
-        }
-
-        private GameObject InitLauncher()
-        {
-            AssetBundle assetBundle = null;
-
-#if UNITY_EDITOR
             if (clearHotAssets)
             {
                 IOUtility.ClearDirectory(PathUtility.HotAssetBundlePath);
             }
+#endif
+        }
 
+        private void Start()
+        {
+            gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();
+            var uiRoot = UIRoot.CreateUIRoot();
+            InitLauncher(uiRoot.uiCanvas.transform);
+        }
+
+        private void InitLauncher(Transform parent)
+        {
+            AssetBundle assetBundle = null;
+            GameObject prefab;
+            
+#if UNITY_EDITOR
             if (useAssetBundle)
             {
                 var assetBundlePath = AssetBundleLoader.GetAssetBundlePath(PathUtility.AssetBundleLauncherName);
                 assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
+                prefab = assetBundle.LoadAsset<GameObject>("Assets/Contents/Launcher/Launcher.prefab");
+            }
+            else
+            {
+                prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Contents/Launcher/Launcher.prefab");
             }
 #else
             var assetBundlePath = AssetBundleLoader.GetAssetBundlePath(PathUtility.AssetBundleLauncherName);
             assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
+            prefab = assetBundle.LoadAsset<GameObject>("Assets/Contents/Launcher/Launcher.prefab");
 #endif
-
-            var prefab = assetBundle != null ? assetBundle.LoadAsset("Assets/Resources/Launcher/Launcher.prefab") : Resources.Load("Launcher/Launcher");
-            var go = Instantiate((GameObject) prefab);
+       
+            var go = Instantiate( prefab, parent, false);
             var launcher = go.GetComponent<Launcher>();
             launcher.Run(assetBundle).Forget();
-
-            return go;
         }
 
-        public void StartGame()
+        public IEnumerator StartGame()
         {
             Log.Debug("Start Game!");
+            yield return gameEntry.Entry();
             
 #if UNITY_EDITOR
             if (enablePatches)
@@ -98,72 +96,12 @@ namespace Framework.Core
 #endif
 
             DOTween.KillAll();
-            InitManagers();
-            InitComponents();
-            running = true;
-        }
-
-        private void InitManagers()
-        {
-            poolManager = PoolManager.Instance;
-            fileManager = FileManager.Instance;
-            timerManager = TimerManager.Instance;
-            resourcesManager = ResourceManager.Instance;
-            languageManager = LanguageManager.Instance;
-            configManager = ConfigManager.Instance;
-            uiManager = UIManager.Instance;
-            audioManager = AudioManager.Instance;
-            sceneManager = SceneManager.Instance;
-            
-            StartManager();
-        }
-
-        private static void InitComponents()
-        {
-            XText.onAwake = XText.OnAwake;
-        }
-
-        private void StartManager()
-        {
-            resourcesManager.Start();
-            poolManager.Start();
-            fileManager.Start();
-            timerManager.Start();
-            configManager.Start();
-            languageManager.Start();
-            audioManager.Start();
-            uiManager.Start();
-            sceneManager.Start();
-        }
-
-        private void UpdateManager()
-        {
-            resourcesManager.Update();
-            poolManager.Update();
-            fileManager.Update();
-            timerManager.Update();
-            configManager.Update();
-            languageManager.Update();
-            audioManager.Update();
-            uiManager.Update();
-            sceneManager.Update();
-        }
-
-        private void Update()
-        {
-            if (!running)
-            {
-                return;
-            }
-
-            UpdateManager();
+            isStarted = true;
         }
 
         public void QuitGame()
         {
-            running = false;
-            DisposeComponents();
-            DisposeManagers();
+            isStarted = false;
 
 #if UNITY_EDITOR
             if (enablePatches)
@@ -180,34 +118,8 @@ namespace Framework.Core
 
         public void RestartGame()
         {
-            running = false;
-            DisposeComponents();
-            DisposeManagers();
-
             Log.Debug("Restart Game!");
-            
-            InitManagers();
-            InitComponents();
-            running = true;
-        }
-
-        private void DisposeManagers()
-        {
             events.Dispose();
-            sceneManager?.Dispose();
-            audioManager?.Dispose();
-            uiManager?.Dispose();
-            configManager?.Dispose();
-            languageManager?.Dispose();
-            timerManager?.Dispose();
-            fileManager?.Dispose();
-            poolManager?.Dispose();
-            resourcesManager?.Dispose();
-        }
-
-        private static void DisposeComponents()
-        {
-            XText.onAwake = null;
             DOTween.KillAll();
         }
     }

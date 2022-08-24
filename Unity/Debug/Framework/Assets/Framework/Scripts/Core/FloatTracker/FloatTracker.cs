@@ -1,11 +1,12 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Framework.Core
 {
     public class FloatTracker : ReusableObject
     {
         public Transform target;
-        public new Camera camera;
+        public Camera viewCam;
         public ModeType modeType;
         public UpdateType updateType;
         
@@ -17,33 +18,33 @@ namespace Framework.Core
 
         protected override void OnSpawn(params object[] args)
         {
-            camera = (Camera) args[0];
+            viewCam = (Camera) args[0];
             target = (Transform) args[1];
             targetOffset = (Vector3) args[2];
             screenOffset = (Vector3) args[3];
             transform.localScale = Vector3.one;
             
-            CaluateOffset();
+            CalculateOffset();
         }
 
         public void SetTargetOffset(Vector3 offset)
         {
             targetOffset = offset;
-            CaluateOffset();
+            CalculateOffset();
         }
 
         public void SetScreenOffset(Vector3 offset)
         {
             screenOffset = offset;
-            CaluateOffset();
+            CalculateOffset();
         }
 
         public void ScreenResolutionChanged()
         {
-            CaluateOffset();
+            CalculateOffset();
         }
 
-        public void CaluateOffset()
+        private void CalculateOffset()
         {
             rawOffset = targetOffset;
             if (target != null)
@@ -92,7 +93,7 @@ namespace Framework.Core
             Vector2 screenPos;
             if (modeType == ModeType.TwoD)
             {
-                screenPos = camera.WorldToScreenPoint(target.position + rawOffset) + finalOffset;
+                screenPos = viewCam.WorldToScreenPoint(target.position + rawOffset) + finalOffset;
             }
             else
             {

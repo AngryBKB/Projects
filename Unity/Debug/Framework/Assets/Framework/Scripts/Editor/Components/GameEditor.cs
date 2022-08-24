@@ -36,6 +36,46 @@ namespace Framework.Editor
                 return m_PreviewLabelStyle;
             }
         }
+        
+        [MenuItem("Tools/Creat Game Root")]
+        private static void CreateGameRoot()
+        {
+            var game = new GameObject("Game").AddComponent<Game>();
+            game.frameRate = 60;
+            game.logEnabled = true;
+            game.logType = LogType.Log;
+
+            var entry = new GameObject("GameEntry").AddComponent<GameEntry>();
+            entry.SetParent(game.transform);
+            entry.gameObject.SetActive(false);
+
+            var config = new GameObject("Config").AddComponent<ConfigManager>();
+            config.SetParent(entry.transform);
+
+            var resource = new GameObject("Resource").AddComponent<ResourceManager>();
+            resource.SetParent(entry.transform);
+
+            var pool = new GameObject("Pool").AddComponent<PoolManager>();
+            pool.SetParent(entry.transform);
+
+            var localization = new GameObject("Localization").AddComponent<Localization>();
+            localization.SetParent(entry.transform);
+
+            var timer = new GameObject("Timer").AddComponent<TimerManager>();
+            timer.SetParent(entry.transform);
+
+            var sound = new GameObject("Sound").AddComponent<SoundManager>();
+            sound.SetParent(entry.transform);
+
+            var ui = new GameObject("UI").AddComponent<UIManager>();
+            ui.SetParent(entry.transform);
+
+            var scene = new GameObject("Scene").AddComponent<SceneManager>();
+            scene.SetParent(entry.transform);
+
+            Selection.activeGameObject = game.gameObject;
+            Undo.RegisterCreatedObjectUndo(game, $"Create {game.name}");
+        }
 
         private void OnEnable()
         {
@@ -91,18 +131,23 @@ namespace Framework.Editor
 
         public override void OnPreviewGUI(Rect r, GUIStyle background)
         {
+            if (!EditorApplication.isPlaying)
+            {
+                return;
+            }
+            
             var game = target as Game;
-            if (game == null || !game.running)
+            if (game == null || !game.isStarted)
             {
                 return;
             }
 
             string text = Assets.ToString();
-            text += $"\n\n\n{UIManager.Instance}";
-            text += $"\n\n\n{PoolManager.Instance}";
-            text += $"\n\n\n{ConfigManager.Instance}";
-            text += $"\n\n\n{AudioManager.Instance}";
-            text += $"\n\n\n{TimerManager.Instance}";
+            text += $"\n\n\n{GameEntry.ui}";
+            text += $"\n\n\n{GameEntry.pool}";
+            text += $"\n\n\n{GameEntry.config}";
+            text += $"\n\n\n{GameEntry.sound}";
+            text += $"\n\n\n{GameEntry.timer}";
 
             GUI.Label(r, text, previewLabelStyle);
         }

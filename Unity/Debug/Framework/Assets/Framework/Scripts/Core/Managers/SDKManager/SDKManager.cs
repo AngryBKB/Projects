@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Framework.Core
 {
-    public class SDKManager : MonoSingleton<SDKManager>
+    public class SDKManager : Manager
     {
         private AndroidJavaObject javaObject;
         private readonly Dictionary<SDKType, HashSet<Callback<string>>> sdkEvents = new Dictionary<SDKType, HashSet<Callback<string>>>();

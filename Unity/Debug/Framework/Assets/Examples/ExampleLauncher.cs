@@ -7,8 +7,8 @@ namespace Examples
     {
         protected override async UniTaskVoid StartGame()
         {
-            Game.Instance.StartGame();
-            await SceneManager.Instance.LoadScene<LoginScene>();
+            await Game.Instance.StartGame();
+            await GameEntry.scene.LoadScene<LoginScene>();
             Destroy(gameObject);
         }
     }

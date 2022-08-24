@@ -11,7 +11,9 @@ namespace Framework.Editor
         [MenuItem("Tools/Creat UI Root")]
         private static void CreateUIRoot()
         {
-            UIRoot.CreateUIRoot();
+            var root = UIRoot.CreateUIRoot();
+            Selection.activeGameObject = root.gameObject;
+            Undo.RegisterCreatedObjectUndo(root, $"Create {root.name}");
         }
 
         public override void OnInspectorGUI()

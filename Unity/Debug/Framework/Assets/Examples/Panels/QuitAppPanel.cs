@@ -17,11 +17,11 @@ namespace Examples
             restartBtn = transform.Find("RestartBtn").GetComponent<XButton>();
 
             quitBtn.AddListener(Game.Instance.QuitGame);
-            cancelBtn.AddListener(() => UIManager.Instance.CloseUI(UIType.QuitApp));
+            cancelBtn.AddListener(() => GameEntry.ui.CloseUI(UIType.QuitApp));
             restartBtn.AddListener(() =>
             {
                 Game.Instance.RestartGame();
-                SceneManager.Instance.LoadScene<LoginScene>().Forget();
+                GameEntry.scene.LoadScene<LoginScene>().Forget();
             });
         }
 

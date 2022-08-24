@@ -43,10 +43,10 @@ namespace Examples
             skipBtnKeepTime = SkipBtnKeepTime;
             skipBtnDisappearTime = SkipBtnDisappearTime;
             
-            pauseBgm = AudioManager.Instance.PauseBGM;
+            pauseBgm = GameEntry.sound.PauseBGM;
             if (!pauseBgm)
             {
-                AudioManager.Instance.PauseBGM = true;
+                GameEntry.sound.PauseBGM = true;
             }
 
             skipBtn.AddListener(() => OnPlayEnd(null));
@@ -126,7 +126,7 @@ namespace Examples
 
             if (!pauseBgm)
             {
-                AudioManager.Instance.PauseBGM = false;
+                GameEntry.sound.PauseBGM = false;
             }
 
             videoPlayer.loopPointReached -= OnPlayEnd;

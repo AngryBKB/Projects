@@ -13,7 +13,7 @@ namespace Framework.Battle
         protected override void OnAwake()
         {
             base.OnAwake();
-            root = UIManager.Instance.uiRoot.GetPanel("Back");
+            root = GameEntry.ui.uiRoot.GetPanel("Back");
             Game.events.Add(EventType.ScreenResolutionChanged, ScreenResolutionChanged);
         }
 
@@ -27,7 +27,7 @@ namespace Framework.Battle
         
         public T Get<T>(string path, Camera camera, Transform target, Vector3 targetOffset, Vector3 screenOffset) where T : FloatTracker
         {
-            var tracker = PoolManager.Instance.GetObject<T>(path, root, camera, target, targetOffset, screenOffset);
+            var tracker = GameEntry.pool.GetObject<T>(path, root, camera, target, targetOffset, screenOffset);
             trackers.Add(tracker);
             return tracker;
         }
@@ -40,14 +40,14 @@ namespace Framework.Battle
         public void Release(FloatTracker tracker)
         {
             trackers.Remove(tracker);
-            PoolManager.Instance.ReleaseObject(tracker);
+            GameEntry.pool.ReleaseObject(tracker);
         }
 
         protected override void OnDestroy()
         {
             foreach (var tracker in trackers)
             {
-                PoolManager.Instance.ReleaseObject(tracker);
+                GameEntry.pool.ReleaseObject(tracker);
             }
             
             root = null;

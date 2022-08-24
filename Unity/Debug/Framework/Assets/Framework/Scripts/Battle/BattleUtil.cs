@@ -63,7 +63,7 @@ namespace Framework.Battle
         
         public static UnitBase CreateUnit(int id)
         {
-            var config = ConfigManager.Instance.GetConfigByID<UnitConfig>(id);
+            var config = GameEntry.config.Get<UnitConfig>(id);
             if (config == null)
             {
                 return null;
@@ -95,7 +95,7 @@ namespace Framework.Battle
         
         public static AbilityBase CreateAbility(int id, UnitBase parent = null)
         {
-            var config = ConfigManager.Instance.GetConfigByID<AbilityConfig>(id);
+            var config = GameEntry.config.Get<AbilityConfig>(id);
             if (config == null)
             {
                 return null;
@@ -129,7 +129,7 @@ namespace Framework.Battle
 
         public static ModifierBase CreateModifier(int id, UnitBase parent, AbilityBase ability, UnitBase caster, float duration)
         {
-            var config = ConfigManager.Instance.GetConfigByID<ModifierConfig>(id);
+            var config = GameEntry.config.Get<ModifierConfig>(id);
             if (config == null)
             {
                 return null;

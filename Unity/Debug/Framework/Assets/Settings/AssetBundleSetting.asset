@@ -12,19 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50d0298dbdd114248a92b020cf93b3b4, type: 3}
   m_Name: AssetBundleSetting
   m_EditorClassIdentifier: 
-  rootPath: Assets/Resources
   units:
-  - path: Assets/Resources/Animations
+  - path: Assets/Contents/Animations
     label: 7
-  - path: Assets/Resources/Animations/UI
+  - path: Assets/Contents/Animations/UI
     label: 7
-  - path: Assets/Resources/Launcher
+  - path: Assets/Contents/Launcher
     label: 6
-  - path: Assets/Resources/Patches
+  - path: Assets/Contents/Patches
     label: 6
-  - path: Assets/Resources/Scenes
+  - path: Assets/Contents/Scenes
     label: 4
-  - path: Assets/Resources/Shaders
+  - path: Assets/Contents/Shaders
     label: 6
-  - path: Assets/Resources/Sprites
+  - path: Assets/Contents/Sprites
     label: 7

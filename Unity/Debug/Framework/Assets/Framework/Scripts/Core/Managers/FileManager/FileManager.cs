@@ -6,17 +6,14 @@ using LitJson;
 
 namespace Framework.Core
 {
-    public sealed class FileManager : Manager<FileManager>
+    public sealed class FileManager : Manager
     {
         private AES aes;
         public string rootPath { get; private set; }
 
-        private FileManager()
-        {
-        }
-
         public override void Awake()
         {
+            base.Awake();
             aes = new AES(PathUtility.AESKey);
             rootPath = PathUtility.FileRootPath;
             Directory.CreateDirectory(rootPath);

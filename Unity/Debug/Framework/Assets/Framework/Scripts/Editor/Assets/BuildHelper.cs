@@ -41,12 +41,13 @@ namespace Framework.Editor
             var count = 0;
             recorder.Write(count);
 
-            var length = PathUtility.EditorResourcePath.Length + 1;
+            var length = PathUtility.EditorContentPath.Length + 1;
             foreach (var build in builds)
             {
                 foreach (var asset in build.assetNames)
                 {
-                    recorder.Write(asset.Substring(length, asset.Length - Path.GetExtension(asset).Length - length));
+                    //recorder.Write(asset.Substring(length, asset.Length - Path.GetExtension(asset).Length - length));
+                    recorder.Write(asset.Substring(length));
                     recorder.Write(asset);
 
                     var assetBundleName = PathUtility.AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant);
@@ -121,31 +122,56 @@ namespace Framework.Editor
             IOUtility.ClearDirectory(PathUtility.EditorServerAssetBundlePath);
             IOUtility.CopyDirectory(PathUtility.EditorBuildAssetBundlePath, PathUtility.EditorServerAssetBundlePath, file => file.IsNotManifestFile());
 
-            IOUtility.ClearDirectory(PathUtility.EditorServerHotAssetBundlePath);
+            IOUtility.ClearDirectory(PathUtility.EditorServerHotPath);
         }
 
         public static void GenHotAssetBundle()
         {
             var serverPath = PathUtility.EditorServerAssetBundlePath;
-            var hotPath = PathUtility.EditorServerHotAssetBundlePath;
+            var hotPath = PathUtility.EditorServerHotPath;
+            var hotContentPath = PathUtility.EditorServerHotContentsPath;
             var buildPath = PathUtility.EditorBuildAssetBundlePath;
+            var md5Path = $"{hotPath}/{PathUtility.AssetBundleMD5Name}";
+
+            IOUtility.ClearDirectory(PathUtility.EditorServerHotPath);
+            Directory.CreateDirectory(hotPath);
+            Directory.CreateDirectory(hotContentPath);
 
             bool Predicate(string file) => file.IsNotManifestFile();
             string Selector(string file, int length) => file.AltDirStyle().Substring(length);
             var oldFiles = IOUtility.GetFiles(serverPath, predicate: Predicate, selector: file => Selector(file, serverPath.Length + 1));
             var newFiles = IOUtility.GetFiles(buildPath, predicate: Predicate, selector: file => Selector(file, buildPath.Length + 1));
             
-            Directory.CreateDirectory(hotPath);
             foreach (var file in newFiles)
             {
                 if (!oldFiles.Contains(file) || MD5.ValueFromFile($"{buildPath}/{file}") != MD5.ValueFromFile($"{serverPath}/{file}"))
                 {
-                    IOUtility.CopyFile($"{buildPath}/{file}", $"{hotPath}/{file}");
+                    IOUtility.CopyFile($"{buildPath}/{file}", $"{hotContentPath}/{file}");
                 }
             }
+            
+            var buffer = ComputeMD5File(hotContentPath);
+            if (buffer.CanRead())
+            {
+                IOUtility.WriteAllBytes(md5Path, buffer);
+            }
+        }
+        
+        private static BinaryBuffer ComputeMD5File(string path)
+        {
+            var files = IOUtility.GetFiles(path, predicate: file => file.IsNotManifestFile(), selector: file => file.AltDirStyle());
+            var subLength = path.Length + 1;
+            var buffer = new BinaryBuffer();
+            foreach (var file in files)
+            {
+                var bytes = IOUtility.ReadAllBytes(file);
+                buffer.Write(file.Substring(subLength));
+                buffer.Write(MD5.Value(bytes));
+                buffer.Write(bytes.Length);
+            }
 
-            var buffer = PathUtility.ComputeMD5File(hotPath);
-            IOUtility.WriteAllBytes($"{hotPath}/{PathUtility.AssetBundleMD5Name}", buffer);
+            buffer.position = 0;
+            return buffer;
         }
 
         private static void WriteAssetsLog(Dictionary<string, AssetBundleBuild> builds)
@@ -156,7 +182,7 @@ namespace Framework.Editor
             {
                 var line = PathUtility.AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant) + "\t";
 
-                var length = PathUtility.EditorResourcePath.Length + 1;
+                var length = PathUtility.EditorContentPath.Length + 1;
                 line = build.assetNames.Aggregate(line, (cur, nxt) => $"{cur}{nxt.Substring(length)}+").TrimEnd('+');
                 builder.AppendLine(line);
             }

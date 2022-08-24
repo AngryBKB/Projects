@@ -1,52 +1,53 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 
 namespace Framework.Core
 {
-    public sealed class ConfigManager : Manager<ConfigManager>
+    public sealed class ConfigManager : Manager
     {
         private readonly Dictionary<string, BinaryBuffer> configBuffers = new Dictionary<string, BinaryBuffer>();
         private readonly Dictionary<Type, ConfigWrap> configWraps = new Dictionary<Type, ConfigWrap>();
 
-        private ConfigManager()
+        public IEnumerator LoadAll()
         {
-        }
+            var asset = GameEntry.resource.LoadAsset("ConfigBytes/ConfigRecorder.bytes");
+            yield return asset;
+            
+            var recorder = new BinaryBuffer(asset.textAsset.bytes);
+            while (recorder.CanRead())
+            {
+                var configName = recorder.ReadString();
+                if (!configBuffers.ContainsKey(configName))
+                {
+                    var config = GameEntry.resource.LoadAsset($"ConfigBytes/{configName}.bytes");
+                    yield return config;
+                    var buffer = new BinaryBuffer(config.textAsset.bytes);
+                    configBuffers.Add(configName, buffer);
 
-        public override void Start()
-        {
-            var asset = Assets.LoadAsset("ConfigBytes/ConfigRecorder", false);
-            ParseConfig(asset.textAsset.bytes);
+                    config.Release();
+                }
+                else
+                {
+                    Log.Warning($"[Config Manager:ParseConfig] already exist same config({configName})");
+                }
+            }
+            
             asset.Release();
         }
 
         private void ParseConfig(byte[] bytes)
         {
-            var recorder = new BinaryBuffer(bytes);
-            while (recorder.CanRead())
-            {
-                var name = recorder.ReadString();
-                if (!configBuffers.ContainsKey(name))
-                {
-                    var asset = Assets.LoadAsset($"ConfigBytes/{name}", false);
-                    var buffer = new BinaryBuffer(asset.textAsset.bytes);
-                    configBuffers.Add(name, buffer);
-
-                    asset.Release();
-                }
-                else
-                {
-                    Log.Warning($"[Config Manager:ParseConfig] already exist same config({name})");
-                }
-            }
+            
         }
 
-        public T GetConfigByID<T>(int id) where T : Config
+        public T Get<T>(int id) where T : Config
         {
             var type = typeof(T);
-            return GetConfigByID(type, id) as T;
+            return Get(type, id) as T;
         }
         
-        public Config GetConfigByID(Type type, int id)
+        public Config Get(Type type, int id)
         {
             if (!configWraps.TryGetValue(type, out var configWrap))
             {
@@ -71,27 +72,27 @@ namespace Framework.Core
             return configWrap.GetConfigByID(id);
         }
 
-        public T[] GetConfigs<T>() where T : Config
+        public T[] GetAll<T>() where T : Config
         {
-            var res = GetConfigs(typeof(T));
+            var res = GetAll(typeof(T));
             return Array.ConvertAll(res, config => config as T);
         }
         
-        public Config[] GetConfigs(Type type)
+        public Config[] GetAll(Type type)
         {
             if (!configWraps.TryGetValue(type, out var configWrap))
             {
-                var name = type.FullName;
-                if (string.IsNullOrEmpty(name))
+                var fullName = type.FullName;
+                if (string.IsNullOrEmpty(fullName))
                 {
                     Log.Warning($"[Config Manager:GetConfigs] not exist config for {type}");
                     return null;
                 }
                 
-                name = name.Replace('.', '/');
-                if (!configBuffers.TryGetValue(name, out var buffer))
+                fullName = fullName.Replace('.', '/');
+                if (!configBuffers.TryGetValue(fullName, out var buffer))
                 {
-                    Log.Warning($"[Config Manager:GetConfigs] not exist config for {name}");
+                    Log.Warning($"[Config Manager:GetConfigs] not exist config for {fullName}");
                     return null;
                 }
 
@@ -102,7 +103,7 @@ namespace Framework.Core
             return configWrap.GetConfigs();
         }
 
-        public void UnloadConfig<T>() where T : Config
+        public void Unload<T>() where T : Config
         {
             var type = typeof(T);
             if (configWraps.TryGetValue(type, out var configWrap))

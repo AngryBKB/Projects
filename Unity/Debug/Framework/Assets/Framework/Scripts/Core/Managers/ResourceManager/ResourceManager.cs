@@ -3,18 +3,14 @@ using UnityEngine;
 
 namespace Framework.Core
 {
-    internal sealed class ResourceManager : Manager<ResourceManager>
+    public sealed class ResourceManager : Manager
     {
         private AssetLoader loader;
-
-        private ResourceManager()
-        {
-        }
 
         public override void Awake()
         {
 #if UNITY_EDITOR
-            loader = Game.Instance.useAssetBundle ? (AssetLoader) new AssetBundleLoader() : new UnityResourcesLoader();
+            loader = Game.Instance.useAssetBundle ? new AssetBundleLoader() : new AssetDatabaseLoader();
 #else
             loader = new AssetBundleLoader();
 #endif
@@ -26,7 +22,7 @@ namespace Framework.Core
             loader.Update();
         }
 
-        public Asset LoadAsset(string path, bool async)
+        public Asset LoadAsset(string path, bool async = true)
         {
             return loader.LoadAsset(path, async);
         }
@@ -60,37 +56,37 @@ namespace Framework.Core
     {
         public static Asset LoadAsset(string path, bool async = true)
         {
-            return ResourceManager.Instance.LoadAsset(path, async);
+            return GameEntry.resource.LoadAsset(path, async);
         }
 
         public static async UniTask<Asset> LoadAssetTask(string path)
         {
-            var asset = ResourceManager.Instance.LoadAsset(path, true);
+            var asset = GameEntry.resource.LoadAsset(path, true);
             await asset;
             return asset;
         }
 
         public static Asset LoadScene(string path)
         {
-            return ResourceManager.Instance.LoadScene(path);
+            return GameEntry.resource.LoadScene(path);
         }
 
         public static async UniTask<Asset> LoadSceneTask(string path)
         {
-            var asset = ResourceManager.Instance.LoadScene(path);
+            var asset = GameEntry.resource.LoadScene(path);
             await asset;
             return asset;
         }
 
         public static AsyncOperation UnloadUnusedAssets()
         {
-            return ResourceManager.Instance.UnloadUnusedAssets();
+            return GameEntry.resource.UnloadUnusedAssets();
         }
 
 #if UNITY_EDITOR
         public new static string ToString()
         {
-            return ResourceManager.Instance.ToString();
+            return GameEntry.resource.ToString();
         }
 #endif
     }

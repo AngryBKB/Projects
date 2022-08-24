@@ -22,14 +22,14 @@ namespace Examples
             Game.events.Add(EventType.OnPanelOpened, OnPanelOpened);
             Game.events.Add(EventType.OnPanelClosed, OnPanelClosed);
             
-            AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
-            await UIManager.Instance.OpenUITask(UIType.Test1);
+            GameEntry.sound.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion).mp3");
+            await GameEntry.ui.OpenUITask(UIType.Test1);
 
             if (sceneData is MainSceneData data)
             {
                 foreach (var panel in data.panels)
                 {
-                    await UIManager.Instance.OpenUITask(panel.Key, panel.Value);
+                    await GameEntry.ui.OpenUITask(panel.Key, panel.Value);
                 }
             }
         }
@@ -48,12 +48,12 @@ namespace Examples
         {
             Game.events.Remove(EventType.OnPanelClosed, OnPanelClosed);
             Game.events.Remove(EventType.OnPanelOpened, OnPanelOpened);
-            PoolManager.Instance.ClearObjectPool();
-            PoolManager.Instance.ClearClassPool();
-            UIManager.Instance.CloseUI(UIType.Test1);
+            GameEntry.pool.ClearObjectPool();
+            GameEntry.pool.ClearClassPool();
+            GameEntry.ui.CloseUI(UIType.Test1);
 
-            sceneData = new MainSceneData {panels = UIManager.Instance.curOpenedPanelsWithArgs};
-            UIManager.Instance.CloseAllUI(true);
+            sceneData = new MainSceneData { panels = GameEntry.ui.curOpenedPanelsWithArgs };
+            GameEntry.ui.CloseAllUI(true);
 
             Log.Debug("leave main scene");
             await base.Leave();

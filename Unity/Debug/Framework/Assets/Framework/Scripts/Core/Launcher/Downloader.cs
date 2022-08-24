@@ -86,7 +86,7 @@ namespace Framework.Core
             }
 #endif
 
-            using (var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotAssetBundlePath}/{PathUtility.AssetBundleMD5Name}"))
+            using (var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotPath}/{PathUtility.AssetBundleMD5Name}"))
             {
                 try
                 {
@@ -304,7 +304,7 @@ namespace Framework.Core
 
         public bool finished { get; private set; }
 
-        private string url => $"{PathUtility.ServerHotAssetBundlePath}/{name}";
+        private string url => $"{PathUtility.ServerHotContentsPath}/{name}";
 
         private string savePath => $"{PathUtility.HotAssetBundlePath}/{name}";
 
@@ -323,6 +323,7 @@ namespace Framework.Core
         {
             stream = IOUtility.FileStream(savePath, FileMode.Create, FileAccess.ReadWrite);
             request = UnityWebRequest.Get(url);
+            request.timeout = 5;
             request.downloadHandler = this;
             request.SendWebRequest();
         }

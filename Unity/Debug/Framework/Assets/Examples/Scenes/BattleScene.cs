@@ -16,9 +16,9 @@ namespace Examples
             await base.Enter();
             Debug.Log("enter battle scene");
 
-            sceneAsset = (SceneAsset) await Assets.LoadSceneTask("Scenes/Scene1");
+            sceneAsset = (SceneAsset) await Assets.LoadSceneTask("Scenes/Scene1.unity");
             BattleManager.Instance.Init(1);
-            await UIManager.Instance.OpenUITask(UIType.Battle);
+            await GameEntry.ui.OpenUITask(UIType.Battle);
         }
 
         protected override void OnEscape(params object[] args)
@@ -29,7 +29,7 @@ namespace Examples
         {
             Debug.Log("Leave battle scene");
             BattleManager.Instance.Dispose();
-            UIManager.Instance.CloseUI(UIType.Battle);
+            GameEntry.ui.CloseUI(UIType.Battle);
             await sceneAsset.Unload();
             await base.Leave();
         }

@@ -91,12 +91,12 @@ namespace Framework.Core
             return asset;
         }
 
-        private AssetBundleFile[] GetAssetBundleFiles(string[] assetbundleNames)
+        private AssetBundleFile[] GetAssetBundleFiles(string[] assetBundleNames)
         {
-            var files = new AssetBundleFile[assetbundleNames.Length];
-            for (int i = 0; i < assetbundleNames.Length; i++)
+            var files = new AssetBundleFile[assetBundleNames.Length];
+            for (int i = 0; i < assetBundleNames.Length; i++)
             {
-                files[i] = RequireAssetBundleFile(assetbundleNames[i]);
+                files[i] = RequireAssetBundleFile(assetBundleNames[i]);
             }
 
             return files;

@@ -17,7 +17,7 @@ namespace Framework.Core
         
         public float progress { get; protected set; }
 
-        public readonly Dictionary<string, Object> subAssets = new Dictionary<string, Object>();
+        List<Object> subAssets = new List<Object>();
 
         private Callback<Asset> onComplete;
 
@@ -65,7 +65,7 @@ namespace Framework.Core
                 asset = assets[0];
                 for (var i = 1; i < assets.Length; i++)
                 {
-                    subAssets.Add(assets[i].name, assets[i]);
+                    subAssets.Add(assets[i]);
                 }
             }
             else
@@ -118,9 +118,9 @@ namespace Framework.Core
         public override string ToString()
         {
             var temp = name;
-            if (temp.StartsWith(PathUtility.EditorResourcePath))
+            if (temp.StartsWith(PathUtility.EditorContentPath))
             {
-                var length = PathUtility.EditorResourcePath.Length + 1;
+                var length = PathUtility.EditorContentPath.Length + 1;
                 temp = name.Substring(length, name.Length - System.IO.Path.GetExtension(name).Length - length);
             }
 
@@ -210,8 +210,15 @@ namespace Framework.Core
                 return null;
             }
 
-            subAssets.TryGetValue(spriteName, out var obj);
-            return obj as Sprite;
+            foreach (var subAsset in subAssets)
+            {
+                if (subAsset.name == spriteName && subAsset is Sprite)
+                {
+                    return subAsset as Sprite;
+                }
+            }
+
+            return null;
         }
     }
 }

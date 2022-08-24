@@ -25,8 +25,9 @@ namespace Framework.Core
         public static readonly string AssetBundleLauncherName = GetAssetBundleName(LauncherPath, false, true);
 //        public static readonly string AssetBundleRecorderName = GetAssetBundleName(assetBundleRecorderName, withVariant: true);
 
-        public const string ServerPath = "http://192.168.199.131:7788/Framework";
-        public const string ServerHotAssetBundlePath = ServerPath + "/Hot";
+        public const string ServerPath = "http://192.168.199.132:7788/Framework";
+        public const string ServerHotPath = ServerPath + "/Hot";
+        public const string ServerHotContentsPath = ServerHotPath + "/Contents";
 
         public static string GetAssetBundleName(string path, bool file = true, bool withVariant = false)
         {
@@ -36,9 +37,9 @@ namespace Framework.Core
             }
 
 #if UNITY_EDITOR
-            if (path.StartsWith(EditorResourcePath))
+            if (path.StartsWith(EditorContentPath))
             {
-                path = path.Substring(EditorResourcePath.Length + 1);
+                path = path.Substring(EditorContentPath.Length + 1);
             }
 #endif
 
@@ -65,36 +66,20 @@ namespace Framework.Core
         public const string SceneData = "_SceneData";
         public const string AssetBundleSettingFile = "Assets/Settings/AssetBundleSetting.asset";
         
-        public const string EditorResourcePath = "Assets/Resources";
+        public const string EditorContentPath = "Assets/Contents";
         public const string EditorBuildAssetBundlePath = "AssetBundle";
         public const string EditorWindowsPackageFile = "Builds/Windows/Debug.exe";
         public const string EditorAndroidPackageFile = "Builds/Android/Debug.apk";
         public const string EditoriOSPackageFile = "Builds/iOS/Debug";
         public const string EditorUploadServerPath = "../../../Web/Server/Framework";
         public const string EditorServerAssetBundlePath = EditorUploadServerPath + "/AssetBundle";
-        public const string EditorServerHotAssetBundlePath = EditorUploadServerPath + "/Hot";
+        public const string EditorServerHotPath = EditorUploadServerPath + "/Hot";
+        public const string EditorServerHotContentsPath = EditorServerHotPath + "/Contents";
         public const string EditorConfigExcelsPath = "Excels";
-        public const string EditorConfigBytesPath = "Assets/Resources/ConfigBytes";
+        public const string EditorConfigBytesPath = EditorContentPath + "/ConfigBytes";
         public const string EditorConfigRecorderFile = EditorConfigBytesPath + "/ConfigRecorder.bytes";
         public const string EditorAssetsLogFile = "Assets/Logs/AssetLogs.txt";
-        public const string EditorPatchesPath = EditorResourcePath + "/" + PatchesPath;
-
-        public static BinaryBuffer ComputeMD5File(string path)
-        {
-            var files = IOUtility.GetFiles(path, predicate: file => file.IsNotManifestFile(), selector: file => file.AltDirStyle());
-            var subLength = path.Length + 1;
-            var buffer = new BinaryBuffer();
-            foreach (var file in files)
-            {
-                var bytes = IOUtility.ReadAllBytes(file);
-                buffer.Write(file.Substring(subLength));
-                buffer.Write(MD5.Value(bytes));
-                buffer.Write(bytes.Length);
-            }
-
-            buffer.position = 0;
-            return buffer;
-        }
+        public const string EditorPatchesPath = EditorContentPath + "/" + PatchesPath;
     }
 #endif
 }

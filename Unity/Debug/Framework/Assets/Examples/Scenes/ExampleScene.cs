@@ -13,7 +13,7 @@ namespace Examples
         
         protected virtual void OnEscape(params object[] args)
         {
-            UIManager.Instance.OpenUI(UIType.QuitApp);
+            GameEntry.ui.OpenUI(UIType.QuitApp);
         }
 
         public override async UniTask Leave()

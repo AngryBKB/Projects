@@ -11,9 +11,9 @@ namespace Examples
             Debug.Log("enter login scene");
             
             await base.Enter();
-            AudioManager.Instance.PlayBGM("Audios/BGM/WeightOfTheWorld(EnglishVersion)");
-            await UIManager.Instance.OpenUITask(UIType.Login);
-            SceneManager.Instance.ClearDatas();
+            GameEntry.sound.PlaySound(1);//"Audios/BGM/WeightOfTheWorld(EnglishVersion).mp3"
+            await GameEntry.ui.OpenUITask(UIType.Login);
+            GameEntry.scene.ClearDatas();
         }
     }
 }

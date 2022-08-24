@@ -5,17 +5,13 @@ using DG.Tweening;
 
 namespace Framework.Core
 {
-    public sealed class SceneManager : Manager<SceneManager>
+    public sealed class SceneManager : Manager
     {
         private readonly Dictionary<Type, SceneData> datas = new Dictionary<Type, SceneData>();
         
         public bool isLoading { get; private set; }
 
         public Scene current { get; private set; }
-
-        private SceneManager()
-        {
-        }
 
         public override void Start()
         {

@@ -3,11 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Framework.Core
 {
-	public class UIManager : Manager<UIManager>
+	public class UIManager : Manager
 	{
 		public UIRoot uiRoot { get; private set; }
 		public bool isLoadingPanel { get; private set; }
@@ -40,28 +39,10 @@ namespace Framework.Core
 			}
 		}
 
-		private UIManager()
-		{
-		}
-
 		public override void Start()
 		{
-			var configs = ConfigManager.Instance.GetConfigs<PanelConfig>();
-			foreach (var config in configs)
-			{
-				var id = config.ID;
-				if (!panelDatas.ContainsKey(id))
-				{
-					panelDatas.Add(id, new PanelData(config));
-				}
-				else
-				{
-					Log.Warning($"[UI Manager:Start] already exist same panel({id}) in panels");
-				}
-			}
-
-			ConfigManager.Instance.UnloadConfig<PanelConfig>();
-			uiRoot = Object.FindObjectOfType<UIRoot>();
+			base.Start();
+			uiRoot = FindObjectOfType<UIRoot>();
 			isLoadingPanel = false;
 		}
 
@@ -101,24 +82,31 @@ namespace Framework.Core
 
 		private PanelData DoOpenUI(int id, params object[] args)
 		{
-			if (panelDatas.TryGetValue(id, out var panelData))
+			if (!panelDatas.TryGetValue(id, out var panelData))
 			{
-				if (panelData.state == PanelState.None)
+				var config = GameEntry.config.Get<PanelConfig>(id);
+				if (config == null)
 				{
-					panelData.Waite(args);
-					waitingLoadPanel.Enqueue(id);
-					DoOpenUI().Forget();
-				}
-				else
-				{
-					Log.Warning($"[UI Manager:DoOpenUI] panel({id}) is {panelData.state}");
+					Log.Error($"[UI Manager:DoOpenUI] not exist PanelConfig for type({id}) to open");
+					return null;
 				}
 
-				return panelData;
+				panelData = new PanelData(config);
+				panelDatas.Add(id, panelData);
+			}
+			
+			if (panelData.state == PanelState.None)
+			{
+				panelData.Waite(args);
+				waitingLoadPanel.Enqueue(id);
+				DoOpenUI().Forget();
+			}
+			else
+			{
+				Log.Warning($"[UI Manager:DoOpenUI] panel({id}) is {panelData.state}");
 			}
 
-			Log.Error($"[UI Manager:DoOpenUI] not exist PanelConfig for type({id}) to open");
-			return null;
+			return panelData;
 		}
 
 		private async UniTaskVoid DoOpenUI()
@@ -264,7 +252,7 @@ namespace Framework.Core
 			uiRoot.eventSystem.enabled = enable;
 		}
 
-		public override void Dispose()
+		public override void OnDestroy()
 		{
 			isLoadingPanel = true;
 			CloseAllUI(true);
@@ -273,7 +261,7 @@ namespace Framework.Core
 			panelDatas.Clear();
 			waitingLoadPanel.Clear();
 
-			base.Dispose();
+			base.OnDestroy();
 		}
 
 #if UNITY_EDITOR

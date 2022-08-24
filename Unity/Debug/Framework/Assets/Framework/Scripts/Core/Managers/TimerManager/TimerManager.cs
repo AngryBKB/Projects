@@ -3,14 +3,10 @@ using UnityEngine;
 
 namespace Framework.Core
 {
-    public class TimerManager : Manager<TimerManager>
+    public class TimerManager : Manager
     {
         private readonly HashSet<int> ids = new HashSet<int>();
         private readonly MinHeap<TimerInfo, float> timerInfos = new MinHeap<TimerInfo, float>(timer => timer.nextTime);
-
-        private TimerManager()
-        {
-        }
 
         public override void Update()
         {

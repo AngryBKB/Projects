@@ -14,7 +14,7 @@ namespace Framework.Battle
             Object.Init();
             BattleUtil.Init();
             
-            var config = ConfigManager.Instance.GetConfigByID<BattleConfig>(id);
+            var config = GameEntry.config.Get<BattleConfig>(id);
             foreach (var unitId in config.units)
             {
                 var unit = BattleUtil.CreateUnit(unitId);

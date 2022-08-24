@@ -40,23 +40,23 @@ namespace Examples
             button0.AddListenerAsync(async () =>
             {
                 Debug.Log($"start frame Button (1) 1: {frame}");
-                var reusable = await PoolManager.Instance.GetObjectAsync<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
+                var reusable = await GameEntry.pool.GetObjectAsync<GO_Reusable>("Prefabs/Reusables/Image2.prefab", args: new Vector3(-300, 0, 0));
                 Debug.Log($"end frame Button (1) 2: {frame} {reusable.name}");
             });
 
             button1 = transform.Find("Button (1)").GetComponent<XButton>();
-            button1.AddListener(() => { PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2"); });
+            button1.AddListener(() => { GameEntry.pool.ClearObjectPool("Prefabs/Reusables/Image2.prefab"); });
 
             button2 = transform.Find("Button (2)").GetComponent<XButton>();
             button2.AddListenerAsync(async () =>
             {
                 Debug.Log($"start frame Button (2) 1: {frame}");
-                var reusable = await PoolManager.Instance.GetObjectAsync<GO_Reusable>("Prefabs/Reusables/Image2", args: new Vector3(-300, 0, 0));
+                var reusable = await GameEntry.pool.GetObjectAsync<GO_Reusable>("Prefabs/Reusables/Image2.prefab", args: new Vector3(-300, 0, 0));
                 Debug.Log($"end frame Button (2) 2: {frame} {reusable.name}");
             });
 
             button3 = transform.Find("Button (3)").GetComponent<XButton>();
-            button3.AddListener(() => { PoolManager.Instance.ClearObjectPool("Prefabs/Reusables/Image2"); });
+            button3.AddListener(() => { GameEntry.pool.ClearObjectPool("Prefabs/Reusables/Image2.prefab"); });
 
             transform.Find("Button (4)").GetComponent<XButton>().AddListenerAsync(async () =>
             {
@@ -94,13 +94,15 @@ namespace Examples
             //TimerManager.Instance.AddTimer(TimerCall1, 1, 1, false);
             //TimerManager.Instance.AddTimer(TimerCall2, 0.5f, 1, false);
 
-            settingBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.Setting));
-            playBtn.AddListener(() => UIManager.Instance.OpenUI(UIType.VideoPlayer, "Videos/Dota 2"));
-            battleBtn.AddListener(() => SceneManager.Instance.LoadScene<BattleScene>().Forget());
+            settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
+            playBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.VideoPlayer, "Videos/Dota 2.mp4"));
+            battleBtn.AddListener(() => GameEntry.scene.LoadScene<BattleScene>().Forget());
             image0.transform.DOLocalMoveX(-250, 1);
 
-            var config = ConfigManager.Instance.GetConfigByID<TestConfig>(1);
+            var config = GameEntry.config.Get<TestConfig>(1);
             Debug.Log(config);
+
+            Assets.LoadAsset("NewAudioMixer.mixer");
         }
 
         private static void TimerCall1()
@@ -150,8 +152,8 @@ namespace Examples
 
         protected override void OnClose()
         {
-            TimerManager.Instance.RemoveTimer(TimerCall1);
-            TimerManager.Instance.RemoveTimer(TimerCall2);
+            GameEntry.timer.RemoveTimer(TimerCall1);
+            GameEntry.timer.RemoveTimer(TimerCall2);
             base.OnClose();
         }
     }

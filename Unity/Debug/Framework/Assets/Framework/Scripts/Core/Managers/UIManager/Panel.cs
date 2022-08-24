@@ -12,7 +12,7 @@ namespace Framework.Core
 
 		Transform transform { get; }
 
-		void Init(int id, object[] args);
+		void Init(int inId, object[] inArgs);
 
 		void Show();
 
@@ -38,10 +38,10 @@ namespace Framework.Core
 
 //		private readonly List<KeyValuePair<Enum, OnEvent>> eventRecords = new List<KeyValuePair<Enum, OnEvent>>();
 
-		public void Init(int id, object[] args)
+		public void Init(int inId, object[] inArgs)
 		{
-			this.id = id;
-			this.args = args;
+			id = inId;
+			args = inArgs;
 //			eventRecords.Clear();
 			OnInit();
 		}
@@ -72,16 +72,19 @@ namespace Framework.Core
 
 		public void Close()
 		{
-			OnClose();
+			if (this != null)
+			{
+				OnClose();
 
-			args = null;
+				args = null;
 //			ClearEvents();
-			Destroy(gameObject);
+				Destroy(gameObject);
+			}
 		}
 
 		public void CloseSelf()
 		{
-			UIManager.Instance.CloseUI(id);
+			GameEntry.ui.CloseUI(id);
 		}
 
 		protected virtual void OnClose()
@@ -100,7 +103,7 @@ namespace Framework.Core
 
 		public void SendMessage(Enum to, object arg, Enum from = null)
 		{
-			UIManager.Instance.SendMessage(to, arg, from);
+			GameEntry.ui.SendMessage(to, arg, from);
 		}
 
 		public virtual void AcceptMessage(Enum from, object arg)
@@ -109,10 +112,10 @@ namespace Framework.Core
 
 		protected async UniTask OpenUI(Enum type, bool closeSelf = false)
 		{
-			await UIManager.Instance.OpenUITask(type.GetHashCode());
+			await GameEntry.ui.OpenUITask(type.GetHashCode());
 			if (closeSelf)
 			{
-				UIManager.Instance.CloseUI(id);
+				GameEntry.ui.CloseUI(id);
 			}
 		}
 

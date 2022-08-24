@@ -7,7 +7,7 @@ namespace Framework.Core
     public class XButton : Button
     {
         public bool enableSound = true;
-        public string soundPath = "Audios/uiClickBtn";
+        public string soundPath = "Audios/uiClickBtn.mp3";
 
         public override void OnPointerClick(PointerEventData eventData)
         {
@@ -18,7 +18,7 @@ namespace Framework.Core
 
             if (enableSound)
             {
-                AudioManager.Instance.PlayEffect(soundPath);
+                GameEntry.sound.PlayEffect(soundPath);
             }
 
 #if UNITY_EDITOR
