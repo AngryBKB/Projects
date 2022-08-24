@@ -9,7 +9,7 @@ namespace BattleSystem
         public string Name;
         public Sprite icon;
         public GameObject model;
-        public List<AttributeInitData> attributes;
+        public List<AttributeModifierDefinition> attributes;
 
         public List<AbilityScriptableObject> abilities;
         //public List<EffectScriptableObject> effects;

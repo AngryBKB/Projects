@@ -17,12 +17,36 @@ MonoBehaviour:
   model: {fileID: 8263699825282661072, guid: 83f56d44af96fa846a764c789533c0d5, type: 3}
   attributes:
   - attribute: {fileID: 11400000, guid: 77e9864ef00090444a6387cfc362fb5c, type: 2}
-    value: 22
+    modifier:
+      modifierType: 0
+      value: 20
   - attribute: {fileID: 11400000, guid: 3ed50f2f7eb1e914cb79e4c68a72d078, type: 2}
-    value: 18
+    modifier:
+      modifierType: 0
+      value: 18
   - attribute: {fileID: 11400000, guid: 57f2f53b5a1142047b16e20641fe182e, type: 2}
-    value: 18
+    modifier:
+      modifierType: 0
+      value: 18
+  - attribute: {fileID: 11400000, guid: 80a3421e345ba544695b4c50a7408038, type: 2}
+    modifier:
+      modifierType: 0
+      value: 420
+  - attribute: {fileID: 11400000, guid: c64cfb9ef6ef0634cada545e6e85b2fe, type: 2}
+    modifier:
+      modifierType: 0
+      value: 240
   - attribute: {fileID: 11400000, guid: f0f1c59d3b9219e4f8ffcbc9263b9986, type: 2}
-    value: 2
+    modifier:
+      modifierType: 0
+      value: 2
+  - attribute: {fileID: 11400000, guid: 83f34af9b8c23f44882e34e42bb081f8, type: 2}
+    modifier:
+      modifierType: 0
+      value: 420
+  - attribute: {fileID: 11400000, guid: afbec8ec5967a814abc38ae87de6d6c5, type: 2}
+    modifier:
+      modifierType: 0
+      value: 240
   abilities:
   - {fileID: 11400000, guid: c3e236965503f0542ac10b3be2634a6c, type: 2}

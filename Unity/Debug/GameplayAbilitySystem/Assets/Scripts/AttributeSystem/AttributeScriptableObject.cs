@@ -9,16 +9,10 @@ namespace BattleSystem
     {
         public string Name;
         
-        [HideInInspector]
-        public AttributeEvent beforeCalculate;
-        
-        [HideInInspector]
-        public AttributeEvent afterCalculate;
-
-        public virtual AttributeSpec CreateAttributeSpec()
+        public virtual AttributeSpec CreateAttributeSpec(AttributeSystem system)
         {
-            var attributeSpec = new AttributeSpec(this);
-            attributeSpec.Init();
+            var attributeSpec = new AttributeSpec();
+            attributeSpec.Init(system, this);
             return attributeSpec;
         }
     }

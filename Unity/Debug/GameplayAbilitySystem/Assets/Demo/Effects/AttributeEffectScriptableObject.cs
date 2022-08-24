@@ -6,7 +6,7 @@ namespace BattleSystem
     [CreateAssetMenu(menuName = "Battle/Attribute Effect")]
     public class AttributeEffectScriptableObject : EffectScriptableObject
     {
-        public List<EffectModifier> modifiers;
+        public List<AttributeModifierDefinition> modifiers;
         public bool removeOnEnd;
 
         [SerializeField]
