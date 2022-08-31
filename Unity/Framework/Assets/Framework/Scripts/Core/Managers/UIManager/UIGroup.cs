@@ -1,0 +1,295 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Framework.Core
+{
+    public class UIGroup : MonoBehaviour
+    {
+        private Canvas canvas;
+        private GraphicRaycaster raycaster;
+        private UIGroupConfig config;
+        
+        public readonly Dictionary<string, RectTransform> panels = new Dictionary<string, RectTransform>();
+        private readonly List<UIOperation> openedOps = new List<UIOperation>();
+        private readonly List<UIOperation> openningOps = new List<UIOperation>();
+
+        public IReadOnlyList<UIOperation> OpenedOps
+        {
+            get
+            {
+                return openedOps;
+            }
+        }
+
+        private void Start()
+        {
+            canvas = GetComponent<Canvas>();
+            raycaster = GetComponent<GraphicRaycaster>();
+            raycaster.enabled = config.Raycast;
+            
+            foreach (var panel in config.Panels)
+            {
+                var p = transform.Find(panel);
+                if (p == null)
+                {
+                    Log.Error($"not exist panel for {panel}");
+                    continue;
+                }
+
+                var rect = p.GetComponent<RectTransform>();
+                if (rect == null)
+                {
+                    Log.Error($"{panel} has not RectTransform component");
+                    continue;
+                }
+                
+                panels.Add(panel, rect);
+            }
+        }
+
+        public void SetConfig(UIGroupConfig inConfig)
+        {
+            config = inConfig;
+        }
+
+        public void SetOffset(float offset)
+        {
+            foreach (var panel in panels.Values)
+            {
+                panel.offsetMin = new Vector2(offset, 0);
+                panel.offsetMax = new Vector2(-offset, 0);
+            }
+        }
+
+        public UIGroupConfig GetConfig()
+        {
+            return config;
+        }
+
+        public UIOperation OpenUI(UIConfig panelConfig, object[] args)
+        {
+            var op = FindOperation(panelConfig.ID);
+            if (op == null)
+            {
+                op = new UIOperation(panelConfig);
+                openningOps.Add(op);
+                op.Waiting(args);
+            }
+            // else
+            // {
+            //     Log.Warning($"panel({panelConfig.ID}) is {op.state}");
+            // }
+
+            return op;
+        }
+
+        private UIOperation FindOperation(int id)
+        {
+            foreach (var op in openedOps)
+            {
+                if (op.id == id)
+                {
+                    return op;
+                }
+            }
+            
+            foreach (var op in openningOps)
+            {
+                if (op.id == id)
+                {
+                    return op;
+                }
+            }
+
+            return null;
+        }
+
+        private void Update()
+        {
+            if (openningOps.Count == 0)
+            {
+                return;
+            }
+            
+            var op = openningOps[0];
+            if (op.state == UIState.Waiting)
+            {
+                var parent = FindPanel(op.config.Layer);
+                op.Open(parent);
+            }
+            else if (op.isError)
+            {
+                Log.Error($"open panel error: {op.id}");
+                openningOps.RemoveAt(0);
+            }
+            else if (op.state == UIState.Show)
+            {
+                openningOps.RemoveAt(0);
+                openedOps.Add(op);
+                Game.events.Dispatch(EventType.OnPanelOpened, op.id);
+            }
+        }
+
+        public Transform FindPanel(string panel)
+        {
+            if (panels.TryGetValue(panel, out var p))
+            {
+                return p;
+            }
+
+            Log.Error($"not exist layer for {panel}");
+            return transform;
+        }
+
+        public bool OnEscape()
+        {
+            if (!config.Escapable)
+            {
+                return false;
+            }
+            
+            if (openningOps.Count > 0 || openedOps.Count == 0)
+            {
+                return false;
+            }
+
+            var index = openedOps.Count - 1;
+            var op = openedOps[index];
+            if (!op.config.Closable)
+            {
+                return false;
+            }
+
+            if (op.ui.Escape())
+            {
+                CloseUI(op);
+                openedOps.RemoveAt(index);
+            }
+            
+            return true;
+        }
+
+        public void CloseUI(int id, bool force)
+        {
+            for (int i = 0; i < openningOps.Count; i++)
+            {
+                var op = openningOps[i];
+                if (!op.locked && id == op.id && (force || op.config.Closable))
+                {
+                    CloseUI(op);
+                    openningOps.RemoveAt(i);
+                    break;
+                }
+            }
+            
+            for (int i = 0; i < openedOps.Count; i++)
+            {
+                var op = openedOps[i];
+                if (!op.locked && id == op.id && (force || op.config.Closable))
+                {
+                    CloseUI(op);
+                    openedOps.RemoveAt(i);
+                    break;
+                }
+            }
+        }
+        
+        private static void CloseUI(UIOperation op)
+        {
+            op.Close();
+            Game.events.Dispatch(EventType.OnPanelClosed, op.id);
+        }
+
+        public void CloseAllUI(bool force)
+        {
+            for (int i = openningOps.Count - 1; i >= 0; i--)
+            {
+                var op = openningOps[i];
+                if (!op.locked && (force || op.config.Closable))
+                {
+                    CloseUI(op);
+                    openningOps.RemoveAt(i);
+                }
+            }
+
+            for (int i = openedOps.Count - 1; i >= 0; i--)
+            {
+                var op = openedOps[i];
+                if (!op.locked && (force || op.config.Closable))
+                {
+                    CloseUI(op);
+                    openedOps.RemoveAt(i);
+                }
+            }
+        }
+
+        public void CloseAllUI(bool force, List<int> exclude)
+        {
+            for (int i = openningOps.Count - 1; i >= 0; i--)
+            {
+                var op = openningOps[i];
+                if (!exclude.Contains(op.config.ID) && (force || op.config.Closable))
+                {
+                    CloseUI(op);
+                    openningOps.RemoveAt(i);
+                }
+            }
+
+            for (int i = openedOps.Count - 1; i >= 0; i--)
+            {
+                var op = openedOps[i];
+                if (!exclude.Contains(op.config.ID) && (force || op.config.Closable))
+                {
+                    CloseUI(op);
+                    openedOps.RemoveAt(i);
+                }
+            }
+        }
+
+        public IUI GetUI(int id)
+        {
+            foreach (var op in openedOps)
+            {
+                if (op.id == id)
+                {
+                    return op.ui;
+                }
+            }
+
+            return null;
+        }
+        
+        public bool IsExistUI(int id)
+        {
+            foreach (var op in openedOps)
+            {
+                if (op.id == id)
+                {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+
+#if UNITY_EDITOR
+        public override string ToString()
+        {
+            var builder = new System.Text.StringBuilder();
+            builder.AppendLine($"{config.Canvas}:");
+            
+            string line = openedOps.Aggregate("", (current, op) => current + (op.id + ",")).TrimEnd(',');
+            builder.AppendLine($"Opened Panels({openedOps.Count}):{line}");
+            builder.AppendLine($"Opening Panels({openningOps.Count}):");
+            foreach (var op in openningOps)
+            {
+                builder.AppendLine($"id:{op.id}   state:{op.state}");
+            }
+            
+            return builder.ToString();
+        }
+        #endif
+    }
+}

@@ -1,0 +1,4 @@
+﻿key1=中文
+ke2=english
+key3=123\n345
+key4=fjie{0}:{1}

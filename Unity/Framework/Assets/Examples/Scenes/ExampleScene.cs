@@ -1,0 +1,44 @@
+using System.Collections;
+using Framework.Core;
+using Framework.Extention;
+
+namespace Examples
+{
+    public abstract class ExampleScene : Scene
+    {
+        public override IEnumerator Enter()
+        {
+            yield return base.Enter();
+            Log.Debug($"enter {GetType().FullName}");
+            Game.events.Add(EventType.OnEscape, OnEscape);
+        }
+        
+        protected virtual void OnEscape(params object[] args)
+        {
+            GameEntry.ui.OpenUI(UIType.QuitApp);
+        }
+
+        public override IEnumerator Leave()
+        {
+            Log.Debug($"leave {GetType().FullName}");
+            Game.events.Remove(EventType.OnEscape, OnEscape);
+            yield return base.Leave();
+        }
+
+        protected static IEnumerator FadeIn()
+        {
+            var op = GameEntry.ui.OpenUI(UIType.Loading);
+            yield return op;
+            var loading = op.GetUI<LoadingPanel>();
+            yield return loading.FadeIn();
+        }
+
+        protected static IEnumerator FadeOut()
+        {
+            var op = GameEntry.ui.OpenUI(UIType.Loading);
+            yield return op;
+            var loading = op.GetUI<LoadingPanel>();
+            yield return loading.FadeOut();
+        }
+    }
+}

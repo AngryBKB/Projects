@@ -1,0 +1,21 @@
+namespace Framework.Core
+{
+    public interface ISettingsHelper
+    {
+        public void SetPath(string path);
+        public void Load();
+        public void Save();
+        public void SetInt(string key, int value);
+        public int GetInt(string key, int defaultValue = 0);
+        public void SetFloat(string key, float value);
+        public float GetFloat(string key, float defaultValue = 0);
+        public void SetString(string key, string value);
+        public string GetString(string key, string defaultValue = "");
+        public void SetObject(string key, object value);
+        public object GetObject(string key, object defaultValue = null);
+        public bool HasKey(string key);
+        public void DeleteKey(string key);
+        public void DeleteAll();
+        public void Dispose();
+    }
+}

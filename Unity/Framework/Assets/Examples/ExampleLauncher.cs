@@ -1,0 +1,15 @@
+using System.Collections;
+using Framework.Core;
+
+namespace Examples
+{
+    public class ExampleLauncher : Launcher
+    {
+        protected override IEnumerator StartGame()
+        {
+            yield return Game.Instance.StartGame();
+            yield return GameEntry.scene.LoadScene<LoginScene>();
+            Destroy(gameObject);
+        }
+    }
+}

@@ -1,0 +1,283 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Framework.Core
+{
+	public sealed class UIManager : Manager
+	{
+		public UIRoot uiRoot { get; private set; }
+		private readonly List<UIGroup> groups = new List<UIGroup>();
+		public bool enableEscape { get; set; } = true;
+		
+		private float m_Offset;
+		public float offset
+		{
+			get { return m_Offset; }
+			set
+			{
+				if (Mathf.Approximately(m_Offset, value))
+				{
+				    return;
+				}
+				
+				m_Offset = value;
+				foreach (var group in groups)
+				{
+					group.SetOffset(m_Offset);
+				}
+			}
+		}
+
+		public override void Awake()
+		{
+			base.Awake();
+			uiRoot = FindObjectOfType<UIRoot>();
+		}
+
+		public override IEnumerator Entry()
+		{
+			//yield return base.Entry();
+			var configs = GameEntry.config.GetAll<UIGroupConfig>();
+			foreach (var config in configs)
+			{
+				var canvas = uiRoot.transform.Find(config.Canvas);
+				if (canvas == null)
+				{
+					Log.Error($"not exist canvas for {config.ID}");
+					continue;
+				}
+				
+				var group = canvas.gameObject.AddComponent<UIGroup>();
+				group.SetConfig(config);
+				groups.Add(group);
+			}
+			
+			yield break;
+		}
+
+		public override void Update()
+		{
+			if (Input.GetKeyDown(KeyCode.Escape))
+			{
+				OnEscape();
+			}
+		}
+
+		public UIOperation OpenUI(int id, params object[] args)
+		{
+			var config = GameEntry.config.Get<UIConfig>(id);
+			if (config == null)
+			{
+				Log.Error($"not exist PanelConfig for type({id}) to open");
+				return null;
+			}
+			
+			if (!GetGroup(config.GroupId, out var group))
+			{
+				Log.Error($"not exist ui group for: {id}");
+				return null;
+			}
+
+			return group.OpenUI(config, args);
+		}
+
+		public bool  GetGroup(int id, out UIGroup group)
+		{
+			group = null;
+			foreach (var g in groups)
+			{
+				if (g.GetConfig().ID == id)
+				{
+					group = g;
+					return true;
+				}
+			}
+			
+			return false;
+		}
+
+		public void CloseUI(int id, bool force = false)
+		{
+			var config = GameEntry.config.Get<UIConfig>(id);
+			if (config == null)
+			{
+				Log.Error($"not exist PanelConfig for type({id}) to open");
+				return;
+			}
+
+			if (!GetGroup(config.GroupId, out var group))
+			{
+				Log.Error($"not exist ui group for: {id}");
+				return;
+			}
+			
+			group.CloseUI(id, force);
+		}
+
+		public void CloseAllUI(bool force = false)
+		{
+			foreach (var group in groups)
+			{
+				group.CloseAllUI(force);
+			}
+		}
+
+		public void CloseAllUI(bool force, List<int> exclude)
+		{
+			foreach (var group in groups)
+			{
+				group.CloseAllUI(force, exclude);
+			}
+		}
+		
+		[System.Diagnostics.Conditional("ENABLE_ESCAPE")]
+		internal void OnEscape()
+		{
+			if (!enableEscape)
+			{
+				return;
+			}
+			
+			bool handled = false;
+			for (int i = groups.Count - 1; i >= 0; i--)
+			{
+				handled = groups[i].OnEscape();
+				if (handled)
+				{
+					break;
+				}
+			}
+
+			if (!handled)
+			{
+				Game.events.Dispatch(EventType.OnEscape);
+			}
+		}
+
+		public void SendMessage(int to, object arg, int from = 0)
+		{
+			if (GetUI(to, out var panel))
+			{
+				panel.AcceptMessage(from, arg);
+			}
+			else
+			{
+				Log.Warning($"the panel({to}) accept message not opened!");
+			}
+		}
+
+		public bool GetUI(int id, out IUI ui)
+		{
+			ui = null;
+			var config = GameEntry.config.Get<UIConfig>(id);
+			if (config == null)
+			{
+				Log.Error($"not exist PanelConfig for type({id})");
+				return false;
+			}
+
+			return GetUI(config, out ui);
+		}
+
+		public bool GetUI(UIConfig config, out IUI ui)
+		{
+			ui = null;
+			if (GetGroup(config.ID, out var group))
+			{
+				Log.Error($"not exist ui group for: {config.ID}");
+				return false;
+			}
+
+			ui = group.GetUI(config.ID);
+			return ui != null;
+		}
+		
+		public Transform FindPanel(int id, string panel)
+		{
+			if (!GetGroup(id, out var group))
+			{
+				Log.Error($"not exist ui group for: {id}");
+				return null;
+			}
+
+			return group.FindPanel(panel);
+		}
+
+		public UISnapshot CreateSnapshot(int groupId = 0)
+		{
+			UISnapshot snapshot = new UISnapshot();
+			foreach (var group in groups)
+			{
+				if (groupId == 0 || group.GetConfig().ID == groupId)
+				{
+					var ops = group.OpenedOps;
+					foreach (var op in ops)
+					{
+						var node = new UISnapshotNode(op.id, op.ui.args);
+						snapshot.nodes.Add(node);
+					}
+				}
+			}
+			
+			return snapshot;
+		}
+
+		public void OpenSnapshot(UISnapshot snapshot)
+		{
+			if (snapshot == null)
+			{
+				return;
+			}
+
+			foreach (var node in snapshot.nodes)
+			{
+				OpenUI(node.id, node.args);
+			}
+		}
+		
+		public bool IsExistUI(int id)
+		{
+			var config = GameEntry.config.Get<UIConfig>(id);
+			if (config == null)
+			{
+				Log.Error($"not exist PanelConfig for type({id})");
+				return false;
+			}
+
+			if (!GetGroup(config.GroupId, out var group))
+			{
+				Log.Error($"not exist ui group for: {id}");
+				return false;
+			}
+			
+			return group.IsExistUI(id);
+		}
+
+		public void EnableEventSystem(bool enable)
+		{
+			uiRoot.eventSystem.enabled = enable;
+		}
+
+		public override void OnDestroy()
+		{
+			uiRoot = null;
+			groups.Clear();
+			base.OnDestroy();
+		}
+
+#if UNITY_EDITOR
+		public override string ToString()
+		{
+			var builder = new System.Text.StringBuilder();
+			builder.AppendLine($"[UI Manager]------------------------------------------------");
+			foreach (var group in groups)
+			{
+				builder.AppendLine($"{group}");
+			}
+
+			return builder.ToString().TrimEnd('\n', '\r');
+		}
+#endif
+	}
+}

@@ -1,0 +1,124 @@
+using System;
+using System.Collections;
+using UnityEngine;
+
+namespace Framework.Core
+{
+    public enum SettingType
+    {
+        File,
+        PlayerPrefs,
+    }
+    
+    public sealed class SettingsManager : Manager
+    {
+        [SerializeField]
+        private SettingType type;
+        [SerializeField]
+        private bool autoSave;
+        private ISettingsHelper settings;
+        
+        public override void Awake()
+        {
+            base.Awake();
+            switch (type)
+            {
+                case SettingType.File:
+                    settings = new FileSettingsHelper();
+                    break;
+                case SettingType.PlayerPrefs:
+                    settings = new PlayerPrefsHelper();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+            
+            settings.SetPath(PathUtility.SettingsFilePath);
+        }
+
+        public override IEnumerator Entry()
+        {
+            //yield return base.Entry();
+            settings.Load();
+            yield break;
+        }
+
+        private void Save()
+        {
+            settings.Save();
+        }
+        
+        public void SetInt(string key, int value)
+        {
+            settings.SetInt(key, value);
+            if (autoSave)
+            {
+                settings.Save();
+            }
+        }
+
+        public int GetInt(string key, int defaultValue = 0)
+        {
+            return settings.GetInt(key, defaultValue);
+        }
+
+        public void SetFloat(string key, float value)
+        {
+            settings.SetFloat(key, value);
+            if (autoSave)
+            {
+                settings.Save();
+            }
+        }
+
+        public float GetFloat(string key, float defaultValue = 0)
+        {
+            return settings.GetFloat(key, defaultValue);
+        }
+
+        public void SetString(string key, string value)
+        {
+            settings.SetString(key, value);
+            if (autoSave)
+            {
+                settings.Save();
+            }
+        }
+
+        public string GetString(string key, string defaultValue = "")
+        {
+            return settings.GetString(key, defaultValue);
+        }
+
+        public void SetObject(string key, object value)
+        {
+            settings.SetObject(key, value);
+        }
+
+        public object GetObject(string key, object defaultValue = null)
+        {
+            return settings.GetObject(key, defaultValue);
+        }
+        
+        public bool HasKey(string key)
+        {
+            return settings.HasKey(key);
+        }
+
+        public void DeleteKey(string key)
+        {
+            settings.DeleteKey(key);
+        }
+
+        public void DeleteAll()
+        {
+            settings.DeleteAll();
+        }
+
+        public override void Dispose()
+        {
+            settings.Dispose();
+            base.Dispose();
+        }
+    }
+}

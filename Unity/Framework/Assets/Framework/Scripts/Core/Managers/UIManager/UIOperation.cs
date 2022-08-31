@@ -1,0 +1,104 @@
+﻿using System.Collections;
+using UnityEngine;
+
+namespace Framework.Core
+{
+    public class UIOperation : Operation
+    {
+        public int id { get; private set; }
+        public UIConfig config { get; private set; }
+        public Asset asset { get; private set; }
+        public object[] args { get; private set; }
+        public UIState state { get; private set; }
+        public IUI ui { get; private set; }
+        public bool locked { get; set; }
+
+        public UIOperation(UIConfig config)
+        {
+            id = config.ID;
+            this.config = config;
+        }
+
+        public T GetUI<T>() where T : IUI
+        {
+            if (ui is T u)
+            {
+                return u;
+            }
+
+            return default;
+        }
+
+        internal void Waiting(params object[] inArgs)
+        {
+            args = inArgs;
+            state = UIState.Waiting;
+        }
+
+        internal void Open(Transform parent)
+        {
+            if (state != UIState.Waiting)
+            {
+                return;
+            }
+
+            isError = false;
+            state = UIState.Loading;
+            asset = GameEntry.resource.LoadAsset(config.Asset);
+            asset.OnComplete += _ =>
+            {
+                if (state == UIState.Loading)
+                {
+                    isDone = true;
+                    state = UIState.Show;
+                    if (asset.isError)
+                    {
+                        isError = true;
+                    }
+                    else if (asset.prefab == null)
+                    {
+                        Log.Error($"asset is not GameObject{asset.name}");
+                        isError = true;
+                        Close();
+                    }
+                    else
+                    {
+                        var prefab = asset.prefab;
+                        var go = Object.Instantiate(prefab, parent);
+                        go.name = prefab.name;
+
+                        ui = go.GetComponent<IUI>();
+                        ui.Init(id, args);
+                        ui.Show();
+                    }
+                }
+                else
+                {
+                    asset.Release();
+                    asset = null;
+                }
+            };
+        }
+
+        internal void Close()
+        {
+            ui?.Close();
+            asset?.Release();
+            id = 0;
+            args = null;
+            ui = null;
+            asset = null;
+            isError = false;
+            config = null;
+            state = UIState.None;
+        }
+    }
+
+    public enum UIState
+    {
+        None = 0,
+        Waiting = 1,
+        Loading = 2,
+        Show = 3,
+    }
+}

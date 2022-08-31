@@ -1,0 +1,24 @@
+{
+    "name": "Examples",
+    "rootNamespace": "",
+    "references": [
+        "Framework.Basic",
+        "Framework.Core",
+        "Framework.Battle",
+        "Framework.Extension",
+        "UniTask",
+        "UniTask.Addressables",
+        "UniTask.DOTween",
+        "UniTask.Linq",
+        "UniTask.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

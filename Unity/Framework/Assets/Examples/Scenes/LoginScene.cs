@@ -1,0 +1,53 @@
+﻿using System.Collections;
+using Framework.Core;
+using Framework.Extention;
+
+namespace Examples
+{
+    public class LoginScene : ExampleScene
+    {
+        public override IEnumerator Enter()
+        {
+            yield return base.Enter();
+            GameEntry.scene.ClearDatas();
+            yield return GameEntry.ui.OpenUI(UIType.Login);
+            if (GameEntry.scene.last == null)
+            {
+                GameEntry.sound.PlaySound(1);
+                var op = GameEntry.ui.OpenUI(UIType.Loading);
+                op.locked = true;
+                yield return op;
+                
+                if (GameEntry.settings.HasKey(SettingsKey.ScreenHorizontalOffset))
+                {
+                    GameEntry.ui.offset = GameEntry.settings.GetFloat(SettingsKey.ScreenHorizontalOffset);
+                }
+            
+                var groups = GameEntry.config.GetAll<SoundGroupConfig>();
+                foreach (var group in groups)
+                {
+                    var key = string.Format(SettingsKey.SoundVolume, group.ID);
+                    if (GameEntry.settings.HasKey(key))
+                    {
+                        var volume = GameEntry.settings.GetFloat(key);
+                        GameEntry.sound.SetVolume(group.ID, volume); 
+                    }
+                }
+            }
+            else
+            {
+                yield return FadeOut();
+            }
+            
+            GameEntry.ui.enableEscape = true;
+        }
+
+        public override IEnumerator Leave()
+        {
+            GameEntry.ui.enableEscape = false;
+            yield return FadeIn();
+            GameEntry.ui.CloseAllUI(true);
+            yield return base.Leave();
+        }
+    }
+}

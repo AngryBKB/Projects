@@ -1,0 +1,118 @@
+//using Cysharp.Threading.Tasks;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Framework.Core
+{
+    public class XImage : Image
+    {
+        private string spName;
+        private string spPath;
+        private string matPath;
+        private Asset imgAsset;
+        private Asset matAsset;
+
+        // public async UniTask Load(string spritePath, string spriteName, string materilaPath, Callback<XImage> onLoaded = null)
+        // {
+        //     await (LoadSprite(spritePath, spriteName), LoadMaterial(materilaPath));
+        //     if (IsDestroyed())
+        //     {
+        //         return;
+        //     }
+        //
+        //     onLoaded.SInvoke(this);
+        // }
+
+        public Asset LoadSprite(string spritePath, string spriteName, Callback<XImage> onLoaded = null)
+        {
+            if (string.IsNullOrEmpty(spritePath) || string.IsNullOrEmpty(spriteName))
+            {
+                return null;
+            }
+
+            imgAsset?.Release();
+            spName = spriteName;
+            spPath = spritePath;
+            
+            var asset = GameEntry.resource.LoadAsset(spritePath);
+            //await asset;
+            asset.OnComplete += _ =>
+            {
+                if (IsDestroyed() || spPath != spritePath || spName != spriteName)
+                {
+                    asset.Release();
+                }
+                else
+                {
+                    imgAsset = asset;
+                    sprite = imgAsset?.GetSprite(spName);
+                    color = sprite == null ? Color.clear : Color.white;
+                    onLoaded.SInvoke(this);
+                }
+            };
+
+            return asset;
+        }
+
+        public void UnloadSprite()
+        {
+            sprite = null;
+            color = Color.clear;
+            spPath = "";
+            spName = "";
+
+            if (imgAsset != null)
+            {
+                imgAsset.Release();
+                imgAsset = null;
+            }
+        }
+
+        public Asset LoadMaterial(string materialPath, Callback<XImage> onLoaded = null)
+        {
+            if (string.IsNullOrEmpty(materialPath))
+            {
+                return null;
+            }
+
+            matAsset?.Release();
+            matPath = materialPath;
+            
+            var asset = GameEntry.resource.LoadAsset(materialPath);
+            //await asset;
+            asset.OnComplete += _ =>
+            {
+                if (IsDestroyed() || matPath != materialPath)
+                {
+                    asset.Release();
+                }
+                else
+                {
+                    matAsset = asset;
+                    material = matAsset?.material;
+                    onLoaded.SInvoke(this);
+                }
+            };
+
+            return asset;
+        }
+        
+        public void UnloadMaterial()
+        {
+            material = null;
+            matPath = "";
+            if (matAsset != null)
+            {
+                matAsset.Release();
+                matAsset = null;
+            }
+        }
+
+        protected override void OnDestroy()
+        {
+            UnloadSprite();
+            UnloadMaterial();
+            base.OnDestroy();
+        }
+    }
+}
