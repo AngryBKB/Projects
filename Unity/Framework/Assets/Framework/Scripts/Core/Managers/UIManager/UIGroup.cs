@@ -23,8 +23,9 @@ namespace Framework.Core
             }
         }
 
-        private void Start()
+        public void Init(UIGroupConfig inConfig)
         {
+            config = inConfig;
             canvas = GetComponent<Canvas>();
             raycaster = GetComponent<GraphicRaycaster>();
             raycaster.enabled = config.Raycast;
@@ -49,17 +50,12 @@ namespace Framework.Core
             }
         }
 
-        public void SetConfig(UIGroupConfig inConfig)
-        {
-            config = inConfig;
-        }
-
-        public void SetOffset(float offset)
+        public void SetOffset(Vector4 offset)
         {
             foreach (var panel in panels.Values)
             {
-                panel.offsetMin = new Vector2(offset, 0);
-                panel.offsetMax = new Vector2(-offset, 0);
+                panel.offsetMin = new Vector2(offset.x, offset.z);
+                panel.offsetMax = new Vector2(-offset.y, -offset.w);
             }
         }
 
@@ -248,7 +244,7 @@ namespace Framework.Core
             }
         }
 
-        public IUI GetUI(int id)
+        public UI GetUI(int id)
         {
             foreach (var op in openedOps)
             {

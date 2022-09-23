@@ -4,7 +4,7 @@ using Framework.Extention;
 
 namespace Examples
 {
-    public abstract class ExampleScene : Scene
+    public abstract class ExampleProcedure : Procedure
     {
         public override IEnumerator Enter()
         {

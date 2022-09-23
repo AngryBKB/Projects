@@ -10,13 +10,13 @@ namespace Framework.Core
 		private readonly List<UIGroup> groups = new List<UIGroup>();
 		public bool enableEscape { get; set; } = true;
 		
-		private float m_Offset;
-		public float offset
+		private Vector4 m_Offset; //left, right, bottom, top
+		public Vector4 offset
 		{
 			get { return m_Offset; }
 			set
 			{
-				if (Mathf.Approximately(m_Offset, value))
+				if (m_Offset == value)
 				{
 				    return;
 				}
@@ -49,11 +49,37 @@ namespace Framework.Core
 				}
 				
 				var group = canvas.gameObject.AddComponent<UIGroup>();
-				group.SetConfig(config);
+				group.Init(config);
 				groups.Add(group);
 			}
-			
+
+			AdaptScreen();
 			yield break;
+		}
+
+		private void AdaptScreen()
+		{
+			var screenAspect = (float)Screen.width / Screen.height;
+			if (Mathf.Approximately(screenAspect, UIRoot.DesignAspect))
+			{
+				return;
+			}
+			
+			var safeArea = Screen.safeArea;
+			if (safeArea.x == 0 && safeArea.y == 0 && 
+			    Mathf.Approximately(safeArea.width, Screen.width) &&
+			    Mathf.Approximately(safeArea.height, Screen.height))
+			{
+				return;
+			}
+			
+			var left = safeArea.x / Screen.width * UIRoot.DesignWidth;
+			var right = (Screen.width - safeArea.xMax) / Screen.width * UIRoot.DesignWidth;
+			var bottom = Screen.safeArea.y / Screen.height * UIRoot.DesignHeight;
+			var top = (Screen.height - safeArea.yMax) / Screen.height * UIRoot.DesignHeight;
+			var vec = new Vector4(left, right, bottom, top);
+			Log.Error($"Default screen adapt: {vec}");
+			offset = vec;
 		}
 
 		public override void Update()
@@ -167,7 +193,7 @@ namespace Framework.Core
 			}
 		}
 
-		public bool GetUI(int id, out IUI ui)
+		public bool GetUI(int id, out UI ui)
 		{
 			ui = null;
 			var config = GameEntry.config.Get<UIConfig>(id);
@@ -180,7 +206,7 @@ namespace Framework.Core
 			return GetUI(config, out ui);
 		}
 
-		public bool GetUI(UIConfig config, out IUI ui)
+		public bool GetUI(UIConfig config, out UI ui)
 		{
 			ui = null;
 			if (GetGroup(config.ID, out var group))
@@ -206,7 +232,7 @@ namespace Framework.Core
 
 		public UISnapshot CreateSnapshot(int groupId = 0)
 		{
-			UISnapshot snapshot = new UISnapshot();
+			var snapshot = new UISnapshot();
 			foreach (var group in groups)
 			{
 				if (groupId == 0 || group.GetConfig().ID == groupId)

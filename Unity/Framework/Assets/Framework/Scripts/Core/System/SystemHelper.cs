@@ -11,9 +11,14 @@ namespace Framework.Core
             {
                 var builder = new StringBuilder();
                 builder.AppendLine("System Info:");
-                builder.AppendLine($"identifier:{Application.identifier}");
+                builder.AppendLine($"Identifier:{Application.identifier}");
                 builder.AppendLine($"Version:{Application.version}");
                 builder.AppendLine($"RuntimePlatform:{Application.platform}");
+                builder.AppendLine($"DeviceModel:{UnityEngine.SystemInfo.deviceModel}");
+                builder.AppendLine($"DeviceName:{UnityEngine.SystemInfo.deviceName}");
+                builder.AppendLine($"ScreenSize:(x:{Screen.width},y:{Screen.height})");
+                builder.AppendLine($"ScreenAspect:{(float)Screen.width / Screen.height}");
+                builder.AppendLine($"SafeArea:{Screen.safeArea}");
                 return builder.ToString();
             }
         }

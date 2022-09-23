@@ -30,12 +30,12 @@ namespace Framework.Core
                     }
                     else
                     {
-                        Log.Warning($"[Language Manager:ParseLanguage] already exist same key({key}) in language!");
+                        Log.Warning($"already exist same key({key}) in language!");
                     }
                 }
                 else
                 {
-                    Log.Warning($"[Language Manager:ParseLanguage] error line({lang}) in language!");
+                    Log.Warning($"error line({lang}) in language!");
                 }
             }
         }

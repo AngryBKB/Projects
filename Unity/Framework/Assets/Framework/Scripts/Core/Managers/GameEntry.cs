@@ -12,7 +12,7 @@ namespace Framework.Core
         public static SoundManager sound { get; private set; }
         public static TimerManager timer { get; private set; }
         public static UIManager ui { get; private set; }
-        public static SceneManager scene { get; private set; }
+        public static ProcedureManager procedure { get; private set; }
         public static SettingsManager settings { get; private set; }
         public static FileManager file { get; private set; }
 
@@ -26,7 +26,7 @@ namespace Framework.Core
             sound = transform.Find("Sound").GetComponent<SoundManager>();
             ui = transform.Find("UI").GetComponent<UIManager>();
             resource = transform.Find("Resource").GetComponent<ResourceManager>();
-            scene = transform.Find("Scene").GetComponent<SceneManager>();
+            procedure = transform.Find("Procedure").GetComponent<ProcedureManager>();
             settings = transform.Find("Settings").GetComponent<SettingsManager>();
             file = transform.Find("File").GetComponent<FileManager>();
         }

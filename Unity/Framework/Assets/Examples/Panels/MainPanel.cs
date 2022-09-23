@@ -5,7 +5,6 @@ using DG.Tweening;
 using Framework.Core;
 using UnityEngine;
 using Framework.Extention;
-using UnityEngine.Serialization;
 
 namespace Examples
 {
@@ -33,8 +32,7 @@ namespace Examples
         public XButton settingBtn;
         public XButton playBtn;
         public XButton battleBtn;
-
-        [FormerlySerializedAs("keepers")]
+        
         public List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
         protected override void OnInit()
         {
@@ -116,7 +114,7 @@ namespace Examples
 
             settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
             playBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Video, "Videos/Dota 2.mp4"));
-            battleBtn.AddListener(() => GameEntry.scene.LoadScene<BattleScene>());
+            battleBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());
             saveBtn.AddListener(() => StartCoroutine(Save()));
             loadBtn.AddListener(() => StartCoroutine((Load())));
             image0.transform.DOLocalMoveX(-250, 1);
@@ -151,7 +149,7 @@ namespace Examples
             
             Log.Debug("e:" + frame);
 
-            Log.Debug((tc as FileOperation).value);
+            Log.Debug(tc.value);
             yield return null;
         }
 

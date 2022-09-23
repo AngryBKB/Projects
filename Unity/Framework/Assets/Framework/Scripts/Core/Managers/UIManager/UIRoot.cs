@@ -10,6 +10,7 @@ namespace Framework.Core
     {
         public const float DesignWidth = 1280;
         public const float DesignHeight = 720;
+        public const float DesignAspect = DesignWidth / DesignHeight;
         public const float OrthographicSize = 5;
         
         public static readonly List<string> CanvasNames = new List<string> { "Back Canvas", "UI Canvas", "Front Canvas" };

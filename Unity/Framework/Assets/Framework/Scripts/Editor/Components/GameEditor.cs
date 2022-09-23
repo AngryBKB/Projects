@@ -51,8 +51,8 @@ namespace Framework.Editor
             var ui = new GameObject("UI").AddComponent<UIManager>();
             ui.SetParent(entry.transform);
 
-            var scene = new GameObject("Scene").AddComponent<SceneManager>();
-            scene.SetParent(entry.transform);
+            var procedure = new GameObject("Scene").AddComponent<ProcedureManager>();
+            procedure.SetParent(entry.transform);
 
             var settings = new GameObject("Settings").AddComponent<SettingsManager>();
             settings.SetParent(entry.transform);

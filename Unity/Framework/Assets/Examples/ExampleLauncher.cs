@@ -8,7 +8,7 @@ namespace Examples
         protected override IEnumerator StartGame()
         {
             yield return Game.Instance.StartGame();
-            yield return GameEntry.scene.LoadScene<LoginScene>();
+            yield return GameEntry.procedure.Change<LoginProcedure>();
             Destroy(gameObject);
         }
     }

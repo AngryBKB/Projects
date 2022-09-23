@@ -6,7 +6,7 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Core
 {
-    internal sealed class ObjectPool : IPool, IEnumerator
+    internal sealed class ObjectPool : IPool
     {
         private Transform root;
         public Asset asset { get; private set; }
@@ -147,20 +147,6 @@ namespace Framework.Core
             }
 
             return isDestroyed;
-        }
-
-        public bool MoveNext()
-        {
-            return !asset.isDone;
-        }
-
-        public void Reset()
-        {
-        }
-
-        public object Current
-        {
-            get { return null; }
         }
 
 #if UNITY_EDITOR

@@ -3,12 +3,12 @@ using System.Collections.Generic;
 
 namespace Framework.Core
 {
-    public sealed class SceneManager : Manager
+    public sealed class ProcedureManager : Manager
     {
-        private readonly Dictionary<Type, SceneData> datas = new Dictionary<Type, SceneData>();
-        public Scene last { get; private set; }
-        public Scene current { get; private set; }
-        private SceneOperation operation;
+        private readonly Dictionary<Type, ProcedureData> datas = new Dictionary<Type, ProcedureData>();
+        public Procedure last { get; private set; }
+        public Procedure current { get; private set; }
+        private ProcedureOperation operation;
 
         public bool isLoading
         {
@@ -18,21 +18,22 @@ namespace Framework.Core
             }
         }
 
-        public SceneOperation LoadScene<T>() where T : Scene, new()
+        public ProcedureOperation Change<T>() where T : Procedure, new()
         {
             var scene = new T();
-            return LoadScene(scene);
+            return Change(scene);
         }
 
-        public SceneOperation LoadScene(Scene scene)
+        public ProcedureOperation Change(Procedure scene)
         {
             if (isLoading)
             {
+                Log.Error("cannot change procedure while loading another procedure");
                 return null;
             }
 
-            operation = new SceneOperation(current, scene);
-            StartCoroutine(operation.Load());
+            operation = new ProcedureOperation(current, scene);
+            StartCoroutine(operation.Change());
             return operation;
         }
 
@@ -43,7 +44,7 @@ namespace Framework.Core
                 if (operation.isDone)
                 {
                     last = current;
-                    current = operation.scene;
+                    current = operation.procedure;
                     operation = null;
                 }
             }
@@ -53,7 +54,7 @@ namespace Framework.Core
             }
         }
 
-        public void SaveData(Scene scene, SceneData sceneData)
+        public void SaveData(Procedure scene, ProcedureData sceneData)
         {
             if (scene == null)
             {
@@ -70,7 +71,7 @@ namespace Framework.Core
             }
         }
 
-        public SceneData GetData(Scene scene)
+        public ProcedureData GetData(Procedure scene)
         {
             if (scene == null)
             {

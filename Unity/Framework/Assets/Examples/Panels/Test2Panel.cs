@@ -1,4 +1,5 @@
 ﻿using Framework.Core;
+using Framework.Extention;
 using UnityEngine;
 
 namespace Examples
@@ -12,7 +13,7 @@ namespace Examples
             button.AddListener(() =>
             {
                 Debug.Log("on click");
-                SendMessage((int)UIType.Main, "abc12!", (int)UIType.Test2);
+                this.SendMessage(UIType.Main, "abc12!");
             });
         }
     }
