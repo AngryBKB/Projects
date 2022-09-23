@@ -71,7 +71,10 @@ namespace Framework.Core
                 using (var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderName}"))
                 {
                     yield return webRequest.SendWebRequest();
-                    IOUtility.WriteAllBytes($"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundleRecorderName}", webRequest.downloadHandler.data);
+                    if (webRequest.downloadHandler.data != null)
+                    {
+                        IOUtility.WriteAllBytes($"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundleRecorderName}", webRequest.downloadHandler.data);
+                    }
                 }
             }
         }
