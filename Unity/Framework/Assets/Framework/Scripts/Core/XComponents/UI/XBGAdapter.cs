@@ -84,7 +84,6 @@ namespace Framework.Core
         {
             SetDirty();
         }
-
 #endif
     }
 }
