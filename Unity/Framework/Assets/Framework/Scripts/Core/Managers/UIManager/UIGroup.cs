@@ -194,8 +194,9 @@ namespace Framework.Core
         
         private static void CloseUI(UIOperation op)
         {
+            var id = op.id;
             op.Close();
-            Game.events.Dispatch(EventType.OnPanelClosed, op.id);
+            Game.events.Dispatch(EventType.OnPanelClosed, id);
         }
 
         public void CloseAllUI(bool force)
