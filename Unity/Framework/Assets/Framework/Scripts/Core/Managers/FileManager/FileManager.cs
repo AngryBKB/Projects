@@ -49,7 +49,7 @@ namespace Framework.Core
             }
         }
 
-        public Operation SaveAsync(string filename, object value)
+        public FileOperation SaveAsync(string filename, object value)
         {
             var op = new FileOperation($"{rootPath}/{filename}", this);
             op.Save(value, useEncrypt);
@@ -80,7 +80,7 @@ namespace Framework.Core
             }
         }
 
-        public Operation LoadAsync<T>(string filename)
+        public FileOperation LoadAsync<T>(string filename)
         {
             var op = new FileOperation($"{rootPath}/{filename}", this);
             op.Load(typeof(T));

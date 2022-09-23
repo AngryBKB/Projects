@@ -1,6 +1,6 @@
 namespace Framework.Core
 {
-    public abstract class SceneData
+    public abstract class ProcedureData
     {
         
     }

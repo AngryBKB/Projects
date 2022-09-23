@@ -9,7 +9,7 @@ namespace Examples
         
         protected override void OnInit()
         {
-            closeBtn.AddListener(() => GameEntry.scene.LoadScene<MainScene>());
+            closeBtn.AddListener(() => GameEntry.procedure.Change<MainProcedure>());
         }
     }
 }

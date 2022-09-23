@@ -5,12 +5,12 @@ using EventType = Framework.Core.EventType;
 
 namespace Examples
 {
-    public class MainSceneData : SceneData
+    public class MainSceneData : ProcedureData
     {
         public UISnapshot snapshot;
     }
     
-    public class MainScene : ExampleScene
+    public class MainProcedure : ExampleProcedure
     {
         public override IEnumerator Enter()
         {
@@ -21,7 +21,7 @@ namespace Examples
             GameEntry.sound.PlaySound(1);
             yield return GameEntry.ui.OpenUI(UIType.Main);
 
-            var sceneData = GameEntry.scene.GetData(this);
+            var sceneData = GameEntry.procedure.GetData(this);
             if (sceneData is MainSceneData data && data.snapshot != null)
             {
                 foreach (var node in data.snapshot.nodes)
@@ -54,7 +54,7 @@ namespace Examples
             GameEntry.pool.ClearClassPool();
 
             var sceneData = new MainSceneData { snapshot = GameEntry.ui.CreateSnapshot(2) };
-            GameEntry.scene.SaveData(this, sceneData);
+            GameEntry.procedure.SaveData(this, sceneData);
             GameEntry.ui.CloseAllUI(true);
 
             yield return base.Leave();

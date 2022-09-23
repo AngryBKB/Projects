@@ -2,7 +2,7 @@ using System.Collections;
 
 namespace Framework.Core
 {
-    public abstract class Scene
+    public abstract class Procedure
     {
         public virtual IEnumerator Enter()
         {

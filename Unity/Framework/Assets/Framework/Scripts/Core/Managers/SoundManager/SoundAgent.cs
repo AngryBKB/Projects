@@ -82,6 +82,11 @@ namespace Framework.Core
             }
         }
 
+        private void LateUpdate()
+        {
+            
+        }
+
         private void Clear()
         {
             source.Stop();

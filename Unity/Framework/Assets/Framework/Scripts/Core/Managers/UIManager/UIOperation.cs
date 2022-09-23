@@ -10,7 +10,7 @@ namespace Framework.Core
         public Asset asset { get; private set; }
         public object[] args { get; private set; }
         public UIState state { get; private set; }
-        public IUI ui { get; private set; }
+        public UI ui { get; private set; }
         public bool locked { get; set; }
 
         public UIOperation(UIConfig config)
@@ -19,7 +19,7 @@ namespace Framework.Core
             this.config = config;
         }
 
-        public T GetUI<T>() where T : IUI
+        public T GetUI<T>() where T : UI
         {
             if (ui is T u)
             {
@@ -67,7 +67,7 @@ namespace Framework.Core
                         var go = Object.Instantiate(prefab, parent);
                         go.name = prefab.name;
 
-                        ui = go.GetComponent<IUI>();
+                        ui = go.GetComponent<UI>();
                         ui.Init(id, args);
                         ui.Show();
                     }

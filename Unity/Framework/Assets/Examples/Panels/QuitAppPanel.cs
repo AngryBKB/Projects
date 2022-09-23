@@ -20,7 +20,7 @@ namespace Examples
             cancelBtn.AddListener(() => GameEntry.ui.CloseUI(UIType.QuitApp));
             backToLoginBtn.AddListener(() =>
             {
-                GameEntry.scene.LoadScene<LoginScene>();
+                GameEntry.procedure.Change<LoginProcedure>();
             });
         }
 

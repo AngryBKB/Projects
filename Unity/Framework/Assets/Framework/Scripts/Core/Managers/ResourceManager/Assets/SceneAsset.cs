@@ -8,7 +8,7 @@ namespace Framework.Core
 {
     public class SceneAsset : Asset
     {
-        public UnityEngine.SceneManagement.Scene scene { get; private set; }
+        public Scene scene { get; private set; }
 
         private string sceneName;
         private AssetBundleFile[] files;
@@ -78,7 +78,7 @@ namespace Framework.Core
                     }
                 }
 
-                operation = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(sceneName, mode);
+                operation = SceneManager.LoadSceneAsync(sceneName, mode);
             }
 
             if (operation == null)
@@ -107,7 +107,7 @@ namespace Framework.Core
             AsyncOperation asyncOperation = null;
             if (mode == LoadSceneMode.Additive)
             {
-                asyncOperation = UnityEngine.SceneManagement.SceneManager.UnloadSceneAsync(sceneName);
+                asyncOperation = SceneManager.UnloadSceneAsync(sceneName);
             }
 
             return asyncOperation;
@@ -115,7 +115,7 @@ namespace Framework.Core
 
         protected override void OnAssetsLoaded(Object[] assets = null)
         {
-            scene = UnityEngine.SceneManagement.SceneManager.GetSceneByName(sceneName);
+            scene = SceneManager.GetSceneByName(sceneName);
 
             progress = 1;
             isDone = true;

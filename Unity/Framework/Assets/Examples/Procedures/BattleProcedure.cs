@@ -5,7 +5,7 @@ using Framework.Extention;
 
 namespace Examples
 {
-    public class BattleScene : ExampleScene
+    public class BattleProcedure : ExampleProcedure
     {
         private SceneAsset sceneAsset;
 

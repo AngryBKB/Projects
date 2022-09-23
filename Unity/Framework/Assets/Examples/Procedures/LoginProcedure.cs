@@ -4,14 +4,14 @@ using Framework.Extention;
 
 namespace Examples
 {
-    public class LoginScene : ExampleScene
+    public class LoginProcedure : ExampleProcedure
     {
         public override IEnumerator Enter()
         {
             yield return base.Enter();
-            GameEntry.scene.ClearDatas();
+            GameEntry.procedure.ClearDatas();
             yield return GameEntry.ui.OpenUI(UIType.Login);
-            if (GameEntry.scene.last == null)
+            if (GameEntry.procedure.last == null)
             {
                 GameEntry.sound.PlaySound(1);
                 var op = GameEntry.ui.OpenUI(UIType.Loading);
@@ -20,7 +20,7 @@ namespace Examples
                 
                 if (GameEntry.settings.HasKey(SettingsKey.ScreenHorizontalOffset))
                 {
-                    GameEntry.ui.offset = GameEntry.settings.GetFloat(SettingsKey.ScreenHorizontalOffset);
+                    //GameEntry.ui.offset = GameEntry.settings.GetFloat(SettingsKey.ScreenHorizontalOffset);
                 }
             
                 var groups = GameEntry.config.GetAll<SoundGroupConfig>();

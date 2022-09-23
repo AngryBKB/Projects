@@ -21,7 +21,7 @@ namespace Examples
 
         private async UniTaskVoid StartGame()
         {
-            await GameEntry.scene.LoadScene<MainScene>();
+            await GameEntry.procedure.Change<MainProcedure>();
             CloseSelf();
         }
     }

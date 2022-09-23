@@ -17,13 +17,13 @@ namespace Examples
             bgmVolSlider = transform.Find("bgmVolSlider").GetComponent<Slider>();
             effectVolSlider = transform.Find("effectVolSlider").GetComponent<Slider>();
 
-            offsetSlider.value = GameEntry.ui.offset;
+            //offsetSlider.value = GameEntry.ui.offset;
             bgmVolSlider.value = GameEntry.sound.GetVolume(1);
             effectVolSlider.value = GameEntry.sound.GetVolume(2);
 
             offsetSlider.onValueChanged.AddListener(value =>
             {
-                GameEntry.ui.offset = value;
+                //GameEntry.ui.offset = value;
                 GameEntry.settings.SetFloat(SettingsKey.ScreenHorizontalOffset, value);
             });
             

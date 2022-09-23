@@ -3,33 +3,33 @@ using UnityEngine;
 
 namespace Framework.Core
 {
-	public interface IUI
-	{
-		int id { get; }
-
-		object[] args { get; }
-
-		Transform transform { get; }
-
-		void Init(int inId, object[] inArgs);
-
-		void Show();
-
-		void Hide();
-
-		void Close();
-
-		bool Escape();
-
-		void CloseSelf();
-
-		void SendMessage(int to, object arg, int from);
-
-		void AcceptMessage(int from, object arg);
-	}
+	// public interface IUI
+	// {
+	// 	int id { get; }
+	//
+	// 	object[] args { get; }
+	//
+	// 	Transform transform { get; }
+	//
+	// 	void Init(int inId, object[] inArgs);
+	//
+	// 	void Show();
+	//
+	// 	void Hide();
+	//
+	// 	void Close();
+	//
+	// 	bool Escape();
+	//
+	// 	void CloseSelf();
+	//
+	// 	void SendMessage(int to, object arg, int from);
+	//
+	// 	void AcceptMessage(int from, object arg);
+	// }
 
 	[DisallowMultipleComponent]
-	public abstract class UI : MonoBehaviour, IUI
+	public abstract class UI : MonoBehaviour//, IUI
 	{
 		public int id { get; private set; }
 
@@ -37,7 +37,7 @@ namespace Framework.Core
 
 		//		private readonly List<KeyValuePair<Enum, OnEvent>> eventRecords = new List<KeyValuePair<Enum, OnEvent>>();
 
-		public void Init(int inId, object[] inArgs)
+		internal void Init(int inId, object[] inArgs)
 		{
 			id = inId;
 			args = inArgs;
@@ -49,7 +49,7 @@ namespace Framework.Core
 		{
 		}
 
-		public void Show()
+		internal void Show()
 		{
 			gameObject.SetActive(true);
 			OnShow();
@@ -59,7 +59,7 @@ namespace Framework.Core
 		{
 		}
 
-		public void Hide()
+		internal void Hide()
 		{
 			OnHide();
 			gameObject.SetActive(false);
@@ -69,7 +69,7 @@ namespace Framework.Core
 		{
 		}
 
-		public void Close()
+		internal void Close()
 		{
 			if (this != null)
 			{
@@ -81,7 +81,7 @@ namespace Framework.Core
 			}
 		}
 
-		public void CloseSelf()
+		protected void CloseSelf()
 		{
 			GameEntry.ui.CloseUI(id);
 		}
@@ -90,7 +90,7 @@ namespace Framework.Core
 		{
 		}
 
-		public bool Escape()
+		internal bool Escape()
 		{
 			return OnEscape();
 		}
@@ -100,9 +100,9 @@ namespace Framework.Core
 			return true;
 		}
 
-		public void SendMessage(int to, object arg, int from = 0)
+		protected void SendMessage(int to, object arg)
 		{
-			GameEntry.ui.SendMessage(to, arg, from);
+			GameEntry.ui.SendMessage(to, arg, id);
 		}
 
 		public virtual void AcceptMessage(int from, object arg)

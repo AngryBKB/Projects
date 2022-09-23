@@ -10,7 +10,7 @@ namespace Framework.Core
         public string filePath { get; }
         public object value { get; private set; }
         public Type type { get; private set; }
-        public IEncrypter encrypter { get; }
+        protected IEncrypter encrypter { get; }
         protected FileStream stream;
 
         public FileOperation(string filePath, IEncrypter encrypter)
