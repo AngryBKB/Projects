@@ -10,42 +10,21 @@ namespace Framework.Core
     {
         public Scene scene { get; private set; }
 
-        private string sceneName;
-        private AssetBundleFile[] files;
-        private AsyncOperation operation;
-        private LoadSceneMode mode = LoadSceneMode.Additive;
+        protected string sceneName;
 
-        internal SceneAsset(string name, AssetBundleFile[] files) : base(name)
-        {
-            this.files = files;
-            sceneName = Path.GetFileNameWithoutExtension(name);
-        }
+        protected AsyncOperation operation;
+        protected LoadSceneMode mode = LoadSceneMode.Additive;
 
-#if UNITY_EDITOR
         internal SceneAsset(string name) : base(name)
         {
             sceneName = Path.GetFileNameWithoutExtension(name);
         }
-#endif
 
         internal override void Load(bool async)
         {
             if (!async)
             {
                 throw new Exception("scene asset must be loaded asynchronously");
-            }
-
-            if (isDone || operation != null)
-            {
-                return;
-            }
-
-            if (files != null)
-            {
-                foreach (var file in files)
-                {
-                    file.Load(true);
-                }   
             }
         }
 
@@ -58,26 +37,6 @@ namespace Framework.Core
 
             if (operation == null)
             {
-                if (files != null)
-                {
-                    var temp = 0f;
-                    foreach (var file in files)
-                    {
-                        temp += file.progress;
-                        if (file.Update())
-                        {
-                            progress = temp * 0.5f;
-                            return true;
-                        }
-
-                        if (file.isError)
-                        {
-                            OnAssetsLoaded();
-                            return false;
-                        }
-                    }
-                }
-
                 operation = SceneManager.LoadSceneAsync(sceneName, mode);
             }
 
@@ -89,7 +48,7 @@ namespace Framework.Core
 
             if (!operation.isDone)
             {
-                progress = (operation.progress + 1f) * 0.5f;
+                progress = operation.progress;
                 return true;
             }
 
@@ -122,7 +81,7 @@ namespace Framework.Core
             isError = operation == null || !operation.isDone;
             if (isError)
             {
-                Log.Error($"load asset failed: {name}");
+                Log.Error($"load scene asset failed: {name}");
             }
             
             InvokeComplete();
@@ -131,16 +90,6 @@ namespace Framework.Core
 
         public override void Dispose()
         {
-            if (files != null)
-            {
-                foreach (var file in files)
-                {
-                    file.Release();
-                }
-                
-                files = null;
-            }
-            
             sceneName = "";
             scene = default;
             operation = null;

@@ -26,7 +26,7 @@ namespace Framework.Core
         public static readonly string AssetBundleLauncherName = GetAssetBundleName(LauncherPath, false, true);
 //        public static readonly string AssetBundleRecorderName = GetAssetBundleName(assetBundleRecorderName, withVariant: true);
 
-        public const string ServerPath = "http://192.168.24.65:7788/Framework";
+        public const string ServerPath = "http://192.168.199.132:7788/Framework";
         public const string ServerHotPath = ServerPath + "/Hot";
         public const string ServerHotContentsPath = ServerHotPath + "/Contents";
 

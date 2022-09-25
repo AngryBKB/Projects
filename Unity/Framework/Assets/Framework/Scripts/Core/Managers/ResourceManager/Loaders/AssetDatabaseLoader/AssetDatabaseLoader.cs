@@ -32,7 +32,7 @@ namespace Framework.Core
         {
             if (!allAssets.TryGetValue(path, out var asset))
             {
-                asset = new SceneAsset(path);
+                asset = new AssetDatabaseSceneAsset(path);
                 allAssets.Add(path, asset);
                 AddToLoadingAsset(asset);
                 asset.Load(true);

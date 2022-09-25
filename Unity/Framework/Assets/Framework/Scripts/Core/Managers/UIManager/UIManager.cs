@@ -53,33 +53,8 @@ namespace Framework.Core
 				groups.Add(group);
 			}
 
-			AdaptScreen();
+			offset = UIRoot.GetDefaultOffset();
 			yield break;
-		}
-
-		private void AdaptScreen()
-		{
-			var screenAspect = (float)Screen.width / Screen.height;
-			if (Mathf.Approximately(screenAspect, UIRoot.DesignAspect))
-			{
-				return;
-			}
-			
-			var safeArea = Screen.safeArea;
-			if (safeArea.x == 0 && safeArea.y == 0 && 
-			    Mathf.Approximately(safeArea.width, Screen.width) &&
-			    Mathf.Approximately(safeArea.height, Screen.height))
-			{
-				return;
-			}
-			
-			var left = safeArea.x / Screen.width * UIRoot.DesignWidth;
-			var right = (Screen.width - safeArea.xMax) / Screen.width * UIRoot.DesignWidth;
-			var bottom = Screen.safeArea.y / Screen.height * UIRoot.DesignHeight;
-			var top = (Screen.height - safeArea.yMax) / Screen.height * UIRoot.DesignHeight;
-			var vec = new Vector4(left, right, bottom, top);
-			Log.Error($"Default screen adapt: {vec}");
-			offset = vec;
 		}
 
 		public override void Update()
@@ -158,15 +133,15 @@ namespace Framework.Core
 		}
 		
 		[System.Diagnostics.Conditional("ENABLE_ESCAPE")]
-		internal void OnEscape()
+		private void OnEscape()
 		{
 			if (!enableEscape)
 			{
 				return;
 			}
 			
-			bool handled = false;
-			for (int i = groups.Count - 1; i >= 0; i--)
+			var handled = false;
+			for (var i = groups.Count - 1; i >= 0; i--)
 			{
 				handled = groups[i].OnEscape();
 				if (handled)

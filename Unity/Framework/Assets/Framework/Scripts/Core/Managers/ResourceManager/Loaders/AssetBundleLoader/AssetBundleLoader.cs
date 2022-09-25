@@ -67,7 +67,7 @@ namespace Framework.Core
             if (!allAssets.TryGetValue(assetName, out var asset))
             {
                 var files = GetAssetBundleFiles(recorder.assetBundleNames);
-                asset = new SceneAsset(assetName, files);
+                asset = new AssetBundleSceneAsset(assetName, files);
                 allAssets.Add(assetName, asset);
                 AddToLoadingAsset(asset);
                 asset.Load(true);

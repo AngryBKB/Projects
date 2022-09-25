@@ -19,12 +19,6 @@ namespace Framework.Core
         public Camera uiCamera;
         public EventSystem eventSystem;
 
-        // public Transform GetPanel(string panelName)
-        // {
-        //     return panels.TryGetValue(panelName, out var panel) ? panel : uiCanvas.transform;
-        //     return transform.Find("UI Canvas/Main");
-        // }
-
         public static UIRoot CreateUIRoot()
         {
             var go = new GameObject("UI Root");
@@ -51,7 +45,7 @@ namespace Framework.Core
             root.uiCamera = uiCamera;
 
             var uiLayer = LayerMask.NameToLayer("UI");
-            for (int i = 0; i < CanvasNames.Count; i++)
+            for (var i = 0; i < CanvasNames.Count; i++)
             {
                 var canvasName = CanvasNames[i];
                 var canvas = new GameObject(canvasName) { layer = uiLayer }.AddComponent<Canvas>();
@@ -80,6 +74,31 @@ namespace Framework.Core
             }
 
             return root;
+        }
+        
+        public static Vector4 GetDefaultOffset()
+        {
+            var screenAspect = (float)Screen.width / Screen.height;
+            if (Mathf.Approximately(screenAspect, UIRoot.DesignAspect))
+            {
+                return Vector4.zero;
+            }
+			
+            var safeArea = Screen.safeArea;
+            if (safeArea.x == 0 && safeArea.y == 0 && 
+                Mathf.Approximately(safeArea.width, Screen.width) &&
+                Mathf.Approximately(safeArea.height, Screen.height))
+            {
+                return Vector4.zero;
+            }
+			
+            var left = safeArea.x / Screen.width * UIRoot.DesignWidth;
+            var right = left;//(Screen.width - safeArea.xMax) / Screen.width * UIRoot.DesignWidth;
+            var bottom = 0;//Screen.safeArea.y / Screen.height * UIRoot.DesignHeight;
+            var top = 0;//(Screen.height - safeArea.yMax) / Screen.height * UIRoot.DesignHeight;
+            var vec = new Vector4(left, right, bottom, top);
+            Log.Debug($"Default screen adapt: {vec}");
+            return vec;
         }
     }
 }

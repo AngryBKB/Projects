@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using Framework.Core;
 using Framework.Extention;
+using UnityEngine;
 
 namespace Examples
 {
@@ -20,7 +21,8 @@ namespace Examples
                 
                 if (GameEntry.settings.HasKey(SettingsKey.ScreenHorizontalOffset))
                 {
-                    //GameEntry.ui.offset = GameEntry.settings.GetFloat(SettingsKey.ScreenHorizontalOffset);
+                    var value = GameEntry.settings.GetFloat(SettingsKey.ScreenHorizontalOffset);
+                    GameEntry.ui.offset = new Vector4(value, value, 0, 0); //GameEntry.settings.GetFloat(SettingsKey.ScreenHorizontalOffset);
                 }
             
                 var groups = GameEntry.config.GetAll<SoundGroupConfig>();

@@ -8,9 +8,11 @@ namespace Framework.Core
     [RequireComponent(typeof(RectTransform))]
     public class XBGAdapter : UIBehaviour, ILayoutSelfController
     {
-        public Vector2 size = new Vector2(1560, 960);
+        public Vector2 size = new Vector2(UIRoot.DesignWidth, 960);
         
         private DrivenRectTransformTracker tracker;
+
+        private static readonly Vector2 half = new Vector2(0.5f, 0.5f);
         
         private RectTransform rect;
         private RectTransform rectTransform
@@ -27,11 +29,16 @@ namespace Framework.Core
         {
             base.OnEnable();
             tracker.Add(this, rectTransform, DrivenTransformProperties.All);
-            rectTransform.pivot = new Vector2(0.5f, 0.5f);
-            rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
-            rectTransform.LocalIdentity();
+            Identity();
             SetDirty();
+        }
+
+        private void Identity()
+        {
+            rectTransform.pivot = half;
+            rectTransform.anchorMax = half;
+            rectTransform.anchorMin = half;
+            rectTransform.LocalIdentity();
         }
 
         protected override void Start()
@@ -71,7 +78,7 @@ namespace Framework.Core
             base.OnDisable();
         }
 
-        protected void SetDirty()
+        private void SetDirty()
         {
             if (!IsActive())
                 return;

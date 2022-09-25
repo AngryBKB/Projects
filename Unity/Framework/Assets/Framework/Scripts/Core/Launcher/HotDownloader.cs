@@ -90,6 +90,7 @@ namespace Framework.Core
 
             using (var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotPath}/{PathUtility.AssetBundleMD5Name}"))
             {
+                webRequest.timeout = 5;
                 yield return webRequest.SendWebRequest();
                 if (webRequest.responseCode == 404)
                 {
