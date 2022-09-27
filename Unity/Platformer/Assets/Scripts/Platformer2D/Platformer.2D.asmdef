@@ -1,0 +1,16 @@
+{
+    "name": "Platformer.2D",
+    "rootNamespace": "",
+    "references": [
+        "GUID:6756a4ce617315942bc82b7fd9ada72d"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

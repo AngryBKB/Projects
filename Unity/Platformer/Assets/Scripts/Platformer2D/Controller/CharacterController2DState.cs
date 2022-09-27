@@ -1,0 +1,25 @@
+﻿namespace Platformer2D
+{
+    public class CharacterController2DState
+    {
+        public bool isCollidingLeft { get; set; }
+        public bool isCollidingRight { get; set; }
+        public bool isCollidingBelow { get; set; }
+        public bool isCollidingAbove { get; set; }
+        public bool isCollisions => isCollidingLeft || isCollidingRight || isCollidingBelow || isCollidingAbove;
+
+        public bool isGrounded => isCollidingBelow;
+        public bool isGroundedThisFrame => !wasGroundedLastFrame && isGrounded;
+        public bool wasGroundedLastFrame { get; set; }
+        public bool isFalling { get; set; }
+
+        public void Reset()
+        {
+            isCollidingLeft = false;
+            isCollidingRight = false;
+            isCollidingBelow = false;
+            isCollidingAbove = false;
+            isFalling = false;
+        }
+    }
+}

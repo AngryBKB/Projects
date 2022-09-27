@@ -1,0 +1,18 @@
+{
+    "name": "Platformer.2D.Editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:dda00c0d46848674bb6d976b498bf5ab"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
