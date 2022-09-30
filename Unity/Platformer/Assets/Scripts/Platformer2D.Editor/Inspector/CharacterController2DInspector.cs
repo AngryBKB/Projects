@@ -28,7 +28,7 @@ namespace Platformer2D.Editor
                 EditorGUILayout.LabelField("Speed Length", controller.Speed.magnitude.ToString(CultureInfo.InvariantCulture)); 
                 EditorGUILayout.LabelField("Movement Direction", controller.MovementDirection.ToString());
                 EditorGUILayout.LabelField("Ground Distance", controller.state.groundDistance.ToString(CultureInfo.InvariantCulture));
-                EditorGUILayout.LabelField("Lateral Slop Angle", controller.state.lateralSlopeAngle.ToString(CultureInfo.InvariantCulture));
+                //EditorGUILayout.LabelField("Lateral Slop Angle", controller.state.lateralSlopeAngle.ToString(CultureInfo.InvariantCulture));
                 EditorGUILayout.LabelField("Below Slop Angle", controller.state.belowSlopeAngle.ToString(CultureInfo.InvariantCulture));
                 EditorGUILayout.Space();
             }

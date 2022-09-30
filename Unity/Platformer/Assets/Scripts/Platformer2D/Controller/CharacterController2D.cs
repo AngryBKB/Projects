@@ -1,4 +1,6 @@
+using System.Collections;
 using Platformer.Common;
+using Platformer.Common.Extensions;
 using UnityEngine;
 
 namespace Platformer2D
@@ -19,13 +21,20 @@ namespace Platformer2D
         private CharacterController2DParameters parameters;
 
         [Header("Collisions")] public LayerMask platformMask;
+        public LayerMask oneWayPlatformMask;
+        public LayerMask movingPlatformMask;
+        public LayerMask movingOneWayPlatformMask;
+        private LayerMask platformWithoutOneWay;
+        
+        public DetachmentMethods detachmentMethod = DetachmentMethods.Object;
 
         [Header("Raycasting")] [Range(1, 10)] public int horizontalRaysNumber = 4;
         [Range(0, 10)] public float horizontalRaysOffset = 0.03f;
         [Range(0, 10)] public float horizontalRaysHeightTolerance = 0.05f;
-        [Range(0.001f, 1f)] public float horizontalMovementTolerance = 0.01f;
+        //[Range(0.0001f, 1f)] public float horizontalMovementTolerance = 0.0001f;
         [Range(1, 10)] public int verticalRaysNumber = 4;
         [Range(0, 10)] public float verticalRaysOffset = 0.03f;
+        [Range(1, 10)] public float onMovingPlatformRaycastLengthMultiplier = 2f;
 
         [Header("Debug")] public bool drawDebugHorizontalRays;
         public bool drawDebugVerticalRays;
@@ -38,9 +47,11 @@ namespace Platformer2D
         public CharacterController2DParameters getParameters => parameters;
 
         private Vector2 newPosition;
+        private Vector2 extraPosition;
         private BoxColliderBounds boxColliderBounds;
         private Vector2 speed;
         private Vector2 externalForce;
+        private bool gravityActive;
         public Vector2 Speed => speed;
 
         private RaycastHit2D[] horizontalRaycastHits;
@@ -50,10 +61,13 @@ namespace Platformer2D
         public Direction2 MovementDirection => movementDirection;
         private Direction2 lastMovementDirection;
 
-        [Space] [ReadOnly] public Collider2D standingOn;
-        [ReadOnly] public Collider2D sideOn;
+        [Space] [ReadOnly] [SerializeField] private Collider2D standingOn;
+        [ReadOnly] [SerializeField] private Collider2D standingOnLastFrame;
+        [ReadOnly] [SerializeField] private Collider2D sideOn;
+        [ReadOnly] [SerializeField] private PathMovement pathMovement;
+        [ReadOnly] [SerializeField] private Collider2D ignoreCollider;
 
-        private float deltaTime => Time.deltaTime;
+        private static float deltaTime => Time.deltaTime;
 
         // Start is called before the first frame update
         private void Awake()
@@ -65,6 +79,8 @@ namespace Platformer2D
             boxColliderBounds.Init(boxCollider, transformCache);
             verticalRaycastHits = new RaycastHit2D[verticalRaysNumber];
             horizontalRaycastHits = new RaycastHit2D[horizontalRaysNumber];
+            platformWithoutOneWay = platformMask.value & ~oneWayPlatformMask.value & ~movingOneWayPlatformMask.value;
+            GravityActive(true);
         }
 
         // Update is called once per frame
@@ -81,6 +97,7 @@ namespace Platformer2D
             FrameStart();
 
             ApplyGravity();
+            HandleMovingPlatforms();
             CalcRayParameters();
             DetermineMovementDirection();
             RaycastHorizontal(Direction2.Left);
@@ -96,15 +113,23 @@ namespace Platformer2D
         private void FrameStart()
         {
             state.wasGroundedLastFrame = state.isGrounded;
+            state.wasOnMovingPlatformLastFrame = state.isOnMovingPlatform;
             state.Reset();
+            standingOnLastFrame = standingOn;
             standingOn = null;
             sideOn = null;
         }        
         
         private void ApplyGravity()
         {
-            speed.y += parameters.gravity * deltaTime;
+            if (gravityActive)
+            {
+                speed.y += parameters.gravity * deltaTime;
+            }
+            
             newPosition = speed * deltaTime;
+            extraPosition.x = 0;
+            extraPosition.y = 0;
         }
 
         private void CalcRayParameters()
@@ -136,7 +161,25 @@ namespace Platformer2D
                 movementDirection = Direction2.Right;
             }
 
+            if (state.wasOnMovingPlatformLastFrame && pathMovement)
+            {
+                var movingPlatformSpeed = Mathf.Abs(pathMovement.Speed.x);
+                if (movingPlatformSpeed > parameters.minMoveDistance && movingPlatformSpeed > Mathf.Abs(speed.x))
+                {
+                    movementDirection = (Direction2)Mathf.Sign(pathMovement.Speed.x);
+                }
+            }
+
             lastMovementDirection = movementDirection;
+        }
+
+        private void HandleMovingPlatforms()
+        {
+            if (state.wasOnMovingPlatformLastFrame && pathMovement)
+            {
+                transformCache.Translate(transformCache.rotation * pathMovement.Speed * deltaTime, Space.Self);
+                newPosition.y = pathMovement.Speed.y * deltaTime;
+            }
         }
 
         private void RaycastHorizontal(Direction2 direction)
@@ -150,59 +193,76 @@ namespace Platformer2D
             var cacheRight = (Vector2)transformCache.right;
             var cacheUp = (Vector2)transformCache.up;
             var verticalOffset = cacheUp * horizontalRaysHeightTolerance;
-            var horizontalOffset = horizontalRaysOffset * -dir * cacheRight;
-            var rayStart = boxColliderBounds.bottomCenter + verticalOffset + horizontalOffset;
-            var rayEnd = boxColliderBounds.topCenter - verticalOffset + horizontalOffset;
+            //var horizontalOffset = Vector2.zero;//horizontalRaysOffset * -dir * cacheRight;
+            var rayStart = boxColliderBounds.bottomCenter + verticalOffset;// + horizontalOffset;
+            var rayEnd = boxColliderBounds.topCenter - verticalOffset;// + horizontalOffset;
             
-            var rayLength = boxColliderBounds.width / 2 + horizontalRaysOffset * 2 + horizontalMovementTolerance;
+            var rayLength = boxColliderBounds.width / 2 + horizontalRaysOffset;
             if (direction == movementDirection)
             {
                 rayLength += Mathf.Abs(newPosition.x);
             }
             
+            var smallestDistance = float.MaxValue;
+            var smallestDistanceIndex = -1;
             var rayDirection = cacheRight * dir;
             for (var i = 0; i < horizontalRaysNumber; i++)
             {
                 var rayPoint = Vector2.Lerp(rayStart, rayEnd, (float)i / (horizontalRaysNumber - 1));
                 var raycastHit = Physics2DHelper.Raycast(rayPoint, rayDirection, rayLength, platformMask, drawDebugHorizontalRays);
-                horizontalRaycastHits[i] = raycastHit;
-                if (horizontalRaycastHits[i])
+                if (raycastHit)
                 {
+                    if (raycastHit.collider == ignoreCollider)
+                    {
+                        continue;
+                    }
+                    
+                    horizontalRaycastHits[i] = raycastHit;
                     var hitAngle = Mathf.Abs(Vector2.Angle(raycastHit.normal, cacheUp));
-                    if (direction == movementDirection)
+                    // if (direction == movementDirection)
+                    // {
+                    //     state.lateralSlopeAngle = hitAngle;
+                    // }
+                    
+                    if (hitAngle > 90 && IsOneWayPlatforms(raycastHit.collider))
                     {
-                        state.lateralSlopeAngle = hitAngle;
+                        continue;
                     }
 
-                    if (hitAngle >= parameters.slopLimit)
+                    if (hitAngle >= 80 && smallestDistance > raycastHit.distance)
                     {
-                        if (direction == Direction2.Left)
-                        {
-                            state.isCollidingLeft = true;
-                        }
-                        else
-                        {
-                            state.isCollidingRight = true;
-                        }
-
-                        if (direction == movementDirection)
-                        {
-                            sideOn = raycastHit.collider;
-                            newPosition.x = dir * (raycastHit.distance - boxColliderBounds.width / 2 - horizontalRaysOffset - horizontalMovementTolerance);
-                        }
-
-                        break;  
+                        smallestDistance = raycastHit.distance;
+                        smallestDistanceIndex = i;
                     }
+                }
+            }
+
+            if (smallestDistanceIndex >= 0)
+            {
+                var raycastHit = horizontalRaycastHits[smallestDistanceIndex];
+                if (direction == Direction2.Left)
+                {
+                    state.isCollidingLeft = true;
+                }
+                else
+                {
+                    state.isCollidingRight = true;
+                }
+
+                if (direction == movementDirection)
+                {
+                    sideOn = raycastHit.collider;
+                    newPosition.x = dir * (raycastHit.distance - boxColliderBounds.width / 2 - horizontalRaysOffset);
                 }
             }
         }
         
         private void RaycastBelow()
         {
-            if (!state.wasGroundedLastFrame && speed.y > 0)
-            {
-                return;
-            }
+            // if (!state.wasGroundedLastFrame && speed.y > 0)
+            // {
+            //     return;
+            // }
             
             if (verticalRaycastHits.Length != verticalRaysNumber)
             {
@@ -214,7 +274,14 @@ namespace Platformer2D
             var horizontalOffset = (Vector2)transformCache.right * newPosition.x;
             var rayStart = boxColliderBounds.leftCenter + verticalOffset + horizontalOffset;
             var rayEnd = boxColliderBounds.rightCenter + verticalOffset + horizontalOffset;
-            var rayLength = boxColliderBounds.height / 2 + verticalRaysOffset * 2;
+            var selfHeight = boxColliderBounds.height / 2 + verticalRaysOffset;
+            var rayLength = selfHeight + verticalRaysOffset;
+            
+            if (state.wasOnMovingPlatformLastFrame)
+            {
+                rayLength *= onMovingPlatformRaycastLengthMultiplier;
+            }
+            
             if (newPosition.y < 0)
             {
                 rayLength -= newPosition.y;
@@ -226,11 +293,16 @@ namespace Platformer2D
             for (var i = 0; i < verticalRaysNumber; i++)
             {
                 var rayPoint = Vector2.Lerp(rayStart, rayEnd, (float)i / (verticalRaysNumber - 1));
-                var raycast = Physics2DHelper.Raycast(rayPoint, rayDirection, rayLength, platformMask, drawDebugVerticalRays);
-                verticalRaycastHits[i] = raycast;
-                if (raycast)
+                var raycastHit = Physics2DHelper.Raycast(rayPoint, rayDirection, rayLength, platformMask, drawDebugVerticalRays);
+                if (raycastHit)
                 {
-                    var distance = raycast.distance;
+                    if (raycastHit.collider == ignoreCollider)
+                    {
+                        continue;
+                    }
+                    
+                    verticalRaycastHits[i] = raycastHit;
+                    var distance = raycastHit.distance;
                     if (distance < smallestDistance)
                     {
                         smallestDistance = distance;
@@ -241,16 +313,48 @@ namespace Platformer2D
 
             if (smallestDistanceIndex >= 0)
             {
-                //if ((!state.wasGroundedLastFrame && speed.y > 0) == false)
-                //{
-                    if (speed.y <= 0 || externalForce.y <= 0)
+                var raycastHit = verticalRaycastHits[smallestDistanceIndex];
+                var distance = raycastHit.distance;
+                if (!state.wasGroundedLastFrame && speed.y > 0)
+                {
+                    if (distance < selfHeight && !IsOneWayPlatforms(raycastHit.collider))
                     {
-                        state.isCollidingBelow = true;
-                        standingOn = verticalRaycastHits[smallestDistanceIndex].collider;
-                        var distance = verticalRaycastHits[smallestDistanceIndex].distance;
-                        newPosition.y = -distance + boxColliderBounds.height / 2 + verticalRaysOffset;
-                    } 
-                //}
+                        //newPosition.y = -distance + selfHeight;
+                        var y = -distance + selfHeight;
+                        if (y > newPosition.y)
+                        {
+                            //transformCache.Translate(transformCache.rotation * new Vector3(0, y, 0));
+                            extraPosition.y += y;
+                            newPosition.y = 0;
+                        }
+                    }
+                }
+                else if (speed.y <= 0 || externalForce.y <= 0)
+                {
+                    state.isCollidingBelow = true;
+                    state.isOnOneWayPlatform = IsOneWayPlatforms(raycastHit.collider);
+                    standingOn = raycastHit.collider;
+                    newPosition.y = -distance + selfHeight;
+
+                    if (IsMovingPlatforms(raycastHit.collider))
+                    {
+                        var pm = raycastHit.collider.GetComponent<PathMovement>();
+                        if (pm != null)
+                        {
+                            state.isOnMovingPlatform = true;
+                            OnAttachMovingPlatforms(pm);
+                        }
+                        else
+                        {
+                            Debug.LogError($"can't find PathMovement component: {raycastHit.collider.gameObject.name}");
+                        }
+                    }
+                }
+            }
+            
+            if (!state.isCollidingBelow)
+            {
+                DetachMovingPlatforms();
             }
         }
 
@@ -262,12 +366,17 @@ namespace Platformer2D
             }
 
             var cacheUp = (Vector2)transformCache.up;
-            var verticalOffset = -cacheUp * verticalRaysOffset;
+            //var verticalOffset = Vector2.zero;//-cacheUp * verticalRaysOffset;
             var horizontalOffset = (Vector2)transformCache.right * newPosition.x;
-            var rayStart = boxColliderBounds.leftCenter - verticalOffset + horizontalOffset;
-            var rayEnd = boxColliderBounds.rightCenter - verticalOffset + horizontalOffset;
-            var rayLength = boxColliderBounds.height / 2 + verticalRaysOffset * 2;
-            if (newPosition.y > 0)
+            var rayStart = boxColliderBounds.leftCenter /*- verticalOffset*/ + horizontalOffset;
+            var rayEnd = boxColliderBounds.rightCenter /*- verticalOffset*/ + horizontalOffset;
+            var selfHeight = boxColliderBounds.height / 2 + verticalRaysOffset;
+            var rayLength = selfHeight; //+ (state.isGrounded ? verticalRaysOffset : newPosition.y);
+            if (state.isGrounded)
+            {
+                rayLength += verticalRaysOffset;
+            }
+            else if (newPosition.y > 0)
             {
                 rayLength += newPosition.y;
             }
@@ -275,20 +384,36 @@ namespace Platformer2D
             for (var i = 0; i < verticalRaysNumber; i++)
             {
                 var rayPoint = Vector2.Lerp(rayStart, rayEnd, (float)i / (verticalRaysNumber - 1));
-                var raycast = Physics2DHelper.Raycast(rayPoint, cacheUp, rayLength, platformMask, drawDebugVerticalRays);
-                verticalRaycastHits[i] = raycast;
-                if (raycast)
+                var raycastHit = Physics2DHelper.Raycast(rayPoint, cacheUp, rayLength, platformWithoutOneWay, drawDebugVerticalRays);
+                if (raycastHit)
                 {
+                    if (raycastHit.collider == ignoreCollider)
+                    {
+                        continue;
+                    }
+                    
+                    verticalRaycastHits[i] = raycastHit;
+                    var distance = raycastHit.distance;
+                    if (distance < selfHeight)
+                    {
+                        var y = distance - selfHeight;
+                        if (y < newPosition.y)
+                        {
+                            //transformCache.Translate(transformCache.rotation * new Vector3(0, y, 0));
+                            extraPosition.y += y;
+                            if (newPosition.y > 0)
+                            {
+                                newPosition.y = 0;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        newPosition.y = distance - selfHeight;
+                    }
+                    
                     state.isCollidingAbove = true;
-                    if (newPosition.y > parameters.minMoveDistance)
-                    {
-                        newPosition.y = raycast.distance - boxColliderBounds.height / 2 - verticalRaysOffset;
-                    }
-
-                    if (speed.y > 0)
-                    {
-                        speed.y = 0;
-                    }
+                    break;
                 }
             }
         }
@@ -301,47 +426,53 @@ namespace Platformer2D
             }
             
             var cacheUp = (Vector2)transformCache.up;
-            var rayStart = movementDirection == Direction2.Left ? boxColliderBounds.leftBottomCorner : boxColliderBounds.rightBottomCorner;
-            rayStart += cacheUp * verticalRaysOffset + (Vector2)transformCache.right * newPosition.x;
+            var rayStart = movementDirection == Direction2.Left ? boxColliderBounds.leftCenter : boxColliderBounds.rightCenter;
+            rayStart += (Vector2)transformCache.right * newPosition.x;
             var raycastHit = Physics2DHelper.Raycast(rayStart, -cacheUp, parameters.raycastGroundedLength, platformMask, drawDebugGroundedRays, true);
             if (raycastHit)
             {
                 state.groundDistance = raycastHit.distance;
-                if (state.isCollidingBelow)
+                if (state.isCollidingBelow && standingOn == raycastHit.collider)
                 {
                     var hitAngle = Mathf.Abs(Vector2.Angle(raycastHit.normal, cacheUp));
                     state.belowSlopeAngle = hitAngle;
 
-                    //slop limit
-                    // if (Mathf.Abs(newPosition.x) > parameters.minMoveDistance)
-                    // {
-                    //     var movementAngle = Vector2.Angle(raycastHit.normal, (int)movementDirection * transformCache.right);
-                    //     if (hitAngle >= parameters.slopLimit )
-                    //     {
-                    //         if (movementAngle > 90)
-                    //         {
-                    //             newPosition.x = 0;
-                    //         }
-                    //     }
-                    //     else
-                    //     {
-                    //         var rag = Mathf.Deg2Rad * hitAngle;
-                    //         if (movementAngle > 90)
-                    //         {
-                    //             var m1 = newPosition.magnitude;
-                    //             var x = newPosition.x;
-                    //             newPosition.x = Mathf.Cos(rag) * x;
-                    //             newPosition.y += Mathf.Sin(rag) * x;
-                    //             var m2 = newPosition.magnitude;
-                    //         }
-                    //         else if (movementAngle < 90)
-                    //         {
-                    //             var x = newPosition.x;
-                    //             newPosition.x = Mathf.Cos(rag) * x;
-                    //             newPosition.y += Mathf.Sin(rag) * x;
-                    //         }
-                    //     }
-                    // }
+                    if (hitAngle > 0)
+                    {
+                        //slop limit
+                        // var tempPosition = speed * deltaTime;
+                        // if (Mathf.Abs(tempPosition.x) > parameters.minMoveDistance)
+                        // {
+                        //     var movementAngle = Vector2.Angle(raycastHit.normal, (int)movementDirection * transformCache.right);
+                        //     if (hitAngle >= parameters.slopLimit )
+                        //     {
+                        //         if (movementAngle > 90)
+                        //         {
+                        //             newPosition.x = 0;
+                        //             newPosition.y = 0;
+                        //         }
+                        //     }
+                        //     else
+                        //     {
+                        //         var rag = Mathf.Deg2Rad * hitAngle;
+                        //         var x = tempPosition.x;
+                        //         if (movementAngle > 90)
+                        //         {
+                        //             tempPosition.x = Mathf.Cos(rag) * x;
+                        //             tempPosition.y = Mathf.Sin(rag) * x;
+                        //         }
+                        //         else if (movementAngle < 90)
+                        //         {
+                        //             tempPosition.x = Mathf.Cos(rag) * x;
+                        //             tempPosition.y = -Mathf.Sin(rag) * x;
+                        //         }
+                        //
+                        //         newPosition = tempPosition;
+                        //     }
+                        // }
+
+                        speed.x *= parameters.slopeAngleSpeedFactor.Evaluate(Mathf.Abs(hitAngle) * Mathf.Sign(speed.y));
+                    }
                 }
             }
         }
@@ -366,9 +497,10 @@ namespace Platformer2D
             if (deltaTime > 0)
             {
                 speed = newPosition / deltaTime;
+                ClampSpeed();
             }
-
-            transform.Translate(newPosition, Space.Self);
+            
+            transform.Translate(newPosition + extraPosition, Space.Self);
         }
 
         private void FrameEnd()
@@ -376,7 +508,89 @@ namespace Platformer2D
             externalForce.x = 0;
             externalForce.y = 0;
             state.isFalling = newPosition.y < -parameters.minMoveDistance && !state.isCollidingBelow;
-            Physics2D.SyncTransforms();
+        }
+        
+        public void DisableCollisionsWithOneWayPlatforms(float duration)
+        {
+            StartCoroutine(DisableCollisionsWithOneWayPlatformsCo(duration));
+        }
+
+        private IEnumerator DisableCollisionsWithOneWayPlatformsCo(float duration)
+        {
+            if (detachmentMethod == DetachmentMethods.Layer)
+            {
+                yield return new WaitForSeconds(duration);
+            }
+            else
+            {
+                SetIgnoreCollider(standingOn);
+                yield return new WaitForSeconds(duration);
+                SetIgnoreCollider(null);
+            }
+        }
+
+        public void DisableCollisionsWithMovingPlatforms(float duration)
+        {
+            if (pathMovement)
+            {
+                StartCoroutine(DisableCollisionsWithMovingPlatformsCo(duration));
+            }
+        }
+
+        private IEnumerator DisableCollisionsWithMovingPlatformsCo(float duration)
+        {
+            if (detachmentMethod == DetachmentMethods.Layer)
+            {
+                yield return new WaitForSeconds(duration);
+            }
+            else
+            {
+                SetIgnoreCollider(standingOn);
+                yield return new WaitForSeconds(duration);
+                SetIgnoreCollider(null);
+            }
+        }
+
+        private void SetIgnoreCollider(Collider2D c)
+        {
+            ignoreCollider = c;
+        }
+
+        private void OnAttachMovingPlatforms(PathMovement pm)
+        {
+            if (pathMovement != pm)
+            {
+                GravityActive(false);
+                pathMovement = pm;
+            }
+        }
+
+        public void DetachMovingPlatforms()
+        {
+            if (pathMovement == null)
+            {
+                return;
+            }
+            
+            pathMovement = null;
+            GravityActive(true);
+        }
+
+        public void GravityActive(bool active)
+        {
+            gravityActive = active;
+        }
+
+        private bool IsOneWayPlatforms(Component c)
+        {
+            var layer = c.gameObject.layer;
+            return oneWayPlatformMask.Contains(layer) || movingOneWayPlatformMask.Contains(layer);
+        }
+
+        private bool IsMovingPlatforms(Component c)
+        {
+            var layer = c.gameObject.layer;
+            return movingPlatformMask.Contains(layer) || movingOneWayPlatformMask.Contains(layer);
         }
 
         public void SetMovementDirection(Direction2 direction)

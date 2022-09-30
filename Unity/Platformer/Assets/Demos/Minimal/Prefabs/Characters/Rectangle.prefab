@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 973804726}
-  m_Layer: 10
+  m_Layer: 12
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -43,7 +43,7 @@ GameObject:
   - component: {fileID: 1815986093}
   - component: {fileID: 1815986094}
   - component: {fileID: 1815986095}
-  m_Layer: 10
+  m_Layer: 12
   m_Name: SpriteRenderer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -150,7 +150,7 @@ GameObject:
   - component: {fileID: -76181721639262947}
   - component: {fileID: -8037282524494451460}
   - component: {fileID: 4292713296344077713}
-  m_Layer: 10
+  m_Layer: 12
   m_Name: Rectangle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -235,17 +235,70 @@ MonoBehaviour:
   parameters:
     gravity: -30
     maxVelocity: {x: 100, y: 100}
+    slopLimit: 59.7
+    slopeAngleSpeedFactor:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: -90
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 90
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    minMoveDistance: 0.0001
+    raycastGroundedLength: 100
   platformMask:
     serializedVersion: 2
-    m_Bits: 256
+    m_Bits: 3840
+  oneWayPlatformMask:
+    serializedVersion: 2
+    m_Bits: 512
+  movingPlatformMask:
+    serializedVersion: 2
+    m_Bits: 1024
+  movingOneWayPlatformMask:
+    serializedVersion: 2
+    m_Bits: 2048
+  detachmentMethod: 1
   horizontalRaysNumber: 4
-  horizontalRaysOffset: 0.02
+  horizontalRaysOffset: 0.01
+  horizontalRaysHeightTolerance: 0.05
   verticalRaysNumber: 4
-  verticalRaysOffset: 0.02
+  verticalRaysOffset: 0.01
+  onMovingPlatformRaycastLengthMultiplier: 2
   drawDebugHorizontalRays: 1
   drawDebugVerticalRays: 1
+  drawDebugGroundedRays: 1
   drawDebugBoxColliderBounds: 0
   standingOn: {fileID: 0}
+  standingOnLastFrame: {fileID: 0}
+  sideOn: {fileID: 0}
+  pathMovement: {fileID: 0}
+  ignoreCollider: {fileID: 0}
 --- !u!114 &4292713296344077713
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -258,5 +311,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 159f6c4ba761b4f489b081a9f214d528, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  spawnDirection: 1
-  flipScale: {x: 1, y: 1, z: 1}
+  playerID: 1
+  defaultDirection: 1
+  flipScale: {x: -1, y: 1, z: 1}

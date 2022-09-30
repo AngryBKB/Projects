@@ -1,7 +1,4 @@
-﻿using UnityEngine;
-using Platformer.Common;
-
-namespace Platformer2D
+﻿namespace Platformer2D
 {
     public class CharacterController2DState
     {
@@ -9,17 +6,15 @@ namespace Platformer2D
         public bool isCollidingRight { get; set; }
         public bool isCollidingBelow { get; set; }
         public bool isCollidingAbove { get; set; }
+        public bool isOnMovingPlatform { get; set; }
+        public bool isOnOneWayPlatform { get; set; }
         public bool isCollisions => isCollidingLeft || isCollidingRight || isCollidingBelow || isCollidingAbove;
-
         public bool isGrounded => isCollidingBelow;
         public bool isGroundedThisFrame => !wasGroundedLastFrame && isGrounded;
         public bool wasGroundedLastFrame { get; set; }
+        public bool wasOnMovingPlatformLastFrame { get; set; }
         public bool isFalling { get; set; }
         public float groundDistance { get; set; }
-        
-        /// returns the slope angle met horizontally
-        public float lateralSlopeAngle { get; set; }
-        /// returns the slope the character is moving on angle
         public float belowSlopeAngle { get; set; }
 
         public void Reset()
@@ -28,9 +23,11 @@ namespace Platformer2D
             isCollidingRight = false;
             isCollidingBelow = false;
             isCollidingAbove = false;
+            isOnOneWayPlatform = false;
+            isOnMovingPlatform = false;
             isFalling = false;
             groundDistance = 0;
-            lateralSlopeAngle = 0;
+            //lateralSlopeAngle = 0;
             belowSlopeAngle = 0;
         }
     }
