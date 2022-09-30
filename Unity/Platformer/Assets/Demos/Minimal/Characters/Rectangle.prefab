@@ -234,16 +234,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   parameters:
     gravity: -30
-    maxSpeed: {x: 100, y: 100}
-  drawBoxColliderBounds: 0
+    maxVelocity: {x: 100, y: 100}
   platformMask:
     serializedVersion: 2
     m_Bits: 256
   horizontalRaysNumber: 4
+  horizontalRaysOffset: 0.02
   verticalRaysNumber: 4
   verticalRaysOffset: 0.02
+  drawDebugHorizontalRays: 1
   drawDebugVerticalRays: 1
-  StandingOn: {fileID: 0}
+  drawDebugBoxColliderBounds: 0
+  standingOn: {fileID: 0}
 --- !u!114 &4292713296344077713
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -256,3 +258,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 159f6c4ba761b4f489b081a9f214d528, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  spawnDirection: 1
+  flipScale: {x: 1, y: 1, z: 1}

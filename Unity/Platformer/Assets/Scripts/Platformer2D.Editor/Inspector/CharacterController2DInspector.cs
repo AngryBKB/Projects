@@ -1,4 +1,5 @@
-﻿using UnityEditor;
+﻿using System.Globalization;
+using UnityEditor;
 using UnityEngine;
 
 namespace Platformer2D.Editor
@@ -21,7 +22,14 @@ namespace Platformer2D.Editor
                 EditorGUILayout.LabelField("Colliding Right",controller.state.isCollidingRight.ToString());
                 EditorGUILayout.LabelField("Colliding Above",controller.state.isCollidingAbove.ToString());
                 EditorGUILayout.LabelField("Colliding Below",controller.state.isGrounded.ToString());
-                
+
+                EditorGUILayout.Space();
+                EditorGUILayout.LabelField("Speed", controller.Speed.ToString());
+                EditorGUILayout.LabelField("Speed Length", controller.Speed.magnitude.ToString(CultureInfo.InvariantCulture)); 
+                EditorGUILayout.LabelField("Movement Direction", controller.MovementDirection.ToString());
+                EditorGUILayout.LabelField("Ground Distance", controller.state.groundDistance.ToString(CultureInfo.InvariantCulture));
+                EditorGUILayout.LabelField("Lateral Slop Angle", controller.state.lateralSlopeAngle.ToString(CultureInfo.InvariantCulture));
+                EditorGUILayout.LabelField("Below Slop Angle", controller.state.belowSlopeAngle.ToString(CultureInfo.InvariantCulture));
                 EditorGUILayout.Space();
             }
             
