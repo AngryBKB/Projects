@@ -1,18 +1,26 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
+using Platformer.Gameplay;
 
 namespace Platformer.Common
 {
-    public abstract class CharacterBase : MonoBehaviour
+    [DisallowMultipleComponent]
+    public abstract class CharacterBase : Pawn
     {
-        [SerializeField] private PlayerID playerID;
         [ReadOnly][SerializeField] protected List<CharacterAbilityBase> abilities = new List<CharacterAbilityBase>();
+        protected Transform model;
 
-        public PlayerID PlayerID => playerID;
-        
-        public virtual void SetSpawnDirection(Vector2 direction)
+        protected Vector3 originModelScale;
+
+        protected virtual void Awake()
         {
+            model = transform.Find("Model");
+            originModelScale = model.localScale;
+        }
 
+        protected virtual void Start()
+        {
+            
         }
 
         public virtual bool RegisterAbility(CharacterAbilityBase ability)

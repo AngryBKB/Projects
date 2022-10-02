@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Platformer.Common.Extensions
+namespace Platformer.Common
 {
     public static class LayerMaskExtensions
     {

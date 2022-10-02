@@ -1,6 +1,6 @@
 {
     "name": "Platformer.Common.Editor",
-    "rootNamespace": "",
+    "rootNamespace": "Platformer.Common.Editor",
     "references": [
         "GUID:6756a4ce617315942bc82b7fd9ada72d"
     ],

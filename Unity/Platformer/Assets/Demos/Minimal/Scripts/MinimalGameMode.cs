@@ -1,8 +1,7 @@
-﻿using Platformer.Common;
-
-namespace DefaultNamespace
+﻿
+namespace Demo.Minimal
 {
-    public class MinimalGameMode : GameModeBase
+    public class MinimalGameMode : CommonGameMode
     {
         
     }

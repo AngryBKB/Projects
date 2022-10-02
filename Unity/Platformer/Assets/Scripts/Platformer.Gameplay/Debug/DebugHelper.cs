@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Platformer.Common
+namespace Platformer.Gameplay
 {
     public static class DebugHelper
     {

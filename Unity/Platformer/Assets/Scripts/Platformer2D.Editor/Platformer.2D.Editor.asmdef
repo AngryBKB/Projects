@@ -1,7 +1,8 @@
 {
     "name": "Platformer.2D.Editor",
-    "rootNamespace": "",
+    "rootNamespace": "Platformer2D.Editor",
     "references": [
+        "GUID:6ab7542099c4e8d43ba642350a9f96dd",
         "GUID:6756a4ce617315942bc82b7fd9ada72d",
         "GUID:dda00c0d46848674bb6d976b498bf5ab"
     ],

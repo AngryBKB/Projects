@@ -1,3 +1,16 @@
 {
-	"name": "Platformer.Common"
+    "name": "Platformer.Common",
+    "rootNamespace": "Platformer.Common",
+    "references": [
+        "GUID:6ab7542099c4e8d43ba642350a9f96dd"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

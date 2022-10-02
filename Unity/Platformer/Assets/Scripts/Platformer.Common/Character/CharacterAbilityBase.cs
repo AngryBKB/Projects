@@ -5,21 +5,36 @@ namespace Platformer.Common
     [RequireComponent(typeof(CharacterBase))]
     public abstract class CharacterAbilityBase : MonoBehaviour
     {
-        protected CharacterBase character;
+        protected CharacterBase characterBase;
 
-        private void Awake()
+        protected virtual void Awake()
         {
-            character = GetComponent<CharacterBase>();
+            characterBase = GetComponent<CharacterBase>();
         }
 
-        private void OnEnable()
+        protected virtual void OnEnable()
         {
-            character.RegisterAbility(this);
+            characterBase.RegisterAbility(this);
         }
 
-        private void OnDisable()
+        protected virtual void OnDisable()
         {
-            character.UnregisterAbility(this);
+            characterBase.UnregisterAbility(this);
+        }
+
+        public virtual void EarlyProcessAbilities()
+        {
+            
+        }
+
+        public virtual void ProcessAbilities()
+        {
+            
+        }
+
+        public virtual void LateProcessAbilities()
+        {
+            
         }
     }
 }

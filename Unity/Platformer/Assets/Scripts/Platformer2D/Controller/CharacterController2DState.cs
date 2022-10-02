@@ -8,6 +8,7 @@
         public bool isCollidingAbove { get; set; }
         public bool isOnMovingPlatform { get; set; }
         public bool isOnOneWayPlatform { get; set; }
+        public bool isOnOneWayMovingPlatform => isOnMovingPlatform && isOnOneWayPlatform;
         public bool isCollisions => isCollidingLeft || isCollidingRight || isCollidingBelow || isCollidingAbove;
         public bool isGrounded => isCollidingBelow;
         public bool isGroundedThisFrame => !wasGroundedLastFrame && isGrounded;

@@ -61,6 +61,14 @@ namespace Platformer2D
             height = Vector2.Distance(leftBottomCorner, leftTopCorner);
         }
 
+        public void AddOffset(Vector2 offset)
+        {
+            leftTopCorner += offset;
+            rightTopCorner += offset;
+            leftBottomCorner += offset;
+            rightBottomCorner += offset;
+        }
+
         public void DrawDebug()
         {
             var color = Color.cyan;

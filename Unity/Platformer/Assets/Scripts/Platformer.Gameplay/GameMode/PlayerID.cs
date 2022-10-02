@@ -1,4 +1,4 @@
-﻿namespace Platformer.Common
+﻿namespace Platformer.Gameplay
 {
     public enum PlayerID
     {

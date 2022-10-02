@@ -1,10 +1,10 @@
 using System.Collections;
 using Platformer.Common;
-using Platformer.Common.Extensions;
 using UnityEngine;
 
 namespace Platformer2D
 {
+    [DisallowMultipleComponent]
     [RequireComponent(typeof(BoxCollider2D))]
     public class CharacterController2D : MonoBehaviour
     {
@@ -44,7 +44,7 @@ namespace Platformer2D
         #endregion
 
         public CharacterController2DState state { get; } = new CharacterController2DState();
-        public CharacterController2DParameters getParameters => parameters;
+        public CharacterController2DParameters Parameters => parameters;
 
         private Vector2 newPosition;
         private Vector2 extraPosition;
@@ -66,6 +66,7 @@ namespace Platformer2D
         [ReadOnly] [SerializeField] private Collider2D sideOn;
         [ReadOnly] [SerializeField] private PathMovement pathMovement;
         [ReadOnly] [SerializeField] private Collider2D ignoreCollider;
+        [ReadOnly] [SerializeField] private LayerMask ignoreLayerMask;
 
         private static float deltaTime => Time.deltaTime;
 
@@ -135,6 +136,11 @@ namespace Platformer2D
         private void CalcRayParameters()
         {
             boxColliderBounds.TransformBounds();
+            if (extraPosition != Vector2.zero)
+            {
+                boxColliderBounds.AddOffset(extraPosition);
+            }
+            
             if (drawDebugBoxColliderBounds)
             {
                 boxColliderBounds.DrawDebug();
@@ -177,7 +183,8 @@ namespace Platformer2D
         {
             if (state.wasOnMovingPlatformLastFrame && pathMovement)
             {
-                transformCache.Translate(transformCache.rotation * pathMovement.Speed * deltaTime, Space.Self);
+                //transformCache.Translate(transformCache.rotation * pathMovement.Speed * deltaTime, Space.Self);
+                extraPosition += (Vector2)pathMovement.Speed * deltaTime;
                 newPosition.y = pathMovement.Speed.y * deltaTime;
             }
         }
@@ -196,11 +203,21 @@ namespace Platformer2D
             //var horizontalOffset = Vector2.zero;//horizontalRaysOffset * -dir * cacheRight;
             var rayStart = boxColliderBounds.bottomCenter + verticalOffset;// + horizontalOffset;
             var rayEnd = boxColliderBounds.topCenter - verticalOffset;// + horizontalOffset;
-            
-            var rayLength = boxColliderBounds.width / 2 + horizontalRaysOffset;
+            var selfLength = boxColliderBounds.width / 2 + horizontalRaysOffset;
+            var rayLength = selfLength;
             if (direction == movementDirection)
             {
                 rayLength += Mathf.Abs(newPosition.x);
+                if (state.wasOnMovingPlatformLastFrame)
+                {
+                    rayLength += Mathf.Abs(extraPosition.x);
+                }
+            }
+
+            var layerMask = platformMask.value;
+            if (ignoreLayerMask.value != 0)
+            {
+                layerMask &= ~ignoreLayerMask.value;
             }
             
             var smallestDistance = float.MaxValue;
@@ -209,7 +226,7 @@ namespace Platformer2D
             for (var i = 0; i < horizontalRaysNumber; i++)
             {
                 var rayPoint = Vector2.Lerp(rayStart, rayEnd, (float)i / (horizontalRaysNumber - 1));
-                var raycastHit = Physics2DHelper.Raycast(rayPoint, rayDirection, rayLength, platformMask, drawDebugHorizontalRays);
+                var raycastHit = Physics2DHelper.Raycast(rayPoint, rayDirection, rayLength, layerMask, drawDebugHorizontalRays);
                 if (raycastHit)
                 {
                     if (raycastHit.collider == ignoreCollider)
@@ -252,7 +269,11 @@ namespace Platformer2D
                 if (direction == movementDirection)
                 {
                     sideOn = raycastHit.collider;
-                    newPosition.x = dir * (raycastHit.distance - boxColliderBounds.width / 2 - horizontalRaysOffset);
+                    newPosition.x = dir * (raycastHit.distance - selfLength);
+                    if (Mathf.Abs(extraPosition.x) > 0 && (int)Mathf.Sign(extraPosition.x) == dir)
+                    {
+                        extraPosition.x = 0;
+                    }
                 }
             }
         }
@@ -271,7 +292,7 @@ namespace Platformer2D
 
             var cacheUp = (Vector2)transformCache.up;
             var verticalOffset = cacheUp * verticalRaysOffset;
-            var horizontalOffset = (Vector2)transformCache.right * newPosition.x;
+            var horizontalOffset = (Vector2)transformCache.right * (newPosition.x + extraPosition.x);
             var rayStart = boxColliderBounds.leftCenter + verticalOffset + horizontalOffset;
             var rayEnd = boxColliderBounds.rightCenter + verticalOffset + horizontalOffset;
             var selfHeight = boxColliderBounds.height / 2 + verticalRaysOffset;
@@ -290,10 +311,11 @@ namespace Platformer2D
             var smallestDistance = float.MaxValue;
             var smallestDistanceIndex = -1;
             var rayDirection = -cacheUp;
+            var layerMask = GetLayerMaskWithoutIgnore(platformMask.value);
             for (var i = 0; i < verticalRaysNumber; i++)
             {
                 var rayPoint = Vector2.Lerp(rayStart, rayEnd, (float)i / (verticalRaysNumber - 1));
-                var raycastHit = Physics2DHelper.Raycast(rayPoint, rayDirection, rayLength, platformMask, drawDebugVerticalRays);
+                var raycastHit = Physics2DHelper.Raycast(rayPoint, rayDirection, rayLength, layerMask, drawDebugVerticalRays);
                 if (raycastHit)
                 {
                     if (raycastHit.collider == ignoreCollider)
@@ -367,24 +389,33 @@ namespace Platformer2D
 
             var cacheUp = (Vector2)transformCache.up;
             //var verticalOffset = Vector2.zero;//-cacheUp * verticalRaysOffset;
-            var horizontalOffset = (Vector2)transformCache.right * newPosition.x;
+            var horizontalOffset = (Vector2)transformCache.right * (newPosition.x + extraPosition.x);
             var rayStart = boxColliderBounds.leftCenter /*- verticalOffset*/ + horizontalOffset;
             var rayEnd = boxColliderBounds.rightCenter /*- verticalOffset*/ + horizontalOffset;
-            var selfHeight = boxColliderBounds.height / 2 + verticalRaysOffset;
-            var rayLength = selfHeight; //+ (state.isGrounded ? verticalRaysOffset : newPosition.y);
+            var selfLength = boxColliderBounds.height / 2 + verticalRaysOffset;
+            var rayLength = selfLength; //+ (state.isGrounded ? verticalRaysOffset : newPosition.y);
             if (state.isGrounded)
             {
                 rayLength += verticalRaysOffset;
             }
-            else if (newPosition.y > 0)
+            else
             {
-                rayLength += newPosition.y;
+                if (newPosition.y > 0)
+                {
+                    rayLength += newPosition.y;
+                }
+
+                if (extraPosition.y > 0)
+                {
+                    rayLength += extraPosition.y;
+                }
             }
 
+            var layerMask = GetLayerMaskWithoutIgnore(platformWithoutOneWay.value);
             for (var i = 0; i < verticalRaysNumber; i++)
             {
                 var rayPoint = Vector2.Lerp(rayStart, rayEnd, (float)i / (verticalRaysNumber - 1));
-                var raycastHit = Physics2DHelper.Raycast(rayPoint, cacheUp, rayLength, platformWithoutOneWay, drawDebugVerticalRays);
+                var raycastHit = Physics2DHelper.Raycast(rayPoint, cacheUp, rayLength, layerMask, drawDebugVerticalRays);
                 if (raycastHit)
                 {
                     if (raycastHit.collider == ignoreCollider)
@@ -393,10 +424,9 @@ namespace Platformer2D
                     }
                     
                     verticalRaycastHits[i] = raycastHit;
-                    var distance = raycastHit.distance;
-                    if (distance < selfHeight)
+                    var y = raycastHit.distance - selfLength;
+                    if (y < 0)
                     {
-                        var y = distance - selfHeight;
                         if (y < newPosition.y)
                         {
                             //transformCache.Translate(transformCache.rotation * new Vector3(0, y, 0));
@@ -407,9 +437,9 @@ namespace Platformer2D
                             }
                         }
                     }
-                    else
+                    else if (newPosition.y > 0)
                     {
-                        newPosition.y = distance - selfHeight;
+                        newPosition.y = y;
                     }
                     
                     state.isCollidingAbove = true;
@@ -424,13 +454,18 @@ namespace Platformer2D
             {
                 return;
             }
-            
+
             var cacheUp = (Vector2)transformCache.up;
             var rayStart = movementDirection == Direction2.Left ? boxColliderBounds.leftCenter : boxColliderBounds.rightCenter;
-            rayStart += (Vector2)transformCache.right * newPosition.x;
-            var raycastHit = Physics2DHelper.Raycast(rayStart, -cacheUp, parameters.raycastGroundedLength, platformMask, drawDebugGroundedRays, true);
+            rayStart += (Vector2)transformCache.right * (newPosition.x + extraPosition.x);
+            var raycastHit = Physics2DHelper.Raycast(rayStart, -cacheUp, parameters.raycastGroundedLength, GetLayerMaskWithoutIgnore(platformMask.value), drawDebugGroundedRays, true);
             if (raycastHit)
             {
+                if (raycastHit.collider == ignoreCollider)
+                {
+                    return;
+                }
+                
                 state.groundDistance = raycastHit.distance;
                 if (state.isCollidingBelow && standingOn == raycastHit.collider)
                 {
@@ -484,7 +519,8 @@ namespace Platformer2D
                 return;
             }
 
-            if (Mathf.Abs(newPosition.y) < parameters.minMoveDistance)
+            //if (Mathf.Abs(newPosition.y) < parameters.minMoveDistance)
+            if (newPosition.y > 0 && newPosition.y < parameters.minMoveDistance)
             {
                 newPosition.y = 0;
             }
@@ -500,7 +536,7 @@ namespace Platformer2D
                 ClampSpeed();
             }
             
-            transform.Translate(newPosition + extraPosition, Space.Self);
+            transformCache.Translate(newPosition + extraPosition, Space.Self);
         }
 
         private void FrameEnd()
@@ -508,6 +544,16 @@ namespace Platformer2D
             externalForce.x = 0;
             externalForce.y = 0;
             state.isFalling = newPosition.y < -parameters.minMoveDistance && !state.isCollidingBelow;
+        }
+
+        private int GetLayerMaskWithoutIgnore(int layerMask)
+        {
+            if (ignoreLayerMask.value > 0)
+            {
+                layerMask &= ~ignoreLayerMask.value;
+            }
+            
+            return layerMask;
         }
         
         public void DisableCollisionsWithOneWayPlatforms(float duration)
@@ -517,9 +563,16 @@ namespace Platformer2D
 
         private IEnumerator DisableCollisionsWithOneWayPlatformsCo(float duration)
         {
+            if (standingOn == null)
+            {
+                yield break;
+            }
+            
             if (detachmentMethod == DetachmentMethods.Layer)
             {
+                AddIgnoreLayerMask(standingOn.gameObject.layer);
                 yield return new WaitForSeconds(duration);
+                ClearIgnoreLayerMask();
             }
             else
             {
@@ -539,9 +592,16 @@ namespace Platformer2D
 
         private IEnumerator DisableCollisionsWithMovingPlatformsCo(float duration)
         {
+            if (standingOn == null)
+            {
+                yield break;
+            }
+            
             if (detachmentMethod == DetachmentMethods.Layer)
             {
+                AddIgnoreLayerMask(standingOn.gameObject.layer);
                 yield return new WaitForSeconds(duration);
+                ClearIgnoreLayerMask();
             }
             else
             {
@@ -554,6 +614,21 @@ namespace Platformer2D
         private void SetIgnoreCollider(Collider2D c)
         {
             ignoreCollider = c;
+        }
+
+        private void AddIgnoreLayerMask(int layer)
+        {
+            ignoreLayerMask.value |= 1 << layer;
+        }
+
+        private void RemoveIgnoreLayerMask(int layer)
+        {
+            ignoreLayerMask.value &= ~ (1 << layer);
+        }
+
+        private void ClearIgnoreLayerMask()
+        {
+            ignoreLayerMask.value = 0;
         }
 
         private void OnAttachMovingPlatforms(PathMovement pm)

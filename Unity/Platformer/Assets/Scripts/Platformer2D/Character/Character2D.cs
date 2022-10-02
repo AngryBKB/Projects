@@ -1,67 +1,78 @@
 using Platformer.Common;
+using Platformer.Gameplay;
 using UnityEngine;
 
 namespace Platformer2D
 {
+    [RequireComponent(typeof(CharacterController2D))]
     public class Character2D : CharacterBase
     {
         #region Components
 
-        private CharacterController2D controller;
-        private Transform model;
+        private CharacterController2D characterController;
 
         #endregion
 
         #region Parameters
         
         public Direction2 defaultDirection = Direction2.Right;
-        public Vector3 flipScale;
+        public Vector3 flipScale = Vector3.one;
 
         #endregion
 
         private Direction2 faceDirection;
         public Direction2 FaceDirection => faceDirection;
-        private Vector3 originModelScale;
+        public CharacterController2D CharacterController => characterController;
 
-        private void Awake()
+        protected override void Awake()
         {
-            controller = GetComponent<CharacterController2D>();
-            model = transform.Find("Model");
-            originModelScale = model.localScale;
+            base.Awake();
+            characterController = GetComponent<CharacterController2D>();
             faceDirection = defaultDirection;
         }
 
         // Start is called before the first frame update
-        private void Start()
+        protected override void Start()
         {
-            controller.SetMovementDirection(faceDirection);
+            base.Start();
+            characterController.SetMovementDirection(faceDirection);
             FlipModel(faceDirection);
         }
 
         // Update is called once per frame
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Space))
+            if (Time.timeScale == 0)
             {
-                if (Input.GetKey(KeyCode.S) && controller.state.isOnOneWayPlatform)
-                {
-                    controller.DisableCollisionsWithOneWayPlatforms(0.2f);
-                }
-                else
-                {
-                    const int h = 3;
-                    controller.SetVerticalForce(Mathf.Sqrt(2f * h * Mathf.Abs(controller.getParameters.gravity)));
-                    
-                    controller.DetachMovingPlatforms();
-                    controller.DisableCollisionsWithMovingPlatforms(0.05f);
-                }
+                return;
             }
 
-            var horizontal = Input.GetAxis("Horizontal");
-            controller.SetHorizontalForce(Mathf.Lerp(controller.Speed.x, horizontal * 6, Time.deltaTime * 20));
-            if (horizontal < 0 || horizontal > 0)
+            EarlyProcessAbilities();
+            ProcessAbilities();
+            LateProcessAbilities();
+        }
+
+        private void EarlyProcessAbilities()
+        {
+            foreach (var ability in abilities)
             {
-                FlipModel((Direction2)Mathf.Sign(horizontal));
+                ability.EarlyProcessAbilities();
+            }
+        }
+        
+        private void ProcessAbilities()
+        {
+            foreach (var ability in abilities)
+            {
+                ability.ProcessAbilities(); 
+            }
+        }
+
+        private void LateProcessAbilities()
+        {
+            foreach (var ability in abilities)
+            {
+                ability.LateProcessAbilities();
             }
         }
 
@@ -75,7 +86,7 @@ namespace Platformer2D
             }
         }
 
-        private void FlipModel(Direction2 direction)
+        public void FlipModel(Direction2 direction)
         {
             if (direction == faceDirection)
             {
