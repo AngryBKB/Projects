@@ -38,7 +38,13 @@ namespace Platformer.Common
         
         public override void SetSpawnDirection(Vector2 direction)
         {
+            SetDirection(direction);
             characterController.SetMovementDirection(direction);
+        }
+
+        public virtual void SetDirection(Vector2 direction)
+        {
+            
         }
 
         // Update is called once per frame

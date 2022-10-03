@@ -29,14 +29,10 @@ namespace Platformer2D
             FlipModel(faceDirection);
         }
 
-        public override void SetSpawnDirection(Vector2 direction)
+        public override void SetDirection(Vector2 direction)
         {
-            base.SetSpawnDirection(direction);
-            if (Mathf.Abs(direction.x) > 0.0001)
-            {
-                var dir = (Direction2)Mathf.Sign(direction.x);
-                FlipModel(dir);
-            }
+            base.SetDirection(direction);
+            FlipModel((Direction2)Mathf.Sign(direction.x));
         }
 
         public void FlipModel(Direction2 direction)

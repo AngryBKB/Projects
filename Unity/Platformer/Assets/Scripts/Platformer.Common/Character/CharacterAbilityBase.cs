@@ -5,13 +5,13 @@ namespace Platformer.Common
     [RequireComponent(typeof(CharacterBase))]
     public abstract class CharacterAbilityBase : MonoBehaviour
     {
-        protected CharacterBase characterBase;
+        protected CharacterBase character;
 
         protected float deltaTime => Time.deltaTime;
 
         protected virtual void Awake()
         {
-            characterBase = GetComponent<CharacterBase>();
+            character = GetComponent<CharacterBase>();
         }
 
         protected virtual void Start()
@@ -21,12 +21,12 @@ namespace Platformer.Common
 
         protected virtual void OnEnable()
         {
-            characterBase.RegisterAbility(this);
+            character.RegisterAbility(this);
         }
 
         protected virtual void OnDisable()
         {
-            characterBase.UnregisterAbility(this);
+            character.UnregisterAbility(this);
         }
 
         public virtual void EarlyProcessAbilities()

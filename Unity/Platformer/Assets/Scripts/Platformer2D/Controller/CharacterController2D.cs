@@ -159,7 +159,8 @@ namespace Platformer2D
             if (state.wasOnMovingPlatformLastFrame && pathMovement)
             {
                 //transformCache.Translate(transformCache.rotation * pathMovement.Speed * deltaTime, Space.Self);
-                extraPosition += (Vector2)pathMovement.Speed * deltaTime;
+                //extraPosition += (Vector2)pathMovement.Speed * deltaTime;
+                extraPosition += (Vector2)(transformCache.rotation * pathMovement.Speed) * deltaTime;
                 newPosition.y = pathMovement.Speed.y * deltaTime;
             }
         }
@@ -540,7 +541,7 @@ namespace Platformer2D
             return layerMask;
         }
         
-        public void DisableCollisionsWithOneWayPlatforms(float duration)
+        public override void DisableCollisionsWithOneWayPlatforms(float duration)
         {
             StartCoroutine(DisableCollisionsWithOneWayPlatformsCo(duration));
         }
@@ -566,10 +567,12 @@ namespace Platformer2D
             }
         }
 
-        public void DisableCollisionsWithMovingPlatforms(float duration)
+        public override void DisableCollisionsWithMovingPlatforms(float duration)
         {
             if (pathMovement)
             {
+                pathMovement = null;
+                GravityActive(true);
                 StartCoroutine(DisableCollisionsWithMovingPlatformsCo(duration));
             }
         }
@@ -667,48 +670,38 @@ namespace Platformer2D
             lastMovementDirection = MovementDirection;
         }
 
-        public void AddHorizontalForce(float x)
+        public override void AddHorizontalForce(float x)
         {
-            speed.x += x;
+            base.AddHorizontalForce(x);
             externalForce.x += x;
-            ClampSpeed();
             ClampExternalForce();
         }
 
-        public void SetHorizontalForce(float x)
+        public override void SetHorizontalForce(float x)
         {
-            speed.x = x;
+            base.SetHorizontalForce(x);
             externalForce.x = x;
-            ClampSpeed();
             ClampExternalForce();
         }
         
-        public void AddVerticalForce(float y)
+        public override void AddVerticalForce(float y)
         {
-            speed.y += y;
+            base.AddVerticalForce(y);
             externalForce.y += y;
-            ClampSpeed();
             ClampExternalForce();
         }
         
-        public void SetVerticalForce(float y)
+        public override void SetVerticalForce(float y)
         {
-            speed.y = y;
+            base.SetVerticalForce(y);
             externalForce.y = y;
-            ClampSpeed();
             ClampExternalForce();
-        }
-
-        private void ClampSpeed()
-        {
-            speed.x = Mathf.Clamp(speed.x,-parameters.maxVelocity.x,parameters.maxVelocity.x);
-            speed.y = Mathf.Clamp(speed.y,-parameters.maxVelocity.y,parameters.maxVelocity.y);
         }
 
         private void ClampExternalForce()
         {
-            externalForce.x = Mathf.Clamp(externalForce.x,-parameters.maxVelocity.x,parameters.maxVelocity.x);
-            externalForce.y = Mathf.Clamp(externalForce.y,-parameters.maxVelocity.y,parameters.maxVelocity.y);
+            externalForce.x = Mathf.Clamp(externalForce.x, -parameters.maxVelocity.x, parameters.maxVelocity.x);
+            externalForce.y = Mathf.Clamp(externalForce.y, -parameters.maxVelocity.y, parameters.maxVelocity.y);
         }
     }
 }

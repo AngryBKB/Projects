@@ -48,5 +48,45 @@ namespace Platformer.Common
         {
             
         }
+
+        public virtual void DisableCollisionsWithOneWayPlatforms(float duration)
+        {
+            
+        }
+
+        public virtual void DisableCollisionsWithMovingPlatforms(float duration)
+        {
+            
+        }
+        
+        public virtual void AddHorizontalForce(float x)
+        {
+            speed.x += x;
+            ClampSpeed();
+        }
+
+        public virtual void SetHorizontalForce(float x)
+        {
+            speed.x = x;
+            ClampSpeed();
+        }
+        
+        public virtual void AddVerticalForce(float y)
+        {
+            speed.y += y;
+            ClampSpeed();
+        }
+        
+        public virtual void SetVerticalForce(float y)
+        {
+            speed.y = y;
+            ClampSpeed();
+        }
+
+        protected void ClampSpeed()
+        {
+            speed.x = Mathf.Clamp(speed.x, -parameters.maxVelocity.x, parameters.maxVelocity.x);
+            speed.y = Mathf.Clamp(speed.y, -parameters.maxVelocity.y, parameters.maxVelocity.y);
+        }
     }
 }
