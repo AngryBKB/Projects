@@ -11,6 +11,11 @@ namespace Platformer.Gameplay
             
         }
 
+        protected virtual void Start()
+        {
+            
+        }
+
         public virtual void OnPossess(Pawn inPawn)
         {
             pawn = inPawn;

@@ -7,17 +7,21 @@ namespace Platformer2D
     {
         public float jumpHeight = 3f;
         public int jumpNumber = 2;
-        public float jumpMinimumAirTime = 0.1f;
-        public float jumpReleaseForceFactor = 2f;
+        public float jumpEarlyReleaseGravityModifier = 2f;
         public float jumpOneWayPlatformsCollisionOffDuration = 0.2f;
         public float jumpMovingPlatformsCollisionOffDuration = 0.05f;
+        public float inputBufferDuration = 0.15f;
+        public float coyoteTime = 0.1f;
         public JumpBehaviour jumpBehaviour = JumpBehaviour.Default;
 
         private float doubleJumpHeight;
         private int jumpNumberLeft;
         private bool jumpFromOneWay;
         private float jumpStartTime;
+        private float lastGroundedTime;
         private bool jumpReleased;
+        private bool jumpDownPressing;
+        private float jumpStartInputBufferTime;
 
         protected override void Awake()
         {
@@ -27,54 +31,86 @@ namespace Platformer2D
 
         public override void EarlyProcessAbilities()
         {
-            if (controller.state.isGroundedThisFrame)
+            if (controller.State.isGroundedThisFrame)
             {
                 ResetJumpNumberLeft();
                 jumpFromOneWay = false;
-                jumpReleased = true;
                 jumpStartTime = 0;
+            }
+
+            if (controller.State.isGrounded)
+            {
+                lastGroundedTime = Time.time;
             }
         }
 
         public override void ProcessAbilities()
         {
-            if (jumpReleased && jumpStartTime > 0 && Time.time - jumpStartTime >= jumpMinimumAirTime &&
-                controller.Speed.y > Mathf.Sqrt(Mathf.Abs(controller.Parameters.gravity)))
+            if (jumpReleased && jumpStartTime > 0 && controller.Speed.y > 0)
             {
-                jumpStartTime = 0;
-                jumpReleased = false;
-                if (jumpReleaseForceFactor == 0f)
+                if (jumpEarlyReleaseGravityModifier > 0)
                 {
-                    controller.SetVerticalForce(0);
+                    controller.AddVerticalForce(controller.Parameters.gravity * jumpEarlyReleaseGravityModifier * deltaTime);
                 }
                 else
                 {
-                    controller.AddVerticalForce(-controller.Speed.y / jumpReleaseForceFactor);
+                    controller.SetVerticalForce(0);
+                }
+
+                if (character.State == CharacterState.Jumping)
+                {
+                    character.ChangeState(CharacterState.Falling);
                 }
             }
+
+            if (jumpStartInputBufferTime > 0)
+            {
+                if (controller.State.isGroundedThisFrame && Time.time - jumpStartInputBufferTime <= inputBufferDuration)
+                {
+                    JumpInternal();
+                }
+
+                return;
+            }
+            
+            jumpDownPressing = false;
         }
 
-        public void Jump(bool downPressing = false)
+        private bool JumpInternal()
         {
-            jumpReleased = false;
-            if (downPressing && controller.state.isOnOneWayPlatform && (jumpBehaviour & JumpBehaviour.CanJumpDownOnOneWayPlatform) > 0)
+            if (jumpNumberLeft <= 0 || jumpFromOneWay && (jumpBehaviour & JumpBehaviour.CanJumpWhenJumpFromOneWayPlatform) == 0)
+            {
+                return false;
+            }
+            
+            if (jumpDownPressing && controller.State.isOnOneWayPlatform && (jumpBehaviour & JumpBehaviour.CanJumpDownOnOneWayPlatform) > 0)
             {
                 controller.DisableCollisionsWithOneWayPlatforms(jumpOneWayPlatformsCollisionOffDuration);
                 jumpFromOneWay = true;
             }
-            else if (jumpNumberLeft > 0 && (controller.state.isGrounded && (jumpBehaviour & JumpBehaviour.CanJumpOnPlatform) > 0 ||
-                                            !controller.state.isGrounded && (jumpBehaviour & JumpBehaviour.CanJumpOnAir) > 0))
+            else if (controller.State.isGrounded && (jumpBehaviour & JumpBehaviour.CanJumpOnPlatform) > 0 ||
+                     !controller.State.isGrounded && ((jumpBehaviour & JumpBehaviour.CanJumpOnAir) > 0 || Time.time - lastGroundedTime < coyoteTime))
             {
-                if (jumpFromOneWay && (jumpBehaviour & JumpBehaviour.CanJumpWhenJumpFromOneWayPlatform) == 0)
-                {
-                    return;
-                }
-                
+                character.ChangeState(CharacterState.Jumping);
                 controller.SetVerticalForce(Mathf.Sqrt(doubleJumpHeight * Mathf.Abs(controller.Parameters.gravity)));
                 controller.DetachMovingPlatforms();
                 controller.DisableCollisionsWithMovingPlatforms(jumpMovingPlatformsCollisionOffDuration);
                 jumpNumberLeft -= 1;
                 jumpStartTime = Time.time;
+            }
+
+            jumpDownPressing = false;
+            jumpStartInputBufferTime = 0;
+            return true;
+        }
+
+        public void Jump(bool downPressing = false)
+        {
+            jumpReleased = false;
+            jumpDownPressing = downPressing;
+            if (!JumpInternal())
+            {
+                jumpStartInputBufferTime = Time.time;
             }
         }
 

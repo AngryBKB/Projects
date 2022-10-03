@@ -7,9 +7,16 @@ namespace Platformer.Common
     {
         protected CharacterBase characterBase;
 
+        protected float deltaTime => Time.deltaTime;
+
         protected virtual void Awake()
         {
             characterBase = GetComponent<CharacterBase>();
+        }
+
+        protected virtual void Start()
+        {
+            
         }
 
         protected virtual void OnEnable()
@@ -32,7 +39,7 @@ namespace Platformer.Common
             
         }
 
-        public virtual void LateProcessAbilities()
+        public virtual void LateProcessAbility()
         {
             
         }

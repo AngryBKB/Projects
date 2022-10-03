@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 namespace Platformer.Gameplay
 {
@@ -8,6 +9,35 @@ namespace Platformer.Gameplay
         public PlayerID PlayerID => playerID;
 
         protected Controller controller;
+
+        protected virtual void Awake()
+        {
+            
+        }
+
+        protected virtual void Start()
+        {
+            
+        }
+
+        protected virtual void Update()
+        {
+            
+        }
+
+        public virtual Transform cameraTarget
+        {
+            get
+            {
+                var target = GetComponentInChildren<CameraTarget>();
+                if (target)
+                {
+                    return target.transform;
+                }
+
+                return transform;
+            }
+        }
         
         public virtual void SetSpawnDirection(Vector2 direction)
         {

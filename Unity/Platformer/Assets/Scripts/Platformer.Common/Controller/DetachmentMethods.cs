@@ -1,4 +1,4 @@
-﻿namespace Platformer2D
+﻿namespace Platformer.Common
 {
     public enum DetachmentMethods
     {

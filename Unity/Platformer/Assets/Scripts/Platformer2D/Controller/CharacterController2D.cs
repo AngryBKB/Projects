@@ -4,29 +4,10 @@ using UnityEngine;
 
 namespace Platformer2D
 {
-    [DisallowMultipleComponent]
     [RequireComponent(typeof(BoxCollider2D))]
-    public class CharacterController2D : MonoBehaviour
+    public class CharacterController2D : CharacterControllerBase
     {
-        #region Components
-
-        private Transform transformCache;
-        private BoxCollider2D boxCollider;
-
-        #endregion
-
         #region Parameters
-
-        [Header("Default Parameters")] [SerializeField]
-        private CharacterController2DParameters parameters;
-
-        [Header("Collisions")] public LayerMask platformMask;
-        public LayerMask oneWayPlatformMask;
-        public LayerMask movingPlatformMask;
-        public LayerMask movingOneWayPlatformMask;
-        private LayerMask platformWithoutOneWay;
-        
-        public DetachmentMethods detachmentMethod = DetachmentMethods.Object;
 
         [Header("Raycasting")] [Range(1, 10)] public int horizontalRaysNumber = 4;
         [Range(0, 10)] public float horizontalRaysOffset = 0.03f;
@@ -43,16 +24,13 @@ namespace Platformer2D
         
         #endregion
 
-        public CharacterController2DState state { get; } = new CharacterController2DState();
-        public CharacterController2DParameters Parameters => parameters;
-
+        private BoxCollider2D boxCollider;
+        private LayerMask platformWithoutOneWay;
         private Vector2 newPosition;
         private Vector2 extraPosition;
         private BoxColliderBounds boxColliderBounds;
-        private Vector2 speed;
         private Vector2 externalForce;
         private bool gravityActive;
-        public Vector2 Speed => speed;
 
         private RaycastHit2D[] horizontalRaycastHits;
         private RaycastHit2D[] verticalRaycastHits;
@@ -68,15 +46,11 @@ namespace Platformer2D
         [ReadOnly] [SerializeField] private Collider2D ignoreCollider;
         [ReadOnly] [SerializeField] private LayerMask ignoreLayerMask;
 
-        private static float deltaTime => Time.deltaTime;
-
         // Start is called before the first frame update
-        private void Awake()
+        protected override void Awake()
         {
-            state.Reset();
-            transformCache = transform;
+            base.Awake();
             boxCollider = GetComponent<BoxCollider2D>();
-
             boxColliderBounds.Init(boxCollider, transformCache);
             verticalRaycastHits = new RaycastHit2D[verticalRaysNumber];
             horizontalRaycastHits = new RaycastHit2D[horizontalRaysNumber];
@@ -85,8 +59,9 @@ namespace Platformer2D
         }
 
         // Update is called once per frame
-        private void Update()
+        protected override void Update()
         {
+            base.Update();
             if (Time.timeScale != 0)
             {
                 Frame();
@@ -356,7 +331,16 @@ namespace Platformer2D
                     state.isCollidingBelow = true;
                     state.isOnOneWayPlatform = IsOneWayPlatforms(raycastHit.collider);
                     standingOn = raycastHit.collider;
-                    newPosition.y = -distance + selfHeight;
+                    var y = -distance + selfHeight;
+                    if (y > parameters.minMoveDistance)
+                    {
+                        extraPosition.y += y;
+                        newPosition.y = 0;
+                    }
+                    else
+                    {
+                        newPosition.y = y;
+                    }
 
                     if (IsMovingPlatforms(raycastHit.collider))
                     {
@@ -427,7 +411,7 @@ namespace Platformer2D
                     var y = raycastHit.distance - selfLength;
                     if (y < 0)
                     {
-                        if (y < newPosition.y)
+                        if (y < newPosition.y && raycastHit.distance > 0)
                         {
                             //transformCache.Translate(transformCache.rotation * new Vector3(0, y, 0));
                             extraPosition.y += y;
@@ -666,6 +650,15 @@ namespace Platformer2D
         {
             var layer = c.gameObject.layer;
             return movingPlatformMask.Contains(layer) || movingOneWayPlatformMask.Contains(layer);
+        }
+
+        public override void SetMovementDirection(Vector2 direction)
+        {
+            if (Mathf.Abs(direction.x) > 0.0001)
+            {
+                var dir = (Direction2)Mathf.Sign(direction.x);
+                SetMovementDirection(dir);
+            }
         }
 
         public void SetMovementDirection(Direction2 direction)

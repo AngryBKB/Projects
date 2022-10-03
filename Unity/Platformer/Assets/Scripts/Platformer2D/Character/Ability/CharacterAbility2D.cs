@@ -16,8 +16,12 @@ namespace Platformer2D
             {
                 throw new Exception("CharacterAbility2D require CharacterBase is Character2D");
             }
-            
-            controller = character.CharacterController;
+        }
+
+        protected override void Start()
+        {
+            base.Start();
+            controller = character.CharacterController as CharacterController2D;
         }
     }
 }

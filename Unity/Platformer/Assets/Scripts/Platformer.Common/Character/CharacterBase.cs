@@ -7,20 +7,85 @@ namespace Platformer.Common
     [DisallowMultipleComponent]
     public abstract class CharacterBase : Pawn
     {
-        [ReadOnly][SerializeField] protected List<CharacterAbilityBase> abilities = new List<CharacterAbilityBase>();
+        [ReadOnly][SerializeField] private List<CharacterAbilityBase> abilities = new List<CharacterAbilityBase>();
+        private CharacterControllerBase characterController;
+        protected CharacterAnimator animator;
+        private CharacterState state;
         protected Transform model;
-
         protected Vector3 originModelScale;
 
-        protected virtual void Awake()
+        public CharacterState State => state;
+        public CharacterControllerBase CharacterController => characterController;
+
+        protected override void Awake()
         {
+            base.Awake();
+            characterController = GetComponent<CharacterControllerBase>();
+            state = CharacterState.Idle;
+            animator = GetComponentInChildren<CharacterAnimator>();
             model = transform.Find("Model");
             originModelScale = model.localScale;
         }
 
-        protected virtual void Start()
+        protected override void Start()
         {
-            
+            base.Start();
+            if (animator)
+            {
+                animator.InitializeAnimatorParameters();
+            }
+        }        
+        
+        public override void SetSpawnDirection(Vector2 direction)
+        {
+            characterController.SetMovementDirection(direction);
+        }
+
+        // Update is called once per frame
+        protected override void Update()
+        {
+            base.Update();
+            if (Time.timeScale == 0)
+            {
+                return;
+            }
+
+            EarlyProcessAbilities();
+            ProcessAbilities();
+            LateProcessAbilities();
+            UpdateAnimatorParameters();
+        }
+
+        private void EarlyProcessAbilities()
+        {
+            foreach (var ability in abilities)
+            {
+                ability.EarlyProcessAbilities();
+            }
+        }
+        
+        private void ProcessAbilities()
+        {
+            foreach (var ability in abilities)
+            {
+                ability.ProcessAbilities(); 
+            }
+        }
+
+        private void LateProcessAbilities()
+        {
+            foreach (var ability in abilities)
+            {
+                ability.LateProcessAbility();
+            }
+        }
+
+        private void UpdateAnimatorParameters()
+        {
+            if (animator)
+            {
+                animator.UpdateAnimatorParameters();
+            }
         }
 
         public virtual bool RegisterAbility(CharacterAbilityBase ability)
@@ -50,6 +115,11 @@ namespace Platformer.Common
             }
 
             return null;
+        }
+        
+        public void ChangeState(CharacterState newState)
+        {
+            state = newState;
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using Platformer.Gameplay;
+﻿using Platformer.Common;
+using Platformer.Gameplay;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -12,6 +13,12 @@ namespace Demo
         private CommonCharacter2D character;
         private InputAction moveAction;
         private InputAction jumpAction;
+
+        protected override void Start()
+        {
+            base.Start();
+            playerCamera.SetCameraConfiner2D(LevelManager.Instance.LevelBounds);
+        }
 
         public override void OnPossess(Pawn inPawn)
         {
