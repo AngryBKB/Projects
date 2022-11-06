@@ -27,9 +27,9 @@ namespace Framework.Core
             }
         }
 
-        public void AddAssetManifest(AssetManifest asset)
+        public void AddAssetManifest(AssetManifest assetManifest)
         {
-            assets.Add(asset.path, asset);
+            assets.Add(assetManifest.path, assetManifest);
         }
 
         public void SetDownloadUrl(string url)

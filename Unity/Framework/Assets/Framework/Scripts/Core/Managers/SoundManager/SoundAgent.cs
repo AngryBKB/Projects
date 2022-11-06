@@ -78,6 +78,13 @@ namespace Framework.Core
         {
             if (state == SoundAgentState.Playing && !source.isPlaying)
             {
+#if UNITY_EDITOR
+                //TODO
+                if (UnityEditor.EditorApplication.isPaused)
+                {
+                    return;
+                }
+#endif
                 Clear();
             }
         }

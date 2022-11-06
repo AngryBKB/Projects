@@ -36,7 +36,7 @@ namespace Framework.Editor
         public AssetGroup[] groups;
 
         public const string DefaultSceneDataSuffix = "_scenedata";
-        public const string DefaultAssetSettingsFile = "Assets/Settings/AssetSettings.asset";
+        public const string DefaultAssetSettingsFile = "Assets/AssetSettings/AssetSettings.asset";
         public const string AssetLogFile = "Assets/Logs/AssetLogs.txt";
         
         public static AssetSettings GetDefault()

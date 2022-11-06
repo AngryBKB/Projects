@@ -7,7 +7,7 @@ namespace Framework.Core
     {
 #if UNITY_EDITOR
         public AssetLoaderType loaderType;
-        public bool clearHotAssets;
+        public bool deleteDownloadAssets;
         public bool checkHotUpdate;
 #endif
 
@@ -33,7 +33,7 @@ namespace Framework.Core
             var operation = loader.InitializeAsync();
 
 #if UNITY_EDITOR
-            if (clearHotAssets)
+            if (deleteDownloadAssets)
             {
                 operation.OnComplete += _ => DeleteDownloadAssets();
             }
@@ -42,14 +42,14 @@ namespace Framework.Core
             return operation;
         }
 
-        private void Update()
-        {
-            loader.Update();
-        }
-
         public Asset LoadAsset(string path, bool async = true)
         {
             return loader.LoadAsset(path, async);
+        }
+
+        public Asset LoadWebAsset(string path)
+        {
+            return loader.LoadWebAsset(path);
         }
 
         public Asset LoadScene(string path)
@@ -85,6 +85,11 @@ namespace Framework.Core
         public AsyncOperation UnloadUnusedAssets()
         {
             return loader.UnloadUnusedAssets();
+        }
+
+        private void Update()
+        {
+            loader.Update();
         }
 
         public void Dispose()

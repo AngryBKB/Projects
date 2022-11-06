@@ -7,15 +7,15 @@ namespace Framework.Core
     internal class AssetBundleLoader : AssetLoader
     {
         private readonly Dictionary<string, AssetBundleFile> allFiles = new Dictionary<string, AssetBundleFile>(64);
-
+#if UNITY_EDITOR
+        public override AssetLoaderType loaderType
+        {
+            get { return AssetLoaderType.AssetBundle; }
+        }
+#endif
+        
         public override Asset LoadAsset(string path, bool async)
         {
-            var asset = base.LoadAsset(path, async);
-            if (asset != null)
-            {
-                return asset;
-            }
-
             if (!assetsManifest.TryGetValue(path, out var assetManifest))
             {
                 var empty = Asset.Empty(path);
@@ -26,7 +26,7 @@ namespace Framework.Core
             }
 
             var assetName = assetManifest.assetName;
-            if (!allAssets.TryGetValue(assetName, out asset))
+            if (!allAssets.TryGetValue(assetName, out var asset))
             {
                 var files = GetAssetBundleFiles(assetManifest.assetBundleNames);
                 asset = new AssetBundleAsset(assetName, files);

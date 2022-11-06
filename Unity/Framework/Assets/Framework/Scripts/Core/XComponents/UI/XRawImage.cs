@@ -22,7 +22,7 @@ namespace Framework.Core
         //     onLoaded.SInvoke(this);
         // }
 
-        public Asset LoadTexture(string texturePath, Callback<XRawImage> onLoaded = null)
+        public Asset LoadTexture(string texturePath, Callback<XRawImage> onLoaded = null, bool isWebAsset = false)
         {
             if (string.IsNullOrEmpty(texturePath))
             {
@@ -31,8 +31,9 @@ namespace Framework.Core
 
             texAsset?.Release();
             texPath = texturePath;
+
+            var asset = isWebAsset ? GameEntry.assets.LoadWebAsset(texturePath) : GameEntry.assets.LoadAsset(texturePath);
             
-            var asset = GameEntry.assets.LoadAsset(texturePath);
             //await asset;
             asset.OnComplete += _ =>
             {

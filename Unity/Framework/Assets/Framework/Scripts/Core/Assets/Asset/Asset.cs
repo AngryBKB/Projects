@@ -19,7 +19,7 @@ namespace Framework.Core
         public float progress { get; protected set; }
         
 #if UNITY_EDITOR
-        public string rootPath { get; set; } = "";
+        public string rootPath { get; set; }
 #endif
         
         public override bool inUse
@@ -104,11 +104,6 @@ namespace Framework.Core
 
         public bool MoveNext()
         {
-            if (isError)
-            {
-                return false;
-            }
-            
             return !isDone;
         }
 

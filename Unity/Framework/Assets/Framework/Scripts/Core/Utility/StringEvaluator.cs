@@ -15,7 +15,7 @@ namespace Framework.Core
                 return string.Empty;
             }
             
-            int index = name.LastIndexOf('.');
+            var index = name.LastIndexOf('.');
             if (index < 0)
             {
                 return name;
@@ -32,18 +32,11 @@ namespace Framework.Core
                     continue;
                 }
                 
-                try
+                const BindingFlags invokeAttr = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.GetField | BindingFlags.GetProperty;
+                var value = type.InvokeMember(propName, invokeAttr, null, null, null);
+                if (value != null)
                 {
-                    const BindingFlags invokeAttr = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.GetField | BindingFlags.GetProperty;
-                    var value = type.InvokeMember(propName, invokeAttr, null, null, null);
-                    if (value != null)
-                    {
-                        return value.ToString();
-                    }
-                }
-                catch
-                {
-                    // ignored
+                    return value.ToString();
                 }
             }
             

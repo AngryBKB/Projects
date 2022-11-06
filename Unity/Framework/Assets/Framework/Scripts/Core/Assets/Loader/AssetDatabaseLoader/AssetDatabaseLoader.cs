@@ -4,15 +4,14 @@ namespace Framework.Core
 {
     internal class AssetDatabaseLoader : AssetLoader
     {
+        public override AssetLoaderType loaderType
+        {
+            get { return AssetLoaderType.AssetDatabase; }
+        }
+
         public override Asset LoadAsset(string path, bool async)
         {
-            var asset = base.LoadAsset(path, async);
-            if (asset != null)
-            {
-                return asset;
-            }
-
-            if (!allAssets.TryGetValue(path, out asset))
+            if (!allAssets.TryGetValue(path, out var asset))
             {
                 asset = new AssetDatabaseAsset(path);
                 asset.rootPath = rootPath;

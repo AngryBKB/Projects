@@ -6,14 +6,14 @@ namespace Framework.Core
     {
         private Asset asset;
 
-        public void Init(Asset ast)
+        public void Init(Asset inAsset)
         {
-            asset = ast;
+            asset = inAsset;
         }
 
         private void OnDestroy()
         {
-            asset.Release();
+            asset?.Release();
         }
     }
 }

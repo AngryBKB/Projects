@@ -23,7 +23,7 @@ namespace Framework.Core
         //     onLoaded.SInvoke(this);
         // }
 
-        public Asset LoadSprite(string spritePath, string spriteName, Callback<XImage> onLoaded = null)
+        public Asset LoadSprite(string spritePath, string spriteName, Callback<XImage> onLoaded = null, bool isWebAsset = false)
         {
             if (string.IsNullOrEmpty(spritePath) || string.IsNullOrEmpty(spriteName))
             {
@@ -34,7 +34,8 @@ namespace Framework.Core
             spName = spriteName;
             spPath = spritePath;
             
-            var asset = GameEntry.assets.LoadAsset(spritePath);
+            var asset = isWebAsset ? GameEntry.assets.LoadWebAsset(spritePath) : GameEntry.assets.LoadAsset(spritePath);
+            
             //await asset;
             asset.OnComplete += _ =>
             {
