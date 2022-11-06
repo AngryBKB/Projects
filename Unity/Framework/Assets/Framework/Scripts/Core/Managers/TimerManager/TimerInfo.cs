@@ -1,6 +1,6 @@
 ﻿namespace Framework.Core
 {
-    internal class TimerInfo
+    internal struct TimerInfo
     {
         public int id { get; }
 
@@ -34,7 +34,7 @@
             var time = timeScale ? nowTime : nowUnscaledTime;
             if (time >= nextTime)
             {
-                action.SInvoke();
+                action.TryInvoke();
                 actioned = true;
                 nextTime += rate;
 #if UNITY_EDITOR
@@ -46,6 +46,11 @@
             }
 
             return (nextTime > time, actioned);
+        }
+
+        public override int GetHashCode()
+        {
+            return id;
         }
 
 #if UNITY_EDITOR

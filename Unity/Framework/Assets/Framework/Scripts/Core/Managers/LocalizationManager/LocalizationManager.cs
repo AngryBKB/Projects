@@ -7,7 +7,7 @@ namespace Framework.Core
     {
         [SerializeField]
         private string languageKey = "LocalizationManager-languageKey";
-        private readonly LocalizationHelper helper = new LocalizationHelper();
+        private readonly Localizations localizations = new Localizations();
         private Language language;
 
         public override IEnumerator Entry()
@@ -20,9 +20,10 @@ namespace Framework.Core
             }
 
             var suffix = SystemHelper.GetLanguageSuffix(language);
-            var asset = GameEntry.resource.LoadAsset($"Languages/Language_{suffix}.txt");
+            var asset = GameEntry.assets.LoadAsset($"Languages/Language_{suffix}.txt");
             yield return asset;
-            helper.ParseLanguage(asset.textAsset.text);
+            
+            localizations.Parse(asset.textAsset.text);
             asset.Release();
         }
 
@@ -60,17 +61,17 @@ namespace Framework.Core
 
         public string Get(string key, params object[] args)
         {
-            return helper.Get(key, args);
+            return localizations.Get(key, args);
         }
 
         public bool IsExist(string key)
         {
-            return helper.IsExist(key);
+            return localizations.IsExist(key);
         }
 
         public override void Dispose()
         {
-            helper.Dispose();
+            localizations.Dispose();
             base.Dispose();
         }
     }

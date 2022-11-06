@@ -76,7 +76,7 @@ namespace Framework.Battle
             {
                 left = 0;
                 finished = true;
-                onFinished.SInvoke();
+                onFinished.TryInvoke();
             }
         }
 

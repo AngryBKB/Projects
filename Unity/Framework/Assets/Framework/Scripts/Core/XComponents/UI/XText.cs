@@ -34,7 +34,15 @@ namespace Framework.Core
             base.Awake();
             if (!string.IsNullOrEmpty(key))
             {
+#if UNITY_EDITOR
+                if (Application.isPlaying)
+                {
+                    text = GameEntry.localization.Get(key);
+                }
+#else
                 text = GameEntry.localization.Get(key);
+
+#endif
             }
         }
 
@@ -59,7 +67,7 @@ namespace Framework.Core
             fntAsset?.Release();
             fntPath = fontPath;
             
-            var asset = GameEntry.resource.LoadAsset(fontPath);
+            var asset = GameEntry.assets.LoadAsset(fontPath);
             //await asset;
             asset.OnComplete += _ =>
             {
@@ -71,7 +79,7 @@ namespace Framework.Core
                 {
                     fntAsset = asset;
                     font = fntAsset?.font;
-                    onLoaded.SInvoke(this);
+                    onLoaded.TryInvoke(this);
                 }
             };
 
@@ -99,7 +107,7 @@ namespace Framework.Core
             matAsset?.Release();
             matPath = materialPath;
             
-            var asset = GameEntry.resource.LoadAsset(materialPath);
+            var asset = GameEntry.assets.LoadAsset(materialPath);
             //await asset;
             asset.OnComplete += _ =>
             {
@@ -111,7 +119,7 @@ namespace Framework.Core
                 {
                     matAsset = asset;
                     material = matAsset?.material;
-                    onLoaded.SInvoke(this);
+                    onLoaded.TryInvoke(this);
                 }
             };
 

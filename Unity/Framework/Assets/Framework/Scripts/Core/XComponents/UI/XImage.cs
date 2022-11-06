@@ -34,7 +34,7 @@ namespace Framework.Core
             spName = spriteName;
             spPath = spritePath;
             
-            var asset = GameEntry.resource.LoadAsset(spritePath);
+            var asset = GameEntry.assets.LoadAsset(spritePath);
             //await asset;
             asset.OnComplete += _ =>
             {
@@ -47,7 +47,7 @@ namespace Framework.Core
                     imgAsset = asset;
                     sprite = imgAsset?.GetSprite(spName);
                     color = sprite == null ? Color.clear : Color.white;
-                    onLoaded.SInvoke(this);
+                    onLoaded.TryInvoke(this);
                 }
             };
 
@@ -78,7 +78,7 @@ namespace Framework.Core
             matAsset?.Release();
             matPath = materialPath;
             
-            var asset = GameEntry.resource.LoadAsset(materialPath);
+            var asset = GameEntry.assets.LoadAsset(materialPath);
             //await asset;
             asset.OnComplete += _ =>
             {
@@ -90,7 +90,7 @@ namespace Framework.Core
                 {
                     matAsset = asset;
                     material = matAsset?.material;
-                    onLoaded.SInvoke(this);
+                    onLoaded.TryInvoke(this);
                 }
             };
 

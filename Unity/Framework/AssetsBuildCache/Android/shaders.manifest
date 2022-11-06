@@ -1,0 +1,19 @@
+ManifestFileVersion: 0
+CRC: 1236364577
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: d30ddfbe4c105ecd3b4c0a0d22f75fe4
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 1848cfd019ebe6ef89967c6f90f2a3d4
+HashAppended: 0
+ClassTypes:
+- Class: 48
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/Contents/Shaders/Skybox Cubemap Extended.shader
+- Assets/Contents/Shaders/TestShader2.shader
+- Assets/Contents/Shaders/TestShader.shader
+Dependencies: []

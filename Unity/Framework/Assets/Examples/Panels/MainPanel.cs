@@ -123,6 +123,7 @@ namespace Examples
             Debug.Log(config);
 
             image0.LoadSprite("SpriteAtlases/Login.spriteatlas", "apple");
+            rawImage.LoadTexture("Textures/BackGround/3.jpg");
         }
 
         private IEnumerator Save()
@@ -182,7 +183,7 @@ namespace Examples
             
             if (Input.GetKeyDown(KeyCode.U))
             {
-                GameEntry.resource.UnloadUnusedAssets();
+                GameEntry.assets.UnloadUnusedAssets();
             }
 
             frameTxt.text = frame.ToString();

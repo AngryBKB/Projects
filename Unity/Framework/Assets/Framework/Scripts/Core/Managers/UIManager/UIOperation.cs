@@ -44,7 +44,7 @@ namespace Framework.Core
 
             isError = false;
             state = UIState.Loading;
-            asset = GameEntry.resource.LoadAsset(config.Asset);
+            asset = GameEntry.assets.LoadAsset(config.Asset);
             asset.OnComplete += _ =>
             {
                 if (state == UIState.Loading)
@@ -71,6 +71,8 @@ namespace Framework.Core
                         ui.Init(id, args);
                         ui.Show();
                     }
+                    
+                    InvokeComplete();
                 }
                 else
                 {
@@ -82,7 +84,11 @@ namespace Framework.Core
 
         internal void Close()
         {
-            ui?.Close();
+            if (ui != null)
+            {
+                ui.Close();
+            }
+
             asset?.Release();
             id = 0;
             args = null;

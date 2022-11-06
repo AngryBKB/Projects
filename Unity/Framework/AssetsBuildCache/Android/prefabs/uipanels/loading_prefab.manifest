@@ -1,0 +1,33 @@
+ManifestFileVersion: 0
+CRC: 963785187
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 3b54ec892b1c89168857947ec5a90cdd
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 4e2d1bea146890ff615cad360f96baec
+HashAppended: 0
+ClassTypes:
+- Class: 1
+  Script: {instanceID: 0}
+- Class: 114
+  Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
+- Class: 114
+  Script: {fileID: 11500000, guid: ee228a4ce4584e50a22c1993672960ac, type: 3}
+- Class: 115
+  Script: {instanceID: 0}
+- Class: 222
+  Script: {instanceID: 0}
+- Class: 224
+  Script: {instanceID: 0}
+- Class: 225
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers:
+- AssemblyName: UnityEngine.CoreModule
+  ClassName: UnityEngine.Events.PersistentCallGroup
+- AssemblyName: UnityEngine.UI
+  ClassName: UnityEngine.UI.MaskableGraphic/CullStateChangedEvent
+Assets:
+- Assets/Contents/Prefabs/UIPanels/Loading.prefab
+Dependencies: []

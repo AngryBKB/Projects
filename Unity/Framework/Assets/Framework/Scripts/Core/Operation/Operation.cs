@@ -6,28 +6,43 @@ namespace Framework.Core
     {
         public bool isDone { get; protected set; }
         public bool isError { get; protected set; }
-        
+
+        private Callback<Operation> onComplete;
+
+        public event Callback<Operation> OnComplete
+        {
+            add
+            {
+                if (isDone)
+                {
+                    value.TryInvoke(this);
+                }
+                else
+                {
+                    onComplete += value;
+                }
+            }
+            remove { onComplete -= value; }
+        }
+
+        public object Current
+        {
+            get { return null; }
+        }
+
+        protected void InvokeComplete()
+        {
+            onComplete.TryInvoke(this);
+        }
+
         public virtual bool MoveNext()
         {
-            if (isError)
-            {
-                return false;
-            }
-            
-            return isDone == false;
+            return !isDone;
         }
 
         public virtual void Reset()
         {
             
-        }
-
-        public object Current
-        {
-            get
-            {
-                return null;
-            }
         }
     }
 }

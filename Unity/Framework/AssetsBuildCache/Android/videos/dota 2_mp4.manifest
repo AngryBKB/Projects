@@ -1,0 +1,17 @@
+ManifestFileVersion: 0
+CRC: 2170352196
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 9c8619cc78c22ec666902ce5a807e601
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: c12678a98877549a3fe7bb52917258ad
+HashAppended: 0
+ClassTypes:
+- Class: 329
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/Contents/Videos/Dota 2.mp4
+Dependencies: []

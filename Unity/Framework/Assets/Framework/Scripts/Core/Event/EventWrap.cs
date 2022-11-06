@@ -26,7 +26,7 @@ namespace Framework.Core
         {
             foreach (var onEvent in events)
             {
-                onEvent.SInvoke(args);
+                onEvent.TryInvoke(args);
             }
         }
     }

@@ -71,13 +71,13 @@ namespace Framework.Core
             {
                 if (op.pool != this)
                 {
-                    Log.Error($"[Object Pool:Release] {op.reusable.name} not belonging to this object pool({name})");
+                    Log.Error($"{op.reusable.name} not belonging to this object pool({name})");
                     return;
                 }
 
                 if (!op.reusable.inUse)
                 {
-                    Log.Warning($"[Object Pool:Release] {op.reusable.name} already released!");
+                    Log.Warning($"{op.reusable.name} already released!");
                     return;
                 }
 
@@ -91,7 +91,7 @@ namespace Framework.Core
         public void ReleaseAll()
         {
             inactiveOps.Clear();
-            for (int i = 0; i < allOps.Count; i++)
+            for (var i = 0; i < allOps.Count; i++)
             {
                 var op = allOps[i];
                 if (op.reusable.inUse)
@@ -131,7 +131,7 @@ namespace Framework.Core
 
         private bool ResetReusable(ReusableObjectOperation op)
         {
-            bool isDestroyed = false;
+            var isDestroyed = false;
 
             op.Unspawn();
             if (op.reusable.isDirty)

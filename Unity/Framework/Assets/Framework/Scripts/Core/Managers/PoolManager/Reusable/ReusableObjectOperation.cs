@@ -14,24 +14,6 @@ namespace Framework.Core
         private ReusableObjectParam param;
         internal readonly ObjectPool pool;
         private bool isDispose;
-        
-        private Callback<ReusableObjectOperation> onComplete;
-
-        public event Callback<ReusableObjectOperation> OnComplete
-        {
-            add
-            {
-                if (!MoveNext())
-                {
-                    value.SInvoke(this);
-                }
-                else
-                {
-                    onComplete += value;
-                }
-            }
-            remove { onComplete -= value; }
-        }
 
         internal ReusableObjectOperation(ObjectPool pool)
         {
@@ -48,26 +30,28 @@ namespace Framework.Core
         {
             asset.OnComplete += _ =>
             {
+                isDone = true;
                 if (asset.isError)
                 {
                     isError = true;
                 }
                 else if (asset.prefab == null)
                 {
-                    Log.Error($"asset is not GameObject{asset.name}");
                     isError = true;
+                    Log.Error($"asset is not GameObject{asset.name}");
                 }
                 else
                 {
-                    reusable = Object.Instantiate(asset.prefab).GetComponent<ReusableObject>();
+                    var instance = Object.Instantiate(asset.prefab);
+                    reusable = instance.GetComponent<ReusableObject>();
                     if (reusable == null)
                     {
-                        Log.Error($"GameObject is not ReusableObject");
                         isError = true;
+                        Object.Destroy(instance);
+                        Log.Error("GameObject is not ReusableObject");
                     }
                     else
                     {
-                        isDone = true;
                         reusable.Init(pool);
                         Spawn();
                     }
@@ -78,7 +62,7 @@ namespace Framework.Core
                     pool.Release(this);
                 }
 
-                onComplete.SInvoke(this);
+                InvokeComplete();
             };
         }
 
@@ -93,7 +77,7 @@ namespace Framework.Core
             }
         }
 
-        public void Unspawn()
+        internal void Unspawn()
         {
             isDispose = true;
             if (reusable)

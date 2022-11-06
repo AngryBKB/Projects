@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec2de979cee44720b7c5cb133ac4d9c9, type: 3}
+  m_Name: AssetSettings
+  m_EditorClassIdentifier: 
+  version: 1
+  rootEntry: {fileID: 102900000, guid: d7171cf2e74ef624cbd660267054318f, type: 3}
+  packByFileForAllSceneData: 1
+  sceneDataSuffix: _scenedata
+  assetBundleVariant: 
+  assetBundleOptions: 256
+  buildPath: AssetsBuildCache/[Framework.Core.PlatformService.buildPlatform]
+  downloadUrl: http://192.168.24.65:7788/Framework/[Framework.Core.PlatformService.buildPlatform]
+  loadPath: '{UnityEngine.Application.streamingAssetsPath}/[Framework.Core.PlatformService.buildPlatform]'
+  downloadPath: '{UnityEngine.Application.persistentDataPath}/[Framework.Core.PlatformService.buildPlatform]}'
+  extensionFilter:
+  - .cs
+  - .dll
+  typeFilter:
+  - UnityEditor.LightingDataAsset
+  groups:
+  - {fileID: 11400000, guid: adf983d1400b1f643a9160843dc3b012, type: 2}
+  - {fileID: 11400000, guid: 5898c92f6cbc8a24486735db5589495c, type: 2}
+  - {fileID: 11400000, guid: dd4945fd7fac00d49be6bc6b21900274, type: 2}
+  - {fileID: 11400000, guid: 0bd9fb01776a4e141972e44b52521bdd, type: 2}
+  - {fileID: 11400000, guid: 0ecd5ad59f865324e9b49175aa16878c, type: 2}
+  - {fileID: 11400000, guid: 9492a5da538a6e945812020edcb39572, type: 2}
+  - {fileID: 11400000, guid: 9f8ddfac173f1514a97ecdc058809134, type: 2}
+  - {fileID: 11400000, guid: c8e72ff5b71c916448a8655435e9b425, type: 2}
+  - {fileID: 11400000, guid: 87ac1a239be47514f9ea656294652246, type: 2}
+  - {fileID: 11400000, guid: 2b4abde9db0456b48b53199f6fb3b5cf, type: 2}
+  - {fileID: 11400000, guid: 74b6f83f85883d44299193022acca5a0, type: 2}
+  - {fileID: 11400000, guid: 03fb8fc080ce91b4d8808cbe7c94ea71, type: 2}
+  - {fileID: 11400000, guid: 717b25287c4698b42a774191e37284fc, type: 2}

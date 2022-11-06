@@ -9,7 +9,7 @@ namespace Framework.Core
         public static void Init()
         {
             VirtualMachine.Info = Log.Error;
-            var patchesFile = $"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundlePatchesName}";
+            var patchesFile = $"{PathUtility.HotAssetBundlePath}/patches";
             if (!File.Exists(patchesFile))
             {
                 return;

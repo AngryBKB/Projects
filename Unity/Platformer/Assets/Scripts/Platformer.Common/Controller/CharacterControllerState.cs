@@ -1,6 +1,6 @@
 ﻿namespace Platformer.Common
 {
-    public class CharacterControllerState
+    public struct CharacterControllerState
     {
         public bool isCollidingLeft { get; set; }
         public bool isCollidingRight { get; set; }

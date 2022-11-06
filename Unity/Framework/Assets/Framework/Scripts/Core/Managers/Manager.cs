@@ -13,7 +13,7 @@ namespace Framework.Core
 
         public virtual IEnumerator Entry()
         {
-            yield return null;
+            yield break;
         }
 
         public virtual void Update()

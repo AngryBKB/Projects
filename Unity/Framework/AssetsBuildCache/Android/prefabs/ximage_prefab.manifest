@@ -1,0 +1,32 @@
+ManifestFileVersion: 0
+CRC: 2146801313
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: a5259f63bf38d0ad8043517feb16c569
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 2b740eb94c96d254b07456d02011b48a
+HashAppended: 0
+ClassTypes:
+- Class: 1
+  Script: {instanceID: 0}
+- Class: 21
+  Script: {instanceID: 0}
+- Class: 114
+  Script: {fileID: 11500000, guid: 098ab759b5b64963a3d2d67877200beb, type: 3}
+- Class: 115
+  Script: {instanceID: 0}
+- Class: 222
+  Script: {instanceID: 0}
+- Class: 224
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers:
+- AssemblyName: UnityEngine.CoreModule
+  ClassName: UnityEngine.Events.PersistentCallGroup
+- AssemblyName: UnityEngine.UI
+  ClassName: UnityEngine.UI.MaskableGraphic/CullStateChangedEvent
+Assets:
+- Assets/Contents/Prefabs/XImage.prefab
+Dependencies:
+- E:/Projects/Unity Projects/Projects/Unity/Framework/AssetsBuildCache/Android/materials/ui_mat_mat

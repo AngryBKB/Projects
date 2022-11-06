@@ -7,10 +7,10 @@ namespace Framework.Core
 {
     public static partial class IOUtility
     {
-        public static void SafeDelete(string path)
+        public static void TryDelete(string path)
         {
-            try
-            {
+            // try
+            // {
                 if (File.Exists(path))
                 {
                     File.Delete(path);
@@ -19,11 +19,11 @@ namespace Framework.Core
                 {
                     Directory.Delete(path, true);
                 }
-            }
-            catch
-            {
-                // ...
-            }
+            // }
+            // catch
+            // {
+            //     // ...
+            // }
         }
 
         public static void ClearDirectory(string path)
@@ -36,8 +36,23 @@ namespace Framework.Core
             var entries = Directory.GetFileSystemEntries(path);
             foreach (var entry in entries)
             {
-                SafeDelete(entry);
+                TryDelete(entry);
             }
+        }
+
+        public static void DeleteFile(string path, bool deleteParentDirectoryIfEmpty = false)
+        {
+            File.Delete(path);
+            if (deleteParentDirectoryIfEmpty)
+            {
+                var directory = Path.GetDirectoryName(path);
+                DeleteDirectoryIfEmpty(directory);
+            }
+        }
+
+        public static void DeleteDirectory(string path)
+        {
+            Directory.Delete(path);
         }
 
         public static byte[] ReadAllBytes(string path)
@@ -82,7 +97,7 @@ namespace Framework.Core
                 return;
             }
 
-            SafeDelete(destName);
+            TryDelete(destName);
             MakeSureParentDirectory(destName);
             File.Copy(sourceName, destName);
         }
@@ -116,6 +131,14 @@ namespace Framework.Core
             }
 
             return results.ToArray();
+        }
+
+        public static void DeleteDirectoryIfEmpty(string path)
+        {
+            if (Directory.Exists(path) && Directory.GetFileSystemEntries(path).Length == 0)
+            {
+                Directory.Delete(path);
+            }
         }
     }
 
@@ -164,17 +187,9 @@ namespace Framework.Core
                 return;
             }
 
-            SafeDelete(destName);
+            TryDelete(destName);
             MakeSureParentDirectory(destName);
             File.Move(sourceName, destName);
-        }
-
-        public static void DeleteDirectoryIfEmpty(string path)
-        {
-            if (Directory.Exists(path) && Directory.GetFileSystemEntries(path).Length == 0)
-            {
-                Directory.Delete(path);
-            }
         }
 
         public static string[] GetFileSystemEntries(string path, string searchPattern = "*", SearchOption searchOption = SearchOption.TopDirectoryOnly)

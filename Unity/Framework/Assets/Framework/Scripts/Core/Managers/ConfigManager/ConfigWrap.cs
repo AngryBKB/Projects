@@ -8,10 +8,10 @@ namespace Framework.Core
     {
         private Type type;
         private BinaryBuffer buffer;
-        private readonly Dictionary<int, int> idPosMaps = new Dictionary<int, int>();
-        private readonly Dictionary<int, Config> configs = new Dictionary<int, Config>();
+        private Dictionary<int, int> idPosMaps;// = new Dictionary<int, int>();
+        private Dictionary<int, Config> configs;// = new Dictionary<int, Config>();
         
-        public int Count
+        public int count
         {
             get { return configs.Count; }
         }
@@ -25,8 +25,11 @@ namespace Framework.Core
 
         private void ParseIDPos()
         {
-            var count = buffer.ReadInt();
-            for (var i = 0; i < count; i++)
+            var configCount = buffer.ReadInt();
+            idPosMaps = new Dictionary<int, int>(configCount);
+            configs = new Dictionary<int, Config>();
+            
+            for (var i = 0; i < configCount; i++)
             {
                 var id = buffer.ReadInt();
                 var pos = buffer.ReadInt();
@@ -36,7 +39,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Log.Warning($"[Config Wrap:ParseIDPos] already exist same config({id}) in {type}");
+                    Log.Error($"already exist same config({id}) in {type}");
                 }
             }
         }
@@ -47,7 +50,7 @@ namespace Framework.Core
             {
                 if (!idPosMaps.TryGetValue(id, out var pos))
                 {
-                    Log.Warning($"[Config Wrap:GetConfigByID] not exist config for {id} in {type}");
+                    Log.Error($"not exist config for {id} in {type}");
                     return null;
                 }
 
@@ -59,7 +62,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Log.Warning($"[Config Wrap:GetConfigByID]: create config({type}) failed!");
+                    Log.Error($"create config({type}) failed!");
                 }
             }
 
@@ -77,7 +80,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Log.Warning($"[Config Wrap:GetConfigs]: create config({type}) failed!");
+                    Log.Error($"create config({type}) failed!");
                 }
             }
 
@@ -90,8 +93,8 @@ namespace Framework.Core
 
             type = null;
             buffer = null;
-            idPosMaps.Clear();
-            configs.Clear();
+            idPosMaps = null;
+            configs = null;
         }
     }
 }

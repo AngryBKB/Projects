@@ -6,25 +6,29 @@ namespace Framework.Core
 {
     public sealed class ConfigManager : Manager
     {
-        private readonly Dictionary<string, BinaryBuffer> configBuffers = new Dictionary<string, BinaryBuffer>();
-        private readonly Dictionary<Type, ConfigWrap> configWraps = new Dictionary<Type, ConfigWrap>();
+        private Dictionary<string, BinaryBuffer> configBuffers;// = new Dictionary<string, BinaryBuffer>();
+        private Dictionary<Type, ConfigWrap> configWraps;// = new Dictionary<Type, ConfigWrap>();
 
         public override IEnumerator Entry()
         {
             //yield return base.Entry();
-            var asset = GameEntry.resource.LoadAsset("ConfigBytes/ConfigRecorder.bytes");
+            var asset = GameEntry.assets.LoadAsset("ConfigBytes/ConfigRecorder.bytes");
             yield return asset;
 
-            var assets = new List<Asset>();
             var recorder = new BinaryBuffer(asset.textAsset.bytes);
-            while (recorder.CanRead())
+            recorder.Read(out int count);
+            
+            var assets = new Asset[count];
+            configBuffers = new Dictionary<string, BinaryBuffer>(count);
+            configWraps = new Dictionary<Type, ConfigWrap>();
+            
+            for (var i = 0; i < count; i++)
             {
                 var configName = recorder.ReadString();
-                var config = GameEntry.resource.LoadAsset($"ConfigBytes/{configName}.bytes");
-                assets.Add(config);
+                assets[i] = GameEntry.assets.LoadAsset($"ConfigBytes/{configName}.bytes");
             }
 
-            recorder.position = 0;
+            recorder.position = sizeof(int);
             foreach (var a in assets)
             {
                 yield return a;
@@ -36,7 +40,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Log.Warning($"[Config Manager:Entry] already exist same config({configName})");
+                    Log.Warning($"already exist same config({configName})");
                 }
                 
                 a.Release();
@@ -58,13 +62,13 @@ namespace Framework.Core
                 var typeName = type.FullName;
                 if (string.IsNullOrEmpty(typeName))
                 {
-                    Log.Warning($"[Config Manager:GeConfigByID] not exist config for {type} {id}");
+                    Log.Error($"not exist config for {type} {id}");
                     return null;
                 }
 
                 if (!configBuffers.TryGetValue(typeName, out var buffer))
                 {
-                    Log.Warning($"[Config Manager:GeConfigByID] not exist config for {typeName} {id}");
+                    Log.Error($"not exist config for {typeName} {id}");
                     return null;
                 }
 
@@ -88,13 +92,13 @@ namespace Framework.Core
                 var fullName = type.FullName;
                 if (string.IsNullOrEmpty(fullName))
                 {
-                    Log.Warning($"[Config Manager:GetConfigs] not exist config for {type}");
+                    Log.Error($"not exist config for {type}");
                     return null;
                 }
                 
                 if (!configBuffers.TryGetValue(fullName, out var buffer))
                 {
-                    Log.Warning($"[Config Manager:GetConfigs] not exist config for {fullName}");
+                    Log.Error($"not exist config for {fullName}");
                     return null;
                 }
 
@@ -117,8 +121,8 @@ namespace Framework.Core
 
         public override void Dispose()
         {
-            configBuffers.Clear();
-            configWraps.Clear();
+            configBuffers = null;
+            configWraps = null;
             base.Dispose();
         }
 
@@ -126,7 +130,7 @@ namespace Framework.Core
         public override string ToString()
         {
             var builder = new System.Text.StringBuilder();
-            builder.AppendLine($"[Config Manager]--------------------------------------------");
+            builder.AppendLine("[Config Manager]--------------------------------------------");
             builder.AppendLine($"Configs({configBuffers.Count}):");
             foreach (var namePos in configBuffers)
             {
@@ -136,7 +140,7 @@ namespace Framework.Core
             builder.AppendLine($"\nConfigWraps({configWraps.Count}):");
             foreach (var wrap in configWraps)
             {
-                builder.AppendLine($"type:{wrap.Key}   count:{wrap.Value.Count}");
+                builder.AppendLine($"type:{wrap.Key}   count:{wrap.Value.count}");
             }
 
             return builder.ToString().TrimEnd('\n', '\r');

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Framework.Core;
 using JetBrains.Annotations;
 using OfficeOpenXml;
@@ -10,11 +11,14 @@ namespace Framework.Editor
 {
 	public class ExcelHelper
 	{
-		private const int INT_LENGTH = sizeof(int);
+		private const int IntLength = sizeof(int);
+		private const string ConfigExcelsPath = "Excels";
+		private const string OutputDirectory = "ConfigBytes";
+		private const string ConfigRecorder = "ConfigRecorder.bytes";
 		
 		public static void ParseExcels()
 		{
-			var files = IOUtility.GetFiles(PathUtility.EditorConfigExcelsPath, "*.xlsx", selector: file => file.AltDirStyle());
+			var files = IOUtility.GetFiles(ConfigExcelsPath, "*.xlsx", selector: file => file.AltDirStyle());
 
 			var recorder = new Dictionary<string, BinaryBuffer>();
 			foreach (var file in files)
@@ -22,12 +26,23 @@ namespace Framework.Editor
 				ParseExcel(file, recorder);
 			}
 
+			var settings = AssetSettings.GetDefault();
+			var configBytesPath = $"{settings.rootPath}/{OutputDirectory}";
 			foreach (var record in recorder)
 			{
-				IOUtility.WriteAllBytes($"{PathUtility.EditorConfigBytesPath}/{record.Key}.bytes", record.Value);
+				IOUtility.WriteAllBytes($"{configBytesPath}/{record.Key}.bytes", record.Value);
 			}
 
-			WriteConfigRecorder(recorder.Keys);
+			//var configRecorderFile = $"{configBytesPath}/{ConfigRecorder}";
+			//WriteConfigRecorder(configRecorderFile, recorder.Keys.ToArray());
+			var buffer = new BinaryBuffer();
+			buffer.Write(recorder.Count);
+			foreach (var record in recorder.Keys)
+			{
+				buffer.Write(record);
+			}
+
+			IOUtility.WriteAllBytes($"{configBytesPath}/{ConfigRecorder}", buffer);
 		}
 
 		private static void ParseExcel(string file, Dictionary<string, BinaryBuffer> recorder)
@@ -75,12 +90,12 @@ namespace Framework.Editor
 				var count = rows - 3;
 				buffer.Write(count);
 				var pos = buffer.position;
-				buffer.position += INT_LENGTH * count * 2;
+				buffer.position += IntLength * count * 2;
 
 				for (var i = 4; i <= rows; i++)
 				{
 					var currentPos = buffer.position;
-					buffer.position = pos + (i - 4) * INT_LENGTH * 2;
+					buffer.position = pos + (i - 4) * IntLength * 2;
 					buffer.Write(int.Parse(worksheet.Cells[i, 1].Value.ToString()));
 					buffer.Write(currentPos);
 					buffer.position = currentPos;
@@ -307,28 +322,29 @@ namespace Framework.Editor
 			return result;
 		}
 
-//		private static void RemoveUnusedConfigBytes(string path, HashSet<string> names)
-//		{
-//			var files = IOUtility.GetFiles(path);
-//			foreach (var file in files)
-//			{
-//				var name = Path.GetFileNameWithoutExtension(file);
-//				if (string.IsNullOrEmpty(name) || !names.Contains(name))
-//				{
-//					IOUtility.SafeDelete(file);
-//				}
-//			}
-//		}
-
-		private static void WriteConfigRecorder(IEnumerable<string> configs)
-		{
-			var buffer = new BinaryBuffer();
-			foreach (var config in configs)
-			{
-				buffer.Write(config);
-			}
-
-			IOUtility.WriteAllBytes(PathUtility.EditorConfigRecorderFile, buffer);
-		}
+		// private static void RemoveUnusedConfigBytes(string path, HashSet<string> names)
+		// {
+		// 	var files = IOUtility.GetFiles(path);
+		// 	foreach (var file in files)
+		// 	{
+		// 		var name = Path.GetFileNameWithoutExtension(file);
+		// 		if (string.IsNullOrEmpty(name) || !names.Contains(name))
+		// 		{
+		// 			IOUtility.TryDelete(file);
+		// 		}
+		// 	}
+		// }
+		//
+		//  private static void WriteConfigRecorder(string outputPath, string[] configs)
+		//  {
+		//  	var buffer = new BinaryBuffer();
+		//  	buffer.Write(configs.Length);
+		//  	foreach (var config in configs)
+		//  	{
+		//  		buffer.Write(config);
+		//  	}
+		//
+		//  	IOUtility.WriteAllBytes(outputPath, buffer);
+		//  }
 	}
 }

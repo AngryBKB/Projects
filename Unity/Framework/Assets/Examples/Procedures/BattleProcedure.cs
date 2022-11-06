@@ -13,7 +13,7 @@ namespace Examples
         {
             yield return base.Enter();
 
-            sceneAsset = GameEntry.resource.LoadScene("Scenes/Scene1.unity") as SceneAsset;
+            sceneAsset = GameEntry.assets.LoadScene("Scenes/Scene1.unity") as SceneAsset;
             yield return sceneAsset;
             
             BattleManager.Instance.Init(1);

@@ -16,11 +16,16 @@ namespace Framework.Core
         private SettingType type;
         [SerializeField]
         private bool autoSave;
+        [SerializeField]
+        private string settingsFilePath = "{UnityEngine.Application.persistentDataPath}/Settings/FrameworkSettings.dat";
+        
+        private string filePath;
         private ISettingsHelper settings;
         
         public override void Awake()
         {
             base.Awake();
+            filePath = StringEvaluator.Evaluate(settingsFilePath);
             switch (type)
             {
                 case SettingType.File:
@@ -33,7 +38,7 @@ namespace Framework.Core
                     throw new ArgumentOutOfRangeException();
             }
             
-            settings.SetPath(PathUtility.SettingsFilePath);
+            settings.SetPath(filePath);
         }
 
         public override IEnumerator Entry()

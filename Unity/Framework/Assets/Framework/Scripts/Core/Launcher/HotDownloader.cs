@@ -82,7 +82,7 @@ namespace Framework.Core
         private IEnumerator CheckHotAssets()
         {
 #if UNITY_EDITOR
-            if (!Game.Instance.checkHotUpdate)
+            if (!GameEntry.assets.checkHotUpdate)
             {
                 yield break;
             }
@@ -233,7 +233,7 @@ namespace Framework.Core
                     started = false;
                     foreach (var download in downloading)
                     {
-                        download.Reset();
+                        download.ResetDownload();
                     }
 
                     showTip("Tip_InternetChanged", () =>

@@ -189,7 +189,6 @@ namespace Framework.Core
 
             public void Dispose()
             {
-                Reset();
                 heap = null;
             }
         }

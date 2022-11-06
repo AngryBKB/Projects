@@ -21,8 +21,9 @@ namespace Framework.Core
             }
 
             yield return procedure.Enter();
-            yield return GameEntry.resource.UnloadUnusedAssets();
+            yield return GameEntry.assets.UnloadUnusedAssets();
             isDone = true;
+            InvokeComplete();
         }
     }
 }

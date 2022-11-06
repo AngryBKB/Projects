@@ -9,18 +9,22 @@ namespace Framework.Core
 {
     public sealed class FileManager : Manager, IEncrypter
     {
-        private AES aes;
-
         [SerializeField]
         private bool useEncrypt;
+        [SerializeField]
+        private string aesKey = "0123456789abcdefghijklmnoqprstuv";
+        [SerializeField]
+        private string fileRootPath = "{UnityEngine.Application.persistentDataPath}/Files";
+        
+        private AES aes;
         public string rootPath { get; private set; }
         private readonly List<FileOperation> ops = new List<FileOperation>();
 
         public override void Awake()
         {
             base.Awake();
-            aes = new AES(PathUtility.AESKey);
-            rootPath = PathUtility.FileRootPath;
+            aes = new AES(aesKey);
+            rootPath = StringEvaluator.Evaluate(fileRootPath);
             Directory.CreateDirectory(rootPath);
         }
 
@@ -90,7 +94,7 @@ namespace Framework.Core
 
         public override void Update()
         {
-            for (int i = ops.Count - 1; i >= 0; i--)
+            for (var i = ops.Count - 1; i >= 0; i--)
             {
                 if (ops[i].isDone || ops[i].isError)
                 {
@@ -121,7 +125,7 @@ namespace Framework.Core
         public override string ToString()
         {
             var builder = new StringBuilder();
-            builder.AppendLine($"[File Manager]------------------------------------------------");
+            builder.AppendLine("[File Manager]------------------------------------------------");
             foreach (var op in ops)
             {
                 builder.AppendLine($"{op.filePath}");

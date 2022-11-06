@@ -17,6 +17,7 @@ using System.Text;
 using System.Reflection;
 #if UNITY_2018_3_OR_NEWER
 using Framework.Core;
+using Framework.Editor;
 using UnityEditor.Build.Player;
 #endif
 
@@ -871,18 +872,28 @@ namespace IFix.Editor
         }
 
 #if UNITY_2018_3_OR_NEWER
+        private static string patchesPath
+        {
+            get
+            {
+                var settings = AssetSettings.GetDefault();
+                return settings.rootPath + "Patches/";
+            }
+        }
+        
         [MenuItem("InjectFix/Fix(Android)", false, 3)]
         public static void CompileToAndroid()
         {
             EditorUtility.DisplayProgressBar("Generate Patch for Android", "patching...", 0);
             try
             {
-                GenPlatformPatch(Platform.android, PathUtility.EditorPatchesPath + "/");
+                GenPlatformPatch(Platform.android, patchesPath);
             }
             catch(Exception e)
             {
                 UnityEngine.Debug.LogError(e);
             }
+            
             EditorUtility.ClearProgressBar();
         }
 
@@ -892,12 +903,13 @@ namespace IFix.Editor
             EditorUtility.DisplayProgressBar("Generate Patch for IOS", "patching...", 0);
             try
             {
-                GenPlatformPatch(Platform.ios, PathUtility.EditorPatchesPath + "/");
+                GenPlatformPatch(Platform.ios, patchesPath);
             }
             catch(Exception e)
             {
                 UnityEngine.Debug.LogError(e);
             }
+            
             EditorUtility.ClearProgressBar();
         }
 #endif

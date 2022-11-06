@@ -1,0 +1,17 @@
+ManifestFileVersion: 0
+CRC: 1178075361
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: f1f9aa2ecdd475c0e3b524ea7362af13
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 444966610bc7fd885616cae26ad18309
+HashAppended: 0
+ClassTypes:
+- Class: 89
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/Contents/Textures/Polyverse Skies - Night Sky.exr
+Dependencies: []

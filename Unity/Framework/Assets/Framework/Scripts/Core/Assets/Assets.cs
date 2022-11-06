@@ -1,0 +1,103 @@
+using System;
+using UnityEngine;
+
+namespace Framework.Core
+{
+    public sealed class Assets : MonoBehaviour
+    {
+#if UNITY_EDITOR
+        public AssetLoaderType loaderType;
+        public bool clearHotAssets;
+        public bool checkHotUpdate;
+#endif
+
+        private AssetLoader loader;
+
+        public Operation InitializeAsync()
+        {
+#if UNITY_EDITOR
+            switch (loaderType)
+            {
+                case AssetLoaderType.AssetDatabase:
+                    loader = new AssetDatabaseLoader();
+                    break;
+                case AssetLoaderType.AssetBundle:
+                    loader = new AssetBundleLoader();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+#else
+            loader = new AssetBundleLoader();
+#endif
+            var operation = loader.InitializeAsync();
+
+#if UNITY_EDITOR
+            if (clearHotAssets)
+            {
+                operation.OnComplete += _ => DeleteDownloadAssets();
+            }
+#endif
+
+            return operation;
+        }
+
+        private void Update()
+        {
+            loader.Update();
+        }
+
+        public Asset LoadAsset(string path, bool async = true)
+        {
+            return loader.LoadAsset(path, async);
+        }
+
+        public Asset LoadScene(string path)
+        {
+            return loader.LoadScene(path);
+        }
+
+        public void DeleteDownloadAssets()
+        {
+            loader.DeleteDownloadAssets();
+        }
+
+        public void DeleteDownloadAssets(string[] deleteAssets)
+        {
+            loader.DeleteDownloadAssets(deleteAssets);
+        }
+
+        public string GetAssetLoadName(string asset)
+        {
+            return loader.GetAssetLoadName(asset);
+        }
+
+        public string GetAssetLoadPath(string asset)
+        {
+            return loader.GetAssetLoadPath(asset);
+        }
+
+        public string GetAssetDownloadPath()
+        {
+            return loader.GetAssetDownloadPath();
+        }
+
+        public AsyncOperation UnloadUnusedAssets()
+        {
+            return loader.UnloadUnusedAssets();
+        }
+
+        public void Dispose()
+        {
+            loader.Dispose();
+            loader = null;
+        }
+
+#if UNITY_EDITOR
+        public override string ToString()
+        {
+            return loader.ToString();
+        }
+#endif
+    }
+}

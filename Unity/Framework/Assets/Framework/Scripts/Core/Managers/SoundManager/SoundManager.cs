@@ -10,12 +10,13 @@ namespace Framework.Core
         [SerializeField]
         private AudioMixer audioMixer;
         
-        private readonly Dictionary<int, SoundGroup> soundGroups = new Dictionary<int, SoundGroup>();
+        private Dictionary<int, SoundGroup> soundGroups;// = new Dictionary<int, SoundGroup>();
 
         public override IEnumerator Entry()
         {
             //yield return base.Entry();
             var configs = GameEntry.config.GetAll<SoundGroupConfig>();
+            soundGroups = new Dictionary<int, SoundGroup>(configs.Length);
             foreach (var config in configs)
             {
                 var go = new GameObject($"SoundGroup {config.Name} {soundGroups.Count}");
@@ -26,6 +27,7 @@ namespace Framework.Core
                 group.SetMixerGroup(audioMixer.FindMatchingGroups($"Master/{config.Name}")[0]);
                 SetVolume(group, config.Volume);
             }
+            
             yield break;
         }
 
@@ -97,7 +99,7 @@ namespace Framework.Core
 
         public override void Dispose()
         {
-            soundGroups.Clear();
+            soundGroups = null;
             base.Dispose();
         }
 

@@ -74,7 +74,7 @@ namespace Framework.Battle
             if (obj is UnitBase unit)
             {
                 unit.name = config.name;
-                var asset = GameEntry.resource.LoadAsset(config.model, false);//Assets.LoadAsset(config.model, false);
+                var asset = GameEntry.assets.LoadAsset(config.model, false);//Assets.LoadAsset(config.model, false);
                 var go = asset.Instantiate();
                 var viewer = go.AddComponent<UnitViewer>();
                 unit.OnInit(config, viewer);

@@ -24,6 +24,11 @@ namespace Platformer.Gameplay
             
         }
 
+        protected virtual void FixedUpdate()
+        {
+            
+        }
+
         public virtual Transform cameraTarget
         {
             get

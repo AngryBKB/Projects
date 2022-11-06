@@ -1,0 +1,33 @@
+ManifestFileVersion: 0
+CRC: 3900480385
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: a04d4b77ee855eb6f2f89a99b335e4a9
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 0f1881700cc76899a23d1d19d7642652
+HashAppended: 0
+ClassTypes:
+- Class: 1
+  Script: {instanceID: 0}
+- Class: 4
+  Script: {instanceID: 0}
+- Class: 21
+  Script: {instanceID: 0}
+- Class: 23
+  Script: {instanceID: 0}
+- Class: 33
+  Script: {instanceID: 0}
+- Class: 43
+  Script: {instanceID: 0}
+- Class: 48
+  Script: {instanceID: 0}
+- Class: 65
+  Script: {instanceID: 0}
+- Class: 195
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/Contents/Prefabs/Battle/Models/Model1.prefab
+Dependencies: []

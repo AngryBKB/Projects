@@ -1,0 +1,23 @@
+ManifestFileVersion: 0
+CRC: 2472105251
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: dfce0866a2bb8c66b9945101f3af9752
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: a1b8ae978d101eec5d12a49988ba7adf
+HashAppended: 0
+ClassTypes:
+- Class: 21
+  Script: {instanceID: 0}
+- Class: 28
+  Script: {instanceID: 0}
+- Class: 48
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/Contents/Materials/UI_Mat.mat
+Dependencies:
+- E:/Projects/Unity Projects/Projects/Unity/Framework/AssetsBuildCache/Android/shaders
+- E:/Projects/Unity Projects/Projects/Unity/Framework/AssetsBuildCache/Android/textures/background/2_jpg

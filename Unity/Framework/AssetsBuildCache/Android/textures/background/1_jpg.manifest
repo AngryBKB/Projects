@@ -1,0 +1,17 @@
+ManifestFileVersion: 0
+CRC: 907573513
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: 987028636b89c72b43427426c1a9a5b2
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: ff414f606ea1972259b080d7bcf51689
+HashAppended: 0
+ClassTypes:
+- Class: 28
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/Contents/Textures/BackGround/1.jpg
+Dependencies: []

@@ -9,15 +9,13 @@ namespace Framework.Core
     public sealed class Game : MonoSingleton<Game>
     {
         private GameEntry gameEntry;
+        private Assets assets;
         public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
 
         public bool isStarted { get; private set; }
 
 #if UNITY_EDITOR
         public bool enablePatches;
-        public bool useAssetBundle;
-        public bool clearHotAssets;
-        public bool checkHotUpdate;
 #endif
 
         [Range(30, 120)]
@@ -38,21 +36,21 @@ namespace Framework.Core
             {
                 temp.SetActive(false);
             }
-            
-            if (clearHotAssets)
-            {
-                IOUtility.ClearDirectory(PathUtility.HotAssetBundlePath);
-            }
 #endif
         }
 
-        private void Start()
+        private IEnumerator Start()
         {
             Debug.Log("Game Start");
             Application.targetFrameRate = frameRate;
             Log.logEnabled = logEnabled;
             Log.filterLogType = logType;
+            
             gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();
+            assets = transform.Find("Assets").GetComponent<Assets>();
+            yield return assets.InitializeAsync();
+            gameEntry.SetAssets(assets);
+            
             var uiRoot = UIRoot.CreateUIRoot();
             InitLauncher(uiRoot.transform.Find("UI Canvas"));
         }
@@ -61,22 +59,23 @@ namespace Framework.Core
         {
             AssetBundle assetBundle = null;
             GameObject prefab;
-            
+
+            const string launcherFile = "Launcher/Launcher.prefab";
 #if UNITY_EDITOR
-            if (useAssetBundle)
+            if (assets.loaderType == AssetLoaderType.AssetBundle)
             {
-                var assetBundlePath = AssetBundleLoader.GetAssetBundlePath(PathUtility.AssetBundleLauncherName);
+                var assetBundlePath = assets.GetAssetLoadPath(launcherFile);
                 assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
-                prefab = assetBundle.LoadAsset<GameObject>("Assets/Contents/Launcher/Launcher.prefab");
+                prefab = assetBundle.LoadAsset<GameObject>(assets.GetAssetLoadName(launcherFile));
             }
             else
             {
-                prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Contents/Launcher/Launcher.prefab");
+                prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(assets.GetAssetLoadName(launcherFile));
             }
 #else
-            var assetBundlePath = AssetBundleLoader.GetAssetBundlePath(PathUtility.AssetBundleLauncherName);
+            var assetBundlePath = assets.GetAssetLoadPath(launcherFile);
             assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
-            prefab = assetBundle.LoadAsset<GameObject>("Assets/Contents/Launcher/Launcher.prefab");
+            prefab = assetBundle.LoadAsset<GameObject>(assets.GetAssetLoadName(launcherFile));
 #endif
        
             var go = Instantiate(prefab, parent, false);

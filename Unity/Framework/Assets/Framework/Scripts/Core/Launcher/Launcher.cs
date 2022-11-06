@@ -15,7 +15,7 @@ namespace Framework.Core
         
         private HotDownloader downloader;
 
-        private readonly LocalizationHelper localization = new LocalizationHelper();
+        private readonly Localizations localizations = new Localizations();
 
         private void Awake()
         {
@@ -48,35 +48,36 @@ namespace Framework.Core
             }
             else
             {
-                yield return CheckLocalAssets();
+                //yield return CheckLocalAssets();
                 yield return downloader.Run();
             }
         }
 
         private static IEnumerator CheckLocalAssets()
         {
-#if !UNITY_EDITOR
-            var lastVersion = PlayerPrefs.GetString("AppVersion", "");
-            if (Application.version != lastVersion)
-            {
-                Log.Error($"clear last version({lastVersion}) assets");
-                IOUtility.ClearDirectory(PathUtility.HotAssetBundlePath);
-                PlayerPrefs.SetString("AppVersion", Application.version);
-                PlayerPrefs.Save();
-            }
-
-            if (!System.IO.File.Exists($"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundleRecorderName}"))
-#endif
-            {
-                using (var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{PathUtility.AssetBundleRecorderName}"))
-                {
-                    yield return webRequest.SendWebRequest();
-                    if (webRequest.downloadHandler.data != null)
-                    {
-                        IOUtility.WriteAllBytes($"{PathUtility.HotAssetBundlePath}/{PathUtility.AssetBundleRecorderName}", webRequest.downloadHandler.data);
-                    }
-                }
-            }
+// #if !UNITY_EDITOR
+//             var lastVersion = PlayerPrefs.GetString("AppVersion", "");
+//             if (Application.version != lastVersion)
+//             {
+//                 Log.Error($"clear last version({lastVersion}) assets");
+//                 IOUtility.ClearDirectory(PathUtility.HotAssetBundlePath);
+//                 PlayerPrefs.SetString("AppVersion", Application.version);
+//                 PlayerPrefs.Save();
+//             }
+//
+//             if (!System.IO.File.Exists($"{PathUtility.HotAssetBundlePath}/{AssetsManifest.AssetsManifestName}"))
+// #endif
+//             {
+//                 using (var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{AssetsManifest.AssetsManifestName}"))
+//                 {
+//                     yield return webRequest.SendWebRequest();
+//                     if (webRequest.downloadHandler.data != null)
+//                     {
+//                         IOUtility.WriteAllBytes($"{PathUtility.HotAssetBundlePath}/{AssetsManifest.AssetsManifestName}", webRequest.downloadHandler.data);
+//                     }
+//                 }
+//             }
+            yield break;
         }
 
         private void InitAssets(AssetBundle assetBundle)
@@ -86,31 +87,30 @@ namespace Framework.Core
 #if UNITY_EDITOR
             if (assetBundle != null)
             {
-                textAsset = assetBundle.LoadAsset<TextAsset>(PathUtility.EditorContentPath + "/Launcher/Lang.txt");
-                bgImage.texture = assetBundle.LoadAsset<Texture>(PathUtility.EditorContentPath + "/Launcher/BG.jpg");
+                textAsset = assetBundle.LoadAsset<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
+                bgImage.texture = assetBundle.LoadAsset<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
                 assetBundle.Unload(false);
             }
             else
             {
-                
-                textAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(PathUtility.EditorContentPath + "/Launcher/Lang.txt");
-                bgImage.texture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture>(PathUtility.EditorContentPath + "/Launcher/BG.jpg");
+                textAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
+                bgImage.texture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
             }
 #else
-            textAsset = assetBundle.LoadAsset<TextAsset>("Assets/Contents/Launcher/Lang.txt");
-            bgImage.texture = assetBundle.LoadAsset<Texture>("Assets/Contents/Launcher/BG.jpg");
+            textAsset = assetBundle.LoadAsset<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
+            bgImage.texture = assetBundle.LoadAsset<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
             assetBundle.Unload(false);
 #endif
 
             bgImage.color = Color.white;
-            localization.ParseLanguage(textAsset.text);
+            localizations.Parse(textAsset.text);
         }
 
         private void ShowTip(string key, Callback callback = null, bool showCancel = true, params object[] args)
         {
             tipGo.SetActive(true);
             cancelBtn.gameObject.SetActive(showCancel);
-            tipTxt.text = localization.Get(key, args);
+            tipTxt.text = localizations.Get(key, args);
 
             sureBtn.AddListener(() =>
             {

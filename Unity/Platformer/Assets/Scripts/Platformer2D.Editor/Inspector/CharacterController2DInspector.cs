@@ -22,6 +22,8 @@ namespace Platformer2D.Editor
                 EditorGUILayout.LabelField("Colliding Right",controller.State.isCollidingRight.ToString());
                 EditorGUILayout.LabelField("Colliding Above",controller.State.isCollidingAbove.ToString());
                 EditorGUILayout.LabelField("Colliding Below",controller.State.isGrounded.ToString());
+                EditorGUILayout.LabelField("On OneWayPlatform",controller.State.isOnOneWayPlatform.ToString());
+                EditorGUILayout.LabelField("On MovingPlatform",controller.State.isOnMovingPlatform.ToString());
 
                 EditorGUILayout.Space();
                 EditorGUILayout.LabelField("Speed", controller.Speed.ToString());

@@ -68,7 +68,7 @@ namespace Examples
                 }
             });
             
-            asset = GameEntry.resource.LoadAsset(args[0] as string);
+            asset = GameEntry.assets.LoadAsset(args[0] as string);
             asset.OnComplete += _ =>
             {
                 videoPlayer.clip = asset.videoClip;

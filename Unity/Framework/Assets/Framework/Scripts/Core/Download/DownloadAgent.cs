@@ -70,10 +70,11 @@ namespace Framework.Core
             request = null;
             stream = null;
             isDone = true;
+            InvokeComplete();
             return false;
         }
 
-        public override void Reset()
+        public void ResetDownload()
         {
             if (stream != null)
             {
@@ -104,7 +105,7 @@ namespace Framework.Core
                 request = null;
             }
 
-            isDone = true;
+            isDone = false;
         }
     }
 }

@@ -7,7 +7,7 @@ namespace Framework.Core
 	public sealed class UIManager : Manager
 	{
 		public UIRoot uiRoot { get; private set; }
-		private readonly List<UIGroup> groups = new List<UIGroup>();
+		private List<UIGroup> groups;// = new List<UIGroup>();
 		public bool enableEscape { get; set; } = true;
 		
 		private Vector4 m_Offset; //left, right, bottom, top
@@ -39,6 +39,7 @@ namespace Framework.Core
 		{
 			//yield return base.Entry();
 			var configs = GameEntry.config.GetAll<UIGroupConfig>();
+			groups = new List<UIGroup>(configs.Length);
 			foreach (var config in configs)
 			{
 				var canvas = uiRoot.transform.Find(config.Canvas);
@@ -263,7 +264,7 @@ namespace Framework.Core
 		public override void OnDestroy()
 		{
 			uiRoot = null;
-			groups.Clear();
+			groups = null;
 			base.OnDestroy();
 		}
 

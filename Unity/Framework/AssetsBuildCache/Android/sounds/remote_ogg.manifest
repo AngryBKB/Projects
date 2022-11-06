@@ -1,0 +1,17 @@
+ManifestFileVersion: 0
+CRC: 531212629
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: c5ceabe20deb4eaaa673ae65b996fcfb
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 9a2ca7bdbd1871f7131daf57de908e0c
+HashAppended: 0
+ClassTypes:
+- Class: 83
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/Contents/Sounds/Remote.ogg
+Dependencies: []

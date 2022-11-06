@@ -57,6 +57,7 @@ namespace Examples
                 isDone = true;
                 group.alpha = (direction + 1f) / 2;
                 group.blocksRaycasts = false;
+                InvokeComplete();
             }
         }
     }

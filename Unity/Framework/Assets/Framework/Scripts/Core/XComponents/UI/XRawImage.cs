@@ -32,7 +32,7 @@ namespace Framework.Core
             texAsset?.Release();
             texPath = texturePath;
             
-            var asset = GameEntry.resource.LoadAsset(texturePath);
+            var asset = GameEntry.assets.LoadAsset(texturePath);
             //await asset;
             asset.OnComplete += _ =>
             {
@@ -45,7 +45,7 @@ namespace Framework.Core
                     texAsset = asset;
                     texture = texAsset?.texture;
                     color = texture == null ? Color.clear : Color.white;
-                    onLoaded.SInvoke(this);
+                    onLoaded.TryInvoke(this);
                 }
             };
 
@@ -74,7 +74,7 @@ namespace Framework.Core
             matAsset?.Release();
             matPath = materialPath;
             
-            var asset = GameEntry.resource.LoadAsset(materialPath);
+            var asset = GameEntry.assets.LoadAsset(materialPath);
             //await asset;
             asset.OnComplete += _ =>
             {
@@ -86,7 +86,7 @@ namespace Framework.Core
                 {
                     matAsset = asset;
                     material = matAsset?.material;
-                    onLoaded.SInvoke(this);
+                    onLoaded.TryInvoke(this);
                 }
             };
 

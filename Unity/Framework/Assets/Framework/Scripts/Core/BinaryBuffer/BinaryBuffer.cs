@@ -57,7 +57,7 @@ namespace Framework.Core
 
         public void Xor(byte key)
         {
-            for (int i = 0; i < count; i++)
+            for (var i = 0; i < count; i++)
             {
                 buffer[i] ^= key;
             }
@@ -1470,7 +1470,7 @@ namespace Framework.Core
 
             var temp = buffer;
             buffer = new byte[Math.Max(buffer.Length * 2, position + size)];
-            Array.Copy(temp, 0, buffer, 0, count);
+            Buffer.BlockCopy(temp, 0, buffer, 0, count * sizeof(byte));//Array.Copy(temp, 0, buffer, 0, count);
         }
     }
 }
