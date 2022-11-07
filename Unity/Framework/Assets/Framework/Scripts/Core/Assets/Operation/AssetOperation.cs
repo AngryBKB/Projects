@@ -1,13 +1,15 @@
 ﻿namespace Framework.Core
 {
-    public class AssetOperation : Operation
+    internal abstract partial class AssetLoader
     {
-        protected readonly AssetLoader assetLoader;
-
-        internal AssetOperation(AssetLoader assetLoader)
+        public class AssetOperation : Operation
         {
-            this.assetLoader = assetLoader;
+            protected readonly AssetLoader assetLoader;
+
+            internal AssetOperation(AssetLoader assetLoader)
+            {
+                this.assetLoader = assetLoader;
+            }
         }
-        
     }
 }

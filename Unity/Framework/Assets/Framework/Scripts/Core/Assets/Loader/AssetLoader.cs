@@ -4,12 +4,12 @@ using UnityEngine;
 
 namespace Framework.Core
 {
-    public abstract class AssetLoader
+    internal abstract partial class AssetLoader
     {
         private bool initialized;
-        public readonly AssetsManifest assetsManifest = new AssetsManifest();
+        protected readonly AssetsManifest assetsManifest = new AssetsManifest();
         protected readonly Dictionary<string, Asset> allAssets = new Dictionary<string, Asset>(64);
-        protected readonly List<Asset> loadingAssets = new List<Asset>(64);
+        protected readonly List<Asset> loadingAssets = new List<Asset>(16);
 
 #if UNITY_EDITOR
         public abstract AssetLoaderType loaderType { get; }

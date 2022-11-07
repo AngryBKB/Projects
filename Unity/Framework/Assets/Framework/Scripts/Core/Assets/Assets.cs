@@ -15,6 +15,11 @@ namespace Framework.Core
 
         public Operation InitializeAsync()
         {
+            if (loader != null)
+            {
+                throw new Exception("The assets is being initialized or has already been initialized!");
+            }
+            
 #if UNITY_EDITOR
             switch (loaderType)
             {
@@ -31,13 +36,20 @@ namespace Framework.Core
             loader = new AssetBundleLoader();
 #endif
             var operation = loader.InitializeAsync();
-
-#if UNITY_EDITOR
-            if (deleteDownloadAssets)
+            operation.OnComplete += _ =>
             {
-                operation.OnComplete += _ => DeleteDownloadAssets();
-            }
+                if (operation.isError)
+                {
+                    loader = null;
+                }
+#if UNITY_EDITOR
+                else if (deleteDownloadAssets)
+                {
+                    DeleteDownloadAssets();
+                }
 #endif
+            };
+
 
             return operation;
         }
