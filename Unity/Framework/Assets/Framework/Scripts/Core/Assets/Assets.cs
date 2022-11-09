@@ -50,7 +50,7 @@ namespace Framework.Core
 #endif
             };
 
-
+            StartCoroutine(operation.Run());
             return operation;
         }
 

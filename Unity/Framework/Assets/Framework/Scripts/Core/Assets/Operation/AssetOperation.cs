@@ -1,4 +1,6 @@
-﻿namespace Framework.Core
+﻿using System.Collections;
+
+namespace Framework.Core
 {
     internal abstract partial class AssetLoader
     {
@@ -9,6 +11,11 @@
             internal AssetOperation(AssetLoader assetLoader)
             {
                 this.assetLoader = assetLoader;
+            }
+
+            public virtual IEnumerator Run()
+            {
+                yield break;
             }
         }
     }

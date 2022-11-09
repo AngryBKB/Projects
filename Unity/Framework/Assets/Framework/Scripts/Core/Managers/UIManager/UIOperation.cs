@@ -54,6 +54,7 @@ namespace Framework.Core
                     if (asset.isError)
                     {
                         isError = true;
+                        Close();
                     }
                     else if (asset.prefab == null)
                     {
