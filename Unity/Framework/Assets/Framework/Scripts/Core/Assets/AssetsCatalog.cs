@@ -1,8 +1,30 @@
 ﻿namespace Framework.Core
 {
-    public struct AssetsCatalog
+    public struct AssetsCatalog : IBinaryBufferDeserializer
     {
+        public const string AssetsCatalogName = nameof(AssetsCatalog);
         public AssetCatalog[] catalogs;
+
+        public bool hasResult
+        {
+            get
+            {
+                return catalogs != null && catalogs.Length > 0;
+            }
+        }
+
+        public void OnDeserialize(BinaryBuffer buffer)
+        {
+            buffer.Read(out int count);
+            catalogs = new AssetCatalog[count];
+            for (var i = 0; i < count; i++)
+            {
+                buffer.Read(out string name);
+                buffer.Read(out string hash);
+                buffer.Read(out int size);
+                catalogs[i] = new AssetCatalog(name, hash, size);
+            }
+        }
     }
 
     public struct AssetCatalog

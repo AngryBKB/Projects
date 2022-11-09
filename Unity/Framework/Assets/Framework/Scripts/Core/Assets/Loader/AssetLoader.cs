@@ -16,7 +16,7 @@ namespace Framework.Core
         public string rootPath;
 #endif
         
-        public virtual AssetOperation InitializeAsync()
+        public virtual InitializeOperation InitializeAsync()
         {
             var operation = new InitializeOperation(this);
             operation.OnComplete += _ =>
@@ -27,6 +27,18 @@ namespace Framework.Core
                 }
             };
             
+            return operation;
+        }
+
+        public CatalogOperation CheckCatalogUpdateAsync()
+        {
+            var operation = new CatalogOperation(this);
+            return operation;
+        }
+
+        public Operation DownloadAssetAsync(AssetsCatalog assetsCatalog)
+        {
+            var operation = new DownloadOperation(this, assetsCatalog);
             return operation;
         }
 
@@ -89,6 +101,11 @@ namespace Framework.Core
         public virtual string GetAssetLoadName(string asset)
         {
             return "";
+        }
+
+        public virtual string GetDownloadUrl()
+        {
+            return assetsManifest.GetDownloadUrl();
         }
 
         public virtual string GetAssetLoadPath(string asset)

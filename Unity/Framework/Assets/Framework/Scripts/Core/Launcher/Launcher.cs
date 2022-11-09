@@ -1,7 +1,6 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.Networking;
 
 namespace Framework.Core
 {
@@ -49,7 +48,16 @@ namespace Framework.Core
             else
             {
                 //yield return CheckLocalAssets();
-                yield return downloader.Run();
+                //yield return downloader.Run();
+                var catalogAsync = GameEntry.assets.CheckCatalogUpdateAsync() as AssetLoader.CatalogOperation;
+                yield return catalogAsync;
+
+                var size = GameEntry.assets.GetDownloadAssetSize(catalogAsync);
+                if (size > 0)
+                {
+                    var downloadAsync = GameEntry.assets.DownloadAssetAsync(catalogAsync);
+                    yield return downloadAsync;
+                }
             }
         }
 

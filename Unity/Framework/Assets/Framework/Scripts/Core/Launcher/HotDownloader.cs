@@ -82,13 +82,13 @@ namespace Framework.Core
         private IEnumerator CheckHotAssets()
         {
 #if UNITY_EDITOR
-            if (!GameEntry.assets.checkHotUpdate)
+            if (!GameEntry.assets.checkUpdateAssets)
             {
                 yield break;
             }
 #endif
 
-            using (var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotPath}/{PathUtility.AssetBundleMD5Name}"))
+            using (var webRequest = UnityWebRequest.Get($"{PathUtility.ServerHotPath}/{AssetsCatalog.AssetsCatalogName}"))
             {
                 webRequest.timeout = 5;
                 yield return webRequest.SendWebRequest();

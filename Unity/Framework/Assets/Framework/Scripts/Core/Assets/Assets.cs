@@ -8,7 +8,7 @@ namespace Framework.Core
 #if UNITY_EDITOR
         public AssetLoaderType loaderType;
         public bool deleteDownloadAssets;
-        public bool checkHotUpdate;
+        public bool checkUpdateAssets;
 #endif
 
         private AssetLoader loader;
@@ -51,6 +51,41 @@ namespace Framework.Core
             };
 
             StartCoroutine(operation.Run());
+            return operation;
+        }
+
+        public Operation CheckCatalogUpdateAsync()
+        {
+            var operation = loader.CheckCatalogUpdateAsync();
+            StartCoroutine(operation.Run());
+            return operation;
+        }
+
+        public int GetDownloadAssetSize(Operation operation)
+        {
+            if (operation is not AssetLoader.CatalogOperation catalogOperation || !catalogOperation.hasResult)
+            {
+                return 0;
+            }
+
+            var size = 0;
+            foreach (var catalog in catalogOperation.assetsCatalog.catalogs)
+            {
+                size += catalog.size;
+            }
+            
+            return size;
+        }
+
+        public Operation DownloadAssetAsync(Operation operation)
+        {
+            if (operation is not AssetLoader.CatalogOperation catalogOperation || !catalogOperation.hasResult)
+            {
+                return null;
+            }
+
+            operation = loader.DownloadAssetAsync(catalogOperation.assetsCatalog);
+            StartCoroutine(operation);
             return operation;
         }
 

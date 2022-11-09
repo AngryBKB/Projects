@@ -18,10 +18,6 @@ namespace Framework.Core
     {
         public const string MetaExt = ".meta";
         public const string ManifestExt = ".manifest";
-
-        public const string EditorUploadServerPath = "../../Web/Server/Framework";
-        public const string EditorServerHotPath = EditorUploadServerPath + "/Hot";
-        public const string EditorServerHotContentsPath = EditorServerHotPath + "/Contents";
     }
 #endif
 }

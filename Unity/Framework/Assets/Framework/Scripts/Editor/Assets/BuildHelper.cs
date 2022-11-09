@@ -60,8 +60,7 @@ namespace Framework.Editor
             Directory.CreateDirectory(settings.evaluatedBuildPath);
 
             //BuildPipeline.SetAssetBundleEncryptKey("0123456789abcdef");
-            var manifest = BuildPipeline.BuildAssetBundles(settings.evaluatedBuildPath, builds, settings.assetBundleOptions, target);
-            return manifest;
+            return BuildPipeline.BuildAssetBundles(settings.evaluatedBuildPath, builds, settings.assetBundleOptions, target);
         }
         
         private static void SaveAssetsManifest(AssetSettings settings, IEnumerable<AssetBundleBuild> builds, AssetBundleManifest manifest, int count)
@@ -88,6 +87,21 @@ namespace Framework.Editor
             assetsManifest.OnSerialize(buffer);
             IOUtility.WriteAllBytes($"{settings.evaluatedBuildPath}/{AssetsManifest.AssetsManifestName}", buffer);
         }
+        
+        private static void WriteAssetsBuildLog(AssetSettings settings, IEnumerable<AssetBundleBuild> builds)
+        {
+            var builder = new StringBuilder();
+            builder.AppendLine("AssetBundleName\tAssets");
+            var length = settings.rootPath.Length;
+            foreach (var build in builds)
+            {
+                var line = AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant) + "\t";
+                line = build.assetNames.Aggregate(line, (cur, nxt) => $"{cur}{nxt.Substring(length)}+").TrimEnd('+');
+                builder.AppendLine(line);
+            }
+
+            IOUtility.WriteAllText(AssetSettings.AssetLogFile, builder.ToString());
+        }
 
         public static void CopyAssetBundleToLoadPath()
         {
@@ -107,7 +121,7 @@ namespace Framework.Editor
             var usedFiles = assetBundleNames.ToArray();
             ArrayUtility.Add(ref usedFiles, AssetsManifest.AssetsManifestName);
             var loadPath = StringEvaluator.Evaluate(settings.evaluatedLoadPath);
-            RemoveUnusedFiles(loadPath, usedFiles.ToArray());
+            RemoveUnusedFiles(loadPath, usedFiles);
             IOUtility.CopyDirectory(settings.evaluatedBuildPath, loadPath, file => file.IsNotManifestFile());
         }
         
@@ -154,74 +168,69 @@ namespace Framework.Editor
             }
         }
 
-        public static void ClearHotAssetBundle()
-        {
-            IOUtility.ClearDirectory(PathUtility.EditorServerHotPath);
-        }
-
-        public static void GenHotAssetBundle()
+        public static void ClearUpdatesAssetBundle()
         {
             var settings = AssetSettings.GetDefault();
-            var localPath = StringEvaluator.Evaluate(settings.evaluatedLoadPath);
-            var hotPath = PathUtility.EditorServerHotPath;
-            var hotContentPath = PathUtility.EditorServerHotContentsPath;
-            var buildPath = settings.evaluatedBuildPath;
-            var md5Path = $"{hotPath}/{PathUtility.AssetBundleMD5Name}";
+            IOUtility.ClearDirectory(settings.evaluatedUpdatesPath);
+        }
 
-            IOUtility.ClearDirectory(PathUtility.EditorServerHotPath);
-            Directory.CreateDirectory(hotPath);
-            Directory.CreateDirectory(hotContentPath);
+        public static void GenUpdatesAssetBundle()
+        {
+            var settings = AssetSettings.GetDefault();
+            var loadPath = StringEvaluator.Evaluate(settings.evaluatedLoadPath);
+            var buildPath = settings.evaluatedBuildPath;
+            var updatesPath = settings.evaluatedUpdatesPath;
+            var catalogPath = $"{updatesPath}/{AssetsCatalog.AssetsCatalogName}";
+
+            IOUtility.ClearDirectory(updatesPath);
+            Directory.CreateDirectory(updatesPath);
 
             bool Predicate(string file) => file.IsNotManifestFile();
             string Selector(string file, int length) => file.AltDirStyle().Substring(length);
-            var oldFiles = IOUtility.GetFiles(localPath, predicate: Predicate, selector: file => Selector(file, localPath.Length + 1));
+            var oldFiles = IOUtility.GetFiles(loadPath, predicate: Predicate, selector: file => Selector(file, loadPath.Length + 1));
             var newFiles = IOUtility.GetFiles(buildPath, predicate: Predicate, selector: file => Selector(file, buildPath.Length + 1));
-            
+
+            var buffer = new BinaryBuffer();
+            var count = 0;
+            buffer.Write(count);
             foreach (var file in newFiles)
             {
-                if (!oldFiles.Contains(file) || MD5.ValueFromFile($"{buildPath}/{file}") != MD5.ValueFromFile($"{localPath}/{file}"))
+                var sourceFile = $"{buildPath}/{file}";
+                var sourceBytes = IOUtility.ReadAllBytes(sourceFile);
+                var sourceHash = MD5.Value(sourceBytes);
+                if (oldFiles.Contains(file) && sourceHash == MD5.ValueFromFile($"{loadPath}/{file}"))
                 {
-                    IOUtility.CopyFile($"{buildPath}/{file}", $"{hotContentPath}/{file}");
+                    continue;
                 }
+                
+                IOUtility.CopyFile(sourceFile, $"{updatesPath}/{file}");
+                buffer.Write(file);
+                buffer.Write(sourceHash);
+                buffer.Write(sourceBytes.Length);
+                count += 1;
             }
             
-            var buffer = ComputeMD5File(hotContentPath);
-            if (buffer.CanRead())
+            if (count > 0)
             {
-                IOUtility.WriteAllBytes(md5Path, buffer);
+                buffer.position = 0;
+                buffer.Write(count);
+                IOUtility.WriteAllBytes(catalogPath, buffer);
             }
         }
-        
-        private static BinaryBuffer ComputeMD5File(string path)
-        {
-            var files = IOUtility.GetFiles(path, predicate: file => file.IsNotManifestFile(), selector: file => file.AltDirStyle());
-            var subLength = path.Length + 1;
-            var buffer = new BinaryBuffer();
-            foreach (var file in files)
-            {
-                var bytes = IOUtility.ReadAllBytes(file);
-                buffer.Write(file.Substring(subLength));
-                buffer.Write(MD5.Value(bytes));
-                buffer.Write(bytes.Length);
-            }
 
-            buffer.position = 0;
-            return buffer;
+        public static void ClearWebUpdatesAssetBundle()
+        {
+            var path = StringEvaluator.Evaluate(AssetSettings.EditorWebUpdatesPath);
+            IOUtility.ClearDirectory(path);
         }
 
-        private static void WriteAssetsBuildLog(AssetSettings settings, IEnumerable<AssetBundleBuild> builds)
+        public static void UploadUpdatesAssetBundleToWeb()
         {
-            var builder = new StringBuilder();
-            builder.AppendLine("AssetBundleName\tAssets");
-            var length = settings.rootPath.Length;
-            foreach (var build in builds)
-            {
-                var line = AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant) + "\t";
-                line = build.assetNames.Aggregate(line, (cur, nxt) => $"{cur}{nxt.Substring(length)}+").TrimEnd('+');
-                builder.AppendLine(line);
-            }
+            var updatesPath = StringEvaluator.Evaluate(AssetSettings.EditorWebUpdatesPath);
+            IOUtility.ClearDirectory(updatesPath);
 
-            IOUtility.WriteAllText(AssetSettings.AssetLogFile, builder.ToString());
+            var settings = AssetSettings.GetDefault();
+            IOUtility.CopyDirectory(settings.evaluatedUpdatesPath, updatesPath);
         }
 
         private static string AssetBundleNameWithVariant(string name, string variant)

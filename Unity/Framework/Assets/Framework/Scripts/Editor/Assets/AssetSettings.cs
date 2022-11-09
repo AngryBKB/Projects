@@ -18,7 +18,8 @@ namespace Framework.Editor
         public string assetBundleVariant;
         public BuildAssetBundleOptions assetBundleOptions = BuildAssetBundleOptions.ChunkBasedCompression;
         public string buildPath = "AssetsBuildCache/[Framework.Core.PlatformService.buildPlatform]";
-        public string downloadUrl = "http://127.0.0.1:1234/[Framework.Core.PlatformService.buildPlatform]";
+        public string updatesPath = "AssetsBuildCache/[Framework.Core.PlatformService.buildPlatform] Updates";
+        public string downloadUrl = "http://127.0.0.1:1234/[Framework.Core.PlatformService.buildPlatform] Updates";
         public string loadPath = "{UnityEngine.Application.streamingAssetsPath}/[Framework.Core.PlatformService.buildPlatform]";
         public string downloadPath = "{UnityEngine.Application.persistentDataPath}/[Framework.Core.PlatformService.buildPlatform]}";
 
@@ -38,6 +39,8 @@ namespace Framework.Editor
         public const string DefaultSceneDataSuffix = "_scenedata";
         public const string DefaultAssetSettingsFile = "Assets/AssetSettings/AssetSettings.asset";
         public const string AssetLogFile = "Assets/Logs/AssetLogs.txt";
+        public const string EditorWebPath = "../../Web/Server/Framework";
+        public const string EditorWebUpdatesPath = EditorWebPath + "/{Framework.Core.PlatformService.buildPlatform} Updates";
         
         public static AssetSettings GetDefault()
         {
@@ -68,6 +71,14 @@ namespace Framework.Editor
             get
             {
                 return StringEvaluator.Evaluate(buildPath, '[', ']', true);
+            }
+        }
+        
+        public string evaluatedUpdatesPath
+        {
+            get
+            {
+                return StringEvaluator.Evaluate(updatesPath, '[', ']', true);
             }
         }
 

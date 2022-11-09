@@ -19,7 +19,9 @@ MonoBehaviour:
   assetBundleVariant: 
   assetBundleOptions: 256
   buildPath: AssetsBuildCache/[Framework.Core.PlatformService.buildPlatform]
-  downloadUrl: http://192.168.24.65:7788/Framework/[Framework.Core.PlatformService.buildPlatform]
+  updatesPath: AssetsBuildCache/[Framework.Core.PlatformService.buildPlatform] Updates
+  downloadUrl: http://192.168.199.132:7788/Framework/[Framework.Core.PlatformService.buildPlatform]
+    Updates
   loadPath: '{UnityEngine.Application.streamingAssetsPath}/[Framework.Core.PlatformService.buildPlatform]'
   downloadPath: '{UnityEngine.Application.persistentDataPath}/[Framework.Core.PlatformService.buildPlatform]}'
   extensionFilter:
