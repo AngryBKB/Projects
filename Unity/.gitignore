@@ -9,6 +9,7 @@
 [Pp]ackages/
 [Bb]uild/
 [Bb]uilds/
+[Aa]ssetsBuildCache/
 [Aa]ssetBundle/
 StreamingAssets/
 StreamingAssets.*
