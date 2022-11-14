@@ -63,7 +63,7 @@ namespace Framework.Core
 
         public int GetDownloadAssetSize(Operation operation)
         {
-            if (operation is not AssetLoader.CatalogOperation catalogOperation || !catalogOperation.hasResult)
+            if (!(operation is AssetLoader.CatalogOperation catalogOperation) || !catalogOperation.hasResult)
             {
                 return 0;
             }
@@ -79,14 +79,14 @@ namespace Framework.Core
 
         public Operation DownloadAssetAsync(Operation operation)
         {
-            if (operation is not AssetLoader.CatalogOperation catalogOperation || !catalogOperation.hasResult)
+            if (!(operation is AssetLoader.CatalogOperation catalogOperation) || !catalogOperation.hasResult)
             {
                 return null;
             }
 
-            operation = loader.DownloadAssetAsync(catalogOperation.assetsCatalog);
-            StartCoroutine(operation);
-            return operation;
+            var downloadOperation = loader.DownloadAssetAsync(catalogOperation.assetsCatalog.catalogs);
+            StartCoroutine(downloadOperation.Run());
+            return downloadOperation;
         }
 
         public Asset LoadAsset(string path, bool async = true)

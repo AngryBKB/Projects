@@ -15,6 +15,11 @@
 
         public void OnDeserialize(BinaryBuffer buffer)
         {
+            if (!buffer.CanRead())
+            {
+                return;
+            }
+            
             buffer.Read(out int count);
             catalogs = new AssetCatalog[count];
             for (var i = 0; i < count; i++)

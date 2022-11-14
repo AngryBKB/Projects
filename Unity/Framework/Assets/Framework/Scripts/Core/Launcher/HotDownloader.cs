@@ -233,7 +233,7 @@ namespace Framework.Core
                     started = false;
                     foreach (var download in downloading)
                     {
-                        download.ResetDownload();
+                        download.Restart();
                     }
 
                     showTip("Tip_InternetChanged", () =>

@@ -1,4 +1,7 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -28,28 +31,84 @@ namespace Framework.Core
 #if UNITY_EDITOR
                 if (!GameEntry.assets.checkUpdateAssets)
                 {
-                    isDone = true;
-                    InvokeComplete();
+                    Done();
                     yield break;
                 }
 #endif
                 
-                webRequest = UnityWebRequest.Get($"{assetLoader.GetDownloadUrl()}/{AssetsCatalog.AssetsCatalogName}");
+                webRequest = UnityWebRequest.Get($"{assetLoader.GeAssettDownloadUrl()}/{AssetsCatalog.AssetsCatalogName}");
                 yield return webRequest.SendWebRequest();
+                if (webRequest.responseCode == 404)
+                {
+                    //TODO
+                    Done();
+                    yield break;
+                }
 
                 if (webRequest.IsError())
                 {
                     isError = true;
                     Debug.LogError(webRequest.error);
+                    Done();
                 }
                 else
                 {
                     var buffer = new BinaryBuffer(webRequest.downloadHandler.data);
                     assetsCatalog.OnDeserialize(buffer);
+                    webRequest.Dispose();
+
+                    if (!assetsCatalog.hasResult)
+                    {
+                        assetLoader.DeleteDownloadAssets();
+                        Done();
+                        yield break;
+                    }
+                    
+                    var loadPath = $"{assetLoader.GetAssetDownloadPath()}/{AssetsCatalog.AssetsCatalogName}";
+                    if (!File.Exists(loadPath))
+                    {
+                        Done();
+                        yield break;
+                    }
+                    
+                    webRequest = UnityWebRequest.Get(loadPath);
+                    yield return webRequest.SendWebRequest();
+
+                    var localAssetsCatalog = new AssetsCatalog();
+                    buffer = new BinaryBuffer(webRequest.downloadHandler.data);
+                    localAssetsCatalog.OnDeserialize(buffer);
+
+                    if (!localAssetsCatalog.hasResult)
+                    {
+                        Done();
+                        yield break;
+                    }
+
+                    var deleteAssets = new List<string>();
+                    foreach (var catalog in localAssetsCatalog.catalogs)
+                    {
+                        if (!Array.Exists(assetsCatalog.catalogs, c => c.name == catalog.name))
+                        {
+                            deleteAssets.Add(catalog.name);
+                        }
+                    }
+
+                    if (deleteAssets.Count > 0)
+                    {
+                        assetLoader.DeleteDownloadAssets(deleteAssets.ToArray());
+                    }
+                    
+                    Done();
                 }
-                
-                webRequest.Dispose();
-                webRequest = null;
+            }
+
+            private void Done()
+            {
+                if (webRequest != null)
+                {
+                    webRequest.Dispose();
+                    webRequest = null;
+                }
                 
                 isDone = true;
                 InvokeComplete();

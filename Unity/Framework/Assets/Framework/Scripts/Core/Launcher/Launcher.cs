@@ -6,12 +6,8 @@ namespace Framework.Core
 {
     public class Launcher : MonoBehaviour
     {
-        private GameObject tipGo;
-        private Text tipTxt;
-        private Button cancelBtn;
-        private Button sureBtn;
+        private XComfirmAsync comfirmAsync;
         private RawImage bgImage;
-        
         private HotDownloader downloader;
 
         private readonly Localizations localizations = new Localizations();
@@ -19,18 +15,14 @@ namespace Framework.Core
         private void Awake()
         {
             bgImage = transform.Find("BG").GetComponent<RawImage>();
-
-            tipGo = transform.Find("Tip").gameObject;
-            tipTxt = transform.Find("Tip/text").GetComponent<Text>();
-            cancelBtn = transform.Find("Tip/cancelBtn").GetComponent<Button>();
-            sureBtn = transform.Find("Tip/sureBtn").GetComponent<Button>();
-            cancelBtn.onClick.AddListener(QuitGame);
-            tipGo.SetActive(false);
+            comfirmAsync = transform.Find("Tip").GetComponent<XComfirmAsync>();
+            comfirmAsync.Init();
+            comfirmAsync.Hide();
 
             downloader = GetComponent<HotDownloader>();
-            downloader.showTip = ShowTip;
+            //downloader.showTip = ShowTip;
             //downloader.showTipAsync = ShowTipAsync;
-            downloader.onFinished = OnDownloaderFinished;
+            //downloader.onFinished = OnDownloaderFinished;
         }
 
         public void Run(AssetBundle assetBundle)
@@ -43,22 +35,44 @@ namespace Framework.Core
             InitAssets(assetBundle);
             if (Application.internetReachability == NetworkReachability.NotReachable)
             {
-                ShowTip("Tip_NoInternet", QuitGame, false);
+                comfirmAsync.ShowTip(localizations.Get("Tip_NoInternet"), _ => QuitGame(), false);
+                yield break;
             }
-            else
-            {
-                //yield return CheckLocalAssets();
-                //yield return downloader.Run();
-                var catalogAsync = GameEntry.assets.CheckCatalogUpdateAsync() as AssetLoader.CatalogOperation;
-                yield return catalogAsync;
 
-                var size = GameEntry.assets.GetDownloadAssetSize(catalogAsync);
-                if (size > 0)
+            //yield return CheckLocalAssets();
+            //yield return downloader.Run();
+            var catalogAsync = GameEntry.assets.CheckCatalogUpdateAsync();
+            yield return catalogAsync;
+
+            if (catalogAsync.isError)
+            {
+                comfirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+                yield break;
+            }
+
+            var size = GameEntry.assets.GetDownloadAssetSize(catalogAsync);
+            if (size > 0)
+            {
+                if (Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork)
                 {
-                    var downloadAsync = GameEntry.assets.DownloadAssetAsync(catalogAsync);
-                    yield return downloadAsync;
+                    var operation = comfirmAsync.ShowTipAsync(localizations.Get("Tip_NotWiFi", $"{size / 1048576f:f1}"));
+                    yield return operation;
+                    if (operation.state == XConfirmState.Cancel)
+                    {
+                        QuitGame();
+                        yield break;
+                    }
+                }
+                    
+                var downloadAsync = GameEntry.assets.DownloadAssetAsync(catalogAsync) as AssetLoader.DownloadOperation;
+                while (!downloadAsync.isDone)
+                {
+                    Debug.LogError(downloadAsync.downloadedBytes);
+                    yield return null;
                 }
             }
+                
+            yield return StartGame();
         }
 
         private static IEnumerator CheckLocalAssets()
@@ -114,29 +128,6 @@ namespace Framework.Core
             localizations.Parse(textAsset.text);
         }
 
-        private void ShowTip(string key, Callback callback = null, bool showCancel = true, params object[] args)
-        {
-            tipGo.SetActive(true);
-            cancelBtn.gameObject.SetActive(showCancel);
-            tipTxt.text = localizations.Get(key, args);
-
-            sureBtn.AddListener(() =>
-            {
-                callback?.Invoke();
-                tipGo.SetActive(false);
-            }, true);
-        }
-
-        // private async UniTask<bool> ShowTipAsync(string key, bool showCancel = true, params object[] args)
-        // {
-        //     tipGo.SetActive(true);
-        //     cancelBtn.gameObject.SetActive(showCancel);
-        //     tipTxt.text = localization.Get(key, args);
-        //
-        //     sureBtn.AddListener(() => tipGo.SetActive(false), true);
-        //     return !await sureBtn.OnClickAsync().SuppressCancellationThrow();
-        // }
-
         private static void QuitGame()
         {
             Game.Instance.QuitGame();
@@ -146,12 +137,11 @@ namespace Framework.Core
         {
             if (success)
             {
-                //StartGame().Forget();
                 StartCoroutine(StartGame());
             }
             else
             {
-                ShowTip("Tip_DownAssetError", QuitGame, false);
+                comfirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
             }
         }
 

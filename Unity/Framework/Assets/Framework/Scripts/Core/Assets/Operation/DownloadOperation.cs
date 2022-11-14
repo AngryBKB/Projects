@@ -1,4 +1,6 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
 
 namespace Framework.Core
 {
@@ -6,16 +8,148 @@ namespace Framework.Core
     {
         public class DownloadOperation : AssetOperation
         {
-            private AssetsCatalog assetsCatalog;
+            private readonly AssetCatalog[] catalogs;
+            public const int maxTryCount = 3;
+            public const int maxDownloadCount = 3;
+            private int downloadedIndex;
+            private const float sampleTime = 1;
+            private float lastSampleTime;
+            public long downloadedBytes;
             
-            internal DownloadOperation(AssetLoader assetLoader, AssetsCatalog assetsCatalog) : base(assetLoader)
+            private List<DownloadAsset> downloadingAssets = new List<DownloadAsset>();
+
+            internal DownloadOperation(AssetLoader assetLoader, AssetCatalog[] catalogs) : base(assetLoader)
             {
-                this.assetsCatalog = assetsCatalog;
+                this.catalogs = catalogs;
             }
 
             public override IEnumerator Run()
             {
-                return base.Run();
+                if (catalogs == null || catalogs.Length == 0)
+                {
+                    Done();
+                    yield break;
+                }
+
+                while (!isDone)
+                {
+                    Update();
+                    yield return null;
+                }
+ 
+                isDone = true;
+            }
+
+            private void Update()
+            {
+                if (downloadingAssets.Count < maxDownloadCount && downloadedIndex < catalogs.Length)
+                {
+                    var catalog = catalogs[downloadedIndex];
+                    downloadedIndex += 1;
+                    var downloadAsset = new DownloadAsset($"{assetLoader.GeAssettDownloadUrl()}/{catalog.name}", $"{assetLoader.GetAssetDownloadPath()}/{catalog.name}", catalog.hash, catalog.size);
+                    downloadingAssets.Add(downloadAsset);
+                    downloadAsset.Download();
+                }
+                
+                for (var i = 0; i < downloadingAssets.Count; i++)
+                {
+                    var downloadAsset = downloadingAssets[i];
+                    if (downloadAsset.Update())
+                    {
+                        continue;
+                    }
+
+                    if (downloadAsset.isError)
+                    {
+                        if (downloadAsset.tryCount < maxTryCount)
+                        {
+                            downloadAsset.Restart();
+                        }
+                        else
+                        {
+                            OnDownloadError();
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        downloadingAssets.RemoveAt(i--);
+                    }
+                }
+
+                lastSampleTime += Time.deltaTime;
+                if (lastSampleTime > sampleTime)
+                {
+                    lastSampleTime = 0;
+                    
+                }
+            }
+
+            private void OnDownloadError()
+            {
+                isError = true;
+                ClearDownload();
+                Done();
+            }
+
+            private void ClearDownload()
+            {
+                foreach (var download in downloadingAssets)
+                {
+                    download.Dispose();
+                }
+
+                downloadingAssets.Clear();
+            }
+
+            private void Done()
+            {
+                isDone = true;
+                InvokeComplete();
+            }
+        }
+
+        private class DownloadAsset
+        {
+            private DownloadAgent agent;
+            public int tryCount { get; private set; }
+            public long downloadSize
+            {
+                get { return agent.downloadSize; }
+            }
+            
+            public bool isError
+            {
+                get { return agent.isError; }
+            }
+
+            public DownloadAsset(string remotePath, string localPath, string md5, int remoteSize)
+            {
+                agent = new DownloadAgent(remotePath, localPath, md5, remoteSize);
+            }
+            
+            public void Download()
+            {
+                tryCount += 1;
+                agent.Download();
+            }
+
+            public void Restart()
+            {
+                tryCount += 1;
+                agent.Restart();
+            }
+
+            public bool Update()
+            {
+                return agent.Update();
+            }
+
+            public void Dispose()
+            {
+                tryCount = 0;
+                agent.Dispose();
+                agent = null;
             }
         }
     }

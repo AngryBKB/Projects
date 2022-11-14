@@ -36,9 +36,9 @@ namespace Framework.Core
             return operation;
         }
 
-        public Operation DownloadAssetAsync(AssetsCatalog assetsCatalog)
+        public DownloadOperation DownloadAssetAsync(AssetCatalog[] catalogs)
         {
-            var operation = new DownloadOperation(this, assetsCatalog);
+            var operation = new DownloadOperation(this, catalogs);
             return operation;
         }
 
@@ -103,7 +103,7 @@ namespace Framework.Core
             return "";
         }
 
-        public virtual string GetDownloadUrl()
+        public virtual string GeAssettDownloadUrl()
         {
             return assetsManifest.GetDownloadUrl();
         }

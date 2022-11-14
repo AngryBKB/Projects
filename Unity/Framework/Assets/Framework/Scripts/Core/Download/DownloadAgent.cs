@@ -74,21 +74,11 @@ namespace Framework.Core
             return false;
         }
 
-        public void ResetDownload()
+        public void Restart()
         {
-            if (stream != null)
-            {
-                stream.Close();
-                stream = null;
-            }
-
-            if (request != null)
-            {
-                request.Abort();
-                request.Dispose();
-            }
-            
-            request = UnityWebRequest.Get(remotePath);
+            Dispose();
+            isDone = false;
+            Download();
         }
 
         public void Dispose()
@@ -100,12 +90,13 @@ namespace Framework.Core
             }
             
             if (request != null)
-            {
+            { 
+                request.Abort();
                 request.Dispose();
                 request = null;
             }
 
-            isDone = false;
+            isDone = true;
         }
     }
 }
