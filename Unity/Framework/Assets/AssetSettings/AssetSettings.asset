@@ -23,7 +23,8 @@ MonoBehaviour:
   downloadUrl: http://192.168.199.132:7788/Framework/[Framework.Core.PlatformService.buildPlatform]
     Updates
   loadPath: '{UnityEngine.Application.streamingAssetsPath}/[Framework.Core.PlatformService.buildPlatform]'
-  downloadPath: '{UnityEngine.Application.persistentDataPath}/[Framework.Core.PlatformService.buildPlatform]}'
+  downloadPath: '{UnityEngine.Application.persistentDataPath}/[Framework.Core.PlatformService.buildPlatform]
+    Updates'
   extensionFilter:
   - .cs
   - .dll

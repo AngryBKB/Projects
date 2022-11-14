@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Framework.Core
 {
-    public class XComfirmAsync : MonoBehaviour
+    public class XConfirmAsync : MonoBehaviour
     {
         protected GameObject go;
         protected Button cancelBtn;

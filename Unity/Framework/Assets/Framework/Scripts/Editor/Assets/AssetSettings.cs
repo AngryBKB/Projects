@@ -21,7 +21,7 @@ namespace Framework.Editor
         public string updatesPath = "AssetsBuildCache/[Framework.Core.PlatformService.buildPlatform] Updates";
         public string downloadUrl = "http://127.0.0.1:1234/[Framework.Core.PlatformService.buildPlatform] Updates";
         public string loadPath = "{UnityEngine.Application.streamingAssetsPath}/[Framework.Core.PlatformService.buildPlatform]";
-        public string downloadPath = "{UnityEngine.Application.persistentDataPath}/[Framework.Core.PlatformService.buildPlatform]}";
+        public string downloadPath = "{UnityEngine.Application.persistentDataPath}/[Framework.Core.PlatformService.buildPlatform] Updates";
 
         public string[] extensionFilter =
         {

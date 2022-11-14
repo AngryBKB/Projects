@@ -34,14 +34,14 @@ namespace Framework.Core
         private float lastTime;
         private NetworkReachability reachability;
 
-        private long downloadSize
+        private int downloadSize
         {
             get
             {
-                var result = 0L;
+                var result = 0;
                 for (var i = 0; i < index; i++)
                 {
-                    result += allDownloads[i].downloadSize;
+                    result += (int) allDownloads[i].downloadSize;
                 }
 
                 return result;
@@ -50,11 +50,11 @@ namespace Framework.Core
 
         private void Awake()
         {
-            go = transform.Find("Down").gameObject;
-            speed = transform.Find("Down/speed").GetComponent<Text>();
-            progress = transform.Find("Down/desc").GetComponent<Text>();
-            percent = transform.Find("Down/percent").GetComponent<Text>();
-            slider = transform.Find("Down/slider").GetComponent<Slider>();
+            go = transform.Find("Download").gameObject;
+            speed = transform.Find("Download/speed").GetComponent<Text>();
+            progress = transform.Find("Download/desc").GetComponent<Text>();
+            percent = transform.Find("Download/percent").GetComponent<Text>();
+            slider = transform.Find("Download/slider").GetComponent<Slider>();
             slider.onValueChanged.AddListener(value => percent.text = $"{value:p0}");
             go.SetActive(false);
         }

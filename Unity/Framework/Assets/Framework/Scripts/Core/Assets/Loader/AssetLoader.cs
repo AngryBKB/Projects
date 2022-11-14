@@ -30,15 +30,21 @@ namespace Framework.Core
             return operation;
         }
 
-        public CatalogOperation CheckCatalogUpdateAsync()
+        public CheckCatalogOperation CheckCatalogUpdateAsync()
         {
-            var operation = new CatalogOperation(this);
+            var operation = new CheckCatalogOperation(this);
             return operation;
         }
 
         public DownloadOperation DownloadAssetAsync(AssetCatalog[] catalogs)
         {
             var operation = new DownloadOperation(this, catalogs);
+            return operation;
+        }
+
+        public SaveCatalogOperation SaveCatalogAsync(AssetsCatalog catalog)
+        {
+            var operation = new SaveCatalogOperation(this, catalog);
             return operation;
         }
 
@@ -103,9 +109,14 @@ namespace Framework.Core
             return "";
         }
 
-        public virtual string GeAssettDownloadUrl()
+        public virtual string GeAssetDownloadUrl()
         {
             return assetsManifest.GetDownloadUrl();
+        }
+
+        public virtual string GeAssetDownloadUrl(string asset)
+        {
+            return $"{assetsManifest.GetDownloadUrl()}/{asset}";
         }
 
         public virtual string GetAssetLoadPath(string asset)
@@ -116,6 +127,11 @@ namespace Framework.Core
         public virtual string GetAssetDownloadPath()
         {
             return assetsManifest.GetDownloadPath();
+        }
+        
+        public virtual string GetAssetDownloadPath(string asset)
+        {
+            return $"{assetsManifest.GetDownloadPath()}/{asset}";
         }
 
         public virtual AsyncOperation UnloadUnusedAssets()

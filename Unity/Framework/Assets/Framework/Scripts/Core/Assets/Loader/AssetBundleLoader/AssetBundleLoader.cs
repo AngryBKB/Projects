@@ -125,14 +125,14 @@ namespace Framework.Core
 
         public override AsyncOperation UnloadUnusedAssets()
         {
-            var assets = allAssets.Values.Where(asset => !asset.inUse).ToList();
+            var assets = allAssets.Values.Where(asset => !asset.inUse).ToArray();
             foreach (var asset in assets)
             {
                 allAssets.Remove(asset.name);
                 asset.Dispose();
             }
             
-            var files = allFiles.Values.Where(file => !file.inUse).ToList();
+            var files = allFiles.Values.Where(file => !file.inUse).ToArray();
             foreach (var file in files)
             {
                 allFiles.Remove(file.assetBundleName);
@@ -156,7 +156,7 @@ namespace Framework.Core
         public override string ToString()
         {
             var builder = new System.Text.StringBuilder();
-            builder.AppendLine($"[AssetBundle Loader]----------------------------------------");
+            builder.AppendLine("[AssetBundle Loader]----------------------------------------");
             builder.AppendLine($"all Assets ({allAssets.Count}):");
             foreach (var asset in allAssets.Values)
             {

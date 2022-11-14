@@ -1,6 +1,5 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace Framework.Core
 {
@@ -9,14 +8,32 @@ namespace Framework.Core
         public class DownloadOperation : AssetOperation
         {
             private readonly AssetCatalog[] catalogs;
-            public const int maxTryCount = 3;
-            public const int maxDownloadCount = 3;
+            private AssetsCatalog assetsCatalog;
+            public int maxTryCount;
+            public int maxDownloadCount;
             private int downloadedIndex;
-            private const float sampleTime = 1;
-            private float lastSampleTime;
-            public long downloadedBytes;
-            
-            private List<DownloadAsset> downloadingAssets = new List<DownloadAsset>();
+
+            public int downloadedBytes
+            {
+                get
+                {
+                    var size = 0;
+                    foreach (var index in downloadedAssets)
+                    {
+                        size += catalogs[index].size;
+                    }
+
+                    foreach (var asset in downloadingAssets)
+                    {
+                        size += asset.downloadSize;
+                    }
+
+                    return size;
+                }
+            }
+
+            private List<int> downloadedAssets;
+            private List<DownloadAsset> downloadingAssets;
 
             internal DownloadOperation(AssetLoader assetLoader, AssetCatalog[] catalogs) : base(assetLoader)
             {
@@ -31,12 +48,15 @@ namespace Framework.Core
                     yield break;
                 }
 
+                downloadedAssets = new List<int>(catalogs.Length);
+                downloadingAssets = new List<DownloadAsset>(maxDownloadCount);
+                
                 while (!isDone)
                 {
                     Update();
                     yield return null;
                 }
- 
+
                 isDone = true;
             }
 
@@ -45,10 +65,10 @@ namespace Framework.Core
                 if (downloadingAssets.Count < maxDownloadCount && downloadedIndex < catalogs.Length)
                 {
                     var catalog = catalogs[downloadedIndex];
-                    downloadedIndex += 1;
-                    var downloadAsset = new DownloadAsset($"{assetLoader.GeAssettDownloadUrl()}/{catalog.name}", $"{assetLoader.GetAssetDownloadPath()}/{catalog.name}", catalog.hash, catalog.size);
+                    var downloadAsset = new DownloadAsset(downloadedIndex, assetLoader.GeAssetDownloadUrl(catalog.name), assetLoader.GetAssetDownloadPath(catalog.name), catalog.hash, catalog.size);
                     downloadingAssets.Add(downloadAsset);
                     downloadAsset.Download();
+                    downloadedIndex += 1;
                 }
                 
                 for (var i = 0; i < downloadingAssets.Count; i++)
@@ -74,15 +94,11 @@ namespace Framework.Core
                     else
                     {
                         downloadingAssets.RemoveAt(i--);
+                        downloadedAssets.Add(downloadAsset.index);
                     }
                 }
-
-                lastSampleTime += Time.deltaTime;
-                if (lastSampleTime > sampleTime)
-                {
-                    lastSampleTime = 0;
-                    
-                }
+                
+                isDone = downloadedAssets.Count == catalogs.Length;
             }
 
             private void OnDownloadError()
@@ -112,10 +128,11 @@ namespace Framework.Core
         private class DownloadAsset
         {
             private DownloadAgent agent;
+            public int index { get; private set; }
             public int tryCount { get; private set; }
-            public long downloadSize
+            public int downloadSize
             {
-                get { return agent.downloadSize; }
+                get { return (int) agent.downloadSize; }
             }
             
             public bool isError
@@ -123,8 +140,9 @@ namespace Framework.Core
                 get { return agent.isError; }
             }
 
-            public DownloadAsset(string remotePath, string localPath, string md5, int remoteSize)
+            public DownloadAsset(int index, string remotePath, string localPath, string md5, int remoteSize)
             {
+                this.index = index;
                 agent = new DownloadAgent(remotePath, localPath, md5, remoteSize);
             }
             

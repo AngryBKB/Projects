@@ -8,7 +8,7 @@ namespace Framework.Core
         public string md5 { get; }
         public int remoteSize { get; }
 
-        public long downloadSize { get; private set; }
+        public ulong downloadSize { get; private set; }
 
         public float downloadProgress { get { return (float)downloadSize / remoteSize; } }
 
@@ -46,7 +46,7 @@ namespace Framework.Core
                 return true;
             }
 
-            downloadSize = (long)request.downloadedBytes;
+            downloadSize = request.downloadedBytes;
             if (!request.isDone)
             {
                 return true;

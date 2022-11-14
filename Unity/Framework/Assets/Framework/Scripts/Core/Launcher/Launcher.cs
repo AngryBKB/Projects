@@ -6,23 +6,39 @@ namespace Framework.Core
 {
     public class Launcher : MonoBehaviour
     {
-        private XComfirmAsync comfirmAsync;
+        private XConfirmAsync confirmAsync;
         private RawImage bgImage;
-        private HotDownloader downloader;
+        
+        private Text speed;
+        private Text percent;
+        private Text progress;
+        private Slider slider;
+        private GameObject download;
+        
+        [Range(1, 10)]
+        public int maxTryCount = 3;
+        [Range(1, 10)]
+        public int maxDownloadCount = 3;
+        [Range(0.001f, 10)]
+        public float sampleTime = 1;
 
         private readonly Localizations localizations = new Localizations();
 
         private void Awake()
         {
+            download = transform.Find("Download").gameObject;
+            speed = transform.Find("Download/speed").GetComponent<Text>();
+            progress = transform.Find("Download/desc").GetComponent<Text>();
+            percent = transform.Find("Download/percent").GetComponent<Text>();
+            slider = transform.Find("Download/slider").GetComponent<Slider>();
+            slider.onValueChanged.AddListener(value => percent.text = $"{value:p0}");
+            
+            confirmAsync = transform.Find("Tip").GetComponent<XConfirmAsync>();
             bgImage = transform.Find("BG").GetComponent<RawImage>();
-            comfirmAsync = transform.Find("Tip").GetComponent<XComfirmAsync>();
-            comfirmAsync.Init();
-            comfirmAsync.Hide();
-
-            downloader = GetComponent<HotDownloader>();
-            //downloader.showTip = ShowTip;
-            //downloader.showTipAsync = ShowTipAsync;
-            //downloader.onFinished = OnDownloaderFinished;
+            
+            confirmAsync.Init();
+            confirmAsync.Hide();
+            download.SetActive(false);
         }
 
         public void Run(AssetBundle assetBundle)
@@ -33,29 +49,28 @@ namespace Framework.Core
         private IEnumerator RunCoroutine(AssetBundle assetBundle)
         {
             InitAssets(assetBundle);
+            
             if (Application.internetReachability == NetworkReachability.NotReachable)
             {
-                comfirmAsync.ShowTip(localizations.Get("Tip_NoInternet"), _ => QuitGame(), false);
+                confirmAsync.ShowTip(localizations.Get("Tip_NoInternet"), _ => QuitGame(), false);
                 yield break;
             }
-
-            //yield return CheckLocalAssets();
-            //yield return downloader.Run();
-            var catalogAsync = GameEntry.assets.CheckCatalogUpdateAsync();
+            
+            var catalogAsync = GameEntry.assets.CheckCatalogUpdateAsync() as AssetLoader.CheckCatalogOperation;
             yield return catalogAsync;
 
             if (catalogAsync.isError)
             {
-                comfirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+                confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
                 yield break;
             }
 
-            var size = GameEntry.assets.GetDownloadAssetSize(catalogAsync);
+            var size = catalogAsync.downloadSize;
             if (size > 0)
             {
                 if (Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork)
                 {
-                    var operation = comfirmAsync.ShowTipAsync(localizations.Get("Tip_NotWiFi", $"{size / 1048576f:f1}"));
+                    var operation = confirmAsync.ShowTipAsync(localizations.Get("Tip_NotWiFi", GetDisplaySize(size)));
                     yield return operation;
                     if (operation.state == XConfirmState.Cancel)
                     {
@@ -63,16 +78,64 @@ namespace Framework.Core
                         yield break;
                     }
                 }
-                    
+                
                 var downloadAsync = GameEntry.assets.DownloadAssetAsync(catalogAsync) as AssetLoader.DownloadOperation;
+                downloadAsync.maxTryCount = maxTryCount;
+                downloadAsync.maxDownloadCount = maxDownloadCount;
+
+                download.SetActive(true);
+                var waitSample = new WaitForSeconds(sampleTime);
+
+                long lastDownloadedSize = 0;
                 while (!downloadAsync.isDone)
                 {
-                    Debug.LogError(downloadAsync.downloadedBytes);
-                    yield return null;
-                }
-            }
+                    var downloadedSize = downloadAsync.downloadedBytes;
+                    var downloadSpeed = (downloadedSize - lastDownloadedSize) / sampleTime;
+                    ShowDownloadTip(downloadedSize, size, downloadSpeed);
+                    lastDownloadedSize = downloadedSize;
+                    yield return waitSample;
+                } 
                 
+                if (downloadAsync.isError)
+                {
+                    confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+                    yield break;
+                }
+
+                {
+                    var downloadedSize = downloadAsync.downloadedBytes;
+                    var downloadSpeed = (downloadedSize - lastDownloadedSize) / sampleTime;
+                    ShowDownloadTip(downloadedSize, size, downloadSpeed);
+                }
+
+                yield return new WaitForSeconds(sampleTime / 2);
+                download.SetActive(false);
+                yield return GameEntry.assets.SaveCatalogAsync(catalogAsync);
+            }
+            
             yield return StartGame();
+        }
+
+        private void ShowDownloadTip(long downloadedBytes, long downloadBytes, float downloadSpeed)
+        {
+            slider.value = (float) downloadedBytes / downloadBytes;
+            speed.text = $"{GetDisplaySize(downloadSpeed)}/s";
+            progress.text = $"({GetDisplaySize(downloadedBytes)}/{GetDisplaySize(downloadBytes)})";
+        }
+
+        private static string GetDisplaySize(float value)
+        {
+            if (value > 1048576)
+            {
+                return $"{value / 1048576:f1}MB";
+            }
+
+            if (value > 1024)
+            {
+                return $"{value / 1024:f1}KB";
+            }
+            
+            return $"{value:f1}B";
         }
 
         private static IEnumerator CheckLocalAssets()
@@ -141,7 +204,7 @@ namespace Framework.Core
             }
             else
             {
-                comfirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+                confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
             }
         }
 

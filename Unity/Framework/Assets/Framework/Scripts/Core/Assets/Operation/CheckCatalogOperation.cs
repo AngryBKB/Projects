@@ -9,10 +9,11 @@ namespace Framework.Core
 {
     internal abstract partial class AssetLoader
     {
-        public class CatalogOperation : AssetOperation
+        public class CheckCatalogOperation : AssetOperation
         {
             public AssetsCatalog assetsCatalog;
             private UnityWebRequest webRequest;
+            public AssetCatalog[] downloadCatalogs;
 
             public bool hasResult
             {
@@ -21,8 +22,27 @@ namespace Framework.Core
                     return isDone && !isError && assetsCatalog.hasResult;
                 }
             }
+
+            public int downloadSize
+            {
+                get
+                {
+                    if (downloadCatalogs == null || downloadCatalogs.Length == 0)
+                    {
+                        return 0;
+                    }
+                    
+                    var size = 0;
+                    foreach (var catalog in downloadCatalogs)
+                    {
+                        size += catalog.size;
+                    }
             
-            internal CatalogOperation(AssetLoader assetLoader) : base(assetLoader)
+                    return size;
+                }
+            }
+            
+            internal CheckCatalogOperation(AssetLoader assetLoader) : base(assetLoader)
             {
             }
 
@@ -36,7 +56,7 @@ namespace Framework.Core
                 }
 #endif
                 
-                webRequest = UnityWebRequest.Get($"{assetLoader.GeAssettDownloadUrl()}/{AssetsCatalog.AssetsCatalogName}");
+                webRequest = UnityWebRequest.Get(assetLoader.GeAssetDownloadUrl(AssetsCatalog.AssetsCatalogName));
                 yield return webRequest.SendWebRequest();
                 if (webRequest.responseCode == 404)
                 {
@@ -45,7 +65,7 @@ namespace Framework.Core
                     yield break;
                 }
 
-                if (webRequest.IsError())
+                if (webRequest.IsError() || webRequest.downloadHandler.data == null)
                 {
                     isError = true;
                     Debug.LogError(webRequest.error);
@@ -63,8 +83,9 @@ namespace Framework.Core
                         Done();
                         yield break;
                     }
-                    
-                    var loadPath = $"{assetLoader.GetAssetDownloadPath()}/{AssetsCatalog.AssetsCatalogName}";
+
+                    downloadCatalogs = assetsCatalog.catalogs;
+                    var loadPath = assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
                     if (!File.Exists(loadPath))
                     {
                         Done();
@@ -73,6 +94,12 @@ namespace Framework.Core
                     
                     webRequest = UnityWebRequest.Get(loadPath);
                     yield return webRequest.SendWebRequest();
+
+                    if (webRequest.downloadHandler.data == null)
+                    {
+                        Done();
+                        yield break;
+                    }
 
                     var localAssetsCatalog = new AssetsCatalog();
                     buffer = new BinaryBuffer(webRequest.downloadHandler.data);
@@ -85,6 +112,7 @@ namespace Framework.Core
                     }
 
                     var deleteAssets = new List<string>();
+                    var downloadAssets = new List<AssetCatalog>();
                     foreach (var catalog in localAssetsCatalog.catalogs)
                     {
                         if (!Array.Exists(assetsCatalog.catalogs, c => c.name == catalog.name))
@@ -93,11 +121,21 @@ namespace Framework.Core
                         }
                     }
 
+                    foreach (var catalog in assetsCatalog.catalogs)
+                    {
+                        var index = Array.FindLastIndex(localAssetsCatalog.catalogs, c => c.name == catalog.name);
+                        if (index < 0 || localAssetsCatalog.catalogs[index].hash != catalog.hash)
+                        {
+                            downloadAssets.Add(catalog);
+                        }
+                    }
+
                     if (deleteAssets.Count > 0)
                     {
                         assetLoader.DeleteDownloadAssets(deleteAssets.ToArray());
                     }
-                    
+
+                    downloadCatalogs = downloadAssets.ToArray();
                     Done();
                 }
             }
