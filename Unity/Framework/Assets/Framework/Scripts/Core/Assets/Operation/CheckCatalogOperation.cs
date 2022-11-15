@@ -61,6 +61,7 @@ namespace Framework.Core
                 if (webRequest.responseCode == 404)
                 {
                     //TODO
+                    Log.Error(webRequest.error);
                     Done();
                     yield break;
                 }
@@ -68,7 +69,7 @@ namespace Framework.Core
                 if (webRequest.IsError() || webRequest.downloadHandler.data == null)
                 {
                     isError = true;
-                    Debug.LogError(webRequest.error);
+                    Log.Error(webRequest.error);
                     Done();
                 }
                 else

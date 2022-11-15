@@ -1,16 +1,9 @@
-using UnityEngine;
 
 namespace Framework.Core
 {
     public static partial class PathUtility
     {
-        public static readonly string HotAssetBundlePath = $"{Application.persistentDataPath}/PlatformService.buildPlatform";
-
-        public const string AssetBundleMD5Name = "md5";
-
         public const string ServerPath = "http://192.168.24.65:7788/Framework";
-        public const string ServerHotPath = ServerPath + "/Hot";
-        public const string ServerHotContentsPath = ServerHotPath + "/Contents";
     }
 
 #if UNITY_EDITOR

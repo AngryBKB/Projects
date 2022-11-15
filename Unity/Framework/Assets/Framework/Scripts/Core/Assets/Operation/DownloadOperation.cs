@@ -8,7 +8,6 @@ namespace Framework.Core
         public class DownloadOperation : AssetOperation
         {
             private readonly AssetCatalog[] catalogs;
-            private AssetsCatalog assetsCatalog;
             public int maxTryCount;
             public int maxDownloadCount;
             private int downloadedIndex;

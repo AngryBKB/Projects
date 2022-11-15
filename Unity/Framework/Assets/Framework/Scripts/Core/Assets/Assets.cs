@@ -119,6 +119,16 @@ namespace Framework.Core
         {
             return loader.GetAssetLoadPath(asset);
         }
+        
+        public string GeAssetDownloadUrl()
+        {
+            return loader.GeAssetDownloadUrl();
+        }
+
+        public string GeAssetDownloadUrl(string asset)
+        {
+            return loader.GeAssetDownloadUrl(asset);
+        }
 
         public string GetAssetDownloadPath()
         {

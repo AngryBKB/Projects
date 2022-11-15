@@ -84,13 +84,13 @@ namespace Examples
                     case 1:
                     {
                         Debug.Log($"start frame: {frame}");
-                        await rawImage2.LoadTexture($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png");
+                        await rawImage2.LoadTexture($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png", isWebAsset:true);
                         Debug.Log($"end frame: {frame}");
                     }
                         break;
                     case 2:
                     {
-                        await image2.LoadSprite($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png", "20_thumbnail");
+                        await image2.LoadSprite($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png", "20_thumbnail", isWebAsset:true);
                     }
                         break;
                     case 3:
