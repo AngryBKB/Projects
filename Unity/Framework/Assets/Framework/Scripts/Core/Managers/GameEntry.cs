@@ -31,7 +31,7 @@ namespace Framework.Core
             file = transform.Find("File").GetComponent<FileManager>();
         }
 
-        public virtual IEnumerator Entry()
+        internal virtual IEnumerator Entry()
         {
             Log.Debug("GameEntry Entry");
             gameObject.SetActive(true);
