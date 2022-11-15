@@ -77,7 +77,6 @@ namespace Framework.Core
         public void Restart()
         {
             Dispose();
-            isDone = false;
             Download();
         }
 
@@ -96,7 +95,9 @@ namespace Framework.Core
                 request = null;
             }
 
-            isDone = true;
+            downloadSize = 0;
+            isError = false;
+            isDone = false;
         }
     }
 }

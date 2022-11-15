@@ -49,7 +49,7 @@ namespace Framework.Core
             gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();
             assets = transform.Find("Assets").GetComponent<Assets>();
             yield return assets.InitializeAsync();
-            gameEntry.SetAssets(assets);
+            GameEntry.SetAssets(assets);
             
             var uiRoot = UIRoot.CreateUIRoot();
             InitLauncher(uiRoot.transform.Find("UI Canvas"));
@@ -85,7 +85,7 @@ namespace Framework.Core
 
         public IEnumerator StartGame()
         {
-            Log.Debug("Start Game!");
+            Log.Debug("Game StartGame");
             yield return gameEntry.Entry();
             
 #if UNITY_EDITOR

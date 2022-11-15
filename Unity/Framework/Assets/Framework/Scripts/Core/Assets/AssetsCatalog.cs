@@ -3,16 +3,8 @@
     public struct AssetsCatalog : IBinaryBufferSerializer, IBinaryBufferDeserializer
     {
         public const string AssetsCatalogName = nameof(AssetsCatalog);
-        public const string AssetsCatalogDownloadTempName = AssetsCatalogName + ".downloadtemp";
+        public const string AssetsCatalogCheckName = AssetsCatalogName + ".check";
         public AssetCatalog[] catalogs;
-
-        public bool hasResult
-        {
-            get
-            {
-                return catalogs != null && catalogs.Length > 0;
-            }
-        }
 
         public void OnSerialize(BinaryBuffer buffer)
         {

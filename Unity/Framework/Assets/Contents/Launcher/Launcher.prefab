@@ -405,6 +405,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0933bae12eb747c999249270af54c104, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  maxTryCount: 3
+  maxDownloadCount: 3
+  sampleTime: 1
 --- !u!114 &667086454310476083
 MonoBehaviour:
   m_ObjectHideFlags: 0

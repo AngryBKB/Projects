@@ -56,30 +56,40 @@ namespace Framework.Core
                 yield break;
             }
             
-            var catalogAsync = GameEntry.assets.CheckCatalogUpdateAsync() as AssetLoader.CheckCatalogOperation;
-            yield return catalogAsync;
+            var operation = GameEntry.assets.CheckCatalogAsync();
+            yield return operation;
 
-            if (catalogAsync.isError)
+            if (operation.isError)
             {
                 confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
                 yield break;
             }
 
-            var size = catalogAsync.downloadSize;
+            operation = GameEntry.assets.UpdateCatalogAsync(operation);
+            yield return operation;
+            
+            if (operation.isError)
+            {
+                confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+                yield break;
+            }
+
+            var updateCatalogAsync = operation as AssetLoader.UpdateCatalogOperation;
+            var size = updateCatalogAsync.downloadSize;
             if (size > 0)
             {
                 if (Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork)
                 {
-                    var operation = confirmAsync.ShowTipAsync(localizations.Get("Tip_NotWiFi", GetDisplaySize(size)));
-                    yield return operation;
-                    if (operation.state == XConfirmState.Cancel)
+                    var confirm = confirmAsync.ShowTipAsync(localizations.Get("Tip_NotWiFi", GetDisplaySize(size)));
+                    yield return confirm;
+                    if (confirm.state == XConfirmState.Cancel)
                     {
                         QuitGame();
                         yield break;
                     }
                 }
                 
-                var downloadAsync = GameEntry.assets.DownloadAssetAsync(catalogAsync) as AssetLoader.DownloadOperation;
+                var downloadAsync = GameEntry.assets.DownloadAssetAsync(updateCatalogAsync) as AssetLoader.DownloadOperation;
                 downloadAsync.maxTryCount = maxTryCount;
                 downloadAsync.maxDownloadCount = maxDownloadCount;
 
@@ -110,7 +120,7 @@ namespace Framework.Core
 
                 yield return new WaitForSeconds(sampleTime / 2);
                 download.SetActive(false);
-                yield return GameEntry.assets.SaveCatalogAsync(catalogAsync);
+                //yield return GameEntry.assets.SaveCatalogAsync(updateCatalogAsync);
             }
             
             yield return StartGame();
@@ -136,33 +146,6 @@ namespace Framework.Core
             }
             
             return $"{value:f1}B";
-        }
-
-        private static IEnumerator CheckLocalAssets()
-        {
-// #if !UNITY_EDITOR
-//             var lastVersion = PlayerPrefs.GetString("AppVersion", "");
-//             if (Application.version != lastVersion)
-//             {
-//                 Log.Error($"clear last version({lastVersion}) assets");
-//                 IOUtility.ClearDirectory(PathUtility.HotAssetBundlePath);
-//                 PlayerPrefs.SetString("AppVersion", Application.version);
-//                 PlayerPrefs.Save();
-//             }
-//
-//             if (!System.IO.File.Exists($"{PathUtility.HotAssetBundlePath}/{AssetsManifest.AssetsManifestName}"))
-// #endif
-//             {
-//                 using (var webRequest = UnityWebRequest.Get($"{PathUtility.LocalAssetBundlePath}/{AssetsManifest.AssetsManifestName}"))
-//                 {
-//                     yield return webRequest.SendWebRequest();
-//                     if (webRequest.downloadHandler.data != null)
-//                     {
-//                         IOUtility.WriteAllBytes($"{PathUtility.HotAssetBundlePath}/{AssetsManifest.AssetsManifestName}", webRequest.downloadHandler.data);
-//                     }
-//                 }
-//             }
-            yield break;
         }
 
         private void InitAssets(AssetBundle assetBundle)

@@ -25,7 +25,7 @@ namespace Framework.Core
             timer = transform.Find("Timer").GetComponent<TimerManager>();
             sound = transform.Find("Sound").GetComponent<SoundManager>();
             ui = transform.Find("UI").GetComponent<UIManager>();
-            //resource = transform.Find("Resource").GetComponent<ResourceManager>();
+            //assets = transform.Find("Assets").GetComponent<Assets>();
             procedure = transform.Find("Procedure").GetComponent<ProcedureManager>();
             settings = transform.Find("Settings").GetComponent<SettingsManager>();
             file = transform.Find("File").GetComponent<FileManager>();
@@ -33,17 +33,16 @@ namespace Framework.Core
 
         public virtual IEnumerator Entry()
         {
-            gameObject.SetActive(true);
             Log.Debug("GameEntry Entry");
+            gameObject.SetActive(true);
             yield return config.Entry();
             yield return settings.Entry();
             yield return sound.Entry();
             yield return ui.Entry();
             yield return localization.Entry();
-            //Log.Debug("GameEntry end entry()");
         }
 
-        internal void SetAssets(Assets inAssets)
+        internal static void SetAssets(Assets inAssets)
         {
             assets = inAssets;
         }

@@ -68,6 +68,13 @@ namespace Framework.Core
             Array.Clear(buffer, 0, buffer.Length);
         }
 
+        public void Reset()
+        {
+            Clear();
+            m_Position = 0;
+            count = 0;
+        }
+
         #region bool
 
         public void Write(bool value)

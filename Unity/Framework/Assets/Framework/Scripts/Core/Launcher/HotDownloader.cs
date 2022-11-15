@@ -88,7 +88,7 @@ namespace Framework.Core
             }
 #endif
 
-            using (var webRequest = UnityWebRequest.Get(GameEntry.assets.GeAssetDownloadUrl(AssetsCatalog.AssetsCatalogName)))
+            using (var webRequest = UnityWebRequest.Get(GameEntry.assets.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogName)))
             {
                 webRequest.timeout = 5;
                 yield return webRequest.SendWebRequest();
@@ -132,7 +132,7 @@ namespace Framework.Core
                     continue;
                 }
 
-                var download = new DownloadAgent($"{GameEntry.assets.GeAssetDownloadUrl()}/{fileName}", path, fileMd5, fileSize);
+                var download = new DownloadAgent($"{GameEntry.assets.GetAssetDownloadUrl()}/{fileName}", path, fileMd5, fileSize);
                 allDownloads.Add(download);
                 remoteSize += fileSize;
             }

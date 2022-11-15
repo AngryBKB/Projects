@@ -17,6 +17,12 @@ namespace Framework.Core
             {
                 yield break;
             }
+            
+            protected virtual void OperationDone()
+            {
+                isDone = true;
+                InvokeComplete();
+            }
 
             public virtual void Dispose()
             {

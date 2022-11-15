@@ -18,8 +18,7 @@ namespace Framework.Core
                 var buffer = new BinaryBuffer();
                 catalog.OnSerialize(buffer);
                 IOUtility.WriteAllBytes(assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName), buffer);
-                isDone = true;
-                InvokeComplete();
+                OperationDone();
                 return base.Run();
             }
         }

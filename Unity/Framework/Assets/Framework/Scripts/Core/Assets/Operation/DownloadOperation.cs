@@ -43,7 +43,7 @@ namespace Framework.Core
             {
                 if (catalogs == null || catalogs.Length == 0)
                 {
-                    Done();
+                    OperationDone();
                     yield break;
                 }
 
@@ -64,7 +64,7 @@ namespace Framework.Core
                 if (downloadingAssets.Count < maxDownloadCount && downloadedIndex < catalogs.Length)
                 {
                     var catalog = catalogs[downloadedIndex];
-                    var downloadAsset = new DownloadAsset(downloadedIndex, assetLoader.GeAssetDownloadUrl(catalog.name), assetLoader.GetAssetDownloadPath(catalog.name), catalog.hash, catalog.size);
+                    var downloadAsset = new DownloadAsset(downloadedIndex, assetLoader.GetAssetDownloadUrl(catalog.name), assetLoader.GetAssetDownloadPath(catalog.name), catalog.hash, catalog.size);
                     downloadingAssets.Add(downloadAsset);
                     downloadAsset.Download();
                     downloadedIndex += 1;
@@ -104,7 +104,7 @@ namespace Framework.Core
             {
                 isError = true;
                 ClearDownload();
-                Done();
+                OperationDone();
             }
 
             private void ClearDownload()
@@ -115,12 +115,6 @@ namespace Framework.Core
                 }
 
                 downloadingAssets.Clear();
-            }
-
-            private void Done()
-            {
-                isDone = true;
-                InvokeComplete();
             }
 
             public override void Dispose()

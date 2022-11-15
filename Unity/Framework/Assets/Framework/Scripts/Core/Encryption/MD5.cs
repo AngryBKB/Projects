@@ -38,7 +38,12 @@ namespace Framework.Core
             return ToHash(values);
         }
 
-        private static string ToHash(byte[] data)
+        public static byte[] ValueRaw(byte[] bytes, int offset, int count)
+        {
+            return md5.ComputeHash(bytes, offset, count);
+        }
+
+        public static string ToHash(byte[] data)
         {
             var sb = new StringBuilder();
             foreach (var t in data)

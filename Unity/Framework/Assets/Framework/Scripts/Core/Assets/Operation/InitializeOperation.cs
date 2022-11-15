@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using UnityEngine;
 using UnityEngine.Networking;
 
 namespace Framework.Core
@@ -14,24 +15,24 @@ namespace Framework.Core
                 
             }
 
-            private bool Version()
+            private void ClearLastVersionAssets()
             {
-#if !UNITY_EDITOR
-                var lastVersion = UnityEngine.PlayerPrefs.GetString("AppVersion", "");
-                if (UnityEngine.Application.version != lastVersion)
+                var lastVersion = PlayerPrefs.GetString("AppVersion", "");
+                if (Application.version == lastVersion)
                 {
-                    Log.Error($"clear last version({lastVersion}) assets");
-                    IOUtility.ClearDirectory(PathUtility.HotAssetBundlePath);
-                    UnityEngine.PlayerPrefs.SetString("AppVersion", UnityEngine.Application.version);
-                    UnityEngine.PlayerPrefs.Save();
+                    return;
                 }
-#endif
-
-                return false;
+                
+                Log.Error($"clear last version({lastVersion}) assets");
+                assetLoader.DeleteDownloadAssets();
+                PlayerPrefs.SetString("AppVersion", Application.version);
+                PlayerPrefs.Save();
             }
 
             public override IEnumerator Run()
             {
+                //ClearLastVersionAssets();
+                
 #if UNITY_EDITOR
                 var assembly = System.Reflection.Assembly.Load("Framework.Editor");
                 var type = assembly.GetType("Framework.Editor.AssetSettings", false, false);
@@ -77,8 +78,7 @@ namespace Framework.Core
                 webRequest.Dispose();
                 webRequest = null;
 
-                InvokeComplete();
-                isDone = true;
+                OperationDone();
             }
         }
     }

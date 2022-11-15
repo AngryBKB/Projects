@@ -181,6 +181,7 @@ namespace Framework.Editor
             var buildPath = settings.evaluatedBuildPath;
             var updatesPath = settings.evaluatedUpdatesPath;
             var catalogPath = $"{updatesPath}/{AssetsCatalog.AssetsCatalogName}";
+            var catalogCheckPath = $"{updatesPath}/{AssetsCatalog.AssetsCatalogCheckName}";
 
             IOUtility.ClearDirectory(updatesPath);
             Directory.CreateDirectory(updatesPath);
@@ -210,12 +211,12 @@ namespace Framework.Editor
                 count += 1;
             }
             
-            if (count > 0)
-            {
-                buffer.position = 0;
-                buffer.Write(count);
-                IOUtility.WriteAllBytes(catalogPath, buffer);
-            }
+            buffer.position = 0;
+            buffer.Write(count);
+            IOUtility.WriteAllBytes(catalogPath, buffer);
+
+            var hash = MD5.ValueRaw(buffer.buffer, 0, buffer.count);
+            IOUtility.WriteAllBytes(catalogCheckPath, hash);
         }
 
         public static void ClearWebUpdatesAssetBundle()
