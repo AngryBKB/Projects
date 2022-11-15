@@ -147,8 +147,16 @@ namespace Framework.Core
 
         public void Dispose()
         {
-            loader.Dispose();
-            loader = null;
+            if (loader != null)
+            {
+                loader.Dispose();
+                loader = null;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            Dispose();
         }
 
 #if UNITY_EDITOR

@@ -122,6 +122,11 @@ namespace Framework.Core
                 isDone = true;
                 InvokeComplete();
             }
+
+            public override void Dispose()
+            {
+                ClearDownload();
+            }
         }
 
         private class DownloadAsset

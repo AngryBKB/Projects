@@ -17,6 +17,11 @@ namespace Framework.Core
             {
                 yield break;
             }
+
+            public virtual void Dispose()
+            {
+                
+            }
         }
     }
 }

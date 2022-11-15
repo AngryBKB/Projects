@@ -56,7 +56,7 @@ namespace Framework.Core
         public override string ToString()
         {
             var builder = new System.Text.StringBuilder();
-            builder.AppendLine($"[AssetDatabase Loader]------------------------------------------");
+            builder.AppendLine("[AssetDatabase Loader]------------------------------------------");
             builder.AppendLine($"all AssetDatabase Assets({allAssets.Count}):");
             foreach (var asset in allAssets.Values)
             {
