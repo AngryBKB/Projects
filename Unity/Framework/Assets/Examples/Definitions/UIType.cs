@@ -6,7 +6,7 @@
         Main = 2,
         Test2 = 3,
         QuitApp = 4,
-        Loading = 5,
+        Fading = 5,
         Setting = 6,
         Video = 7,
         Battle = 8,

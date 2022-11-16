@@ -271,6 +271,11 @@ namespace Framework.Core
 #if UNITY_EDITOR
 		public override string ToString()
 		{
+			if (groups == null)
+			{
+				return "";
+			}
+			
 			var builder = new System.Text.StringBuilder();
 			builder.AppendLine($"[UI Manager]------------------------------------------------");
 			foreach (var group in groups)

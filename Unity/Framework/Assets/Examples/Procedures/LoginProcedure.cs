@@ -15,7 +15,7 @@ namespace Examples
             if (GameEntry.procedure.last == null)
             {
                 GameEntry.sound.PlaySound(1);
-                var op = GameEntry.ui.OpenUI(UIType.Loading);
+                var op = GameEntry.ui.OpenUI(UIType.Fading);
                 op.locked = true;
                 yield return op;
                 

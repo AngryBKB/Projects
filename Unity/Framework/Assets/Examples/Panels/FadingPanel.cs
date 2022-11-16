@@ -3,14 +3,14 @@ using UnityEngine;
 
 namespace Examples
 {
-    public class LoadingOperation : Operation
+    public class FadingOperation : Operation
     {
         private readonly CanvasGroup group;
         private float fadeTime;
         private float curTime;
         private int direction;
 
-        public LoadingOperation(CanvasGroup group)
+        public FadingOperation(CanvasGroup group)
         {
             isDone = true;
             this.group = group;
@@ -62,17 +62,17 @@ namespace Examples
         }
     }
     
-    public class LoadingPanel : UI
+    public class FadingPanel : UI
     {
         private CanvasGroup group;
         public float defaultTime = 0.35f;
-        private LoadingOperation operation;
+        private FadingOperation operation;
 
         protected override void OnInit()
         {
             base.OnInit();
             group = transform.Find("Mask").GetComponent<CanvasGroup>();
-            operation = new LoadingOperation(group);
+            operation = new FadingOperation(group);
         }
 
         public Operation FadeIn(float time = 0)

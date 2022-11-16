@@ -27,18 +27,28 @@ namespace Examples
 
         protected static IEnumerator FadeIn()
         {
-            var op = GameEntry.ui.OpenUI(UIType.Loading);
+            var op = GameEntry.ui.OpenUI(UIType.Fading);
             yield return op;
-            var loading = op.GetUI<LoadingPanel>();
-            yield return loading.FadeIn();
+            if (op.isError)
+            {
+                yield break;
+            }
+            
+            var fading = op.Cast<FadingPanel>();
+            yield return fading.FadeIn();
         }
 
         protected static IEnumerator FadeOut()
         {
-            var op = GameEntry.ui.OpenUI(UIType.Loading);
+            var op = GameEntry.ui.OpenUI(UIType.Fading);
             yield return op;
-            var loading = op.GetUI<LoadingPanel>();
-            yield return loading.FadeOut();
+            if (op.isError)
+            {
+                yield break;
+            }
+            
+            var fading = op.Cast<FadingPanel>();
+            yield return fading.FadeOut();
         }
     }
 }

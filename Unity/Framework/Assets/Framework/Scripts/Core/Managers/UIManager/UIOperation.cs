@@ -19,7 +19,7 @@ namespace Framework.Core
             this.config = config;
         }
 
-        public T GetUI<T>() where T : UI
+        public T Cast<T>() where T : UI
         {
             if (ui is T u)
             {
@@ -54,13 +54,11 @@ namespace Framework.Core
                     if (asset.isError)
                     {
                         isError = true;
-                        Close();
                     }
                     else if (asset.prefab == null)
                     {
                         Log.Error($"asset is not GameObject{asset.name}");
                         isError = true;
-                        Close();
                     }
                     else
                     {
@@ -69,8 +67,17 @@ namespace Framework.Core
                         go.name = prefab.name;
 
                         ui = go.GetComponent<UI>();
-                        ui.Init(id, args);
-                        ui.Show();
+                        if (ui == null)
+                        {
+                            Log.Error($"no ui component on {asset.name}");
+                            isError = true;
+                            Object.Destroy(go);
+                        }
+                        else
+                        {
+                            ui.Init(id, args);
+                            ui.Show();
+                        }
                     }
                     
                     InvokeComplete();
@@ -83,18 +90,27 @@ namespace Framework.Core
             };
         }
 
+        internal void ClearAsset()
+        {
+            if (asset != null)
+            {
+                asset.Release();
+                asset = null;
+            }
+        }
+
         internal void Close()
         {
             if (ui != null)
             {
                 ui.Close();
+                ui = null;
             }
 
-            asset?.Release();
+            ClearAsset();
+            
             id = 0;
             args = null;
-            ui = null;
-            asset = null;
             isError = false;
             config = null;
             state = UIState.None;

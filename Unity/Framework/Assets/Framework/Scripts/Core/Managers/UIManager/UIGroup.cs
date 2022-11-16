@@ -118,6 +118,7 @@ namespace Framework.Core
             else if (op.isError)
             {
                 Log.Error($"open panel error: {op.id}");
+                op.ClearAsset();
                 openningOps.RemoveAt(0);
             }
             else if (op.state == UIState.Show)
@@ -169,7 +170,7 @@ namespace Framework.Core
 
         public void CloseUI(int id, bool force)
         {
-            for (int i = 0; i < openningOps.Count; i++)
+            for (var i = 0; i < openningOps.Count; i++)
             {
                 var op = openningOps[i];
                 if (!op.locked && id == op.id && (force || op.config.Closable))
@@ -180,7 +181,7 @@ namespace Framework.Core
                 }
             }
             
-            for (int i = 0; i < openedOps.Count; i++)
+            for (var i = 0; i < openedOps.Count; i++)
             {
                 var op = openedOps[i];
                 if (!op.locked && id == op.id && (force || op.config.Closable))
@@ -201,7 +202,7 @@ namespace Framework.Core
 
         public void CloseAllUI(bool force)
         {
-            for (int i = openningOps.Count - 1; i >= 0; i--)
+            for (var i = openningOps.Count - 1; i >= 0; i--)
             {
                 var op = openningOps[i];
                 if (!op.locked && (force || op.config.Closable))
@@ -211,7 +212,7 @@ namespace Framework.Core
                 }
             }
 
-            for (int i = openedOps.Count - 1; i >= 0; i--)
+            for (var i = openedOps.Count - 1; i >= 0; i--)
             {
                 var op = openedOps[i];
                 if (!op.locked && (force || op.config.Closable))
@@ -224,7 +225,7 @@ namespace Framework.Core
 
         public void CloseAllUI(bool force, List<int> exclude)
         {
-            for (int i = openningOps.Count - 1; i >= 0; i--)
+            for (var i = openningOps.Count - 1; i >= 0; i--)
             {
                 var op = openningOps[i];
                 if (!exclude.Contains(op.config.ID) && (force || op.config.Closable))
@@ -234,7 +235,7 @@ namespace Framework.Core
                 }
             }
 
-            for (int i = openedOps.Count - 1; i >= 0; i--)
+            for (var i = openedOps.Count - 1; i >= 0; i--)
             {
                 var op = openedOps[i];
                 if (!exclude.Contains(op.config.ID) && (force || op.config.Closable))
@@ -277,7 +278,7 @@ namespace Framework.Core
             var builder = new System.Text.StringBuilder();
             builder.AppendLine($"{config.Canvas}:");
             
-            string line = openedOps.Aggregate("", (current, op) => current + (op.id + ",")).TrimEnd(',');
+            var line = openedOps.Aggregate("", (current, op) => current + (op.id + ",")).TrimEnd(',');
             builder.AppendLine($"Opened Panels({openedOps.Count}):{line}");
             builder.AppendLine($"Opening Panels({openningOps.Count}):");
             foreach (var op in openningOps)

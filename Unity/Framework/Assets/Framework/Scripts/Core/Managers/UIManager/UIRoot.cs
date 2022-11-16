@@ -92,7 +92,7 @@ namespace Framework.Core
                 return Vector4.zero;
             }
 			
-            var left = safeArea.x / Screen.width * UIRoot.DesignWidth;
+            var left = safeArea.x / Screen.width * DesignWidth;
             var right = left;//(Screen.width - safeArea.xMax) / Screen.width * UIRoot.DesignWidth;
             var bottom = 0;//Screen.safeArea.y / Screen.height * UIRoot.DesignHeight;
             var top = 0;//(Screen.height - safeArea.yMax) / Screen.height * UIRoot.DesignHeight;

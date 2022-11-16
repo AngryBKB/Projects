@@ -877,7 +877,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   enablePatches: 0
-  frameRate: 60
+  frameRate: 120
   logEnabled: 1
   logType: 3
 --- !u!4 &1741076264
