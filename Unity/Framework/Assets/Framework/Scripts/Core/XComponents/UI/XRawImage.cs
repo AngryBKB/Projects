@@ -11,9 +11,9 @@ namespace Framework.Core
         private Asset texAsset;
         private Asset matAsset;
 
-        // public async UniTask Load(string texturePath, string materilaPath, Callback<XRawImage> onLoaded = null)
+        // public async UniTask Load(string texturePath, string materialPath, Callback<XRawImage> onLoaded = null)
         // {
-        //     await (LoadTexture(texturePath), LoadMaterial(materilaPath));
+        //     await (LoadTexture(texturePath), LoadMaterial(materialPath));
         //     if (IsDestroyed())
         //     {
         //         return;

@@ -1,5 +1,7 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.Networking;
 
 namespace Framework.Core
 {
@@ -49,14 +51,36 @@ namespace Framework.Core
 
                 downloadedAssets = new List<int>(catalogs.Length);
                 downloadingAssets = new List<DownloadAsset>(maxDownloadCount);
+                var isDownloadAssetsManifest = Array.Exists(catalogs, c => c.name == AssetsManifest.AssetsManifestName);
                 
-                while (!isDone)
+                while (!isDone && !isError)
                 {
                     Update();
                     yield return null;
                 }
 
-                isDone = true;
+                if (!isError && isDownloadAssetsManifest
+#if UNITY_EDITOR
+                    && assetLoader.loaderType == AssetLoaderType.AssetBundle
+#endif
+                    )
+                {
+                    var request = UnityWebRequest.Get(assetLoader.GetAssetDownloadPath(AssetsManifest.AssetsManifestName));
+                    yield return request.SendWebRequest();
+                    if (request.IsError())
+                    {
+                        isError = true;
+                    }
+                    else
+                    {
+                        var buffer = new BinaryBuffer(request.downloadHandler.data);
+                        assetLoader.assetsManifest.OnDeserialize(buffer);
+                    }
+                    
+                    request.Dispose();
+                }
+
+                OperationDone();
             }
 
             private void Update()
@@ -104,7 +128,6 @@ namespace Framework.Core
             {
                 isError = true;
                 ClearDownload();
-                OperationDone();
             }
 
             private void ClearDownload()

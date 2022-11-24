@@ -1,4 +1,5 @@
 using System.Collections;
+using DG.Tweening;
 using Framework.Core;
 using Framework.Extention;
 
@@ -21,6 +22,7 @@ namespace Examples
         public override IEnumerator Leave()
         {
             Log.Debug($"leave {GetType().FullName}");
+            DOTween.KillAll();
             Game.events.Remove(EventType.OnEscape, OnEscape);
             yield return base.Leave();
         }

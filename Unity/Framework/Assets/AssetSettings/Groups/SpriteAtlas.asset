@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 37101588a1864484aa3fa8d05e3b376b, type: 3}
-  m_Name: SpiteAtlase
+  m_Name: SpriteAtlas
   m_EditorClassIdentifier: 
   packMode: 1
   bundleNamingMode: 0

@@ -45,6 +45,9 @@ namespace Framework.Core
 
                     if (assetLoader.loaderType == AssetLoaderType.AssetDatabase)
                     {
+                        value = type.InvokeMember("version", invokeAttr, null, settings, null);
+                        assetLoader.assetsManifest.SetVersion(value.ToString());
+                        
                         value = type.InvokeMember("evaluatedDownloadUrl", invokeAttr, null, settings, null);
                         var downloadUrl = StringEvaluator.Evaluate(value.ToString());
                         assetLoader.assetsManifest.SetDownloadUrl(downloadUrl);

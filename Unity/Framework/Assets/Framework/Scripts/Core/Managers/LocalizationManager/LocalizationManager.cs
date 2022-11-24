@@ -59,6 +59,11 @@ namespace Framework.Core
             }
         }
 
+        public string Get(string key)
+        {
+            return localizations.Get(key);
+        }
+
         public string Get(string key, params object[] args)
         {
             return localizations.Get(key, args);

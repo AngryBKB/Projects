@@ -10,7 +10,7 @@ namespace Examples
 {
     public class MainPanel : UI
     {
-        private XText content;
+        private XLocText content;
         public XButton saveBtn;
         public XButton loadBtn;
         private XRawImage rawImage;
@@ -36,7 +36,7 @@ namespace Examples
         public List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
         protected override void OnInit()
         {
-            content = transform.Find("Text").GetComponent<XText>();
+            content = transform.Find("LocText").GetComponent<XLocText>();
             rawImage = transform.Find("Image").GetComponent<XRawImage>();
 
             button0 = transform.Find("Button").GetComponent<XButton>();

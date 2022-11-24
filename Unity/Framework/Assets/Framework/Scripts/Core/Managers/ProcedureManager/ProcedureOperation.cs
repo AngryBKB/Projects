@@ -5,12 +5,12 @@ namespace Framework.Core
     public class ProcedureOperation : Operation
     {
         public Procedure current { get; private set; }
-        public Procedure procedure { get; private set; }
+        public Procedure target { get; private set; }
 
-        public ProcedureOperation(Procedure current, Procedure procedure)
+        public ProcedureOperation(Procedure current, Procedure target)
         {
             this.current = current;
-            this.procedure = procedure;
+            this.target = target;
         }
 
         internal IEnumerator Change()
@@ -20,7 +20,7 @@ namespace Framework.Core
                 yield return current.Leave();
             }
 
-            yield return procedure.Enter();
+            yield return target.Enter();
             yield return GameEntry.assets.UnloadUnusedAssets();
             isDone = true;
             InvokeComplete();

@@ -37,6 +37,11 @@ namespace Framework.Core
             return operation;
         }
 
+        public bool CurrentIs<T>() where T : Procedure
+        {
+            return current != null && current is T;
+        }
+
         public override void Update()
         {
             if (isLoading)
@@ -44,7 +49,7 @@ namespace Framework.Core
                 if (operation.isDone)
                 {
                     last = current;
-                    current = operation.procedure;
+                    current = operation.target;
                     operation = null;
                 }
             }

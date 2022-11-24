@@ -11,7 +11,7 @@ namespace Framework.Editor
     [CreateAssetMenu(menuName = "Assets/Settings", fileName = nameof(AssetSettings))]
     public class AssetSettings : ScriptableObject
     {
-        public int version;
+        public string version;
         public Object rootEntry;
         public bool packByFileForAllSceneData = true;
         public string sceneDataSuffix = DefaultSceneDataSuffix;
@@ -156,7 +156,15 @@ namespace Framework.Editor
             
             foreach (var asset in editorAssets)
             {
-                isValid = !assetPath.StartsWith(asset);
+                if (assetPath.Length == asset.Length)
+                {
+                    isValid = asset == assetPath;
+                }
+                else if (assetPath.Length > asset.Length)
+                {
+                    isValid = asset[asset.Length - 1] == Path.AltDirectorySeparatorChar && !assetPath.StartsWith(asset);
+                }
+
                 if (!isValid)
                 {
                     return false;

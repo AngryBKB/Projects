@@ -83,7 +83,11 @@ namespace Framework.Core
                     downloads.Add(catalog);
                 }
 
-                downloadCatalogs = downloads.ToArray();
+                if (downloads.Count > 0)
+                {
+                    downloadCatalogs = downloads.ToArray();
+                }
+
                 OperationDone();
             }
         }

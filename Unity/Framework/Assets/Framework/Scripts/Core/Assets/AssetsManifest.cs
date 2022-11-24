@@ -5,10 +5,11 @@ namespace Framework.Core
 {
     public class AssetsManifest : IBinaryBufferSerializer, IBinaryBufferDeserializer
     {
-        public const string AssetsManifestName = nameof(AssetManifest);
+        public const string AssetsManifestName = nameof(AssetsManifest);
         public static readonly string runtimeLoadFile = $"{Application.streamingAssetsPath}/{PlatformService.platform}/{AssetsManifestName}";
         public static readonly string runtimeDownloadFile = $"{Application.persistentDataPath}/{PlatformService.platform}/{AssetsManifestName}";
-        
+
+        private string version;
         private string downloadUrl;
         private string loadPath;
         private string downloadPath;
@@ -32,6 +33,11 @@ namespace Framework.Core
             assets.Add(assetManifest.path, assetManifest);
         }
 
+        public void SetVersion(string inVersion)
+        {
+            version = inVersion;
+        }
+
         public void SetDownloadUrl(string url)
         {
             downloadUrl = url;
@@ -47,6 +53,11 @@ namespace Framework.Core
             downloadPath = path;
         }
 #endif
+
+        public string GetVersion()
+        {
+            return version;
+        }
 
         public string GetDownloadUrl()
         {
@@ -65,6 +76,7 @@ namespace Framework.Core
         
         public void OnSerialize(BinaryBuffer buffer)
         {
+            buffer.Write(version);
             buffer.Write(downloadUrl);
             buffer.Write(loadPath);
             buffer.Write(downloadPath);
@@ -80,6 +92,7 @@ namespace Framework.Core
 
         public void OnDeserialize(BinaryBuffer buffer)
         {
+            buffer.Read(out version);
             buffer.Read(out downloadUrl);
             buffer.Read(out loadPath);
             buffer.Read(out downloadPath);
@@ -107,9 +120,10 @@ namespace Framework.Core
         public void Dispose()
         {
             assets = null;
-            downloadUrl = "";
-            loadPath = "";
-            downloadPath = "";
+            version = null;
+            downloadUrl = null;
+            loadPath = null;
+            downloadPath = null;
         }
     }
 

@@ -42,10 +42,7 @@ namespace Framework.Core
         private IEnumerator Start()
         {
             Debug.Log("Game Start");
-            Application.targetFrameRate = frameRate;
-            Log.logEnabled = logEnabled;
-            Log.filterLogType = logType;
-            
+
             gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();
             assets = transform.Find("Assets").GetComponent<Assets>();
             yield return assets.InitializeAsync();
@@ -57,11 +54,10 @@ namespace Framework.Core
 
         private void InitLauncher(Transform parent)
         {
-            AssetBundle assetBundle = null;
-            GameObject prefab;
-
             const string launcherFile = "Launcher/Launcher.prefab";
 #if UNITY_EDITOR
+            AssetBundle assetBundle = null;
+            GameObject prefab;
             if (assets.loaderType == AssetLoaderType.AssetBundle)
             {
                 var assetBundlePath = assets.GetAssetLoadPath(launcherFile);
@@ -74,8 +70,8 @@ namespace Framework.Core
             }
 #else
             var assetBundlePath = assets.GetAssetLoadPath(launcherFile);
-            assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
-            prefab = assetBundle.LoadAsset<GameObject>(assets.GetAssetLoadName(launcherFile));
+            var assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
+            var prefab = assetBundle.LoadAsset<GameObject>(assets.GetAssetLoadName(launcherFile));
 #endif
        
             var go = Instantiate(prefab, parent, false);
@@ -99,6 +95,10 @@ namespace Framework.Core
 
             DOTween.KillAll();
             isStarted = true;
+            
+            Application.targetFrameRate = frameRate;
+            Log.logEnabled = logEnabled;
+            Log.filterLogType = logType;
         }
 
         public void QuitGame()

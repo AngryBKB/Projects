@@ -4,9 +4,9 @@ using TextEditor = UnityEditor.UI.TextEditor;
 
 namespace Framework.Editor
 {
-    [CustomEditor(typeof(XText), true)]
+    [CustomEditor(typeof(XLocText), true)]
     [CanEditMultipleObjects]
-    public class XTextInspector : TextEditor
+    public class XLocTextInspector : TextEditor
     {
         private SerializedProperty keyProp;
 

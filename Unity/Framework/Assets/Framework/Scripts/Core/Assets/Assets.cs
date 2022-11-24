@@ -131,6 +131,11 @@ namespace Framework.Core
         {
             return loader.GetAssetLoadPath(asset);
         }
+
+        public string GetVersion()
+        {
+            return loader.GetVersion();
+        }
         
         public string GetAssetDownloadUrl()
         {

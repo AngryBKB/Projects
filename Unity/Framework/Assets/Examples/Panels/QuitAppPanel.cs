@@ -12,12 +12,13 @@ namespace Examples
         protected override void OnInit()
         {
             base.OnInit();
-            quitBtn = transform.Find("QuitBtn").GetComponent<XButton>();
-            cancelBtn = transform.Find("CancelBtn").GetComponent<XButton>();
-            backToLoginBtn = transform.Find("RestartBtn").GetComponent<XButton>();
+            quitBtn = transform.Find("Btns/QuitBtn").GetComponent<XButton>();
+            cancelBtn = transform.Find("Btns/CancelBtn").GetComponent<XButton>();
+            backToLoginBtn = transform.Find("Btns/RestartBtn").GetComponent<XButton>();
 
             quitBtn.AddListener(Game.Instance.QuitGame);
             cancelBtn.AddListener(() => GameEntry.ui.CloseUI(UIType.QuitApp));
+            backToLoginBtn.gameObject.SetActive(!GameEntry.procedure.CurrentIs<LoginProcedure>());
             backToLoginBtn.AddListener(() =>
             {
                 GameEntry.procedure.Change<LoginProcedure>();

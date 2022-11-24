@@ -150,9 +150,8 @@ namespace Framework.Core
 
         private void InitAssets(AssetBundle assetBundle)
         {
-            TextAsset textAsset;
-
 #if UNITY_EDITOR
+            TextAsset textAsset;
             if (assetBundle != null)
             {
                 textAsset = assetBundle.LoadAsset<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
@@ -165,7 +164,7 @@ namespace Framework.Core
                 bgImage.texture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
             }
 #else
-            textAsset = assetBundle.LoadAsset<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
+            var textAsset = assetBundle.LoadAsset<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
             bgImage.texture = assetBundle.LoadAsset<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
             assetBundle.Unload(false);
 #endif

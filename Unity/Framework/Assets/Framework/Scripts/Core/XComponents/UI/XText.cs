@@ -6,49 +6,14 @@ namespace Framework.Core
 {
     public class XText : Text
     {
-        [SerializeField]
-        private string key;
-
-        public string Key
-        {
-            get { return key; }
-            set
-            {
-                if (value == key)
-                {
-                    return;
-                }
-
-                key = value;
-                text = GameEntry.localization.Get(key);
-            }
-        }
-
         private string fntPath;
         private string matPath;
         private Asset fntAsset;
         private Asset matAsset;
 
-        protected override void Awake()
-        {
-            base.Awake();
-            if (!string.IsNullOrEmpty(key))
-            {
-#if UNITY_EDITOR
-                if (Application.isPlaying)
-                {
-                    text = GameEntry.localization.Get(key);
-                }
-#else
-                text = GameEntry.localization.Get(key);
-
-#endif
-            }
-        }
-
-        // public async UniTask Load(string fontPath, string materilaPath, Callback<XText> onLoaded = null)
+        // public async UniTask Load(string fontPath, string materialPath, Callback<XText> onLoaded = null)
         // {
-        //     await (LoadFont(fontPath), LoadMaterial(materilaPath));
+        //     await (LoadFont(fontPath), LoadMaterial(materialPath));
         //     if (IsDestroyed())
         //     {
         //         return;

@@ -277,7 +277,7 @@ namespace Framework.Core
 			}
 			
 			var builder = new System.Text.StringBuilder();
-			builder.AppendLine($"[UI Manager]------------------------------------------------");
+			builder.AppendLine("[UI Manager]------------------------------------------------");
 			foreach (var group in groups)
 			{
 				builder.AppendLine($"{group}");

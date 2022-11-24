@@ -12,9 +12,9 @@ namespace Framework.Core
         private Asset imgAsset;
         private Asset matAsset;
 
-        // public async UniTask Load(string spritePath, string spriteName, string materilaPath, Callback<XImage> onLoaded = null)
+        // public async UniTask Load(string spritePath, string spriteName, string materialPath, Callback<XImage> onLoaded = null)
         // {
-        //     await (LoadSprite(spritePath, spriteName), LoadMaterial(materilaPath));
+        //     await (LoadSprite(spritePath, spriteName), LoadMaterial(materialPath));
         //     if (IsDestroyed())
         //     {
         //         return;

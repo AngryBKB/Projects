@@ -115,6 +115,11 @@ namespace Framework.Core
             return "";
         }
 
+        public virtual string GetVersion()
+        {
+            return assetsManifest.GetVersion();
+        }
+
         public virtual string GetAssetDownloadUrl()
         {
             return assetsManifest.GetDownloadUrl();

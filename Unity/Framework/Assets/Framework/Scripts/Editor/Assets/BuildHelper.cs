@@ -66,6 +66,7 @@ namespace Framework.Editor
         private static void SaveAssetsManifest(AssetSettings settings, IEnumerable<AssetBundleBuild> builds, AssetBundleManifest manifest, int count)
         {
             var assetsManifest = new AssetsManifest();
+            assetsManifest.SetVersion(settings.version);
             assetsManifest.SetDownloadUrl(settings.evaluatedDownloadUrl);
             assetsManifest.SetLoadPath(settings.evaluatedLoadPath);
             assetsManifest.SetDownloadPath(settings.evaluatedDownlaodPath);

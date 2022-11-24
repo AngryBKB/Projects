@@ -41,26 +41,6 @@ namespace Framework.Core
             rectTransform.LocalIdentity();
         }
 
-        protected override void Start()
-        {
-            base.Start();
-#if UNITY_EDITOR
-            if (Application.isPlaying && Game.Instance.isStarted)
-            {
-                var offset = GameEntry.ui.offset;
-                var offsetV = (offset.w - offset.z) / 2;
-                rectTransform.localPosition = new Vector3(0, offsetV, 0);
-            }
-#else
-            if (Game.Instance.isStarted)
-            {
-                var offset = GameEntry.ui.offset;
-                var offsetV = (offset.w - offset.z) / 2;
-                rectTransform.localPosition = new Vector3(0, offsetV, 0);
-            }
-#endif
-        }
-
         public void SetLayoutHorizontal()
         {
             rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, size.x);

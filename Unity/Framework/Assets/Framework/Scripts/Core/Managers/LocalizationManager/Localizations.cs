@@ -40,6 +40,16 @@ namespace Framework.Core
             }
         }
 
+        public string Get(string key)
+        {
+            if (languages.TryGetValue(key, out var res))
+            {
+                return res;
+            }
+
+            return $"not exist({key})";
+        }
+
         public string Get(string key, params object[] args)
         {
             if (languages.TryGetValue(key, out var res))

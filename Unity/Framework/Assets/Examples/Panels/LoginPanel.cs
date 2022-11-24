@@ -1,17 +1,21 @@
 ﻿using Cysharp.Threading.Tasks;
 using Framework.Core;
+using UnityEngine;
 using UnityEngine.UI;
-using Framework.Extention;
 
 namespace Examples
 {
     public class LoginPanel : UI
     {
+        private Text versionTxt;
         private Button enterBtn;
 
         protected override void OnInit()
         {
+            versionTxt = transform.Find("version").GetComponent<Text>();
             enterBtn = transform.Find("Enter/enterBtn").GetComponent<Button>();
+
+            versionTxt.text = GameEntry.localization.Get("version", GameEntry.assets.GetVersion(), Application.version);
             enterBtn.AddListener(() =>
             {
                 enterBtn.interactable = false;
