@@ -22,6 +22,9 @@ namespace Framework.Editor
             game.frameRate = 60;
             game.logEnabled = true;
             game.logType = LogType.Log;
+            
+            var assets = new GameObject("Assets").AddComponent<Assets>();
+            assets.SetParent(game.transform);
 
             var entry = new GameObject("GameEntry").AddComponent<GameEntry>();
             entry.SetParent(game.transform);
@@ -29,9 +32,6 @@ namespace Framework.Editor
 
             var config = new GameObject("Config").AddComponent<ConfigManager>();
             config.SetParent(entry.transform);
-
-            var resource = new GameObject("Resource").AddComponent<Assets>();
-            resource.SetParent(entry.transform);
 
             var pool = new GameObject("Pool").AddComponent<PoolManager>();
             pool.SetParent(entry.transform);
@@ -48,7 +48,7 @@ namespace Framework.Editor
             var ui = new GameObject("UI").AddComponent<UIManager>();
             ui.SetParent(entry.transform);
 
-            var procedure = new GameObject("Scene").AddComponent<ProcedureManager>();
+            var procedure = new GameObject("Procedure").AddComponent<ProcedureManager>();
             procedure.SetParent(entry.transform);
 
             var settings = new GameObject("Settings").AddComponent<SettingsManager>();

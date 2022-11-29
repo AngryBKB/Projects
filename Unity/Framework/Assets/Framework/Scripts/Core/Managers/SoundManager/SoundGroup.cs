@@ -67,18 +67,18 @@ namespace Framework.Core
             return agent;
         }
 
-        #if UNITY_EDITOR
+#if UNITY_EDITOR
         public override string ToString()
         {
             var builder = new System.Text.StringBuilder();
             builder.AppendLine($"{config.Name}:");
             foreach (var agent in soundAgents)
             {
-                builder.AppendLine($"{agent}:");
+                builder.AppendLine($"{agent}");
             }
             
             return builder.ToString();
         }
-        #endif
+#endif
     }
 }

@@ -33,8 +33,8 @@ namespace Framework.Core
 
         internal virtual IEnumerator Entry()
         {
-            Log.Debug("GameEntry Entry");
-            gameObject.SetActive(true);
+            Debug.Log("GameEntry Entry");
+            //gameObject.SetActive(true);
             yield return config.Entry();
             yield return settings.Entry();
             yield return sound.Entry();

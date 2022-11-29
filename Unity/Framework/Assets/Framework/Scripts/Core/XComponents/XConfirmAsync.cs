@@ -84,6 +84,15 @@ namespace Framework.Core
 
             return operation;
         }
+
+        private void OnDestroy()
+        {
+            if (operation != null && !operation.isDone)
+            {
+                operation.SetState(XConfirmState.Cancel);
+                operation = null;
+            }
+        }
     }
     
     public enum XConfirmState
@@ -102,13 +111,14 @@ namespace Framework.Core
             state = newState;
             if (state != XConfirmState.Wait)
             {
+                isDone = true;
                 InvokeComplete();
             }
         }
 
-        public override bool MoveNext()
-        {
-            return state == XConfirmState.Wait;
-        }
+        // public override bool MoveNext()
+        // {
+        //     return state == XConfirmState.Wait;
+        // }
     }
 }

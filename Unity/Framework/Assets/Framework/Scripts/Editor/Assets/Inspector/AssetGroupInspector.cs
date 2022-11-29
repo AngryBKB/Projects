@@ -12,8 +12,6 @@ namespace Framework.Editor
         private SerializedProperty replaceExtensionSeparatorCharWithProp;
         private SerializedProperty entriesProp;
 
-
-
         private void OnEnable()
         {
             packModeProp = serializedObject.FindProperty("packMode");
@@ -21,7 +19,6 @@ namespace Framework.Editor
             bundleNamingRemoveRootEntryPathProp = serializedObject.FindProperty("bundleNamingRemoveRootEntryPath");
             replaceExtensionSeparatorCharWithProp = serializedObject.FindProperty("replaceExtensionSeparatorCharWith");
             entriesProp = serializedObject.FindProperty("entries");
-
         }
 
         public override void OnInspectorGUI()

@@ -24,7 +24,13 @@ namespace Framework.Core
                 var group = go.AddComponent<SoundGroup>();
                 soundGroups.Add(config.ID, group);
                 group.SetConfig(config);
-                group.SetMixerGroup(audioMixer.FindMatchingGroups($"Master/{config.Name}")[0]);
+                
+                var groups = audioMixer.FindMatchingGroups($"Master/{config.Name}");
+                if (groups.Length > 0)
+                {
+                    group.SetMixerGroup(groups[0]);
+                }
+
                 SetVolume(group, config.Volume);
             }
             
@@ -106,8 +112,13 @@ namespace Framework.Core
 #if UNITY_EDITOR
         public override string ToString()
         {
+            if (soundGroups == null)
+            {
+                return "";
+            }
+            
             var builder = new System.Text.StringBuilder();
-            builder.AppendLine($"[Sound Manager]---------------------------------------------");
+            builder.AppendLine("[Sound Manager]---------------------------------------------");
             foreach (var group in soundGroups.Values)
             {
                 builder.AppendLine($"{group}");

@@ -7,10 +7,7 @@
 [Oo]bj/
 [Ll]ogs/
 [Pp]ackages/
-[Bb]uild/
-[Bb]uilds/
-[Aa]ssetsBuildCache/
-[Aa]ssetBundle/
+[Bb]uildCaches/
 StreamingAssets/
 StreamingAssets.*
 [Ll]ogs.meta

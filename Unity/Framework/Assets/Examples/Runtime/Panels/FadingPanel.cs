@@ -5,37 +5,37 @@ namespace Examples
 {
     public class FadingOperation : Operation
     {
-        private readonly CanvasGroup group;
+        private readonly CanvasRenderer renderer;
         private float fadeTime;
         private float curTime;
         private int direction;
 
-        public FadingOperation(CanvasGroup group)
+        public FadingOperation(CanvasRenderer renderer)
         {
             isDone = true;
-            this.group = group;
-            group.alpha = 0;
-            group.blocksRaycasts = false;
+            this.renderer = renderer;
+            renderer.SetAlpha(0);
+            renderer.gameObject.SetActive(false);
         }
         
-        public void FadeIn(float time = 0)
+        public void FadeIn(float time)
         {
             curTime = 0;
             direction = 1;
-            group.alpha = 0;
             fadeTime = time;
             isDone = false;
-            group.blocksRaycasts = true;
+            renderer.SetAlpha(0);
+            renderer.gameObject.SetActive(true);
         }
 
-        public void FadeOut(float time = 0)
+        public void FadeOut(float time)
         {
             fadeTime = time;
-            curTime = fadeTime;
             direction = -1;
-            group.alpha = 1;
+            curTime = fadeTime;
             isDone = false;
-            group.blocksRaycasts = true;
+            renderer.SetAlpha(1);
+            renderer.gameObject.SetActive(true);
         }
 
         public void Update()
@@ -48,15 +48,19 @@ namespace Examples
             if (curTime >= 0 && curTime <= fadeTime && fadeTime != 0)
             {
                 curTime += Time.deltaTime * direction;
-                group.alpha = curTime / fadeTime;
+                renderer.SetAlpha(curTime / fadeTime);
             }
             else
             {
                 fadeTime = 0;
                 curTime = 0;
                 isDone = true;
-                group.alpha = (direction + 1f) / 2;
-                group.blocksRaycasts = false;
+                renderer.SetAlpha((direction + 1f) / 2);
+                if (direction == -1)
+                {
+                    renderer.gameObject.SetActive(false);
+                }
+                
                 InvokeComplete();
             }
         }
@@ -64,15 +68,15 @@ namespace Examples
     
     public class FadingPanel : UI
     {
-        private CanvasGroup group;
         public float defaultTime = 0.35f;
         private FadingOperation operation;
 
         protected override void OnInit()
         {
             base.OnInit();
-            group = transform.Find("Mask").GetComponent<CanvasGroup>();
-            operation = new FadingOperation(group);
+            var canvasRenderer = transform.Find("Mask").GetComponent<CanvasRenderer>();
+            operation = new FadingOperation(canvasRenderer);
+            defaultTime = Mathf.Clamp(defaultTime, float.Epsilon, float.MaxValue);
         }
 
         public Operation FadeIn(float time = 0)

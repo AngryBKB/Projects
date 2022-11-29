@@ -32,9 +32,14 @@ namespace Framework.Core
             return language;
         }
 
-        public void SetLanguage(Language l)
+        public void SetLanguage(Language newLanguage)
         {
-            language = l;
+            if (language == newLanguage)
+            {
+                return;
+            }
+
+            language = newLanguage;
             if (language == Language.Unspecified)
             {
                 language = SystemHelper.systemLanguage;
@@ -42,22 +47,22 @@ namespace Framework.Core
             }
             else
             {
-                GameEntry.settings.SetInt(languageKey, language.GetHashCode());
+                GameEntry.settings.SetInt(languageKey, (int)language);
             }
         }
 
-        public bool IsLanguageDirty
-        {
-            get
-            {
-                if (GameEntry.settings.HasKey(languageKey))
-                {
-                    return (Language)GameEntry.settings.GetInt(languageKey) != language;
-                }
-                
-                return false;
-            }
-        }
+        // public bool IsLanguageDirty
+        // {
+        //     get
+        //     {
+        //         if (GameEntry.settings.HasKey(languageKey))
+        //         {
+        //             return (Language)GameEntry.settings.GetInt(languageKey) != language;
+        //         }
+        //         
+        //         return false;
+        //     }
+        // }
 
         public string Get(string key)
         {

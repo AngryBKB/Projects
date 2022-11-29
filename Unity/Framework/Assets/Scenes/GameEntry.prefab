@@ -410,9 +410,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3fbd3ef18894c7fa3ebb69495317089, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  useEncrypt: 1
   aesKey: 0123456789abcdefghijklmnoqprstuv
   fileRootPath: '{UnityEngine.Application.persistentDataPath}/Files'
-  useEncrypt: 1
 --- !u!1 &7251201652034989222
 GameObject:
   m_ObjectHideFlags: 0

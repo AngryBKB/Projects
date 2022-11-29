@@ -12,6 +12,7 @@ namespace Framework.Core
         public const float DesignHeight = 720;
         public const float DesignAspect = DesignWidth / DesignHeight;
         public const float OrthographicSize = 5;
+        public const float FOV = 60;
         
         public static readonly List<string> CanvasNames = new List<string> { "Back Canvas", "UI Canvas", "Front Canvas" };
         public static readonly string[] PanelNames = { "Back", "Main", "Top" };
@@ -38,6 +39,7 @@ namespace Framework.Core
             uiCamera.depth = 100;
             uiCamera.orthographic = true;
             uiCamera.orthographicSize = OrthographicSize;
+            uiCamera.fieldOfView = FOV;
             uiCamera.farClipPlane = 200;
             uiCamera.allowHDR = false;
             uiCamera.allowMSAA = false;

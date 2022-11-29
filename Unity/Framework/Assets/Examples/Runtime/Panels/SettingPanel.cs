@@ -13,6 +13,14 @@ namespace Examples
         private Slider effectVolSlider;
         private XButton effectResetBtn;
 
+        #region Language
+
+        private Toggle chineseToogle;
+        private Toggle englishToogle;
+        private Toggle japaneseToogle;
+
+        #endregion
+
         protected override void OnInit()
         {
             closeBtn = transform.Find("closeBtn").GetComponent<XButton>();
@@ -22,6 +30,9 @@ namespace Examples
             musicResetBtn = transform.Find("grid/music/resetBtn").GetComponent<XButton>();
             effectVolSlider = transform.Find("grid/effect/slider").GetComponent<Slider>();
             effectResetBtn = transform.Find("grid/effect/resetBtn").GetComponent<XButton>();
+            chineseToogle = transform.Find("grid/language/chinese").GetComponent<Toggle>();
+            englishToogle = transform.Find("grid/language/english").GetComponent<Toggle>();
+            japaneseToogle = transform.Find("grid/language/japanese").GetComponent<Toggle>();
             
             offsetSlider.value = GameEntry.ui.offset.x;
             musicVolSlider.value = GameEntry.sound.GetVolume(1);
@@ -60,6 +71,43 @@ namespace Examples
             effectResetBtn.AddListener(() =>
             {
                 effectVolSlider.value = GameEntry.sound.GetDefaultVolume(2);;
+            });
+
+            switch (GameEntry.localization.GetLanguage())
+            {
+                case Language.ChineseSimplified:
+                    chineseToogle.isOn = true;
+                    break;
+                case Language.English:
+                    englishToogle.isOn = true;
+                    break;
+                case Language.Japanese:
+                    japaneseToogle.isOn = true;
+                    break;
+            }
+            
+            chineseToogle.onValueChanged.AddListener(isOn =>
+            {
+                if (isOn)
+                {
+                    GameEntry.localization.SetLanguage(Language.ChineseSimplified);
+                }
+            });
+            
+            englishToogle.onValueChanged.AddListener(isOn =>
+            {
+                if (isOn)
+                {
+                    GameEntry.localization.SetLanguage(Language.English);
+                }
+            });
+            
+            japaneseToogle.onValueChanged.AddListener(isOn =>
+            {
+                if (isOn)
+                {
+                    GameEntry.localization.SetLanguage(Language.Japanese);
+                }
             });
 
             closeBtn.AddListener(CloseSelf);

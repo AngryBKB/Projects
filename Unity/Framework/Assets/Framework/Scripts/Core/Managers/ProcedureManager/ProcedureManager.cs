@@ -20,11 +20,11 @@ namespace Framework.Core
 
         public ProcedureOperation Change<T>() where T : Procedure, new()
         {
-            var scene = new T();
-            return Change(scene);
+            var procedure = new T();
+            return Change(procedure);
         }
 
-        public ProcedureOperation Change(Procedure scene)
+        public ProcedureOperation Change(Procedure target)
         {
             if (isLoading)
             {
@@ -32,7 +32,7 @@ namespace Framework.Core
                 return null;
             }
 
-            operation = new ProcedureOperation(current, scene);
+            operation = new ProcedureOperation(current, target);
             StartCoroutine(operation.Change());
             return operation;
         }
@@ -59,31 +59,31 @@ namespace Framework.Core
             }
         }
 
-        public void SaveData(Procedure scene, ProcedureData sceneData)
+        public void SaveData(Procedure procedure, ProcedureData data)
         {
-            if (scene == null)
+            if (procedure == null)
             {
                 return;
             }
 
-            if (sceneData == null)
+            if (data == null)
             {
-                datas.Remove(scene.GetType());
+                datas.Remove(procedure.GetType());
             }
             else
             {
-                datas[scene.GetType()] = sceneData;
+                datas[procedure.GetType()] = data;
             }
         }
 
-        public ProcedureData GetData(Procedure scene)
+        public ProcedureData GetData(Procedure procedure)
         {
-            if (scene == null)
+            if (procedure == null)
             {
                 return null;
             }
             
-            datas.TryGetValue(scene.GetType(), out var data);
+            datas.TryGetValue(procedure.GetType(), out var data);
             return data;
         }
 

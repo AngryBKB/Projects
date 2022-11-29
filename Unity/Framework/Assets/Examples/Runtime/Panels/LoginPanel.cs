@@ -26,7 +26,7 @@ namespace Examples
         private async UniTaskVoid StartGame()
         {
             await GameEntry.procedure.Change<MainProcedure>();
-            CloseSelf();
+            //CloseSelf();
         }
     }
 }

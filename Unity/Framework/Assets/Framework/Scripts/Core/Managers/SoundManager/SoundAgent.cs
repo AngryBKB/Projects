@@ -1,5 +1,4 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Framework.Core
 {
@@ -15,16 +14,6 @@ namespace Framework.Core
         private SoundAgentState state;
         private Asset asset;
 
-        public SoundAgent(AudioSource source)
-        {
-            this.source = source;
-        }
-
-        private void Awake()
-        {
-            source = GetComponent<AudioSource>();
-        }
-
         public bool isUsing
         {
             get { return state != SoundAgentState.Idle; }
@@ -36,6 +25,11 @@ namespace Framework.Core
             {
                 return source.priority;
             }
+        }
+
+        private void Awake()
+        {
+            source = GetComponent<AudioSource>();
         }
 
         public void PlaySound(SoundConfig config)

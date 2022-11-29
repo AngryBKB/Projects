@@ -129,6 +129,11 @@ namespace Framework.Core
 #if UNITY_EDITOR
         public override string ToString()
         {
+            if (configBuffers == null || configWraps == null)
+            {
+                return "";
+            }
+            
             var builder = new System.Text.StringBuilder();
             builder.AppendLine("[Config Manager]--------------------------------------------");
             builder.AppendLine($"Configs({configBuffers.Count}):");

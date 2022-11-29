@@ -8,8 +8,8 @@ namespace Framework.Core
     [DisallowMultipleComponent]
     public sealed class Game : MonoSingleton<Game>
     {
-        private GameEntry gameEntry;
         private Assets assets;
+        private GameEntry gameEntry;
         public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
 
         public bool isStarted { get; private set; }
@@ -25,9 +25,11 @@ namespace Framework.Core
 
         private void Awake()
         {
-            Log.Debug("Game Awake");
-            Log.Debug(SystemHelper.SystemInfo);
+            Debug.Log("Game Awake");
+            Debug.Log(SystemHelper.SystemInfo);
+            
             DOTween.Init();
+            Application.lowMemory += OnLowMemory;
             //AssetBundle.SetAssetBundleDecryptKey("0123456789abcdef");
 
 #if UNITY_EDITOR
@@ -49,6 +51,7 @@ namespace Framework.Core
             GameEntry.SetAssets(assets);
             
             var uiRoot = UIRoot.CreateUIRoot();
+            uiRoot.uiCamera.orthographic = false;
             InitLauncher(uiRoot.transform.Find("UI Canvas"));
         }
 
@@ -81,7 +84,8 @@ namespace Framework.Core
 
         public IEnumerator StartGame()
         {
-            Log.Debug("Game StartGame");
+            Debug.Log("Game StartGame");
+            gameEntry.gameObject.SetActive(true);
             yield return gameEntry.Entry();
             
 #if UNITY_EDITOR
@@ -104,7 +108,8 @@ namespace Framework.Core
         public void QuitGame()
         {
             isStarted = false;
-
+            Application.lowMemory -= OnLowMemory;
+            
 #if UNITY_EDITOR
             if (enablePatches)
             {
@@ -116,6 +121,14 @@ namespace Framework.Core
             IFixHelper.Dispose();
             Application.Quit();
 #endif
+        }
+
+        private void OnLowMemory()
+        {
+            if (assets == null || assets.UnloadUnusedAssets() == null)
+            {
+                Resources.UnloadUnusedAssets();
+            }
         }
     }
 }

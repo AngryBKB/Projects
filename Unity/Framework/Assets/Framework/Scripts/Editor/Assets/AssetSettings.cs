@@ -17,8 +17,8 @@ namespace Framework.Editor
         public string sceneDataSuffix = DefaultSceneDataSuffix;
         public string assetBundleVariant;
         public BuildAssetBundleOptions assetBundleOptions = BuildAssetBundleOptions.ChunkBasedCompression;
-        public string buildPath = "AssetsBuildCache/[Framework.Core.PlatformService.buildPlatform]";
-        public string updatesPath = "AssetsBuildCache/[Framework.Core.PlatformService.buildPlatform] Updates";
+        public string buildPath = "BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]";
+        public string updatesPath = "BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform] Updates";
         public string downloadUrl = "http://127.0.0.1:1234/[Framework.Core.PlatformService.buildPlatform] Updates";
         public string loadPath = "{UnityEngine.Application.streamingAssetsPath}/[Framework.Core.PlatformService.buildPlatform]";
         public string downloadPath = "{UnityEngine.Application.persistentDataPath}/[Framework.Core.PlatformService.buildPlatform] Updates";

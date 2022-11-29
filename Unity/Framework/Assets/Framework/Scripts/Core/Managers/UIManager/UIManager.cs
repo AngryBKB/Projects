@@ -141,20 +141,16 @@ namespace Framework.Core
 				return;
 			}
 			
-			var handled = false;
 			for (var i = groups.Count - 1; i >= 0; i--)
 			{
-				handled = groups[i].OnEscape();
+				var handled = groups[i].OnEscape();
 				if (handled)
 				{
-					break;
+					return;
 				}
 			}
 
-			if (!handled)
-			{
-				Game.events.Dispatch(EventType.OnEscape);
-			}
+			Game.events.Dispatch(EventType.OnEscape);
 		}
 
 		public void SendMessage(int to, object arg, int from = 0)

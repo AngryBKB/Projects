@@ -154,6 +154,11 @@ namespace Framework.Core
 
         public AsyncOperation UnloadUnusedAssets()
         {
+            if (loader == null)
+            {
+                return null;
+            }
+            
             return loader.UnloadUnusedAssets();
         }
 

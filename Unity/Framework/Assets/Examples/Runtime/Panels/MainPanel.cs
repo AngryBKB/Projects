@@ -39,7 +39,7 @@ namespace Examples
             content = transform.Find("LocText").GetComponent<XLocText>();
             rawImage = transform.Find("Image").GetComponent<XRawImage>();
 
-            button0 = transform.Find("Button").GetComponent<XButton>();
+            button0 = transform.Find("LeftPanel/Button").GetComponent<XButton>();
             button0.AddListenerAsync(async () =>
             {
                 Debug.Log($"start frame Button (1) 1: {frame}");
@@ -49,7 +49,7 @@ namespace Examples
                 Debug.Log($"end frame Button (1) 2: {frame} {op.reusable.name}");
             });
 
-            button1 = transform.Find("Button (1)").GetComponent<XButton>();
+            button1 = transform.Find("LeftPanel/Button (1)").GetComponent<XButton>();
             button1.AddListener(() =>
             {
                 if (ops.Count > 0)
@@ -69,14 +69,14 @@ namespace Examples
             //     Debug.Log($"end frame Button (2) 2: {frame} {keeper.reusable.name}");
             // });
             //
-            button3 = transform.Find("Button (3)").GetComponent<XButton>();
+            button3 = transform.Find("RightPanel/Button (3)").GetComponent<XButton>();
             button3.AddListener(() =>
             {
                 GameEntry.pool.ClearObjectPool("Prefabs/Reusables/Image2.prefab");
                 ops.Clear();
             });
 
-            transform.Find("Button (4)").GetComponent<XButton>().AddListenerAsync(async () =>
+            transform.Find("RightPanel/Button (4)").GetComponent<XButton>().AddListenerAsync(async () =>
             {
                 num++;
                 switch (num)
@@ -105,7 +105,7 @@ namespace Examples
                         break;
                 }
 
-                await UniTask.NextFrame();
+                //await UniTask.NextFrame();
             });
 
             //rawImage.LoadTexture("Textures/BackGround/2").Forget();
@@ -117,10 +117,10 @@ namespace Examples
             battleBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());
             saveBtn.AddListener(() => StartCoroutine(Save()));
             loadBtn.AddListener(() => StartCoroutine((Load())));
-            image0.transform.DOLocalMoveX(-250, 1);
+            image0.transform.DOLocalMoveX(420, 1);
 
             var config = GameEntry.config.Get<TestConfig>(1);
-            Debug.Log(config);
+            Log.Debug(config);
 
             image0.LoadSprite("SpriteAtlases/Login.spriteatlas", "apple");
             rawImage.LoadTexture("Textures/BackGround/3.jpg");
@@ -156,17 +156,17 @@ namespace Examples
 
         private static void TimerCall1()
         {
-            Debug.LogError($"time call1: {Time.unscaledTime:f2}");
+            Log.Error($"time call1: {Time.unscaledTime:f2}");
         }
 
         private static void TimerCall2()
         {
-            Debug.LogError($"time call2: {Time.unscaledTime:f2}");
+            Log.Error($"time call2: {Time.unscaledTime:f2}");
         }
 
         public override void AcceptMessage(int from, object arg)
         {
-            Debug.Log($"{from}--{arg}");
+            Log.Debug($"{from}--{arg}");
         }
 
         private int num;

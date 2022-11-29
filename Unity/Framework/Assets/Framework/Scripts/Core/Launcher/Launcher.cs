@@ -39,6 +39,11 @@ namespace Framework.Core
             confirmAsync.Init();
             confirmAsync.Hide();
             download.SetActive(false);
+
+            var rect = GetComponent<RectTransform>();
+            var offset = UIRoot.GetDefaultOffset();
+            rect.offsetMin = new Vector2(offset.x, offset.z);
+            rect.offsetMax = new Vector2(-offset.y, -offset.w);
         }
 
         public void Run(AssetBundle assetBundle)
