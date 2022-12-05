@@ -73,14 +73,25 @@ namespace Framework.Core
             return updateCatalogOperation;
         }
 
-        public Operation DownloadAssetAsync(Operation operation)
+        public Operation PreDownloadAssetAsync(Operation operation)
         {
             if (!(operation is AssetLoader.UpdateCatalogOperation updateCatalogOperation))
             {
                 return null;
             }
 
-            var downloadOperation = loader.DownloadAssetAsync(updateCatalogOperation.downloadCatalogs);
+            var preDownloadOperation = loader.PreDownloadAssetAsync(updateCatalogOperation.deleteAssets);
+            return preDownloadOperation;
+        }
+
+        public Operation DownloadAssetAsync(Operation operation, int maxDownloadCount = 3, int maxTryCount = 3)
+        {
+            if (!(operation is AssetLoader.UpdateCatalogOperation updateCatalogOperation))
+            {
+                return null;
+            }
+
+            var downloadOperation = loader.DownloadAssetAsync(updateCatalogOperation.downloadCatalogs, maxDownloadCount, maxTryCount);
             StartCoroutine(downloadOperation.Run());
             return downloadOperation;
         }

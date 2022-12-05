@@ -10,5 +10,6 @@
         Setting = 6,
         Video = 7,
         Battle = 8,
+        Download = 9,
     }
 }

@@ -9,7 +9,6 @@ namespace Framework.Core
         {
             public AssetsCatalog assetsCatalog;
             private UnityWebRequest webRequest;
-            //public AssetCatalog[] downloadCatalogs;
 
             internal CheckCatalogOperation(AssetLoader assetLoader) : base(assetLoader)
             {

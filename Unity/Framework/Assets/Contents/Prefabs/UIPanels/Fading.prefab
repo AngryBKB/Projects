@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5883173404356029321}
   - component: {fileID: 9041756746443681065}
   - component: {fileID: 4893282161638922362}
+  - component: {fileID: 4396497826607258437}
   m_Layer: 5
   m_Name: Mask
   m_TagString: Untagged
@@ -28,7 +29,6 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2287876567838792197}
   m_RootOrder: 0
@@ -73,6 +73,18 @@ MonoBehaviour:
     y: 0
     width: 1
     height: 1
+--- !u!225 &4396497826607258437
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1802103115485769136}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1885888509232027370
 GameObject:
   m_ObjectHideFlags: 0
@@ -100,7 +112,6 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5883173404356029321}
   m_Father: {fileID: 0}

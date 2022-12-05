@@ -362,7 +362,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2621273096842228061}
   - component: {fileID: 8365713593823845913}
-  - component: {fileID: 667086454310476083}
   m_Layer: 5
   m_Name: Launcher
   m_TagString: Untagged
@@ -407,20 +406,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxTryCount: 3
   maxDownloadCount: 3
-  sampleTime: 1
---- !u!114 &667086454310476083
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3744959620557138707}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d67d6b98bbcb43fca84e2dfc38f621d8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  maxDownloads: 3
   sampleTime: 1
 --- !u!1 &4037692599173308724
 GameObject:
@@ -682,7 +667,7 @@ GameObject:
   - component: {fileID: 8224226685710619357}
   - component: {fileID: 4167271242201877965}
   - component: {fileID: 4419463613576756385}
-  - component: {fileID: 529544118223452183}
+  - component: {fileID: 8687749240683875537}
   m_Layer: 5
   m_Name: Tip
   m_TagString: Untagged
@@ -752,7 +737,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &529544118223452183
+--- !u!114 &8687749240683875537
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

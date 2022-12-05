@@ -42,9 +42,15 @@ namespace Framework.Core
             return operation;
         }
 
-        public DownloadOperation DownloadAssetAsync(AssetCatalog[] catalogs)
+        public PreDownloadOperation PreDownloadAssetAsync(string[] deleteAssets)
         {
-            var operation = new DownloadOperation(this, catalogs);
+            var operation = new PreDownloadOperation(this, deleteAssets);
+            return operation;
+        }
+
+        public DownloadOperation DownloadAssetAsync(AssetCatalog[] catalogs, int maxDownloadCount, int maxTryCount)
+        {
+            var operation = new DownloadOperation(this, catalogs, maxDownloadCount, maxTryCount);
             return operation;
         }
 

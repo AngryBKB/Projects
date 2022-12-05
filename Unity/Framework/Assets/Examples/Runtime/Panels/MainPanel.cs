@@ -32,6 +32,7 @@ namespace Examples
         public XButton settingBtn;
         public XButton playBtn;
         public XButton battleBtn;
+        public XButton downloadBtn;
         
         public List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
         protected override void OnInit()
@@ -115,6 +116,7 @@ namespace Examples
             settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
             playBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Video, "Videos/Dota 2.mp4"));
             battleBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());
+            downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
             saveBtn.AddListener(() => StartCoroutine(Save()));
             loadBtn.AddListener(() => StartCoroutine((Load())));
             image0.transform.DOLocalMoveX(420, 1);

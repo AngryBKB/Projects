@@ -93,22 +93,32 @@ namespace Framework.Core
                         yield break;
                     }
                 }
+
+                yield return GameEntry.assets.PreDownloadAssetAsync(updateCatalogAsync);
                 
-                var downloadAsync = GameEntry.assets.DownloadAssetAsync(updateCatalogAsync) as AssetLoader.DownloadOperation;
-                downloadAsync.maxTryCount = maxTryCount;
-                downloadAsync.maxDownloadCount = maxDownloadCount;
-
+                var downloadAsync = GameEntry.assets.DownloadAssetAsync(updateCatalogAsync, maxDownloadCount, maxTryCount) as AssetLoader.DownloadOperation;
+                
                 download.SetActive(true);
-                var waitSample = new WaitForSeconds(sampleTime);
 
+                var waitTime = 0.1f;
                 long lastDownloadedSize = 0;
                 while (!downloadAsync.isDone)
                 {
                     var downloadedSize = downloadAsync.downloadedBytes;
-                    var downloadSpeed = (downloadedSize - lastDownloadedSize) / sampleTime;
-                    ShowDownloadTip(downloadedSize, size, downloadSpeed);
-                    lastDownloadedSize = downloadedSize;
-                    yield return waitSample;
+                    waitTime -= Time.deltaTime;
+                    if (waitTime <= 0)
+                    {
+                        var downloadSpeed = (downloadedSize - lastDownloadedSize) / sampleTime;
+                        ShowDownloadTip(downloadedSize, size, downloadSpeed);
+                        lastDownloadedSize = downloadedSize;
+                        waitTime = sampleTime;
+                    }
+                    else
+                    {
+                        ShowDownloadTip(downloadedSize, size);
+                    }
+
+                    yield return null;
                 } 
                 
                 if (downloadAsync.isError)
@@ -131,11 +141,15 @@ namespace Framework.Core
             yield return StartGame();
         }
 
-        private void ShowDownloadTip(long downloadedBytes, long downloadBytes, float downloadSpeed)
+        private void ShowDownloadTip(long downloadedBytes, long downloadBytes, float downloadSpeed = -1)
         {
             slider.value = (float) downloadedBytes / downloadBytes;
-            speed.text = $"{GetDisplaySize(downloadSpeed)}/s";
             progress.text = $"({GetDisplaySize(downloadedBytes)}/{GetDisplaySize(downloadBytes)})";
+
+            if (downloadSpeed > -1)
+            {
+                speed.text = $"{GetDisplaySize(downloadSpeed)}/s";
+            }
         }
 
         private static string GetDisplaySize(float value)

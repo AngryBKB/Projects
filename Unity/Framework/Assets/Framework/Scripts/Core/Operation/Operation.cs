@@ -4,8 +4,8 @@ namespace Framework.Core
 {
     public class Operation : IEnumerator
     {
-        public bool isDone { get; protected set; }
-        public bool isError { get; protected set; }
+        public virtual bool isDone { get; protected set; }
+        public virtual bool isError { get; protected set; }
 
         private Callback<Operation> onComplete;
 

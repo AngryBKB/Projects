@@ -25,6 +25,9 @@ namespace Framework.Editor
             
             var assets = new GameObject("Assets").AddComponent<Assets>();
             assets.SetParent(game.transform);
+            
+            var downloader = new GameObject("Downloader").AddComponent<Downloader>();
+            downloader.SetParent(game.transform);
 
             var entry = new GameObject("GameEntry").AddComponent<GameEntry>();
             entry.SetParent(game.transform);

@@ -15,5 +15,6 @@ MonoBehaviour:
   packMode: 1
   bundleNamingMode: 0
   bundleNamingRemoveRootEntryPath: 1
+  replaceExtensionSeparatorCharWith: 95
   entries:
   - {fileID: 102900000, guid: 03e66ab93bba9d44eafb1a41205eecb7, type: 3}

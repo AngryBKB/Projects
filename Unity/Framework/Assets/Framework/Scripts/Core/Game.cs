@@ -9,6 +9,7 @@ namespace Framework.Core
     public sealed class Game : MonoSingleton<Game>
     {
         private Assets assets;
+        private Downloader downloader;
         private GameEntry gameEntry;
         public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
 
@@ -45,10 +46,12 @@ namespace Framework.Core
         {
             Debug.Log("Game Start");
 
-            gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();
             assets = transform.Find("Assets").GetComponent<Assets>();
+            downloader = transform.Find("Downloader").GetComponent<Downloader>();
+            gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();
             yield return assets.InitializeAsync();
             GameEntry.SetAssets(assets);
+            GameEntry.setDownloader(downloader);
             
             var uiRoot = UIRoot.CreateUIRoot();
             uiRoot.uiCamera.orthographic = false;

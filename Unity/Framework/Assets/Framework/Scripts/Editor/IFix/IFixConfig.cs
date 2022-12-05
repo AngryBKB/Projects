@@ -13,7 +13,7 @@ namespace IFix
         {
             get
             {
-                var types1 = from type in Assembly.Load("Examples").GetTypes()
+                var types1 = from type in Assembly.Load("Examples.Runtime").GetTypes()
                     where type.Namespace == "Examples" select type;
                 
                 var types2 = from type in Assembly.Load("Framework.Core").GetTypes()

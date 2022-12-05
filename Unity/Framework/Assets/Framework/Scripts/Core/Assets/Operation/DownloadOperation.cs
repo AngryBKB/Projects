@@ -10,8 +10,8 @@ namespace Framework.Core
         public class DownloadOperation : AssetOperation
         {
             private readonly AssetCatalog[] catalogs;
-            public int maxTryCount;
-            public int maxDownloadCount;
+            private readonly int maxTryCount;
+            private readonly int maxDownloadCount;
             private int downloadedIndex;
 
             public int downloadedBytes
@@ -26,7 +26,7 @@ namespace Framework.Core
 
                     foreach (var asset in downloadingAssets)
                     {
-                        size += asset.downloadSize;
+                        size += asset.downloadedSize;
                     }
 
                     return size;
@@ -35,10 +35,13 @@ namespace Framework.Core
 
             private List<int> downloadedAssets;
             private List<DownloadAsset> downloadingAssets;
+            private List<DownloadAsset> unusedDownloadAssets;
 
-            internal DownloadOperation(AssetLoader assetLoader, AssetCatalog[] catalogs) : base(assetLoader)
+            internal DownloadOperation(AssetLoader assetLoader, AssetCatalog[] catalogs, int maxDownloadCount, int maxTryCount) : base(assetLoader)
             {
                 this.catalogs = catalogs;
+                this.maxDownloadCount = Math.Max(1, maxDownloadCount);
+                this.maxTryCount = Math.Max(1, maxTryCount);
             }
 
             public override IEnumerator Run()
@@ -51,8 +54,15 @@ namespace Framework.Core
 
                 downloadedAssets = new List<int>(catalogs.Length);
                 downloadingAssets = new List<DownloadAsset>(maxDownloadCount);
-                var isDownloadAssetsManifest = Array.Exists(catalogs, c => c.name == AssetsManifest.AssetsManifestName);
+                unusedDownloadAssets = new List<DownloadAsset>(maxDownloadCount);
+
+                for (var i = 0; i < maxDownloadCount; i++)
+                {
+                    unusedDownloadAssets.Add(new DownloadAsset());
+                }
                 
+                var isDownloadAssetsManifest = Array.Exists(catalogs, c => c.name == AssetsManifest.AssetsManifestName);
+
                 while (!isDone && !isError)
                 {
                     Update();
@@ -61,9 +71,9 @@ namespace Framework.Core
 
                 if (!isError && isDownloadAssetsManifest
 #if UNITY_EDITOR
-                    && assetLoader.loaderType == AssetLoaderType.AssetBundle
+                             && assetLoader.loaderType == AssetLoaderType.AssetBundle
 #endif
-                    )
+                   )
                 {
                     var request = UnityWebRequest.Get(assetLoader.GetAssetDownloadPath(AssetsManifest.AssetsManifestName));
                     yield return request.SendWebRequest();
@@ -76,7 +86,7 @@ namespace Framework.Core
                         var buffer = new BinaryBuffer(request.downloadHandler.data);
                         assetLoader.assetsManifest.OnDeserialize(buffer);
                     }
-                    
+
                     request.Dispose();
                 }
 
@@ -88,16 +98,16 @@ namespace Framework.Core
                 if (downloadingAssets.Count < maxDownloadCount && downloadedIndex < catalogs.Length)
                 {
                     var catalog = catalogs[downloadedIndex];
-                    var downloadAsset = new DownloadAsset(downloadedIndex, assetLoader.GetAssetDownloadUrl(catalog.name), assetLoader.GetAssetDownloadPath(catalog.name), catalog.hash, catalog.size);
+                    var downloadAsset = FindUnunsedDownloadAsset();
+                    downloadAsset.Start(downloadedIndex, assetLoader.GetAssetDownloadUrl(catalog.name), assetLoader.GetAssetDownloadPath(catalog.name), (ulong)catalog.size, catalog.hash);
                     downloadingAssets.Add(downloadAsset);
-                    downloadAsset.Download();
                     downloadedIndex += 1;
                 }
-                
+
                 for (var i = 0; i < downloadingAssets.Count; i++)
                 {
                     var downloadAsset = downloadingAssets[i];
-                    if (downloadAsset.Update())
+                    if (!downloadAsset.isDone)
                     {
                         continue;
                     }
@@ -118,10 +128,24 @@ namespace Framework.Core
                     {
                         downloadingAssets.RemoveAt(i--);
                         downloadedAssets.Add(downloadAsset.index);
+                        downloadAsset.Dispose();
+                        unusedDownloadAssets.Add(downloadAsset);
                     }
                 }
-                
+
                 isDone = downloadedAssets.Count == catalogs.Length;
+            }
+
+            private DownloadAsset FindUnunsedDownloadAsset()
+            {
+                if (unusedDownloadAssets.Count > 0)
+                {
+                    var asset = unusedDownloadAssets[unusedDownloadAssets.Count - 1];
+                    unusedDownloadAssets.RemoveAt(unusedDownloadAssets.Count - 1);
+                    return asset;
+                }
+                
+                return null;
             }
 
             private void OnDownloadError()
@@ -148,47 +172,60 @@ namespace Framework.Core
 
         private class DownloadAsset
         {
-            private DownloadAgent agent;
+            private DownloadRequest request;
             public int index { get; private set; }
             public int tryCount { get; private set; }
-            public int downloadSize
+
+            public int downloadedSize
             {
-                get { return (int) agent.downloadSize; }
-            }
-            
-            public bool isError
-            {
-                get { return agent.isError; }
+                get { return (int)request.downloadedBytes; }
             }
 
-            public DownloadAsset(int index, string remotePath, string localPath, string md5, int remoteSize)
+            public bool isError
             {
-                this.index = index;
-                agent = new DownloadAgent(remotePath, localPath, md5, remoteSize);
+                get
+                {
+                    if (request == null)
+                    {
+                        return false;
+                    }
+                    
+                    return request.isError;
+                }
             }
-            
-            public void Download()
+
+            public bool isDone
             {
+                get
+                {
+                    if (request == null)
+                    {
+                        return false;
+                    }
+                    
+                    return request.isDone;
+                }
+            }
+
+            public void Start(int i, string url, string savePath, ulong size, string md5)
+            {
+                index = i;
                 tryCount += 1;
-                agent.Download();
+                request = GameEntry.downloader.Download(url, savePath, size, md5);//new DownloadRequest(url, savePath, size, md5);
+                request.Start();
             }
 
             public void Restart()
             {
                 tryCount += 1;
-                agent.Restart();
-            }
-
-            public bool Update()
-            {
-                return agent.Update();
+                request.Restart();
             }
 
             public void Dispose()
             {
                 tryCount = 0;
-                agent.Dispose();
-                agent = null;
+                request.Dispose();
+                request = null;
             }
         }
     }

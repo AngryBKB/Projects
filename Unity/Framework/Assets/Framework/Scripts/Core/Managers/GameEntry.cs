@@ -15,6 +15,7 @@ namespace Framework.Core
         public static ProcedureManager procedure { get; private set; }
         public static SettingsManager settings { get; private set; }
         public static FileManager file { get; private set; }
+        public static Downloader downloader { get; private set; }
 
         private void Awake()
         {
@@ -45,6 +46,11 @@ namespace Framework.Core
         internal static void SetAssets(Assets inAssets)
         {
             assets = inAssets;
+        }
+
+        internal static void setDownloader(Downloader inDownloader)
+        {
+            downloader = inDownloader;
         }
     }
 }

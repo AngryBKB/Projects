@@ -14,5 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   packMode: 3
   bundleNamingMode: 0
+  bundleNamingRemoveRootEntryPath: 1
+  replaceExtensionSeparatorCharWith: 95
   entries:
   - {fileID: 102900000, guid: 05e5026568427a94aa91eff57948f07b, type: 3}

@@ -11,6 +11,7 @@ namespace Framework.Core
         {
             public AssetsCatalog assetsCatalog;
             public AssetCatalog[] downloadCatalogs;
+            public string[] deleteAssets;
 
             public int downloadSize
             {
@@ -58,18 +59,19 @@ namespace Framework.Core
                     files.Add(name);
                 }
 
-                var deleteAssets = new List<string>();
+                var deleteAssetList = new List<string>();
                 foreach (var file in files)
                 {
                     if (!Array.Exists(assetsCatalog.catalogs, c => c.name == file))
                     {
-                        deleteAssets.Add(file);
+                        deleteAssetList.Add(file);
                     }
                 }
 
-                if (deleteAssets.Count > 0)
+                if (deleteAssetList.Count > 0)
                 {
-                    assetLoader.DeleteDownloadAssets(deleteAssets.ToArray());
+                    //assetLoader.DeleteDownloadAssets(deleteAssetList.ToArray());
+                    deleteAssets = deleteAssetList.ToArray();
                 }
 
                 var downloads = new List<AssetCatalog>();
