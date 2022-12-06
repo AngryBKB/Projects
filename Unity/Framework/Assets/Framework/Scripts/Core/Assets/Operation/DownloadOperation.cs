@@ -75,7 +75,7 @@ namespace Framework.Core
 #endif
                    )
                 {
-                    var request = UnityWebRequest.Get(assetLoader.GetAssetDownloadPath(AssetsManifest.AssetsManifestName));
+                    var request = UnityWebRequest.Get($"file://{assetLoader.GetAssetDownloadPath(AssetsManifest.AssetsManifestName)}");
                     yield return request.SendWebRequest();
                     if (request.IsError())
                     {

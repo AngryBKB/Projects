@@ -323,7 +323,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fa6eef8e9554c3a9435d616bc1ccdf1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  loaderType: 0
+  loaderType: 1
   deleteDownloadAssets: 0
   checkUpdateAssets: 0
 --- !u!1 &585267748

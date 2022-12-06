@@ -19,7 +19,8 @@ MonoBehaviour:
   assetBundleVariant: 
   assetBundleOptions: 256
   buildPath: BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]
-  updatesPath: BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform] Updates
+  updatesPath: BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]
+    Updates
   downloadUrl: http://192.168.199.132:7788/Framework/[Framework.Core.PlatformService.buildPlatform]
     Updates
   loadPath: '{UnityEngine.Application.streamingAssetsPath}/[Framework.Core.PlatformService.buildPlatform]'
@@ -32,6 +33,7 @@ MonoBehaviour:
   - UnityEditor.LightingDataAsset
   - UnityEngine.U2D.SpriteAtlas
   groups:
+  - {fileID: 11400000, guid: c8e72ff5b71c916448a8655435e9b425, type: 2}
   - {fileID: 11400000, guid: adf983d1400b1f643a9160843dc3b012, type: 2}
   - {fileID: 11400000, guid: 5898c92f6cbc8a24486735db5589495c, type: 2}
   - {fileID: 11400000, guid: dd4945fd7fac00d49be6bc6b21900274, type: 2}
@@ -39,7 +41,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0ecd5ad59f865324e9b49175aa16878c, type: 2}
   - {fileID: 11400000, guid: 9492a5da538a6e945812020edcb39572, type: 2}
   - {fileID: 11400000, guid: 9f8ddfac173f1514a97ecdc058809134, type: 2}
-  - {fileID: 11400000, guid: c8e72ff5b71c916448a8655435e9b425, type: 2}
   - {fileID: 11400000, guid: 87ac1a239be47514f9ea656294652246, type: 2}
   - {fileID: 11400000, guid: 74b6f83f85883d44299193022acca5a0, type: 2}
   - {fileID: 11400000, guid: 03fb8fc080ce91b4d8808cbe7c94ea71, type: 2}

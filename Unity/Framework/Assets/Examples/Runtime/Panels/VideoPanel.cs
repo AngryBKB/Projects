@@ -1,5 +1,6 @@
 ﻿using Framework.Core;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
@@ -7,8 +8,8 @@ namespace Examples
 {
     public class VideoPanel : UI
     {
-        public float SkipBtnKeepTime = 3;
-        public float SkipBtnDisappearTime = 1;
+        public float skipBtnKeepTime = 3;
+        public float skipBtnDisappearTime = 1;
         
         private VideoPlayer videoPlayer;
         private RawImage rawRenderer;
@@ -19,8 +20,8 @@ namespace Examples
 
         private Asset asset;
         private float musicVol;
-        private float skipBtnKeepTime;
-        private float skipBtnDisappearTime;
+        private float skipBtnKeepTimer;
+        private float skipBtnDisappearTimer;
         
         protected override void OnInit()
         {
@@ -40,8 +41,8 @@ namespace Examples
             videoPlayer.loopPointReached += OnPlayEnd;
             videoPlayer.errorReceived += ErrorReceived;
 
-            skipBtnKeepTime = SkipBtnKeepTime;
-            skipBtnDisappearTime = SkipBtnDisappearTime;
+            skipBtnKeepTimer = skipBtnKeepTime;
+            skipBtnDisappearTimer = skipBtnDisappearTime;
 
             musicVol = GameEntry.sound.GetVolume(1);
             if (musicVol > 0)
@@ -52,17 +53,17 @@ namespace Examples
             skipBtn.AddListener(() => OnPlayEnd(null));
             touchBtn.AddListener(() =>
             {
-                if (skipBtnKeepTime <= 0)
+                if (skipBtnKeepTimer <= 0)
                 {
-                    skipBtnKeepTime = SkipBtnKeepTime;
-                    skipBtnDisappearTime = SkipBtnDisappearTime;
+                    skipBtnKeepTimer = skipBtnKeepTime;
+                    skipBtnDisappearTimer = skipBtnDisappearTime;
                     canvasGroup.interactable = true;
                     canvasGroup.alpha = 1;
                 }
                 else
                 {
-                    skipBtnKeepTime = -1;
-                    skipBtnDisappearTime = -2;
+                    skipBtnKeepTimer = -1;
+                    skipBtnDisappearTimer = -2;
                     canvasGroup.alpha = 0;
                     canvasGroup.interactable = false;
                 }
@@ -78,27 +79,27 @@ namespace Examples
 
         private void Update()
         {
-            if (skipBtnDisappearTime < -1)
+            if (skipBtnDisappearTimer < -1)
             {
                 return;
             }
             
-            if (skipBtnKeepTime > 0)
+            if (skipBtnKeepTimer > 0)
             {
-                skipBtnKeepTime -= Time.deltaTime;
+                skipBtnKeepTimer -= Time.deltaTime;
             }
             else
             {
-                if (skipBtnDisappearTime > 0)
+                if (skipBtnDisappearTimer > 0)
                 {
-                    skipBtnDisappearTime -= Time.deltaTime;
-                    canvasGroup.alpha = skipBtnDisappearTime / SkipBtnDisappearTime;
+                    skipBtnDisappearTimer -= Time.deltaTime;
+                    canvasGroup.alpha = skipBtnDisappearTimer / skipBtnDisappearTime;
                 }
                 else
                 {
                     canvasGroup.interactable = false;
                     canvasGroup.alpha = 0;
-                    skipBtnDisappearTime = -2;
+                    skipBtnDisappearTimer = -2;
                 }
             }
         }

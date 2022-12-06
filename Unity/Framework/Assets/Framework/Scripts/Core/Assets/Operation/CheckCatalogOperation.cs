@@ -44,7 +44,7 @@ namespace Framework.Core
                 var checkHash = MD5.ToHash(webRequest.downloadHandler.data);
                 webRequest.Dispose();
                 var loadPath = assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
-                webRequest = UnityWebRequest.Get(loadPath);
+                webRequest = UnityWebRequest.Get($"file://{loadPath}");
                 yield return webRequest.SendWebRequest();
                 if (!webRequest.IsError())
                 {
