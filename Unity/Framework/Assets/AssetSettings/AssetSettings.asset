@@ -30,6 +30,7 @@ MonoBehaviour:
   - .dll
   typeFilter:
   - UnityEditor.LightingDataAsset
+  - UnityEngine.U2D.SpriteAtlas
   groups:
   - {fileID: 11400000, guid: adf983d1400b1f643a9160843dc3b012, type: 2}
   - {fileID: 11400000, guid: 5898c92f6cbc8a24486735db5589495c, type: 2}
@@ -40,7 +41,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9f8ddfac173f1514a97ecdc058809134, type: 2}
   - {fileID: 11400000, guid: c8e72ff5b71c916448a8655435e9b425, type: 2}
   - {fileID: 11400000, guid: 87ac1a239be47514f9ea656294652246, type: 2}
-  - {fileID: 11400000, guid: 2b4abde9db0456b48b53199f6fb3b5cf, type: 2}
   - {fileID: 11400000, guid: 74b6f83f85883d44299193022acca5a0, type: 2}
   - {fileID: 11400000, guid: 03fb8fc080ce91b4d8808cbe7c94ea71, type: 2}
   - {fileID: 11400000, guid: 717b25287c4698b42a774191e37284fc, type: 2}
+  - {fileID: 11400000, guid: 027422edbcffe5e4782dc52ef3682140, type: 2}

@@ -1,10 +1,10 @@
 #if UNITY_EDITOR
-using System.IO;
 using UnityEditor;
+using UnityEngine;
 
 namespace Framework.Core
 {
-    public class AssetDatabaseAsset : Asset
+    public partial class AssetDatabaseAsset : Asset
     {
         internal AssetDatabaseAsset(string name) : base(name)
         {
@@ -47,6 +47,22 @@ namespace Framework.Core
             else
             {
                 OnAssetsLoaded();
+            }
+        }
+    }
+
+    public partial class AssetDatabaseAsset
+    {
+        public override Sprite sprite
+        {
+            get
+            {
+                if (subAssets.Count > 0)
+                {
+                    return subAssets[0] as Sprite;
+                }
+
+                return null;
             }
         }
     }

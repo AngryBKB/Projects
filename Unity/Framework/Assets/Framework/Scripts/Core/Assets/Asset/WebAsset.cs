@@ -164,10 +164,10 @@ namespace Framework.Core
             }
         }
 
-        public override Sprite GetSprite(string spriteName)
-        {
-            return sprite;
-        }
+        // public override Sprite GetSprite(string spriteName)
+        // {
+        //     return sprite;
+        // }
 
         public override void Dispose()
         {

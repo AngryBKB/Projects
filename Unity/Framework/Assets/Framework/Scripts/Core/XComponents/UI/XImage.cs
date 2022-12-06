@@ -7,7 +7,6 @@ namespace Framework.Core
     public class XImage : Image
     {
         private string spName;
-        private string spPath;
         private string matPath;
         private Asset imgAsset;
         private Asset matAsset;
@@ -23,30 +22,29 @@ namespace Framework.Core
         //     onLoaded.SInvoke(this);
         // }
 
-        public Asset LoadSprite(string spritePath, string spriteName, Callback<XImage> onLoaded = null, bool isWebAsset = false)
+        public Asset LoadSprite(string spriteName, Callback<XImage> onLoaded = null, bool isWebAsset = false)
         {
-            if (string.IsNullOrEmpty(spritePath) || string.IsNullOrEmpty(spriteName))
+            if (string.IsNullOrEmpty(spriteName))
             {
                 return null;
             }
 
             imgAsset?.Release();
             spName = spriteName;
-            spPath = spritePath;
             
-            var asset = isWebAsset ? GameEntry.assets.LoadWebAsset(spritePath) : GameEntry.assets.LoadAsset(spritePath);
+            var asset = isWebAsset ? GameEntry.assets.LoadWebAsset(spriteName) : GameEntry.assets.LoadAsset(spriteName);
             
             //await asset;
             asset.OnComplete += _ =>
             {
-                if (IsDestroyed() || spPath != spritePath || spName != spriteName)
+                if (IsDestroyed() || spName != spriteName)
                 {
                     asset.Release();
                 }
                 else
                 {
                     imgAsset = asset;
-                    sprite = imgAsset?.GetSprite(spName);
+                    sprite = imgAsset?.sprite;
                     color = sprite == null ? Color.clear : Color.white;
                     onLoaded.TryInvoke(this);
                 }
@@ -59,7 +57,6 @@ namespace Framework.Core
         {
             sprite = null;
             color = Color.clear;
-            spPath = "";
             spName = "";
 
             if (imgAsset != null)

@@ -60,8 +60,7 @@ namespace Framework.Core
                         var downloadPath = StringEvaluator.Evaluate(value.ToString());
                         assetLoader.assetsManifest.SetDownloadPath(downloadPath);
                 
-                        InvokeComplete();
-                        isDone = true;
+                        OperationDone();
                         yield break;
                     }
                 }

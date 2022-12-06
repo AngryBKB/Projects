@@ -11,7 +11,7 @@ namespace Framework.Editor
 {
     public static class BuildHelper
     {
-        public static void BuildAssetBundle(BuildTarget target)
+        public static void BuildAssetBundle(BuildTarget target, bool force)
         {
             var settings = AssetSettings.GetDefault();
             settings.InitEditorGroup();
@@ -38,7 +38,7 @@ namespace Framework.Editor
                 assetBuilds[info.bundleName] = build;
             }
             
-            var manifest = BuildAssetBundlePipeline(settings, assetBuilds.Values.ToArray(), target);
+            var manifest = BuildAssetBundlePipeline(settings, assetBuilds.Values.ToArray(), target, force);
             if (manifest == null)
             {
                 Debug.LogError("Build AssetBundle Failed");
@@ -55,12 +55,18 @@ namespace Framework.Editor
             settings.Dispose();
         }
         
-        private static AssetBundleManifest BuildAssetBundlePipeline(AssetSettings settings, AssetBundleBuild[] builds, BuildTarget target)
+        private static AssetBundleManifest BuildAssetBundlePipeline(AssetSettings settings, AssetBundleBuild[] builds, BuildTarget target, bool force)
         {
             Directory.CreateDirectory(settings.evaluatedBuildPath);
 
             //BuildPipeline.SetAssetBundleEncryptKey("0123456789abcdef");
-            return BuildPipeline.BuildAssetBundles(settings.evaluatedBuildPath, builds, settings.assetBundleOptions, target);
+            var options = settings.assetBundleOptions;
+            if (force)
+            {
+                options |= BuildAssetBundleOptions.ForceRebuildAssetBundle;
+            }
+            
+            return BuildPipeline.BuildAssetBundles(settings.evaluatedBuildPath, builds, options, target);
         }
         
         private static void SaveAssetsManifest(AssetSettings settings, IEnumerable<AssetBundleBuild> builds, AssetBundleManifest manifest, int count)

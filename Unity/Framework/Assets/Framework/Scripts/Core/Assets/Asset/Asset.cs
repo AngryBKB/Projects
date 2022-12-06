@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine.U2D;
 using UnityEngine.Video;
 
 namespace Framework.Core
@@ -30,7 +29,7 @@ namespace Framework.Core
             }
         }
 
-        private readonly List<Object> subAssets = new List<Object>();
+        protected readonly List<Object> subAssets = new List<Object>();
 
         private Callback<Asset> onComplete;
 
@@ -176,7 +175,10 @@ namespace Framework.Core
 
         public virtual Sprite sprite
         {
-            get { return asset as Sprite; }
+            get
+            {
+                return asset as Sprite;
+            }
         }
 
         public GameObject prefab
@@ -214,37 +216,6 @@ namespace Framework.Core
             {
                 return asset as VideoClip;
             }
-        }
-
-        public SpriteAtlas spriteAtlas
-        {
-            get
-            {
-                return asset as SpriteAtlas;
-            }
-        }
-
-        public virtual Sprite GetSprite(string spriteName)
-        {
-            if (string.IsNullOrEmpty(spriteName))
-            {
-                return null;
-            }
-
-            if (asset is SpriteAtlas atlas)
-            {
-                return atlas.GetSprite(spriteName);
-            }
-
-            foreach (var subAsset in subAssets)
-            {
-                if (subAsset.name == spriteName && subAsset is Sprite s)
-                {
-                    return s;
-                }
-            }
-
-            return null;
         }
     }
 }

@@ -48,7 +48,7 @@ namespace Framework.Core
             assets = inAssets;
         }
 
-        internal static void setDownloader(Downloader inDownloader)
+        internal static void SetDownloader(Downloader inDownloader)
         {
             downloader = inDownloader;
         }

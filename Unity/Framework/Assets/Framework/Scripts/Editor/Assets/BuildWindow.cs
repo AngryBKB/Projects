@@ -40,6 +40,12 @@ namespace Framework.Editor
                 GUIUtility.ExitGUI();
             }
             
+            if (GUILayout.Button("Build AssetBundle(Force)"))
+            {
+                BuildAssetBundle(true);
+                GUIUtility.ExitGUI();
+            }
+            
             if (GUILayout.Button("Copy AssetBundle To LoadPath"))
             {
                 CopyAssetBundleToLoadPath();
@@ -98,9 +104,9 @@ namespace Framework.Editor
             Debug.Log("Parse Excels Complete!");
         }
 
-        private static void BuildAssetBundle()
+        private static void BuildAssetBundle(bool force = false)
         {
-            BuildHelper.BuildAssetBundle(EditorUserBuildSettings.activeBuildTarget);
+            BuildHelper.BuildAssetBundle(EditorUserBuildSettings.activeBuildTarget, force);
             AssetDatabase.Refresh();
             
             Debug.Log("Build AssetBundle Complete!");

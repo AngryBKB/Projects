@@ -73,15 +73,16 @@ namespace Framework.Core
             return updateCatalogOperation;
         }
 
-        public Operation PreDownloadAssetAsync(Operation operation)
+        public Operation PostDownloadAssetAsync(Operation operation)
         {
             if (!(operation is AssetLoader.UpdateCatalogOperation updateCatalogOperation))
             {
                 return null;
             }
 
-            var preDownloadOperation = loader.PreDownloadAssetAsync(updateCatalogOperation.deleteAssets);
-            return preDownloadOperation;
+            var postDownloadOperation = loader.PostDownloadAssetAsync(updateCatalogOperation.deleteAssets);
+            StartCoroutine(postDownloadOperation.Run());
+            return postDownloadOperation;
         }
 
         public Operation DownloadAssetAsync(Operation operation, int maxDownloadCount = 3, int maxTryCount = 3)

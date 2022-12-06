@@ -91,7 +91,7 @@ namespace Examples
                         break;
                     case 2:
                     {
-                        await image2.LoadSprite($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png", "20_thumbnail", isWebAsset:true);
+                        await image2.LoadSprite($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png", isWebAsset:true);
                     }
                         break;
                     case 3:
@@ -124,7 +124,7 @@ namespace Examples
             var config = GameEntry.config.Get<TestConfig>(1);
             Log.Debug(config);
 
-            image0.LoadSprite("SpriteAtlases/Login.spriteatlas", "apple");
+            image0.LoadSprite("Sprites/Login/apple.png");
             rawImage.LoadTexture("Textures/BackGround/3.jpg");
         }
 

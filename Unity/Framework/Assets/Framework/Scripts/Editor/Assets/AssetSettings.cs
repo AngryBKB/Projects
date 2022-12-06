@@ -31,7 +31,8 @@ namespace Framework.Editor
 
         public string[] typeFilter =
         {
-            "UnityEditor.LightingDataAsset"
+            "UnityEditor.LightingDataAsset",
+            "UnityEngine.U2D.SpriteAtlas"
         };
 
         public AssetGroup[] groups;

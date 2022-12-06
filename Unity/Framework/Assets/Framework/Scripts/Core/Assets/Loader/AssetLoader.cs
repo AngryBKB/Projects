@@ -42,9 +42,9 @@ namespace Framework.Core
             return operation;
         }
 
-        public PreDownloadOperation PreDownloadAssetAsync(string[] deleteAssets)
+        public PostDownloadOperation PostDownloadAssetAsync(string[] deleteAssets)
         {
-            var operation = new PreDownloadOperation(this, deleteAssets);
+            var operation = new PostDownloadOperation(this, deleteAssets);
             return operation;
         }
 
@@ -70,6 +70,9 @@ namespace Framework.Core
             if (!allAssets.TryGetValue(path, out var asset))
             {
                 asset = new WebAsset(path);
+#if UNITY_EDITOR
+                asset.rootPath = rootPath;
+#endif
                 allAssets.Add(path, asset);
                 AddToLoadingAsset(asset);
                 asset.Load(true);

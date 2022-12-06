@@ -94,7 +94,6 @@ namespace Framework.Core
                     }
                 }
 
-                yield return GameEntry.assets.PreDownloadAssetAsync(updateCatalogAsync);
                 
                 var downloadAsync = GameEntry.assets.DownloadAssetAsync(updateCatalogAsync, maxDownloadCount, maxTryCount) as AssetLoader.DownloadOperation;
                 
@@ -133,11 +132,13 @@ namespace Framework.Core
                     ShowDownloadTip(downloadedSize, size, downloadSpeed);
                 }
 
+                
                 yield return new WaitForSeconds(sampleTime / 2);
                 download.SetActive(false);
                 //yield return GameEntry.assets.SaveCatalogAsync(updateCatalogAsync);
             }
             
+            yield return GameEntry.assets.PostDownloadAssetAsync(updateCatalogAsync);
             yield return StartGame();
         }
 

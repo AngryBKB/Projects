@@ -51,7 +51,7 @@ namespace Framework.Core
             gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();
             yield return assets.InitializeAsync();
             GameEntry.SetAssets(assets);
-            GameEntry.setDownloader(downloader);
+            GameEntry.SetDownloader(downloader);
             
             var uiRoot = UIRoot.CreateUIRoot();
             uiRoot.uiCamera.orthographic = false;
