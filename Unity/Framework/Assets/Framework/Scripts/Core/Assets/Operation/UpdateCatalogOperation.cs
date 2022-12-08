@@ -70,14 +70,13 @@ namespace Framework.Core
 
                 if (deleteAssetList.Count > 0)
                 {
-                    //assetLoader.DeleteDownloadAssets(deleteAssetList.ToArray());
                     deleteAssets = deleteAssetList.ToArray();
                 }
 
                 var downloads = new List<AssetCatalog>();
                 foreach (var catalog in assetsCatalog.catalogs)
                 {
-                    if (files.Contains(catalog.name) && MD5.ValueFromFile($"{downloadPath}/{catalog.name}") == catalog.hash)
+                    if (files.Contains(catalog.name) && CRC32.Value(new FileInfo($"{downloadPath}/{catalog.name}")) == catalog.hash)
                     {
                         continue;
                     }

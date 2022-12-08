@@ -109,7 +109,12 @@ namespace Framework.Core
         //     return saveCatalogOperation;
         // }
 
-        public Asset LoadAsset(string path, bool async = true)
+        public Asset LoadAsset(string path)
+        {
+            return loader.LoadAsset(path, true);
+        }
+
+        public Asset LoadAsset(string path, bool async)
         {
             return loader.LoadAsset(path, async);
         }

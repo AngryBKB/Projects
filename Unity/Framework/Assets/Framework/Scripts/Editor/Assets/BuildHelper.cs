@@ -188,7 +188,7 @@ namespace Framework.Editor
             var buildPath = settings.evaluatedBuildPath;
             var updatesPath = settings.evaluatedUpdatesPath;
             var catalogPath = $"{updatesPath}/{AssetsCatalog.AssetsCatalogName}";
-            var catalogCheckPath = $"{updatesPath}/{AssetsCatalog.AssetsCatalogCheckName}";
+            var catalogHashPath = $"{updatesPath}/{AssetsCatalog.AssetsCatalogHashName}";
 
             IOUtility.ClearDirectory(updatesPath);
             Directory.CreateDirectory(updatesPath);
@@ -205,8 +205,8 @@ namespace Framework.Editor
             {
                 var sourceFile = $"{buildPath}/{file}";
                 var sourceBytes = IOUtility.ReadAllBytes(sourceFile);
-                var sourceHash = MD5.Value(sourceBytes);
-                if (oldFiles.Contains(file) && sourceHash == MD5.ValueFromFile($"{loadPath}/{file}"))
+                var sourceHash = CRC32.Value(sourceBytes);
+                if (oldFiles.Contains(file) && sourceHash == CRC32.Value(new FileInfo($"{loadPath}/{file}")))
                 {
                     continue;
                 }
@@ -222,8 +222,8 @@ namespace Framework.Editor
             buffer.Write(count);
             IOUtility.WriteAllBytes(catalogPath, buffer);
 
-            var hash = MD5.ValueRaw(buffer.buffer, 0, buffer.count);
-            IOUtility.WriteAllBytes(catalogCheckPath, hash);
+            var hash = CRC32.ValueRaw(buffer.buffer, 0, buffer.count);
+            IOUtility.WriteAllBytes(catalogHashPath, hash);
         }
 
         public static void ClearWebUpdatesAssetBundle()

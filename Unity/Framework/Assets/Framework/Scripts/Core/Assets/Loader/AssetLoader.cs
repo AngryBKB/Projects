@@ -138,6 +138,11 @@ namespace Framework.Core
         {
             return $"{assetsManifest.GetDownloadUrl()}/{asset}";
         }
+        
+        public virtual string GetAssetLoadPath()
+        {
+            return "";
+        }
 
         public virtual string GetAssetLoadPath(string asset)
         {

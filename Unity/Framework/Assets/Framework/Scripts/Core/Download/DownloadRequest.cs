@@ -21,7 +21,7 @@ namespace Framework.Core
     
     public class DownloadRequest : Operation
     {
-        public string md5 { get; }
+        public string crc { get; }
 
         public DownloadState state { get; private set; }
         
@@ -65,18 +65,18 @@ namespace Framework.Core
             get { return state >= DownloadState.Completed; }
         }
 
-        public DownloadRequest(string url, string savePath, ulong size = 0, string md5 = "")
+        public DownloadRequest(string url, string savePath, ulong size = 0, string crc = "")
         {
             this.url = url;
             this.savePath = savePath;
             downloadSize = size;
-            this.md5 = md5;
+            this.crc = crc;
             tempPath = savePath + Temp;
             
             var info = new FileInfo(savePath);
             if (info.Exists)
             {
-                if (string.IsNullOrEmpty(md5) || MD5.ValueFromFile(savePath) == md5)
+                if (string.IsNullOrEmpty(crc) || CRC32.Value(info) == crc)
                 {
                     downloadedTempBytes = (ulong)info.Length;
                     downloadedBytes = downloadedTempBytes;
@@ -168,9 +168,10 @@ namespace Framework.Core
                     Log.Error(request.error);
                     isError = true;
                 }
-                else if (!string.IsNullOrEmpty(md5))
+                else if (!string.IsNullOrEmpty(crc))
                 {
-                    isError = MD5.ValueFromFile(tempPath) != md5;
+                    var info = new FileInfo(tempPath);
+                    isError = (ulong)info.Length == downloadSize && CRC32.Value(info) != crc;
                 }
 
                 if (!isError)
@@ -272,7 +273,8 @@ namespace Framework.Core
 
         private void DownloadComplete()
         {
-            Log.Error($"download \"{url}\" complete (isError:{isError})");
+            var str = isError ? "failed" : "success";
+            Log.Error($"download \"{url}\" {str}");
             state = DownloadState.Completed;
             InvokeComplete();
         }

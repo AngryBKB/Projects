@@ -3,7 +3,7 @@
     public struct AssetsCatalog : IBinaryBufferSerializer, IBinaryBufferDeserializer
     {
         public const string AssetsCatalogName = nameof(AssetsCatalog);
-        public const string AssetsCatalogCheckName = AssetsCatalogName + ".check";
+        public const string AssetsCatalogHashName = AssetsCatalogName + ".hash";
         public AssetCatalog[] catalogs;
 
         public void OnSerialize(BinaryBuffer buffer)

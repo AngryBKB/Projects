@@ -48,6 +48,11 @@ namespace Framework.Core
             return $"{rootPath}/{asset}";
         }
 
+        public override string GetAssetLoadPath()
+        {
+            return rootPath;
+        }
+
         public override string GetAssetLoadPath(string asset)
         {
             return $"{rootPath}/{asset}";

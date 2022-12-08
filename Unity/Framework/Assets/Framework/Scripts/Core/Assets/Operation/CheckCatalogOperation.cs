@@ -23,7 +23,7 @@ namespace Framework.Core
                     yield break;
                 }
 #endif
-                webRequest = UnityWebRequest.Get(assetLoader.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogCheckName));
+                webRequest = UnityWebRequest.Get(assetLoader.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogHashName));
                 yield return webRequest.SendWebRequest();
                 if (webRequest.responseCode == 404)
                 {
@@ -41,14 +41,14 @@ namespace Framework.Core
                     yield break;
                 }
 
-                var checkHash = MD5.ToHash(webRequest.downloadHandler.data);
+                var checkHash = HashUtility.ToString(webRequest.downloadHandler.data);
                 webRequest.Dispose();
                 var loadPath = assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
                 webRequest = UnityWebRequest.Get($"file://{loadPath}");
                 yield return webRequest.SendWebRequest();
                 if (!webRequest.IsError())
                 {
-                    var hash = MD5.Value(webRequest.downloadHandler.data);
+                    var hash = CRC32.Value(webRequest.downloadHandler.data);
                     if (hash == checkHash)
                     {
                         assetsCatalog.OnDeserialize(new BinaryBuffer(webRequest.downloadHandler.data));

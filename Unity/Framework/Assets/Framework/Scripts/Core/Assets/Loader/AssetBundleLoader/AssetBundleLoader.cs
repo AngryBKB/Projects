@@ -107,6 +107,11 @@ namespace Framework.Core
             return "";
         }
 
+        public override string GetAssetLoadPath()
+        {
+            return assetsManifest.GetLoadPath();
+        }
+
         public override string GetAssetLoadPath(string asset)
         {
             if (assetsManifest.TryGetValue(asset, out var assetManifest))

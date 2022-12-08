@@ -1,5 +1,5 @@
 ﻿using System.Collections;
-using UnityEngine;
+using System.IO;
 using UnityEngine.Networking;
 
 namespace Framework.Core
@@ -15,23 +15,8 @@ namespace Framework.Core
                 
             }
 
-            private void ClearLastVersionAssets()
-            {
-                var lastVersion = PlayerPrefs.GetString("AppVersion", "");
-                if (Application.version == lastVersion)
-                {
-                    return;
-                }
-                
-                Log.Error($"clear last version({lastVersion}) assets");
-                assetLoader.DeleteDownloadAssets();
-                PlayerPrefs.SetString("AppVersion", Application.version);
-                PlayerPrefs.Save();
-            }
-
             public override IEnumerator Run()
             {
-                //ClearLastVersionAssets();
                 
 #if UNITY_EDITOR
                 var assembly = System.Reflection.Assembly.Load("Framework.Editor");
@@ -67,7 +52,11 @@ namespace Framework.Core
 #endif
                 
                 var path = AssetsManifest.runtimeDownloadFile;
-                if (!System.IO.File.Exists(path))
+                if (File.Exists(path))
+                {
+                    path = $"file://{path}";
+                }
+                else
                 {
                     path = AssetsManifest.runtimeLoadFile;
                 }

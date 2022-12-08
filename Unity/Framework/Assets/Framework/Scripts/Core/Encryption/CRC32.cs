@@ -1,132 +1,51 @@
-using System;
-using System.Security.Cryptography;
+using System.IO;
 using System.Text;
 
 namespace Framework.Core
 {
-    public sealed class CRC32 : HashAlgorithm
+    public class CRC32
     {
-        private const uint DefaultPolynomial = 0xedb8_8320;
-        private const uint DefaultSeed = 0xffff_ffff;
-
-        private static uint[] defaultTable;
-
-        private uint hash;
-        private readonly uint seed;
-        private readonly uint[] table;
-
-        public CRC32() : this(DefaultPolynomial, DefaultSeed)
+        private static readonly CRC32Algorithm crc32 = new CRC32Algorithm();
+        
+        public static string Value(FileInfo info)
         {
-        }
-
-        public CRC32(uint polynomial, uint seed)
-        {
-            if (!BitConverter.IsLittleEndian)
+            if (!info.Exists)
             {
-                throw new PlatformNotSupportedException("Not supported on Big Endian processors");
+                return string.Empty;
             }
-
-            table = InitializeTable(polynomial);
-            this.seed = hash = seed;
+            
+            var stream = info.Open(FileMode.Open, FileAccess.Read, FileShare.Read);
+            var value = Value(stream);
+            stream.Close();
+            return value;
         }
 
-        public override int HashSize
+        public static string Value(Stream stream)
         {
-            get { return 32; }
+            var values = crc32.ComputeHash(stream);
+            return HashUtility.ToString(values);
         }
 
-        public override void Initialize()
+        public static string Value(string str)
         {
-            hash = seed;
+            var bytes = Encoding.UTF8.GetBytes(str);
+            return Value(bytes);
         }
 
-        protected override void HashCore(byte[] array, int ibStart, int cbSize)
+        public static string Value(byte[] bytes)
         {
-            hash = CalculateHash(table, hash, array, ibStart, cbSize);
+            return Value(bytes, 0, bytes.Length);
         }
 
-        protected override byte[] HashFinal()
+        public static string Value(byte[] bytes, int offset, int count)
         {
-            var hashBuffer = UInt32ToBigEndianBytes(~hash);
-            HashValue = hashBuffer;
-            return hashBuffer;
+            var values = crc32.ComputeHash(bytes, offset, count);
+            return HashUtility.ToString(values);
         }
 
-        public static uint Compute(string str)
+        public static byte[] ValueRaw(byte[] bytes, int offset, int count)
         {
-            var buffer = Encoding.UTF8.GetBytes(str);
-            return Compute(buffer);
+            return crc32.ComputeHash(bytes, offset, count);
         }
-
-        public static uint Compute(byte[] buffer)
-        {
-            return Compute(DefaultSeed, buffer);
-        }
-
-        public static uint Compute(uint seed, byte[] buffer)
-        {
-            return Compute(DefaultPolynomial, seed, buffer);
-        }
-
-        public static uint Compute(uint polynomial, uint seed, byte[] buffer)
-        {
-            return ~CalculateHash(InitializeTable(polynomial), seed, buffer, 0, buffer.Length);
-        }
-
-        private static uint[] InitializeTable(uint polynomial)
-        {
-            if (polynomial == DefaultPolynomial && defaultTable != null)
-            {
-                return defaultTable;
-            }
-
-            var createTable = new uint[256];
-            for (var i = 0; i < 256; i++)
-            {
-                var entry = (uint) i;
-                for (var j = 0; j < 8; j++)
-                {
-                    if ((entry & 1) == 1)
-                    {
-                        entry = (entry >> 1) ^ polynomial;
-                    }
-                    else
-                    {
-                        entry >>= 1;
-                    }
-                }
-
-                createTable[i] = entry;
-            }
-
-            if (polynomial == DefaultPolynomial)
-            {
-                defaultTable = createTable;
-            }
-
-            return createTable;
-        }
-
-        private static uint CalculateHash(uint[] table, uint seed, byte[] buffer, int start, int size)
-        {
-            var hash = seed;
-            for (var i = start; i < start + size; i++)
-            {
-                hash = (hash >> 8) ^ table[buffer[i] ^ hash & 0xff];
-            }
-
-            return hash;
-        }
-
-        private static byte[] UInt32ToBigEndianBytes(uint uint32)
-        {
-            var result = BitConverter.GetBytes(uint32);
-            if (BitConverter.IsLittleEndian)
-            {
-                Array.Reverse(result);
-            }
-
-            return result;
-        }
-    }
+    }    
 }

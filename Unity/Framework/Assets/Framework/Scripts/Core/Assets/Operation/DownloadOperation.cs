@@ -95,10 +95,12 @@ namespace Framework.Core
 
             private void Update()
             {
-                if (downloadingAssets.Count < maxDownloadCount && downloadedIndex < catalogs.Length)
+                if (unusedDownloadAssets.Count > 0 && downloadedIndex < catalogs.Length)
                 {
+                    var downloadAsset = unusedDownloadAssets[unusedDownloadAssets.Count - 1];
+                    unusedDownloadAssets.RemoveAt(unusedDownloadAssets.Count - 1);
+                    
                     var catalog = catalogs[downloadedIndex];
-                    var downloadAsset = FindUnunsedDownloadAsset();
                     downloadAsset.Start(downloadedIndex, assetLoader.GetAssetDownloadUrl(catalog.name), assetLoader.GetAssetDownloadPath(catalog.name), (ulong)catalog.size, catalog.hash);
                     downloadingAssets.Add(downloadAsset);
                     downloadedIndex += 1;
@@ -134,18 +136,6 @@ namespace Framework.Core
                 }
 
                 isDone = downloadedAssets.Count == catalogs.Length;
-            }
-
-            private DownloadAsset FindUnunsedDownloadAsset()
-            {
-                if (unusedDownloadAssets.Count > 0)
-                {
-                    var asset = unusedDownloadAssets[unusedDownloadAssets.Count - 1];
-                    unusedDownloadAssets.RemoveAt(unusedDownloadAssets.Count - 1);
-                    return asset;
-                }
-                
-                return null;
             }
 
             private void OnDownloadError()
@@ -207,11 +197,11 @@ namespace Framework.Core
                 }
             }
 
-            public void Start(int i, string url, string savePath, ulong size, string md5)
+            public void Start(int i, string url, string savePath, ulong size, string crc)
             {
                 index = i;
                 tryCount += 1;
-                request = GameEntry.downloader.Download(url, savePath, size, md5);//new DownloadRequest(url, savePath, size, md5);
+                request = GameEntry.downloader.Download(url, savePath, size, crc);//new DownloadRequest(url, savePath, size, crc);
                 request.Start();
             }
 

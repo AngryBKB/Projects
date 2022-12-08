@@ -168,6 +168,7 @@ PlayerSettings:
   applicationIdentifier:
     Android: com.yanggang.framework
     Standalone: com.yanggang.framework
+    iPhone: com.yanggang.framework
   buildNumber:
     Standalone: 0
     iPhone: 0

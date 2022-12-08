@@ -6,10 +6,15 @@ namespace Framework.Core
     public class MD5
     {
         private static readonly System.Security.Cryptography.MD5 md5 = System.Security.Cryptography.MD5.Create();
-
-        public static string ValueFromFile(string fileName)
+        
+        public static string Value(FileInfo info)
         {
-            var stream = File.Open(fileName, FileMode.Open);
+            if (!info.Exists)
+            {
+                return string.Empty;
+            }
+            
+            var stream = info.Open(FileMode.Open, FileAccess.Read, FileShare.Read);
             var value = Value(stream);
             stream.Close();
             return value;
@@ -18,7 +23,7 @@ namespace Framework.Core
         public static string Value(Stream stream)
         {
             var values = md5.ComputeHash(stream);
-            return ToHash(values);
+            return HashUtility.ToString(values);
         }
 
         public static string Value(string str)
@@ -35,23 +40,12 @@ namespace Framework.Core
         public static string Value(byte[] bytes, int offset, int count)
         {
             var values = md5.ComputeHash(bytes, offset, count);
-            return ToHash(values);
+            return HashUtility.ToString(values);
         }
 
         public static byte[] ValueRaw(byte[] bytes, int offset, int count)
         {
             return md5.ComputeHash(bytes, offset, count);
-        }
-
-        public static string ToHash(byte[] data)
-        {
-            var sb = new StringBuilder();
-            foreach (var t in data)
-            {
-                sb.Append($"{t:x2}");
-            }
-
-            return sb.ToString();
         }
     }
 }
