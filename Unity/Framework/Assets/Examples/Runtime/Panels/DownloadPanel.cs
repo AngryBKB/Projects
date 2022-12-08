@@ -49,12 +49,12 @@ namespace Examples
             request.Update();
             
             slider.value = request.downloadProgress;
-            progress.text = $"{GetDisplaySize(request.downloadedBytes)}/{GetDisplaySize(request.downloadSize)}";
+            progress.text = $"{GetDisplaySize(request.GetDownloadedBytes())}/{GetDisplaySize(request.GetDownloadSize())}";
 
             time -= Time.deltaTime;
             if (time <= 0)
             {
-                var downloadedBytes = request.downloadedBytes;
+                var downloadedBytes = request.GetDownloadedBytes();
                 speed.text = $"{GetDisplaySize(downloadedBytes - lastDownloadedBytes)}/s";
                 lastDownloadedBytes = downloadedBytes;
                 time = 1;
@@ -69,7 +69,7 @@ namespace Examples
                 // http://download.unitychina.cn/download_unity/0a5ca18544bf/TargetSupportInstaller/UnitySetup-WebGL-Support-for-Editor-2021.3.11f1.exe
                 var url = inputField.text;
                 request = new DownloadRequest(url, $"{GameEntry.file.rootPath}/{Path.GetFileName(url)}");
-                lastDownloadedBytes = request.downloadedBytes;
+                lastDownloadedBytes = request.GetDownloadedBytes();
                 request.Start();
                 
                 startBtn.interactable = false;
@@ -81,12 +81,12 @@ namespace Examples
         {
             if (request != null)
             {
-                if (request.state == DownloadState.Downloading)
+                if (request.GetState() == DownloadState.Downloading)
                 {
                     request.Pause();
                     pauseTxt.text = "继续";
                 }
-                else if (request.state == DownloadState.Paused)
+                else if (request.GetState() == DownloadState.Paused)
                 {
                     request.UnPause();
                     pauseTxt.text = "暂停";

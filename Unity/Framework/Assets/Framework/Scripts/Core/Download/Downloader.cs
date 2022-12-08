@@ -42,7 +42,7 @@ namespace Framework.Core
         {
             foreach (var request in requests)
             {
-                if (request.url == url)
+                if (request.GetUrl() == url)
                 {
                     return request;
                 }

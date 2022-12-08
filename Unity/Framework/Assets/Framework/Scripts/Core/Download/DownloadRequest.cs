@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using UnityEngine;
 using UnityEngine.Networking;
 
 namespace Framework.Core
@@ -21,13 +22,28 @@ namespace Framework.Core
     
     public class DownloadRequest : Operation
     {
-        public string crc { get; }
-
-        public DownloadState state { get; private set; }
+        private readonly string url;
+        private readonly string savePath;
+        private ulong downloadSize;
+        private readonly string crc;
+        private float timeout;
         
-        public ulong downloadSize { get; private set; }
+        private UnityWebRequest request;
+        private DownloadState state;
+        private DownloadStep step;
+        private readonly string tempPath;
+        private ulong downloadedBytes;
+        private ulong downloadedTempBytes;
+        private ulong lastDownloadedBytes;
+        private float timeoutTimer;
 
-        public ulong downloadedBytes { get; private set; }
+        private const string Temp = ".tmp";
+        private static readonly DownloadCertificateHandler defaultDownloadCertificateHandler = new DownloadCertificateHandler();
+
+        public override bool isDone
+        {
+            get { return state >= DownloadState.Completed; }
+        }
         
         public float downloadProgress
         {
@@ -46,25 +62,7 @@ namespace Framework.Core
                 return (float)downloadedBytes / downloadSize;
             }
         }
-
-        public string url { get; }
-
-        public string savePath { get; }
-
-        public string tempPath { get; }
-
-        private UnityWebRequest request;
-        private ulong downloadedTempBytes;
-        private DownloadStep step;
-
-        private const string Temp = ".tmp";
-        private static readonly DownloadCertificateHandler DefaultDownloadCertificateHandler = new DownloadCertificateHandler();
-
-        public override bool isDone
-        {
-            get { return state >= DownloadState.Completed; }
-        }
-
+        
         public DownloadRequest(string url, string savePath, ulong size = 0, string crc = "")
         {
             this.url = url;
@@ -74,24 +72,19 @@ namespace Framework.Core
             tempPath = savePath + Temp;
             
             var info = new FileInfo(savePath);
-            if (info.Exists)
+            if (info.Exists && (string.IsNullOrEmpty(crc) || CRC32.Value(info) == crc))
             {
-                if (string.IsNullOrEmpty(crc) || CRC32.Value(info) == crc)
+                downloadedTempBytes = (ulong)info.Length;
+                downloadedBytes = downloadedTempBytes;
+                downloadSize = downloadedTempBytes;
+                state = DownloadState.Completed;
+
+                if (File.Exists(tempPath))
                 {
-                    downloadedTempBytes = (ulong)info.Length;
-                    downloadedBytes = downloadedTempBytes;
-                    downloadSize = downloadedTempBytes;
-                    state = DownloadState.Completed;
-
-                    if (File.Exists(tempPath))
-                    {
-                        File.Delete(tempPath);
-                    }
-
-                    return;
+                    File.Delete(tempPath);
                 }
-                
-                info.Delete();
+
+                return;
             }
     
             state = DownloadState.Waitting;
@@ -127,6 +120,7 @@ namespace Framework.Core
             {
                 if (!request.isDone)
                 {
+                    CheckTimeout();
                     return;
                 }
                 
@@ -160,6 +154,7 @@ namespace Framework.Core
                 downloadedBytes = downloadedTempBytes + request.downloadedBytes;
                 if (!request.isDone)
                 {
+                    CheckTimeout();
                     return;
                 }
 
@@ -170,16 +165,20 @@ namespace Framework.Core
                 }
                 else if (!string.IsNullOrEmpty(crc))
                 {
-                    var info = new FileInfo(tempPath);
-                    isError = (ulong)info.Length == downloadSize && CRC32.Value(info) != crc;
+                    isError = CRC32.Value(new FileInfo(tempPath)) != crc;
                 }
-
+                
+                DisposeRequest();
                 if (!isError)
                 {
+                    if (File.Exists(savePath))
+                    {
+                        File.Delete(savePath);
+                    }
+                    
                     File.Move(tempPath, savePath);
                 }
-
-                DisposeRequest();
+                
                 DownloadComplete();
             }
         }
@@ -209,7 +208,7 @@ namespace Framework.Core
             }
         }
 
-        public void Restart(bool deleteDownloadedFile = true)
+        public void Restart()
         {
             if (request != null)
             {
@@ -218,19 +217,11 @@ namespace Framework.Core
                 request = null;
             }
 
-            if (deleteDownloadedFile)
+            if (File.Exists(tempPath))
             {
-                if (File.Exists(tempPath))
-                {
-                    File.Delete(tempPath);
-                }
-
-                if (File.Exists(savePath))
-                {
-                    File.Delete(savePath);
-                }
+                File.Delete(tempPath);
             }
-            
+
             Start();
         }
 
@@ -253,7 +244,7 @@ namespace Framework.Core
         {
             step = DownloadStep.Header;
             request = UnityWebRequest.Head(url);
-            request.certificateHandler = DefaultDownloadCertificateHandler;
+            request.certificateHandler = defaultDownloadCertificateHandler;
             request.SendWebRequest();
         }
 
@@ -262,7 +253,7 @@ namespace Framework.Core
             step = DownloadStep.Content;
             request = UnityWebRequest.Get(url);
             request.downloadHandler = new DownloadHandlerFile(tempPath, true);
-            request.certificateHandler = DefaultDownloadCertificateHandler;
+            request.certificateHandler = defaultDownloadCertificateHandler;
             if (downloadedTempBytes > 0)
             {
                 request.SetRequestHeader("Range", $"bytes={downloadedTempBytes}-");
@@ -286,6 +277,56 @@ namespace Framework.Core
                 request.Dispose();
                 request = null;
             } 
+        }
+
+        private void CheckTimeout()
+        {
+            if (timeout <= 0)
+            {
+                return;
+            }
+
+            var nowTime = Time.realtimeSinceStartup;
+            if (downloadedBytes != lastDownloadedBytes)
+            {
+                timeoutTimer = nowTime;
+                lastDownloadedBytes = downloadedBytes;
+            }
+            else if (nowTime - timeoutTimer >= timeout)
+            {
+                isError = true;
+                DownloadComplete();
+            }
+        }
+
+        public string GetUrl()
+        {
+            return url;
+        }
+
+        public DownloadState GetState()
+        {
+            return state;
+        }
+
+        public void SetTimeout(float newTimeout)
+        {
+            timeout = newTimeout;
+        }
+
+        public float GetTimeout()
+        {
+            return timeout;
+        }
+
+        public ulong GetDownloadedBytes()
+        {
+            return downloadedBytes;
+        }
+
+        public ulong GetDownloadSize()
+        {
+            return downloadSize;
         }
 
         public void Dispose()

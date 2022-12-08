@@ -86,6 +86,7 @@ namespace Framework.Core
 
                 if (downloads.Count > 0)
                 {
+                    
                     downloadCatalogs = downloads.ToArray();
                 }
 

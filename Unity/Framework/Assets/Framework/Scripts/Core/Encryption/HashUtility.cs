@@ -5,6 +5,9 @@ namespace Framework.Core
 {
     public static class HashUtility
     {
+        public static MD5 md5 = new MD5();
+        
+        
         public static string ToString(IEnumerable<byte> data)
         {
             var sb = new StringBuilder();

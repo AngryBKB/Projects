@@ -12,6 +12,7 @@ namespace Framework.Core
             private readonly AssetCatalog[] catalogs;
             private readonly int maxTryCount;
             private readonly int maxDownloadCount;
+            private readonly float timeout = 10;
             private int downloadedIndex;
 
             public int downloadedBytes
@@ -101,7 +102,7 @@ namespace Framework.Core
                     unusedDownloadAssets.RemoveAt(unusedDownloadAssets.Count - 1);
                     
                     var catalog = catalogs[downloadedIndex];
-                    downloadAsset.Start(downloadedIndex, assetLoader.GetAssetDownloadUrl(catalog.name), assetLoader.GetAssetDownloadPath(catalog.name), (ulong)catalog.size, catalog.hash);
+                    downloadAsset.Start(downloadedIndex, assetLoader.GetAssetDownloadUrl(catalog.name), assetLoader.GetAssetDownloadPath(catalog.name), (ulong)catalog.size, catalog.hash, timeout);
                     downloadingAssets.Add(downloadAsset);
                     downloadedIndex += 1;
                 }
@@ -168,7 +169,7 @@ namespace Framework.Core
 
             public int downloadedSize
             {
-                get { return (int)request.downloadedBytes; }
+                get { return (int)request.GetDownloadedBytes(); }
             }
 
             public bool isError
@@ -197,11 +198,12 @@ namespace Framework.Core
                 }
             }
 
-            public void Start(int i, string url, string savePath, ulong size, string crc)
+            public void Start(int i, string url, string savePath, ulong size, string crc, float timeout)
             {
                 index = i;
                 tryCount += 1;
-                request = GameEntry.downloader.Download(url, savePath, size, crc);//new DownloadRequest(url, savePath, size, crc);
+                request = GameEntry.downloader.Download(url, savePath, size, crc);
+                request.SetTimeout(timeout);
                 request.Start();
             }
 

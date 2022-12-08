@@ -9,9 +9,9 @@ namespace Framework.Core
     /// </summary>
     public class CRC32Algorithm : HashAlgorithm
     {
-        private uint _currentCrc;
-        private readonly bool _isBigEndian = true;
-        private static readonly SafeProxy _proxy = new SafeProxy();
+        private uint currentCrc;
+        private readonly bool isBigEndian = true;
+        private static readonly SafeProxy proxy = new SafeProxy();
         
         /// <summary>
         /// Initializes a new instance of the <see cref="T:Force.Crc32.Crc32Algorithm" /> class.
@@ -27,7 +27,7 @@ namespace Framework.Core
         /// <param name="isBigEndian">Should return bytes result as big endian or little endian</param>
         public CRC32Algorithm(bool isBigEndian = true)
         {
-            _isBigEndian = isBigEndian;
+            this.isBigEndian = isBigEndian;
         }
         
         /// <summary>
@@ -160,13 +160,13 @@ namespace Framework.Core
         /// </summary>
         public override void Initialize()
         {
-            _currentCrc = 0U;
+            currentCrc = 0U;
         }
 
         /// <summary>Appends CRC-32 from given buffer</summary>
         protected override void HashCore(byte[] input, int offset, int length)
         {
-            _currentCrc = AppendInternal(_currentCrc, input, offset, length);
+            currentCrc = AppendInternal(currentCrc, input, offset, length);
         }
 
         /// <summary>
@@ -174,32 +174,32 @@ namespace Framework.Core
         /// </summary>
         protected override byte[] HashFinal()
         {
-            return _isBigEndian ? new[]
+            return isBigEndian ? new[]
                 {
-                    (byte)(_currentCrc >> 24),
-                    (byte)(_currentCrc >> 16),
-                    (byte)(_currentCrc >> 8),
-                    (byte)_currentCrc
+                    (byte)(currentCrc >> 24),
+                    (byte)(currentCrc >> 16),
+                    (byte)(currentCrc >> 8),
+                    (byte)currentCrc
                 }
                 : new[]
                 {
-                    (byte)_currentCrc,
-                    (byte)(_currentCrc >> 8),
-                    (byte)(_currentCrc >> 16),
-                    (byte)(_currentCrc >> 24)
+                    (byte)currentCrc,
+                    (byte)(currentCrc >> 8),
+                    (byte)(currentCrc >> 16),
+                    (byte)(currentCrc >> 24)
                 };
         }
 
         private static uint AppendInternal(uint initial, byte[] input, int offset, int length)
         {
-            return length > 0 ? _proxy.Append(initial, input, offset, length) : initial;
+            return length > 0 ? proxy.Append(initial, input, offset, length) : initial;
         } 
     }
     
     internal class SafeProxy
     {
         private const uint Poly = 3988292384;
-        private readonly uint[] _table = new uint[4096];
+        private readonly uint[] table = new uint[4096];
 
         internal SafeProxy()
         {
@@ -208,13 +208,12 @@ namespace Framework.Core
 
         protected void Init(uint poly)
         {
-            var table = _table;
             for (uint index1 = 0; index1 < 256U; ++index1)
             {
-                uint num = index1;
-                for (int index2 = 0; index2 < 16; ++index2)
+                var num = index1;
+                for (var index2 = 0; index2 < 16; ++index2)
                 {
-                    for (int index3 = 0; index3 < 8; ++index3)
+                    for (var index3 = 0; index3 < 8; ++index3)
                     {
                         num = ((int)num & 1) == 1 ? poly ^ num >> 1 : num >> 1;
                     }
@@ -227,12 +226,11 @@ namespace Framework.Core
         public uint Append(uint crc, byte[] input, int offset, int length)
         {
             var num1 = uint.MaxValue ^ crc;
-            var table = _table;
             for (; length >= 16; length -= 16)
             {
-                uint num2 = table[768 + input[offset + 12]] ^ table[512 + input[offset + 13]] ^ table[256 + input[offset + 14]] ^ table[input[offset + 15]];
-                uint num3 = table[1792 + input[offset + 8]] ^ table[1536 + input[offset + 9]] ^ table[1280 + input[offset + 10]] ^ table[1024 + input[offset + 11]];
-                uint num4 = table[2816 + input[offset + 4]] ^ table[2560 + input[offset + 5]] ^ table[2304 + input[offset + 6]] ^ table[2048 + input[offset + 7]];
+                var num2 = table[768 + input[offset + 12]] ^ table[512 + input[offset + 13]] ^ table[256 + input[offset + 14]] ^ table[input[offset + 15]];
+                var num3 = table[1792 + input[offset + 8]] ^ table[1536 + input[offset + 9]] ^ table[1280 + input[offset + 10]] ^ table[1024 + input[offset + 11]];
+                var num4 = table[2816 + input[offset + 4]] ^ table[2560 + input[offset + 5]] ^ table[2304 + input[offset + 6]] ^ table[2048 + input[offset + 7]];
                 num1 = table[(uint) (3840 + (((int) num1 ^ input[offset]) & byte.MaxValue))] 
                        ^ table[(uint) (3584 + (((int) (num1 >> 8) ^ input[offset + 1]) & byte.MaxValue))] 
                        ^ table[(uint) (3328 + (((int) (num1 >> 16) ^ input[offset + 2]) & byte.MaxValue))] 
