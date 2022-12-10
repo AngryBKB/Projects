@@ -12,7 +12,7 @@ namespace Examples
             yield return base.Enter();
             GameEntry.procedure.ClearDatas();
             yield return GameEntry.ui.OpenUI(UIType.Login);
-            if (GameEntry.procedure.last == null)
+            if (GameEntry.procedure.last is InitProcedure)
             {
                 GameEntry.sound.PlaySound(1);
                 var op = GameEntry.ui.OpenUI(UIType.Fading);
@@ -22,7 +22,7 @@ namespace Examples
                 if (GameEntry.settings.HasKey(SettingsKey.ScreenHorizontalOffset))
                 {
                     var value = GameEntry.settings.GetFloat(SettingsKey.ScreenHorizontalOffset);
-                    GameEntry.ui.offset = new Vector4(value, value, 0, 0); //GameEntry.settings.GetFloat(SettingsKey.ScreenHorizontalOffset);
+                    GameEntry.ui.offset = new Vector4(value, value, 0, 0);
                 }
             
                 var groups = GameEntry.config.GetAll<SoundGroupConfig>();

@@ -15,7 +15,7 @@ namespace Framework.Core
 
             while (true)
             {
-                if (timerInfos.isEmpty)
+                if (timerInfos.IsEmpty())
                 {
                     break;
                 }
@@ -96,7 +96,7 @@ namespace Framework.Core
         {
             var builder = new System.Text.StringBuilder();
             builder.AppendLine($"[Timer Manager]---------------------------------------------");
-            builder.AppendLine($"TimerInfos({timerInfos.count}):");
+            builder.AppendLine($"TimerInfos({timerInfos.GetCount()}):");
             foreach (var info in timerInfos)
             {
                 builder.AppendLine($"{info}");

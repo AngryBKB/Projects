@@ -2,7 +2,7 @@
 
 namespace Framework.Core
 {
-    public class EventWrap
+    internal class EventContainer
     {
         private readonly HashSet<OnEvent> events = new HashSet<OnEvent>();
 
@@ -23,6 +23,14 @@ namespace Framework.Core
         }
 
         public void Action(params object[] args)
+        {
+            foreach (var onEvent in events)
+            {
+                onEvent.Invoke(args);
+            }
+        }
+
+        public void TryAction(params object[] args)
         {
             foreach (var onEvent in events)
             {

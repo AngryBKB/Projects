@@ -22,16 +22,16 @@ namespace Framework.Core
     
     public class DownloadRequest : Operation
     {
-        private readonly string url;
-        private readonly string savePath;
+        private string url;
+        private string savePath;
         private ulong downloadSize;
-        private readonly string crc;
+        private string crc;
         private float timeout;
         
         private UnityWebRequest request;
         private DownloadState state;
         private DownloadStep step;
-        private readonly string tempPath;
+        private string tempPath;
         private ulong downloadedBytes;
         private ulong downloadedTempBytes;
         private ulong lastDownloadedBytes;
@@ -63,7 +63,7 @@ namespace Framework.Core
             }
         }
         
-        public DownloadRequest(string url, string savePath, ulong size = 0, string crc = "")
+        public DownloadRequest(string url, string savePath, ulong size = 0, string crc = null)
         {
             this.url = url;
             this.savePath = savePath;
@@ -72,7 +72,7 @@ namespace Framework.Core
             tempPath = savePath + Temp;
             
             var info = new FileInfo(savePath);
-            if (info.Exists && (string.IsNullOrEmpty(crc) || CRC32.Value(info) == crc))
+            if (info.Exists && (string.IsNullOrEmpty(crc) || HashUtility.CRC32Value(info) == crc))
             {
                 downloadedTempBytes = (ulong)info.Length;
                 downloadedBytes = downloadedTempBytes;
@@ -163,12 +163,10 @@ namespace Framework.Core
                     Log.Error(request.error);
                     isError = true;
                 }
-                else if (!string.IsNullOrEmpty(crc))
-                {
-                    isError = CRC32.Value(new FileInfo(tempPath)) != crc;
-                }
                 
                 DisposeRequest();
+                
+                isError |= !string.IsNullOrEmpty(crc) && HashUtility.CRC32Value(new FileInfo(tempPath)) != crc;
                 if (!isError)
                 {
                     if (File.Exists(savePath))
@@ -210,6 +208,11 @@ namespace Framework.Core
 
         public void Restart()
         {
+            if (state == DownloadState.Disposed)
+            {
+                return;
+            }
+            
             if (request != null)
             {
                 request.Abort();
@@ -222,6 +225,7 @@ namespace Framework.Core
                 File.Delete(tempPath);
             }
 
+            state = DownloadState.Waitting;
             Start();
         }
 
@@ -333,9 +337,16 @@ namespace Framework.Core
         {
             DisposeRequest();
             isError = false;
+            url = null;
+            savePath = null;
+            tempPath = null;
+            crc = null;
+            timeout = 0;
+            timeoutTimer = 0;
             downloadSize = 0;
             downloadedBytes = 0;
             downloadedTempBytes = 0;
+            lastDownloadedBytes = 0;
             state = DownloadState.Disposed;
             step = DownloadStep.None;
         }

@@ -19,7 +19,7 @@ namespace Framework.Core
 
         private void Awake()
         {
-            Debug.Log("GameEntry Awake");
+            Log.Debug("GameEntry Awake");
             pool = transform.Find("Pool").GetComponent<PoolManager>();
             config = transform.Find("Config").GetComponent<ConfigManager>();
             localization = transform.Find("Localization").GetComponent<LocalizationManager>();
@@ -34,7 +34,7 @@ namespace Framework.Core
 
         internal virtual IEnumerator Entry()
         {
-            Debug.Log("GameEntry Entry");
+            Log.Debug("GameEntry Entry");
             //gameObject.SetActive(true);
             yield return config.Entry();
             yield return settings.Entry();

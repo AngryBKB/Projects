@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using Framework.Core;
 using JetBrains.Annotations;
 using OfficeOpenXml;
@@ -27,7 +26,7 @@ namespace Framework.Editor
 			}
 
 			var settings = AssetSettings.GetDefault();
-			var configBytesPath = $"{settings.rootPath}/{OutputDirectory}";
+			var configBytesPath = $"{settings.rootPath}{OutputDirectory}";
 			foreach (var record in recorder)
 			{
 				IOUtility.WriteAllBytes($"{configBytesPath}/{record.Key}.bytes", record.Value);
@@ -72,7 +71,7 @@ namespace Framework.Editor
 				
 				if (recorder.TryGetValue(key, out var buffer))
 				{
-					Debug.LogWarning($"[XlsxHelper:DoParseXlsx] already exist same sheet({key}) in excels");
+					Debug.LogWarning($"already exist same sheet({key}) in excels");
 					continue;
 				}
 
@@ -106,7 +105,7 @@ namespace Framework.Editor
 						if (!WriteData(buffer, types[j - 2], value))
 						{
 							excelPackage.Dispose();
-							throw new FormatException($"[XlsxHelper:DoParseXlsx] parse excel failed: {types[j - 2]}-'{key}'-'{value}'({i},{j})");
+							throw new FormatException($"parse excel failed: {types[j - 2]}-'{key}'-'{value}'({i},{j})");
 						}
 					}
 				}

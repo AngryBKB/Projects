@@ -48,7 +48,7 @@ namespace Framework.Core
                 yield return webRequest.SendWebRequest();
                 if (!webRequest.IsError())
                 {
-                    var hash = CRC32.Value(webRequest.downloadHandler.data);
+                    var hash = HashUtility.CRC32Value(webRequest.downloadHandler.data);
                     if (hash == checkHash)
                     {
                         assetsCatalog.OnDeserialize(new BinaryBuffer(webRequest.downloadHandler.data));

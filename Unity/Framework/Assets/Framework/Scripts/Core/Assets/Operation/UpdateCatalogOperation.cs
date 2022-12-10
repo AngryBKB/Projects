@@ -76,12 +76,10 @@ namespace Framework.Core
                 var downloads = new List<AssetCatalog>();
                 foreach (var catalog in assetsCatalog.catalogs)
                 {
-                    if (files.Contains(catalog.name) && CRC32.Value(new FileInfo($"{downloadPath}/{catalog.name}")) == catalog.hash)
+                    if (!files.Contains(catalog.name) || HashUtility.CRC32Value(new FileInfo($"{downloadPath}/{catalog.name}")) != catalog.hash)
                     {
-                        continue;
+                        downloads.Add(catalog);
                     }
-
-                    downloads.Add(catalog);
                 }
 
                 if (downloads.Count > 0)

@@ -15,7 +15,7 @@ namespace Framework.Editor
         {
             var settings = AssetSettings.GetDefault();
             settings.InitEditorGroup();
-            var assetInfos = new Dictionary<string, AssetBuildInfo>();
+            var assetInfos = new Dictionary<string, AssetBuildInfo>(100);
             foreach (var group in settings.groups)
             {
                 group.PackAssets(settings, assetInfos);
@@ -205,8 +205,8 @@ namespace Framework.Editor
             {
                 var sourceFile = $"{buildPath}/{file}";
                 var sourceBytes = IOUtility.ReadAllBytes(sourceFile);
-                var sourceHash = CRC32.Value(sourceBytes);
-                if (oldFiles.Contains(file) && sourceHash == CRC32.Value(new FileInfo($"{loadPath}/{file}")))
+                var sourceHash = HashUtility.CRC32Value(sourceBytes);
+                if (oldFiles.Contains(file) && sourceHash == HashUtility.CRC32Value(new FileInfo($"{loadPath}/{file}")))
                 {
                     continue;
                 }
@@ -222,7 +222,7 @@ namespace Framework.Editor
             buffer.Write(count);
             IOUtility.WriteAllBytes(catalogPath, buffer);
 
-            var hash = CRC32.ValueRaw(buffer.buffer, 0, buffer.count);
+            var hash = HashUtility.crc32.Value(buffer.buffer, 0, buffer.count);
             IOUtility.WriteAllBytes(catalogHashPath, hash);
         }
 

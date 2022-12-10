@@ -38,7 +38,7 @@ namespace Framework.Editor
         public AssetGroup[] groups;
 
         public const string DefaultSceneDataSuffix = "_scenedata";
-        public const string DefaultAssetSettingsFile = "Assets/AssetSettings/AssetSettings.asset";
+        public const string DefaultAssetSettingsFile = "Assets/AssetSettings/" + nameof(AssetSettings) + ".asset";
         public const string AssetLogFile = "Assets/Logs/AssetLogs.txt";
         public const string EditorWebPath = "../../Web/Server/Framework";
         public const string EditorWebUpdatesPath = EditorWebPath + "/{Framework.Core.PlatformService.buildPlatform} Updates";
@@ -48,7 +48,7 @@ namespace Framework.Editor
             var settings = AssetDatabase.LoadAssetAtPath<AssetSettings>(DefaultAssetSettingsFile);
             if (settings == null)
             {
-                
+                throw new Exception("load default asset settings failed!");
             }
             
             if (settings.rootEntry != null)
@@ -106,14 +106,6 @@ namespace Framework.Editor
                 return StringEvaluator.Evaluate(downloadPath, '[', ']', true);
             }
         }
-
-        // public void InitPathEvaluate()
-        // {
-        //     buildPath = StringEvaluator.Evaluate(buildPath, '[', ']');
-        //     downloadUrl = StringEvaluator.Evaluate(downloadUrl, '[', ']');
-        //     loadPath = StringEvaluator.Evaluate(loadPath, '[', ']');
-        //     downloadPath = StringEvaluator.Evaluate(downloadPath, '[', ']');
-        // }
 
         private List<string> editorAssets;
 

@@ -9,13 +9,11 @@ namespace Framework.Core
     {
         private T[] values;
 
-        public int count { get; private set; }
+        private int count;
 
-        public int capacity { get; private set; }
+        private int capacity;
 
-        public bool isEmpty { get { return count == 0; } }
-
-        public Func<T, T, bool> compare { get; protected set; }
+        private Func<T, T, bool> compare;
 
         public Heap(int capacity = 8)
         {
@@ -31,6 +29,11 @@ namespace Framework.Core
 
         public void Push(T t)
         {
+            if (compare == null)
+            {
+                throw new Exception("compare function is not set!");
+            }
+            
             CheckRange();
             values[count++] = t;
             Up();
@@ -38,6 +41,11 @@ namespace Framework.Core
 
         public T Pop()
         {
+            if (compare == null)
+            {
+                throw new Exception("compare function is not set!");
+            }
+            
             if (count > 0)
             {
                 var t = values[0];
@@ -55,7 +63,7 @@ namespace Framework.Core
             return count > 0 ? values[0] : default;
         }
 
-        public void Down()
+        private void Down()
         {
             if (count <= 1)
             {
@@ -88,7 +96,7 @@ namespace Framework.Core
             values[i] = t;
         }
 
-        public void Up()
+        private void Up()
         {
             if (count <= 1)
             {
@@ -118,6 +126,11 @@ namespace Framework.Core
         {
             count = 0;
         }
+        
+        public bool IsValidIndex(int index)
+        {
+            return index >= 0 && index < count;
+        }
 
         private void CheckRange()
         {
@@ -126,10 +139,53 @@ namespace Framework.Core
                 return;
             }
 
-            capacity *= 2;
+            CapacityExpansion(capacity * 2);
+        }
+        
+        private void CapacityExpansion(int newCapacity)
+        {
+            capacity = newCapacity;
             var temp = values;
             values = new T[capacity];
             Array.Copy(temp, values, count);
+        }
+        
+        public int GetCount()
+        {
+            return count;
+        }
+
+        public bool IsEmpty()
+        {
+            return count == 0;
+        }
+        
+        public int GetCapacity()
+        {
+            return capacity;
+        }
+        
+        public void SetCapacity(int newCapacity)
+        {
+            if (newCapacity < count)
+            {
+                throw new ArgumentOutOfRangeException("The capacity cannot be less than the current count");
+            }
+
+            if (newCapacity > count)
+            {
+                CapacityExpansion(newCapacity);
+            }
+        }
+
+        public Func<T, T, bool> GetCompare()
+        {
+            return compare;
+        }
+
+        public void SetCompare(Func<T, T, bool> newCompare)
+        {
+            compare = newCompare;
         }
 
         public IEnumerator<T> GetEnumerator()

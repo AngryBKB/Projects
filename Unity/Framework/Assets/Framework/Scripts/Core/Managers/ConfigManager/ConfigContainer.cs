@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace Framework.Core
 {
-    internal class ConfigWrap : IDisposable
+    internal class ConfigContainer : IDisposable
     {
         private Type type;
         private BinaryBuffer buffer;
@@ -16,7 +16,7 @@ namespace Framework.Core
             get { return configs.Count; }
         }
 
-        public ConfigWrap(Type type, BinaryBuffer buffer)
+        public ConfigContainer(Type type, BinaryBuffer buffer)
         {
             this.type = type;
             this.buffer = buffer;

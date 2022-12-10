@@ -5,13 +5,18 @@ namespace Framework.Core
 {
     public class CRC32
     {
-        private static readonly CRC32Algorithm crc32 = new CRC32Algorithm();
+        private readonly CRC32Algorithm crc32 = new CRC32Algorithm();
+
+        public CRC32()
+        {
+            crc32.Initialize();
+        }
         
-        public static string Value(FileInfo info)
+        public byte[] Value(FileInfo info)
         {
             if (!info.Exists)
             {
-                return string.Empty;
+                return null;
             }
             
             var stream = info.Open(FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -20,30 +25,23 @@ namespace Framework.Core
             return value;
         }
 
-        public static string Value(Stream stream)
+        public byte[] Value(Stream stream)
         {
-            var values = crc32.ComputeHash(stream);
-            return HashUtility.ToString(values);
+            return crc32.ComputeHash(stream);
         }
 
-        public static string Value(string str)
+        public byte[] Value(string str)
         {
             var bytes = Encoding.UTF8.GetBytes(str);
-            return Value(bytes);
+            return Value(bytes, 0, bytes.Length);
         }
 
-        public static string Value(byte[] bytes)
+        public byte[] Value(byte[] bytes)
         {
             return Value(bytes, 0, bytes.Length);
         }
 
-        public static string Value(byte[] bytes, int offset, int count)
-        {
-            var values = crc32.ComputeHash(bytes, offset, count);
-            return HashUtility.ToString(values);
-        }
-
-        public static byte[] ValueRaw(byte[] bytes, int offset, int count)
+        public byte[] Value(byte[] bytes, int offset, int count)
         {
             return crc32.ComputeHash(bytes, offset, count);
         }

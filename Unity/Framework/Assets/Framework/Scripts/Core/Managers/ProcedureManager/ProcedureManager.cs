@@ -28,10 +28,11 @@ namespace Framework.Core
         {
             if (isLoading)
             {
-                Log.Error("cannot change procedure while loading another procedure");
+                Log.Error("cannot change procedure while loading");
                 return null;
             }
 
+            last = current;
             operation = new ProcedureOperation(current, target);
             StartCoroutine(operation.Change());
             return operation;
@@ -48,7 +49,6 @@ namespace Framework.Core
             {
                 if (operation.isDone)
                 {
-                    last = current;
                     current = operation.target;
                     operation = null;
                 }

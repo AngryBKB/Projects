@@ -168,6 +168,11 @@ namespace Framework.Core
         {
             return loader.GetAssetDownloadPath();
         }
+        
+        public string GetAssetDownloadPath(string asset)
+        {
+            return loader.GetAssetDownloadPath(asset);
+        }
 
         public AsyncOperation UnloadUnusedAssets()
         {

@@ -32,7 +32,7 @@ namespace Examples
             pauseTxt = transform.Find("pauseBtn/XText").GetComponent<Text>();
             closeBtn = transform.Find("closeBtn").GetComponent<Button>();
 
-            pauseTxt.text = "暂停";
+            pauseTxt.text = GameEntry.localization.Get("Pause");
             pauseBtn.interactable = false;
             startBtn.AddListener(OnStart);
             pauseBtn.AddListener(OnPause);
@@ -84,12 +84,12 @@ namespace Examples
                 if (request.GetState() == DownloadState.Downloading)
                 {
                     request.Pause();
-                    pauseTxt.text = "继续";
+                    pauseTxt.text = GameEntry.localization.Get("Resume");
                 }
                 else if (request.GetState() == DownloadState.Paused)
                 {
                     request.UnPause();
-                    pauseTxt.text = "暂停";
+                    pauseTxt.text = GameEntry.localization.Get("Pause");
                 }
             }
         }
@@ -105,8 +105,14 @@ namespace Examples
             {
                 return $"{value / 1024:f1}KB";
             }
-            
-            return $"{value:f1}B";
+
+            if (value > 0)
+            {
+                return $"{value:f1}B";
+
+            }
+
+            return "--";
         }
 
         private void OnDestroy()

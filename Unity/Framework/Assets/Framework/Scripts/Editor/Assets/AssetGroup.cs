@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Framework.Core;
 using UnityEditor;
 using UnityEngine;
@@ -18,10 +19,10 @@ namespace Framework.Editor
         public char replaceExtensionSeparatorCharWith = '_';
         public Object[] entries;
 
-        private AssetSettings settings;
-        private Dictionary<string, AssetBuildInfo> infos;
+        protected AssetSettings settings;
+        protected Dictionary<string, AssetBuildInfo> infos;
 
-        public void PackAssets(AssetSettings inSettings, Dictionary<string, AssetBuildInfo> inInfos)
+        public virtual void PackAssets(AssetSettings inSettings, Dictionary<string, AssetBuildInfo> inInfos)
         {
             if (packMode == AssetPackMode.Editor)
             {
@@ -42,7 +43,7 @@ namespace Framework.Editor
                 if (Directory.Exists(entryPath))
                 {
                     var sceneGuids = AssetDatabase.FindAssets("t:scene", new[] { entryPath });
-                    var allGuids = AssetDatabase.FindAssets("", new[] { entryPath });
+                    var allGuids = AssetDatabase.FindAssets("", new[] { entryPath }).ToList();
                     foreach (var sceneGuid in sceneGuids)
                     {
                         var scenePath = AssetDatabase.GUIDToAssetPath(sceneGuid);
@@ -50,12 +51,13 @@ namespace Framework.Editor
                         var sceneDataGuids = AssetDatabase.FindAssets("", new[] { sceneDataPath });
                         
                         PackSceneAsset(scenePath, entryPath, sceneDataPath, sceneDataGuids);
+
                         foreach (var sceneDataGuid in sceneDataGuids)
                         {
-                            ArrayUtility.Remove(ref allGuids, sceneDataGuid);
+                            allGuids.Remove(sceneDataGuid);
                         }
 
-                        ArrayUtility.Remove(ref allGuids, sceneGuid);
+                        allGuids.Remove(sceneGuid);
                     }
 
                     foreach (var guid in allGuids)
@@ -82,7 +84,7 @@ namespace Framework.Editor
             settings = null;
         }
 
-        private void PackSceneAsset(string scenePath, string entry, string sceneDataPath = "", string[] sceneDataGuids = null)
+        protected virtual void PackSceneAsset(string scenePath, string entry, string sceneDataPath = "", string[] sceneDataGuids = null)
         {
             var info = new AssetBuildInfo { path = scenePath, entry = entry, bundleName = scenePath };
             AddAssetBuildInfo(info);
@@ -115,13 +117,8 @@ namespace Framework.Editor
             }
         }
 
-        private void PackAsset(string assetPath, string entry)
+        protected virtual void PackAsset(string assetPath, string entry)
         {
-            if (!File.Exists(assetPath))
-            {
-                return;
-            }
-            
             if (!settings.IsValidAsset(assetPath))
             {
                 return;
@@ -167,7 +164,7 @@ namespace Framework.Editor
             AddAssetBuildInfo(info);
         }
 
-        private void AddAssetBuildInfo(AssetBuildInfo info)
+        protected void AddAssetBuildInfo(AssetBuildInfo info)
         {
             if (infos.ContainsKey(info.path))
             {
@@ -193,7 +190,7 @@ namespace Framework.Editor
                 case AssetBundleNamingMode.BundleName:
                     break;
                 case AssetBundleNamingMode.HashOfBundleName:
-                    info.bundleName = MD5.Value(info.bundleName);
+                    info.bundleName = HashUtility.MD5Value(info.bundleName);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();

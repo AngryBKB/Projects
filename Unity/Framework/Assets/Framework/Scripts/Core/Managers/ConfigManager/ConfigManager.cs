@@ -7,7 +7,7 @@ namespace Framework.Core
     public sealed class ConfigManager : Manager
     {
         private Dictionary<string, BinaryBuffer> configBuffers;// = new Dictionary<string, BinaryBuffer>();
-        private Dictionary<Type, ConfigWrap> configWraps;// = new Dictionary<Type, ConfigWrap>();
+        private Dictionary<Type, ConfigContainer> configContainers;// = new Dictionary<Type, ConfigContainer>();
 
         public override IEnumerator Entry()
         {
@@ -20,7 +20,7 @@ namespace Framework.Core
             
             var assets = new Asset[count];
             configBuffers = new Dictionary<string, BinaryBuffer>(count);
-            configWraps = new Dictionary<Type, ConfigWrap>();
+            configContainers = new Dictionary<Type, ConfigContainer>();
             
             for (var i = 0; i < count; i++)
             {
@@ -57,7 +57,7 @@ namespace Framework.Core
         
         public Config Get(Type type, int id)
         {
-            if (!configWraps.TryGetValue(type, out var configWrap))
+            if (!configContainers.TryGetValue(type, out var container))
             {
                 var typeName = type.FullName;
                 if (string.IsNullOrEmpty(typeName))
@@ -72,11 +72,11 @@ namespace Framework.Core
                     return null;
                 }
 
-                configWrap = new ConfigWrap(type, buffer);
-                configWraps.Add(type, configWrap);
+                container = new ConfigContainer(type, buffer);
+                configContainers.Add(type, container);
             }
 
-            return configWrap.GetConfigByID(id);
+            return container.GetConfigByID(id);
         }
 
         public T[] GetAll<T>() where T : Config
@@ -87,7 +87,7 @@ namespace Framework.Core
         
         public Config[] GetAll(Type type)
         {
-            if (!configWraps.TryGetValue(type, out var configWrap))
+            if (!configContainers.TryGetValue(type, out var container))
             {
                 var fullName = type.FullName;
                 if (string.IsNullOrEmpty(fullName))
@@ -102,34 +102,34 @@ namespace Framework.Core
                     return null;
                 }
 
-                configWrap = new ConfigWrap(type, buffer);
-                configWraps.Add(type, configWrap);
+                container = new ConfigContainer(type, buffer);
+                configContainers.Add(type, container);
             }
 
-            return configWrap.GetConfigs();
+            return container.GetConfigs();
         }
 
         public void Unload<T>() where T : Config
         {
             var type = typeof(T);
-            if (configWraps.TryGetValue(type, out var configWrap))
+            if (configContainers.TryGetValue(type, out var container))
             {
-                configWrap.Dispose();
-                configWraps.Remove(type);
+                container.Dispose();
+                configContainers.Remove(type);
             }
         }
 
         public override void Dispose()
         {
             configBuffers = null;
-            configWraps = null;
+            configContainers = null;
             base.Dispose();
         }
 
 #if UNITY_EDITOR
         public override string ToString()
         {
-            if (configBuffers == null || configWraps == null)
+            if (configBuffers == null || configContainers == null)
             {
                 return "";
             }
@@ -142,10 +142,10 @@ namespace Framework.Core
                 builder.AppendLine($"name:{namePos.Key}   length:{namePos.Value.count}");
             }
 
-            builder.AppendLine($"\nConfigWraps({configWraps.Count}):");
-            foreach (var wrap in configWraps)
+            builder.AppendLine($"\nConfigContainers({configContainers.Count}):");
+            foreach (var container in configContainers)
             {
-                builder.AppendLine($"type:{wrap.Key}   count:{wrap.Value.count}");
+                builder.AppendLine($"type:{container.Key}   count:{container.Value.count}");
             }
 
             return builder.ToString().TrimEnd('\n', '\r');

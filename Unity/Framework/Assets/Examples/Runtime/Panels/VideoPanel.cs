@@ -105,7 +105,7 @@ namespace Examples
 
         private void ErrorReceived(VideoPlayer player, string message)
         {
-            Debug.LogError(message);
+            Log.Error(message);
             OnPlayEnd(player);
         }
 

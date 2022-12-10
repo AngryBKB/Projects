@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Framework.Core
 {
@@ -21,12 +20,7 @@ namespace Framework.Core
 
         public T Cast<T>() where T : UI
         {
-            if (ui is T u)
-            {
-                return u;
-            }
-
-            return default;
+            return ui as T;
         }
 
         internal void Waiting(params object[] inArgs)

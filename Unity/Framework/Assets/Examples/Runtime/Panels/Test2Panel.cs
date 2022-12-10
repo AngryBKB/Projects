@@ -12,7 +12,7 @@ namespace Examples
             var button = transform.Find("Button").GetComponent<XButton>();
             button.AddListener(() =>
             {
-                Debug.Log("on click");
+                Log.Debug("on click");
                 this.SendMessage(UIType.Main, "abc12!");
             });
         }

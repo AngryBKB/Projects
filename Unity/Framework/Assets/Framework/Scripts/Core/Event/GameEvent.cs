@@ -4,50 +4,58 @@ namespace Framework.Core
 {
     public class GameEvent<T>
     {
-        private readonly Dictionary<T, EventWrap> eventWraps = new Dictionary<T, EventWrap>();
+        private readonly Dictionary<T, EventContainer> eventContainers = new Dictionary<T, EventContainer>();
 
-        public bool Add(T key, OnEvent callback)
+        public bool Add(T key, OnEvent onEvent)
         {
-            if (!eventWraps.TryGetValue(key, out var eventWrap))
+            if (!eventContainers.TryGetValue(key, out var container))
             {
-                eventWrap = new EventWrap();
-                eventWraps.Add(key, eventWrap);
+                container = new EventContainer();
+                eventContainers.Add(key, container);
             }
 
-            return eventWrap.Add(callback);
+            return container.Add(onEvent);
         }
 
-        public void Remove(T key, OnEvent callback)
+        public void Remove(T key, OnEvent onEvent)
         {
-            if (!eventWraps.TryGetValue(key, out var eventWrap))
+            if (!eventContainers.TryGetValue(key, out var container))
             {
                 return;
             }
 
-            if (eventWrap.Remove(callback))
+            if (container.Remove(onEvent))
             {
                 return;
             }
 
-            eventWraps.Remove(key);
+            eventContainers.Remove(key);
         }
         
         public void Remove(T key)
         {
-            eventWraps.Remove(key);
+            eventContainers.Remove(key);
         }
 
         public void Dispatch(T key, params object[] args)
         {
-            if (eventWraps.TryGetValue(key, out var eventWrap))
+            if (eventContainers.TryGetValue(key, out var container))
             {
-                eventWrap.Action(args);
+                container.Action(args);
+            }
+        }
+
+        public void TryDispatch(T key, params object[] args)
+        {
+            if (eventContainers.TryGetValue(key, out var container))
+            {
+                container.TryAction(args);
             }
         }
         
         public void Clear()
         {
-            eventWraps.Clear();
+            eventContainers.Clear();
         }
 
         public void Dispose()

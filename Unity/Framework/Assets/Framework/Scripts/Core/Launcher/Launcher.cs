@@ -94,7 +94,6 @@ namespace Framework.Core
                     }
                 }
 
-                
                 var downloadAsync = GameEntry.assets.DownloadAssetAsync(updateCatalogAsync, maxDownloadCount, maxTryCount) as AssetLoader.DownloadOperation;
                 
                 download.SetActive(true);

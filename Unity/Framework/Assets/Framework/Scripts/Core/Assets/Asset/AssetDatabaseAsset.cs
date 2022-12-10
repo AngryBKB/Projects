@@ -36,7 +36,7 @@ namespace Framework.Core
 
         private void InternalLoad()
         {
-            var path = $"{rootPath}/{name}";
+            var path = $"{rootPath}{name}";
             var mainAsset = AssetDatabase.LoadMainAssetAtPath(path);
             if (mainAsset != null)
             {

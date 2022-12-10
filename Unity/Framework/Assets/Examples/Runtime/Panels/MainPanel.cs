@@ -43,11 +43,11 @@ namespace Examples
             button0 = transform.Find("LeftPanel/Button").GetComponent<XButton>();
             button0.AddListenerAsync(async () =>
             {
-                Debug.Log($"start frame Button (1) 1: {frame}");
+                Log.Debug($"start frame Button (1) 1: {frame}");
                 var op = GameEntry.pool.GetObject("Prefabs/Reusables/Image2.prefab", args: new Vector3(-300, 0, 0));
                 ops.Add(op);
                 await op;
-                Debug.Log($"end frame Button (1) 2: {frame} {op.reusable.name}");
+                Log.Debug($"end frame Button (1) 2: {frame} {op.reusable.name}");
             });
 
             button1 = transform.Find("LeftPanel/Button (1)").GetComponent<XButton>();
@@ -64,10 +64,10 @@ namespace Examples
             // button2 = transform.Find("Button (2)").GetComponent<XButton>();
             // button2.AddListenerAsync(async () =>
             // {
-            //     Debug.Log($"start frame Button (2) 1: {frame}");
+            //     Log.Debug($"start frame Button (2) 1: {frame}");
             //     var keeper = GameEntry.pool.GetObject("Prefabs/Reusables/Image2.prefab", args: new Vector3(-300, 0, 0));
             //     await keeper;
-            //     Debug.Log($"end frame Button (2) 2: {frame} {keeper.reusable.name}");
+            //     Log.Debug($"end frame Button (2) 2: {frame} {keeper.reusable.name}");
             // });
             //
             button3 = transform.Find("RightPanel/Button (3)").GetComponent<XButton>();
@@ -84,9 +84,9 @@ namespace Examples
                 {
                     case 1:
                     {
-                        Debug.Log($"start frame: {frame}");
+                        Log.Debug($"start frame: {frame}");
                         await rawImage2.LoadTexture($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png", isWebAsset:true);
-                        Debug.Log($"end frame: {frame}");
+                        Log.Debug($"end frame: {frame}");
                     }
                         break;
                     case 2:

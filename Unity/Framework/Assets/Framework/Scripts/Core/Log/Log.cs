@@ -5,36 +5,38 @@ namespace Framework.Core
 {
     public static class Log
     {
+        private static readonly ILogger unityLogger = UnityEngine.Debug.unityLogger;
+        
         public static bool logEnabled
         {
-            get { return UnityEngine.Debug.unityLogger.logEnabled; }
-            set { UnityEngine.Debug.unityLogger.logEnabled = value; }
+            get { return unityLogger.logEnabled; }
+            set { unityLogger.logEnabled = value; }
         }
 
         public static LogType filterLogType
         {
-            get { return UnityEngine.Debug.unityLogger.filterLogType; }
-            set { UnityEngine.Debug.unityLogger.filterLogType = value; }
+            get { return unityLogger.filterLogType; }
+            set { unityLogger.filterLogType = value; }
         }
         
         public static void Debug(object message)
         {
-            UnityEngine.Debug.Log(message);
+            unityLogger.Log(LogType.Log, message);
         }
 
         public static void Warning(object message)
         {
-            UnityEngine.Debug.LogWarning(message);
+            unityLogger.Log(LogType.Warning, message);
         }
 
         public static void Error(object message)
         {
-            UnityEngine.Debug.LogError(message);
+            unityLogger.Log(LogType.Error, message);
         }
 
         public static void Exception(Exception message)
         {
-            UnityEngine.Debug.LogException(message);
+            unityLogger.Log(LogType.Exception, message);
         }
     }
 }

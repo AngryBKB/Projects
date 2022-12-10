@@ -7,7 +7,7 @@ namespace Framework.Core
     {
         private readonly List<DownloadRequest> requests = new List<DownloadRequest>();
 
-        public DownloadRequest Download(string url, string savePath, ulong size = 0, string crc = "")
+        public DownloadRequest Download(string url, string savePath, ulong size = 0, string crc = null)
         {
             var request = FindRequest(url);
             if (request == null)

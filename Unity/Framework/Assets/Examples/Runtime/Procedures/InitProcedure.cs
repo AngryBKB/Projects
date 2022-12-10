@@ -1,0 +1,25 @@
+﻿using System.Collections;
+using Framework.Core;
+using Framework.Extention;
+
+namespace Examples
+{
+    public class InitProcedure : ExampleProcedure
+    {
+        public override IEnumerator Enter()
+        {
+            var op = GameEntry.ui.OpenUI(UIType.Init);
+            yield return op;
+
+            var initPanel = op.Cast<InitPanel>();
+
+            for (var i = 0; i < 100; i += 2)
+            {
+                initPanel.SetProgress(i / 100f);
+                yield return null;
+            }
+
+            GameEntry.ui.CloseUI(UIType.Init, true);
+        }
+    }
+}

@@ -11,5 +11,6 @@
         Video = 7,
         Battle = 8,
         Download = 9,
+        Init = 10,
     }
 }
