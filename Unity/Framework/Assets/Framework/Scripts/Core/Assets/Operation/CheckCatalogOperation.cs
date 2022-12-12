@@ -16,13 +16,13 @@ namespace Framework.Core
 
             public override IEnumerator Run()
             {
-#if UNITY_EDITOR
-                if (!GameEntry.assets.checkUpdateAssets)
-                {
-                    OperationDone();
-                    yield break;
-                }
-#endif
+// #if UNITY_EDITOR
+//                 if (!GameEntry.assets.checkUpdateAssets)
+//                 {
+//                     OperationDone();
+//                     yield break;
+//                 }
+// #endif
                 webRequest = UnityWebRequest.Get(assetLoader.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogHashName));
                 yield return webRequest.SendWebRequest();
                 if (webRequest.responseCode == 404)

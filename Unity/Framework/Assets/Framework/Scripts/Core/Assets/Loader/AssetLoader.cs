@@ -65,7 +65,7 @@ namespace Framework.Core
             return null;
         }
 
-        public virtual Asset LoadWebAsset(string path)
+        public virtual Asset LoadWeb(string path)
         {
             if (!allAssets.TryGetValue(path, out var asset))
             {

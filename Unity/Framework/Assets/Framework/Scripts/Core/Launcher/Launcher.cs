@@ -36,7 +36,6 @@ namespace Framework.Core
             confirmAsync = transform.Find("Tip").GetComponent<XConfirmAsync>();
             bgImage = transform.Find("BG").GetComponent<RawImage>();
             
-            confirmAsync.Init();
             confirmAsync.Hide();
             download.SetActive(false);
 
@@ -55,95 +54,100 @@ namespace Framework.Core
         {
             InitAssets(assetBundle);
             
-            if (Application.internetReachability == NetworkReachability.NotReachable)
+            if (GameEntry.assets.GetMode() == AssetsMode.Updatable)
             {
-                confirmAsync.ShowTip(localizations.Get("Tip_NoInternet"), _ => QuitGame(), false);
-                yield break;
-            }
-            
-            var operation = GameEntry.assets.CheckCatalogAsync();
-            yield return operation;
-
-            if (operation.isError)
-            {
-                confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
-                yield break;
-            }
-
-            operation = GameEntry.assets.UpdateCatalogAsync(operation);
-            yield return operation;
-            
-            if (operation.isError)
-            {
-                confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
-                yield break;
-            }
-
-            var updateCatalogAsync = operation as AssetLoader.UpdateCatalogOperation;
-            var size = updateCatalogAsync.downloadSize;
-            if (size > 0)
-            {
-                if (Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork)
+                if (Application.internetReachability == NetworkReachability.NotReachable)
                 {
-                    var confirm = confirmAsync.ShowTipAsync(localizations.Get("Tip_NotWiFi", GetDisplaySize(size)));
-                    yield return confirm;
-                    if (confirm.state == XConfirmState.Cancel)
-                    {
-                        QuitGame();
-                        yield break;
-                    }
+                    confirmAsync.ShowTip(localizations.Get("Tip_NoInternet"), _ => QuitGame(), false);
+                    yield break;
                 }
 
-                var downloadAsync = GameEntry.assets.DownloadAssetAsync(updateCatalogAsync, maxDownloadCount, maxTryCount) as AssetLoader.DownloadOperation;
-                
-                download.SetActive(true);
+                var operation = GameEntry.assets.CheckCatalogAsync();
+                yield return operation;
 
-                var waitTime = 0.1f;
-                long lastDownloadedSize = 0;
-                while (!downloadAsync.isDone)
-                {
-                    var downloadedSize = downloadAsync.downloadedBytes;
-                    waitTime -= Time.deltaTime;
-                    if (waitTime <= 0)
-                    {
-                        var downloadSpeed = (downloadedSize - lastDownloadedSize) / sampleTime;
-                        ShowDownloadTip(downloadedSize, size, downloadSpeed);
-                        lastDownloadedSize = downloadedSize;
-                        waitTime = sampleTime;
-                    }
-                    else
-                    {
-                        ShowDownloadTip(downloadedSize, size);
-                    }
-
-                    yield return null;
-                } 
-                
-                if (downloadAsync.isError)
+                if (operation.isError)
                 {
                     confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
                     yield break;
                 }
 
+                operation = GameEntry.assets.UpdateCatalogAsync(operation);
+                yield return operation;
+
+                if (operation.isError)
                 {
-                    var downloadedSize = downloadAsync.downloadedBytes;
-                    var downloadSpeed = (downloadedSize - lastDownloadedSize) / sampleTime;
-                    ShowDownloadTip(downloadedSize, size, downloadSpeed);
+                    confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+                    yield break;
                 }
 
-                
-                yield return new WaitForSeconds(sampleTime / 2);
-                download.SetActive(false);
-                //yield return GameEntry.assets.SaveCatalogAsync(updateCatalogAsync);
+                var updateCatalogAsync = operation as AssetLoader.UpdateCatalogOperation;
+                var size = updateCatalogAsync.downloadSize;
+                if (size > 0)
+                {
+                    if (Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork)
+                    {
+                        var confirm = confirmAsync.ShowTipAsync(localizations.Get("Tip_NotWiFi", GetDisplaySize(size)));
+                        yield return confirm;
+                        if (confirm.state == XConfirmState.Cancel)
+                        {
+                            QuitGame();
+                            yield break;
+                        }
+                    }
+
+                    var downloadAsync = GameEntry.assets.DownloadAssetAsync(updateCatalogAsync, maxDownloadCount, maxTryCount) as AssetLoader.DownloadOperation;
+
+                    download.SetActive(true);
+
+                    var waitTime = 0.1f;
+                    long lastDownloadedSize = 0;
+                    while (!downloadAsync.isDone)
+                    {
+                        var downloadedSize = downloadAsync.downloadedBytes;
+                        waitTime -= Time.deltaTime;
+                        if (waitTime <= 0)
+                        {
+                            var downloadSpeed = (downloadedSize - lastDownloadedSize) / sampleTime;
+                            ShowDownloadTip(downloadedSize, size, downloadSpeed);
+                            lastDownloadedSize = downloadedSize;
+                            waitTime = sampleTime;
+                        }
+                        else
+                        {
+                            ShowDownloadTip(downloadedSize, size);
+                        }
+
+                        yield return null;
+                    }
+
+                    if (downloadAsync.isError)
+                    {
+                        confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+                        yield break;
+                    }
+
+                    {
+                        var downloadedSize = downloadAsync.downloadedBytes;
+                        var downloadSpeed = (downloadedSize - lastDownloadedSize) / sampleTime;
+                        ShowDownloadTip(downloadedSize, size, downloadSpeed);
+                    }
+
+                    yield return new WaitForSeconds(sampleTime / 2);
+                    download.SetActive(false);
+                    //yield return GameEntry.assets.SaveCatalogAsync(updateCatalogAsync);
+                }
+
+                yield return GameEntry.assets.PostDownloadAssetAsync(updateCatalogAsync);
             }
             
-            yield return GameEntry.assets.PostDownloadAssetAsync(updateCatalogAsync);
             yield return StartGame();
         }
 
         private void ShowDownloadTip(long downloadedBytes, long downloadBytes, float downloadSpeed = -1)
         {
-            slider.value = (float) downloadedBytes / downloadBytes;
+            var p = (float)downloadedBytes / downloadBytes;
+            slider.value = p;
+            percent.text = $"{p:p0}";
             progress.text = $"({GetDisplaySize(downloadedBytes)}/{GetDisplaySize(downloadBytes)})";
 
             if (downloadSpeed > -1)

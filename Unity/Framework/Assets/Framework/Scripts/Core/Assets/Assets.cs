@@ -5,13 +5,22 @@ namespace Framework.Core
 {
     public sealed class Assets : MonoBehaviour
     {
+        [SerializeField]
+        private AssetsMode mode;
+        
 #if UNITY_EDITOR
+        [Space]
         public AssetLoaderType loaderType;
         public bool deleteDownloadAssets;
-        public bool checkUpdateAssets;
+        //public bool checkUpdateAssets;
 #endif
 
         private AssetLoader loader;
+
+        public AssetsMode GetMode()
+        {
+            return mode;
+        }
 
         public Operation InitializeAsync()
         {
@@ -119,9 +128,9 @@ namespace Framework.Core
             return loader.LoadAsset(path, async);
         }
 
-        public Asset LoadWebAsset(string path)
+        public Asset LoadWeb(string path)
         {
-            return loader.LoadWebAsset(path);
+            return loader.LoadWeb(path);
         }
 
         public Asset LoadScene(string path)
@@ -176,17 +185,20 @@ namespace Framework.Core
 
         public AsyncOperation UnloadUnusedAssets()
         {
-            if (loader == null)
+            if (loader != null)
             {
-                return null;
+                return loader.UnloadUnusedAssets();
             }
-            
-            return loader.UnloadUnusedAssets();
+
+            return null;
         }
 
         private void Update()
         {
-            loader.Update();
+            if (loader != null)
+            {
+                loader.Update();
+            }
         }
 
         public void Dispose()

@@ -32,7 +32,7 @@ namespace Framework.Core
             texAsset?.Release();
             texPath = texturePath;
 
-            var asset = isWebAsset ? GameEntry.assets.LoadWebAsset(texturePath) : GameEntry.assets.LoadAsset(texturePath);
+            var asset = isWebAsset ? GameEntry.assets.LoadWeb(texturePath) : GameEntry.assets.LoadAsset(texturePath);
             
             //await asset;
             asset.OnComplete += _ =>

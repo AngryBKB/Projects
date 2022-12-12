@@ -126,6 +126,28 @@ namespace Examples
 
             image0.LoadSprite("Sprites/Login/apple.png");
             rawImage.LoadTexture("Textures/BackGround/3.jpg");
+
+            LoadMainSheet();
+        }
+
+        private void LoadMainSheet()
+        {
+            var sheet = transform.Find("Sheet0");
+            var sheet0 = sheet.Find("0/MainSheet0").GetComponent<XImage>();
+            sheet0.LoadSprite("Sprites/Main0/MainSheet0.png", "MainSheet0");
+            var sheet1 = sheet.Find("1");
+            for (var i = 0; i < sheet1.childCount; i++)
+            {
+                var img = sheet1.GetChild(i).GetComponent<XImage>();
+                img.LoadSprite("Sprites/Main0/MainSheet1.png", img.name);
+            }
+
+            sheet = transform.Find("Sheet1");
+            for (var i = 0; i < sheet.childCount; i++)
+            {
+                var img = sheet.GetChild(i).GetComponent<XImage>();
+                img.LoadSprite($"Sprites/Main1/{img.name}.png");
+            }
         }
 
         private IEnumerator Save()

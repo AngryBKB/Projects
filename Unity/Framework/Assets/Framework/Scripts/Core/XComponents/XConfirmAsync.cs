@@ -5,16 +5,14 @@ namespace Framework.Core
 {
     public class XConfirmAsync : MonoBehaviour
     {
-        protected GameObject go;
         protected Button cancelBtn;
         protected Button sureBtn;
-        private Text tipTxt;
+        protected Text tipTxt;
 
-        private XConfirmOperation operation;
+        protected XConfirmOperation operation;
         
-        public virtual void Init()
+        protected virtual void Awake()
         {
-            go = gameObject;
             cancelBtn = transform.Find("cancelBtn").GetComponent<Button>();
             sureBtn = transform.Find("sureBtn").GetComponent<Button>();
             tipTxt = transform.Find("text").GetComponent<Text>();
@@ -27,13 +25,13 @@ namespace Framework.Core
                 return;
             }
             
-            go.SetActive(true);
+            gameObject.SetActive(true);
             tipTxt.text = tip;
 
             sureBtn.AddListener(() =>
             {
                 callback.Invoke(XConfirmState.Confirm);
-                go.SetActive(false);
+                gameObject.SetActive(false);
             }, true);
 
             if (showCancel)
@@ -42,7 +40,7 @@ namespace Framework.Core
                 cancelBtn.AddListener(() =>
                 {
                     callback.Invoke(XConfirmState.Cancel);
-                    go.SetActive(false);
+                    gameObject.SetActive(false);
                 }, true);
             }
             else
@@ -58,14 +56,14 @@ namespace Framework.Core
                 operation.state = XConfirmState.Cancel;
             }
 
-            go.SetActive(true);
+            gameObject.SetActive(true);
             cancelBtn.gameObject.SetActive(showCancel);
             tipTxt.text = tip;
             operation = new XConfirmOperation();
             sureBtn.AddListener(() =>
             {
                 operation?.SetState(XConfirmState.Confirm);
-                go.SetActive(false);
+                gameObject.SetActive(false);
             }, true);
             
             if (showCancel)
@@ -74,7 +72,7 @@ namespace Framework.Core
                 cancelBtn.AddListener(() =>
                 {
                     operation?.SetState(XConfirmState.Cancel);
-                    go.SetActive(false);
+                    gameObject.SetActive(false);
                 }, true);
             }
             else
@@ -115,10 +113,5 @@ namespace Framework.Core
                 InvokeComplete();
             }
         }
-
-        // public override bool MoveNext()
-        // {
-        //     return state == XConfirmState.Wait;
-        // }
     }
 }

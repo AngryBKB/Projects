@@ -6,6 +6,7 @@ namespace Framework.Core
 {
     public class XImage : Image
     {
+        private string spPath;
         private string spName;
         private string matPath;
         private Asset imgAsset;
@@ -22,22 +23,54 @@ namespace Framework.Core
         //     onLoaded.SInvoke(this);
         // }
 
-        public Asset LoadSprite(string spriteName, Callback<XImage> onLoaded = null, bool isWebAsset = false)
+        public Asset LoadSprite(string spritePath, string spriteName, Callback<XImage> onLoaded = null, bool isWebAsset = false)
         {
-            if (string.IsNullOrEmpty(spriteName))
+            if (string.IsNullOrEmpty(spritePath) || string.IsNullOrEmpty(spriteName))
+            {
+                return null;
+            }
+            
+            imgAsset?.Release();
+            spPath = spritePath;
+            spName = spriteName;
+            
+            var asset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath) : GameEntry.assets.LoadAsset(spritePath);
+
+            //await asset;
+            asset.OnComplete += _ =>
+            {
+                if (IsDestroyed() || spPath != spritePath || spName != spriteName)
+                {
+                    asset.Release();
+                }
+                else
+                {
+                    imgAsset = asset;
+                    sprite = imgAsset?.GetSprite(spName);
+                    color = sprite == null ? Color.clear : Color.white;
+                    onLoaded.TryInvoke(this);
+                }
+            };
+
+            return asset;
+        }
+
+        public Asset LoadSprite(string spritePath, Callback<XImage> onLoaded = null, bool isWebAsset = false)
+        {
+            if (string.IsNullOrEmpty(spritePath))
             {
                 return null;
             }
 
             imgAsset?.Release();
-            spName = spriteName;
+            spPath = spritePath;
             
-            var asset = isWebAsset ? GameEntry.assets.LoadWebAsset(spriteName) : GameEntry.assets.LoadAsset(spriteName);
+            var asset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath) : GameEntry.assets.LoadAsset(spritePath);
             
             //await asset;
             asset.OnComplete += _ =>
             {
-                if (IsDestroyed() || spName != spriteName)
+                if (IsDestroyed() || spPath != spritePath)
                 {
                     asset.Release();
                 }

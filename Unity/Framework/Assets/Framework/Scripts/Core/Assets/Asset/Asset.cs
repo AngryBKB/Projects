@@ -217,5 +217,23 @@ namespace Framework.Core
                 return asset as VideoClip;
             }
         }
+
+        public virtual Sprite GetSprite(string spriteName)
+        {
+            if (string.IsNullOrEmpty(spriteName))
+            {
+                return null;
+            }
+
+            foreach (var subAsset in subAssets)
+            {
+                if (subAsset.name == spriteName && subAsset is Sprite s)
+                {
+                    return s;
+                }
+            }
+
+            return null;
+        }
     }
 }
