@@ -88,16 +88,16 @@ namespace Framework.Editor
 
 				var count = rows - 3;
 				buffer.Write(count);
-				var pos = buffer.position;
-				buffer.position += IntLength * count * 2;
+				var pos = buffer.GetPosition();
+				buffer.SetPosition(buffer.GetPosition() + IntLength * count * 2);
 
 				for (var i = 4; i <= rows; i++)
 				{
-					var currentPos = buffer.position;
-					buffer.position = pos + (i - 4) * IntLength * 2;
+					var currentPos = buffer.GetPosition();
+					buffer.SetPosition(pos + (i - 4) * IntLength * 2);
 					buffer.Write(int.Parse(worksheet.Cells[i, 1].Value.ToString()));
 					buffer.Write(currentPos);
-					buffer.position = currentPos;
+					buffer.SetPosition(currentPos);
 
 					for (var j = 2; j <= cols; j++)
 					{

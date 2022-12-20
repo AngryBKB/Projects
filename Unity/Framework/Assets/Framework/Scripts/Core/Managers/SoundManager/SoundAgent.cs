@@ -8,10 +8,12 @@ namespace Framework.Core
         LoadingAsset,
         Playing,
     }
+
     public class SoundAgent : MonoBehaviour
     {
         private AudioSource source;
         private SoundAgentState state;
+        private bool controled;
         private Asset asset;
 
         public bool isUsing
@@ -23,6 +25,11 @@ namespace Framework.Core
         {
             get
             {
+                if (controled)
+                {
+                    return int.MaxValue;
+                }
+                
                 return source.priority;
             }
         }
@@ -48,24 +55,26 @@ namespace Framework.Core
 
             asset = GameEntry.assets.LoadAsset(config.Asset);
             state = SoundAgentState.LoadingAsset;
-            asset.OnComplete += _ =>
+            asset.OnComplete += OnAssetLoaded;
+        }
+
+        private void OnAssetLoaded(Asset _)
+        {
+            state = SoundAgentState.Playing;
+            if (asset.isError)
             {
-                state = SoundAgentState.Playing;
-                if (asset.isError)
-                {
-                    Clear();
-                }
-                else if (asset.audioClip == null)
-                {
-                    Log.Error($"asset is not AudioClip{asset.name}");
-                    Clear();
-                }
-                else if (source.clip != asset.audioClip)
-                {
-                    source.clip = asset.audioClip;
-                    source.Play();
-                }
-            };
+                Clear();
+            }
+            else if (asset.audioClip == null)
+            {
+                Log.Error($"asset is not AudioClip{asset.name}");
+                Clear();
+            }
+            else if (source.clip != asset.audioClip)
+            {
+                source.clip = asset.audioClip;
+                source.Play();
+            }
         }
 
         private void Update()
@@ -88,6 +97,16 @@ namespace Framework.Core
             
         }
 
+        public bool GetControled()
+        {
+            return controled;
+        }
+        
+        public void SetControled(bool newControled)
+        {
+            controled = newControled;
+        }
+
         private void Clear()
         {
             source.Stop();
@@ -101,7 +120,17 @@ namespace Framework.Core
 
             state = SoundAgentState.Idle;
         }
-        
+
+        private void OnDestroy()
+        {
+            if (asset != null)
+            {
+                asset.Release();
+                asset.OnComplete -= OnAssetLoaded;
+                asset = null;
+            }
+        }
+
 #if UNITY_EDITOR
         public override string ToString()
         {

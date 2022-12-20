@@ -7,22 +7,32 @@ namespace Framework.Core
 {
     public class FileOperation : Operation
     {
-        public string filePath { get; }
-        public object value { get; private set; }
-        public Type type { get; private set; }
-        protected IEncrypter encrypter { get; }
-        protected FileStream stream;
-
+        private readonly string filePath;
+        private readonly IEncrypter encrypter;
+        private object value;
+        private Type type;
+        private FileStream stream;
+        
         public FileOperation(string filePath, IEncrypter encrypter)
         {
             this.filePath = filePath;
             this.encrypter = encrypter;
         }
 
+        public string GetFilePath()
+        {
+            return filePath;
+        }
+
+        public object GetValue()
+        {
+            return value;
+        }
+
         public virtual void Save(object v, bool useEncrypt)
         {
             value = v;
-            stream = new FileStream(filePath, FileMode.Create);
+            stream = new FileStream(filePath, FileMode.Create, FileAccess.Write);
             var bytes = new[] { (byte)useEncrypt.GetHashCode() };
             stream.BeginWrite(bytes, 0, bytes.Length, SaveAsyncCallback, bytes[0]);
         }
@@ -57,7 +67,7 @@ namespace Framework.Core
             }
 
             type = t;
-            stream = new FileStream(filePath, FileMode.Open);
+            stream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
             var bytes = new byte[stream.Length - 1];
             stream.Seek(1, SeekOrigin.Begin);
             stream.BeginRead(bytes, 0, bytes.Length, LoadAsyncCallback, bytes);

@@ -125,7 +125,7 @@ namespace Examples
             Log.Debug(config);
 
             image0.LoadSprite("Sprites/Login/apple.png");
-            rawImage.LoadTexture("Textures/BackGround/3.jpg");
+            rawImage.LoadTexture("Textures/Background/3.jpg");
 
             LoadMainSheet();
         }
@@ -174,7 +174,7 @@ namespace Examples
             
             Log.Debug("e:" + frame);
 
-            Log.Debug(tc.value);
+            Log.Debug(tc.GetValue());
             yield return null;
         }
 

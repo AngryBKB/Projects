@@ -20,7 +20,7 @@ namespace Framework.Core
         {
             if (caches.ContainsKey(key))
             {
-                Log.Warning($"[Cache Pool:Cache] cache pool already exist same key({key}), new value({value}) will replace it");
+                Log.Warning($"cache pool already exist same key({key}), new value({value}) will replace it");
             }
 
             caches[key] = value;

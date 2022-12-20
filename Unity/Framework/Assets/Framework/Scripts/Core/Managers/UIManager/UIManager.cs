@@ -38,6 +38,7 @@ namespace Framework.Core
 		public override IEnumerator Entry()
 		{
 			//yield return base.Entry();
+			uiRoot.uiCamera.allowMSAA = true;
 			var configs = GameEntry.config.GetAll<UIGroupConfig>();
 			groups = new List<UIGroup>(configs.Length);
 			foreach (var config in configs)
@@ -273,7 +274,7 @@ namespace Framework.Core
 			}
 			
 			var builder = new System.Text.StringBuilder();
-			builder.AppendLine("[UI Manager]------------------------------------------------");
+			builder.AppendLine("UI Manager:");
 			foreach (var group in groups)
 			{
 				builder.AppendLine($"{group}");

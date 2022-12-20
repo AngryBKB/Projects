@@ -48,7 +48,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Error($"[File Manager:Save] save file failed! Exception: {e.Message}");
+                Log.Error($"save file failed! Exception: {e.Message}");
                 return false;
             }
         }
@@ -79,7 +79,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Error($"[File Manager:Load] load file failed! Exception: {e.Message}");
+                Log.Error($"load file failed! Exception: {e.Message}");
                 return default;
             }
         }
@@ -125,10 +125,10 @@ namespace Framework.Core
         public override string ToString()
         {
             var builder = new StringBuilder();
-            builder.AppendLine("[File Manager]------------------------------------------------");
+            builder.AppendLine("File Manager:");
             foreach (var op in ops)
             {
-                builder.AppendLine($"{op.filePath}");
+                builder.AppendLine($"{op.GetFilePath()}");
             }
 
             return builder.ToString().TrimEnd('\n', '\r');

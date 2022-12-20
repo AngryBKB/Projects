@@ -5,30 +5,14 @@ namespace Framework.Core
 {
     public class BinaryBuffer
     {
-        public byte[] buffer { get; private set; }
-
-        public int count { get; private set; }
-
-        private int m_Position;
-
-        public int position
-        {
-            get { return m_Position; }
-            set
-            {
-                CheckRange(value - m_Position);
-                m_Position = value;
-                if (m_Position > count)
-                {
-                    count = m_Position;
-                }
-            }
-        }
+        private byte[] buffer;
+        private int count;
+        private int position;
 
         public BinaryBuffer(int capacity = 128)
         {
             count = 0;
-            m_Position = 0;
+            position = 0;
             buffer = new byte[capacity];
         }
 
@@ -44,10 +28,35 @@ namespace Framework.Core
                 return;
             }
 
-            m_Position = 0;
+            position = 0;
             count = length;
             buffer = new byte[count];
             Array.Copy(bytes, 0, buffer, 0, count);
+        }
+        
+        public byte[] GetBuffer()
+        {
+            return buffer;
+        }
+        
+        public int GetCount()
+        {
+            return count;
+        }
+
+        public int GetPosition()
+        {
+            return position;
+        }
+
+        public void SetPosition(int newPosition)
+        {
+            CheckRange(newPosition - position);
+            position = newPosition;
+            if (position > count)
+            {
+                count = position;
+            }
         }
         
         public bool CanRead()
@@ -71,7 +80,7 @@ namespace Framework.Core
         public void Reset()
         {
             Clear();
-            m_Position = 0;
+            position = 0;
             count = 0;
         }
 
@@ -82,6 +91,10 @@ namespace Framework.Core
             CheckRange(1);
             buffer[position] = value ? (byte) 1 : (byte) 0;
             position += 1;
+            if (position > count)
+            {
+                count = position;
+            }
         }
 
         public void Write(bool[] value)
@@ -183,6 +196,10 @@ namespace Framework.Core
             CheckRange(1);
             buffer[position] = value;
             position += 1;
+            if (position > count)
+            {
+                count = position;
+            }
         }
         
         public void Write(byte[] value)
@@ -284,6 +301,10 @@ namespace Framework.Core
             CheckRange(1);
             buffer[position] = (byte) value;
             position += 1;
+            if (position > count)
+            {
+                count = position;
+            }
         }
         
         public void Write(sbyte[] value)
@@ -389,6 +410,10 @@ namespace Framework.Core
             }
 
             position += 2;
+            if (position > count)
+            {
+                count = position;
+            }
         }
         
         public void Write(char[] value)
@@ -496,6 +521,10 @@ namespace Framework.Core
             }
 
             position += 2;
+            if (position > count)
+            {
+                count = position;
+            }
         }
         
         public void Write(short[] value)
@@ -606,6 +635,10 @@ namespace Framework.Core
             }
 
             position += 2;
+            if (position > count)
+            {
+                count = position;
+            }
         }
 
         public void Write(ushort[] value)
@@ -716,6 +749,10 @@ namespace Framework.Core
             }
 
             position += 4;
+            if (position > count)
+            {
+                count = position;
+            }
         }
         
         public void Write(int[] value)
@@ -826,6 +863,10 @@ namespace Framework.Core
             }
 
             position += 4;
+            if (position > count)
+            {
+                count = position;
+            }
         }
         
         public void Write(uint[] value)
@@ -936,6 +977,10 @@ namespace Framework.Core
             }
 
             position += 8;
+            if (position > count)
+            {
+                count = position;
+            }
         }
         
         public void Write(long[] value)
@@ -1046,6 +1091,10 @@ namespace Framework.Core
             }
 
             position += 8;
+            if (position > count)
+            {
+                count = position;
+            }
         }
         
         public void Write(ulong[] value)
@@ -1364,6 +1413,10 @@ namespace Framework.Core
                 }
 
                 position += length * 2;
+                if (position > count)
+                {
+                    count = position;
+                }
             }
         }
         
@@ -1477,7 +1530,7 @@ namespace Framework.Core
 
             var temp = buffer;
             buffer = new byte[Math.Max(buffer.Length * 2, position + size)];
-            Buffer.BlockCopy(temp, 0, buffer, 0, count * sizeof(byte));//Array.Copy(temp, 0, buffer, 0, count);
+            Buffer.BlockCopy(temp, 0, buffer, 0, count * sizeof(byte));
         }
     }
 }

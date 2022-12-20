@@ -25,7 +25,7 @@ namespace Framework.Core
             constructorInfo = type.GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).FirstOrDefault(ctr => ctr.GetParameters().Length == 0);
             if (constructorInfo == null)
             {
-                throw new Exception($"[Class Pool:ClassPool] Constructor() not found in {type}");
+                throw new Exception($"Constructor() not found in {type}");
             }
 
             this.name = name;
@@ -44,7 +44,7 @@ namespace Framework.Core
                 reusable = constructorInfo.Invoke(null) as ReusableClass;
                 if (reusable == null)
                 {
-                    Log.Error($"[Class Pool:Get] Create reusable class failed! type:{type}");
+                    Log.Error($"Create reusable class failed! type:{type}");
                     return null;
                 }
 
@@ -60,13 +60,13 @@ namespace Framework.Core
         {
             if (reusable.pool != this)
             {
-                Log.Error($"[Class Pool:Release] {reusable} not belonging to this class pool({name})");
+                Log.Error($"{reusable} not belonging to this class pool({name})");
                 return;
             }
 
             if (!reusable.inUse)
             {
-                Log.Warning($"[Object Pool:Release] {reusable} already released!");
+                Log.Warning($"{reusable} already released!");
                 return;
             }
 

@@ -15,10 +15,6 @@ namespace Examples
             if (GameEntry.procedure.last is InitProcedure)
             {
                 GameEntry.sound.PlaySound(1);
-                var op = GameEntry.ui.OpenUI(UIType.Fading);
-                op.locked = true;
-                yield return op;
-                
                 if (GameEntry.settings.HasKey(SettingsKey.ScreenHorizontalOffset))
                 {
                     var value = GameEntry.settings.GetFloat(SettingsKey.ScreenHorizontalOffset);

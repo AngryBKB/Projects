@@ -218,11 +218,11 @@ namespace Framework.Editor
                 count += 1;
             }
             
-            buffer.position = 0;
+            buffer.SetPosition(0);
             buffer.Write(count);
             IOUtility.WriteAllBytes(catalogPath, buffer);
 
-            var hash = HashUtility.crc32.Value(buffer.buffer, 0, buffer.count);
+            var hash = HashUtility.crc32.Value(buffer.GetBuffer(), 0, buffer.GetCount());
             IOUtility.WriteAllBytes(catalogHashPath, hash);
         }
 

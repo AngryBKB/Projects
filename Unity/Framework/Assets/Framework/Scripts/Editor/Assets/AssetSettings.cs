@@ -15,7 +15,6 @@ namespace Framework.Editor
         public Object rootEntry;
         public bool packByFileForAllSceneData = true;
         public string sceneDataSuffix = DefaultSceneDataSuffix;
-        public string assetBundleVariant;
         public BuildAssetBundleOptions assetBundleOptions = BuildAssetBundleOptions.ChunkBasedCompression;
         public string buildPath = "BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]";
         public string updatesPath = "BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform] Updates";
@@ -23,6 +22,9 @@ namespace Framework.Editor
         public string loadPath = "{UnityEngine.Application.streamingAssetsPath}/[Framework.Core.PlatformService.buildPlatform]";
         public string downloadPath = "{UnityEngine.Application.persistentDataPath}/[Framework.Core.PlatformService.buildPlatform] Updates";
 
+        [NonSerialized]
+        public string assetBundleVariant = "";
+        
         public string[] extensionFilter =
         {
             ".cs",

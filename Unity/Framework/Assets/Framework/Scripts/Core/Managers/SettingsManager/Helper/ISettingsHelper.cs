@@ -1,3 +1,5 @@
+using System;
+
 namespace Framework.Core
 {
     public interface ISettingsHelper
@@ -12,7 +14,7 @@ namespace Framework.Core
         public void SetString(string key, string value);
         public string GetString(string key, string defaultValue = "");
         public void SetObject(string key, object value);
-        public object GetObject(string key, object defaultValue = null);
+        public object GetObject(string key, Type type, object defaultValue = null);
         public bool HasKey(string key);
         public void DeleteKey(string key);
         public void DeleteAll();

@@ -42,17 +42,28 @@ namespace Framework.Core
             var config = GameEntry.config.Get<SoundConfig>(id);
             if (config == null)
             {
-                Log.Error("not exist sound config for: " + id);
+                Log.Error($"not exist sound config for: {id}");
                 return;
             }
             
             if (!soundGroups.TryGetValue(config.GroupId, out var group))
             {
-                Log.Error("not exist sound group for: " + id);
+                Log.Error($"not exist sound group for: {id}");
                 return;
             }
 
             group.PlaySound(config);
+        }
+
+        public SoundAgent GetAgent(int groupId, int priority = 0)
+        {
+            if (!soundGroups.TryGetValue(groupId, out var group))
+            {
+                Log.Error($"not exist sound group for: {groupId}");
+                return null;
+            }
+
+            return group.RequireAgent(priority);
         }
 
         // P：百分比 a：当前音量分贝值 m：最大音量分贝值
@@ -118,7 +129,7 @@ namespace Framework.Core
             }
             
             var builder = new System.Text.StringBuilder();
-            builder.AppendLine("[Sound Manager]---------------------------------------------");
+            builder.AppendLine("Sound Manager:");
             foreach (var group in soundGroups.Values)
             {
                 builder.AppendLine($"{group}");

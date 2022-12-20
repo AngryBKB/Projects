@@ -46,7 +46,7 @@ namespace Examples
                 }
             }
             
-            return $"{_b},{_byte},{_sbyte},{_char},{_short},{_ushort},{_int},{_uint},{_long},{_ulong},{_float},{_double},{_string}";
+            return $"{_b}{_byte},{_sbyte},{_char},{_short},{_ushort},{_int},{_uint},{_long},{_ulong},{_float},{_double},{_string}";
         }
     }
 }

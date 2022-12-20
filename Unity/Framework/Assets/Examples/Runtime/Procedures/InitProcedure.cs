@@ -12,8 +12,14 @@ namespace Examples
             yield return op;
 
             var initPanel = op.Cast<InitPanel>();
+            
+            op = GameEntry.ui.OpenUI(UIType.Fading);
+            op.locked = true;
+            yield return op;
 
-            for (var i = 0; i < 100; i += 2)
+            initPanel.SetProgress(0.1f);
+
+            for (var i = 11; i < 100; i += 2)
             {
                 initPanel.SetProgress(i / 100f);
                 yield return null;

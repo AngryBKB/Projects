@@ -101,11 +101,11 @@ namespace Framework.Core
             settings[key] = JsonMapper.ToJson(value);
         }
 
-        public object GetObject(string key, object defaultValue = null)
+        public object GetObject(string key, Type type, object defaultValue = null)
         {
             if (settings.TryGetValue(key, out var str))
             {
-                return JsonMapper.ToObject(str);
+                return JsonMapper.ToObject(str, type);
             }
 
             return defaultValue;

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Framework.Core
 {
-    public enum SettingType
+    public enum SettingsType
     {
         File,
         PlayerPrefs,
@@ -13,7 +13,7 @@ namespace Framework.Core
     public sealed class SettingsManager : Manager
     {
         [SerializeField]
-        private SettingType type;
+        private SettingsType settingsType;
         [SerializeField]
         private bool autoSave;
         [SerializeField]
@@ -26,12 +26,12 @@ namespace Framework.Core
         {
             base.Awake();
             filePath = StringEvaluator.Evaluate(settingsFilePath);
-            switch (type)
+            switch (settingsType)
             {
-                case SettingType.File:
+                case SettingsType.File:
                     settings = new FileSettingsHelper();
                     break;
-                case SettingType.PlayerPrefs:
+                case SettingsType.PlayerPrefs:
                     settings = new PlayerPrefsHelper();
                     break;
                 default:
@@ -100,9 +100,9 @@ namespace Framework.Core
             settings.SetObject(key, value);
         }
 
-        public object GetObject(string key, object defaultValue = null)
+        public object GetObject(string key, Type type, object defaultValue = null)
         {
-            return settings.GetObject(key, defaultValue);
+            return settings.GetObject(key, type, defaultValue);
         }
         
         public bool HasKey(string key)

@@ -54,7 +54,7 @@ namespace Framework.Core
                     return null;
                 }
 
-                buffer.position = pos;
+                buffer.SetPosition(pos);
                 config = Activator.CreateInstance(type, id, buffer) as Config;
                 if (config != null)
                 {
@@ -73,7 +73,7 @@ namespace Framework.Core
         {
             foreach (var idPos in idPosMaps.Where(idPos => !configs.ContainsKey(idPos.Key)))
             {
-                buffer.position = idPos.Value;
+                buffer.SetPosition(idPos.Value);
                 if (Activator.CreateInstance(type, idPos.Key, buffer) is Config config)
                 {
                     configs.Add(idPos.Key, config);
@@ -89,7 +89,7 @@ namespace Framework.Core
 
         public void Dispose()
         {
-            buffer.position = 0;
+            buffer.SetPosition(0);
 
             type = null;
             buffer = null;

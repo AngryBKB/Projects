@@ -186,7 +186,7 @@ namespace Framework.Core
                 if (!asset.Update())
                 {
                     loadingAssets.RemoveAt(i);
-                    --i;
+                    i -= 1;
                 }
             }
         }

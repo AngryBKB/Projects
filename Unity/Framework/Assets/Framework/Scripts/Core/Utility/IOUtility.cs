@@ -62,7 +62,7 @@ namespace Framework.Core
 
         public static void WriteAllBytes(string path, BinaryBuffer buffer)
         {
-            WriteAllBytes(path, buffer.buffer, buffer.count);
+            WriteAllBytes(path, buffer.GetBuffer(), buffer.GetCount());
         }
 
         public static void WriteAllBytes(string path, byte[] bytes)

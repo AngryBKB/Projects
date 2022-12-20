@@ -55,7 +55,7 @@ namespace Framework.Core
             throw new NotSupportedException("SetObject() is not supported.");
         }
 
-        public object GetObject(string key, object defaultValue = null)
+        public object GetObject(string key, Type type, object defaultValue = null)
         {
             throw new NotSupportedException("GetObject() is not supported.");
         }

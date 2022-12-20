@@ -28,7 +28,7 @@ namespace Framework.Core
                 assets[i] = GameEntry.assets.LoadAsset($"ConfigBytes/{configName}.bytes");
             }
 
-            recorder.position = sizeof(int);
+            recorder.SetPosition(sizeof(int));
             foreach (var a in assets)
             {
                 yield return a;
@@ -81,8 +81,8 @@ namespace Framework.Core
 
         public T[] GetAll<T>() where T : Config
         {
-            var res = GetAll(typeof(T));
-            return Array.ConvertAll(res, config => config as T);
+            var configs = GetAll(typeof(T));
+            return Array.ConvertAll(configs, config => config as T);
         }
         
         public Config[] GetAll(Type type)
@@ -135,11 +135,11 @@ namespace Framework.Core
             }
             
             var builder = new System.Text.StringBuilder();
-            builder.AppendLine("[Config Manager]--------------------------------------------");
+            builder.AppendLine("Config Manager:");
             builder.AppendLine($"Configs({configBuffers.Count}):");
             foreach (var namePos in configBuffers)
             {
-                builder.AppendLine($"name:{namePos.Key}   length:{namePos.Value.count}");
+                builder.AppendLine($"name:{namePos.Key}   length:{namePos.Value.GetCount()}");
             }
 
             builder.AppendLine($"\nConfigContainers({configContainers.Count}):");

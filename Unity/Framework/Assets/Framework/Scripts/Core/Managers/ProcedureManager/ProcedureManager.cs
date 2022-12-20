@@ -103,5 +103,31 @@ namespace Framework.Core
             operation = null;
             base.Dispose();
         }
+        
+#if UNITY_EDITOR
+        public override string ToString()
+        {
+            var builder = new System.Text.StringBuilder();
+            builder.AppendLine("Procedure Manager:");
+
+            if (last != null)
+            {
+                builder.AppendLine($"Last: {last}");
+            }
+            
+            if (current != null)
+            {
+                builder.AppendLine($"Current: {current}");
+            }
+
+            if (operation != null)
+            {
+                builder.AppendLine($"Next: {operation.target}");
+            }
+            
+            return builder.ToString().TrimEnd('\n', '\r');
+        }
+#endif
+        
     }
 }

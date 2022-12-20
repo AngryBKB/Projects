@@ -161,7 +161,7 @@ namespace Framework.Core
         public override string ToString()
         {
             var builder = new System.Text.StringBuilder();
-            builder.AppendLine("[AssetBundle Loader]----------------------------------------");
+            builder.AppendLine("AssetBundle Loader:");
             builder.AppendLine($"all Assets ({allAssets.Count}):");
             foreach (var asset in allAssets.Values)
             {

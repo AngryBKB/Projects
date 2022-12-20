@@ -245,7 +245,7 @@ namespace Framework.Core
         public override string ToString()
         {
             var builder = new System.Text.StringBuilder();
-            builder.AppendLine($"[Pool Manager]----------------------------------------------");
+            builder.AppendLine("Pool Manager:");
             builder.AppendLine($"ObjectPool({objectPools.Count}):");
             foreach (var pool in objectPools.Values)
             {

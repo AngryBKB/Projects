@@ -28,25 +28,25 @@ namespace Framework.Core
 
         public void PlaySound(SoundConfig soundConfig)
         {
-            var agent = RequireAgent(soundConfig);
+            var agent = RequireAgent(soundConfig.Priority);
             if (agent != null)
             {
                 agent.PlaySound(soundConfig);
             }
         }
 
-        private SoundAgent RequireAgent(SoundConfig soundConfig)
+        public SoundAgent RequireAgent(int priority)
         {
             SoundAgent agent = null;
             foreach (var soundAgent in soundAgents)
             {
-                if (!soundAgent.isUsing)
+                if (!soundAgent.isUsing && !soundAgent.GetControled())
                 {
                     agent = soundAgent;
                     break;
                 }
 
-                if (soundAgent.Priority <= soundConfig.Priority)
+                if (soundAgent.Priority <= priority)
                 {
                     agent = soundAgent;
                 }

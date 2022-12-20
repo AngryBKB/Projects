@@ -52,8 +52,8 @@ namespace Framework.Core
                 value.Value.WriteByte(buffer);
             }
 
-            bytes = buffer.buffer;
-            return buffer.count;
+            bytes = buffer.GetBuffer();
+            return buffer.GetCount();
         }
 
         public static NetMessage Deserialize(byte[] bytes)
