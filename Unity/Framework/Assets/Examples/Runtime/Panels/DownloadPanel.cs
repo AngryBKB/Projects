@@ -15,7 +15,7 @@ namespace Examples
         private Button startBtn;
         private Button closeBtn;
         private InputField inputField;
-
+        
         private ulong lastDownloadedBytes;
         private DownloadRequest request;
         private float time;

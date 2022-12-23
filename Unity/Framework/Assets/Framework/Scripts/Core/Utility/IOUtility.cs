@@ -60,6 +60,18 @@ namespace Framework.Core
             return File.Exists(path) ? File.ReadAllBytes(path) : null;
         }
 
+        public static bool TryReadAllBytes(string path, out byte[] bytes)
+        {
+            if (File.Exists(path))
+            {
+                bytes = File.ReadAllBytes(path);
+                return true;
+            }
+
+            bytes = null;
+            return false;
+        }
+
         public static void WriteAllBytes(string path, BinaryBuffer buffer)
         {
             WriteAllBytes(path, buffer.GetBuffer(), buffer.GetCount());

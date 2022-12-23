@@ -8,7 +8,7 @@ namespace Framework.Core
     public class FileSettingsHelper : ISettingsHelper
     {
         private string filePath;
-        private readonly Dictionary<string, string> settings = new Dictionary<string, string>();
+        private Dictionary<string, string> settings;// = new Dictionary<string, string>();
         
         public void SetPath(string path)
         {
@@ -17,20 +17,26 @@ namespace Framework.Core
 
         public void Load()
         {
-            var bytes = IOUtility.ReadAllBytes(filePath);
-            if (bytes != null)
+            if (IOUtility.TryReadAllBytes(filePath, out var bytes))
             {
                 var buffer = new BinaryBuffer(bytes);
-                while (buffer.CanRead())
+                buffer.Read(out int count);
+                settings = new Dictionary<string, string>(count);
+                for (var i = 0; i < count; i++)
                 {
-                    settings.Add(buffer.ReadString(), buffer.ReadString());
+                    settings.Add(buffer.ReadString(), buffer.ReadString());    
                 }
+            }
+            else
+            {
+                settings = new Dictionary<string, string>();
             }
         }
 
         public void Save()
         {
             var buffer = new BinaryBuffer();
+            buffer.Write(settings.Count);
             foreach (var setting in settings)
             {
                 buffer.Write(setting.Key);
@@ -128,7 +134,11 @@ namespace Framework.Core
 
         public void Dispose()
         {
-            settings.Clear();
+            if (settings != null)
+            {
+                settings.Clear();
+                settings = null;
+            }
         }
     }
 }
