@@ -24,10 +24,10 @@ public class Character : MonoBehaviour
         }
 
         var horizontal = Input.GetAxis("Horizontal");
-        AddMovementInput(transform.right, horizontal);
+        AddMovementInput(Vector3.right, horizontal);
         
         var vertical = Input.GetAxis("Vertical");
-        AddMovementInput(transform.forward, vertical);
+        AddMovementInput(Vector3.forward, vertical);
     }
 
     private void FixedUpdate()

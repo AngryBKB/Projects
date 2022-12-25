@@ -14,7 +14,7 @@ public static class MathLibrary
         var right = Vector3.Cross(direction, up);
         var tangent = Vector3.Cross(normal, right);
 
-        return tangent;
+        return Vector3.Normalize(tangent);
     }
 
     /// <summary>
