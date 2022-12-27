@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -66,7 +67,7 @@ public class CharacterMovement : PhysicsSimulator
     private const float ContactOffset = SkinWidth;
     private const float BackstepDistance = 2 * ContactOffset;
     private const float ForceNoGroundTime = 0.1f;
-    private const int MaxCollisionsIteration = 3;
+    private const int MaxCollisionsIteration = 5;
 
     private Vector3 characterUp;
     private List<Collider> ignoreCollisionsCache;
@@ -149,8 +150,9 @@ public class CharacterMovement : PhysicsSimulator
             if (validHit)
             {
                 groundHitInfo.SetFrom(hit);
-                groundHitInfo.isStableGround = IsStableGround(hit.normal);
-                if (!lastGroundHitInfo.isStableGround)
+                var isStableGround = IsStableGround(hit.normal);
+                groundHitInfo.isStableGround = isStableGround;
+                if (isStableGround && !lastGroundHitInfo.isStableGround)
                 {
                     SetMovementMode(MovementMode.Walking);
                 }
@@ -199,18 +201,29 @@ public class CharacterMovement : PhysicsSimulator
             var desiredSpeed = Mathf.Clamp01(movementInput.magnitude) * maxWalkSpeed;
             var desiredVelocity = MathLibrary.GetTangent(movementInput, groundHitInfo.normal, characterUp) * desiredSpeed;
             var lerpDelta = (desiredVelocity.sqrMagnitude > 0 ? acceleration : deceleration) * deltaTime;
+            if (movementHitInfo.isOnGround && !movementHitInfo.isStableGround)
+            {
+                lerpDelta *= 5;
+            }
+            
             LerpVelocityToDesired(in desiredVelocity, lerpDelta);
         }
         else
         {
             var enableGravity = CheckEnableGravity();
             var desiredVelocity = Vector3.ClampMagnitude(movementInput, 1) * maxWalkSpeed;
-            if (enableGravity && movementHitInfo.isOnGround && !movementHitInfo.isStableGround)
+            var isMovementHitUnstableGround = movementHitInfo.isOnGround && !movementHitInfo.isStableGround;
+            if (enableGravity && isMovementHitUnstableGround)
             {
                 ProcessMovementUnstableGroundVelocity(ref desiredVelocity);
             }
 
-            var lerpDelta = (desiredVelocity.sqrMagnitude > 0 ? acceleration : deceleration) * deltaTime; 
+            var lerpDelta = (desiredVelocity.sqrMagnitude > 0 ? acceleration : deceleration) * deltaTime;
+            if (isMovementHitUnstableGround)
+            {
+                lerpDelta *= 5;
+            }
+            
             LerpVelocityToDesiredSingle(ref velocity.x, desiredVelocity.x, lerpDelta);
             LerpVelocityToDesiredSingle(ref velocity.z, desiredVelocity.z, lerpDelta);
             
@@ -229,7 +242,7 @@ public class CharacterMovement : PhysicsSimulator
     {
         var hitRight = Vector3.Cross(characterUp, movementHitInfo.normal);
         var obstructionNormal = Vector3.Cross(hitRight, characterUp);
-        var targetVelocity = Vector3.Project(desiredVelocity, obstructionNormal) * 1.01f + Vector3.Project(velocity, characterUp);
+        var targetVelocity = Vector3.Project(desiredVelocity, obstructionNormal) + Vector3.Project(velocity, characterUp);
         if (Vector3.Dot(targetVelocity, movementHitInfo.normal) < 0)
         {
             targetVelocity = Vector3.ProjectOnPlane(targetVelocity, movementHitInfo.normal);
@@ -266,8 +279,7 @@ public class CharacterMovement : PhysicsSimulator
         var originPosition = cacheRigidbody.position;
         var targetPosition = originPosition;
         var rotation = cacheRigidbody.rotation;
-        var movementPosition = velocity * deltaTime;
-        var movementDistance = movementPosition.magnitude;
+        var remainingDistance = (velocity * deltaTime).magnitude;
         const float collisionOffset = ContactOffset * 2;
         var iteration = 0;
         while (iteration < MaxCollisionsIteration)
@@ -278,7 +290,7 @@ public class CharacterMovement : PhysicsSimulator
                 break;
             }
             
-            var isHit = CollisionsSweep(targetPosition, rotation, movementDirection, movementDistance + collisionOffset, out var hit);
+            var isHit = CollisionsSweep(targetPosition, rotation, movementDirection, remainingDistance + collisionOffset, out var hit);
             if (isHit)
             {
                 var validHit = true;
@@ -291,8 +303,7 @@ public class CharacterMovement : PhysicsSimulator
                     {
                         ignoreCollisionsCache.Add(hit.collider);
                         targetPosition += tempMovementPosition;
-                        movementPosition -= tempMovementPosition;
-                        movementDistance -= tempMovementPosition.magnitude;
+                        remainingDistance -= tempMovementPosition.magnitude;
                         validHit = false;
                     }
                 }
@@ -300,19 +311,20 @@ public class CharacterMovement : PhysicsSimulator
                 if (validHit)
                 {
                     targetPosition = nextPosition;
-                    movementDistance -= tempMovementPosition.magnitude;
+                    remainingDistance -= tempMovementPosition.magnitude;
                     var stableHit = IsStableGround(hit.normal);
                     movementHitInfo.SetFrom(hit);
                     movementHitInfo.isStableGround = stableHit;
                     var obstructionNormal = ProcessObstructionNormal(hit.normal, stableHit);
-                    ProjectionMoveVelocity(obstructionNormal, stableHit);
-
-                    movementPosition = Vector3.ClampMagnitude(velocity * deltaTime, movementDistance);
+                    
+                    var factor = ProjectionMoveVelocity(obstructionNormal, stableHit);
+                    remainingDistance *= factor;
                 }
             }
             else
             {
-                targetPosition += movementPosition;
+                targetPosition += movementDirection * remainingDistance;
+                remainingDistance = 0;
                 break;
             }
             
@@ -320,6 +332,11 @@ public class CharacterMovement : PhysicsSimulator
         }
 
         ignoreCollisionsCache.Clear();
+        if (remainingDistance > 0)
+        {
+            targetPosition += Vector3.Normalize(velocity) * remainingDistance;
+        }
+        
         velocity = (targetPosition - originPosition) / deltaTime;
     }
 
@@ -353,8 +370,9 @@ public class CharacterMovement : PhysicsSimulator
         return normal;
     }
 
-    private void ProjectionMoveVelocity(Vector3 normal, bool stable)
+    private float ProjectionMoveVelocity(Vector3 normal, bool stable)
     {
+        var velocityBeforeProjection = velocity;
         if (groundHitInfo.isStableGround && CheckGround())
         {
             if (stable)
@@ -379,7 +397,39 @@ public class CharacterMovement : PhysicsSimulator
             else
             {
                 velocity = Vector3.ProjectOnPlane(velocity, normal);
+                if (CheckEnableGravity())
+                {
+                    ClampDirectionVector(ref velocity, velocityBeforeProjection, characterUp);
+                }
             } 
+        }
+
+        return Mathf.Clamp01(velocity.magnitude / velocityBeforeProjection.magnitude);
+    }
+
+    private static void ClampDirectionVector(ref Vector3 current, Vector3 target, Vector3 direction)
+    {
+        var directionVelocity = Vector3.Project(current, direction);
+        var leftVelocity = current - directionVelocity;
+
+        var directionVelocityDot = Vector3.Dot(current, direction);
+        var targetDirectionVelocityDot = Vector3.Dot(target, direction);
+        var dot = directionVelocityDot * targetDirectionVelocityDot;
+        if (dot > 0)
+        {
+            if(directionVelocityDot > targetDirectionVelocityDot)
+            {
+                directionVelocity.x = directionVelocity.x / directionVelocityDot * targetDirectionVelocityDot;
+                directionVelocity.y = directionVelocity.y / directionVelocityDot * targetDirectionVelocityDot;
+                directionVelocity.z = directionVelocity.z / directionVelocityDot * targetDirectionVelocityDot;
+            }
+            
+            current = leftVelocity + directionVelocity;
+        }
+        else if (targetDirectionVelocityDot < 0)
+        {
+            directionVelocity = Vector3.ClampMagnitude(-directionVelocity, Mathf.Abs(targetDirectionVelocityDot));
+            current = leftVelocity + directionVelocity;
         }
     }
 
@@ -406,16 +456,14 @@ public class CharacterMovement : PhysicsSimulator
 
     private void SetVelocity()
     {
-        //velocity = Vector3.ClampMagnitude(velocity, maxWalkSpeed);
         velocity.x = Mathf.Clamp(velocity.x, -maxWalkSpeed, maxWalkSpeed);
         velocity.z = Mathf.Clamp(velocity.z, -maxWalkSpeed, maxWalkSpeed);
         cacheRigidbody.velocity = velocity;
-        Debug.LogError(velocity.x + "   " + velocity.z);
     }
 
     private void ClearInfo()
     {
-        movementInput = Vector3.zero;
+        //movementInput = Vector3.zero;
     }
 
     private bool IsStableGround(Vector3 groundNormal)

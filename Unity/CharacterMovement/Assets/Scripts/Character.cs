@@ -28,23 +28,20 @@ public class Character : MonoBehaviour
             pressedJump = false;
         }
 
-        var horizontal = Input.GetAxis("Horizontal");
-        AddMovementInput(Vector3.right, horizontal);
+        movementInput.x = Input.GetAxis("Horizontal");
+        movementInput.y = Input.GetAxis("RiseAndFall");
+        movementInput.z = Input.GetAxis("Vertical");
+        if (overrideInput)
+        {
+            movementInput = overrideInputVaue;
+        }
         
-        var vertical = Input.GetAxis("Vertical");
-        AddMovementInput(Vector3.forward, vertical);
-
-        var q = Input.GetKey(KeyCode.Q);
-        AddMovementInput(Vector3.up, q ? 1 : 0);
-        
-        var e = Input.GetKey(KeyCode.E);
-        AddMovementInput(Vector3.down, e ? 1 : 0);
+        movement.SetMovementInput(movementInput);
     }
 
     private void FixedUpdate()
     {
         CheckJumpInput();
-        ConsumeMovementInput();
     }
 
     private void Jump()
@@ -55,11 +52,6 @@ public class Character : MonoBehaviour
     private void StopJumping()
     {
         
-    }
-
-    private void AddMovementInput(Vector3 direction, float value)
-    {
-        movementInput += direction * value;
     }
 
     private void CheckJumpInput()
@@ -73,16 +65,5 @@ public class Character : MonoBehaviour
             
             pressedJump = false;
         }
-    }
-
-    private void ConsumeMovementInput()
-    {
-        if (overrideInput)
-        {
-            movementInput = overrideInputVaue;
-        }
-        
-        movement.AddMovementInput(movementInput);
-        movementInput = Vector3.zero;
     }
 }
