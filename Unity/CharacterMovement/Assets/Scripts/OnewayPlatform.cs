@@ -15,6 +15,6 @@ public class OnewayPlatform : MonoBehaviour
     public static bool CheckLandingArc(Vector3 direction, Vector3 surface, float arc)
     {
         var angle = Vector3.Angle(direction, surface);
-        return angle < arc / 2;
+        return angle <= arc / 2;
     }
 }

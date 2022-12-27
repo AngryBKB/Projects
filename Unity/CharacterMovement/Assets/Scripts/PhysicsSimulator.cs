@@ -12,7 +12,6 @@ public class PhysicsSimulator : MonoBehaviour
     
     protected virtual void OnEnable()
     {
-        PhysicsSimulateSystem.EnsureCreation();
         PhysicsSimulateSystem.RegisterPhysicsSimulator(this);
     }
 

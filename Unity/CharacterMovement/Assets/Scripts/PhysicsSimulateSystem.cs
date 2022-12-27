@@ -14,7 +14,6 @@ public class PhysicsSimulateSystem : MonoBehaviour
     private void Awake()
     {
         instance = this;
-        DontDestroyOnLoad(this);
     }
 
     private void OnEnable()
@@ -25,7 +24,7 @@ public class PhysicsSimulateSystem : MonoBehaviour
         }
     }
 
-    public static void EnsureCreation()
+    private static void EnsureCreation()
     {
         if (instance == null)
         {
@@ -47,6 +46,7 @@ public class PhysicsSimulateSystem : MonoBehaviour
     
     public static void RegisterPhysicsSimulator(PhysicsSimulator simulator)
     {
+        EnsureCreation();
         simulators.Add(simulator);
     }
     

@@ -3,7 +3,7 @@
 public struct GroundHitInfo
 {
     public bool isOnGround;
-    public bool isOnStableGround;
+    public bool isStableGround;
     public Vector3 point;
     public Vector3 normal;
     public float distance;
@@ -21,7 +21,7 @@ public struct GroundHitInfo
     public void Clear()
     {
         isOnGround = false;
-        isOnStableGround = false;
+        isStableGround = false;
         point = Vector3.zero;
         normal = Vector3.zero;
         distance = 0;

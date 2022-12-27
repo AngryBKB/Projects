@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(CapsuleCollider))]
@@ -11,36 +12,36 @@ public class CharacterMovement : PhysicsSimulator
     [SerializeField]
     private LayerMask onewayPlatformLayer;
 
-    [SerializeField]
-    [Min(0)]
+    [SerializeField, Min(0)]
     private float castDistance = 0.5f;
 
     [SerializeField]
     private bool useGravity = true;
     
     [SerializeField]
-    private Vector3 gravity = new Vector3(0, -30, 0);
+    private float gravity = -30;
     
-    [SerializeField]
+    [SerializeField, Min(0)]
     private float maxWalkSpeed = 5;
 
-    [SerializeField] 
+    [SerializeField, Min(0)] 
     private float rotateSpeed = 540;
     
-    [SerializeField]
-    [Min(0)]
+    [SerializeField, Min(0)]
     private float jumpVelocity = 10;
 
-    [SerializeField]
+    [SerializeField, Min(0)]
     private float acceleration = 50;
 
-    [SerializeField]
+    [SerializeField, Min(0)]
     private float deceleration = 40;
 
-    [SerializeField]
+    [SerializeField, Min(0)]
     private float slopAngle = 60;
 
-    private Transform cacheTransform;
+    [SerializeField]
+    private MovementMode defaultMovementMode = MovementMode.Falling;
+    
     private CapsuleCollider capsuleCollider;
     private Rigidbody cacheRigidbody;
     private MovementMode movementMode;
@@ -65,21 +66,18 @@ public class CharacterMovement : PhysicsSimulator
     private const float ContactOffset = SkinWidth;
     private const float BackstepDistance = 2 * ContactOffset;
     private const float ForceNoGroundTime = 0.1f;
+    private const int MaxCollisionsIteration = 3;
 
     private Vector3 characterUp;
+    private List<Collider> ignoreCollisionsCache;
 
-    [SerializeField]
-    private bool openInput;
-
-    [SerializeField] private Vector3 inputV;
-    
     private void Awake()
     {
-        cacheTransform = transform;
         capsuleCollider = GetComponent<CapsuleCollider>();
         cacheRigidbody = GetComponent<Rigidbody>();
         raycastHitCache = new RaycastHit[8];
-        SetMovementMode(MovementMode.Falling);
+        ignoreCollisionsCache = new List<Collider>(8);
+        SetMovementMode(defaultMovementMode);
         UpdateCapsuleInfo();
     }
 
@@ -99,6 +97,14 @@ public class CharacterMovement : PhysicsSimulator
 
     public override void Simulate(float deltaTime)
     {
+#if UNITY_EDITOR
+        var lossyScale = transform.lossyScale;
+        if (!Mathf.Approximately(lossyScale.x, 1) || !Mathf.Approximately(lossyScale.y, 1) || !Mathf.Approximately(lossyScale.z, 1))
+        {
+            Debug.LogError("Character's lossy scale is not (1,1,1). This is not allowed. Make sure the character's transform and all of its parents have a (1,1,1) scale.", gameObject);
+        }
+#endif
+        
         StorageInfo();
         ProbeGround();
         UpdateVelocity(deltaTime);
@@ -121,29 +127,43 @@ public class CharacterMovement : PhysicsSimulator
         {
             return;
         }
-        
-        var direction = cacheRigidbody.rotation * Vector3.down;
+
+        var position = cacheRigidbody.position;
+        var rotation = cacheRigidbody.rotation;
+        var direction = -characterUp;
         var distance = ContactOffset;
-        if (lastGroundHitInfo.isOnStableGround || movementHitInfo.isOnStableGround)
+        if (lastGroundHitInfo.isStableGround || movementHitInfo.isStableGround)
         {
             distance = Mathf.Max(castDistance, capsuleRadius);
         }
         
-        if (GroundSweep(cacheRigidbody.position, cacheRigidbody.rotation, direction, distance, out var hit))
+        if (GroundSweep(position, rotation, direction, distance, out var hit))
         {
-            groundHitInfo.SetFrom(hit);
-            groundHitInfo.isOnStableGround = IsStableGround(hit.normal);
-            if (!lastGroundHitInfo.isOnStableGround)
+            var validHit = true;
+            if (IsOnewayPlatform(hit.collider))
             {
-                SetMovementMode(MovementMode.Walking);
+                var bottomCenter = position + rotation * capsuleBottomHemi;
+                validHit = CheckOnOnewayPlatformLanding(hit, bottomCenter);
             }
 
-            var movePosition = cacheRigidbody.position + direction * (hit.distance - ContactOffset);
-            cacheRigidbody.MovePosition(movePosition);
+            if (validHit)
+            {
+                groundHitInfo.SetFrom(hit);
+                groundHitInfo.isStableGround = IsStableGround(hit.normal);
+                if (!lastGroundHitInfo.isStableGround)
+                {
+                    SetMovementMode(MovementMode.Walking);
+                }
+
+                //ground snapping
+                var movePosition = cacheRigidbody.position + direction * (hit.distance - ContactOffset);
+                cacheRigidbody.MovePosition(movePosition);
+            }
         }
-        else
+
+        if (!groundHitInfo.isStableGround)
         {
-            if (lastGroundHitInfo.isOnStableGround)
+            if (lastGroundHitInfo.isStableGround)
             {
                 SetMovementMode(MovementMode.Falling);
             }
@@ -166,41 +186,37 @@ public class CharacterMovement : PhysicsSimulator
 
     private void UpdateVelocity(float deltaTime)
     {
-        if (openInput)
+        if (groundHitInfo.isStableGround)
         {
-            movementInput = inputV;
-        }
-
-        if (groundHitInfo.isOnStableGround)
-        {
-            if (!lastGroundHitInfo.isOnStableGround)
+            if (!lastGroundHitInfo.isStableGround)
             {
                 velocity = Vector3.ProjectOnPlane(velocity, characterUp);
             }
 
             velocity = MathLibrary.GetTangent(velocity, groundHitInfo.normal, characterUp) * velocity.magnitude;
 
+            movementInput.y = 0;
             var desiredSpeed = Mathf.Clamp01(movementInput.magnitude) * maxWalkSpeed;
             var desiredVelocity = MathLibrary.GetTangent(movementInput, groundHitInfo.normal, characterUp) * desiredSpeed;
-            var lerpDelta = (desiredVelocity.sqrMagnitude > 0 ? acceleration : deceleration) * (deltaTime + movementHitInfo.hitTime);
-            LerpVelocityToDesired(desiredVelocity, lerpDelta);
+            var lerpDelta = (desiredVelocity.sqrMagnitude > 0 ? acceleration : deceleration) * deltaTime;
+            LerpVelocityToDesired(in desiredVelocity, lerpDelta);
         }
         else
         {
-            var desiredVelocity = Mathf.Clamp01(movementInput.magnitude) * maxWalkSpeed * movementInput.normalized;
-            if (movementHitInfo.isOnGround && !movementHitInfo.isOnStableGround)
+            var enableGravity = CheckEnableGravity();
+            var desiredVelocity = Vector3.ClampMagnitude(movementInput, 1) * maxWalkSpeed;
+            if (enableGravity && movementHitInfo.isOnGround && !movementHitInfo.isStableGround)
             {
-                desiredVelocity = Vector3.ProjectOnPlane(desiredVelocity, movementHitInfo.normal);
-                desiredVelocity = Vector3.ProjectOnPlane(desiredVelocity, characterUp);
+                ProcessMovementUnstableGroundVelocity(ref desiredVelocity);
             }
 
-            var lerpDelta = (desiredVelocity.sqrMagnitude > 0 ? acceleration : deceleration) * (deltaTime + movementHitInfo.hitTime);
+            var lerpDelta = (desiredVelocity.sqrMagnitude > 0 ? acceleration : deceleration) * deltaTime; 
             LerpVelocityToDesiredSingle(ref velocity.x, desiredVelocity.x, lerpDelta);
             LerpVelocityToDesiredSingle(ref velocity.z, desiredVelocity.z, lerpDelta);
             
-            if (CheckEnableGravity())
+            if (enableGravity)
             {
-                velocity += gravity * deltaTime;
+                velocity.y += gravity * deltaTime;
             }
             else
             {
@@ -209,7 +225,20 @@ public class CharacterMovement : PhysicsSimulator
         }
     }
 
-    private void LerpVelocityToDesired(Vector3 desiredVelocity, float delta)
+    private void ProcessMovementUnstableGroundVelocity(ref Vector3 desiredVelocity)
+    {
+        var hitRight = Vector3.Cross(characterUp, movementHitInfo.normal);
+        var obstructionNormal = Vector3.Cross(hitRight, characterUp);
+        var targetVelocity = Vector3.Project(desiredVelocity, obstructionNormal) * 1.01f + Vector3.Project(velocity, characterUp);
+        if (Vector3.Dot(targetVelocity, movementHitInfo.normal) < 0)
+        {
+            targetVelocity = Vector3.ProjectOnPlane(targetVelocity, movementHitInfo.normal);
+            targetVelocity = Vector3.ProjectOnPlane(targetVelocity, characterUp);
+            desiredVelocity = targetVelocity + Vector3.Project(desiredVelocity, hitRight);
+        }
+    }
+
+    private void LerpVelocityToDesired(in Vector3 desiredVelocity, float delta)
     {
         LerpVelocityToDesiredSingle(ref velocity.x, desiredVelocity.x, delta);
         LerpVelocityToDesiredSingle(ref velocity.y, desiredVelocity.y, delta);
@@ -223,6 +252,7 @@ public class CharacterMovement : PhysicsSimulator
 
     private void ApplyMovement(float deltaTime)
     {
+        movementHitInfo.Clear();
         CharacterMove(deltaTime);
     }
 
@@ -233,46 +263,64 @@ public class CharacterMovement : PhysicsSimulator
             return;
         }
 
-        var movementDirection = Vector3.Normalize(velocity);
+        var originPosition = cacheRigidbody.position;
+        var targetPosition = originPosition;
+        var rotation = cacheRigidbody.rotation;
         var movementPosition = velocity * deltaTime;
         var movementDistance = movementPosition.magnitude;
         const float collisionOffset = ContactOffset * 2;
-        var bHit = CollisionsSweep(cacheRigidbody.position, cacheRigidbody.rotation, movementDirection, movementDistance + collisionOffset, out var hit);
-        var validHit = bHit;
-        if (bHit)
+        var iteration = 0;
+        while (iteration < MaxCollisionsIteration)
         {
-            movementPosition = movementDirection * Mathf.Max(0, hit.distance - collisionOffset);
-            if (IsOnewayPlatform(hit.collider))
+            var movementDirection = Vector3.Normalize(velocity);
+            if (movementDirection.sqrMagnitude <= 0)
             {
-                var nextPosition = cacheRigidbody.position + movementPosition;
-                var bottomCenter = nextPosition + cacheRigidbody.rotation * capsuleBottomHemi;
-                if (!CheckOnOnewayPlatformLanding(hit, bottomCenter))
+                break;
+            }
+            
+            var isHit = CollisionsSweep(targetPosition, rotation, movementDirection, movementDistance + collisionOffset, out var hit);
+            if (isHit)
+            {
+                var validHit = true;
+                var tempMovementPosition = movementDirection * Mathf.Max(0, hit.distance - collisionOffset);
+                var nextPosition = targetPosition + tempMovementPosition;
+                if (IsOnewayPlatform(hit.collider))
                 {
-                    validHit = false;
+                    var bottomCenter = nextPosition + rotation * capsuleBottomHemi;
+                    if (!CheckOnOnewayPlatformLanding(hit, bottomCenter))
+                    {
+                        ignoreCollisionsCache.Add(hit.collider);
+                        targetPosition += tempMovementPosition;
+                        movementPosition -= tempMovementPosition;
+                        movementDistance -= tempMovementPosition.magnitude;
+                        validHit = false;
+                    }
+                }
+
+                if (validHit)
+                {
+                    targetPosition = nextPosition;
+                    movementDistance -= tempMovementPosition.magnitude;
+                    var stableHit = IsStableGround(hit.normal);
+                    movementHitInfo.SetFrom(hit);
+                    movementHitInfo.isStableGround = stableHit;
+                    var obstructionNormal = ProcessObstructionNormal(hit.normal, stableHit);
+                    ProjectionMoveVelocity(obstructionNormal, stableHit);
+
+                    movementPosition = Vector3.ClampMagnitude(velocity * deltaTime, movementDistance);
                 }
             }
-
-            if (validHit)
+            else
             {
-                var movePosition = cacheRigidbody.position + movementPosition;
-                cacheRigidbody.MovePosition(movePosition);
-                var stableHit = IsStableGround(hit.normal);
-                movementHitInfo.isOnStableGround = stableHit;
-                if (movementHitInfo.collider == hit.collider)
-                {
-                    movementHitInfo.hitTime += deltaTime;
-                }
-                
-                movementHitInfo.SetFrom(hit);
-                var obstructionNormal = ProcessObstructionNormal(hit.normal, stableHit);
-                ProjectionMoveVelocity(obstructionNormal, stableHit);
+                targetPosition += movementPosition;
+                break;
             }
+            
+            ++iteration;
         }
 
-        if (!validHit)
-        {
-            movementHitInfo.Clear();
-        }
+        ignoreCollisionsCache.Clear();
+        velocity = (targetPosition - originPosition) / deltaTime;
     }
 
     private bool CollisionsSweep(Vector3 position, Quaternion rotation, Vector3 direction, float distance, out RaycastHit hit)
@@ -291,7 +339,7 @@ public class CharacterMovement : PhysicsSimulator
 
     private Vector3 ProcessObstructionNormal(Vector3 normal, bool stable)
     {
-        if (groundHitInfo.isOnStableGround && CheckGround() && !stable)
+        if (groundHitInfo.isStableGround && CheckGround() && !stable)
         {
             var obstructionNormal = Vector3.Cross(Vector3.Cross(groundHitInfo.normal, normal), characterUp).normalized;
             if (Mathf.Approximately(obstructionNormal.sqrMagnitude, 0))
@@ -307,7 +355,7 @@ public class CharacterMovement : PhysicsSimulator
 
     private void ProjectionMoveVelocity(Vector3 normal, bool stable)
     {
-        if (groundHitInfo.isOnStableGround && CheckGround())
+        if (groundHitInfo.isStableGround && CheckGround())
         {
             if (stable)
             {
@@ -337,14 +385,10 @@ public class CharacterMovement : PhysicsSimulator
 
     private void UpdateRotation(float deltaTime)
     {
-        var direction = Vector3.ProjectOnPlane(velocity, characterUp);
+        var direction = Vector3.ProjectOnPlane(movementInput, characterUp);
         if (direction.sqrMagnitude < 0.0001f)
         {
-            direction = Vector3.ProjectOnPlane(movementInput, Vector3.up);
-            if (direction.sqrMagnitude < 0.0001f)
-            {
-                return;
-            }
+            return;
         }
         
         var targetQuaternion = Quaternion.LookRotation(direction, characterUp);
@@ -362,7 +406,11 @@ public class CharacterMovement : PhysicsSimulator
 
     private void SetVelocity()
     {
+        //velocity = Vector3.ClampMagnitude(velocity, maxWalkSpeed);
+        velocity.x = Mathf.Clamp(velocity.x, -maxWalkSpeed, maxWalkSpeed);
+        velocity.z = Mathf.Clamp(velocity.z, -maxWalkSpeed, maxWalkSpeed);
         cacheRigidbody.velocity = velocity;
+        Debug.LogError(velocity.x + "   " + velocity.z);
     }
 
     private void ClearInfo()
@@ -415,7 +463,7 @@ public class CharacterMovement : PhysicsSimulator
         {
             var h = hits[i];
             TryIgnoreOnewayPlatformCollision(h.collider);
-            if (h.distance <= 0 || h.collider == capsuleCollider)
+            if (h.distance <= 0 || !CheckValidCollision(h.collider))
             {
                 continue;
             }
@@ -430,6 +478,11 @@ public class CharacterMovement : PhysicsSimulator
         return find;
     }
 
+    private bool CheckValidCollision(Collider c)
+    {
+        return c != capsuleCollider && !ignoreCollisionsCache.Contains(c);
+    }
+    
     public void DoJump()
     {
         SetMovementMode(MovementMode.Falling);
@@ -473,9 +526,14 @@ public class CharacterMovement : PhysicsSimulator
         
     }
 
-    public void AddMovement(Vector3 input)
+    public void AddMovementInput(Vector3 input)
     {
         movementInput += input;
+    }
+
+    public void SetMovementInput(Vector3 input)
+    {
+        movementInput = input;
     }
     
     public GroundHitInfo GetGroundHitInfo()

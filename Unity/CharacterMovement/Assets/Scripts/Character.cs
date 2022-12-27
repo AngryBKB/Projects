@@ -2,10 +2,15 @@
 
 public class Character : MonoBehaviour
 {
+    [SerializeField]
+    private bool overrideInput;
+    [SerializeField]
+    private Vector3 overrideInputVaue;
+    
     private CharacterMovement movement;
     private bool pressedJump;
     private Vector3 movementInput;
-
+    
     private void Awake()
     {
         movement = GetComponent<CharacterMovement>();
@@ -28,6 +33,12 @@ public class Character : MonoBehaviour
         
         var vertical = Input.GetAxis("Vertical");
         AddMovementInput(Vector3.forward, vertical);
+
+        var q = Input.GetKey(KeyCode.Q);
+        AddMovementInput(Vector3.up, q ? 1 : 0);
+        
+        var e = Input.GetKey(KeyCode.E);
+        AddMovementInput(Vector3.down, e ? 1 : 0);
     }
 
     private void FixedUpdate()
@@ -66,7 +77,12 @@ public class Character : MonoBehaviour
 
     private void ConsumeMovementInput()
     {
-        movement.AddMovement(movementInput);
+        if (overrideInput)
+        {
+            movementInput = overrideInputVaue;
+        }
+        
+        movement.AddMovementInput(movementInput);
         movementInput = Vector3.zero;
     }
 }
