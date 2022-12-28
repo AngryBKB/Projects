@@ -128,6 +128,29 @@ public class CharacterMovement : PhysicsSimulator
         UpdateTimers(deltaTime);
         SetVelocity();
         ClearInfo();
+        // if (groundHitInfo.isStableGround)
+        // {
+        //     var attachedRigidbody = groundHitInfo.collider.attachedRigidbody;
+        //     if (attachedRigidbody != null && attachedRigidbody.isKinematic)
+        //     {
+        //         var movePosition = cacheRigidbody.position + attachedRigidbody.GetPointVelocity(groundHitInfo.point) * deltaTime;
+        //         cacheRigidbody.velocity += attachedRigidbody.GetPointVelocity(groundHitInfo.point);
+        //     }
+        // }
+    }
+
+    public override void LateSimulate(float deltaTime)
+    {
+      
+        if (groundHitInfo.isStableGround)
+        {
+            var attachedRigidbody = groundHitInfo.collider.attachedRigidbody;
+            if (attachedRigidbody != null && attachedRigidbody.isKinematic)
+            {
+                var movePosition = cacheRigidbody.position + attachedRigidbody.GetPointVelocity(groundHitInfo.point) * deltaTime;
+                cacheRigidbody.MovePosition(movePosition);
+            }
+        }
     }
 
     private void StorageInfo()
@@ -296,7 +319,6 @@ public class CharacterMovement : PhysicsSimulator
 
     private void ApplyMovement(float deltaTime)
     {
-        movementHitInfo.Clear();
         CharacterMove(deltaTime);
     }
 
@@ -307,6 +329,7 @@ public class CharacterMovement : PhysicsSimulator
             return;
         }
 
+        movementHitInfo.Clear();
         var originPosition = cacheRigidbody.position;
         var targetPosition = originPosition;
         var rotation = cacheRigidbody.rotation;
@@ -466,7 +489,16 @@ public class CharacterMovement : PhysicsSimulator
 
     private void UpdateRotation(float deltaTime)
     {
-        var direction = Vector3.ProjectOnPlane(movementInput, characterUp);
+        UpdateRotation(movementInput, deltaTime);
+    }
+
+    private void UpdateRotation(Vector3 direction, float deltaTime, bool lateral = true)
+    {
+        if (lateral)
+        {
+            direction = Vector3.ProjectOnPlane(movementInput, characterUp);
+        }
+        
         if (direction.sqrMagnitude < 0.0001f)
         {
             return;
@@ -572,9 +604,20 @@ public class CharacterMovement : PhysicsSimulator
     
     public void DoJump()
     {
-        SetMovementMode(MovementMode.Falling);
-        velocity.y = jumpVelocity;
-        ForceNoGround();
+        if (movementMode == MovementMode.Walking)
+        {
+            SetMovementMode(MovementMode.Falling);
+            velocity.y = jumpVelocity;
+            ForceNoGround();
+        }
+    }
+
+    public void StopJumping()
+    {
+        if (movementMode == MovementMode.Falling)
+        {
+            
+        }
     }
 
     public void ForceNoGround(float noGroundTime = ForceNoGroundTime)
@@ -584,7 +627,7 @@ public class CharacterMovement : PhysicsSimulator
 
     public bool CheckGround()
     {
-        return forceNoGroundTimer <= 0 && (movementMode == MovementMode.Walking || movementMode == MovementMode.Flying);
+        return forceNoGroundTimer <= 0 && (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling);
     }
 
     public MovementMode GetMovementMode()

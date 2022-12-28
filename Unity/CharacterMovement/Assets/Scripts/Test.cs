@@ -1,4 +1,7 @@
-﻿using UnityEngine;
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class Test : MonoBehaviour
 {
@@ -7,7 +10,23 @@ public class Test : MonoBehaviour
 
     [SerializeField]
     private Vector3 orbitAngle;
+
+    [SerializeField]
+    private List<int> lists = new List<int>();
+
+    private void Awake()
+    {
+        var r = new System.Random(100);
     
+        lists.Clear();
+        for (var i = 0; i < 300; i++)
+        {
+            //var v = r.Next(0, 100);
+            var v = Random.Range(0, 1000);
+            InsertList(v);
+        }
+    }
+
     private void Update()
     {
         var start = new Vector3(-0.0311788153f, 0.514999986f, 3.52882195f);
@@ -27,6 +46,33 @@ public class Test : MonoBehaviour
         transform.rotation = qua;
     }
 
+    private void InsertList(int value)
+    {
+        var index = FindInsertIndex(value);
+        lists.Insert(index, value);
+    }
+
+    private int FindInsertIndex(int value)
+    {
+        var start = 0;
+        var end = lists.Count - 1;
+        while (start <= end)
+        {
+            var mid = (start + end) / 2;
+            var current = lists[mid];
+            if (current >= value)
+            {
+                start = mid + 1;
+            }
+            else
+            {
+                end = mid - 1;
+            }
+        }
+        
+        return start;
+    }
+    
     private void OnDrawGizmos()
     {
         // Gizmos.color = Color.blue;

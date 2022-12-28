@@ -1,10 +1,11 @@
 ﻿using UnityEngine;
 
+[DisallowMultipleComponent]
 public class Character : MonoBehaviour
 {
     [SerializeField] private FollowCameraController cameraController;
     [SerializeField] private bool overrideInput;
-    [SerializeField] private Vector3 overrideInputVaue;
+    [SerializeField] private Vector3 overrideInputValue;
 
     private CharacterMovement movement;
     private bool pressedJump;
@@ -33,12 +34,15 @@ public class Character : MonoBehaviour
         var inputValue = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
         if (overrideInput)
         {
-            inputValue = overrideInputVaue;
+            inputValue = overrideInputValue;
         }
 
         if (cameraController != null)
         {
-            inputValue = cameraController.GetOrbitLateralRotation() * inputValue;
+            var rotation = cameraController.GetOrbitLateralRotation();
+            // var euler = cameraController.transform.eulerAngles;
+            // var rotation = Quaternion.Euler(euler.x, euler.y, 0);
+            inputValue = rotation * inputValue;
         }
         
         inputValue.y = Input.GetAxis("RiseAndFall");
@@ -56,31 +60,17 @@ public class Character : MonoBehaviour
         CheckJumpInput();
     }
 
-    private void Jump()
-    {
-        movement.DoJump();
-    }
-
-    private void StopJumping()
-    {
-        
-    }
-
     private void CheckJumpInput()
     {
         if (pressedJump)
         {
-            if (movement.GetMovementMode() == MovementMode.Walking)
-            {
-                Jump();
-            }
-            
+            movement.DoJump();
             pressedJump = false;
         }
         
         if (releasedJump)
         {
-            StopJumping();
+            movement.StopJumping();
             releasedJump = false;
         }
     }

@@ -86,11 +86,11 @@ public class FollowCameraController : MonoBehaviour
         currentOrbitAngle.x = Mathf.Clamp(currentOrbitAngle.x, minVerticalAngle, maxVerticalAngle);
         if (currentOrbitAngle.y < 0)
         {
-            currentOrbitAngle.y += 360f;
+            currentOrbitAngle.y += 360;
         }
         else if (currentOrbitAngle.y > 360)
         {
-            currentOrbitAngle.y -= 360f;
+            currentOrbitAngle.y -= 360;
         }
     }
 

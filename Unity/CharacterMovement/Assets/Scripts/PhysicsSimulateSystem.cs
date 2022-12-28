@@ -47,7 +47,8 @@ public class PhysicsSimulateSystem : MonoBehaviour
     public static void RegisterPhysicsSimulator(PhysicsSimulator simulator)
     {
         EnsureCreation();
-        simulators.Add(simulator);
+        var index = FindInsertIndex(simulator.priority);
+        simulators.Insert(index, simulator);
     }
     
     public static void UnregisterPhysicsSimulator(PhysicsSimulator simulator)
@@ -86,6 +87,27 @@ public class PhysicsSimulateSystem : MonoBehaviour
                 simulator.LateSimulate(deltaTime);
             }
         }
+    }
+    
+    private static int FindInsertIndex(int value)
+    {
+        var start = 0;
+        var end = simulators.Count - 1;
+        while (start <= end)
+        {
+            var mid = (start + end) / 2;
+            var current = simulators[mid].priority;
+            if (current >= value)
+            {
+                start = mid + 1;
+            }
+            else
+            {
+                end = mid - 1;
+            }
+        }
+        
+        return start;
     }
 
     private void OnDisable()
