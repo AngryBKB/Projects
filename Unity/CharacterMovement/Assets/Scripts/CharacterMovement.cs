@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(CapsuleCollider))]
 [RequireComponent(typeof(Rigidbody))]
@@ -68,6 +69,19 @@ public class CharacterMovement : PhysicsSimulator
     private const float BackstepDistance = 2 * ContactOffset;
     private const float ForceNoGroundTime = 0.1f;
     private const int MaxCollisionsIteration = 5;
+
+    private Action<MovementMode, MovementMode> onMovementModeChange;
+    public event Action<MovementMode, MovementMode> onMovementModeChangeEvent
+    {
+        add
+        {
+            onMovementModeChange += value;
+        }
+        remove
+        {
+            onMovementModeChange -= value;
+        }
+    }
 
     private Vector3 characterUp;
     private List<Collider> ignoreCollisionsCache;
@@ -141,10 +155,10 @@ public class CharacterMovement : PhysicsSimulator
         if (GroundSweep(position, rotation, direction, distance, out var hit))
         {
             var validHit = true;
-            if (IsOnewayPlatform(hit.collider))
+            if (CheckIsOnewayPlatform(hit.collider))
             {
                 var bottomCenter = position + rotation * capsuleBottomHemi;
-                validHit = CheckOnOnewayPlatformLanding(hit, bottomCenter);
+                validHit = CheckIsValidOnewayPlatform(hit, bottomCenter);
             }
 
             if (validHit)
@@ -200,18 +214,20 @@ public class CharacterMovement : PhysicsSimulator
             movementInput.y = 0;
             var desiredSpeed = Mathf.Clamp01(movementInput.magnitude) * maxWalkSpeed;
             var desiredVelocity = MathLibrary.GetTangent(movementInput, groundHitInfo.normal, characterUp) * desiredSpeed;
-            var lerpDelta = (desiredVelocity.sqrMagnitude > 0 ? acceleration : deceleration) * deltaTime;
+            var lerpDelta = (desiredSpeed > 0 ? acceleration : deceleration) * deltaTime;
             if (movementHitInfo.isOnGround && !movementHitInfo.isStableGround)
             {
                 lerpDelta *= 5;
             }
             
-            LerpVelocityToDesired(in desiredVelocity, lerpDelta);
+            LerpVectorToDesired(ref velocity, in desiredVelocity, lerpDelta);
         }
         else
         {
             var enableGravity = CheckEnableGravity();
-            var desiredVelocity = Vector3.ClampMagnitude(movementInput, 1) * maxWalkSpeed;
+            var movementLateral = Vector3.ClampMagnitude(new Vector3(movementInput.x, 0, movementInput.z), 1);
+            movementInput.Set(movementLateral.x, movementInput.y, movementLateral.z);
+            var desiredVelocity = movementInput * maxWalkSpeed;
             var isMovementHitUnstableGround = movementHitInfo.isOnGround && !movementHitInfo.isStableGround;
             if (enableGravity && isMovementHitUnstableGround)
             {
@@ -224,17 +240,44 @@ public class CharacterMovement : PhysicsSimulator
                 lerpDelta *= 5;
             }
             
-            LerpVelocityToDesiredSingle(ref velocity.x, desiredVelocity.x, lerpDelta);
-            LerpVelocityToDesiredSingle(ref velocity.z, desiredVelocity.z, lerpDelta);
-            
             if (enableGravity)
             {
+                desiredVelocity.y = velocity.y;
+                velocity = Vector3.MoveTowards(velocity, desiredVelocity, lerpDelta);
                 velocity.y += gravity * deltaTime;
             }
             else
             {
-                LerpVelocityToDesiredSingle(ref velocity.y, desiredVelocity.y, lerpDelta);
+                velocity = Vector3.MoveTowards(velocity, desiredVelocity, lerpDelta);
             }
+        }
+    }
+    
+    public static void LerpVectorToDesired(ref Vector3 current, in Vector3 desired, float lerp, bool includeY = true)
+    {
+        var deltaX = desired.x - current.x;
+        var deltaY = 0f;
+        if (includeY)
+        {
+            deltaY = desired.y - current.y;
+        }
+
+        var deltaZ = desired.z - current.z;
+        float d = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
+        if (d == 0 || lerp >= 0.0 && d <= lerp * lerp)
+        {
+            current = desired;
+        }
+        else
+        {
+            var delta = (float) Math.Sqrt(d);
+            current.x += deltaX / delta * lerp;
+            if (includeY)
+            {
+                current.y += deltaY / delta * lerp;
+            }
+            
+            current.z += deltaZ / delta * lerp;
         }
     }
 
@@ -249,18 +292,6 @@ public class CharacterMovement : PhysicsSimulator
             targetVelocity = Vector3.ProjectOnPlane(targetVelocity, characterUp);
             desiredVelocity = targetVelocity + Vector3.Project(desiredVelocity, hitRight);
         }
-    }
-
-    private void LerpVelocityToDesired(in Vector3 desiredVelocity, float delta)
-    {
-        LerpVelocityToDesiredSingle(ref velocity.x, desiredVelocity.x, delta);
-        LerpVelocityToDesiredSingle(ref velocity.y, desiredVelocity.y, delta);
-        LerpVelocityToDesiredSingle(ref velocity.z, desiredVelocity.z, delta);
-    }
-
-    private static void LerpVelocityToDesiredSingle(ref float current, float target, float delta)
-    {
-        current = Mathf.MoveTowards(current, target, delta);
     }
 
     private void ApplyMovement(float deltaTime)
@@ -296,10 +327,10 @@ public class CharacterMovement : PhysicsSimulator
                 var validHit = true;
                 var tempMovementPosition = movementDirection * Mathf.Max(0, hit.distance - collisionOffset);
                 var nextPosition = targetPosition + tempMovementPosition;
-                if (IsOnewayPlatform(hit.collider))
+                if (CheckIsOnewayPlatform(hit.collider))
                 {
                     var bottomCenter = nextPosition + rotation * capsuleBottomHemi;
-                    if (!CheckOnOnewayPlatformLanding(hit, bottomCenter))
+                    if (!CheckIsValidOnewayPlatform(hit, bottomCenter))
                     {
                         ignoreCollisionsCache.Add(hit.collider);
                         targetPosition += tempMovementPosition;
@@ -466,37 +497,45 @@ public class CharacterMovement : PhysicsSimulator
         //movementInput = Vector3.zero;
     }
 
+    public void SetCapsuleDimensions(float radius, float height)
+    {
+        capsuleCollider.radius = radius;
+        capsuleCollider.height = height;
+        capsuleCollider.center = new Vector3(0, height / 2, 0);
+        UpdateCapsuleInfo();
+    }
+
     private bool IsStableGround(Vector3 groundNormal)
     {
         return Vector3.Angle(groundNormal, characterUp) <= slopAngle;
     }
 
-    private bool IsOnewayPlatform(Component c)
+    private bool CheckIsOnewayPlatform(Component c)
     {
         return onewayPlatformLayer.Contains(c.gameObject.layer);
     }
 
-    private void TryIgnoreOnewayPlatformCollision(Collider c)
+    private bool CheckIsValidOnewayPlatform(RaycastHit hit, Vector3 position)
     {
-        if (IsOnewayPlatform(c))
-        {
-            Physics.IgnoreCollision(c, capsuleCollider);
-        }
-    }
-
-    private bool CheckOnOnewayPlatformLanding(RaycastHit hit, Vector3 position)
-    {
-        var arc = OnewayPlatform.DefaultSurfaceArc;
-        var onewayPlatform = hit.collider.GetComponent<OnewayPlatform>();
+        var arc = OnewayPlatformArc.DefaultSurfaceArc;
+        var onewayPlatform = hit.collider.GetComponent<OnewayPlatformArc>();
         if (onewayPlatform != null)
         {
             arc = onewayPlatform.GetSurfaceArc();
         }
 
         var direction = position - hit.point;
-        return OnewayPlatform.CheckLandingArc(direction, characterUp, arc);
+        return OnewayPlatformArc.CheckLandingArc(direction, characterUp, arc);
     }
 
+    private void TryIgnoreOnewayPlatformCollision(Collider c)
+    {
+        if (CheckIsOnewayPlatform(c))
+        {
+            Physics.IgnoreCollision(c, capsuleCollider);
+        }
+    }
+    
     private bool CheckEnableGravity()
     {
         return useGravity && (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling);
@@ -545,7 +584,7 @@ public class CharacterMovement : PhysicsSimulator
 
     public bool CheckGround()
     {
-        return forceNoGroundTimer <= 0;
+        return forceNoGroundTimer <= 0 && (movementMode == MovementMode.Walking || movementMode == MovementMode.Flying);
     }
 
     public MovementMode GetMovementMode()
@@ -560,20 +599,16 @@ public class CharacterMovement : PhysicsSimulator
             return;
         }
 
+        var oldMovementMode = movementMode;
         movementMode = newMovementMode;
-        if (movementMode == MovementMode.Falling)
+        if (movementMode == MovementMode.Falling || movementMode == MovementMode.Flying)
         {
             groundHitInfo.Clear();
         }
         
-        OnMovementModeChange();
+        onMovementModeChange?.Invoke(movementMode, oldMovementMode);
     }
-
-    private void OnMovementModeChange()
-    {
-        
-    }
-
+    
     public void AddMovementInput(Vector3 input)
     {
         movementInput += input;

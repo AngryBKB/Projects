@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-public class OnewayPlatform : MonoBehaviour
+public class OnewayPlatformArc : MonoBehaviour
 {
     public const float DefaultSurfaceArc = 180;
 

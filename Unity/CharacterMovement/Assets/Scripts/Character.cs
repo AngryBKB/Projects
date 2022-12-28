@@ -2,18 +2,20 @@
 
 public class Character : MonoBehaviour
 {
-    [SerializeField]
-    private bool overrideInput;
-    [SerializeField]
-    private Vector3 overrideInputVaue;
-    
+    [SerializeField] private FollowCameraController cameraController;
+    [SerializeField] private bool overrideInput;
+    [SerializeField] private Vector3 overrideInputVaue;
+
     private CharacterMovement movement;
     private bool pressedJump;
-    private Vector3 movementInput;
-    
+    private bool releasedJump;
+    private Transform model;
+
     private void Awake()
     {
         movement = GetComponent<CharacterMovement>();
+        model = transform.Find("Model");
+        movement.onMovementModeChangeEvent += OnMovementModeChangeEvent;
     }
 
     private void Update()
@@ -25,18 +27,28 @@ public class Character : MonoBehaviour
 
         if (Input.GetKeyUp(KeyCode.Space))
         {
-            pressedJump = false;
+            releasedJump = true;
         }
 
-        movementInput.x = Input.GetAxis("Horizontal");
-        movementInput.y = Input.GetAxis("RiseAndFall");
-        movementInput.z = Input.GetAxis("Vertical");
+        var inputValue = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
         if (overrideInput)
         {
-            movementInput = overrideInputVaue;
+            inputValue = overrideInputVaue;
+        }
+
+        if (cameraController != null)
+        {
+            inputValue = cameraController.GetOrbitLateralRotation() * inputValue;
         }
         
-        movement.SetMovementInput(movementInput);
+        inputValue.y = Input.GetAxis("RiseAndFall");
+
+        movement.SetMovementInput(inputValue);
+
+        if (Input.GetKeyDown(KeyCode.M))
+        {
+            SwitchScale();
+        }
     }
 
     private void FixedUpdate()
@@ -65,5 +77,42 @@ public class Character : MonoBehaviour
             
             pressedJump = false;
         }
+        
+        if (releasedJump)
+        {
+            StopJumping();
+            releasedJump = false;
+        }
+    }
+
+    private void SwitchScale()
+    {
+        var targetScale = 1f;
+        if (Mathf.Approximately(model.localScale.x, 1))
+        {
+            targetScale = 0.1f;
+        }
+
+        model.transform.localScale = new Vector3(targetScale, targetScale, targetScale);
+        if (Mathf.Approximately(targetScale, 1))
+        {
+            movement.SetCapsuleDimensions(0.5f, 2f);
+        }
+        else
+        {
+            movement.SetCapsuleDimensions(0.05f, 0.2f);
+        }
+        
+        cameraController.SetFollowScale(targetScale);
+    }
+
+    private static void OnMovementModeChangeEvent(MovementMode newMovementMode, MovementMode oldMovementMode)
+    {
+        //Debug.LogError(nowMovementMode + "   " + oldMovementMode);
+    }
+
+    private void OnDestroy()
+    {
+        movement.onMovementModeChangeEvent -= OnMovementModeChangeEvent;
     }
 }
