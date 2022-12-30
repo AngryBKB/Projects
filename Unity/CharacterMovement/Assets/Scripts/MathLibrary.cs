@@ -31,5 +31,10 @@ public static class MathLibrary
 
         return point - toPointProjected;
     }
+    
+    public static float EaseInOut(float time, float duration)
+    {
+        return -0.5f * (Mathf.Cos(Mathf.PI * time / duration) - 1.0f);;
+    }
 }
 

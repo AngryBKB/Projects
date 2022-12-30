@@ -2,41 +2,56 @@
 using System;
 using System.Collections.Generic;
 
-public class PathMovement : PhysicsSimulator
+public class PathMovement : PhysicsMover
 {
-    [SerializeField] private PathMovementType moveType = PathMovementType.Once;
-    [SerializeField] private Direction2 moveDirection = Direction2.Right;
-    [SerializeField] private float movementSpeed = 2;
-    [SerializeField] private int start;
-    [SerializeField] private float minDistanceToGoal = 0.1f;
-    [SerializeField] private List<PathMovementElement> elements = new List<PathMovementElement>();
+    [SerializeField]
+    private PathMovementLoopType loopType = PathMovementLoopType.Once;
+
+    [SerializeField]
+    private Direction2 moveDirection = Direction2.Right;
+
+    [SerializeField]
+    private float moveSpeed;
+
+    [SerializeField]
+    private Vector3 moveRotation;
+
+    [SerializeField]
+    private int startPoint;
+
+    [SerializeField]
+    private float minDistanceToGoal = 0.1f;
+
+    [SerializeField]
+    private List<PathMovementElement> elements = new List<PathMovementElement>();
     
     private Rigidbody cacheRigidbody;
     private PathMovementState state;
     private float waitingTime;
+    private float movingTime;
     private float targetDistance;
     private Direction2 currentMoveDirection = Direction2.Right;
     private Vector3 originPosition;
     private int current;
     private int target;
-
-    public override int priority
-    {
-        get
-        {
-            return 100;
-        }
-    }
+    private float estimateTime;
+    private Vector3 deltaPosition;
+    private Quaternion deltaRotation;
 
     protected virtual void Awake()
     {
         cacheRigidbody = GetComponent<Rigidbody>();
+        cacheRigidbody.useGravity = false;
+        cacheRigidbody.isKinematic = true;
+        currentMoveDirection = moveDirection;
+        originPosition = transform.position;
+        target = Mathf.Clamp(startPoint, 0, elements.Count - 1);
+        
+        UpdateElementsWorldPosition();
+
         if (elements.Count > 1)
         {
-            originPosition = transform.position;
-            target = start >= 0 && start < elements.Count ? start : 0;
-            transform.position = originPosition + elements[target].position;
-            currentMoveDirection = moveDirection;
+            transform.position = elements[target].worldPosition;
             HandleAtDestination();
         }
         else
@@ -45,27 +60,29 @@ public class PathMovement : PhysicsSimulator
         }
     }
 
-    public override void Simulate(float deltaTime)
+    private void UpdateElementsWorldPosition()
     {
-        Move(deltaTime);
+        foreach (var element in elements)
+        {
+            element.worldPosition = originPosition + element.position;
+        }
     }
 
-    protected virtual void Move(float deltaTime)
+    public override void Simulate(float deltaTime)
+    {
+        deltaPosition = Vector3.zero;
+        deltaRotation = Quaternion.identity;
+        InternalMove(deltaTime);
+        UpdateVelocity(deltaPosition, deltaRotation, deltaTime);
+    }
+
+    protected virtual void InternalMove(float deltaTime)
     {
         if (state == PathMovementState.Stop)
         {
             return;
         }
 
-        MoveToDestination(deltaTime);
-        if (targetDistance <= minDistanceToGoal)
-        {
-            HandleAtDestination();
-        }
-    }
-
-    private void MoveToDestination(float deltaTime)
-    {
         var currentElement = elements[current];
         if (waitingTime < currentElement.delay)
         {
@@ -73,30 +90,46 @@ public class PathMovement : PhysicsSimulator
             return;
         }
 
-        if (moveType == PathMovementType.Restart)
+        if (loopType == PathMovementLoopType.Restart)
         {
             if (currentMoveDirection == Direction2.Left && current == 0
                 || currentMoveDirection == Direction2.Right && current == elements.Count - 1)
             {
                 targetDistance = 0;
-                cacheRigidbody.MovePosition(originPosition + elements[target].position);
+                //cacheRigidbody.MovePosition(elements[target].worldPosition);
+                cacheRigidbody.position = elements[target].worldPosition;
+                HandleAtDestination();
                 return;
             }
         }
 
+        movingTime += deltaTime;
         state = PathMovementState.Moving;
         var currentPosition = cacheRigidbody.position;
+        var currentRotation = cacheRigidbody.rotation;
         var targetElement = elements[target];
-        targetDistance = Vector3.Distance(currentPosition, originPosition + targetElement.position);
+        //targetDistance = Vector3.Distance(currentPosition, targetElement.worldPosition);
         if (targetDistance > minDistanceToGoal)
         {
-            var moveDistance = Mathf.Min(deltaTime * movementSpeed, targetDistance);
-            var movePosition = moveDistance * (targetElement.position - currentElement.position).normalized;
-            cacheRigidbody.MovePosition(currentPosition + movePosition);
-            targetDistance -= moveDistance;
+            var targetPosition = LerpMove(currentPosition, currentElement, targetElement, currentElement.lerpType, deltaTime, out var correctPercent);
+            deltaPosition = targetPosition - currentPosition;
+            //cacheRigidbody.MovePosition(targetPosition);
+            cacheRigidbody.position = targetPosition;
+            targetDistance -= deltaPosition.magnitude;
+
+            var rotation = currentElement.overrideRotation ? currentElement.moveRotation : moveRotation;
+            deltaRotation = Quaternion.Euler(rotation * (deltaTime * correctPercent));
+            //cacheRigidbody.MoveRotation(currentRotation * deltaRotation);
+            cacheRigidbody.rotation = currentRotation * deltaRotation;
+        }
+        else
+        {
+            deltaPosition = targetElement.worldPosition - currentPosition;
+            cacheRigidbody.position = targetElement.worldPosition;
+            HandleAtDestination();
         }
     }
-
+    
     private void HandleAtDestination()
     {
         if (state == PathMovementState.Stop)
@@ -105,20 +138,23 @@ public class PathMovement : PhysicsSimulator
         }
 
         waitingTime = 0;
+        movingTime = 0;
         current = target;
         HandleNextTarget();
         if (state != PathMovementState.Stop)
         {
             state = PathMovementState.Waiting;
-            targetDistance = Vector3.Distance(cacheRigidbody.position, originPosition + elements[target].position);
+            var targetElments = elements[target];
+            targetDistance = Vector3.Distance(cacheRigidbody.position, elements[target].worldPosition);
+            estimateTime = targetDistance / (targetElments.overrideSpeed ? targetElments.moveSpeed : moveSpeed);
         }
     }
 
     private void HandleNextTarget()
     {
-        switch (moveType)
+        switch (loopType)
         {
-            case PathMovementType.Once:
+            case PathMovementLoopType.Once:
                 if (currentMoveDirection == Direction2.Left)
                 {
                     target = current - 1;
@@ -137,7 +173,7 @@ public class PathMovement : PhysicsSimulator
                 }
 
                 break;
-            case PathMovementType.Loop:
+            case PathMovementLoopType.Loop:
                 if (currentMoveDirection == Direction2.Left)
                 {
                     target = current - 1;
@@ -156,7 +192,7 @@ public class PathMovement : PhysicsSimulator
                 }
 
                 break;
-            case PathMovementType.PingPong:
+            case PathMovementLoopType.PingPong:
                 if (currentMoveDirection == Direction2.Left)
                 {
                     target = current - 1;
@@ -177,7 +213,7 @@ public class PathMovement : PhysicsSimulator
                 }
 
                 break;
-            case PathMovementType.Restart:
+            case PathMovementLoopType.Restart:
                 if (currentMoveDirection == Direction2.Left)
                 {
                     target = current - 1;
@@ -196,13 +232,81 @@ public class PathMovement : PhysicsSimulator
                 }
 
                 break;
-            case PathMovementType.Random:
+            case PathMovementLoopType.Random:
 
                 break;
             default:
                 throw new ArgumentOutOfRangeException();
         }
     }
+
+    private Vector3 LerpMove(Vector3 now, PathMovementElement start, PathMovementElement end, PathMovementLerpType lerpType, float deltaTime, out float correctPercent)
+    {
+        Vector3 lerpPosition;
+        var speed = start.overrideSpeed ? start.moveSpeed : moveSpeed;
+        var delta = speed * deltaTime;
+        switch (lerpType)
+        {
+            case PathMovementLerpType.Uniform:
+                correctPercent = 1;
+                lerpPosition = Vector3.MoveTowards(now, end.worldPosition, delta);
+                break;
+            case PathMovementLerpType.EaseInOut:
+                // correctPercent = 1;
+                // var distance = Vector3.Distance(start.worldPosition, end.worldPosition);
+                // var easeDistance = start.easeInOutPercent * distance;
+                // var time = easeDistance / (start.overrideSpeed ? start.moveSpeed : moveSpeed);
+                // var d = -0.5f * time * (Mathf.Sin(Mathf.PI) - time);
+                // if (targetDistance < easeDistance)
+                // {
+                //     correctPercent = MathLibrary.EaseInOut(movingTime, time);
+                //     maxDelta *= correctPercent;
+                // }
+                // else if (distance - targetDistance < easeDistance)
+                // {
+                //     correctPercent = MathLibrary.EaseInOut(movingTime, time);
+                //     maxDelta *= correctPercent;
+                // }
+                //
+                // lerpPosition = Vector3.MoveTowards(now, end.worldPosition, maxDelta);
+                throw new NotImplementedException(lerpType.ToString());
+                //break;
+            case PathMovementLerpType.SpeedCurve:
+                var distance = Vector3.Distance(start.worldPosition, end.worldPosition);
+                var percent = (distance - targetDistance) / distance;
+                var newSpeed = start.curve.Evaluate(percent);
+                correctPercent = newSpeed / speed;
+                delta = speed * deltaTime;
+                lerpPosition = Vector3.MoveTowards(now, end.worldPosition, delta);
+                break;
+            case PathMovementLerpType.PositionCurve:
+                correctPercent = 1;
+                var position = start.curve.Evaluate(movingTime);
+                lerpPosition = Vector3.MoveTowards(now, end.worldPosition, delta);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(lerpType), lerpType, null);
+        }
+        
+        return lerpPosition;
+    }
+    
+    // private static Vector3 LerpRotate(Quaternion currentRotation, Quaternion targetRotation, PathMovementLerpType lerpType, float maxDelta)
+    // {
+    //     var lerpPosition = Vector3.zero;
+    //     switch (lerpType)
+    //     {
+    //         case PathMovementLerpType.Uniform:
+    //             //lerpPosition = Vector3.MoveTowards(currentPosition, targetPosition, maxDelta);
+    //             break;
+    //         case PathMovementLerpType.EaseInOut:
+    //             break;
+    //         default:
+    //             throw new ArgumentOutOfRangeException(nameof(lerpType), lerpType, null);
+    //     }
+    //     
+    //     return lerpPosition;
+    // }
 
     public PathMovementState GetState()
     {
@@ -212,6 +316,11 @@ public class PathMovement : PhysicsSimulator
     public float GetWaitingTime()
     {
         return waitingTime;
+    }
+
+    public float GetMovingTime()
+    {
+        return movingTime;
     }
 
     public float GetTargetDistance()
@@ -235,6 +344,11 @@ public class PathMovement : PhysicsSimulator
     }
 
 #if UNITY_EDITOR
+    private void OnValidate()
+    {
+        originPosition = transform.position;
+    }
+
     private void OnDrawGizmos()
     {
         if (elements == null || elements.Count == 0)
@@ -256,7 +370,7 @@ public class PathMovement : PhysicsSimulator
             Debug.DrawLine(startPosition, endPosition, color);
         }
 
-        if (moveType == PathMovementType.Loop && elements.Count > 2)
+        if (loopType == PathMovementLoopType.Loop && elements.Count > 2)
         {
             Debug.DrawLine(originPosition + elements[elements.Count - 1].position, originPosition + elements[0].position, color);
         }

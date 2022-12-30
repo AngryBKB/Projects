@@ -3,9 +3,14 @@
 [DisallowMultipleComponent]
 public class Character : MonoBehaviour
 {
-    [SerializeField] private FollowCameraController cameraController;
-    [SerializeField] private bool overrideInput;
-    [SerializeField] private Vector3 overrideInputValue;
+    [SerializeField]
+    private FollowCameraController cameraController;
+
+    [SerializeField]
+    private bool overrideInput;
+
+    [SerializeField]
+    private Vector3 overrideInputValue;
 
     private CharacterMovement movement;
     private bool pressedJump;

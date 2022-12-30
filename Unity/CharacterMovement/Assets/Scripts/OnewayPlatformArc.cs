@@ -12,9 +12,9 @@ public class OnewayPlatformArc : MonoBehaviour
         return surfaceArc;
     }
 
-    public static bool CheckLandingArc(Vector3 direction, Vector3 surface, float arc)
+    public static bool CheckLandingArc(Vector3 direction, Vector3 up, float arc)
     {
-        var angle = Vector3.Angle(direction, surface);
+        var angle = Vector3.Angle(direction, up);
         return angle <= arc / 2;
     }
 }

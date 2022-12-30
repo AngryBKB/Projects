@@ -2,16 +2,35 @@
 
 public class FollowCameraController : MonoBehaviour
 {
-    [SerializeField] private Transform target;
-    [SerializeField, Min(0)] private float distanceToTarget = 8;
-    [SerializeField, Min(0)] private float focusRadius = 1;
-    [SerializeField, Range(0, 1)] private float focusCentering = 0.75f;
-    [SerializeField] private float rotationSpeed = 90f;
-    [SerializeField] private float minVerticalAngle = -30f;
-    [SerializeField] private float maxVerticalAngle = 70f;
-    [SerializeField] private bool inverseVertical;
-    [SerializeField] private float autoAlignDelay = 5f;
-    [SerializeField] private Vector2 orbitAngle = new Vector2(25, 0);
+    [SerializeField]
+    private Transform target;
+
+    [SerializeField, Min(0)]
+    private float distanceToTarget = 8;
+
+    [SerializeField, Min(0)]
+    private float focusRadius = 1;
+
+    [SerializeField, Range(0, 1)]
+    private float focusCentering = 0.75f;
+
+    [SerializeField]
+    private float rotationSpeed = 90f;
+
+    [SerializeField]
+    private float minVerticalAngle = -30f;
+
+    [SerializeField]
+    private float maxVerticalAngle = 70f;
+
+    [SerializeField]
+    private bool inverseVertical;
+
+    [SerializeField]
+    private float autoAlignDelay = 5f;
+
+    [SerializeField]
+    private Vector2 orbitAngle = new Vector2(25, 0);
 
     private Transform cacheTransform;
     private Vector3 focusPoint;
@@ -75,6 +94,9 @@ public class FollowCameraController : MonoBehaviour
         }
         else if (lastInputRotationTime <= 0 || Time.unscaledTime - lastInputRotationTime > autoAlignDelay)
         {
+            //var qua1 = Quaternion.Euler(currentOrbitAngle);
+            //var qua2 = Quaternion.Euler(orbitAngle);
+            //var qua = Quaternion.Slerp(qua1, qua2, Time.unscaledDeltaTime);
             currentOrbitAngle = Vector2.Lerp(currentOrbitAngle, orbitAngle, Time.unscaledDeltaTime);
             ConstrainOrbitAngle();
             currentOrbitRotation = Quaternion.Euler(currentOrbitAngle);

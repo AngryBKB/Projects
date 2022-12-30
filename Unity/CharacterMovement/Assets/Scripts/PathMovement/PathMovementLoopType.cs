@@ -1,4 +1,4 @@
-﻿public enum PathMovementType
+﻿public enum PathMovementLoopType
 {
     Once,
     Loop,

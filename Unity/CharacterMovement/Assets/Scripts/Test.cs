@@ -14,17 +14,21 @@ public class Test : MonoBehaviour
     [SerializeField]
     private List<int> lists = new List<int>();
 
+    private Rigidbody cacehRigidbody;
+
     private void Awake()
     {
         var r = new System.Random(100);
     
         lists.Clear();
-        for (var i = 0; i < 300; i++)
-        {
-            //var v = r.Next(0, 100);
-            var v = Random.Range(0, 1000);
-            InsertList(v);
-        }
+        // for (var i = 0; i < 300; i++)
+        // {
+        //     //var v = r.Next(0, 100);
+        //     var v = Random.Range(0, 1000);
+        //     InsertList(v);
+        // }
+
+        cacehRigidbody = GetComponent<Rigidbody>();
     }
 
     private void Update()
@@ -44,6 +48,11 @@ public class Test : MonoBehaviour
         orbitAngle.x -= Input.GetAxis("Mouse Y");
         var qua = Quaternion.Euler(orbitAngle);
         transform.rotation = qua;
+
+        if (Input.GetKeyDown(KeyCode.M))
+        {
+            move = true;
+        }
     }
 
     private void InsertList(int value)
@@ -72,7 +81,18 @@ public class Test : MonoBehaviour
         
         return start;
     }
-    
+
+    private bool move;
+    private void FixedUpdate()
+    {
+        if (move)
+        {
+            cacehRigidbody.MovePosition(cacehRigidbody.position + Vector3.up);
+            cacehRigidbody.MovePosition(cacehRigidbody.position + Vector3.up);
+            move = false;
+        }
+    }
+
     private void OnDrawGizmos()
     {
         // Gizmos.color = Color.blue;

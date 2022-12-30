@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 
 [RequireComponent(typeof(CapsuleCollider))]
 [RequireComponent(typeof(Rigidbody))]
@@ -38,7 +37,7 @@ public class CharacterMovement : PhysicsSimulator
     [SerializeField, Min(0)]
     private float deceleration = 40;
 
-    [SerializeField, Min(0)]
+    [SerializeField, Range(1, 89)]
     private float slopAngle = 60;
 
     [SerializeField]
@@ -110,6 +109,7 @@ public class CharacterMovement : PhysicsSimulator
         capsuleTopHemi = capsuleTop + Vector3.down * capsuleRadius;
     }
 
+    private Vector3 lastPointVelocity;
     public override void Simulate(float deltaTime)
     {
 #if UNITY_EDITOR
@@ -133,24 +133,14 @@ public class CharacterMovement : PhysicsSimulator
         //     var attachedRigidbody = groundHitInfo.collider.attachedRigidbody;
         //     if (attachedRigidbody != null && attachedRigidbody.isKinematic)
         //     {
-        //         var movePosition = cacheRigidbody.position + attachedRigidbody.GetPointVelocity(groundHitInfo.point) * deltaTime;
-        //         cacheRigidbody.velocity += attachedRigidbody.GetPointVelocity(groundHitInfo.point);
+        //         //var pathRigidbody = FindObjectOfType<PathMovement>();
+        //         //var pointVelocity = pathRigidbody.velocity;
+        //         var pointVelocity = attachedRigidbody.GetPointVelocity(groundHitInfo.point);
+        //         lastPointVelocity = pointVelocity;
+        //         var movePosition = cacheRigidbody.position + pointVelocity * deltaTime;
+        //         cacheRigidbody.MovePosition(movePosition);
         //     }
         // }
-    }
-
-    public override void LateSimulate(float deltaTime)
-    {
-      
-        if (groundHitInfo.isStableGround)
-        {
-            var attachedRigidbody = groundHitInfo.collider.attachedRigidbody;
-            if (attachedRigidbody != null && attachedRigidbody.isKinematic)
-            {
-                var movePosition = cacheRigidbody.position + attachedRigidbody.GetPointVelocity(groundHitInfo.point) * deltaTime;
-                cacheRigidbody.MovePosition(movePosition);
-            }
-        }
     }
 
     private void StorageInfo()
@@ -166,14 +156,19 @@ public class CharacterMovement : PhysicsSimulator
             return;
         }
 
+        if (movementMode == MovementMode.Falling && !movementHitInfo.isStableGround)
+        {
+            return;
+        }
+
         var position = cacheRigidbody.position;
         var rotation = cacheRigidbody.rotation;
         var direction = -characterUp;
-        var distance = ContactOffset;
-        if (lastGroundHitInfo.isStableGround || movementHitInfo.isStableGround)
-        {
-            distance = Mathf.Max(castDistance, capsuleRadius);
-        }
+        var distance = Mathf.Max(castDistance, capsuleRadius);//ContactOffset;
+        // if (lastGroundHitInfo.isStableGround || movementHitInfo.isStableGround)
+        // {
+        //     distance = Mathf.Max(castDistance, capsuleRadius);
+        // }
         
         if (GroundSweep(position, rotation, direction, distance, out var hit))
         {
@@ -195,17 +190,14 @@ public class CharacterMovement : PhysicsSimulator
                 }
 
                 //ground snapping
-                var movePosition = cacheRigidbody.position + direction * (hit.distance - ContactOffset);
+                var movePosition = position + direction * (hit.distance - ContactOffset);
                 cacheRigidbody.MovePosition(movePosition);
             }
         }
 
-        if (!groundHitInfo.isStableGround)
+        if (!groundHitInfo.isStableGround && lastGroundHitInfo.isStableGround)
         {
-            if (lastGroundHitInfo.isStableGround)
-            {
-                SetMovementMode(MovementMode.Falling);
-            }
+            SetMovementMode(MovementMode.Falling);
         }
     }
 
@@ -286,14 +278,14 @@ public class CharacterMovement : PhysicsSimulator
         }
 
         var deltaZ = desired.z - current.z;
-        float d = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
-        if (d == 0 || lerp >= 0.0 && d <= lerp * lerp)
+        float sqrDelta = deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ;
+        if (sqrDelta == 0 || lerp >= 0 && sqrDelta <= lerp * lerp)
         {
             current = desired;
         }
         else
         {
-            var delta = (float) Math.Sqrt(d);
+            var delta = (float) Math.Sqrt(sqrDelta);
             current.x += deltaX / delta * lerp;
             if (includeY)
             {
@@ -550,10 +542,10 @@ public class CharacterMovement : PhysicsSimulator
     private bool CheckIsValidOnewayPlatform(RaycastHit hit, Vector3 position)
     {
         var arc = OnewayPlatformArc.DefaultSurfaceArc;
-        var onewayPlatform = hit.collider.GetComponent<OnewayPlatformArc>();
-        if (onewayPlatform != null)
+        var onewayPlatformArc = hit.collider.GetComponent<OnewayPlatformArc>();
+        if (onewayPlatformArc != null)
         {
-            arc = onewayPlatform.GetSurfaceArc();
+            arc = onewayPlatformArc.GetSurfaceArc();
         }
 
         var direction = position - hit.point;
@@ -627,7 +619,7 @@ public class CharacterMovement : PhysicsSimulator
 
     public bool CheckGround()
     {
-        return forceNoGroundTimer <= 0 && (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling);
+        return forceNoGroundTimer <= 0 && (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling || movementMode == MovementMode.Swimming);
     }
 
     public MovementMode GetMovementMode()
@@ -660,6 +652,16 @@ public class CharacterMovement : PhysicsSimulator
     public void SetMovementInput(Vector3 input)
     {
         movementInput = input;
+    }
+
+    public bool isFallingUp()
+    {
+        return (movementMode == MovementMode.Falling && Vector3.Dot(velocity, characterUp) > 0);
+    }
+    
+    public bool isFallingDown()
+    {
+        return (movementMode == MovementMode.Falling && Vector3.Dot(velocity, characterUp) < 0);
     }
     
     public GroundHitInfo GetGroundHitInfo()
