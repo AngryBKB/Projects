@@ -32,6 +32,32 @@ public static class MathLibrary
         return point - toPointProjected;
     }
     
+    public static void ClampVectorToTargetWithDirection(ref Vector3 current, Vector3 target, Vector3 direction)
+    {
+        var directionVelocity = Vector3.Project(current, direction);
+        var leftVelocity = current - directionVelocity;
+
+        var directionVelocityDot = Vector3.Dot(current, direction);
+        var targetDirectionVelocityDot = Vector3.Dot(target, direction);
+        var dot = directionVelocityDot * targetDirectionVelocityDot;
+        if (dot > 0)
+        {
+            if(directionVelocityDot > targetDirectionVelocityDot)
+            {
+                var factor = targetDirectionVelocityDot / directionVelocityDot;
+                directionVelocity *= factor;
+            }
+            
+            current = leftVelocity + directionVelocity;
+        }
+        else if (targetDirectionVelocityDot < 0)
+        {
+            directionVelocity *= Mathf.Abs(targetDirectionVelocityDot) / directionVelocityDot;
+            current = leftVelocity - directionVelocity;
+        }
+    }
+
+    
     public static float EaseInOut(float time, float duration)
     {
         return -0.5f * (Mathf.Cos(Mathf.PI * time / duration) - 1.0f);;

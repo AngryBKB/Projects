@@ -14,8 +14,7 @@ public class PathMovementElement
     public Vector3 moveRotation;
     
     public float delay;
-    public float easeInOutPercent;
-    public AnimationCurve curve;
+    //public AnimationCurve curve;
 
     [NonSerialized]
     public Vector3 worldPosition;

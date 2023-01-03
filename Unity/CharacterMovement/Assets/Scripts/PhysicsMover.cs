@@ -1,7 +1,10 @@
 ﻿using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody))]
 public class PhysicsMover : PhysicsSimulator
 {
+    protected Rigidbody cachedRigidbody;
+    
     public override int priority
     {
         get
@@ -9,13 +12,31 @@ public class PhysicsMover : PhysicsSimulator
             return 100;
         }
     }
-    
+
+    protected void Awake()
+    {
+        cachedRigidbody = GetComponent<Rigidbody>();
+        cachedRigidbody.useGravity = false;
+        cachedRigidbody.isKinematic = true;
+        cachedRigidbody.angularDrag = 0;
+    }
+
     public virtual Vector3 velocity { get; protected set; }
     public virtual Vector3 angularVelocity { get; protected set; }
     
-    protected void UpdateVelocity(Vector3 deltaPosition, Quaternion deltaRotation, float deltaTime)
+    protected void UpdateVelocity(Vector3 deltaPosition, float deltaTime)
     {
         velocity = deltaPosition / deltaTime;
-        angularVelocity = Mathf.Deg2Rad / deltaTime * deltaRotation.eulerAngles;
+    }
+    
+    protected void UpdateAngularVelocity(Vector3 deltaRotation, float deltaTime)
+    {
+        angularVelocity = deltaRotation * (Mathf.Deg2Rad / deltaTime);
+    }
+
+    protected void UpdateVelocity(Vector3 deltaPosition, Vector3 deltaRotation, float deltaTime)
+    {
+        velocity = deltaPosition / deltaTime;
+        angularVelocity = deltaRotation * (Mathf.Deg2Rad / deltaTime);
     }
 }

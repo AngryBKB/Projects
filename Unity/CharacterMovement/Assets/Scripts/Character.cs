@@ -7,21 +7,27 @@ public class Character : MonoBehaviour
     private FollowCameraController cameraController;
 
     [SerializeField]
+    private float sprintSpeed = 12;
+
+    [SerializeField]
     private bool overrideInput;
 
     [SerializeField]
-    private Vector3 overrideInputValue;
+    private Vector2 overrideInputValue;
 
+    private Transform cachedTransform;
     private CharacterMovement movement;
     private bool pressedJump;
     private bool releasedJump;
     private Transform model;
+    private float savedMaxWalkSpeed;
 
     private void Awake()
     {
+        cachedTransform = transform;
         movement = GetComponent<CharacterMovement>();
         model = transform.Find("Model");
-        movement.onMovementModeChangeEvent += OnMovementModeChangeEvent;
+        movement.OnMovementModeChangeEvent += OnMovementModeChangeEvent;
     }
 
     private void Update()
@@ -36,27 +42,45 @@ public class Character : MonoBehaviour
             releasedJump = true;
         }
 
-        var inputValue = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
-        if (overrideInput)
-        {
-            inputValue = overrideInputValue;
-        }
+        var horizontal = Input.GetAxis("Horizontal");
+        var vertical = Input.GetAxis("Vertical");
 
-        if (cameraController != null)
+        Vector3 movementValue;
+        if (cameraController != null && cameraController.enabled)
         {
-            var rotation = cameraController.GetOrbitLateralRotation();
-            // var euler = cameraController.transform.eulerAngles;
-            // var rotation = Quaternion.Euler(euler.x, euler.y, 0);
-            inputValue = rotation * inputValue;
+            var up = cachedTransform.up;
+            // var cameraTransform = cameraController.transform;
+            // var forward = Vector3.ProjectOnPlane(cameraTransform.forward, up).normalized;
+            // var right = Vector3.ProjectOnPlane(cameraTransform.right, up).normalized;
+            movementValue = cameraController.GetForwardDirection(up) * vertical + cameraController.GetRightDirection(up) * horizontal;
+        }
+        else
+        {
+            movementValue = new Vector3(horizontal, 0, vertical); //cachedTransform.forward * vertical + cachedTransform.right * horizontal;
         }
         
-        inputValue.y = Input.GetAxis("RiseAndFall");
-
-        movement.SetMovementInput(inputValue);
+        if (overrideInput)
+        {
+            movementValue = new Vector3(overrideInputValue.x, 0, overrideInputValue.y);
+        }
+        
+        //inputValue.y = Input.GetAxis("RiseAndFall");
+        movementValue = Vector3.ClampMagnitude(movementValue, 1);
+        movement.SetMovementInput(movementValue);
 
         if (Input.GetKeyDown(KeyCode.M))
         {
             SwitchScale();
+        }
+
+        if (Input.GetKeyDown(KeyCode.LeftShift))
+        {
+            savedMaxWalkSpeed = movement.GetMaxWalkSpeed();
+            movement.SetMaxWalkSpeed(sprintSpeed);
+        }
+        else if (Input.GetKeyUp(KeyCode.LeftShift))
+        {
+            movement.SetMaxWalkSpeed(savedMaxWalkSpeed);
         }
     }
 
@@ -108,6 +132,6 @@ public class Character : MonoBehaviour
 
     private void OnDestroy()
     {
-        movement.onMovementModeChangeEvent -= OnMovementModeChangeEvent;
+        movement.OnMovementModeChangeEvent -= OnMovementModeChangeEvent;
     }
 }

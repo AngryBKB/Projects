@@ -14,10 +14,11 @@ public class CharacterMovementInspector : Editor
             var modeStr = mode.ToString();
             if (mode == MovementMode.Falling)
             {
-                modeStr += movement.isFallingUp() ? " Up" : " Down";
+                modeStr += movement.IsFallingUp() ? " Up" : " Down";
             }
 
-            EditorGUILayout.LabelField("Mode: " + modeStr);
+            EditorGUILayout.LabelField("Mode", modeStr);
+            EditorGUILayout.LabelField("Current Gravity", movement.GetGravity().ToString());
 
             var groundHitInfo = movement.GetGroundHitInfo();
             EditorGUILayout.LabelField("Is Ground", groundHitInfo.isOnGround.ToString());
@@ -25,6 +26,8 @@ public class CharacterMovementInspector : Editor
 
             var slopAngle = groundHitInfo.isOnGround ? Vector3.Angle(groundHitInfo.normal, movement.transform.up) : 0;
             EditorGUILayout.LabelField("Slop Angle", slopAngle.ToString(CultureInfo.InvariantCulture));
+            
+            EditorGUILayout.LabelField("Left Jump Count", movement.GetLeftJumpCount().ToString());
 
             EditorGUILayout.Space();
         }

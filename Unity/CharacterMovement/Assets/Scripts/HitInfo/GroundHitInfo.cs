@@ -8,14 +8,27 @@ public struct GroundHitInfo
     public Vector3 normal;
     public float distance;
     public Collider collider;
+    
+    public bool isOnLedgeEmptySide;
+    public bool isStableInLedgeDistance;
+    public Vector3 ledgeDirection;
 
-    public void SetFrom(RaycastHit raycastHit)
+    public void SetFrom(in RaycastHit raycastHit)
     {
         point = raycastHit.point;
         normal = raycastHit.normal;
         distance = raycastHit.distance;
         collider = raycastHit.collider;
         isOnGround = collider != null;
+    }
+
+    public void SetLedgeInfo(in LedgeHitInfo info)
+    {
+        isStableGround = info.isStable;
+        normal = info.normal;
+        isOnLedgeEmptySide = info.isOnLedgeEmptySide;
+        isStableInLedgeDistance = info.isStableInDistance;
+        ledgeDirection = info.direction;
     }
 
     public void Clear()
@@ -26,5 +39,8 @@ public struct GroundHitInfo
         normal = Vector3.zero;
         distance = 0;
         collider = null;
+        isOnLedgeEmptySide = false;
+        isStableInLedgeDistance = false;
+        ledgeDirection = Vector3.zero;
     }
 }
