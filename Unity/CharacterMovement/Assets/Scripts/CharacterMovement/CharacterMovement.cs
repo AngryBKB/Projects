@@ -7,7 +7,7 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class CharacterMovement : PhysicsSimulator
 {
-    [Header("Grounding settings")]
+    [Header("Grounding Settings")]
     [SerializeField]
     private LayerMask platformLayer;
 
@@ -20,19 +20,16 @@ public class CharacterMovement : PhysicsSimulator
     [SerializeField, Range(1, 89)]
     private float slopAngle = 70;
 
-    [Header("Gravity settings")]
+    [Header("Gravity Settings")]
     [SerializeField]
     private bool useGravity = true;
     
     [SerializeField]
     private Vector3 gravity = new Vector3(0, -30, 0);
     
-    [Header("Speed settings")]
+    [Header("Walking Settings")]
     [SerializeField, Min(0)]
     private float maxWalkSpeed = 5;
-
-    [SerializeField, Min(0)]
-    private float rotateSpeed = 540;
 
     [SerializeField, Min(0)]
     private float acceleration = 50;
@@ -40,18 +37,63 @@ public class CharacterMovement : PhysicsSimulator
     [SerializeField, Min(0)]
     private float deceleration = 40;
     
-    [Header("Jump settings")]
+    [Header("Jumping/Falling Settings")]
     [SerializeField, Min(0)]
     private float jumpVelocity = 10;
 
     [SerializeField, Min(0)]
     private int jumpCount = 1;
 
-    [Header("Ledge settings")]
+    [SerializeField, Min(0)]
+    private float airControl = 0.2f;
+    
+    [SerializeField, Min(0)]
+    private float airDrag;
+
+    [Header("Swimming Settings")]
+    [SerializeField]
+    private LayerMask waterLayer;
+
+    [SerializeField, Min(0)]
+    private float maxSwimmingSpeed = 3;
+
+    [SerializeField, Min(0)]
+    private float maxWaterWalkSpeed = 3;
+    
+    [SerializeField, Min(0)]
+    private float waterDrag = 0.1f;
+
+    [SerializeField, Min(0)]
+    private float waterJumpInterval;
+    
+    [SerializeField]
+    private float waterBuoyancy = 1.2f;
+    
+    [SerializeField, Range(0, 1)]
+    private float swimmingThreshold = 0.5f;
+
+    [SerializeField]
+    private bool quickBalancing;
+
+    [Header("Fly Settings")]
+    [SerializeField]
+    private float maxFlySpeed = 5;
+
+    [Header("Rotation Settings")]
+    [SerializeField]
+    private RotationMode rotationMode;
+    
+    [SerializeField, Min(0)]
+    private float rotateSpeed = 540;
+
+    [Header("Ledge Settings")]
     [SerializeField]
     private float maxLedgeStableDistance = 0.25f;
 
-    [Header("Other settings")]
+    [Header("Other Settings")]
+    [SerializeField]
+    private float maxCustomSpeed = 5;
+    
     [SerializeField]
     private MovementMode defaultMovementMode = MovementMode.Falling;
     
@@ -64,11 +106,12 @@ public class CharacterMovement : PhysicsSimulator
     private GroundHitInfo lastGroundHitInfo;
     private GroundHitInfo groundHitInfo;
     private MovementHitInfo movementHitInfo;
-    private RaycastHit[] raycastHitCache;
+    private WaterHitInfo waterHitInfo;
     private Vector3 characterUp;
     private Vector3 movementInput;
     private int leftJumpCount;
     private float forceNoGroundTimer;
+    private float waterJumpTimer;
     private float capsuleRadius;
     private float capsuleHeight;
     private Vector3 capsuleCenter;
@@ -76,6 +119,7 @@ public class CharacterMovement : PhysicsSimulator
     private Vector3 capsuleTop;
     private Vector3 capsuleBottomHemi;
     private Vector3 capsuleTopHemi;
+    private RaycastHit[] raycastHitCache;
     private List<Collider> ignoreCollisionsCache;
 
     private const float SkinWidth = 0.005f;
@@ -85,6 +129,8 @@ public class CharacterMovement : PhysicsSimulator
     private const int MaxCollisionsIteration = 5;
     private const float DetectLedgeOffset = 0.001f;
     private const float DetectLedgeDistance = 0.05f;
+    private const float ProbeWaterExtraDistance = 1;
+    private const float WaterBalanceBuoyancy = 1;
     private const float MovementHitUnstableLerpFactor = 5;
 
     private Action<MovementMode, MovementMode> onMovementModeChange;
@@ -125,7 +171,6 @@ public class CharacterMovement : PhysicsSimulator
         capsuleTopHemi = capsuleTop + Vector3.down * capsuleRadius;
     }
 
-    private Vector3 lastPointVelocity;
     public override void Simulate(float deltaTime)
     {
 #if UNITY_EDITOR
@@ -138,6 +183,7 @@ public class CharacterMovement : PhysicsSimulator
         
         StorageInfo();
         ProbeGround();
+        ProbeWater();
         UpdateVelocity(deltaTime);
         ApplyMovement(deltaTime);
         UpdateRotation(deltaTime);
@@ -149,7 +195,9 @@ public class CharacterMovement : PhysicsSimulator
     private void StorageInfo()
     {
         lastGroundHitInfo = groundHitInfo;
+        waterHitInfo.Save();
         groundHitInfo.Clear();
+        waterHitInfo.Clear();
         characterUp = cachedRigidbody.rotation * Vector3.up;
     }
 
@@ -161,6 +209,11 @@ public class CharacterMovement : PhysicsSimulator
         }
 
         if (movementMode == MovementMode.Falling && !movementHitInfo.isStableGround)
+        {
+            return;
+        }
+
+        if (movementMode == MovementMode.Swimming && !lastGroundHitInfo.isStableGround && !movementHitInfo.isStableGround)
         {
             return;
         }
@@ -191,7 +244,7 @@ public class CharacterMovement : PhysicsSimulator
                 
                 if (groundHitInfo.isStableGround)
                 {
-                    if (!lastGroundHitInfo.isStableGround)
+                    if (!lastGroundHitInfo.isStableGround && movementMode == MovementMode.Falling)
                     {
                         SetMovementMode(MovementMode.Walking);
                     }
@@ -206,9 +259,59 @@ public class CharacterMovement : PhysicsSimulator
             }
         }
 
-        if (!groundHitInfo.isStableGround && lastGroundHitInfo.isStableGround)
+        if (!groundHitInfo.isStableGround && lastGroundHitInfo.isStableGround && movementMode == MovementMode.Walking)
         {
             SetMovementMode(MovementMode.Falling);
+        }
+    }
+
+    private void ProbeWater()
+    {
+        if (!CheckWater())
+        {
+            return;
+        }
+
+        var topPosition = cachedRigidbody.position + cachedRigidbody.rotation * capsuleTop;
+        var num = Physics.RaycastNonAlloc(topPosition, -characterUp, raycastHitCache, capsuleHeight + ProbeWaterExtraDistance, waterLayer.value, QueryTriggerInteraction.Collide);
+        if (FindClosestHitInfo(raycastHitCache, num, out var hit))
+        {
+            waterHitInfo.submergence = 1 - hit.distance / capsuleHeight;
+        }
+        else
+        {
+            waterHitInfo.submergence = 1;
+        }
+        
+        if (waterHitInfo.submergence <= 0)
+        {
+            if (Vector3.Dot(velocity, characterUp) > 0)
+            {
+                UseJumpCount();
+            }
+            
+            SetMovementMode(MovementMode.Falling);
+        }
+        else
+        {
+            if (waterHitInfo.submergence >= swimmingThreshold)
+            {
+                ResetJumpCount();
+            }
+
+            var submergence = waterBuoyancy * waterHitInfo.submergence;
+            if (submergence >= WaterBalanceBuoyancy)
+            {
+                groundHitInfo.Clear();
+            }
+
+            if (forceNoGroundTimer <= 0 && waterBuoyancy > WaterBalanceBuoyancy && quickBalancing && submergence <= WaterBalanceBuoyancy)
+            {
+                if (waterBuoyancy * waterHitInfo.lastSubmergence > WaterBalanceBuoyancy)
+                {
+                    velocity -= Vector3.Project(velocity, characterUp);
+                }
+            }
         }
     }
 
@@ -284,7 +387,7 @@ public class CharacterMovement : PhysicsSimulator
 
             velocity = MathLibrary.GetTangent(velocity, groundHitInfo.normal, characterUp) * velocity.magnitude;
 
-            var desiredSpeed = movementInput.magnitude * maxWalkSpeed;
+            var desiredSpeed = movementInput.magnitude * GetMaxSpeed();
             var desiredVelocity = MathLibrary.GetTangent(movementInput, groundHitInfo.normal, characterUp) * desiredSpeed;
             var lerpDelta = (desiredSpeed > 0 ? acceleration : deceleration) * deltaTime;
             if (movementHitInfo.isOnGround && !movementHitInfo.isStableGround)
@@ -297,8 +400,13 @@ public class CharacterMovement : PhysicsSimulator
         else
         {
             var enableGravity = CheckEnableGravity();
-            var desiredVelocity = movementInput * maxWalkSpeed;
+            var desiredVelocity = movementInput * GetMaxSpeed();
             var lerpDelta = (desiredVelocity.sqrMagnitude > 0 ? acceleration : deceleration) * deltaTime;
+            if (movementMode == MovementMode.Falling)
+            {
+                lerpDelta *= airControl;
+            }
+            
             if (movementHitInfo.isOnGround && !movementHitInfo.isStableGround && !movementHitInfo.isOnLedgeEmptySide)
             {
                 // if (enableGravity)
@@ -317,6 +425,10 @@ public class CharacterMovement : PhysicsSimulator
 
                 var ledgeVelocity = Vector3.Project(velocity, movementHitInfo.ledgeDirection);
                 velocity = verticalVelocity + planarVelocity + currentGravity * deltaTime;
+                if (movementMode == MovementMode.Swimming)
+                {
+                    velocity -= currentGravity * (waterBuoyancy * waterHitInfo.submergence * deltaTime);
+                }
                 
                 if (movementHitInfo.isOnLedgeEmptySide)
                 {
@@ -332,6 +444,9 @@ public class CharacterMovement : PhysicsSimulator
                 velocity = Vector3.MoveTowards(velocity, desiredVelocity, lerpDelta);
             }
         }
+
+        var drag = GetMovementDrag();
+        velocity *= 1 / (1 + drag);
     }
 
     private void ClampMovementUnstableGroundVelocity(ref Vector3 desiredVelocity)
@@ -551,13 +666,16 @@ public class CharacterMovement : PhysicsSimulator
     private void UpdateRotation(float deltaTime)
     {
         var targetRotation = cachedRigidbody.rotation;
-        var direction = movementInput;
-        if (direction.sqrMagnitude > 0)
+        if (rotationMode == RotationMode.OrientToMovement)
         {
-            var lookRotation = Quaternion.LookRotation(direction, characterUp);
-            targetRotation = Quaternion.Slerp(targetRotation, lookRotation, deltaTime * rotateSpeed * Mathf.Deg2Rad);
+            var direction = movementInput;
+            if (direction.sqrMagnitude > 0)
+            {
+                var lookRotation = Quaternion.LookRotation(direction, characterUp);
+                targetRotation = Quaternion.Slerp(targetRotation, lookRotation, deltaTime * rotateSpeed * Mathf.Deg2Rad);
+            }
         }
-        
+
         var targetUp = -Vector3.Normalize(currentGravity);
         targetRotation = Quaternion.FromToRotation(characterUp, targetUp) * targetRotation;
         cachedRigidbody.MoveRotation(targetRotation);
@@ -568,6 +686,11 @@ public class CharacterMovement : PhysicsSimulator
         if (forceNoGroundTimer > 0)
         {
             forceNoGroundTimer -= deltaTime;
+        }
+
+        if (waterJumpTimer > 0)
+        {
+            waterJumpTimer -= deltaTime;
         }
     }
 
@@ -622,7 +745,7 @@ public class CharacterMovement : PhysicsSimulator
     
     private bool CheckEnableGravity(bool ignoreZero = true)
     {
-        var isEnable = useGravity && (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling);
+        var isEnable = useGravity && (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling || movementMode == MovementMode.Swimming);
         if (ignoreZero)
         {
             isEnable &= currentGravity.sqrMagnitude > 0;
@@ -659,17 +782,62 @@ public class CharacterMovement : PhysicsSimulator
     {
         return c != capsuleCollider && !ignoreCollisionsCache.Contains(c);
     }
-    
-    public void DoJump()
+
+    public float GetMovementDrag()
     {
-        if (leftJumpCount <= 0)
+        switch (movementMode)
         {
-            return;
+            case MovementMode.Walking:
+                break;
+            case MovementMode.Falling:
+                return airDrag;
+            case MovementMode.Swimming:
+                return waterDrag;
+            case MovementMode.Flying:
+                break;
+            case MovementMode.Custom:
+                break;
+            default:
+                throw new ArgumentOutOfRangeException();
         }
         
-        --leftJumpCount;
-        velocity += jumpVelocity * characterUp - Vector3.Project(velocity, characterUp);
-        SetMovementMode(MovementMode.Falling);
+        return 0;
+    }
+
+    public void DoJump()
+    {
+        if (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling)
+        {
+            if (leftJumpCount <= 0)
+            {
+                return;
+            }
+        
+            --leftJumpCount;
+            velocity += jumpVelocity * characterUp - Vector3.Project(velocity, characterUp);
+            SetMovementMode(MovementMode.Falling);
+        }
+        else if (movementMode == MovementMode.Swimming)
+        {
+            if (waterJumpTimer > 0)
+            {
+                return;
+            }
+            
+            if (waterHitInfo.submergence < swimmingThreshold)
+            {
+                if (leftJumpCount <= 0)
+                {
+                    return;
+                }
+                
+                --leftJumpCount;
+            }
+
+            velocity += jumpVelocity * characterUp - Vector3.Project(velocity, characterUp);
+            waterJumpTimer = waterJumpInterval;
+        }
+        
         ForceNoGround();
     }
 
@@ -681,6 +849,21 @@ public class CharacterMovement : PhysicsSimulator
         }
     }
 
+    public void ResetJumpCount()
+    {
+        leftJumpCount = jumpCount;
+    }
+
+    public void UseJumpCount(int count = 1)
+    {
+        if (count <= 0)
+        {
+            return;
+        }
+        
+        leftJumpCount = Mathf.Max(leftJumpCount - count, 0);
+    }
+
     public void ForceNoGround(float noGroundTime = ForceNoGroundTime)
     {
         forceNoGroundTimer = noGroundTime;
@@ -689,6 +872,11 @@ public class CharacterMovement : PhysicsSimulator
     public bool CheckGround()
     {
         return forceNoGroundTimer <= 0 && (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling || movementMode == MovementMode.Swimming);
+    }
+
+    public bool CheckWater()
+    {
+        return movementMode == MovementMode.Swimming;
     }
 
     public Vector3 GetPosition()
@@ -716,7 +904,7 @@ public class CharacterMovement : PhysicsSimulator
         return movementMode;
     }
 
-    private void SetMovementMode(MovementMode newMovementMode, bool force = false)
+    public void SetMovementMode(MovementMode newMovementMode, bool force = false)
     {
         if (!force && newMovementMode == movementMode)
         {
@@ -731,10 +919,42 @@ public class CharacterMovement : PhysicsSimulator
         }
         else if (movementMode == MovementMode.Walking)
         {
-            leftJumpCount = jumpCount;
+            ResetJumpCount();
+        }
+        else if (movementMode == MovementMode.Swimming)
+        {
+            
         }
         
         onMovementModeChange?.Invoke(movementMode, oldMovementMode);
+    }
+
+    public void SetMaxSpeed(float speed)
+    {
+        
+    }
+
+    public float GetMaxSpeed()
+    {
+        switch (movementMode)
+        {
+            case MovementMode.Walking:
+            case MovementMode.Falling:
+                return maxWalkSpeed;
+            case MovementMode.Swimming:
+                if (groundHitInfo.isStableGround)
+                {
+                    return maxWaterWalkSpeed;
+                }
+                
+                return maxSwimmingSpeed;
+            case MovementMode.Flying:
+                return maxFlySpeed;
+            case MovementMode.Custom:
+                return maxCustomSpeed;
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
     }
 
     public void SetMaxWalkSpeed(float speed)
@@ -776,6 +996,11 @@ public class CharacterMovement : PhysicsSimulator
     {
         return groundHitInfo;
     }
+
+    public WaterHitInfo GetWaterHitInfo()
+    {
+        return waterHitInfo;
+    }
     
 #if UNITY_EDITOR
     private void OnDrawGizmosSelected()
@@ -788,6 +1013,12 @@ public class CharacterMovement : PhysicsSimulator
         if (groundHitInfo.isOnGround)
         {
             Debug.DrawRay(groundHitInfo.point, groundHitInfo.normal);
+        }
+
+        if (movementMode == MovementMode.Swimming)
+        {
+            var topPosition = cachedRigidbody.position + cachedRigidbody.rotation * capsuleTop;
+            Debug.DrawRay(topPosition, -characterUp * capsuleHeight);
         }
     }
 #endif

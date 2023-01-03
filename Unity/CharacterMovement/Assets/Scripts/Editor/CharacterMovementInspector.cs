@@ -28,7 +28,8 @@ public class CharacterMovementInspector : Editor
             EditorGUILayout.LabelField("Slop Angle", slopAngle.ToString(CultureInfo.InvariantCulture));
             
             EditorGUILayout.LabelField("Left Jump Count", movement.GetLeftJumpCount().ToString());
-
+            EditorGUILayout.LabelField("Submergence", movement.GetWaterHitInfo().submergence.ToString(CultureInfo.InvariantCulture));
+            
             EditorGUILayout.Space();
         }
 
