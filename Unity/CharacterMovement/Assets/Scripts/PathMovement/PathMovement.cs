@@ -36,8 +36,9 @@ public class PathMovement : PhysicsMover
     private Vector3 deltaPosition;
     private Vector3 deltaRotation;
 
-    protected virtual void Start()
+    protected override void Start()
     {
+        base.Start();
         currentMoveDirection = moveDirection;
         originPosition = transform.position;
         target = Mathf.Clamp(startPoint, 0, elements.Count - 1);

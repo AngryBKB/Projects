@@ -14,8 +14,9 @@ public class ExampleMovingPlatform : PhysicsMover
     private Vector3 originalPosition;
     private Quaternion originalRotation;
 
-    private void Start()
+    protected override void Start()
     {
+        base.Start();
         originalPosition = cachedRigidbody.position;
         originalRotation = cachedRigidbody.rotation;
     }

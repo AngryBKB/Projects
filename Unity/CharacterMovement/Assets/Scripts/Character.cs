@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 
+[DefaultExecutionOrder(-101)]
 [DisallowMultipleComponent]
 public class Character : MonoBehaviour
 {
@@ -17,6 +18,7 @@ public class Character : MonoBehaviour
 
     private Transform cachedTransform;
     private CharacterMovement movement;
+    private Gravity gravity;
     private bool pressedJump;
     private bool releasedJump;
     private Transform model;
@@ -26,6 +28,7 @@ public class Character : MonoBehaviour
     {
         cachedTransform = transform;
         movement = GetComponent<CharacterMovement>();
+        gravity = GetComponent<Gravity>();
         model = transform.Find("Model");
         movement.OnMovementModeChangeEvent += OnMovementModeChangeEvent;
     }
@@ -86,6 +89,12 @@ public class Character : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (gravity != null)
+        {
+            var g = gravity.GetGravity(movement.GetPosition(), movement.GetDefaultGravity());
+            movement.SetGravity(g);
+        }
+        
         CheckJumpInput();
     }
 

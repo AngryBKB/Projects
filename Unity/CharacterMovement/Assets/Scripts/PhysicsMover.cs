@@ -13,7 +13,7 @@ public class PhysicsMover : PhysicsSimulator
         }
     }
 
-    protected void Awake()
+    protected virtual void Start()
     {
         cachedRigidbody = GetComponent<Rigidbody>();
         cachedRigidbody.useGravity = false;
