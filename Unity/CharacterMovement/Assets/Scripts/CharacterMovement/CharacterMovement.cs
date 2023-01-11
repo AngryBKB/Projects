@@ -483,9 +483,16 @@ public class CharacterMovement : PhysicsSimulator
             if (height > 0 && height <= stepOffset)
             {
                 var stepHeight = Vector3.Dot(forwardHit.point - position, characterUp);
-                if (checkHeadCollisionOnStep && CollisionsSweep(position, rotation, characterUp, stepHeight, out _))
+                if (checkHeadCollisionOnStep)
                 {
-                    return;
+                    var num = CollisionsSweep(position, rotation, characterUp, stepHeight);
+                    for (var i = 0; i < num; i++)
+                    {
+                        if (!CheckIsOnewayPlatform(raycastHitCache[i].collider))
+                        {
+                            return;
+                        }
+                    }
                 }
 
                 info.isOnStep = true;
@@ -878,10 +885,17 @@ public class CharacterMovement : PhysicsSimulator
         {
             return false;
         }
-        
-        if (CollisionsSweep(cachedRigidbody.position, cachedRigidbody.rotation, characterUp, originCapsuleHeight - capsuleHeight + ContactOffset, out _))
+
+        var position = cachedRigidbody.position;
+        var rotation = cachedRigidbody.rotation;
+        var distance = originCapsuleHeight - capsuleHeight + ContactOffset;
+        var num = CollisionsSweep(position, rotation, characterUp, distance);
+        for (var i = 0; i < num; i++)
         {
-            return false;
+            if (!CheckIsOnewayPlatform(raycastHitCache[i].collider))
+            {
+                return false;
+            }
         }
         
         return true;
@@ -965,6 +979,19 @@ public class CharacterMovement : PhysicsSimulator
 
         hit.distance -= BackstepDistance;
         return true;
+    }
+    
+    private int CollisionsSweep(Vector3 position, Quaternion rotation, Vector3 direction, float distance)
+    {
+        var point1 = position + rotation * capsuleBottomHemi - direction * BackstepDistance;
+        var point2 = position + rotation * capsuleTopHemi - direction * BackstepDistance;
+        var num = Physics.CapsuleCastNonAlloc(point1, point2, capsuleRadius, direction, raycastHitCache, distance + BackstepDistance, platformLayer.value, QueryTriggerInteraction.Ignore);
+        for (var i = 0; i < num; i++)
+        {
+            raycastHitCache[i].distance -= BackstepDistance;
+        }
+        
+        return num;
     }
 
     private bool CollisionRaycast(Vector3 position, Vector3 direction, float distance, out RaycastHit hit)
