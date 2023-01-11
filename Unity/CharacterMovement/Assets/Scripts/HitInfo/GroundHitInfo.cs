@@ -22,13 +22,13 @@ public struct GroundHitInfo
         isOnGround = collider != null;
     }
 
-    public void SetLedgeInfo(in LedgeHitInfo info)
+    public void SetStepLedgeInfo(in StepLedgeHitInfo info)
     {
         isStableGround = info.isStable;
         normal = info.normal;
         isOnLedgeEmptySide = info.isOnLedgeEmptySide;
         isStableInLedgeDistance = info.isStableInDistance;
-        ledgeDirection = info.direction;
+        ledgeDirection = info.ledgeDirection;
     }
 
     public void Clear()

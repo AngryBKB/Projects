@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 
+[RequireComponent(typeof(Camera))]
 public class FollowCameraController : MonoBehaviour
 {
     [SerializeField]
@@ -15,13 +16,13 @@ public class FollowCameraController : MonoBehaviour
     private float focusCentering = 0.75f;
 
     [SerializeField]
-    private float rotationSpeed = 90f;
+    private float rotationSpeed = 90;
 
     [SerializeField]
-    private float minVerticalAngle = -30f;
+    private float minVerticalAngle = -30;
 
     [SerializeField]
-    private float maxVerticalAngle = 70f;
+    private float maxVerticalAngle = 70;
 
     [SerializeField]
     private bool inverseVertical;
@@ -96,9 +97,9 @@ public class FollowCameraController : MonoBehaviour
         
         if (Mathf.Abs(pitchInput) > minInput)
         {
-            var angleToUp = Vector3.Angle(cachedTransform.forward, targetUp);
-            var minPitch = -angleToUp + (90f + minVerticalAngle);
-            var maxPitch = 180f - angleToUp - (90f - maxVerticalAngle);
+            var angle = 90 - Vector3.Angle(cachedTransform.forward, targetUp);
+            var minPitch = angle + minVerticalAngle;
+            var maxPitch = angle + maxVerticalAngle;
             var pitchAngle = Mathf.Clamp(pitchInput * rotationSpeed * Time.unscaledDeltaTime, minPitch, maxPitch);
             cachedTransform.Rotate(Vector3.right, pitchAngle, Space.Self);
         }
@@ -120,6 +121,11 @@ public class FollowCameraController : MonoBehaviour
         currentDistanceToTarget = distance;
     }
 
+    public void SetTarget(Transform newTarget)
+    {
+        target = newTarget;
+    }
+
     public Vector3 GetForwardDirection(Vector3 up)
     {
         return Vector3.ProjectOnPlane(cachedTransform.forward, up).normalized;
@@ -135,9 +141,11 @@ public class FollowCameraController : MonoBehaviour
         followScale = scale;
     }
 
+#if UNITY_EDITOR
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(focusPoint, 0.25f);
     }
+#endif
 }

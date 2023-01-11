@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -15,20 +16,28 @@ public class Test : MonoBehaviour
     private List<int> lists = new List<int>();
 
     private Rigidbody cacehRigidbody;
+    private CharacterController characterController;
+
+    public List<GameObject> gos;
 
     private void Awake()
     {
         var r = new System.Random(100);
     
         lists.Clear();
-        // for (var i = 0; i < 300; i++)
-        // {
-        //     //var v = r.Next(0, 100);
-        //     var v = Random.Range(0, 1000);
-        //     InsertList(v);
-        // }
+        for (var i = 0; i < 30; i++)
+        {
+            //var v = r.Next(0, 100);
+            var v = Random.Range(0, 1000);
+            v %= 10;
+            InsertList(v);
+        }
 
         cacehRigidbody = GetComponent<Rigidbody>();
+        characterController = GetComponent<CharacterController>();
+
+        var m = gos[0].AddComponent<Mover>();
+        m.otherRb = FindObjectOfType<PathMovement>().GetComponent<Rigidbody>();
     }
 
     private void Update()
@@ -40,15 +49,42 @@ public class Test : MonoBehaviour
         //Debug.DrawRay(start, direction * distance, Color.red);
         //Debug.LogError(a);
 
-        //Debug.DrawLine(Vector3.zero, new Vector3(-0.5f, 0.707106829f, -0.500000298f), Color.red);
-        //Debug.DrawLine(Vector3.zero, new Vector3(-0.87282443f, 2.23458242f, 6.62717485f), Color.blue);
-        //Debug.DrawLine(Vector3.zero, new Vector3(-1.52136862f, 3.15176249f, 5.97863054f), Color.green);
+        var point = new Vector3(1.17000067f, 0.151446939f, -1.95582187f);
+        var normal = new Vector3(-0.707106531f, 0, -0.707106948f);
+        var hitRight = Vector3.Cross(normal, Vector3.up);
+        var hitUp = Vector3.Cross(hitRight, normal);
+        var tangent = MathLibrary.GetTangent(new Vector3(0, 0, 7), hitUp, Vector3.up);
+        
+        Debug.DrawRay(point, normal, Color.red);
+        Debug.DrawRay(point, hitRight, Color.blue);
+        Debug.DrawRay(point, hitUp, Color.green);
+        Debug.DrawRay(point, tangent, Color.cyan);
 
-        UpdateRotation();
+        //UpdateRotation();
 
         if (Input.GetKeyDown(KeyCode.M))
         {
             move = true;
+        }
+
+        if (Input.GetKeyDown(KeyCode.D))
+        {
+            var index = FindInsertIndex(6);
+            for (var i = index - 1; i >= 0; i--)
+            {
+                if (lists[i] == 6)
+                {
+                    lists.RemoveAt(i);
+                    Debug.LogError(i);
+                    break;
+                }
+            }
+        }
+        
+        if (Input.GetKeyDown(KeyCode.Z))
+        {
+            cacehRigidbody.AddForce(Vector3.forward * 5, ForceMode.Acceleration);
+            Debug.LogError(cacehRigidbody.velocity);
         }
     }
 
@@ -84,9 +120,14 @@ public class Test : MonoBehaviour
     {
         if (move)
         {
-            cacehRigidbody.MovePosition(cacehRigidbody.position + Vector3.up);
-            cacehRigidbody.MovePosition(cacehRigidbody.position + Vector3.up);
+            cacehRigidbody.MovePosition(cacehRigidbody.position + Vector3.up * 3 + Vector3.forward * 3);
+            //cacehRigidbody.MovePosition(cacehRigidbody.position + Vector3.forward * 3);
             move = false;
+        }
+
+        if (characterController)
+        {
+            characterController.SimpleMove(Vector3.forward * 7.5f);
         }
     }
 
@@ -122,3 +163,73 @@ public class Test : MonoBehaviour
         // Gizmos.DrawWireSphere(Vector3.up * .515f + Vector3.down * 0.51f, 0.5f);
     }
 }
+
+public class Mover : MonoBehaviour
+{
+    public Rigidbody otherRb;
+
+    private Rigidbody rb;
+
+    private Vector3 p;
+    
+    private void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+        StartCoroutine(A());
+    }
+
+    private void Update()
+    {
+        if (p.sqrMagnitude > 0)
+            transform.position = p;
+    }
+
+    private Vector3 v;
+    private void FixedUpdate()
+    {
+        if (p.sqrMagnitude > 0)
+            rb.position = p;
+
+        //v = otherRb.velocity;
+        //rb.velocity = v;
+        //rb.MovePosition(rb.position + v * Time.deltaTime);
+    }
+
+    private IEnumerator A()
+    {
+        var wait = new WaitForFixedUpdate();
+        while (true)
+        {
+            yield return wait;
+            
+            rb.MovePosition(rb.position + (otherRb.velocity - v) * Time.deltaTime);
+            //p = rb.position;
+        }
+    }
+}
+
+// public class RigidbodyController : MonoBehaviour
+// {
+//     public float speed = 2;
+//     
+//     private Rigidbody rb;
+//
+//     private void Start()
+//     {
+//         rb = GetComponent<Rigidbody>();
+//     }
+//
+//     private void FixedUpdate()
+//     {
+//         rb.velocity = Vector3.zero;
+//         if (Input.GetKey(KeyCode.A))
+//         {
+//             rb.velocity = Vector3.left * speed;
+//         }
+//
+//         if (Input.GetKey(KeyCode.D))
+//         {
+//             rb.velocity = Vector3.right * speed;
+//         }
+//     }
+// }

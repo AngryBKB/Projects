@@ -1,7 +1,7 @@
 ﻿public enum PathMovementLerpType
 {
     Uniform,
-    // EaseInOut,
+    EaseInOut,
     // SpeedCurve,
     // PositionCurve
 }

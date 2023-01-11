@@ -5,22 +5,16 @@ using System.Collections.Generic;
 public class PathMovement : PhysicsMover
 {
     [SerializeField]
-    private PathMovementLoopType loopType = PathMovementLoopType.Once;
+    private PathMovementLoopType loopType = PathMovementLoopType.Loop;
 
     [SerializeField]
     private Direction2 moveDirection = Direction2.Right;
 
     [SerializeField]
-    private float moveSpeed;
-
-    [SerializeField]
-    private Vector3 moveRotation;
-
-    [SerializeField]
     private int startPoint;
 
     [SerializeField]
-    private float minDistanceToGoal = 0.1f;
+    private float minDistanceToGoal = 0.01f;
 
     [SerializeField]
     private List<PathMovementElement> elements = new List<PathMovementElement>();
@@ -29,7 +23,7 @@ public class PathMovement : PhysicsMover
     private float waitingTime;
     private float movingTime;
     private float targetDistance;
-    private Direction2 currentMoveDirection = Direction2.Right;
+    private Direction2 currentMoveDirection;
     private Vector3 originPosition;
     private int current;
     private int target;
@@ -65,16 +59,16 @@ public class PathMovement : PhysicsMover
         }
     }
 
-    public override void Simulate(float deltaTime)
+    public override void Simulate()
     {
         deltaPosition = Vector3.zero;
         deltaRotation = Vector3.zero;
-        InternalMove(deltaTime);
-        InternalRotate(deltaTime);
-        UpdateVelocity(deltaPosition, deltaRotation, deltaTime);
+        InternalMove();
+        InternalRotate();
+        UpdateVelocity(deltaPosition, deltaRotation);
     }
 
-    protected virtual void InternalMove(float deltaTime)
+    protected virtual void InternalMove()
     {
         if (state == PathMovementState.Stop)
         {
@@ -105,7 +99,7 @@ public class PathMovement : PhysicsMover
         var currentPosition = cachedRigidbody.position;
         if (targetDistance > minDistanceToGoal)
         {
-            var targetPosition = LerpMove(currentPosition, currentElement, targetElement, currentElement.lerpType, deltaTime);
+            var targetPosition = LerpMove(currentPosition, currentElement, targetElement);
             deltaPosition = targetPosition - currentPosition;
             cachedRigidbody.MovePosition(targetPosition);
             targetDistance -= deltaPosition.magnitude;
@@ -118,18 +112,12 @@ public class PathMovement : PhysicsMover
         }
     }
 
-    protected virtual void InternalRotate(float deltaTime)
+    protected virtual void InternalRotate()
     {
-        var currentRotation = cachedRigidbody.rotation;
-        var rotation = moveRotation;
-        if (current >= 0 && current < elements.Count && elements[current].overrideRotation)
+        if (current >= 0 && current < elements.Count)
         {
-            rotation = elements[current].moveRotation;
-        }
-        if (rotation.sqrMagnitude > 0)
-        {
-            deltaRotation = rotation * deltaTime;
-            cachedRigidbody.MoveRotation(currentRotation * Quaternion.Euler(deltaRotation));
+            deltaRotation = elements[current].moveRotation * deltaTime;
+            cachedRigidbody.MoveRotation(cachedRigidbody.rotation * Quaternion.Euler(deltaRotation));
         }
     }
     
@@ -239,39 +227,25 @@ public class PathMovement : PhysicsMover
 
                 break;
             default:
-                throw new ArgumentOutOfRangeException();
+                throw new ArgumentOutOfRangeException(nameof(loopType), loopType, null);
         }
     }
 
-    private Vector3 LerpMove(Vector3 now, PathMovementElement start, PathMovementElement end, PathMovementLerpType lerpType, float deltaTime)
+    private Vector3 LerpMove(Vector3 now, PathMovementElement start, PathMovementElement end)
     {
         Vector3 lerpPosition;
-        var speed = start.overrideSpeed ? start.moveSpeed : moveSpeed;
+        var speed = start.moveSpeed;
         var delta = speed * deltaTime;
-        switch (lerpType)
+        switch (start.lerpType)
         {
             case PathMovementLerpType.Uniform:
                 lerpPosition = Vector3.MoveTowards(now, end.worldPosition, delta);
                 break;
-            // case PathMovementLerpType.EaseInOut:
-            //     correctPercent = 1;
-            //     var distance = Vector3.Distance(start.worldPosition, end.worldPosition);
-            //     var easeDistance = start.easeInOutPercent * distance;
-            //     var time = easeDistance / (start.overrideSpeed ? start.moveSpeed : moveSpeed);
-            //     var d = -0.5f * time * (Mathf.Sin(Mathf.PI) - time);
-            //     if (targetDistance < easeDistance)
-            //     {
-            //         correctPercent = MathLibrary.EaseInOut(movingTime, time);
-            //         maxDelta *= correctPercent;
-            //     }
-            //     else if (distance - targetDistance < easeDistance)
-            //     {
-            //         correctPercent = MathLibrary.EaseInOut(movingTime, time);
-            //         maxDelta *= correctPercent;
-            //     }
-            //     
-            //     lerpPosition = Vector3.MoveTowards(now, end.worldPosition, maxDelta);
-            //     break;
+            case PathMovementLerpType.EaseInOut:
+                var distance = Vector3.Distance(start.position, end.position);
+                var percent = MathLibrary.EaseInOut(movingTime, distance / speed);
+                lerpPosition = Vector3.LerpUnclamped(start.worldPosition, end.worldPosition, percent);
+                break;
             // case PathMovementLerpType.SpeedCurve:
             //     var distance = Vector3.Distance(start.worldPosition, end.worldPosition);
             //     var percent = (distance - targetDistance) / distance;
@@ -286,7 +260,7 @@ public class PathMovement : PhysicsMover
             //     lerpPosition = Vector3.MoveTowards(now, end.worldPosition, delta);
             //     break;
             default:
-                throw new ArgumentOutOfRangeException(nameof(lerpType), lerpType, null);
+                throw new ArgumentOutOfRangeException(nameof(start.lerpType), start.lerpType, null);
         }
         
         return lerpPosition;
@@ -308,6 +282,13 @@ public class PathMovement : PhysicsMover
     //     
     //     return lerpPosition;
     // }
+
+    public void SetPosition(Vector3 position)
+    {
+        transform.position = position;
+        originPosition = position;
+        UpdateElementsWorldPosition();
+    }
 
     public PathMovementState GetState()
     {
@@ -348,6 +329,7 @@ public class PathMovement : PhysicsMover
     private void OnValidate()
     {
         originPosition = transform.position;
+        startPoint = Mathf.Clamp(startPoint, 0, elements.Count - 1);
     }
 
     private void OnDrawGizmos()

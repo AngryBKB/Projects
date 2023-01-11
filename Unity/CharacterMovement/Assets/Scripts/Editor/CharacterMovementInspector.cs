@@ -23,9 +23,19 @@ public class CharacterMovementInspector : Editor
             var groundHitInfo = movement.GetGroundHitInfo();
             EditorGUILayout.LabelField("Is Ground", groundHitInfo.isOnGround.ToString());
             EditorGUILayout.LabelField("Is Stable Ground", groundHitInfo.isStableGround.ToString());
+            EditorGUILayout.ObjectField("Ground Collider", groundHitInfo.collider, typeof(Collider), false);
+            if (groundHitInfo.collider == null)
+            {
+                Debug.LogError(1);
+            }
+            else if (groundHitInfo.collider.gameObject.layer == 13)
+            {
+                Debug.LogError(2);
+            }
 
             var slopAngle = groundHitInfo.isOnGround ? Vector3.Angle(groundHitInfo.normal, movement.transform.up) : 0;
             EditorGUILayout.LabelField("Slop Angle", slopAngle.ToString(CultureInfo.InvariantCulture));
+            EditorGUILayout.LabelField("Is On Ledge Empty Side", movement.GetGroundHitInfo().isOnLedgeEmptySide.ToString());
             
             EditorGUILayout.LabelField("Left Jump Count", movement.GetLeftJumpCount().ToString());
             EditorGUILayout.LabelField("Submergence", movement.GetWaterHitInfo().submergence.ToString(CultureInfo.InvariantCulture));

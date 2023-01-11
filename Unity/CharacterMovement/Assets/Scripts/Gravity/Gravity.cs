@@ -3,36 +3,34 @@ using UnityEngine;
 
 public class Gravity : MonoBehaviour
 {
-    private readonly List<GravitySource> gravitySources = new List<GravitySource>();
+    [SerializeField]
+    private Vector3 defaultGravity = new Vector3(0, -9.81f, 0);
+    
+    private readonly List<GravityZone> gravityZones = new List<GravityZone>();
 
-    public Vector3 GetGravity(Vector3 position)
+    public virtual Vector3 GetGravity(Vector3 position)
     {
-        var gravity = Vector3.zero;
-        foreach (var source in gravitySources)
+        if (gravityZones.Count == 0)
         {
-            gravity += source.GetGravity(position);
+            return defaultGravity;
+        }
+        
+        var gravity = Vector3.zero;
+        foreach (var zone in gravityZones)
+        {
+            gravity += zone.GetGravity(position);
         }
         
         return gravity;
     }
 
-    public virtual Vector3 GetGravity(Vector3 position, Vector3 defaultGravity)
+    public virtual void RegisterGravityZone(GravityZone zone)
     {
-        if (gravitySources.Count == 0)
-        {
-            return defaultGravity;
-        }
-
-        return GetGravity(position);
+        gravityZones.Add(zone);
     }
 
-    public virtual void RegisterGravitySource(GravitySource source)
+    public virtual void UnregisterGravityZone(GravityZone zone)
     {
-        gravitySources.Add(source);
-    }
-
-    public virtual void UnregisterGravitySource(GravitySource source)
-    {
-        gravitySources.Remove(source);
+        gravityZones.Remove(zone);
     }
 }
