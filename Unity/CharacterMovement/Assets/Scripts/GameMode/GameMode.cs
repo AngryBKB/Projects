@@ -27,7 +27,7 @@ public class GameMode : MonoBehaviour
         }
         else
         {
-            pawn.SetPositionAndDirection(Vector3.zero, Vector3.zero);
+            pawn.SetPositionAndDirection(Vector3.zero, Vector3.forward);
         }
     }
 }

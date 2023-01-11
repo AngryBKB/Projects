@@ -5,6 +5,9 @@ public class Pawn : Actor
     [SerializeField]
     protected PlayerID playerID;
 
+    [SerializeField]
+    private AIController aiControllerClass;
+
     protected Controller controller;
 
     public virtual void PossessedBy(Controller newController)
@@ -23,6 +26,17 @@ public class Pawn : Actor
         {
             controller.UnPossess();
         }
+    }
+
+    public Controller GetController(bool createAIController = true)
+    {
+        if (controller == null && createAIController && aiControllerClass != null)
+        {
+            var aiController = Instantiate(aiControllerClass).GetComponent<AIController>();
+            aiController.Possess(this);
+        }
+
+        return controller;
     }
 
     public PlayerID GetPlayerID()

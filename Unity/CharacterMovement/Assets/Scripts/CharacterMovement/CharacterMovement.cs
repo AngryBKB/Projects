@@ -52,6 +52,9 @@ public class CharacterMovement : PhysicsSimulator
     [SerializeField, Min(0)]
     private int jumpCount = 1;
 
+    [SerializeField]
+    private bool canJumpOnCrouching = true;
+
     [SerializeField, Min(0)]
     private float airControl = 0.2f;
     
@@ -191,10 +194,25 @@ public class CharacterMovement : PhysicsSimulator
         }
     }
 
+    private Action<bool, float> onCrouchStateChange;
+    public event Action<bool, float> OnCrouchStateChangeEvent
+    {
+        add
+        {
+            onCrouchStateChange += value;
+        }
+        remove
+        {
+            onCrouchStateChange -= value;
+        }
+    }
+
     private void Awake()
     {
         capsuleCollider = GetComponent<CapsuleCollider>();
         cachedRigidbody = GetComponent<Rigidbody>();
+        cachedRigidbody.useGravity = false;
+        cachedRigidbody.freezeRotation = true;
         raycastHitCache = new RaycastHit[8];
         ignoreCollisionsCache = new List<Collider>(8);
         IgnoreOnewayPlatformCollision();
@@ -606,11 +624,12 @@ public class CharacterMovement : PhysicsSimulator
             return;
         }
 
-        var position = cachedRigidbody.position;
+        var originPosition = cachedRigidbody.position;
+        var nextPosition = originPosition;
         var rotation = cachedRigidbody.rotation;
         var remainingDistance = (velocity * deltaTime).magnitude;
-        const float collisionOffset = ContactOffset * 2;
         var leftDeltaTime = deltaTime;
+        const float collisionOffset = ContactOffset * 2;
         var iteration = 0;
         while (iteration < MaxCollisionsIteration)
         {
@@ -620,19 +639,19 @@ public class CharacterMovement : PhysicsSimulator
                 break;
             }
 
-            var isHit = CollisionsSweep(position, rotation, movementDirection, remainingDistance + collisionOffset, out var hit);
+            var isHit = CollisionsSweep(nextPosition, rotation, movementDirection, remainingDistance + collisionOffset, out var hit);
             if (isHit)
             {
                 var validHit = true;
                 var movementPosition = movementDirection * Mathf.Max(0, hit.distance - collisionOffset);
-                position += movementPosition;
+                nextPosition += movementPosition;
                 var currentDistance = movementPosition.magnitude;
                 remainingDistance -= currentDistance;
                 leftDeltaTime -= currentDistance / velocity.magnitude;
 
                 if (CheckIsOnewayPlatform(hit.collider))
                 {
-                    var bottomCenter = position + rotation * capsuleBottomHemi;
+                    var bottomCenter = nextPosition + rotation * capsuleBottomHemi;
                     if (!CheckIsValidOnewayPlatform(hit, bottomCenter))
                     {
                         ignoreCollisionsCache.Add(hit.collider);
@@ -648,7 +667,7 @@ public class CharacterMovement : PhysicsSimulator
                 {
                     movementHitInfo.SetFrom(in hit);
                     DetectLedge(in hit, out var info);
-                    DetectStep(in hit, ref info, position, rotation, movementDirection);
+                    DetectStep(in hit, ref info, nextPosition, rotation, movementDirection);
                     movementHitInfo.SetStepLedgeInfo(in info);
 
                     var obstructionNormal = ProcessObstructionNormal(hit.normal, movementHitInfo.isStableGround);
@@ -658,17 +677,20 @@ public class CharacterMovement : PhysicsSimulator
                     if (info.isOnStep)
                     {
                         //snap to step point
-                        position += characterUp * info.stepHeight;
-                        var positionToPointDirection = (info.stepPoint - position).normalized;
-                        position += positionToPointDirection * (capsuleRadius - maxLedgeStableDistance + collisionOffset);
+                        nextPosition += characterUp * info.stepHeight;
+                        var positionToPointDirection = (info.stepPoint - nextPosition).normalized;
+                        nextPosition += positionToPointDirection * (capsuleRadius - maxLedgeStableDistance + collisionOffset);
                         var downOffset = Mathf.Sqrt(capsuleRadius * capsuleRadius - maxLedgeStableDistance * maxLedgeStableDistance);
                         var downDistance = Mathf.Max(0, capsuleRadius - downOffset - ContactOffset);
-                        position += characterDown * downDistance;
+                        nextPosition += characterDown * downDistance;
+                        break;
                     }
                 }
             }
             else
             {
+                nextPosition += movementDirection * remainingDistance;
+                remainingDistance = 0;
                 break;
             }
 
@@ -681,9 +703,20 @@ public class CharacterMovement : PhysicsSimulator
         }
 
         ignoreCollisionsCache.Clear();
-
-        cachedRigidbody.MovePosition(position);
-        velocity *= leftDeltaTime / deltaTime;
+        if (movementHitInfo.isOnStep)
+        {
+            cachedRigidbody.MovePosition(nextPosition);
+            velocity *= leftDeltaTime / deltaTime;
+        }
+        else
+        {
+            if (remainingDistance > 0)
+            {
+                nextPosition += Vector3.Normalize(velocity) * remainingDistance;
+            }
+            
+            velocity = (nextPosition - originPosition) / deltaTime;
+        }
     }
 
     private void GroundMove()
@@ -839,29 +872,24 @@ public class CharacterMovement : PhysicsSimulator
 
     public void Crouch()
     {
-        if (!CanCrouch())
+        if (isCrouching || !CanCrouch())
         {
             return;
         }
 
-        SetCapsuleHeightDimensions(crouchedHeight);
-        isCrouching = true;
+        CrouchInternal();
     }
 
-    public void UnCrouch()
+    private void CrouchInternal()
     {
-        if (!CanUnCrouch())
-        {
-            return;
-        }
-
-        SetCapsuleHeightDimensions(originCapsuleHeight);
-        isCrouching = false;
+        SetCapsuleHeightDimensions(crouchedHeight);
+        isCrouching = true;
+        onCrouchStateChange?.Invoke(true, capsuleHeight);
     }
 
     public bool CanCrouch()
     {
-        if (!canCrouch || isCrouching)
+        if (!canCrouch)
         {
             return false;
         }
@@ -879,13 +907,25 @@ public class CharacterMovement : PhysicsSimulator
         return true;
     }
 
-    public bool CanUnCrouch()
+    public void UnCrouch()
     {
-        if (!isCrouching)
+        if (!isCrouching || !CanUnCrouch())
         {
-            return false;
+            return;
         }
 
+        UnCrouchInternal();
+    }
+
+    private void UnCrouchInternal()
+    {
+        SetCapsuleHeightDimensions(originCapsuleHeight);
+        isCrouching = false;
+        onCrouchStateChange?.Invoke(false, capsuleHeight);
+    }
+
+    public bool CanUnCrouch()
+    {
         var position = cachedRigidbody.position;
         var rotation = cachedRigidbody.rotation;
         var distance = originCapsuleHeight - capsuleHeight + ContactOffset;
@@ -903,6 +943,21 @@ public class CharacterMovement : PhysicsSimulator
     
     public void Jump()
     {
+        if (isCrouching)
+        {
+            if (!canJumpOnCrouching)
+            {
+                return;
+            }
+            
+            if (!CanUnCrouch())
+            {
+                return;
+            }
+            
+            UnCrouchInternal();
+        }
+        
         if (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling)
         {
             if (leftJumpCount <= 0)

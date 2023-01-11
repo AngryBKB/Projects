@@ -26,4 +26,9 @@ public class Controller : MonoBehaviour
             pawn = null;
         }
     }
+
+    public Pawn GetPawn()
+    {
+        return pawn;
+    }
 }

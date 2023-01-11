@@ -9,4 +9,18 @@ public class AIController : Controller
     {
         aiBrain = GetComponent<AIBrain>();
     }
+
+    public void MoveTo(Vector3 destination)
+    {
+        var behaviour = new AIMoveToBehaviour(aiBrain);
+        behaviour.SetDestination(destination);
+        aiBrain.ChangeBehaviour(behaviour);
+    }
+
+    public void MoveTo(Transform target)
+    {
+        var behaviour = new AIMoveToBehaviour(aiBrain);
+        behaviour.SetTarget(target);
+        aiBrain.ChangeBehaviour(behaviour);
+    }
 }
