@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-public class GravityZone : PhysicsZone
+public class GravityZone : PhysicsVolume
 {
     [SerializeField]
     protected float strength = 9.81f;

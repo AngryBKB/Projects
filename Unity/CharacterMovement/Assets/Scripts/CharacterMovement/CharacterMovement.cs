@@ -7,19 +7,15 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class CharacterMovement : PhysicsSimulator
 {
-    [Header("Character Settings")]
+    [Header("General Settings")]
     [SerializeField]
     private LayerMask characterLayer;
     
-    [Header("Grounding Settings")]
     [SerializeField]
     private LayerMask platformLayer;
-    
+
     [SerializeField, Min(0)]
-    private float castDistance = 0.5f;
-    
-    [SerializeField, Range(1, 89)]
-    private float slopAngle = 70;
+    private float maxAcceleration = 50;
 
     [Header("OnewayPlatform Settings")]
     [SerializeField]
@@ -38,12 +34,15 @@ public class CharacterMovement : PhysicsSimulator
     [Header("Walking Settings")]
     [SerializeField, Min(0)]
     private float maxWalkSpeed = 5;
+    
+    [SerializeField, Range(1, 89)]
+    private float slopLimit = 70;
 
     [SerializeField, Min(0)]
-    private float acceleration = 50;
+    private float groundFriction = 8;
 
     [SerializeField, Min(0)]
-    private float deceleration = 40;
+    private float walkingDeceleration = 40;
     
     [Header("Jumping/Falling Settings")]
     [SerializeField, Min(0)]
@@ -52,15 +51,18 @@ public class CharacterMovement : PhysicsSimulator
     [SerializeField, Min(0)]
     private int jumpCount = 1;
 
-    [SerializeField]
-    private bool canJumpOnCrouching = true;
-
     [SerializeField, Min(0)]
     private float airControl = 0.2f;
     
     [SerializeField, Min(0)]
-    private float airDrag;
+    private float fallingDeceleration = 40;
 
+    [SerializeField, Min(0)]
+    private float fallingLateralFriction = 8;
+
+    [SerializeField]
+    private bool canJumpOnCrouching = true;
+    
     [Header("Swimming Settings")]
     [SerializeField]
     private LayerMask waterLayer;
@@ -72,7 +74,7 @@ public class CharacterMovement : PhysicsSimulator
     private float maxWaterWalkSpeed = 3;
     
     [SerializeField, Min(0)]
-    private float waterDrag = 0.1f;
+    private float swimmingDeceleration = 40;
 
     [SerializeField, Min(0)]
     private float waterJumpInterval;
@@ -89,6 +91,12 @@ public class CharacterMovement : PhysicsSimulator
     [Header("Fly Settings")]
     [SerializeField]
     private float maxFlySpeed = 5;
+    
+    [SerializeField, Min(0)]
+    private float flyingDeceleration = 40;
+
+    [SerializeField, Min(0)]
+    private float flyingFriction;
 
     [Header("Crouch Settings")]
     [SerializeField]
@@ -114,7 +122,7 @@ public class CharacterMovement : PhysicsSimulator
     [SerializeField]
     private bool checkHeadCollisionOnStep;
     
-    [SerializeField]
+    [SerializeField, Min(0)]
     private float maxLedgeStableDistance = 0.25f;
 
     [Header("Physical interaction Settings")]
@@ -142,6 +150,7 @@ public class CharacterMovement : PhysicsSimulator
     
     private CapsuleCollider capsuleCollider;
     private Rigidbody cachedRigidbody;
+    private PhysicsVolume physicsVolume;
     
     private Vector3 velocity;
     private MovementMode movementMode;
@@ -169,7 +178,7 @@ public class CharacterMovement : PhysicsSimulator
     private RaycastHit[] raycastHitCache;
     private List<Collider> ignoreCollisionsCache;
 
-    private const float SkinWidth = 0.005f;
+    public const float SkinWidth = 0.005f;
     private const float ContactOffset = SkinWidth;
     private const float BackstepDistance = 2 * ContactOffset;
     private const float ForceNoGroundTime = 0.1f;
@@ -257,7 +266,7 @@ public class CharacterMovement : PhysicsSimulator
         ApplyMovement();
         UpdateRotation();
         UpdateTimers();
-        SetVelocity();
+        SetRigidbodyVelocity();
         ClearInfo();
     }
 
@@ -315,11 +324,7 @@ public class CharacterMovement : PhysicsSimulator
 
         var position = cachedRigidbody.position;
         var rotation = cachedRigidbody.rotation;
-        var distance = Mathf.Max(castDistance, capsuleRadius);//ContactOffset;
-        // if (lastGroundHitInfo.isStableGround || movementHitInfo.isStableGround)
-        // {
-        //     distance = Mathf.Max(castDistance, capsuleRadius);
-        // }
+        var distance = capsuleRadius;
         if (movementHitInfo.isOnStep)
         {
             distance += stepOffset;
@@ -369,7 +374,7 @@ public class CharacterMovement : PhysicsSimulator
         {
             return;
         }
-
+        
         var topPosition = cachedRigidbody.position + cachedRigidbody.rotation * capsuleTop;
         var num = Physics.RaycastNonAlloc(topPosition, characterDown, raycastHitCache, capsuleHeight + ProbeWaterExtraDistance, waterLayer.value, QueryTriggerInteraction.Collide);
         if (FindClosestHitInfo(raycastHitCache, num, out var hit))
@@ -389,17 +394,7 @@ public class CharacterMovement : PhysicsSimulator
             }
             else
             {
-                var mode = MovementMode.Falling;
-                if (waterHitInfo.collider != null)
-                {
-                    var waterZone = waterHitInfo.collider.GetComponent<WaterZone>();
-                    if (waterZone)
-                    {
-                        mode = waterZone.GetMovementmodeOnLeaveZone();
-                    }
-                }
-
-                SetMovementMode(mode);
+                SetMovementMode(MovementMode.Falling);
                 if (IsFallingUp())
                 {
                     SetJumpCount(jumpCount - 1);
@@ -421,7 +416,7 @@ public class CharacterMovement : PhysicsSimulator
 
             if (forceNoGroundTimer <= 0 && waterBuoyancy > WaterBalanceBuoyancy && quickBalancing && submergence <= WaterBalanceBuoyancy && waterBuoyancy * waterHitInfo.lastSubmergence > WaterBalanceBuoyancy)
             {
-                velocity -= Vector3.Project(velocity, characterUp);
+                velocity = Vector3.ProjectOnPlane(velocity, characterUp);
             }
         }
     }
@@ -498,7 +493,7 @@ public class CharacterMovement : PhysicsSimulator
         if (bottomStable && forwardStable)
         {
             var height = Vector3.Dot(forwardHit.point - bottomHit.point, characterUp);
-            if (height > 0 && height <= stepOffset)
+            if (height > RationOfMinStepToRadius * capsuleRadius && height <= stepOffset)
             {
                 var stepHeight = Vector3.Dot(forwardHit.point - position, characterUp);
                 if (checkHeadCollisionOnStep)
@@ -522,58 +517,31 @@ public class CharacterMovement : PhysicsSimulator
 
     private void UpdateVelocity()
     {
+        var maxSpeed = GetMaxSpeed();
         if (groundHitInfo.isStableGround)
         {
-            if (!lastGroundHitInfo.isStableGround)
-            {
-                velocity = Vector3.ProjectOnPlane(velocity, characterUp);
-            }
-
-            velocity = MathLibrary.GetTangent(velocity, groundHitInfo.normal, characterUp) * velocity.magnitude;
-
-            var desiredSpeed = movementInput.magnitude * GetMaxSpeed();
-            var desiredVelocity = MathLibrary.GetTangent(movementInput, groundHitInfo.normal, characterUp) * desiredSpeed;
-            var lerpDelta = (desiredSpeed > 0 ? acceleration : deceleration) * deltaTime;
-            if (movementHitInfo.isOnGround && !movementHitInfo.isStableGround)
-            {
-                lerpDelta *= MovementHitUnstableLerpFactor;
-            }
-       
-            velocity = Vector3.MoveTowards(velocity, desiredVelocity, lerpDelta);
+            var reorientedInput = MathLibrary.GetTangent(movementInput, groundHitInfo.normal, characterUp);
+            var desiredVelocity = reorientedInput * (maxSpeed * Mathf.Clamp01(movementInput.magnitude));
+            velocity = CalcVelocity(velocity, desiredVelocity, maxSpeed, GetFriction(), GetAcceleration(), GetDeceleration(), deltaTime, IsApplyFrictionFluid());
         }
         else
         {
-            var enableGravity = CheckEnableGravity();
-            var desiredVelocity = movementInput * GetMaxSpeed();
-            var lerpDelta = (desiredVelocity.sqrMagnitude > 0 ? acceleration : deceleration) * deltaTime;
-            if (movementMode == MovementMode.Falling)
+            var reorientedInput =  Vector3.ProjectOnPlane(movementInput, characterUp).normalized;
+            var desiredVelocity = reorientedInput * (maxSpeed * Mathf.Clamp01(movementInput.magnitude));
+            var planarVelocity = Vector3.ProjectOnPlane(velocity, characterUp);
+            var verticalVelocity = velocity - planarVelocity;
+            planarVelocity = CalcVelocity(planarVelocity, desiredVelocity, maxSpeed, GetFriction(), GetAcceleration(), GetDeceleration(), deltaTime, IsApplyFrictionFluid());
+            if (movementMode == MovementMode.Swimming)
             {
-                lerpDelta *= airControl;
+                verticalVelocity -= gravity * (waterBuoyancy * waterHitInfo.submergence * deltaTime);
             }
             
-            if (movementHitInfo.isOnGround && !movementHitInfo.isStableGround && !movementHitInfo.isOnLedgeEmptySide)
+            if (CheckEnableGravity())
             {
-                // if (enableGravity)
-                // {
-                //     ClampMovementUnstableGroundVelocity(ref desiredVelocity);
-                // }
-                
-                lerpDelta *= MovementHitUnstableLerpFactor;
-            }
-            
-            if (enableGravity)
-            {
-                var planarVelocity = Vector3.ProjectOnPlane(velocity, characterUp);
-                var verticalVelocity = velocity - planarVelocity;
-                planarVelocity = Vector3.MoveTowards(planarVelocity, desiredVelocity, lerpDelta);
-
                 var ledgeVelocity = Vector3.Project(velocity, movementHitInfo.ledgeDirection);
-                velocity = verticalVelocity + planarVelocity + gravity * deltaTime;
-                if (movementMode == MovementMode.Swimming)
-                {
-                    velocity -= gravity * (waterBuoyancy * waterHitInfo.submergence * deltaTime);
-                }
-                
+                verticalVelocity += gravity * deltaTime;
+                velocity = verticalVelocity + planarVelocity;
+
                 if (movementHitInfo.isOnLedgeEmptySide)
                 {
                     var nowLedgeVelocity = Vector3.Project(velocity, movementHitInfo.ledgeDirection);
@@ -585,12 +553,63 @@ public class CharacterMovement : PhysicsSimulator
             }
             else
             {
-                velocity = Vector3.MoveTowards(velocity, desiredVelocity, lerpDelta);
+                velocity = planarVelocity + verticalVelocity;
             }
         }
+    }
 
-        var drag = GetMovementDrag();
-        velocity *= 1 / (1 + drag * deltaTime);
+    private static Vector3 CalcVelocity(Vector3 velocity, Vector3 desiredVelocity, float maxSpeed, float friction, float acceleration, float deceleration, float deltaTime, bool applyFluid)
+    {
+        var desiredSpeed = Vector3.Magnitude(desiredVelocity);
+        var desiredMoveDirection = desiredSpeed > 0 ? desiredVelocity / desiredSpeed : Vector3.zero;
+        var requestedAcceleration = acceleration * Mathf.Clamp01(desiredSpeed / maxSpeed) * desiredMoveDirection;
+
+        var isZeroAcceleration = requestedAcceleration.sqrMagnitude == 0;
+        var isVelocityOverMax = velocity.magnitude > desiredSpeed * 1.01f;
+        if (isZeroAcceleration || isVelocityOverMax)
+        {
+            bool isZeroFriction = friction == 0;
+            bool isZeroBraking = deceleration == 0;
+            if (!isZeroFriction || !isZeroBraking)
+            {
+                var oldVelocity = velocity;
+                var requestedDeceleration = isZeroBraking ? Vector3.zero : -deceleration * velocity.normalized;
+                velocity += (-friction * velocity + requestedDeceleration) * deltaTime;
+                if (Vector3.Dot(oldVelocity, velocity) <= 0)
+                {
+                    velocity = Vector3.zero;
+                }
+
+                var speedSqr = velocity.sqrMagnitude;
+                if (speedSqr <= 0.00001f || !isZeroBraking && speedSqr <= 0.01f)
+                {
+                    velocity = Vector3.zero;
+                }
+                
+                if (isVelocityOverMax && velocity.sqrMagnitude < desiredSpeed * desiredSpeed && Vector3.Dot(requestedAcceleration, oldVelocity) > 0)
+                {
+                    velocity = oldVelocity.normalized * desiredSpeed;
+                }   
+            }
+        }
+        else
+        {
+            velocity += (desiredMoveDirection * velocity.magnitude - velocity) * Mathf.Min(1, friction * deltaTime);
+        }
+
+        if (applyFluid)
+        {
+            velocity *= 1 - Mathf.Min(friction * deltaTime, 1);
+        }
+
+        if (!isZeroAcceleration)
+        {
+            var newMaxSpeed = Mathf.Max(velocity.magnitude, desiredSpeed);
+            velocity += requestedAcceleration * deltaTime;
+            velocity = Vector3.ClampMagnitude(velocity, newMaxSpeed);
+        }
+
+        return velocity;
     }
 
     private void ApplyMovement()
@@ -700,6 +719,7 @@ public class CharacterMovement : PhysicsSimulator
         if (iteration == MaxCollisionsIteration)
         {
             Debug.LogWarning("Max Iteration");
+            remainingDistance = 0;
         }
 
         ignoreCollisionsCache.Clear();
@@ -860,7 +880,7 @@ public class CharacterMovement : PhysicsSimulator
         }
     }
 
-    private void SetVelocity()
+    private void SetRigidbodyVelocity()
     {
         cachedRigidbody.velocity = velocity;
     }
@@ -941,18 +961,18 @@ public class CharacterMovement : PhysicsSimulator
         return true;
     }
     
-    public void Jump()
+    public bool Jump()
     {
         if (isCrouching)
         {
             if (!canJumpOnCrouching)
             {
-                return;
+                return false;
             }
             
             if (!CanUnCrouch())
             {
-                return;
+                return false;
             }
             
             UnCrouchInternal();
@@ -962,7 +982,7 @@ public class CharacterMovement : PhysicsSimulator
         {
             if (leftJumpCount <= 0)
             {
-                return;
+                return false;
             }
         
             --leftJumpCount;
@@ -971,34 +991,42 @@ public class CharacterMovement : PhysicsSimulator
         }
         else if (movementMode == MovementMode.Swimming)
         {
-            if (waterJumpTimer > 0)
-            {
-                return;
-            }
-            
             if (waterHitInfo.submergence < swimmingThreshold)
             {
                 if (leftJumpCount <= 0)
                 {
-                    return;
+                    return false;
                 }
                 
                 --leftJumpCount;
             }
-
+            
+            if (waterJumpTimer > 0)
+            {
+                return false;
+            }
+            
             velocity += jumpVelocity * characterUp - Vector3.Project(velocity, characterUp);
             waterJumpTimer = waterJumpInterval;
         }
         
         ForceNoGround();
+        return true;
     }
 
-    public void StopJumping()
+    public bool CanJump()
     {
-        if (movementMode == MovementMode.Falling)
+        if (isCrouching && (!canJumpOnCrouching || !CanUnCrouch()))
         {
-            
+            return false;
         }
+
+        return movementMode == MovementMode.Walking || movementMode == MovementMode.Flying;
+    }
+
+    public void Teleporter(Vector3 teleporterTo)
+    {
+        cachedRigidbody.position = teleporterTo;
     }
     
     public void SetCapsuleDimensions(float radius, float height, bool resaveOriginValue = true)
@@ -1064,7 +1092,7 @@ public class CharacterMovement : PhysicsSimulator
 
     private bool IsStableGround(Vector3 groundNormal)
     {
-        return Vector3.Angle(groundNormal, characterUp) <= slopAngle;
+        return Vector3.Angle(groundNormal, characterUp) <= slopLimit;
     }
 
     private bool CheckIsOnewayPlatform(Component component)
@@ -1169,7 +1197,7 @@ public class CharacterMovement : PhysicsSimulator
         {
             var h = hits[i];
             TryIgnoreOnewayPlatformCollision(h.collider);
-            if (h.distance <= 0 || !CheckValidCollision(h.collider))
+            if (h.distance <= 0 || !CheckIsValidCollision(h.collider))
             {
                 continue;
             }
@@ -1184,23 +1212,26 @@ public class CharacterMovement : PhysicsSimulator
         return find;
     }
 
-    private bool CheckValidCollision(Collider c)
+    private bool CheckIsValidCollision(Collider c)
     {
         return c != capsuleCollider && !ignoreCollisionsCache.Contains(c);
     }
 
-    public float GetMovementDrag()
+    public float GetFriction()
     {
+        if (physicsVolume != null)
+        {
+            return physicsVolume.GetFriction();
+        }
+
         switch (movementMode)
         {
             case MovementMode.Walking:
-                break;
+                return groundFriction;
             case MovementMode.Falling:
-                return airDrag;
-            case MovementMode.Swimming:
-                return waterDrag;
+                return fallingLateralFriction;
             case MovementMode.Flying:
-                break;
+                return flyingFriction;
             case MovementMode.Custom:
                 break;
             default:
@@ -1208,6 +1239,63 @@ public class CharacterMovement : PhysicsSimulator
         }
         
         return 0;
+    }
+
+    public bool IsApplyFrictionFluid()
+    {
+        switch (movementMode)
+        {
+            case MovementMode.Walking:
+                return false;
+            case MovementMode.Falling:
+                return false;
+            case MovementMode.Swimming:
+                return true;
+            case MovementMode.Flying:
+                return true;
+            case MovementMode.Custom:
+                return false;
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
+    }
+
+    public float GetAcceleration()
+    {
+        switch (movementMode)
+        {
+            case MovementMode.Walking:
+                return maxAcceleration;
+            case MovementMode.Falling:
+                return maxAcceleration * airControl;
+            case MovementMode.Swimming:
+                return maxAcceleration;
+            case MovementMode.Flying:
+                return maxAcceleration;
+            case MovementMode.Custom:
+                return maxAcceleration;
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
+    }
+
+    public float GetDeceleration()
+    {
+        switch (movementMode)
+        {
+            case MovementMode.Walking:
+                return walkingDeceleration;
+            case MovementMode.Falling:
+                return fallingDeceleration;
+            case MovementMode.Swimming:
+                return swimmingDeceleration;
+            case MovementMode.Flying:
+                return flyingDeceleration;
+            case MovementMode.Custom:
+                return 0;
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
     }
 
     public void ResetJumpCount()
@@ -1242,12 +1330,34 @@ public class CharacterMovement : PhysicsSimulator
 
     public bool CheckWater()
     {
-        return movementMode == MovementMode.Swimming;
+        return physicsVolume != null && physicsVolume.GetWaterVolume();
     }
 
     public Vector3 GetPosition()
     {
         return cachedRigidbody.position;
+    }
+
+    public void SetPhysicsVolume(PhysicsVolume newPhysicsVolume)
+    {
+        if (newPhysicsVolume == physicsVolume)
+        {
+            return;
+        }
+        
+        if (newPhysicsVolume != null)
+        {
+            if (newPhysicsVolume.GetWaterVolume())
+            {
+                SetMovementMode(MovementMode.Swimming);
+            }
+        }
+        else if (physicsVolume != null && physicsVolume.GetWaterVolume())
+        {
+            SetMovementMode(MovementMode.Falling);
+        }
+            
+        physicsVolume = newPhysicsVolume;
     }
     
     public void SetGravity(Vector3 newGravity)
@@ -1344,6 +1454,11 @@ public class CharacterMovement : PhysicsSimulator
         controllerRotation = quaternion;
     }
 
+    public bool IsOnStableGround()
+    {
+        return groundHitInfo.isStableGround;
+    }
+
     public bool IsFallingUp()
     {
         return movementMode == MovementMode.Falling && Vector3.Dot(velocity, characterUp) > 0;
@@ -1362,6 +1477,31 @@ public class CharacterMovement : PhysicsSimulator
     public int GetLeftJumpCount()
     {
         return leftJumpCount;
+    }
+
+    public void StopMovement()
+    {
+        SetVelocity(Vector3.zero);
+    }
+
+    public void SetVelocity(Vector3 newVelocity)
+    {
+        velocity = newVelocity;
+    }
+
+    public void AddVelocity(Vector3 deltaVelocity)
+    {
+        velocity += deltaVelocity;
+    }
+
+    public Vector3 GetVelocity()
+    {
+        return velocity;
+    }
+
+    public void ChangeVelocityDirection(Vector3 direction)
+    {
+        velocity = direction * velocity.magnitude;
     }
     
     public GroundHitInfo GetGroundHitInfo()

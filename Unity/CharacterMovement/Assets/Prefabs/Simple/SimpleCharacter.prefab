@@ -311,9 +311,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerID: 1
+  aiControllerClass: {fileID: 0}
+  jumpEarlyReleaseGravityModifier: 2
   sprintSpeed: 12
   overrideInput: 0
-  overrideInputValue: {x: 0, y: 0}
+  overrideInputValue: {x: 0, y: 1}
 --- !u!114 &2547909393144111366
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -332,8 +334,7 @@ MonoBehaviour:
   platformLayer:
     serializedVersion: 2
     m_Bits: 14336
-  castDistance: 0.5
-  slopAngle: 70
+  maxAcceleration: 50
   onewayPlatformLayer:
     serializedVersion: 2
     m_Bits: 4096
@@ -341,24 +342,28 @@ MonoBehaviour:
   useGravity: 1
   gravity: {x: 0, y: -30, z: 0}
   maxWalkSpeed: 7.5
-  acceleration: 50
-  deceleration: 40
+  slopLimit: 70
+  groundFriction: 8
+  walkingDeceleration: 40
   jumpVelocity: 10
   jumpCount: 2
+  airControl: 0.2
+  fallingDeceleration: 40
+  fallingLateralFriction: 8
   canJumpOnCrouching: 1
-  airControl: 1
-  airDrag: 0
   waterLayer:
     serializedVersion: 2
     m_Bits: 16
   maxSwimmingSpeed: 3
   maxWaterWalkSpeed: 3
-  waterDrag: 2.5
+  swimmingDeceleration: 40
   waterJumpInterval: 0
   waterBuoyancy: 0.5
   swimmingThreshold: 0.5
   quickBalancing: 1
   maxFlySpeed: 5
+  flyingDeceleration: 40
+  flyingFriction: 0
   canCrouch: 1
   crouchedHeight: 1.1
   maxWalkSpeedCrouched: 4

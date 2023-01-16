@@ -2,6 +2,7 @@
 
 public class SimpleCharacter : Character
 {
+    [Header("Test Settings")]
     [SerializeField]
     private float sprintSpeed = 12;
 
@@ -27,8 +28,6 @@ public class SimpleCharacter : Character
         model = transform.Find("Model");
         cameraController = FindObjectOfType<FollowCameraController>();
         cameraController.SetTarget(model.Find("FollowTarget"));
-        characterMovement.OnMovementModeChangeEvent += OnMovementModeChangeEvent;
-        characterMovement.OnCrouchStateChangeEvent += OnCrouchStateChangeEvent;
     }
 
     protected override void Update()
@@ -68,7 +67,6 @@ public class SimpleCharacter : Character
         }
         
         //inputValue.y = Input.GetAxis("RiseAndFall");
-        movementValue = Vector3.ClampMagnitude(movementValue, 1);
         characterMovement.SetMovementInput(movementValue);
 
         if (Input.GetKeyDown(KeyCode.M))
@@ -104,8 +102,8 @@ public class SimpleCharacter : Character
         base.FixedUpdate();
         if (gravity != null)
         {
-            var g = gravity.GetGravity(characterMovement.GetPosition());
-            characterMovement.SetGravity(g);
+            var value = gravity.GetGravity(characterMovement.GetPosition());
+            characterMovement.SetGravity(value);
         }
         
         CheckJumpInput();
@@ -115,14 +113,14 @@ public class SimpleCharacter : Character
     {
         if (pressedJump)
         {
-            characterMovement.Jump();
+            Jump();
             pressedJump = false;
+            releasedJump = false;
         }
         
         if (releasedJump)
         {
-            characterMovement.StopJumping();
-            releasedJump = false;
+            StopJumping();
         }
     }
 
@@ -147,20 +145,14 @@ public class SimpleCharacter : Character
         cameraController.SetFollowScale(targetScale);
     }
 
-    private static void OnMovementModeChangeEvent(MovementMode newMovementMode, MovementMode oldMovementMode)
+    protected override void OnCrouchStateChangeEvent(bool isCrouching, float height)
     {
-        //Debug.LogError(nowMovementMode + "   " + oldMovementMode);
-    }
-
-    private void OnCrouchStateChangeEvent(bool isCrouching, float height)
-    {
+        base.OnCrouchStateChangeEvent(isCrouching, height);
         model.transform.localScale = new Vector3(1, height / 2, 1);
     }
 
     protected override void OnDestroy()
     {
-        characterMovement.OnMovementModeChangeEvent -= OnMovementModeChangeEvent;
-        characterMovement.OnCrouchStateChangeEvent -= OnCrouchStateChangeEvent;
         base.OnDestroy();
     }
 }
