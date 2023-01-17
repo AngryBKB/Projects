@@ -76,9 +76,6 @@ public class CharacterMovement : PhysicsSimulator
     [SerializeField, Min(0)]
     private float swimmingDeceleration = 40;
 
-    [SerializeField, Min(0)]
-    private float waterJumpInterval;
-    
     [SerializeField]
     private float waterBuoyancy = 1.2f;
     
@@ -165,7 +162,6 @@ public class CharacterMovement : PhysicsSimulator
     private Quaternion controllerRotation;
     private int leftJumpCount;
     private float forceNoGroundTimer;
-    private float waterJumpTimer;
     private float originCapsuleRadius;
     private float originCapsuleHeight;
     private float capsuleRadius;
@@ -873,11 +869,6 @@ public class CharacterMovement : PhysicsSimulator
         {
             forceNoGroundTimer -= deltaTime;
         }
-
-        if (waterJumpTimer > 0)
-        {
-            waterJumpTimer -= deltaTime;
-        }
     }
 
     private void SetRigidbodyVelocity()
@@ -965,16 +956,11 @@ public class CharacterMovement : PhysicsSimulator
     {
         if (isCrouching)
         {
-            if (!canJumpOnCrouching)
+            if (!canJumpOnCrouching || !CanUnCrouch())
             {
                 return false;
             }
-            
-            if (!CanUnCrouch())
-            {
-                return false;
-            }
-            
+
             UnCrouchInternal();
         }
         
@@ -1000,14 +986,8 @@ public class CharacterMovement : PhysicsSimulator
                 
                 --leftJumpCount;
             }
-            
-            if (waterJumpTimer > 0)
-            {
-                return false;
-            }
-            
+
             velocity += jumpVelocity * characterUp - Vector3.Project(velocity, characterUp);
-            waterJumpTimer = waterJumpInterval;
         }
         
         ForceNoGround();

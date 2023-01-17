@@ -53,47 +53,6 @@ public class Character : Pawn
             jumpStartInputBufferTime = Time.time;
         }
     }
-    
-    public bool CanJump()
-    {
-        if (isCrouching)
-        {
-            if (!canJumpOnCrouching)
-            {
-                return false;
-            }
-            
-            if (!CanUnCrouch())
-            {
-                return false;
-            }
-        }
-        
-        if (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling)
-        {
-            if (leftJumpCount <= 0)
-            {
-                return false;
-            }
-        }
-        else if (movementMode == MovementMode.Swimming)
-        {
-            if (waterJumpTimer > 0)
-            {
-                return false;
-            }
-            
-            if (waterHitInfo.submergence < swimmingThreshold)
-            {
-                if (leftJumpCount <= 0)
-                {
-                    return false;
-                }
-            }
-        }
-        
-        return true;
-    }
 
     public void StopJumping()
     {
