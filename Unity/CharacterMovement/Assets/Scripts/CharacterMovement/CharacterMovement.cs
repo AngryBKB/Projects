@@ -184,33 +184,12 @@ public class CharacterMovement : PhysicsSimulator
     private const float DetectLedgeDistance = 0.05f;
     private const float ProbeWaterExtraDistance = 1;
     private const float WaterBalanceBuoyancy = 1;
-    private const float MovementHitUnstableLerpFactor = 5;
 
-    private Action<MovementMode, MovementMode> onMovementModeChange;
-    public event Action<MovementMode, MovementMode> OnMovementModeChangeEvent
-    {
-        add
-        {
-            onMovementModeChange += value;
-        }
-        remove
-        {
-            onMovementModeChange -= value;
-        }
-    }
+    public delegate void OnMovementModeChangedDelegate(MovementMode newMovementMode, MovementMode oldMovementMode);
+    public event OnMovementModeChangedDelegate onMovementModeChangedEvent;
 
-    private Action<bool, float> onCrouchStateChange;
-    public event Action<bool, float> OnCrouchStateChangeEvent
-    {
-        add
-        {
-            onCrouchStateChange += value;
-        }
-        remove
-        {
-            onCrouchStateChange -= value;
-        }
-    }
+    public delegate void OnCrouchStateChangedDelegate(bool isCrouching, float height);
+    public event OnCrouchStateChangedDelegate onCrouchStateChangedEvent;
 
     private void Awake()
     {
@@ -532,7 +511,7 @@ public class CharacterMovement : PhysicsSimulator
                 verticalVelocity -= gravity * (waterBuoyancy * waterHitInfo.submergence * deltaTime);
             }
             
-            if (CheckEnableGravity())
+            if (CheckEnableGravity()) 
             {
                 var ledgeVelocity = Vector3.Project(velocity, movementHitInfo.ledgeDirection);
                 verticalVelocity += gravity * deltaTime;
@@ -818,11 +797,11 @@ public class CharacterMovement : PhysicsSimulator
                 if (CheckEnableGravity())
                 {
                     //scale tangent velocity
-                    var tangent = Vector3.Cross(normal, Vector3.Cross(characterUp, normal)).normalized;
                     var gravityVelocityDot = Vector3.Dot(velocity, characterUp);
                     var gravityVelocityBeforeProjectionDot = Vector3.Dot(velocityBeforeProjection, characterUp);
                     if (gravityVelocityDot > gravityVelocityBeforeProjectionDot)
                     {
+                        var tangent = Vector3.Cross(normal, Vector3.Cross(characterUp, normal)).normalized;
                         var tangentVelocity = Vector3.Project(velocity, tangent);
                         var leftVelocity = velocity - tangentVelocity;
                         tangentVelocity *= gravityVelocityBeforeProjectionDot / gravityVelocityDot;
@@ -895,7 +874,7 @@ public class CharacterMovement : PhysicsSimulator
     {
         SetCapsuleHeightDimensions(crouchedHeight);
         isCrouching = true;
-        onCrouchStateChange?.Invoke(true, capsuleHeight);
+        onCrouchStateChangedEvent?.Invoke(true, capsuleHeight);
     }
 
     public bool CanCrouch()
@@ -932,7 +911,7 @@ public class CharacterMovement : PhysicsSimulator
     {
         SetCapsuleHeightDimensions(originCapsuleHeight);
         isCrouching = false;
-        onCrouchStateChange?.Invoke(false, capsuleHeight);
+        onCrouchStateChangedEvent?.Invoke(false, capsuleHeight);
     }
 
     public bool CanUnCrouch()
@@ -1377,7 +1356,7 @@ public class CharacterMovement : PhysicsSimulator
             
         }
         
-        onMovementModeChange?.Invoke(movementMode, oldMovementMode);
+        onMovementModeChangedEvent?.Invoke(movementMode, oldMovementMode);
     }
 
     public float GetMaxSpeed()

@@ -24,8 +24,8 @@ public class Character : Pawn
     protected virtual void Awake()
     {
         characterMovement = GetComponent<CharacterMovement>();
-        characterMovement.OnMovementModeChangeEvent += OnMovementModeChangeEvent;
-        characterMovement.OnCrouchStateChangeEvent += OnCrouchStateChangeEvent;
+        characterMovement.onMovementModeChangedEvent += OnMovementModeChangeEvent;
+        characterMovement.onCrouchStateChangedEvent += OnCrouchStateChangeEvent;
     }
 
     protected virtual void Update()
@@ -92,7 +92,7 @@ public class Character : Pawn
 
     protected virtual void OnDestroy()
     {
-        characterMovement.OnMovementModeChangeEvent -= OnMovementModeChangeEvent;
-        characterMovement.OnCrouchStateChangeEvent -= OnCrouchStateChangeEvent;
+        characterMovement.onMovementModeChangedEvent -= OnMovementModeChangeEvent;
+        characterMovement.onCrouchStateChangedEvent -= OnCrouchStateChangeEvent;
     }
 }
