@@ -98,12 +98,16 @@ public class PhysicsSimulateSystem : MonoBehaviour
                 yield break;
             }
             
+            Profiler.BeginSample("Late Simulate");
+
             var deltaTime = Time.deltaTime;
             foreach (var simulator in simulators)
             {
                 simulator.SetDeltaTime(deltaTime);
                 simulator.LateSimulate();
             }
+            
+            Profiler.EndSample();
         }
     }
     

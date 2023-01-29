@@ -197,4 +197,98 @@
     //     cachedRigidbody.MovePosition(position);
     //     velocity *= leftDeltaTime / deltaTime;
     // }
+    
+    // CharacterMovement.cs
+    // private void UpdateVelocity()
+    // {
+    //     var maxSpeed = GetMaxSpeed();
+    //     if (groundInfo.isStableGround)
+    //     {
+    //         var reorientedInput = MathLibrary.GetTangent(movementInput, groundInfo.normal, characterUp);
+    //         var desiredVelocity = reorientedInput * (maxSpeed * Mathf.Clamp01(movementInput.magnitude));
+    //         velocity = CalcVelocity(velocity, desiredVelocity, maxSpeed, GetFriction(), GetAcceleration(), GetDeceleration(), deltaTime, IsApplyFrictionFluid());
+    //     }
+    //     else
+    //     {
+    //         var reorientedInput =  Vector3.ProjectOnPlane(movementInput, characterUp).normalized;
+    //         var desiredVelocity = reorientedInput * (maxSpeed * Mathf.Clamp01(movementInput.magnitude));
+    //         var planarVelocity = Vector3.ProjectOnPlane(velocity, characterUp);
+    //         var verticalVelocity = velocity - planarVelocity;
+    //         planarVelocity = CalcVelocity(planarVelocity, desiredVelocity, maxSpeed, GetFriction(), GetAcceleration(), GetDeceleration(), deltaTime, IsApplyFrictionFluid());
+    //         if (movementMode == MovementMode.Swimming)
+    //         {
+    //             verticalVelocity -= gravity * (waterBuoyancy * waterHitInfo.submergence * deltaTime);
+    //         }
+    //         
+    //         if (CheckEnableGravity()) 
+    //         {
+    //             //var ledgeVelocity = Vector3.Project(velocity, movementHitInfo.ledgeDirection);
+    //             verticalVelocity += gravity * deltaTime;
+    //             velocity = verticalVelocity + planarVelocity;
+    //
+    //             // if (movementHitInfo.isOnLedgeEmptySide)
+    //             // {
+    //             //     var nowLedgeVelocity = Vector3.Project(velocity, movementHitInfo.ledgeDirection);
+    //             //     if (ledgeVelocity.sqrMagnitude > nowLedgeVelocity.sqrMagnitude)
+    //             //     {
+    //             //         velocity = velocity - nowLedgeVelocity + ledgeVelocity;
+    //             //     }
+    //             // }
+    //         }
+    //         else
+    //         {
+    //             velocity = planarVelocity + verticalVelocity;
+    //         }
+    //     }
+    // }
+
+    // CharacterMovement.cs
+    // private void DetectLedge(in RaycastHit hitInfo, Vector3 position, out LedgeInfo outInfo)
+    // {
+    //     outInfo = new LedgeInfo
+    //     {
+    //         isStable = IsStableGround(hitInfo.normal),
+    //         normal = hitInfo.normal
+    //     };
+    //
+    //     if (Vector3.Dot(hitInfo.normal, characterUp) <= 0)
+    //     {
+    //         return;
+    //     }
+    //
+    //     var hitDirection = Vector3.ProjectOnPlane(hitInfo.normal, characterUp).normalized;
+    //     if (!MathLibrary.IsZero(hitDirection))
+    //     {
+    //         var innerPosition = hitInfo.point + hitDirection * DetectLedgeOffset;
+    //         var outerPosition = hitInfo.point - hitDirection * DetectLedgeOffset;
+    //         var innerStable = CollisionRaycast(innerPosition, characterDown, capsuleRadius, out var innerHit) && IsStableGround(innerHit.normal);
+    //         var outerStable = CollisionRaycast(outerPosition, characterDown, capsuleRadius, out var outerHit) && IsStableGround(outerHit.normal);
+    //         if (innerStable != outerStable)
+    //         {
+    //             if (outerStable)
+    //             {
+    //                 outInfo.normal = outerHit.normal;
+    //                 outInfo.ledgeDistance = Vector3.ProjectOnPlane(hitInfo.point - position, characterUp).magnitude;
+    //                 outInfo.isStableInDistance = outInfo.ledgeDistance <= Mathf.Min(maxLedgeStableDistance, capsuleRadius);
+    //                 outInfo.isStable = outInfo.isStableInDistance;
+    //             }
+    //             else
+    //             {
+    //                 outInfo.normal = innerHit.normal;
+    //             }
+    //
+    //             var right = Vector3.Cross(outInfo.normal, hitInfo.normal);
+    //             var forward = Vector3.Cross(right, outInfo.normal);
+    //             outInfo.ledgeDirection = Vector3.ProjectOnPlane(forward, characterUp).normalized;
+    //         }
+    //         else if (innerStable)
+    //         {
+    //             outInfo.isStable = true;
+    //         }
+    //         else
+    //         {
+    //             outInfo.isStable = false;
+    //         }
+    //     }
+    // }
 }

@@ -43,14 +43,14 @@ public class AIMoveToBehaviour : AIBehaviour
                 {
                     if (navMeshPath.corners.Length > 2)
                     {
-                        characterMovement.ChangeVelocityDirection(Vector3.Normalize(navMeshPath.corners[2] - targetCorner));
+                        characterMovement.RedirectionVelocity(Vector3.Normalize(navMeshPath.corners[2] - targetCorner));
                     }
                     else
                     {
                         characterMovement.SetVelocity(Vector3.zero);
                     }
 
-                    characterMovement.Teleporter(targetCorner);
+                    characterMovement.SetPosition(targetCorner);
                 }
                 else
                 {
@@ -59,7 +59,7 @@ public class AIMoveToBehaviour : AIBehaviour
             }
         }
 
-        characterMovement.SetMovementInput(direction);
+        character.SetMovementInput(direction);
     }
 
     private void ModifyNavPath()

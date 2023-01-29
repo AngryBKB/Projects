@@ -55,5 +55,21 @@ public static class MathLibrary
         percent = Mathf.Clamp01(percent);
         return 3 * Mathf.Pow(percent, 2) - 2 * Mathf.Pow(percent, 3);
     }
+
+    public static bool IsZero(float value)
+    {
+        const double min = 9.999999747378752E-06;
+        return value > -min && value < min;
+    }
+    
+    public static bool IsZero(in Vector2 value)
+    {
+        return value.sqrMagnitude < 9.999999747378752E-06;
+    }
+
+    public static bool IsZero(in Vector3 value)
+    {
+        return value.sqrMagnitude < 9.999999747378752E-06;
+    }
 }
 

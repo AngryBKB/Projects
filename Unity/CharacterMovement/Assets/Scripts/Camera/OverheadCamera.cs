@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
 
-[RequireComponent(typeof(Camera))]
-public class OverheadCamera : MonoBehaviour
+public class OverheadCamera : PlayerCamera
 {
     private Camera cachedCamera;
 

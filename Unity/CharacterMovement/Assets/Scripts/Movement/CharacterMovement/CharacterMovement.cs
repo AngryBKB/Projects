@@ -1,0 +1,1933 @@
+//using System.Collections.Generic;
+using UnityEngine;
+
+[RequireComponent(typeof(CapsuleCollider))]
+[RequireComponent(typeof(Rigidbody))]
+[DisallowMultipleComponent]
+public class CharacterMovement : PawnMovement
+{
+    [Header("General Settings")]
+    [SerializeField]
+    private LayerMask characterLayer;
+    
+    [SerializeField]
+    private LayerMask platformLayer;
+
+    [SerializeField, Min(0)]
+    private float maxAcceleration = 50;
+    
+    [SerializeField]
+    private MovementMode defaultMovementMode = MovementMode.Falling;
+
+    [Header("Gravity Settings")]
+    [SerializeField]
+    private bool useGravity = true;
+    
+    [SerializeField]
+    private Vector3 gravity = new Vector3(0, -30, 0);
+    
+    [Header("Walking Settings")]
+    [SerializeField, Min(0)]
+    private float maxWalkSpeed = 5;
+    
+    [SerializeField, Range(1, 89)]
+    private float slopLimit = 70;
+
+    [SerializeField, Min(0)]
+    private float groundFriction = 8;
+
+    [SerializeField, Min(0)]
+    private float walkingDeceleration = 40;
+    
+    [Header("Jumping/Falling Settings")]
+    [SerializeField, Min(0)]
+    private float jumpVelocity = 10;
+
+    [SerializeField, Min(0)]
+    private int jumpCount = 1;
+
+    [SerializeField, Min(0)]
+    private float airControl = 0.2f;
+    
+    [SerializeField, Min(0)]
+    private float fallingDeceleration = 40;
+
+    [SerializeField, Min(0)]
+    private float fallingLateralFriction = 8;
+
+    [SerializeField]
+    private bool canJumpOnCrouching = true;
+    
+    [Header("Swimming Settings")]
+    [SerializeField, Min(0)]
+    private float maxSwimmingSpeed = 3;
+
+    [SerializeField, Min(0)]
+    private float maxWaterWalkSpeed = 3;
+    
+    [SerializeField, Min(0)]
+    private float swimmingDeceleration = 40;
+
+    [SerializeField]
+    private float waterBuoyancy = 1.2f;
+    
+    [SerializeField, Range(0, 1)]
+    private float swimmingThreshold = 0.5f;
+
+    [SerializeField]
+    private bool quickBalancing;
+
+    [Header("Fly Settings")]
+    [SerializeField, Min(0)]
+    private float maxFlySpeed = 5;
+    
+    [SerializeField, Min(0)]
+    private float flyingDeceleration = 40;
+
+    [SerializeField, Min(0)]
+    private float flyingFriction;
+
+    [Header("Crouch Settings")]
+    [SerializeField]
+    private bool canCrouch;
+
+    [SerializeField, Min(0)]
+    private float crouchedHeight = 1.1f;
+
+    [SerializeField, Min(0)]
+    private float maxWalkSpeedCrouched = 4;
+
+    [Header("OnewayPlatform Settings")]
+    [SerializeField]
+    private LayerMask onewayPlatformLayer;
+
+    [SerializeField]
+    private IgnoreCollisionMode onewayPlatformIgnoreCollisionMode;
+    
+    [Header("MovingPlatform Settings")]
+    [SerializeField]
+    private bool fastPlatformMove;
+    
+    [SerializeField]
+    private bool impartPlatformMovement = true;
+
+    [SerializeField]
+    private bool impartPlatformRotation = true;
+
+    [SerializeField]
+    private bool impartPlatformVelocity = true;
+
+    [Header("Rotation Settings")]
+    [SerializeField]
+    private RotationMode rotationMode;
+    
+    [SerializeField, Min(0)]
+    private float rotateSpeed = 540;
+
+    [Header("Step/Ledge Settings")]
+    [SerializeField, Min(0)]
+    private float stepOffset = 0.25f;
+    
+    [SerializeField, Min(0)]
+    private float maxLedgeDistance = 0.25f;
+
+    [Header("Physics Interaction Settings")]
+    [SerializeField]
+    private bool enablePhysicsInteraction = true;
+    
+    [SerializeField, Min(0)]
+    private float mass = 1;
+
+    [SerializeField]
+    private bool applyStandingDownwardForce = true;
+    
+    [SerializeField]
+    private float standingDownwardForceScale = 1;
+
+    [SerializeField]
+    private float pushForceScale = 1;
+    
+    [Header("Other Settings")]
+    [SerializeField, Min(0)]
+    private float maxCustomSpeed = 5;
+    
+    private CapsuleCollider capsuleCollider;
+    private Transform cachedTransform;
+    private Rigidbody cachedRigidbody;
+    
+    private Vector3 velocity;
+    private MovementMode movementMode;
+    private int customMovementMode;
+    private float slopLimitZ;
+    private Vector3 updatedPosition;
+    private Quaternion updatedRotation;
+    private GroundInfo prevGroundInfo;
+    private GroundInfo groundInfo;
+    private WaterInfo waterInfo;
+    private bool hasLanded;
+    private bool isCrouching;
+    private Vector3 characterUp;
+    private Vector3 characterDown;
+    private Vector3 pendingForces;
+    private Vector3 pendingImpulses;
+    private int leftJumpCount;
+    private float forceNoGroundTimer;
+    private float originCapsuleRadius;
+    private float originCapsuleHeight;
+    private float capsuleRadius;
+    private float capsuleHeight;
+    private Vector3 capsuleCenter;
+    private Vector3 capsuleBottom;
+    private Vector3 capsuleTop;
+    private Vector3 capsuleBottomHemi;
+    private Vector3 capsuleTopHemi;
+    private RaycastHit[] raycastHitCache;
+    private Collider[] colliderCache;
+    private int ignoreColliderCount;
+    private Collider[] ignoreColliderCache;
+    private int collisionResultCount;
+    private CollisionResult[] collisionResultCache;
+
+    public const float SkinWidth = 0.005f;
+    private const float ContactOffset = SkinWidth;
+    private const float BackstepDistance = 2 * ContactOffset;
+    private const float ForceNoGroundTime = 0.1f;
+    private const int MaxCollisionsIteration = 5;
+    private const int MaxOverlapsIteration = 3;
+    private const float DetectLedgeOffset = 0.001f;
+    private const float WaterBalanceBuoyancy = 1;
+    private const int MaxCacheCount = 8;
+
+    public delegate void OnMovementModeChangedDelegate(MovementMode prevMovementMode, int prevCustomMovementMode);
+    public event OnMovementModeChangedDelegate OnMovementModeChangedEvent;
+
+    public delegate void OnCrouchStateChangedDelegate(bool isCrouching, float height);
+    public event OnCrouchStateChangedDelegate OnCrouchStateChangedEvent;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        capsuleCollider = GetComponent<CapsuleCollider>();
+        cachedTransform = GetComponent<Transform>();
+        cachedRigidbody = GetComponent<Rigidbody>();
+        raycastHitCache = new RaycastHit[MaxCacheCount];
+        colliderCache = new Collider[MaxCacheCount];
+        ignoreColliderCache = new Collider[MaxCacheCount];
+        collisionResultCache = new CollisionResult[MaxCacheCount];
+        slopLimitZ = Mathf.Cos(slopLimit * Mathf.Deg2Rad);
+        InitialRigidbody();
+        IgnoreOnewayPlatformCollision();
+        CalculateCapsuleInfos();
+        SaveOriginCapsuleInfos();
+    }
+
+    private void Start()
+    {
+        SetMovementMode(defaultMovementMode, force: true);
+    }
+    
+#if UNITY_EDITOR
+    private void OnValidate()
+    {
+        capsuleCollider = GetComponent<CapsuleCollider>();
+        slopLimitZ = Mathf.Cos(slopLimit * Mathf.Deg2Rad);
+        crouchedHeight = Mathf.Clamp(crouchedHeight, capsuleCollider.radius * 2, capsuleCollider.height);
+        maxLedgeDistance = Mathf.Clamp(maxLedgeDistance, 0, capsuleCollider.radius);
+    }
+#endif
+
+    private void InitialRigidbody()
+    {
+        cachedRigidbody.mass = mass;
+        cachedRigidbody.drag = 0;
+        cachedRigidbody.angularDrag = 0;
+        cachedRigidbody.useGravity = false;
+        cachedRigidbody.isKinematic = true;
+    }
+
+    private void CalculateCapsuleInfos()
+    {
+        capsuleCenter = capsuleCollider.center;
+        capsuleRadius = capsuleCollider.radius;
+        capsuleHeight = capsuleCollider.height;
+        
+        var halfHeight = capsuleHeight * 0.5f;
+        capsuleBottom = new Vector3(capsuleCenter.x, capsuleCenter.y - halfHeight, capsuleCenter.z);
+        capsuleBottomHemi = new Vector3(capsuleBottom.x, capsuleBottom.y + capsuleRadius, capsuleBottom.z);
+        capsuleTop = new Vector3(capsuleCenter.x, capsuleCenter.y + halfHeight, capsuleCenter.z);
+        capsuleTopHemi = new Vector3(capsuleTop.x, capsuleTop.y - capsuleRadius, capsuleTop.z);
+    }
+
+    private void SaveOriginCapsuleInfos()
+    {
+        originCapsuleRadius = capsuleRadius;
+        originCapsuleHeight = capsuleHeight;
+    }
+
+    public override void LateSimulate()
+    {
+#if UNITY_EDITOR
+        var lossyScale = transform.lossyScale;
+        if (!Mathf.Approximately(lossyScale.x, 1) || !Mathf.Approximately(lossyScale.y, 1) || !Mathf.Approximately(lossyScale.z, 1))
+        {
+            Debug.LogError("Character's lossy scale is not (1,1,1). This is not allowed. Make sure the character's transform and all of its parents have a (1,1,1) scale.", gameObject);
+        }
+#endif
+        
+        UpdateCachedFields();
+        ValidateMovementMode();
+        UpdateRotation();
+        UpdateVelocity();
+        PlatformMovement();
+        ResolveOverlaps();
+        PerformMovement();
+        ProbeGround();
+        UpdatePlatform();
+        ResolveDynamicCollisions();
+        UpdateTimers();
+        SetPositionAndRotation(updatedPosition, updatedRotation);
+        //ConsumeInputVector();
+    }
+
+    private void UpdateCachedFields()
+    {
+        updatedPosition = cachedTransform.position;
+        updatedRotation = cachedTransform.rotation;
+        characterUp = updatedRotation * Vector3.up;
+        characterDown = -characterUp;
+        collisionResultCount = 0;
+        hasLanded = false;
+    }
+
+    private void ValidateMovementMode()
+    {
+        var mode = movementMode;
+        if (mode == MovementMode.Swimming && !IsInWater())
+        {
+            mode = MovementMode.Falling;
+        }
+
+        if (mode != MovementMode.Swimming && IsInWater())
+        {
+            mode = MovementMode.Swimming;
+        }
+
+        if (mode == MovementMode.Walking && !groundInfo.isStableGround)
+        {
+            mode = MovementMode.Falling;
+        }
+
+        if (mode == MovementMode.Falling && groundInfo.isStableGround)
+        {
+            mode = MovementMode.Walking;
+        }
+
+        SetMovementMode(mode);
+    }
+    
+    private void UpdateRotation()
+    {
+        if (rotationMode == RotationMode.OrientToMovement)
+        {
+            var direction = Vector3.ProjectOnPlane(GetPendingInputVector(), characterUp);
+            if (direction.sqrMagnitude > 0)
+            {
+                var lookRotation = Quaternion.LookRotation(direction, characterUp);
+                updatedRotation = Quaternion.Slerp(updatedRotation, lookRotation, deltaTime * rotateSpeed * Mathf.Deg2Rad);
+            }
+        }
+        else if (rotationMode == RotationMode.OrientToController)
+        {
+            var direction = Vector3.ProjectOnPlane(GetControllerRotation() * Vector3.forward, characterUp);
+            var lookRotation = Quaternion.LookRotation(direction, characterUp);
+            updatedRotation = Quaternion.Slerp(updatedRotation, lookRotation, deltaTime * rotateSpeed * Mathf.Deg2Rad);
+        }
+
+        if (gravity.sqrMagnitude > 0)
+        {
+            updatedRotation = Quaternion.FromToRotation(characterUp, -gravity) * updatedRotation;
+        }
+    }
+
+    private void UpdateVelocity()
+    {
+        velocity += pendingForces * deltaTime;
+        velocity += pendingImpulses;
+        ClearAccumulatedForces();
+    }
+
+    private void ResolveOverlaps()
+    {
+        var iteration = 0;
+        while (iteration < MaxOverlapsIteration)
+        {
+            var num = OverlapTest(updatedPosition, updatedRotation);
+            if (num == 0)
+            {
+                break;
+            }
+
+            for (var i = 0; i < num; i++)
+            {
+                var overlapCollider = colliderCache[i];
+                if (!enablePhysicsInteraction)
+                {
+                    var attachedRigidbody = overlapCollider.attachedRigidbody;
+                    if (attachedRigidbody != null && !attachedRigidbody.isKinematic)
+                    {
+                        continue;
+                    }
+                }
+                
+                var overlapTransform = overlapCollider.transform;
+                if (Physics.ComputePenetration(capsuleCollider, updatedPosition, updatedRotation, overlapCollider, overlapTransform.position, overlapTransform.rotation, out var direction, out var distance))
+                {
+                    var isStable = IsStableGround(direction);
+                    var impactNormal = ComputeObstructionNormal(direction, isStable);
+                    updatedPosition += impactNormal * (distance + ContactOffset);
+                    
+                    if (CanAddCollisionResult())
+                    {
+                        var point = ComputeOverlapHitPoint(updatedPosition, updatedRotation, direction);
+                        var collisionResult = new CollisionResult
+                        {
+                            collider = overlapCollider,
+                            normal = impactNormal,
+                            point = point,
+                            isStable = isStable,
+                            velocity = velocity,
+                            otherVelocity = GetRigidbodyVelocity(overlapCollider.attachedRigidbody, point)
+                        };
+
+                        AddCollisionResult(in collisionResult);
+                    }
+                    
+                    break;
+                }
+            }
+
+            iteration += 1;
+        }
+    }
+
+    private void PlatformMovement()
+    {
+        if (groundInfo.platform == null)
+        {
+            groundInfo.velocity = Vector3.zero;
+        }
+        else
+        {
+            var platformTransform = groundInfo.platform.transform;
+            var position = platformTransform.TransformPoint(groundInfo.localPosition);
+            groundInfo.velocity = (position - groundInfo.point) / deltaTime;
+
+            if (impartPlatformRotation)
+            {
+                var deltaRotation = Quaternion.Inverse(groundInfo.rotation) * platformTransform.rotation;
+                if (deltaRotation != Quaternion.identity)
+                {
+                    var forward = deltaRotation * Vector3.forward;
+                    forward = Vector3.ProjectOnPlane(forward, characterUp);
+                    updatedRotation = Quaternion.LookRotation(forward, characterUp) * updatedRotation;
+                }
+            }
+        }
+
+        if (impartPlatformMovement)
+        {
+            if (!MathLibrary.IsZero(groundInfo.velocity))
+            {
+                if (fastPlatformMove)
+                {
+                    updatedPosition += groundInfo.velocity * deltaTime;
+                }
+                else
+                {
+                    PerformMovement(ref groundInfo.velocity);
+                }
+            }
+        }
+
+        if (impartPlatformVelocity)
+        {
+            var impartedPlatformVelocity = Vector3.zero;
+            if (prevGroundInfo.platform != null && groundInfo.platform != prevGroundInfo.platform)
+            {
+                impartedPlatformVelocity -= groundInfo.velocity;
+                impartedPlatformVelocity += prevGroundInfo.velocity;
+            }
+
+            if (prevGroundInfo.platform == null && groundInfo.platform)
+            {
+                impartedPlatformVelocity -= groundInfo.velocity;
+            }
+            
+            velocity += impartedPlatformVelocity;
+        }
+    }
+
+    private void PerformMovement()
+    {
+        switch (movementMode)
+        {
+            case MovementMode.Walking:
+                WalkingMovement();
+                break;
+            case MovementMode.Falling:
+                FallingMovement();
+                break;
+            case MovementMode.Swimming:
+                SwimmingMovement();
+                break;
+            case MovementMode.Flying:
+                FlyingMovement();
+                break;
+            case MovementMode.Custom:
+                CustomMovement();
+                break;
+            default:
+                Debug.LogError($"not implemented MovementMode {movementMode}");
+                break;
+        }
+    }
+
+    private void WalkingMovement()
+    {
+        var maxSpeed = isCrouching ? maxWalkSpeedCrouched : maxWalkSpeed;
+        GroundMovement(groundFriction, maxAcceleration, walkingDeceleration, maxSpeed, false);
+    }
+
+    private void FallingMovement()
+    {
+        var desiredVelocity = GetPendingInputVector(characterUp, maxWalkSpeed);
+        var verticalVelocity = Vector3.Project(velocity, characterUp);
+        var planarVelocity = velocity - verticalVelocity;
+        planarVelocity = CalcVelocity(planarVelocity, desiredVelocity, maxWalkSpeed, fallingLateralFriction, maxAcceleration * airControl, fallingDeceleration, deltaTime, false);
+        if (CheckEnableGravity())
+        {
+            verticalVelocity += gravity * deltaTime;
+        }
+
+        velocity = verticalVelocity + planarVelocity;
+        PerformMovement(ref velocity);
+    }
+
+    private void SwimmingMovement()
+    {
+        ProbeWater();
+        var friction = GetPhysicsVolume().GetFriction();
+        if (groundInfo.isStableGround)
+        {
+            GroundMovement(friction, maxAcceleration, swimmingDeceleration, maxWaterWalkSpeed, true);
+        }
+        else
+        {
+            var desiredVelocity = GetPendingInputVector(characterUp, maxSwimmingSpeed);
+            var planarVelocity = Vector3.ProjectOnPlane(velocity, characterUp);
+            var verticalVelocity = velocity - planarVelocity;
+            planarVelocity = CalcVelocity(planarVelocity, desiredVelocity, maxSwimmingSpeed, friction, maxAcceleration, swimmingDeceleration, deltaTime, true);
+
+            var gravityMultiplier = -waterBuoyancy * waterInfo.submergence;
+            if (CheckEnableGravity())
+            {
+                gravityMultiplier += 1;
+            }
+            
+            verticalVelocity += gravity * (deltaTime * gravityMultiplier);
+            verticalVelocity *= 1 - Mathf.Min(friction * deltaTime, 1);
+            velocity = verticalVelocity + planarVelocity;
+            PerformMovement(ref velocity);
+        }
+    }
+
+    private float ImmersionDepth()
+    {
+        if (!IsInWater())
+        {
+            return 0;
+        }
+
+        var topPosition = cachedTransform.position + characterUp * capsuleHeight;
+        if (waterInfo.collider.Raycast(new Ray(topPosition, characterDown), out var hit, capsuleHeight))
+        {
+            return 1 - hit.distance / capsuleHeight;
+        }
+
+        return 1;
+    }
+    
+    private void ProbeWater()
+    {
+        waterInfo.prevSubmergence = waterInfo.submergence;
+        waterInfo.submergence = ImmersionDepth();
+        if (waterInfo.submergence > 0)
+        {
+            if (waterInfo.submergence >= swimmingThreshold)
+            {
+                ResetJumpCount();
+            }
+
+            var submergence = waterBuoyancy * waterInfo.submergence;
+            if (submergence >= WaterBalanceBuoyancy)
+            {
+                groundInfo.Clear();
+            }
+
+            if (forceNoGroundTimer <= 0 && waterBuoyancy > WaterBalanceBuoyancy && quickBalancing && submergence <= WaterBalanceBuoyancy && waterBuoyancy * waterInfo.prevSubmergence > WaterBalanceBuoyancy)
+            {
+                velocity = Vector3.ProjectOnPlane(velocity, characterUp);
+            }
+        }
+        // else
+        // {
+        //     if (groundInfo.isStableGround)
+        //     {
+        //         SetMovementMode(MovementMode.Walking);
+        //     }
+        //     else
+        //     {
+        //         SetMovementMode(MovementMode.Falling);
+        //         if (IsFallingUp())
+        //         {
+        //             SetJumpCount(jumpCount - 1);
+        //         }
+        //     }
+        // }
+    }
+
+    private void FlyingMovement()
+    {
+        var desiredVelocity = GetPendingInputVector(maxFlySpeed);
+        velocity = CalcVelocity(velocity, desiredVelocity, maxFlySpeed, flyingFriction, maxAcceleration, flyingDeceleration, deltaTime, true);
+        PerformMovement(ref velocity);
+    }
+
+    private void CustomMovement()
+    {
+        
+    }
+
+    private void GroundMovement(float friction, float acceleration, float deceleration, float maxSpeed, bool applyFluid)
+    {
+        var desiredVelocity = GetPendingInputVector(characterUp, maxSpeed);
+        velocity = CalcVelocity(velocity, desiredVelocity, maxSpeed, friction, acceleration, deceleration, deltaTime, applyFluid);
+        velocity = MathLibrary.GetTangent(velocity, groundInfo.normal, characterUp) * velocity.magnitude;
+        PerformMovement(ref velocity);
+    }
+
+    private void PerformMovement(ref Vector3 performVelocity)
+    {
+        if (MathLibrary.IsZero(performVelocity))
+        {
+            return;
+        }
+
+        for (var i = 0; i < collisionResultCount; i++)
+        {
+            var collisionResult = collisionResultCache[i];
+            if (Vector3.Dot(collisionResult.normal, performVelocity) < 0)
+            {
+                var isStable = IsStableGround(collisionResult.normal) && CheckGround();
+                var normal = ComputeObstructionNormal(collisionResult.normal, isStable);
+                performVelocity = ComputeSlideVector(performVelocity, normal, isStable);
+            }
+        }
+        
+        var remainingDistance = performVelocity.magnitude * deltaTime;
+        const float collisionOffset = ContactOffset * 2;
+        var iteration = 0;
+        while (iteration < MaxCollisionsIteration && remainingDistance > 0)
+        {
+            var distanceSqr = performVelocity.sqrMagnitude;
+            if (MathLibrary.IsZero(distanceSqr))
+            {
+                break;
+            }
+
+            var direction = performVelocity / Mathf.Sqrt(distanceSqr);
+            var isHit = CollisionSweep(updatedPosition, updatedRotation, direction, remainingDistance, out var hit);
+            if (!isHit)
+            {
+                break;
+            }
+
+            var validHit = true;
+            var movementDistance = Mathf.Max(0, hit.distance - collisionOffset);
+            if (movementDistance > 0)
+            {
+                var movementPosition = direction * movementDistance;
+                updatedPosition += movementPosition;
+                remainingDistance -= movementDistance;
+            }
+
+            if (CheckIsOnewayPlatform(hit.collider))
+            {
+                var bottomCenter = updatedPosition + updatedRotation * capsuleBottomHemi;
+                if (!CheckIsValidOnewayPlatform(hit, bottomCenter))
+                {
+                    AddIgnoreCollider(hit.collider);
+                    validHit = false;
+                }
+            }
+
+            if (validHit)
+            {
+                bool isStable;
+                if (Vector3.Dot(direction, characterUp) < 0)
+                {
+                    DetectLedge(hit, updatedPosition, out var outInfo);
+                    isStable = outInfo.isStable;
+                }
+                else
+                {
+                    isStable = IsStableGround(hit.normal);
+                }
+                
+                if (isStable)
+                {
+                    hasLanded = true;
+                }
+                else if (groundInfo.isStableGround)
+                {
+                    if (CanStepUp() && StepUp(updatedPosition, updatedRotation, remainingDistance * direction, out var stepPosition))
+                    {
+                        hasLanded = true;
+                        updatedPosition = stepPosition;
+                        remainingDistance = 0;
+                        break;
+                    }
+                }
+
+                var obstructionNormal = ComputeObstructionNormal(hit.normal, isStable);
+                var velocityBeforeCompute = performVelocity;
+                performVelocity = ComputeSlideVector(performVelocity, obstructionNormal, isStable);
+                remainingDistance *= performVelocity.magnitude / velocityBeforeCompute.magnitude;
+
+                if (CanAddCollisionResult())
+                {
+                    var collisionResult = new CollisionResult
+                    {
+                        collider = hit.collider,
+                        normal = hit.normal,
+                        point = hit.point,
+                        isStable = isStable,
+                        velocity = velocityBeforeCompute,
+                        otherVelocity = GetRigidbodyVelocity(hit.collider.attachedRigidbody, hit.point)
+                    };
+                    
+                    AddCollisionResult(collisionResult);
+                }
+            }
+
+            ++iteration;
+        }
+
+        if (iteration == MaxCollisionsIteration)
+        {
+            Debug.LogWarning("Max Iteration");
+            remainingDistance = 0;
+        }
+
+        ignoreColliderCount = 0;
+        if (remainingDistance > 0)
+        {
+            updatedPosition += performVelocity.normalized * remainingDistance;
+        }
+    }
+
+    private void ProbeGround()
+    {
+        prevGroundInfo = groundInfo;
+        if (!groundInfo.isStableGround && !hasLanded)
+        {
+            groundInfo.Clear();
+            return;
+        }
+
+        FindGround(ref updatedPosition, updatedRotation, out groundInfo);
+        if (groundInfo.isStableGround)
+        {
+            velocity = Vector3.ProjectOnPlane(velocity, characterUp).normalized * velocity.magnitude;
+        }
+    }
+
+    private void UpdatePlatform()
+    {
+        if (!groundInfo.isStableGround)
+        {
+            return;
+        }
+        
+        groundInfo.platform = groundInfo.collider.attachedRigidbody;
+        if (groundInfo.platform == null)
+        {
+            return;
+        }
+        
+        var platformTransform = groundInfo.platform.transform;
+        groundInfo.localPosition = platformTransform.InverseTransformPoint(groundInfo.point);
+        groundInfo.rotation = platformTransform.rotation;
+    }
+
+    private void ResolveDynamicCollisions()
+    {
+        if (!enablePhysicsInteraction)
+        {
+            return;
+        }
+
+        for (var i = 0; i < collisionResultCount; i++)
+        {
+            var collisionResult = collisionResultCache[i];
+            if (collisionResult.isStable)
+            {
+                continue;
+            }
+
+            var otherRigidbody = collisionResult.collider.attachedRigidbody;
+            if (otherRigidbody == null)
+            {
+                continue;
+            }
+
+            ComputeDynamicCollisionResponse(in collisionResult, out var thisImpulse, out var otherImpulse);
+            
+            AddForce(thisImpulse, ForceMode.VelocityChange);
+            if (otherRigidbody.TryGetComponent(out CharacterMovement otherMovement))
+            {
+                otherMovement.AddForce(otherImpulse * pushForceScale, ForceMode.VelocityChange);
+            }
+            else if (!otherRigidbody.isKinematic)
+            {
+                otherRigidbody.AddForceAtPosition(otherImpulse * pushForceScale, collisionResult.point, ForceMode.VelocityChange);
+            }
+        }
+
+        if (applyStandingDownwardForce && groundInfo.platform != null && !groundInfo.platform.isKinematic)
+        {
+            groundInfo.platform.AddForceAtPosition(mass * standingDownwardForceScale * gravity, groundInfo.point);
+        }
+    }
+
+    private void UpdateTimers()
+    {
+        if (forceNoGroundTimer > 0)
+        {
+            forceNoGroundTimer -= deltaTime;
+        }
+    }
+
+    private void ComputeDynamicCollisionResponse(in CollisionResult collisionResult, out Vector3 thisImpulse, out Vector3 otherImpulse)
+    {
+        thisImpulse = Vector3.zero;
+        otherImpulse = Vector3.zero;
+        
+        var massRatio = 0f;
+        var otherRigidbody = collisionResult.collider.attachedRigidbody;
+        if (!otherRigidbody.isKinematic)
+        {
+            var totalMass = mass + otherRigidbody.mass;
+            if (totalMass > 0)
+            {
+                massRatio = mass / totalMass;
+            }
+        }
+        else if (otherRigidbody.TryGetComponent(out CharacterMovement movement))
+        {
+            var totalMass = mass + movement.mass;
+            if (totalMass > 0)
+            {
+                massRatio = mass / totalMass;
+            }
+        }
+
+        var velocityDotNormal = Vector3.Dot(collisionResult.velocity, collisionResult.normal);
+        var otherVelocityDotNormal = Vector3.Dot(collisionResult.otherVelocity, collisionResult.normal);
+        if (velocityDotNormal < 0)
+        {
+            thisImpulse += velocityDotNormal * collisionResult.normal;
+        }
+
+        if (otherVelocityDotNormal > velocityDotNormal)
+        {
+            var relVel = (otherVelocityDotNormal - velocityDotNormal) * collisionResult.normal;
+            thisImpulse += relVel * (1 - massRatio);
+            otherImpulse -= relVel * massRatio;
+        }
+    }
+
+    private void DetectLedge(in RaycastHit hitInfo, Vector3 position, out LedgeInfo outInfo)
+    {
+        outInfo = new LedgeInfo
+        {
+            isStable = IsStableGround(hitInfo.normal),
+            normal = hitInfo.normal
+        };
+
+        if (Vector3.Dot(hitInfo.normal, characterUp) <= 0)
+        {
+            return;
+        }
+
+        var hitDirection = Vector3.ProjectOnPlane(hitInfo.normal, characterUp).normalized;
+        if (!MathLibrary.IsZero(hitDirection))
+        {
+            var innerPosition = hitInfo.point + hitDirection * DetectLedgeOffset;
+            var outerPosition = hitInfo.point - hitDirection * DetectLedgeOffset;
+            var distance = Mathf.Max(capsuleRadius, stepOffset);
+            var innerStable = CollisionRaycast(innerPosition, characterDown, distance, out var innerHit) && IsStableGround(innerHit.normal);
+            var outerStable = CollisionRaycast(outerPosition, characterDown, distance, out var outerHit) && IsStableGround(outerHit.normal);
+            if (innerStable != outerStable)
+            {
+                if (outerStable)
+                {
+                    outInfo.normal = outerHit.normal;
+                    outInfo.ledgeDistance = Vector3.ProjectOnPlane(hitInfo.point - position, characterUp).magnitude;
+                    outInfo.isInLedge = outInfo.ledgeDistance <= Mathf.Min(maxLedgeDistance, capsuleRadius);
+                    outInfo.isStable |= outInfo.isInLedge;
+                }
+                else
+                {
+                    outInfo.normal = innerHit.normal;
+                }
+
+                var right = Vector3.Cross(outInfo.normal, hitInfo.normal);
+                var forward = Vector3.Cross(right, outInfo.normal);
+                outInfo.ledgeDirection = Vector3.ProjectOnPlane(forward, characterUp).normalized;
+            }
+            else if (innerStable)
+            {
+                outInfo.isStable = true;
+            }
+            else
+            {
+                outInfo.isStable = false;
+            }
+        }
+    }
+
+    private bool CanStepUp()
+    {
+        return !isCrouching;
+    }
+
+    private bool StepUp(Vector3 position, Quaternion rotation, Vector3 displacement, out Vector3 stepPosition)
+    {
+        stepPosition = position;
+        var groundDistance = groundInfo.distance;
+        var stepUpHeight = stepOffset - groundDistance;
+        if (stepUpHeight <= 0)
+        {
+            return false;
+        }
+
+        var groundY = Vector3.Dot(position, characterUp) - groundDistance;
+        var sweepDirection = characterUp;
+        var sweepDistance = stepUpHeight;
+        var isHit = CollisionSweepTest(stepPosition, rotation, sweepDirection, sweepDistance, out var hit);
+        if (isHit)
+        {
+            if (hit.distance == 0)
+            {
+                return false;
+            }
+            
+            stepPosition += sweepDirection * hit.distance;
+        }
+        else
+        {
+            stepPosition += sweepDirection * sweepDistance;
+        }
+
+        var displacement2D = Vector3.ProjectOnPlane(displacement, characterUp);
+        sweepDirection = displacement2D.normalized;
+        sweepDistance = displacement.magnitude + ContactOffset * 2;
+        isHit = CollisionSweepTest(stepPosition, rotation, sweepDirection, sweepDistance, out hit);
+        
+        if (isHit)
+        {
+            if (hit.distance == 0)
+            {
+                return false;
+            }
+            
+            stepPosition += sweepDirection * hit.distance;
+        }
+        else
+        {
+            stepPosition += sweepDirection * sweepDistance;
+        }
+
+        sweepDirection = characterDown;
+        sweepDistance = stepOffset + ContactOffset;
+        isHit = CollisionSweepTest(stepPosition, rotation, sweepDirection, sweepDistance, out hit);
+        if (isHit)
+        {
+            if (hit.distance <= ContactOffset)
+            {
+                return false;
+            }
+            
+            if (Vector3.Dot(hit.point, characterUp) - groundY > stepOffset)
+            {
+                return false;
+            }
+            
+            stepPosition += sweepDirection * (hit.distance - ContactOffset);
+        }
+        else
+        {
+            return false;   
+        }
+
+        DetectLedge(hit, stepPosition, out var ledge);
+        if (!ledge.isStable)
+        {
+            return false;
+        }
+        
+        if (OverlapTest(stepPosition, rotation) > 0)
+        {
+            return false;
+        }
+        
+        return true;
+    }
+
+    private static Vector3 CalcVelocity(Vector3 velocity, Vector3 desiredVelocity, float maxSpeed, float friction, float acceleration, float deceleration, float deltaTime, bool applyFluid)
+    {
+        var desiredSpeed = Vector3.SqrMagnitude(desiredVelocity);
+        
+        Vector3 desiredMoveDirection;
+        Vector3 requestedAcceleration;
+        if (!MathLibrary.IsZero(desiredSpeed))
+        {
+            desiredSpeed = Mathf.Sqrt(desiredSpeed);
+            desiredMoveDirection = desiredVelocity / desiredSpeed;
+            if (maxSpeed > 0)
+            {
+                requestedAcceleration = acceleration * Mathf.Clamp01(desiredSpeed / maxSpeed) * desiredMoveDirection;
+            }
+            else
+            {
+                requestedAcceleration = Vector3.zero;
+            }
+        }
+        else
+        {
+            desiredSpeed = 0;
+            desiredMoveDirection = Vector3.zero;
+            requestedAcceleration = Vector3.zero;
+        }
+
+        var isZeroAcceleration = MathLibrary.IsZero(requestedAcceleration);
+        var isVelocityOverMax = velocity.magnitude > desiredSpeed * 1.01f;
+        if (isZeroAcceleration || isVelocityOverMax)
+        {
+            var isZeroFriction = friction == 0;
+            var isZeroBraking = deceleration == 0;
+            if (!isZeroFriction || !isZeroBraking)
+            {
+                var oldVelocity = velocity;
+                var requestedDeceleration = isZeroBraking ? Vector3.zero : -deceleration * velocity.normalized;
+                velocity += (-friction * velocity + requestedDeceleration) * deltaTime;
+                if (Vector3.Dot(oldVelocity, velocity) <= 0)
+                {
+                    velocity = Vector3.zero;
+                }
+
+                var speedSqr = velocity.sqrMagnitude;
+                if (speedSqr <= 0.00001f || !isZeroBraking && speedSqr <= 0.01f)
+                {
+                    velocity = Vector3.zero;
+                }
+                
+                if (isVelocityOverMax && velocity.sqrMagnitude < desiredSpeed * desiredSpeed && Vector3.Dot(requestedAcceleration, oldVelocity) > 0)
+                {
+                    velocity = oldVelocity.normalized * desiredSpeed;
+                }   
+            }
+        }
+        else
+        {
+            velocity += (desiredMoveDirection * velocity.magnitude - velocity) * Mathf.Min(1, friction * deltaTime);
+        }
+
+        if (applyFluid)
+        {
+            velocity *= 1 - Mathf.Min(friction * deltaTime, 1);
+        }
+
+        if (!isZeroAcceleration)
+        {
+            var newMaxSpeed = Mathf.Max(velocity.magnitude, desiredSpeed);
+            velocity += requestedAcceleration * deltaTime;
+            velocity = Vector3.ClampMagnitude(velocity, newMaxSpeed);
+        }
+
+        return velocity;
+    }
+    
+    private Vector3 ComputeObstructionNormal(Vector3 normal, bool stable)
+    {
+        if (groundInfo.isStableGround && CheckGround() && !stable)
+        {
+            var obstructionNormal = Vector3.Cross(Vector3.Cross(groundInfo.normal, normal), characterUp).normalized;
+            if (Mathf.Approximately(obstructionNormal.sqrMagnitude, 0))
+            {
+                obstructionNormal = normal;
+            }
+
+            return obstructionNormal;
+        }
+
+        return normal;
+    }
+
+    private Vector3 ComputeSlideVector(Vector3 slide, Vector3 normal, bool isStable)
+    {
+        if (groundInfo.isStableGround && CheckGround())
+        {
+            if (isStable)
+            {
+                slide = MathLibrary.GetTangent(slide, normal, characterUp) * slide.magnitude;
+            }
+            else
+            {
+                var hitRight = Vector3.Cross(normal, groundInfo.normal);
+                var hitUp = Vector3.Cross(hitRight, normal);
+                slide = MathLibrary.GetTangent(slide, hitUp, characterUp) * slide.magnitude;
+                slide = Vector3.ProjectOnPlane(slide, normal);
+            }
+        }
+        else
+        {
+            if (isStable)
+            {
+                slide = Vector3.ProjectOnPlane(slide, characterUp);
+                slide = MathLibrary.GetTangent(slide, normal, characterUp) * slide.magnitude;
+            }
+            else
+            {
+                var result = Vector3.ProjectOnPlane(slide, normal);
+                if (movementMode == MovementMode.Falling)
+                {
+                    result = HandleSlopeBoosting(result, slide, normal);
+                }
+
+                slide = result;
+            } 
+        }
+
+        return slide;
+    }
+
+    private Vector3 HandleSlopeBoosting(Vector3 slideResult, Vector3 displacement, Vector3 normal)
+    {
+        //scale tangent velocity
+        var yResult = Vector3.Dot(slideResult, characterUp);
+        var yLimit = Vector3.Dot(displacement, characterUp);
+        if (yResult > yLimit)
+        {
+            var tangent = Vector3.Cross(normal, Vector3.Cross(characterUp, normal)).normalized;
+            var yTangent = Vector3.Project(slideResult, tangent);
+            var left = slideResult - yTangent;
+            yTangent *= yLimit / yResult;
+            slideResult = yTangent + left;
+        }
+
+        return slideResult;
+    }
+
+    private static Vector3 GetRigidbodyVelocity(Rigidbody rigidbody, Vector3 point)
+    {
+        if (rigidbody == null)
+        {
+            return Vector3.zero;
+        }
+
+        return rigidbody.TryGetComponent(out CharacterMovement movement) ? movement.velocity : rigidbody.GetPointVelocity(point);
+    }
+
+    private Vector3 ComputeOverlapHitPoint(Vector3 position, Quaternion rotation, Vector3 direction)
+    {
+        var dot = Vector3.Dot(direction, characterUp);
+        if (MathLibrary.IsZero(dot))
+        {
+            return position + rotation * capsuleCenter - direction * capsuleRadius;
+        }
+
+        if (dot > 0)
+        {
+            return position + rotation * capsuleBottomHemi - direction * capsuleRadius;
+        }
+        
+        return position + rotation * capsuleTopHemi - direction * capsuleRadius;
+    }
+    
+    private bool CheckEnableGravity(bool ignoreZero = true)
+    {
+        var isEnable = useGravity && (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling || movementMode == MovementMode.Swimming);
+        if (isEnable && ignoreZero)
+        {
+            isEnable &= gravity.sqrMagnitude > 0;
+        }
+        
+        return isEnable;
+    }
+
+    private bool IsStableGround(Vector3 normal)
+    {
+        return Vector3.Dot(normal, characterUp) >= slopLimitZ;
+    }
+    
+    private void FindGround(ref Vector3 position, Quaternion rotation, out GroundInfo outInfo)
+    {
+        outInfo = new GroundInfo();
+        if (!CheckGround())
+        {
+            return;
+        }
+
+        var isCollision = CollisionSweep(position, rotation, characterDown, capsuleRadius, out var hit);
+        if (!isCollision)
+        {
+            return;
+        }
+        
+        var validHit = true;
+        if (CheckIsOnewayPlatform(hit.collider))
+        {
+            var bottomCenter = position + rotation * capsuleBottomHemi;
+            validHit = CheckIsValidOnewayPlatform(hit, bottomCenter);
+        }
+
+        if (validHit)
+        {
+            outInfo.SetFrom(hit);
+            DetectLedge(hit, position, out var ledgeInfo);
+            outInfo.SetLedgeInfo(ledgeInfo);
+            if (outInfo.isStableGround && !outInfo.isInLedge)
+            {
+                var snapDistance = hit.distance - ContactOffset;
+                position += characterDown * snapDistance;
+                outInfo.distance -= snapDistance;
+            }
+        }
+    }
+
+    private int OverlapTest(Vector3 position, Quaternion rotation)
+    {
+        var point1 = position + rotation * capsuleBottomHemi;
+        var point2 = position + rotation * capsuleTopHemi;
+        return OverlapTest(point1, point2, capsuleRadius);
+    }
+
+    private int OverlapTest(Vector3 point1, Vector3 point2, float radius)
+    {
+        var hitNum = Physics.OverlapCapsuleNonAlloc(point1, point2, radius, colliderCache, platformLayer.value, QueryTriggerInteraction.Ignore);
+        var num = hitNum;
+        for (var i = hitNum - 1; i >= 0; i--)
+        {
+            if (CheckIsOnewayPlatform(colliderCache[i]) || !CheckIsValidCollision(colliderCache[i]))
+            {
+                num -= 1;
+                if (i < num)
+                {
+                    colliderCache[i] = colliderCache[num];
+                }
+            }
+        }
+        
+        return num;
+    }
+
+    private bool CollisionSweep(Vector3 position, Quaternion rotation, Vector3 direction, float distance, out RaycastHit hit)
+    {
+        var point1 = position + rotation * capsuleBottomHemi - direction * BackstepDistance;
+        var point2 = position + rotation * capsuleTopHemi - direction * BackstepDistance;
+        var num = Physics.CapsuleCastNonAlloc(point1, point2, capsuleRadius, direction, raycastHitCache, distance + BackstepDistance, platformLayer.value, QueryTriggerInteraction.Ignore);
+        if (!FindClosestHitInfo(raycastHitCache, num, out hit))
+        {
+            return false;
+        }
+
+        hit.distance -= BackstepDistance;
+        return true;
+    }
+    
+    private bool CollisionSweepTest(Vector3 position, Quaternion rotation, Vector3 direction, float distance, out RaycastHit hit)
+    {
+        var point1 = position + rotation * capsuleBottomHemi;
+        var point2 = position + rotation * capsuleTopHemi;
+        var num = Physics.CapsuleCastNonAlloc(point1, point2, capsuleRadius, direction, raycastHitCache, distance, platformLayer.value, QueryTriggerInteraction.Ignore);
+        if (!FindClosestHitInfo(raycastHitCache, num, out hit, false))
+        {
+            return false;
+        }
+        
+        return true;
+    }
+
+    private bool CollisionRaycast(Vector3 position, Vector3 direction, float distance, out RaycastHit hit)
+    {
+        var point = position - direction * BackstepDistance;
+        var num = Physics.RaycastNonAlloc(point, direction, raycastHitCache, distance + BackstepDistance, platformLayer.value, QueryTriggerInteraction.Ignore);
+        if (!FindClosestHitInfo(raycastHitCache, num, out hit))
+        {
+            return false;
+        }
+        
+        hit.distance -= BackstepDistance;
+        return true;
+    }
+    
+    private bool MovementSweep(Vector3 position, Quaternion rotation, Vector3 direction, float distance, out RaycastHit hit)
+    {
+        var point1 = position + rotation * capsuleBottomHemi;
+        var point2 = position + rotation * capsuleTopHemi;
+        var num = Physics.CapsuleCastNonAlloc(point1, point2, capsuleRadius, direction, raycastHitCache, distance, platformLayer.value, QueryTriggerInteraction.Ignore);
+
+        var find = false;
+        hit = new RaycastHit();
+        for (var i = 0; i < num; i++)
+        {
+            var h = raycastHitCache[i];
+            TryIgnoreOnewayPlatformCollision(h.collider);
+            if (!CheckIsValidCollision(h.collider))
+            {
+                continue;
+            }
+            
+            if (!find || h.distance < hit.distance)
+            {
+                hit = h;
+                find = true;
+            }
+        }
+        
+        return find;
+    }
+
+    private bool FindClosestHitInfo(RaycastHit[] hits, int num, out RaycastHit hit, bool ignoreZeroDistance = true)
+    {
+        var find = false;
+        hit = new RaycastHit();
+        
+        for (var i = 0; i < num; i++)
+        {
+            var h = hits[i];
+            TryIgnoreOnewayPlatformCollision(h.collider);
+            if (ignoreZeroDistance && h.distance == 0 || !CheckIsValidCollision(h.collider))
+            {
+                continue;
+            }
+            
+            if (!find || h.distance < hit.distance)
+            {
+                hit = h;
+                find = true;
+            }
+        }
+
+        return find;
+    }
+
+    private void AddIgnoreCollider(Collider c)
+    {
+        if (ignoreColliderCount < MaxCacheCount)
+        {
+            ignoreColliderCache[ignoreColliderCount] = c;
+            ignoreColliderCount += 1;
+        }
+    }
+    
+    private bool CanAddCollisionResult()
+    {
+        return collisionResultCount < MaxCacheCount;
+    }
+
+    private void AddCollisionResult(in CollisionResult collisionResult)
+    {
+        // if (collisionResultCount >= MaxCacheCount)
+        // {
+        //     return;
+        // }
+
+        var attachedRigidbody = collisionResult.collider.attachedRigidbody;
+        if (attachedRigidbody != null)
+        {
+            if (attachedRigidbody == groundInfo.platform)
+            {
+                return;
+            }
+            
+            for (var i = 0; i < collisionResultCount; i++)
+            {
+                var collision = collisionResultCache[i];
+                if (collision.collider.attachedRigidbody == attachedRigidbody)
+                {
+                    return;
+                }
+            }
+        }
+
+        collisionResultCache[collisionResultCount] = collisionResult;
+        collisionResultCount += 1;
+    }
+
+    private bool CheckIsValidCollision(Collider c)
+    {
+        if (c == capsuleCollider)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < ignoreColliderCount; i++)
+        {
+            if (ignoreColliderCache[i] == c)
+            {
+                return false;
+            }
+        }
+        
+        return true;
+    }
+
+    private bool CheckIsOnewayPlatform(Component component)
+    {
+        return onewayPlatformLayer.Contains(component.gameObject.layer);
+    }
+
+    private bool CheckIsValidOnewayPlatform(RaycastHit hit, Vector3 position)
+    {
+        if (hit.distance <= 0)
+        {
+            return false;
+        }
+        
+        var arcZ = OnewayPlatformArc.DefaultSurfaceArcHalfZ;
+        if (hit.collider.TryGetComponent(out OnewayPlatformArc onewayPlatformArc))
+        {
+            arcZ = onewayPlatformArc.GetSurfaceArcZ();
+        }
+
+        var direction = Vector3.Normalize(position - hit.point);
+        return OnewayPlatformArc.CheckLandingArc(direction, characterUp, arcZ);
+    }
+
+    private void IgnoreOnewayPlatformCollision()
+    {
+        if (((int)onewayPlatformIgnoreCollisionMode & (int)IgnoreCollisionMode.Layer) == 0)
+        {
+            return;
+        }
+        
+        var characterLayerBits = characterLayer.GetBits();
+        var onewayPlatformLayerBits = onewayPlatformLayer.GetBits();
+
+        for (var i = 0; i < characterLayerBits.Length; i++)
+        {
+            var bit1 = characterLayerBits[i];
+            for (var j = 0; j < onewayPlatformLayerBits.Length; j++)
+            {
+                var bit2 = onewayPlatformLayerBits[j];
+                if (bit1 != bit2)
+                {
+                    Physics.IgnoreLayerCollision(bit1, bit2, true);
+                }
+            }
+        }
+    }
+
+    private void TryIgnoreOnewayPlatformCollision(Collider c)
+    {
+        if (((int)onewayPlatformIgnoreCollisionMode & (int)IgnoreCollisionMode.Object) > 0 && CheckIsOnewayPlatform(c))
+        {
+            Physics.IgnoreCollision(c, capsuleCollider);
+        }
+    }
+    
+    public void SetPosition(Vector3 position, bool updateGround = false)
+    {
+        if (updateGround)
+        {
+            FindGround(ref position, cachedTransform.rotation, out groundInfo);
+            UpdatePlatform();
+        }
+        
+        cachedRigidbody.position = position;
+        cachedTransform.position = position;
+    }
+
+    public void SetPositionAndRotation(Vector3 position, Quaternion rotation, bool updateGround = false)
+    {
+        if (updateGround)
+        {
+            FindGround(ref position, rotation, out groundInfo);
+            UpdatePlatform();
+        }
+        
+        cachedRigidbody.position = position;
+        cachedRigidbody.rotation = rotation;
+        cachedTransform.SetPositionAndRotation(position, rotation);
+    }
+
+    public void Crouch()
+    {
+        if (isCrouching || !CanCrouch())
+        {
+            return;
+        }
+
+        CrouchInternal();
+    }
+
+    private void CrouchInternal()
+    {
+        SetCapsuleHeightDimensions(crouchedHeight);
+        isCrouching = true;
+        OnCrouchStateChangedEvent?.Invoke(true, capsuleHeight);
+    }
+
+    public bool CanCrouch()
+    {
+        if (!canCrouch)
+        {
+            return false;
+        }
+
+        if (movementMode == MovementMode.Flying || movementMode == MovementMode.Falling)
+        {
+            return false;
+        }
+
+        if (movementMode == MovementMode.Swimming && !groundInfo.isStableGround)
+        {
+            return false;
+        }
+        
+        return true;
+    }
+
+    public void UnCrouch()
+    {
+        if (!isCrouching || !CanUnCrouch())
+        {
+            return;
+        }
+
+        UnCrouchInternal();
+    }
+
+    private void UnCrouchInternal()
+    {
+        SetCapsuleHeightDimensions(originCapsuleHeight);
+        isCrouching = false;
+        OnCrouchStateChangedEvent?.Invoke(false, capsuleHeight);
+    }
+
+    public bool CanUnCrouch()
+    {
+        var position = cachedTransform.position;
+        var rotation = cachedTransform.rotation;
+        var point1 = position + rotation * capsuleBottomHemi;
+        var topHemi = new Vector3(capsuleTopHemi.x, capsuleTopHemi.y + (originCapsuleHeight - capsuleHeight), capsuleTopHemi.z);
+        var point2 = position + rotation * topHemi;
+        return OverlapTest(point1, point2, capsuleRadius) == 0;
+    }
+    
+    public bool Jump()
+    {
+        if (isCrouching)
+        {
+            if (!canJumpOnCrouching || !CanUnCrouch())
+            {
+                return false;
+            }
+
+            UnCrouchInternal();
+        }
+        
+        if (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling)
+        {
+            if (leftJumpCount <= 0)
+            {
+                return false;
+            }
+        
+            --leftJumpCount;
+            velocity += jumpVelocity * characterUp - Vector3.Project(velocity, characterUp);
+            SetMovementMode(MovementMode.Falling);
+        }
+        else if (movementMode == MovementMode.Swimming)
+        {
+            if (waterInfo.submergence < swimmingThreshold)
+            {
+                if (leftJumpCount <= 0)
+                {
+                    return false;
+                }
+                
+                --leftJumpCount;
+            }
+
+            velocity += jumpVelocity * characterUp - Vector3.Project(velocity, characterUp);
+        }
+        
+        ForceNoGround();
+        return true;
+    }
+
+    public bool CanJump()
+    {
+        if (isCrouching && (!canJumpOnCrouching || !CanUnCrouch()))
+        {
+            return false;
+        }
+
+        return movementMode == MovementMode.Walking || movementMode == MovementMode.Flying;
+    }
+
+    public void SetCapsuleDimensions(float radius, float height, bool saveOriginValue = true)
+    {
+        capsuleCollider.radius = radius;
+        height = Mathf.Max(height, 2 * radius);
+        capsuleCollider.height = height;
+        capsuleCollider.center = new Vector3(0, height / 2, 0);
+        CalculateCapsuleInfos();
+        if (saveOriginValue)
+        {
+            SaveOriginCapsuleInfos();
+        }
+    }
+    
+    public void SetCapsuleHeightDimensions(float height)
+    {
+        height = Mathf.Max(height, 2 * capsuleRadius);
+        capsuleCollider.height = height;
+        capsuleCollider.center = new Vector3(0, height / 2, 0);
+        CalculateCapsuleInfos();
+    }
+
+    public void ResetJumpCount()
+    {
+        leftJumpCount = jumpCount;
+    }
+
+    public void SetJumpCount(int count = 1)
+    {
+        leftJumpCount = Mathf.Max(0, count);
+    }
+
+    public void UseJumpCount(int count = 1)
+    {
+        if (count <= 0)
+        {
+            return;
+        }
+        
+        leftJumpCount = Mathf.Max(leftJumpCount - count, 0);
+    }
+
+    public int GetLeftJumpCount()
+    {
+        return leftJumpCount;
+    }
+
+    public void ForceNoGround(float noGroundTime = ForceNoGroundTime)
+    {
+        groundInfo.Clear();
+        forceNoGroundTimer = noGroundTime;
+    }
+
+    public bool CheckGround()
+    {
+        return forceNoGroundTimer <= 0 && (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling || movementMode == MovementMode.Swimming);
+    }
+
+    public Vector3 GetPosition()
+    {
+        return cachedTransform.position;
+    }
+
+    protected override void OnPhysicsVolumeChanged(PhysicsVolume prevPhysicsVolume)
+    {
+        var physicsVolume = GetPhysicsVolume();
+        if (physicsVolume != null)
+        {
+            if (physicsVolume.GetWaterVolume())
+            {
+                waterInfo.collider = physicsVolume.GetCollider();
+                SetMovementMode(MovementMode.Swimming);
+            }
+        }
+        else if (prevPhysicsVolume != null && prevPhysicsVolume.GetWaterVolume())
+        {
+            waterInfo.Clear();
+            SetMovementMode(MovementMode.Falling);
+        }
+    }
+
+    public MovementMode GetMovementMode()
+    {
+        return movementMode;
+    }
+
+    public void SetMovementMode(MovementMode newMovementMode, int newCustomMovementMode = 0, bool force = false)
+    {
+        if (!force && newMovementMode == movementMode && (newMovementMode != MovementMode.Custom || newCustomMovementMode == customMovementMode))
+        {
+            return;
+        }
+
+        var prevMovementMode = movementMode;
+        var prevCustomMovementMode = customMovementMode;
+        movementMode = newMovementMode;
+        customMovementMode = newCustomMovementMode;
+
+        OnMovementModeChange(prevMovementMode, prevCustomMovementMode);
+    }
+
+    private void OnMovementModeChange(MovementMode prevMovementMode, int prevCustomMovementMode)
+    {
+        if (movementMode == MovementMode.Falling || movementMode == MovementMode.Flying)
+        {
+            groundInfo.Clear();
+        }
+        else if (movementMode == MovementMode.Walking)
+        {
+            ResetJumpCount();
+        }
+        else if (movementMode == MovementMode.Swimming)
+        {
+            
+        }
+        
+        OnMovementModeChangedEvent?.Invoke(prevMovementMode, prevCustomMovementMode);
+    }
+    
+    public void SetGravity(Vector3 newGravity)
+    {
+        gravity = newGravity;
+    }
+
+    public Vector3 GetGravity()
+    {
+        return gravity;
+    }
+
+    public float GetMaxSpeed()
+    {
+        switch (movementMode)
+        {
+            case MovementMode.Walking:
+                if (isCrouching)
+                {
+                    return maxWalkSpeedCrouched;
+                }
+                
+                return maxWalkSpeed;
+            case MovementMode.Falling:
+                return maxWalkSpeed;
+            case MovementMode.Swimming:
+                if (groundInfo.isStableGround)
+                {
+                    return maxWaterWalkSpeed;
+                }
+                
+                return maxSwimmingSpeed;
+            case MovementMode.Flying:
+                return maxFlySpeed;
+            case MovementMode.Custom:
+                return maxCustomSpeed;
+            default:
+                Debug.LogError($"not implemented MovementMode {movementMode}");
+                return 0;
+        }
+    }
+
+    public float GetMaxAcceleration()
+    {
+        return maxAcceleration;
+    }
+
+    public void SetMaxAcceleration(float newMaxAcceleration)
+    {
+        maxAcceleration = newMaxAcceleration;
+    }
+
+    public void SetMaxWalkSpeed(float speed)
+    {
+        maxWalkSpeed = speed;
+    }
+
+    public float GetMaxWalkSpeed()
+    {
+        return maxWalkSpeed;
+    }
+
+    public float GetWalkingDeceleration()
+    {
+        return walkingDeceleration;
+    }
+
+    public void SetWalkingDeceleration(float newWalkingDeceleration)
+    {
+        walkingDeceleration = newWalkingDeceleration;
+    }
+
+    public float GetGroundFriction()
+    {
+        return groundFriction;
+    }
+
+    public void SetGroundFriction(float newGroundFriction)
+    {
+        groundFriction = newGroundFriction;
+    }
+
+    public void StopMovement()
+    {
+        SetVelocity(Vector3.zero);
+        ClearAccumulatedForces();
+    }
+
+    public void SetVelocity(Vector3 newVelocity)
+    {
+        velocity = newVelocity;
+    }
+
+    public Vector3 GetVelocity()
+    {
+        return velocity;
+    }
+
+    public void RedirectionVelocity(Vector3 direction)
+    {
+        velocity = direction * velocity.magnitude;
+    }
+    
+    public void AddForce(Vector3 force, ForceMode forceMode = ForceMode.Force)
+    {
+        switch (forceMode)
+        {
+            case ForceMode.Force:
+                pendingForces += force / mass;
+                break;
+            case ForceMode.Acceleration:
+                pendingForces += force;
+                break;
+            case ForceMode.Impulse:
+                pendingImpulses += force / mass;
+                break;
+            case ForceMode.VelocityChange:
+                pendingImpulses += force;
+                break;
+        }
+    }
+
+    public void ClearAccumulatedForces()
+    {
+        pendingForces = Vector3.zero;
+        pendingImpulses = Vector3.zero;
+    }
+
+    public RigidbodyInterpolation GetInterpolate()
+    {
+        return cachedRigidbody.interpolation;
+    }
+
+    public void SetInterpolate(RigidbodyInterpolation interpolation)
+    {
+        if (cachedRigidbody.interpolation != interpolation)
+        {
+            cachedRigidbody.interpolation = interpolation;
+        }
+    }
+    
+    public bool IsCrouching()
+    {
+        return isCrouching;
+    }
+
+    public bool IsOnStableGround()
+    {
+        return groundInfo.isStableGround;
+    }
+
+    public bool IsWalking()
+    {
+        return movementMode == MovementMode.Walking;
+    }
+
+    public bool IsFalling()
+    {
+        return movementMode == MovementMode.Falling;
+    }
+
+    public bool IsFallingUp()
+    {
+        return movementMode == MovementMode.Falling && Vector3.Dot(velocity, characterUp) > 0;
+    }
+    
+    public bool IsFallingDown()
+    {
+        return movementMode == MovementMode.Falling && Vector3.Dot(velocity, characterUp) <= 0;
+    }
+
+    public float GetFallingUpDesiredTime()
+    {
+        var gravitySqr = gravity.sqrMagnitude;
+        if (!MathLibrary.IsZero(gravitySqr))
+        {
+            return jumpVelocity / Mathf.Sqrt(gravitySqr);
+        }
+        
+        return 0;
+    }
+
+    public bool IsSwimming()
+    {
+        return movementMode == MovementMode.Swimming;
+    }
+
+    public bool IsFlying()
+    {
+        return movementMode == MovementMode.Flying;
+    }
+    
+    public GroundInfo GetGroundInfo()
+    {
+        return groundInfo;
+    }
+
+    public WaterInfo GetWaterInfo()
+    {
+        return waterInfo;
+    }
+    
+#if UNITY_EDITOR
+    private void OnDrawGizmosSelected()
+    {
+        if (!Application.isPlaying)
+        {
+            return;
+        }
+
+        if (groundInfo.isOnGround)
+        {
+            var color = groundInfo.isStableGround ? Color.green : Color.red;
+            Debug.DrawRay(groundInfo.point, groundInfo.normal, color);
+        }
+
+        if (movementMode == MovementMode.Swimming)
+        {
+            var topPosition = cachedTransform.position + characterUp * capsuleHeight;
+            Debug.DrawRay(topPosition, characterDown * capsuleHeight, Color.blue);
+
+        }
+    }
+#endif
+}

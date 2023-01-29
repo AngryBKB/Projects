@@ -6,13 +6,24 @@ public class Actor : MonoBehaviour
     private readonly List<PhysicsVolume> physicsVolumes = new List<PhysicsVolume>(); 
     protected PhysicsVolume physicsVolume;
 
+    public delegate void OnPhysicsVolumeChangedDelegate(PhysicsVolume prevPhysicsVolume);
+
+    public event OnPhysicsVolumeChangedDelegate OnPhysicsVolumeChangedEvent;
+    
+    public PhysicsVolume GetPhysicsVolume()
+    {
+        return physicsVolume;
+    }
+    
     public void EnterPhysicsVolume(PhysicsVolume enterPhysicsVolume)
     {
         physicsVolumes.Add(enterPhysicsVolume);
         if (physicsVolume == null || enterPhysicsVolume.GetPriority() > physicsVolume.GetPriority())
         {
+            var prevPhysicsVolume = physicsVolume;
             physicsVolume = enterPhysicsVolume;
-            OnPhysicsVolumeChange();
+            OnPhysicsVolumeChanged();
+            OnPhysicsVolumeChangedEvent?.Invoke(prevPhysicsVolume);
         }
     }
 
@@ -37,11 +48,12 @@ public class Actor : MonoBehaviour
                 physicsVolume = null;
             }
             
-            OnPhysicsVolumeChange();
+            OnPhysicsVolumeChanged();
+            OnPhysicsVolumeChangedEvent?.Invoke(exitPhysicsVolume);
         }
     }
     
-    protected virtual void OnPhysicsVolumeChange()
+    protected virtual void OnPhysicsVolumeChanged()
     {
         
     }

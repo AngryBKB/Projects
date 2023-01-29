@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 
 [RequireComponent(typeof(Collider))]
-public class PhysicsVolume : MonoBehaviour
+public class PhysicsVolume : Volume
 {
     [SerializeField]
     private int priority;
@@ -11,8 +11,10 @@ public class PhysicsVolume : MonoBehaviour
 
     [SerializeField]
     private bool waterVolume;
+
+    private Collider cachedCollider;
     
-    protected virtual void OnTriggerEnter(Collider other)
+    protected override void OnTriggerEnter(Collider other)
     {
         var actor = other.GetComponent<Actor>();
         if (actor)
@@ -21,7 +23,7 @@ public class PhysicsVolume : MonoBehaviour
         }
     }
 
-    protected virtual void OnTriggerExit(Collider other)
+    protected override void OnTriggerExit(Collider other)
     {
         var actor = other.GetComponent<Actor>();
         if (actor != null)
@@ -43,5 +45,15 @@ public class PhysicsVolume : MonoBehaviour
     public bool GetWaterVolume()
     {
         return waterVolume;
+    }
+
+    public Collider GetCollider()
+    {
+        if (cachedCollider == null)
+        {
+            cachedCollider = GetComponent<Collider>();
+        }
+        
+        return cachedCollider;
     }
 }

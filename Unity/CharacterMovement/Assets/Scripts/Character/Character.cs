@@ -9,12 +9,13 @@ public class Character : Pawn
     [SerializeField, Min(0)]
     private float jumpEarlyReleaseGravityModifier = 2;
 
-    [SerializeField]
+    [SerializeField, Min(0)]
     private float jumpInputBufferDuration = 0.15f;
-    
-    [SerializeField]
-    private float coyoteTime = 0.1f;
 
+    private bool pressedJump;
+    private bool releasedJump;
+    private float jumpMaxUpTime;
+    private float jumpPressedTimer;
     private float jumpStartTime;
     private float jumpStartInputBufferTime;
     private float lastGroundedTime;
@@ -24,8 +25,8 @@ public class Character : Pawn
     protected virtual void Awake()
     {
         characterMovement = GetComponent<CharacterMovement>();
-        characterMovement.onMovementModeChangedEvent += OnMovementModeChangeEvent;
-        characterMovement.onCrouchStateChangedEvent += OnCrouchStateChangeEvent;
+        characterMovement.OnMovementModeChangedEvent += OnMovementModeChangeEvent;
+        characterMovement.OnCrouchStateChangedEvent += OnCrouchStateChangeEvent;
     }
 
     protected virtual void Update()
@@ -35,37 +36,55 @@ public class Character : Pawn
 
     protected virtual void FixedUpdate()
     {
+        CheckJumpInput();
         if (characterMovement.IsOnStableGround())
         {
             lastGroundedTime = Time.time;
         }
     }
-
+    
     public void Jump()
     {
-        var success = characterMovement.Jump();
-        if (success)
-        {
-            jumpStartTime = Time.time;
-        }
-        else
-        {
-            jumpStartInputBufferTime = Time.time;
-        }
+        pressedJump = true;
+        releasedJump = false;
     }
 
     public void StopJumping()
     {
-        if (characterMovement.IsFallingUp())
+        releasedJump = true;
+    }
+
+    private void CheckJumpInput()
+    {
+        if (pressedJump)
         {
-            var deltaVelocity = characterMovement.GetGravity() * (jumpEarlyReleaseGravityModifier * Time.deltaTime);
-            characterMovement.AddVelocity(deltaVelocity);
+            var success = characterMovement.Jump();
+            if (success)
+            {
+                jumpPressedTimer = 0;
+                jumpMaxUpTime = characterMovement.GetFallingUpDesiredTime();
+                jumpStartTime = Time.time;
+            }
+            else
+            {
+                jumpStartInputBufferTime = Time.time;
+            }
+            
+            pressedJump = false;
+        }
+        
+        jumpPressedTimer += Time.deltaTime;
+        if (releasedJump && jumpPressedTimer < jumpMaxUpTime && characterMovement.IsFallingUp())
+        {
+            var force = characterMovement.GetGravity() * (jumpEarlyReleaseGravityModifier * Time.deltaTime);
+            characterMovement.AddForce(force, ForceMode.VelocityChange);
         }
     }
     
-    protected virtual void OnMovementModeChangeEvent(MovementMode newMovementMode, MovementMode oldMovementMode)
+    protected virtual void OnMovementModeChangeEvent(MovementMode prevMovementMode, int prevCustomMovementMode)
     {
-        if (newMovementMode == MovementMode.Walking && oldMovementMode != MovementMode.Walking)
+        var movementMode = characterMovement.GetMovementMode();
+        if (movementMode == MovementMode.Walking && prevMovementMode != MovementMode.Walking)
         {
             if (jumpStartInputBufferTime > 0 && Time.time - jumpStartInputBufferTime <= jumpInputBufferDuration)
             {
@@ -79,12 +98,6 @@ public class Character : Pawn
         
     }
 
-    protected override void OnPhysicsVolumeChange()
-    {
-        base.OnPhysicsVolumeChange();
-        characterMovement.SetPhysicsVolume(physicsVolume);
-    }
-
     public CharacterMovement GetCharacterMovement()
     {
         return characterMovement;
@@ -92,7 +105,7 @@ public class Character : Pawn
 
     protected virtual void OnDestroy()
     {
-        characterMovement.onMovementModeChangedEvent -= OnMovementModeChangeEvent;
-        characterMovement.onCrouchStateChangedEvent -= OnCrouchStateChangeEvent;
+        characterMovement.OnMovementModeChangedEvent -= OnMovementModeChangeEvent;
+        characterMovement.OnCrouchStateChangedEvent -= OnCrouchStateChangeEvent;
     }
 }

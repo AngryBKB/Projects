@@ -4,6 +4,9 @@ public class Teleporter : MonoBehaviour
 {
     [SerializeField]
     private Transform teleportTo;
+
+    [SerializeField]
+    private bool teleportRotation;
     
     private void OnTriggerEnter(Collider other)
     {
@@ -11,17 +14,40 @@ public class Teleporter : MonoBehaviour
         {
             return;
         }
-
-        var attachedRigidbody = other.attachedRigidbody;
-        if (attachedRigidbody != null)
+        
+        if (other.TryGetComponent(out CharacterMovement movement))
         {
-            attachedRigidbody.position = teleportTo.position;
-            //attachedRigidbody.rotation = teleportTo.rotation;
+            if (teleportRotation)
+            {
+                movement.SetPositionAndRotation(teleportTo.position, teleportTo.rotation, true);
+            }
+            else
+            {
+                movement.SetPosition(teleportTo.position, true);
+            }
         }
-    
-        //var otherTransform = other.transform;
-        //otherTransform.position = teleportTo.position;
-        //otherTransform.rotation = teleportTo.rotation;
+        else
+        {
+            var attachedRigidbody = other.attachedRigidbody;
+            if (attachedRigidbody != null)
+            {
+                attachedRigidbody.position = teleportTo.position;
+
+                if (teleportRotation)
+                {
+                    attachedRigidbody.rotation = teleportTo.rotation;
+                }
+            }
+
+            if (teleportRotation)
+            {
+                other.transform.SetPositionAndRotation(teleportTo.position, teleportTo.rotation);
+            }
+            else
+            {
+                other.transform.position = teleportTo.position;
+            }
+        }
     }
     
 #if UNITY_EDITOR

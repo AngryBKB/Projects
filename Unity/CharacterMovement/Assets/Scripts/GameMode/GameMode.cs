@@ -15,9 +15,9 @@ public class GameMode : MonoBehaviour
 
     protected virtual void Start()
     {
-        var controller = Instantiate(playerControllerClass.gameObject).GetComponent<PlayerController>();
+        var controller = Instantiate(playerControllerClass).GetComponent<PlayerController>();
 
-        var pawn = Instantiate(pawnClass.gameObject).GetComponent<Pawn>();
+        var pawn = Instantiate(pawnClass).GetComponent<Pawn>();
         controller.Possess(pawn);
         
         var playerStart = PlayerStart.FindPlayerStart(pawn.GetPlayerID());

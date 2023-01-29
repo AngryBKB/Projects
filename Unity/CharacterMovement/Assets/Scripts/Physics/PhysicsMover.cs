@@ -13,12 +13,18 @@ public class PhysicsMover : PhysicsSimulator
         }
     }
 
-    protected virtual void Start()
+    protected virtual void Awake()
     {
         cachedRigidbody = GetComponent<Rigidbody>();
         cachedRigidbody.useGravity = false;
         cachedRigidbody.isKinematic = true;
+        cachedRigidbody.drag = 0;
         cachedRigidbody.angularDrag = 0;
+    }
+
+    protected virtual void Start()
+    {
+
     }
 
     public virtual Vector3 velocity { get; protected set; }

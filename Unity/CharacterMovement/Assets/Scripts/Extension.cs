@@ -8,7 +8,7 @@ public static class Extension
         return (layerMask.value & 1 << layer) > 0;
     }
 
-    public static void GetBits(this LayerMask layerMask, ref List<int> list)
+    public static void GetBits(this LayerMask layerMask, List<int> list)
     {
         for (var i = 0; i < 32; i++)
         {
@@ -17,5 +17,12 @@ public static class Extension
                 list.Add(i);
             }
         }
+    }
+
+    public static int[] GetBits(this LayerMask layerMask)
+    {
+        var bits = new List<int>();
+        layerMask.GetBits(bits);
+        return bits.ToArray();
     }
 }

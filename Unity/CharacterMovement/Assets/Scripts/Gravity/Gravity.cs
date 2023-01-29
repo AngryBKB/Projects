@@ -6,17 +6,17 @@ public class Gravity : MonoBehaviour
     [SerializeField]
     private Vector3 defaultGravity = new Vector3(0, -9.81f, 0);
     
-    private readonly List<GravityZone> gravityZones = new List<GravityZone>();
+    private readonly List<GravityVolume> gravityVolumes = new List<GravityVolume>();
 
     public virtual Vector3 GetGravity(Vector3 position)
     {
-        if (gravityZones.Count == 0)
+        if (gravityVolumes.Count == 0)
         {
             return defaultGravity;
         }
         
         var gravity = Vector3.zero;
-        foreach (var zone in gravityZones)
+        foreach (var zone in gravityVolumes)
         {
             gravity += zone.GetGravity(position);
         }
@@ -24,13 +24,13 @@ public class Gravity : MonoBehaviour
         return gravity;
     }
 
-    public virtual void RegisterGravityZone(GravityZone zone)
+    public virtual void RegisterGravityVolume(GravityVolume volume)
     {
-        gravityZones.Add(zone);
+        gravityVolumes.Add(volume);
     }
 
-    public virtual void UnregisterGravityZone(GravityZone zone)
+    public virtual void UnregisterGravityVolume(GravityVolume volume)
     {
-        gravityZones.Remove(zone);
+        gravityVolumes.Remove(volume);
     }
 }
