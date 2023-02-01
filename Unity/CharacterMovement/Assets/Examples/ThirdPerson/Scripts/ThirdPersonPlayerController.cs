@@ -30,13 +30,13 @@ public class ThirdPersonPlayerController : PlayerController
     private InputAction turnAction;
     private InputAction turnRateAction;
     
-    private Vector3 previousLerpCharacterUp;
+    private Vector3 prevLerpCharacterUp;
 
     protected override void Awake()
     {
         base.Awake();
         cachedTransform = transform;
-        previousLerpCharacterUp = Vector3.up;
+        prevLerpCharacterUp = Vector3.up;
     }
     
     public override void Possess(Pawn inPawn)
@@ -83,10 +83,10 @@ public class ThirdPersonPlayerController : PlayerController
     private void UpdateTurnInput()
     {
         var targetUp = -character.GetGravity().normalized;
-        if (previousLerpCharacterUp != targetUp)
+        if (prevLerpCharacterUp != targetUp)
         {
-            var upDelta = Quaternion.FromToRotation(previousLerpCharacterUp, targetUp);
-            previousLerpCharacterUp = targetUp;
+            var upDelta = Quaternion.FromToRotation(prevLerpCharacterUp, targetUp);
+            prevLerpCharacterUp = targetUp;
             AddRotationInput(upDelta);
         }
     
