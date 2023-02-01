@@ -10,7 +10,6 @@ public class PlayerController : Controller
     protected PlayerInputComponent playerInput;
 
     private bool rotationInputDirty;
-    [SerializeField]
     private Quaternion rotationInput;
 
     protected virtual void Awake()
