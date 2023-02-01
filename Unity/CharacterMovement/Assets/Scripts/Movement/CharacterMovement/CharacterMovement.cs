@@ -392,7 +392,7 @@ public class CharacterMovement : PawnMovement
                         var collisionResult = new CollisionResult
                         {
                             collider = overlapCollider,
-                            normal = impactNormal,
+                            normal = direction,
                             point = point,
                             isStable = isStable,
                             velocity = velocity,
@@ -623,17 +623,21 @@ public class CharacterMovement : PawnMovement
             return;
         }
 
+        var slideIteration = 0;
+        var prevNormal = Vector3.zero;
+        var inputVelocity = performVelocity;
         for (var i = 0; i < collisionResultCount; i++)
         {
             var collisionResult = collisionResultCache[i];
             if (Vector3.Dot(collisionResult.normal, performVelocity) < 0)
             {
-                var isStable = IsStableGround(collisionResult.normal) && CheckGround();
-                var normal = ComputeObstructionNormal(collisionResult.normal, isStable);
-                performVelocity = ComputeSlideVector(performVelocity, normal, isStable);
+                // var isStable = IsStableGround(collisionResult.normal);
+                // var normal = ComputeObstructionNormal(collisionResult.normal, isStable);
+                // performVelocity = ComputeSlideVector(performVelocity, normal, isStable);
+                performVelocity = SlideAlongSurface(ref slideIteration, inputVelocity, performVelocity, collisionResult.normal, ref prevNormal);
             }
         }
-        
+
         var remainingDistance = performVelocity.magnitude * deltaTime;
         const float collisionOffset = ContactOffset * 2;
         var iteration = 0;
@@ -699,9 +703,10 @@ public class CharacterMovement : PawnMovement
                     }
                 }
 
-                var obstructionNormal = ComputeObstructionNormal(hit.normal, isStable);
                 var velocityBeforeCompute = performVelocity;
-                performVelocity = ComputeSlideVector(performVelocity, obstructionNormal, isStable);
+                //var obstructionNormal = ComputeObstructionNormal(hit.normal, isStable);
+                //performVelocity = ComputeSlideVector(performVelocity, obstructionNormal, isStable);
+                performVelocity = SlideAlongSurface(ref slideIteration, inputVelocity, performVelocity, hit.normal, ref prevNormal);
                 remainingDistance *= performVelocity.magnitude / velocityBeforeCompute.magnitude;
 
                 if (CanAddCollisionResult())
@@ -1051,7 +1056,7 @@ public class CharacterMovement : PawnMovement
         }
         else
         {
-            velocity += (desiredMoveDirection * velocity.magnitude - velocity) * Mathf.Min(1, friction * deltaTime);
+            velocity += (desiredMoveDirection * velocity.magnitude - velocity) * Mathf.Min(friction * deltaTime, 1);
         }
 
         if (applyFluid)
@@ -1068,13 +1073,59 @@ public class CharacterMovement : PawnMovement
 
         return velocity;
     }
+
+    private Vector3 SlideAlongSurface(ref int iteration, Vector3 inputSlide, Vector3 slide, Vector3 normal, ref Vector3 prevNormal)
+    {
+        var stable = IsStableGround(normal);
+        normal = ComputeObstructionNormal(normal, stable);
+        if (stable && CheckGround())
+        {
+            slide = ComputeSlideVector(slide, normal, true);
+        }
+        else if (iteration == 0)
+        {
+            slide = ComputeSlideVector(slide, normal, stable);
+            iteration += 1;
+        }    
+        else if (iteration == 1)
+        {
+            var crease = Vector3.Cross(prevNormal, normal);
+            if (Vector3.Dot(prevNormal, normal) < 0)
+            {
+                slide = Vector3.ProjectOnPlane(slide, crease);
+                iteration += 1;
+            }
+            else
+            {
+                inputSlide = Vector3.ProjectOnPlane(inputSlide, crease);
+                var computeSlide = ComputeSlideVector(slide, normal, stable);
+                var computeSlideCrease = Vector3.ProjectOnPlane(computeSlide, crease);
+                if (Vector3.Dot(inputSlide, computeSlideCrease) <= 0)
+                {
+                    slide = Vector3.ProjectOnPlane(slide, crease);
+                    iteration += 1;
+                }
+                else
+                {
+                    slide = computeSlide;
+                }
+            }
+        }
+        else
+        {
+            slide = Vector3.zero;
+        }
+
+        prevNormal = normal;
+        return slide;
+    }
     
     private Vector3 ComputeObstructionNormal(Vector3 normal, bool stable)
     {
         if (groundInfo.isStableGround && CheckGround() && !stable)
         {
             var obstructionNormal = Vector3.Cross(Vector3.Cross(groundInfo.normal, normal), characterUp).normalized;
-            if (Mathf.Approximately(obstructionNormal.sqrMagnitude, 0))
+            if (MathLibrary.IsZero(obstructionNormal))
             {
                 obstructionNormal = normal;
             }
@@ -1085,11 +1136,11 @@ public class CharacterMovement : PawnMovement
         return normal;
     }
 
-    private Vector3 ComputeSlideVector(Vector3 slide, Vector3 normal, bool isStable)
+    private Vector3 ComputeSlideVector(Vector3 slide, Vector3 normal, bool stable)
     {
-        if (groundInfo.isStableGround && CheckGround())
+        if (groundInfo.isStableGround)
         {
-            if (isStable)
+            if (stable)
             {
                 slide = MathLibrary.GetTangent(slide, normal, characterUp) * slide.magnitude;
             }
@@ -1103,7 +1154,7 @@ public class CharacterMovement : PawnMovement
         }
         else
         {
-            if (isStable)
+            if (stable)
             {
                 slide = Vector3.ProjectOnPlane(slide, characterUp);
                 slide = MathLibrary.GetTangent(slide, normal, characterUp) * slide.magnitude;
@@ -1152,18 +1203,22 @@ public class CharacterMovement : PawnMovement
 
     private Vector3 ComputeOverlapHitPoint(Vector3 position, Quaternion rotation, Vector3 direction)
     {
+        Vector3 center;
         var dot = Vector3.Dot(direction, characterUp);
-        if (MathLibrary.IsZero(dot))
-        {
-            return position + rotation * capsuleCenter - direction * capsuleRadius;
-        }
-
         if (dot > 0)
         {
-            return position + rotation * capsuleBottomHemi - direction * capsuleRadius;
+            center = capsuleBottomHemi;
+        }
+        else if (dot < 0)
+        {
+            center = capsuleTopHemi;
+        }
+        else
+        {
+            center = capsuleCenter;
         }
         
-        return position + rotation * capsuleTopHemi - direction * capsuleRadius;
+        return position + rotation * center - direction * capsuleRadius;
     }
     
     private bool CheckEnableGravity(bool ignoreZero = true)

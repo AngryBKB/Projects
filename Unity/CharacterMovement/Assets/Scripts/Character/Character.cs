@@ -1,6 +1,5 @@
 ﻿using UnityEngine;
 
-[DefaultExecutionOrder(-101)]
 [DisallowMultipleComponent]
 [RequireComponent(typeof(CharacterMovement))]
 public class Character : Pawn
@@ -88,7 +87,8 @@ public class Character : Pawn
         {
             if (jumpStartInputBufferTime > 0 && Time.time - jumpStartInputBufferTime <= jumpInputBufferDuration)
             {
-                Jump();
+                //Jump();
+                pressedJump = true;
             }
         }
     }
