@@ -103,6 +103,11 @@ public class Character : Pawn
         return characterMovement;
     }
 
+    public virtual Vector3 GetGravity()
+    {
+        return characterMovement.GetGravity();
+    }
+
     protected virtual void OnDestroy()
     {
         characterMovement.OnMovementModeChangedEvent -= OnMovementModeChangeEvent;

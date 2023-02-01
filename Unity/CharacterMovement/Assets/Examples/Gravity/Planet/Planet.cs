@@ -4,6 +4,7 @@ public class Planet : PhysicsMover
 {
     [SerializeField]
     private Vector3 orbitAxis = Vector3.forward;
+    
     [SerializeField]
     private float orbitSpeed = 2;
 

@@ -10,6 +10,7 @@ public class PlayerController : Controller
     protected PlayerInputComponent playerInput;
 
     private bool rotationInputDirty;
+    [SerializeField]
     private Quaternion rotationInput;
 
     protected virtual void Awake()
@@ -28,11 +29,7 @@ public class PlayerController : Controller
 
     protected virtual void Update()
     {
-        if (rotationInputDirty)
-        {
-            transform.rotation = rotationInput;
-            rotationInputDirty = false;
-        }
+        
     }
 
     protected virtual void SetupInputComponent()
@@ -40,6 +37,15 @@ public class PlayerController : Controller
         
     }
 
+    public void SyncRotation()
+    {
+        if (rotationInputDirty)
+        {
+            transform.rotation = rotationInput;
+            rotationInputDirty = false;
+        }
+    }
+    
     public virtual void AddRotationInput(Quaternion rotation)
     {
         rotationInput = rotation * rotationInput;

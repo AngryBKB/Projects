@@ -78,6 +78,11 @@ public class ThirdPersonCharacter : Character
         model.transform.localScale = new Vector3(1, height / 2, 1);
     }
 
+    public override Vector3 GetGravity()
+    {
+        return gravity.GetGravity(characterMovement.GetPosition());
+    }
+
     public Transform GetFollow()
     {
         return follow;

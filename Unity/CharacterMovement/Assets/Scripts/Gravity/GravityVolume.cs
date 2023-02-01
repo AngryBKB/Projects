@@ -1,16 +1,13 @@
 ﻿using UnityEngine;
 
-public class GravityVolume : Volume
+public abstract class GravityVolume : Volume
 {
     [SerializeField]
     protected float strength = 9.81f;
-    
-    [SerializeField]
-    protected Vector3 direction = Vector3.down;
-    
+
     public virtual Vector3 GetGravity(Vector3 position)
     {
-        return direction * strength;
+        return Vector3.zero;
     }
 
     public virtual float GetGravityStrength(Vector3 position)
@@ -20,7 +17,7 @@ public class GravityVolume : Volume
 
     public virtual Vector3 GetGravityDirection(Vector3 position)
     {
-        return direction;
+        return Vector3.zero;
     }
 
     protected override void OnTriggerEnter(Collider other)

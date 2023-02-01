@@ -273,7 +273,6 @@ public class CharacterMovement : PawnMovement
             Debug.LogError("Character's lossy scale is not (1,1,1). This is not allowed. Make sure the character's transform and all of its parents have a (1,1,1) scale.", gameObject);
         }
 #endif
-        
         UpdateCachedFields();
         ValidateMovementMode();
         UpdateRotation();
@@ -293,10 +292,15 @@ public class CharacterMovement : PawnMovement
     {
         updatedPosition = cachedTransform.position;
         updatedRotation = cachedTransform.rotation;
-        characterUp = updatedRotation * Vector3.up;
-        characterDown = -characterUp;
+        UpdateCharacterDirection();
         collisionResultCount = 0;
         hasLanded = false;
+    }
+
+    private void UpdateCharacterDirection()
+    {
+        characterUp = updatedRotation * Vector3.up;
+        characterDown = -characterUp;
     }
 
     private void ValidateMovementMode()
@@ -327,6 +331,7 @@ public class CharacterMovement : PawnMovement
     
     private void UpdateRotation()
     {
+        characterUp = updatedRotation * Vector3.up;
         if (rotationMode == RotationMode.OrientToMovement)
         {
             var direction = Vector3.ProjectOnPlane(GetPendingInputVector(), characterUp);
@@ -347,6 +352,8 @@ public class CharacterMovement : PawnMovement
         {
             updatedRotation = Quaternion.FromToRotation(characterUp, -gravity) * updatedRotation;
         }
+        
+        UpdateCharacterDirection();
     }
 
     private void UpdateVelocity()
@@ -427,9 +434,9 @@ public class CharacterMovement : PawnMovement
                 var deltaRotation = Quaternion.Inverse(groundInfo.rotation) * platformTransform.rotation;
                 if (deltaRotation != Quaternion.identity)
                 {
-                    var forward = deltaRotation * Vector3.forward;
+                    var forward = deltaRotation * (updatedRotation * Vector3.forward);
                     forward = Vector3.ProjectOnPlane(forward, characterUp);
-                    updatedRotation = Quaternion.LookRotation(forward, characterUp) * updatedRotation;
+                    updatedRotation = Quaternion.LookRotation(forward, characterUp);
                 }
             }
         }
