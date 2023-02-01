@@ -2,5 +2,5 @@
 {
     Pressed,
     Released,
-    performed,
+    Performed,
 }

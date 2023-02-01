@@ -30,7 +30,7 @@ public class PlayerInputComponent : MonoBehaviour
             case InputEvent.Released:
                 inputAction.canceled += action;
                 break;
-            case InputEvent.performed:
+            case InputEvent.Performed:
                 inputAction.performed += action;
                 break;
             default:
