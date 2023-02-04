@@ -1,7 +1,6 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 
-public class PawnMovement : PhysicsSimulator
+public class PawnMovement : PhysicsLateSimulator
 {
     protected Pawn pawn;
 

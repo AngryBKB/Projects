@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 
-public class PathMovement : PhysicsMover
+public class PathMovement : KinematicSimulator
 {
     [SerializeField]
     private PathMovementLoopType loopType = PathMovementLoopType.Loop;
@@ -27,8 +27,6 @@ public class PathMovement : PhysicsMover
     private Vector3 originPosition;
     private int current;
     private int target;
-    private Vector3 deltaPosition;
-    private Vector3 deltaRotation;
 
     protected override void Start()
     {
@@ -59,16 +57,13 @@ public class PathMovement : PhysicsMover
         }
     }
 
-    public override void Simulate()
+    public override void Simulate(float deltaTime)
     {
-        deltaPosition = Vector3.zero;
-        deltaRotation = Vector3.zero;
-        InternalMove();
-        InternalRotate();
-        UpdateVelocity(deltaPosition, deltaRotation);
+        InternalMove(deltaTime);
+        InternalRotate(deltaTime);
     }
 
-    protected virtual void InternalMove()
+    protected virtual void InternalMove(float deltaTime)
     {
         if (state == PathMovementState.Stop)
         {
@@ -99,25 +94,24 @@ public class PathMovement : PhysicsMover
         var currentPosition = cachedRigidbody.position;
         if (targetDistance > minDistanceToGoal)
         {
-            var targetPosition = LerpMove(currentPosition, currentElement, targetElement);
-            deltaPosition = targetPosition - currentPosition;
+            var targetPosition = LerpMove(currentPosition, currentElement, targetElement, deltaTime);
             cachedRigidbody.MovePosition(targetPosition);
+            var deltaPosition = targetPosition - currentPosition;
             targetDistance -= deltaPosition.magnitude;
         }
         else
         {
-            deltaPosition = targetElement.worldPosition - currentPosition;
             cachedRigidbody.MovePosition(targetElement.worldPosition);
             HandleAtDestination();
         }
     }
 
-    protected virtual void InternalRotate()
+    protected virtual void InternalRotate(float deltaTime)
     {
         if (current >= 0 && current < elements.Count)
         {
-            deltaRotation = elements[current].moveRotation * deltaTime;
-            cachedRigidbody.MoveRotation(cachedRigidbody.rotation * Quaternion.Euler(deltaRotation));
+            var deltaRotation = elements[current].moveRotation * deltaTime;
+            cachedRigidbody.MoveRotation(Quaternion.Euler(deltaRotation) * cachedRigidbody.rotation);
         }
     }
     
@@ -231,7 +225,7 @@ public class PathMovement : PhysicsMover
         }
     }
 
-    private Vector3 LerpMove(Vector3 now, PathMovementElement start, PathMovementElement end)
+    private Vector3 LerpMove(Vector3 now, PathMovementElement start, PathMovementElement end, float deltaTime)
     {
         Vector3 lerpPosition;
         var speed = start.moveSpeed;

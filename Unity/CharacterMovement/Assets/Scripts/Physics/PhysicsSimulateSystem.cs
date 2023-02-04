@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Profiling;
@@ -7,7 +8,8 @@ using UnityEngine.Profiling;
 public class PhysicsSimulateSystem : MonoBehaviour
 {
     private static PhysicsSimulateSystem instance;
-    private static readonly List<PhysicsSimulator> simulators = new List<PhysicsSimulator>();
+    private static readonly List<ISimulator> simulators = new List<ISimulator>();
+    private static readonly List<ILateSimulator> lateSimulators = new List<ILateSimulator>();
 
     private Coroutine lateFixedUpdateCoroutine;
     
@@ -47,16 +49,23 @@ public class PhysicsSimulateSystem : MonoBehaviour
         }
     }
     
-    public static void RegisterPhysicsSimulator(PhysicsSimulator simulator)
+    public static void Register(ISimulator simulator)
     {
         EnsureCreation();
-        var index = FindInsertIndex(simulator.priority);
+        var index = FindInsertIndex(simulator.priority, simulators.Count, GetSimulatorPriorityInternal);
         simulators.Insert(index, simulator);
     }
     
-    public static void UnregisterPhysicsSimulator(PhysicsSimulator simulator)
+    public static void Register(ILateSimulator simulator)
     {
-        var index = FindInsertIndex(simulator.priority);
+        EnsureCreation();
+        var index = FindInsertIndex(simulator.priority, lateSimulators.Count, GetLateSimulatorPriorityInternal);
+        lateSimulators.Insert(index, simulator);
+    }
+    
+    public static void Unregister(ISimulator simulator)
+    {
+        var index = FindInsertIndex(simulator.priority, simulators.Count, GetSimulatorPriorityInternal);
         while (--index >= 0)
         {
             if (simulators[index] == simulator)
@@ -66,11 +75,60 @@ public class PhysicsSimulateSystem : MonoBehaviour
             }
         }
         
-        if (simulators.Count == 0 && instance != null)
+        if (lateSimulators.Count == 0 && simulators.Count == 0 && instance != null)
         {
             Destroy(instance.gameObject);
             instance = null;
         }
+    }
+    
+    public static void Unregister(ILateSimulator simulator)
+    {
+        var index = FindInsertIndex(simulator.priority, lateSimulators.Count, GetLateSimulatorPriorityInternal);
+        while (--index >= 0)
+        {
+            if (lateSimulators[index] == simulator)
+            {
+                lateSimulators.RemoveAt(index);
+                break;
+            }
+        }
+        
+        if (lateSimulators.Count == 0 && simulators.Count == 0 && instance != null)
+        {
+            Destroy(instance.gameObject);
+            instance = null;
+        }
+    }
+
+    public static int GetSimulatorPriority(int index)
+    {
+        if (index >= 0 && index < simulators.Count)
+        {
+            return simulators[index].priority;
+        }
+
+        return -1;
+    }
+
+    private static int GetSimulatorPriorityInternal(int index)
+    {
+        return simulators[index].priority;
+    }
+    
+    public static int GetLateSimulatorPriority(int index)
+    {
+        if (index >= 0 && index < lateSimulators.Count)
+        {
+            return lateSimulators[index].priority;
+        }
+
+        return 0;
+    }
+
+    private static int GetLateSimulatorPriorityInternal(int index)
+    {
+        return lateSimulators[index].priority;
     }
 
     private void FixedUpdate()
@@ -79,8 +137,7 @@ public class PhysicsSimulateSystem : MonoBehaviour
         var deltaTime = Time.deltaTime;
         foreach (var simulator in simulators)
         {
-            simulator.SetDeltaTime(deltaTime);
-            simulator.Simulate();
+            simulator.Simulate(deltaTime);
         }
 
         Profiler.EndSample();
@@ -101,24 +158,23 @@ public class PhysicsSimulateSystem : MonoBehaviour
             Profiler.BeginSample("Late Simulate");
 
             var deltaTime = Time.deltaTime;
-            foreach (var simulator in simulators)
+            foreach (var simulator in lateSimulators)
             {
-                simulator.SetDeltaTime(deltaTime);
-                simulator.LateSimulate();
+                simulator.LateSimulate(deltaTime);
             }
             
             Profiler.EndSample();
         }
     }
     
-    private static int FindInsertIndex(int value)
+    private static int FindInsertIndex(int value, int count, Func<int, int> calc)
     {
         var start = 0;
-        var end = simulators.Count - 1;
+        var end = count - 1;
         while (start <= end)
         {
             var mid = (start + end) / 2;
-            var current = simulators[mid].priority;
+            var current = calc(mid);
             if (current >= value)
             {
                 start = mid + 1;
@@ -145,5 +201,6 @@ public class PhysicsSimulateSystem : MonoBehaviour
     {
         instance = null;
         simulators.Clear();
+        lateSimulators.Clear();
     }
 }

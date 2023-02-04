@@ -13,8 +13,6 @@ public class PathMovementInspector : Editor
         {
             var pathMovement = (PathMovement)target;
             EditorGUILayout.LabelField("State", pathMovement.GetState().ToString());
-            EditorGUILayout.LabelField("Velocity" + pathMovement.velocity);
-            EditorGUILayout.LabelField("Angular Velocity" + pathMovement.angularVelocity);
             EditorGUILayout.LabelField("Waiting Time", pathMovement.GetWaitingTime().ToString(CultureInfo.InvariantCulture));
             EditorGUILayout.LabelField("Moving Time", pathMovement.GetMovingTime().ToString(CultureInfo.InvariantCulture));
             EditorGUILayout.LabelField("Target Distance", pathMovement.GetTargetDistance().ToString(CultureInfo.InvariantCulture));

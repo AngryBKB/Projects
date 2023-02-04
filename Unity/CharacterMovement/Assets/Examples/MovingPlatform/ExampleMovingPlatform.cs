@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-public class ExampleMovingPlatform : PhysicsMover
+public class ExampleMovingPlatform : KinematicSimulator
 {
     public Vector3 translationAxis = Vector3.right;
     public float translationPeriod = 10;
@@ -21,19 +21,13 @@ public class ExampleMovingPlatform : PhysicsMover
         originalRotation = cachedRigidbody.rotation;
     }
 
-    public override void Simulate()
+    public override void Simulate(float deltaTime)
     {
-        var position = cachedRigidbody.position;
-        var rotation = cachedRigidbody.rotation;
-        
         var targetPosition = originalPosition + translationAxis.normalized * (Mathf.Sin(Time.time * translationSpeed) * translationPeriod);
         var targetRotForOscillation = Quaternion.Euler(oscillationAxis.normalized * (Mathf.Sin(Time.time * oscillationSpeed) * oscillationPeriod)) * originalRotation;
         var targetRotation = Quaternion.Euler(rotationAxis * (rotSpeed * Time.time)) * targetRotForOscillation;
 
         cachedRigidbody.MovePosition(targetPosition);
         cachedRigidbody.MoveRotation(targetRotation);
-        
-        var deltaRotation = targetRotation * Quaternion.Inverse(rotation);
-        UpdateVelocity(targetPosition - position, deltaRotation.eulerAngles);
     }
 }

@@ -1,4 +1,4 @@
-﻿public class Obsoletes
+﻿public sealed class Obsoletes
 {
     // CharacterMovement.cs
     // private void ClampMovementUnstableGroundVelocity(ref Vector3 desiredVelocity)

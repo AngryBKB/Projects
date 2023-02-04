@@ -1,4 +1,3 @@
-//using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(CapsuleCollider))]
@@ -264,7 +263,7 @@ public class CharacterMovement : PawnMovement
         originCapsuleHeight = capsuleHeight;
     }
 
-    public override void LateSimulate()
+    public override void LateSimulate(float deltaTime)
     {
 #if UNITY_EDITOR
         var lossyScale = transform.lossyScale;
@@ -275,15 +274,15 @@ public class CharacterMovement : PawnMovement
 #endif
         UpdateCachedFields();
         ValidateMovementMode();
-        UpdateRotation();
-        UpdateVelocity();
-        PlatformMovement();
+        UpdateRotation(deltaTime);
+        UpdateVelocity(deltaTime);
+        PlatformMovement(deltaTime);
         ResolveOverlaps();
-        PerformMovement();
+        PerformMovement(deltaTime);
         ProbeGround();
         UpdatePlatform();
         ResolveDynamicCollisions();
-        UpdateTimers();
+        UpdateTimers(deltaTime);
         SetPositionAndRotation(updatedPosition, updatedRotation);
         //ConsumeInputVector();
     }
@@ -329,7 +328,7 @@ public class CharacterMovement : PawnMovement
         SetMovementMode(mode);
     }
     
-    private void UpdateRotation()
+    private void UpdateRotation(float deltaTime)
     {
         characterUp = updatedRotation * Vector3.up;
         if (rotationMode == RotationMode.OrientToMovement)
@@ -356,7 +355,7 @@ public class CharacterMovement : PawnMovement
         UpdateCharacterDirection();
     }
 
-    private void UpdateVelocity()
+    private void UpdateVelocity(float deltaTime)
     {
         velocity += pendingForces * deltaTime;
         velocity += pendingImpulses;
@@ -417,7 +416,7 @@ public class CharacterMovement : PawnMovement
         }
     }
 
-    private void PlatformMovement()
+    private void PlatformMovement(float deltaTime)
     {
         if (groundInfo.platform == null)
         {
@@ -451,7 +450,7 @@ public class CharacterMovement : PawnMovement
                 }
                 else
                 {
-                    PerformMovement(ref groundInfo.velocity);
+                    PerformMovement(ref groundInfo.velocity, deltaTime);
                 }
             }
         }
@@ -474,24 +473,24 @@ public class CharacterMovement : PawnMovement
         }
     }
 
-    private void PerformMovement()
+    private void PerformMovement(float deltaTime)
     {
         switch (movementMode)
         {
             case MovementMode.Walking:
-                WalkingMovement();
+                WalkingMovement(deltaTime);
                 break;
             case MovementMode.Falling:
-                FallingMovement();
+                FallingMovement(deltaTime);
                 break;
             case MovementMode.Swimming:
-                SwimmingMovement();
+                SwimmingMovement(deltaTime);
                 break;
             case MovementMode.Flying:
-                FlyingMovement();
+                FlyingMovement(deltaTime);
                 break;
             case MovementMode.Custom:
-                CustomMovement();
+                CustomMovement(deltaTime);
                 break;
             default:
                 Debug.LogError($"not implemented MovementMode {movementMode}");
@@ -499,13 +498,13 @@ public class CharacterMovement : PawnMovement
         }
     }
 
-    private void WalkingMovement()
+    private void WalkingMovement(float deltaTime)
     {
         var maxSpeed = isCrouching ? maxWalkSpeedCrouched : maxWalkSpeed;
-        GroundMovement(groundFriction, maxAcceleration, walkingDeceleration, maxSpeed, false);
+        GroundMovement(groundFriction, maxAcceleration, walkingDeceleration, maxSpeed, deltaTime, false);
     }
 
-    private void FallingMovement()
+    private void FallingMovement(float deltaTime)
     {
         var desiredVelocity = GetPendingInputVector(characterUp, maxWalkSpeed);
         var verticalVelocity = Vector3.Project(velocity, characterUp);
@@ -517,16 +516,16 @@ public class CharacterMovement : PawnMovement
         }
 
         velocity = verticalVelocity + planarVelocity;
-        PerformMovement(ref velocity);
+        PerformMovement(ref velocity, deltaTime);
     }
 
-    private void SwimmingMovement()
+    private void SwimmingMovement(float deltaTime)
     {
         ProbeWater();
         var friction = GetPhysicsVolume().GetFriction();
         if (groundInfo.isStableGround)
         {
-            GroundMovement(friction, maxAcceleration, swimmingDeceleration, maxWaterWalkSpeed, true);
+            GroundMovement(friction, maxAcceleration, swimmingDeceleration, maxWaterWalkSpeed, deltaTime, true);
         }
         else
         {
@@ -544,7 +543,7 @@ public class CharacterMovement : PawnMovement
             verticalVelocity += gravity * (deltaTime * gravityMultiplier);
             verticalVelocity *= 1 - Mathf.Min(friction * deltaTime, 1);
             velocity = verticalVelocity + planarVelocity;
-            PerformMovement(ref velocity);
+            PerformMovement(ref velocity, deltaTime);
         }
     }
 
@@ -603,27 +602,27 @@ public class CharacterMovement : PawnMovement
         // }
     }
 
-    private void FlyingMovement()
+    private void FlyingMovement(float deltaTime)
     {
         var desiredVelocity = GetPendingInputVector(maxFlySpeed);
         velocity = CalcVelocity(velocity, desiredVelocity, maxFlySpeed, flyingFriction, maxAcceleration, flyingDeceleration, deltaTime, true);
-        PerformMovement(ref velocity);
+        PerformMovement(ref velocity, deltaTime);
     }
 
-    private void CustomMovement()
+    private void CustomMovement(float deltaTime)
     {
         
     }
 
-    private void GroundMovement(float friction, float acceleration, float deceleration, float maxSpeed, bool applyFluid)
+    private void GroundMovement(float friction, float acceleration, float deceleration, float maxSpeed, float deltaTime, bool applyFluid)
     {
         var desiredVelocity = GetPendingInputVector(characterUp, maxSpeed);
         velocity = CalcVelocity(velocity, desiredVelocity, maxSpeed, friction, acceleration, deceleration, deltaTime, applyFluid);
         velocity = MathLibrary.GetTangent(velocity, groundInfo.normal, characterUp) * velocity.magnitude;
-        PerformMovement(ref velocity);
+        PerformMovement(ref velocity, deltaTime);
     }
 
-    private void PerformMovement(ref Vector3 performVelocity)
+    private void PerformMovement(ref Vector3 performVelocity, float deltaTime)
     {
         if (MathLibrary.IsZero(performVelocity))
         {
@@ -822,7 +821,7 @@ public class CharacterMovement : PawnMovement
         }
     }
 
-    private void UpdateTimers()
+    private void UpdateTimers(float deltaTime)
     {
         if (forceNoGroundTimer > 0)
         {
