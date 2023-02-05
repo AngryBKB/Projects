@@ -10,6 +10,9 @@ namespace Platformer
         [Header("General Settings")]
         [SerializeField]
         private LayerMask characterLayer;
+
+        [SerializeField]
+        private bool canStandingOnCharacter;
         
         [SerializeField]
         private LayerMask platformLayer;
@@ -670,7 +673,8 @@ namespace Platformer
                 var collisionResult = collisionResultCache[i];
                 if (Vector3.Dot(collisionResult.normal, performVelocity) < 0)
                 {
-                    performVelocity = SlideAlongSurface(ref slideIteration, inputVelocity, performVelocity, collisionResult.normal, ref prevNormal);
+                    var isStable = IsStableGround(collisionResult.normal);
+                    performVelocity = SlideAlongSurface(ref slideIteration, inputVelocity, performVelocity, collisionResult.normal, isStable, ref prevNormal);
                 }
             }
     
@@ -716,8 +720,15 @@ namespace Platformer
                     bool isStable;
                     if (Vector3.Dot(direction, characterUp) < 0)
                     {
-                        DetectLedge(hit, updatedPosition, out var outInfo);
-                        isStable = outInfo.isStable;
+                        if (!canStandingOnCharacter && CheckIsCharacter(hit.collider))
+                        {
+                            isStable = false;
+                        }
+                        else
+                        {
+                            DetectLedge(hit, updatedPosition, out var outInfo);
+                            isStable = outInfo.isStable;
+                        }
                     }
                     else
                     {
@@ -740,7 +751,7 @@ namespace Platformer
                     }
     
                     var velocityBeforeCompute = performVelocity;
-                    performVelocity = SlideAlongSurface(ref slideIteration, inputVelocity, performVelocity, hit.normal, ref prevNormal);
+                    performVelocity = SlideAlongSurface(ref slideIteration, inputVelocity, performVelocity, hit.normal, isStable, ref prevNormal);
                     remainingDistance *= Vector3.Magnitude(performVelocity) / Vector3.Magnitude(velocityBeforeCompute);
     
                     if (CanAddCollisionResult())
@@ -1157,9 +1168,8 @@ namespace Platformer
             return velocity;
         }
         
-        private Vector3 SlideAlongSurface(ref int iteration, Vector3 inputSlide, Vector3 slide, Vector3 normal, ref Vector3 prevNormal)
+        private Vector3 SlideAlongSurface(ref int iteration, Vector3 inputSlide, Vector3 slide, Vector3 normal, bool stable, ref Vector3 prevNormal)
         {
-            var stable = IsStableGround(normal);
             normal = ComputeObstructionNormal(normal, stable);
             if (stable && CheckGround())
             {
@@ -1260,7 +1270,6 @@ namespace Platformer
     
         private Vector3 HandleSlopeBoosting(Vector3 slideResult, Vector3 displacement, Vector3 normal)
         {
-            //scale tangent velocity
             var yResult = Vector3.Dot(slideResult, characterUp);
             var yLimit = Vector3.Dot(displacement, characterUp);
             if (yResult > yLimit)
@@ -1268,10 +1277,21 @@ namespace Platformer
                 var tangent = Vector3.Normalize(Vector3.Cross(normal, Vector3.Cross(characterUp, normal)));
                 var yTangent = Vector3.Project(slideResult, tangent);
                 var left = slideResult - yTangent;
-                yTangent *= yLimit / yResult;
-                slideResult = yTangent + left;
+                if (yLimit > 0)
+                {
+                    yTangent *= yLimit / yResult;
+                    slideResult = yTangent + left;
+                }
+                else
+                {
+                    slideResult = left;
+                }
+
+                // var y = Vector3.Project(displacement, characterUp);
+                // y = Vector3.ProjectOnPlane(y, normal);
+                // slideResult = y + left;
             }
-    
+            
             return slideResult;
         }
     
@@ -1336,7 +1356,11 @@ namespace Platformer
             }
             
             var validHit = true;
-            if (CheckIsOnewayPlatform(hit.collider))
+            if (!canStandingOnCharacter && CheckIsCharacter(hit.collider))
+            {
+                validHit = false;
+            }
+            else if (CheckIsOnewayPlatform(hit.collider))
             {
                 var bottomCenter = position + rotation * capsuleBottomHemi;
                 validHit = CheckIsValidOnewayPlatform(hit, bottomCenter);
@@ -1586,6 +1610,11 @@ namespace Platformer
             {
                 Physics.IgnoreCollision(c, capsuleCollider);
             }
+        }
+
+        private bool CheckIsCharacter(Component component)
+        {
+            return characterLayer.Contains(component.gameObject.layer);
         }
         
         public override void SetPosition(Vector3 position)

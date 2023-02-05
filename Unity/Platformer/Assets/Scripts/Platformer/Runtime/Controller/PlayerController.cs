@@ -19,7 +19,7 @@ namespace Platformer
             playerInput = GetComponent<PlayerInputComponent>();
             rotationInput = transform.rotation;
     
-            playerCamera = Instantiate(playerCameraClass).GetComponent<PlayerCamera>();
+            playerCamera = Instantiate(playerCameraClass);
             playerCamera.SetPlayerController(this);
         }
     

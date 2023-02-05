@@ -330,22 +330,25 @@ MonoBehaviour:
   characterLayer:
     serializedVersion: 2
     m_Bits: 1024
+  canStandingOnCharacter: 0
   platformLayer:
     serializedVersion: 2
-    m_Bits: 14336
+    m_Bits: 15360
   maxAcceleration: 50
   defaultMovementMode: 0
   useGravity: 1
   gravity: {x: 0, y: -30, z: 0}
   maxWalkSpeed: 7.5
-  slopLimit: 70
+  slopLimit: 10.3
   groundFriction: 8
   walkingDeceleration: 40
   jumpVelocity: 8.5
+  maxFallSpeed: 100
   jumpCount: 2
   airControl: 0.2
   fallingDeceleration: 40
   fallingLateralFriction: 8
+  fallingFriction: 0
   canJumpOnCrouching: 1
   maxSwimmingSpeed: 3
   maxWaterWalkSpeed: 3

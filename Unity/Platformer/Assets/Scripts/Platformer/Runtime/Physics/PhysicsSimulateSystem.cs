@@ -139,7 +139,10 @@ namespace Platformer
             var deltaTime = Time.deltaTime;
             foreach (var simulator in simulators)
             {
-                simulator.Simulate(deltaTime);
+                if (simulator.enabled)
+                {
+                    simulator.Simulate(deltaTime);
+                }
             }
     
             Profiler.EndSample();
@@ -162,7 +165,10 @@ namespace Platformer
                 var deltaTime = Time.deltaTime;
                 foreach (var simulator in lateSimulators)
                 {
-                    simulator.LateSimulate(deltaTime);
+                    if (simulator.enabled)
+                    {
+                        simulator.LateSimulate(deltaTime);
+                    }
                 }
                 
                 Profiler.EndSample();
