@@ -8,15 +8,13 @@ namespace Platformer
     {
         [Header("Jumping/Falling Settings")]
         [SerializeField, Min(0)]
-        private float jumpEarlyReleaseGravityModifier = 2;
+        private float jumpMaxHoldTime = 0.15f;
     
         [SerializeField, Min(0)]
         private float jumpInputBufferDuration = 0.15f;
     
         private bool pressedJump;
         private bool releasedJump;
-        private float jumpMaxUpTime;
-        private float jumpPressedTimer;
         private float jumpStartTime;
         private float jumpStartInputBufferTime;
         private float lastGroundedTime;
@@ -62,8 +60,6 @@ namespace Platformer
                 var success = characterMovement.Jump();
                 if (success)
                 {
-                    jumpPressedTimer = 0;
-                    jumpMaxUpTime = characterMovement.GetFallingUpDesiredTime();
                     jumpStartTime = Time.time;
                 }
                 else
@@ -73,11 +69,10 @@ namespace Platformer
                 
                 pressedJump = false;
             }
-            
-            jumpPressedTimer += Time.deltaTime;
-            if (releasedJump && jumpPressedTimer < jumpMaxUpTime && characterMovement.IsFallingUp())
+
+            if (!releasedJump && Time.time - jumpStartTime < jumpMaxHoldTime && characterMovement.IsFallingUp())
             {
-                var force = characterMovement.GetGravity() * (jumpEarlyReleaseGravityModifier * Time.deltaTime);
+                var force = characterMovement.GetGravity() * -Time.deltaTime;
                 characterMovement.AddForce(force, ForceMode.VelocityChange);
             }
         }
@@ -99,7 +94,12 @@ namespace Platformer
         {
             
         }
-    
+
+        public override Movement GetMovement()
+        {
+            return characterMovement;
+        }
+
         public CharacterMovement GetCharacterMovement()
         {
             return characterMovement;

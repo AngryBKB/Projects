@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Platformer
+namespace Platformer.Example
 {
     public class Teleporter : MonoBehaviour
     {

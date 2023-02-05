@@ -108,12 +108,12 @@ namespace Platformer.Example
             }
     
             speed *= Time.unscaledDeltaTime;
-            if (!Math.IsZero(value.x))
+            if (Math.IsNotZero(value.x))
             {
                 AddYawInput(targetUp, value.x * speed, Space.World);
             }
     
-            if (!Math.IsZero(value.y))
+            if (Math.IsNotZero(value.y))
             {
                 var angle = 90 - Vector3.Angle(GetRotationInput() * Vector3.forward, targetUp);
                 var pitchAngle = Mathf.Clamp(value.y * speed, angle + minVerticalAngle, angle + maxVerticalAngle);

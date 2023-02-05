@@ -48,7 +48,6 @@ namespace Platformer
         public static float EaseInOut(float time, float duration)
         {
             return -0.5f * (Mathf.Cos(Mathf.PI * time / duration) - 1.0f);
-            ;
         }
 
         public static float EaseInOut(float percent)
@@ -63,14 +62,30 @@ namespace Platformer
             return value > -min && value < min;
         }
 
+        public static bool IsNotZero(float value)
+        {
+            const double min = 9.999999747378752E-06;
+            return value <= -min || value >= min;
+        }
+
         public static bool IsZero(in Vector2 value)
         {
-            return value.sqrMagnitude < 9.999999747378752E-06;
+            return Vector2.SqrMagnitude(value) < 9.999999747378752E-06;
+        }
+        
+        public static bool IsNotZero(in Vector2 value)
+        {
+            return Vector2.SqrMagnitude(value) >= 9.999999747378752E-06;
         }
 
         public static bool IsZero(in Vector3 value)
         {
-            return value.sqrMagnitude < 9.999999747378752E-06;
+            return Vector3.SqrMagnitude(value) < 9.999999747378752E-06;
+        }
+        
+        public static bool IsNotZero(in Vector3 value)
+        {
+            return Vector3.SqrMagnitude(value) >= 9.999999747378752E-06;
         }
     }
 }

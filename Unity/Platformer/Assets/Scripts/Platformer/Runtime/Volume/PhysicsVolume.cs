@@ -10,6 +10,9 @@ namespace Platformer
     
         [SerializeField]
         private float friction;
+
+        [SerializeField]
+        private float maxFallSpeed = 100;
     
         [SerializeField]
         private bool waterVolume;
@@ -34,14 +37,19 @@ namespace Platformer
             }
         }
     
+        public int GetPriority()
+        {
+            return priority;
+        }
+    
         public float GetFriction()
         {
             return friction;
         }
-    
-        public int GetPriority()
+
+        public float GetMaxFallSpeed()
         {
-            return priority;
+            return maxFallSpeed;
         }
     
         public bool GetWaterVolume()

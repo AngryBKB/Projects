@@ -32,7 +32,7 @@ namespace Platformer
             }
         }
     
-        public Movement GetMovement()
+        public virtual Movement GetMovement()
         {
             return null;
         }

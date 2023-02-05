@@ -260,7 +260,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2547909393144111367}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.04, y: 0, z: 5.79}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -312,7 +312,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerID: 1
   aiControllerClass: {fileID: 0}
-  jumpEarlyReleaseGravityModifier: 1.5
+  jumpMaxHoldTime: 0.2
   jumpInputBufferDuration: 0.15
   sprintSpeed: 10
 --- !u!114 &2547909393144111366
@@ -341,15 +341,12 @@ MonoBehaviour:
   slopLimit: 70
   groundFriction: 8
   walkingDeceleration: 40
-  jumpVelocity: 10
+  jumpVelocity: 8.5
   jumpCount: 2
   airControl: 0.2
   fallingDeceleration: 40
   fallingLateralFriction: 8
   canJumpOnCrouching: 1
-  waterLayer:
-    serializedVersion: 2
-    m_Bits: 16
   maxSwimmingSpeed: 3
   maxWaterWalkSpeed: 3
   swimmingDeceleration: 40
@@ -373,12 +370,14 @@ MonoBehaviour:
   rotationMode: 1
   rotateSpeed: 540
   stepOffset: 0.52
-  maxLedgeStableDistance: 0.5
+  maxLedgeDistance: 0.25
   enablePhysicsInteraction: 1
   mass: 1
   applyStandingDownwardForce: 1
   standingDownwardForceScale: 1
   pushForceScale: 1
+  isConstrainedToPlane: 0
+  constraintPlaneNormal: {x: 0, y: 0, z: 0}
   maxCustomSpeed: 5
 --- !u!114 &2547909393144111361
 MonoBehaviour:

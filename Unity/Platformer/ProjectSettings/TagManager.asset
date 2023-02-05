@@ -15,10 +15,10 @@ TagManager:
   - 
   - 
   - 
-  - 
-  - 
-  - 
-  - 
+  - Character
+  - Platform
+  - OnewayPlatform
+  - PushablePlatform
   - 
   - 
   - 

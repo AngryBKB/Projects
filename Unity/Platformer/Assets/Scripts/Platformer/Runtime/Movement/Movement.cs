@@ -26,19 +26,19 @@ namespace Platformer
             return transform.position;
         }
     
-        public void SetVelocity(Vector3 newVelocity)
+        public virtual void SetVelocity(Vector3 newVelocity)
         {
             velocity = newVelocity;
         }
     
-        public Vector3 GetVelocity()
+        public virtual Vector3 GetVelocity()
         {
             return velocity;
         }
     
         public void RedirectionVelocity(Vector3 direction)
         {
-            velocity = direction * velocity.magnitude;
+            velocity = direction * Vector3.Magnitude(velocity);
         }
     }
 }
