@@ -179,7 +179,7 @@ namespace Platformer
         private GroundInfo prevGroundInfo;
         private GroundInfo groundInfo;
         private WaterInfo waterInfo;
-        private bool hasLanded;
+        private bool isMovementHitGround;
         private bool isCrouching;
         private Vector3 characterUp;
         private Vector3 characterDown;
@@ -312,7 +312,7 @@ namespace Platformer
             updatedRotation = cachedTransform.rotation;
             UpdateCharacterDirection();
             collisionResultCount = 0;
-            hasLanded = false;
+            isMovementHitGround = false;
         }
     
         private void UpdateCharacterDirection()
@@ -544,13 +544,28 @@ namespace Platformer
     
         private void FallingMovement(float deltaTime)
         {
-            var verticalVelocity = Vector3.Project(velocity, characterUp);
-            var planarVelocity = velocity - verticalVelocity;
-            var desiredPlanarVelocity = GetPendingInputVector(characterUp, maxWalkSpeed);
-            planarVelocity = CalcVelocity(planarVelocity, desiredPlanarVelocity, maxWalkSpeed, fallingLateralFriction, maxAcceleration * airControl, fallingDeceleration, deltaTime, false);
-            verticalVelocity = ApplyGravity(verticalVelocity, CheckEnableGravity() ? gravity : Vector3.zero, maxFallSpeed, fallingFriction, deltaTime, true);
+            // var verticalVelocity = Vector3.Project(velocity, characterUp);
+            // var lateralVelocity = velocity - verticalVelocity;
+            // var desiredLateralVelocity = GetPendingInputVector(characterUp, maxWalkSpeed);
+            // if (groundInfo.isOnGround)
+            // {
+            //     var verticalDot = Vector3.Dot(verticalVelocity, characterUp);
+            //     if ((verticalDot < 0 || Math.IsZero(verticalDot)) && Vector3.Dot(desiredLateralVelocity, groundInfo.normal) < 0)
+            //     {
+            //         var normal = Vector3.Normalize(Vector3.ProjectOnPlane(groundInfo.normal, characterUp));
+            //         desiredLateralVelocity = Vector3.ProjectOnPlane(desiredLateralVelocity, normal);
+            //     }
+            // }
+            //
+            // lateralVelocity = CalcVelocity(lateralVelocity, desiredLateralVelocity, maxWalkSpeed, fallingLateralFriction, maxAcceleration * airControl, fallingDeceleration, deltaTime, false);
+            // verticalVelocity = ApplyGravity(verticalVelocity, CheckEnableGravity() ? gravity : Vector3.zero, maxFallSpeed, fallingFriction, deltaTime, true);
+            //
+            // velocity = verticalVelocity + lateralVelocity;
+            // PerformMovement(ref velocity, deltaTime);
 
-            velocity = verticalVelocity + planarVelocity;
+            var lateralVelocity = CalcAirLateralVelocity(fallingLateralFriction, maxAcceleration * airControl, fallingDeceleration, maxWalkSpeed, deltaTime, false);
+            var verticalVelocity = CalcAirVerticalVelocity(fallingFriction, maxFallSpeed, CheckEnableGravity() ? 1 : 0, deltaTime, true);
+            velocity = lateralVelocity + verticalVelocity;
             PerformMovement(ref velocity, deltaTime);
         }
     
@@ -564,19 +579,41 @@ namespace Platformer
             }
             else
             {
-                var verticalVelocity = Vector3.Project(velocity, characterUp);
-                var planarVelocity = velocity - verticalVelocity;
-                var desiredPlanarVelocity = GetPendingInputVector(characterUp, maxSwimmingSpeed);
-                planarVelocity = CalcVelocity(planarVelocity, desiredPlanarVelocity, maxSwimmingSpeed, friction, maxAcceleration, swimmingDeceleration, deltaTime, true);
-    
+                // var verticalVelocity = Vector3.Project(velocity, characterUp);
+                // var lateralVelocity = velocity - verticalVelocity;
+                // var desiredLateralVelocity = GetPendingInputVector(characterUp, maxSwimmingSpeed);
+                // if (groundInfo.isOnGround)
+                // {
+                //     var verticalDot = Vector3.Dot(verticalVelocity, characterUp);
+                //     if ((verticalDot < 0 || Math.IsZero(verticalDot)) && Vector3.Dot(desiredLateralVelocity, groundInfo.normal) < 0)
+                //     {
+                //         var normal = Vector3.Normalize(Vector3.ProjectOnPlane(groundInfo.normal, characterUp));
+                //         desiredLateralVelocity = Vector3.ProjectOnPlane(desiredLateralVelocity, normal);
+                //     }
+                // }
+                //
+                // lateralVelocity = CalcVelocity(lateralVelocity, desiredLateralVelocity, maxSwimmingSpeed, friction, maxAcceleration, swimmingDeceleration, deltaTime, true);
+                //
+                // var gravityMultiplier = -waterBuoyancy * waterInfo.submergence;
+                // if (CheckEnableGravity())
+                // {
+                //     gravityMultiplier += 1;
+                // }
+                //
+                // verticalVelocity = ApplyGravity(verticalVelocity, gravity * gravityMultiplier, GetPhysicsVolume().GetMaxFallSpeed(), friction, deltaTime, true);
+                // velocity = verticalVelocity + lateralVelocity;
+                // PerformMovement(ref velocity, deltaTime);
+                
+                var lateralVelocity = CalcAirLateralVelocity(friction, maxAcceleration, maxSwimmingSpeed, maxSwimmingSpeed, deltaTime, true);
+                
                 var gravityMultiplier = -waterBuoyancy * waterInfo.submergence;
                 if (CheckEnableGravity())
                 {
                     gravityMultiplier += 1;
                 }
-
-                verticalVelocity = ApplyGravity(verticalVelocity, gravity * gravityMultiplier, GetPhysicsVolume().GetMaxFallSpeed(), friction, deltaTime, true);
-                velocity = verticalVelocity + planarVelocity;
+                
+                var verticalVelocity = CalcAirVerticalVelocity(friction, GetPhysicsVolume().GetMaxFallSpeed(), gravityMultiplier, deltaTime, true);
+                velocity = lateralVelocity + verticalVelocity;
                 PerformMovement(ref velocity, deltaTime);
             }
         }
@@ -655,6 +692,52 @@ namespace Platformer
             velocity = Math.GetTangent(velocity, groundInfo.normal, characterUp) * Vector3.Magnitude(velocity);
             PerformMovement(ref velocity, deltaTime);
         }
+
+        private void AirMovement(float friction, float lateralFriction, float acceleration, float deceleration, float maxSpeed, float gravityMultiplier, float deltaTime, bool applyFluid)
+        {
+            var verticalVelocity = Vector3.Project(velocity, characterUp);
+            var planarVelocity = velocity - verticalVelocity;
+            var desiredPlanarVelocity = GetPendingInputVector(characterUp, maxSpeed);
+            if (groundInfo.isOnGround)
+            {
+                var verticalDot = Vector3.Dot(verticalVelocity, characterUp);
+                if ((verticalDot < 0 || Math.IsZero(verticalDot)) && Vector3.Dot(desiredPlanarVelocity, groundInfo.normal) < 0)
+                {
+                    var normal = Vector3.Normalize(Vector3.ProjectOnPlane(groundInfo.normal, characterUp));
+                    desiredPlanarVelocity = Vector3.ProjectOnPlane(desiredPlanarVelocity, normal);
+                }
+            }
+            
+            planarVelocity = CalcVelocity(planarVelocity, desiredPlanarVelocity, maxSpeed, lateralFriction, acceleration, deceleration, deltaTime, applyFluid);
+            verticalVelocity = ApplyGravity(verticalVelocity, gravity * gravityMultiplier, maxFallSpeed, friction, deltaTime, true);
+
+            velocity = verticalVelocity + planarVelocity;
+            PerformMovement(ref velocity, deltaTime);
+        }
+
+        private Vector3 CalcAirLateralVelocity(float friction, float acceleration, float deceleration, float maxSpeed, float deltaTime, bool applyFluid)
+        {
+            var verticalVelocity = Vector3.Project(velocity, characterUp);
+            var planarVelocity = velocity - verticalVelocity;
+            var desiredPlanarVelocity = GetPendingInputVector(characterUp, maxSpeed);
+            if (groundInfo.isOnGround && Vector3.Dot(desiredPlanarVelocity, groundInfo.normal) < 0)
+            {
+                var verticalDot = Vector3.Dot(verticalVelocity, characterUp);
+                if (verticalDot < 0 || Math.IsZero(verticalDot))
+                {
+                    var normal = Vector3.Normalize(Vector3.ProjectOnPlane(groundInfo.normal, characterUp));
+                    desiredPlanarVelocity = Vector3.ProjectOnPlane(desiredPlanarVelocity, normal);
+                }
+            }
+            
+            return CalcVelocity(planarVelocity, desiredPlanarVelocity, maxSpeed, friction, acceleration, deceleration, deltaTime, applyFluid);
+        }
+
+        private Vector3 CalcAirVerticalVelocity(float friction, float maxSpeed, float gravityMultiplier, float deltaTime, bool applyFluid)
+        {
+            var verticalVelocity = Vector3.Project(velocity, characterUp);
+            return ApplyGravity(verticalVelocity, gravity * gravityMultiplier, maxSpeed, friction, deltaTime, applyFluid);
+        }
     
         private void PerformMovement(ref Vector3 performVelocity, float deltaTime)
         {
@@ -718,8 +801,9 @@ namespace Platformer
                 if (validHit)
                 {
                     bool isStable;
-                    if (Vector3.Dot(direction, characterUp) < 0)
+                    if (Vector3.Dot(hit.normal, characterUp) > 0)
                     {
+                        isMovementHitGround = true;
                         if (!canStandingOnCharacter && CheckIsCharacter(hit.collider))
                         {
                             isStable = false;
@@ -732,18 +816,14 @@ namespace Platformer
                     }
                     else
                     {
-                        isStable = IsStableGround(hit.normal);
+                        isStable = false;
                     }
                     
-                    if (isStable)
-                    {
-                        hasLanded = true;
-                    }
-                    else if (groundInfo.isStableGround)
+                    if (!isStable && groundInfo.isStableGround)
                     {
                         if (CanStepUp() && StepUp(updatedPosition, updatedRotation, remainingDistance * direction, out var stepPosition))
                         {
-                            hasLanded = true;
+                            isMovementHitGround = true;
                             updatedPosition = stepPosition;
                             remainingDistance = 0;
                             break;
@@ -789,7 +869,7 @@ namespace Platformer
         private void ProbeGround()
         {
             prevGroundInfo = groundInfo;
-            if (!groundInfo.isStableGround && !hasLanded)
+            if (!groundInfo.isStableGround && !isMovementHitGround)
             {
                 groundInfo.Clear();
                 return;
@@ -1271,27 +1351,26 @@ namespace Platformer
         private Vector3 HandleSlopeBoosting(Vector3 slideResult, Vector3 displacement, Vector3 normal)
         {
             var yResult = Vector3.Dot(slideResult, characterUp);
-            var yLimit = Vector3.Dot(displacement, characterUp);
-            if (yResult > yLimit)
+            if (yResult > 0)
             {
-                var tangent = Vector3.Normalize(Vector3.Cross(normal, Vector3.Cross(characterUp, normal)));
-                var yTangent = Vector3.Project(slideResult, tangent);
-                var left = slideResult - yTangent;
-                if (yLimit > 0)
+                var yLimit = Vector3.Dot(displacement, characterUp);
+                if (yResult > yLimit)
                 {
-                    yTangent *= yLimit / yResult;
-                    slideResult = yTangent + left;
+                    var tangent = Vector3.Normalize(Vector3.Cross(normal, Vector3.Cross(characterUp, normal)));
+                    var yTangent = Vector3.Project(slideResult, tangent);
+                    var left = slideResult - yTangent;
+                    if (yLimit > 0)
+                    {
+                        yTangent *= yLimit / yResult;
+                        slideResult = yTangent + left;
+                    }
+                    else
+                    {
+                        slideResult = left;
+                    }
                 }
-                else
-                {
-                    slideResult = left;
-                }
-
-                // var y = Vector3.Project(displacement, characterUp);
-                // y = Vector3.ProjectOnPlane(y, normal);
-                // slideResult = y + left;
             }
-            
+
             return slideResult;
         }
     
