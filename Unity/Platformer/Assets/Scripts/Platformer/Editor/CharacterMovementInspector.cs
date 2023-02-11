@@ -12,18 +12,20 @@ namespace Platformer.Editor
             if (EditorApplication.isPlaying)
             {
                 var movement = (CharacterMovement)target;
-                var mode = movement.GetMovementMode();
+                var mode = movement.MovementMode;
                 var modeStr = mode.ToString();
                 if (mode == MovementMode.Falling)
                 {
-                    modeStr += movement.IsFallingUp() ? " Up" : " Down";
+                    modeStr += movement.IsFallingUp ? " Up" : " Down";
                 }
     
                 EditorGUILayout.LabelField("Mode", modeStr);
-                EditorGUILayout.LabelField("Velocity", $"{movement.GetVelocity()}  {movement.GetVelocity().magnitude:F}");
-                EditorGUILayout.LabelField("Gravity", movement.GetGravity().ToString());
+
+                var velocity = movement.Velocity;
+                EditorGUILayout.LabelField("Velocity", $"{velocity}  {velocity.magnitude:F}");
+                EditorGUILayout.LabelField("Gravity", movement.Gravity.ToString());
     
-                var groundHitInfo = movement.GetGroundInfo();
+                var groundHitInfo = movement.GroundInfo;
                 EditorGUILayout.LabelField("Is Ground", groundHitInfo.isOnGround.ToString());
                 EditorGUILayout.LabelField("Is Stable Ground", groundHitInfo.isStableGround.ToString());
                 EditorGUILayout.ObjectField("Ground Collider", groundHitInfo.collider, typeof(Collider), false);
@@ -31,8 +33,8 @@ namespace Platformer.Editor
                 var slopAngle = groundHitInfo.isOnGround ? Vector3.Angle(groundHitInfo.normal, movement.transform.up) : 0;
                 EditorGUILayout.LabelField("Slop Angle", slopAngle.ToString(CultureInfo.InvariantCulture));
                 
-                EditorGUILayout.LabelField("Left Jump Count", movement.GetLeftJumpCount().ToString());
-                EditorGUILayout.LabelField("Submergence", movement.GetWaterInfo().submergence.ToString(CultureInfo.InvariantCulture));
+                EditorGUILayout.LabelField("Left Jump Count", movement.LeftJumpCount.ToString());
+                EditorGUILayout.LabelField("Submergence", movement.WaterInfo.submergence.ToString(CultureInfo.InvariantCulture));
                 
                 EditorGUILayout.Space();
             }

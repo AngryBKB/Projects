@@ -25,15 +25,16 @@ namespace Platformer.Example
         {
             if (other.TryGetComponent(out CharacterMovement movement))
             {
-                savedMaxSpeed = movement.GetMaxWalkSpeed();
-                savedMaxAcceleration = movement.GetMaxAcceleration();
-                savedDeceleration = movement.GetWalkingDeceleration();
-                savedFriction = movement.GetGroundFriction();
-                
-                movement.SetMaxWalkSpeed(maxSpeed);
-                movement.SetMaxAcceleration(maxAcceleration);
-                movement.SetWalkingDeceleration(deceleration);
-                movement.SetGroundFriction(friction);
+                savedMaxSpeed = movement.MaxWalkSpeed;
+                savedMaxAcceleration = movement.MaxAcceleration;
+                savedDeceleration = movement.WalkingDeceleration;
+                savedFriction = movement.GroundFriction;
+
+                movement.MaxWalkSpeed = maxSpeed;
+                movement.MaxAcceleration = maxAcceleration;
+                movement.WalkingDeceleration = deceleration;
+                movement.GroundFriction = friction;
+
             }
         }
     
@@ -41,10 +42,10 @@ namespace Platformer.Example
         {
             if (other.TryGetComponent(out CharacterMovement movement))
             {
-                movement.SetMaxWalkSpeed(savedMaxSpeed);
-                movement.SetMaxAcceleration(savedMaxAcceleration);
-                movement.SetWalkingDeceleration(savedDeceleration);
-                movement.SetGroundFriction(savedFriction);
+                movement.MaxWalkSpeed = savedMaxSpeed;
+                movement.MaxAcceleration = savedMaxAcceleration;
+                movement.WalkingDeceleration = savedDeceleration;
+                movement.GroundFriction = savedFriction;
             }
         }
     }

@@ -13,164 +13,164 @@ namespace Platformer
 
         [SerializeField]
         private bool canStandingOnCharacter;
-        
+
         [SerializeField]
         private LayerMask platformLayer;
-    
+
         [SerializeField, Min(0)]
         private float maxAcceleration = 50;
-        
+
         [SerializeField]
         private MovementMode defaultMovementMode = MovementMode.Falling;
-    
+
         [Header("Gravity Settings")]
         [SerializeField]
         private bool useGravity = true;
-        
+
         [SerializeField]
         private Vector3 gravity = new Vector3(0, -30, 0);
-        
+
         [Header("Walking Settings")]
         [SerializeField, Min(0)]
         private float maxWalkSpeed = 5;
-        
+
         [SerializeField, Range(1, 89)]
         private float slopLimit = 70;
-    
+
         [SerializeField, Min(0)]
         private float groundFriction = 8;
-    
+
         [SerializeField, Min(0)]
         private float walkingDeceleration = 40;
-        
+
         [Header("Jumping/Falling Settings")]
         [SerializeField, Min(0)]
         private float jumpVelocity = 10;
 
         [SerializeField, Min(0)]
         private float maxFallSpeed = 100;
-    
+
         [SerializeField, Min(0)]
-        private int jumpCount = 1;
-    
+        private int maxJumpCount = 1;
+
         [SerializeField, Min(0)]
         private float airControl = 0.2f;
-        
+
         [SerializeField, Min(0)]
         private float fallingDeceleration = 40;
-    
+
         [SerializeField, Min(0)]
         private float fallingLateralFriction = 8;
-        
+
         [SerializeField, Min(0)]
         private float fallingFriction;
-    
+
         [SerializeField]
         private bool canJumpOnCrouching = true;
-        
+
         [Header("Swimming Settings")]
         [SerializeField, Min(0)]
         private float maxSwimmingSpeed = 3;
-    
+
         [SerializeField, Min(0)]
         private float maxWaterWalkSpeed = 3;
-        
+
         [SerializeField, Min(0)]
         private float swimmingDeceleration = 40;
-    
+
         [SerializeField]
         private float waterBuoyancy = 1.2f;
-        
+
         [SerializeField, Range(0, 1)]
         private float swimmingThreshold = 0.5f;
-    
+
         [SerializeField]
         private bool quickBalancing;
-    
+
         [Header("Fly Settings")]
         [SerializeField, Min(0)]
         private float maxFlySpeed = 5;
-        
+
         [SerializeField, Min(0)]
         private float flyingDeceleration = 40;
-    
+
         [SerializeField, Min(0)]
         private float flyingFriction;
-    
+
         [Header("Crouch Settings")]
         [SerializeField]
         private bool canCrouch;
-    
+
         [SerializeField, Min(0)]
         private float crouchedHeight = 1.1f;
-    
+
         [SerializeField, Min(0)]
         private float maxWalkSpeedCrouched = 4;
-    
+
         [Header("OnewayPlatform Settings")]
         [SerializeField]
         private LayerMask onewayPlatformLayer;
-    
+
         [SerializeField]
         private IgnoreCollisionMode onewayPlatformIgnoreCollisionMode;
-        
+
         [Header("MovingPlatform Settings")]
         [SerializeField]
         private bool fastPlatformMove;
-        
+
         [SerializeField]
         private bool impartPlatformMovement = true;
-    
+
         [SerializeField]
         private bool impartPlatformRotation = true;
-    
+
         [SerializeField]
         private bool impartPlatformVelocity = true;
-    
+
         [Header("Rotation Settings")]
         [SerializeField]
         private RotationMode rotationMode;
-        
+
         [SerializeField, Min(0)]
         private float rotateSpeed = 540;
-    
+
         [Header("Step/Ledge Settings")]
         [SerializeField, Min(0)]
         private float stepOffset = 0.25f;
-        
+
         [SerializeField, Min(0)]
         private float maxLedgeDistance = 0.25f;
-    
+
         [Header("Physics Interaction Settings")]
         [SerializeField]
         private bool enablePhysicsInteraction = true;
-        
-        [SerializeField, Min(0)]
+
+        [SerializeField, Min(0.01f)]
         private float mass = 1;
-    
+
         [SerializeField]
         private bool applyStandingDownwardForce = true;
-        
-        [SerializeField]
+
+        [SerializeField, Min(0)]
         private float standingDownwardForceScale = 1;
-    
-        [SerializeField]
+
+        [SerializeField, Min(0)]
         private float pushForceScale = 1;
-        
+
         [Header("Other Settings")]
         [SerializeField]
         private bool isConstrainedToPlane;
 
         [SerializeField]
         private Vector3 constraintPlaneNormal;
-        
+
         [SerializeField, Min(0)]
         private float maxCustomSpeed = 5;
-        
+
         private CapsuleCollider capsuleCollider;
         private Transform cachedTransform;
         private Rigidbody cachedRigidbody;
-        
+
         private MovementMode movementMode;
         private int customMovementMode;
         private float slopLimitZ;
@@ -204,7 +204,7 @@ namespace Platformer
         private Collider[] ignoreColliderCache;
         private int collisionResultCount;
         private CollisionResult[] collisionResultCache;
-    
+
         public const float SkinWidth = 0.005f;
         private const float ContactOffset = SkinWidth;
         private const float BackstepDistance = 2 * ContactOffset;
@@ -216,10 +216,669 @@ namespace Platformer
         private const int MaxCacheCount = 8;
 
         public delegate void OnMovementModeChangedDelegate(MovementMode prevMovementMode, int prevCustomMovementMode);
+
         public event OnMovementModeChangedDelegate OnMovementModeChangedEvent;
-    
+
         public delegate void OnCrouchStateChangedDelegate(bool isCrouching, float height);
+
         public event OnCrouchStateChangedDelegate OnCrouchStateChangedEvent;
+
+        public override Vector3 Position
+        {
+            get { return cachedTransform.position; }
+            set { SetPosition(value, false); }
+        }
+
+        public override Vector3 Velocity
+        {
+            get { return velocity; }
+            set
+            {
+                pendingVelocity = value;
+                hasPendingVelocity = true;
+            }
+        }
+
+        public LayerMask CharacterLayer
+        {
+            get { return characterLayer; }
+            set { characterLayer = value; }
+        }
+
+        public bool CanStandingOnCharacter
+        {
+            get { return canStandingOnCharacter; }
+            set { canStandingOnCharacter = value; }
+        }
+
+        public LayerMask PlatformLayer
+        {
+            get { return platformLayer; }
+            set { platformLayer = value; }
+        }
+
+        public float MaxAcceleration
+        {
+            get { return maxAcceleration; }
+            set
+            {
+                if (value > 0)
+                {
+                    maxAcceleration = value;
+                }
+                else
+                {
+                    maxAcceleration = 0;
+                }
+            }
+        }
+
+        public MovementMode DefaultMovementMode
+        {
+            get { return defaultMovementMode; }
+            set { defaultMovementMode = value; }
+        }
+
+        public bool UseGravity
+        {
+            get { return useGravity; }
+            set { useGravity = value; }
+        }
+
+        public Vector3 Gravity
+        {
+            get { return gravity; }
+            set { gravity = value; }
+        }
+
+        public float MaxWalkSpeed
+        {
+            get { return maxWalkSpeed; }
+            set
+            {
+                if (value > 0)
+                {
+                    maxWalkSpeed = value;
+                }
+                else
+                {
+                    maxWalkSpeed = 0;
+                }
+            }
+        }
+
+        private float SlopLimit
+        {
+            get { return slopLimit; }
+            set
+            {
+                slopLimit = Mathf.Clamp(value, 1, 89);
+                slopLimitZ = Mathf.Cos(slopLimit * Mathf.Deg2Rad);
+            }
+        }
+
+        public float GroundFriction
+        {
+            get { return groundFriction; }
+            set
+            {
+                if (value > 0)
+                {
+                    groundFriction = value;
+                }
+                else
+                {
+                    groundFriction = 0;
+                }
+            }
+        }
+
+        public float WalkingDeceleration
+        {
+            get { return walkingDeceleration; }
+            set
+            {
+                if (value > 0)
+                {
+                    walkingDeceleration = value;
+                }
+                else
+                {
+                    walkingDeceleration = 0;
+                }
+            }
+        }
+
+        public float JumpVelocity
+        {
+            get { return jumpVelocity; }
+            set
+            {
+                if (value > 0)
+                {
+                    jumpVelocity = value;
+                }
+                else
+                {
+                    jumpVelocity = 0;
+                }
+            }
+        }
+
+        public float MaxFallSpeed
+        {
+            get { return maxFallSpeed; }
+            set
+            {
+                if (value > 0)
+                {
+                    maxFallSpeed = value;
+                }
+                else
+                {
+                    maxFallSpeed = 0;
+                }
+            }
+        }
+
+        public int MaxJumpCount
+        {
+            get { return maxJumpCount; }
+            set
+            {
+                if (value > 0)
+                {
+                    maxJumpCount = value;
+                }
+                else
+                {
+                    maxJumpCount = 0;
+                }
+            }
+        }
+
+        public float AirControl
+        {
+            get { return airControl; }
+            set
+            {
+                if (value > 0)
+                {
+                    airControl = value;
+                }
+                else
+                {
+                    airControl = 0;
+                }
+            }
+        }
+
+        public float FallingDeceleration
+        {
+            get { return fallingDeceleration; }
+            set
+            {
+                if (value > 0)
+                {
+                    fallingDeceleration = value;
+                }
+                else
+                {
+                    fallingDeceleration = 0;
+                }
+            }
+        }
+
+        public float FallingLateralFriction
+        {
+            get { return fallingLateralFriction; }
+            set
+            {
+                if (value > 0)
+                {
+                    fallingLateralFriction = value;
+                }
+                else
+                {
+                    fallingLateralFriction = 0;
+                }
+            }
+        }
+
+        public float FallingFriction
+        {
+            get { return fallingFriction; }
+            set
+            {
+                if (value > 0)
+                {
+                    fallingFriction = value;
+                }
+                else
+                {
+                    fallingFriction = 0;
+                }
+            }
+        }
+
+        public bool CanJumpOnCrouching
+        {
+            get { return canJumpOnCrouching; }
+            set { canJumpOnCrouching = value; }
+        }
+
+        public float MaxSwimmingSpeed
+        {
+            get { return maxSwimmingSpeed; }
+            set
+            {
+                if (value > 0)
+                {
+                    maxSwimmingSpeed = value;
+                }
+                else
+                {
+                    maxSwimmingSpeed = 0;
+                }
+            }
+        }
+
+        public float MaxWaterWalkSpeed
+        {
+            get { return maxWaterWalkSpeed; }
+            set
+            {
+                if (value > 0)
+                {
+                    maxWaterWalkSpeed = value;
+                }
+                else
+                {
+                    maxWaterWalkSpeed = 0;
+                }
+            }
+        }
+
+        public float SwimmingDeceleration
+        {
+            get { return swimmingDeceleration; }
+            set
+            {
+                if (value > 0)
+                {
+                    swimmingDeceleration = value;
+                }
+                else
+                {
+                    swimmingDeceleration = 0;
+                }
+            }
+        }
+
+        public float WaterBuoyancy
+        {
+            get { return waterBuoyancy; }
+            set { waterBuoyancy = value; }
+        }
+
+        public float SwimmingThreshold
+        {
+            get { return swimmingThreshold; }
+            set { swimmingThreshold = Mathf.Clamp01(value); }
+        }
+
+        public bool QuickBalancing
+        {
+            get { return quickBalancing; }
+            set { quickBalancing = value; }
+        }
+
+        public float MaxFlySpeed
+        {
+            get { return maxFallSpeed; }
+            set
+            {
+                if (value > 0)
+                {
+                    maxFlySpeed = value;
+                }
+                else
+                {
+                    maxFlySpeed = 0;
+                }
+            }
+        }
+
+        public float FlyingDeceleration
+        {
+            get { return flyingDeceleration; }
+            set
+            {
+                if (value > 0)
+                {
+                    flyingDeceleration = value;
+                }
+                else
+                {
+                    flyingDeceleration = 0;
+                }
+            }
+        }
+
+        public float FlyingFriction
+        {
+            get { return flyingFriction; }
+            set
+            {
+                if (value > 0)
+                {
+                    flyingFriction = value;
+                }
+                else
+                {
+                    flyingFriction = 0;
+                }
+            }
+        }
+
+        public bool CanCrouch
+        {
+            get { return canCrouch; }
+            set { canCrouch = value; }
+        }
+
+        public float CrouchedHeight
+        {
+            get { return crouchedHeight; }
+            set
+            {
+                if (value > 0)
+                {
+                    crouchedHeight = value;
+                }
+                else
+                {
+                    crouchedHeight = 0;
+                }
+            }
+        }
+
+        public float MaxWalkSpeedCrouched
+        {
+            get { return maxWalkSpeedCrouched; }
+            set
+            {
+                if (value > 0)
+                {
+                    maxWalkSpeedCrouched = value;
+                }
+                else
+                {
+                    maxWalkSpeedCrouched = 0;
+                }
+            }
+        }
+
+        public LayerMask OnewayPlatformLayer
+        {
+            get { return onewayPlatformLayer; }
+            set { onewayPlatformLayer = value; }
+        }
+
+        public IgnoreCollisionMode OnewayPlatformIgnoreCollisionMode
+        {
+            get { return onewayPlatformIgnoreCollisionMode; }
+            set { onewayPlatformIgnoreCollisionMode = value; }
+        }
+
+        public bool FastPlatformMove
+        {
+            get { return fastPlatformMove; }
+            set { fastPlatformMove = value; }
+        }
+
+        public bool ImpartPlatformMovement
+        {
+            get { return impartPlatformMovement; }
+            set { impartPlatformMovement = value; }
+        }
+
+        public bool ImpartPlatformRotation
+        {
+            get { return impartPlatformRotation; }
+            set { impartPlatformRotation = value; }
+        }
+
+        public bool ImpartPlatformVelocity
+        {
+            get { return impartPlatformVelocity; }
+            set { impartPlatformVelocity = value; }
+        }
+
+        public RotationMode RotationMode
+        {
+            get { return rotationMode; }
+            set { rotationMode = value; }
+        }
+
+        public float RotateSpeed
+        {
+            get { return rotateSpeed; }
+            set { rotateSpeed = value; }
+        }
+
+        public float StepOffset
+        {
+            get { return stepOffset; }
+            set
+            {
+                if (value > 0)
+                {
+                    stepOffset = value;
+                }
+                else
+                {
+                    stepOffset = 0;
+                }
+            }
+        }
+
+        public float MaxLedgeDistance
+        {
+            get { return maxLedgeDistance; }
+            set
+            {
+                if (value > 0)
+                {
+                    maxLedgeDistance = value;
+                }
+                else
+                {
+                    maxLedgeDistance = 0;
+                }
+            }
+        }
+
+        public bool EnablePhysicsInteraction
+        {
+            get { return enablePhysicsInteraction; }
+            set { enablePhysicsInteraction = value; }
+        }
+
+        public float Mass
+        {
+            get { return mass; }
+            set
+            {
+                if (value > 0.01f)
+                {
+                    mass = value;
+                }
+                else
+                {
+                    mass = 0.01f;
+                }
+            }
+        }
+
+        public bool ApplyStandingDownwardForce
+        {
+            get { return applyStandingDownwardForce; }
+            set { applyStandingDownwardForce = value; }
+        }
+
+        public float StandingDownwardForceScale
+        {
+            get { return standingDownwardForceScale; }
+            set
+            {
+                if (value > 0)
+                {
+                    standingDownwardForceScale = value;
+                }
+                else
+                {
+                    standingDownwardForceScale = 0;
+                }
+            }
+        }
+
+        private float PushForceScale
+        {
+            get { return pushForceScale; }
+            set
+            {
+                if (value > 0)
+                {
+                    pushForceScale = value;
+                }
+                else
+                {
+                    pushForceScale = 0;
+                }
+            }
+        }
+
+        public bool IsConstrainedToPlane
+        {
+            get { return isConstrainedToPlane; }
+            set { isConstrainedToPlane = value; }
+        }
+
+        public Vector3 ConstraintPlaneNormal
+        {
+            get { return constraintPlaneNormal; }
+            set { constraintPlaneNormal = value; }
+        }
+
+        public float MaxCustomSpeed
+        {
+            get { return maxCustomSpeed; }
+            set
+            {
+                if (value > 0)
+                {
+                    maxCustomSpeed = value;
+                }
+                else
+                {
+                    maxCustomSpeed = 0;
+                }
+            }
+        }
+        
+        public MovementMode MovementMode
+        {
+            get
+            {
+                return movementMode;
+            }
+        }
+
+        public int LeftJumpCount
+        {
+            get { return leftJumpCount; }
+        }
+
+        public bool IsCrouching
+        {
+            get
+            {
+                return isCrouching;
+            }
+        }
+    
+        public bool IsOnStableGround
+        {
+            get
+            {
+                return groundInfo.isStableGround;
+            }
+        }
+    
+        public bool IsWalking
+        {
+            get
+            {
+                return movementMode == MovementMode.Walking;
+            }
+        }
+    
+        public bool IsFalling
+        {
+            get
+            {
+                return movementMode == MovementMode.Falling;
+            }
+        }
+    
+        public bool IsFallingUp
+        {
+            get
+            {
+                return movementMode == MovementMode.Falling && Vector3.Dot(velocity, characterUp) > 0;
+            }
+        }
+        
+        public bool IsFallingDown
+        {
+            get
+            {
+                return movementMode == MovementMode.Falling && Vector3.Dot(velocity, characterUp) <= 0;
+            }
+        }
+
+        public bool IsSwimming
+        {
+            get
+            {
+                return movementMode == MovementMode.Swimming;
+            }
+        }
+    
+        public bool IsFlying
+        {
+            get
+            {
+                return movementMode == MovementMode.Flying;
+            }
+        }
+
+        public GroundInfo GroundInfo
+        {
+            get
+            {
+                return groundInfo;
+            }
+        }
+    
+        public WaterInfo WaterInfo
+        {
+            get
+            {
+                return waterInfo;
+            }
+        }
     
         protected override void Awake()
         {
@@ -243,7 +902,7 @@ namespace Platformer
             SetMovementMode(defaultMovementMode, force: true);
         }
         
-    #if UNITY_EDITOR
+#if UNITY_EDITOR
         private void OnValidate()
         {
             capsuleCollider = GetComponent<CapsuleCollider>();
@@ -251,7 +910,7 @@ namespace Platformer
             crouchedHeight = Mathf.Clamp(crouchedHeight, capsuleCollider.radius * 2, capsuleCollider.height);
             maxLedgeDistance = Mathf.Clamp(maxLedgeDistance, 0, capsuleCollider.radius);
         }
-    #endif
+#endif
     
         private void InitialRigidbody()
         {
@@ -281,7 +940,7 @@ namespace Platformer
             originCapsuleHeight = capsuleHeight;
         }
     
-        public override void LateSimulate(float deltaTime)
+        public override void Move(float deltaTime)
         {
     #if UNITY_EDITOR
             var lossyScale = transform.lossyScale;
@@ -821,7 +1480,7 @@ namespace Platformer
                     
                     if (!isStable && groundInfo.isStableGround)
                     {
-                        if (CanStepUp() && StepUp(updatedPosition, updatedRotation, remainingDistance * direction, out var stepPosition))
+                        if (CheckStepUp() && StepUp(updatedPosition, updatedRotation, remainingDistance * direction, out var stepPosition))
                         {
                             isMovementHitGround = true;
                             updatedPosition = stepPosition;
@@ -1037,7 +1696,7 @@ namespace Platformer
             }
         }
     
-        private bool CanStepUp()
+        private bool CheckStepUp()
         {
             return !isCrouching;
         }
@@ -1696,11 +2355,6 @@ namespace Platformer
             return characterLayer.Contains(component.gameObject.layer);
         }
         
-        public override void SetPosition(Vector3 position)
-        {
-            SetPosition(position, false);
-        }
-        
         public void SetPosition(Vector3 position, bool updateGround)
         {
             if (updateGround)
@@ -1728,7 +2382,7 @@ namespace Platformer
     
         public void Crouch()
         {
-            if (isCrouching || !CanCrouch())
+            if (isCrouching || !CheckCrouch())
             {
                 return;
             }
@@ -1743,7 +2397,7 @@ namespace Platformer
             OnCrouchStateChangedEvent?.Invoke(true, capsuleHeight);
         }
     
-        public bool CanCrouch()
+        public bool CheckCrouch()
         {
             if (!canCrouch)
             {
@@ -1765,7 +2419,7 @@ namespace Platformer
     
         public void UnCrouch()
         {
-            if (!isCrouching || !CanUnCrouch())
+            if (!isCrouching || !CheckUnCrouch())
             {
                 return;
             }
@@ -1780,7 +2434,7 @@ namespace Platformer
             OnCrouchStateChangedEvent?.Invoke(false, capsuleHeight);
         }
     
-        public bool CanUnCrouch()
+        public bool CheckUnCrouch()
         {
             var position = cachedTransform.position;
             var rotation = cachedTransform.rotation;
@@ -1794,7 +2448,7 @@ namespace Platformer
         {
             if (isCrouching)
             {
-                if (!canJumpOnCrouching || !CanUnCrouch())
+                if (!canJumpOnCrouching || !CheckUnCrouch())
                 {
                     return false;
                 }
@@ -1834,7 +2488,7 @@ namespace Platformer
     
         public bool CanJump()
         {
-            if (isCrouching && (!canJumpOnCrouching || !CanUnCrouch()))
+            if (isCrouching && (!canJumpOnCrouching || !CheckUnCrouch()))
             {
                 return false;
             }
@@ -1865,14 +2519,9 @@ namespace Platformer
     
         public void ResetJumpCount()
         {
-            leftJumpCount = jumpCount;
+            leftJumpCount = maxJumpCount;
         }
-    
-        public void SetJumpCount(int count = 1)
-        {
-            leftJumpCount = Mathf.Max(0, count);
-        }
-    
+
         public void UseJumpCount(int count = 1)
         {
             if (count <= 0)
@@ -1881,11 +2530,6 @@ namespace Platformer
             }
             
             leftJumpCount = Mathf.Max(leftJumpCount - count, 0);
-        }
-    
-        public int GetLeftJumpCount()
-        {
-            return leftJumpCount;
         }
     
         public void ForceNoGround(float noGroundTime = ForceNoGroundTime)
@@ -1897,11 +2541,6 @@ namespace Platformer
         public bool CheckGround()
         {
             return forceNoGroundTimer <= 0 && (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling || movementMode == MovementMode.Swimming);
-        }
-    
-        public override Vector3 GetPosition()
-        {
-            return cachedTransform.position;
         }
     
         protected override void OnPhysicsVolumeChanged(PhysicsVolume prevPhysicsVolume)
@@ -1920,11 +2559,6 @@ namespace Platformer
                 waterInfo.Clear();
                 SetMovementMode(MovementMode.Falling);
             }
-        }
-    
-        public MovementMode GetMovementMode()
-        {
-            return movementMode;
         }
     
         public void SetMovementMode(MovementMode newMovementMode, int newCustomMovementMode = 0, bool force = false)
@@ -1959,91 +2593,11 @@ namespace Platformer
             
             OnMovementModeChangedEvent?.Invoke(prevMovementMode, prevCustomMovementMode);
         }
-        
-        public void SetGravity(Vector3 newGravity)
-        {
-            gravity = newGravity;
-        }
-    
-        public Vector3 GetGravity()
-        {
-            return gravity;
-        }
-    
-        public float GetMaxSpeed()
-        {
-            switch (movementMode)
-            {
-                case MovementMode.Walking:
-                    if (isCrouching)
-                    {
-                        return maxWalkSpeedCrouched;
-                    }
-                    
-                    return maxWalkSpeed;
-                case MovementMode.Falling:
-                    return maxWalkSpeed;
-                case MovementMode.Swimming:
-                    if (groundInfo.isStableGround)
-                    {
-                        return maxWaterWalkSpeed;
-                    }
-                    
-                    return maxSwimmingSpeed;
-                case MovementMode.Flying:
-                    return maxFlySpeed;
-                case MovementMode.Custom:
-                    return maxCustomSpeed;
-                default:
-                    Debug.LogError($"not implemented MovementMode {movementMode}");
-                    return 0;
-            }
-        }
-    
-        public float GetMaxAcceleration()
-        {
-            return maxAcceleration;
-        }
-    
-        public void SetMaxAcceleration(float newMaxAcceleration)
-        {
-            maxAcceleration = newMaxAcceleration;
-        }
-    
-        public void SetMaxWalkSpeed(float speed)
-        {
-            maxWalkSpeed = speed;
-        }
-    
-        public float GetMaxWalkSpeed()
-        {
-            return maxWalkSpeed;
-        }
-    
-        public float GetWalkingDeceleration()
-        {
-            return walkingDeceleration;
-        }
-    
-        public void SetWalkingDeceleration(float newWalkingDeceleration)
-        {
-            walkingDeceleration = newWalkingDeceleration;
-        }
-    
-        public float GetGroundFriction()
-        {
-            return groundFriction;
-        }
-    
-        public void SetGroundFriction(float newGroundFriction)
-        {
-            groundFriction = newGroundFriction;
-        }
-    
+
         public void StopMovement()
         {
-            SetVelocity(Vector3.zero);
             ClearAccumulatedForces();
+            Velocity = Vector3.zero;
         }
         
         public void AddForce(Vector3 force, ForceMode forceMode = ForceMode.Force)
@@ -2073,12 +2627,6 @@ namespace Platformer
             hasPendingVelocity = false;
         }
 
-        public override void SetVelocity(Vector3 newVelocity)
-        {
-            pendingVelocity = newVelocity;
-            hasPendingVelocity = true;
-        }
-
         public RigidbodyInterpolation GetInterpolate()
         {
             return cachedRigidbody.interpolation;
@@ -2092,13 +2640,13 @@ namespace Platformer
             }
         }
 
-        public void SetPlaneConstraint(Vector3 planeNormal)
+        public void SetConstraintPlaneNormal(Vector3 planeNormal)
         {
             isConstrainedToPlane = true;
             constraintPlaneNormal = planeNormal;
         }
         
-        public Vector3 GetPlaneConstraint()
+        public Vector3 GetConstraintPlaneNormal()
         {
             if (isConstrainedToPlane)
             {
@@ -2108,11 +2656,6 @@ namespace Platformer
             return Vector3.zero;
         }
 
-        public void ClearPlaneConstraint()
-        {
-            isConstrainedToPlane = false;
-        }
-        
         private Vector3 ConstrainDirectionToPlane(Vector3 direction)
         {
             return Vector3.Normalize(ConstrainVectorToPlane(direction));
@@ -2123,57 +2666,7 @@ namespace Platformer
             return isConstrainedToPlane ? Vector3.ProjectOnPlane(vector, constraintPlaneNormal) : vector;
         }
         
-        public bool IsCrouching()
-        {
-            return isCrouching;
-        }
-    
-        public bool IsOnStableGround()
-        {
-            return groundInfo.isStableGround;
-        }
-    
-        public bool IsWalking()
-        {
-            return movementMode == MovementMode.Walking;
-        }
-    
-        public bool IsFalling()
-        {
-            return movementMode == MovementMode.Falling;
-        }
-    
-        public bool IsFallingUp()
-        {
-            return movementMode == MovementMode.Falling && Vector3.Dot(velocity, characterUp) > 0;
-        }
-        
-        public bool IsFallingDown()
-        {
-            return movementMode == MovementMode.Falling && Vector3.Dot(velocity, characterUp) <= 0;
-        }
-
-        public bool IsSwimming()
-        {
-            return movementMode == MovementMode.Swimming;
-        }
-    
-        public bool IsFlying()
-        {
-            return movementMode == MovementMode.Flying;
-        }
-        
-        public GroundInfo GetGroundInfo()
-        {
-            return groundInfo;
-        }
-    
-        public WaterInfo GetWaterInfo()
-        {
-            return waterInfo;
-        }
-        
-    #if UNITY_EDITOR
+#if UNITY_EDITOR
         private void OnDrawGizmosSelected()
         {
             if (!Application.isPlaying)
@@ -2194,7 +2687,7 @@ namespace Platformer
     
             }
         }
-    #endif
+#endif
     }
 }
 

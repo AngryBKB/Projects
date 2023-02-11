@@ -135,7 +135,7 @@ namespace Platformer.Example
     
         private void CrouchAction(InputAction.CallbackContext context)
         {
-            if (character.GetCharacterMovement().IsCrouching())
+            if (character.GetCharacterMovement().IsCrouching)
             {
                 character.GetCharacterMovement().UnCrouch();
             }

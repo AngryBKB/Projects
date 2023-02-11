@@ -36,7 +36,7 @@ namespace Platformer
             }
     
             var direction = Vector3.zero;
-            var nowPosition = movement.GetPosition();
+            var nowPosition = movement.Position;
             var targetPosition = GetTargetPosition();
             if (Vector3.Distance(targetPosition, nowPosition) > stoppingDistance)
             {
@@ -45,7 +45,7 @@ namespace Platformer
                     ModifyNavPath();
                     var targetCorner = navMeshPath.corners[1];
                     var distance = Vector3.Distance(targetCorner, nowPosition);
-                    var displacement = movement.GetVelocity() * deltaTime;
+                    var displacement = movement.Velocity * deltaTime;
                     if (displacement.sqrMagnitude > distance * distance)
                     {
                         if (navMeshPath.corners.Length > 2)
@@ -54,10 +54,10 @@ namespace Platformer
                         }
                         else
                         {
-                            movement.SetVelocity(Vector3.zero);
+                            movement.Velocity = Vector3.zero;
                         }
     
-                        movement.SetPosition(targetCorner);
+                        movement.Position = targetCorner;
                     }
                     else
                     {

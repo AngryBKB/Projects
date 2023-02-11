@@ -2,9 +2,8 @@
 
 namespace Platformer
 {
-    [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterMovement))]
-    public class Character : Pawn
+    public class Character : Pawn, ILateSimulator
     {
         [Header("Jumping/Falling Settings")]
         [SerializeField, Min(0)]
@@ -20,6 +19,24 @@ namespace Platformer
         private float lastGroundedTime;
     
         protected CharacterMovement characterMovement;
+        
+        public virtual int priority
+        {
+            get
+            {
+                return 0;
+            }
+        }
+
+        protected virtual void OnEnable()
+        {
+            PhysicsSimulateSystem.Register(this);
+        }
+        
+        protected virtual void OnDisable()
+        {
+            PhysicsSimulateSystem.Unregister(this);
+        }
     
         protected virtual void Awake()
         {
@@ -32,14 +49,19 @@ namespace Platformer
         {
             
         }
-    
+
         protected virtual void FixedUpdate()
         {
             CheckJumpInput();
-            if (characterMovement.IsOnStableGround())
+            if (characterMovement.IsOnStableGround)
             {
                 lastGroundedTime = Time.time;
             }
+        }
+        
+        public virtual void LateSimulate(float deltaTime)
+        {
+            characterMovement.Move(deltaTime);
         }
         
         public void Jump()
@@ -70,16 +92,16 @@ namespace Platformer
                 pressedJump = false;
             }
 
-            if (!releasedJump && Time.time - jumpStartTime < jumpMaxHoldTime && characterMovement.IsFallingUp())
+            if (!releasedJump && Time.time - jumpStartTime < jumpMaxHoldTime && characterMovement.IsFallingUp)
             {
-                var force = characterMovement.GetGravity() * -Time.deltaTime;
+                var force = characterMovement.Gravity * -Time.deltaTime;
                 characterMovement.AddForce(force, ForceMode.VelocityChange);
             }
         }
         
         protected virtual void OnMovementModeChangeEvent(MovementMode prevMovementMode, int prevCustomMovementMode)
         {
-            var movementMode = characterMovement.GetMovementMode();
+            var movementMode = characterMovement.MovementMode;
             if (movementMode == MovementMode.Walking && prevMovementMode != MovementMode.Walking)
             {
                 if (jumpStartInputBufferTime > 0 && Time.time - jumpStartInputBufferTime <= jumpInputBufferDuration)
@@ -107,7 +129,7 @@ namespace Platformer
     
         public virtual Vector3 GetGravity()
         {
-            return characterMovement.GetGravity();
+            return characterMovement.Gravity;
         }
     
         protected virtual void OnDestroy()

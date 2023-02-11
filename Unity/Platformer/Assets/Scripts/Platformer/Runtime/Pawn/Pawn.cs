@@ -76,9 +76,9 @@ namespace Platformer
             inputVector = value;
         }
         
-        public void SetMovementInput(Vector3 direction, float scaleValue)
+        public void SetMovementInput(Vector3 direction, float scale)
         {
-            inputVector = direction * scaleValue;
+            inputVector = direction * scale;
         }
     
         public void AddMovementInput(Vector3 value)
@@ -86,9 +86,9 @@ namespace Platformer
             inputVector += value;
         }
     
-        public void AddMovementInput(Vector3 direction, float scaleValue)
+        public void AddMovementInput(Vector3 direction, float scale)
         {
-            inputVector += direction * scaleValue;
+            inputVector += direction * scale;
         }
     
         public Vector3 GetPendingMovementInputVector()

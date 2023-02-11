@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace Platformer
 {
+    [DisallowMultipleComponent]
     public class Actor : MonoBehaviour
     {
         private readonly List<PhysicsVolume> physicsVolumes = new List<PhysicsVolume>(); 

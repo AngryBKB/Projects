@@ -23,7 +23,7 @@ namespace Platformer.Examples
                 var pos = firstPos + Vector3.right * row * 2f + Vector3.forward * col * 2f;
 
                 var newChar = Instantiate(characterPrefab);
-                newChar.SetPosition(pos);
+                newChar.Position = pos;
             }
         }
     }
