@@ -54,20 +54,20 @@ namespace Platformer
         public static void Register(ISimulator simulator)
         {
             EnsureCreation();
-            var index = FindInsertIndex(simulator.priority, simulators.Count, GetSimulatorPriorityInternal);
+            var index = FindInsertIndex(simulator.priority, simulators.Count, GetSimulatorPriorityUnsafe);
             simulators.Insert(index, simulator);
         }
         
         public static void Register(ILateSimulator simulator)
         {
             EnsureCreation();
-            var index = FindInsertIndex(simulator.priority, lateSimulators.Count, GetLateSimulatorPriorityInternal);
+            var index = FindInsertIndex(simulator.priority, lateSimulators.Count, GetLateSimulatorPriorityUnsafe);
             lateSimulators.Insert(index, simulator);
         }
         
         public static void Unregister(ISimulator simulator)
         {
-            var index = FindInsertIndex(simulator.priority, simulators.Count, GetSimulatorPriorityInternal);
+            var index = FindInsertIndex(simulator.priority, simulators.Count, GetSimulatorPriorityUnsafe);
             while (--index >= 0)
             {
                 if (simulators[index] == simulator)
@@ -86,7 +86,7 @@ namespace Platformer
         
         public static void Unregister(ILateSimulator simulator)
         {
-            var index = FindInsertIndex(simulator.priority, lateSimulators.Count, GetLateSimulatorPriorityInternal);
+            var index = FindInsertIndex(simulator.priority, lateSimulators.Count, GetLateSimulatorPriorityUnsafe);
             while (--index >= 0)
             {
                 if (lateSimulators[index] == simulator)
@@ -113,7 +113,7 @@ namespace Platformer
             return -1;
         }
     
-        private static int GetSimulatorPriorityInternal(int index)
+        public static int GetSimulatorPriorityUnsafe(int index)
         {
             return simulators[index].priority;
         }
@@ -128,7 +128,7 @@ namespace Platformer
             return 0;
         }
     
-        private static int GetLateSimulatorPriorityInternal(int index)
+        public static int GetLateSimulatorPriorityUnsafe(int index)
         {
             return lateSimulators[index].priority;
         }

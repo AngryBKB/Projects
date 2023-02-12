@@ -312,8 +312,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerID: 1
   aiControllerClass: {fileID: 0}
-  jumpMaxHoldTime: 0.2
+  maxJumpCount: 2
+  jumpVelocity: 10
+  canJumpOnCrouching: 1
+  jumpMaxHoldTime: 0.4
   jumpInputBufferDuration: 0.15
+  jumpCoyoteTime: 0.1
   sprintSpeed: 10
 --- !u!114 &2547909393144111366
 MonoBehaviour:
@@ -339,17 +343,14 @@ MonoBehaviour:
   useGravity: 1
   gravity: {x: 0, y: -30, z: 0}
   maxWalkSpeed: 7.5
-  slopLimit: 10.3
+  slopLimit: 75
   groundFriction: 8
   walkingDeceleration: 40
-  jumpVelocity: 8.5
   maxFallSpeed: 100
-  jumpCount: 2
   airControl: 0.2
   fallingDeceleration: 40
   fallingLateralFriction: 8
   fallingFriction: 0
-  canJumpOnCrouching: 1
   maxSwimmingSpeed: 3
   maxWaterWalkSpeed: 3
   swimmingDeceleration: 40

@@ -37,20 +37,20 @@ namespace Platformer.Example
             base.FixedUpdate();
             if (gravity != null)
             {
-                var value = gravity.GetGravity(characterMovement.Position);
-                characterMovement.Gravity = value;
+                var value = gravity.GetGravity(characterMovement.GetPosition());
+                characterMovement.SetGravity(value);
             }
         }
     
         public void Sprint()
         {
-            savedMaxWalkSpeed = characterMovement.MaxWalkSpeed;
-            characterMovement.MaxWalkSpeed = sprintSpeed;
+            savedMaxWalkSpeed = characterMovement.GetMaxWalkSpeed();
+            characterMovement.SetMaxWalkSpeed(sprintSpeed);
         }
     
         public void StopSprint()
         {
-            characterMovement.MaxWalkSpeed = savedMaxWalkSpeed;
+            characterMovement.SetMaxWalkSpeed(savedMaxWalkSpeed);
         }
         
         private void SwitchScale()
@@ -82,7 +82,7 @@ namespace Platformer.Example
     
         public override Vector3 GetGravity()
         {
-            return gravity.GetGravity(characterMovement.Position);
+            return gravity.GetGravity(characterMovement.GetPosition());
         }
     
         public Transform GetFollow()

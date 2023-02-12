@@ -8,7 +8,7 @@ namespace Platformer
         protected PlayerID playerID;
     
         [SerializeField]
-        private AIController aiControllerClass;
+        protected AIController aiControllerClass;
     
         protected Controller controller;
         protected Vector3 prevInputVector;
@@ -39,7 +39,7 @@ namespace Platformer
         
         public Controller GetController(bool createAIController = true)
         {
-            if (controller == null && createAIController)
+            if (createAIController && controller == null)
             {
                 AIController aiController;
                 if (aiControllerClass != null)
@@ -110,7 +110,7 @@ namespace Platformer
     
         public Quaternion GetControllerRotation()
         {
-            var playerController = GetController(false) as PlayerController;
+            var playerController = controller as PlayerController;
             if (playerController != null)
             {
                 return playerController.GetRotationInput();

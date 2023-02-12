@@ -5,13 +5,20 @@ namespace Platformer
     [RequireComponent(typeof(CharacterMovement))]
     public class Character : Pawn, ILateSimulator
     {
-        [Header("Jumping/Falling Settings")]
-        [SerializeField, Min(0)]
-        private float jumpMaxHoldTime = 0.15f;
-    
-        [SerializeField, Min(0)]
-        private float jumpInputBufferDuration = 0.15f;
-    
+        [Header("Jumping/Falling Settings")] [SerializeField, Min(0)]
+        private int maxJumpCount = 1;
+
+        [SerializeField, Min(0)] private float jumpVelocity = 10;
+
+        [SerializeField] private bool canJumpOnCrouching = true;
+
+        [SerializeField, Min(0)] private float jumpMaxHoldTime = 0.15f;
+
+        [SerializeField, Min(0)] private float jumpInputBufferDuration = 0.15f;
+
+        [SerializeField, Min(0)] private float jumpCoyoteTime = 0.1f;
+
+        private int jumpCount;
         private bool pressedJump;
         private bool releasedJump;
         private float jumpStartTime;
@@ -52,8 +59,8 @@ namespace Platformer
 
         protected virtual void FixedUpdate()
         {
-            CheckJumpInput();
-            if (characterMovement.IsOnStableGround)
+            Jumping();
+            if (characterMovement.IsOnStableGround())
             {
                 lastGroundedTime = Time.time;
             }
@@ -75,11 +82,11 @@ namespace Platformer
             releasedJump = true;
         }
     
-        private void CheckJumpInput()
+        private void Jumping()
         {
             if (pressedJump)
             {
-                var success = characterMovement.Jump();
+                var success = DoJump();
                 if (success)
                 {
                     jumpStartTime = Time.time;
@@ -92,22 +99,53 @@ namespace Platformer
                 pressedJump = false;
             }
 
-            if (!releasedJump && Time.time - jumpStartTime < jumpMaxHoldTime && characterMovement.IsFallingUp)
+            if (!releasedJump && characterMovement.IsFallingUp())
             {
-                var force = characterMovement.Gravity * -Time.deltaTime;
-                characterMovement.AddForce(force, ForceMode.VelocityChange);
+                var jumpHoldTime = Time.time - jumpStartTime;
+                if (jumpHoldTime < jumpMaxHoldTime)
+                {
+                    var gravity = characterMovement.GetGravity();
+                    var gravityMagnitude = Vector3.SqrMagnitude(gravity);
+                    if (Math.IsNotZero(gravityMagnitude))
+                    {
+                        gravityMagnitude = Mathf.Sqrt(gravityMagnitude);
+                        var forceDirection = -gravity / gravityMagnitude;
+                        var force = Mathf.LerpUnclamped(gravityMagnitude, 0, jumpHoldTime / jumpMaxHoldTime);
+                        characterMovement.AddForce(forceDirection * force, ForceMode.Acceleration);
+                    }
+                }
             }
         }
         
         protected virtual void OnMovementModeChangeEvent(MovementMode prevMovementMode, int prevCustomMovementMode)
         {
-            var movementMode = characterMovement.MovementMode;
-            if (movementMode == MovementMode.Walking && prevMovementMode != MovementMode.Walking)
+            var movementMode = characterMovement.GetMovementMode();
+            if (movementMode == MovementMode.Walking)
             {
+                ResetJumpCount();
                 if (jumpStartInputBufferTime > 0 && Time.time - jumpStartInputBufferTime <= jumpInputBufferDuration)
                 {
                     //Jump();
                     pressedJump = true;
+                }
+            }
+            else if (movementMode == MovementMode.Swimming)
+            {
+                ResetJumpCount();
+            }
+            else if (movementMode == MovementMode.Falling)
+            {
+                if (prevMovementMode == MovementMode.Swimming && characterMovement.IsFallingUp())
+                {
+                    var tempCount = jumpCount + 1;
+                    if (tempCount > maxJumpCount)
+                    {
+                        jumpCount = maxJumpCount;
+                    }
+                    else
+                    {
+                        jumpCount = tempCount;
+                    }
                 }
             }
         }
@@ -115,6 +153,81 @@ namespace Platformer
         protected virtual void OnCrouchStateChangeEvent(bool isCrouching, float height)
         {
             
+        }
+
+        private bool DoJump()
+        {
+            if (characterMovement.IsCrouching() && (!canJumpOnCrouching || !characterMovement.UnCrouch()))
+            {
+                return false;
+            }
+            
+            var movementMode = characterMovement.GetMovementMode();
+            if (movementMode == MovementMode.Walking)
+            {
+                if (jumpCount >= maxJumpCount)
+                {
+                    return false;
+                }
+                
+                jumpCount += 1;
+                characterMovement.Launch(jumpVelocity * characterMovement.GetCharacterUp(), true);
+                characterMovement.SetMovementMode(MovementMode.Falling);
+            }
+            else if (movementMode == MovementMode.Falling)
+            {
+                if (jumpCount >= maxJumpCount)
+                {
+                    return false;
+                }
+                
+                if (jumpCount == 0)
+                {
+                    if (jumpCoyoteTime > 0 && Time.time - lastGroundedTime <= jumpCoyoteTime)
+                    {
+                        jumpCount += 1;
+                    }
+                    else
+                    {
+                        var tempCount = jumpCount + 2;
+                        if (tempCount > maxJumpCount)
+                        {
+                            return false;
+                        }
+
+                        jumpCount = tempCount;
+                    }
+                }
+                else
+                {
+                    jumpCount += 1;
+                }
+                
+                characterMovement.Launch(jumpVelocity * characterMovement.GetCharacterUp(), true);
+            }
+            else if (movementMode == MovementMode.Swimming)
+            {
+                characterMovement.Launch(jumpVelocity * characterMovement.GetCharacterUp(), true);
+            }
+
+            characterMovement.ForceNoGround();
+            return true;
+        }
+
+        public bool CanJump()
+        {
+            if (characterMovement.IsCrouching() && (!canJumpOnCrouching || !characterMovement.CheckUnCrouch()))
+            {
+                return false;
+            }
+
+            var movementMode = characterMovement.GetMovementMode();
+            return movementMode == MovementMode.Walking || movementMode == MovementMode.Falling || movementMode == MovementMode.Swimming;
+        }
+        
+        public void ResetJumpCount()
+        {
+            jumpCount = 0;
         }
 
         public override Movement GetMovement()
@@ -126,12 +239,130 @@ namespace Platformer
         {
             return characterMovement;
         }
-    
+
         public virtual Vector3 GetGravity()
         {
-            return characterMovement.Gravity;
+            return characterMovement.GetGravity();
         }
-    
+
+        public int GetMaxJumpCount()
+        {
+            return maxJumpCount;
+        }
+
+        public void SetMaxJumpCount(int value)
+        {
+            if (value > 0)
+            {
+                maxJumpCount = value;
+            }
+            else
+            {
+                maxJumpCount = 0;
+            }
+        }
+
+        public float GetJumpVelocity()
+        {
+            return jumpVelocity;
+        }
+
+        public void SetJumpVelocity(float value)
+        {
+            if (value > 0)
+            {
+                jumpVelocity = value;
+            }
+            else
+            {
+                jumpVelocity = 0;
+            }
+        }
+
+        public bool GetCanJumpOnCrouching()
+        {
+            return canJumpOnCrouching;
+        }
+        
+        public void SetCanJumpOnCrouching(bool value)
+        {
+            canJumpOnCrouching = value;
+        }
+
+        public float GetJumpMaxHoldTime()
+        {
+            return jumpMaxHoldTime;
+        }
+        
+        public void SetJumpMaxHoldTime(float value)
+        {
+            if (value > 0)
+            {
+                jumpMaxHoldTime = value;
+            }
+            else
+            {
+                jumpMaxHoldTime = 0;
+            }
+        }
+
+        public float GetJumpInputBufferDuration()
+        {
+            return jumpInputBufferDuration;
+        }
+        
+        public void SetJumpInputBufferDuration(float value)
+        {
+            if (value > 0)
+            {
+                jumpInputBufferDuration = value;
+            }
+            else
+            {
+                jumpInputBufferDuration = 0;
+            }
+        }
+
+        public float GetJumpCoyoteTime()
+        {
+            return jumpCoyoteTime;
+        }
+
+        public void SetJumpCoyoteTime(float value)
+        {
+            if (value > 0)
+            {
+                jumpCoyoteTime = value;
+            }
+            else
+            {
+                jumpCoyoteTime = 0;
+            }
+        }
+        
+        public int GetJumpCount()
+        {
+            return jumpCount;
+        }
+        
+        public void UseJumpCount(int count = 1)
+        {
+            if (count <= 0)
+            {
+                return;
+            }
+
+            var tempCount = jumpCount + count;
+            if (tempCount > maxJumpCount)
+            {
+                jumpCount = maxJumpCount;
+            }
+            else
+            {
+                jumpCount = tempCount;
+            }
+        }
+        
         protected virtual void OnDestroy()
         {
             characterMovement.OnMovementModeChangedEvent -= OnMovementModeChangeEvent;
