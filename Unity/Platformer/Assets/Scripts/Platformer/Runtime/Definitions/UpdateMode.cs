@@ -3,6 +3,8 @@
     public enum UpdateMode
     {
         Update,
+        LateUpdate,
         FixedUpdate,
+        LateFixedUpdate,
     }
 }

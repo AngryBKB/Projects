@@ -9,9 +9,23 @@ namespace Platformer
     
         [SerializeField]
         private Pawn pawnClass;
+
+        private CameraBrain cameraBrain;
+
+        private static GameMode instance;
+
+        public static GameMode Instance
+        {
+            get
+            {
+                return instance;
+            }
+        }
     
         protected virtual void Awake()
         {
+            instance = this;
+            cameraBrain = FindObjectOfType<CameraBrain>();
             PlayerStart.LevelStart();
         }
     
@@ -31,6 +45,11 @@ namespace Platformer
             {
                 pawn.SetPositionAndDirection(Vector3.zero, Vector3.forward);
             }
+        }
+
+        public CameraBrain GetCameraBrain()
+        {
+            return cameraBrain;
         }
     }
 }

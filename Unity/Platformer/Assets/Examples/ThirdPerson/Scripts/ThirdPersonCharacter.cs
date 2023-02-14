@@ -21,25 +21,16 @@ namespace Platformer.Example
             model = transform.Find("Model");
             follow = model.Find("Follow");
         }
-    
-        protected override void Update()
+
+        public override void Move(float deltaTime)
         {
-            base.Update();
-    
-            // if (Input.GetKeyDown(KeyCode.M))
-            // {
-            //     SwitchScale();
-            // }
-        }
-    
-        protected override void FixedUpdate()
-        {
-            base.FixedUpdate();
             if (gravity != null)
             {
                 var value = gravity.GetGravity(characterMovement.GetPosition());
                 characterMovement.SetGravity(value);
             }
+            
+            base.Move(deltaTime);
         }
     
         public void Sprint()
@@ -61,7 +52,7 @@ namespace Platformer.Example
                 targetScale = 0.1f;
             }
     
-            model.transform.localScale = new Vector3(targetScale, targetScale, targetScale);
+            model.localScale = new Vector3(targetScale, targetScale, targetScale);
             if (Mathf.Approximately(targetScale, 1))
             {
                 characterMovement.SetCapsuleDimensions(0.5f, 2);
@@ -77,7 +68,7 @@ namespace Platformer.Example
         protected override void OnCrouchStateChangeEvent(bool isCrouching, float height)
         {
             base.OnCrouchStateChangeEvent(isCrouching, height);
-            model.transform.localScale = new Vector3(1, height / 2, 1);
+            model.localScale = new Vector3(1, height / 2, 1);
         }
     
         public override Vector3 GetGravity()
@@ -92,7 +83,7 @@ namespace Platformer.Example
     
         public void SetFollowRotation(Quaternion rotation)
         {
-            follow.transform.rotation = rotation;
+            follow.rotation = rotation;
         }
     }
 }

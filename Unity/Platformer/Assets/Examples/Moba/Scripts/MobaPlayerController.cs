@@ -9,7 +9,7 @@ namespace Platformer.Example
         [SerializeField]
         private LayerMask walkableLayer;
         
-        private OverheadCamera overheadCamera;
+        //private OverheadCamera overheadCamera;
         private RaycastHit[] raycastHits;
         private Character character;
         private AIController aiController;
@@ -19,7 +19,7 @@ namespace Platformer.Example
             base.Start();
             character = Instantiate(characterClass).GetComponent<Character>();
             aiController = character.GetController() as AIController;
-            overheadCamera = FindObjectOfType<OverheadCamera>();
+            //overheadCamera = FindObjectOfType<OverheadCamera>();
             raycastHits = new RaycastHit[4];
         }
     
@@ -28,10 +28,10 @@ namespace Platformer.Example
             base.Update();
             if (Input.GetMouseButtonDown(1))
             {
-                if (overheadCamera.ScreenPointToWorld(Input.mousePosition, raycastHits, walkableLayer, out var point))
-                {
-                    aiController.MoveTo(point);
-                }
+                // if (overheadCamera.ScreenPointToWorld(Input.mousePosition, raycastHits, walkableLayer, out var point))
+                // {
+                //     aiController.MoveTo(point);
+                // }
             }
         }
     }

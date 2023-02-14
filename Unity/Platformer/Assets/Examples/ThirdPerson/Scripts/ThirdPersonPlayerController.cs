@@ -27,7 +27,6 @@ namespace Platformer.Example
         private Vector2 overrideInputValue;
         
         private ThirdPersonCharacter character;
-        private Transform cachedTransform;
         private InputAction movementAction;
         private InputAction turnAction;
         private InputAction turnRateAction;
@@ -37,15 +36,16 @@ namespace Platformer.Example
         protected override void Awake()
         {
             base.Awake();
-            cachedTransform = transform;
             prevLerpCharacterUp = Vector3.up;
         }
         
         public override void Possess(Pawn inPawn)
         {
             base.Possess(inPawn);
-            character = inPawn as ThirdPersonCharacter;
-            playerCamera.SetFollowAndLookAt(character.GetFollow());
+            character = (ThirdPersonCharacter)inPawn;
+            playerCamera.SetFollow(character.GetFollow());
+            var colliders = character.GetComponentsInChildren<Collider>();
+            ((ThirdPersonCamera)playerCamera).AddIgnoreColliders(colliders);
         }
     
         protected override void SetupInputComponent()
@@ -64,9 +64,12 @@ namespace Platformer.Example
         protected override void Update()
         {
             base.Update();
-            UpdateMovementInput();
-            UpdateTurnInput();
-            SyncRotation();
+            if (!playerCamera.IsBlending())
+            {
+                UpdateMovementInput();
+                UpdateTurnInput();
+                SyncRotation();
+            }
         }
     
         private void UpdateMovementInput()
@@ -84,14 +87,13 @@ namespace Platformer.Example
     
         private void UpdateTurnInput()
         {
-            var targetUp = -character.GetGravity().normalized;
+            var targetUp = -Vector3.Normalize(character.GetGravity());
             if (prevLerpCharacterUp != targetUp)
             {
                 var upDelta = Quaternion.FromToRotation(prevLerpCharacterUp, targetUp);
                 prevLerpCharacterUp = targetUp;
                 AddRotationInput(upDelta);
             }
-        
             
             var value = turnAction.ReadValue<Vector2>();
             var speed = turnSpeed;

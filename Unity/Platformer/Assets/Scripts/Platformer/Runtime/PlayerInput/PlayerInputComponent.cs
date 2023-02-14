@@ -12,6 +12,38 @@ namespace Platformer
         public InputAction FindAction(string actionName, bool enableAction = true)
         {
             var action = actionAsset.FindAction(actionName);
+            if (action == null)
+            {
+                return null;
+            }
+            
+            if (enableAction)
+            {
+                action.Enable();
+            }
+            
+            return action;
+        }
+        
+        public InputAction FindAction(string actionMap, string actionName, bool enableAction = true)
+        {
+            var map = actionAsset.FindActionMap(actionMap);
+            if (map == null)
+            {
+                return null;
+            }
+
+            if (enableAction)
+            {
+                map.Enable();
+            }
+
+            var action = map.FindAction(actionName);
+            if (action == null)
+            {
+                return null;
+            }
+            
             if (enableAction)
             {
                 action.Enable();
@@ -23,6 +55,29 @@ namespace Platformer
         public void BindAction(string actionName, InputEvent inputEvent, Action<InputAction.CallbackContext> action)
         {
             var inputAction = actionAsset.FindAction(actionName);
+            BindAction(inputAction, inputEvent, action);
+        }
+        
+        public void BindAction(string actionMap, string actionName, InputEvent inputEvent, Action<InputAction.CallbackContext> action)
+        {
+            var inputMap = actionAsset.FindActionMap(actionMap);
+            if (inputMap == null)
+            {
+                return;
+            }
+            
+            inputMap.Enable();
+            var inputAction = inputMap.FindAction(actionName);
+            BindAction(inputAction, inputEvent, action);
+        }
+
+        public static void BindAction(InputAction inputAction, InputEvent inputEvent, Action<InputAction.CallbackContext> action)
+        {
+            if (inputAction == null)
+            {
+                return;
+            }
+            
             inputAction.Enable();
             switch (inputEvent)
             {

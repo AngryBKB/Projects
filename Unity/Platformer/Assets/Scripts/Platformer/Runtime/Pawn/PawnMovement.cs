@@ -36,7 +36,7 @@ namespace Platformer
         public Vector3 GetPendingInputVector(Vector3 normal, float scale, float clamp = 1)
         {
             var inputVector = pawn.GetPendingMovementInputVector();
-            var projectInputVector = Vector3.ProjectOnPlane(inputVector, normal).normalized;
+            var projectInputVector = Vector3.Normalize(Vector3.ProjectOnPlane(inputVector, normal));
             return projectInputVector * (scale * Mathf.Clamp(inputVector.magnitude, 0, clamp));
         }
         

@@ -8,110 +8,153 @@ namespace Platformer
     {
         #region Fields
 
-        [Header("General Settings")] [SerializeField]
+        [Header("General Settings")]
+        [SerializeField]
         private LayerMask characterLayer;
 
-        [SerializeField] private bool canStandingOnCharacter;
+        [SerializeField]
+        private bool canStandingOnCharacter;
 
-        [SerializeField] private LayerMask platformLayer;
+        [SerializeField]
+        private LayerMask platformLayer;
 
-        [SerializeField, Min(0)] private float maxAcceleration = 50;
+        [SerializeField, Min(0)]
+        private float maxAcceleration = 50;
 
-        [SerializeField] private MovementMode defaultMovementMode = MovementMode.Falling;
+        [SerializeField]
+        private MovementMode defaultMovementMode = MovementMode.Falling;
 
-        [Header("Gravity Settings")] [SerializeField]
+        [Header("Gravity Settings")]
+        [SerializeField]
         private bool useGravity = true;
 
-        [SerializeField] private Vector3 gravity = new Vector3(0, -30, 0);
+        [SerializeField]
+        private Vector3 gravity = new Vector3(0, -30, 0);
 
-        [Header("Walking Settings")] [SerializeField, Min(0)]
+        [Header("Walking Settings")]
+        [SerializeField, Min(0)]
         private float maxWalkSpeed = 5;
 
-        [SerializeField, Range(1, 89)] private float slopLimit = 70;
+        [SerializeField, Range(1, 89)]
+        private float slopLimit = 70;
 
-        [SerializeField, Min(0)] private float groundFriction = 8;
+        [SerializeField, Min(0)]
+        private float groundFriction = 8;
 
-        [SerializeField, Min(0)] private float walkingDeceleration = 40;
+        [SerializeField, Min(0)]
+        private float walkingDeceleration = 40;
 
-        [Header("Jumping/Falling Settings")] [SerializeField, Min(0)]
+        [Header("Jumping/Falling Settings")]
+        [SerializeField, Min(0)]
         private float maxFallSpeed = 100;
 
-        [SerializeField, Min(0)] private float airControl = 0.2f;
+        [SerializeField, Min(0)]
+        private float airControl = 0.2f;
 
-        [SerializeField, Min(0)] private float fallingDeceleration = 40;
+        [SerializeField, Min(0)]
+        private float fallingDeceleration = 40;
 
-        [SerializeField, Min(0)] private float fallingLateralFriction = 8;
+        [SerializeField, Min(0)]
+        private float fallingLateralFriction = 8;
 
-        [SerializeField, Min(0)] private float fallingFriction;
+        [SerializeField, Min(0)]
+        private float fallingFriction;
 
-        [Header("Swimming Settings")] [SerializeField, Min(0)]
+        [Header("Swimming Settings")]
+        [SerializeField, Min(0)]
         private float maxSwimmingSpeed = 3;
 
-        [SerializeField, Min(0)] private float maxWaterWalkSpeed = 3;
+        [SerializeField, Min(0)]
+        private float maxWaterWalkSpeed = 3;
 
-        [SerializeField, Min(0)] private float swimmingDeceleration = 40;
+        [SerializeField, Min(0)]
+        private float swimmingDeceleration = 40;
 
-        [SerializeField] private float waterBuoyancy = 1.2f;
+        [SerializeField]
+        private float waterBuoyancy = 1.2f;
 
-        [SerializeField, Range(0, 1)] private float swimmingThreshold = 0.5f;
+        [SerializeField, Range(0, 1)]
+        private float swimmingThreshold = 0.5f;
 
-        [SerializeField] private bool quickBalancing;
+        [SerializeField]
+        private bool quickSwimmingBalance;
 
-        [Header("Fly Settings")] [SerializeField, Min(0)]
+        [Header("Fly Settings")]
+        [SerializeField, Min(0)]
         private float maxFlySpeed = 5;
 
-        [SerializeField, Min(0)] private float flyingDeceleration = 40;
+        [SerializeField, Min(0)]
+        private float flyingDeceleration = 40;
 
-        [SerializeField, Min(0)] private float flyingFriction;
+        [SerializeField, Min(0)]
+        private float flyingFriction;
 
-        [Header("Crouch Settings")] [SerializeField]
+        [Header("Crouch Settings")]
+        [SerializeField]
         private bool canCrouch;
 
-        [SerializeField, Min(0)] private float crouchedHeight = 1.1f;
+        [SerializeField, Min(0)]
+        private float crouchedHeight = 1.1f;
 
-        [SerializeField, Min(0)] private float maxWalkSpeedCrouched = 4;
+        [SerializeField, Min(0)]
+        private float maxWalkSpeedCrouched = 4;
 
-        [Header("OnewayPlatform Settings")] [SerializeField]
+        [Header("OnewayPlatform Settings")]
+        [SerializeField]
         private LayerMask onewayPlatformLayer;
 
-        [SerializeField] private IgnoreCollisionMode onewayPlatformIgnoreCollisionMode;
-
-        [Header("MovingPlatform Settings")] [SerializeField]
+        [Header("MovingPlatform Settings")]
+        [SerializeField]
         private bool fastPlatformMove;
 
-        [SerializeField] private bool impartPlatformMovement = true;
+        [SerializeField]
+        private bool impartPlatformMovement = true;
 
-        [SerializeField] private bool impartPlatformRotation = true;
+        [SerializeField]
+        private bool impartPlatformRotation = true;
 
-        [SerializeField] private bool impartPlatformVelocity = true;
+        [SerializeField]
+        private bool impartPlatformVelocity = true;
 
-        [Header("Rotation Settings")] [SerializeField]
+        [Header("Rotation Settings")]
+        [SerializeField]
         private RotationMode rotationMode;
 
-        [SerializeField, Min(0)] private float rotateSpeed = 540;
+        [SerializeField, Min(0)]
+        private float rotateSpeed = 540;
 
-        [Header("Step/Ledge Settings")] [SerializeField, Min(0)]
+        [Header("Step/Ledge Settings")]
+        [SerializeField, Min(0)]
         private float stepOffset = 0.25f;
 
-        [SerializeField, Min(0)] private float maxLedgeDistance = 0.25f;
+        [SerializeField, Min(0)]
+        private float maxLedgeDistance = 0.25f;
 
-        [Header("Physics Interaction Settings")] [SerializeField]
+        [Header("Physics Interaction Settings")]
+        [SerializeField]
         private bool enablePhysicsInteraction = true;
 
-        [SerializeField, Min(0.01f)] private float mass = 1;
+        [SerializeField, Min(0.01f)]
+        private float mass = 1;
 
-        [SerializeField] private bool applyStandingDownwardForce = true;
+        [SerializeField]
+        private bool applyStandingDownwardForce = true;
 
-        [SerializeField, Min(0)] private float standingDownwardForceScale = 1;
+        [SerializeField, Min(0)]
+        private float standingDownwardForceScale = 1;
 
-        [SerializeField, Min(0)] private float pushForceScale = 1;
+        [SerializeField, Min(0)]
+        private float pushForceScale = 1;
 
-        [Header("Other Settings")] [SerializeField]
+        [Header("Other Settings")]
+        [SerializeField]
         private bool isConstrainedToPlane;
 
-        [SerializeField] private Vector3 constraintPlaneNormal;
+        [SerializeField]
+        private Vector3 constraintPlaneNormal;
 
-        [SerializeField, Min(0)] private float maxCustomSpeed = 5;
+        [SerializeField, Min(0)]
+        private float maxCustomSpeed = 5;
 
         private CapsuleCollider capsuleCollider;
         private Transform cachedTransform;
@@ -143,12 +186,12 @@ namespace Platformer
         private Vector3 capsuleTop;
         private Vector3 capsuleBottomHemi;
         private Vector3 capsuleTopHemi;
-        private RaycastHit[] raycastHitCache;
-        private Collider[] colliderCache;
-        private int ignoreColliderCount;
-        private Collider[] ignoreColliderCache;
-        private int collisionResultCount;
-        private CollisionResult[] collisionResultCache;
+        private static readonly RaycastHit[] raycastHitCache = new RaycastHit[MaxCacheCount];
+        private static readonly Collider[] colliderCache = new Collider[MaxCacheCount];
+        private static int ignoreColliderCount;
+        private static readonly Collider[] ignoreColliderCache = new Collider[MaxCacheCount];
+        private static int collisionResultCount;
+        private static readonly CollisionResult[] collisionResultCache  = new CollisionResult[MaxCacheCount];
 
         public const float SkinWidth = 0.005f;
         private const float ContactOffset = SkinWidth;
@@ -190,13 +233,12 @@ namespace Platformer
             capsuleCollider = GetComponent<CapsuleCollider>();
             cachedTransform = GetComponent<Transform>();
             cachedRigidbody = GetComponent<Rigidbody>();
-            raycastHitCache = new RaycastHit[MaxCacheCount];
-            colliderCache = new Collider[MaxCacheCount];
-            ignoreColliderCache = new Collider[MaxCacheCount];
-            collisionResultCache = new CollisionResult[MaxCacheCount];
+            // raycastHitCache = new RaycastHit[MaxCacheCount];
+            // colliderCache = new Collider[MaxCacheCount];
+            // ignoreColliderCache = new Collider[MaxCacheCount];
+            // collisionResultCache = new CollisionResult[MaxCacheCount];
             slopLimitZ = Mathf.Cos(slopLimit * Mathf.Deg2Rad);
             InitialRigidbody();
-            IgnoreOnewayPlatformCollision();
             CalculateCapsuleInfos();
             SaveOriginCapsuleInfos();
         }
@@ -276,6 +318,7 @@ namespace Platformer
             updatedPosition = cachedTransform.position;
             updatedRotation = cachedTransform.rotation;
             UpdateCharacterDirection();
+            ignoreColliderCount = 0;
             collisionResultCount = 0;
             isMovementHitGround = false;
         }
@@ -315,13 +358,14 @@ namespace Platformer
         private void UpdateRotation(float deltaTime)
         {
             var dirty = false;
+            var maxRotation = rotateSpeed * deltaTime * Mathf.Deg2Rad;
             if (rotationMode == RotationMode.OrientToMovement)
             {
                 var direction = Vector3.ProjectOnPlane(GetPendingInputVector(), characterUp);
                 if (Math.IsNotZero(direction))
                 {
                     var lookRotation = Quaternion.LookRotation(direction, characterUp);
-                    updatedRotation = Quaternion.Slerp(updatedRotation, lookRotation, deltaTime * rotateSpeed * Mathf.Deg2Rad);
+                    updatedRotation = Quaternion.Slerp(updatedRotation, lookRotation, maxRotation);
                     dirty = true;
                 }
             }
@@ -329,14 +373,20 @@ namespace Platformer
             {
                 var direction = Vector3.ProjectOnPlane(GetControllerRotation() * Vector3.forward, characterUp);
                 var lookRotation = Quaternion.LookRotation(direction, characterUp);
-                updatedRotation = Quaternion.Slerp(updatedRotation, lookRotation, deltaTime * rotateSpeed * Mathf.Deg2Rad);
+                updatedRotation = Quaternion.Slerp(updatedRotation, lookRotation, maxRotation);
                 dirty = true;
             }
 
-            if (Math.IsNotZero(gravity))
+            var gravitySqr = Vector3.SqrMagnitude(gravity);
+            if (Math.IsNotZero(gravitySqr))
             {
-                updatedRotation = Quaternion.FromToRotation(characterUp, -gravity) * updatedRotation;
-                dirty = true;
+                var up = -gravity / Mathf.Sqrt(gravitySqr);
+                if (Vector3.Dot(characterUp, up) < 1)
+                {
+                    var lookRotation = Quaternion.FromToRotation(characterUp, up) * updatedRotation;
+                    updatedRotation = Quaternion.Slerp(updatedRotation, lookRotation, maxRotation);
+                    dirty = true;
+                }
             }
 
             if (dirty)
@@ -567,7 +617,7 @@ namespace Platformer
                     groundInfo.Clear();
                 }
 
-                if (forceNoGroundTimer <= 0 && waterBuoyancy > WaterBalanceBuoyancy && quickBalancing && submergence <= WaterBalanceBuoyancy && waterBuoyancy * waterInfo.prevSubmergence > WaterBalanceBuoyancy)
+                if (forceNoGroundTimer <= 0 && waterBuoyancy > WaterBalanceBuoyancy && quickSwimmingBalance && submergence <= WaterBalanceBuoyancy && waterBuoyancy * waterInfo.prevSubmergence > WaterBalanceBuoyancy)
                 {
                     velocity = Vector3.ProjectOnPlane(velocity, characterUp);
                 }
@@ -581,7 +631,7 @@ namespace Platformer
             PerformMovement(ref velocity, deltaTime);
         }
 
-        private void CustomMovement(float deltaTime)
+        protected virtual void CustomMovement(float deltaTime)
         {
         }
 
@@ -590,28 +640,6 @@ namespace Platformer
             var desiredVelocity = GetPendingInputVector(characterUp, maxSpeed);
             velocity = CalcVelocity(velocity, desiredVelocity, maxSpeed, friction, acceleration, deceleration, deltaTime, applyFluid);
             velocity = Math.GetTangent(velocity, groundInfo.normal, characterUp) * Vector3.Magnitude(velocity);
-            PerformMovement(ref velocity, deltaTime);
-        }
-
-        private void AirMovement(float friction, float lateralFriction, float acceleration, float deceleration, float maxSpeed, float gravityMultiplier, float deltaTime, bool applyFluid)
-        {
-            var verticalVelocity = Vector3.Project(velocity, characterUp);
-            var planarVelocity = velocity - verticalVelocity;
-            var desiredPlanarVelocity = GetPendingInputVector(characterUp, maxSpeed);
-            if (groundInfo.isOnGround)
-            {
-                var verticalDot = Vector3.Dot(verticalVelocity, characterUp);
-                if ((verticalDot < 0 || Math.IsZero(verticalDot)) && Vector3.Dot(desiredPlanarVelocity, groundInfo.normal) < 0)
-                {
-                    var normal = Vector3.Normalize(Vector3.ProjectOnPlane(groundInfo.normal, characterUp));
-                    desiredPlanarVelocity = Vector3.ProjectOnPlane(desiredPlanarVelocity, normal);
-                }
-            }
-
-            planarVelocity = CalcVelocity(planarVelocity, desiredPlanarVelocity, maxSpeed, lateralFriction, acceleration, deceleration, deltaTime, applyFluid);
-            verticalVelocity = ApplyGravity(verticalVelocity, gravity * gravityMultiplier, maxFallSpeed, friction, deltaTime, true);
-
-            velocity = verticalVelocity + planarVelocity;
             PerformMovement(ref velocity, deltaTime);
         }
 
@@ -753,13 +781,13 @@ namespace Platformer
                 ++iteration;
             }
 
+            ignoreColliderCount = 0;
             if (iteration == MaxCollisionsIteration)
             {
                 Debug.LogWarning("Max Iteration");
                 remainingDistance = 0;
             }
 
-            ignoreColliderCount = 0;
             if (remainingDistance > 0)
             {
                 updatedPosition += Vector3.Normalize(performVelocity) * remainingDistance;
@@ -1109,12 +1137,22 @@ namespace Platformer
             var isDeceleration = isZeroAcceleration || isVelocityOverMax;
             if (isDeceleration)
             {
-                var isZeroFriction = friction == 0;
+                var isZeroFriction = Math.IsZero(friction);
                 var isZeroBraking = Math.IsZero(gravity);
                 if (!isZeroFriction || !isZeroBraking)
                 {
                     var oldVelocity = velocity;
-                    velocity += (-friction * velocity + gravity) * deltaTime;
+                    var deceleration = Vector3.zero;
+                    if (!isZeroBraking)
+                    {
+                        var dot = Vector3.Dot(velocity, gravity);
+                        if (Math.IsNotZero(dot))
+                        {
+                            deceleration = dot > 0 ? -gravity : gravity;
+                        }
+                    }
+                    
+                    velocity += (-friction * velocity + deceleration) * deltaTime;
                     if (Vector3.Dot(oldVelocity, velocity) <= 0)
                     {
                         velocity = Vector3.zero;
@@ -1446,33 +1484,6 @@ namespace Platformer
             return true;
         }
 
-        private bool MovementSweep(Vector3 position, Quaternion rotation, Vector3 direction, float distance, out RaycastHit hit)
-        {
-            var point1 = position + rotation * capsuleBottomHemi;
-            var point2 = position + rotation * capsuleTopHemi;
-            var num = Physics.CapsuleCastNonAlloc(point1, point2, capsuleRadius, direction, raycastHitCache, distance, platformLayer.value, QueryTriggerInteraction.Ignore);
-
-            var find = false;
-            hit = new RaycastHit();
-            for (var i = 0; i < num; i++)
-            {
-                var h = raycastHitCache[i];
-                TryIgnoreOnewayPlatformCollision(h.collider);
-                if (!CheckIsValidCollision(h.collider))
-                {
-                    continue;
-                }
-
-                if (!find || h.distance < hit.distance)
-                {
-                    hit = h;
-                    find = true;
-                }
-            }
-
-            return find;
-        }
-
         private bool FindClosestHitInfo(RaycastHit[] hits, int num, out RaycastHit hit, bool ignoreZeroDistance = true)
         {
             var find = false;
@@ -1481,7 +1492,6 @@ namespace Platformer
             for (var i = 0; i < num; i++)
             {
                 var h = hits[i];
-                TryIgnoreOnewayPlatformCollision(h.collider);
                 if (ignoreZeroDistance && h.distance == 0 || !CheckIsValidCollision(h.collider))
                 {
                     continue;
@@ -1497,7 +1507,7 @@ namespace Platformer
             return find;
         }
 
-        private void AddIgnoreCollider(Collider c)
+        private static void AddIgnoreCollider(Collider c)
         {
             if (ignoreColliderCount < MaxCacheCount)
             {
@@ -1506,7 +1516,7 @@ namespace Platformer
             }
         }
 
-        private bool CanAddCollisionResult()
+        private static bool CanAddCollisionResult()
         {
             return collisionResultCount < MaxCacheCount;
         }
@@ -1578,38 +1588,6 @@ namespace Platformer
 
             var direction = Vector3.Normalize(position - hit.point);
             return OnewayPlatformArc.CheckLandingArc(direction, characterUp, arcZ);
-        }
-
-        private void IgnoreOnewayPlatformCollision()
-        {
-            if (((int)onewayPlatformIgnoreCollisionMode & (int)IgnoreCollisionMode.Layer) == 0)
-            {
-                return;
-            }
-
-            var characterLayerBits = characterLayer.GetBits();
-            var onewayPlatformLayerBits = onewayPlatformLayer.GetBits();
-
-            for (var i = 0; i < characterLayerBits.Length; i++)
-            {
-                var bit1 = characterLayerBits[i];
-                for (var j = 0; j < onewayPlatformLayerBits.Length; j++)
-                {
-                    var bit2 = onewayPlatformLayerBits[j];
-                    if (bit1 != bit2)
-                    {
-                        Physics.IgnoreLayerCollision(bit1, bit2, true);
-                    }
-                }
-            }
-        }
-
-        private void TryIgnoreOnewayPlatformCollision(Collider c)
-        {
-            if (((int)onewayPlatformIgnoreCollisionMode & (int)IgnoreCollisionMode.Object) > 0 && CheckIsOnewayPlatform(c))
-            {
-                Physics.IgnoreCollision(c, capsuleCollider);
-            }
         }
 
         private bool CheckIsCharacter(Component component)
@@ -2002,12 +1980,12 @@ namespace Platformer
             }
         }
 
-        private float GetSlopLimit()
+        public float GetSlopLimit()
         {
             return slopLimit;
         }
         
-        private void SetSlopLimit(float value)
+        public void SetSlopLimit(float value)
         {
             slopLimit = Mathf.Clamp(value, 1, 89);
             slopLimitZ = Mathf.Cos(slopLimit * Mathf.Deg2Rad);
@@ -2202,14 +2180,14 @@ namespace Platformer
         {
             swimmingThreshold = Mathf.Clamp01(value);
         }
-        public bool GetQuickBalancing()
+        public bool GetQuickSwimmingBalance()
         {
-            return quickBalancing;
+            return quickSwimmingBalance;
         }
         
-        public void SetQuickBalancing(bool value)
+        public void SetQuickSwimmingBalance(bool value)
         {
-            quickBalancing = value;
+            quickSwimmingBalance = value;
         }
 
         public float GetMaxFlySpeed()
@@ -2308,16 +2286,6 @@ namespace Platformer
         public void SetOnewayPlatformLayer(LayerMask value)
         {
             onewayPlatformLayer = value;
-        }
-
-        public IgnoreCollisionMode GetOnewayPlatformIgnoreCollisionMode()
-        {
-            return onewayPlatformIgnoreCollisionMode;
-        }
-        
-        public void SetOnewayPlatformIgnoreCollisionMode(IgnoreCollisionMode value)
-        {
-            onewayPlatformIgnoreCollisionMode = value;
         }
 
         public bool GetFastPlatformMove()

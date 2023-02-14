@@ -59,7 +59,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6d8a715bf3c4fb0a7281c818804934a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerCameraClass: {fileID: 1488269722824620919, guid: 33c245f504da32a4eb037100f81c78ee,
+  playerCameraClass: {fileID: 1031690784550289649, guid: 33c245f504da32a4eb037100f81c78ee,
     type: 3}
   turnSpeed: 20
   turnRateSpeed: 180

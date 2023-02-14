@@ -6,9 +6,10 @@ namespace Platformer
     public class PlayerController : Controller
     {
         [SerializeField]
-        private PlayerCamera playerCameraClass;
+        private PlayerCamera2 playerCameraClass;
     
-        protected PlayerCamera playerCamera;
+        protected Transform cachedTransform;
+        protected PlayerCamera2 playerCamera;
         protected PlayerInputComponent playerInput;
     
         private bool rotationInputDirty;
@@ -16,8 +17,9 @@ namespace Platformer
     
         protected virtual void Awake()
         {
+            cachedTransform = transform;
             playerInput = GetComponent<PlayerInputComponent>();
-            rotationInput = transform.rotation;
+            rotationInput = cachedTransform.rotation;
     
             playerCamera = Instantiate(playerCameraClass);
             playerCamera.SetPlayerController(this);
@@ -42,7 +44,7 @@ namespace Platformer
         {
             if (rotationInputDirty)
             {
-                transform.rotation = rotationInput;
+                cachedTransform.rotation = rotationInput;
                 rotationInputDirty = false;
             }
         }

@@ -5,18 +5,28 @@ namespace Platformer
     [RequireComponent(typeof(CharacterMovement))]
     public class Character : Pawn, ILateSimulator
     {
-        [Header("Jumping/Falling Settings")] [SerializeField, Min(0)]
+        [Header("Simulate Settings")]
+        [SerializeField]
+        private bool autoSimulate = true;
+
+        [Header("Jumping/Falling Settings")]
+        [SerializeField, Min(0)]
         private int maxJumpCount = 1;
 
-        [SerializeField, Min(0)] private float jumpVelocity = 10;
+        [SerializeField, Min(0)]
+        private float jumpVelocity = 10;
 
-        [SerializeField] private bool canJumpOnCrouching = true;
+        [SerializeField]
+        private bool canJumpOnCrouching = true;
 
-        [SerializeField, Min(0)] private float jumpMaxHoldTime = 0.15f;
+        [SerializeField, Min(0)]
+        private float jumpMaxHoldTime = 0.15f;
 
-        [SerializeField, Min(0)] private float jumpInputBufferDuration = 0.15f;
+        [SerializeField, Min(0)]
+        private float jumpInputBufferDuration = 0.15f;
 
-        [SerializeField, Min(0)] private float jumpCoyoteTime = 0.1f;
+        [SerializeField, Min(0)]
+        private float jumpCoyoteTime = 0.1f;
 
         private int jumpCount;
         private bool pressedJump;
@@ -37,12 +47,10 @@ namespace Platformer
 
         protected virtual void OnEnable()
         {
-            PhysicsSimulateSystem.Register(this);
-        }
-        
-        protected virtual void OnDisable()
-        {
-            PhysicsSimulateSystem.Unregister(this);
+            if (autoSimulate)
+            {
+                PhysicsSimulateSystem.Register(this);
+            }
         }
     
         protected virtual void Awake()
@@ -51,14 +59,11 @@ namespace Platformer
             characterMovement.OnMovementModeChangedEvent += OnMovementModeChangeEvent;
             characterMovement.OnCrouchStateChangedEvent += OnCrouchStateChangeEvent;
         }
-    
-        protected virtual void Update()
-        {
-            
-        }
 
-        protected virtual void FixedUpdate()
+        public virtual void Move(float deltaTime)
         {
+            characterMovement.Move(deltaTime);
+
             Jumping();
             if (characterMovement.IsOnStableGround())
             {
@@ -68,7 +73,15 @@ namespace Platformer
         
         public virtual void LateSimulate(float deltaTime)
         {
-            characterMovement.Move(deltaTime);
+            Move(deltaTime);
+        }
+        
+        protected virtual void OnDisable()
+        {
+            if (autoSimulate)
+            {
+                PhysicsSimulateSystem.Unregister(this);
+            }
         }
         
         public void Jump()
@@ -243,6 +256,29 @@ namespace Platformer
         public virtual Vector3 GetGravity()
         {
             return characterMovement.GetGravity();
+        }
+
+        public bool GetaAutoSimulate()
+        {
+            return autoSimulate;
+        }
+
+        public void SetAutoSimulate(bool value)
+        {
+            if (autoSimulate == value)
+            {
+                return;
+            }
+
+            autoSimulate = value;
+            if (autoSimulate)
+            {
+                PhysicsSimulateSystem.Register(this);
+            }
+            else
+            {
+                PhysicsSimulateSystem.Unregister(this);
+            }
         }
 
         public int GetMaxJumpCount()

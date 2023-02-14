@@ -51,6 +51,7 @@ namespace Platformer
             rotation = Quaternion.identity;
             velocity = Vector3.zero;
             isInLedge = false;
+            ledgeDistance = 0;
             ledgeDirection = Vector3.zero;
         }
     }

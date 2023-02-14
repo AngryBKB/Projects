@@ -51,17 +51,17 @@ namespace Platformer.Example
                 }
             }
         }
-        
-    #if UNITY_EDITOR
+
+#if UNITY_EDITOR
         private void OnDrawGizmos()
         {
             if (teleportTo == null)
             {
                 return;
             }
-            
+
             Debug.DrawLine(transform.position, teleportTo.position, Color.yellow);
         }
-    #endif
+#endif
     }
 }

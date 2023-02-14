@@ -44,7 +44,7 @@ namespace Platformer
                 AIController aiController;
                 if (aiControllerClass != null)
                 {
-                    aiController = Instantiate(aiControllerClass).GetComponent<AIController>();
+                    aiController = Instantiate(aiControllerClass);
                 }
                 else
                 {
