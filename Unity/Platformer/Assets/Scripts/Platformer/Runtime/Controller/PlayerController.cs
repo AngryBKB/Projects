@@ -6,10 +6,10 @@ namespace Platformer
     public class PlayerController : Controller
     {
         [SerializeField]
-        private PlayerCamera2 playerCameraClass;
+        private GameCamera gameCameraClass;
     
         protected Transform cachedTransform;
-        protected PlayerCamera2 playerCamera;
+        protected GameCamera gameCamera;
         protected PlayerInputComponent playerInput;
     
         private bool rotationInputDirty;
@@ -20,9 +20,45 @@ namespace Platformer
             cachedTransform = transform;
             playerInput = GetComponent<PlayerInputComponent>();
             rotationInput = cachedTransform.rotation;
-    
-            playerCamera = Instantiate(playerCameraClass);
-            playerCamera.SetPlayerController(this);
+
+            if (gameCameraClass != null)
+            {
+                gameCamera = Instantiate(gameCameraClass);
+            }
+
+            OnGameCameraChange(null);
+            GameMode.Get().GetCameraBrain().onCameraBlendCompleteEvent += OnCameraBlendComplete;
+        }
+
+        private void OnCameraBlendComplete(ICamera from, ICamera to)
+        {
+            var toCamera = to as GameCamera;
+            if (toCamera == null)
+            {
+                return;
+            }
+            
+            if (gameCamera == toCamera)
+            {
+                return;
+            }
+
+            var prevGameCamera = gameCamera;
+            gameCamera = toCamera;
+            OnGameCameraChange(prevGameCamera);
+        }
+
+        protected virtual void OnGameCameraChange(GameCamera prevGameCamera)
+        {
+            if (prevGameCamera != null)
+            {
+                prevGameCamera.SetPlayerController(null);
+            }
+            
+            if (gameCamera != null)
+            {
+                gameCamera.SetPlayerController(this);
+            }
         }
     
         protected virtual void Start()
@@ -47,6 +83,17 @@ namespace Platformer
                 cachedTransform.rotation = rotationInput;
                 rotationInputDirty = false;
             }
+        }
+
+        public Quaternion GetRotationInput()
+        {
+            return rotationInput;
+        }
+
+        public void SetRotationInput(Quaternion rotation)
+        {
+            rotationInput = rotation;
+            rotationInputDirty = true;
         }
         
         public virtual void AddRotationInput(Quaternion rotation)
@@ -102,10 +149,18 @@ namespace Platformer
             rotationInput = Quaternion.AngleAxis(angle, direction) * rotationInput;
             rotationInputDirty = true;
         }
-    
-        public Quaternion GetRotationInput()
+
+        private void OnDestroy()
         {
-            return rotationInput;
+            var gameMode = GameMode.Get();
+            if (gameMode != null)
+            {
+                var cameraBrain = gameMode.GetCameraBrain();
+                if (cameraBrain != null)
+                {
+                    cameraBrain.onCameraBlendCompleteEvent -= OnCameraBlendComplete;
+                }
+            }
         }
     }
 }

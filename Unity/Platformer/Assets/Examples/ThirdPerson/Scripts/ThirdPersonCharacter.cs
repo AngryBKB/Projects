@@ -76,14 +76,9 @@ namespace Platformer.Example
             return gravity.GetGravity(characterMovement.GetPosition());
         }
     
-        public Transform GetFollow()
+        public override Transform GetFollow()
         {
             return follow;
-        }
-    
-        public void SetFollowRotation(Quaternion rotation)
-        {
-            follow.rotation = rotation;
         }
     }
 }

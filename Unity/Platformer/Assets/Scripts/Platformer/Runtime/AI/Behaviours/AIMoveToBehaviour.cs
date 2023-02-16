@@ -16,7 +16,7 @@ namespace Platformer
     
         public AIMoveToBehaviour(AIBrain aiBrain) : base(aiBrain)
         {
-            updateMode = UpdateMode.FixedUpdate;
+            updateMethod = UpdateMethod.FixedUpdate;
             navMeshPath = new NavMeshPath();
             pawn = aiBrain.GetPawn();
         }

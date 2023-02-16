@@ -4,7 +4,7 @@ namespace Platformer
     public abstract class AIBehaviour
     {
         protected AIBrain aiBrain;
-        protected UpdateMode updateMode = UpdateMode.Update;
+        protected UpdateMethod updateMethod = UpdateMethod.Update;
     
         public AIBehaviour(AIBrain aiBrain)
         {
@@ -16,9 +16,9 @@ namespace Platformer
         
         }
 
-        public UpdateMode GetUpdateMode()
+        public UpdateMethod GetUpdateMode()
         {
-            return updateMode;
+            return updateMethod;
         }
     }
 }

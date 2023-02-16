@@ -14,19 +14,23 @@ namespace Platformer
 
         private static GameMode instance;
 
-        public static GameMode Instance
+        public static GameMode Get()
         {
-            get
-            {
-                return instance;
-            }
+            return instance;
         }
-    
+
         protected virtual void Awake()
         {
-            instance = this;
-            cameraBrain = FindObjectOfType<CameraBrain>();
-            PlayerStart.LevelStart();
+            if (instance == null)
+            {
+                instance = this;
+                cameraBrain = FindObjectOfType<CameraBrain>();
+                PlayerStart.LevelStart();
+            }
+            else
+            {
+                Destroy(gameObject);
+            }
         }
     
         protected virtual void Start()

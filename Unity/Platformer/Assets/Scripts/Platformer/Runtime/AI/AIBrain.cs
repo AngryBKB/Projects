@@ -14,7 +14,7 @@ namespace Platformer
     
         private void Update()
         {
-            if (currentBehaviour != null && currentBehaviour.GetUpdateMode() == UpdateMode.Update)
+            if (currentBehaviour != null && currentBehaviour.GetUpdateMode() == UpdateMethod.Update)
             {
                 currentBehaviour.Performance(Time.deltaTime);
             }
@@ -22,7 +22,7 @@ namespace Platformer
     
         private void FixedUpdate()
         {
-            if (currentBehaviour != null && currentBehaviour.GetUpdateMode() == UpdateMode.FixedUpdate)
+            if (currentBehaviour != null && currentBehaviour.GetUpdateMode() == UpdateMethod.FixedUpdate)
             {
                 currentBehaviour.Performance(Time.deltaTime);
             }

@@ -1,9 +1,9 @@
 ﻿
 namespace Platformer
 {
-    public enum PathMovementLerpType
+    public enum LerpMethod
     {
-        Uniform,
+        Linear,
         EaseInOut,
         // SpeedCurve,
         // PositionCurve

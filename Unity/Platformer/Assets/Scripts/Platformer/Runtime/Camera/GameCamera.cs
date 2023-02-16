@@ -3,7 +3,7 @@
 namespace Platformer
 {
     [DefaultExecutionOrder(99)]
-    public class PlayerCamera2 : MonoBehaviour
+    public class GameCamera : MonoBehaviour, ICamera
     {
         [Header("Camera Settings")]
         [SerializeField]
@@ -32,47 +32,29 @@ namespace Platformer
         protected float nearClipPlane = 0.3f;
 
         [SerializeField]
-        protected float farClipPlane = 5000;
+        protected float farClipPlane = 1000;
 
         [SerializeField]
         protected Rect viewportRect = new Rect(0, 0, 1, 1);
 
         [SerializeField]
         protected float depth;
-
-        [Header("Follow Settings")]
-        [SerializeField]
-        protected Vector3 offset;
-
-        public delegate void OnBlendCompleteDelegate();
-
-        public event OnBlendCompleteDelegate onBlendCompleteEvent;
-
+        
         protected Transform cachedTransform;
         protected CameraBrain cameraBrain;
-        protected PlayerController playerController;
-        protected Transform follow;
+        protected bool isActivate;
 
-        protected float blendTime;
-        protected float blendTimer;
-        protected Vector3 blendSource;
-        protected Vector3 blendTarget;
-        
         protected virtual void Awake()
         {
-            cameraBrain = GameMode.Instance.GetCameraBrain();
+            cachedTransform = transform;
+            cameraBrain = GameMode.Get().GetCameraBrain();
         }
-
-#if UNITY_EDITOR
-        private void OnValidate()
+        
+        protected virtual void Start()
         {
-            if (Application.isPlaying)
-            {
-                SyncCameraProperty();
-            }
+            
         }
-#endif
-
+        
         protected virtual void OnEnable()
         {
             if (cameraBrain != null)
@@ -81,36 +63,44 @@ namespace Platformer
             }
         }
 
-        protected virtual void Start()
+#if UNITY_EDITOR
+        protected virtual void OnValidate()
         {
-            cachedTransform = transform;
-        }
-
-        protected virtual void Update()
-        {
-            UpdateBlend();
-        }
-
-        protected virtual void UpdateBlend()
-        {
-            if (blendTimer < blendTime)
+            if (Application.isPlaying)
             {
-                blendTimer += Time.deltaTime;
-                if (blendTimer >= blendTime)
+                SyncCameraProperty();
+                if (cameraBrain != null)
                 {
-                    cachedTransform.position = blendTarget;
-                    onBlendCompleteEvent?.Invoke();
-                }
-                else
-                {
-                    cachedTransform.position = Vector3.LerpUnclamped(blendSource, blendTarget, blendTimer / blendTime);
+                    cameraBrain.PriorityChange(this);
                 }
             }
         }
-
+#endif
+        
+        protected virtual void Update()
+        {
+            
+        }
+        
         public virtual void Activate()
         {
+            isActivate = true;
             SyncCameraProperty();
+        }
+
+        public virtual void Unactivate()
+        {
+            isActivate = false;
+        }
+        
+        public void BlendTo(ICamera to)
+        {
+            cameraBrain.BlendTo(to);
+        }
+        
+        public void BlendTo(ICamera to, LerpMethod lerpMethod, float duration)
+        {
+            cameraBrain.BlendTo(to, lerpMethod, duration);
         }
 
         public void SyncCameraProperty()
@@ -131,12 +121,7 @@ namespace Platformer
             cameraBrain.SetViewportRect(viewportRect);
             cameraBrain.SetDepth(depth);
         }
-
-        public virtual void Unactivate()
-        {
-            
-        }
-
+        
         protected virtual void OnDisable()
         {
             if (cameraBrain != null)
@@ -145,37 +130,61 @@ namespace Platformer
             }
         }
 
-        public Vector3 CalcFollowPosition()
+        public virtual Vector3 ProcessInputValue(Vector2 inputValue)
         {
-            var position = follow.position;
-            position += follow.rotation * offset;
-            return position;
-        }
-
-        public void SetPlayerController(PlayerController inPlayerController)
-        {
-            playerController = inPlayerController;
-        }
-
-        public void SetFollow(Transform target)
-        {
-            follow = target;
-        }
-
-        public void BlendTo(Vector3 target, float time)
-        {
-            time = Mathf.Max(time, 0.00001f);
-            blendTime = time;
-            blendTimer = time;
-            blendSource = cachedTransform.position;
-            blendTarget = target;
+            return new Vector3(inputValue.x, 0, inputValue.y);
         }
 
         public bool IsBlending()
         {
-            return blendTimer < blendTime;
+            return cameraBrain.IsBlending();
+        }
+        
+        public bool IsActivate()
+        {
+            return isActivate;
+        }
+        
+        public virtual PlayerController GetPlayerController()
+        {
+            return null;
+        }
+        
+        public virtual void SetPlayerController(PlayerController value)
+        {
+            
         }
 
+        public Vector3 GetPosition()
+        {
+            return cachedTransform.position;
+        }
+
+        public void SetPosition(Vector3 value)
+        {
+            cachedTransform.position = value;
+        }
+
+        public Quaternion GetRotation()
+        {
+            return cachedTransform.rotation;
+        }
+
+        public void SetRotation(Quaternion value)
+        {
+            cachedTransform.rotation = value;
+        }
+
+        public void SetPositionAndRotation(Vector3 position, Quaternion rotation)
+        {
+            cachedTransform.SetPositionAndRotation(position, rotation);
+        }
+
+        public string GetName()
+        {
+            return name;
+        }
+        
         public int GetPriority()
         {
             return priority;
@@ -190,16 +199,6 @@ namespace Platformer
             
             priority = value;
             cameraBrain.PriorityChange(this);
-        }
-
-        public Vector3 GetPosition()
-        {
-            return cachedTransform.position;
-        }
-
-        public Quaternion GetRotation()
-        {
-            return cachedTransform.rotation;
         }
 
         public CameraClearFlags GetClearFlags()

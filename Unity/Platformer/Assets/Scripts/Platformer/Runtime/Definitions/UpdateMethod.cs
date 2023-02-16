@@ -1,6 +1,6 @@
 ﻿namespace Platformer
 {
-    public enum UpdateMode
+    public enum UpdateMethod
     {
         Update,
         LateUpdate,

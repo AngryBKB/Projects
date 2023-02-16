@@ -6,21 +6,6 @@ namespace Platformer.Example
     public class ThirdPersonPlayerController : PlayerController
     {
         [SerializeField]
-        private float turnSpeed = 20;
-        
-        [SerializeField]
-        private float turnRateSpeed = 200;
-    
-        [SerializeField]
-        private float minVerticalAngle = -30;
-        
-        [SerializeField]
-        private float maxVerticalAngle = 70;
-    
-        [SerializeField]
-        private bool inverseVertical;
-        
-        [SerializeField]
         private bool overrideInput;
     
         [SerializeField]
@@ -38,16 +23,29 @@ namespace Platformer.Example
             base.Awake();
             prevLerpCharacterUp = Vector3.up;
         }
-        
+
         public override void Possess(Pawn inPawn)
         {
+            if (gameCamera is PlayerCamera playerCamera)
+            {
+                if (pawn != null)
+                {
+                    var colliders = pawn.GetComponentsInChildren<Collider>();
+                    playerCamera.RemoveIgnoreColliders(colliders);
+                }
+
+                if (inPawn != null)
+                {
+                    playerCamera.SetFollow(inPawn.GetFollow());
+                    var colliders = inPawn.GetComponentsInChildren<Collider>();
+                    playerCamera.AddIgnoreColliders(colliders);
+                }
+            }
+            
             base.Possess(inPawn);
             character = (ThirdPersonCharacter)inPawn;
-            playerCamera.SetFollow(character.GetFollow());
-            var colliders = character.GetComponentsInChildren<Collider>();
-            ((ThirdPersonCamera)playerCamera).AddIgnoreColliders(colliders);
         }
-    
+
         protected override void SetupInputComponent()
         {
             base.SetupInputComponent();
@@ -64,25 +62,12 @@ namespace Platformer.Example
         protected override void Update()
         {
             base.Update();
-            if (!playerCamera.IsBlending())
+            if (!gameCamera.IsBlending())
             {
-                UpdateMovementInput();
                 UpdateTurnInput();
+                UpdateMovementInput();
                 SyncRotation();
             }
-        }
-    
-        private void UpdateMovementInput()
-        {
-            var inputValue = movementAction.ReadValue<Vector2>();
-            var rotation = GetRotationInput();
-            var movementValue = rotation * Vector3.forward * inputValue.y + rotation * Vector3.right * inputValue.x;
-            if (overrideInput)
-            {
-                movementValue = new Vector3(overrideInputValue.x, 0, overrideInputValue.y);
-            }
-            
-            character.SetMovementInput(movementValue);
         }
     
         private void UpdateTurnInput()
@@ -96,15 +81,21 @@ namespace Platformer.Example
             }
             
             var value = turnAction.ReadValue<Vector2>();
-            var speed = turnSpeed;
+            var settings = GameInstance.Get().GetGameSettings();
+            var speed = settings.turnSpeed;
     
             if (Math.IsZero(value))
             {
                 value = turnRateAction.ReadValue<Vector2>();
-                speed = turnRateSpeed;
+                speed = settings.turnRateSpeed;
+            }
+
+            if (settings.inverseHorizontal)
+            {
+                value.x *= -1;
             }
             
-            if (inverseVertical)
+            if (settings.inverseVertical)
             {
                 value.y *= -1;
             }
@@ -118,11 +109,21 @@ namespace Platformer.Example
             if (Math.IsNotZero(value.y))
             {
                 var angle = 90 - Vector3.Angle(GetRotationInput() * Vector3.forward, targetUp);
-                var pitchAngle = Mathf.Clamp(value.y * speed, angle + minVerticalAngle, angle + maxVerticalAngle);
+                var pitchAngle = Mathf.Clamp(value.y * speed, angle + settings.minVerticalAngle, angle + settings.maxVerticalAngle);
                 AddPitchInput(pitchAngle);
             }
+        }
+    
+        private void UpdateMovementInput()
+        {
+            var inputValue = movementAction.ReadValue<Vector2>();
+            var movementValue = gameCamera.ProcessInputValue(inputValue);
+            if (overrideInput)
+            {
+                movementValue = new Vector3(overrideInputValue.x, 0, overrideInputValue.y);
+            }
             
-            character.SetFollowRotation(GetRotationInput());
+            character.SetMovementInput(movementValue);
         }
     
         private void JumpAction(InputAction.CallbackContext context)

@@ -44,7 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f68a7d8ec33d44c3a6caca0a86f3fdd4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  priority: 0
+  priority: 10
   clearFlags: 1
   background: {r: 0.192, g: 0.302, b: 0.475, a: 0}
   cullingMask:
@@ -62,7 +62,13 @@ MonoBehaviour:
     width: 1
     height: 1
   depth: 0
-  distanceToTarget: 8
+  cameraRaidus: 0.2
   collisionMask:
     serializedVersion: 2
     m_Bits: 2048
+  ignoreColliders: []
+  offset: {x: 0, y: 0, z: 0}
+  distance: 8
+  distanceMoveSpeed: 10
+  minDistance: 0
+  maxDistance: 20

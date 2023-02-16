@@ -2,7 +2,7 @@
 namespace Platformer
 {
     [System.Flags]
-    public enum IgnoreCollisionMode
+    public enum IgnoreCollisionMethod
     {
         Layer = 1,
         Object = 2,

@@ -227,12 +227,12 @@ namespace Platformer
             Vector3 lerpPosition;
             var speed = start.moveSpeed;
             var delta = speed * deltaTime;
-            switch (start.lerpType)
+            switch (start.lerpMethod)
             {
-                case PathMovementLerpType.Uniform:
+                case LerpMethod.Linear:
                     lerpPosition = Vector3.MoveTowards(now, end.worldPosition, delta);
                     break;
-                case PathMovementLerpType.EaseInOut:
+                case LerpMethod.EaseInOut:
                     var distance = Vector3.Distance(start.position, end.position);
                     var percent = Platformer.Math.EaseInOut(movingTime, distance / speed);
                     lerpPosition = Vector3.LerpUnclamped(start.worldPosition, end.worldPosition, percent);
@@ -251,7 +251,7 @@ namespace Platformer
                 //     lerpPosition = Vector3.MoveTowards(now, end.worldPosition, delta);
                 //     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(start.lerpType), start.lerpType, null);
+                    throw new ArgumentOutOfRangeException(nameof(start.lerpMethod), start.lerpMethod, null);
             }
 
             return lerpPosition;

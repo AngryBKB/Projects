@@ -8,17 +8,22 @@ namespace Platformer
     public class CameraBrain : MonoBehaviour
     {
         [SerializeField]
-        private UpdateMode updateMode = UpdateMode.LateUpdate;
+        private UpdateMethod updateMethod = UpdateMethod.LateUpdate;
         
+        [SerializeField]
+        private CameraBlendSettings defaultCameraBlend;
+        
+        private readonly List<ICamera> cameras = new List<ICamera>();
+
         private Camera cachedCamera;
         private Transform cachedTransform;
+        private ICamera liveCamera;
+        private readonly CameraBlend cameraBlend = new CameraBlend();
 
-        private readonly List<PlayerCamera2> cameras = new List<PlayerCamera2>();
-        private PlayerCamera2 liveCamera;
-        private float blendTime;
-        private float blendTimer;
-        private PlayerCamera2 blendCamera;
-        
+        public delegate void OnCameraBlendCompleteDelegate(ICamera from, ICamera to);
+
+        public event OnCameraBlendCompleteDelegate onCameraBlendCompleteEvent;
+
         private void Awake()
         {
             cachedCamera = GetComponent<Camera>();
@@ -27,7 +32,7 @@ namespace Platformer
 
         private void Update()
         {
-            if (updateMode == UpdateMode.Update)
+            if (updateMethod == UpdateMethod.Update)
             {
                 UpdateCamera();
             }
@@ -35,7 +40,7 @@ namespace Platformer
 
         private void FixedUpdate()
         {
-            if (updateMode == UpdateMode.FixedUpdate)
+            if (updateMethod == UpdateMethod.FixedUpdate)
             {
                 UpdateCamera();
             }
@@ -43,7 +48,7 @@ namespace Platformer
 
         private void LateUpdate()
         {
-            if (updateMode == UpdateMode.LateUpdate)
+            if (updateMethod == UpdateMethod.LateUpdate)
             {
                 UpdateCamera();
             }
@@ -51,89 +56,86 @@ namespace Platformer
 
         private void UpdateCamera()
         {
+            if (!cameraBlend.IsComplete())
+            {
+                if (cameraBlend.from != null && cameraBlend.from.IsActivate())
+                {
+                    cameraBlend.from.Unactivate();
+                }
+
+                if (cameraBlend.to != null && !cameraBlend.to.IsActivate())
+                {
+                    cameraBlend.to.Activate();
+                }
+                
+                cameraBlend.Compute(Time.deltaTime);
+                cachedTransform.SetPositionAndRotation(cameraBlend.position, cameraBlend.rotation);
+                if (cameraBlend.IsComplete())
+                {
+                    liveCamera = cameraBlend.to;
+                    onCameraBlendCompleteEvent?.Invoke(cameraBlend.from, cameraBlend.to);
+                }
+            }
+            else if (liveCamera != null)
+            {
+                cachedTransform.SetPositionAndRotation(liveCamera.GetPosition(), liveCamera.GetRotation());
+            }
+        }
+
+        public bool IsBlending()
+        {
+            return !cameraBlend.IsComplete();
+        }
+
+        public void PriorityChange(ICamera value)
+        {
             if (liveCamera == null)
             {
-                return;
+                BlendTo(value);
             }
-            
-            cachedTransform.SetPositionAndRotation(liveCamera.GetPosition(), liveCamera.GetRotation());
-        }
-
-        public void PriorityChange(PlayerCamera2 value)
-        {
-            if (liveCamera != null && value.GetPriority() > liveCamera.GetPriority())
+            else
             {
-                return;
+                var target = FindMaxPriortyCamera();
+                BlendTo(target);
             }
-            
-            UpdateMaxPriorityCamera();
         }
 
-        public void RegisterCamera(PlayerCamera2 value)
+        public void RegisterCamera(ICamera value)
         {
-            var index = FindInsertIndex(value.GetPriority());
-            cameras.Insert(index, value);
-            UpdateMaxPriorityCamera();
-        }
-
-        public void UnregisterCamera(PlayerCamera2 value)
-        {
-            var index = FindInsertIndex(value.GetPriority());
-            while (--index >= 0)
+            cameras.Add(value);
+            if (liveCamera == null || value.GetPriority() > liveCamera.GetPriority())
             {
-                if (cameras[index] == value)
-                {
-                    cameras.RemoveAt(index);
-                    UpdateMaxPriorityCamera();
-                    break;
-                }
+                BlendTo(value);
             }
         }
-        
-        private int FindInsertIndex(int value)
+
+        public void UnregisterCamera(ICamera value)
         {
-            var start = 0;
-            var end = cameras.Count - 1;
-            while (start <= end)
+            cameras.Remove(value);
+            if (liveCamera == value)
             {
-                var mid = (start + end) / 2;
-                var current = cameras[mid].GetPriority();
-                if (current >= value)
-                {
-                    start = mid + 1;
-                }
-                else
-                {
-                    end = mid - 1;
-                }
+                var target = FindMaxPriortyCamera();
+                BlendTo(target);
             }
-            
-            return start;
         }
 
-        private void UpdateMaxPriorityCamera()
-        {
-            var playerCamera = FindMaxPriortyCamera();
-            SetLiveCamera(playerCamera);
-        }
-
-        private PlayerCamera2 FindMaxPriortyCamera()
+        private ICamera FindMaxPriortyCamera()
         {
             if (cameras.Count == 0)
             {
                 return null;
             }
 
-            var playerCamera = cameras[0];
+            var target = cameras[0];
             for (var i = 1; i < cameras.Count; i++)
             {
-                if (cameras[i].GetPriority() > playerCamera.GetPriority())
+                if (cameras[i].GetPriority() > target.GetPriority())
                 {
-                    playerCamera = cameras[i];
+                    target = cameras[i];
                 }
             }
             
-            return playerCamera;
+            return target;
         }
 
         public Camera GetCamera()
@@ -141,37 +143,46 @@ namespace Platformer
             return cachedCamera;
         }
 
-        public PlayerCamera2 GetLiveCamera()
+        public ICamera GetLiveCamera()
         {
             return liveCamera;
         }
-
-        public void SetLiveCamera(PlayerCamera2 value)
+        
+        public void BlendTo(ICamera to)
         {
-            if (liveCamera == value)
+            if (liveCamera == to)
             {
                 return;
             }
 
-            if (liveCamera != null)
+            var setting = defaultCameraBlend != null ? defaultCameraBlend.FindCameraBlendSetting(liveCamera, to) : CameraBlendSettings.defualtSeeting;
+            BlendTo(to, setting);
+        }
+        
+        public void BlendTo(ICamera to, LerpMethod lerpMethod, float duration)
+        {
+            if (liveCamera == to)
             {
-                liveCamera.Unactivate();
+                return;
             }
             
-            liveCamera = value;
-
-            if (liveCamera != null)
+            var setting = new CameraBlendSetting
             {
-                liveCamera.Activate();
-            }
+                lerpMethod = lerpMethod,
+                duration = Mathf.Max(duration, 0)
+            };
+
+            BlendTo(to, setting);
         }
 
-        public void BlendTo(PlayerCamera2 value, float time)
+        private void BlendTo(ICamera to, CameraBlendSetting setting)
         {
-            time = Mathf.Max(0.00001f, time);
-            blendTime = time;
-            blendTimer = time;
-            blendCamera = value;
+            //liveCamera?.Unactivate();
+            cameraBlend.from = liveCamera;
+            cameraBlend.to = to;
+            cameraBlend.blendedTime = 0;
+            cameraBlend.setting = setting;
+            //to?.Activate();
         }
 
         public CameraClearFlags GetClearFlags()

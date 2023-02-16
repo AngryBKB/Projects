@@ -118,5 +118,10 @@ namespace Platformer
             
             return Quaternion.identity;
         }
+        
+        public virtual Transform GetFollow()
+        {
+            return null;
+        }
     }
 }

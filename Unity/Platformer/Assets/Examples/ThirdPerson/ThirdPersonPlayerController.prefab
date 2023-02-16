@@ -59,12 +59,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6d8a715bf3c4fb0a7281c818804934a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerCameraClass: {fileID: 1031690784550289649, guid: 33c245f504da32a4eb037100f81c78ee,
+  gameCameraClass: {fileID: 1031690784550289649, guid: 33c245f504da32a4eb037100f81c78ee,
     type: 3}
-  turnSpeed: 20
-  turnRateSpeed: 180
-  minVerticalAngle: -30
-  maxVerticalAngle: 70
-  inverseVertical: 0
   overrideInput: 0
   overrideInputValue: {x: 0, y: 0}
