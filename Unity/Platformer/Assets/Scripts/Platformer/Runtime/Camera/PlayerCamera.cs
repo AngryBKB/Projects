@@ -19,7 +19,6 @@ namespace Platformer
         [SerializeField]
         protected Vector3 offset;
         
-        protected PlayerController playerController;
         protected Transform follow;
         
         private static readonly RaycastHit[] raycastHits = new RaycastHit[8];
@@ -131,16 +130,6 @@ namespace Platformer
         public void ClearIgnoreColliders()
         {
             ignoreColliders.Clear();
-        }
-
-        public override PlayerController GetPlayerController()
-        {
-            return playerController;
-        }
-        
-        public override void SetPlayerController(PlayerController value)
-        {
-            playerController = value;
         }
 
         public Transform GetTarget()

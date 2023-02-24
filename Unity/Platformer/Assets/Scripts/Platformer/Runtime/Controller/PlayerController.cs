@@ -27,38 +27,9 @@ namespace Platformer
             }
 
             OnGameCameraChange(null);
-            GameMode.Get().GetCameraBrain().onCameraBlendCompleteEvent += OnCameraBlendComplete;
-        }
-
-        private void OnCameraBlendComplete(ICamera from, ICamera to)
-        {
-            var toCamera = to as GameCamera;
-            if (toCamera == null)
-            {
-                return;
-            }
-            
-            if (gameCamera == toCamera)
-            {
-                return;
-            }
-
-            var prevGameCamera = gameCamera;
-            gameCamera = toCamera;
-            OnGameCameraChange(prevGameCamera);
-        }
-
-        protected virtual void OnGameCameraChange(GameCamera prevGameCamera)
-        {
-            if (prevGameCamera != null)
-            {
-                prevGameCamera.SetPlayerController(null);
-            }
-            
-            if (gameCamera != null)
-            {
-                gameCamera.SetPlayerController(this);
-            }
+            var cameraBrain = GameMode.Get().GetCameraBrain();
+            cameraBrain.onCameraBlendStartEvent += OnCameraBlendStart;
+            cameraBrain.onCameraBlendCompleteEvent += OnCameraBlendComplete;
         }
     
         protected virtual void Start()
@@ -75,6 +46,56 @@ namespace Platformer
         {
             
         }
+
+        private void OnCameraBlendStart(ICamera from, ICamera to)
+        {
+            var fromCamera = from as GameCamera;
+            if (fromCamera != null)
+            {
+                fromCamera.SetOwner(this);
+            }
+            
+            var toCamera = to as GameCamera;
+            if (toCamera != null)
+            {
+                toCamera.SetOwner(this);
+            }
+        }
+
+        private void OnCameraBlendComplete(ICamera from, ICamera to)
+        {
+            var fromCamera = from as GameCamera;
+            if (fromCamera != null && fromCamera.GetOwner() == this)
+            {
+                fromCamera.SetOwner(null);
+            }
+            
+            var toCamera = to as GameCamera;
+            if (toCamera != null)
+            {
+                if (gameCamera == toCamera)
+                {
+                    return;
+                }
+
+                var prevGameCamera = gameCamera;
+                gameCamera = toCamera;
+                OnGameCameraChange(prevGameCamera);
+            }
+        }
+
+        protected virtual void OnGameCameraChange(GameCamera prevGameCamera)
+        {
+            if (prevGameCamera != null)
+            {
+                prevGameCamera.SetOwner(null);
+            }
+            
+            if (gameCamera != null)
+            {
+                gameCamera.SetOwner(this);
+            }
+        }
     
         public void SyncRotation()
         {
@@ -85,12 +106,12 @@ namespace Platformer
             }
         }
 
-        public Quaternion GetRotationInput()
+        public override Quaternion GetRotation()
         {
             return rotationInput;
         }
 
-        public void SetRotationInput(Quaternion rotation)
+        public override void SetRotation(Quaternion rotation)
         {
             rotationInput = rotation;
             rotationInputDirty = true;
@@ -150,7 +171,7 @@ namespace Platformer
             rotationInputDirty = true;
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             var gameMode = GameMode.Get();
             if (gameMode != null)
@@ -158,6 +179,7 @@ namespace Platformer
                 var cameraBrain = gameMode.GetCameraBrain();
                 if (cameraBrain != null)
                 {
+                    cameraBrain.onCameraBlendStartEvent -= OnCameraBlendStart;
                     cameraBrain.onCameraBlendCompleteEvent -= OnCameraBlendComplete;
                 }
             }

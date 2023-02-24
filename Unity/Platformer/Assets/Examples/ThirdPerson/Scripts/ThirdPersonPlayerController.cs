@@ -62,26 +62,34 @@ namespace Platformer.Example
         protected override void Update()
         {
             base.Update();
-            if (!gameCamera.IsBlending())
-            {
-                UpdateTurnInput();
-                UpdateMovementInput();
-                SyncRotation();
-            }
+            UpdateTurnInput();
+            UpdateMovementInput();
+            SyncRotation();
         }
     
         private void UpdateTurnInput()
         {
-            var targetUp = -Vector3.Normalize(character.GetGravity());
-            if (prevLerpCharacterUp != targetUp)
+            var targetUp = character.transform.up;
+            var upDelta = Quaternion.FromToRotation(prevLerpCharacterUp, targetUp);
+            if (upDelta != Quaternion.identity)
             {
-                var upDelta = Quaternion.FromToRotation(prevLerpCharacterUp, targetUp);
                 prevLerpCharacterUp = targetUp;
                 AddRotationInput(upDelta);
             }
             
             var value = turnAction.ReadValue<Vector2>();
-            var settings = GameInstance.Get().GetGameSettings();
+            GameSettings settings = null;
+            var gameInstance = GameInstance.Get();
+            if (gameInstance != null)
+            {
+                settings = gameInstance.GetGameSettings();
+            }
+
+            if (settings == null)
+            {
+                return;
+            }
+            
             var speed = settings.turnSpeed;
     
             if (Math.IsZero(value))
@@ -108,7 +116,7 @@ namespace Platformer.Example
     
             if (Math.IsNotZero(value.y))
             {
-                var angle = 90 - Vector3.Angle(GetRotationInput() * Vector3.forward, targetUp);
+                var angle = 90 - Vector3.Angle(GetRotation() * Vector3.forward, targetUp);
                 var pitchAngle = Mathf.Clamp(value.y * speed, angle + settings.minVerticalAngle, angle + settings.maxVerticalAngle);
                 AddPitchInput(pitchAngle);
             }

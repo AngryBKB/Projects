@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Platformer.Example
 {
@@ -6,32 +7,30 @@ namespace Platformer.Example
     {
         [SerializeField]
         private Character characterClass;
+
         [SerializeField]
         private LayerMask walkableLayer;
-        
-        //private OverheadCamera overheadCamera;
-        private RaycastHit[] raycastHits;
+
+        private static readonly RaycastHit[] raycastHits = new RaycastHit[4];
         private Character character;
         private AIController aiController;
     
         protected override void Start()
         {
             base.Start();
-            character = Instantiate(characterClass).GetComponent<Character>();
+            character = Instantiate(characterClass);
             aiController = character.GetController() as AIController;
-            //overheadCamera = FindObjectOfType<OverheadCamera>();
-            raycastHits = new RaycastHit[4];
         }
     
         protected override void Update()
         {
             base.Update();
-            if (Input.GetMouseButtonDown(1))
+            if (Mouse.current.leftButton.wasPressedThisFrame)
             {
-                // if (overheadCamera.ScreenPointToWorld(Input.mousePosition, raycastHits, walkableLayer, out var point))
-                // {
-                //     aiController.MoveTo(point);
-                // }
+                if (gameCamera.ScreenPointToWorld(Mouse.current.position.ReadValue(), raycastHits, walkableLayer, out var point))
+                {
+                    aiController.MoveTo(point);
+                }
             }
         }
     }

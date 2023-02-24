@@ -2,13 +2,8 @@
 
 namespace Platformer
 {
-    [DefaultExecutionOrder(99)]
-    public class GameCamera : MonoBehaviour, ICamera
+    public class GameCamera : VirtualCamera
     {
-        [Header("Camera Settings")]
-        [SerializeField]
-        protected int priority;
-
         [SerializeField]
         protected CameraClearFlags clearFlags = CameraClearFlags.Skybox;
 
@@ -39,29 +34,6 @@ namespace Platformer
 
         [SerializeField]
         protected float depth;
-        
-        protected Transform cachedTransform;
-        protected CameraBrain cameraBrain;
-        protected bool isActivate;
-
-        protected virtual void Awake()
-        {
-            cachedTransform = transform;
-            cameraBrain = GameMode.Get().GetCameraBrain();
-        }
-        
-        protected virtual void Start()
-        {
-            
-        }
-        
-        protected virtual void OnEnable()
-        {
-            if (cameraBrain != null)
-            {
-                cameraBrain.RegisterCamera(this);
-            }
-        }
 
 #if UNITY_EDITOR
         protected virtual void OnValidate()
@@ -76,31 +48,11 @@ namespace Platformer
             }
         }
 #endif
-        
-        protected virtual void Update()
-        {
-            
-        }
-        
-        public virtual void Activate()
-        {
-            isActivate = true;
-            SyncCameraProperty();
-        }
 
-        public virtual void Unactivate()
+        public override void Activate()
         {
-            isActivate = false;
-        }
-        
-        public void BlendTo(ICamera to)
-        {
-            cameraBrain.BlendTo(to);
-        }
-        
-        public void BlendTo(ICamera to, LerpMethod lerpMethod, float duration)
-        {
-            cameraBrain.BlendTo(to, lerpMethod, duration);
+            base.Activate();
+            SyncCameraProperty();
         }
 
         public void SyncCameraProperty()
@@ -120,85 +72,6 @@ namespace Platformer
             cameraBrain.SetFarClipPlane(farClipPlane);
             cameraBrain.SetViewportRect(viewportRect);
             cameraBrain.SetDepth(depth);
-        }
-        
-        protected virtual void OnDisable()
-        {
-            if (cameraBrain != null)
-            {
-                cameraBrain.UnregisterCamera(this);
-            }
-        }
-
-        public virtual Vector3 ProcessInputValue(Vector2 inputValue)
-        {
-            return new Vector3(inputValue.x, 0, inputValue.y);
-        }
-
-        public bool IsBlending()
-        {
-            return cameraBrain.IsBlending();
-        }
-        
-        public bool IsActivate()
-        {
-            return isActivate;
-        }
-        
-        public virtual PlayerController GetPlayerController()
-        {
-            return null;
-        }
-        
-        public virtual void SetPlayerController(PlayerController value)
-        {
-            
-        }
-
-        public Vector3 GetPosition()
-        {
-            return cachedTransform.position;
-        }
-
-        public void SetPosition(Vector3 value)
-        {
-            cachedTransform.position = value;
-        }
-
-        public Quaternion GetRotation()
-        {
-            return cachedTransform.rotation;
-        }
-
-        public void SetRotation(Quaternion value)
-        {
-            cachedTransform.rotation = value;
-        }
-
-        public void SetPositionAndRotation(Vector3 position, Quaternion rotation)
-        {
-            cachedTransform.SetPositionAndRotation(position, rotation);
-        }
-
-        public string GetName()
-        {
-            return name;
-        }
-        
-        public int GetPriority()
-        {
-            return priority;
-        }
-
-        public void SetPriority(int value)
-        {
-            if (priority == value)
-            {
-                return;
-            }
-            
-            priority = value;
-            cameraBrain.PriorityChange(this);
         }
 
         public CameraClearFlags GetClearFlags()

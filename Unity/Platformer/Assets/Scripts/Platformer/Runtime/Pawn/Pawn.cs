@@ -110,13 +110,7 @@ namespace Platformer
     
         public Quaternion GetControllerRotation()
         {
-            var playerController = controller as PlayerController;
-            if (playerController != null)
-            {
-                return playerController.GetRotationInput();
-            }
-            
-            return Quaternion.identity;
+            return controller.GetRotation();
         }
         
         public virtual Transform GetFollow()

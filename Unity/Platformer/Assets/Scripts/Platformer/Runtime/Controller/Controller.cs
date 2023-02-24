@@ -2,6 +2,7 @@
 
 namespace Platformer
 {
+    [DisallowMultipleComponent]
     public class Controller : MonoBehaviour
     {
         protected Pawn pawn;
@@ -32,6 +33,16 @@ namespace Platformer
         public Pawn GetPawn()
         {
             return pawn;
+        }
+
+        public virtual Quaternion GetRotation()
+        {
+            return transform.rotation;
+        }
+
+        public virtual void SetRotation(Quaternion value)
+        {
+            transform.rotation = value;
         }
     }
 }

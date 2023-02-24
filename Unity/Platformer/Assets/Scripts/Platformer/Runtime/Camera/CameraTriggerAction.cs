@@ -5,7 +5,7 @@ namespace Platformer
     public class CameraTriggerAction : Volume
     {
         [SerializeField]
-        private GameCamera target;
+        private VirtualCamera target;
 
         [SerializeField]
         private LayerMask targetLayer;
@@ -38,7 +38,6 @@ namespace Platformer
 
         protected override void OnTriggerExit(Collider other)
         {
-            base.OnTriggerExit(other);
             if (!targetLayer.Contains(other.gameObject.layer))
             {
                 return;
@@ -54,6 +53,8 @@ namespace Platformer
 
                     break;
             }
+            
+            base.OnTriggerExit(other);
         }
     }
     

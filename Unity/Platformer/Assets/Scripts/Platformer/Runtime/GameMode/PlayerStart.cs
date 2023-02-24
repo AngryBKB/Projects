@@ -53,25 +53,26 @@ namespace Platformer
         {
             return transform.position;
         }
-        
+
         public Vector3 GetDirection()
         {
             return direction;
         }
-    
-    #if UNITY_EDITOR
+
+#if UNITY_EDITOR
         private void OnDrawGizmos()
         {
-            if (direction.sqrMagnitude == 0)
+            if (Math.IsZero(direction))
             {
                 return;
             }
-    
-            var start = transform.position + new Vector3(0, 0.01f, 0);
-            var dir = direction.normalized * 1.5f;
-            var arrowLength = dir.magnitude * 0.2f;
+
+            var start = transform.position;
+            start.y += 0.01f;
+            var dir = Vector3.Normalize(direction) * 1.5f;
+            var arrowLength = Vector3.Magnitude(dir) * 0.2f;
             DebugHelper.DrawArrow(start, dir, Color.green, arrowLength);
         }
-    #endif
+#endif
     }
 }

@@ -2,7 +2,7 @@
 
 namespace Platformer
 {
-    public class CameraBlend
+    public struct CameraBlend
     {
         public ICamera from;
         public ICamera to;
@@ -14,7 +14,12 @@ namespace Platformer
 
         public bool IsComplete()
         {
-            return blendedTime > 0 && (blendedTime >= setting.duration || from == null || to == null);
+            return blendedTime > 0 && (blendedTime >= setting.duration || from == null || to == null || from == to);
+        }
+
+        public bool IsFirsetCompute()
+        {
+            return blendedTime <= 0;
         }
 
         public void Compute(float deltaTime)

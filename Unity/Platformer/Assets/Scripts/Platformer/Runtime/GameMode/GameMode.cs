@@ -2,6 +2,8 @@
 
 namespace Platformer
 {
+    [DefaultExecutionOrder(-10)]
+    [DisallowMultipleComponent]
     public class GameMode : MonoBehaviour
     {
         [SerializeField]

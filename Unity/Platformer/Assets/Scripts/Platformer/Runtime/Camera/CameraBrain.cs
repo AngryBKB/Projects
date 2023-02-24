@@ -17,12 +17,14 @@ namespace Platformer
 
         private Camera cachedCamera;
         private Transform cachedTransform;
+        private CameraBlend cameraBlend;
         private ICamera liveCamera;
-        private readonly CameraBlend cameraBlend = new CameraBlend();
 
-        public delegate void OnCameraBlendCompleteDelegate(ICamera from, ICamera to);
+        public delegate void OnCameraBlendDelegate(ICamera from, ICamera to);
 
-        public event OnCameraBlendCompleteDelegate onCameraBlendCompleteEvent;
+        public event OnCameraBlendDelegate onCameraBlendStartEvent;
+
+        public event OnCameraBlendDelegate onCameraBlendCompleteEvent;
 
         private void Awake()
         {
@@ -56,28 +58,52 @@ namespace Platformer
 
         private void UpdateCamera()
         {
+            var deltaTime = Time.deltaTime;
             if (!cameraBlend.IsComplete())
             {
-                if (cameraBlend.from != null && cameraBlend.from.IsActivate())
+                if (cameraBlend.IsFirsetCompute())
                 {
-                    cameraBlend.from.Unactivate();
+                    onCameraBlendStartEvent?.Invoke(cameraBlend.to, cameraBlend.from);
+                    cameraBlend.from?.OnBlendTo(cameraBlend.to);
+                    cameraBlend.to?.OnBlendFrom(cameraBlend.from);
                 }
 
-                if (cameraBlend.to != null && !cameraBlend.to.IsActivate())
+                if (cameraBlend.from != null)
                 {
-                    cameraBlend.to.Activate();
+                    if (!cameraBlend.from.IsActivate())
+                    {
+                        cameraBlend.from.Activate();
+                    }
+                    
+                    cameraBlend.from.OnUpdate(deltaTime);
                 }
                 
-                cameraBlend.Compute(Time.deltaTime);
+                if (cameraBlend.to != null)
+                {
+                    if (!cameraBlend.to.IsActivate())
+                    {
+                        cameraBlend.to.Activate();
+                    }
+                    
+                    cameraBlend.to.OnUpdate(deltaTime);
+                }
+                
+                cameraBlend.Compute(deltaTime);
                 cachedTransform.SetPositionAndRotation(cameraBlend.position, cameraBlend.rotation);
                 if (cameraBlend.IsComplete())
                 {
+                    if (cameraBlend.from != null && cameraBlend.from.IsActivate())
+                    {
+                        cameraBlend.from.Unactivate();
+                    }
+                    
                     liveCamera = cameraBlend.to;
                     onCameraBlendCompleteEvent?.Invoke(cameraBlend.from, cameraBlend.to);
                 }
             }
             else if (liveCamera != null)
             {
+                liveCamera.OnUpdate(deltaTime);
                 cachedTransform.SetPositionAndRotation(liveCamera.GetPosition(), liveCamera.GetRotation());
             }
         }
@@ -137,7 +163,42 @@ namespace Platformer
             
             return target;
         }
+        
+        public void BlendTo(ICamera to)
+        {
+            BlendTo(liveCamera, to);
+        }
+        
+        public void BlendTo(ICamera from, ICamera to)
+        {
+            var setting = defaultCameraBlend != null ? defaultCameraBlend.FindCameraBlendSetting(from, to) : CameraBlendSettings.defualtSeeting;
+            BlendTo(from, to, setting);
+        }
+        
+        public void BlendTo(ICamera to, LerpMethod lerpMethod, float duration)
+        {
+            BlendTo(liveCamera, to, lerpMethod, duration);
+        }
+        
+        public void BlendTo(ICamera from, ICamera to, LerpMethod lerpMethod, float duration)
+        {
+            var setting = new CameraBlendSetting
+            {
+                lerpMethod = lerpMethod,
+                duration = Mathf.Max(duration, 0)
+            };
 
+            BlendTo(from, to, setting);
+        }
+
+        private void BlendTo(ICamera from, ICamera to, CameraBlendSetting setting)
+        {
+            cameraBlend.from = from;
+            cameraBlend.to = to;
+            cameraBlend.blendedTime = 0;
+            cameraBlend.setting = setting;
+        }
+        
         public Camera GetCamera()
         {
             return cachedCamera;
@@ -146,43 +207,6 @@ namespace Platformer
         public ICamera GetLiveCamera()
         {
             return liveCamera;
-        }
-        
-        public void BlendTo(ICamera to)
-        {
-            if (liveCamera == to)
-            {
-                return;
-            }
-
-            var setting = defaultCameraBlend != null ? defaultCameraBlend.FindCameraBlendSetting(liveCamera, to) : CameraBlendSettings.defualtSeeting;
-            BlendTo(to, setting);
-        }
-        
-        public void BlendTo(ICamera to, LerpMethod lerpMethod, float duration)
-        {
-            if (liveCamera == to)
-            {
-                return;
-            }
-            
-            var setting = new CameraBlendSetting
-            {
-                lerpMethod = lerpMethod,
-                duration = Mathf.Max(duration, 0)
-            };
-
-            BlendTo(to, setting);
-        }
-
-        private void BlendTo(ICamera to, CameraBlendSetting setting)
-        {
-            //liveCamera?.Unactivate();
-            cameraBlend.from = liveCamera;
-            cameraBlend.to = to;
-            cameraBlend.blendedTime = 0;
-            cameraBlend.setting = setting;
-            //to?.Activate();
         }
 
         public CameraClearFlags GetClearFlags()

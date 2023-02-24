@@ -34,46 +34,36 @@ namespace Platformer
         }
 #endif
 
-        protected override void Update()
+        public override void OnUpdate(float deltaTime)
         {
-            base.Update();
+            base.OnUpdate(deltaTime);
 
-            if (isActivate && !IsBlending())
-            {
-                var rotation = playerController.GetRotationInput();
-                var followPosition = CalcFollowPosition();
-                var direction = rotation * Vector3.back;
-                CalcDistance(followPosition, direction);
-                var position = followPosition + direction * currentDistance;
-                cachedTransform.SetPositionAndRotation(position, rotation);
-            }
+            Quaternion rotation = GetControllerRotation();
+            var followPosition = CalcFollowPosition();
+            var direction = Vector3.Normalize(rotation * Vector3.back);
+            CalcDistance(followPosition, direction);
+            var position = followPosition + direction * currentDistance;
+            cachedTransform.SetPositionAndRotation(position, rotation);
         }
 
         private void CalcDistance(Vector3 position, Vector3 direction)
         {
-            if (collisionMask.value == 0)
+            var isHit = CollisionCast(position, direction, distance, out var targetDistance);
+            if (isHit && targetDistance <= currentDistance)
             {
-                currentDistance = Mathf.Clamp(distance, minDistance, maxDistance);
+                currentDistance = targetDistance;
             }
             else
             {
-                var isHit = CollisionCast(position, direction, distance, out var targetDistance);
-                if (isHit && targetDistance <= currentDistance)
-                {
-                    currentDistance = targetDistance;
-                }
-                else
-                {
-                    currentDistance = Mathf.Lerp(currentDistance, targetDistance, Time.deltaTime * distanceMoveSpeed);
-                }
-                
-                currentDistance = Mathf.Clamp(currentDistance, minDistance, maxDistance);
+                currentDistance = Mathf.Lerp(currentDistance, targetDistance, Time.deltaTime * distanceMoveSpeed);
             }
+                
+            currentDistance = Mathf.Clamp(currentDistance, minDistance, maxDistance);
         }
         
         public override Vector3 ProcessInputValue(Vector2 inputValue)
         {
-            var rotation = playerController.GetRotationInput();
+            var rotation = GetControllerRotation();
             return rotation * Vector3.forward * inputValue.y + rotation * Vector3.right * inputValue.x;
         }
     }
