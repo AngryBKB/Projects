@@ -1805,21 +1805,6 @@ namespace Platformer
                     break;
             }
         }
-        
-        public void Launch(Vector3 launchVelocity, bool overrideVerticalVelocity = false, bool overrideLateralVelocity = false)
-        {
-            if (!overrideLateralVelocity)
-            {
-                launchVelocity += Vector3.ProjectOnPlane(velocity, characterUp);
-            }
-
-            if (!overrideVerticalVelocity)
-            {
-                launchVelocity += Vector3.Project(velocity, characterUp);
-            }
-
-            SetVelocity(launchVelocity);
-        }
 
         public void ClearAccumulatedForces()
         {

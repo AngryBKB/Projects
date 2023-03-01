@@ -167,6 +167,25 @@ namespace Platformer
         {
             
         }
+        
+        public void Launch(Vector3 launchVelocity, bool overrideVerticalVelocity = false, bool overrideLateralVelocity = false, bool forceNoGround = true)
+        {
+            if (!overrideLateralVelocity)
+            {
+                launchVelocity += Vector3.ProjectOnPlane(characterMovement.GetVelocity(), characterMovement.GetCharacterUp());
+            }
+
+            if (!overrideVerticalVelocity)
+            {
+                launchVelocity += Vector3.Project(characterMovement.GetVelocity(), characterMovement.GetCharacterUp());
+            }
+
+            characterMovement.SetVelocity(launchVelocity);
+            if (forceNoGround)
+            {
+                characterMovement.ForceNoGround();
+            }
+        }
 
         private bool DoJump()
         {
@@ -184,7 +203,7 @@ namespace Platformer
                 }
                 
                 jumpCount += 1;
-                characterMovement.Launch(jumpVelocity * characterMovement.GetCharacterUp(), true);
+                Launch(jumpVelocity * characterMovement.GetCharacterUp(), true);
                 characterMovement.SetMovementMode(MovementMode.Falling);
             }
             else if (movementMode == MovementMode.Falling)
@@ -216,11 +235,11 @@ namespace Platformer
                     jumpCount += 1;
                 }
                 
-                characterMovement.Launch(jumpVelocity * characterMovement.GetCharacterUp(), true);
+                Launch(jumpVelocity * characterMovement.GetCharacterUp(), true);
             }
             else if (movementMode == MovementMode.Swimming)
             {
-                characterMovement.Launch(jumpVelocity * characterMovement.GetCharacterUp(), true);
+                Launch(jumpVelocity * characterMovement.GetCharacterUp(), true);
             }
 
             characterMovement.ForceNoGround();
