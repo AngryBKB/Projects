@@ -6,12 +6,13 @@
         Right = 1
     }
 
+    [System.Flags]
     public enum Direction4
     {
-        Left,
-        Right,
-        Up,
-        Down
+        Up = 1,
+        Down = 2,
+        Left = 4,
+        Right = 8,
     }
 }
 

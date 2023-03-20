@@ -102,6 +102,16 @@ namespace Platformer
                 instance = null;
             }
         }
+
+        public static bool Contains(ISimulator simulator)
+        {
+            return simulators.Contains(simulator);
+        }
+        
+        public static bool Contains(ILateSimulator simulator)
+        {
+            return lateSimulators.Contains(simulator);
+        }
     
         public static int GetSimulatorPriority(int index)
         {

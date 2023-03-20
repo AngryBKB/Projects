@@ -2,40 +2,47 @@
 
 namespace Platformer
 {
-    public struct CameraBlend
+    public class CameraBlend
     {
-        public ICamera from;
-        public ICamera to;
+        public ICamera cameraA;
+        public ICamera cameraB;
         public float blendedTime;
-        public CameraBlendSetting setting;
+        public float duration;
+        public AnimationCurve curve;
         
         public Vector3 position;
         public Quaternion rotation;
 
         public bool IsComplete()
         {
-            return blendedTime > 0 && (blendedTime >= setting.duration || from == null || to == null || from == to);
+            return blendedTime > duration || cameraA == null || cameraB == null;
         }
 
-        public bool IsFirsetCompute()
+        public CameraBlend()
         {
-            return blendedTime <= 0;
+            
+        }
+        
+        public CameraBlend(CameraBlend blend)
+        {
+            cameraA = blend.cameraA;
+            cameraB = blend.cameraB;
+            blendedTime = blend.blendedTime;
+            duration = blend.duration;
+            curve = blend.curve;
         }
 
-        public void Compute(float deltaTime)
+        public void Update(float deltaTime)
         {
-            blendedTime += deltaTime;
+            cameraA?.OnUpdate(deltaTime);
+            cameraB?.OnUpdate(deltaTime);
+            
             if (IsComplete())
             {
-                if (to != null)
+                if (cameraB != null)
                 {
-                    position = to.GetPosition();
-                    rotation = to.GetRotation();
-                }
-                else if (from != null)
-                {
-                    position = from.GetPosition();
-                    rotation = from.GetRotation();
+                    position = cameraB.GetPosition();
+                    rotation = cameraB.GetRotation();
                 }
                 else
                 {
@@ -45,43 +52,51 @@ namespace Platformer
             }
             else
             {
-                position = LerpPosition(from.GetPosition(), to.GetPosition());
-                rotation = LerpRotation(from.GetRotation(), to.GetRotation());
-            }
-        }
-        
-        private Vector3 LerpPosition(Vector3 a, Vector3 b)
-        {
-            switch (setting.lerpMethod)
-            {
-                case LerpMethod.Linear:
-                    return Vector3.LerpUnclamped(a, b, blendedTime / setting.duration);
-                case LerpMethod.EaseInOut:
-                    return Vector3.LerpUnclamped(a, b, Math.EaseInOut(blendedTime / setting.duration));
-                default:
-                    Debug.LogError($"not implemented LerpMethod {setting.lerpMethod}");
-                    return Vector3.zero;
+                var weight = GetBlendWeight();
+                position = Vector3.LerpUnclamped(cameraA.GetPosition(), cameraB.GetPosition(), weight);
+                rotation = Quaternion.SlerpUnclamped(cameraA.GetRotation(), cameraB.GetRotation(), weight);
             }
         }
 
-        private Quaternion LerpRotation(Quaternion a, Quaternion b)
+        private float GetBlendWeight()
         {
-            switch (setting.lerpMethod)
+            if (curve == null)
             {
-                case LerpMethod.Linear:
-                    return Quaternion.SlerpUnclamped(a, b, blendedTime / setting.duration);
-                case LerpMethod.EaseInOut:
-                    return Quaternion.SlerpUnclamped(a, b, Math.EaseInOut(blendedTime / setting.duration));
-                default:
-                    Debug.LogError($"not implemented LerpMethod {setting.lerpMethod}");
-                    return Quaternion.identity;
+                return 1;
             }
+
+            float percent;
+            if (duration > 0)
+            {
+                percent = blendedTime / duration;
+            }
+            else
+            {
+                percent = 1;
+            }
+            
+            return Mathf.Clamp01(curve.Evaluate(percent));
         }
-        
-        public void Clear()
+
+        public bool IsActivate(ICamera camera)
         {
-            from = null;
-            to = null;
+            if (cameraA == camera || cameraB == camera)
+            {
+                return true;
+            }
+
+            if (cameraA is BlendSourceCamera blendSourceCamera && blendSourceCamera.IsActivate(camera))
+            {
+                return true;
+            }
+            
+            blendSourceCamera = cameraB as BlendSourceCamera;
+            if (blendSourceCamera != null && blendSourceCamera.IsActivate(camera))
+            {
+                return true;
+            }
+            
+            return false;
         }
     }
 }

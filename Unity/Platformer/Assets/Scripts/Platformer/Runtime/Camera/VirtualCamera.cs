@@ -2,7 +2,8 @@
 
 namespace Platformer
 {
-    public class VirtualCamera : GameBehaviour, ICamera
+    [DisallowMultipleComponent]
+    public class VirtualCamera : MonoBehaviour, ICamera
     {
         [Header("Camera Settings")]
         [SerializeField]
@@ -10,13 +11,19 @@ namespace Platformer
         
         protected Transform cachedTransform;
         protected CameraBrain cameraBrain;
-        protected bool isActivate;
 
         protected virtual void Awake()
         {
             cachedTransform = transform;
             cameraBrain = GameMode.Get().GetCameraBrain();
         }
+        
+#if UNITY_EDITOR
+        protected virtual void OnValidate()
+        {
+            
+        }
+#endif
         
         protected virtual void OnEnable()
         {
@@ -72,6 +79,41 @@ namespace Platformer
             return cameraBrain.IsBlending();
         }
         
+        public virtual void OnBlendIn(ICamera outCamera)
+        {
+            
+        }
+
+        public virtual void OnBlendOut(ICamera inCamera)
+        {
+            
+        }
+        
+        public virtual void OnZoom(float value)
+        {
+            
+        }
+
+        public virtual void AddPitch(float value)
+        {
+            
+        }
+
+        public virtual void AddYaw(float value)
+        {
+            
+        }
+
+        public virtual void AddRoll(float value)
+        {
+            
+        }
+
+        public virtual Vector3 ProcessInputValue(Vector2 inputValue)
+        {
+            return new Vector3(inputValue.x, 0, inputValue.y);
+        }
+        
         public virtual string GetName()
         {
             return name;
@@ -79,32 +121,12 @@ namespace Platformer
 
         public virtual bool IsActivate()
         {
-            return isActivate;
+            return cameraBrain.IsActivate(this);
         }
 
         public virtual void OnUpdate(float deltaTime)
         {
             
-        }
-        
-        public virtual void BlendTo(ICamera to)
-        {
-            cameraBrain.BlendTo(to);
-        }
-        
-        public virtual void BlendTo(ICamera from, ICamera to)
-        {
-            cameraBrain.BlendTo(from, to);
-        }
-        
-        public virtual void BlendTo(ICamera to, LerpMethod lerpMethod, float duration)
-        {
-            cameraBrain.BlendTo(to, lerpMethod, duration);
-        }
-        
-        public virtual void BlendTo(ICamera from, ICamera to, LerpMethod lerpMethod, float duration)
-        {
-            cameraBrain.BlendTo(from, to, lerpMethod, duration);
         }
 
         public virtual int GetPriority()
@@ -114,23 +136,7 @@ namespace Platformer
 
         public virtual void SetPriority(int value)
         {
-            if (priority == value)
-            {
-                return;
-            }
-            
             priority = value;
-            cameraBrain.PriorityChange(this);
-        }
-
-        public virtual void Activate()
-        {
-            isActivate = true;
-        }
-
-        public virtual void Unactivate()
-        {
-            isActivate = false;
         }
 
         public virtual Vector3 GetPosition()
@@ -148,7 +154,7 @@ namespace Platformer
             return cachedTransform.rotation;
         }
         
-        public void SetRotation(Quaternion value)
+        public virtual void SetRotation(Quaternion value)
         {
             cachedTransform.rotation = value;
         }
@@ -156,21 +162,6 @@ namespace Platformer
         public void SetPositionAndRotation(Vector3 position, Quaternion rotation)
         {
             cachedTransform.SetPositionAndRotation(position, rotation);
-        }
-        
-        public virtual void OnBlendFrom(ICamera form)
-        {
-            
-        }
-
-        public virtual void OnBlendTo(ICamera to)
-        {
-            
-        }
-
-        public virtual Vector3 ProcessInputValue(Vector2 inputValue)
-        {
-            return new Vector3(inputValue.x, 0, inputValue.y);
         }
     }
 }

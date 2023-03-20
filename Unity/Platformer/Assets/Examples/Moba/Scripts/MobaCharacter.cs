@@ -1,5 +1,5 @@
 ﻿
-namespace Platformer.Example
+namespace Platformer.Example.Moba
 {
     public class MobaCharacter : Character
     {

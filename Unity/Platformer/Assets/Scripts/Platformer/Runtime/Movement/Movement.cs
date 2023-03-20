@@ -27,24 +27,29 @@ namespace Platformer
             
         }
         
-        public virtual void SetPosition(Vector3 value)
-        {
-            transform.position = value;
-        }
-        
         public virtual Vector3 GetPosition()
         {
             return transform.position;
         }
         
-        public virtual void SetVelocity(Vector3 value)
+        public virtual void SetPosition(Vector3 value)
         {
-            velocity = value;
+            transform.position = value;
         }
-        
+
         public virtual Vector3 GetVelocity()
         {
             return velocity;
+        }
+
+        public virtual float GetSpeed()
+        {
+            return Vector3.Magnitude(velocity);
+        }
+        
+        public virtual void SetVelocity(Vector3 value)
+        {
+            velocity = value;
         }
     
         public void OrientVelocity(Vector3 direction)

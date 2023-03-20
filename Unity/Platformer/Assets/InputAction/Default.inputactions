@@ -2,7 +2,7 @@
     "name": "Default",
     "maps": [
         {
-            "name": "CharacterAction",
+            "name": "Character",
             "id": "9d3725cd-ae14-4eab-8e1a-810db25a676f",
             "actions": [
                 {
@@ -58,6 +58,15 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true
+                },
+                {
+                    "name": "Zoom",
+                    "type": "PassThrough",
+                    "id": "7aa9d48a-351b-4ced-9031-f59e0579903c",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -267,6 +276,17 @@
                     "processors": "ScaleVector2(y=-1)",
                     "groups": "",
                     "action": "TurnRate",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "0399088a-e936-4f86-808b-922b6b6a3077",
+                    "path": "<Mouse>/scroll/y",
+                    "interactions": "",
+                    "processors": "Clamp(min=-0.1,max=0.1)",
+                    "groups": "",
+                    "action": "Zoom",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

@@ -7,14 +7,16 @@ namespace Platformer
     public class GameMode : MonoBehaviour
     {
         [SerializeField]
-        private PlayerController playerControllerClass;
+        protected PlayerController playerControllerClass;
     
         [SerializeField]
-        private Pawn pawnClass;
+        protected Pawn pawnClass;
 
-        private CameraBrain cameraBrain;
+        protected static GameMode instance;
+        protected PlayerController playerController;
+        protected CameraBrain cameraBrain;
 
-        private static GameMode instance;
+        private int frame;
 
         public static GameMode Get()
         {
@@ -34,13 +36,18 @@ namespace Platformer
                 Destroy(gameObject);
             }
         }
-    
+
+        private void Update()
+        {
+            frame += 1;
+        }
+
         protected virtual void Start()
         {
-            var controller = Instantiate(playerControllerClass);
+            playerController = Instantiate(playerControllerClass);
     
             var pawn = Instantiate(pawnClass);
-            controller.Possess(pawn);
+            playerController.Possess(pawn);
             
             var playerStart = PlayerStart.FindPlayerStart(pawn.GetPlayerID());
             if (playerStart)
@@ -56,6 +63,16 @@ namespace Platformer
         public CameraBrain GetCameraBrain()
         {
             return cameraBrain;
+        }
+
+        public PlayerController GetFirstPlayerController()
+        {
+            return playerController;
+        }
+
+        public int GetFrame()
+        {
+            return frame;
         }
     }
 }

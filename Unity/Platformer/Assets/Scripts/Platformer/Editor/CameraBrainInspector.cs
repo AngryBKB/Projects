@@ -13,11 +13,11 @@ namespace Platformer.Editor
             {
                 EditorGUILayout.Space();
                 
-                var brain = target as CameraBrain;
+                var brain = (CameraBrain)target;
                 var liveCamera = brain.GetLiveCamera();
-                if (liveCamera is GameCamera gameCamera)
+                if (liveCamera is VirtualCamera virtualCamera)
                 {
-                    EditorGUILayout.ObjectField("Live Camera", gameCamera, typeof(GameCamera), false);
+                    EditorGUILayout.ObjectField("Live Camera", virtualCamera, typeof(VirtualCamera), false);
                 }
             }
         }

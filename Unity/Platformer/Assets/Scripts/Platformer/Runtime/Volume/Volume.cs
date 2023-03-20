@@ -8,7 +8,7 @@ namespace Platformer
         private void Start()
         {
             var c = GetComponent<Collider>();
-            c.isTrigger = true;
+            c.isTrigger = true;       
         }
 
         protected virtual void OnTriggerEnter(Collider other)
@@ -21,5 +21,4 @@ namespace Platformer
             
         }
     }
-
 }

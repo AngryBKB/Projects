@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8624735977479424557
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8624735977479424556}
+  - component: {fileID: 3998024306817524293}
+  m_Layer: 0
+  m_Name: OverheadCamera
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8624735977479424556
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8624735977479424557}
+  m_LocalRotation: {x: 0.4753939, y: 0, z: 0, w: 0.8797731}
+  m_LocalPosition: {x: 0, y: 8.66, z: -5.9}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 0
+  m_LocalEulerAnglesHint: {x: 56.77, y: 0, z: 0}
+--- !u!114 &3998024306817524293
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8624735977479424557}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8d80cd5ebd34dc9ab060021ce38234f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  priority: 0
+  clearFlags: 1
+  background: {r: 0.192, g: 0.302, b: 0.475, a: 0}
+  cullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  isOrthographic: 0
+  orthographicSize: 5
+  fieldOfView: 60
+  nearClipPlane: 0.3
+  farClipPlane: 1000
+  viewportRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  depth: -1
+  cameraRaidus: 0.2
+  collisionMask:
+    serializedVersion: 2
+    m_Bits: 0
+  ignoreColliders: []
+  offset: {x: 0, y: 0, z: 0}
+  moveSpeed: 12

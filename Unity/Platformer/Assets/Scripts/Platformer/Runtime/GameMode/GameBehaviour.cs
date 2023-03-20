@@ -18,12 +18,12 @@ namespace Platformer
             return owner;
         }
 
-        protected virtual void OnOwnerChange(Controller prevOnwer)
+        protected virtual void OnOwnerChange(Controller prevOwner)
         {
             
         }
 
-        public Quaternion GetControllerRotation()
+        public virtual Quaternion GetControllerRotation()
         {
             if (owner != null)
             {

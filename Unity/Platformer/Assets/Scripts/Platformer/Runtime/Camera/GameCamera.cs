@@ -19,8 +19,7 @@ namespace Platformer
         [SerializeField]
         protected float orthographicSize = 5;
 
-        [SerializeField]
-        [Range(0.00001f, 179)]
+        [SerializeField, Range(0.00001f, 179)]
         protected float fieldOfView = 60;
 
         [SerializeField]
@@ -33,27 +32,18 @@ namespace Platformer
         protected Rect viewportRect = new Rect(0, 0, 1, 1);
 
         [SerializeField]
-        protected float depth;
+        protected float depth = -1;
 
 #if UNITY_EDITOR
-        protected virtual void OnValidate()
+        protected override void OnValidate()
         {
-            if (Application.isPlaying)
+            base.OnValidate();
+            if (Application.isPlaying && cameraBrain != null && cameraBrain.IsLiveCamera(this))
             {
                 SyncCameraProperty();
-                if (cameraBrain != null)
-                {
-                    cameraBrain.PriorityChange(this);
-                }
             }
         }
 #endif
-
-        public override void Activate()
-        {
-            base.Activate();
-            SyncCameraProperty();
-        }
 
         public void SyncCameraProperty()
         {
@@ -72,6 +62,12 @@ namespace Platformer
             cameraBrain.SetFarClipPlane(farClipPlane);
             cameraBrain.SetViewportRect(viewportRect);
             cameraBrain.SetDepth(depth);
+        }
+
+        public override void OnBlendIn(ICamera outCamera)
+        {
+            base.OnBlendIn(outCamera);
+            SyncCameraProperty();
         }
 
         public CameraClearFlags GetClearFlags()

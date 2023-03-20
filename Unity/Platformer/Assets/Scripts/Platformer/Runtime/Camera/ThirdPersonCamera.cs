@@ -8,20 +8,29 @@ namespace Platformer
         private float distance = 8;
 
         [SerializeField, Min(0)]
-        private float distanceMoveSpeed = 10;
+        private float distanceSmoothTime = 0.5f;
 
         [SerializeField, Min(0)]
         private float minDistance;
 
         [SerializeField, Min(0)]
         private float maxDistance = 20;
-
+        
+        [SerializeField, Min(0)]
+        private float zoomSensitivity = 15;
+        
+        [Header("Control Settings")]
+        [SerializeField]
+        private ControlSettings controlSettings;
+        
         private float currentDistance;
+        private float distanceSmoothVelocity;
 
         protected override void Start()
         {
             base.Start();
             currentDistance = Mathf.Clamp(distance, minDistance, maxDistance);
+            controlSettings.rotatorDamp.Set(cachedTransform.rotation);
         }
 
 #if UNITY_EDITOR
@@ -32,18 +41,29 @@ namespace Platformer
             maxDistance = Mathf.Max(minDistance, maxDistance);
             distance = Mathf.Clamp(distance, minDistance, maxDistance);
         }
+
+        private void Reset()
+        {
+            controlSettings.rotatorDamp.pitch.time = 0.2f;
+            controlSettings.rotatorDamp.yaw.time = 0.2f;
+            controlSettings.rotatorDamp.roll.time = 0.2f;
+            controlSettings.minPitchAngle = -30;
+            controlSettings.maxPitchAngle = 85;
+        }
 #endif
 
         public override void OnUpdate(float deltaTime)
         {
             base.OnUpdate(deltaTime);
-
-            Quaternion rotation = GetControllerRotation();
+            controlSettings.rotatorDamp.Smooth();
+            var rotation = GetRotation();
             var followPosition = CalcFollowPosition();
             var direction = Vector3.Normalize(rotation * Vector3.back);
             CalcDistance(followPosition, direction);
             var position = followPosition + direction * currentDistance;
             cachedTransform.SetPositionAndRotation(position, rotation);
+
+            ObjectFading(position, -direction);
         }
 
         private void CalcDistance(Vector3 position, Vector3 direction)
@@ -55,16 +75,76 @@ namespace Platformer
             }
             else
             {
-                currentDistance = Mathf.Lerp(currentDistance, targetDistance, Time.deltaTime * distanceMoveSpeed);
+                currentDistance = Mathf.SmoothDamp(currentDistance, targetDistance, ref distanceSmoothVelocity, distanceSmoothTime);
             }
                 
             currentDistance = Mathf.Clamp(currentDistance, minDistance, maxDistance);
         }
+
+        private void ObjectFading(Vector3 position, Vector3 direction)
+        {
+            position += direction * (nearClipPlane + cameraRaidus / 2);
+            var num = CollisionOverlap(position, direction, currentDistance - nearClipPlane - cameraRaidus, out var hits);
+            for (var i = 0; i < num; i++)
+            {
+                if (ignoreColliders.Contains(hits[i].collider))
+                {
+                    continue;
+                }
+
+                var fadable = hits[i].collider.GetComponent<IFadable>();
+                fadable?.FadeIn();
+            }
+        }
         
         public override Vector3 ProcessInputValue(Vector2 inputValue)
         {
-            var rotation = GetControllerRotation();
+            var rotation = GetRotation();
             return rotation * Vector3.forward * inputValue.y + rotation * Vector3.right * inputValue.x;
+        }
+
+        public override void OnZoom(float value)
+        {
+            distance -= value * zoomSensitivity;
+            distance = Mathf.Clamp(distance, minDistance, maxDistance);
+        }
+        
+        public override void SetRotation(Quaternion value)
+        {
+            controlSettings.rotatorDamp.Set(value);
+        }
+
+        public override void AddPitch(float value)
+        {
+            if (controlSettings.inversePitchInput)
+            {
+                value *= -1;
+            }
+            
+            var pitch = controlSettings.rotatorDamp.pitch.target;
+            value = Mathf.Clamp(value, controlSettings.minPitchAngle - pitch, controlSettings.maxPitchAngle - pitch);
+            controlSettings.rotatorDamp.AddPitch(value);
+        }
+
+        public override void AddYaw(float value)
+        {
+            if (controlSettings.inverseYawInput)
+            {
+                value *= -1;
+            }
+            
+            controlSettings.rotatorDamp.AddYaw(value);
+        }
+
+        public override void AddRoll(float value)
+        {
+            controlSettings.rotatorDamp.AddRoll(value);
+        }
+        
+        public override Quaternion GetRotation()
+        {
+            var quaternion = controlSettings.rotatorDamp.Quaternion();
+            return Quaternion.FromToRotation(Vector3.up, follow.up) * quaternion;
         }
     }
 }

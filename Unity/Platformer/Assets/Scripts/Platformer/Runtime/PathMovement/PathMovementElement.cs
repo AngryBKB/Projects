@@ -6,13 +6,19 @@ namespace Platformer
     [Serializable]
     public class PathMovementElement
     {
-        public LerpMethod lerpMethod;
+        public LerpDefinition definition;
+
         public Vector3 position;
-        public float moveSpeed;
-        public Vector3 moveRotation;
+
+        public Vector3 rotation;
+
+        [Min(0)]
         public float delay;
-    
+
         [NonSerialized]
         public Vector3 worldPosition;
+
+        [NonSerialized]
+        public Quaternion worldRotation;
     }
 }

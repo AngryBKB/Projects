@@ -3,9 +3,13 @@ namespace Platformer
 {
     public enum LerpMethod
     {
-        Linear,
+        Cut,
+        EaseIn,
+        EaseOut,
         EaseInOut,
-        // SpeedCurve,
-        // PositionCurve
+        HardIn,
+        HardOut,
+        Linear,
+        Custom,
     }
 }

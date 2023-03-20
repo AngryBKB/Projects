@@ -54,7 +54,7 @@ namespace Platformer
     
         public void BindAction(string actionName, InputEvent inputEvent, Action<InputAction.CallbackContext> action)
         {
-            var inputAction = actionAsset.FindAction(actionName);
+            var inputAction = FindAction(actionName);
             BindAction(inputAction, inputEvent, action);
         }
         
@@ -71,6 +71,25 @@ namespace Platformer
             BindAction(inputAction, inputEvent, action);
         }
 
+        public void BindAction(string actionName, Action<InputAction.CallbackContext> pressedAction, Action<InputAction.CallbackContext> performedAction, Action<InputAction.CallbackContext> releasedAction)
+        {
+            var inputAction = FindAction(actionName);
+            if (pressedAction != null)
+            {
+                BindAction(inputAction, InputEvent.Pressed, pressedAction);
+            }
+            
+            if (performedAction != null)
+            {
+                BindAction(inputAction, InputEvent.Performed, performedAction);
+            }
+            
+            if (releasedAction != null)
+            {
+                BindAction(inputAction, InputEvent.Released, releasedAction);
+            }
+        }
+
         public static void BindAction(InputAction inputAction, InputEvent inputEvent, Action<InputAction.CallbackContext> action)
         {
             if (inputAction == null)
@@ -78,7 +97,6 @@ namespace Platformer
                 return;
             }
             
-            inputAction.Enable();
             switch (inputEvent)
             {
                 case InputEvent.Pressed:

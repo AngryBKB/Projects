@@ -45,6 +45,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 63d6b24bd6104fcf9d242bd57eec7eec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  virtualCameraClass: {fileID: 3998024306817524293, guid: 108dfa7f970cb9e448b6506cf706b638,
+    type: 3}
   characterClass: {fileID: 4060501380098933406, guid: 7383590b03524c741a6ca7030df9bb3b,
     type: 3}
   walkableLayer:

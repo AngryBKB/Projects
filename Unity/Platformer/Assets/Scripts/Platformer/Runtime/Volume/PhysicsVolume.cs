@@ -2,7 +2,6 @@
 
 namespace Platformer
 {
-    [RequireComponent(typeof(Collider))]
     public class PhysicsVolume : Volume
     {
         [SerializeField]
@@ -21,8 +20,7 @@ namespace Platformer
         
         protected override void OnTriggerEnter(Collider other)
         {
-            var actor = other.GetComponent<Actor>();
-            if (actor)
+            if (other.TryGetComponent(out Actor actor))
             {
                 actor.EnterPhysicsVolume(this);
             }
@@ -30,8 +28,7 @@ namespace Platformer
     
         protected override void OnTriggerExit(Collider other)
         {
-            var actor = other.GetComponent<Actor>();
-            if (actor != null)
+            if (other.TryGetComponent(out Actor actor))
             {
                 actor.ExitPhysicsVolume(this);
             }

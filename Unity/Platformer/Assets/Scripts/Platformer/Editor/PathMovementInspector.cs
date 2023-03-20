@@ -14,10 +14,16 @@ namespace Platformer.Editor
             if (Application.isPlaying)
             {
                 var pathMovement = (PathMovement)target;
-                EditorGUILayout.LabelField("State", pathMovement.GetState().ToString());
-                EditorGUILayout.LabelField("Waiting Time", pathMovement.GetWaitingTime().ToString(CultureInfo.InvariantCulture));
-                EditorGUILayout.LabelField("Moving Time", pathMovement.GetMovingTime().ToString(CultureInfo.InvariantCulture));
-                EditorGUILayout.LabelField("Target Distance", pathMovement.GetTargetDistance().ToString(CultureInfo.InvariantCulture));
+                var state = pathMovement.GetState();
+                if (state == PathMovementState.Stop)
+                {
+                    EditorGUILayout.LabelField(state.ToString());
+                }
+                else
+                {
+                    EditorGUILayout.LabelField(state.ToString(), pathMovement.GetTime().ToString(CultureInfo.InvariantCulture));
+                }
+                
                 EditorGUILayout.LabelField("Current Move Direction", pathMovement.GetCurrentMoveDirection().ToString());
                 EditorGUILayout.Space();
             }

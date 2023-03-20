@@ -24,8 +24,7 @@ namespace Platformer
     
         protected override void OnTriggerEnter(Collider other)
         {
-            var gravity = other.GetComponent<Gravity>();
-            if (gravity != null)
+            if (other.TryGetComponent(out Gravity gravity))
             {
                 gravity.RegisterGravityVolume(this);
             }
@@ -33,8 +32,7 @@ namespace Platformer
     
         protected override void OnTriggerExit(Collider other)
         {
-            var gravity = other.GetComponent<Gravity>();
-            if (gravity != null)
+            if (other.TryGetComponent(out Gravity gravity))
             {
                 gravity.UnregisterGravityVolume(this);
             }

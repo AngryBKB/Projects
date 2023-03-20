@@ -32,7 +32,7 @@ namespace Platformer
 
         public virtual bool CollisionCast(Vector3 position, Vector3 direction, float distance, out float outDistance)
         {
-            var obstruction = false;
+            var isHit = false;
             outDistance = distance;
             if (collisionMask.value != 0)
             {
@@ -40,13 +40,19 @@ namespace Platformer
                 for (var i = 0; i < num; i++)
                 {
                     var ignore = false;
+                    var hit = raycastHits[i];
                     for (var j = 0; j < ignoreColliders.Count; j++)
                     {
-                        if (ignoreColliders[j] == raycastHits[i].collider)
+                        if (ignoreColliders[j] == hit.collider)
                         {
                             ignore = true;
                             break;
                         }
+                    }
+
+                    if (!ignore)
+                    {
+                        ignore = hit.collider.TryGetComponent<IFadable>(out _);
                     }
 
                     if (ignore)
@@ -54,16 +60,23 @@ namespace Platformer
                         continue;
                     }
 
-                    var hitDistance = raycastHits[i].distance;
+                    var hitDistance = hit.distance;
                     if (hitDistance > 0 && hitDistance <= outDistance)
                     {
                         outDistance = hitDistance;
-                        obstruction = true;
+                        isHit = true;
                     }
                 }      
             }
 
-            return obstruction;
+            return isHit;
+        }
+
+        public int CollisionOverlap(Vector3 position, Vector3 direction, float distance, out RaycastHit[] hits)
+        {
+            var num = Physics.SphereCastNonAlloc(position, cameraRaidus, direction, raycastHits, distance, -1, QueryTriggerInteraction.Ignore);
+            hits = raycastHits;
+            return num;
         }
 
         public void AddIgnoreCollider(Collider c)
@@ -132,7 +145,7 @@ namespace Platformer
             ignoreColliders.Clear();
         }
 
-        public Transform GetTarget()
+        public Transform GetFollow()
         {
             return follow;
         }

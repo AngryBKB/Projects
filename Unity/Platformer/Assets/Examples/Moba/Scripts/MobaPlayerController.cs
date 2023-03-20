@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Platformer.Example
+namespace Platformer.Example.Moba
 {
     public class MobaPlayerController : PlayerController
     {
@@ -20,6 +20,9 @@ namespace Platformer.Example
             base.Start();
             character = Instantiate(characterClass);
             aiController = character.GetController() as AIController;
+
+            var ui = FindObjectOfType<UIManager>();
+            ui.SetCamera(virtualCamera as OverheadCamera);
         }
     
         protected override void Update()
@@ -27,7 +30,7 @@ namespace Platformer.Example
             base.Update();
             if (Mouse.current.leftButton.wasPressedThisFrame)
             {
-                if (gameCamera.ScreenPointToWorld(Mouse.current.position.ReadValue(), raycastHits, walkableLayer, out var point))
+                if (virtualCamera.ScreenPointToWorld(Mouse.current.position.ReadValue(), raycastHits, walkableLayer, out var point))
                 {
                     aiController.MoveTo(point);
                 }

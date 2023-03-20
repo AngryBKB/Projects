@@ -1,29 +1,37 @@
 ﻿using UnityEngine;
-using System;
 using System.Collections.Generic;
 
 namespace Platformer
 {
-    public class PathMovement : KinematicSimulator
+    public class PathMovement : KinematicSimulator, ICharacterAttacher
     {
-        [SerializeField] private PathMovementLoopType loopType = PathMovementLoopType.Loop;
+        [SerializeField]
+        private LoopMethod loopMethod = LoopMethod.Loop;
 
-        [SerializeField] private Direction2 moveDirection = Direction2.Right;
+        [SerializeField]
+        private PathMovementRunningMethod runningMethod = PathMovementRunningMethod.Default;
 
-        [SerializeField] private int startPoint;
+        [SerializeField]
+        private Direction2 moveDirection = Direction2.Right;
 
-        [SerializeField] private float minDistanceToGoal = 0.01f;
+        [SerializeField, Min(0)]
+        private int startPoint;
 
-        [SerializeField] private List<PathMovementElement> elements = new List<PathMovementElement>();
+        [SerializeField]
+        private List<PathMovementElement> elements = new List<PathMovementElement>();
 
         private PathMovementState state;
-        private float waitingTime;
-        private float movingTime;
-        private float targetDistance;
+        private float time;
         private Direction2 currentMoveDirection;
         private Vector3 originPosition;
         private int current;
         private int target;
+
+        public int attachedNum
+        {
+            get;
+            private set;
+        }
 
         protected override void Start()
         {
@@ -56,6 +64,11 @@ namespace Platformer
 
         public override void Simulate(float deltaTime)
         {
+            if (runningMethod == PathMovementRunningMethod.CharacterAttached && attachedNum == 0)
+            {
+                return;
+            }
+            
             InternalMove(deltaTime);
             InternalRotate(deltaTime);
         }
@@ -67,15 +80,21 @@ namespace Platformer
                 return;
             }
 
+            time += deltaTime;
             var currentElement = elements[current];
-            if (waitingTime < currentElement.delay)
+            if (state == PathMovementState.Waiting)
             {
-                waitingTime += deltaTime;
-                return;
+                if (time <= currentElement.delay)
+                {
+                    return;
+                }
+
+                time = 0;
+                state = PathMovementState.Moving;
             }
 
             var targetElement = elements[target];
-            if (loopType == PathMovementLoopType.Restart)
+            if (loopMethod == LoopMethod.Restart)
             {
                 if (currentMoveDirection == Direction2.Left && current == 0
                     || currentMoveDirection == Direction2.Right && current == elements.Count - 1)
@@ -86,28 +105,27 @@ namespace Platformer
                 }
             }
 
-            movingTime += deltaTime;
-            state = PathMovementState.Moving;
-            var currentPosition = cachedRigidbody.position;
-            if (targetDistance > minDistanceToGoal)
+            if (time < currentElement.definition.GetDuration())
             {
-                var targetPosition = LerpMove(currentPosition, currentElement, targetElement, deltaTime);
-                cachedRigidbody.MovePosition(targetPosition);
-                var deltaPosition = targetPosition - currentPosition;
-                targetDistance -= deltaPosition.magnitude;
+                var weight = currentElement.definition.GetWeight(time);
+                var position = Vector3.LerpUnclamped(currentElement.worldPosition, targetElement.worldPosition, weight);
+                var rotation = Vector3.LerpUnclamped(Vector3.zero, currentElement.rotation, weight);
+                cachedRigidbody.MovePosition(position);
+                cachedRigidbody.MoveRotation(Quaternion.Euler(rotation) * currentElement.worldRotation);
             }
             else
             {
                 cachedRigidbody.MovePosition(targetElement.worldPosition);
+                cachedRigidbody.MoveRotation(Quaternion.Euler(currentElement.rotation) * currentElement.worldRotation);
                 HandleAtDestination();
             }
         }
 
         protected virtual void InternalRotate(float deltaTime)
         {
-            if (current >= 0 && current < elements.Count)
+            if (current >= 0 && current < elements.Count && elements.Count == 1)
             {
-                var deltaRotation = elements[current].moveRotation * deltaTime;
+                var deltaRotation = elements[current].rotation * deltaTime;
                 cachedRigidbody.MoveRotation(Quaternion.Euler(deltaRotation) * cachedRigidbody.rotation);
             }
         }
@@ -118,25 +136,22 @@ namespace Platformer
             {
                 return;
             }
-
-            waitingTime = 0;
-            movingTime = 0;
-            targetDistance = 0;
+            
+            time = 0;
             current = target;
+            elements[current].worldRotation = cachedRigidbody.rotation;
             HandleNextTarget();
             if (state != PathMovementState.Stop)
             {
                 state = PathMovementState.Waiting;
-                var targetElement = elements[target];
-                targetDistance = Vector3.Distance(cachedRigidbody.position, targetElement.worldPosition);
             }
         }
 
         private void HandleNextTarget()
         {
-            switch (loopType)
+            switch (loopMethod)
             {
-                case PathMovementLoopType.Once:
+                case LoopMethod.Once:
                     if (currentMoveDirection == Direction2.Left)
                     {
                         target = current - 1;
@@ -155,7 +170,7 @@ namespace Platformer
                     }
 
                     break;
-                case PathMovementLoopType.Loop:
+                case LoopMethod.Loop:
                     if (currentMoveDirection == Direction2.Left)
                     {
                         target = current - 1;
@@ -174,7 +189,7 @@ namespace Platformer
                     }
 
                     break;
-                case PathMovementLoopType.PingPong:
+                case LoopMethod.PingPong:
                     if (currentMoveDirection == Direction2.Left)
                     {
                         target = current - 1;
@@ -195,7 +210,7 @@ namespace Platformer
                     }
 
                     break;
-                case PathMovementLoopType.Restart:
+                case LoopMethod.Restart:
                     if (currentMoveDirection == Direction2.Left)
                     {
                         target = current - 1;
@@ -214,70 +229,36 @@ namespace Platformer
                     }
 
                     break;
-                case PathMovementLoopType.Random:
-
+                case LoopMethod.Random:
+                    var index = Random.Range(0, elements.Count - 1);
+                    if (index < current)
+                    {
+                        target = index;
+                    }
+                    else
+                    {
+                        target = index + 1;
+                    }
+                    
                     break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(loopType), loopType, null);
             }
         }
 
-        private Vector3 LerpMove(Vector3 now, PathMovementElement start, PathMovementElement end, float deltaTime)
+        public void OnCharacterAttach(Character character)
         {
-            Vector3 lerpPosition;
-            var speed = start.moveSpeed;
-            var delta = speed * deltaTime;
-            switch (start.lerpMethod)
-            {
-                case LerpMethod.Linear:
-                    lerpPosition = Vector3.MoveTowards(now, end.worldPosition, delta);
-                    break;
-                case LerpMethod.EaseInOut:
-                    var distance = Vector3.Distance(start.position, end.position);
-                    var percent = Platformer.Math.EaseInOut(movingTime, distance / speed);
-                    lerpPosition = Vector3.LerpUnclamped(start.worldPosition, end.worldPosition, percent);
-                    break;
-                // case PathMovementLerpType.SpeedCurve:
-                //     var distance = Vector3.Distance(start.worldPosition, end.worldPosition);
-                //     var percent = (distance - targetDistance) / distance;
-                //     var newSpeed = start.curve.Evaluate(percent);
-                //     correctPercent = newSpeed / speed;
-                //     delta = newSpeed * deltaTime;
-                //     lerpPosition = Vector3.MoveTowards(now, end.worldPosition, delta);
-                //     break;
-                // case PathMovementLerpType.PositionCurve:
-                //     correctPercent = 1;
-                //     var position = start.curve.Evaluate(movingTime);
-                //     lerpPosition = Vector3.MoveTowards(now, end.worldPosition, delta);
-                //     break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(start.lerpMethod), start.lerpMethod, null);
-            }
-
-            return lerpPosition;
+            attachedNum += 1;
         }
 
-        // private static Vector3 LerpRotate(Quaternion currentRotation, Quaternion targetRotation, PathMovementLerpType lerpType, float maxDelta)
-        // {
-        //     var lerpPosition = Vector3.zero;
-        //     switch (lerpType)
-        //     {
-        //         case PathMovementLerpType.Uniform:
-        //             //lerpPosition = Vector3.MoveTowards(currentPosition, targetPosition, maxDelta);
-        //             break;
-        //         case PathMovementLerpType.EaseInOut:
-        //             break;
-        //         default:
-        //             throw new ArgumentOutOfRangeException(nameof(lerpType), lerpType, null);
-        //     }
-        //     
-        //     return lerpPosition;
-        // }
+        public void OnCharacterDetach(Character character)
+        {
+            attachedNum -= 1;
+        }
 
         public void SetPosition(Vector3 position)
         {
-            transform.position = position;
             originPosition = position;
+            transform.position = position;
+            cachedRigidbody.position = position;
             UpdateElementsWorldPosition();
         }
 
@@ -286,19 +267,9 @@ namespace Platformer
             return state;
         }
 
-        public float GetWaitingTime()
+        public float GetTime()
         {
-            return waitingTime;
-        }
-
-        public float GetMovingTime()
-        {
-            return movingTime;
-        }
-
-        public float GetTargetDistance()
-        {
-            return targetDistance;
+            return time;
         }
 
         public Direction2 GetCurrentMoveDirection()
@@ -344,7 +315,7 @@ namespace Platformer
                 Debug.DrawLine(startPosition, endPosition, color);
             }
 
-            if (loopType == PathMovementLoopType.Loop && elements.Count > 2)
+            if (loopMethod == LoopMethod.Loop && elements.Count > 2)
             {
                 Debug.DrawLine(originPosition + elements[elements.Count - 1].position, originPosition + elements[0].position, color);
             }

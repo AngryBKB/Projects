@@ -2,6 +2,8 @@
 
 namespace Platformer
 {
+    [DefaultExecutionOrder(-20)]
+    [DisallowMultipleComponent]
     public class GameInstance : MonoBehaviour
     {
         private static GameInstance instance;
