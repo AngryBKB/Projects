@@ -27,7 +27,6 @@ namespace Framework.Core
         private void Awake()
         {
             Log.Debug("Game Awake");
-            Log.Debug(SystemHelper.SystemInfo);
             
             DOTween.Init();
             Application.lowMemory += OnLowMemory;
@@ -45,7 +44,8 @@ namespace Framework.Core
         private IEnumerator Start()
         {
             Log.Debug("Game Start");
-
+            Log.Debug(SystemHelper.SystemInfo);
+            
             assets = transform.Find("Assets").GetComponent<Assets>();
             downloader = transform.Find("Downloader").GetComponent<Downloader>();
             gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();

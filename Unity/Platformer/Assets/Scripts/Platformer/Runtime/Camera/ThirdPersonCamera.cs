@@ -18,8 +18,11 @@ namespace Platformer
         
         [SerializeField, Min(0)]
         private float zoomSensitivity = 15;
-        
+
         [Header("Control Settings")]
+        [SerializeField]
+        private bool canRotate = true;
+        
         [SerializeField]
         private ControlSettings controlSettings;
         
@@ -63,7 +66,7 @@ namespace Platformer
             var position = followPosition + direction * currentDistance;
             cachedTransform.SetPositionAndRotation(position, rotation);
 
-            ObjectFading(position, -direction);
+            ObjectFading(position, -direction, currentDistance);
         }
 
         private void CalcDistance(Vector3 position, Vector3 direction)
@@ -81,22 +84,6 @@ namespace Platformer
             currentDistance = Mathf.Clamp(currentDistance, minDistance, maxDistance);
         }
 
-        private void ObjectFading(Vector3 position, Vector3 direction)
-        {
-            position += direction * (nearClipPlane + cameraRaidus / 2);
-            var num = CollisionOverlap(position, direction, currentDistance - nearClipPlane - cameraRaidus, out var hits);
-            for (var i = 0; i < num; i++)
-            {
-                if (ignoreColliders.Contains(hits[i].collider))
-                {
-                    continue;
-                }
-
-                var fadable = hits[i].collider.GetComponent<IFadable>();
-                fadable?.FadeIn();
-            }
-        }
-        
         public override Vector3 ProcessInputValue(Vector2 inputValue)
         {
             var rotation = GetRotation();
@@ -109,13 +96,34 @@ namespace Platformer
             distance = Mathf.Clamp(distance, minDistance, maxDistance);
         }
         
+        public override Quaternion GetRotation()
+        {
+            var quaternion = controlSettings.rotatorDamp.Quaternion();
+            return Quaternion.FromToRotation(Vector3.up, follow.up) * quaternion;
+        }
+        
         public override void SetRotation(Quaternion value)
         {
             controlSettings.rotatorDamp.Set(value);
         }
 
+        public override void OnBlendIn(ICamera outCamera)
+        {
+            base.OnBlendIn(outCamera);
+            if (outCamera != null)
+            {
+                controlSettings.rotatorDamp.Set(outCamera.GetRotation());
+                controlSettings.rotatorDamp.Sync();
+            }
+        }
+
         public override void AddPitch(float value)
         {
+            if (!canRotate)
+            {
+                return;
+            }
+            
             if (controlSettings.inversePitchInput)
             {
                 value *= -1;
@@ -128,6 +136,11 @@ namespace Platformer
 
         public override void AddYaw(float value)
         {
+            if (!canRotate)
+            {
+                return;
+            }
+            
             if (controlSettings.inverseYawInput)
             {
                 value *= -1;
@@ -138,13 +151,22 @@ namespace Platformer
 
         public override void AddRoll(float value)
         {
+            if (!canRotate)
+            {
+                return;
+            }
+            
             controlSettings.rotatorDamp.AddRoll(value);
         }
-        
-        public override Quaternion GetRotation()
+
+        public bool GetCanRotate()
         {
-            var quaternion = controlSettings.rotatorDamp.Quaternion();
-            return Quaternion.FromToRotation(Vector3.up, follow.up) * quaternion;
+            return canRotate;
+        }
+
+        public void SetCanRotate(bool value)
+        {
+            canRotate = value;
         }
     }
 }

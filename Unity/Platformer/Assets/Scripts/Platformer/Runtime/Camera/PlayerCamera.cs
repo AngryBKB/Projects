@@ -79,6 +79,22 @@ namespace Platformer
             return num;
         }
 
+        protected void ObjectFading(Vector3 position, Vector3 direction, float distance)
+        {
+            position += direction * (nearClipPlane + cameraRaidus / 2);
+            var num = CollisionOverlap(position, direction, distance - nearClipPlane - cameraRaidus, out var hits);
+            for (var i = 0; i < num; i++)
+            {
+                if (ignoreColliders.Contains(hits[i].collider))
+                {
+                    continue;
+                }
+
+                var fadable = hits[i].collider.GetComponent<IFadable>();
+                fadable?.FadeIn();
+            }
+        }
+        
         public void AddIgnoreCollider(Collider c)
         {
             for (var i = 0; i < ignoreColliders.Count; i++)

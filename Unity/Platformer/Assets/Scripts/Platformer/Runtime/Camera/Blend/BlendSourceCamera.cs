@@ -26,6 +26,11 @@ namespace Platformer
             return 0;
         }
 
+        public void SetPosition(Vector3 position)
+        {
+            
+        }
+
         public Vector3 GetPosition()
         {
             if (blend != null)

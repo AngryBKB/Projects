@@ -3,7 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-namespace Platformer.Examples
+namespace Platformer.Example
 {
     public static class ClacCodeLine
     {

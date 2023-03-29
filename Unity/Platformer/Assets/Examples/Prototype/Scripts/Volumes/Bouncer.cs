@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Platformer.Examples
+namespace Platformer.Example
 {
     public class Bouncer : Volume
     {
@@ -11,7 +11,7 @@ namespace Platformer.Examples
         private bool overrideVerticalVelocity = true;
 
         [SerializeField]
-        private bool overrideLateralVelocity = true;
+        private bool overrideLateralVelocity;
 
         [SerializeField]
         private bool forceNoGround = true;
@@ -23,5 +23,19 @@ namespace Platformer.Examples
                 character.Launch(launchImpulse, overrideVerticalVelocity, overrideLateralVelocity, forceNoGround);
             }
         }
+        
+#if UNITY_EDITOR
+        private void OnDrawGizmos()
+        {
+            var sqrMag = Vector3.SqrMagnitude(launchImpulse);
+            if (Math.IsZero(sqrMag))
+            {
+                return;
+            }
+
+            var direction = launchImpulse / sqrMag;
+            DebugHelper.DrawArrow(transform.position, direction, Color.green, 1);
+        }
+#endif
     }
 }

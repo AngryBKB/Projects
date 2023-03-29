@@ -143,10 +143,10 @@ namespace Platformer
         {
             return cachedTransform.position;
         }
-        
-        public void SetPosition(Vector3 value)
+
+        public virtual void SetPosition(Vector3 position)
         {
-            cachedTransform.position = value;
+            cachedTransform.position = position;
         }
 
         public virtual Quaternion GetRotation()

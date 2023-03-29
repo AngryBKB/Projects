@@ -105,18 +105,19 @@ namespace Platformer
                 }
             }
 
-            if (time < currentElement.definition.GetDuration())
+            if (time < currentElement.lerp.GetDuration())
             {
-                var weight = currentElement.definition.GetWeight(time);
+                var weight = currentElement.lerp.GetWeight(time);
                 var position = Vector3.LerpUnclamped(currentElement.worldPosition, targetElement.worldPosition, weight);
-                var rotation = Vector3.LerpUnclamped(Vector3.zero, currentElement.rotation, weight);
                 cachedRigidbody.MovePosition(position);
-                cachedRigidbody.MoveRotation(Quaternion.Euler(rotation) * currentElement.worldRotation);
+                
+                var rotation = currentElement.rotate.Lerp(currentElement.worldRotation, weight);
+                cachedRigidbody.MoveRotation(rotation);
             }
             else
             {
                 cachedRigidbody.MovePosition(targetElement.worldPosition);
-                cachedRigidbody.MoveRotation(Quaternion.Euler(currentElement.rotation) * currentElement.worldRotation);
+                cachedRigidbody.MoveRotation(currentElement.rotate.Rotate(currentElement.worldRotation));
                 HandleAtDestination();
             }
         }
@@ -125,8 +126,8 @@ namespace Platformer
         {
             if (current >= 0 && current < elements.Count && elements.Count == 1)
             {
-                var deltaRotation = elements[current].rotation * deltaTime;
-                cachedRigidbody.MoveRotation(Quaternion.Euler(deltaRotation) * cachedRigidbody.rotation);
+                var rotation = elements[current].rotate.Rotate(cachedRigidbody.rotation, deltaTime);
+                cachedRigidbody.MoveRotation(rotation);
             }
         }
 
@@ -140,11 +141,8 @@ namespace Platformer
             time = 0;
             current = target;
             elements[current].worldRotation = cachedRigidbody.rotation;
+            state = PathMovementState.Waiting;
             HandleNextTarget();
-            if (state != PathMovementState.Stop)
-            {
-                state = PathMovementState.Waiting;
-            }
         }
 
         private void HandleNextTarget()

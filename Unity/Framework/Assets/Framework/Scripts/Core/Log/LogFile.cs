@@ -13,10 +13,12 @@ namespace Framework.Core
 
         [SerializeField]
         private int maxWriteCount = 10;
+
         [SerializeField]
         private string fileRootPath = "{UnityEngine.Application.persistentDataPath}/Files/Logs";
         
         private readonly Queue<string> queues = new Queue<string>();
+        private StringBuilder builder = new StringBuilder();
         private FileStream fileStream;
         private string rootPath;
 
@@ -48,12 +50,23 @@ namespace Framework.Core
             
             var path = $"{rootPath}/log_{DateTime.Now:yyyy_MM_dd_HH_mm_ss}.txt";
             fileStream = new FileStream(path, FileMode.Append, FileAccess.Write);
+        }
+
+        private void OnEnable()
+        {
             Application.logMessageReceivedThreaded += OnReceivedLog;
         }
-        
+
         private void OnReceivedLog(string log, string stack, LogType type)
         {
-            queues.Enqueue($"{type}:{log}\n{stack}\n\n");
+            builder.Clear();
+            builder.Append(type);
+            builder.Append(':');
+            builder.Append(log);
+            builder.Append('\n');
+            builder.Append(stack);
+            builder.Append("\n\n");
+            queues.Enqueue(builder.ToString());
         }
 
         private void Update()
@@ -78,6 +91,11 @@ namespace Framework.Core
             }
         }
 
+        private void OnDisable()
+        {
+            Application.logMessageReceivedThreaded -= OnReceivedLog;
+        }
+
         private void OnDestroy()
         {
             Dispose();
@@ -90,8 +108,6 @@ namespace Framework.Core
                 fileStream.Dispose();
                 fileStream = null;
             }
-            
-            Application.logMessageReceivedThreaded -= OnReceivedLog;
         }
     }
 }

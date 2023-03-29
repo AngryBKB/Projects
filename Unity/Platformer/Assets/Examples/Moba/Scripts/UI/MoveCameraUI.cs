@@ -6,7 +6,10 @@ namespace Platformer.Example.Moba
     public class MoveCameraUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         [SerializeField]
-        private Direction4 direction;
+        private Direction6 direction;
+
+        [SerializeField]
+        private Space space = Space.World;
         
         private bool isPointEnter;
         
@@ -14,7 +17,7 @@ namespace Platformer.Example.Moba
         {
             if (isPointEnter)
             {
-                UIManager.Get().MoveCamera(direction);
+                UIManager.Get().MoveCamera(direction, space);
             }
         }
 

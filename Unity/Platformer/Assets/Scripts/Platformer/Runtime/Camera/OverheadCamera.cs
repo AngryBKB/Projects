@@ -4,16 +4,23 @@ namespace Platformer
 {
     public class OverheadCamera : PlayerCamera
     {
-        [SerializeField]
-        private float moveSpeed = 5;
+        [SerializeField, Min(0)]
+        private float moveSmoothTime = 0.2f;
+        
+        [SerializeField, Min(0)]
+        private float zoomSensitivity = 15;
+
+        private Vector3 moveDirection;
+        private Vector3 dampVelocity;
+        private Vector3 targetPosition;
 
         protected override void Start()
         {
             base.Start();
-            Cursor.lockState = CursorLockMode.Confined;
+            targetPosition = cachedTransform.position;
         }
 
-        public void Move(Direction4 direction)
+        public void Move(Direction6 direction, Space space = Space.World)
         {
             if (direction == 0)
             {
@@ -21,32 +28,63 @@ namespace Platformer
             }
 
             var move = Vector3.zero;
-            if ((direction & Direction4.Up) != 0)
+            bool isWorld = space == Space.World;
+            if ((direction & Direction6.Up) != 0)
             {
-                move += Vector3.forward;
+                move += isWorld ? Vector3.up : cachedTransform.up;
             }
             
-            if ((direction & Direction4.Down) != 0)
+            if ((direction & Direction6.Down) != 0)
             {
-                move += Vector3.back;
+                move += isWorld ? Vector3.down : -cachedTransform.up;
             }
             
-            if ((direction & Direction4.Left) != 0)
+            if ((direction & Direction6.Left) != 0)
             {
-                move += Vector3.left;
+                move += isWorld ? Vector3.left : -cachedTransform.right;
             }
             
-            if ((direction & Direction4.Right) != 0)
+            if ((direction & Direction6.Right) != 0)
             {
-                move += Vector3.right;
+                move += isWorld ? Vector3.right : cachedTransform.right;
             }
 
-            cachedTransform.localPosition += Time.deltaTime * moveSpeed * move;
+            if ((direction & Direction6.Forward) != 0)
+            {
+                move += isWorld ? Vector3.forward : cachedTransform.forward;
+            }
+            
+            if ((direction & Direction6.Back) != 0)
+            {
+                move += isWorld ? Vector3.back : -cachedTransform.forward;
+            }
+
+            moveDirection += move;
+        }
+
+        public override void OnUpdate(float deltaTime)
+        {
+            base.OnUpdate(deltaTime);
+            var position = cachedTransform.position;
+            if (moveDirection != Vector3.zero)
+            {
+                position += Vector3.Normalize(moveDirection);
+                moveDirection = Vector3.zero;
+            }
+            
+            cachedTransform.position = Vector3.SmoothDamp(cachedTransform.position, position + moveDirection, ref dampVelocity, moveSmoothTime);
+        }
+
+        public override void SetPosition(Vector3 position)
+        {
+            base.SetPosition(position);
+            targetPosition = position;
+            dampVelocity = Vector3.zero;
         }
 
         public override void OnZoom(float value)
         {
-            
+            targetPosition += value * zoomSensitivity * cachedTransform.forward;
         }
     }
 }

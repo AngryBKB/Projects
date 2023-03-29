@@ -168,8 +168,13 @@ namespace Framework.Editor
         {
             if (infos.ContainsKey(info.path))
             {
-                Debug.LogError($"already exist info {info.path}");
-                return;
+                if (infos[info.path].Compare(info))
+                {
+                    Debug.LogError($"already exist info {info.path}");
+                    return;
+                }
+
+                infos.Remove(info.path);
             }
 
             if (bundleNamingRemoveRootEntryPath && !string.IsNullOrEmpty(settings.rootPath) && info.bundleName.StartsWith(settings.rootPath))
@@ -184,10 +189,10 @@ namespace Framework.Editor
                 info.bundleName = info.bundleName.Replace(extension, replaceExtension);
             }
 
-            info.bundleName = info.bundleName.ToLower();
             switch (bundleNamingMode)
             {
                 case AssetBundleNamingMode.BundleName:
+                    info.bundleName = info.bundleName.ToLower();
                     break;
                 case AssetBundleNamingMode.HashOfBundleName:
                     info.bundleName = HashUtility.MD5Value(info.bundleName);

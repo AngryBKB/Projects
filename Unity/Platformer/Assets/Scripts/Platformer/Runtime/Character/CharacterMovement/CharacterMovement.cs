@@ -405,7 +405,7 @@ namespace Platformer
             {
                 if (CalcRootMotionRotation(out var rotation) && rotation != Quaternion.identity)
                 {
-                    updatedRotation = rotation * updatedRotation;
+                    updatedRotation *= rotation;
                     dirty = true;
                 }
             }

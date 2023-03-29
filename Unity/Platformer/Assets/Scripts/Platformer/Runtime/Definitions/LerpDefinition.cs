@@ -49,7 +49,6 @@ namespace Platformer
                 return 1;
             }
 
-            
             return GetCurve().Evaluate(Mathf.Clamp01(time / duration));
         }
     }

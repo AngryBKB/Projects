@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Platformer.Examples
+namespace Platformer.Example
 {
     public class PerformanceTester : MonoBehaviour
     {

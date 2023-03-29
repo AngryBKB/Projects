@@ -13,9 +13,9 @@ namespace Platformer.Example.Moba
             instance = this;
         }
 
-        public void MoveCamera(Direction4 direction)
+        public void MoveCamera(Direction6 direction, Space space = Space.World)
         {
-            overheadCamera.Move(direction);
+            overheadCamera.Move(direction, space);
         }
         
         public void SetCamera(OverheadCamera inCamera)

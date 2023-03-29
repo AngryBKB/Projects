@@ -7,6 +7,7 @@ namespace Platformer
         public string GetName();
         public void OnUpdate(float deltaTime);
         public int GetPriority();
+        public void SetPosition(Vector3 position);
         public Vector3 GetPosition();
         public Quaternion GetRotation();
         void OnBlendIn(ICamera outCamera);

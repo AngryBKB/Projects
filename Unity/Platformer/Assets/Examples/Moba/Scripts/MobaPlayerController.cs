@@ -24,6 +24,11 @@ namespace Platformer.Example.Moba
             var ui = FindObjectOfType<UIManager>();
             ui.SetCamera(virtualCamera as OverheadCamera);
         }
+
+        protected override void SetupInputComponent()
+        {
+            playerInput.BindAction("Zoom", InputEvent.Performed, ZoomAction);
+        }
     
         protected override void Update()
         {
@@ -35,6 +40,11 @@ namespace Platformer.Example.Moba
                     aiController.MoveTo(point);
                 }
             }
+        }
+        
+        private void ZoomAction(InputAction.CallbackContext context)
+        {
+            virtualCamera.OnZoom(context.ReadValue<float>());
         }
     }
 }

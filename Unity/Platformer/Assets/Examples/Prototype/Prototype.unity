@@ -955,9 +955,9 @@ MonoBehaviour:
   moveDirection: 1
   startPoint: 0
   elements:
-  - definition:
-      method: 3
-      duration: 1
+  - lerp:
+      method: 0
+      duration: 0
       curve:
         serializedVersion: 2
         m_Curve: []
@@ -965,11 +965,13 @@ MonoBehaviour:
         m_PostInfinity: 2
         m_RotationOrder: 4
     position: {x: 0, y: 0, z: 0}
-    rotation: {x: 0, y: 0, z: 0}
+    rotate:
+      space: 0
+      rotation: {x: 0, y: 0, z: 0}
     delay: 0.5
-  - definition:
-      method: 3
-      duration: 1
+  - lerp:
+      method: 0
+      duration: 0
       curve:
         serializedVersion: 2
         m_Curve: []
@@ -977,11 +979,13 @@ MonoBehaviour:
         m_PostInfinity: 2
         m_RotationOrder: 4
     position: {x: 0, y: 0, z: -6}
-    rotation: {x: 0, y: 0, z: 0}
+    rotate:
+      space: 0
+      rotation: {x: 0, y: 0, z: 0}
     delay: 1
-  - definition:
-      method: 3
-      duration: 1
+  - lerp:
+      method: 0
+      duration: 0
       curve:
         serializedVersion: 2
         m_Curve: []
@@ -989,7 +993,9 @@ MonoBehaviour:
         m_PostInfinity: 2
         m_RotationOrder: 4
     position: {x: -6, y: 0, z: -6}
-    rotation: {x: 0, y: 0, z: 0}
+    rotate:
+      space: 0
+      rotation: {x: 0, y: 0, z: 0}
     delay: 1.5
 --- !u!54 &144864989
 Rigidbody:
@@ -2163,7 +2169,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: pb_Mesh23578
+  m_Name: pb_Mesh25614
   serializedVersion: 10
   m_SubMeshes:
   - serializedVersion: 2
@@ -6374,7 +6380,7 @@ GameObject:
   - component: {fileID: 424954537}
   - component: {fileID: 424954536}
   - component: {fileID: 424954535}
-  - component: {fileID: 424954534}
+  - component: {fileID: 424954539}
   m_Layer: 11
   m_Name: FadeObject2
   m_TagString: Untagged
@@ -6382,21 +6388,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &424954534
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 424954533}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5605831ac6c24b818f06424990f534c4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  fadeAlpha: 0.2
-  fadeInTime: 0.2
-  fadeOutTime: 0.15
 --- !u!65 &424954535
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6475,6 +6466,21 @@ Transform:
   m_Father: {fileID: 159087271}
   m_RootOrder: 12
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &424954539
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 424954533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b73c9e0bde54aefb0951de5d1c04e17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fadeAlpha: 0.2
+  fadeInTime: 0.2
+  fadeOutTime: 0.15
 --- !u!43 &425419781
 Mesh:
   m_ObjectHideFlags: 0
@@ -8347,7 +8353,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 657591032}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5605831ac6c24b818f06424990f534c4, type: 3}
+  m_Script: {fileID: 11500000, guid: 6b73c9e0bde54aefb0951de5d1c04e17, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   fadeAlpha: 0.2
@@ -184643,7 +184649,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: pb_Mesh22942
+  m_Name: pb_Mesh25416
   serializedVersion: 10
   m_SubMeshes:
   - serializedVersion: 2
@@ -193245,9 +193251,9 @@ MonoBehaviour:
   moveDirection: 1
   startPoint: 0
   elements:
-  - definition:
+  - lerp:
       method: 3
-      duration: 1
+      duration: 2
       curve:
         serializedVersion: 2
         m_Curve: []
@@ -193255,11 +193261,13 @@ MonoBehaviour:
         m_PostInfinity: 2
         m_RotationOrder: 4
     position: {x: 0, y: 0, z: 0}
-    rotation: {x: 0, y: 100, z: 0}
+    rotate:
+      space: 0
+      rotation: {x: 0, y: 0, z: 0}
     delay: 0
-  - definition:
+  - lerp:
       method: 3
-      duration: 1
+      duration: 2
       curve:
         serializedVersion: 2
         m_Curve: []
@@ -193267,7 +193275,9 @@ MonoBehaviour:
         m_PostInfinity: 2
         m_RotationOrder: 4
     position: {x: 0, y: 0, z: -6}
-    rotation: {x: 0, y: 110, z: 0}
+    rotate:
+      space: 0
+      rotation: {x: 0, y: 0, z: 0}
     delay: 0
 --- !u!54 &1457496795
 Rigidbody:
