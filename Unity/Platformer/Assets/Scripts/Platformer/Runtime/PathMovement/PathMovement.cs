@@ -285,6 +285,11 @@ namespace Platformer
             return elements;
         }
 
+        public PathMovementRunningMethod GetRunningMethod()
+        {
+            return runningMethod;
+        }
+
 #if UNITY_EDITOR
         private void OnValidate()
         {

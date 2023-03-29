@@ -32,20 +32,7 @@ namespace Platformer
         {
             return pawn.ConsumeMovementInputVector();
         }
-    
-        public Vector3 GetPendingInputVector(Vector3 normal, float scale, float clamp = 1)
-        {
-            var inputVector = pawn.GetPendingMovementInputVector();
-            var projectInputVector = Vector3.Normalize(Vector3.ProjectOnPlane(inputVector, normal));
-            return projectInputVector * (scale * Mathf.Clamp(inputVector.magnitude, 0, clamp));
-        }
-        
-        public Vector3 GetPendingInputVector(float scale, float clamp = 1)
-        {
-            var inputVector = pawn.GetPendingMovementInputVector();
-            return Vector3.Normalize(inputVector) * (scale * Mathf.Clamp(inputVector.magnitude, 0, clamp));
-        }
-    
+
         public Quaternion GetControllerRotation()
         {
             return pawn.GetControllerRotation();

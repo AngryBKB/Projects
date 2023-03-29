@@ -25,6 +25,11 @@ namespace Platformer.Editor
                 }
                 
                 EditorGUILayout.LabelField("Current Move Direction", pathMovement.GetCurrentMoveDirection().ToString());
+                if (pathMovement.GetRunningMethod() == PathMovementRunningMethod.CharacterAttached)
+                {
+                    EditorGUILayout.LabelField("Attached Num", pathMovement.attachedNum.ToString());
+                }
+                
                 EditorGUILayout.Space();
             }
         }
@@ -40,7 +45,7 @@ namespace Platformer.Editor
                 EditorGUI.BeginChangeCheck();
     
                 var startPoint = offset + elements[i].position;
-                var point = Handles.FreeMoveHandle(startPoint, Quaternion.identity, 1, Vector3.zero, Handles.CircleHandleCap);
+                var point = Handles.FreeMoveHandle(startPoint, Quaternion.identity, 0.2f, Vector3.zero, Handles.CircleHandleCap);
                 Handles.Label(startPoint + new Vector3(0.3f, -0.3f, 0), i.ToString());
     
                 if (EditorGUI.EndChangeCheck())

@@ -5,7 +5,7 @@ namespace Platformer
     [RequireComponent(typeof(Collider))]
     public abstract class Volume : MonoBehaviour
     {
-        private void Start()
+        protected virtual void Start()
         {
             var c = GetComponent<Collider>();
             c.isTrigger = true;       

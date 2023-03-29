@@ -10,12 +10,7 @@ namespace Platformer
         public float distance;
         public Vector3 normal;
         public Collider collider;
-        
-        public Rigidbody platform;
-        public Vector3 localPosition;
-        public Quaternion rotation;
-        public Vector3 velocity;
-        
+
         public bool isInLedge;
         public float ledgeDistance;
         public Vector3 ledgeDirection;
@@ -46,10 +41,6 @@ namespace Platformer
             distance = 0;
             normal = Vector3.zero;
             collider = null;
-            platform = null;
-            localPosition = Vector3.zero;
-            rotation = Quaternion.identity;
-            velocity = Vector3.zero;
             isInLedge = false;
             ledgeDistance = 0;
             ledgeDirection = Vector3.zero;

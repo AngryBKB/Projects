@@ -106,7 +106,9 @@ namespace Platformer.Example.ThirdPerson
         private void UpdateMovementInput()
         {
             var inputValue = movementAction.ReadValue<Vector2>();
-            var movementValue = virtualCamera.ProcessInputValue(inputValue);
+            var movementValue = new Vector3(inputValue.x, 0, inputValue.y);
+            movementValue = movementValue.RelativeTo(virtualCamera.transform, character.GetUp());
+            
             if (overrideInput)
             {
                 movementValue = new Vector3(overrideInputValue.x, 0, overrideInputValue.y);

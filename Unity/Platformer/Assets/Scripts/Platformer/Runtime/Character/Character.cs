@@ -196,7 +196,7 @@ namespace Platformer
                 attacher?.OnCharacterDetach(this);
             }
 
-            var platform = characterMovement.GetGroundInfo().platform;
+            var platform = characterMovement.GetPlatform();
             if (platform != null)
             {
                 var attacher = platform.GetComponent<ICharacterAttacher>();

@@ -314,7 +314,7 @@ MonoBehaviour:
   aiControllerClass: {fileID: 0}
   characterAnimator: {fileID: 0}
   autoSimulate: 1
-  maxJumpCount: 2
+  maxJumpCount: 1
   jumpVelocity: 10
   canJumpOnCrouching: 1
   jumpMaxHoldTime: 0.4

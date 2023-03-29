@@ -109,11 +109,6 @@ namespace Platformer
             
         }
 
-        public virtual Vector3 ProcessInputValue(Vector2 inputValue)
-        {
-            return new Vector3(inputValue.x, 0, inputValue.y);
-        }
-        
         public virtual string GetName()
         {
             return name;

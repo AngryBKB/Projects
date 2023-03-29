@@ -84,12 +84,6 @@ namespace Platformer
             currentDistance = Mathf.Clamp(currentDistance, minDistance, maxDistance);
         }
 
-        public override Vector3 ProcessInputValue(Vector2 inputValue)
-        {
-            var rotation = GetRotation();
-            return rotation * Vector3.forward * inputValue.y + rotation * Vector3.right * inputValue.x;
-        }
-
         public override void OnZoom(float value)
         {
             distance -= value * zoomSensitivity;

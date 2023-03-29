@@ -27,5 +27,17 @@ namespace Platformer
             layerMask.GetBits(bits);
             return bits.ToArray();
         }
+
+        public static Vector3 RelativeTo(this Vector3 value, Transform transform, Vector3 up)
+        {
+            var forward = Vector3.ProjectOnPlane(transform.forward, up);
+            if (Math.IsZero(forward))
+            {
+                forward = Vector3.ProjectOnPlane(transform.up, up);
+            }
+
+            var rotation = Quaternion.LookRotation(forward, up);
+            return rotation * value;
+        }
     }
 }

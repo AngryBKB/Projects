@@ -29,7 +29,7 @@ namespace Platformer
         public void SyncParameters(Character character, float dampTime, float deltaTime)
         {
             var movement = character.GetCharacterMovement();
-            var moveDirection = movement.GetPendingInputVector(character.GetUp(), 1);
+            var moveDirection = movement.GetDesiredVelocity();
             moveDirection = character.transform.InverseTransformDirection(moveDirection);
             
             var forwardValue = 0f;

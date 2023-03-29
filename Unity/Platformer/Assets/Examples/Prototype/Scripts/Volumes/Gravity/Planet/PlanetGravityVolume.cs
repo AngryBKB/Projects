@@ -6,7 +6,7 @@ namespace Platformer.Example
     {
         private Planet planet;
     
-        private void Start()
+        protected override void Start()
         {
             planet = GetComponent<Planet>();
         }

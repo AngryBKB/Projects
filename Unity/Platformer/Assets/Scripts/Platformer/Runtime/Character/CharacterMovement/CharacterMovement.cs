@@ -176,6 +176,8 @@ namespace Platformer
         private Quaternion updatedRotation;
         private GroundInfo prevGroundInfo;
         private GroundInfo groundInfo;
+        private PlatformInfo prevPlatformInfo;
+        private PlatformInfo platformInfo;
         private WaterInfo waterInfo;
         private bool isMovementHitGround;
         private bool isCrouching;
@@ -330,7 +332,7 @@ namespace Platformer
             ResolveOverlaps();
             PerformMovement(deltaTime);
             ProbeGround();
-            UpdatePlatform();
+            UpdatePlatform(updatedPosition);
             ResolveDynamicCollisions();
             UpdateTimers(deltaTime);
             SetPositionAndRotation(updatedPosition, updatedRotation);
@@ -501,19 +503,19 @@ namespace Platformer
 
         private void PlatformMovement(float deltaTime)
         {
-            if (groundInfo.platform == null)
+            if (platformInfo.rigidbody == null)
             {
-                groundInfo.velocity = Vector3.zero;
+                platformInfo.velocity = Vector3.zero;
             }
             else
             {
-                var platformTransform = groundInfo.platform.transform;
-                var position = platformTransform.TransformPoint(groundInfo.localPosition);
-                groundInfo.velocity = (position - groundInfo.point) / deltaTime;
+                var platformTransform = platformInfo.rigidbody.transform;
+                var position = platformTransform.TransformPoint(platformInfo.localPosition);
+                platformInfo.velocity = (position - platformInfo.position) / deltaTime;
 
                 if (impartPlatformRotation)
                 {
-                    var deltaRotation = Quaternion.Inverse(groundInfo.rotation) * platformTransform.rotation;
+                    var deltaRotation = Quaternion.Inverse(platformInfo.rotation) * platformTransform.rotation;
                     if (deltaRotation != Quaternion.identity)
                     {
                         var forward = deltaRotation * (updatedRotation * Vector3.forward);
@@ -525,15 +527,15 @@ namespace Platformer
 
             if (impartPlatformMovement)
             {
-                if (Math.IsNotZero(groundInfo.velocity))
+                if (Math.IsNotZero(platformInfo.velocity))
                 {
                     if (fastPlatformMove)
                     {
-                        updatedPosition += ConstrainVectorToPlane(groundInfo.velocity * deltaTime);
+                        updatedPosition += ConstrainVectorToPlane(platformInfo.velocity * deltaTime);
                     }
                     else
                     {
-                        PerformMovement(ref groundInfo.velocity, deltaTime);
+                        PerformMovement(ref platformInfo.velocity, deltaTime);
                     }
                 }
             }
@@ -541,15 +543,15 @@ namespace Platformer
             if (impartPlatformVelocity)
             {
                 var impartedPlatformVelocity = Vector3.zero;
-                if (prevGroundInfo.platform != null && groundInfo.platform != prevGroundInfo.platform)
+                if (prevPlatformInfo.rigidbody != null && platformInfo.rigidbody != prevPlatformInfo.rigidbody)
                 {
-                    impartedPlatformVelocity -= groundInfo.velocity;
-                    impartedPlatformVelocity += prevGroundInfo.velocity;
+                    impartedPlatformVelocity -= platformInfo.velocity;
+                    impartedPlatformVelocity += prevPlatformInfo.velocity;
                 }
 
-                if (prevGroundInfo.platform == null && groundInfo.platform)
+                if (prevPlatformInfo.rigidbody == null && platformInfo.rigidbody != null)
                 {
-                    impartedPlatformVelocity -= groundInfo.velocity;
+                    impartedPlatformVelocity -= platformInfo.velocity;
                 }
 
                 if (Math.IsNotZero(impartedPlatformVelocity))
@@ -586,7 +588,7 @@ namespace Platformer
 
         private void WalkingMovement(float deltaTime)
         {
-            float maxSpeed = isCrouching ? maxWalkSpeedCrouched : maxWalkSpeed;
+            var maxSpeed = isCrouching ? maxWalkSpeedCrouched : maxWalkSpeed;
             GroundMovement(groundFriction, maxAcceleration, walkingDeceleration, maxSpeed, deltaTime, false);
         }
 
@@ -659,7 +661,7 @@ namespace Platformer
 
         private void FlyingMovement(float deltaTime)
         {
-            var desiredVelocity = GetPendingInputVector(maxFlySpeed);
+            var desiredVelocity = GetDesiredVelocity(maxFlySpeed);
             velocity = CalcVelocity(velocity, desiredVelocity, maxFlySpeed, flyingFriction, maxAcceleration, flyingDeceleration, deltaTime, true);
             PerformMovement(ref velocity, deltaTime);
         }
@@ -676,7 +678,7 @@ namespace Platformer
             }
             else
             {
-                desiredVelocity = GetPendingInputVector(characterUp, maxSpeed);
+                desiredVelocity = GetDesiredVelocity(maxSpeed);
                 velocity = CalcVelocity(velocity, desiredVelocity, maxSpeed, friction, acceleration, deceleration, deltaTime, applyFluid);
             }
             
@@ -688,7 +690,7 @@ namespace Platformer
         {
             var verticalVelocity = Vector3.Project(velocity, characterUp);
             var planarVelocity = velocity - verticalVelocity;
-            var desiredPlanarVelocity = GetPendingInputVector(characterUp, maxSpeed);
+            var desiredPlanarVelocity = GetDesiredVelocity(maxSpeed);
             if (groundInfo.isOnGround && Vector3.Dot(desiredPlanarVelocity, groundInfo.normal) < 0)
             {
                 var verticalDot = Vector3.Dot(verticalVelocity, characterUp);
@@ -851,22 +853,26 @@ namespace Platformer
             }
         }
 
-        private void UpdatePlatform()
+        private void UpdatePlatform(Vector3 position)
         {
-            if (!groundInfo.isStableGround)
+            prevPlatformInfo = platformInfo;
+            if (!platformInfo.isSet)
+            {
+                platformInfo.Clear();
+                if (!groundInfo.isStableGround)
+                {
+                    return;
+                }
+
+                platformInfo.rigidbody = groundInfo.collider.attachedRigidbody;
+            }
+
+            if (platformInfo.rigidbody == null)
             {
                 return;
             }
-
-            groundInfo.platform = groundInfo.collider.attachedRigidbody;
-            if (groundInfo.platform == null)
-            {
-                return;
-            }
-
-            var platformTransform = groundInfo.platform.transform;
-            groundInfo.localPosition = platformTransform.InverseTransformPoint(groundInfo.point);
-            groundInfo.rotation = platformTransform.rotation;
+            
+            platformInfo.Update(position);
         }
 
         private void ResolveDynamicCollisions()
@@ -903,9 +909,9 @@ namespace Platformer
                 }
             }
 
-            if (applyStandingDownwardForce && groundInfo.platform != null && !groundInfo.platform.isKinematic)
+            if (applyStandingDownwardForce && !platformInfo.isSet && platformInfo.rigidbody != null && !platformInfo.rigidbody.isKinematic)
             {
-                groundInfo.platform.AddForceAtPosition(mass * standingDownwardForceScale * gravity, groundInfo.point);
+                platformInfo.rigidbody.AddForceAtPosition(mass * standingDownwardForceScale * gravity, groundInfo.point);
             }
         }
 
@@ -1259,6 +1265,12 @@ namespace Platformer
             return true;
         }
         
+        public Vector3 GetDesiredVelocity(float maxSpeed = 1)
+        {
+            var inputVector = pawn.GetPendingMovementInputVector();
+            return Vector3.Normalize(inputVector) * (maxSpeed * Mathf.Clamp01(inputVector.magnitude));
+        }
+        
         private Vector3 SlideAlongSurface(ref int iteration, Vector3 inputSlide, Vector3 slide, Vector3 normal, bool stable, ref Vector3 prevNormal)
         {
             normal = ComputeObstructionNormal(normal, stable);
@@ -1604,7 +1616,7 @@ namespace Platformer
             var attachedRigidbody = collisionResult.collider.attachedRigidbody;
             if (attachedRigidbody != null)
             {
-                if (attachedRigidbody == groundInfo.platform)
+                if (attachedRigidbody == platformInfo.rigidbody)
                 {
                     return;
                 }
@@ -1674,7 +1686,7 @@ namespace Platformer
             {
                 prevGroundInfo = groundInfo;
                 FindGround(ref position, cachedTransform.rotation, out groundInfo);
-                UpdatePlatform();
+                UpdatePlatform(position);
                 InvokePlatformChangedEvent();
             }
 
@@ -1688,7 +1700,7 @@ namespace Platformer
             {
                 prevGroundInfo = groundInfo;
                 FindGround(ref position, rotation, out groundInfo);
-                UpdatePlatform();
+                UpdatePlatform(position);
                 InvokePlatformChangedEvent();
             }
 
@@ -1720,9 +1732,9 @@ namespace Platformer
 
         private void InvokePlatformChangedEvent()
         {
-            if (OnPlatformChangedEvent != null && prevGroundInfo.platform != groundInfo.platform)
+            if (OnPlatformChangedEvent != null && prevPlatformInfo.rigidbody != platformInfo.rigidbody)
             {
-                OnPlatformChangedEvent.Invoke(prevGroundInfo.platform);
+                OnPlatformChangedEvent.Invoke(prevPlatformInfo.rigidbody);
             }
         }
 
@@ -1917,6 +1929,29 @@ namespace Platformer
         #endregion
         
         #region Properties
+
+        public void SetPlatform(Rigidbody value)
+        {
+            prevPlatformInfo = platformInfo;
+            if (value != null)
+            {
+                platformInfo.rigidbody = value;
+                platformInfo.Update(cachedTransform.position);
+                platformInfo.isSet = true;
+            }
+            else
+            {
+                platformInfo.Clear();
+                platformInfo.isSet = false;
+            }
+
+            InvokePlatformChangedEvent();
+        }
+
+        public Rigidbody GetPlatform()
+        {
+            return platformInfo.rigidbody;
+        }
 
         public override Vector3 GetPosition()
         {
