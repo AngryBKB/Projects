@@ -1,38 +1,48 @@
-﻿using Platformer;
+﻿
 using UnityEngine;
-using UnityEngine.InputSystem;
 
-namespace Examples.Grab
+namespace Platformer.Example
 {
-    public class GrabablePlatform : Volume
+    [RequireComponent(typeof(Rigidbody))]
+    public class GrabablePlatform : Interactable
     {
-        private Rigidbody rigidbodyCache;
-        private CharacterMovement movement;
+        private Rigidbody cachedRigidbody;
 
         protected override void Start()
         {
-            rigidbodyCache = GetComponent<Rigidbody>();
+            base.Start();
+            cachedRigidbody = GetComponent<Rigidbody>();
         }
 
-        protected override void OnTriggerEnter(Collider other)
+        public override void OnAction(IInteractor interactor, ref InputContext context)
         {
-            base.OnTriggerEnter(other);
-            if (other.TryGetComponent(out movement))
+            base.OnAction(interactor, ref context);
+            var character = (Character)interactor;
+            var movement = character.GetCharacterMovement();
+            if (context.context.started)
             {
                 movement.SetUseGravity(false);
                 movement.StopMovement();
-                movement.SetPlatform(rigidbodyCache);
+                movement.SetPlatform(cachedRigidbody);
             }
-        }
-
-        private void Update()
-        {
-            if (Keyboard.current.qKey.wasPressedThisFrame && movement != null)
+            else if (context.context.canceled)
             {
                 movement.SetUseGravity(true);
                 movement.SetPlatform(null);
-                movement = null;
             }
+                
+            context.isUsed = true;
+        }
+
+        public override bool CanInteract(IInteractor interactor)
+        {
+            var character = interactor as Character;
+            if (character == null)
+            {
+                return false;
+            }
+
+            return true;
         }
     }
 }

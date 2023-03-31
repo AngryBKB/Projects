@@ -37,6 +37,16 @@ namespace Platformer
             transform.position = value;
         }
 
+        public virtual Quaternion GetRotation()
+        {
+            return transform.rotation;
+        }
+
+        public virtual void SetRotation(Quaternion value)
+        {
+            transform.rotation = value;
+        }
+
         public virtual Vector3 GetVelocity()
         {
             return velocity;

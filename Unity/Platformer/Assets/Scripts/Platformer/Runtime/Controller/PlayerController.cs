@@ -62,6 +62,11 @@ namespace Platformer
             return base.GetRotation();
         }
 
+        public VirtualCamera GetCamera()
+        {
+            return virtualCamera;
+        }
+
         protected virtual void OnDestroy()
         {
             var gameMode = GameMode.Get();

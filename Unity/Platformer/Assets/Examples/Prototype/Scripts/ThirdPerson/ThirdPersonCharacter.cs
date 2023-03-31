@@ -1,14 +1,16 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Platformer.Example.ThirdPerson
 {
-    public class ThirdPersonCharacter : Character
+    public class ThirdPersonCharacter : Character, IInteractor
     {
         [Header("Test Settings")]
         [SerializeField]
         private float sprintSpeed = 12;
-    
+
+        private readonly List<IInteractable> interactables = new List<IInteractable>();
         private Gravity gravity;
     
         private Transform model;
@@ -45,6 +47,73 @@ namespace Platformer.Example.ThirdPerson
         {
             characterMovement.SetMaxWalkSpeed(savedMaxWalkSpeed);
         }
+
+        #region IInteractor
+
+        public void Action(ref InputContext context)
+        {
+            for (var i = 0; i < interactables.Count; i++)
+            {
+                var interactable = interactables[i];
+                if (interactable.destroyed)
+                {
+                    interactables.RemoveAt(i);
+                    i -= 1;
+                    continue;
+                }
+                
+                if (!interactable.enabled || !interactable.CanInteract(this, in context))
+                {
+                    continue;
+                }
+
+                interactable.OnAction(this, ref context);
+                if (context.isUsed)
+                {
+                    break;
+                }
+            }
+        }
+
+        public void Register(IInteractable interactable)
+        {
+            interactables.Add(interactable);
+        }
+
+        public void Unreigster(IInteractable interactable)
+        {
+            interactables.Remove(interactable);
+        }
+
+        public bool HasInteractable(IInteractable interactable)
+        {
+            return interactables.Contains(interactable);
+        }
+
+        public void ShowInteraction()
+        {
+            for (var i = 0; i < interactables.Count; i++)
+            {
+                var interactable = interactables[i];
+                if (interactable.destroyed)
+                {
+                    interactables.RemoveAt(i);
+                    i -= 1;
+                    continue;
+                }
+                
+                if (!interactable.enabled)
+                {
+                    continue;
+                }
+
+                if (interactable.CanInteract(this))
+                {
+                    interactable.ShowInteraction(this);
+                }
+            }
+        }
+        #endregion
         
         public void SwitchScaleTest()
         {

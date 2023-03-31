@@ -75,6 +75,11 @@ namespace Platformer
         {
             inputVector = value;
         }
+
+        public void SetMovementInput(float x, float y, float z)
+        {
+            inputVector.Set(x, y, z);
+        }
         
         public void SetMovementInput(Vector3 direction, float scale)
         {

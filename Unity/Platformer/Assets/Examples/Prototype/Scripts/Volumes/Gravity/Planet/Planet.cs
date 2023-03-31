@@ -19,17 +19,11 @@ namespace Platformer.Example
                 return 200;
             }
         }
-    
-    
+
         public override void Simulate(float deltaTime)
         {
             var deltaRotation = orbitAxis.normalized * (deltaTime * orbitSpeed);
             cachedRigidbody.rotation *= Quaternion.Euler(deltaRotation);
-        }
-    
-        public Vector3 GetPosition()
-        {
-            return cachedRigidbody.position;
         }
     }
 }

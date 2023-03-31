@@ -10,207 +10,212 @@ namespace Platformer
 
         [Header("General Settings")]
         [SerializeField]
-        private CharacterRootMotion characterRootMotion;
+        protected CharacterRootMotion characterRootMotion;
         
         [SerializeField]
-        private LayerMask characterLayer;
+        protected LayerMask characterLayer;
 
         [SerializeField]
-        private bool canStandingOnCharacter;
+        protected bool canStandingOnCharacter;
 
         [SerializeField]
-        private LayerMask platformLayer;
+        protected LayerMask platformLayer;
 
         [SerializeField, Min(0)]
-        private float maxAcceleration = 50;
+        protected float maxAcceleration = 50;
 
         [SerializeField]
-        private MovementMode defaultMovementMode = MovementMode.Falling;
+        protected MovementMode defaultMovementMode = MovementMode.Falling;
 
         [SerializeField, Min(0)]
-        private float characterRadius = 0.5f;
+        protected float characterRadius = 0.5f;
 
         [SerializeField, Min(0)]
-        private float characterHeight = 2f;
+        protected float characterHeight = 2f;
 
         [Header("Gravity Settings")]
         [SerializeField]
-        private bool useGravity = true;
+        protected bool useGravity = true;
 
         [SerializeField]
-        private Vector3 gravity = new Vector3(0, -30, 0);
+        protected Vector3 gravity = new Vector3(0, -30, 0);
 
         [Header("Walking Settings")]
         [SerializeField, Min(0)]
-        private float maxWalkSpeed = 5;
+        protected float maxWalkSpeed = 5;
 
         [SerializeField, Range(1, 89)]
-        private float slopLimit = 70;
+        protected float slopLimit = 70;
 
         [SerializeField, Min(0)]
-        private float groundFriction = 8;
+        protected float groundFriction = 8;
 
         [SerializeField, Min(0)]
-        private float walkingDeceleration = 40;
+        protected float walkingDeceleration = 40;
 
         [Header("Jumping/Falling Settings")]
         [SerializeField, Min(0)]
-        private float maxFallSpeed = 100;
+        protected float maxFallSpeed = 100;
 
         [SerializeField, Min(0)]
-        private float airControl = 0.2f;
+        protected float airControl = 0.2f;
 
         [SerializeField, Min(0)]
-        private float fallingDeceleration = 40;
+        protected float fallingDeceleration = 40;
 
         [SerializeField, Min(0)]
-        private float fallingLateralFriction = 8;
+        protected float fallingLateralFriction = 8;
 
         [SerializeField, Min(0)]
-        private float fallingFriction;
+        protected float fallingFriction;
 
         [Header("Swimming Settings")]
         [SerializeField, Min(0)]
-        private float maxSwimmingSpeed = 3;
+        protected float maxSwimmingSpeed = 3;
 
         [SerializeField, Min(0)]
-        private float maxWaterWalkSpeed = 3;
+        protected float maxWaterWalkSpeed = 3;
 
         [SerializeField, Min(0)]
-        private float swimmingDeceleration = 40;
+        protected float swimmingDeceleration = 40;
 
         [SerializeField]
-        private float waterBuoyancy = 1.2f;
+        protected float waterBuoyancy = 1.2f;
 
         [SerializeField, Range(0, 1)]
-        private float swimmingThreshold = 0.5f;
+        protected float swimmingThreshold = 0.5f;
 
         [SerializeField]
-        private bool quickSwimmingBalance;
+        protected bool quickSwimmingBalance;
 
         [Header("Fly Settings")]
         [SerializeField, Min(0)]
-        private float maxFlySpeed = 5;
+        protected float maxFlySpeed = 5;
 
         [SerializeField, Min(0)]
-        private float flyingDeceleration = 40;
+        protected float flyingDeceleration = 40;
 
         [SerializeField, Min(0)]
-        private float flyingFriction;
+        protected float flyingFriction;
 
         [Header("Crouch Settings")]
         [SerializeField]
-        private bool canCrouch;
+        protected bool canCrouch;
 
         [SerializeField, Min(0)]
-        private float crouchedHeight = 1.1f;
+        protected float crouchedHeight = 1.1f;
 
         [SerializeField, Min(0)]
-        private float maxWalkSpeedCrouched = 4;
+        protected float maxWalkSpeedCrouched = 4;
 
         [Header("OnewayPlatform Settings")]
         [SerializeField]
-        private LayerMask onewayPlatformLayer;
+        protected LayerMask onewayPlatformLayer;
 
         [Header("MovingPlatform Settings")]
         [SerializeField]
-        private bool fastPlatformMove;
+        protected bool fastPlatformMove;
 
         [SerializeField]
-        private bool impartPlatformMovement = true;
+        protected bool impartPlatformMovement = true;
 
         [SerializeField]
-        private bool impartPlatformRotation = true;
+        protected bool impartPlatformRotation = true;
 
         [SerializeField]
-        private bool impartPlatformVelocity = true;
+        protected bool impartPlatformVelocity = true;
 
         [Header("Rotation Settings")]
         [SerializeField]
-        private RotationMethod rotationMethod;
+        protected RotationMethod rotationMethod;
 
         [SerializeField, Min(0)]
-        private float rotateSpeed = 540;
+        protected float rotateSpeed = 540;
 
         [Header("Step/Ledge Settings")]
         [SerializeField, Min(0)]
-        private float stepOffset = 0.25f;
+        protected float stepOffset = 0.25f;
 
         [SerializeField, Min(0)]
-        private float maxLedgeDistance = 0.25f;
+        protected float maxLedgeDistance = 0.25f;
 
         [Header("Physics Interaction Settings")]
         [SerializeField]
-        private bool enablePhysicsInteraction = true;
+        protected bool enablePhysicsInteraction = true;
 
         [SerializeField, Min(0.01f)]
-        private float mass = 1;
+        protected float mass = 1;
 
         [SerializeField]
-        private bool applyStandingDownwardForce = true;
+        protected bool applyStandingDownwardForce = true;
 
         [SerializeField, Min(0)]
-        private float standingDownwardForceScale = 1;
+        protected float standingDownwardForceScale = 1;
 
         [SerializeField, Min(0)]
-        private float pushForceScale = 1;
+        protected float pushForceScale = 1;
 
         [Header("Other Settings")]
         [SerializeField]
-        private bool isConstrainedToPlane;
+        protected bool isConstrainedToPlane;
 
         [SerializeField]
-        private Vector3 constraintPlaneNormal;
+        protected Vector3 constraintPlaneNormal;
+
+        [SerializeField]
+        protected bool resolveOverlaps = true;
 
         [SerializeField, Min(0)]
-        private float maxCustomSpeed = 5;
+        protected float maxCustomSpeed = 5;
 
-        private CapsuleCollider capsuleCollider;
-        private Transform cachedTransform;
-        private Rigidbody cachedRigidbody;
+        protected CapsuleCollider capsuleCollider;
+        protected Transform cachedTransform;
+        protected Rigidbody cachedRigidbody;
 
-        private MovementMode movementMode;
-        private int customMovementMode;
+        protected MovementMode movementMode;
+        protected int customMovementMode;
         private float slopLimitZ;
-        private Vector3 updatedPosition;
-        private Quaternion updatedRotation;
-        private GroundInfo prevGroundInfo;
-        private GroundInfo groundInfo;
-        private PlatformInfo prevPlatformInfo;
-        private PlatformInfo platformInfo;
-        private WaterInfo waterInfo;
-        private bool isMovementHitGround;
-        private bool isCrouching;
-        private Vector3 characterUp;
-        private Vector3 characterDown;
-        private Vector3 pendingForces;
-        private Vector3 pendingImpulses;
-        private bool hasPendingVelocity;
-        private Vector3 pendingVelocity;
-        private float forceNoGroundTimer;
-        private float capsuleRadius;
-        private float capsuleHeight;
-        private Vector3 capsuleCenter;
-        private Vector3 capsuleBottom;
-        private Vector3 capsuleTop;
-        private Vector3 capsuleBottomHemi;
-        private Vector3 capsuleTopHemi;
-        private static readonly RaycastHit[] raycastHitCache = new RaycastHit[MaxCacheCount];
-        private static readonly Collider[] colliderCache = new Collider[MaxCacheCount];
-        private static int ignoreColliderCount;
-        private static readonly Collider[] ignoreColliderCache = new Collider[MaxCacheCount];
-        private static int collisionResultCount;
-        private static readonly CollisionResult[] collisionResultCache  = new CollisionResult[MaxCacheCount];
+        protected Vector3 updatedPosition;
+        protected Quaternion updatedRotation;
+        protected GroundInfo prevGroundInfo;
+        protected GroundInfo groundInfo;
+        protected PlatformInfo prevPlatformInfo;
+        protected PlatformInfo platformInfo;
+        protected WaterInfo waterInfo;
+        protected bool isMovementHitGround;
+        protected bool isCrouching;
+        protected Vector3 characterUp;
+        protected Vector3 characterDown;
+        protected Vector3 pendingForces;
+        protected Vector3 pendingImpulses;
+        protected bool hasPendingVelocity;
+        protected Vector3 pendingVelocity;
+        protected float forceNoGroundTimer;
+        protected float capsuleRadius;
+        protected float capsuleHeight;
+        protected Vector3 capsuleCenter;
+        protected Vector3 capsuleBottom;
+        protected Vector3 capsuleTop;
+        protected Vector3 capsuleBottomHemi;
+        protected Vector3 capsuleTopHemi;
+        protected int ignoreColliderCount;
+        protected Collider[] ignoreColliders;
+        protected static readonly RaycastHit[] raycastHitCache = new RaycastHit[MaxCacheCount];
+        protected static readonly Collider[] colliderCache = new Collider[MaxCacheCount];
+        protected static int ignoreColliderCacheCount;
+        protected static readonly Collider[] ignoreColliderCache = new Collider[MaxCacheCount];
+        protected static int collisionResultCount;
+        protected static readonly CollisionResult[] collisionResultCache  = new CollisionResult[MaxCacheCount];
 
         public const float SkinWidth = 0.005f;
-        private const float ContactOffset = SkinWidth;
-        private const float BackstepDistance = 2 * ContactOffset;
-        private const float ForceNoGroundTime = 0.1f;
-        private const int MaxCollisionsIteration = 5;
-        private const int MaxOverlapsIteration = 3;
-        private const float DetectLedgeOffset = 0.001f;
-        private const float WaterBalanceBuoyancy = 1;
-        private const int MaxCacheCount = 8;
+        protected const float ContactOffset = SkinWidth;
+        protected const float BackstepDistance = 2 * ContactOffset;
+        protected const float ForceNoGroundTime = 0.1f;
+        protected const int MaxCollisionsIteration = 5;
+        protected const int MaxOverlapsIteration = 3;
+        protected const float DetectLedgeOffset = 0.001f;
+        protected const float WaterBalanceBuoyancy = 1;
+        protected const int MaxCacheCount = 8;
 
         #endregion
 
@@ -345,7 +350,7 @@ namespace Platformer
             updatedPosition = cachedTransform.position;
             updatedRotation = cachedTransform.rotation;
             UpdateCharacterDirection();
-            ignoreColliderCount = 0;
+            ignoreColliderCacheCount = 0;
             collisionResultCount = 0;
             isMovementHitGround = false;
         }
@@ -379,10 +384,10 @@ namespace Platformer
                 mode = MovementMode.Walking;
             }
 
-            SetMovementMode(mode);
+            SetMovementMode(mode, customMovementMode);
         }
 
-        private void UpdateRotation(float deltaTime)
+        protected virtual void UpdateRotation(float deltaTime)
         {
             var dirty = false;
             var maxRotation = rotateSpeed * deltaTime * Mathf.Deg2Rad;
@@ -448,6 +453,11 @@ namespace Platformer
 
         private void ResolveOverlaps()
         {
+            if (!resolveOverlaps)
+            {
+                return;
+            }
+            
             var iteration = 0;
             while (iteration < MaxOverlapsIteration)
             {
@@ -710,7 +720,7 @@ namespace Platformer
             return ApplyGravity(verticalVelocity, gravity * gravityMultiplier, maxSpeed, friction, deltaTime, applyFluid);
         }
 
-        private void PerformMovement(ref Vector3 performVelocity, float deltaTime)
+        protected virtual void PerformMovement(ref Vector3 performVelocity, float deltaTime)
         {
             if (Math.IsZero(performVelocity))
             {
@@ -764,7 +774,7 @@ namespace Platformer
                     var bottomCenter = updatedPosition + updatedRotation * capsuleBottomHemi;
                     if (!CheckIsValidOnewayPlatform(hit, bottomCenter))
                     {
-                        AddIgnoreCollider(hit.collider);
+                        AddIgnoreColliderCache(hit.collider);
                         validHit = false;
                     }
                 }
@@ -824,7 +834,7 @@ namespace Platformer
                 ++iteration;
             }
 
-            ignoreColliderCount = 0;
+            ignoreColliderCacheCount = 0;
             if (iteration == MaxCollisionsIteration)
             {
                 Debug.LogWarning("Max Iteration");
@@ -1265,7 +1275,7 @@ namespace Platformer
             return true;
         }
         
-        public Vector3 GetDesiredVelocity(float maxSpeed = 1)
+        public virtual Vector3 GetDesiredVelocity(float maxSpeed = 1)
         {
             var inputVector = pawn.GetPendingMovementInputVector();
             return Vector3.Normalize(inputVector) * (maxSpeed * Mathf.Clamp01(inputVector.magnitude));
@@ -1592,18 +1602,69 @@ namespace Platformer
             return find;
         }
 
-        private static void AddIgnoreCollider(Collider c)
+        private static void AddIgnoreColliderCache(Collider c)
         {
-            if (ignoreColliderCount < MaxCacheCount)
+            if (ignoreColliderCacheCount < MaxCacheCount)
             {
-                ignoreColliderCache[ignoreColliderCount] = c;
-                ignoreColliderCount += 1;
+                ignoreColliderCache[ignoreColliderCacheCount] = c;
+                ignoreColliderCacheCount += 1;
             }
         }
 
         private static bool CanAddCollisionResult()
         {
             return collisionResultCount < MaxCacheCount;
+        }
+
+        public void AddIgnoreCollider(Collider c)
+        {
+            if (ignoreColliders == null)
+            {
+                ignoreColliders = new Collider[2];
+            }
+
+            for (var i = 0; i < ignoreColliderCount; i++)
+            {
+                if (ignoreColliders[i] == c)
+                {
+                    return;
+                }
+            }
+
+            if (ignoreColliderCount >= ignoreColliders.Length)
+            {
+                var oldColliders = ignoreColliders;
+                ignoreColliders = new Collider[ignoreColliderCount * 2];
+                for (var i = 0; i < ignoreColliderCount; i++)
+                {
+                    ignoreColliders[i] = oldColliders[i];
+                }
+            }
+
+            ignoreColliders[ignoreColliderCount] = c;
+            ignoreColliderCount += 1;
+        }
+
+        public void RemoveIgnoreCollider(Collider c)
+        {
+            if (ignoreColliders == null)
+            {
+                return;
+            }
+            
+            for (var i = 0; i < ignoreColliderCount; i++)
+            {
+                if (ignoreColliders[i] == c)
+                {
+                    if (i < ignoreColliderCount - 1)
+                    {
+                        ignoreColliders[i] = ignoreColliders[ignoreColliderCount - 1];
+                    }
+
+                    ignoreColliderCount -= 1;
+                    return;
+                }
+            }
         }
 
         private void AddCollisionResult(in CollisionResult collisionResult)
@@ -1642,9 +1703,17 @@ namespace Platformer
                 return false;
             }
 
-            for (var i = 0; i < ignoreColliderCount; i++)
+            for (var i = 0; i < ignoreColliderCacheCount; i++)
             {
                 if (ignoreColliderCache[i] == c)
+                {
+                    return false;
+                }
+            }
+
+            for (var i = 0; i < ignoreColliderCount; i++)
+            {
+                if (ignoreColliders[i] == c)
                 {
                     return false;
                 }
@@ -1692,6 +1761,21 @@ namespace Platformer
 
             cachedRigidbody.position = position;
             cachedTransform.position = position;
+        }
+
+        public void SetRotation(Quaternion rotation, bool updateGround)
+        {
+            cachedTransform.rotation = rotation;
+            cachedRigidbody.rotation = rotation;
+            
+            if (updateGround)
+            {
+                prevGroundInfo = groundInfo;
+                var position = cachedTransform.position;
+                FindGround(ref position, rotation, out groundInfo);
+                UpdatePlatform(position);
+                InvokePlatformChangedEvent();
+            }
         }
 
         public void SetPositionAndRotation(Vector3 position, Quaternion rotation, bool updateGround = false)
@@ -1849,7 +1933,7 @@ namespace Platformer
             OnMovementModeChange(prevMovementMode, prevCustomMovementMode);
         }
 
-        private void OnMovementModeChange(MovementMode prevMovementMode, int prevCustomMovementMode)
+        protected virtual void OnMovementModeChange(MovementMode prevMovementMode, int prevCustomMovementMode)
         {
             if (movementMode == MovementMode.Falling || movementMode == MovementMode.Flying)
             {
@@ -1961,6 +2045,16 @@ namespace Platformer
         public override void SetPosition(Vector3 value)
         {
              SetPosition(value, false); 
+        }
+
+        public override Quaternion GetRotation()
+        {
+            return cachedTransform.rotation;
+        }
+
+        public override void SetRotation(Quaternion value)
+        {
+            SetRotation(value, true);
         }
 
         public override Vector3 GetVelocity()
@@ -2639,6 +2733,16 @@ namespace Platformer
             }
         }
 
+        public bool GetResolveOverlaps()
+        {
+            return resolveOverlaps;
+        }
+
+        public void SetResolveOverlaps(bool value)
+        {
+            resolveOverlaps = value;
+        }
+
         public RigidbodyInterpolation GetInterpolate()
         {
             return cachedRigidbody.interpolation;
@@ -2652,6 +2756,16 @@ namespace Platformer
         public MovementMode GetMovementMode()
         {
             return movementMode;
+        }
+
+        public int GetCustomMovementMode()
+        {
+            return customMovementMode;
+        }
+
+        public bool IsMovementMode(MovementMode inMovementMode, int inCustomMovementMode = 0)
+        {
+            return inMovementMode == movementMode && (inMovementMode != MovementMode.Custom || inCustomMovementMode == customMovementMode);
         }
 
         public Vector3 GetCharacterUp()

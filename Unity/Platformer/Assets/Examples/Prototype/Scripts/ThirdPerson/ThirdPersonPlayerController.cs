@@ -53,9 +53,13 @@ namespace Platformer.Example.ThirdPerson
             turnAction = playerInput.FindAction("Turn");
             turnRateAction = playerInput.FindAction("TurnRate");
 
-            playerInput.BindAction("Jump", JumpAction, null, StopJumpAction);
-            playerInput.BindAction("Crouch", CrouchAction, null, UnCrouchAction);
-            playerInput.BindAction("Sprint", SprintAction, null, StopSprintAction);
+            playerInput.BindAction("Movement", MovementAction);
+            playerInput.BindAction("Turn", TurnAction);
+            playerInput.BindAction("TurnRate", TurnRateAction);
+            playerInput.BindAction("Jump", JumpAction);
+            playerInput.BindAction("Crouch", CrouchAction);
+            playerInput.BindAction("Sprint", SprintAction);
+            playerInput.BindAction("Interact", InteractAction);
             playerInput.BindAction("Zoom", InputEvent.Performed, ZoomAction);
         }
     
@@ -64,7 +68,7 @@ namespace Platformer.Example.ThirdPerson
             base.Update();
             UpdateTurnInput();
             UpdateMovementInput();
-
+            character.ShowInteraction();
             if (Keyboard.current.mKey.wasPressedThisFrame)
             {
                 character.SwitchScaleTest();
@@ -106,50 +110,92 @@ namespace Platformer.Example.ThirdPerson
         private void UpdateMovementInput()
         {
             var inputValue = movementAction.ReadValue<Vector2>();
-            var movementValue = new Vector3(inputValue.x, 0, inputValue.y);
-            movementValue = movementValue.RelativeTo(virtualCamera.transform, character.GetUp());
             
             if (overrideInput)
             {
-                movementValue = new Vector3(overrideInputValue.x, 0, overrideInputValue.y);
+                inputValue = overrideInputValue;
             }
-            
-            character.SetMovementInput(movementValue);
+
+            character.SetMovementInput(inputValue.x, 0, inputValue.y);
+        }
+
+        private void MovementAction(InputAction.CallbackContext context)
+        {
+            InteractorAction(InputType.Move, context);
+        }
+
+        private void TurnAction(InputAction.CallbackContext context)
+        {
+            InteractorAction(InputType.Turn, context);
+        }
+
+        private void TurnRateAction(InputAction.CallbackContext context)
+        {
+            InteractorAction(InputType.TurnRate, context);
         }
 
         private void JumpAction(InputAction.CallbackContext context)
         {
-            character.Jump();
-        }
-    
-        private void StopJumpAction(InputAction.CallbackContext context)
-        {
-            character.StopJumping();
-        }
-    
-        private void CrouchAction(InputAction.CallbackContext context)
-        {
-            character.Crouch();
+            if (context.started)
+            {
+                character.Jump();
+            }
+            else if (context.canceled)
+            {
+                character.StopJumping();
+            }
+            
+            InteractorAction(InputType.Jump, context);
         }
 
-        private void UnCrouchAction(InputAction.CallbackContext context)
+        private void CrouchAction(InputAction.CallbackContext context)
         {
-            character.UnCrouch();
+            if (context.started)
+            {
+                character.Crouch();
+            }
+            else if (context.canceled)
+            {
+                character.UnCrouch();
+            }
+            
+            InteractorAction(InputType.Crouch, context);
         }
-    
+
         private void SprintAction(InputAction.CallbackContext context)
         {
-            character.Sprint();
+            if (context.started)
+            {
+                character.Sprint();
+            }
+            else if (context.canceled)
+            {
+                character.StopSprint();
+            }
+            
+            InteractorAction(InputType.Sprint, context);
         }
-        
-        private void StopSprintAction(InputAction.CallbackContext context)
+
+        private void InteractAction(InputAction.CallbackContext context)
         {
-            character.StopSprint();
+            InteractorAction(InputType.Interact, context);
         }
 
         private void ZoomAction(InputAction.CallbackContext context)
         {
             virtualCamera.OnZoom(context.ReadValue<float>());
+            InteractorAction(InputType.Zoom, context);
+        }
+
+        private void InteractorAction(InputType type, InputAction.CallbackContext context)
+        {
+            var inputContext = new InputContext()
+            {
+                type = type,
+                context = context
+            };
+
+            ((IInteractor)character).Action(ref inputContext);
         }
     }
 }

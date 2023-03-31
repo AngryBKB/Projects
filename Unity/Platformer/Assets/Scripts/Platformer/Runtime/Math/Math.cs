@@ -32,6 +32,51 @@ namespace Platformer
             return point - toPointProjected;
         }
 
+        public static Vector3 FindClosestPointOnLine(Vector3 point, Vector3 pointA, Vector3 pointB)
+        {
+            var line1 = pointB - pointA;
+            var line1Sqr = Vector3.SqrMagnitude(line1);
+            if (IsZero(line1Sqr))
+            {
+                return Vector3.zero;
+            }
+            
+            var line2 = point - pointA;
+            var line1Nor = line1 / Mathf.Sqrt(line1Sqr);
+            var dot = Vector3.Dot(line2, line1Nor);
+            return pointA + line1Nor * dot;
+        }
+        
+        public static Vector3 FindClosestPointOnSegment(Vector3 point, Vector3 pointA, Vector3 pointB, out float overstep)
+        {
+            var line1 = pointB - pointA;
+            var line1Sqr = Vector3.SqrMagnitude(line1);
+            if (IsZero(line1Sqr))
+            {
+                overstep = 0;
+                return Vector3.zero;
+            }
+            
+            var line2 = point - pointA;
+            var line1Mag = Mathf.Sqrt(line1Sqr);
+            var line1Nor = line1 / line1Mag;
+            var dot = Vector3.Dot(line2, line1Nor);
+            if (dot > 0)
+            {
+                if (dot > line1Mag)
+                {
+                    overstep = dot - line1Mag;
+                    return pointB;
+                }
+
+                overstep = 0;
+                return pointA + line1Nor * dot;
+            }
+
+            overstep = dot;
+            return pointA;
+        }
+
         public static void ClampVectorToTargetWithDirection(ref Vector3 current, Vector3 target, Vector3 direction)
         {
             var directionVelocityDot = Vector3.Dot(current, direction);

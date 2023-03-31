@@ -28,5 +28,10 @@ namespace Platformer
         {
             
         }
+    
+        public Vector3 GetPosition()
+        {
+            return cachedRigidbody.position;
+        }
     }
 }

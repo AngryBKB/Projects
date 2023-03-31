@@ -22,6 +22,10 @@ namespace Platformer.Editor
                 {
                     modeStr += movement.IsFallingUp() ? " Up" : " Down";
                 }
+                else if (mode == MovementMode.Custom)
+                {
+                    modeStr += " " + movement.GetCustomMovementMode();
+                }
     
                 EditorGUILayout.LabelField("Mode", modeStr);
 

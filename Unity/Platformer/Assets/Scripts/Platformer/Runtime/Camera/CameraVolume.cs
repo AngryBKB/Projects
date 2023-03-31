@@ -2,7 +2,7 @@
 
 namespace Platformer
 {
-    public class CameraTriggerAction : Volume
+    public class CameraVolume : Volume
     {
         [SerializeField]
         private VirtualCamera target;
@@ -15,7 +15,7 @@ namespace Platformer
         
         [SerializeField]
         public int boostAmount = 999;
-        
+
         protected override void OnTriggerEnter(Collider other)
         {
             base.OnTriggerEnter(other);
@@ -23,7 +23,7 @@ namespace Platformer
             {
                 return;
             }
-            
+
             switch (triggerMethod)
             {
                 case CameraTriggerMethod.PriorityBoost:

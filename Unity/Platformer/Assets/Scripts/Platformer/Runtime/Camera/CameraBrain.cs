@@ -68,7 +68,7 @@ namespace Platformer
             var outCamera = cameraBlend.cameraB;
             if (activeCamera != outCamera)
             {
-                var definition = GetDefinition(outCamera, activeCamera);
+                var definition = FindCameraBlendDefinition(outCamera, activeCamera);
                 cameraBlend.duration = definition.GetDuration();
                 cameraBlend.curve = definition.GetCurve();
 
@@ -110,7 +110,7 @@ namespace Platformer
             cachedTransform.SetPositionAndRotation(cameraBlend.position, cameraBlend.rotation);
         }
 
-        public CameraBlendDefinition GetDefinition(ICamera outCamera, ICamera inCamera)
+        public CameraBlendDefinition FindCameraBlendDefinition(ICamera outCamera, ICamera inCamera)
         {
             var definition = defaultCameraBlend != null ? defaultCameraBlend.FindCameraBlendDefinition(outCamera, inCamera) : CameraBlendSettings.defaultDefinition;
             return definition;

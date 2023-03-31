@@ -8,6 +8,7 @@ namespace Platformer.Example
     
         protected override void Start()
         {
+            base.Start();
             planet = GetComponent<Planet>();
         }
     

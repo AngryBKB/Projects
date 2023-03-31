@@ -71,6 +71,11 @@ namespace Platformer
             BindAction(inputAction, inputEvent, action);
         }
 
+        public void BindAction(string actionName, Action<InputAction.CallbackContext> action)
+        {
+            BindAction(actionName, action, action, action);
+        }
+
         public void BindAction(string actionName, Action<InputAction.CallbackContext> pressedAction, Action<InputAction.CallbackContext> performedAction, Action<InputAction.CallbackContext> releasedAction)
         {
             var inputAction = FindAction(actionName);

@@ -18,9 +18,9 @@ namespace Platformer
             }
             
             var gravity = Vector3.zero;
-            foreach (var zone in gravityVolumes)
+            foreach (var volume in gravityVolumes)
             {
-                gravity += zone.GetGravity(position);
+                gravity += volume.GetGravity(position);
             }
             
             return gravity;

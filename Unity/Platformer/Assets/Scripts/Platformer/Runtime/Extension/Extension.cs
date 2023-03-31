@@ -30,10 +30,15 @@ namespace Platformer
 
         public static Vector3 RelativeTo(this Vector3 value, Transform transform, Vector3 up)
         {
-            var forward = Vector3.ProjectOnPlane(transform.forward, up);
+            return RelativeTo(value, transform.rotation, up);
+        }
+        
+        public static Vector3 RelativeTo(this Vector3 value, Quaternion quaternion, Vector3 up)
+        {
+            var forward = Vector3.ProjectOnPlane(quaternion * Vector3.forward, up);
             if (Math.IsZero(forward))
             {
-                forward = Vector3.ProjectOnPlane(transform.up, up);
+                forward = Vector3.ProjectOnPlane(quaternion * Vector3.up, up);
             }
 
             var rotation = Quaternion.LookRotation(forward, up);
