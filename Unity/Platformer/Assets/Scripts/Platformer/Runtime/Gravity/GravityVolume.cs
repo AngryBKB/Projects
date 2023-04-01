@@ -26,7 +26,7 @@ namespace Platformer
         {
             if (other.TryGetComponent(out Gravity gravity))
             {
-                gravity.RegisterGravityVolume(this);
+                gravity.Register(this);
             }
         }
     
@@ -34,7 +34,7 @@ namespace Platformer
         {
             if (other.TryGetComponent(out Gravity gravity))
             {
-                gravity.UnregisterGravityVolume(this);
+                gravity.Unregister(this);
             }
         }
     }

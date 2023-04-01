@@ -73,6 +73,7 @@ MonoBehaviour:
   minDistance: 2
   maxDistance: 20
   zoomSensitivity: 15
+  forward: {x: 0, y: 0, z: 1}
   canRotate: 0
   controlSettings:
     rotatorDamp:

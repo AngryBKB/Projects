@@ -386,6 +386,7 @@ MonoBehaviour:
   pushForceScale: 1
   isConstrainedToPlane: 0
   constraintPlaneNormal: {x: 0, y: 0, z: 0}
+  resolveOverlaps: 1
   maxCustomSpeed: 5
 --- !u!114 &2547909393144111361
 MonoBehaviour:

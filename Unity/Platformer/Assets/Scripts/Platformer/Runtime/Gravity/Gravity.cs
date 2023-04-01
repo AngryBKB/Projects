@@ -26,12 +26,12 @@ namespace Platformer
             return gravity;
         }
     
-        public virtual void RegisterGravityVolume(GravityVolume volume)
+        public virtual void Register(GravityVolume volume)
         {
             gravityVolumes.Add(volume);
         }
     
-        public virtual void UnregisterGravityVolume(GravityVolume volume)
+        public virtual void Unregister(GravityVolume volume)
         {
             gravityVolumes.Remove(volume);
         }

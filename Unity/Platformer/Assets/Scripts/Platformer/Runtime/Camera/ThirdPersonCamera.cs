@@ -21,6 +21,9 @@ namespace Platformer
 
         [Header("Control Settings")]
         [SerializeField]
+        private Vector3 forward = Vector3.forward;
+        
+        [SerializeField]
         private bool canRotate = true;
         
         [SerializeField]
@@ -59,6 +62,7 @@ namespace Platformer
         {
             base.OnUpdate(deltaTime);
             controlSettings.rotatorDamp.Smooth();
+            CalcForward();
             var rotation = GetRotation();
             var followPosition = CalcFollowPosition();
             var direction = Vector3.Normalize(rotation * Vector3.back);
@@ -67,6 +71,11 @@ namespace Platformer
             cachedTransform.SetPositionAndRotation(position, rotation);
 
             ObjectFading(position, -direction, currentDistance);
+        }
+
+        private void CalcForward()
+        {
+            forward = Vector3.Normalize(Vector3.ProjectOnPlane(forward, follow.up));
         }
 
         private void CalcDistance(Vector3 position, Vector3 direction)
@@ -92,8 +101,7 @@ namespace Platformer
         
         public override Quaternion GetRotation()
         {
-            var quaternion = controlSettings.rotatorDamp.Quaternion();
-            return Quaternion.FromToRotation(Vector3.up, follow.up) * quaternion;
+            return Quaternion.LookRotation(forward, follow.up) * controlSettings.rotatorDamp.Quaternion();
         }
         
         public override void SetRotation(Quaternion value)
@@ -151,6 +159,16 @@ namespace Platformer
             }
             
             controlSettings.rotatorDamp.AddRoll(value);
+        }
+
+        public Vector3 GetForward()
+        {
+            return Vector3.forward;
+        }
+
+        public void SetForward(Vector3 value)
+        {
+            forward = value;
         }
 
         public bool GetCanRotate()

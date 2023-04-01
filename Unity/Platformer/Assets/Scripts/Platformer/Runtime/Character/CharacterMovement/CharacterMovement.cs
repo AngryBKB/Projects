@@ -393,7 +393,7 @@ namespace Platformer
             var maxRotation = rotateSpeed * deltaTime * Mathf.Deg2Rad;
             if (rotationMethod == RotationMethod.OrientToMovement)
             {
-                var direction = Vector3.ProjectOnPlane(GetPendingInputVector(), characterUp);
+                var direction = GetInputMovementDirection();
                 if (Math.IsNotZero(direction))
                 {
                     var lookRotation = Quaternion.LookRotation(direction, characterUp);
@@ -1279,6 +1279,11 @@ namespace Platformer
         {
             var inputVector = pawn.GetPendingMovementInputVector();
             return Vector3.Normalize(inputVector) * (maxSpeed * Mathf.Clamp01(inputVector.magnitude));
+        }
+
+        public virtual Vector3 GetInputMovementDirection()
+        {
+            return Vector3.Normalize(pawn.GetPendingMovementInputVector());
         }
         
         private Vector3 SlideAlongSurface(ref int iteration, Vector3 inputSlide, Vector3 slide, Vector3 normal, bool stable, ref Vector3 prevNormal)
