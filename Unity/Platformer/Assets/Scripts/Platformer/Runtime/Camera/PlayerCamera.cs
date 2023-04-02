@@ -7,7 +7,7 @@ namespace Platformer
     {
         [Header("Collision Settings")]
         [SerializeField, Range(0.00001f, 1)]
-        protected float cameraRaidus = 0.2f;
+        protected float cameraRadius = 0.2f;
 
         [SerializeField]
         protected LayerMask collisionMask;
@@ -17,9 +17,12 @@ namespace Platformer
         
         [Header("Follow Settings")]
         [SerializeField]
+        protected Transform follow;
+        
+        [SerializeField]
         protected Vector3 offset;
         
-        protected Transform follow;
+        protected CameraTarget target;
         
         private static readonly RaycastHit[] raycastHits = new RaycastHit[8];
 
@@ -36,7 +39,7 @@ namespace Platformer
             outDistance = distance;
             if (collisionMask.value != 0)
             {
-                var num = Physics.SphereCastNonAlloc(position, cameraRaidus, direction, raycastHits, distance, collisionMask.value, QueryTriggerInteraction.Ignore);
+                var num = Physics.SphereCastNonAlloc(position, cameraRadius, direction, raycastHits, distance, collisionMask.value, QueryTriggerInteraction.Ignore);
                 for (var i = 0; i < num; i++)
                 {
                     var ignore = false;
@@ -74,15 +77,15 @@ namespace Platformer
 
         public int CollisionOverlap(Vector3 position, Vector3 direction, float distance, out RaycastHit[] hits)
         {
-            var num = Physics.SphereCastNonAlloc(position, cameraRaidus, direction, raycastHits, distance, -1, QueryTriggerInteraction.Ignore);
+            var num = Physics.SphereCastNonAlloc(position, cameraRadius, direction, raycastHits, distance, -1, QueryTriggerInteraction.Ignore);
             hits = raycastHits;
             return num;
         }
 
         protected void ObjectFading(Vector3 position, Vector3 direction, float distance)
         {
-            position += direction * (nearClipPlane + cameraRaidus / 2);
-            var num = CollisionOverlap(position, direction, distance - nearClipPlane - cameraRaidus, out var hits);
+            position += direction * (nearClipPlane + cameraRadius / 2);
+            var num = CollisionOverlap(position, direction, distance - nearClipPlane - cameraRadius, out var hits);
             for (var i = 0; i < num; i++)
             {
                 if (ignoreColliders.Contains(hits[i].collider))
@@ -171,14 +174,14 @@ namespace Platformer
             follow = value;
         }
 
-        public float GetCameraRaidus()
+        public float GetCameraRadius()
         {
-            return cameraRaidus;
+            return cameraRadius;
         }
         
-        public void SetCameraRaidus(float value)
+        public void SetCameraRadius(float value)
         {
-            cameraRaidus = Mathf.Clamp(value, 0.00001f, 1);
+            cameraRadius = Mathf.Clamp(value, 0.00001f, 1);
         }
 
         public LayerMask GetCollisionMask()

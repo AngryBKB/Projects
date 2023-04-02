@@ -10,8 +10,6 @@ namespace Platformer.Example
         [SerializeField]
         private float orbitSpeed = 2;
     
-        private CharacterMovement movement;
-    
         public override int priority
         {
             get
@@ -22,7 +20,7 @@ namespace Platformer.Example
 
         public override void Simulate(float deltaTime)
         {
-            var deltaRotation = orbitAxis.normalized * (deltaTime * orbitSpeed);
+            var deltaRotation = Vector3.Normalize(orbitAxis) * (deltaTime * orbitSpeed);
             cachedRigidbody.rotation *= Quaternion.Euler(deltaRotation);
         }
     }
