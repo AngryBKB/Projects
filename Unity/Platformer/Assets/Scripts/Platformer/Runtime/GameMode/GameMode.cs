@@ -44,9 +44,9 @@ namespace Platformer
 
         protected virtual void Start()
         {
-            playerController = Instantiate(playerControllerClass);
+            playerController = GameHelper.Instantiate(playerControllerClass);
     
-            var pawn = Instantiate(pawnClass);
+            var pawn = GameHelper.Instantiate(pawnClass);
             playerController.Possess(pawn);
             
             var playerStart = PlayerStart.FindPlayerStart(pawn.GetPlayerID());

@@ -28,7 +28,7 @@ namespace Platformer
             
         }
 
-        public void OnUpdate()
+        public void OnUpdate(float deltaTime)
         {
             if (cameraCache == null)
             {

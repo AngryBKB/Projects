@@ -2,19 +2,17 @@
 
 namespace Platformer
 {
-    [DisallowMultipleComponent]
-    public class VirtualCamera : MonoBehaviour, ICamera
+    public class VirtualCamera : CameraBase, ICamera
     {
         [Header("Camera Settings")]
         [SerializeField]
         protected int priority;
         
-        protected Transform cachedTransform;
         protected CameraBrain cameraBrain;
 
-        protected virtual void Awake()
+        protected override void Awake()
         {
-            cachedTransform = transform;
+            base.Awake();
             cameraBrain = GameMode.Get().GetCameraBrain();
         }
         
@@ -29,7 +27,7 @@ namespace Platformer
         {
             if (cameraBrain != null)
             {
-                cameraBrain.RegisterCamera(this);
+                cameraBrain.Register(this);
             }
         }
         
@@ -42,11 +40,11 @@ namespace Platformer
         {
             if (cameraBrain != null)
             {
-                cameraBrain.UnregisterCamera(this);
+                cameraBrain.Unregister(this);
             }
         }
         
-        public bool ScreenPointToWorld(Vector3 screenPoint, RaycastHit[] hits, LayerMask layerMask, out Vector3 point, float maxDistance = 1000)
+        public override bool ScreenPointToWorld(Vector3 screenPoint, RaycastHit[] hits, LayerMask layerMask, out Vector3 point, float maxDistance = 1000)
         {
             var ray = cameraBrain.GetCamera().ScreenPointToRay(screenPoint);
             var num = Physics.RaycastNonAlloc(ray, hits, maxDistance, layerMask.value);
@@ -74,37 +72,12 @@ namespace Platformer
             return false;
         }
 
-        public bool IsBlending()
-        {
-            return cameraBrain.IsBlending();
-        }
-        
         public virtual void OnBlendIn(ICamera outCamera)
         {
             
         }
 
         public virtual void OnBlendOut(ICamera inCamera)
-        {
-            
-        }
-        
-        public virtual void OnZoom(float value)
-        {
-            
-        }
-
-        public virtual void AddPitch(float value)
-        {
-            
-        }
-
-        public virtual void AddYaw(float value)
-        {
-            
-        }
-
-        public virtual void AddRoll(float value)
         {
             
         }
@@ -124,39 +97,14 @@ namespace Platformer
             
         }
 
-        public virtual int GetPriority()
+        public override int GetPriority()
         {
             return priority;
         }
 
-        public virtual void SetPriority(int value)
+        public override void SetPriority(int value)
         {
             priority = value;
-        }
-
-        public virtual Vector3 GetPosition()
-        {
-            return cachedTransform.position;
-        }
-
-        public virtual void SetPosition(Vector3 position)
-        {
-            cachedTransform.position = position;
-        }
-
-        public virtual Quaternion GetRotation()
-        {
-            return cachedTransform.rotation;
-        }
-        
-        public virtual void SetRotation(Quaternion value)
-        {
-            cachedTransform.rotation = value;
-        }
-        
-        public void SetPositionAndRotation(Vector3 position, Quaternion rotation)
-        {
-            cachedTransform.SetPositionAndRotation(position, rotation);
         }
     }
 }

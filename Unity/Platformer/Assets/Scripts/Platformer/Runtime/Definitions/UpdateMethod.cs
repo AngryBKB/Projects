@@ -6,5 +6,6 @@
         LateUpdate,
         FixedUpdate,
         LateFixedUpdate,
+        Custom,
     }
 }

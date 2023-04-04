@@ -58,12 +58,13 @@ namespace Platformer
             }
         }
     
-        protected virtual void Awake()
+        protected override void Awake()
         {
+            base.Awake();
             characterMovement = GetComponent<CharacterMovement>();
-            characterMovement.OnPlatformChangedEvent += OnPlatformChangedEvent;
-            characterMovement.OnMovementModeChangedEvent += OnMovementModeChangeEvent;
-            characterMovement.OnCrouchStateChangedEvent += OnCrouchStateChangeEvent;
+            characterMovement.onPlatformChangedEvent += OnPlatformChangedEvent;
+            characterMovement.onMovementModeChangedEvent += OnMovementModeChangeEvent;
+            characterMovement.onCrouchStateChangedEvent += OnCrouchStateChangeEvent;
             if (characterAnimator != null)
             {
                 characterAnimator.OnAnimatorIKEvent += OnAnimatorIKEvent;
@@ -525,13 +526,14 @@ namespace Platformer
         {
             if (characterMovement != null)
             {
-                characterMovement.OnPlatformChangedEvent -= OnPlatformChangedEvent;
-                characterMovement.OnMovementModeChangedEvent -= OnMovementModeChangeEvent;
-                characterMovement.OnCrouchStateChangedEvent -= OnCrouchStateChangeEvent;
-                if (characterAnimator != null)
-                {
-                    characterAnimator.OnAnimatorIKEvent -= OnAnimatorIKEvent;
-                }
+                characterMovement.onPlatformChangedEvent -= OnPlatformChangedEvent;
+                characterMovement.onMovementModeChangedEvent -= OnMovementModeChangeEvent;
+                characterMovement.onCrouchStateChangedEvent -= OnCrouchStateChangeEvent;
+            }
+            
+            if (characterAnimator != null)
+            {
+                characterAnimator.OnAnimatorIKEvent -= OnAnimatorIKEvent;
             }
         }
     }

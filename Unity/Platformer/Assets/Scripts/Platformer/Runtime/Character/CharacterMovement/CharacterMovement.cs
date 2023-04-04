@@ -223,23 +223,23 @@ namespace Platformer
 
         public delegate void OnCollidedDelegate(in CollisionResult result);
 
-        public event OnCollidedDelegate OnCollidedEvent;
+        public event OnCollidedDelegate onCollidedEvent;
         
         public delegate void OnFindGroundDelegate(in GroundInfo info);
         
-        public event OnFindGroundDelegate OnFindGroundEvent;
+        public event OnFindGroundDelegate onFindGroundEvent;
 
         public delegate void OnPlatformChangedDelegate(Rigidbody prevPlatform);
 
-        public event OnPlatformChangedDelegate OnPlatformChangedEvent;
+        public event OnPlatformChangedDelegate onPlatformChangedEvent;
 
         public delegate void OnMovementModeChangedDelegate(MovementMode prevMovementMode, int prevCustomMovementMode);
 
-        public event OnMovementModeChangedDelegate OnMovementModeChangedEvent;
+        public event OnMovementModeChangedDelegate onMovementModeChangedEvent;
 
         public delegate void OnCrouchStateChangedDelegate(bool isCrouching, float height);
 
-        public event OnCrouchStateChangedDelegate OnCrouchStateChangedEvent;
+        public event OnCrouchStateChangedDelegate onCrouchStateChangedEvent;
 
         #endregion
 
@@ -1800,19 +1800,19 @@ namespace Platformer
 
         private void InvokeEvents()
         {
-            if (OnCollidedEvent != null)
+            if (onCollidedEvent != null)
             {
                 for (var i = 0; i < collisionResultCount; i++)
                 {
-                    OnCollidedEvent.Invoke(in collisionResultCache[i]);
+                    onCollidedEvent.Invoke(in collisionResultCache[i]);
                 }
             }
 
-            if (OnFindGroundEvent != null)
+            if (onFindGroundEvent != null)
             {
                 if (groundInfo.isOnGround)
                 {
-                    OnFindGroundEvent.Invoke(in groundInfo);
+                    onFindGroundEvent.Invoke(in groundInfo);
                 }
             }
 
@@ -1821,9 +1821,9 @@ namespace Platformer
 
         private void InvokePlatformChangedEvent()
         {
-            if (OnPlatformChangedEvent != null && prevPlatformInfo.rigidbody != platformInfo.rigidbody)
+            if (onPlatformChangedEvent != null && prevPlatformInfo.rigidbody != platformInfo.rigidbody)
             {
-                OnPlatformChangedEvent.Invoke(prevPlatformInfo.rigidbody);
+                onPlatformChangedEvent.Invoke(prevPlatformInfo.rigidbody);
             }
         }
 
@@ -1842,7 +1842,7 @@ namespace Platformer
             isCrouching = true;
             InitialCollider(characterRadius, crouchedHeight);
             CalcCapsuleInfos();
-            OnCrouchStateChangedEvent?.Invoke(true, capsuleHeight);
+            onCrouchStateChangedEvent?.Invoke(true, capsuleHeight);
         }
 
         public bool CheckCrouch()
@@ -1881,7 +1881,7 @@ namespace Platformer
             isCrouching = false;
             InitialCollider(characterRadius, characterHeight);
             CalcCapsuleInfos();
-            OnCrouchStateChangedEvent?.Invoke(false, capsuleHeight);
+            onCrouchStateChangedEvent?.Invoke(false, capsuleHeight);
         }
 
         public bool CheckUnCrouch()
@@ -1945,7 +1945,7 @@ namespace Platformer
                 groundInfo.Clear();
             }
 
-            OnMovementModeChangedEvent?.Invoke(prevMovementMode, prevCustomMovementMode);
+            onMovementModeChangedEvent?.Invoke(prevMovementMode, prevCustomMovementMode);
         }
 
         public void StopMovement()

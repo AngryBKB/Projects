@@ -44,5 +44,10 @@ namespace Platformer
         {
             transform.rotation = value;
         }
+
+        protected virtual void OnDestroy()
+        {
+            
+        }
     }
 }

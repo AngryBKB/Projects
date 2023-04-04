@@ -7,7 +7,12 @@ namespace Platformer
     {
         private static FloatingUIManger instance;
         private readonly Dictionary<int, List<FloatingUI>> floatingUIs = new Dictionary<int, List<FloatingUI>>();
-
+        
+        public static FloatingUIManger Get()
+        {
+            return instance;
+        }
+        
         private void Awake()
         {
             if (instance == null)
@@ -22,7 +27,7 @@ namespace Platformer
 
         public FloatingUI CreateFloatingUI(FloatingUI prefab)
         {
-            var floatingUI = Instantiate(prefab, transform, false);
+            var floatingUI = GameHelper.Instantiate(prefab, transform, false);
             floatingUI.OnCreate();
             if (!floatingUIs.TryGetValue((int)floatingUI.GetUpdateMethod(), out var floatings))
             {
@@ -47,33 +52,33 @@ namespace Platformer
         
         private void Update()
         {
-            OnUpdate(UpdateMethod.Update);
+            OnUpdate(UpdateMethod.Update, Time.deltaTime);
         }
 
         private void LateUpdate()
         {
-            OnUpdate(UpdateMethod.LateUpdate);
+            OnUpdate(UpdateMethod.LateUpdate, Time.deltaTime);
         }
 
         private void FixedUpdate()
         {
-            OnUpdate(UpdateMethod.FixedUpdate);
+            OnUpdate(UpdateMethod.FixedUpdate, Time.deltaTime);
         }
 
-        private void OnUpdate(UpdateMethod method)
+        private void CustomUpdate(float deltaTime)
+        {
+            OnUpdate(UpdateMethod.Custom, deltaTime);
+        }
+
+        private void OnUpdate(UpdateMethod method, float deltaTime)
         {
             if (floatingUIs.TryGetValue((int) method, out var floatings))
             {
                 foreach (var floating in floatings)
                 {
-                    floating.OnUpdate();
+                    floating.OnUpdate(deltaTime);
                 }
             }
-        }
-
-        public static FloatingUIManger Get()
-        {
-            return instance;
         }
     }
 }

@@ -21,14 +21,14 @@ namespace Platformer
             blend?.Update(deltaTime);
         }
 
+        public void SetPriority(int value)
+        {
+            
+        }
+
         public int GetPriority()
         {
             return 0;
-        }
-
-        public void SetPosition(Vector3 position)
-        {
-            
         }
 
         public Vector3 GetPosition()
@@ -41,6 +41,11 @@ namespace Platformer
             return Vector3.zero;
         }
 
+        public void SetPosition(Vector3 position)
+        {
+            
+        }
+
         public Quaternion GetRotation()
         {
             if (blend != null)
@@ -49,6 +54,11 @@ namespace Platformer
             }
 
             return Quaternion.identity;
+        }
+
+        public void SetRotation(Quaternion rotation)
+        {
+            
         }
 
         public void OnBlendIn(ICamera outCamera)

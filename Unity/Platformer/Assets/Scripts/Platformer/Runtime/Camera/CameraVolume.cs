@@ -11,10 +11,15 @@ namespace Platformer
         private LayerMask targetLayer;
         
         [SerializeField]
-        private CameraTriggerMethod triggerMethod;
+        private Method method;
         
         [SerializeField]
         public int boostAmount = 999;
+        
+        public enum Method
+        {
+            PriorityBoost,
+        }
 
         protected override void OnTriggerEnter(Collider other)
         {
@@ -24,9 +29,9 @@ namespace Platformer
                 return;
             }
 
-            switch (triggerMethod)
+            switch (method)
             {
-                case CameraTriggerMethod.PriorityBoost:
+                case Method.PriorityBoost:
                     if (target != null)
                     {
                         target.SetPriority(target.GetPriority() + boostAmount);
@@ -43,9 +48,9 @@ namespace Platformer
                 return;
             }
 
-            switch (triggerMethod)
+            switch (method)
             {
-                case CameraTriggerMethod.PriorityBoost:
+                case Method.PriorityBoost:
                     if (target != null)
                     {
                         target.SetPriority(target.GetPriority() - boostAmount);
@@ -56,10 +61,5 @@ namespace Platformer
             
             base.OnTriggerExit(other);
         }
-    }
-    
-    public enum CameraTriggerMethod
-    {
-        PriorityBoost,
     }
 }

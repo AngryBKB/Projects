@@ -2,7 +2,7 @@
 
 namespace Platformer
 {
-    [RequireComponent(typeof(Collider))]
+    [DisallowMultipleComponent]
     public abstract class Volume : MonoBehaviour
     {
         protected virtual void Start()

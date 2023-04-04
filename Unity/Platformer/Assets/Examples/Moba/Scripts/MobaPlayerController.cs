@@ -18,11 +18,11 @@ namespace Platformer.Example.Moba
         protected override void Start()
         {
             base.Start();
-            character = Instantiate(characterClass);
+            character = GameHelper.Instantiate(characterClass);
             aiController = character.GetController() as AIController;
 
             var ui = FindObjectOfType<UIManager>();
-            ui.SetCamera(virtualCamera as OverheadCamera);
+            ui.SetCamera(cameraBase as OverheadCamera);
         }
 
         protected override void SetupInputComponent()
@@ -35,7 +35,7 @@ namespace Platformer.Example.Moba
             base.Update();
             if (Mouse.current.leftButton.wasPressedThisFrame)
             {
-                if (virtualCamera.ScreenPointToWorld(Mouse.current.position.ReadValue(), raycastHits, walkableLayer, out var point))
+                if (cameraBase.ScreenPointToWorld(Mouse.current.position.ReadValue(), raycastHits, walkableLayer, out var point))
                 {
                     aiController.MoveTo(point);
                 }
@@ -44,7 +44,7 @@ namespace Platformer.Example.Moba
         
         private void ZoomAction(InputAction.CallbackContext context)
         {
-            virtualCamera.OnZoom(context.ReadValue<float>());
+            cameraBase.OnZoom(context.ReadValue<float>());
         }
     }
 }

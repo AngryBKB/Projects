@@ -6,23 +6,19 @@ namespace Platformer
     public class PlayerController : Controller
     {
         [SerializeField]
-        private VirtualCamera virtualCameraClass;
+        private CameraBase cameraBaseClass;
 
-        protected VirtualCamera virtualCamera;
+        protected CameraBase cameraBase;
         protected PlayerInputComponent playerInput;
     
         protected virtual void Awake()
         {
             playerInput = GetComponent<PlayerInputComponent>();
             
-            if (virtualCameraClass != null)
+            if (cameraBaseClass != null)
             {
-                virtualCamera = Instantiate(virtualCameraClass);
+                cameraBase = GameHelper.Instantiate(cameraBaseClass);
             }
-
-            OnCameraChange(null);
-            var cameraBrain = GameMode.Get().GetCameraBrain();
-            cameraBrain.onCameraBlendStartEvent += OnCameraBlendStart;
         }
     
         protected virtual void Start()
@@ -39,45 +35,20 @@ namespace Platformer
         {
             
         }
-        
-        private void OnCameraBlendStart(ICamera outCamera, ICamera inCamera)
-        {
-            var prevGameCamera = virtualCamera;
-            virtualCamera = inCamera as VirtualCamera;
-            OnCameraChange(prevGameCamera);
-        }
-
-        protected virtual void OnCameraChange(VirtualCamera prevVirtualCamera)
-        {
-            
-        }
 
         public override Quaternion GetRotation()
         {
-            if (virtualCamera != null)
+            if (cameraBase != null)
             {
-                return virtualCamera.GetRotation();
+                return cameraBase.GetRotation();
             }
 
             return base.GetRotation();
         }
 
-        public VirtualCamera GetCamera()
+        public CameraBase GetCameraBase()
         {
-            return virtualCamera;
-        }
-
-        protected virtual void OnDestroy()
-        {
-            var gameMode = GameMode.Get();
-            if (gameMode != null)
-            {
-                var cameraBrain = gameMode.GetCameraBrain();
-                if (cameraBrain != null)
-                {
-                    cameraBrain.onCameraBlendStartEvent -= OnCameraBlendStart;
-                }
-            }
+            return cameraBase;
         }
     }
 }

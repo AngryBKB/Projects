@@ -17,21 +17,9 @@ namespace Platformer
         
         [Header("Follow Settings")]
         [SerializeField]
-        protected Transform follow;
-        
-        [SerializeField]
-        protected Vector3 offset;
-        
-        protected CameraTarget target;
-        
-        private static readonly RaycastHit[] raycastHits = new RaycastHit[8];
+        protected CameraTarget cameraTarget;
 
-        public Vector3 CalcFollowPosition()
-        {
-            var position = follow.position;
-            position += follow.rotation * offset;
-            return position;
-        }
+        private static readonly RaycastHit[] raycastHits = new RaycastHit[8];
 
         public virtual bool CollisionCast(Vector3 position, Vector3 direction, float distance, out float outDistance)
         {
@@ -164,14 +152,14 @@ namespace Platformer
             ignoreColliders.Clear();
         }
 
-        public Transform GetFollow()
+        public CameraTarget GetCameraTarget()
         {
-            return follow;
+            return cameraTarget;
         }
 
-        public void SetFollow(Transform value)
+        public override void SetCameraTarget(CameraTarget value)
         {
-            follow = value;
+            cameraTarget = value;
         }
 
         public float GetCameraRadius()
@@ -192,16 +180,6 @@ namespace Platformer
         public void SetCollisionMask(LayerMask value)
         {
             collisionMask = value;
-        }
-
-        public Vector3 GetOffset()
-        {
-            return offset;
-        }
-        
-        public void SetOffset(Vector3 value)
-        {
-            offset = value;
         }
     }
 }

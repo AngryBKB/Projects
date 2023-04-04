@@ -9,10 +9,28 @@ namespace Platformer
     
         [SerializeField]
         protected AIController aiControllerClass;
+
+        [SerializeField]
+        protected CameraTarget cameraTargetClass;
     
         protected Controller controller;
         protected Vector3 prevInputVector;
         protected Vector3 inputVector;
+        protected CameraTarget cameraTarget;
+
+        protected virtual void Awake()
+        {
+            if (cameraTargetClass != null)
+            {
+                cameraTarget = GameHelper.Instantiate(cameraTargetClass);
+                cameraTarget.SetFollow(GetFollow());
+            }
+        }
+
+        protected virtual void Start()
+        {
+            
+        }
     
         public virtual void PossessedBy(Controller newController)
         {
@@ -44,7 +62,7 @@ namespace Platformer
                 AIController aiController;
                 if (aiControllerClass != null)
                 {
-                    aiController = Instantiate(aiControllerClass);
+                    aiController = GameHelper.Instantiate(aiControllerClass);
                 }
                 else
                 {
@@ -121,6 +139,11 @@ namespace Platformer
         public virtual Transform GetFollow()
         {
             return null;
+        }
+
+        public virtual CameraTarget GetCameraTarget()
+        {
+            return cameraTarget;
         }
     }
 }

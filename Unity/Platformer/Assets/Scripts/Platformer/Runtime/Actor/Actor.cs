@@ -11,7 +11,7 @@ namespace Platformer
     
         public delegate void OnPhysicsVolumeChangedDelegate(PhysicsVolume prevPhysicsVolume);
     
-        public event OnPhysicsVolumeChangedDelegate OnPhysicsVolumeChangedEvent;
+        public event OnPhysicsVolumeChangedDelegate onPhysicsVolumeChangedEvent;
         
         public PhysicsVolume GetPhysicsVolume()
         {
@@ -26,7 +26,7 @@ namespace Platformer
                 var prevPhysicsVolume = physicsVolume;
                 physicsVolume = enterPhysicsVolume;
                 OnPhysicsVolumeChanged();
-                OnPhysicsVolumeChangedEvent?.Invoke(prevPhysicsVolume);
+                onPhysicsVolumeChangedEvent?.Invoke(prevPhysicsVolume);
             }
         }
     
@@ -52,7 +52,7 @@ namespace Platformer
                 }
                 
                 OnPhysicsVolumeChanged();
-                OnPhysicsVolumeChangedEvent?.Invoke(exitPhysicsVolume);
+                onPhysicsVolumeChangedEvent?.Invoke(exitPhysicsVolume);
             }
         }
         

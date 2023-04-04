@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.44402242, g: 0.49316543, b: 0.5722324, a: 1}
+  m_IndirectSpecularColor: {r: 0.44657898, g: 0.4964133, b: 0.5748178, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -884,7 +884,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerControllerClass: {fileID: -7946010856464149250, guid: 1cf838b3f9f0b624a9e552a0ed304211,
     type: 3}
-  pawnClass: {fileID: -6956981398924040160, guid: c2dbf162598130f47bf7f5345270bc7b,
+  pawnClass: {fileID: -5525891536548144846, guid: b42710669936a294f813bd94eff73663,
     type: 3}
 --- !u!4 &2024757961
 Transform:

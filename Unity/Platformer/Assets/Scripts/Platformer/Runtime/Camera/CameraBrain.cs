@@ -26,7 +26,7 @@ namespace Platformer
 
         public event OnCameraBlendDelegate onCameraBlendCompleteEvent;
 
-        private void Awake()
+        protected virtual void Awake()
         {
             cachedTransform = transform;
             cachedCamera = GetComponent<Camera>();
@@ -36,7 +36,7 @@ namespace Platformer
         {
             if (updateMethod == UpdateMethod.Update)
             {
-                UpdateCamera();
+                OnUpdate(Time.deltaTime);
             }
         }
 
@@ -44,7 +44,7 @@ namespace Platformer
         {
             if (updateMethod == UpdateMethod.FixedUpdate)
             {
-                UpdateCamera();
+                OnUpdate(Time.deltaTime);
             }
         }
 
@@ -52,13 +52,20 @@ namespace Platformer
         {
             if (updateMethod == UpdateMethod.LateUpdate)
             {
-                UpdateCamera();
+                OnUpdate(Time.deltaTime);
             }
         }
 
-        private void UpdateCamera()
+        public void CustomUpdate(float deltaTime)
         {
-            var deltaTime = Time.deltaTime;
+            if (updateMethod == UpdateMethod.Custom)
+            {
+                OnUpdate(deltaTime);
+            }
+        }
+
+        protected virtual void OnUpdate(float deltaTime)
+        {
             if (Mathf.Approximately(deltaTime, 0))
             {
                 return;
@@ -121,12 +128,12 @@ namespace Platformer
             return !cameraBlend.IsComplete();
         }
 
-        public void RegisterCamera(ICamera value)
+        public void Register(ICamera value)
         {
             cameras.Add(value);
         }
 
-        public void UnregisterCamera(ICamera value)
+        public void Unregister(ICamera value)
         {
             cameras.Remove(value);
         }
