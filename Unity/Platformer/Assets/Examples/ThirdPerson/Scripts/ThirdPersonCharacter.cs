@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Platformer.Example.ThirdPerson
 {
-    public class ThirdPersonCharacter : Character, IInteractor, IClimber
+    public class ThirdPersonCharacter : Character, IInteractor, IClimber, ICollector
     {
         [Header("Test Settings")]
         [SerializeField]
@@ -79,7 +79,7 @@ namespace Platformer.Example.ThirdPerson
             interactables.Add(interactable);
         }
 
-        public void Unreigster(IInteractable interactable)
+        public void Unregister(IInteractable interactable)
         {
             interactables.Remove(interactable);
         }

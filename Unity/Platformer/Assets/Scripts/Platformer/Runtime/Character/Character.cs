@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Events;
 
 namespace Platformer
 {
@@ -32,6 +33,10 @@ namespace Platformer
         [SerializeField, Min(0)]
         private float jumpCoyoteTime = 0.1f;
 
+        [Space(16)]
+        [SerializeField]
+        private UnityEvent onJumpEvent;
+
         private int jumpCount;
         private bool pressedJump;
         private bool releasedJump;
@@ -62,9 +67,9 @@ namespace Platformer
         {
             base.Awake();
             characterMovement = GetComponent<CharacterMovement>();
-            characterMovement.onPlatformChangedEvent += OnPlatformChangedEvent;
-            characterMovement.onMovementModeChangedEvent += OnMovementModeChangeEvent;
-            characterMovement.onCrouchStateChangedEvent += OnCrouchStateChangeEvent;
+            characterMovement.OnPlatformChanged += OnPlatformChangedEvent;
+            characterMovement.OnMovementModeChanged += OnMovementModeChangeEvent;
+            characterMovement.OnCrouchStateChanged += OnCrouchStateChangeEvent;
             if (characterAnimator != null)
             {
                 characterAnimator.OnAnimatorIKEvent += OnAnimatorIKEvent;
@@ -140,6 +145,7 @@ namespace Platformer
                 if (success)
                 {
                     jumpStartTime = Time.time;
+                    onJumpEvent?.Invoke();
                 }
                 else
                 {
@@ -521,14 +527,19 @@ namespace Platformer
                 jumpCount = tempCount;
             }
         }
+
+        public UnityEvent GetOnJumpEvent()
+        {
+            return onJumpEvent;
+        }
         
         protected virtual void OnDestroy()
         {
             if (characterMovement != null)
             {
-                characterMovement.onPlatformChangedEvent -= OnPlatformChangedEvent;
-                characterMovement.onMovementModeChangedEvent -= OnMovementModeChangeEvent;
-                characterMovement.onCrouchStateChangedEvent -= OnCrouchStateChangeEvent;
+                characterMovement.OnPlatformChanged -= OnPlatformChangedEvent;
+                characterMovement.OnMovementModeChanged -= OnMovementModeChangeEvent;
+                characterMovement.OnCrouchStateChanged -= OnCrouchStateChangeEvent;
             }
             
             if (characterAnimator != null)

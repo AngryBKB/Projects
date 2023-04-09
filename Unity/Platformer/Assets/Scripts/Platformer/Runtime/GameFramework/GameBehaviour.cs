@@ -22,15 +22,5 @@ namespace Platformer
         {
             
         }
-
-        public virtual Quaternion GetControllerRotation()
-        {
-            if (owner != null)
-            {
-                return owner.GetRotation();
-            }
-            
-            return Quaternion.identity;
-        }
     }
 }

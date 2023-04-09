@@ -8,17 +8,25 @@ namespace Platformer
         [SerializeField]
         private CameraBase cameraBaseClass;
 
+        protected PlayerID playerID;
         protected CameraBase cameraBase;
         protected PlayerInputComponent playerInput;
     
         protected virtual void Awake()
         {
             playerInput = GetComponent<PlayerInputComponent>();
-            
-            if (cameraBaseClass != null)
-            {
-                cameraBase = GameHelper.Instantiate(cameraBaseClass);
-            }
+            cameraBase = GameHelper.Instantiate(cameraBaseClass);
+        }
+
+        public void InitPlayerID(PlayerID value)
+        {
+            playerID = value;
+        }
+
+        public void InitPlayerState(PlayerState value)
+        {
+            playerState = value;
+            playerState.SetOwner(this);
         }
     
         protected virtual void Start()
@@ -49,6 +57,11 @@ namespace Platformer
         public CameraBase GetCameraBase()
         {
             return cameraBase;
+        }
+
+        public PlayerID GetPlayerID()
+        {
+            return playerID;
         }
     }
 }

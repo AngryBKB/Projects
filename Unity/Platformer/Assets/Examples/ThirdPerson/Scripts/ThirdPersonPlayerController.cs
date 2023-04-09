@@ -101,7 +101,7 @@ namespace Platformer.Example.ThirdPerson
     
         private void UpdateTurnInput()
         {
-            if (GameMode.Get().GetFrame() <= 5)
+            if (GameMode.Get().GetGameState().GetTime() <= 1)
             {
                 return;
             }

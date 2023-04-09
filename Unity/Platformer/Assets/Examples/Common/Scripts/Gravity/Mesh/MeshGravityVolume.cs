@@ -29,11 +29,9 @@ namespace Platformer.Example
                 origin = position - direction,
                 direction = direction
             };
-
-            Debug.DrawRay(ray.origin, ray.direction * (Vector3.Magnitude(path) + 1));
+            
             if (cachedCollider.Raycast(ray, out var hit, Vector3.Magnitude(path) + 1))
             {
-                Debug.DrawRay(hit.point, hit.normal, Color.red);
                 return -hit.normal;
             }
 

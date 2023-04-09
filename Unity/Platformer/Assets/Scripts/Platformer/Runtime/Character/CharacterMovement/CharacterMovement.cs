@@ -4,7 +4,7 @@ namespace Platformer
 {
     [RequireComponent(typeof(CapsuleCollider))]
     [RequireComponent(typeof(Rigidbody))]
-    public class CharacterMovement : PawnMovement
+    public partial class CharacterMovement : PawnMovement
     {
         #region Fields
 
@@ -168,6 +168,22 @@ namespace Platformer
         [SerializeField, Min(0)]
         protected float maxCustomSpeed = 5;
 
+        [Space(16)]
+        [SerializeField]
+        private CollidedEvent onCollided = new CollidedEvent();
+        
+        [SerializeField]
+        private FindGroundEvent onFindGround = new FindGroundEvent();
+        
+        [SerializeField]
+        private PlatformChangedEvent onPlatformChanged = new PlatformChangedEvent();
+        
+        [SerializeField]
+        private MovementModeChangedEvent onMovementModeChanged = new MovementModeChangedEvent();
+        
+        [SerializeField]
+        private CrouchStateChangedEvent onCrouchStateChanged = new CrouchStateChangedEvent();
+
         protected CapsuleCollider capsuleCollider;
         protected Transform cachedTransform;
         protected Rigidbody cachedRigidbody;
@@ -223,23 +239,23 @@ namespace Platformer
 
         public delegate void OnCollidedDelegate(in CollisionResult result);
 
-        public event OnCollidedDelegate onCollidedEvent;
+        public event OnCollidedDelegate OnCollided;
         
         public delegate void OnFindGroundDelegate(in GroundInfo info);
         
-        public event OnFindGroundDelegate onFindGroundEvent;
+        public event OnFindGroundDelegate OnFindGround;
 
         public delegate void OnPlatformChangedDelegate(Rigidbody prevPlatform);
 
-        public event OnPlatformChangedDelegate onPlatformChangedEvent;
+        public event OnPlatformChangedDelegate OnPlatformChanged;
 
         public delegate void OnMovementModeChangedDelegate(MovementMode prevMovementMode, int prevCustomMovementMode);
 
-        public event OnMovementModeChangedDelegate onMovementModeChangedEvent;
+        public event OnMovementModeChangedDelegate OnMovementModeChanged;
 
         public delegate void OnCrouchStateChangedDelegate(bool isCrouching, float height);
 
-        public event OnCrouchStateChangedDelegate onCrouchStateChangedEvent;
+        public event OnCrouchStateChangedDelegate OnCrouchStateChanged;
 
         #endregion
 
@@ -281,7 +297,7 @@ namespace Platformer
 
         private void InitialRigidbody()
         {
-            cachedRigidbody.mass = mass;
+            //cachedRigidbody.mass = mass;
             cachedRigidbody.drag = 0;
             cachedRigidbody.angularDrag = 0;
             cachedRigidbody.useGravity = false;
@@ -1800,19 +1816,35 @@ namespace Platformer
 
         private void InvokeEvents()
         {
-            if (onCollidedEvent != null)
+            if (OnCollided != null)
             {
                 for (var i = 0; i < collisionResultCount; i++)
                 {
-                    onCollidedEvent.Invoke(in collisionResultCache[i]);
+                    OnCollided.Invoke(in collisionResultCache[i]);
                 }
             }
 
-            if (onFindGroundEvent != null)
+            if (onCollided != null)
+            {
+                for (var i = 0; i < collisionResultCount; i++)
+                {
+                    onCollided.Invoke(collisionResultCache[i]);
+                }
+            }
+
+            if (OnFindGround != null)
             {
                 if (groundInfo.isOnGround)
                 {
-                    onFindGroundEvent.Invoke(in groundInfo);
+                    OnFindGround.Invoke(in groundInfo);
+                }
+            }
+            
+            if (onFindGround != null)
+            {
+                if (groundInfo.isOnGround)
+                {
+                    onFindGround.Invoke(groundInfo);
                 }
             }
 
@@ -1821,9 +1853,14 @@ namespace Platformer
 
         private void InvokePlatformChangedEvent()
         {
-            if (onPlatformChangedEvent != null && prevPlatformInfo.rigidbody != platformInfo.rigidbody)
+            if (OnPlatformChanged != null && prevPlatformInfo.rigidbody != platformInfo.rigidbody)
             {
-                onPlatformChangedEvent.Invoke(prevPlatformInfo.rigidbody);
+                OnPlatformChanged.Invoke(prevPlatformInfo.rigidbody);
+            }
+            
+            if (onPlatformChanged != null && prevPlatformInfo.rigidbody != platformInfo.rigidbody)
+            {
+                onPlatformChanged.Invoke(prevPlatformInfo.rigidbody);
             }
         }
 
@@ -1842,7 +1879,8 @@ namespace Platformer
             isCrouching = true;
             InitialCollider(characterRadius, crouchedHeight);
             CalcCapsuleInfos();
-            onCrouchStateChangedEvent?.Invoke(true, capsuleHeight);
+            OnCrouchStateChanged?.Invoke(true, capsuleHeight);
+            onCrouchStateChanged?.Invoke(true, capsuleHeight);
         }
 
         public bool CheckCrouch()
@@ -1881,7 +1919,8 @@ namespace Platformer
             isCrouching = false;
             InitialCollider(characterRadius, characterHeight);
             CalcCapsuleInfos();
-            onCrouchStateChangedEvent?.Invoke(false, capsuleHeight);
+            OnCrouchStateChanged?.Invoke(false, capsuleHeight);
+            onCrouchStateChanged?.Invoke(false, capsuleHeight);
         }
 
         public bool CheckUnCrouch()
@@ -1945,7 +1984,8 @@ namespace Platformer
                 groundInfo.Clear();
             }
 
-            onMovementModeChangedEvent?.Invoke(prevMovementMode, prevCustomMovementMode);
+            OnMovementModeChanged?.Invoke(prevMovementMode, prevCustomMovementMode);
+            onMovementModeChanged?.Invoke(prevMovementMode, prevCustomMovementMode);
         }
 
         public void StopMovement()

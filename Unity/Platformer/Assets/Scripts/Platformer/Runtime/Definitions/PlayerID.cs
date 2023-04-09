@@ -2,7 +2,7 @@
 {
     public enum PlayerID
     {
-        None,
+        None = -1,
         Player0,
         Player1,
         Player2,

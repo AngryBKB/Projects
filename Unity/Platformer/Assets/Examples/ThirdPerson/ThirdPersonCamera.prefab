@@ -65,7 +65,7 @@ MonoBehaviour:
   cameraRadius: 0.2
   collisionMask:
     serializedVersion: 2
-    m_Bits: 2048
+    m_Bits: 0
   ignoreColliders: []
   cameraTarget: {fileID: 0}
   distance: 8

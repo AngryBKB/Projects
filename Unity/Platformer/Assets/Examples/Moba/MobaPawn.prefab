@@ -44,4 +44,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 246f186ab35d45af86dcbf0d972f424b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playerID: 1
+  aiControllerClass: {fileID: 8589521426174958923, guid: 3fec6bedeb5907b46bea7d7fbd37b67c, type: 3}
+  aiPossessMethod: 1
+  cameraTargetClass: {fileID: 0}

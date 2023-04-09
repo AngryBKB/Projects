@@ -4,7 +4,7 @@
     {
         void Action(ref InputContext context);
         void Register(IInteractable interactable);
-        void Unreigster(IInteractable interactable);
+        void Unregister(IInteractable interactable);
         bool HasInteractable(IInteractable interactable);
     }
 }

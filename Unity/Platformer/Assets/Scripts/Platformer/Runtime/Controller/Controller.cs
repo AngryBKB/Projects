@@ -5,6 +5,7 @@ namespace Platformer
     [DisallowMultipleComponent]
     public class Controller : MonoBehaviour
     {
+        protected PlayerState playerState;
         protected Pawn pawn;
         
         public virtual void Possess(Pawn inPawn)
@@ -33,6 +34,21 @@ namespace Platformer
         public Pawn GetPawn()
         {
             return pawn;
+        }
+
+        public PlayerState GetPlayerState()
+        {
+            return playerState;
+        }
+
+        public virtual Vector3 GetPosition()
+        {
+            return transform.position;
+        }
+
+        public virtual void SetPosition(Vector3 value)
+        {
+            transform.position = value;
         }
 
         public virtual Quaternion GetRotation()

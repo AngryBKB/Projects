@@ -5,25 +5,29 @@ namespace Platformer
     public class Pawn : Actor
     {
         [SerializeField]
-        protected PlayerID playerID;
-    
-        [SerializeField]
         protected AIController aiControllerClass;
+
+        [SerializeField]
+        protected AIPossessMethod aiPossessMethod;
 
         [SerializeField]
         protected CameraTarget cameraTargetClass;
     
         protected Controller controller;
+        protected PlayerState playerState;
         protected Vector3 prevInputVector;
         protected Vector3 inputVector;
         protected CameraTarget cameraTarget;
 
         protected virtual void Awake()
         {
-            if (cameraTargetClass != null)
+            cameraTarget = GameHelper.Instantiate(cameraTargetClass);
+            cameraTarget.SetFollow(GetFollow());
+
+            if (aiPossessMethod == AIPossessMethod.Spawned)
             {
-                cameraTarget = GameHelper.Instantiate(cameraTargetClass);
-                cameraTarget.SetFollow(GetFollow());
+                var aiController = GameHelper.Instantiate(aiControllerClass);
+                aiController.Possess(this);
             }
         }
 
@@ -35,11 +39,16 @@ namespace Platformer
         public virtual void PossessedBy(Controller newController)
         {
             controller = newController;
+            if (controller is PlayerController playerController)
+            {
+                playerState = playerController.GetPlayerState();
+            }
         }
     
         public virtual void UnPossessed()
         {
             controller = null;
+            playerState = null;
         }
     
         public virtual void UnPossessController()
@@ -55,30 +64,24 @@ namespace Platformer
             return null;
         }
         
-        public Controller GetController(bool createAIController = true)
+        public Controller GetController()
         {
-            if (createAIController && controller == null)
-            {
-                AIController aiController;
-                if (aiControllerClass != null)
-                {
-                    aiController = GameHelper.Instantiate(aiControllerClass);
-                }
-                else
-                {
-                    var go = new GameObject(nameof(AIController));
-                    aiController = go.AddComponent<AIController>();
-                }
-                
-                aiController.Possess(this);
-            }
-    
             return controller;
+        }
+
+        public PlayerState GetPlayerState()
+        {
+            return playerState;
         }
     
         public PlayerID GetPlayerID()
         {
-            return playerID;
+            if (controller is PlayerController playerController)
+            {
+                return playerController.GetPlayerID();
+            }
+
+            return PlayerID.None;
         }
     
         public void SetPositionAndDirection(Vector3 position, Vector3 direction)

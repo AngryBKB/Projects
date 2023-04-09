@@ -10,7 +10,7 @@ namespace Platformer
         {
             base.Awake();
             pawn = GetComponent<Pawn>();
-            pawn.onPhysicsVolumeChangedEvent += OnPhysicsVolumeChanged;
+            pawn.OnPhysicsVolumeChangedEvent += OnPhysicsVolumeChanged;
         }
     
         public PhysicsVolume GetPhysicsVolume()
@@ -53,7 +53,7 @@ namespace Platformer
         {
             if (pawn != null)
             {
-                pawn.onPhysicsVolumeChangedEvent -= OnPhysicsVolumeChanged;
+                pawn.OnPhysicsVolumeChangedEvent -= OnPhysicsVolumeChanged;
             }
             
             base.OnDestroy();

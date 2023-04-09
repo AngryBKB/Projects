@@ -2,7 +2,7 @@
 
 namespace Platformer
 {
-    public class PhysicsSimulator : MonoBehaviour, ISimulator
+    public abstract class PhysicsSimulator : MonoBehaviour, ISimulator
     {
         public virtual int priority
         {
@@ -11,8 +11,7 @@ namespace Platformer
                 return 0;
             }
         }
-    
-        
+
         protected virtual void OnEnable()
         {
             PhysicsSimulateSystem.Register(this);

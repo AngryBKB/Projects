@@ -4,19 +4,44 @@ namespace Platformer
 {
     public static class GameHelper
     {
-        public static T Instantiate<T>(T original) where T : Object
+        public static T Instantiate<T>(T original) where T : MonoBehaviour
         {
-            var t = Object.Instantiate(original);
-            var name = t.name;
-            t.name = name.Substring(0, name.Length - 7);
+            T t;
+            if (original == null)
+            {
+                Debug.LogWarning("The Object you want to instantiate is null");
+                var type = typeof(T);
+                var o = new GameObject(type.Name);
+                t = o.AddComponent<T>();
+            }
+            else
+            {
+                t = Object.Instantiate(original);
+                var name = t.name;
+                t.name = name.Substring(0, name.Length - 7);
+            }
+
             return t;
         }
 
-        public static T Instantiate<T>(T original, Transform parent, bool worldPositionStays) where T : Object
+        public static T Instantiate<T>(T original, Transform parent, bool worldPositionStays) where T : MonoBehaviour
         {
-            var t = Object.Instantiate(original, parent, worldPositionStays);
-            var name = t.name;
-            t.name = name.Substring(0, name.Length - 7);
+            T t;
+            if (original == null)
+            {
+                Debug.LogWarning("The Object you want to instantiate is null");
+                var type = typeof(T);
+                var o = new GameObject(type.Name);
+                o.transform.SetParent(parent);
+                t = o.AddComponent<T>();
+            }
+            else
+            {
+                t = Object.Instantiate(original, parent, worldPositionStays);
+                var name = t.name;
+                t.name = name.Substring(0, name.Length - 7);
+            }
+            
             return t;
         }
     }

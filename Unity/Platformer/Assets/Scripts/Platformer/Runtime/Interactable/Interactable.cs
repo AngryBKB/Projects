@@ -71,7 +71,7 @@ namespace Platformer
             base.OnTriggerExit(other);
             if (other.TryGetComponent(out IInteractor interactor))
             {
-                interactor.Unreigster(this);
+                interactor.Unregister(this);
             }
         }
 
