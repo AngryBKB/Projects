@@ -21,7 +21,7 @@ namespace Platformer
 
         protected static GameMode instance;
         protected GameState gameState;
-        protected List<PlayerController> playerControllers = new List<PlayerController>();
+        protected readonly List<PlayerController> playerControllers = new List<PlayerController>();
         protected CameraBrain cameraBrain;
         
         public static GameMode Get()
@@ -58,15 +58,31 @@ namespace Platformer
             var playerState = GameHelper.Instantiate(playerStateClass);
             playerController.InitPlayerState(playerState);
 
-            var pawn = GameHelper.Instantiate(pawnClass);
+            var pawns = FindObjectsOfType<Pawn>(false);
+            Pawn pawn = null;
+            foreach (var p in pawns)
+            {
+                if (p.GetAutoPossessPlayerID() == playerID && !p.IsPossessed())
+                {
+                    pawn = p;
+                    break;
+                }
+            }
+
+            if (pawn == null)
+            {
+                pawn = GameHelper.Instantiate(pawnClass);
+            }
+            
             playerController.Possess(pawn);
             
             var playerStart = PlayerStart.FindPlayerStart(playerID);
             if (playerStart != null)
             {
                 var position = playerStart.GetPosition();
-                playerController.SetPosition(position);
-                pawn.SetPositionAndDirection(playerStart.GetPosition(), playerStart.GetDirection());
+                var rotation = playerStart.GetRotation();
+                playerController.SetPositionAndRotation(position, rotation);
+                pawn.SetPositionAndRotation(position, rotation);
             }
 
             playerControllers.Add(playerController);

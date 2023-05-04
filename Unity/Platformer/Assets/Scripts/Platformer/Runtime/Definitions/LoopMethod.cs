@@ -7,6 +7,6 @@ namespace Platformer
         Loop,
         PingPong,
         Restart,
-        Random,
+        //Random,
     }
 }

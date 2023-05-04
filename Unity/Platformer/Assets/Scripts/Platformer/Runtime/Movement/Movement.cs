@@ -47,6 +47,11 @@ namespace Platformer
             transform.rotation = value;
         }
 
+        public virtual void SetPositionAndRotation(Vector3 position, Quaternion rotation)
+        {
+            transform.SetPositionAndRotation(position, rotation);
+        }
+
         public virtual Vector3 GetVelocity()
         {
             return velocity;
@@ -55,6 +60,11 @@ namespace Platformer
         public virtual float GetSpeed()
         {
             return Vector3.Magnitude(velocity);
+        }
+        
+        public virtual float GetLateralSpeed()
+        {
+            return Vector3.Magnitude(Vector3.ProjectOnPlane(velocity, Vector3.up));
         }
         
         public virtual void SetVelocity(Vector3 value)

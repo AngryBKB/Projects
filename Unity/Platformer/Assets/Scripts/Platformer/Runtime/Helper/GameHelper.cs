@@ -4,15 +4,22 @@ namespace Platformer
 {
     public static class GameHelper
     {
-        public static T Instantiate<T>(T original) where T : MonoBehaviour
+        public static T Instantiate<T>(T original, bool instantiateDefault = true) where T : MonoBehaviour
         {
             T t;
             if (original == null)
             {
-                Debug.LogWarning("The Object you want to instantiate is null");
-                var type = typeof(T);
-                var o = new GameObject(type.Name);
-                t = o.AddComponent<T>();
+                if (instantiateDefault)
+                {
+                    Debug.LogWarning("The Object you want to instantiate is null");
+                    var type = typeof(T);
+                    var o = new GameObject(type.Name);
+                    t = o.AddComponent<T>();
+                }
+                else
+                {
+                    t = null;
+                }
             }
             else
             {
@@ -24,16 +31,23 @@ namespace Platformer
             return t;
         }
 
-        public static T Instantiate<T>(T original, Transform parent, bool worldPositionStays) where T : MonoBehaviour
+        public static T Instantiate<T>(T original, Transform parent, bool worldPositionStays, bool instantiateDefault = true) where T : MonoBehaviour
         {
             T t;
             if (original == null)
             {
-                Debug.LogWarning("The Object you want to instantiate is null");
-                var type = typeof(T);
-                var o = new GameObject(type.Name);
-                o.transform.SetParent(parent);
-                t = o.AddComponent<T>();
+                if (instantiateDefault)
+                {
+                    Debug.LogWarning("The Object you want to instantiate is null");
+                    var type = typeof(T);
+                    var o = new GameObject(type.Name);
+                    o.transform.SetParent(parent);
+                    t = o.AddComponent<T>();
+                }
+                else
+                {
+                    t = null;
+                }
             }
             else
             {

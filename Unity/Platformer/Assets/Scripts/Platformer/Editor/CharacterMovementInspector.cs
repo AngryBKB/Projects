@@ -42,8 +42,6 @@ namespace Platformer.Editor
                 EditorGUILayout.LabelField("Slop Angle", slopAngle.ToString(CultureInfo.InvariantCulture));
                 
                 EditorGUILayout.LabelField("Submergence", movement.GetWaterInfo().submergence.ToString(CultureInfo.InvariantCulture));
-                
-                EditorGUILayout.Space();
             }
         }
     }

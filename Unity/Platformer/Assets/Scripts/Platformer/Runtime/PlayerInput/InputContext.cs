@@ -7,5 +7,10 @@ namespace Platformer
         public InputType type;
         public InputAction.CallbackContext context;
         public bool isUsed;
+
+        public void Use()
+        {
+            isUsed = true;
+        }
     }
 }

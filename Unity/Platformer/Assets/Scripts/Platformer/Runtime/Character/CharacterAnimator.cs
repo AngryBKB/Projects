@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
+using UnityEngine.Events;
 
 namespace Platformer
 {
@@ -11,9 +13,14 @@ namespace Platformer
         [SerializeField]
         private string turn = "Turn";
 
-        public delegate void OnAnimatorIKDelegate(int layerIndex);
+        [SerializeField]
+        public AnimatorIKEvent onAnimatorIKEvent;
 
-        public event OnAnimatorIKDelegate OnAnimatorIKEvent;
+        [Serializable]
+        public class AnimatorIKEvent : UnityEvent<int>
+        {
+            
+        }
 
         private Animator animator;
         private int forwardID;
@@ -43,7 +50,7 @@ namespace Platformer
                 var maxSpeed = movement.GetMaxSpeed();
                 if (maxSpeed > 0)
                 {
-                    forwardValue = movement.GetSpeed() / maxSpeed;
+                    forwardValue = movement.GetLateralSpeed() / maxSpeed;
                 }
             }
             
@@ -53,7 +60,7 @@ namespace Platformer
 
         private void OnAnimatorIK(int layerIndex)
         {
-            OnAnimatorIKEvent?.Invoke(layerIndex);
+            onAnimatorIKEvent?.Invoke(layerIndex);
         }
     }
 }

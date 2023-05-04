@@ -14,17 +14,17 @@ namespace Platformer
     
         private void Update()
         {
-            if (currentBehaviour != null && currentBehaviour.GetUpdateMode() == UpdateMethod.Update)
+            if (currentBehaviour != null && currentBehaviour.GetUpdateMethod() == UpdateMethod.Update)
             {
-                currentBehaviour.Performance(Time.deltaTime);
+                currentBehaviour.Perform(Time.deltaTime);
             }
         }
     
         private void FixedUpdate()
         {
-            if (currentBehaviour != null && currentBehaviour.GetUpdateMode() == UpdateMethod.FixedUpdate)
+            if (currentBehaviour != null && currentBehaviour.GetUpdateMethod() == UpdateMethod.FixedUpdate)
             {
-                currentBehaviour.Performance(Time.deltaTime);
+                currentBehaviour.Perform(Time.deltaTime);
             }
         }
     

@@ -21,9 +21,9 @@ namespace Platformer
             pawn = aiBrain.GetPawn();
         }
         
-        public override void Performance(float deltaTime)
+        public override void Perform(float deltaTime)
         {
-            base.Performance(deltaTime);
+            base.Perform(deltaTime);
             if (isReached)
             {
                 return;

@@ -6,6 +6,7 @@ namespace Platformer
     [Serializable]
     public struct SmoothDamp
     {
+        [SerializeField]
         public float time;
 
         [NonSerialized]

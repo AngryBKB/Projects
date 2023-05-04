@@ -5,7 +5,7 @@ namespace Platformer.Example
     public class Climbable : Interactable
     {
         [SerializeField, Min(0)]
-        private float lenght;
+        private float lenght = 1;
 
         [SerializeField]
         private Vector3 offset;
@@ -19,8 +19,19 @@ namespace Platformer.Example
         [SerializeField]
         private Transform bottom;
 
+        [SerializeField, Min(0)]
+        private float maxSpeed = 5;
+
         protected Transform cachedTransform;
         protected Rigidbody cachedRigidbody;
+
+        public override Rigidbody platform
+        {
+            get
+            {
+                return cachedRigidbody;
+            }
+        }
 
         protected override void Start()
         {
@@ -32,32 +43,17 @@ namespace Platformer.Example
         public override void OnAction(IInteractor interactor, ref InputContext context)
         {
             base.OnAction(interactor, ref context);
-            var climber = (IClimber)interactor;
-            if (climber.IsClimbing())
+            var isInteractWith = interactor.IsInteractWith(this);
+            if (isInteractWith)
             {
-                climber.EndClimb();
+                interactor.CancelInteract(this);
             }
             else
             {
-                climber.StartClimb(this);
-            }
-        }
-        
-        public override bool CanInteract(IInteractor interactor)
-        {
-            var character = interactor as Character;
-            if (character == null)
-            {
-                return false;
+                interactor.OnInteract(this);
             }
 
-            var climber = interactor as IClimber;
-            if (climber == null)
-            {
-                return false;
-            }
-
-            return true;
+            context.Use();
         }
 
         public override bool CanInteract(IInteractor interactor, in InputContext context)
@@ -107,14 +103,14 @@ namespace Platformer.Example
             return cachedTransform.rotation * Quaternion.Euler(rotationOffset);
         }
 
-        public Rigidbody GetRigidbody()
-        {
-            return cachedRigidbody;
-        }
-
         public Vector3 GetRotationOffset()
         {
             return rotationOffset;
+        }
+
+        public float GetMaxSpeed()
+        {
+            return maxSpeed;
         }
 
 #if UNITY_EDITOR

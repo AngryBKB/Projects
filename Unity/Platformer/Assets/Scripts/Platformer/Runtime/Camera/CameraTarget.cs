@@ -153,10 +153,10 @@ namespace Platformer
                 {
                     if (value > 0)
                     {
-                        return temp - soft;
+                        return temp - soft * 0.99f;
                     }
                 
-                    return soft - temp;
+                    return soft * 0.99f - temp;
                 }
                 
                 if (value > 0)

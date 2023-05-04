@@ -5,10 +5,13 @@ namespace Platformer.Example
     public class RotateMovement : MonoBehaviour
     {
         [SerializeField]
-        private Space space;
+        private Space space = Space.World;
         
         [SerializeField]
-        private Vector3 rotation;
+        private Vector3 axis = Vector3.up;
+
+        [SerializeField]
+        private float angle = 90;
 
         private Transform cachedTransform;
 
@@ -19,7 +22,7 @@ namespace Platformer.Example
 
         private void Update()
         {
-            cachedTransform.Rotate(rotation * Time.deltaTime, space);
+            cachedTransform.Rotate(axis, angle * Time.deltaTime, space);
         }
     }
 }

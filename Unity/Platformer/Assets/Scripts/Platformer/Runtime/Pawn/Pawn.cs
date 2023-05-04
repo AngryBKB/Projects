@@ -5,13 +5,16 @@ namespace Platformer
     public class Pawn : Actor
     {
         [SerializeField]
-        protected AIController aiControllerClass;
+        private AIController aiControllerClass;
 
         [SerializeField]
-        protected AIPossessMethod aiPossessMethod;
+        private AIPossessMethod aiPossessMethod = AIPossessMethod.Disabled;
 
         [SerializeField]
-        protected CameraTarget cameraTargetClass;
+        private CameraTarget cameraTargetClass;
+        
+        [SerializeField]
+        private PlayerID autoPossessPlayerID = PlayerID.None;
     
         protected Controller controller;
         protected PlayerState playerState;
@@ -19,7 +22,7 @@ namespace Platformer
         protected Vector3 inputVector;
         protected CameraTarget cameraTarget;
 
-        protected virtual void Awake()
+        protected override void Awake()
         {
             cameraTarget = GameHelper.Instantiate(cameraTargetClass);
             cameraTarget.SetFollow(GetFollow());
@@ -31,11 +34,6 @@ namespace Platformer
             }
         }
 
-        protected virtual void Start()
-        {
-            
-        }
-    
         public virtual void PossessedBy(Controller newController)
         {
             controller = newController;
@@ -57,6 +55,11 @@ namespace Platformer
             {
                 controller.UnPossess();
             }
+        }
+
+        public bool IsPossessed()
+        {
+            return controller != null;
         }
     
         public virtual Movement GetMovement()
@@ -83,15 +86,15 @@ namespace Platformer
 
             return PlayerID.None;
         }
-    
-        public void SetPositionAndDirection(Vector3 position, Vector3 direction)
-        {
-            var up = transform.up;
-            direction = Vector3.ProjectOnPlane(direction, up);
-            var rotation = Quaternion.LookRotation(direction, up);
-            transform.SetPositionAndRotation(position, rotation);
-        }
-    
+
+        // public void SetPositionAndDirection(Vector3 position, Vector3 direction)
+        // {
+        //     var up = transform.up;
+        //     direction = Vector3.ProjectOnPlane(direction, up);
+        //     var rotation = Quaternion.LookRotation(direction, up);
+        //     transform.SetPositionAndRotation(position, rotation);
+        // }
+
         public void SetMovementInput(Vector3 value)
         {
             inputVector = value;
@@ -136,6 +139,11 @@ namespace Platformer
     
         public Quaternion GetControllerRotation()
         {
+            if (controller == null)
+            {
+                return Quaternion.identity;
+            }
+            
             return controller.GetRotation();
         }
         
@@ -147,6 +155,11 @@ namespace Platformer
         public virtual CameraTarget GetCameraTarget()
         {
             return cameraTarget;
+        }
+
+        public PlayerID GetAutoPossessPlayerID()
+        {
+            return autoPossessPlayerID;
         }
     }
 }

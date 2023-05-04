@@ -61,6 +61,11 @@ namespace Platformer
             transform.rotation = value;
         }
 
+        public virtual void SetPositionAndRotation(Vector3 position, Quaternion rotation)
+        {
+            transform.SetPositionAndRotation(position, rotation);
+        }
+
         protected virtual void OnDestroy()
         {
             

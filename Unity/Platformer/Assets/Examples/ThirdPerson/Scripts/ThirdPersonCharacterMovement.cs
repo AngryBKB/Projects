@@ -5,6 +5,7 @@ namespace Platformer.Example.ThirdPerson
     public class ThirdPersonCharacterMovement : CharacterMovement
     {
         private ClimbInfo climbInfo;
+        private PathPipingInfo pathPipingInfo;
 
         public void StartClimb(Climbable climbable)
         {
@@ -30,7 +31,8 @@ namespace Platformer.Example.ThirdPerson
                 AddIgnoreCollider(c);
             }
 
-            SetPlatform(climbable.GetRigidbody());
+            maxCustomSpeed = climbable.GetMaxSpeed();
+            SetPlatform(climbable.platform);
             SetMovementMode(MovementMode.Custom, (int)CustomMovementMode.Climb);
         }
 
@@ -50,6 +52,28 @@ namespace Platformer.Example.ThirdPerson
             SetPlatform(null);
             SetMovementMode(MovementMode.Falling);
         }
+
+        public void StartPathPiping(PathPiping pathPiping)
+        {
+            pathPipingInfo = new PathPipingInfo()
+            {
+                pathPiping = pathPiping,
+                index = 0
+            };
+            
+            pathPipingInfo.Init();
+            resolveOverlaps = false;
+            SetPlatform(pathPiping.platform);
+            SetMaxCustomSpeed(pathPiping.GetMaxSpeed());
+            SetMovementMode(MovementMode.Custom, (int)CustomMovementMode.PathPiping);
+        }
+
+        public void EndPathPiping()
+        {
+            resolveOverlaps = true;
+            SetPlatform(null);
+            SetMovementMode(MovementMode.Falling);
+        }
         
         protected override void CustomMovement(float deltaTime)
         {
@@ -57,6 +81,10 @@ namespace Platformer.Example.ThirdPerson
             if (customMovementMode == (int)CustomMovementMode.Climb)
             {
                 Climbing(deltaTime);
+            }
+            else if (customMovementMode == (int)CustomMovementMode.PathPiping)
+            {
+                PathPiping(deltaTime);
             }
         }
 
@@ -120,6 +148,19 @@ namespace Platformer.Example.ThirdPerson
             PerformMovement(ref velocity, deltaTime);
         }
 
+        private void PathPiping(float deltaTime)
+        {
+            pathPipingInfo.Update(deltaTime * maxCustomSpeed);
+            velocity = (pathPipingInfo.point.position - updatedPosition) / deltaTime;
+            updatedPosition = pathPipingInfo.point.position;
+            //PerformMovement(ref newVelocity, deltaTime);
+
+            if (pathPipingInfo.pathPiping.IsReacheEnd(pathPipingInfo.index))
+            {
+                ((IInteractor)pawn).CancelInteract(pathPipingInfo.pathPiping);
+            }
+        }
+
         public override Vector3 GetDesiredVelocity(float maxSpeed = 1)
         {
             var inputVector = pawn.GetPendingMovementInputVector();
@@ -147,6 +188,15 @@ namespace Platformer.Example.ThirdPerson
                     case ClimbState.Grabed:
                         updatedRotation = climbInfo.GetRotation();
                         break;
+                }
+            }
+            else if (movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.PathPiping)
+            {
+                var forward = pathPipingInfo.point.forward;
+                forward = Vector3.ProjectOnPlane(forward, characterUp);
+                if (forward != Vector3.zero)
+                {
+                    updatedRotation = Quaternion.LookRotation(forward, characterUp);
                 }
             }
             else

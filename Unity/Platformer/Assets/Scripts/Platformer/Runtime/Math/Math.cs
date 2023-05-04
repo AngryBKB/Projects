@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 namespace Platformer
 {
@@ -27,7 +28,7 @@ namespace Platformer
         public static Vector3 ProjectPointOnPlane(Vector3 point, Vector3 planeOrigin, Vector3 planeNormal)
         {
             var toPoint = point - planeOrigin;
-            var toPointProjected = Vector3.Project(toPoint, planeNormal.normalized);
+            var toPointProjected = Vector3.Project(toPoint, Vector3.Normalize(planeNormal));
 
             return point - toPointProjected;
         }
@@ -76,18 +77,72 @@ namespace Platformer
             overstep = dot;
             return pointA;
         }
-
-        public static void ClampVectorToTargetWithDirection(ref Vector3 current, Vector3 target, Vector3 direction)
+        
+        private struct WX
         {
-            var directionVelocityDot = Vector3.Dot(current, direction);
-            var targetDirectionVelocityDot = Vector3.Dot(target, direction);
-            if (directionVelocityDot > targetDirectionVelocityDot)
+            public float w;
+            public float x;
+        }
+
+        private static readonly List<WX> wxs = new List<WX>(5)
+        {
+            new WX() { w = 0.5688888888888889f, x = 0f },
+            new WX() { w = 0.4786286704993665f, x = -0.5384693101056831f },
+            new WX() { w = 0.4786286704993665f, x = 0.5384693101056831f },
+            new WX() { w = 0.2369268850561891f, x = -0.9061798459386640f },
+            new WX() { w = 0.2369268850561891f, x = 0.9061798459386640f },
+        };
+
+        public static void CatmullRom(float t, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, out Vector3 position, out Vector3 tagent)
+        {
+            var a =  p1;
+            var b = (p2 - p0) * 0.5f;
+            var c = (2 * p0 - 5 * p1 + 4 * p2 - p3) * 0.5f;
+            var d = (-p0 + 3 * p1 - 3 * p2 + p3) * 0.5f;
+            var tt = t * t;
+            var ttt = tt * t;
+
+            position = a + b * t + c * tt + d * ttt;
+            tagent = b + c * (2 * t) + d * (3 * tt);
+        }
+
+        public static void CatmullRom(float t, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, out Vector3 length)
+        {
+            var b = (p2 - p0) * 0.5f;
+            var c = (2 * p0 - 5 * p1 + 4 * p2 - p3) * 0.5f;
+            var d = (-p0 + 3 * p1 - 3 * p2 + p3) * 0.5f;
+    
+            length = Vector3.zero;
+            
+            //https://blog.csdn.net/liuerin/article/details/107225174
+            var iteration = wxs.Count;
+            for (var i = 0; i < iteration; i++)
             {
-                var directionVelocity = Vector3.Project(current, direction);
-                var leftVelocity = current - directionVelocity;
-                directionVelocity *= targetDirectionVelocityDot / directionVelocityDot;
-                current = leftVelocity + directionVelocity;
+                var wx = wxs[i];
+                var x = (wx.x * 0.5f + 0.5f) * t;
+                var t0 = b + c * (2 * x) + d * (3 * x * x);
+                length += wx.w * t0;
             }
+
+            length *= 0.5f * t;
+        }
+        
+        public static void CatmullRom2(float t, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, out Vector3 length)
+        {
+            var c = (2 * p0 - 5 * p1 + 4 * p2 - p3) * 0.5f;
+            var d = (-p0 + 3 * p1 - 3 * p2 + p3) * 0.5f;
+    
+            length = Vector3.zero;
+            var iteration = wxs.Count;
+            for (var i = 0; i < iteration; i++)    
+            {
+                var wx = wxs[i];
+                var x = wx.x * 0.5f + 0.5f;
+                var t0 = c * (2 * x) + d * (6 * x * x * t);
+                length += wx.w * t0;
+            }
+
+            length *= 0.5f;
         }
 
         public static float EaseInOut(float time, float duration)

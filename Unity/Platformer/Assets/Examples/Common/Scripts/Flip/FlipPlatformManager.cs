@@ -34,7 +34,7 @@ namespace Platformer.Example
             base.OnTriggerEnter(other);
             if (other.TryGetComponent(out Character character))
             {
-                character.GetOnJumpEvent().AddListener(OnJump);
+                character.onJumpEvent.AddListener(OnJump);
             }
         }
 
@@ -43,7 +43,7 @@ namespace Platformer.Example
             base.OnTriggerExit(other);
             if (other.TryGetComponent(out Character character))
             {
-                character.GetOnJumpEvent().RemoveListener(OnJump);
+                character.onJumpEvent.RemoveListener(OnJump);
             }
         }
     }

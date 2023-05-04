@@ -77,11 +77,11 @@ namespace Platformer
                 }
             }
             
-            if (lateSimulators.Count == 0 && simulators.Count == 0 && instance != null)
-            {
-                Destroy(instance.gameObject);
-                instance = null;
-            }
+            // if (lateSimulators.Count == 0 && simulators.Count == 0 && instance != null)
+            // {
+            //     Destroy(instance.gameObject);
+            //     instance = null;
+            // }
         }
         
         public static void Unregister(ILateSimulator simulator)
@@ -96,11 +96,11 @@ namespace Platformer
                 }
             }
             
-            if (lateSimulators.Count == 0 && simulators.Count == 0 && instance != null)
-            {
-                Destroy(instance.gameObject);
-                instance = null;
-            }
+            // if (lateSimulators.Count == 0 && simulators.Count == 0 && instance != null)
+            // {
+            //     Destroy(instance.gameObject);
+            //     instance = null;
+            // }
         }
 
         public static bool Contains(ISimulator simulator)
@@ -149,10 +149,7 @@ namespace Platformer
             var deltaTime = Time.deltaTime;
             foreach (var simulator in simulators)
             {
-                if (simulator.enabled)
-                {
-                    simulator.Simulate(deltaTime);
-                }
+                simulator.Simulate(deltaTime);
             }
     
             Profiler.EndSample();
@@ -175,10 +172,7 @@ namespace Platformer
                 var deltaTime = Time.deltaTime;
                 foreach (var simulator in lateSimulators)
                 {
-                    if (simulator.enabled)
-                    {
-                        simulator.LateSimulate(deltaTime);
-                    }
+                    simulator.LateSimulate(deltaTime);
                 }
                 
                 Profiler.EndSample();

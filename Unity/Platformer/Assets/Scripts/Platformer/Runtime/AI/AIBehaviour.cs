@@ -11,12 +11,12 @@ namespace Platformer
             this.aiBrain = aiBrain;
         }
     
-        public virtual void Performance(float deltaTime)
+        public virtual void Perform(float deltaTime)
         {
         
         }
 
-        public UpdateMethod GetUpdateMode()
+        public UpdateMethod GetUpdateMethod()
         {
             return updateMethod;
         }

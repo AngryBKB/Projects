@@ -35,7 +35,7 @@ namespace Platformer
 
         [Space(16)]
         [SerializeField]
-        private UnityEvent onJumpEvent;
+        public UnityEvent onJumpEvent;
 
         private int jumpCount;
         private bool pressedJump;
@@ -67,34 +67,34 @@ namespace Platformer
         {
             base.Awake();
             characterMovement = GetComponent<CharacterMovement>();
-            characterMovement.OnPlatformChanged += OnPlatformChangedEvent;
-            characterMovement.OnMovementModeChanged += OnMovementModeChangeEvent;
-            characterMovement.OnCrouchStateChanged += OnCrouchStateChangeEvent;
+            characterMovement.onPlatformChanged.AddListener(OnPlatformChanged);
+            characterMovement.onMovementModeChanged.AddListener(OnMovementModeChange);
+            characterMovement.onCrouchStateChanged.AddListener(OnCrouchStateChange);
             if (characterAnimator != null)
             {
-                characterAnimator.OnAnimatorIKEvent += OnAnimatorIKEvent;
+                characterAnimator.onAnimatorIKEvent.AddListener(OnAnimatorIKEvent);
             }
         }
 
-#if UNITY_EDITOR
-        private void OnValidate()
-        {
-            if (Application.isPlaying)
-            {
-                if (autoSimulate)
-                {
-                    if (!PhysicsSimulateSystem.Contains(this))
-                    {
-                        PhysicsSimulateSystem.Register(this);
-                    }
-                }
-                else
-                {
-                    PhysicsSimulateSystem.Unregister(this);
-                }   
-            }
-        }
-#endif
+// #if UNITY_EDITOR
+//         private void OnValidate()
+//         {
+//             if (Application.isPlaying)
+//             {
+//                 if (autoSimulate)
+//                 {
+//                     if (!PhysicsSimulateSystem.Contains(this))
+//                     {
+//                         PhysicsSimulateSystem.Register(this);
+//                     }
+//                 }
+//                 else
+//                 {
+//                     PhysicsSimulateSystem.Unregister(this);
+//                 }   
+//             }
+//         }
+// #endif
 
         public virtual void LateSimulate(float deltaTime)
         {
@@ -195,23 +195,27 @@ namespace Platformer
             }
         }
         
-        protected virtual void OnPlatformChangedEvent(Rigidbody prevPlatform)
+        protected virtual void OnPlatformChanged(Rigidbody prevPlatform)
         {
             if (prevPlatform != null)
             {
-                var attacher = prevPlatform.GetComponent<ICharacterAttacher>();
-                attacher?.OnCharacterDetach(this);
+                if (prevPlatform.TryGetComponent(out ICharacterAttacher attacher))
+                {
+                    attacher.OnCharacterDetach(this);
+                }
             }
 
             var platform = characterMovement.GetPlatform();
             if (platform != null)
             {
-                var attacher = platform.GetComponent<ICharacterAttacher>();
-                attacher?.OnCharacterAttach(this);
+                if (platform.TryGetComponent(out ICharacterAttacher attacher))
+                {
+                    attacher.OnCharacterAttach(this);
+                }
             }
         }
         
-        protected virtual void OnMovementModeChangeEvent(MovementMode prevMovementMode, int prevCustomMovementMode)
+        protected virtual void OnMovementModeChange(MovementMode prevMovementMode, int prevCustomMovementMode)
         {
             var movementMode = characterMovement.GetMovementMode();
             if (movementMode == MovementMode.Walking)
@@ -244,7 +248,7 @@ namespace Platformer
             }
         }
         
-        protected virtual void OnCrouchStateChangeEvent(bool isCrouching, float height)
+        protected virtual void OnCrouchStateChange(bool isCrouching, float height)
         {
             
         }
@@ -362,6 +366,31 @@ namespace Platformer
         {
             return characterMovement.GetCharacterUp();
         }
+        
+        public override Vector3 GetPosition()
+        {
+            return characterMovement.GetPosition();
+        }
+
+        public override void SetPosition(Vector3 position)
+        {
+            characterMovement.SetPosition(position);
+        }
+
+        public override Quaternion GetRotation()
+        {
+            return characterMovement.GetRotation();
+        }
+
+        public override void SetRotation(Quaternion rotation)
+        {
+            characterMovement.SetRotation(rotation);
+        }
+
+        public override void SetPositionAndRotation(Vector3 position, Quaternion rotation)
+        {
+            characterMovement.SetPositionAndRotation(position, rotation);
+        }
 
         public virtual Vector3 GetGravity()
         {
@@ -377,13 +406,13 @@ namespace Platformer
         {
             if (characterAnimator != null)
             {
-                characterAnimator.OnAnimatorIKEvent -= OnAnimatorIKEvent;
+                characterAnimator.onAnimatorIKEvent.RemoveListener(OnAnimatorIKEvent);
             }
 
             characterAnimator = value;
             if (characterAnimator != null)
             {
-                characterAnimator.OnAnimatorIKEvent += OnAnimatorIKEvent;
+                characterAnimator.onAnimatorIKEvent.AddListener(OnAnimatorIKEvent);
             }
         }
 
@@ -527,24 +556,19 @@ namespace Platformer
                 jumpCount = tempCount;
             }
         }
-
-        public UnityEvent GetOnJumpEvent()
-        {
-            return onJumpEvent;
-        }
         
         protected virtual void OnDestroy()
         {
             if (characterMovement != null)
             {
-                characterMovement.OnPlatformChanged -= OnPlatformChangedEvent;
-                characterMovement.OnMovementModeChanged -= OnMovementModeChangeEvent;
-                characterMovement.OnCrouchStateChanged -= OnCrouchStateChangeEvent;
+                characterMovement.onPlatformChanged.RemoveListener(OnPlatformChanged);
+                characterMovement.onMovementModeChanged.RemoveListener(OnMovementModeChange);
+                characterMovement.onCrouchStateChanged.RemoveListener(OnCrouchStateChange);
             }
             
             if (characterAnimator != null)
             {
-                characterAnimator.OnAnimatorIKEvent -= OnAnimatorIKEvent;
+                characterAnimator.onAnimatorIKEvent.RemoveListener(OnAnimatorIKEvent);
             }
         }
     }

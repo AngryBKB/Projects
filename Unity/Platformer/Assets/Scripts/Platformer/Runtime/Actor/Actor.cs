@@ -12,7 +12,16 @@ namespace Platformer
         public delegate void OnPhysicsVolumeChangedDelegate(PhysicsVolume prevPhysicsVolume);
     
         public event OnPhysicsVolumeChangedDelegate OnPhysicsVolumeChangedEvent;
-        
+
+        protected virtual void Awake()
+        {
+        }
+
+        protected virtual void Start()
+        {
+            
+        }
+
         public PhysicsVolume GetPhysicsVolume()
         {
             return physicsVolume;
@@ -59,6 +68,31 @@ namespace Platformer
         protected virtual void OnPhysicsVolumeChanged()
         {
             
+        }
+        
+        public virtual Vector3 GetPosition()
+        {
+            return transform.position;
+        }
+
+        public virtual void SetPosition(Vector3 position)
+        {
+            transform.position = position;
+        }
+
+        public virtual Quaternion GetRotation()
+        {
+            return transform.rotation;
+        }
+
+        public virtual void SetRotation(Quaternion rotation)
+        {
+            transform.rotation = rotation;
+        }
+        
+        public virtual void SetPositionAndRotation(Vector3 position, Quaternion rotation)
+        {
+            transform.SetPositionAndRotation(position, rotation);
         }
     }
 }

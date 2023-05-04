@@ -69,11 +69,11 @@ namespace Platformer
                 return;
             }
             
-            InternalMove(deltaTime);
-            InternalRotate(deltaTime);
+            Move(deltaTime);
+            Rotate(deltaTime);
         }
 
-        protected virtual void InternalMove(float deltaTime)
+        protected virtual void Move(float deltaTime)
         {
             if (state == PathMovementState.Stop)
             {
@@ -122,7 +122,7 @@ namespace Platformer
             }
         }
 
-        protected virtual void InternalRotate(float deltaTime)
+        protected virtual void Rotate(float deltaTime)
         {
             if (current >= 0 && current < elements.Count && elements.Count == 1)
             {
@@ -227,18 +227,18 @@ namespace Platformer
                     }
 
                     break;
-                case LoopMethod.Random:
-                    var index = Random.Range(0, elements.Count - 1);
-                    if (index < current)
-                    {
-                        target = index;
-                    }
-                    else
-                    {
-                        target = index + 1;
-                    }
-                    
-                    break;
+                // case LoopMethod.Random:
+                //     var index = Random.Range(0, elements.Count - 1);
+                //     if (index < current)
+                //     {
+                //         target = index;
+                //     }
+                //     else
+                //     {
+                //         target = index + 1;
+                //     }
+                //     
+                //     break;
             }
         }
 

@@ -12,7 +12,7 @@ namespace Platformer
     
         private float surfaceArcHalfZ;
     
-        private void Awake()
+        private void Start()
         {
             surfaceArcHalfZ = Mathf.Cos(surfaceArc * 0.5f * Mathf.Deg2Rad);
         }

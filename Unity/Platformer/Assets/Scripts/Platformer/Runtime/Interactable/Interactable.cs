@@ -20,6 +20,14 @@ namespace Platformer
             }
         }
 
+        public virtual Rigidbody platform
+        {
+            get
+            {
+                return null;
+            }
+        }
+
         protected override void Start()
         {
             base.Start();

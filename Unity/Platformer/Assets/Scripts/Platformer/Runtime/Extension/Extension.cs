@@ -44,5 +44,22 @@ namespace Platformer
             var rotation = Quaternion.LookRotation(forward, up);
             return rotation * value;
         }
+        
+        
+        public static Quaternion ProjectTo(this Quaternion rotation, Vector3 up)
+        {
+            var forward = rotation * Vector3.forward;
+            forward = Vector3.ProjectOnPlane(forward, up);
+            if (Math.IsZero(forward))
+            {
+                rotation = Quaternion.identity;
+            }
+            else
+            {
+                rotation = Quaternion.LookRotation(forward, up);
+            }
+            
+            return rotation;
+        }
     }
 }

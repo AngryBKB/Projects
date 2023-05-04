@@ -2,6 +2,7 @@
 
 namespace Platformer
 {
+    [DefaultExecutionOrder(-1)]
     public class GameState : MonoBehaviour
     {
         private float time;

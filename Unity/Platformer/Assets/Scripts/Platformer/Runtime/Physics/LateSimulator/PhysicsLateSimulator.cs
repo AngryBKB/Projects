@@ -2,7 +2,7 @@
 
 namespace Platformer
 {
-    public class PhysicsLateSimulator: MonoBehaviour, ILateSimulator
+    public abstract class PhysicsLateSimulator: MonoBehaviour, ILateSimulator
     {
         public virtual int priority
         {

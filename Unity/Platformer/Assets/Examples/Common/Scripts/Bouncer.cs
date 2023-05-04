@@ -27,14 +27,17 @@ namespace Platformer.Example
 #if UNITY_EDITOR
         private void OnDrawGizmos()
         {
-            var sqrMag = Vector3.SqrMagnitude(launchImpulse);
-            if (Math.IsZero(sqrMag))
+            Quaternion rotation;
+            if (Math.IsZero(launchImpulse))
             {
-                return;
+                rotation = Quaternion.identity;
+            }
+            else
+            {
+                rotation = Quaternion.LookRotation(launchImpulse);
             }
 
-            var direction = launchImpulse / sqrMag;
-            DebugHelper.DrawArrow(transform.position, direction, Color.green, 1);
+            UnityEditor.Handles.ArrowHandleCap(0, transform.position, rotation, 1, EventType.Repaint);
         }
 #endif
     }

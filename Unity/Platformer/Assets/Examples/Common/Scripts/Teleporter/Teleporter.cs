@@ -2,7 +2,7 @@
 
 namespace Platformer.Example
 {
-    public class Teleporter : MonoBehaviour
+    public class Teleporter : Volume
     {
         [SerializeField]
         private Transform teleportTo;
@@ -10,22 +10,23 @@ namespace Platformer.Example
         [SerializeField]
         private bool teleportRotation;
         
-        private void OnTriggerEnter(Collider other)
+        protected override void OnTriggerEnter(Collider other)
         {
+            base.OnTriggerEnter(other);
             if (teleportTo == null)
             {
                 return;
             }
             
-            if (other.TryGetComponent(out CharacterMovement movement))
+            if (other.TryGetComponent(out Actor actor))
             {
                 if (teleportRotation)
                 {
-                    movement.SetPositionAndRotation(teleportTo.position, teleportTo.rotation, true);
+                    actor.SetPositionAndRotation(teleportTo.position, teleportTo.rotation);
                 }
                 else
                 {
-                    movement.SetPosition(teleportTo.position, true);
+                    actor.SetPosition(teleportTo.position);
                 }
             }
             else
@@ -60,7 +61,8 @@ namespace Platformer.Example
                 return;
             }
 
-            Debug.DrawLine(transform.position, teleportTo.position, Color.yellow);
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawLine(transform.position, teleportTo.position);
         }
 #endif
     }

@@ -5,6 +5,9 @@ namespace Platformer.Example
     public class Coin : Collectable
     {
         [SerializeField]
+        private int num = 1;
+        
+        [SerializeField]
         private GameObject effect;
         
         protected override void OnCollect(ICollector collector)
@@ -13,7 +16,7 @@ namespace Platformer.Example
             if (collector is Pawn pawn)
             {
                 var playerState = pawn.GetPlayerState();
-                playerState.score += 1;
+                playerState.AddScore(num);
 
                 if (effect != null)
                 {
