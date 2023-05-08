@@ -50,7 +50,7 @@ MonoBehaviour:
   speed: {x: 1, y: 1, z: 1}
   deadZone: {x: 0, y: 0, z: 0}
   softZone: {x: 0, y: 0, z: 0}
-  canOrbit: 1
+  canOrbit: 0
   forward: {x: 0, y: 0, z: 1}
   rotatorDamp:
     pitch:
