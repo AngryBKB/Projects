@@ -43,7 +43,7 @@ namespace Platformer
             var useRootMotion = movement.GetUseRootMotion();
             if (useRootMotion)
             {
-                forwardValue = moveDirection.z;
+                forwardValue = Mathf.Clamp01(Vector3.Magnitude(moveDirection)); //moveDirection.z;
             }
             else
             {

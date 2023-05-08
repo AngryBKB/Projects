@@ -39,7 +39,7 @@ namespace Platformer.Example
             }
             
             pathSystem.Evaluate(index, a, out float sss);
-            Debug.LogError(a + " " + sss);
+            //Debug.LogError(a + " " + sss);
         }
 
         public override void OnAction(IInteractor interactor, ref InputContext context)

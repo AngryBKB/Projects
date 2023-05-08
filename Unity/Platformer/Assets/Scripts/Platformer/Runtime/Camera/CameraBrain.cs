@@ -66,7 +66,7 @@ namespace Platformer
 
         protected virtual void OnUpdate(float deltaTime)
         {
-            if (Mathf.Approximately(deltaTime, 0))
+            if (Time.timeScale == 0)
             {
                 return;
             }
@@ -119,8 +119,12 @@ namespace Platformer
 
         public CameraBlendDefinition FindCameraBlendDefinition(ICamera outCamera, ICamera inCamera)
         {
-            var definition = defaultCameraBlend != null ? defaultCameraBlend.FindCameraBlendDefinition(outCamera, inCamera) : CameraBlendSettings.defaultDefinition;
-            return definition;
+            if (defaultCameraBlend != null)
+            {
+                return defaultCameraBlend.FindCameraBlendDefinition(outCamera, inCamera);
+            }
+            
+            return CameraBlendSettings.defaultDefinition;
         }
         
         public bool IsBlending()

@@ -2,40 +2,34 @@
 
 namespace Platformer
 {
+    [RequireComponent(typeof(BehaviorTree))]
     public class AIBrain : MonoBehaviour
     {
-        private AIController aiController;
-        private AIBehaviour currentBehaviour;
-    
+        [SerializeField]
+        private BehaviorTreeAsset asset;
+
+        private BehaviorTree behaviorTree;
+        private AIController controller;
+
         private void Awake()
         {
-            aiController = GetComponent<AIController>();
+            behaviorTree = GetComponent<BehaviorTree>();
+            controller = GetComponent<AIController>();
         }
-    
-        private void Update()
+
+        private void Start()
         {
-            if (currentBehaviour != null && currentBehaviour.GetUpdateMethod() == UpdateMethod.Update)
-            {
-                currentBehaviour.Perform(Time.deltaTime);
-            }
+            StartStree(asset);
         }
-    
-        private void FixedUpdate()
+
+        public void StartStree(BehaviorTreeAsset a)
         {
-            if (currentBehaviour != null && currentBehaviour.GetUpdateMethod() == UpdateMethod.FixedUpdate)
-            {
-                currentBehaviour.Perform(Time.deltaTime);
-            }
+            behaviorTree.ExternalBehavior = a;
         }
-    
-        public void ChangeBehaviour(AIBehaviour behaviour)
-        {
-            currentBehaviour = behaviour;
-        }
-    
+
         public Pawn GetPawn()
         {
-            return aiController.GetPawn();
+            return controller.GetPawn();
         }
-    }
+    }   
 }

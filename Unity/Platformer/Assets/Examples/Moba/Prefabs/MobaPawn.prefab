@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7154189214298531108}
-  - component: {fileID: 3255716844585336799}
+  - component: {fileID: 4060247001612306706}
   m_Layer: 0
   m_Name: MobaPawn
   m_TagString: Untagged
@@ -28,11 +28,12 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 849718286023362626}
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3255716844585336799
+--- !u!114 &4060247001612306706
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -41,9 +42,41 @@ MonoBehaviour:
   m_GameObject: {fileID: 1600381131670534627}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 246f186ab35d45af86dcbf0d972f424b, type: 3}
+  m_Script: {fileID: 11500000, guid: e4224c3bf77546e28d0ee7a5a5062607, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  aiControllerClass: {fileID: 8589521426174958923, guid: 3fec6bedeb5907b46bea7d7fbd37b67c, type: 3}
-  aiPossessMethod: 1
+  aiControllerClass: {fileID: 0}
+  aiPossessMethod: 0
   cameraTargetClass: {fileID: 0}
+  autoPossessPlayerID: -1
+--- !u!1 &5349231597691125758
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 849718286023362626}
+  m_Layer: 0
+  m_Name: Follow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &849718286023362626
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5349231597691125758}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7154189214298531108}
+  m_RootOrder: 0
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

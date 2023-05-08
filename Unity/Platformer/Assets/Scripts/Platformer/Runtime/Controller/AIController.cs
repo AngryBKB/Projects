@@ -5,25 +5,26 @@ namespace Platformer
     [RequireComponent(typeof(AIBrain))]
     public class AIController : Controller
     {
-        private AIBrain aiBrain;
+        protected AIBrain aiBrain;
     
         private void Awake()
         {
             aiBrain = GetComponent<AIBrain>();
         }
-    
+
+        protected virtual void Start()
+        {
+            
+        }
+
         public void MoveTo(Vector3 destination)
         {
-            var behaviour = new AIMoveToBehaviour(aiBrain);
-            behaviour.SetDestination(destination);
-            aiBrain.ChangeBehaviour(behaviour);
+            
         }
     
         public void MoveTo(Transform target)
         {
-            var behaviour = new AIMoveToBehaviour(aiBrain);
-            behaviour.SetTarget(target);
-            aiBrain.ChangeBehaviour(behaviour);
+            
         }
     }
 }

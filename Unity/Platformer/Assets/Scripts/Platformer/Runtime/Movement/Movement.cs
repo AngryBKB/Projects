@@ -71,6 +71,16 @@ namespace Platformer
         {
             velocity = value;
         }
+
+        public virtual void RequestMove(Vector3 moveVelocity)
+        {
+            velocity = moveVelocity;
+        }
+
+        public virtual void StopMovement()
+        {
+            velocity = Vector3.zero;
+        }
     
         public void OrientVelocity(Vector3 direction)
         {

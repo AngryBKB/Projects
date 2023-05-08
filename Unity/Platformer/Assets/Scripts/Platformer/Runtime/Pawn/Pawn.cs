@@ -66,6 +66,15 @@ namespace Platformer
         {
             return null;
         }
+
+        public virtual void StopMovement()
+        {
+            var movement = GetMovement();
+            if (movement != null)
+            {
+                movement.StopMovement();
+            }
+        }
         
         public Controller GetController()
         {
@@ -149,7 +158,7 @@ namespace Platformer
         
         public virtual Transform GetFollow()
         {
-            return null;
+            return transform;
         }
 
         public virtual CameraTarget GetCameraTarget()

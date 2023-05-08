@@ -5,32 +5,27 @@ using UnityEngine;
 namespace Platformer.Editor
 {
     [CustomEditor(typeof(PathMovement), true)]
-    public class PathMovementInspector : UnityEditor.Editor
+    public class PathMovementInspector : RuntimeEditor
     {
-        public override void OnInspectorGUI()
+        protected override void OnRuntimeInspectorGUI()
         {
-            base.OnInspectorGUI();
+            base.OnRuntimeInspectorGUI();
     
-            if (Application.isPlaying)
+            var pathMovement = (PathMovement)target;
+            var state = pathMovement.GetState();
+            if (state == PathMovementState.Stop)
             {
-                var pathMovement = (PathMovement)target;
-                var state = pathMovement.GetState();
-                if (state == PathMovementState.Stop)
-                {
-                    EditorGUILayout.LabelField(state.ToString());
-                }
-                else
-                {
-                    EditorGUILayout.LabelField(state.ToString(), pathMovement.GetTime().ToString(CultureInfo.InvariantCulture));
-                }
+                EditorGUILayout.LabelField(state.ToString());
+            }
+            else
+            {
+                EditorGUILayout.LabelField(state.ToString(), pathMovement.GetTime().ToString(CultureInfo.InvariantCulture));
+            }
                 
-                EditorGUILayout.LabelField("Current Move Direction", pathMovement.GetCurrentMoveDirection().ToString());
-                if (pathMovement.GetRunningMethod() == PathMovementRunningMethod.CharacterAttached)
-                {
-                    EditorGUILayout.LabelField("Attached Num", pathMovement.attachedNum.ToString());
-                }
-                
-                EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Current Move Direction", pathMovement.GetCurrentMoveDirection().ToString());
+            if (pathMovement.GetRunningMethod() == PathMovementRunningMethod.CharacterAttached)
+            {
+                EditorGUILayout.LabelField("Attached Num", pathMovement.attachedNum.ToString());
             }
         }
     

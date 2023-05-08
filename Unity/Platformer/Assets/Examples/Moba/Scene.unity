@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.44402242, g: 0.49316543, b: 0.5722324, a: 1}
+  m_IndirectSpecularColor: {r: 0.44657898, g: 0.4964133, b: 0.5748178, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -326,7 +326,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 908906dee6404b08aa08e34b2ff70122, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  direction: 5
+  direction: 20
+  space: 0
 --- !u!1 &681311257
 GameObject:
   m_ObjectHideFlags: 0
@@ -549,6 +550,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   direction: 4
+  space: 0
 --- !u!1 &926429198
 GameObject:
   m_ObjectHideFlags: 0
@@ -1072,6 +1074,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   direction: 8
+  space: 0
 --- !u!43 &1162724189
 Mesh:
   m_ObjectHideFlags: 0
@@ -1325,7 +1328,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 908906dee6404b08aa08e34b2ff70122, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  direction: 2
+  direction: 32
+  space: 0
 --- !u!1 &1278276883
 GameObject:
   m_ObjectHideFlags: 0
@@ -1459,7 +1463,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 908906dee6404b08aa08e34b2ff70122, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  direction: 10
+  direction: 40
+  space: 0
 --- !u!1 &1420370236
 GameObject:
   m_ObjectHideFlags: 0
@@ -1549,7 +1554,69 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 908906dee6404b08aa08e34b2ff70122, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  direction: 1
+  direction: 16
+  space: 0
+--- !u!1 &1521958482
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1521958484}
+  - component: {fileID: 1521958483}
+  - component: {fileID: 1521958485}
+  m_Layer: 0
+  m_Name: BehaviorManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1521958483
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521958482}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: -638047543, guid: da41a8dd3b5ec434a802d9b5a2a0a777, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  updateInterval: 2
+  updateIntervalSeconds: 0
+  executionsPerTick: 0
+  maxTaskExecutionsPerTick: 100
+--- !u!4 &1521958484
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521958482}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_RootOrder: 7
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1521958485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521958482}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f659611964e145dea6951a970ad26388, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1634173305
 GameObject:
   m_ObjectHideFlags: 0
@@ -1639,7 +1706,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 908906dee6404b08aa08e34b2ff70122, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  direction: 6
+  direction: 36
+  space: 0
 --- !u!1 &1763117303
 GameObject:
   m_ObjectHideFlags: 0
@@ -1792,8 +1860,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerControllerClass: {fileID: 639528223626706462, guid: a88a41cefd268c142bf864477e5ebb32,
     type: 3}
-  pawnClass: {fileID: 3255716844585336799, guid: c5e5e58c5ba035743a9a5f3a94f1756e,
+  pawnClass: {fileID: 4060247001612306706, guid: c5e5e58c5ba035743a9a5f3a94f1756e,
     type: 3}
+  gameStateClass: {fileID: 0}
+  playerStateClass: {fileID: 0}
 --- !u!4 &2024757961
 Transform:
   m_ObjectHideFlags: 0
@@ -1992,4 +2062,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 908906dee6404b08aa08e34b2ff70122, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  direction: 9
+  direction: 24
+  space: 0

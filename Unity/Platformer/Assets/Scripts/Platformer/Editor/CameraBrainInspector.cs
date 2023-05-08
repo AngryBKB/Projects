@@ -3,22 +3,17 @@
 namespace Platformer.Editor
 {
     [CustomEditor(typeof(CameraBrain))]
-    public class CameraBrainInspector : UnityEditor.Editor
+    public class CameraBrainInspector : RuntimeEditor
     {
-        public override void OnInspectorGUI()
+        protected override void OnRuntimeInspectorGUI()
         {
-            base.OnInspectorGUI();
+            base.OnRuntimeInspectorGUI();
 
-            if (EditorApplication.isPlaying)
+            var brain = (CameraBrain)target;
+            var liveCamera = brain.GetLiveCamera();
+            if (liveCamera is VirtualCamera virtualCamera)
             {
-                EditorGUILayout.Space();
-                
-                var brain = (CameraBrain)target;
-                var liveCamera = brain.GetLiveCamera();
-                if (liveCamera is VirtualCamera virtualCamera)
-                {
-                    EditorGUILayout.ObjectField("Live Camera", virtualCamera, typeof(VirtualCamera), false);
-                }
+                EditorGUILayout.ObjectField("Live Camera", virtualCamera, typeof(VirtualCamera), false);
             }
         }
     }

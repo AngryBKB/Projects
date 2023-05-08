@@ -211,9 +211,9 @@ GameObject:
   - component: {fileID: 4060501380098933407}
   - component: {fileID: 4060501380098933392}
   - component: {fileID: 4060501380098933393}
-  - component: {fileID: 4060501380098933394}
   - component: {fileID: 4060501380098933406}
-  m_Layer: 0
+  - component: {fileID: 4060501380098933394}
+  m_Layer: 10
   m_Name: MobaCharacter
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -238,7 +238,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!136 &4060501380098933392
 CapsuleCollider:
-  m_ObjectHideFlags: 0
+  m_ObjectHideFlags: 8
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
@@ -252,7 +252,7 @@ CapsuleCollider:
   m_Center: {x: 0, y: 1, z: 0}
 --- !u!54 &4060501380098933393
 Rigidbody:
-  m_ObjectHideFlags: 0
+  m_ObjectHideFlags: 8
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
@@ -262,10 +262,38 @@ Rigidbody:
   m_Drag: 0
   m_AngularDrag: 0
   m_UseGravity: 0
-  m_IsKinematic: 0
-  m_Interpolate: 0
+  m_IsKinematic: 1
+  m_Interpolate: 1
   m_Constraints: 112
   m_CollisionDetection: 0
+--- !u!114 &4060501380098933406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4060501380098933396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dbcf1a638d4a4af6ae179bd378f03122, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  aiControllerClass: {fileID: -7278344956268549517, guid: 3fec6bedeb5907b46bea7d7fbd37b67c,
+    type: 3}
+  aiPossessMethod: 1
+  cameraTargetClass: {fileID: 0}
+  autoPossessPlayerID: -1
+  characterAnimator: {fileID: 0}
+  autoSimulate: 1
+  maxJumpCount: 1
+  jumpVelocity: 10
+  canJumpOnCrouching: 1
+  jumpMaxHoldTime: 0.15
+  jumpInputBufferDuration: 0.15
+  jumpCoyoteTime: 0.1
+  onJumpEvent:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!114 &4060501380098933394
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -278,6 +306,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4bfbaf1624ac2548b32d186b948d67a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  characterRootMotion: {fileID: 0}
   characterLayer:
     serializedVersion: 2
     m_Bits: 1024
@@ -287,6 +316,8 @@ MonoBehaviour:
     m_Bits: 2048
   maxAcceleration: 50
   defaultMovementMode: 0
+  characterRadius: 0.5
+  characterHeight: 2
   useGravity: 1
   gravity: {x: 0, y: -30, z: 0}
   maxWalkSpeed: 7.5
@@ -313,12 +344,11 @@ MonoBehaviour:
   onewayPlatformLayer:
     serializedVersion: 2
     m_Bits: 0
-  onewayPlatformIgnoreCollisionMode: 0
   fastPlatformMove: 0
   impartPlatformMovement: 1
   impartPlatformRotation: 1
   impartPlatformVelocity: 1
-  rotationMode: 1
+  rotationMethod: 1
   rotateSpeed: 540
   stepOffset: 0.5
   maxLedgeDistance: 0.25
@@ -329,29 +359,23 @@ MonoBehaviour:
   pushForceScale: 1
   isConstrainedToPlane: 0
   constraintPlaneNormal: {x: 0, y: 0, z: 0}
+  resolveOverlaps: 1
   maxCustomSpeed: 5
---- !u!114 &4060501380098933406
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4060501380098933396}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dbcf1a638d4a4af6ae179bd378f03122, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  playerID: 0
-  aiControllerClass: {fileID: 8589521426174958923, guid: 3fec6bedeb5907b46bea7d7fbd37b67c,
-    type: 3}
-  autoSimulate: 1
-  maxJumpCount: 1
-  jumpVelocity: 10
-  canJumpOnCrouching: 1
-  jumpMaxHoldTime: 0.15
-  jumpInputBufferDuration: 0.15
-  jumpCoyoteTime: 0.1
+  onCollided:
+    m_PersistentCalls:
+      m_Calls: []
+  onFindGround:
+    m_PersistentCalls:
+      m_Calls: []
+  onPlatformChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  onMovementModeChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  onCrouchStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &4060501380405268077
 GameObject:
   m_ObjectHideFlags: 0
@@ -362,7 +386,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4060501380405268076}
   m_Layer: 10
-  m_Name: FollowTarget
+  m_Name: Follow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

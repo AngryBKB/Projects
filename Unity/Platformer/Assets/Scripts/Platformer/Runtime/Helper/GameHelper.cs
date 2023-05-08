@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.AI;
 
 namespace Platformer
 {
@@ -57,6 +58,22 @@ namespace Platformer
             }
             
             return t;
+        }
+        
+        public static Vector3 GetNavRandomPoint()
+        {
+            var navMeshData = NavMesh.CalculateTriangulation();
+            if (navMeshData.indices.Length < 3)
+            {
+                return Vector3.zero;
+            }
+
+            int t = Random.Range(0, navMeshData.indices.Length - 3);
+
+            Vector3 point = Vector3.Lerp(navMeshData.vertices[navMeshData.indices[t]], navMeshData.vertices[navMeshData.indices[t + 1]], Random.value);
+            point = Vector3.Lerp(point, navMeshData.vertices[navMeshData.indices[t + 2]], Random.value);
+
+            return point;
         }
     }
 }

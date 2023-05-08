@@ -15011,7 +15011,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerControllerClass: {fileID: 4198487694167061041, guid: 20c59ecc4eef4454d99e7208a9452b48,
     type: 3}
-  pawnClass: {fileID: -2629122394335232944, guid: 23ecafb74d00a9c488e47d62b652d387,
+  pawnClass: {fileID: -5525891536548144846, guid: b42710669936a294f813bd94eff73663,
     type: 3}
   gameStateClass: {fileID: 2443617662106656018, guid: daa84ad034001b44ca8cdb28341b47c4,
     type: 3}

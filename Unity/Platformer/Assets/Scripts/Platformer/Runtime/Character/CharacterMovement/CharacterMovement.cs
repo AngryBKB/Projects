@@ -210,6 +210,8 @@ namespace Platformer
         protected Vector3 pendingPosition;
         protected bool hasPendingRotation;
         protected Quaternion pendingRotation;
+        protected bool hasPendingRequestVelocity;
+        protected Vector3 pendingRequestVelocity;
         protected float forceNoGroundTimer;
         protected float capsuleRadius;
         protected float capsuleHeight;
@@ -348,7 +350,6 @@ namespace Platformer
                 Debug.LogError("Character's lossy scale is not (1,1,1). This is not allowed. Make sure the character's transform and all of its parents have a (1,1,1) scale.", gameObject);
             }
 #endif
-
             UpdateCachedFields();
             ValidateMovementMode();
             UpdateRotation(deltaTime);
@@ -362,6 +363,7 @@ namespace Platformer
             UpdateTimers(deltaTime);
             SetPositionAndRotationInternal(updatedPosition, updatedRotation);
             InvokeEvents();
+            ClearCachedFields();
             //ConsumeInputVector();
         }
 
@@ -370,7 +372,6 @@ namespace Platformer
             if (hasPendingPosition)
             {
                 updatedPosition = pendingPosition;
-                hasPendingPosition = false;
             }
             else
             {
@@ -380,7 +381,6 @@ namespace Platformer
             if (hasPendingRotation)
             {
                 updatedRotation = pendingRotation;
-                hasPendingRotation = false;
             }
             else
             {
@@ -431,7 +431,16 @@ namespace Platformer
             var maxRotation = rotateSpeed * deltaTime;
             if (rotationMethod == RotationMethod.OrientToMovement)
             {
-                var direction = GetInputMovementDirection();
+                Vector3 direction;
+                if (hasPendingRequestVelocity)
+                {
+                    direction = Vector3.Normalize(pendingRequestVelocity);
+                }
+                else
+                {
+                    direction = GetInputMovementDirection();
+                }
+                
                 if (Math.IsNotZero(direction))
                 {
                     var lookRotation = Quaternion.LookRotation(direction, characterUp);
@@ -483,8 +492,7 @@ namespace Platformer
                 velocity += pendingForces * deltaTime;
                 velocity += pendingImpulses;
             }
-
-            ClearAccumulatedForces();
+            
             velocity = ConstrainVectorToPlane(velocity);
         }
 
@@ -709,7 +717,7 @@ namespace Platformer
         private void FlyingMovement(float deltaTime)
         {
             var desiredVelocity = GetDesiredVelocity(maxFlySpeed);
-            velocity = CalcVelocity(velocity, desiredVelocity, maxFlySpeed, flyingFriction, maxAcceleration, flyingDeceleration, deltaTime, true);
+            velocity = CalcVelocity(velocity, desiredVelocity, maxFlySpeed, flyingFriction, maxAcceleration, flyingDeceleration, deltaTime, true, hasPendingRequestVelocity, pendingRequestVelocity);
             PerformMovement(ref velocity, deltaTime);
         }
 
@@ -726,7 +734,7 @@ namespace Platformer
             else
             {
                 desiredVelocity = GetDesiredVelocity(maxSpeed);
-                velocity = CalcVelocity(velocity, desiredVelocity, maxSpeed, friction, acceleration, deceleration, deltaTime, applyFluid);
+                velocity = CalcVelocity(velocity, desiredVelocity, maxSpeed, friction, acceleration, deceleration, deltaTime, applyFluid, hasPendingRequestVelocity, pendingRequestVelocity);
             }
             
             velocity = Math.GetTangent(velocity, groundInfo.normal, characterUp) * Vector3.Magnitude(velocity);
@@ -748,7 +756,7 @@ namespace Platformer
                 }
             }
 
-            return CalcVelocity(planarVelocity, desiredPlanarVelocity, maxSpeed, friction, acceleration, deceleration, deltaTime, applyFluid);
+            return CalcVelocity(planarVelocity, desiredPlanarVelocity, maxSpeed, friction, acceleration, deceleration, deltaTime, applyFluid, hasPendingRequestVelocity, pendingRequestVelocity);
         }
 
         private Vector3 CalcAirVerticalVelocity(float friction, float maxSpeed, float gravityMultiplier, float deltaTime, bool applyFluid)
@@ -1147,33 +1155,38 @@ namespace Platformer
             return true;
         }
 
-        private static Vector3 CalcVelocity(Vector3 velocity, Vector3 desiredVelocity, float maxSpeed, float friction, float acceleration, float deceleration, float deltaTime, bool applyFluid)
+        private static Vector3 CalcVelocity(Vector3 velocity, Vector3 desiredVelocity, float maxSpeed, float friction, float acceleration, float deceleration, float deltaTime, bool applyFluid, bool hasPendingRequestVelocity, Vector3 pendingRequestVelocity)
         {
+            if (hasPendingRequestVelocity)
+            {
+                return Vector3.ClampMagnitude(pendingRequestVelocity, maxSpeed);
+            }
+            
             var desiredSpeed = Vector3.SqrMagnitude(desiredVelocity);
 
             Vector3 desiredMoveDirection;
-            Vector3 requestedAcceleration;
+            Vector3 desiredAcceleration;
             if (Math.IsNotZero(desiredSpeed))
             {
                 desiredSpeed = Mathf.Sqrt(desiredSpeed);
                 desiredMoveDirection = desiredVelocity / desiredSpeed;
                 if (maxSpeed > 0)
                 {
-                    requestedAcceleration = acceleration * Mathf.Clamp01(desiredSpeed / maxSpeed) * desiredMoveDirection;
+                    desiredAcceleration = acceleration * Mathf.Clamp01(desiredSpeed / maxSpeed) * desiredMoveDirection;
                 }
                 else
                 {
-                    requestedAcceleration = Vector3.zero;
+                    desiredAcceleration = Vector3.zero;
                 }
             }
             else
             {
                 desiredSpeed = 0;
                 desiredMoveDirection = Vector3.zero;
-                requestedAcceleration = Vector3.zero;
+                desiredAcceleration = Vector3.zero;
             }
 
-            var isZeroAcceleration = Math.IsZero(requestedAcceleration);
+            var isZeroAcceleration = Math.IsZero(desiredAcceleration);
             var isVelocityOverMax = Vector3.Magnitude(velocity) > desiredSpeed * 1.01f;
             if (isZeroAcceleration || isVelocityOverMax)
             {
@@ -1182,8 +1195,8 @@ namespace Platformer
                 if (!isZeroFriction || !isZeroBraking)
                 {
                     var oldVelocity = velocity;
-                    var requestedDeceleration = isZeroBraking ? Vector3.zero : -deceleration * Vector3.Normalize(velocity);
-                    velocity += (-friction * velocity + requestedDeceleration) * deltaTime;
+                    var desiredDeceleration = isZeroBraking ? Vector3.zero : -deceleration * Vector3.Normalize(velocity);
+                    velocity += (-friction * velocity + desiredDeceleration) * deltaTime;
                     if (Vector3.Dot(oldVelocity, velocity) <= 0)
                     {
                         velocity = Vector3.zero;
@@ -1195,7 +1208,7 @@ namespace Platformer
                         velocity = Vector3.zero;
                     }
 
-                    if (isVelocityOverMax && Vector3.SqrMagnitude(velocity) < desiredSpeed * desiredSpeed && Vector3.Dot(requestedAcceleration, oldVelocity) > 0)
+                    if (isVelocityOverMax && Vector3.SqrMagnitude(velocity) < desiredSpeed * desiredSpeed && Vector3.Dot(desiredAcceleration, oldVelocity) > 0)
                     {
                         velocity = Vector3.Normalize(oldVelocity) * desiredSpeed;
                     }
@@ -1214,7 +1227,7 @@ namespace Platformer
             if (!isZeroAcceleration)
             {
                 var newMaxSpeed = Mathf.Max(Vector3.Magnitude(velocity), desiredSpeed);
-                velocity += requestedAcceleration * deltaTime;
+                velocity += desiredAcceleration * deltaTime;
                 velocity = Vector3.ClampMagnitude(velocity, newMaxSpeed);
             }
 
@@ -1996,7 +2009,7 @@ namespace Platformer
             onMovementModeChanged?.Invoke(prevMovementMode, prevCustomMovementMode);
         }
 
-        public void StopMovement()
+        public override void StopMovement()
         {
             pendingForces = Vector3.zero;
             pendingImpulses = Vector3.zero;
@@ -2021,6 +2034,14 @@ namespace Platformer
                     pendingImpulses += force;
                     break;
             }
+        }
+
+        private void ClearCachedFields()
+        {
+            ClearAccumulatedForces();
+            hasPendingPosition = false;
+            hasPendingRotation = false;
+            hasPendingRequestVelocity = false;
         }
 
         public void ClearAccumulatedForces()
@@ -2131,6 +2152,17 @@ namespace Platformer
         {
             pendingVelocity = value;
             hasPendingVelocity = true;
+        }
+        
+        public override void RequestMove(Vector3 moveVelocity)
+        {
+            if (groundInfo.isStableGround)
+            {
+                moveVelocity = Vector3.ProjectOnPlane(moveVelocity, characterUp);
+            }
+            
+            pendingRequestVelocity = moveVelocity;
+            hasPendingRequestVelocity = true;
         }
 
         public bool GetUseRootMotion()

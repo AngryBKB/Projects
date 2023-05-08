@@ -3,19 +3,14 @@
 namespace Platformer.Editor
 {
     [CustomEditor(typeof(Character), true)]
-    public class CharacterInspector : UnityEditor.Editor
+    public class CharacterInspector : RuntimeEditor
     {
-        public override void OnInspectorGUI()
+        protected override void OnRuntimeInspectorGUI()
         {
-            base.OnInspectorGUI();
+            base.OnRuntimeInspectorGUI();
 
-            if (EditorApplication.isPlaying)
-            {
-                EditorGUILayout.Space();
-
-                var character = (Character)target;
-                EditorGUILayout.LabelField("Jump Count", character.GetJumpCount().ToString());
-            }
+            var character = (Character)target;
+            EditorGUILayout.LabelField("Jump Count", character.GetJumpCount().ToString());
         }
     }
 }

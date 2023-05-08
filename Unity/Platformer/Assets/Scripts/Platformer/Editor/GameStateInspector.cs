@@ -3,19 +3,14 @@
 namespace Platformer.Editor
 {
     [CustomEditor(typeof(GameState))]
-    public class GameStateInspector : UnityEditor.Editor
+    public class GameStateInspector : RuntimeEditor
     {
-        public override void OnInspectorGUI()
+        protected override void OnRuntimeInspectorGUI()
         {
-            base.OnInspectorGUI();
+            base.OnRuntimeInspectorGUI();
 
-            if (EditorApplication.isPlaying)
-            {
-                EditorGUILayout.Space();
-
-                var gameState = (GameState)target;
-                EditorGUILayout.LabelField("Time", gameState.GetTime().ToString("F"));
-            }
+            var gameState = (GameState)target;
+            EditorGUILayout.LabelField("Time", gameState.GetTime().ToString("F"));
         }
     }
 }

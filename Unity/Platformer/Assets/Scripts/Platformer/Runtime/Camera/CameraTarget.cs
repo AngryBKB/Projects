@@ -119,7 +119,7 @@ namespace Platformer
             var position = UpdatePosition(deltaTime);
             var rotation = UpdateRotation(deltaTime);
             cachedTransform.SetPositionAndRotation(position, rotation);
-        }
+        } 
 
         protected virtual Vector3 UpdatePosition(float deltaTime)
         {

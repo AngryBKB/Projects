@@ -33,7 +33,7 @@ namespace Platformer.Example.Moba
         protected override void Update()
         {
             base.Update();
-            if (Mouse.current.leftButton.wasPressedThisFrame)
+            if (Mouse.current.rightButton.wasPressedThisFrame)
             {
                 if (cameraBase.ScreenPointToWorld(Mouse.current.position.ReadValue(), raycastHits, walkableLayer, out var point))
                 {
