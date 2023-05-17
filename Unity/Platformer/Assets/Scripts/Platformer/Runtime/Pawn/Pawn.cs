@@ -29,18 +29,14 @@ namespace Platformer
 
             if (aiPossessMethod == AIPossessMethod.Spawned)
             {
-                var aiController = GameHelper.Instantiate(aiControllerClass);
-                aiController.Possess(this);
+                GameMode.Get().CreateAIController(aiControllerClass, this);
             }
         }
 
         public virtual void PossessedBy(Controller newController)
         {
             controller = newController;
-            if (controller is PlayerController playerController)
-            {
-                playerState = playerController.GetPlayerState();
-            }
+            playerState = controller.GetPlayerState();
         }
     
         public virtual void UnPossessed()

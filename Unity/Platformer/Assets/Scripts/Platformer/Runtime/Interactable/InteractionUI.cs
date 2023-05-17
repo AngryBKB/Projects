@@ -22,21 +22,29 @@ namespace Platformer
             {
                 return;
             }
-
+ 
             isShowing = true;
             interactor = value;
-            if (floatingUI != null)
+            if (floatingUI == null)
             {
-                FloatingUIManger.Get().RemoveFloatingUI(floatingUI);
+                floatingUI = FloatingUIManger.Get().CreateFloatingUI(floatingUIClass);
             }
 
-            floatingUI = FloatingUIManger.Get().CreateFloatingUI(floatingUIClass);
+            floatingUI.OnShow();
+
             //GameMode.Get().GetFirstPlayerController().GetCamera().
             floatingUI.SetTaret(transform);
             floatingUI.SetCamera(Camera.main);
         }
 
         public void Hide()
+        {
+            floatingUI.OnHide();
+            isShowing = false;
+            interactor = null;
+        }
+
+        public void Remove()
         {
             FloatingUIManger.Get().RemoveFloatingUI(floatingUI);
             isShowing = false;

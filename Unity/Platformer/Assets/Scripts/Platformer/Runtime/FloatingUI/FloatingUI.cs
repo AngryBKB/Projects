@@ -23,9 +23,19 @@ namespace Platformer
             
         }
 
+        public virtual void OnShow()
+        {
+            gameObject.SetActive(true);
+        }
+
+        public virtual void OnHide()
+        {
+            gameObject.SetActive(false);
+        }
+        
         public virtual void OnRemove()
         {
-            
+            Destroy(gameObject);
         }
 
         public void OnUpdate(float deltaTime)

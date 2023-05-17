@@ -10,14 +10,20 @@ namespace Platformer.Example.Moba
 
         [SerializeField]
         private Space space = Space.World;
-        
+
+        private MobaUI mobaUI;
         private bool isPointEnter;
-        
+
+        private void Start()
+        {
+            mobaUI = GetComponentInParent<MobaUI>();
+        }
+
         private void Update()
         {
             if (isPointEnter)
             {
-                UIManager.Get().MoveCamera(direction, space);
+                mobaUI.MoveCamera(direction, space);
             }
         }
 

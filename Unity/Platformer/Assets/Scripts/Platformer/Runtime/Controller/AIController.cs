@@ -5,6 +5,9 @@ namespace Platformer
     [RequireComponent(typeof(AIBrain))]
     public class AIController : Controller
     {
+        [SerializeField]
+        protected bool isWantsPlayerState;
+        
         protected AIBrain aiBrain;
     
         private void Awake()
@@ -25,6 +28,11 @@ namespace Platformer
         public void MoveTo(Transform target)
         {
             
+        }
+
+        public bool GetIsWantsPlayerState()
+        {
+            return isWantsPlayerState;
         }
     }
 }

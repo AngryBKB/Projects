@@ -12,11 +12,11 @@ namespace Platformer.Example.ThirdPerson
         [SerializeField]
         private Vector2 overrideInputValue;
 
-        private GameSettings settings;
         protected ThirdPersonCharacter character;
         private InputAction movementAction;
 		private InputAction turnAction;
         private InputAction turnRateAction;
+        private ThirdPersonUI ui;
 
         protected override void Awake()
         {
@@ -32,7 +32,7 @@ namespace Platformer.Example.ThirdPerson
         protected override void Start()
         {
             base.Start();
-            settings = GameInstance.Get().GetGameSettings();
+            ui = GameMode.Get().GetUISystem().CreateUI<ThirdPersonUI>(this, nameof(ThirdPersonUI));
         }
 
         public override void Possess(Pawn inPawn)
@@ -61,18 +61,22 @@ namespace Platformer.Example.ThirdPerson
         protected override void SetupInputComponent()
         {
             base.SetupInputComponent();
-            movementAction = playerInput.FindAction("Movement");
-            turnAction = playerInput.FindAction("Turn");
-            turnRateAction = playerInput.FindAction("TurnRate");
+            movementAction = playerInput.FindAction("Character", "Movement");
+            turnAction = playerInput.FindAction("Character", "Turn");
+            turnRateAction = playerInput.FindAction("Character", "TurnRate");
 
-            playerInput.BindAction("Movement", MovementAction);
-            playerInput.BindAction("Turn", TurnAction);
-            playerInput.BindAction("TurnRate", TurnRateAction);
-            playerInput.BindAction("Jump", JumpAction);
-            playerInput.BindAction("Crouch", CrouchAction);
-            playerInput.BindAction("Sprint", SprintAction);
-            playerInput.BindAction("Interact", InteractAction);
-            playerInput.BindAction("Zoom", InputEvent.Performed, ZoomAction);
+            playerInput.BindAction("Character", "Movement", MovementAction);
+            playerInput.BindAction("Character", "Turn", TurnAction);
+            playerInput.BindAction("Character", "TurnRate", TurnRateAction);
+            playerInput.BindAction("Character", "Jump", JumpAction);
+            playerInput.BindAction("Character", "Crouch", CrouchAction);
+            playerInput.BindAction("Character", "Sprint", SprintAction);
+            playerInput.BindAction("Character", "Interact", InteractAction);
+            playerInput.BindAction("Character", "Zoom", InputEvent.Performed, ZoomAction);
+            playerInput.BindAction("Character", "Menu", InputEvent.Pressed, MenuAction);
+            
+            playerInput.EnableMap("Character");
+            playerInput.DisableMap("Menu");
         }
         
         private void OnCameraBlendStart(ICamera outCamera, ICamera inCamera)
@@ -98,7 +102,20 @@ namespace Platformer.Example.ThirdPerson
                 character.SwitchScaleTest();
             }
         }
-    
+
+        protected override void OnPauseEvent(bool pause)
+        {
+            base.OnPauseEvent(pause);
+            if (pause)
+            {
+                playerInput.DisableMap("Character");
+            }
+            else
+            {
+                playerInput.EnableMap("Character");
+            }
+        }
+
         private void UpdateTurnInput()
         {
             if (GameMode.Get().GetGameState().GetTime() <= 1)
@@ -106,28 +123,29 @@ namespace Platformer.Example.ThirdPerson
                 return;
             }
 
+            var cameraTarget = character.GetCameraTarget();
+#if UNITY_STANDALONE_WIN
             var value = turnAction.ReadValue<Vector2>();
-            var speed = settings.turnSpeed;
-            if (Math.IsZero(value))
-            {
-                value = turnRateAction.ReadValue<Vector2>();
-                if (Math.IsZero(value))
-                {
-                    return;
-                }
-
-                speed = settings.turnRateSpeed;
-            }
-            
-            speed *= Time.unscaledDeltaTime;
             if (Math.IsNotZero(value.x))
             {
-                character.GetCameraTarget().AddYaw(value.x * speed);
+                cameraTarget.AddYaw(value.x * Time.unscaledDeltaTime);
             }
     
             if (Math.IsNotZero(value.y))
             {
-                character.GetCameraTarget().AddPitch(value.y * speed);
+               cameraTarget.AddPitch(value.y * Time.unscaledDeltaTime);
+            }
+#endif
+
+            value = turnRateAction.ReadValue<Vector2>();
+            if (Math.IsNotZero(value.x))
+            {
+                cameraTarget.AddYawRate(value.x * Time.unscaledDeltaTime);
+            }
+
+            if (Math.IsNotZero(value.y))
+            {
+                cameraTarget.AddPitchRate(value.y * Time.unscaledDeltaTime);
             }
         }
         
@@ -145,17 +163,17 @@ namespace Platformer.Example.ThirdPerson
 
         private void MovementAction(InputAction.CallbackContext context)
         {
-            InteractorAction(InputType.Move, context);
+            InteractAction(InputType.Move, context);
         }
 
         private void TurnAction(InputAction.CallbackContext context)
         {
-            InteractorAction(InputType.Turn, context);
+            InteractAction(InputType.Turn, context);
         }
 
         private void TurnRateAction(InputAction.CallbackContext context)
         {
-            InteractorAction(InputType.TurnRate, context);
+            InteractAction(InputType.TurnRate, context);
         }
 
         private void JumpAction(InputAction.CallbackContext context)
@@ -169,7 +187,7 @@ namespace Platformer.Example.ThirdPerson
                 character.StopJumping();
             }
             
-            InteractorAction(InputType.Jump, context);
+            InteractAction(InputType.Jump, context);
         }
 
         private void CrouchAction(InputAction.CallbackContext context)
@@ -183,7 +201,7 @@ namespace Platformer.Example.ThirdPerson
                 character.UnCrouch();
             }
             
-            InteractorAction(InputType.Crouch, context);
+            InteractAction(InputType.Crouch, context);
         }
 
         private void SprintAction(InputAction.CallbackContext context)
@@ -197,21 +215,27 @@ namespace Platformer.Example.ThirdPerson
                 character.StopSprint();
             }
             
-            InteractorAction(InputType.Sprint, context);
+            InteractAction(InputType.Sprint, context);
         }
 
         private void InteractAction(InputAction.CallbackContext context)
         {
-            InteractorAction(InputType.Interact, context);
+            InteractAction(InputType.Interact, context);
         }
 
         private void ZoomAction(InputAction.CallbackContext context)
         {
             cameraBase.OnZoom(context.ReadValue<float>());
-            InteractorAction(InputType.Zoom, context);
+            InteractAction(InputType.Zoom, context);
         }
 
-        private void InteractorAction(InputType type, InputAction.CallbackContext context)
+        private void MenuAction(InputAction.CallbackContext context)
+        {
+            GameMode.Get().Pause();
+            ui.ShowMenu();
+        }
+
+        private void InteractAction(InputType type, InputAction.CallbackContext context)
         {
             var inputContext = new InputContext()
             {
@@ -234,6 +258,16 @@ namespace Platformer.Example.ThirdPerson
                 }
             }
             
+            playerInput.RemoveAction("Character", "Movement", MovementAction);
+            playerInput.RemoveAction("Character", "Turn", TurnAction);
+            playerInput.RemoveAction("Character", "TurnRate", TurnRateAction);
+            playerInput.RemoveAction("Character", "Jump", JumpAction);
+            playerInput.RemoveAction("Character", "Crouch", CrouchAction);
+            playerInput.RemoveAction("Character", "Sprint", SprintAction);
+            playerInput.RemoveAction("Character", "Interact", InteractAction);
+            playerInput.RemoveAction("Character", "Zoom", InputEvent.Performed, ZoomAction);
+            playerInput.RemoveAction("Character", "Menu", InputEvent.Pressed, MenuAction);
+
             base.OnDestroy();
         }
     }

@@ -20,12 +20,12 @@ namespace Platformer.Example.MinimalCinemachine
         
         [SerializeField, Min(0)]
         private float zoomSensitivity = 15;
-
-        private float currentDistance;
-        private float distanceSmoothVelocity;
         
         [SerializeField]
         protected CameraTarget cameraTarget;
+
+        private float currentDistance;
+        private float distanceSmoothVelocity;
         
         private CinemachineVirtualCamera virtualCamera;
         private Cinemachine3rdPersonFollow personFollow;
@@ -60,7 +60,10 @@ namespace Platformer.Example.MinimalCinemachine
         public override void SetCameraTarget(CameraTarget value)
         {
             cameraTarget = value;
-            var t = value.transform;
+            cameraTarget.SetCanOrbit(true);
+            cameraTarget.SetDeadZone(Vector3.zero);
+            cameraTarget.SetSoftZone(Vector3.zero);
+            var t = cameraTarget.transform;
             virtualCamera.Follow = t;
             virtualCamera.LookAt = t;
         }

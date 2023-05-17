@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 3081827357003182733}
   - component: {fileID: -7278344956268549517}
   - component: {fileID: 6742733633917058704}
-  - component: {fileID: 6656105321833927167}
   m_Layer: 0
   m_Name: MobaAIController
   m_TagString: Untagged
@@ -58,19 +57,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b99fe2e0619b427286d379e9cf95ec45, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  asset: {fileID: 11400000, guid: d2f2dc01ee308a74b9ad9fe2ac6823bb, type: 2}
---- !u!114 &6656105321833927167
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2207608809870785388}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8eec329eb4874019b7e483c8c0617b85, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
   startWhenEnabled: 1
   asynchronousLoad: 0
   pauseWhenDisabled: 0
@@ -99,3 +85,4 @@ MonoBehaviour:
       Version: 
   gizmoViewMode: 2
   showBehaviorDesignerGizmo: 1
+  asset: {fileID: 11400000, guid: d2f2dc01ee308a74b9ad9fe2ac6823bb, type: 2}

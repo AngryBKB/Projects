@@ -1,5 +1,9 @@
-﻿public enum PathType
+﻿
+namespace Platformer
 {
-    Line,
-    CatmullRom,
+    public enum PathType
+    {
+        Line,
+        CatmullRom,
+    }
 }

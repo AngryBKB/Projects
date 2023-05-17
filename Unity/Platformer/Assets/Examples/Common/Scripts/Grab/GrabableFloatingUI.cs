@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using UnityEngine;
 
 namespace Platformer.Example
@@ -13,46 +14,35 @@ namespace Platformer.Example
             group.alpha = 0;
         }
 
-        public override void OnCreate()
+        public override void OnShow()
         {
-            base.OnCreate();
-            StartCoroutine(CreateCoroutine());
-        }
-
-        private IEnumerator CreateCoroutine()
-        {
-            const float time = 0.2f;
-            var now = 0f;
-            while (now < time)
-            {
-                now += Time.deltaTime;
-                group.alpha = now / time;
-                yield return null;
-            }
-
-            group.alpha = 1;
-        }
-
-        public override void OnRemove()
-        {
-            base.OnRemove();
+            base.OnShow();
             StopAllCoroutines();
-            StartCoroutine(RemoveCoroutine());
+            StartCoroutine(FadeCoroutine(0, 1, 0.2f));
         }
 
-        private IEnumerator RemoveCoroutine()
+        public override void OnHide()
         {
-            const float time = 0.2f;
-            var now = time;
-            while (now > 0)
+            StopAllCoroutines();
+            StartCoroutine(FadeCoroutine(1, 0, 0.2f, () => base.OnHide()));
+        }
+
+        private IEnumerator FadeCoroutine(float from, float to, float duration, Action action = null)
+        {
+            if (duration > 0)
             {
-                now -= Time.deltaTime;
-                group.alpha = now / time;
-                yield return null;
+                var time = Mathf.Abs((group.alpha - from) / (to - from)) * duration;
+                time = Mathf.Max(time, 0);
+                while (time < duration)
+                {
+                    time += Time.unscaledDeltaTime;
+                    group.alpha = Mathf.Lerp(from, to, time / duration);
+                    yield return null;
+                }
             }
 
-            group.alpha = 0;
-            Destroy(gameObject);
+            group.alpha = to;
+            action?.Invoke();
         }
     }
 }

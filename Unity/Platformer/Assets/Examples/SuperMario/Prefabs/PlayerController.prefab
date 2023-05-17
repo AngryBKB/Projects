@@ -45,6 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6d8a715bf3c4fb0a7281c818804934a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  uiClass: {fileID: 7818373324648581271, guid: 3dbb3c6daf5784e42b410fb6ff33b4ae, type: 3}
   cameraBaseClass: {fileID: 2118858556836786693, guid: f58224c3ee253814287cd7d27caf68ee,
     type: 3}
   overrideInput: 0

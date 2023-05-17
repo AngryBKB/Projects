@@ -5,8 +5,8 @@ namespace Platformer
     [DisallowMultipleComponent]
     public class Controller : MonoBehaviour
     {
-        protected PlayerState playerState;
         protected Pawn pawn;
+        protected PlayerState playerState;
         
         public virtual void Possess(Pawn inPawn)
         {
@@ -29,6 +29,12 @@ namespace Platformer
                 pawn.UnPossessed();
                 pawn = null;
             }
+        }
+        
+        public void InitPlayerState(PlayerState value)
+        {
+            playerState = value;
+            playerState.SetOwner(this);
         }
     
         public Pawn GetPawn()

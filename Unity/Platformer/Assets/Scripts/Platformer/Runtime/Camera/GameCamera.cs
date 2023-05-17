@@ -16,13 +16,13 @@ namespace Platformer
         [SerializeField]
         protected bool isOrthographic;
 
-        [SerializeField]
+        [SerializeField, Min(0)]
         protected float orthographicSize = 5;
 
         [SerializeField, Range(0.00001f, 179)]
         protected float fieldOfView = 60;
 
-        [SerializeField]
+        [SerializeField, Min(0)]
         protected float nearClipPlane = 0.3f;
 
         [SerializeField]
@@ -146,8 +146,8 @@ namespace Platformer
                 return;
             }
 
-            orthographicSize = value;
-            cameraBrain.SetOrthographicSize(value);
+            orthographicSize = Mathf.Max(value, 0);
+            cameraBrain.SetOrthographicSize(orthographicSize);
         }
 
         public float GetFieldOfView()
@@ -162,8 +162,8 @@ namespace Platformer
                 return;
             }
 
-            fieldOfView = value;
-            cameraBrain.SetFieldOfView(value);
+            fieldOfView = Mathf.Clamp(value, 0.00001f, 179f);
+            cameraBrain.SetFieldOfView(fieldOfView);
         }
 
         public float GetNearClipPlane()
@@ -178,8 +178,8 @@ namespace Platformer
                 return;
             }
 
-            nearClipPlane = value;
-            cameraBrain.SetNearClipPlane(value);
+            nearClipPlane = Mathf.Max(value, 0);
+            cameraBrain.SetNearClipPlane(nearClipPlane);
         }
 
         public float GetFarClipPlane()

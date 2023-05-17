@@ -3,7 +3,7 @@
 namespace Platformer
 {
     [DisallowMultipleComponent]
-    public abstract class CameraBase : MonoBehaviour
+    public class CameraBase : MonoBehaviour
     {
         protected Transform cachedTransform;
 

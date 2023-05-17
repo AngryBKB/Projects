@@ -9,10 +9,10 @@ namespace Platformer
         [SerializeField]
         public float time;
 
-        [NonSerialized]
+        [SerializeField]
         public float current;
         
-        [NonSerialized]
+        [SerializeField]
         public float target;
 
         [NonSerialized]

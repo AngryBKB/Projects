@@ -37,7 +37,7 @@ namespace Platformer.Example
                 rotation = Quaternion.LookRotation(launchImpulse);
             }
 
-            UnityEditor.Handles.ArrowHandleCap(0, transform.position, rotation, 1, EventType.Repaint);
+            UnityEditor.Handles.ArrowHandleCap(0, transform.position, rotation, 1, UnityEngine.EventType.Repaint);
         }
 #endif
     }

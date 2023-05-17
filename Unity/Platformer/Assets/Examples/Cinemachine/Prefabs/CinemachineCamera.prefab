@@ -128,7 +128,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7cc8f957c11e41c08533356f3ffcf5ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  distance: 8
+  distance: 12
   distanceSmoothTime: 0.5
   minDistance: 2
   maxDistance: 20

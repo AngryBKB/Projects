@@ -2,7 +2,7 @@
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace Platformer.Example
+namespace Platformer
 {
     public class Switch : Interactable
     {
@@ -10,7 +10,7 @@ namespace Platformer.Example
         private bool once;
         
         [SerializeField]
-        private SwitchEvent switchEvent;
+        private SwitchEvent switchEvent = new SwitchEvent();
         
         private bool isOn;
         private int num;

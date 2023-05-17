@@ -76,12 +76,6 @@ namespace Platformer
                     break;
                 }
             }
-            
-            // if (lateSimulators.Count == 0 && simulators.Count == 0 && instance != null)
-            // {
-            //     Destroy(instance.gameObject);
-            //     instance = null;
-            // }
         }
         
         public static void Unregister(ILateSimulator simulator)
@@ -95,12 +89,6 @@ namespace Platformer
                     break;
                 }
             }
-            
-            // if (lateSimulators.Count == 0 && simulators.Count == 0 && instance != null)
-            // {
-            //     Destroy(instance.gameObject);
-            //     instance = null;
-            // }
         }
 
         public static bool Contains(ISimulator simulator)

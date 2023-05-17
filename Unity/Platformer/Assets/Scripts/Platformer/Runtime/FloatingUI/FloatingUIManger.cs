@@ -6,33 +6,47 @@ namespace Platformer
     public class FloatingUIManger : MonoBehaviour
     {
         private static FloatingUIManger instance;
-        private readonly Dictionary<int, List<FloatingUI>> floatingUIs = new Dictionary<int, List<FloatingUI>>();
+        private readonly Dictionary<UpdateMethod, List<FloatingUI>> floatingUIs = new Dictionary<UpdateMethod, List<FloatingUI>>();
         
         public static FloatingUIManger Get()
         {
+            if (instance == null)
+            {
+                instance = FindObjectOfType<FloatingUIManger>();
+                if (instance == null)
+                {
+                    var go = new GameObject(nameof(FloatingUIManger));
+                    go.transform.SetParent(GameMode.Get().GetUISystem().GetCanvas().transform, false);
+                    var rect = go.AddComponent<RectTransform>();
+                    rect.anchorMin = Vector2.zero;
+                    rect.anchorMax = Vector2.one;
+                    instance = go.AddComponent<FloatingUIManger>();
+                }
+            }
+            
             return instance;
         }
         
-        private void Awake()
-        {
-            if (instance == null)
-            {
-                instance = this;
-            }
-            else
-            {
-                Destroy(gameObject);
-            }
-        }
+        // private void Awake()
+        // {
+        //     if (instance == null)
+        //     {
+        //         instance = this;
+        //     }
+        //     else if (instance != this)
+        //     {
+        //         Destroy(gameObject);
+        //     }
+        // }
 
         public FloatingUI CreateFloatingUI(FloatingUI prefab)
         {
             var floatingUI = GameHelper.Instantiate(prefab, transform, false);
             floatingUI.OnCreate();
-            if (!floatingUIs.TryGetValue((int)floatingUI.GetUpdateMethod(), out var floatings))
+            if (!floatingUIs.TryGetValue(floatingUI.GetUpdateMethod(), out var floatings))
             {
                 floatings = new List<FloatingUI>();
-                floatingUIs.Add((int)floatingUI.GetUpdateMethod(), floatings);
+                floatingUIs.Add(floatingUI.GetUpdateMethod(), floatings);
             }
 
             floatings.Add(floatingUI);
@@ -42,7 +56,7 @@ namespace Platformer
         public bool RemoveFloatingUI(FloatingUI floatingUI)
         {
             floatingUI.OnRemove();
-            if (floatingUIs.TryGetValue((int)floatingUI.GetUpdateMethod(), out var floatings))
+            if (floatingUIs.TryGetValue(floatingUI.GetUpdateMethod(), out var floatings))
             {
                 return floatings.Remove(floatingUI);
             }
@@ -72,7 +86,7 @@ namespace Platformer
 
         private void OnUpdate(UpdateMethod method, float deltaTime)
         {
-            if (floatingUIs.TryGetValue((int) method, out var floatings))
+            if (floatingUIs.TryGetValue(method, out var floatings))
             {
                 foreach (var floating in floatings)
                 {

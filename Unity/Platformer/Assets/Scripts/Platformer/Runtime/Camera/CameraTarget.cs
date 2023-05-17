@@ -12,16 +12,16 @@ namespace Platformer
         protected Transform follow;
 
         [SerializeField]
-        protected Vector3 offset;
+        protected Vector3 offset = Vector3.zero;
 
         [SerializeField]
         protected Vector3 speed = Vector3.one;
 
         [SerializeField]
-        protected Vector3 deadZone;
+        protected Vector3 deadZone = Vector3.zero;
 
         [SerializeField]
-        protected Vector3 softZone;
+        protected Vector3 softZone = Vector3.zero;
         
         [Header("Orbit Settings")]
         [SerializeField]
@@ -29,13 +29,15 @@ namespace Platformer
         
         [SerializeField]
         protected Vector3 forward = Vector3.forward;
-        
+
         [SerializeField]
         protected RotatorDamp rotatorDamp = new RotatorDamp()
         {
             pitch = new SmoothDamp()
             {
-                time = 0.2f
+                time = 0.2f,
+                current = 30,
+                target = 45
             },
             yaw = new SmoothDamp()
             {
@@ -46,6 +48,12 @@ namespace Platformer
                 time = 0.2f
             }
         };
+        
+        [SerializeField]
+        protected float rotateSpeed = 20;
+        
+        [SerializeField]
+        protected float rotateRateSpeed = 200;
         
         [SerializeField, Range(-89, 89)]
         protected float minPitchAngle = -30;
@@ -63,6 +71,7 @@ namespace Platformer
         protected bool inverseRollInput;
 
         protected Transform cachedTransform;
+        protected bool isValidFollow;
         
 #if UNITY_EDITOR
         protected virtual void OnValidate()
@@ -86,7 +95,6 @@ namespace Platformer
         protected virtual void Start()
         {
             cachedTransform = transform;
-            rotatorDamp.Set(cachedTransform.rotation);
         }
 
         private void Update()
@@ -115,6 +123,11 @@ namespace Platformer
 
         protected virtual void OnUpdate(float deltaTime)
         {
+            if (!isValidFollow)
+            {
+                return;
+            }
+            
             rotatorDamp.Smooth();
             var position = UpdatePosition(deltaTime);
             var rotation = UpdateRotation(deltaTime);
@@ -181,6 +194,16 @@ namespace Platformer
         
         public void AddPitch(float value)
         {
+            AddPitchInternal(value * rotateSpeed);
+        }
+        
+        public void AddPitchRate(float value)
+        {
+            AddPitchInternal(value * rotateRateSpeed);
+        }
+
+        private void AddPitchInternal(float value)
+        {
             if (!canOrbit)
             {
                 return;
@@ -195,8 +218,18 @@ namespace Platformer
             value = Mathf.Clamp(value, minPitchAngle - pitch, maxPitchAngle - pitch);
             rotatorDamp.AddPitch(value);
         }
-        
+
         public void AddYaw(float value)
+        {
+            AddYawInternal(value * rotateSpeed);
+        }
+
+        public void AddYawRate(float value)
+        {
+            AddYawInternal(value * rotateRateSpeed);
+        }
+        
+        private void AddYawInternal(float value)
         {
             if (!canOrbit)
             {
@@ -212,6 +245,16 @@ namespace Platformer
         }
 
         public void AddRoll(float value)
+        {
+            AddRollInternal(value * rotateSpeed);
+        }
+
+        public void AddRollRate(float value)
+        {
+            AddRollInternal(value * rotateRateSpeed);
+        }
+        
+        private void AddRollInternal(float value)
         {
             if (!canOrbit)
             {
@@ -253,6 +296,7 @@ namespace Platformer
         public virtual void SetFollow(Transform value)
         {
             follow = value;
+            isValidFollow = follow != null;
         }
         
         public Vector3 GetOffset()
@@ -263,6 +307,36 @@ namespace Platformer
         public void SetOffset(Vector3 value)
         {
             offset = value;
+        }
+
+        public Vector3 GetFollowSpeed()
+        {
+            return speed;
+        }
+        
+        public void SetFollowSpeed(Vector3 value)
+        {
+            speed = value;
+        }
+
+        public Vector3 GetDeadZone()
+        {
+            return deadZone;
+        }
+        
+        public void SetDeadZone(Vector3 value)
+        {
+            deadZone = value;
+        }
+
+        public Vector3 GetSoftZone()
+        {
+            return softZone;
+        }
+        
+        public void SetSoftZone(Vector3 value)
+        {
+            softZone = value;
         }
 
         public Vector3 GetForward()

@@ -15,7 +15,7 @@ namespace Platformer.Editor
                 return EditorGUIUtility.singleLineHeight;
             }
             
-            return 4 * (EditorGUIUtility.singleLineHeight + 2);
+            return 12 * (EditorGUIUtility.singleLineHeight + 2) + 2;
         }
 
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
@@ -32,12 +32,36 @@ namespace Platformer.Editor
                 EditorGUI.PropertyField(position, pitch, new GUIContent("Pitch Damp Time"));
                 
                 position.y += position.height + 2;
+                pitch = property.FindPropertyRelative("pitch.current");
+                EditorGUI.PropertyField(position, pitch, new GUIContent("Pitch Current"));
+                
+                position.y += position.height + 2;
+                pitch = property.FindPropertyRelative("pitch.target");
+                EditorGUI.PropertyField(position, pitch, new GUIContent("Pitch Target"));
+                
+                position.y += (position.height + 2) * 2;
                 var yaw = property.FindPropertyRelative("yaw.time");
                 EditorGUI.PropertyField(position, yaw, new GUIContent("Yaw Damp Time"));
                 
                 position.y += position.height + 2;
+                yaw = property.FindPropertyRelative("yaw.current");
+                EditorGUI.PropertyField(position, yaw, new GUIContent("Yaw Current"));
+                
+                position.y += position.height + 2;
+                yaw = property.FindPropertyRelative("yaw.target");
+                EditorGUI.PropertyField(position, yaw, new GUIContent("Yaw Target"));
+                
+                position.y += (position.height + 2) * 2;
                 var roll = property.FindPropertyRelative("roll.time");
                 EditorGUI.PropertyField(position, roll, new GUIContent("Roll Damp Time"));
+                
+                position.y += position.height + 2;
+                roll = property.FindPropertyRelative("roll.current");
+                EditorGUI.PropertyField(position, roll, new GUIContent("Roll Current"));
+                
+                position.y += position.height + 2;
+                roll = property.FindPropertyRelative("roll.target");
+                EditorGUI.PropertyField(position, roll, new GUIContent("Roll Target"));
 
                 EditorGUI.indentLevel -= 1;
             }

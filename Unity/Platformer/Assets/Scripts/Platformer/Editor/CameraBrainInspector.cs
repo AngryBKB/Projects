@@ -11,9 +11,9 @@ namespace Platformer.Editor
 
             var brain = (CameraBrain)target;
             var liveCamera = brain.GetLiveCamera();
-            if (liveCamera is VirtualCamera virtualCamera)
+            if (liveCamera is CameraBase virtualCamera)
             {
-                EditorGUILayout.ObjectField("Live Camera", virtualCamera, typeof(VirtualCamera), false);
+                EditorGUILayout.ObjectField("Live Camera", virtualCamera, typeof(CameraBase), false);
             }
         }
     }

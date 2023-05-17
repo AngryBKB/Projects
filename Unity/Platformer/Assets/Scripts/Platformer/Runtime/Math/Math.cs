@@ -134,7 +134,7 @@ namespace Platformer
     
             length = Vector3.zero;
             var iteration = wxs.Count;
-            for (var i = 0; i < iteration; i++)    
+            for (var i = 0; i < iteration; i++)
             {
                 var wx = wxs[i];
                 var x = wx.x * 0.5f + 0.5f;

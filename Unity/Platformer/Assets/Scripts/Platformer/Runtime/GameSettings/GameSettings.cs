@@ -3,10 +3,11 @@
 namespace Platformer
 {
     [Serializable]
-    public class GameSettings
+    public class GameSettings : SaveGame
     {
-        public float turnSpeed = 20;
-        public float turnRateSpeed = 200;
+        public const string Path = nameof(GameSettings) + ".dat";
+        // public float turnSpeed = 20;
+        // public float turnRateSpeed = 200;
 
         // public float GetTurnSpeed()
         // {

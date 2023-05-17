@@ -10,23 +10,21 @@ namespace Platformer
 
         protected PlayerID playerID;
         protected CameraBase cameraBase;
+        protected HUD hud;
         protected PlayerInputComponent playerInput;
     
         protected virtual void Awake()
         {
             playerInput = GetComponent<PlayerInputComponent>();
+            hud = GameMode.Get().CreateHUD(this);
             cameraBase = GameHelper.Instantiate(cameraBaseClass);
+
+            GameMode.Get().onPause.AddListener(OnPauseEvent);
         }
 
         public void InitPlayerID(PlayerID value)
         {
             playerID = value;
-        }
-
-        public void InitPlayerState(PlayerState value)
-        {
-            playerState = value;
-            playerState.SetOwner(this);
         }
     
         protected virtual void Start()
@@ -40,6 +38,11 @@ namespace Platformer
         }
     
         protected virtual void SetupInputComponent()
+        {
+            
+        }
+
+        protected virtual void OnPauseEvent(bool pause)
         {
             
         }
@@ -59,9 +62,30 @@ namespace Platformer
             return cameraBase;
         }
 
+        public HUD GetHUD()
+        {
+            return hud;
+        }
+        
         public PlayerID GetPlayerID()
         {
             return playerID;
+        }
+
+        public PlayerInputComponent GetPlayerInputComponent()
+        {
+            return playerInput;
+        }
+
+        protected override void OnDestroy()
+        {
+            var gameMode = GameMode.Get();
+            if (gameMode != null)
+            {
+                gameMode.onPause.RemoveListener(OnPauseEvent);
+            }
+
+            base.OnDestroy();
         }
     }
 }

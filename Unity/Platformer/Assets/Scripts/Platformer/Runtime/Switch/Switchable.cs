@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Platformer.Example
+namespace Platformer
 {
     public abstract class Switchable : MonoBehaviour
     {
