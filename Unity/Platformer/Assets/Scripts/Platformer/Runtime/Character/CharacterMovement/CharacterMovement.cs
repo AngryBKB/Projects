@@ -2082,6 +2082,21 @@ namespace Platformer
                 Debug.DrawRay(topPosition, characterDown * capsuleHeight, Color.blue);
             }
         }
+
+        protected override void OnDestroy()
+        {
+            if (cachedRigidbody != null)
+            {
+                cachedRigidbody.hideFlags &= ~HideFlags.NotEditable;
+            }
+
+            if (capsuleCollider != null)
+            {
+                capsuleCollider.hideFlags &= ~HideFlags.NotEditable;
+            }
+            
+            base.OnDestroy();
+        }
 #endif
 
         #endregion

@@ -2,7 +2,7 @@
 
 namespace Examples
 {
-    public class EmptyImage : MaskableGraphic
+    public class EmptyImage : Graphic
     {
         protected override void OnPopulateMesh(VertexHelper vh)
         {

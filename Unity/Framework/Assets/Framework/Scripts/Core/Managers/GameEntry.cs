@@ -6,7 +6,7 @@ namespace Framework.Core
     public class GameEntry : MonoBehaviour
     {
         public static PoolManager pool { get; private set; }
-        public static Assets assets { get; private set; }
+        public static Assets assets { get; internal set; }
         public static ConfigManager config { get; private set; }
         public static LocalizationManager localization { get; private set; }
         public static SoundManager sound { get; private set; }
@@ -15,7 +15,7 @@ namespace Framework.Core
         public static ProcedureManager procedure { get; private set; }
         public static SettingsManager settings { get; private set; }
         public static FileManager file { get; private set; }
-        public static Downloader downloader { get; private set; }
+        public static Downloader downloader { get; internal set; }
 
         private void Awake()
         {
@@ -34,23 +34,14 @@ namespace Framework.Core
 
         internal virtual IEnumerator Entry()
         {
+            gameObject.SetActive(true);
+
             Log.Debug("GameEntry Entry");
-            //gameObject.SetActive(true);
             yield return config.Entry();
             yield return settings.Entry();
             yield return sound.Entry();
             yield return ui.Entry();
             yield return localization.Entry();
-        }
-
-        internal static void SetAssets(Assets inAssets)
-        {
-            assets = inAssets;
-        }
-
-        internal static void SetDownloader(Downloader inDownloader)
-        {
-            downloader = inDownloader;
         }
     }
 }

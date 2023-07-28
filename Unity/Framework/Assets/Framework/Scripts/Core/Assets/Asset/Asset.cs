@@ -143,6 +143,11 @@ namespace Framework.Core
 
     public partial class Asset
     {
+        public T GetAsset<T>() where T : Object
+        {
+            return asset as T;
+        }
+        
         public TextAsset textAsset
         {
             get { return asset as TextAsset; }

@@ -5,25 +5,25 @@ using UnityEngine.Networking;
 
 namespace Framework.Core
 {
-    internal abstract partial class AssetLoader
+    public partial class AssetLoader
     {
         public class DownloadOperation : AssetOperation
         {
-            private readonly AssetCatalog[] catalogs;
             private readonly int maxTryCount;
             private readonly int maxDownloadCount;
             private readonly float timeout = 10;
             private int downloadedIndex;
+            private int downloadedBytesTemp;
 
-            public int downloadedBytes
+            private int downloadedBytes
             {
                 get
                 {
-                    var size = 0;
-                    foreach (var index in downloadedAssets)
-                    {
-                        size += catalogs[index].size;
-                    }
+                    var size = downloadedBytesTemp;
+                    // foreach (var index in downloadedAssets)
+                    // {
+                    //     size += catalogs[index].size;
+                    // }
 
                     foreach (var asset in downloadingAssets)
                     {
@@ -34,26 +34,27 @@ namespace Framework.Core
                 }
             }
 
-            private List<int> downloadedAssets;
+            //private List<int> downloadedAssets;
+            private int leftDownloadedCount;
             private List<DownloadAsset> downloadingAssets;
             private List<DownloadAsset> unusedDownloadAssets;
 
-            internal DownloadOperation(AssetLoader assetLoader, AssetCatalog[] catalogs, int maxDownloadCount, int maxTryCount) : base(assetLoader)
+            internal DownloadOperation(AssetLoader assetLoader, Context context, int maxDownloadCount, int maxTryCount) : base(assetLoader, context)
             {
-                this.catalogs = catalogs;
                 this.maxDownloadCount = Math.Max(1, maxDownloadCount);
                 this.maxTryCount = Math.Max(1, maxTryCount);
             }
 
             public override IEnumerator Run()
             {
-                if (catalogs == null || catalogs.Length == 0)
+                if (context.assetCatalogs == null || context.assetCatalogs.Length == 0)
                 {
                     OperationDone();
                     yield break;
                 }
 
-                downloadedAssets = new List<int>(catalogs.Length);
+                //downloadedAssets = new List<int>(catalogs.Length);
+                leftDownloadedCount = context.assetCatalogs.Length;
                 downloadingAssets = new List<DownloadAsset>(maxDownloadCount);
                 unusedDownloadAssets = new List<DownloadAsset>(maxDownloadCount);
 
@@ -61,8 +62,8 @@ namespace Framework.Core
                 {
                     unusedDownloadAssets.Add(new DownloadAsset());
                 }
-                
-                var isDownloadAssetsManifest = Array.Exists(catalogs, c => c.name == AssetsManifest.AssetsManifestName);
+
+                var isDownloadAssetsManifest = Array.Exists(context.assetCatalogs, c => c.name == AssetsManifest.AssetsManifestName);
 
                 while (!isDone && !isError)
                 {
@@ -96,12 +97,12 @@ namespace Framework.Core
 
             private void Update()
             {
-                if (unusedDownloadAssets.Count > 0 && downloadedIndex < catalogs.Length)
+                if (unusedDownloadAssets.Count > 0 && downloadedIndex < context.assetCatalogs.Length)
                 {
                     var downloadAsset = unusedDownloadAssets[unusedDownloadAssets.Count - 1];
                     unusedDownloadAssets.RemoveAt(unusedDownloadAssets.Count - 1);
-                    
-                    var catalog = catalogs[downloadedIndex];
+
+                    var catalog = context.assetCatalogs[downloadedIndex];
                     downloadAsset.Start(downloadedIndex, assetLoader.GetAssetDownloadUrl(catalog.name), assetLoader.GetAssetDownloadPath(catalog.name), (ulong)catalog.size, catalog.hash, timeout);
                     downloadingAssets.Add(downloadAsset);
                     downloadedIndex += 1;
@@ -130,13 +131,17 @@ namespace Framework.Core
                     else
                     {
                         downloadingAssets.RemoveAt(i--);
-                        downloadedAssets.Add(downloadAsset.index);
+                        //downloadedAssets.Add(downloadAsset.index);
+                        leftDownloadedCount -= 1;
+                        downloadedBytesTemp += context.assetCatalogs[downloadAsset.index].size;
                         downloadAsset.Dispose();
                         unusedDownloadAssets.Add(downloadAsset);
                     }
                 }
 
-                isDone = downloadedAssets.Count == catalogs.Length;
+                //isDone = downloadedAssets.Count == catalogs.Length;
+                isDone = leftDownloadedCount == 0;
+                context.downloadedBytes = downloadedBytes;
             }
 
             private void OnDownloadError()
@@ -159,65 +164,65 @@ namespace Framework.Core
             {
                 ClearDownload();
             }
-        }
 
-        private class DownloadAsset
-        {
-            private DownloadRequest request;
-            public int index { get; private set; }
-            public int tryCount { get; private set; }
-
-            public int downloadedSize
+            private class DownloadAsset
             {
-                get { return (int)request.GetDownloadedBytes(); }
-            }
+                private DownloadRequest request;
+                public int index { get; private set; }
+                public int tryCount { get; private set; }
 
-            public bool isError
-            {
-                get
+                public int downloadedSize
                 {
-                    if (request == null)
-                    {
-                        return false;
-                    }
-                    
-                    return request.isError;
+                    get { return (int)request.GetDownloadedBytes(); }
                 }
-            }
 
-            public bool isDone
-            {
-                get
+                public bool isError
                 {
-                    if (request == null)
+                    get
                     {
-                        return false;
+                        if (request == null)
+                        {
+                            return false;
+                        }
+
+                        return request.isError;
                     }
-                    
-                    return request.isDone;
                 }
-            }
 
-            public void Start(int i, string url, string savePath, ulong size, string crc, float timeout)
-            {
-                index = i;
-                tryCount += 1;
-                request = GameEntry.downloader.Download(url, savePath, size, crc);
-                request.SetTimeout(timeout);
-                request.Start();
-            }
+                public bool isDone
+                {
+                    get
+                    {
+                        if (request == null)
+                        {
+                            return false;
+                        }
 
-            public void Restart()
-            {
-                tryCount += 1;
-                request.Restart();
-            }
+                        return request.isDone;
+                    }
+                }
 
-            public void Dispose()
-            {
-                tryCount = 0;
-                request.Dispose();
-                request = null;
+                public void Start(int i, string url, string savePath, ulong size, string crc, float timeout)
+                {
+                    index = i;
+                    tryCount += 1;
+                    request = GameEntry.downloader.Download(url, savePath, size, crc);
+                    request.SetTimeout(timeout);
+                    request.Start();
+                }
+
+                public void Restart()
+                {
+                    tryCount += 1;
+                    request.Restart();
+                }
+
+                public void Dispose()
+                {
+                    tryCount = 0;
+                    request.Dispose();
+                    request = null;
+                }
             }
         }
     }

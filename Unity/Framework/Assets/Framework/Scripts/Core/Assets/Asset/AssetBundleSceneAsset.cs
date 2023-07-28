@@ -14,7 +14,7 @@ namespace Framework.Core
         {
             base.Load(async);
 
-            if (isDone || operation != null)
+            if (isDone || loadOperation != null)
             {
                 return;
             }
@@ -31,17 +31,27 @@ namespace Framework.Core
             {
                 return false;
             }
+            
+            if (unloadOperation != null)
+            {
+                if (!unloadOperation.isDone)
+                {
+                    return true;
+                }
 
-            if (operation == null)
+                unloadOperation = null;
+            }
+
+            if (loadOperation == null)
             {
                 var temp = 0f;
+                var done = true;
                 foreach (var file in files)
                 {
                     temp += file.progress;
                     if (file.Update())
                     {
-                        progress = temp / files.Length * 0.5f;
-                        return true;
+                        done = false;
                     }
 
                     if (file.isError)
@@ -51,18 +61,24 @@ namespace Framework.Core
                     }
                 }
 
-                operation = SceneManager.LoadSceneAsync(sceneName, mode);
+                progress = temp * 0.5f / files.Length;
+                
+                if (!done)
+                {
+                    return true;
+                }
+
+                loadOperation = SceneManager.LoadSceneAsync(sceneName, mode);
+                if (loadOperation == null)
+                {
+                    OnAssetsLoaded();
+                    return false;
+                }
             }
 
-            if (operation == null)
+            if (!loadOperation.isDone)
             {
-                OnAssetsLoaded();
-                return false;
-            }
-
-            if (!operation.isDone)
-            {
-                progress = 0.5f + operation.progress / 2;
+                progress = loadOperation.progress * 0.5f + 0.5f;
                 return true;
             }
 

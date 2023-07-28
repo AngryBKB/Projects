@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Framework.Core
 {
-    internal abstract partial class AssetLoader
+    public abstract partial class AssetLoader
     {
         private bool initialized;
         protected readonly AssetsManifest assetsManifest = new AssetsManifest();
@@ -18,7 +18,7 @@ namespace Framework.Core
         
         public virtual InitializeOperation InitializeAsync()
         {
-            var operation = new InitializeOperation(this);
+            var operation = new InitializeOperation(this, Assets.CreateAssetOperationConext());
             operation.OnComplete += _ =>
             {
                 if (!operation.isError)
@@ -29,37 +29,7 @@ namespace Framework.Core
             
             return operation;
         }
-
-        public CheckCatalogOperation CheckCatalogAsync()
-        {
-            var operation = new CheckCatalogOperation(this);
-            return operation;
-        }
-
-        public UpdateCatalogOperation UpdateCatalogAsync(AssetsCatalog assetsCatalog)
-        {
-            var operation = new UpdateCatalogOperation(this, assetsCatalog);
-            return operation;
-        }
-
-        public PostDownloadOperation PostDownloadAssetAsync(string[] deleteAssets)
-        {
-            var operation = new PostDownloadOperation(this, deleteAssets);
-            return operation;
-        }
-
-        public DownloadOperation DownloadAssetAsync(AssetCatalog[] catalogs, int maxDownloadCount, int maxTryCount)
-        {
-            var operation = new DownloadOperation(this, catalogs, maxDownloadCount, maxTryCount);
-            return operation;
-        }
-
-        // public SaveCatalogOperation SaveCatalogAsync(AssetsCatalog catalog)
-        // {
-        //     var operation = new SaveCatalogOperation(this, catalog);
-        //     return operation;
-        // }
-
+        
         public virtual Asset LoadAsset(string path, bool async)
         {
             return null;
@@ -161,7 +131,7 @@ namespace Framework.Core
 
         public virtual AsyncOperation UnloadUnusedAssets()
         {
-            var assets = allAssets.Values.Where(asset => !asset.inUse).ToList();
+            var assets = allAssets.Values.Where(asset => !asset.inUse).ToArray();
             foreach (var asset in assets)
             {
                 allAssets.Remove(asset.name);

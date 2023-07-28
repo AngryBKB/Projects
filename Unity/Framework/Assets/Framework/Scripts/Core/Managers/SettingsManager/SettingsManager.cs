@@ -4,18 +4,14 @@ using UnityEngine;
 
 namespace Framework.Core
 {
-    public enum SettingsType
-    {
-        File,
-        PlayerPrefs,
-    }
-    
     public sealed class SettingsManager : Manager
     {
         [SerializeField]
         private SettingsType settingsType;
+
         [SerializeField]
         private bool autoSave;
+
         [SerializeField]
         private string settingsFilePath = "{UnityEngine.Application.persistentDataPath}/Settings/FrameworkSettings.dat";
         
@@ -98,6 +94,10 @@ namespace Framework.Core
         public void SetObject(string key, object value)
         {
             settings.SetObject(key, value);
+            if (autoSave)
+            {
+                settings.Save();
+            }
         }
 
         public object GetObject(string key, Type type, object defaultValue = null)
@@ -113,11 +113,19 @@ namespace Framework.Core
         public void DeleteKey(string key)
         {
             settings.DeleteKey(key);
+            if (autoSave)
+            {
+                settings.Save();
+            }
         }
 
         public void DeleteAll()
         {
             settings.DeleteAll();
+            if (autoSave)
+            {
+                settings.Save();
+            }
         }
 
         public override void Dispose()

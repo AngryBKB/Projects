@@ -12,7 +12,8 @@ namespace Framework.Core
 
         protected string sceneName;
 
-        protected AsyncOperation operation;
+        protected AsyncOperation loadOperation;
+        protected AsyncOperation unloadOperation;
         protected LoadSceneMode mode = LoadSceneMode.Additive;
 
         internal SceneAsset(string name) : base(name)
@@ -35,20 +36,29 @@ namespace Framework.Core
                 return false;
             }
 
-            if (operation == null)
+            if (unloadOperation != null)
             {
-                operation = SceneManager.LoadSceneAsync(sceneName, mode);
+                if (!unloadOperation.isDone)
+                {
+                    return true;
+                }
+
+                unloadOperation = null;
             }
 
-            if (operation == null)
+            if (loadOperation == null)
             {
-                OnAssetsLoaded();
-                return false;
+                loadOperation = SceneManager.LoadSceneAsync(sceneName, mode);
+                if (loadOperation == null)
+                {
+                    OnAssetsLoaded();
+                    return false;
+                }
             }
 
-            if (!operation.isDone)
+            if (!loadOperation.isDone)
             {
-                progress = operation.progress;
+                progress = loadOperation.progress;
                 return true;
             }
 
@@ -56,20 +66,31 @@ namespace Framework.Core
             return false;
         }
 
-        public AsyncOperation Unload(bool release = true)
+        public AsyncOperation UnloadAsync()
         {
-            if (release)
+            if (!isDone)
             {
-                Release();
+                Log.Error("Cannot unload scene while scene is not load complete!");
+                return null;
             }
-
-            AsyncOperation asyncOperation = null;
-            if (mode == LoadSceneMode.Additive)
+            
+            if (mode == LoadSceneMode.Single)
             {
-                asyncOperation = SceneManager.UnloadSceneAsync(sceneName);
+                Log.Error($"Cannot unload main scene. Use {nameof(Assets.LoadScene)} method to change the main scene!");
+                return null;
             }
+            
+            Release();
+            isDone = false;
+            isError = false;
+            progress = 0;
 
-            return asyncOperation;
+            if (scene.IsValid())
+            {
+                unloadOperation = SceneManager.UnloadSceneAsync(scene);
+            }
+            
+            return unloadOperation;
         }
 
         protected override void OnAssetsLoaded(Object[] assets = null)
@@ -78,21 +99,21 @@ namespace Framework.Core
 
             progress = 1;
             isDone = true;
-            isError = operation == null || !operation.isDone || scene == null;
+            isError = loadOperation == null || !loadOperation.isDone || scene == null;
             if (isError)
             {
                 Log.Error($"load scene asset failed: {name}");
             }
             
             InvokeComplete();
-            operation = null;
+            loadOperation = null;
         }
 
         public override void Dispose()
         {
             sceneName = "";
             scene = default;
-            operation = null;
+            loadOperation = null;
             mode = LoadSceneMode.Additive;
             base.Dispose();
         }

@@ -107,7 +107,7 @@ namespace Framework.Editor
         private static void BuildAssetBundle(bool force = false)
         {
             BuildHelper.BuildAssetBundle(EditorUserBuildSettings.activeBuildTarget, force);
-            AssetDatabase.Refresh();
+            //AssetDatabase.Refresh();
             
             Debug.Log("Build AssetBundle Complete!");
         }

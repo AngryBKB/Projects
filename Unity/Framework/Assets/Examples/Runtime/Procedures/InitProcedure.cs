@@ -19,7 +19,7 @@ namespace Examples
 
             initPanel.SetProgress(0.1f);
 
-            for (var i = 11; i < 100; i += 2)
+            for (var i = 1; i < 100; i += 2)
             {
                 initPanel.SetProgress(i / 100f);
                 yield return null;

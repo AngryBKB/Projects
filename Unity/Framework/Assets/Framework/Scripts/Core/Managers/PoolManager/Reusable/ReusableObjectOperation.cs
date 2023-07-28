@@ -68,9 +68,12 @@ namespace Framework.Core
 
         internal void Spawn()
         {
-            reusable.SetParent(param?.parent, false);
-            reusable.Spawn(param?.args);
-            
+            if (param != null)
+            {
+                reusable.SetParent(param.parent, false);
+                reusable.Spawn(param.args);
+            }
+
             if (isDispose)
             {
                 pool?.Release(this);

@@ -63,59 +63,44 @@ namespace Framework.Core
             return operation;
         }
 
-        public Operation CheckCatalogAsync()
+        public static AssetLoader.AssetOperation.Context CreateAssetOperationConext()
         {
-            var operation = loader.CheckCatalogAsync();
+            return new AssetLoader.AssetOperation.Context();
+        }
+
+        public Operation CheckCatalogAsync(AssetLoader.AssetOperation.Context context)
+        {
+            var operation = new AssetLoader.CheckCatalogOperation(loader, context);
             StartCoroutine(operation.Run());
             return operation;
         }
 
-        public Operation UpdateCatalogAsync(Operation operation)
+        public Operation UpdateCatalogAsync(AssetLoader.AssetOperation.Context context)
         {
-            if (!(operation is AssetLoader.CheckCatalogOperation checkCatalogOperation))
-            {
-                return null;
-            }
-            
-            var updateCatalogOperation = loader.UpdateCatalogAsync(checkCatalogOperation.assetsCatalog);
-            StartCoroutine(updateCatalogOperation.Run());
-            return updateCatalogOperation;
+            var operation = new AssetLoader.UpdateCatalogOperation(loader, context);
+            StartCoroutine(operation.Run());
+            return operation;
         }
 
-        public Operation PostDownloadAssetAsync(Operation operation)
+        public Operation PostDownloadAssetAsync(AssetLoader.AssetOperation.Context context)
         {
-            if (!(operation is AssetLoader.UpdateCatalogOperation updateCatalogOperation))
-            {
-                return null;
-            }
-
-            var postDownloadOperation = loader.PostDownloadAssetAsync(updateCatalogOperation.deleteAssets);
-            StartCoroutine(postDownloadOperation.Run());
-            return postDownloadOperation;
+            var operation = new AssetLoader.PostDownloadOperation(loader, context);
+            StartCoroutine(operation.Run());
+            return operation;
         }
 
-        public Operation DownloadAssetAsync(Operation operation, int maxDownloadCount = 3, int maxTryCount = 3)
+        public Operation DownloadAssetAsync(AssetLoader.AssetOperation.Context context, int maxDownloadCount = 3, int maxTryCount = 3)
         {
-            if (!(operation is AssetLoader.UpdateCatalogOperation updateCatalogOperation))
-            {
-                return null;
-            }
-
-            var downloadOperation = loader.DownloadAssetAsync(updateCatalogOperation.downloadCatalogs, maxDownloadCount, maxTryCount);
-            StartCoroutine(downloadOperation.Run());
-            return downloadOperation;
+            var operation = new AssetLoader.DownloadOperation(loader, context, maxDownloadCount, maxTryCount);
+            StartCoroutine(operation.Run());
+            return operation;
         }
 
-        // public Operation SaveCatalogAsync(Operation operation)
+        // public Operation SaveCatalogAsync(AssetLoader.AssetOperation.Context context)
         // {
-        //     if (!(operation is AssetLoader.UpdateCatalogOperation updateCatalogOperation))
-        //     {
-        //         return null;
-        //     }
-        //
-        //     var saveCatalogOperation = loader.SaveCatalogAsync(updateCatalogOperation.assetsCatalog);
-        //     StartCoroutine(saveCatalogOperation.Run());
-        //     return saveCatalogOperation;
+        //     var operation = new AssetLoader.SaveCatalogOperation(loader, context);
+        //     StartCoroutine(operation.Run());
+        //     return operation;
         // }
 
         public Asset LoadAsset(string path)

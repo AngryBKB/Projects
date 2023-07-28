@@ -102,7 +102,15 @@ namespace Framework.Core
             downloadPath = StringEvaluator.Evaluate(downloadPath);
             
             buffer.Read(out int count);
-            assets = new Dictionary<string, AssetManifest>(count);
+            if (assets == null)
+            {
+                assets = new Dictionary<string, AssetManifest>(count);
+            }
+            else
+            {
+                assets.Clear();
+            }
+            
             for (var i = 0; i < count; i++)
             {
                 buffer.Read(out string path);

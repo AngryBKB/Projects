@@ -64,12 +64,12 @@ namespace Framework.Core
             return config;
         }
 
-        public UIOperation OpenUI(UIConfig panelConfig, object[] args)
+        public UIOperation OpenUI(UIConfig uiConfig, object[] args)
         {
-            var op = FindOperation(panelConfig.ID);
+            var op = FindOperation(uiConfig.ID);
             if (op == null)
             {
-                op = new UIOperation(panelConfig);
+                op = new UIOperation(uiConfig);
                 openningOps.Add(op);
                 op.Waiting(args);
             }
@@ -277,7 +277,7 @@ namespace Framework.Core
         {
             var builder = new System.Text.StringBuilder();
             builder.AppendLine($"{config.Canvas}:");
-            
+
             var line = openedOps.Aggregate("", (current, op) => current + (op.id + ",")).TrimEnd(',');
             builder.AppendLine($"Opened Panels({openedOps.Count}):{line}");
             builder.AppendLine($"Opening Panels({openningOps.Count}):");
@@ -285,9 +285,9 @@ namespace Framework.Core
             {
                 builder.AppendLine($"id:{op.id}   state:{op.state}");
             }
-            
+
             return builder.ToString();
         }
-        #endif
+#endif
     }
 }

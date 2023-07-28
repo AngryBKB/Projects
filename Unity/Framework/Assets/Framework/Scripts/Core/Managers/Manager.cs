@@ -18,6 +18,7 @@ namespace Framework.Core
 
         public virtual void Update()
         {
+            
         }
 
         public virtual void Dispose()

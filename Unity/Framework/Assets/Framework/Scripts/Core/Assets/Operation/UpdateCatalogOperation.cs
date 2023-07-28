@@ -5,46 +5,23 @@ using System.IO;
 
 namespace Framework.Core
 {
-    internal partial class AssetLoader
+    public partial class AssetLoader
     {
         public class UpdateCatalogOperation : AssetOperation
         {
-            public AssetsCatalog assetsCatalog;
-            public AssetCatalog[] downloadCatalogs;
-            public string[] deleteAssets;
-
-            public int downloadSize
+            internal UpdateCatalogOperation(AssetLoader assetLoader, Context context) : base(assetLoader, context)
             {
-                get
-                {
-                    if (downloadCatalogs == null || downloadCatalogs.Length == 0)
-                    {
-                        return 0;
-                    }
-                    
-                    var size = 0;
-                    foreach (var catalog in downloadCatalogs)
-                    {
-                        size += catalog.size;
-                    }
-            
-                    return size;
-                }
-            }
-            
-            internal UpdateCatalogOperation(AssetLoader assetLoader, AssetsCatalog assetsCatalog) : base(assetLoader)
-            {
-                this.assetsCatalog = assetsCatalog;
+                
             }
 
             public override IEnumerator Run()
             {
-                if (assetsCatalog.catalogs == null)
+                if (context.assetsCatalog.catalogs == null)
                 {
                     OperationDone();
                     yield break;
                 }
-                
+
                 var downloadPath = GameEntry.assets.GetAssetDownloadPath();
                 var results = Directory.GetFiles(downloadPath, "*", SearchOption.AllDirectories);
                 var files = new HashSet<string>(results.Length);
@@ -55,14 +32,14 @@ namespace Framework.Core
                     {
                         continue;
                     }
-                    
+
                     files.Add(name);
                 }
 
                 var deleteAssetList = new List<string>();
                 foreach (var file in files)
                 {
-                    if (!Array.Exists(assetsCatalog.catalogs, c => c.name == file))
+                    if (!Array.Exists(context.assetsCatalog.catalogs, c => c.name == file))
                     {
                         deleteAssetList.Add(file);
                     }
@@ -70,11 +47,11 @@ namespace Framework.Core
 
                 if (deleteAssetList.Count > 0)
                 {
-                    deleteAssets = deleteAssetList.ToArray();
+                    context.deleteAssets = deleteAssetList.ToArray();
                 }
 
                 var downloads = new List<AssetCatalog>();
-                foreach (var catalog in assetsCatalog.catalogs)
+                foreach (var catalog in context.assetsCatalog.catalogs)
                 {
                     if (!files.Contains(catalog.name) || HashUtility.CRC32Value(new FileInfo($"{downloadPath}/{catalog.name}")) != catalog.hash)
                     {
@@ -84,13 +61,11 @@ namespace Framework.Core
 
                 if (downloads.Count > 0)
                 {
-                    
-                    downloadCatalogs = downloads.ToArray();
+                    context.assetCatalogs = downloads.ToArray();
                 }
 
                 OperationDone();
             }
         }
     }
-
 }

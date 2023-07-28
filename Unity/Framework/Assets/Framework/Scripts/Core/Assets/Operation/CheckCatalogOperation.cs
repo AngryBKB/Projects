@@ -3,26 +3,18 @@ using UnityEngine.Networking;
 
 namespace Framework.Core
 {
-    internal abstract partial class AssetLoader
+    public partial class AssetLoader
     {
         public class CheckCatalogOperation : AssetOperation
         {
-            public AssetsCatalog assetsCatalog;
             private UnityWebRequest webRequest;
 
-            internal CheckCatalogOperation(AssetLoader assetLoader) : base(assetLoader)
+            internal CheckCatalogOperation(AssetLoader assetLoader, Context context) : base(assetLoader, context)
             {
             }
 
             public override IEnumerator Run()
             {
-// #if UNITY_EDITOR
-//                 if (!GameEntry.assets.checkUpdateAssets)
-//                 {
-//                     OperationDone();
-//                     yield break;
-//                 }
-// #endif
                 webRequest = UnityWebRequest.Get(assetLoader.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogHashName));
                 yield return webRequest.SendWebRequest();
                 if (webRequest.responseCode == 404)
@@ -32,7 +24,7 @@ namespace Framework.Core
                     OperationDone();
                     yield break;
                 }
-                
+
                 if (webRequest.IsError() || webRequest.downloadHandler.data == null)
                 {
                     isError = true;
@@ -51,7 +43,7 @@ namespace Framework.Core
                     var hash = HashUtility.CRC32Value(webRequest.downloadHandler.data);
                     if (hash == checkHash)
                     {
-                        assetsCatalog.OnDeserialize(new BinaryBuffer(webRequest.downloadHandler.data));
+                        context.assetsCatalog.OnDeserialize(new BinaryBuffer(webRequest.downloadHandler.data));
                         OperationDone();
                         yield break;
                     }
@@ -70,7 +62,7 @@ namespace Framework.Core
 
                 IOUtility.WriteAllBytes(loadPath, webRequest.downloadHandler.data);
                 var buffer = new BinaryBuffer(webRequest.downloadHandler.data);
-                assetsCatalog.OnDeserialize(buffer);
+                context.assetsCatalog.OnDeserialize(buffer);
 
                 OperationDone();
             }
@@ -82,7 +74,7 @@ namespace Framework.Core
                     webRequest.Dispose();
                     webRequest = null;
                 }
-                
+
                 base.OperationDone();
             }
         }

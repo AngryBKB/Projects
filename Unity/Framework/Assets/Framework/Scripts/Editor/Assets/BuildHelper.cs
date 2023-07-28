@@ -21,7 +21,7 @@ namespace Framework.Editor
                 group.PackAssets(settings, assetInfos);
             }
 
-            var assetBuilds = new Dictionary<string, AssetBundleBuild>();
+            var assetBuilds = new Dictionary<string, AssetBundleBuild>(100);
             foreach (var info in assetInfos.Values)
             {
                 if (!assetBuilds.TryGetValue(info.bundleName, out var build))
@@ -90,7 +90,7 @@ namespace Framework.Editor
                 }
             }
             
-            var buffer = new BinaryBuffer();
+            var buffer = new BinaryBuffer(1024);
             assetsManifest.OnSerialize(buffer);
             IOUtility.WriteAllBytes($"{settings.evaluatedBuildPath}/{AssetsManifest.AssetsManifestName}", buffer);
         }

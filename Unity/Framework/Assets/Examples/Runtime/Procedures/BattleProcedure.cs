@@ -32,7 +32,7 @@ namespace Examples
             yield return FadeIn();
             BattleManager.Instance.Dispose();
             GameEntry.ui.CloseAllUI(true);
-            yield return sceneAsset.Unload();
+            yield return sceneAsset.UnloadAsync();
             yield return base.Leave();
         }
     }

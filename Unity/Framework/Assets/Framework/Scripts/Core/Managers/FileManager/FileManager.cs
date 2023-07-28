@@ -11,8 +11,10 @@ namespace Framework.Core
     {
         [SerializeField]
         private bool useEncrypt;
+
         [SerializeField]
         private string aesKey = "0123456789abcdefghijklmnoqprstuv";
+
         [SerializeField]
         private string fileRootPath = "{UnityEngine.Application.persistentDataPath}/Files";
         

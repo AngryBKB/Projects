@@ -1,5 +1,4 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Framework.Core
 {
@@ -34,14 +33,14 @@ namespace Framework.Core
 		public int id { get; private set; }
 
 		public object[] args { get; private set; }
-
-		//		private readonly List<KeyValuePair<Enum, OnEvent>> eventRecords = new List<KeyValuePair<Enum, OnEvent>>();
+		
+		//private readonly List<KeyValuePair<Enum, OnEvent>> eventRecords = new List<KeyValuePair<Enum, OnEvent>>();
 
 		internal void Init(int inId, object[] inArgs)
 		{
 			id = inId;
 			args = inArgs;
-//			eventRecords.Clear();
+			//eventRecords.Clear();
 			OnInit();
 		}
 
@@ -76,7 +75,7 @@ namespace Framework.Core
 				OnClose();
 
 				args = null;
-//			ClearEvents();
+				//ClearEvents();
 				Destroy(gameObject);
 			}
 		}

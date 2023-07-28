@@ -115,6 +115,7 @@ namespace Framework.Core
             if (asset != null)
             {
                 asset.Release();
+                asset.OnComplete -= OnAssetLoaded;
                 asset = null;   
             }
 
@@ -123,12 +124,7 @@ namespace Framework.Core
 
         private void OnDestroy()
         {
-            if (asset != null)
-            {
-                asset.Release();
-                asset.OnComplete -= OnAssetLoaded;
-                asset = null;
-            }
+            Clear();
         }
 
 #if UNITY_EDITOR

@@ -1,23 +1,22 @@
 ﻿using System.Collections;
 using System.IO;
+using UnityEngine;
 using UnityEngine.Networking;
 
 namespace Framework.Core
 {
-    internal abstract partial class AssetLoader
+    public partial class AssetLoader
     {
         public class InitializeOperation : AssetOperation
         {
             private UnityWebRequest webRequest;
 
-            public InitializeOperation(AssetLoader assetLoader) : base(assetLoader)
+            internal InitializeOperation(AssetLoader assetLoader, Context context) : base(assetLoader, context)
             {
-                
             }
 
             public override IEnumerator Run()
             {
-                
 #if UNITY_EDITOR
                 var assembly = System.Reflection.Assembly.Load("Framework.Editor");
                 var type = assembly.GetType("Framework.Editor.AssetSettings", false, false);
@@ -32,7 +31,7 @@ namespace Framework.Core
                     {
                         value = type.InvokeMember("version", invokeAttr, null, settings, null);
                         assetLoader.assetsManifest.SetVersion(value.ToString());
-                        
+
                         value = type.InvokeMember("evaluatedDownloadUrl", invokeAttr, null, settings, null);
                         var downloadUrl = StringEvaluator.Evaluate(value.ToString());
                         assetLoader.assetsManifest.SetDownloadUrl(downloadUrl);
@@ -44,13 +43,13 @@ namespace Framework.Core
                         value = type.InvokeMember("evaluatedDownlaodPath", invokeAttr, null, settings, null);
                         var downloadPath = StringEvaluator.Evaluate(value.ToString());
                         assetLoader.assetsManifest.SetDownloadPath(downloadPath);
-                
+
                         OperationDone();
                         yield break;
                     }
                 }
 #endif
-                
+
                 var path = AssetsManifest.runtimeDownloadFile;
                 if (File.Exists(path))
                 {
@@ -65,9 +64,29 @@ namespace Framework.Core
                 yield return webRequest.SendWebRequest();
 
                 var buffer = new BinaryBuffer(webRequest.downloadHandler.data);
-                assetLoader.assetsManifest.OnDeserialize(buffer);
                 webRequest.Dispose();
-                webRequest = null;
+
+                assetLoader.assetsManifest.OnDeserialize(buffer);
+
+                //clear download assets
+                const string key = "app_save_build_guid";
+                var buildGuid = Application.buildGUID;
+                var savedBuildGuid = PlayerPrefs.GetString(key, key);
+                if (savedBuildGuid != key)
+                {
+                    if (savedBuildGuid != buildGuid)
+                    {
+                        assetLoader.DeleteDownloadAssets();
+                        PlayerPrefs.SetString(key, buildGuid);
+                        PlayerPrefs.Save();
+                    }
+                }
+                else
+                {
+                    PlayerPrefs.SetString(key, buildGuid);
+                    PlayerPrefs.Save();
+                }
+
 
                 OperationDone();
             }

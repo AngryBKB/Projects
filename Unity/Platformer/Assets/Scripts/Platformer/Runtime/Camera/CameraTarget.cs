@@ -71,7 +71,6 @@ namespace Platformer
         protected bool inverseRollInput;
 
         protected Transform cachedTransform;
-        protected bool isValidFollow;
         
 #if UNITY_EDITOR
         protected virtual void OnValidate()
@@ -123,7 +122,7 @@ namespace Platformer
 
         protected virtual void OnUpdate(float deltaTime)
         {
-            if (!isValidFollow)
+            if (follow == null)
             {
                 return;
             }
@@ -296,7 +295,6 @@ namespace Platformer
         public virtual void SetFollow(Transform value)
         {
             follow = value;
-            isValidFollow = follow != null;
         }
         
         public Vector3 GetOffset()

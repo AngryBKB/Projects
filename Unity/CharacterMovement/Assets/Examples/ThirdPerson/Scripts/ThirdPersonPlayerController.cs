@@ -43,7 +43,7 @@ public class ThirdPersonPlayerController : PlayerController
     {
         base.Possess(inPawn);
         character = inPawn as ThirdPersonCharacter;
-        playerCamera.SetFollowAndLookAt(character.GetFollow());
+        playerCamera.SetFollowAndTarget(character.GetFollow());
     }
 
     protected override void SetupInputComponent()

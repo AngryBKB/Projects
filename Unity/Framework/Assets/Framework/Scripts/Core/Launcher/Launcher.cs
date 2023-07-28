@@ -14,11 +14,13 @@ namespace Framework.Core
         private Text progress;
         private Slider slider;
         private GameObject download;
-        
+
         [Range(1, 10)]
         public int maxTryCount = 3;
+
         [Range(1, 10)]
         public int maxDownloadCount = 3;
+
         [Range(0.001f, 10)]
         public float sampleTime = 1;
 
@@ -47,13 +49,12 @@ namespace Framework.Core
 
         public void Run(AssetBundle assetBundle)
         {
-            StartCoroutine(RunCoroutine(assetBundle));
+            InitAssets(assetBundle);
+            StartCoroutine(AssetsCoroutine());
         }
 
-        private IEnumerator RunCoroutine(AssetBundle assetBundle)
+        private IEnumerator AssetsCoroutine()
         {
-            InitAssets(assetBundle);
-            
             if (GameEntry.assets.GetMode() == AssetsMode.Updatable)
             {
                 if (Application.internetReachability == NetworkReachability.NotReachable)
@@ -62,7 +63,8 @@ namespace Framework.Core
                     yield break;
                 }
 
-                var operation = GameEntry.assets.CheckCatalogAsync();
+                var context = Assets.CreateAssetOperationConext();
+                var operation = GameEntry.assets.CheckCatalogAsync(context);
                 yield return operation;
 
                 if (operation.isError)
@@ -71,7 +73,7 @@ namespace Framework.Core
                     yield break;
                 }
 
-                operation = GameEntry.assets.UpdateCatalogAsync(operation);
+                operation = GameEntry.assets.UpdateCatalogAsync(context);
                 yield return operation;
 
                 if (operation.isError)
@@ -80,8 +82,7 @@ namespace Framework.Core
                     yield break;
                 }
 
-                var updateCatalogAsync = operation as AssetLoader.UpdateCatalogOperation;
-                var size = updateCatalogAsync.downloadSize;
+                var size = context.downloadSize;
                 if (size > 0)
                 {
                     if (Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork)
@@ -95,49 +96,46 @@ namespace Framework.Core
                         }
                     }
 
-                    var downloadAsync = GameEntry.assets.DownloadAssetAsync(updateCatalogAsync, maxDownloadCount, maxTryCount) as AssetLoader.DownloadOperation;
+                    operation = GameEntry.assets.DownloadAssetAsync(context, maxDownloadCount, maxTryCount);
 
                     download.SetActive(true);
 
                     var waitTime = 0.1f;
-                    long lastDownloadedSize = 0;
-                    while (!downloadAsync.isDone)
+                    var lastDownloadedSize = 0;
+                    while (!operation.isDone)
                     {
-                        var downloadedSize = downloadAsync.downloadedBytes;
+                        var downloadedSize = context.downloadedBytes;
+                        var downloadSpeed = -1f;
                         waitTime -= Time.deltaTime;
                         if (waitTime <= 0)
                         {
-                            var downloadSpeed = (downloadedSize - lastDownloadedSize) / sampleTime;
-                            ShowDownloadTip(downloadedSize, size, downloadSpeed);
+                            downloadSpeed = (downloadedSize - lastDownloadedSize) / sampleTime;
                             lastDownloadedSize = downloadedSize;
                             waitTime = sampleTime;
                         }
-                        else
-                        {
-                            ShowDownloadTip(downloadedSize, size);
-                        }
 
+                        ShowDownloadTip(downloadedSize, size, downloadSpeed);
                         yield return null;
                     }
 
-                    if (downloadAsync.isError)
+                    if (operation.isError)
                     {
                         confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
                         yield break;
                     }
 
                     {
-                        var downloadedSize = downloadAsync.downloadedBytes;
+                        var downloadedSize = context.downloadedBytes;
                         var downloadSpeed = (downloadedSize - lastDownloadedSize) / sampleTime;
                         ShowDownloadTip(downloadedSize, size, downloadSpeed);
                     }
 
                     yield return new WaitForSeconds(sampleTime / 2);
                     download.SetActive(false);
-                    //yield return GameEntry.assets.SaveCatalogAsync(updateCatalogAsync);
+                    //yield return GameEntry.assets.SaveCatalogAsync(context);
                 }
 
-                yield return GameEntry.assets.PostDownloadAssetAsync(updateCatalogAsync);
+                yield return GameEntry.assets.PostDownloadAssetAsync(context);
             }
             
             yield return StartGame();
@@ -201,17 +199,17 @@ namespace Framework.Core
             Game.Instance.QuitGame();
         }
 
-        private void OnDownloaderFinished(bool success)
-        {
-            if (success)
-            {
-                StartCoroutine(StartGame());
-            }
-            else
-            {
-                confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
-            }
-        }
+        // private void OnDownloaderFinished(bool success)
+        // {
+        //     if (success)
+        //     {
+        //         StartCoroutine(StartGame());
+        //     }
+        //     else
+        //     {
+        //         confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+        //     }
+        // }
 
         protected virtual IEnumerator StartGame()
         {

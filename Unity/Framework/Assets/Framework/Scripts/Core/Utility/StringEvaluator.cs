@@ -6,7 +6,7 @@ namespace Framework.Core
 {
     public static class StringEvaluator
     {
-        private static readonly Dictionary<string, string> cachedValues = new Dictionary<string, string>();
+        private static readonly Dictionary<string, string> cachedValues = new Dictionary<string, string>(32);
         
         public static string EvaluateProperty(string name)
         {
@@ -58,13 +58,13 @@ namespace Framework.Core
             result = input;
             while (true)
             {
-                int startIndex = result.IndexOf(startDelimiter);
+                var startIndex = result.IndexOf(startDelimiter);
                 if (startIndex < 0)
                 {
                     break;
                 }
                 
-                int endIndex = result.IndexOf(endDelimiter, startIndex + 1);
+                var endIndex = result.IndexOf(endDelimiter, startIndex + 1);
                 if (endIndex < startIndex)
                 {
                     break;

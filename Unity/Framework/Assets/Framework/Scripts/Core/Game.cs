@@ -50,8 +50,8 @@ namespace Framework.Core
             downloader = transform.Find("Downloader").GetComponent<Downloader>();
             gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();
             yield return assets.InitializeAsync();
-            GameEntry.SetAssets(assets);
-            GameEntry.SetDownloader(downloader);
+            GameEntry.assets = assets;
+            GameEntry.downloader = downloader;
             
             var uiRoot = UIRoot.CreateUIRoot();
             uiRoot.uiCamera.orthographic = false;
@@ -88,7 +88,6 @@ namespace Framework.Core
         public IEnumerator StartGame()
         {
             Log.Debug("Game StartGame");
-            gameEntry.gameObject.SetActive(true);
             yield return gameEntry.Entry();
             
 #if UNITY_EDITOR

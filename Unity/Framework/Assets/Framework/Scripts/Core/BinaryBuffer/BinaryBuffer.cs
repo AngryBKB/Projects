@@ -24,14 +24,14 @@ namespace Framework.Core
         {
             if (bytes == null)
             {
-                buffer = new byte[0];
+                buffer = Array.Empty<byte>();
                 return;
             }
 
             position = 0;
             count = length;
             buffer = new byte[count];
-            Array.Copy(bytes, 0, buffer, 0, count);
+            Buffer.BlockCopy(bytes, 0, buffer, 0, count * sizeof(byte));
         }
         
         public byte[] GetBuffer()
@@ -79,9 +79,9 @@ namespace Framework.Core
 
         public void Reset()
         {
-            Clear();
-            position = 0;
             count = 0;
+            position = 0;
+            Clear();
         }
 
         #region bool

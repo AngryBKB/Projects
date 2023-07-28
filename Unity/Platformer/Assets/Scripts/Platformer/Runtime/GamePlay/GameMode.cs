@@ -204,7 +204,7 @@ namespace Platformer
         {
             if (uiSystem == null)
             {
-                var prefab = Resources.Load<GameObject>(nameof(uiSystem));
+                var prefab = Resources.Load<GameObject>(nameof(UISystem));
                 if (prefab != null)
                 {
                     var go = Instantiate(prefab);

@@ -69,6 +69,10 @@ namespace Framework.Core
                 AddToLoadingAsset(asset);
                 asset.Load(true);
             }
+            else if (!asset.isDone)
+            {
+                AddToLoadingAsset(asset);
+            }
 
             asset.Retain();
             return asset;
@@ -76,8 +80,9 @@ namespace Framework.Core
 
         private AssetBundleFile[] GetAssetBundleFiles(string[] assetBundleNames)
         {
-            var files = new AssetBundleFile[assetBundleNames.Length];
-            for (var i = 0; i < assetBundleNames.Length; i++)
+            var length = assetBundleNames.Length;
+            var files = new AssetBundleFile[length];
+            for (var i = 0; i < length; i++)
             {
                 files[i] = RequireAssetBundleFile(assetBundleNames[i]);
             }
@@ -136,7 +141,7 @@ namespace Framework.Core
                 allAssets.Remove(asset.name);
                 asset.Dispose();
             }
-            
+
             var files = allFiles.Values.Where(file => !file.inUse).ToArray();
             foreach (var file in files)
             {

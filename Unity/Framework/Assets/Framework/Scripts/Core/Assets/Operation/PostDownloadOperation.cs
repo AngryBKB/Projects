@@ -4,22 +4,21 @@ using UnityEngine.Networking;
 
 namespace Framework.Core
 {
-    internal partial class AssetLoader
+    public partial class AssetLoader
     {
         public class PostDownloadOperation : AssetOperation
         {
-            private readonly string[] deleteAssets;
-            
-            internal PostDownloadOperation(AssetLoader assetLoader, string[] deleteAssets) : base(assetLoader)
+
+            internal PostDownloadOperation(AssetLoader assetLoader, Context context) : base(assetLoader, context)
             {
-                this.deleteAssets = deleteAssets;
+                
             }
 
             public override IEnumerator Run()
             {
-                var isDeleteAssetsManifest = deleteAssets != null && Array.Exists(deleteAssets, a => a == AssetsManifest.AssetsManifestName);
+                var isDeleteAssetsManifest = context.deleteAssets != null && Array.Exists(context.deleteAssets, a => a == AssetsManifest.AssetsManifestName);
 
-                assetLoader.DeleteDownloadAssets(deleteAssets);
+                assetLoader.DeleteDownloadAssets(context.deleteAssets);
 
                 if (isDeleteAssetsManifest)
                 {
@@ -34,10 +33,10 @@ namespace Framework.Core
                         var buffer = new BinaryBuffer(request.downloadHandler.data);
                         assetLoader.assetsManifest.OnDeserialize(buffer);
                     }
-                    
+
                     request.Dispose();
                 }
-                
+
                 OperationDone();
             }
         }

@@ -14570,6 +14570,9 @@ MonoBehaviour:
     type: 3}
   hudClass: {fileID: 7565120085266612178, guid: cb044a3e5309e3849bd4375cc76c8658,
     type: 3}
+  onPause:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!4 &586916695
 Transform:
   m_ObjectHideFlags: 0
@@ -14633,7 +14636,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   teleportTo: {fileID: 138079860}
-  teleportRotation: 0
+  teleportRotation: 1
 --- !u!65 &626485604
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -202093,7 +202096,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   teleportTo: {fileID: 125391940}
-  teleportRotation: 0
+  teleportRotation: 1
 --- !u!65 &1690245587
 BoxCollider:
   m_ObjectHideFlags: 0

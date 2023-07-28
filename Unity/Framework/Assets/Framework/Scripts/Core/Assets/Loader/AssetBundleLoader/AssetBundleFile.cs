@@ -15,7 +15,7 @@ namespace Framework.Core
 
         public string assetBundleName { get; private set; }
         
-        public string assetBundlePath { get; private set; }
+        public string assetBundlePath { get; }
 
         public override bool inUse
         {
@@ -100,7 +100,7 @@ namespace Framework.Core
             isDone = false;
             isError = false;
             createRequest = null;
-            assetBundleName = "";
+            assetBundleName = null;
         }
 
 #if UNITY_EDITOR

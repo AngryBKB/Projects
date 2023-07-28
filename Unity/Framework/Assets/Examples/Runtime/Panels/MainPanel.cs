@@ -34,7 +34,7 @@ namespace Examples
         public XButton battleBtn;
         public XButton downloadBtn;
         
-        public List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
+        public readonly List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
         protected override void OnInit()
         {
             content = transform.Find("LocText").GetComponent<XLocText>();
@@ -118,7 +118,7 @@ namespace Examples
             battleBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());
             downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
             saveBtn.AddListener(() => StartCoroutine(Save()));
-            loadBtn.AddListener(() => StartCoroutine((Load())));
+            loadBtn.AddListener(() => StartCoroutine(Load()));
             image0.transform.DOLocalMoveX(420, 1);
 
             var config = GameEntry.config.Get<TestConfig>(1);
@@ -162,7 +162,6 @@ namespace Examples
             Log.Debug("s:" + frame);
             yield return GameEntry.file.SaveAsync("test.txt", tc);
             Log.Debug("e:" + frame);
-            yield return null;
         }
 
         private IEnumerator Load()
@@ -173,9 +172,7 @@ namespace Examples
             yield return tc;
             
             Log.Debug("e:" + frame);
-
             Log.Debug(tc.GetValue());
-            yield return null;
         }
 
         private static void TimerCall1()

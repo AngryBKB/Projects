@@ -12,7 +12,7 @@ namespace Platformer.Example.ThirdPerson
         {
             base.Start();
             var playerState = GetPlayerState();
-            playerState.onScoreChanged.AddListener(OnScoreChanged);
+            playerState.onScoreChanged.AddListener(OnScoreChanged); 
             OnScoreChanged(playerState.GetScore());
         }
 

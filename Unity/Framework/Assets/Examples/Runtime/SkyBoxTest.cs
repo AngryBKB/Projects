@@ -5,13 +5,12 @@ namespace Examples
 {
     public class SkyBoxTest : MonoBehaviour
     {
-        private Camera cam;
         private Skybox skybox;
         private Asset asset;
         
         private void Start()
         {
-            cam = Camera.main;
+            var cam = Camera.main;
             skybox = cam.gameObject.AddComponent<Skybox>();
             
             asset = GameEntry.assets.LoadAsset("Materials/Skybox Cubemap Extended Night.mat");
@@ -36,7 +35,7 @@ namespace Examples
                 asset = null;
             }
 
-            Destroy(skybox);
+            skybox.material = null;
         }
     }
 }

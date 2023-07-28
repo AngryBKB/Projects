@@ -16,7 +16,6 @@ MonoBehaviour:
   rootEntry: {fileID: 102900000, guid: d7171cf2e74ef624cbd660267054318f, type: 3}
   packByFileForAllSceneData: 1
   sceneDataSuffix: _scenedata
-  assetBundleVariant: 
   assetBundleOptions: 256
   buildPath: BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]
   updatesPath: BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]

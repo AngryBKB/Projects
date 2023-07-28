@@ -2,21 +2,19 @@
 
 namespace Framework.Core
 {
-    internal partial class AssetLoader
+    public partial class AssetLoader
     {
         public class SaveCatalogOperation : AssetOperation
         {
-            private AssetsCatalog catalog;
-            
-            internal SaveCatalogOperation(AssetLoader assetLoader, AssetsCatalog catalog) : base(assetLoader)
+            internal SaveCatalogOperation(AssetLoader assetLoader, Context context) : base(assetLoader, context)
             {
-                this.catalog = catalog;
+                
             }
 
             public override IEnumerator Run()
             {
                 var buffer = new BinaryBuffer();
-                catalog.OnSerialize(buffer);
+                context.assetsCatalog.OnSerialize(buffer);
                 IOUtility.WriteAllBytes(assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName), buffer);
                 OperationDone();
                 return base.Run();

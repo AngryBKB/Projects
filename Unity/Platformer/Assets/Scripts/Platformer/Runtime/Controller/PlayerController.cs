@@ -9,8 +9,8 @@ namespace Platformer
         private CameraBase cameraBaseClass;
 
         protected PlayerID playerID;
-        protected CameraBase cameraBase;
         protected HUD hud;
+        protected CameraBase cameraBase;
         protected PlayerInputComponent playerInput;
     
         protected virtual void Awake()

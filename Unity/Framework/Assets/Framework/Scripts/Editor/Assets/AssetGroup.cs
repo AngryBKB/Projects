@@ -104,6 +104,11 @@ namespace Framework.Editor
                 var dataPath = AssetDatabase.GUIDToAssetPath(sceneDataGuid);
                 if (settings.packByFileForAllSceneData)
                 {
+                    if (!IsValidAsset(dataPath))
+                    {
+                        continue;
+                    }
+                    
                     AddAssetBuildInfo(new AssetBuildInfo
                     {
                         path = dataPath,
@@ -119,13 +124,7 @@ namespace Framework.Editor
 
         protected virtual void PackAsset(string assetPath, string entry)
         {
-            if (!settings.IsValidAsset(assetPath))
-            {
-                return;
-            }
-
-            var type = AssetDatabase.GetMainAssetTypeAtPath(assetPath);
-            if (!settings.IsValidAsset(type))
+            if (!IsValidAsset(assetPath))
             {
                 return;
             }
@@ -202,6 +201,22 @@ namespace Framework.Editor
             }
             
             infos.Add(info.path, info);
+        }
+
+        private bool IsValidAsset(string assetPath)
+        {
+            if (!settings.IsValidAsset(assetPath))
+            {
+                return false;
+            }
+
+            var type = AssetDatabase.GetMainAssetTypeAtPath(assetPath);
+            if (!settings.IsValidAsset(type))
+            {
+                return false;
+            }
+
+            return true;
         }
     }
 }

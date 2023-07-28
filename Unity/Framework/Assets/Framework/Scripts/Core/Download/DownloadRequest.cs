@@ -185,12 +185,7 @@ namespace Framework.Core
         {
             if (state == DownloadState.Downloading)
             {
-                if (request != null)
-                {
-                    request.Abort();
-                    request.Dispose();
-                    request = null;
-                }
+                DisposeRequest();
             
                 state = DownloadState.Paused;
                 step = DownloadStep.None;
@@ -213,12 +208,7 @@ namespace Framework.Core
                 return;
             }
             
-            if (request != null)
-            {
-                request.Abort();
-                request.Dispose();
-                request = null;
-            }
+            DisposeRequest();
 
             if (File.Exists(tempPath))
             {
@@ -278,9 +268,10 @@ namespace Framework.Core
         {
             if (request != null)
             {
+                request.Abort();
                 request.Dispose();
                 request = null;
-            } 
+            }
         }
 
         private void CheckTimeout()

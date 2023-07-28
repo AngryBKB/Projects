@@ -29,7 +29,7 @@ namespace Framework.Core
             }
             else
             {
-                settings = new Dictionary<string, string>();
+                settings = new Dictionary<string, string>(16);
             }
         }
 

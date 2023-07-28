@@ -27,7 +27,7 @@ public class PlayerCamera : MonoBehaviour
         virtualCamera.LookAt = lookAt;
     }
 
-    public void SetFollowAndLookAt(Transform tran)
+    public void SetFollowAndTarget(Transform tran)
     {
         virtualCamera.Follow = tran;
         virtualCamera.LookAt = tran;

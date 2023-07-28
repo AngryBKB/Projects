@@ -58,13 +58,13 @@ namespace Framework.Core
             if (assetRequest == null)
             {
                 var temp = 0f;
+                var done = true;
                 foreach (var file in files)
                 {
                     temp += file.progress;
                     if (file.Update())
                     {
-                        progress = temp * 0.5f;
-                        return true;
+                        done = false;
                     }
 
                     if (file.isError)
@@ -74,12 +74,19 @@ namespace Framework.Core
                     }
                 }
 
+                progress = temp * 0.5f / files.Length;
+                
+                if (!done)
+                {
+                    return true;
+                }
+
                 assetRequest = assetBundle.LoadAssetWithSubAssetsAsync(name);
             }
 
             if (!assetRequest.isDone)
             {
-                progress = (assetRequest.progress + 1f) * 0.5f;
+                progress = assetRequest.progress * 0.5f + 0.5f;
                 return true;
             }
 

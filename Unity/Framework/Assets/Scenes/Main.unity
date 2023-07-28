@@ -324,7 +324,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mode: 0
-  loaderType: 0
+  loaderType: 1
   deleteDownloadAssets: 0
 --- !u!1 &585267748
 GameObject:
@@ -1301,6 +1301,10 @@ PrefabInstance:
     - target: {fileID: 7251201651521283480, guid: da3a24e250a527b4ca3601d8bb00acb3, type: 3}
       propertyPath: m_Name
       value: GameEntry
+      objectReference: {fileID: 0}
+    - target: {fileID: 7251201651521283480, guid: da3a24e250a527b4ca3601d8bb00acb3, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7251201651521283487, guid: da3a24e250a527b4ca3601d8bb00acb3, type: 3}
       propertyPath: m_RootOrder
