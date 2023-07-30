@@ -8,29 +8,25 @@ namespace Framework.Core
         public const string AssetsManifestName = nameof(AssetsManifest);
         public static readonly string runtimeLoadFile = $"{Application.streamingAssetsPath}/{PlatformService.platform}/{AssetsManifestName}";
         public static readonly string runtimeDownloadFile = $"{Application.persistentDataPath}/{PlatformService.platform}/{AssetsManifestName}";
-
+        
         private string version;
         private string downloadUrl;
         private string loadPath;
         private string downloadPath;
-        private Dictionary<string, AssetManifest> assets;// = new Dictionary<string, AssetManifest>(64);
+#if UNITY_EDITOR
+        public Dictionary<string, AssetManifest> assetManifests;
+        public List<BundleManifest> bundleManifests;
+#else
+        private Dictionary<string, AssetManifest> assetManifests;
+        private List<BundleManifest> bundleManifests;
+#endif
+
 
 #if UNITY_EDITOR
-        public Dictionary<string, AssetManifest> Assets
-        {
-            get
-            {
-                return assets;
-            }
-            set
-            {
-                assets = value;
-            }
-        }
-
+        
         public void AddAssetManifest(AssetManifest assetManifest)
         {
-            assets.Add(assetManifest.path, assetManifest);
+            assetManifests.Add(assetManifest.loadName, assetManifest);
         }
 
         public void SetVersion(string inVersion)
@@ -81,12 +77,21 @@ namespace Framework.Core
             buffer.Write(loadPath);
             buffer.Write(downloadPath);
 
-            buffer.Write(assets.Count);
-            foreach (var asset in assets.Values)
+            buffer.Write(assetManifests.Count);
+            foreach (var manifest in assetManifests.Values)
             {
-                buffer.Write(asset.path);
-                buffer.Write(asset.assetName);
-                buffer.Write(asset.assetBundleNames);
+                buffer.Write(manifest.loadName);
+                buffer.Write(manifest.assetName);
+                buffer.Write(manifest.bundleIDs);
+            }
+
+            buffer.Write(bundleManifests.Count);
+            foreach (var manifest in bundleManifests)
+            {
+                buffer.Write(manifest.bundleName);
+                buffer.Write(manifest.fileSize);
+                buffer.Write((byte)manifest.encryptionMethod);
+                buffer.Write(manifest.encryptionKey);
             }
         }
 
@@ -102,32 +107,80 @@ namespace Framework.Core
             downloadPath = StringEvaluator.Evaluate(downloadPath);
             
             buffer.Read(out int count);
-            if (assets == null)
+            if (assetManifests == null)
             {
-                assets = new Dictionary<string, AssetManifest>(count);
+                assetManifests = new Dictionary<string, AssetManifest>(count);
             }
             else
             {
-                assets.Clear();
+                assetManifests.Clear();
             }
             
             for (var i = 0; i < count; i++)
             {
-                buffer.Read(out string path);
+                buffer.Read(out string loadName);
                 buffer.Read(out string assetName);
-                buffer.Read(out string[] assetBundleNames);
-                assets.Add(path, new AssetManifest(path, assetName, assetBundleNames));
+                buffer.Read(out int[] bundleIDs);
+                assetManifests.Add(loadName, new AssetManifest(loadName, assetName, bundleIDs));
+            }
+
+            buffer.Read(out count);
+            if (bundleManifests == null)
+            {
+                bundleManifests = new List<BundleManifest>(count);
+            }
+            else
+            {
+                bundleManifests.Clear();
+            }
+
+            for (var i = 0; i < count; i++)
+            {
+                buffer.Read(out string bundleName);
+                buffer.Read(out int fileSize);
+                buffer.Read(out byte method);
+                buffer.Read(out byte key);
+                bundleManifests.Add(new BundleManifest(bundleName, fileSize, (BundleEncryptionMethod)method, key));
             }
         }
 
-        public bool TryGetValue(string path, out AssetManifest assetManifest)
+        public bool TryGetValue(string loadName, out AssetManifest assetManifest)
         {
-            return assets.TryGetValue(path, out assetManifest);
+            return assetManifests.TryGetValue(loadName, out assetManifest);
+        }
+
+        public bool TryGetValue(int id, out BundleManifest bundleManifest)
+        {
+            if (id >= 0 && id < bundleManifests.Count)
+            {
+                bundleManifest = bundleManifests[id];
+                return true;
+            }
+
+            bundleManifest = default;
+            return false;
+        }
+        
+        public bool TryGetValue(string loadName, out BundleManifest bundleManifest)
+        {
+            if (assetManifests.TryGetValue(loadName, out var assetManifest) && assetManifest.bundleIDs.Length > 0)
+            {
+                var id = assetManifest.bundleIDs[0];
+                if (id >= 0 && id < bundleManifests.Count)
+                {
+                    bundleManifest = bundleManifests[id];
+                    return true;
+                }
+            }
+    
+
+            bundleManifest = default;
+            return false;
         }
 
         public void Dispose()
         {
-            assets = null;
+            assetManifests = null;
             version = null;
             downloadUrl = null;
             loadPath = null;
@@ -137,15 +190,34 @@ namespace Framework.Core
 
     public struct AssetManifest
     {
-        public readonly string path;
+        public readonly string loadName;
         public readonly string assetName;
-        public readonly string[] assetBundleNames;
+        public readonly int[] bundleIDs;
 
-        public AssetManifest(string path, string assetName, string[] assetBundleNames)
+        public AssetManifest(string loadName, string assetName, int[] bundleIDs)
         {
-            this.path = path;
+            this.loadName = loadName;
             this.assetName = assetName;
-            this.assetBundleNames = assetBundleNames;
+            this.bundleIDs = bundleIDs;
+        }
+    }
+
+    public struct BundleManifest
+    {
+        public string bundleName;
+        public int fileSize;
+        public BundleEncryptionMethod encryptionMethod;
+        public byte encryptionKey;
+        
+        public string loadPath;
+
+        public BundleManifest(string bundleName, int fileSize, BundleEncryptionMethod encryptionMethod, byte encryptionKey)
+        {
+            this.bundleName = bundleName;
+            this.fileSize = fileSize;
+            this.encryptionMethod = encryptionMethod;
+            this.encryptionKey = encryptionKey;
+            loadPath = null;
         }
     }
 }

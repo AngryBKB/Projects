@@ -7,17 +7,15 @@ namespace Framework.Editor
     public class AssetGroupInspector : UnityEditor.Editor
     {
         private SerializedProperty packModeProp;
-        private SerializedProperty bundleNamingModeProp;
-        private SerializedProperty bundleNamingRemoveRootEntryPathProp;
         private SerializedProperty replaceExtensionSeparatorCharWithProp;
+        private SerializedProperty filterProp;
         private SerializedProperty entriesProp;
 
         private void OnEnable()
         {
-            packModeProp = serializedObject.FindProperty("packMode");
-            bundleNamingModeProp = serializedObject.FindProperty("bundleNamingMode");
-            bundleNamingRemoveRootEntryPathProp = serializedObject.FindProperty("bundleNamingRemoveRootEntryPath");
+            packModeProp = serializedObject.FindProperty("packMethod");
             replaceExtensionSeparatorCharWithProp = serializedObject.FindProperty("replaceExtensionSeparatorCharWith");
+            filterProp = serializedObject.FindProperty("filter");
             entriesProp = serializedObject.FindProperty("entries");
         }
 
@@ -26,10 +24,9 @@ namespace Framework.Editor
             serializedObject.Update();
 
             EditorGUILayout.PropertyField(packModeProp);
-            GUI.enabled = packModeProp.enumValueIndex != (int)AssetPackMode.Editor;
-            EditorGUILayout.PropertyField(bundleNamingModeProp);
-            EditorGUILayout.PropertyField(bundleNamingRemoveRootEntryPathProp);
+            GUI.enabled = packModeProp.enumValueIndex != (int)AssetPackMethod.Editor;
             EditorGUILayout.PropertyField(replaceExtensionSeparatorCharWithProp);
+            EditorGUILayout.PropertyField(filterProp);
 
             GUI.enabled = true;
             EditorGUILayout.PropertyField(entriesProp);

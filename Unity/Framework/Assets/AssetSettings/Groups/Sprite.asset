@@ -12,9 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37101588a1864484aa3fa8d05e3b376b, type: 3}
   m_Name: Sprite
   m_EditorClassIdentifier: 
-  packMode: 2
-  bundleNamingMode: 0
-  bundleNamingRemoveRootEntryPath: 1
+  packMethod: 4
   replaceExtensionSeparatorCharWith: 95
+  filter: 
   entries:
   - {fileID: 102900000, guid: 05e434e8a8b50e34c986f5e3bec12cbd, type: 3}

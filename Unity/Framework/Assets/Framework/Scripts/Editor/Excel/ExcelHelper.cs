@@ -26,7 +26,7 @@ namespace Framework.Editor
 			}
 
 			var settings = AssetSettings.GetDefault();
-			var configBytesPath = $"{settings.rootPath}{OutputDirectory}";
+			var configBytesPath = $"{settings.rootEntryPath}{OutputDirectory}";
 			foreach (var record in recorder)
 			{
 				IOUtility.WriteAllBytes($"{configBytesPath}/{record.Key}.bytes", record.Value);

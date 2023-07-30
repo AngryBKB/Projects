@@ -6,7 +6,7 @@ namespace Framework.Core
 {
     internal class AssetBundleLoader : AssetLoader
     {
-        private readonly Dictionary<string, AssetBundleFile> allFiles = new Dictionary<string, AssetBundleFile>(64);
+        private readonly Dictionary<int, AssetBundleFile> allFiles = new Dictionary<int, AssetBundleFile>(64);
 #if UNITY_EDITOR
         public override AssetLoaderType loaderType
         {
@@ -16,7 +16,7 @@ namespace Framework.Core
         
         public override Asset LoadAsset(string path, bool async)
         {
-            if (!assetsManifest.TryGetValue(path, out var assetManifest))
+            if (!assetsManifest.TryGetValue(path, out AssetManifest assetManifest))
             {
                 var empty = Asset.Empty(path);
 #if UNITY_EDITOR
@@ -28,7 +28,7 @@ namespace Framework.Core
             var assetName = assetManifest.assetName;
             if (!allAssets.TryGetValue(assetName, out var asset))
             {
-                var files = GetAssetBundleFiles(assetManifest.assetBundleNames);
+                var files = GetAssetBundleFiles(assetManifest);
                 asset = new AssetBundleAsset(assetName, files);
 #if UNITY_EDITOR
                 asset.rootPath = rootPath;
@@ -48,7 +48,7 @@ namespace Framework.Core
 
         public override Asset LoadScene(string path)
         {
-            if (!assetsManifest.TryGetValue(path, out var assetManifest))
+            if (!assetsManifest.TryGetValue(path, out AssetManifest assetManifest))
             {
                 var empty = Asset.Empty(path);
 #if UNITY_EDITOR
@@ -60,7 +60,7 @@ namespace Framework.Core
             var assetName = assetManifest.assetName;
             if (!allAssets.TryGetValue(assetName, out var asset))
             {
-                var files = GetAssetBundleFiles(assetManifest.assetBundleNames);
+                var files = GetAssetBundleFiles(assetManifest);
                 asset = new AssetBundleSceneAsset(assetName, files);
 #if UNITY_EDITOR
                 asset.rootPath = rootPath;
@@ -78,24 +78,32 @@ namespace Framework.Core
             return asset;
         }
 
-        private AssetBundleFile[] GetAssetBundleFiles(string[] assetBundleNames)
+        private AssetBundleFile[] GetAssetBundleFiles(AssetManifest manifest)
         {
-            var length = assetBundleNames.Length;
+            var length = manifest.bundleIDs.Length;
             var files = new AssetBundleFile[length];
             for (var i = 0; i < length; i++)
             {
-                files[i] = RequireAssetBundleFile(assetBundleNames[i]);
+                files[i] = RequireAssetBundleFile(manifest.bundleIDs[i]);
             }
 
             return files;
         }
 
-        private AssetBundleFile RequireAssetBundleFile(string assetBundleName)
+        private AssetBundleFile RequireAssetBundleFile(int bundleID)
         {
-            if (!allFiles.TryGetValue(assetBundleName, out var file))
+            if (!allFiles.TryGetValue(bundleID, out var file))
             {
-                file = new AssetBundleFile(assetBundleName, GetAssetBundleLoadPath(assetBundleName));
-                allFiles.Add(assetBundleName, file);
+                if (assetsManifest.TryGetValue(bundleID, out var bundleManifest))
+                {
+                    bundleManifest.loadPath = GetAssetBundleLoadPath(bundleManifest.bundleName);
+                    file = new AssetBundleFile(bundleManifest);
+                    allFiles.Add(bundleID, file);
+                }
+                else
+                {
+                    return null;
+                }
             }
 
             file.Retain();
@@ -104,7 +112,7 @@ namespace Framework.Core
 
         public override string GetAssetLoadName(string asset)
         {
-            if (assetsManifest.TryGetValue(asset, out var assetManifest))
+            if (assetsManifest.TryGetValue(asset, out AssetManifest assetManifest))
             {
                 return assetManifest.assetName;
             }
@@ -119,9 +127,9 @@ namespace Framework.Core
 
         public override string GetAssetLoadPath(string asset)
         {
-            if (assetsManifest.TryGetValue(asset, out var assetManifest))
+            if (assetsManifest.TryGetValue(asset, out BundleManifest bundleManifest))
             {
-                return GetAssetBundleLoadPath(assetManifest.assetBundleNames[0]);
+                return GetAssetBundleLoadPath(bundleManifest.bundleName);
             }
 
             return "";
@@ -142,10 +150,11 @@ namespace Framework.Core
                 asset.Dispose();
             }
 
-            var files = allFiles.Values.Where(file => !file.inUse).ToArray();
-            foreach (var file in files)
+            var ids = allFiles.Where(file => !file.Value.inUse).Select(file => file.Key).ToArray();
+            foreach (var id in ids)
             {
-                allFiles.Remove(file.assetBundleName);
+                var file = allFiles[id];
+                allFiles.Remove(id);
                 file.Dispose();
             }
 

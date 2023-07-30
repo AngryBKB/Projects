@@ -834,11 +834,15 @@ namespace Platformer
                         {
                             isStable = false;
                         }
-                        else
+                        else// if (Vector3.Dot(characterUp, hit.point - updatedPosition) <= 0)
                         {
                             DetectLedge(hit, updatedPosition, out var outInfo);
                             isStable = outInfo.isStable;
                         }
+                        // else
+                        // {
+                        //     isStable = false;
+                        // }
                     }
                     else
                     {

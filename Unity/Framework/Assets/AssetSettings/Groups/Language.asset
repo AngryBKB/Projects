@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37101588a1864484aa3fa8d05e3b376b, type: 3}
   m_Name: Language
   m_EditorClassIdentifier: 
-  packMode: 3
-  bundleNamingMode: 0
-  bundleNamingRemoveRootEntryPath: 1
+  packMethod: 3
+  replaceExtensionSeparatorCharWith: 95
+  filter: 
   entries:
   - {fileID: 102900000, guid: 47357536ea271554b90e759390ad166c, type: 3}

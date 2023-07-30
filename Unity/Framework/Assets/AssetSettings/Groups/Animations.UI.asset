@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37101588a1864484aa3fa8d05e3b376b, type: 3}
   m_Name: Animations.UI
   m_EditorClassIdentifier: 
-  packMode: 4
-  bundleNamingMode: 0
-  bundleNamingRemoveRootEntryPath: 1
+  packMethod: 2
+  replaceExtensionSeparatorCharWith: 95
+  filter: 
   entries:
   - {fileID: 102900000, guid: a3a86c02e99467f4282dd3f3fb456918, type: 3}

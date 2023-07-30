@@ -877,7 +877,7 @@ namespace IFix.Editor
             get
             {
                 var settings = AssetSettings.GetDefault();
-                return settings.rootPath + "Patches/";
+                return settings.rootEntryPath + "Patches/";
             }
         }
         

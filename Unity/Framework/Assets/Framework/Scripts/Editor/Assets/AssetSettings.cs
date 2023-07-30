@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
 using Framework.Core;
 using UnityEditor;
@@ -13,9 +12,14 @@ namespace Framework.Editor
     {
         public string version;
         public Object rootEntry;
+        public AssetBundleNamingMethod bundleNamingMethod = AssetBundleNamingMethod.BundleName;
+        public BundleEncryptionMethod encryptionMethod = BundleEncryptionMethod.None;
+        public byte encryptionKey = 32;
+        public bool bundleNamingRemoveRootEntryPath = true;
+        public bool assetLoadNameRemoveRootEntryPath = true;
         public bool packByFileForAllSceneData = true;
         public string sceneDataSuffix = DefaultSceneDataSuffix;
-        public BuildAssetBundleOptions assetBundleOptions = BuildAssetBundleOptions.ChunkBasedCompression;
+        public BuildAssetBundleOptions assetBundleOptions = BuildAssetBundleOptions.ChunkBasedCompression | BuildAssetBundleOptions.DeterministicAssetBundle;
         public string buildPath = "BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]";
         public string updatesPath = "BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform] Updates";
         public string downloadUrl = "http://127.0.0.1:1234/[Framework.Core.PlatformService.buildPlatform] Updates";
@@ -29,6 +33,8 @@ namespace Framework.Editor
         {
             ".cs",
             ".dll",
+            ".so",
+            ".meta"
         };
 
         public string[] typeFilter =
@@ -44,7 +50,25 @@ namespace Framework.Editor
         public const string AssetLogFile = "Assets/Logs/AssetLogs.txt";
         public const string EditorWebPath = "../../Web/Server/Framework";
         public const string EditorWebUpdatesPath = EditorWebPath + "/{Framework.Core.PlatformService.buildPlatform} Updates";
-        
+
+        public string rootEntryPath
+        {
+            get
+            {
+                var path = "";
+                if (rootEntry != null)
+                {
+                    path = AssetDatabase.GetAssetPath(rootEntry);
+                    if (AssetDatabase.IsValidFolder(path))
+                    {
+                        path += Path.AltDirectorySeparatorChar;
+                    }
+                }
+
+                return path;
+            }
+        }
+
         public static AssetSettings GetDefault()
         {
             var settings = AssetDatabase.LoadAssetAtPath<AssetSettings>(DefaultAssetSettingsFile);
@@ -53,22 +77,19 @@ namespace Framework.Editor
                 throw new Exception("load default asset settings failed!");
             }
             
-            if (settings.rootEntry != null)
-            {
-                settings.rootPath = AssetDatabase.GetAssetPath(settings.rootEntry);
-                if (Directory.Exists(settings.rootPath))
-                {
-                    settings.rootPath += Path.AltDirectorySeparatorChar;
-                }
-            }
-
-            StringEvaluator.ClearCache();
             return settings;
         }
 
-        [NonSerialized]
-        public string rootPath;
-        
+        public string GetSceneDataSuffix()
+        {
+            if (!string.IsNullOrWhiteSpace(sceneDataSuffix) && sceneDataSuffix.Length != 0)
+            {
+                return sceneDataSuffix.ToLower();
+            }
+            
+            return DefaultSceneDataSuffix;
+        }
+
         public string evaluatedBuildPath
         {
             get
@@ -101,84 +122,24 @@ namespace Framework.Editor
             }
         }
         
-        public string evaluatedDownlaodPath
+        public string evaluatedDownloadPath
         {
             get
             {
                 return StringEvaluator.Evaluate(downloadPath, '[', ']', true);
             }
         }
-
-        private List<string> editorAssets;
-
-        public void InitEditorGroup()
-        {
-            editorAssets = new List<string>(64);
-            foreach (var group in groups)
-            {
-                if (group == null || group.packMode != AssetPackMode.Editor)
-                {
-                    continue;
-                }
-                
-                foreach (var entry in group.entries)
-                {
-                    if (entry == null)
-                    {
-                        continue;
-                    }
-
-                    var path = AssetDatabase.GetAssetPath(entry);
-                    if (Directory.Exists(path))
-                    {
-                        path += Path.AltDirectorySeparatorChar;
-                    }
-
-                    editorAssets.Add(path);
-                }
-            }
-        }
-
+        
         public bool IsValidAsset(string assetPath)
         {
             var extension = Path.GetExtension(assetPath);
-            var isValid = !Array.Exists(extensionFilter, filter => filter == extension);
-
-            if (!isValid)
-            {
-                return false;
-            }
-            
-            foreach (var asset in editorAssets)
-            {
-                if (assetPath.Length == asset.Length)
-                {
-                    isValid = asset == assetPath;
-                }
-                else if (assetPath.Length > asset.Length)
-                {
-                    isValid = asset[asset.Length - 1] == Path.AltDirectorySeparatorChar && !assetPath.StartsWith(asset);
-                }
-
-                if (!isValid)
-                {
-                    return false;
-                }
-            }
-
-            return true;
+            return !Array.Exists(extensionFilter, filter => filter == extension);
         }
 
         public bool IsValidAsset(Type assetType)
         {
             var fullName = assetType.FullName;
             return !Array.Exists(typeFilter, filter => filter == fullName);
-        }
-        
-        public void Dispose()
-        {
-            rootPath = "";
-            editorAssets = null;
         }
     }
 }

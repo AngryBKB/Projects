@@ -67,7 +67,7 @@ namespace Framework.Core
             if (assets.loaderType == AssetLoaderType.AssetBundle)
             {
                 var assetBundlePath = assets.GetAssetLoadPath(launcherFile);
-                assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
+                assetBundle = AssetBundle.LoadFromFile(assetBundlePath, 0, 32);
                 prefab = assetBundle.LoadAsset<GameObject>(assets.GetAssetLoadName(launcherFile));
             }
             else

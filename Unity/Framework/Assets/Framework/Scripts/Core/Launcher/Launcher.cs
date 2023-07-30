@@ -53,6 +53,31 @@ namespace Framework.Core
             StartCoroutine(AssetsCoroutine());
         }
 
+        private void InitAssets(AssetBundle assetBundle)
+        {
+#if UNITY_EDITOR
+            TextAsset textAsset;
+            if (assetBundle != null)
+            {
+                textAsset = assetBundle.LoadAsset<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
+                bgImage.texture = assetBundle.LoadAsset<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
+                assetBundle.Unload(false);
+            }
+            else
+            {
+                textAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
+                bgImage.texture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
+            }
+#else
+            var textAsset = assetBundle.LoadAsset<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
+            bgImage.texture = assetBundle.LoadAsset<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
+            assetBundle.Unload(false);
+#endif
+
+            bgImage.color = Color.white;
+            localizations.Parse(textAsset.text);
+        }
+
         private IEnumerator AssetsCoroutine()
         {
             if (GameEntry.assets.GetMode() == AssetsMode.Updatable)
@@ -167,31 +192,6 @@ namespace Framework.Core
             }
             
             return $"{value:f1}B";
-        }
-
-        private void InitAssets(AssetBundle assetBundle)
-        {
-#if UNITY_EDITOR
-            TextAsset textAsset;
-            if (assetBundle != null)
-            {
-                textAsset = assetBundle.LoadAsset<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
-                bgImage.texture = assetBundle.LoadAsset<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
-                assetBundle.Unload(false);
-            }
-            else
-            {
-                textAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
-                bgImage.texture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
-            }
-#else
-            var textAsset = assetBundle.LoadAsset<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
-            bgImage.texture = assetBundle.LoadAsset<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
-            assetBundle.Unload(false);
-#endif
-
-            bgImage.color = Color.white;
-            localizations.Parse(textAsset.text);
         }
 
         private static void QuitGame()

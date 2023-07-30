@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37101588a1864484aa3fa8d05e3b376b, type: 3}
   m_Name: Scene
   m_EditorClassIdentifier: 
-  packMode: 1
-  bundleNamingMode: 0
-  bundleNamingRemoveRootEntryPath: 1
+  packMethod: 1
+  replaceExtensionSeparatorCharWith: 95
+  filter: 
   entries:
   - {fileID: 102900000, guid: b741743f95538c849a1e8eb2f96d6b2f, type: 3}

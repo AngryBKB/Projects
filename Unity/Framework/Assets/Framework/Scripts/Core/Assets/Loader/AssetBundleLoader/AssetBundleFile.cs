@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.IO;
+using UnityEngine;
 
 namespace Framework.Core
 {
@@ -13,10 +14,10 @@ namespace Framework.Core
         
         public float progress { get; protected set; }
 
-        public string assetBundleName { get; private set; }
-        
-        public string assetBundlePath { get; }
+        public BundleManifest bundleManifest { get; private set; }
 
+        private BundleStream stream;
+        
         public override bool inUse
         {
             get
@@ -25,10 +26,9 @@ namespace Framework.Core
             }
         }
 
-        public AssetBundleFile(string assetBundleName, string assetBundlePath)
+        public AssetBundleFile(BundleManifest bundleManifest)
         {
-            this.assetBundleName = assetBundleName;
-            this.assetBundlePath = assetBundlePath;
+            this.bundleManifest = bundleManifest;
         }
 
         public void Load(bool async)
@@ -42,14 +42,38 @@ namespace Framework.Core
             {
                 if (createRequest == null)
                 {
-                    createRequest = AssetBundle.LoadFromFileAsync(assetBundlePath);
+                    if (bundleManifest.encryptionMethod == BundleEncryptionMethod.None)
+                    {
+                        createRequest = AssetBundle.LoadFromFileAsync(bundleManifest.loadPath);
+                    }
+                    else if (bundleManifest.encryptionMethod == BundleEncryptionMethod.FileOffset)
+                    {
+                        createRequest = AssetBundle.LoadFromFileAsync(bundleManifest.loadPath, 0, bundleManifest.encryptionKey);
+                    }
+                    else
+                    {
+                        stream = new BundleStream(bundleManifest.encryptionKey, bundleManifest.loadPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                        createRequest = AssetBundle.LoadFromStreamAsync(stream, 0, 8192);
+                    }
                 }
             }
             else
             {
                 if (createRequest == null)
                 {
-                    assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
+                    if (bundleManifest.encryptionMethod == BundleEncryptionMethod.None)
+                    {
+                        assetBundle = AssetBundle.LoadFromFile(bundleManifest.loadPath);
+                    }
+                    else if (bundleManifest.encryptionMethod == BundleEncryptionMethod.FileOffset)
+                    {
+                        assetBundle = AssetBundle.LoadFromFile(bundleManifest.loadPath, 0, bundleManifest.encryptionKey);
+                    }
+                    else
+                    {
+                        stream = new BundleStream(bundleManifest.encryptionKey, bundleManifest.loadPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                        assetBundle = AssetBundle.LoadFromStream(stream, 0, 8192);
+                    }
                 }
                 else
                 {
@@ -96,17 +120,23 @@ namespace Framework.Core
                 assetBundle = null;
             }
 
+            if (stream != null)
+            {
+                stream.Dispose();
+                stream = null;
+            }
+
             progress = 0;
             isDone = false;
             isError = false;
             createRequest = null;
-            assetBundleName = null;
+            bundleManifest = default;
         }
 
 #if UNITY_EDITOR
         public override string ToString()
         {
-            return $"name:{assetBundleName}   ref:{refCount}   done:{isDone}   error:{isError}";
+            return $"name:{bundleManifest.bundleName}   loadPath:{bundleManifest.loadPath}   ref:{refCount}   done:{isDone}   error:{isError}";
         }
 #endif
     }

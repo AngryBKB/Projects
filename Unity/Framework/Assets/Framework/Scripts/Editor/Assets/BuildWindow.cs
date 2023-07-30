@@ -39,7 +39,7 @@ namespace Framework.Editor
                 BuildAssetBundle();
                 GUIUtility.ExitGUI();
             }
-            
+
             if (GUILayout.Button("Build AssetBundle(Force)"))
             {
                 BuildAssetBundle(true);
@@ -106,8 +106,15 @@ namespace Framework.Editor
 
         private static void BuildAssetBundle(bool force = false)
         {
-            BuildHelper.BuildAssetBundle(EditorUserBuildSettings.activeBuildTarget, force);
-            //AssetDatabase.Refresh();
+            var parameter = new BuildParameters
+            {
+                force = force,
+                buildTarget = EditorUserBuildSettings.activeBuildTarget,
+                assetSettings = AssetSettings.GetDefault()
+            };
+            
+            var builder = new AssetsBuilder();
+            builder.Build(parameter);
             
             Debug.Log("Build AssetBundle Complete!");
         }

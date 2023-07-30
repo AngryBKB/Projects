@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using UnityEngine;
 
 namespace Framework.Core
 {
@@ -157,6 +158,49 @@ namespace Framework.Core
 #if UNITY_EDITOR
     public static partial class IOUtility
     {
+        public static void RemoveUnusedFiles(string path, string[] usedFiles)
+        {
+            if (!Directory.Exists(path))
+            {
+                return;
+            }
+            
+            var entries = GetFileSystemEntries(path, searchOption: SearchOption.AllDirectories).OrderByDescending(item => item.Length).ToArray();
+            foreach (var entry in entries)
+            {
+                if (File.Exists(entry))
+                {
+                    var fileName = entry.Substring(path.Length + 1);
+                    if (fileName.IsMetaFile())
+                    {
+                        fileName = fileName.Remove(fileName.Length - PathUtility.MetaExt.Length);
+                        var filePath = $"{fileName}/";
+                        if (Array.Exists(usedFiles, name => name.StartsWith(filePath)))
+                        {
+                            continue;
+                        }
+                    }
+
+                    if (fileName.IsManifestFile())
+                    {
+                        fileName = fileName.Remove(fileName.Length - PathUtility.ManifestExt.Length);
+                    }
+
+                    if (Array.Exists(usedFiles, name => name == fileName))
+                    {
+                        continue;
+                    }
+
+                    File.Delete(entry);
+                    Debug.LogWarning($"remove unused file({entry})");
+                }
+                else
+                {
+                    DeleteDirectoryIfEmpty(entry);
+                }
+            }
+        }
+        
         public static void CopyDirectory(string from, string to, Func<string, bool> valid = null)
         {
             if (!Directory.Exists(from))

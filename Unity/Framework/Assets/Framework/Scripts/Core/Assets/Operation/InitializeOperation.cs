@@ -24,7 +24,7 @@ namespace Framework.Core
                 if (settings != null)
                 {
                     const System.Reflection.BindingFlags invokeAttr = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.GetField | System.Reflection.BindingFlags.GetProperty;
-                    var value = type.InvokeMember("rootPath", invokeAttr, null, settings, null);
+                    var value = type.InvokeMember("rootEntryPath", invokeAttr, null, settings, null);
                     assetLoader.rootPath = value.ToString();
 
                     if (assetLoader.loaderType == AssetLoaderType.AssetDatabase)
