@@ -1,8 +1,6 @@
 using System.IO;
 using System.Linq;
-using UnityEditor;
 using Framework.Core;
-using System.Collections.Generic;
 
 namespace Framework.Editor
 {
@@ -14,14 +12,15 @@ namespace Framework.Editor
             var bytes = IOUtility.ReadAllBytes($"{settings.evaluatedBuildPath}/{AssetsManifest.AssetsManifestName}");
             var assetsManifest = new AssetsManifest();
             assetsManifest.OnDeserialize(new BinaryBuffer(bytes));
-            var assetBundleNames = new HashSet<string>();
-            foreach (var bundleManifest in assetsManifest.bundleManifests)
+            
+            var bundleManifests = assetsManifest.GetBundleManifests();
+            var usedFiles = new string[bundleManifests.Count + 1];
+            for (var i = 0; i < bundleManifests.Count; i++)
             {
-                assetBundleNames.Add(bundleManifest.bundleName);
+                usedFiles[i] = bundleManifests[i].bundleName;
             }
-
-            var usedFiles = assetBundleNames.ToArray();
-            ArrayUtility.Add(ref usedFiles, AssetsManifest.AssetsManifestName);
+            
+            usedFiles[usedFiles.Length - 1] = AssetsManifest.AssetsManifestName;
             var loadPath = StringEvaluator.Evaluate(settings.evaluatedLoadPath);
             IOUtility.RemoveUnusedFiles(loadPath, usedFiles);
             IOUtility.CopyDirectory(settings.evaluatedBuildPath, loadPath);

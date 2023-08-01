@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using Framework.Core;
 
 namespace Framework.Editor
@@ -22,7 +23,7 @@ namespace Framework.Editor
 
         private static void UpdateBundleInfo(BuildContext context, ref BuildBundleInfo info)
         {
-            var bundlePath = Path.Combine(context.buildPipelinePath, info.bundleName);
+            var bundlePath = IOUtility.Combine(context.buildPipelinePath, info.bundleName);
             var fileInfo = new FileInfo(bundlePath);
             info.fileSize = (int)fileInfo.Length;
             info.fileHash = HashUtility.MD5Value(fileInfo);
@@ -31,18 +32,25 @@ namespace Framework.Editor
 
             switch (context.assetSettings.bundleNamingMethod)
             {
-                case AssetBundleNamingMethod.BundleName:
+                case BundleNamingMethod.BundleName:
                     
                     break;
-                case AssetBundleNamingMethod.HashOfBundleName:
+                case BundleNamingMethod.HashOfBundleName:
+                {
                     info.UpdateBundleName(HashUtility.MD5Value(info.bundleName));
+                }
+                    break;
+                case BundleNamingMethod.HashOfBundleFile:
+                {
+                    info.UpdateBundleName(info.fileHash);
+                }
                     break;
 
                 default:
                     throw new ArgumentOutOfRangeException();
             }
 
-            var bundlePath2 = Path.Combine(context.buildOutputPath, info.bundleName);
+            var bundlePath2 = IOUtility.Combine(context.buildOutputPath, info.bundleName);
             IOUtility.CopyFile(bundlePath, bundlePath2);
         }
     }

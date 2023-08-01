@@ -1,8 +1,9 @@
 ﻿namespace Framework.Editor
 {
-    public enum AssetBundleNamingMethod
+    public enum BundleNamingMethod
     {
         BundleName,
         HashOfBundleName,
+        HashOfBundleFile,
     }
 }

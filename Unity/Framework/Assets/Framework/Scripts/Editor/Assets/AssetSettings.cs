@@ -12,13 +12,15 @@ namespace Framework.Editor
     {
         public string version;
         public Object rootEntry;
-        public AssetBundleNamingMethod bundleNamingMethod = AssetBundleNamingMethod.BundleName;
+        public BundleNamingMethod bundleNamingMethod = BundleNamingMethod.BundleName;
         public BundleEncryptionMethod encryptionMethod = BundleEncryptionMethod.None;
         public byte encryptionKey = 32;
+        public char replaceExtensionSeparatorCharWith = '_';
         public bool bundleNamingRemoveRootEntryPath = true;
         public bool assetLoadNameRemoveRootEntryPath = true;
         public bool packByFileForAllSceneData = true;
         public string sceneDataSuffix = DefaultSceneDataSuffix;
+        public string shareAssetSuffix = DefaultShareAssetSuffix;
         public BuildAssetBundleOptions assetBundleOptions = BuildAssetBundleOptions.ChunkBasedCompression | BuildAssetBundleOptions.DeterministicAssetBundle;
         public string buildPath = "BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]";
         public string updatesPath = "BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform] Updates";
@@ -46,6 +48,7 @@ namespace Framework.Editor
         public AssetGroup[] groups;
 
         public const string DefaultSceneDataSuffix = "_scenedata";
+        public const string DefaultShareAssetSuffix = "_share";
         public const string DefaultAssetSettingsFile = "Assets/AssetSettings/" + nameof(AssetSettings) + ".asset";
         public const string AssetLogFile = "Assets/Logs/AssetLogs.txt";
         public const string EditorWebPath = "../../Web/Server/Framework";
@@ -84,10 +87,20 @@ namespace Framework.Editor
         {
             if (!string.IsNullOrWhiteSpace(sceneDataSuffix) && sceneDataSuffix.Length != 0)
             {
-                return sceneDataSuffix.ToLower();
+                return sceneDataSuffix;
             }
             
             return DefaultSceneDataSuffix;
+        }
+
+        public string GetShareAssetSuffix()
+        {
+            if (!string.IsNullOrWhiteSpace(shareAssetSuffix) && shareAssetSuffix.Length != 0)
+            {
+                return shareAssetSuffix;
+            }
+
+            return DefaultShareAssetSuffix;
         }
 
         public string evaluatedBuildPath

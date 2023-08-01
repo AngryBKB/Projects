@@ -27,8 +27,7 @@ namespace Framework.Editor
             GUILayout.Label("Excel");
             if (GUILayout.Button("Parse Excels"))
             {
-                ParseExcels();
-                GUIUtility.ExitGUI();
+                EditorApplication.delayCall += ParseExcels;
             }
 
             EditorGUILayout.Space();
@@ -36,46 +35,39 @@ namespace Framework.Editor
             GUILayout.Label("AssetBundle");
             if (GUILayout.Button("Build AssetBundle"))
             {
-                BuildAssetBundle();
-                GUIUtility.ExitGUI();
+                EditorApplication.delayCall += () => BuildAssetBundle();
             }
 
             if (GUILayout.Button("Build AssetBundle(Force)"))
             {
-                BuildAssetBundle(true);
-                GUIUtility.ExitGUI();
+                EditorApplication.delayCall += () => BuildAssetBundle(true);;
             }
             
             if (GUILayout.Button("Copy AssetBundle To LoadPath"))
             {
-                CopyAssetBundleToLoadPath();
-                GUIUtility.ExitGUI();
+                EditorApplication.delayCall += CopyAssetBundleToLoadPath;
             }
             
             if (GUILayout.Button("Clear Updates AssetBundle"))
             {
-                ClearUpdatesAssetBundle();
-                GUIUtility.ExitGUI();
+                EditorApplication.delayCall += ClearUpdatesAssetBundle;
             }
 
             if (GUILayout.Button("Gen Updates AssetBundle"))
             {
-                GenUpdatesAssetBundle();
-                GUIUtility.ExitGUI();
+                EditorApplication.delayCall += GenUpdatesAssetBundle;
             }
             
             EditorGUILayout.Space();
             
             if (GUILayout.Button("Clear Web Updates AssetBundle"))
             {
-                ClearWebUpdatesAssetBundle();
-                GUIUtility.ExitGUI();
+                EditorApplication.delayCall += ClearWebUpdatesAssetBundle;
             }
             
             if (GUILayout.Button("Upload Updates AssetBundle To Web"))
             {
-                UploadUpdatesAssetBundleToWeb();
-                GUIUtility.ExitGUI();
+                EditorApplication.delayCall += UploadUpdatesAssetBundleToWeb;
             }
 
             EditorGUILayout.Space();
@@ -83,14 +75,12 @@ namespace Framework.Editor
             GUILayout.Label("Folder");
             if (GUILayout.Button("Open PersistentData Path"))
             {
-                Application.OpenURL(Application.persistentDataPath);
-                GUIUtility.ExitGUI();
+                EditorApplication.delayCall += () => Application.OpenURL(Application.persistentDataPath);
             }
 
             if (GUILayout.Button("Open Web Path"))
             {
-                Application.OpenURL($"{Environment.CurrentDirectory}/{AssetSettings.EditorWebPath}");
-                GUIUtility.ExitGUI();
+                EditorApplication.delayCall += () => Application.OpenURL($"{Environment.CurrentDirectory}/{AssetSettings.EditorWebPath}");
             }
 
             GUILayout.EndScrollView();

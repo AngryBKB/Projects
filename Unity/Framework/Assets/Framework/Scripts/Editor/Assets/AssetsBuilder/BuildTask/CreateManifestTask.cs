@@ -8,10 +8,12 @@ namespace Framework.Editor
         public void Run(BuildContext context)
         {
             var manifest = new AssetsManifest();
-            manifest.SetVersion(context.assetSettings.version);
-            manifest.SetDownloadUrl(context.assetSettings.evaluatedDownloadUrl);
-            manifest.SetLoadPath(context.assetSettings.evaluatedLoadPath);
-            manifest.SetDownloadPath(context.assetSettings.evaluatedDownloadPath);
+
+            var assetSettings = context.assetSettings;
+            manifest.SetVersion(assetSettings.version);
+            manifest.SetDownloadUrl(assetSettings.evaluatedDownloadUrl);
+            manifest.SetLoadPath(assetSettings.evaluatedLoadPath);
+            manifest.SetDownloadPath(assetSettings.evaluatedDownloadPath);
 
             //create bundle manifest
             var bundleManifests = new List<BundleManifest>(32);
@@ -28,20 +30,23 @@ namespace Framework.Editor
                 bundleManifests.Add(bundleManifest);
             }
 
-            manifest.bundleManifests = bundleManifests;
+            manifest.SetBundleManifest(bundleManifests);
 
             var assetManifests = new Dictionary<string, AssetManifest>(32);
             foreach (var bundleInfo in context.buildBundleInfos.Values)
             {
                 foreach (var assetInfo in bundleInfo.assetInfos)
                 {
-                    var bundleIDs = FindBundleIDs(bundleManifests, assetInfo);
-                    var assetManifest = new AssetManifest(assetInfo.loadPath, assetInfo.assetPath, bundleIDs);
-                    assetManifests.Add(assetManifest.loadName, assetManifest);
+                    if (assetInfo.collectType == CollectType.MainCollect)
+                    {
+                        var bundleIDs = FindBundleIDs(bundleManifests, assetInfo);
+                        var assetManifest = new AssetManifest(assetInfo.loadPath, assetInfo.assetPath, bundleIDs);
+                        assetManifests.Add(assetManifest.loadName, assetManifest);
+                    }
                 }
             }
 
-            manifest.assetManifests = assetManifests;
+            manifest.SetAssetManifests(assetManifests);
 
             var buffer = new BinaryBuffer(1024);
             manifest.OnSerialize(buffer);
@@ -57,6 +62,7 @@ namespace Framework.Editor
                 if (bundleManifest.bundleName == info.bundleName)
                 {
                     bundleIDs.Add(i);
+                    break;
                 }
             }
             

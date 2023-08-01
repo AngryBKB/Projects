@@ -62,27 +62,25 @@ namespace Framework.Core
         {
             const string launcherFile = "Launcher/Launcher.prefab";
 #if UNITY_EDITOR
-            AssetBundle assetBundle = null;
+            Asset asset = null;
             GameObject prefab;
             if (assets.loaderType == AssetLoaderType.AssetBundle)
             {
-                var assetBundlePath = assets.GetAssetLoadPath(launcherFile);
-                assetBundle = AssetBundle.LoadFromFile(assetBundlePath, 0, 32);
-                prefab = assetBundle.LoadAsset<GameObject>(assets.GetAssetLoadName(launcherFile));
+                asset = assets.LoadAsset(launcherFile, false);
+                prefab = asset.prefab;
             }
             else
             {
                 prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(assets.GetAssetLoadName(launcherFile));
             }
 #else
-            var assetBundlePath = assets.GetAssetLoadPath(launcherFile);
-            var assetBundle = AssetBundle.LoadFromFile(assetBundlePath);
-            var prefab = assetBundle.LoadAsset<GameObject>(assets.GetAssetLoadName(launcherFile));
+            var asset = assets.LoadAsset(launcherFile, false);
+            var prefab = asset.prefab;
 #endif
        
             var go = Instantiate(prefab, parent, false);
             var launcher = go.GetComponent<Launcher>();
-            launcher.Run(assetBundle);
+            launcher.Run(asset);
         }
 
         public IEnumerator StartGame()

@@ -13,20 +13,25 @@ namespace Framework.Core
         private string downloadUrl;
         private string loadPath;
         private string downloadPath;
-#if UNITY_EDITOR
-        public Dictionary<string, AssetManifest> assetManifests;
-        public List<BundleManifest> bundleManifests;
-#else
+
         private Dictionary<string, AssetManifest> assetManifests;
         private List<BundleManifest> bundleManifests;
-#endif
-
 
 #if UNITY_EDITOR
         
-        public void AddAssetManifest(AssetManifest assetManifest)
+        public void SetAssetManifests(Dictionary<string, AssetManifest> manifests)
         {
-            assetManifests.Add(assetManifest.loadName, assetManifest);
+            assetManifests = manifests;
+        }
+
+        public void SetBundleManifest(List<BundleManifest> manifests)
+        {
+            bundleManifests = manifests;
+        }
+
+        public List<BundleManifest> GetBundleManifests()
+        {
+            return bundleManifests;
         }
 
         public void SetVersion(string inVersion)
@@ -172,7 +177,6 @@ namespace Framework.Core
                     return true;
                 }
             }
-    
 
             bundleManifest = default;
             return false;

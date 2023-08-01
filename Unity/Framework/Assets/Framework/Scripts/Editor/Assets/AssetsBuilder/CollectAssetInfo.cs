@@ -6,6 +6,7 @@ namespace Framework.Editor
     {
         public string assetPath;
         public Type assetType;
+        public CollectType collectType;
         public string entryPath;
         public string bundleName;
         public string[] dependAssets;

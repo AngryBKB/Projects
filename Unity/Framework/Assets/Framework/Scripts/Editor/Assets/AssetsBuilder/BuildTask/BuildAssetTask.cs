@@ -16,12 +16,7 @@ namespace Framework.Editor
             var outputPath = context.buildPipelinePath;
             Directory.CreateDirectory(outputPath);
 
-            if (context.buildParameters.force)
-            {
-                IOUtility.ClearDirectory(outputPath);
-            }
-            
-            var manifest = BuildPipeline.BuildAssetBundles(outputPath, builds, context.assetSettings.assetBundleOptions, context.buildParameters.buildTarget);
+            var manifest = UnityEditor.BuildPipeline.BuildAssetBundles(outputPath, builds, context.assetSettings.assetBundleOptions, context.buildParameters.buildTarget);
             if (manifest == null)
             {
                 throw new Exception("Unity build error");

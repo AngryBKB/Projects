@@ -40,7 +40,7 @@ namespace Framework.Core
                         var loadPath = StringEvaluator.Evaluate(value.ToString());
                         assetLoader.assetsManifest.SetLoadPath(loadPath);
 
-                        value = type.InvokeMember("evaluatedDownlaodPath", invokeAttr, null, settings, null);
+                        value = type.InvokeMember("evaluatedDownloadPath", invokeAttr, null, settings, null);
                         var downloadPath = StringEvaluator.Evaluate(value.ToString());
                         assetLoader.assetsManifest.SetDownloadPath(downloadPath);
 
@@ -86,8 +86,7 @@ namespace Framework.Core
                     PlayerPrefs.SetString(key, buildGuid);
                     PlayerPrefs.Save();
                 }
-
-
+                
                 OperationDone();
             }
         }

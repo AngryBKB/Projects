@@ -22,9 +22,10 @@ namespace Framework.Editor
                 {
                     return Array.Empty<string>();
                 }
-                
-                var names = new string[assetInfos.Count];
-                for (var i = 0; i < assetInfos.Count; i++)
+
+                var count = assetInfos.Count;
+                var names = new string[count];
+                for (var i = 0; i < count; i++)
                 {
                     names[i] = assetInfos[i].assetPath;
                 }
@@ -66,11 +67,10 @@ namespace Framework.Editor
 
             if (assetInfos != null)
             {
-                for (var i = 0; i < assetInfos.Count; i++)
+                var count = assetInfos.Count;
+                for (var i = 0; i < count; i++)
                 {
-                    var info = assetInfos[i];
-                    info.bundleName = name;
-                    assetInfos[i] = info;
+                    assetInfos[i].bundleName = name;
                 }
             }
         }

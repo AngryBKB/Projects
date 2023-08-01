@@ -6,7 +6,10 @@ namespace Framework.Editor
     {
         public void Run(BuildContext context)
         {
-            StringEvaluator.ClearCache();
+            if (context.buildParameters.force)
+            {
+                IOUtility.ClearDirectory(context.buildPipelinePath);
+            }
         }
     }
 }

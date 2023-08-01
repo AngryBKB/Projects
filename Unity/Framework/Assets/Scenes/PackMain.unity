@@ -218,6 +218,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 7251201651282716911, guid: da3a24e250a527b4ca3601d8bb00acb3, type: 3}
+      propertyPath: audioMixerPath
+      value: Sounds/AudioMixer.mixer
+      objectReference: {fileID: 0}
     - target: {fileID: 7251201651521283480, guid: da3a24e250a527b4ca3601d8bb00acb3, type: 3}
       propertyPath: m_Name
       value: GameEntry

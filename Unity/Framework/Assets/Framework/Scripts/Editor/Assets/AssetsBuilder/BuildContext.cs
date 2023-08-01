@@ -84,13 +84,16 @@ namespace Framework.Editor
         
         public AssetBundleBuild[] GetPipelineBuilds()
         {
-            var builds = new List<AssetBundleBuild>(64);
+            var builds = new AssetBundleBuild[buildBundleInfos.Count];
+            
+            var i = 0;
             foreach (var info in buildBundleInfos.Values)
             {
-                builds.Add(info.CreatePipelineBuild(this));
+                builds[i] = info.CreatePipelineBuild(this);
+                i += 1;
             }
 
-            return builds.ToArray();
+            return builds;
         }
 
         public string[] GetDependAssets(string assetPath)
@@ -142,12 +145,24 @@ namespace Framework.Editor
 
         public string ProcessBundleName(string bundleName)
         {
+            if (assetSettings.replaceExtensionSeparatorCharWith != '.' && Path.HasExtension(bundleName))
+            {
+                var extension = Path.GetExtension(bundleName);
+                var replaceExtension = extension.Replace('.', assetSettings.replaceExtensionSeparatorCharWith);
+                bundleName = bundleName.Substring(0, bundleName.Length - extension.Length) + replaceExtension;
+            }
+            
             if (assetSettings.bundleNamingRemoveRootEntryPath && !string.IsNullOrEmpty(rootEntryPath) && bundleName.StartsWith(rootEntryPath))
             {
                 bundleName = bundleName.Substring(rootEntryPath.Length);
             }
 
             return bundleName.ToLower();
+        }
+
+        public string ProcessShareBundleName(string bundleName)
+        {
+            return bundleName + assetSettings.GetShareAssetSuffix();
         }
 
         public void SetUnityManifest(AssetBundleManifest manifest)

@@ -1,21 +1,26 @@
 ﻿using System;
 using System.IO;
 using UnityEditor;
-using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Framework.Editor
 {
-    [CreateAssetMenu(menuName = "Assets/Group", fileName = nameof(AssetGroup))]
-    public class AssetGroup : ScriptableObject
+    [Serializable]
+    public class AssetGroup
     {
-        public AssetPackMethod packMethod = AssetPackMethod.Group;
-        public char replaceExtensionSeparatorCharWith = '_';
+        public string name = nameof(AssetGroup);
+        public bool enable = true;
+        public AssetPackMethod packMethod = AssetPackMethod.File;
         public string filter = "";
         public Object[] entries;
 
         public void CollectAssets(BuildContext context)
         {
+            if (!enable)
+            {
+                return;
+            }
+            
             foreach (var entry in entries)
             {
                 if (entry == null)
@@ -56,6 +61,7 @@ namespace Framework.Editor
             var info = new CollectAssetInfo
             {
                 assetPath = assetPath,
+                collectType = CollectType.MainCollect,
                 assetType = assetType,
                 entryPath = entryPath,
                 isEditor = packMethod == AssetPackMethod.Editor
@@ -88,9 +94,9 @@ namespace Framework.Editor
                         bundleName = entryPath;
                     }
                         break;
-                    case AssetPackMethod.TopSubEntry:
+                    case AssetPackMethod.TopSubFolder:
                     {
-                        var pos = assetPath.IndexOf('/', entryPath.Length + 1);
+                        var pos = assetPath.IndexOf(Path.AltDirectorySeparatorChar, entryPath.Length + 1);
                         bundleName = pos != -1 ? assetPath.Substring(0, pos) : entryPath;
                     }
 
@@ -98,13 +104,6 @@ namespace Framework.Editor
                     case AssetPackMethod.Editor:
                     default:
                         throw new ArgumentOutOfRangeException();
-                }
-
-                if (replaceExtensionSeparatorCharWith != '.' && Path.HasExtension(bundleName))
-                {
-                    var extension = Path.GetExtension(bundleName);
-                    var replaceExtension = extension.Replace('.', replaceExtensionSeparatorCharWith);
-                    bundleName = bundleName.Substring(0, bundleName.Length - extension.Length) + replaceExtension;
                 }
 
                 info.bundleName = bundleName;

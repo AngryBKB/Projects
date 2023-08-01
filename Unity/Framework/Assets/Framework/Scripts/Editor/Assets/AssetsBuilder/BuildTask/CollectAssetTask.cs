@@ -12,15 +12,17 @@ namespace Framework.Editor
             var assetSettings = context.assetSettings;
 
             //collect all asset
-            foreach (var group in assetSettings.groups)
+            var groupCount = assetSettings.groups.Length;
+            for (var i = 0; i < groupCount; i++)
             {
+                var group = assetSettings.groups[i];
                 group.CollectAssets(context);
             }
-
+            
             //process scene asset
-            if (context.assetSettings.packByFileForAllSceneData)
+            var sceneType = typeof(SceneAsset);
+            if (assetSettings.packByFileForAllSceneData)
             {
-                var sceneType = typeof(SceneAsset);
                 var sceneInfos = new List<CollectAssetInfo>(8);
                 foreach (var info in context.collectAssetInfos.Values)
                 {
@@ -29,13 +31,13 @@ namespace Framework.Editor
                         continue;
                     }
 
-                    var bundleName = info.bundleName + context.assetSettings.GetSceneDataSuffix();
                     var assetPath = info.assetPath;
                     if (Path.HasExtension(assetPath))
                     {
                         assetPath = assetPath.Substring(0, assetPath.Length - Path.GetExtension(assetPath).Length);
                     }
                     
+                    var bundleName = info.bundleName + assetSettings.GetSceneDataSuffix();
                     foreach (var dependAsset in info.dependAssets)
                     {
                         if (dependAsset.StartsWith(assetPath))
@@ -44,6 +46,7 @@ namespace Framework.Editor
                             {
                                 assetPath = dependAsset,
                                 assetType = AssetDatabase.GetMainAssetTypeAtPath(dependAsset),
+                                collectType = context.collectAssetInfos.ContainsKey(dependAsset) ? CollectType.MainCollect : CollectType.DependCollect,
                                 entryPath = info.entryPath,
                                 bundleName = bundleName,
                                 dependAssets = Array.Empty<string>(),
@@ -66,6 +69,34 @@ namespace Framework.Editor
                     context.collectAssetInfos[sceneInfo.assetPath] = sceneInfo;
                 }
             }
+            
+            //collect depend asset
+            var dependCollectAssetInfos = new Dictionary<string, CollectAssetInfo>(32);
+            foreach (var info in context.collectAssetInfos.Values)
+            {
+                foreach (var dependAsset in info.dependAssets)
+                {
+                    if (context.collectAssetInfos.ContainsKey(dependAsset) || dependCollectAssetInfos.ContainsKey(dependAsset))
+                    {
+                        continue;
+                    }
+
+                    dependCollectAssetInfos.Add(dependAsset, new CollectAssetInfo
+                    {
+                        assetPath = dependAsset,
+                        assetType = AssetDatabase.GetMainAssetTypeAtPath(dependAsset),
+                        collectType = CollectType.DependCollect,
+                        entryPath = info.entryPath,
+                        bundleName = dependAsset,
+                        dependAssets = Array.Empty<string>(),
+                    });
+                }
+            }
+
+            foreach (var info in dependCollectAssetInfos.Values)
+            {
+                context.AddCollectAssetInfo(info);
+            }
 
             var buildAssetInfos = new Dictionary<string, BuildAssetInfo>(32);
             foreach (var info in context.collectAssetInfos.Values)
@@ -75,14 +106,14 @@ namespace Framework.Editor
                     continue;
                 }
                 
-                var buildAssetInfo = new BuildAssetInfo
+                buildAssetInfos.Add(info.assetPath, new BuildAssetInfo
                 {
                     assetPath = info.assetPath,
+                    assetType = info.assetType,
+                    collectType = info.collectType,
                     loadPath = context.ProcessLoadName(info.assetPath),
                     bundleName = context.ProcessBundleName(info.bundleName)
-                };
-
-                buildAssetInfos.Add(buildAssetInfo.assetPath, buildAssetInfo);
+                });
             }
 
             foreach (var info in context.collectAssetInfos.Values)
@@ -93,23 +124,68 @@ namespace Framework.Editor
                 }
                 
                 var dependAssets = info.dependAssets;
-                var dependAssetInfos = ListPool<BuildAssetInfo>.Get(dependAssets.Length);
-                foreach (var dependAsset in dependAssets)
+                
+                BuildAssetInfo[] dependAssetInfos;
+                var count = dependAssets.Length;
+                if (count > 0)
                 {
-                    if (buildAssetInfos.TryGetValue(dependAsset, out var buildAssetInfo))
+                    dependAssetInfos = new BuildAssetInfo[count];
+                    for (var i = 0; i < count; i++)
                     {
-                        dependAssetInfos.Add(buildAssetInfo);
+                        var dependAsset = dependAssets[i];
+                        if (buildAssetInfos.TryGetValue(dependAsset, out var buildAssetInfo))
+                        {
+                            dependAssetInfos[i] = buildAssetInfo;
+                        }
+                        else
+                        {
+                            throw new Exception($"not exist asset in build asset info {dependAsset}");
+                        }
                     }
                 }
-                
-                buildAssetInfos[info.assetPath].dependAssetInfos = dependAssetInfos.ToArray();
-                ListPool<BuildAssetInfo>.Release(dependAssetInfos);
+                else
+                {
+                    dependAssetInfos = Array.Empty<BuildAssetInfo>(); 
+                }
+
+                buildAssetInfos[info.assetPath].dependAssetInfos = dependAssetInfos;
+            }
+
+            foreach (var info in buildAssetInfos.Values)
+            {
+                foreach (var dependAsset in info.dependAssetInfos)
+                {
+                    dependAsset.AddRefrenceAssetInfo(info);
+                }
+            }
+
+            foreach (var info in buildAssetInfos.Values)
+            {
+                if (info.collectType != CollectType.DependCollect || info.refrenceBundleName == null || info.refrenceBundleName.Length == 0)
+                {
+                    continue;
+                }
+
+                if (info.refrenceBundleName.Length == 1)
+                {
+                    if (info.refrenceAsstInfos[0].assetType != sceneType)
+                    {
+                        info.bundleName = info.refrenceBundleName[0];
+                    }
+                }
+                else
+                {
+                    info.bundleName = context.ProcessShareBundleName(info.bundleName);
+                }
             }
             
             //create build bundle info
             foreach (var info in buildAssetInfos.Values)
             {
-                context.AddBuildAssetInfo(info);
+                if (info.canBuild)
+                {
+                    context.AddBuildAssetInfo(info);
+                }
             }
         }
     }

@@ -100,7 +100,7 @@
 //         
 //             foreach (var entry in zipArchive.Entries)
 //             {
-//                 var path = Path.Combine(outputPath, entry.FullName).Replace('\\', '/');;
+//                 var path = IOUtility.Combine(outputPath, entry.FullName).Replace('\\', '/');;
 //                 IOUtility.MakeSureParentDirectory(path);
 //             
 //                 entry.ExtractToFile(path);

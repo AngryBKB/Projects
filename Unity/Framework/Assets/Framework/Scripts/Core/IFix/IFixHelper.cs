@@ -16,13 +16,10 @@ namespace Framework.Core
             }
             
             var assetBundle = AssetBundle.LoadFromFile(patchesFile);
-            var assets = assetBundle.LoadAllAssets();
+            var assets = assetBundle.LoadAllAssets<TextAsset>();
             foreach (var asset in assets)
             {
-                if (asset is TextAsset textAsset)
-                {
-                    PatchManager.Load(new MemoryStream(textAsset.bytes));
-                }
+                PatchManager.Load(new MemoryStream(asset.bytes));
             }
 
             assetBundle.Unload(true);

@@ -8,13 +8,19 @@ namespace Framework.Core
     public sealed class SoundManager : Manager
     {
         [SerializeField]
+        private string audioMixerPath;
+
         private AudioMixer audioMixer;
-        
         private Dictionary<int, SoundGroup> soundGroups;// = new Dictionary<int, SoundGroup>();
 
         public override IEnumerator Entry()
         {
             //yield return base.Entry();
+            var assets = GameEntry.assets.LoadAsset(audioMixerPath);
+            yield return assets;
+            
+            audioMixer = assets.asset as AudioMixer;
+
             var configs = GameEntry.config.GetAll<SoundGroupConfig>();
             soundGroups = new Dictionary<int, SoundGroup>(configs.Length);
             foreach (var config in configs)
@@ -33,8 +39,6 @@ namespace Framework.Core
 
                 SetVolume(group, config.Volume);
             }
-            
-            yield break;
         }
 
         public void PlaySound(int id)
@@ -77,7 +81,7 @@ namespace Framework.Core
         {
             if (!soundGroups.TryGetValue(id, out var group))
             {
-                Log.Error("not exist sound group for: " + id);
+                Log.Error($"not exist sound group for: {id}");
                 return 0;
             }
 
@@ -100,7 +104,7 @@ namespace Framework.Core
         {
             if (!soundGroups.TryGetValue(id, out var group))
             {
-                Log.Error("not exist sound group for: " + id);
+                Log.Error($"not exist sound group for: {id}");
                 return;
             }
             

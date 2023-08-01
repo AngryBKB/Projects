@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -25,6 +26,7 @@ namespace Framework.Core
         public float sampleTime = 1;
 
         private readonly Localizations localizations = new Localizations();
+        private readonly List<Asset> assets = new List<Asset>(4);
 
         private void Awake()
         {
@@ -47,21 +49,28 @@ namespace Framework.Core
             rect.offsetMax = new Vector2(-offset.y, -offset.w);
         }
 
-        public void Run(AssetBundle assetBundle)
+        public void Run(Asset asset)
         {
-            InitAssets(assetBundle);
+            InitAssets(asset);
             StartCoroutine(AssetsCoroutine());
         }
 
-        private void InitAssets(AssetBundle assetBundle)
+        private void InitAssets(Asset asset)
         {
 #if UNITY_EDITOR
             TextAsset textAsset;
-            if (assetBundle != null)
+            if (asset != null)
             {
-                textAsset = assetBundle.LoadAsset<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
-                bgImage.texture = assetBundle.LoadAsset<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
-                assetBundle.Unload(false);
+                assets.Add(asset);
+                asset = GameEntry.assets.LoadAsset("Launcher/Lang.txt", false);
+                
+                assets.Add(asset);
+                textAsset = asset.textAsset;
+
+                asset = GameEntry.assets.LoadAsset("Launcher/BG.jpg", false);
+                assets.Add(asset);
+                
+                bgImage.texture = asset.texture;
             }
             else
             {
@@ -69,9 +78,16 @@ namespace Framework.Core
                 bgImage.texture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
             }
 #else
-            var textAsset = assetBundle.LoadAsset<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
-            bgImage.texture = assetBundle.LoadAsset<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
-            assetBundle.Unload(false);
+            assets.Add(asset);
+            asset = GameEntry.assets.LoadAsset("Launcher/Lang.txt", false);
+
+            assets.Add(asset);
+            var textAsset = asset.textAsset;
+
+            asset = GameEntry.assets.LoadAsset("Launcher/BG.jpg", false);
+            assets.Add(asset);
+
+            bgImage.texture = asset.texture;
 #endif
 
             bgImage.color = Color.white;
@@ -214,14 +230,22 @@ namespace Framework.Core
         protected virtual IEnumerator StartGame()
         {
             yield return Game.Instance.StartGame();
+            ClearAssets();
             yield return null;
             Destroy(gameObject);
         }
 
-        private void OnDestroy()
+        protected void ClearAssets()
         {
-            Resources.UnloadAsset(bgImage.texture);
-            bgImage.texture = null;
+            foreach (var asset in assets)
+            {
+                if (asset != null)
+                {
+                    asset.Release();
+                }
+            }
+            
+            assets.Clear();
         }
     }
 }

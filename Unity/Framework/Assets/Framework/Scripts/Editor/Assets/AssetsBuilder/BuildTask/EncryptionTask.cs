@@ -1,5 +1,4 @@
 ﻿using System;
-using System.IO;
 using Framework.Core;
 
 namespace Framework.Editor
@@ -20,22 +19,26 @@ namespace Framework.Editor
             {
                 return;
             }
-            
-            var bundlePath = Path.Combine(context.buildOutputPath, info.bundleName);
+
+            var bundlePath = IOUtility.Combine(context.buildOutputPath, info.bundleName);
             var bytes = IOUtility.ReadAllBytes(bundlePath);
 
             switch (context.assetSettings.encryptionMethod)
             {
                 case BundleEncryptionMethod.FileOffset:
+                {
                     var temps = new byte[bytes.Length + info.encryptionKey];
                     Array.Copy(bytes, 0, temps, info.encryptionKey, bytes.Length);
                     bytes = temps;
+                }
                     break;
                 case BundleEncryptionMethod.FileStream:
+                {
                     for (var i = 0; i < bytes.Length; i++)
                     {
                         bytes[i] ^= info.encryptionKey;
                     }
+                }
                     break;
                 case BundleEncryptionMethod.None:
                 default:

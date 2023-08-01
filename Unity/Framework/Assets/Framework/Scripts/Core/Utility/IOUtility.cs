@@ -153,6 +153,11 @@ namespace Framework.Core
                 Directory.Delete(path);
             }
         }
+
+        public static string Combine(string path1, string path2)
+        {
+            return $"{path1}/{path2}";
+        }
     }
 
 #if UNITY_EDITOR
@@ -174,7 +179,7 @@ namespace Framework.Core
                     if (fileName.IsMetaFile())
                     {
                         fileName = fileName.Remove(fileName.Length - PathUtility.MetaExt.Length);
-                        var filePath = $"{fileName}/";
+                        var filePath = $"{fileName}{Path.AltDirectorySeparatorChar}";
                         if (Array.Exists(usedFiles, name => name.StartsWith(filePath)))
                         {
                             continue;
@@ -222,15 +227,15 @@ namespace Framework.Core
                     var filename = Path.GetFileName(entry);
                     if (!string.IsNullOrEmpty(filename))
                     {
-                        CopyFile(entry, Path.Combine(to, filename));
+                        CopyFile(entry, Combine(to, filename));
                     }
                 }
                 else
                 {
-                    var directoryName = entry.Substring(entry.LastIndexOf('/') + 1);
+                    var directoryName = entry.Substring(entry.LastIndexOf(Path.AltDirectorySeparatorChar) + 1);
                     if (!string.IsNullOrEmpty(directoryName))
                     {
-                        CopyDirectory(entry, Path.Combine(to, directoryName), valid);
+                        CopyDirectory(entry, Combine(to, directoryName), valid);
                     }
                 }
             }

@@ -22,7 +22,7 @@ namespace Framework.Editor
                 }
                 catch (Exception e)
                 {
-                    Debug.LogError($"build failed: {e}");
+                    Debug.LogError($"{task.GetType()} build failed: {e}");
                     break;
                 }
             }
@@ -35,6 +35,7 @@ namespace Framework.Editor
                 new PrepareTask(),
                 new CollectAssetTask(),
                 new BuildAssetTask(),
+                new VerifyBuildTask(),
                 new UpdateBundleTask(),
                 new EncryptionTask(),
                 new CreateManifestTask(),

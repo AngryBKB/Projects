@@ -6,7 +6,7 @@
         File,
         Folder,
         Entry,
-        TopSubEntry,
+        TopSubFolder,
         Editor,
     }
 }

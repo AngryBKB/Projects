@@ -3,8 +3,16 @@ using UnityEngine;
 
 namespace Framework.Core
 {
-    public class SystemHelper
+    public static class SystemHelper
     {
+        public static string appVersion
+        {
+            get
+            {
+                return Application.version;
+            }
+        }
+        
         public static string SystemInfo
         {
             get
