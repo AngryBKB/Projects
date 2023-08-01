@@ -26,12 +26,14 @@ namespace Framework.Editor
         private TreeViewState treeViewState2;
 
         private AssetsReporterTreeView assetsReporterTreeView;
-        private TreeViewState viewState;
+        private TreeViewState assetsReporterTreeViewState;
+
+        private AssetsReporter reporter;
 
         private float splitterPos;
         private Rect splitterRect;
         private bool dragging;
-        private const float splitterHeight = 3;
+        private const float SplitterHeight = 3;
         private Vector2 lScrollPosition;
         private Vector2 rScrollPosition;
 
@@ -49,8 +51,15 @@ namespace Framework.Editor
                 treeViewState2 = new TreeViewState();
             }
 
+            if (assetsReporterTreeViewState == null)
+            {
+                assetsReporterTreeViewState = new TreeViewState();
+            }
+
             var c = new MultiColumnHeaderState(GetColumns());
             treeView2 = new AssetsDebuggerTreeView(treeViewState2, c);
+
+            assetsReporterTreeView = new AssetsReporterTreeView(reporter, assetsReporterTreeViewState, AssetsReporterTreeView.GetMultiColumnHeader());
 
             splitterPos = position.height * 0.66f;
         }
@@ -103,12 +112,12 @@ namespace Framework.Editor
             treeView.OnGUI(new Rect(0, 0, position.width, splitterPos));
             GUILayout.EndScrollView();
 
-            GUILayout.Box("", GUILayout.Height(splitterHeight), GUILayout.MaxHeight(splitterHeight), GUILayout.MinHeight(splitterHeight), GUILayout.ExpandWidth(true));
+            GUILayout.Box("", GUILayout.Height(SplitterHeight), GUILayout.MaxHeight(SplitterHeight), GUILayout.MinHeight(SplitterHeight), GUILayout.ExpandWidth(true));
             splitterRect = GUILayoutUtility.GetLastRect();
             EditorGUIUtility.AddCursorRect(splitterRect, MouseCursor.ResizeVertical);
 
             rScrollPosition = GUILayout.BeginScrollView(rScrollPosition, GUILayout.ExpandHeight(true));
-            treeView2.OnGUI(new Rect(0, 0, position.width, position.height - splitterPos - splitterHeight - 10));
+            treeView2.OnGUI(new Rect(0, 0, position.width, position.height - splitterPos - SplitterHeight - 10));
             GUILayout.EndScrollView();
 
             GUILayout.EndVertical();

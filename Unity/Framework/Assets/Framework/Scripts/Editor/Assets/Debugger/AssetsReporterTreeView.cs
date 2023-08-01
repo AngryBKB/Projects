@@ -19,22 +19,22 @@ namespace Framework.Editor
             var root = new AssetsReporterTreeViewItem {id = 0, depth = -1, displayName = "Root"};
             var allItems = new List<TreeViewItem> 
             {
-                new AssetsReporterTreeViewItem {id = 1, displayName = "构建时间", info = reporter.time.ToString()},
-                new AssetsReporterTreeViewItem {id = 2, displayName = "构建耗时", info = reporter.buildTime.ToString()},
-                new AssetsReporterTreeViewItem {id = 3, displayName = "Tiger"},
-                new AssetsReporterTreeViewItem {id = 4, displayName = "Elephant"},
-                new AssetsReporterTreeViewItem {id = 5, displayName = "Okapi"},
-                new AssetsReporterTreeViewItem {id = 6, displayName = "Armadillo"},
-                new AssetsReporterTreeViewItem {id = 7, displayName = "Reptiles"},
-                new AssetsReporterTreeViewItem {id = 8, displayName = "Crocodile"},
-                new AssetsReporterTreeViewItem {id = 9, displayName = "Lizard"},
+                new AssetsReporterTreeViewItem {id = 1, displayName = "Build Start Time", info = reporter.startTime.ToString()},
+                new AssetsReporterTreeViewItem {id = 2, displayName = "Build Time", info = reporter.buildTime.ToString()},
+                new AssetsReporterTreeViewItem {id = 3, displayName = "Build Target", info = reporter.buildTarget.ToString()},
+                new AssetsReporterTreeViewItem {id = 4, displayName = "BundleNamingMethod", info = reporter.namingMethod.ToString()},
+                new AssetsReporterTreeViewItem {id = 5, displayName = "BundleEncryptionMethod", info = reporter.encryptionMethod.ToString()},
+                new AssetsReporterTreeViewItem {id = 6, displayName = "BundleEncryptionKey", info = reporter.encryptionKey.ToString()},
+                new AssetsReporterTreeViewItem {id = 7, displayName = "AssetBundleOptions", info = reporter.bundleOptions.ToString()},
+                new AssetsReporterTreeViewItem {id = 8, displayName = "Asset Count", info = reporter.assetsManifest.GetAssetManifests().Count.ToString()},
+                new AssetsReporterTreeViewItem {id = 9, displayName = "Bundle Count", info = reporter.assetsManifest.GetBundleManifests().Count.ToString()},
             };
     
             SetupParentsAndChildrenFromDepths (root, allItems);
             return root;
         }
 
-        private static MultiColumnHeader GetMultiColumnHeader()
+        public static MultiColumnHeader GetMultiColumnHeader()
         {
             return new MultiColumnHeader(new MultiColumnHeaderState(GetColumns()));
         }

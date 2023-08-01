@@ -24,11 +24,16 @@ namespace Framework.Core
             assetManifests = manifests;
         }
 
-        public void SetBundleManifest(List<BundleManifest> manifests)
+        public Dictionary<string, AssetManifest> GetAssetManifests()
+        {
+            return assetManifests;
+        }
+
+        public void SetBundleManifests(List<BundleManifest> manifests)
         {
             bundleManifests = manifests;
         }
-
+        
         public List<BundleManifest> GetBundleManifests()
         {
             return bundleManifests;

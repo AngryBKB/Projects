@@ -163,7 +163,7 @@ namespace Framework.Core
 #if UNITY_EDITOR
     public static partial class IOUtility
     {
-        public static void RemoveUnusedFiles(string path, string[] usedFiles)
+        public static void RemoveFiles(string path, string[] exceptFiles)
         {
             if (!Directory.Exists(path))
             {
@@ -180,7 +180,7 @@ namespace Framework.Core
                     {
                         fileName = fileName.Remove(fileName.Length - PathUtility.MetaExt.Length);
                         var filePath = $"{fileName}{Path.AltDirectorySeparatorChar}";
-                        if (Array.Exists(usedFiles, name => name.StartsWith(filePath)))
+                        if (Array.Exists(exceptFiles, name => name.StartsWith(filePath)))
                         {
                             continue;
                         }
@@ -191,7 +191,7 @@ namespace Framework.Core
                         fileName = fileName.Remove(fileName.Length - PathUtility.ManifestExt.Length);
                     }
 
-                    if (Array.Exists(usedFiles, name => name == fileName))
+                    if (Array.Exists(exceptFiles, name => name == fileName))
                     {
                         continue;
                     }

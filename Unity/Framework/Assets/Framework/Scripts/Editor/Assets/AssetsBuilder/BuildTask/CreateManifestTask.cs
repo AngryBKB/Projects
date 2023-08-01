@@ -30,7 +30,7 @@ namespace Framework.Editor
                 bundleManifests.Add(bundleManifest);
             }
 
-            manifest.SetBundleManifest(bundleManifests);
+            manifest.SetBundleManifests(bundleManifests);
 
             var assetManifests = new Dictionary<string, AssetManifest>(32);
             foreach (var bundleInfo in context.buildBundleInfos.Values)

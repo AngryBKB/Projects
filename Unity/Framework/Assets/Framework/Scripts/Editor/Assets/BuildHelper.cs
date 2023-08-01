@@ -22,7 +22,7 @@ namespace Framework.Editor
             
             usedFiles[usedFiles.Length - 1] = AssetsManifest.AssetsManifestName;
             var loadPath = StringEvaluator.Evaluate(settings.evaluatedLoadPath);
-            IOUtility.RemoveUnusedFiles(loadPath, usedFiles);
+            IOUtility.RemoveFiles(loadPath, usedFiles);
             IOUtility.CopyDirectory(settings.evaluatedBuildPath, loadPath);
         }
 
