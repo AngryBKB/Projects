@@ -1,18 +1,32 @@
-﻿using Framework.Core;
+﻿using System;
+using Framework.Core;
 using UnityEditor;
 
 namespace Framework.Editor
 {
     public class AssetsReporter : IBinaryBufferSerializer, IBinaryBufferDeserializer
     {
-        public int startTime;
+        public const string AssetsReporterName = nameof(AssetsReporter);
+        
+        public long startTime;
         public int buildTime;
         public BuildTarget buildTarget;
         public BundleNamingMethod namingMethod;
         public BundleEncryptionMethod encryptionMethod;
         public byte encryptionKey;
         public BuildAssetBundleOptions bundleOptions;
-        public readonly AssetsManifest assetsManifest = new AssetsManifest();
+        public AssetsManifest assetsManifest;
+
+        public string GetStartTime()
+        {
+            return new DateTime(startTime).ToString("yyyy/MM/dd hh:mm:ss");
+        }
+
+        public string GetBuildTime()
+        {
+            var s = buildTime * 0.0000001;
+            return $"{s:F}s";
+        }
         
         public void OnSerialize(BinaryBuffer buffer)
         {
@@ -35,6 +49,8 @@ namespace Framework.Editor
             encryptionMethod = (BundleEncryptionMethod)buffer.ReadInt();
             buffer.Read(out encryptionKey);
             bundleOptions = (BuildAssetBundleOptions)buffer.ReadInt();
+
+            assetsManifest = new AssetsManifest();
             assetsManifest.OnDeserialize(buffer);
         }
     }

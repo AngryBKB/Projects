@@ -6,8 +6,11 @@ namespace Framework.Core
 {
     public partial class AssetDatabaseAsset : Asset
     {
+        private int delayFrame;
+        
         internal AssetDatabaseAsset(string name) : base(name)
         {
+            delayFrame = 2;
         }
 
         internal override void Load(bool async)
@@ -28,6 +31,12 @@ namespace Framework.Core
             if (isDone)
             {
                 return false;
+            }
+
+            if (delayFrame > 0)
+            {
+                delayFrame -= 1;
+                return true;
             }
             
             InternalLoad();

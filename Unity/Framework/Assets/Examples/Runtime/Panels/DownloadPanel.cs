@@ -49,13 +49,13 @@ namespace Examples
             request.Update();
             
             slider.value = request.downloadProgress;
-            progress.text = $"{GetDisplaySize(request.GetDownloadedBytes())}/{GetDisplaySize(request.GetDownloadSize())}";
+            progress.text = $"{GameUtility.GetDisplayFileSize(request.GetDownloadedBytes())}/{GameUtility.GetDisplayFileSize(request.GetDownloadSize())}";
 
             time -= Time.deltaTime;
             if (time <= 0)
             {
                 var downloadedBytes = request.GetDownloadedBytes();
-                speed.text = $"{GetDisplaySize(downloadedBytes - lastDownloadedBytes)}/s";
+                speed.text = $"{GameUtility.GetDisplayFileSize(downloadedBytes - lastDownloadedBytes, "--")}/s";
                 lastDownloadedBytes = downloadedBytes;
                 time = 1;
             }
@@ -92,27 +92,6 @@ namespace Examples
                     pauseTxt.text = GameEntry.localization.Get("Pause");
                 }
             }
-        }
-        
-        private static string GetDisplaySize(float value)
-        {
-            if (value > 1048576)
-            {
-                return $"{value / 1048576:f1}MB";
-            }
-
-            if (value > 1024)
-            {
-                return $"{value / 1024:f1}KB";
-            }
-
-            if (value > 0)
-            {
-                return $"{value:f1}B";
-
-            }
-
-            return "--";
         }
 
         private void OnDestroy()

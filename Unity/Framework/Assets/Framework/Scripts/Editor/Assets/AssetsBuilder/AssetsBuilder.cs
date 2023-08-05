@@ -39,6 +39,7 @@ namespace Framework.Editor
                 new UpdateBundleTask(),
                 new EncryptionTask(),
                 new CreateManifestTask(),
+                new CreateReporterTask(),
                 new EndTask(),
             };
         }

@@ -19,14 +19,7 @@ namespace Framework.Editor
             var bundleManifests = new List<BundleManifest>(32);
             foreach (var info in context.buildBundleInfos.Values)
             {
-                var bundleManifest = new BundleManifest
-                {
-                    bundleName = info.bundleName,
-                    fileSize = info.fileSize,
-                    encryptionMethod = info.encryptionMethod,
-                    encryptionKey = info.encryptionKey,
-                };
-                
+                var bundleManifest = new BundleManifest(info.bundleName, info.fileSize, info.encryptionMethod, info.encryptionKey);
                 bundleManifests.Add(bundleManifest);
             }
 
@@ -51,6 +44,9 @@ namespace Framework.Editor
             var buffer = new BinaryBuffer(1024);
             manifest.OnSerialize(buffer);
             IOUtility.WriteAllBytes($"{context.buildOutputPath}/{AssetsManifest.AssetsManifestName}", buffer);
+
+            context.SetAssetsManifest(manifest);
+            context.End();
         }
 
         private static int[] FindBundleIDs(List<BundleManifest> bundleManifests, BuildAssetInfo info)

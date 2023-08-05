@@ -57,6 +57,13 @@ namespace Framework.Core
         {
             return $"{rootPath}/{asset}";
         }
+        
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public override AssetsDebuggerData CreateAssetsDebuggerAssetData()
+        {
+            return new AssetsDebuggerData();
+        }
+#endif
 
         public override string ToString()
         {

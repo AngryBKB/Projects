@@ -8,6 +8,10 @@ namespace Framework.Core
         internal AssetBundleSceneAsset(string name, AssetBundleFile[] files) : base(name)
         {
             this.files = files;
+            foreach (var file in files)
+            {
+                file.Retain();
+            }
         }
         
         internal override void Load(bool async)
@@ -85,6 +89,20 @@ namespace Framework.Core
             OnAssetsLoaded();
             return false;
         }
+        
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal override AssetsDebuggerAssetData CreateAssetsDebuggerAssetData()
+        {
+            var assetData = base.CreateAssetsDebuggerAssetData();
+            foreach (var file in files)
+            {
+                var fileData = file.CreateAssetsDebuggerFileData();
+                assetData.fileDatas.Add(fileData);
+            }
+
+            return assetData;
+        }
+#endif
         
         public override void Dispose()
         {

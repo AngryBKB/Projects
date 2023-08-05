@@ -166,5 +166,12 @@ namespace Framework.Core
             allAssets.Clear();
             loadingAssets.Clear();
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public virtual AssetsDebuggerData CreateAssetsDebuggerAssetData()
+        {
+            return null;
+        }
+#endif
     }
 }

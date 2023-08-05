@@ -12,7 +12,6 @@ namespace Framework.Core
         [Space]
         public AssetLoaderType loaderType;
         public bool deleteDownloadAssets;
-        //public bool checkUpdateAssets;
 #endif
 
         private AssetLoader loader;
@@ -58,6 +57,10 @@ namespace Framework.Core
                 }
 #endif
             };
+            
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            gameObject.AddComponent<AssetsDebugger>();
+#endif
 
             StartCoroutine(operation.Run());
             return operation;
@@ -199,6 +202,13 @@ namespace Framework.Core
         {
             Dispose();
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal AssetsDebuggerData CreateAssetsDebuggerData()
+        {
+            return loader.CreateAssetsDebuggerAssetData();
+        }
+#endif
 
 #if UNITY_EDITOR
         public override string ToString()

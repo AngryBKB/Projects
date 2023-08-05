@@ -127,6 +127,35 @@ namespace Framework.Core
             base.Dispose();
         }
         
+        
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal virtual AssetsDebuggerAssetData CreateAssetsDebuggerAssetData()
+        {
+            var assetData = new AssetsDebuggerAssetData
+            {
+                assetPath = name
+            };
+            if (isDone)
+            {
+                if (isError)
+                {
+                    assetData.status = "Failed";
+                }
+                else
+                {
+                    assetData.status = "Success";
+                }
+            }
+            else
+            {
+                assetData.status = "Loading";
+            }
+
+            assetData.RefCount = refCount;
+            return assetData;
+        }
+#endif
+        
 #if UNITY_EDITOR
         public override string ToString()
         {

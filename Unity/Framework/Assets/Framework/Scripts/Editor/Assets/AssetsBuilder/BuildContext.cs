@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using Framework.Core;
 using UnityEditor;
 using UnityEngine;
 
@@ -9,11 +10,14 @@ namespace Framework.Editor
     public class BuildContext
     {
         public BuildParameters buildParameters { get; private set; }
+        public long startTime { get; private set; }
+        public int buildTime { get; private set; }
         public string rootEntryPath { get; private set; }
         public AssetBundleManifest unityManifest { get; private set; }
         public Dictionary<string, CollectAssetInfo> collectAssetInfos { get; private set; }
         public Dictionary<string, BuildBundleInfo> buildBundleInfos { get; private set; }
-
+        public AssetsManifest assetsManifest { get; private set; }
+        
         public AssetSettings assetSettings
         {
             get
@@ -51,7 +55,14 @@ namespace Framework.Editor
             buildParameters = parameters;
             collectAssetInfos = new Dictionary<string, CollectAssetInfo>(64);
             buildBundleInfos = new Dictionary<string, BuildBundleInfo>(64);
+
+            startTime = DateTime.Now.Ticks;
             rootEntryPath = assetSettings.rootEntryPath;
+        }
+
+        public void End()
+        {
+            buildTime = (int)(DateTime.Now.Ticks - startTime);
         }
 
         public void AddCollectAssetInfo(CollectAssetInfo info)
@@ -168,6 +179,11 @@ namespace Framework.Editor
         public void SetUnityManifest(AssetBundleManifest manifest)
         {
             unityManifest = manifest;
+        }
+
+        public void SetAssetsManifest(AssetsManifest manifest)
+        {
+            assetsManifest = manifest;
         }
         
         public bool IsValidAsset(string assetPath)

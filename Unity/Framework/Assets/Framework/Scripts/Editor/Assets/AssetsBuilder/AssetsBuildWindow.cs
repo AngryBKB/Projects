@@ -5,14 +5,14 @@ using UnityEngine;
 
 namespace Framework.Editor
 {
-    public class BuildWindow : EditorWindow
+    public class AssetsBuildWindow : EditorWindow
     {
         private Vector2 scrPos;
 
-        [MenuItem("Tools/Build Window")]
+        [MenuItem("Tools/Assets/Build Window", priority = 2)]
         private static void Open()
         {
-            GetWindow(typeof(BuildWindow));
+            GetWindow(typeof(AssetsBuildWindow));
         }
 
         private void OnEnable()

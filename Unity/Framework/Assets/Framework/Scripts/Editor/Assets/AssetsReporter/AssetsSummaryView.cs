@@ -1,0 +1,130 @@
+﻿using System;
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.IMGUI.Controls;
+using UnityEngine;
+
+namespace Framework.Editor
+{
+    [Serializable]
+    public class AssetsSummaryView
+    {
+        private readonly SummaryTreeView treeView;
+
+        [SerializeField]
+        private TreeViewState treeViewState;
+
+        public AssetsSummaryView()
+        {
+            treeViewState = new TreeViewState();
+            treeView = new SummaryTreeView(treeViewState, SummaryTreeView.GetMultiColumnHeader());
+        }
+
+        public void SetReporter(AssetsReporter value)
+        {
+            treeView.SetReporter(value);
+        }
+
+        public void OnGUI(Rect rect)
+        {
+            treeView.OnGUI(rect);
+        }
+
+        public class SummaryTreeView : TreeView
+        {
+            private AssetsReporter reporter;
+
+            public SummaryTreeView(TreeViewState state, MultiColumnHeader multiColumnHeader) : base(state, multiColumnHeader)
+            {
+                Reload();
+            }
+
+            protected override TreeViewItem BuildRoot()
+            {
+                var root = new SummaryTreeViewItem { id = 0, depth = -1, displayName = "Root" };
+                var items = new List<TreeViewItem>();
+                if (reporter != null)
+                {
+                    items.Add(new SummaryTreeViewItem { id = 1, displayName = "Build Start Time", info = reporter.GetStartTime() });
+                    items.Add(new SummaryTreeViewItem { id = 2, displayName = "Build Time", info = reporter.GetBuildTime() });
+                    items.Add(new SummaryTreeViewItem { id = 3, displayName = "Build Target", info = reporter.buildTarget.ToString() });
+                    items.Add(new SummaryTreeViewItem { id = 4, displayName = "BundleNamingMethod", info = reporter.namingMethod.ToString() });
+                    items.Add(new SummaryTreeViewItem { id = 5, displayName = "BundleEncryptionMethod", info = reporter.encryptionMethod.ToString() });
+                    items.Add(new SummaryTreeViewItem { id = 6, displayName = "BundleEncryptionKey", info = reporter.encryptionKey.ToString() });
+                    items.Add(new SummaryTreeViewItem { id = 7, displayName = "AssetBundleOptions", info = reporter.bundleOptions.ToString() });
+                    items.Add(new SummaryTreeViewItem { id = 9, displayName = "", info = "" });
+                    items.Add(new SummaryTreeViewItem { id = 10, displayName = "Version", info = reporter.assetsManifest.GetVersion() });
+                    items.Add(new SummaryTreeViewItem { id = 11, displayName = "Download Url", info = reporter.assetsManifest.GetDownloadUrl() });
+                    items.Add(new SummaryTreeViewItem { id = 12, displayName = "Load Path", info = reporter.assetsManifest.GetLoadPath() });
+                    items.Add(new SummaryTreeViewItem { id = 13, displayName = "Download Path", info = reporter.assetsManifest.GetDownloadPath() });
+                    items.Add(new SummaryTreeViewItem { id = 14, displayName = "Asset Count", info = reporter.assetsManifest.GetAssetManifests().Count.ToString() });
+                    items.Add(new SummaryTreeViewItem { id = 15, displayName = "Bundle Count", info = reporter.assetsManifest.GetBundleManifests().Count.ToString() });
+                }
+
+                SetupParentsAndChildrenFromDepths(root, items);
+                return root;
+            }
+
+            protected override void RowGUI(RowGUIArgs args)
+            {
+                for (int i = 0; i < args.GetNumVisibleColumns(); ++i)
+                {
+                    CellGUI(args.GetCellRect(i), args.item as SummaryTreeViewItem, args.GetColumn(i));
+                }
+            }
+
+            private void CellGUI(Rect cellRect, SummaryTreeViewItem item, int column)
+            {
+                CenterRectUsingSingleLineHeight(ref cellRect);
+                if (column == 0)
+                {
+                    EditorGUI.LabelField(cellRect, item.displayName);
+                }
+                else if (column == 1)
+                {
+                    EditorGUI.LabelField(cellRect, item.info);
+                }
+            }
+
+            public void SetReporter(AssetsReporter value)
+            {
+                reporter = value;
+                Reload();
+            }
+
+            public static MultiColumnHeader GetMultiColumnHeader()
+            {
+                var columns = new[]
+                {
+                    new MultiColumnHeaderState.Column(),
+                    new MultiColumnHeaderState.Column(),
+                };
+
+                var column = columns[0];
+                column.headerContent = new GUIContent("Title");
+                column.minWidth = 100;
+                column.width = 260;
+                column.maxWidth = 10000;
+                column.headerTextAlignment = TextAlignment.Left;
+                column.canSort = false;
+                column.autoResize = true;
+
+                column = columns[1];
+                column.headerContent = new GUIContent("Param");
+                column.minWidth = 100;
+                column.width = 150;
+                column.maxWidth = 10000;
+                column.headerTextAlignment = TextAlignment.Left;
+                column.canSort = false;
+                column.autoResize = true;
+                
+                return new MultiColumnHeader(new MultiColumnHeaderState(columns));
+            }
+
+            public class SummaryTreeViewItem : TreeViewItem
+            {
+                public string info;
+            }
+        }
+    }
+}

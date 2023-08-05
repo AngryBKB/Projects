@@ -213,10 +213,10 @@ namespace Framework.Core
 
     public struct BundleManifest
     {
-        public string bundleName;
-        public int fileSize;
-        public BundleEncryptionMethod encryptionMethod;
-        public byte encryptionKey;
+        public readonly string bundleName;
+        public readonly int fileSize;
+        public readonly BundleEncryptionMethod encryptionMethod;
+        public readonly byte encryptionKey;
         
         public string loadPath;
 

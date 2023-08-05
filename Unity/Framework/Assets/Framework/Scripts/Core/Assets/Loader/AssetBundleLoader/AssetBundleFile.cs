@@ -50,7 +50,7 @@ namespace Framework.Core
                     {
                         createRequest = AssetBundle.LoadFromFileAsync(bundleManifest.loadPath, 0, bundleManifest.encryptionKey);
                     }
-                    else
+                    else if (bundleManifest.encryptionMethod == BundleEncryptionMethod.FileStream)
                     {
                         stream = new BundleStream(bundleManifest.encryptionKey, bundleManifest.loadPath, FileMode.Open, FileAccess.Read, FileShare.Read);
                         createRequest = AssetBundle.LoadFromStreamAsync(stream, 0, 8192);
@@ -69,7 +69,7 @@ namespace Framework.Core
                     {
                         assetBundle = AssetBundle.LoadFromFile(bundleManifest.loadPath, 0, bundleManifest.encryptionKey);
                     }
-                    else
+                    else if (bundleManifest.encryptionMethod == BundleEncryptionMethod.FileStream)
                     {
                         stream = new BundleStream(bundleManifest.encryptionKey, bundleManifest.loadPath, FileMode.Open, FileAccess.Read, FileShare.Read);
                         assetBundle = AssetBundle.LoadFromStream(stream, 0, 8192);
@@ -132,6 +132,38 @@ namespace Framework.Core
             createRequest = null;
             bundleManifest = default;
         }
+        
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        internal AssetsDebuggerFileData CreateAssetsDebuggerFileData()
+        {
+            var fileData = new AssetsDebuggerFileData
+            {
+                bunldeName = bundleManifest.bundleName,
+                loadPath = bundleManifest.loadPath,
+                method = (int)bundleManifest.encryptionMethod,
+                key = bundleManifest.encryptionKey,
+                refCount = refCount
+            };
+
+            if (isDone)
+            {
+                if (isError)
+                {
+                    fileData.status = "Failed";
+                }
+                else
+                {
+                    fileData.status = "Success";
+                }
+            }
+            else
+            {
+                fileData.status = "Loading";
+            }
+
+            return fileData;
+        }
+#endif
 
 #if UNITY_EDITOR
         public override string ToString()

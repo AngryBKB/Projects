@@ -18,17 +18,17 @@ namespace Framework.Core
         {
             if (!assetsManifest.TryGetValue(path, out AssetManifest assetManifest))
             {
-                var empty = Asset.Empty(path);
-#if UNITY_EDITOR
-                empty.rootPath = rootPath;
-#endif
-                return empty;
+                return CreateEmptyAsset(path);
             }
 
             var assetName = assetManifest.assetName;
             if (!allAssets.TryGetValue(assetName, out var asset))
             {
-                var files = GetAssetBundleFiles(assetManifest);
+                if (!TryGetAssetBundleFiles(assetManifest, out var files))
+                {
+                    return CreateEmptyAsset(path);
+                }
+                
                 asset = new AssetBundleAsset(assetName, files);
 #if UNITY_EDITOR
                 asset.rootPath = rootPath;
@@ -50,17 +50,17 @@ namespace Framework.Core
         {
             if (!assetsManifest.TryGetValue(path, out AssetManifest assetManifest))
             {
-                var empty = Asset.Empty(path);
-#if UNITY_EDITOR
-                empty.rootPath = rootPath;
-#endif
-                return empty;
+                return CreateEmptyAsset(path);
             }
 
             var assetName = assetManifest.assetName;
             if (!allAssets.TryGetValue(assetName, out var asset))
             {
-                var files = GetAssetBundleFiles(assetManifest);
+                if (!TryGetAssetBundleFiles(assetManifest, out var files))
+                {
+                    return CreateEmptyAsset(path);
+                }
+                
                 asset = new AssetBundleSceneAsset(assetName, files);
 #if UNITY_EDITOR
                 asset.rootPath = rootPath;
@@ -78,36 +78,46 @@ namespace Framework.Core
             return asset;
         }
 
-        private AssetBundleFile[] GetAssetBundleFiles(AssetManifest manifest)
+        private bool TryGetAssetBundleFiles(AssetManifest manifest, out AssetBundleFile[] files)
         {
             var length = manifest.bundleIDs.Length;
-            var files = new AssetBundleFile[length];
+            files = new AssetBundleFile[length];
             for (var i = 0; i < length; i++)
             {
-                files[i] = RequireAssetBundleFile(manifest.bundleIDs[i]);
+                if (!RequireAssetBundleFile(manifest.bundleIDs[i], out files[i]))
+                {
+                    return false;
+                }
             }
 
-            return files;
+            return true;
         }
 
-        private AssetBundleFile RequireAssetBundleFile(int bundleID)
+        private bool RequireAssetBundleFile(int bundleID, out AssetBundleFile file)
         {
-            if (!allFiles.TryGetValue(bundleID, out var file))
+            if (!allFiles.TryGetValue(bundleID, out file))
             {
                 if (assetsManifest.TryGetValue(bundleID, out var bundleManifest))
                 {
                     bundleManifest.loadPath = GetAssetBundleLoadPath(bundleManifest.bundleName);
                     file = new AssetBundleFile(bundleManifest);
                     allFiles.Add(bundleID, file);
+                    return true;
                 }
-                else
-                {
-                    return null;
-                }
+
+                return false;
             }
 
-            file.Retain();
-            return file;
+            return true;
+        }
+
+        private Asset CreateEmptyAsset(string path)
+        {
+            var empty = Asset.Empty(path);
+#if UNITY_EDITOR
+            empty.rootPath = rootPath;
+#endif
+            return empty;
         }
 
         public override string GetAssetLoadName(string asset)
@@ -170,6 +180,31 @@ namespace Framework.Core
             AssetBundle.UnloadAllAssetBundles(true);
             base.Dispose();
         }
+        
+        
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public override AssetsDebuggerData CreateAssetsDebuggerAssetData()
+        {
+            var data = new AssetsDebuggerData
+            {
+                frame = Time.frameCount
+            };
+
+            foreach (var asset in allAssets.Values)
+            {
+                var assetData = asset.CreateAssetsDebuggerAssetData();
+                data.assetDatas.Add(assetData);
+            }
+
+            foreach (var file in allFiles.Values)
+            {
+                var fileData = file.CreateAssetsDebuggerFileData();
+                data.fileDatas.Add(fileData);
+            }
+
+            return data;
+        }
+#endif
 
 #if UNITY_EDITOR
         public override string ToString()
