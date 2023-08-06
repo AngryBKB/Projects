@@ -7,6 +7,8 @@
         Folder,
         Entry,
         TopSubFolder,
+        CustomName,
+        CustomMethod,
         Editor,
     }
 }

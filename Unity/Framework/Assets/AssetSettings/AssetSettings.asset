@@ -15,7 +15,7 @@ MonoBehaviour:
   version: 0.1.0
   rootEntry: {fileID: 102900000, guid: d7171cf2e74ef624cbd660267054318f, type: 3}
   bundleNamingMethod: 0
-  encryptionMethod: 2
+  encryptionMethod: 1
   encryptionKey: 32
   replaceExtensionSeparatorCharWith: 95
   bundleNamingRemoveRootEntryPath: 1
@@ -41,86 +41,16 @@ MonoBehaviour:
   - UnityEditor.LightingDataAsset
   - UnityEngine.U2D.SpriteAtlas
   groups:
-  - name: Animations.UI
-    enable: 1
-    packMethod: 4
-    filter: 
-    entries:
-    - {fileID: 102900000, guid: a3a86c02e99467f4282dd3f3fb456918, type: 3}
-  - name: ConfigByte
-    enable: 1
-    packMethod: 3
-    filter: 
-    entries:
-    - {fileID: 102900000, guid: 177e4be4179fd3d419b1e554902dc1b2, type: 3}
-  - name: Editor
-    enable: 1
-    packMethod: 1
-    filter: 
-    entries: []
-  - name: Language
-    enable: 1
-    packMethod: 3
-    filter: 
-    entries:
-    - {fileID: 102900000, guid: 47357536ea271554b90e759390ad166c, type: 3}
-  - name: Launcher
-    enable: 1
-    packMethod: 3
-    filter: 
-    entries:
-    - {fileID: 102900000, guid: 05e5026568427a94aa91eff57948f07b, type: 3}
-  - name: Material
-    enable: 1
-    packMethod: 1
-    filter: 
-    entries:
-    - {fileID: 102900000, guid: 3fb58eff7259dbb4e8231997ed26f65f, type: 3}
-  - name: Prefab
-    enable: 1
-    packMethod: 1
-    filter: 
-    entries:
-    - {fileID: 102900000, guid: 8d4606f46c683e74d94309b12b1d5431, type: 3}
-  - name: Scene
-    enable: 1
-    packMethod: 1
-    filter: t:scene
-    entries:
-    - {fileID: 102900000, guid: b741743f95538c849a1e8eb2f96d6b2f, type: 3}
-  - name: Shader
-    enable: 1
-    packMethod: 3
-    filter: 
-    entries:
-    - {fileID: 102900000, guid: 03b23e555068cd14880b10b32e5664a9, type: 3}
-  - name: Sound
-    enable: 1
-    packMethod: 1
-    filter: 
-    entries:
-    - {fileID: 102900000, guid: 2f63d37736474db186685e14389e6eb0, type: 3}
-  - name: Sprite
-    enable: 1
-    packMethod: 2
-    filter: 
-    entries:
-    - {fileID: 102900000, guid: 05e434e8a8b50e34c986f5e3bec12cbd, type: 3}
-  - name: SpriteAtlas
-    enable: 1
-    packMethod: 5
-    filter: 
-    entries:
-    - {fileID: 102900000, guid: 03e66ab93bba9d44eafb1a41205eecb7, type: 3}
-  - name: Texture
-    enable: 1
-    packMethod: 1
-    filter: 
-    entries:
-    - {fileID: 102900000, guid: 4645e3345f88da74b925722bee9a3a89, type: 3}
-  - name: Video
-    enable: 1
-    packMethod: 1
-    filter: 
-    entries:
-    - {fileID: 102900000, guid: a201da55b5f55c547bf225606842d9e5, type: 3}
+  - {fileID: 11400000, guid: 9119564c7b8cb8a46bbbc364cf7f8f3c, type: 2}
+  - {fileID: 11400000, guid: 0245a85ff9392e84d96b31c331936edd, type: 2}
+  - {fileID: 11400000, guid: 8264ac0bde423be4db4c683beb36244b, type: 2}
+  - {fileID: 11400000, guid: 26fff88473fc00f45b877549d0f7f9a3, type: 2}
+  - {fileID: 11400000, guid: ea78e3d28b66ad443a9a2f8c58264dfa, type: 2}
+  - {fileID: 11400000, guid: b78c9888b895c364aba0bd766e74e4e8, type: 2}
+  - {fileID: 11400000, guid: 2fa8f0df48ad4fd49ba9bad3f3c5f72a, type: 2}
+  - {fileID: 11400000, guid: 1f2e3c085fc33fb47a7e95a42c61104b, type: 2}
+  - {fileID: 11400000, guid: f4d335229b6565146916b33d23d6b317, type: 2}
+  - {fileID: 11400000, guid: 3547ed76c948138449459aa6947fe281, type: 2}
+  - {fileID: 11400000, guid: 8c1fb450003913840924c20b70cb9bbc, type: 2}
+  - {fileID: 11400000, guid: a29ca86672f417344997952cd3bad01c, type: 2}
+  - {fileID: 11400000, guid: 2003faa2fa04eb747bb8fa52571a29d4, type: 2}

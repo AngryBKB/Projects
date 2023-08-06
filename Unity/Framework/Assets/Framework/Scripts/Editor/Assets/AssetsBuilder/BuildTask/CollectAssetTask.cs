@@ -36,17 +36,30 @@ namespace Framework.Editor
                     {
                         assetPath = assetPath.Substring(0, assetPath.Length - Path.GetExtension(assetPath).Length);
                     }
-                    
-                    var bundleName = info.bundleName + assetSettings.GetSceneDataSuffix();
+
+                    var bundleName = context.ProcessSceneDataBundleName(info.bundleName);
                     foreach (var dependAsset in info.dependAssets)
                     {
-                        if (dependAsset.StartsWith(assetPath))
+                        if (!dependAsset.StartsWith(assetPath))
+                        {
+                            continue;
+                        }
+                        
+                        if (context.collectAssetInfos.TryGetValue(dependAsset, out var collectInfo))
+                        {
+                            if (collectInfo.bundleName == info.bundleName)
+                            {
+                                collectInfo.bundleName = dependAsset;
+                                sceneInfos.Add(collectInfo);
+                            }
+                        }
+                        else
                         {
                             sceneInfos.Add(new CollectAssetInfo
                             {
                                 assetPath = dependAsset,
                                 assetType = AssetDatabase.GetMainAssetTypeAtPath(dependAsset),
-                                collectType = context.collectAssetInfos.ContainsKey(dependAsset) ? CollectType.MainCollect : CollectType.DependCollect,
+                                collectType = CollectType.DependCollect,
                                 entryPath = info.entryPath,
                                 bundleName = bundleName,
                                 dependAssets = Array.Empty<string>(),
@@ -58,14 +71,6 @@ namespace Framework.Editor
                 for (var i = 0; i < sceneInfos.Count; i++)
                 {
                     var sceneInfo = sceneInfos[i];
-                    if (context.collectAssetInfos.TryGetValue(sceneInfo.assetPath, out var info))
-                    {
-                        if (info.isEditor)
-                        {
-                            continue;
-                        }
-                    }
-
                     context.collectAssetInfos[sceneInfo.assetPath] = sceneInfo;
                 }
             }

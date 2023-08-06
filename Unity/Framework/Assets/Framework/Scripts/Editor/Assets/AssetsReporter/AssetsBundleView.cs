@@ -17,12 +17,12 @@ namespace Framework.Editor
         [SerializeField]
         private TreeViewState bundleTreeViewState;
 
-        private readonly BundleTreeView bundleTreeView;
+        private BundleTreeView bundleTreeView;
 
         [SerializeField]
         private TreeViewState assetTreeViewState;
 
-        private readonly AssetTreeView assetTreeView;
+        private AssetTreeView assetTreeView;
 
         private float splitterPos;
         private Rect splitterRect;
@@ -34,7 +34,10 @@ namespace Framework.Editor
         public AssetsBundleView(EditorWindow window)
         {
             this.window = window;
+        }
 
+        public void OnEnable()
+        {
             bundleTreeViewState = new TreeViewState();
             bundleTreeView = new BundleTreeView(bundleTreeViewState, BundleTreeView.GetMultiColumnHeader());
 

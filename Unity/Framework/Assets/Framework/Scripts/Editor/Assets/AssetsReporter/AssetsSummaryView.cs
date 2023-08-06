@@ -9,12 +9,12 @@ namespace Framework.Editor
     [Serializable]
     public class AssetsSummaryView
     {
-        private readonly SummaryTreeView treeView;
+        private SummaryTreeView treeView;
 
         [SerializeField]
         private TreeViewState treeViewState;
 
-        public AssetsSummaryView()
+        public void OnEnable()
         {
             treeViewState = new TreeViewState();
             treeView = new SummaryTreeView(treeViewState, SummaryTreeView.GetMultiColumnHeader());

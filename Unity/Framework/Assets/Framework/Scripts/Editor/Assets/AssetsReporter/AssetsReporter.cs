@@ -19,7 +19,7 @@ namespace Framework.Editor
 
         public string GetStartTime()
         {
-            return new DateTime(startTime).ToString("yyyy/MM/dd hh:mm:ss");
+            return new DateTime(startTime).ToString("yyyy/MM/dd HH:mm:ss");
         }
 
         public string GetBuildTime()

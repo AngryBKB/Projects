@@ -7,7 +7,7 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Editor
 {
-    [CreateAssetMenu(menuName = "Assets/Settings", fileName = nameof(AssetSettings))]
+    [CreateAssetMenu(menuName = "Assets/Settings", fileName = nameof(AssetSettings), order = 1)]
     public class AssetSettings : ScriptableObject
     {
         public string version;

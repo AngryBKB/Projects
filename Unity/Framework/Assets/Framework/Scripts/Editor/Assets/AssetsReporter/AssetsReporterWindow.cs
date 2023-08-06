@@ -37,7 +37,32 @@ namespace Framework.Editor
         private AssetsReporter reporter;
 
         private const float TopToolbarHeight = 23;
-        
+
+        private void OnEnable()
+        {
+            if (summaryView == null)
+            {
+                summaryView = new AssetsSummaryView();
+                summaryView.SetReporter(reporter);
+            }
+            
+            if (assetView == null)
+            {
+                assetView = new AssetsAssetView(this);
+                assetView.SetReporter(reporter);
+            }
+
+            if (bundleView == null)
+            {
+                bundleView = new AssetsBundleView(this);
+                bundleView.SetReporter(reporter);
+            }
+            
+            summaryView.OnEnable();
+            assetView.OnEnable();
+            bundleView.OnEnable();
+        }
+
         private void OnGUI()
         {
             var topRect = new Rect(0, 0, position.width, TopToolbarHeight);
@@ -45,32 +70,14 @@ namespace Framework.Editor
 
             if (mode == AssetsReporterMode.Summary)
             {
-                if (summaryView == null)
-                {
-                    summaryView = new AssetsSummaryView();
-                    summaryView.SetReporter(reporter);
-                }
-
                 summaryView.OnGUI(new Rect(0, TopToolbarHeight, position.width, position.height - TopToolbarHeight));
             }
             else if (mode == AssetsReporterMode.Asset)
             {
-                if (assetView == null)
-                {
-                    assetView = new AssetsAssetView(this);
-                    assetView.SetReporter(reporter);
-                }
-                
                 assetView.OnGUI(new Rect(0, TopToolbarHeight, position.width, position.height - TopToolbarHeight));
             }
             else if (mode == AssetsReporterMode.Bundle)
             {
-                if (bundleView == null)
-                {
-                    bundleView = new AssetsBundleView(this);
-                    bundleView.SetReporter(reporter);
-                }
-                
                 bundleView.OnGUI(new Rect(0, TopToolbarHeight, position.width, position.height - TopToolbarHeight));
             }
         }
@@ -80,9 +87,9 @@ namespace Framework.Editor
             GUILayout.BeginArea(new Rect(0, 0, pos.width, height));
             GUILayout.BeginHorizontal(EditorStyles.toolbar);
             
-            var guiMode = new GUIContent(mode.ToString());
-            Rect rMode = GUILayoutUtility.GetRect(guiMode, EditorStyles.toolbarDropDown);
-            if (EditorGUI.DropdownButton(rMode, guiMode, FocusType.Passive, EditorStyles.toolbarDropDown))
+            var content = new GUIContent(mode.ToString());
+            var rect = GUILayoutUtility.GetRect(content, EditorStyles.toolbarDropDown);
+            if (EditorGUI.DropdownButton(rect, content, FocusType.Passive, EditorStyles.toolbarDropDown))
             {
                 var menu = new GenericMenu();
                 for (var i = 0; i <= (int)AssetsReporterMode.Bundle; i++)
@@ -94,14 +101,14 @@ namespace Framework.Editor
                     });
                 }
         
-                menu.DropDown(rMode);
+                menu.DropDown(rect);
             }
             
             GUILayout.FlexibleSpace();
             
-            var btnMode = new GUIContent("Import");
-            Rect btnRMode = GUILayoutUtility.GetRect(btnMode, EditorStyles.miniButton);
-            if (GUI.Button(btnRMode, btnMode))
+            content = new GUIContent("Import");
+            rect = GUILayoutUtility.GetRect(content, EditorStyles.miniButton);
+            if (GUI.Button(rect, content))
             {
                 EditorApplication.delayCall += OpenReporterFile;
             }
@@ -137,21 +144,10 @@ namespace Framework.Editor
             reporter = new AssetsReporter();
             reporter.OnDeserialize(buffer);
 
-            if (summaryView != null)
-            {
-                summaryView.SetReporter(reporter);
-            }
+            summaryView.SetReporter(reporter);
+            assetView.SetReporter(reporter);
+            bundleView.SetReporter(reporter);
             
-            if (assetView != null)
-            {
-                assetView.SetReporter(reporter);
-            }
-
-            if (bundleView != null)
-            {
-                bundleView.SetReporter(reporter);
-            }
-
             EditorPrefs.SetString(nameof(AssetsReporterWindow), Path.GetDirectoryName(path));
         }
     }

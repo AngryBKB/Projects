@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Framework.Core
 {
-    public class GameEntry : MonoBehaviour
+    public sealed class GameEntry : MonoBehaviour
     {
         public static PoolManager pool { get; private set; }
         public static Assets assets { get; internal set; }
@@ -32,7 +32,7 @@ namespace Framework.Core
             file = transform.Find("File").GetComponent<FileManager>();
         }
 
-        internal virtual IEnumerator Entry()
+        internal IEnumerator Entry()
         {
             gameObject.SetActive(true);
 

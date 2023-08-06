@@ -1,18 +1,22 @@
 ﻿using System;
 using System.IO;
 using UnityEditor;
+using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace Framework.Editor
 {
-    [Serializable]
-    public class AssetGroup
+    [CreateAssetMenu(menuName = "Assets/Group", fileName = nameof(AssetGroup), order = 2)]
+    public class AssetGroup : ScriptableObject
     {
-        public string name = nameof(AssetGroup);
         public bool enable = true;
         public AssetPackMethod packMethod = AssetPackMethod.File;
-        public string filter = "";
+        public string customName = DefaultCustomName;
+        public CustomPackMethod customPackMethod;
+        public string filter;
         public Object[] entries;
+
+        public const string DefaultCustomName = "customname";
 
         public void CollectAssets(BuildContext context)
         {
@@ -100,6 +104,17 @@ namespace Framework.Editor
                         bundleName = pos != -1 ? assetPath.Substring(0, pos) : entryPath;
                     }
 
+                        break;
+                    case AssetPackMethod.CustomName:
+                        bundleName = customName;
+                        break;
+                    case AssetPackMethod.CustomMethod:
+                        if (customPackMethod == null)
+                        {
+                            throw new Exception("custom pack method is null");
+                        }
+
+                        bundleName = customPackMethod.Pack(context, assetPath, entryPath);
                         break;
                     case AssetPackMethod.Editor:
                     default:

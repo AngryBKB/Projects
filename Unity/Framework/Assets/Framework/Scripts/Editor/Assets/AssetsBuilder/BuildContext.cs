@@ -67,16 +67,17 @@ namespace Framework.Editor
 
         public void AddCollectAssetInfo(CollectAssetInfo info)
         {
-            if (collectAssetInfos.ContainsKey(info.assetPath))
+            var assetPath = info.assetPath;
+            if (collectAssetInfos.ContainsKey(assetPath))
             {
-                if (collectAssetInfos[info.assetPath].Compare(info))
+                if (collectAssetInfos[assetPath].Compare(info))
                 {
                     Debug.LogError($"already exist collect asset info {info.assetPath}");
                     return;
                 }
             }
 
-            collectAssetInfos.Add(info.assetPath, info);
+            collectAssetInfos[assetPath] = info;
         }
 
         public void AddBuildAssetInfo(BuildAssetInfo info)
@@ -152,6 +153,11 @@ namespace Framework.Editor
             }
 
             return assetPath;
+        }
+
+        public string ProcessSceneDataBundleName(string bundleName)
+        {
+            return bundleName + assetSettings.GetSceneDataSuffix();
         }
 
         public string ProcessBundleName(string bundleName)

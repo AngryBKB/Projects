@@ -215,8 +215,6 @@ namespace Framework.Core
         protected virtual IEnumerator StartGame()
         {
             yield return Game.Instance.StartGame();
-            ClearAssets();
-            yield return null;
             Destroy(gameObject);
         }
 
@@ -231,6 +229,12 @@ namespace Framework.Core
             }
             
             assets.Clear();
+        }
+
+        protected virtual void OnDestroy()
+        {
+            ClearAssets();
+            GameEntry.assets.UnloadUnusedAssets();
         }
     }
 }
