@@ -16,7 +16,7 @@ namespace Framework.Editor
         public string filter;
         public Object[] entries;
 
-        public const string DefaultCustomName = "customname";
+        public const string DefaultCustomName = "custom_name";
 
         public void CollectAssets(BuildContext context)
         {
@@ -111,7 +111,7 @@ namespace Framework.Editor
                     case AssetPackMethod.CustomMethod:
                         if (customPackMethod == null)
                         {
-                            throw new Exception("custom pack method is null");
+                            throw new Exception($"{name} custom pack method is null");
                         }
 
                         bundleName = customPackMethod.Pack(context, assetPath, entryPath);

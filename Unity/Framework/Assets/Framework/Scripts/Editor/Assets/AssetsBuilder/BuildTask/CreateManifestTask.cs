@@ -61,17 +61,17 @@ namespace Framework.Editor
                     break;
                 }
             }
-            
-            for (var i = 0; i < bundleManifests.Count; i++)
+
+            foreach (var assetInfo in info.dependAssetInfos)
             {
-                var bundleManifest = bundleManifests[i];
-                foreach (var assetInfo in info.dependAssetInfos)
+                if (assetInfo.bundleName == info.bundleName)
                 {
-                    if (assetInfo.bundleName == info.bundleName)
-                    {
-                        continue;
-                    }
-                    
+                    continue;
+                }
+                
+                for (var i = 0; i < bundleManifests.Count; i++)
+                {
+                    var bundleManifest = bundleManifests[i];
                     if (assetInfo.bundleName == bundleManifest.bundleName)
                     {
                         bundleIDs.Add(i);

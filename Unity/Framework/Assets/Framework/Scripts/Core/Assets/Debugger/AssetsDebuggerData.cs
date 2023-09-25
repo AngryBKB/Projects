@@ -8,8 +8,8 @@ namespace Framework.Core
     public class AssetsDebuggerData
     {
         public int frame;
-        public List<AssetsDebuggerAssetData> assetDatas = new List<AssetsDebuggerAssetData>();
-        public List<AssetsDebuggerFileData> fileDatas = new List<AssetsDebuggerFileData>();
+        public List<AssetsDebuggerAssetData> assetDatas;
+        public List<AssetsDebuggerFileData> fileDatas;
     }
 
     [Serializable]
@@ -18,7 +18,7 @@ namespace Framework.Core
         public string assetPath;
         public string status;
         public int RefCount;
-        public List<AssetsDebuggerFileData> fileDatas = new List<AssetsDebuggerFileData>();
+        public List<AssetsDebuggerFileData> fileDatas;
     }
 
     [Serializable]

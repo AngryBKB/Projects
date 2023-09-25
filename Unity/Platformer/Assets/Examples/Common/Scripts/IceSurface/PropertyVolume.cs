@@ -1,50 +1,52 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 namespace Platformer.Example
 {
     public class PropertyVolume : Volume
     {
-        [SerializeField, Min(0)]
-        private float maxSpeed;
-        
-        [SerializeField, Min(0)]
-        private float maxAcceleration;
-        
-        [SerializeField, Min(0)]
-        private float deceleration;
-        
-        [SerializeField, Min(0)]
-        private float friction;
-        
-        private float savedMaxSpeed;
-        private float savedMaxAcceleration;
-        private float savedDeceleration;
-        private float savedFriction;
-        
+        [SerializeField]
+        private PropertyFields propertyFields = new PropertyFields()
+        {
+            maxSpeed = 7.5f,
+            maxAcceleration = 4,
+            deceleration = 1,
+            friction = 0.2f
+        };
+
+        private readonly Dictionary<CharacterMovement, PropertyFields> savedPropertyFields = new Dictionary<CharacterMovement, PropertyFields>();
+
         protected override void OnTriggerEnter(Collider other)
         {
             if (other.TryGetComponent(out CharacterMovement movement))
             {
-                savedMaxSpeed = movement.GetMaxWalkSpeed();
-                savedMaxAcceleration = movement.GetMaxAcceleration();
-                savedDeceleration = movement.GetWalkingDeceleration();
-                savedFriction = movement.GetGroundFriction();
+                var fields = new PropertyFields()
+                {
+                    maxSpeed = movement.GetMaxWalkSpeed(),
+                    maxAcceleration = movement.GetMaxAcceleration(),
+                    deceleration = movement.GetWalkingDeceleration(),
+                    friction = movement.GetGroundFriction()
+                };
 
-                movement.SetMaxWalkSpeed(maxSpeed);
-                movement.SetMaxAcceleration(maxAcceleration);
-                movement.SetWalkingDeceleration(deceleration);
-                movement.SetGroundFriction(friction);
+                savedPropertyFields[movement] = fields;
+                
+                movement.SetMaxWalkSpeed(propertyFields.maxSpeed);
+                movement.SetMaxAcceleration(propertyFields.maxAcceleration);
+                movement.SetWalkingDeceleration(propertyFields.deceleration);
+                movement.SetGroundFriction(propertyFields.friction);
             }
         }
     
         protected override void OnTriggerExit(Collider other)
         {
-            if (other.TryGetComponent(out CharacterMovement movement))
+            if (other.TryGetComponent(out CharacterMovement movement) && savedPropertyFields.TryGetValue(movement, out var fields))
             {
-                movement.SetMaxWalkSpeed(savedMaxSpeed);
-                movement.SetMaxAcceleration(savedMaxAcceleration);
-                movement.SetWalkingDeceleration(savedDeceleration);
-                movement.SetGroundFriction(savedFriction);
+                movement.SetMaxWalkSpeed(fields.maxSpeed);
+                movement.SetMaxAcceleration(fields.maxAcceleration);
+                movement.SetWalkingDeceleration(fields.deceleration);
+                movement.SetGroundFriction(fields.friction);
+
+                savedPropertyFields.Remove(movement);
             }
         }
     }

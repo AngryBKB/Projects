@@ -50,9 +50,9 @@ namespace Framework.Editor
         public const string DefaultSceneDataSuffix = "_scenedata";
         public const string DefaultShareAssetSuffix = "_share";
         public const string DefaultAssetSettingsFile = "Assets/AssetSettings/" + nameof(AssetSettings) + ".asset";
-        public const string AssetLogFile = "Assets/Logs/AssetLogs.txt";
         public const string EditorWebPath = "../../Web/Server/Framework";
         public const string EditorWebUpdatesPath = EditorWebPath + "/{Framework.Core.PlatformService.buildPlatform} Updates";
+        public const string AssetsLinkXmlFile = "link.xml";
 
         public string rootEntryPath
         {

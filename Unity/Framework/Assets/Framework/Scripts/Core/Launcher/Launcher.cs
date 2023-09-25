@@ -173,9 +173,9 @@ namespace Framework.Core
 
                     yield return new WaitForSeconds(sampleTime / 2);
                     download.SetActive(false);
-                    //yield return GameEntry.assets.SaveCatalogAsync(context);
                 }
 
+                yield return GameEntry.assets.SaveCatalogAsync(context);
                 yield return GameEntry.assets.PostDownloadAssetAsync(context);
             }
             

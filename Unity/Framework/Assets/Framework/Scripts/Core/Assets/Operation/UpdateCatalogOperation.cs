@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 
@@ -16,49 +15,33 @@ namespace Framework.Core
 
             public override IEnumerator Run()
             {
-                if (context.assetsCatalog.catalogs == null)
+                var catalogs = context.assetsCatalog.catalogs;
+                if (catalogs == null)
                 {
                     OperationDone();
                     yield break;
                 }
 
-                var downloadPath = GameEntry.assets.GetAssetDownloadPath();
-                var results = Directory.GetFiles(downloadPath, "*", SearchOption.AllDirectories);
-                var files = new HashSet<string>(results.Length);
-                foreach (var result in results)
+                var downloadPath = assetLoader.GetAssetDownloadPath();
+
+                var count = catalogs.Length;
+                var downloads = new List<AssetCatalog>(count);
+                for (var i = 0; i < count; i++)
                 {
-                    var name = result.Substring(downloadPath.Length + 1).AltDirStyle();
-                    if (name == AssetsCatalog.AssetsCatalogName)
+                    var catalog = catalogs[i];
+                    var path = IOUtility.Combine(downloadPath, catalog.name);
+                    if (File.Exists(path) )
                     {
-                        continue;
+                        var fileInfo = new FileInfo(path);
+                        if (fileInfo.Length == catalog.size && HashUtility.CRC32Value(fileInfo) == catalog.hash)
+                        {
+                            continue;
+                        }
                     }
-
-                    files.Add(name);
+                    
+                    downloads.Add(catalog);
                 }
-
-                var deleteAssetList = new List<string>();
-                foreach (var file in files)
-                {
-                    if (!Array.Exists(context.assetsCatalog.catalogs, c => c.name == file))
-                    {
-                        deleteAssetList.Add(file);
-                    }
-                }
-
-                if (deleteAssetList.Count > 0)
-                {
-                    context.deleteAssets = deleteAssetList.ToArray();
-                }
-
-                var downloads = new List<AssetCatalog>();
-                foreach (var catalog in context.assetsCatalog.catalogs)
-                {
-                    if (!files.Contains(catalog.name) || HashUtility.CRC32Value(new FileInfo($"{downloadPath}/{catalog.name}")) != catalog.hash)
-                    {
-                        downloads.Add(catalog);
-                    }
-                }
-
+                
                 if (downloads.Count > 0)
                 {
                     context.assetCatalogs = downloads.ToArray();

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using UnityEngine;
 using UnityEngine.Networking;
 
 namespace Framework.Core
@@ -8,7 +9,8 @@ namespace Framework.Core
     {
         public class PostDownloadOperation : AssetOperation
         {
-
+            private UnityWebRequest webRequest;
+            
             internal PostDownloadOperation(AssetLoader assetLoader, Context context) : base(assetLoader, context)
             {
                 
@@ -16,28 +18,62 @@ namespace Framework.Core
 
             public override IEnumerator Run()
             {
-                var isDeleteAssetsManifest = context.deleteAssets != null && Array.Exists(context.deleteAssets, a => a == AssetsManifest.AssetsManifestName);
-
-                assetLoader.DeleteDownloadAssets(context.deleteAssets);
-
-                if (isDeleteAssetsManifest)
+                var isUpdateAssetsManifest = context.assetsCatalog.catalogs != null && Array.Exists(context.assetsCatalog.catalogs, catalog => catalog.name == AssetsManifest.AssetsManifestName);
+                if (isUpdateAssetsManifest)
                 {
-                    var request = UnityWebRequest.Get($"{assetLoader.GetAssetLoadPath()}/{AssetsManifest.AssetsManifestName}");
-                    yield return request.SendWebRequest();
-                    if (request.IsError())
+                    yield return InitAssetsManifest($"file://{AssetsManifest.runtimeDownloadFile}");
+
+                    var assetsCatalogPath = assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
+                    webRequest.Dispose();
+                    webRequest = UnityWebRequest.Get($"file://{assetsCatalogPath}");
+                    yield return webRequest.SendWebRequest();
+                    if (webRequest.IsError())
                     {
-                        isError = true;
+                        Debug.LogError(webRequest.error);
                     }
                     else
                     {
-                        var buffer = new BinaryBuffer(request.downloadHandler.data);
-                        assetLoader.assetsManifest.OnDeserialize(buffer);
+                        var data = webRequest.downloadHandler.data;
+                        if (data != null)
+                        {
+                            var buffer = new BinaryBuffer(data);
+                            assetLoader.assetsManifest.UpdateAssetsCatalog(buffer);
+                        }              
                     }
-
-                    request.Dispose();
+                }
+                else
+                {
+                    yield return InitAssetsManifest(AssetsManifest.runtimeLoadFile);
                 }
 
                 OperationDone();
+            }
+            
+            private IEnumerator InitAssetsManifest(string path)
+            {
+                webRequest = UnityWebRequest.Get(path);
+                yield return webRequest.SendWebRequest();
+
+                var data = webRequest.downloadHandler.data;
+                var buffer = new BinaryBuffer(data);
+                webRequest.Dispose();
+
+                var hash = HashUtility.CRC32Value(data);
+                if (hash != assetLoader.assetsManifest.GetAssetsManifestHash())
+                {
+                    assetLoader.assetsManifest.OnDeserialize(buffer);
+                }
+            }
+            
+            public override void Dispose()
+            {
+                if (webRequest != null)
+                {
+                    webRequest.Dispose();
+                    webRequest = null;
+                }
+                
+                base.Dispose();
             }
         }
     }
