@@ -4,7 +4,7 @@ namespace Framework.Core
 {
     public partial class AssetLoader
     {
-        public abstract class AssetOperation : Operation
+        public class AssetOperation : Operation
         {
             protected readonly Context context;
             protected readonly AssetLoader assetLoader;
@@ -35,6 +35,7 @@ namespace Framework.Core
                 public AssetsCatalog assetsCatalog;
                 public AssetCatalog[] assetCatalogs;
                 public int downloadedBytes;
+                public string[] deleteAssets;
 
                 public Context()
                 {

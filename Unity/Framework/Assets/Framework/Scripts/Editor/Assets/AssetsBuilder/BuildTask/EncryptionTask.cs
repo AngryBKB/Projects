@@ -15,7 +15,7 @@ namespace Framework.Editor
 
         private static void EncryptionBundleInfo(BuildContext context, BuildBundleInfo info)
         {
-            if (info.encryptionMethod == BundleEncryptionMethod.None)
+            if (context.assetSettings.encryptionMethod == BundleEncryptionMethod.None)
             {
                 return;
             }
@@ -23,7 +23,7 @@ namespace Framework.Editor
             var bundlePath = IOUtility.Combine(context.buildOutputPath, info.bundleName);
             var bytes = IOUtility.ReadAllBytes(bundlePath);
 
-            switch (info.encryptionMethod)
+            switch (context.assetSettings.encryptionMethod)
             {
                 case BundleEncryptionMethod.FileOffset:
                 {

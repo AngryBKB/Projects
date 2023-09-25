@@ -12,6 +12,7 @@ namespace Examples
 
         public FadingOperation(CanvasRenderer renderer)
         {
+            isDone = true;
             this.renderer = renderer;
             renderer.SetAlpha(0);
             renderer.gameObject.SetActive(false);

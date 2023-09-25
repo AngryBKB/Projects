@@ -34,24 +34,16 @@ namespace Framework.Core
                 }
 
                 var checkHash = HashUtility.ToString(webRequest.downloadHandler.data);
-                if (assetLoader.assetsManifest.GetAssetsCatalogHash() == checkHash)
-                {
-                    context.assetsCatalog = assetLoader.assetsManifest.GetAssetsCatalog();
-                    OperationDone();
-                    yield break;
-                }
-                
-                var loadPath = assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogTempName);
                 webRequest.Dispose();
+                var loadPath = assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
                 webRequest = UnityWebRequest.Get($"file://{loadPath}");
                 yield return webRequest.SendWebRequest();
                 if (!webRequest.IsError())
                 {
-                    var data = webRequest.downloadHandler.data;
-                    var hash = HashUtility.CRC32Value(data);
+                    var hash = HashUtility.CRC32Value(webRequest.downloadHandler.data);
                     if (hash == checkHash)
                     {
-                        context.assetsCatalog.OnDeserialize(new BinaryBuffer(data));
+                        context.assetsCatalog.OnDeserialize(new BinaryBuffer(webRequest.downloadHandler.data));
                         OperationDone();
                         yield break;
                     }
@@ -84,17 +76,6 @@ namespace Framework.Core
                 }
 
                 base.OperationDone();
-            }
-
-            public override void Dispose()
-            {
-                if (webRequest != null)
-                {
-                    webRequest.Dispose();
-                    webRequest = null;
-                }
-                
-                base.Dispose();
             }
         }
     }

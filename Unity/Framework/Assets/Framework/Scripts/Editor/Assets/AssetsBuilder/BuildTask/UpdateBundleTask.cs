@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using Framework.Core;
 
 namespace Framework.Editor
@@ -10,28 +11,26 @@ namespace Framework.Editor
         public void Run(BuildContext context)
         {
             var infos = context.buildBundleInfos.Values.ToArray();
-            context.buildBundleInfos.Clear();
-
-            var count = infos.Length;
-            for (var i = 0; i < count; i++)
+            for (var i = 0; i < infos.Length; i++)
             {
-                var info = UpdateBundleInfo(context, infos[i]);
+                var info = infos[i];
+                context.buildBundleInfos.Remove(info.bundleName);
+
+                UpdateBundleInfo(context, ref info);
                 context.buildBundleInfos.Add(info.bundleName, info);
             }
         }
 
-        private static BuildBundleInfo UpdateBundleInfo(BuildContext context, BuildBundleInfo info)
+        private static void UpdateBundleInfo(BuildContext context, ref BuildBundleInfo info)
         {
             var bundlePath = IOUtility.Combine(context.buildPipelinePath, info.bundleName);
             var fileInfo = new FileInfo(bundlePath);
             info.fileSize = (int)fileInfo.Length;
             info.fileHash = HashUtility.MD5Value(fileInfo);
+            info.encryptionMethod = context.assetSettings.encryptionMethod;
+            info.encryptionKey = context.assetSettings.encryptionKey;
 
-            var assetSettings = context.assetSettings;
-            info.encryptionMethod = assetSettings.encryptionMethod;
-            info.encryptionKey = assetSettings.encryptionKey;
-
-            switch (assetSettings.bundleNamingMethod)
+            switch (context.assetSettings.bundleNamingMethod)
             {
                 case BundleNamingMethod.BundleName:
                     
@@ -53,8 +52,6 @@ namespace Framework.Editor
 
             var bundlePath2 = IOUtility.Combine(context.buildOutputPath, info.bundleName);
             IOUtility.CopyFile(bundlePath, bundlePath2);
-
-            return info;
         }
     }
 }

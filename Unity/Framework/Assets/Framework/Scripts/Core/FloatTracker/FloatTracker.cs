@@ -63,7 +63,7 @@ namespace Framework.Core
         {
             if (updateType == UpdateType.Update)
             {
-                OnUpdate();
+                DoUpdate();
             }
         }
 
@@ -71,7 +71,7 @@ namespace Framework.Core
         {
             if (updateType == UpdateType.LateUpdate)
             {
-                OnUpdate();
+                DoUpdate();
             }
         }
 
@@ -79,18 +79,18 @@ namespace Framework.Core
         {
             if (updateType == UpdateType.FixedUpdate)
             {
-                OnUpdate();
+                DoUpdate();
             }
         }
 
-        private void OnUpdate()
+        private void DoUpdate()
         {
             if (target == null)
             {
                 return;
             }
 
-            Vector3 screenPos;
+            Vector2 screenPos;
             if (modeType == ModeType.TwoD)
             {
                 screenPos = viewCam.WorldToScreenPoint(target.position + rawOffset) + finalOffset;
@@ -98,7 +98,7 @@ namespace Framework.Core
             else
             {
                 Log.Error("Not Implemented");
-                screenPos = Vector3.zero;
+                screenPos = Vector2.zero;
             }
             
             transform.localPosition = screenPos;

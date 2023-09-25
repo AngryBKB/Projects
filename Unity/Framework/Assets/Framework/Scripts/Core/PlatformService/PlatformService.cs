@@ -12,7 +12,7 @@ namespace Framework.Core
             get
             {
 #if UNITY_EDITOR
-                return buildPlatform;
+                return GetPlatformFrom(EditorUserBuildSettings.activeBuildTarget);
 #else
                 return GetPlatformFrom(Application.platform);
 #endif

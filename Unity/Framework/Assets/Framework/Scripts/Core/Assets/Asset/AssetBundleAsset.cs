@@ -103,7 +103,6 @@ namespace Framework.Core
         internal override AssetsDebuggerAssetData CreateAssetsDebuggerAssetData()
         {
             var assetData = base.CreateAssetsDebuggerAssetData();
-            assetData.fileDatas = new System.Collections.Generic.List<AssetsDebuggerFileData>(files.Length);
             foreach (var file in files)
             {
                 var fileData = file.CreateAssetsDebuggerFileData();

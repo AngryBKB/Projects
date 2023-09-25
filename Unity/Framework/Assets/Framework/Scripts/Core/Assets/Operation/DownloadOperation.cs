@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.Networking;
 
 namespace Framework.Core
 {
@@ -19,6 +20,11 @@ namespace Framework.Core
                 get
                 {
                     var size = downloadedBytesTemp;
+                    // foreach (var index in downloadedAssets)
+                    // {
+                    //     size += catalogs[index].size;
+                    // }
+
                     foreach (var asset in downloadingAssets)
                     {
                         size += asset.downloadedSize;
@@ -28,7 +34,8 @@ namespace Framework.Core
                 }
             }
 
-            private int leftDownloadCount;
+            //private List<int> downloadedAssets;
+            private int leftDownloadedCount;
             private List<DownloadAsset> downloadingAssets;
             private List<DownloadAsset> unusedDownloadAssets;
 
@@ -46,7 +53,8 @@ namespace Framework.Core
                     yield break;
                 }
 
-                leftDownloadCount = context.assetCatalogs.Length;
+                //downloadedAssets = new List<int>(catalogs.Length);
+                leftDownloadedCount = context.assetCatalogs.Length;
                 downloadingAssets = new List<DownloadAsset>(maxDownloadCount);
                 unusedDownloadAssets = new List<DownloadAsset>(maxDownloadCount);
 
@@ -54,11 +62,34 @@ namespace Framework.Core
                 {
                     unusedDownloadAssets.Add(new DownloadAsset());
                 }
-                
-                while (leftDownloadCount > 0 && !isError)
+
+                var isDownloadAssetsManifest = Array.Exists(context.assetCatalogs, c => c.name == AssetsManifest.AssetsManifestName);
+
+                while (!isDone && !isError)
                 {
                     Update();
                     yield return null;
+                }
+
+                if (!isError && isDownloadAssetsManifest
+#if UNITY_EDITOR
+                             && assetLoader.loaderType == AssetLoaderType.AssetBundle
+#endif
+                   )
+                {
+                    var request = UnityWebRequest.Get($"file://{assetLoader.GetAssetDownloadPath(AssetsManifest.AssetsManifestName)}");
+                    yield return request.SendWebRequest();
+                    if (request.IsError())
+                    {
+                        isError = true;
+                    }
+                    else
+                    {
+                        var buffer = new BinaryBuffer(request.downloadHandler.data);
+                        assetLoader.assetsManifest.OnDeserialize(buffer);
+                    }
+
+                    request.Dispose();
                 }
 
                 OperationDone();
@@ -66,11 +97,10 @@ namespace Framework.Core
 
             private void Update()
             {
-                var count = unusedDownloadAssets.Count;
-                if (count > 0 && downloadedIndex < context.assetCatalogs.Length)
+                if (unusedDownloadAssets.Count > 0 && downloadedIndex < context.assetCatalogs.Length)
                 {
-                    var downloadAsset = unusedDownloadAssets[count - 1];
-                    unusedDownloadAssets.RemoveAt(count - 1);
+                    var downloadAsset = unusedDownloadAssets[unusedDownloadAssets.Count - 1];
+                    unusedDownloadAssets.RemoveAt(unusedDownloadAssets.Count - 1);
 
                     var catalog = context.assetCatalogs[downloadedIndex];
                     downloadAsset.Start(downloadedIndex, assetLoader.GetAssetDownloadUrl(catalog.name), assetLoader.GetAssetDownloadPath(catalog.name), (ulong)catalog.size, catalog.hash, timeout);
@@ -100,15 +130,17 @@ namespace Framework.Core
                     }
                     else
                     {
-                        downloadingAssets.RemoveAt(i);
-                        i -= 1;
-                        leftDownloadCount -= 1;
+                        downloadingAssets.RemoveAt(i--);
+                        //downloadedAssets.Add(downloadAsset.index);
+                        leftDownloadedCount -= 1;
                         downloadedBytesTemp += context.assetCatalogs[downloadAsset.index].size;
                         downloadAsset.Dispose();
                         unusedDownloadAssets.Add(downloadAsset);
                     }
                 }
 
+                //isDone = downloadedAssets.Count == catalogs.Length;
+                isDone = leftDownloadedCount == 0;
                 context.downloadedBytes = downloadedBytes;
             }
 

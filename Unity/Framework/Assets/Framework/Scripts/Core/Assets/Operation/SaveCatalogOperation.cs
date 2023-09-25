@@ -13,10 +13,9 @@ namespace Framework.Core
 
             public override IEnumerator Run()
             {
-                // var buffer = new BinaryBuffer();
-                // context.assetsCatalog.OnSerialize(buffer);
-                // IOUtility.WriteAllBytes(assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName), buffer);
-                IOUtility.MoveFile(assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogTempName), assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName));
+                var buffer = new BinaryBuffer();
+                context.assetsCatalog.OnSerialize(buffer);
+                IOUtility.WriteAllBytes(assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName), buffer);
                 OperationDone();
                 return base.Run();
             }

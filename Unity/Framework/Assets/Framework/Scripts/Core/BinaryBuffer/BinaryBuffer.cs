@@ -71,27 +71,8 @@ namespace Framework.Core
                 buffer[i] ^= key;
             }
         }
-
-        public void CopyFrom(byte[] bytes)
-        {
-            position = 0;
-            if (bytes == null)
-            {
-                count = 0;
-                Clear();
-                return;
-            }
-
-            if (buffer.Length < bytes.Length)
-            {
-                buffer = new byte[count];
-            }
-            
-            count = bytes.Length;
-            Buffer.BlockCopy(bytes, 0, buffer, 0, count * sizeof(byte));
-        }
         
-        private void Clear()
+        public void Clear()
         {
             Array.Clear(buffer, 0, buffer.Length);
         }

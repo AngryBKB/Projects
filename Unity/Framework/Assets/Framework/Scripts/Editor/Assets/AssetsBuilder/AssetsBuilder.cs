@@ -38,7 +38,6 @@ namespace Framework.Editor
                 new VerifyBuildTask(),
                 new UpdateBundleTask(),
                 new EncryptionTask(),
-                new CreateLinkTask(),
                 new CreateManifestTask(),
                 new CreateReporterTask(),
                 new EndTask(),

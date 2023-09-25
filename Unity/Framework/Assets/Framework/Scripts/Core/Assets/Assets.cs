@@ -15,7 +15,6 @@ namespace Framework.Core
 #endif
 
         private AssetLoader loader;
-        private AssetOperationRunner assetOperationRunner;
 
         public AssetsMode GetMode()
         {
@@ -33,16 +32,16 @@ namespace Framework.Core
             switch (loaderType)
             {
                 case AssetLoaderType.AssetDatabase:
-                    loader = new AssetDatabaseLoader(mode);
+                    loader = new AssetDatabaseLoader();
                     break;
                 case AssetLoaderType.AssetBundle:
-                    loader = new AssetBundleLoader(mode);
+                    loader = new AssetBundleLoader();
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
 #else
-            loader = new AssetBundleLoader(mode);
+            loader = new AssetBundleLoader();
 #endif
             var operation = loader.InitializeAsync();
             operation.OnComplete += _ =>
@@ -63,8 +62,7 @@ namespace Framework.Core
             gameObject.AddComponent<AssetsDebugger>();
 #endif
 
-            assetOperationRunner = gameObject.RequireComponent<AssetOperationRunner>();
-            assetOperationRunner.Run(operation);
+            StartCoroutine(operation.Run());
             return operation;
         }
 
@@ -73,40 +71,40 @@ namespace Framework.Core
             return new AssetLoader.AssetOperation.Context();
         }
 
-        public AssetLoader.AssetOperation CheckCatalogAsync(AssetLoader.AssetOperation.Context context)
+        public Operation CheckCatalogAsync(AssetLoader.AssetOperation.Context context)
         {
             var operation = new AssetLoader.CheckCatalogOperation(loader, context);
             StartCoroutine(operation.Run());
             return operation;
         }
 
-        public AssetLoader.AssetOperation UpdateCatalogAsync(AssetLoader.AssetOperation.Context context)
+        public Operation UpdateCatalogAsync(AssetLoader.AssetOperation.Context context)
         {
             var operation = new AssetLoader.UpdateCatalogOperation(loader, context);
             StartCoroutine(operation.Run());
             return operation;
         }
 
-        public AssetLoader.AssetOperation PostDownloadAssetAsync(AssetLoader.AssetOperation.Context context)
+        public Operation PostDownloadAssetAsync(AssetLoader.AssetOperation.Context context)
         {
             var operation = new AssetLoader.PostDownloadOperation(loader, context);
             StartCoroutine(operation.Run());
             return operation;
         }
 
-        public AssetLoader.AssetOperation DownloadAssetAsync(AssetLoader.AssetOperation.Context context, int maxDownloadCount = 3, int maxTryCount = 3)
+        public Operation DownloadAssetAsync(AssetLoader.AssetOperation.Context context, int maxDownloadCount = 3, int maxTryCount = 3)
         {
             var operation = new AssetLoader.DownloadOperation(loader, context, maxDownloadCount, maxTryCount);
             StartCoroutine(operation.Run());
             return operation;
         }
 
-        public AssetLoader.AssetOperation SaveCatalogAsync(AssetLoader.AssetOperation.Context context)
-        {
-            var operation = new AssetLoader.SaveCatalogOperation(loader, context);
-            StartCoroutine(operation.Run());
-            return operation;
-        }
+        // public Operation SaveCatalogAsync(AssetLoader.AssetOperation.Context context)
+        // {
+        //     var operation = new AssetLoader.SaveCatalogOperation(loader, context);
+        //     StartCoroutine(operation.Run());
+        //     return operation;
+        // }
 
         public Asset LoadAsset(string path)
         {
@@ -141,11 +139,6 @@ namespace Framework.Core
         public string GetAssetLoadName(string asset)
         {
             return loader.GetAssetLoadName(asset);
-        }
-
-        public string GetAsestLoadPath()
-        {
-            return loader.GetAssetLoadPath();
         }
 
         public string GetAssetLoadPath(string asset)

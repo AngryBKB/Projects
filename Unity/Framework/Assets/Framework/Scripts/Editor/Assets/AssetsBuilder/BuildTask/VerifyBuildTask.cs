@@ -8,17 +8,17 @@ namespace Framework.Editor
     {
         public void Run(BuildContext context)
         {
-            var createBundles = context.unityManifest.GetAllAssetBundles();
+            var unityCreateBundles = context.unityManifest.GetAllAssetBundles();
             var bundles = context.buildBundleInfos.Keys;
 
-            var differences = createBundles.Except(bundles).ToArray();
-            CheckDifferences(differences, "there are differences in create bundles: {0}");
+            var differences = unityCreateBundles.Except(bundles).ToArray();
+            CheckDifferences(differences);
 
-            differences = bundles.Except(createBundles).ToArray();
-            CheckDifferences(differences, "there are differences in bundles: {0}");
+            differences = bundles.Except(unityCreateBundles).ToArray();
+            CheckDifferences(differences);
         }
 
-        private static void CheckDifferences(string[] differences, string tip)
+        private static void CheckDifferences(string[] differences)
         {
             if (differences.Length > 0)
             {
@@ -29,7 +29,7 @@ namespace Framework.Editor
                     builder.Append(' ');
                 }
                 
-                throw new Exception(string.Format(tip, builder));
+                throw new Exception($"there are differences in bundles: {builder}");
             }
         }
     }

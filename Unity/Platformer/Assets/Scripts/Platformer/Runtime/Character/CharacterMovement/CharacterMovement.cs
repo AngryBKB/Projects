@@ -273,15 +273,10 @@ namespace Platformer
             capsuleCollider = GetComponent<CapsuleCollider>();
             cachedTransform = GetComponent<Transform>();
             cachedRigidbody = GetComponent<Rigidbody>();
-            
-            slopLimitZ = Mathf.Cos(slopLimit * Mathf.Deg2Rad);
-        }
-
-        private void OnEnable()
-        {
             InitialCollider(characterRadius, characterHeight);
             InitialRigidbody();
             CalcCapsuleInfos();
+            slopLimitZ = Mathf.Cos(slopLimit * Mathf.Deg2Rad);
         }
 
         protected override void Start()
@@ -306,18 +301,6 @@ namespace Platformer
         }
 #endif
 
-        private void InitialCollider(float radius, float height)
-        {
-            capsuleCollider.radius = radius;
-            capsuleCollider.height = height;
-            capsuleCollider.center = new Vector3(0, height * 0.5f, 0);
-            capsuleCollider.direction = 1;
-            
-#if UNITY_EDITOR
-            capsuleCollider.hideFlags |= HideFlags.NotEditable;
-#endif
-        }
-        
         private void InitialRigidbody()
         {
             //cachedRigidbody.mass = mass;
@@ -330,6 +313,18 @@ namespace Platformer
             
 #if UNITY_EDITOR
             cachedRigidbody.hideFlags |= HideFlags.NotEditable;
+#endif
+        }
+
+        private void InitialCollider(float radius, float height)
+        {
+            capsuleCollider.radius = radius;
+            capsuleCollider.height = height;
+            capsuleCollider.center = new Vector3(0, height * 0.5f, 0);
+            capsuleCollider.direction = 1;
+            
+#if UNITY_EDITOR
+            capsuleCollider.hideFlags |= HideFlags.NotEditable;
 #endif
         }
 
@@ -1091,13 +1086,13 @@ namespace Platformer
                 return false;
             }
 
-            var prevGroundY = Vector3.Dot(position, characterUp) - groundDistance;
+            var groundY = Vector3.Dot(position, characterUp) - groundDistance;
             var sweepDirection = characterUp;
             var sweepDistance = stepUpHeight;
             var isHit = CollisionSweepTest(stepPosition, rotation, sweepDirection, sweepDistance, out var hit);
             if (isHit)
             {
-                if (Math.IsZero(hit.distance))
+                if (hit.distance == 0)
                 {
                     return false;
                 }
@@ -1116,7 +1111,7 @@ namespace Platformer
 
             if (isHit)
             {
-                if (Math.IsZero(hit.distance))
+                if (hit.distance == 0)
                 {
                     return false;
                 }
@@ -1138,8 +1133,7 @@ namespace Platformer
                     return false;
                 }
 
-                var groundY = Vector3.Dot(hit.point, characterUp);
-                if (groundY <= prevGroundY || groundY - prevGroundY > stepOffset)
+                if (Vector3.Dot(hit.point, characterUp) - groundY > stepOffset)
                 {
                     return false;
                 }
@@ -1970,7 +1964,7 @@ namespace Platformer
             forceNoGroundTimer = noGroundTime;
         }
 
-        protected bool CheckGround()
+        public bool CheckGround()
         {
             return forceNoGroundTimer <= 0 && (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling || movementMode == MovementMode.Swimming);
         }
@@ -2092,11 +2086,9 @@ namespace Platformer
                 Debug.DrawRay(topPosition, characterDown * capsuleHeight, Color.blue);
             }
         }
-#endif
-        
-        private void OnDisable()
+
+        protected override void OnDestroy()
         {
-#if UNITY_EDITOR
             if (cachedRigidbody != null)
             {
                 cachedRigidbody.hideFlags &= ~HideFlags.NotEditable;
@@ -2106,8 +2098,10 @@ namespace Platformer
             {
                 capsuleCollider.hideFlags &= ~HideFlags.NotEditable;
             }
-#endif
+            
+            base.OnDestroy();
         }
+#endif
 
         #endregion
         

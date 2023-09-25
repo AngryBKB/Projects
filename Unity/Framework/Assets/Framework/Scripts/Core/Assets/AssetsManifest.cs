@@ -7,19 +7,15 @@ namespace Framework.Core
     {
         public const string AssetsManifestName = nameof(AssetsManifest);
         public static readonly string runtimeLoadFile = $"{Application.streamingAssetsPath}/{PlatformService.platform}/{AssetsManifestName}";
-        public static readonly string runtimeDownloadFile = $"{Application.persistentDataPath}/{PlatformService.platform} Updates/{AssetsManifestName}";
+        public static readonly string runtimeDownloadFile = $"{Application.persistentDataPath}/{PlatformService.platform}/{AssetsManifestName}";
         
         private string version;
         private string downloadUrl;
         private string loadPath;
         private string downloadPath;
 
-        private string assetsManifestHash;
         private Dictionary<string, AssetManifest> assetManifests;
         private List<BundleManifest> bundleManifests;
-        private HashSet<int> updateBundles;
-        private string assetsCatalogHash;
-        private AssetsCatalog assetsCatalog;
 
 #if UNITY_EDITOR
         
@@ -62,29 +58,10 @@ namespace Framework.Core
         {
             downloadPath = path;
         }
-        
-        public int FindBundleIDs(string bundleName)
-        {
-            for (var i = 0; i < bundleManifests.Count; i++)
-            {
-                var bundleManifest = bundleManifests[i];
-                if (bundleManifest.bundleName == bundleName)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
 #endif
 
         public string GetVersion()
         {
-            if (!string.IsNullOrEmpty(assetsCatalog.version))
-            {
-                return assetsCatalog.version;
-            }
-            
             return version;
         }
 
@@ -101,50 +78,6 @@ namespace Framework.Core
         public string GetDownloadPath()
         {
             return downloadPath;
-        }
-        
-        public string GetAssetsManifestHash()
-        {
-            return assetsManifestHash;
-        }
-
-        public string GetAssetsCatalogHash()
-        {
-            return assetsCatalogHash;
-        }
-
-        public AssetsCatalog GetAssetsCatalog()
-        {
-            return assetsCatalog;
-        }
-        
-        internal void UpdateAssetsCatalog(BinaryBuffer buffer)
-        {
-            assetsCatalogHash = HashUtility.CRC32Value(buffer.GetBuffer(), 0, buffer.GetCount());
-            assetsCatalog.OnDeserialize(buffer);
-
-            var catalogs = assetsCatalog.catalogs;
-            var count = catalogs.Length;
-            if (count > 0)
-            {
-                if (updateBundles == null)
-                {
-                    updateBundles = new HashSet<int>(count);
-                }
-                else
-                {
-                    updateBundles.Clear();
-                }
-
-                for (var i = 0; i < count; i++)
-                {
-                    updateBundles.Add(catalogs[i].id);
-                }
-            }
-            else
-            {
-                updateBundles?.Clear();
-            }
         }
         
         public void OnSerialize(BinaryBuffer buffer)
@@ -174,8 +107,6 @@ namespace Framework.Core
 
         public void OnDeserialize(BinaryBuffer buffer)
         {
-            assetsManifestHash = HashUtility.CRC32Value(buffer.GetBuffer(), 0, buffer.GetCount());
-            
             buffer.Read(out version);
             buffer.Read(out downloadUrl);
             buffer.Read(out loadPath);
@@ -221,20 +152,6 @@ namespace Framework.Core
                 buffer.Read(out byte key);
                 bundleManifests.Add(new BundleManifest(bundleName, fileSize, (BundleEncryptionMethod)method, key));
             }
-
-            assetsCatalogHash = null;
-            assetsCatalog.Dispose();
-            updateBundles?.Clear();
-        }
-        
-        private string GetBundleLoadPath(int id, string bundleName)
-        {
-            if (updateBundles != null && updateBundles.Contains(id))
-            {
-                return IOUtility.Combine(GetDownloadPath(), bundleName);
-            }
-
-            return IOUtility.Combine(GetLoadPath(), bundleName);
         }
 
         public bool TryGetValue(string loadName, out AssetManifest assetManifest)
@@ -247,7 +164,6 @@ namespace Framework.Core
             if (id >= 0 && id < bundleManifests.Count)
             {
                 bundleManifest = bundleManifests[id];
-                bundleManifest.loadPath = GetBundleLoadPath(id, bundleManifest.bundleName);
                 return true;
             }
 
@@ -263,7 +179,6 @@ namespace Framework.Core
                 if (id >= 0 && id < bundleManifests.Count)
                 {
                     bundleManifest = bundleManifests[id];
-                    bundleManifest.loadPath = GetBundleLoadPath(id, bundleManifest.bundleName);
                     return true;
                 }
             }

@@ -13,11 +13,6 @@ namespace Framework.Core
             get { return AssetLoaderType.AssetBundle; }
         }
 #endif
-
-        public AssetBundleLoader(AssetsMode mode) : base(mode)
-        {
-            
-        }
         
         public override Asset LoadAsset(string path, bool async)
         {
@@ -104,6 +99,7 @@ namespace Framework.Core
             {
                 if (assetsManifest.TryGetValue(bundleID, out var bundleManifest))
                 {
+                    bundleManifest.loadPath = GetAssetBundleLoadPath(bundleManifest.bundleName);
                     file = new AssetBundleFile(bundleManifest);
                     allFiles.Add(bundleID, file);
                     return true;
@@ -143,10 +139,16 @@ namespace Framework.Core
         {
             if (assetsManifest.TryGetValue(asset, out BundleManifest bundleManifest))
             {
-                return bundleManifest.loadPath;
+                return GetAssetBundleLoadPath(bundleManifest.bundleName);
             }
 
             return "";
+        }
+
+        private string GetAssetBundleLoadPath(string assetBundleName)
+        {
+            var path = $"{assetsManifest.GetDownloadPath()}/{assetBundleName}";
+            return System.IO.File.Exists(path) ? path : $"{assetsManifest.GetLoadPath()}/{assetBundleName}";
         }
 
         public override AsyncOperation UnloadUnusedAssets()
@@ -185,9 +187,7 @@ namespace Framework.Core
         {
             var data = new AssetsDebuggerData
             {
-                frame = Time.frameCount,
-                assetDatas = new List<AssetsDebuggerAssetData>(allAssets.Count),
-                fileDatas = new List<AssetsDebuggerFileData>(allFiles.Count)
+                frame = Time.frameCount
             };
 
             foreach (var asset in allAssets.Values)

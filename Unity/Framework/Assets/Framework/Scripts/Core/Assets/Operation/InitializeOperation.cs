@@ -50,62 +50,16 @@ namespace Framework.Core
                 }
 #endif
 
-                if (assetLoader.GetMode() == AssetsMode.Updatable)
+                var path = AssetsManifest.runtimeDownloadFile;
+                if (File.Exists(path))
                 {
-                    const string key = "app_save_build_guid";
-                    var buildGuid = Application.buildGUID;
-                    var savedBuildGuid = PlayerPrefs.GetString(key, key);
-                    if (savedBuildGuid != key && savedBuildGuid == buildGuid)
-                    {
-                        var assetsManifestPath = AssetsManifest.runtimeDownloadFile;
-                        if (File.Exists(assetsManifestPath))
-                        {
-                            yield return InitAssetsManifest($"file://{assetsManifestPath}");
-                            
-                            var assetsCatalogPath = assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
-                            webRequest = UnityWebRequest.Get($"file://{assetsCatalogPath}");
-                            yield return webRequest.SendWebRequest();
-                            if (webRequest.IsError())
-                            {
-                                Debug.LogError(webRequest.error);
-                            }
-                            else
-                            {
-                                var data = webRequest.downloadHandler.data;
-                                if (data != null)
-                                {
-                                    var buffer = new BinaryBuffer(data);
-                                    assetLoader.assetsManifest.UpdateAssetsCatalog(buffer);
-                                }
-                            }
-                        }
-                        else
-                        {
-                            yield return InitAssetsManifest(AssetsManifest.runtimeLoadFile);
-                        }
-                    }
-                    else
-                    {
-                        var loadPath = assetLoader.GetAssetDownloadPath();
-                        IOUtility.DeleteFile(IOUtility.Combine(loadPath, AssetsManifest.AssetsManifestName));
-                        IOUtility.DeleteFile(IOUtility.Combine(loadPath, AssetsCatalog.AssetsCatalogName));
-                
-                        PlayerPrefs.SetString(key, buildGuid);
-                        PlayerPrefs.Save();
-                        
-                        yield return InitAssetsManifest(AssetsManifest.runtimeLoadFile);
-                    }
+                    path = $"file://{path}";
                 }
                 else
                 {
-                    yield return InitAssetsManifest(AssetsManifest.runtimeLoadFile);
+                    path = AssetsManifest.runtimeLoadFile;
                 }
 
-                OperationDone();
-            }
-
-            private IEnumerator InitAssetsManifest(string path)
-            {
                 webRequest = UnityWebRequest.Get(path);
                 yield return webRequest.SendWebRequest();
 
@@ -113,17 +67,27 @@ namespace Framework.Core
                 webRequest.Dispose();
 
                 assetLoader.assetsManifest.OnDeserialize(buffer);
-            }
-            
-            public override void Dispose()
-            {
-                if (webRequest != null)
+
+                //clear download assets
+                const string key = "app_save_build_guid";
+                var buildGuid = Application.buildGUID;
+                var savedBuildGuid = PlayerPrefs.GetString(key, key);
+                if (savedBuildGuid != key)
                 {
-                    webRequest.Dispose();
-                    webRequest = null;
+                    if (savedBuildGuid != buildGuid)
+                    {
+                        assetLoader.DeleteDownloadAssets();
+                        PlayerPrefs.SetString(key, buildGuid);
+                        PlayerPrefs.Save();
+                    }
+                }
+                else
+                {
+                    PlayerPrefs.SetString(key, buildGuid);
+                    PlayerPrefs.Save();
                 }
                 
-                base.Dispose();
+                OperationDone();
             }
         }
     }

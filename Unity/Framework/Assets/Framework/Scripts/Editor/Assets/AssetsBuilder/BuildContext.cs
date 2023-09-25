@@ -14,9 +14,9 @@ namespace Framework.Editor
         public int buildTime { get; private set; }
         public string rootEntryPath { get; private set; }
         public AssetBundleManifest unityManifest { get; private set; }
-        public AssetsManifest assetsManifest { get; private set; }
         public Dictionary<string, CollectAssetInfo> collectAssetInfos { get; private set; }
         public Dictionary<string, BuildBundleInfo> buildBundleInfos { get; private set; }
+        public AssetsManifest assetsManifest { get; private set; }
         
         public AssetSettings assetSettings
         {
@@ -42,6 +42,14 @@ namespace Framework.Editor
             }
         }
 
+        public string assetLogFile
+        {
+            get
+            {
+                return AssetSettings.AssetLogFile;
+            }
+        }
+
         public void Init(BuildParameters parameters)
         {
             buildParameters = parameters;
@@ -60,10 +68,13 @@ namespace Framework.Editor
         public void AddCollectAssetInfo(CollectAssetInfo info)
         {
             var assetPath = info.assetPath;
-            if (collectAssetInfos.TryGetValue(assetPath, out var assetInfo) && assetInfo.Compare(info))
+            if (collectAssetInfos.ContainsKey(assetPath))
             {
-                Debug.LogError($"already exist collect asset info {info.assetPath}");
-                return;
+                if (collectAssetInfos[assetPath].Compare(info))
+                {
+                    Debug.LogError($"already exist collect asset info {info.assetPath}");
+                    return;
+                }
             }
 
             collectAssetInfos[assetPath] = info;
@@ -71,17 +82,16 @@ namespace Framework.Editor
 
         public void AddBuildAssetInfo(BuildAssetInfo info)
         {
-            var bundleName = info.bundleName;
-            if (!buildBundleInfos.TryGetValue(bundleName, out var bundleInfo))
+            if (!buildBundleInfos.TryGetValue(info.bundleName, out var bundleInfo))
             {
                 bundleInfo = new BuildBundleInfo
                 {
-                    bundleName = bundleName
+                    bundleName = info.bundleName
                 };
             }
 
             bundleInfo.AddBuildAssetInfo(info);
-            buildBundleInfos[bundleName] = bundleInfo;
+            buildBundleInfos[bundleInfo.bundleName] = bundleInfo;
         }
         
         public AssetBundleBuild[] GetPipelineBuilds()
@@ -101,14 +111,13 @@ namespace Framework.Editor
         public string[] GetDependAssets(string assetPath)
         {
             var depends = AssetDatabase.GetDependencies(assetPath, true);
-            var count = depends.Length;
-            if (count <= 1)
+            if (depends.Length <= 1)
             {
                 return Array.Empty<string>();
             }
 
-            var list = ListPool<string>.Get(count - 1);
-            for (var i = 0; i < count; i++)
+            var list = ListPool<string>.Get(depends.Length - 1);
+            for (var i = 0; i < depends.Length; i++)
             {
                 var depend = depends[i];
                 if (depend == assetPath)

@@ -20,7 +20,7 @@ namespace Platformer
             
         }
         
-        public void TriggerExit(Collider other)
+        public virtual void TriggerExit(Collider other)
         {
             OnTriggerExit(other);
         }

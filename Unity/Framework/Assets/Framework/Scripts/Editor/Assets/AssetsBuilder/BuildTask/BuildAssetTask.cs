@@ -24,10 +24,10 @@ namespace Framework.Editor
             
             //remove unused asset bundle
             var usedFiles = Array.ConvertAll(builds, build => AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant));
-            BuildHelper.RemoveBunldeFiles(outputPath, usedFiles);
+            IOUtility.RemoveFiles(outputPath, usedFiles);
             
             ArrayUtility.Add(ref usedFiles, AssetsManifest.AssetsManifestName);
-            BuildHelper.RemoveBunldeFiles(context.buildOutputPath, usedFiles);
+            IOUtility.RemoveFiles(context.buildOutputPath, usedFiles);
         }
 
         private static string AssetBundleNameWithVariant(string name, string variant)
