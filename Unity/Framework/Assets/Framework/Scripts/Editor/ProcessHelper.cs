@@ -6,8 +6,7 @@ namespace Framework.Editor
 {
     public class ProcessHelper
     {
-        public static string Run(string fileName, string arguments = "", string directory = ".", bool useShell = true,
-            int waitTime = 10000)
+        public static string Run(string fileName, string arguments = "", string directory = ".", bool useShell = true, int waitTime = 10000)
         {
             var process = new Process
             {

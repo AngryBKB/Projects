@@ -61,6 +61,12 @@ namespace Framework.Core
             var hash = crc32.Value(bytes);
             return ToString(hash);
         }
+        
+        public static string CRC32Value(byte[] bytes, int offset, int count)
+        {
+            var hash = crc32.Value(bytes, offset, count);
+            return ToString(hash);
+        }
 
         #endregion
         

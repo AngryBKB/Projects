@@ -65,6 +65,11 @@ namespace Framework.Core
         {
         }
 
+        public virtual void WaitForAsyncComplete()
+        {
+            Load(false);
+        }
+
         internal virtual bool Update()
         {
             return false;

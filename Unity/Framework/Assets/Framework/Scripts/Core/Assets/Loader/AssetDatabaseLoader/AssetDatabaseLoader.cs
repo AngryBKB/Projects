@@ -8,6 +8,10 @@ namespace Framework.Core
         {
             get { return AssetLoaderType.AssetDatabase; }
         }
+        
+        public AssetDatabaseLoader(AssetsMode mode) : base(mode)
+        {
+        }
 
         public override Asset LoadAsset(string path, bool async)
         {

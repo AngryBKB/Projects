@@ -10,15 +10,22 @@ namespace Framework.Core
         protected readonly AssetsManifest assetsManifest = new AssetsManifest();
         protected readonly Dictionary<string, Asset> allAssets = new Dictionary<string, Asset>(64);
         protected readonly List<Asset> loadingAssets = new List<Asset>(16);
+        
+        private AssetsMode mode;
 
 #if UNITY_EDITOR
         public abstract AssetLoaderType loaderType { get; }
         public string rootPath;
 #endif
         
+        public AssetLoader(AssetsMode mode)
+        {
+            this.mode = mode;
+        }
+        
         public virtual InitializeOperation InitializeAsync()
         {
-            var operation = new InitializeOperation(this, Assets.CreateAssetOperationConext());
+            var operation = new InitializeOperation(this, null);
             operation.OnComplete += _ =>
             {
                 if (!operation.isError)
@@ -28,6 +35,11 @@ namespace Framework.Core
             };
             
             return operation;
+        }
+        
+        public AssetsMode GetMode()
+        {
+            return mode;
         }
         
         public virtual Asset LoadAsset(string path, bool async)

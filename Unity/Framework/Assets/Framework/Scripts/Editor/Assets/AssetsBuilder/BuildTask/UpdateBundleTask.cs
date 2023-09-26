@@ -1,7 +1,6 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
-using System.Text;
 using Framework.Core;
 
 namespace Framework.Editor
@@ -11,26 +10,28 @@ namespace Framework.Editor
         public void Run(BuildContext context)
         {
             var infos = context.buildBundleInfos.Values.ToArray();
-            for (var i = 0; i < infos.Length; i++)
-            {
-                var info = infos[i];
-                context.buildBundleInfos.Remove(info.bundleName);
+            context.buildBundleInfos.Clear();
 
-                UpdateBundleInfo(context, ref info);
+            var count = infos.Length;
+            for (var i = 0; i < count; i++)
+            {
+                var info = UpdateBundleInfo(context, infos[i]);
                 context.buildBundleInfos.Add(info.bundleName, info);
             }
         }
 
-        private static void UpdateBundleInfo(BuildContext context, ref BuildBundleInfo info)
+        private static BuildBundleInfo UpdateBundleInfo(BuildContext context, BuildBundleInfo info)
         {
             var bundlePath = IOUtility.Combine(context.buildPipelinePath, info.bundleName);
             var fileInfo = new FileInfo(bundlePath);
             info.fileSize = (int)fileInfo.Length;
             info.fileHash = HashUtility.MD5Value(fileInfo);
-            info.encryptionMethod = context.assetSettings.encryptionMethod;
-            info.encryptionKey = context.assetSettings.encryptionKey;
 
-            switch (context.assetSettings.bundleNamingMethod)
+            var assetSettings = context.assetSettings;
+            info.encryptionMethod = assetSettings.encryptionMethod;
+            info.encryptionKey = assetSettings.encryptionKey;
+
+            switch (assetSettings.bundleNamingMethod)
             {
                 case BundleNamingMethod.BundleName:
                     
@@ -52,6 +53,8 @@ namespace Framework.Editor
 
             var bundlePath2 = IOUtility.Combine(context.buildOutputPath, info.bundleName);
             IOUtility.CopyFile(bundlePath, bundlePath2);
+
+            return info;
         }
     }
 }

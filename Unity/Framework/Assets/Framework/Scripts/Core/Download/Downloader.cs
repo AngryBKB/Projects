@@ -51,7 +51,7 @@ namespace Framework.Core
             return null;
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
             Dispose();
         }

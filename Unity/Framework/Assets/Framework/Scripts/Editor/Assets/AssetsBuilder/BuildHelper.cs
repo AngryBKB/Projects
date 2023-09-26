@@ -1,6 +1,9 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Framework.Core;
+using UnityEngine;
 
 namespace Framework.Editor
 {
@@ -9,21 +12,44 @@ namespace Framework.Editor
         public static void CopyAssetBundleToLoadPath()
         {
             var settings = AssetSettings.GetDefault();
-            var bytes = IOUtility.ReadAllBytes($"{settings.evaluatedBuildPath}/{AssetsManifest.AssetsManifestName}");
+            var bytes = IOUtility.ReadAllBytes(IOUtility.Combine(settings.evaluatedBuildPath, AssetsManifest.AssetsManifestName));
             var assetsManifest = new AssetsManifest();
             assetsManifest.OnDeserialize(new BinaryBuffer(bytes));
             
             var bundleManifests = assetsManifest.GetBundleManifests();
-            var usedFiles = new string[bundleManifests.Count + 1];
-            for (var i = 0; i < bundleManifests.Count; i++)
+            var count = bundleManifests.Count;
+            var usedFiles = new string[count + 1];
+            for (var i = 0; i < count; i++)
             {
                 usedFiles[i] = bundleManifests[i].bundleName;
             }
             
-            usedFiles[usedFiles.Length - 1] = AssetsManifest.AssetsManifestName;
+            usedFiles[count] = AssetsManifest.AssetsManifestName;
             var loadPath = StringEvaluator.Evaluate(settings.evaluatedLoadPath);
-            IOUtility.RemoveFiles(loadPath, usedFiles);
-            IOUtility.CopyDirectory(settings.evaluatedBuildPath, loadPath);
+            RemoveBunldeFiles(loadPath, usedFiles);
+
+            var buildPath = settings.evaluatedBuildPath;
+            //IOUtility.CopyDirectory(buildPath, loadPath);
+
+            count = usedFiles.Length;
+            for (var i = 0; i < count; i++)
+            {
+                var file = usedFiles[i];
+                var fromPath = IOUtility.Combine(buildPath, file);
+                var toPath = IOUtility.Combine(loadPath, file);
+
+                var toFileInfo = new FileInfo(toPath);
+                if (toFileInfo.Exists)
+                {
+                    var fromFileInfo = new FileInfo(fromPath);
+                    if (toFileInfo.Length == fromFileInfo.Length && HashUtility.CRC32Value(toFileInfo) == HashUtility.CRC32Value(fromFileInfo))
+                    {
+                        continue;
+                    }
+                }
+
+                IOUtility.CopyFile(fromPath, toPath);
+            }
         }
 
         public static void ClearUpdatesAssetBundle()
@@ -38,43 +64,65 @@ namespace Framework.Editor
             var loadPath = StringEvaluator.Evaluate(settings.evaluatedLoadPath);
             var buildPath = settings.evaluatedBuildPath;
             var updatesPath = settings.evaluatedUpdatesPath;
-            var catalogPath = $"{updatesPath}/{AssetsCatalog.AssetsCatalogName}";
-            var catalogHashPath = $"{updatesPath}/{AssetsCatalog.AssetsCatalogHashName}";
 
             IOUtility.ClearDirectory(updatesPath);
-            Directory.CreateDirectory(updatesPath);
 
-            bool Predicate(string file) => file.IsNotManifestFile();
-            string Selector(string file, int length) => file.AltDirStyle().Substring(length);
-            var oldFiles = IOUtility.GetFiles(loadPath, predicate: Predicate, selector: file => Selector(file, loadPath.Length + 1));
-            var newFiles = IOUtility.GetFiles(buildPath, predicate: Predicate, selector: file => Selector(file, buildPath.Length + 1));
+            var bytes = IOUtility.ReadAllBytes(IOUtility.Combine(buildPath, AssetsManifest.AssetsManifestName));
+            var binaryBuffer = new BinaryBuffer(bytes);
+            var assetsManifest = new AssetsManifest();
+            assetsManifest.OnDeserialize(binaryBuffer);
+            var sourceFiles = GetCompareAssetBundleFiles(assetsManifest);
 
-            var buffer = new BinaryBuffer();
-            var count = 0;
-            buffer.Write(count);
-            foreach (var file in newFiles)
+            bytes = IOUtility.ReadAllBytes(IOUtility.Combine(loadPath, AssetsManifest.AssetsManifestName));
+            binaryBuffer.CopyFrom(bytes);
+            
+            var assetsManifestCompare = new AssetsManifest();
+            assetsManifestCompare.OnDeserialize(binaryBuffer);
+            var compareFiles = GetCompareAssetBundleFiles(assetsManifest);
+            
+            binaryBuffer.Reset();
+
+            var assetCatalogs = new List<AssetCatalog>(8);
+            foreach (var file in sourceFiles)
             {
-                var sourceFile = $"{buildPath}/{file}";
-                var sourceBytes = IOUtility.ReadAllBytes(sourceFile);
-                var sourceHash = HashUtility.CRC32Value(sourceBytes);
-                if (oldFiles.Contains(file) && sourceHash == HashUtility.CRC32Value(new FileInfo($"{loadPath}/{file}")))
+                var sourcePtah = IOUtility.Combine(buildPath, file);
+                var sourceFile = new FileInfo(sourcePtah);
+                var sourceHash = HashUtility.CRC32Value(sourceFile);
+                if (Array.Exists(compareFiles, f => f == file) && sourceHash == HashUtility.CRC32Value(new FileInfo(IOUtility.Combine(loadPath, file))))
                 {
                     continue;
                 }
-                
-                IOUtility.CopyFile(sourceFile, $"{updatesPath}/{file}");
-                buffer.Write(file);
-                buffer.Write(sourceHash);
-                buffer.Write(sourceBytes.Length);
-                count += 1;
-            }
-            
-            buffer.SetPosition(0);
-            buffer.Write(count);
-            IOUtility.WriteAllBytes(catalogPath, buffer);
 
-            var hash = HashUtility.crc32.Value(buffer.GetBuffer(), 0, buffer.GetCount());
-            IOUtility.WriteAllBytes(catalogHashPath, hash);
+                IOUtility.CopyFile(sourcePtah, IOUtility.Combine(updatesPath, file));
+                var id = assetsManifest.FindBundleIDs(file);
+                assetCatalogs.Add(new AssetCatalog(id, file, sourceHash, (int)sourceFile.Length));
+            }
+
+            var assetsCatalog = new AssetsCatalog
+            {
+                version = settings.version,
+                catalogs = assetCatalogs.ToArray()
+            };
+            
+            assetsCatalog.OnSerialize(binaryBuffer);
+            IOUtility.WriteAllBytes(IOUtility.Combine(updatesPath, AssetsCatalog.AssetsCatalogName), binaryBuffer);
+
+            var hash = HashUtility.crc32.Value(binaryBuffer.GetBuffer(), 0, binaryBuffer.GetCount());
+            IOUtility.WriteAllBytes(IOUtility.Combine(updatesPath, AssetsCatalog.AssetsCatalogHashName), hash);
+        }
+
+        private static string[] GetCompareAssetBundleFiles(AssetsManifest manifest)
+        {
+            var bundleManifests = manifest.GetBundleManifests();
+            var count = bundleManifests.Count;
+            var files = new string[count + 1];
+            for (var i = 0; i < count; i++)
+            {
+                files[i] = bundleManifests[i].bundleName;
+            }
+
+            files[count] = AssetsManifest.AssetsManifestName;
+            return files;
         }
 
         public static void ClearWebUpdatesAssetBundle()
@@ -90,6 +138,49 @@ namespace Framework.Editor
 
             var settings = AssetSettings.GetDefault();
             IOUtility.CopyDirectory(settings.evaluatedUpdatesPath, updatesPath);
+        }
+        
+        public static void RemoveBunldeFiles(string path, string[] exceptFiles)
+        {
+            if (!Directory.Exists(path))
+            {
+                return;
+            }
+            
+            var entries = IOUtility.GetFileSystemEntries(path, searchOption: SearchOption.AllDirectories).OrderByDescending(item => item.Length);
+            foreach (var entry in entries)
+            {
+                if (File.Exists(entry))
+                {
+                    var fileName = entry.Substring(path.Length + 1);
+                    if (fileName.IsMetaFile())
+                    {
+                        fileName = fileName.Remove(fileName.Length - PathUtility.MetaExt.Length);
+                        var filePath = $"{fileName}{Path.AltDirectorySeparatorChar}";
+                        if (Array.Exists(exceptFiles, name => name.StartsWith(filePath)))
+                        {
+                            continue;
+                        }
+                    }
+
+                    if (fileName.IsManifestFile())
+                    {
+                        fileName = fileName.Remove(fileName.Length - PathUtility.ManifestExt.Length);
+                    }
+
+                    if (Array.Exists(exceptFiles, name => name == fileName))
+                    {
+                        continue;
+                    }
+
+                    File.Delete(entry);
+                    Debug.LogWarning($"remove unused file({entry})");
+                }
+                else
+                {
+                    IOUtility.DeleteDirectoryIfEmpty(entry);
+                }
+            }
         }
     }
 }

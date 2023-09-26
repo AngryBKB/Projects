@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using UnityEngine;
+using System.Runtime.CompilerServices;
 
 namespace Framework.Core
 {
@@ -56,6 +56,7 @@ namespace Framework.Core
             Directory.Delete(path);
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public static byte[] ReadAllBytes(string path)
         {
             return File.Exists(path) ? File.ReadAllBytes(path) : null;
@@ -154,58 +155,28 @@ namespace Framework.Core
             }
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public static string Combine(string path1, string path2)
         {
             return $"{path1}/{path2}";
+        }
+
+        public static void MoveFile(string sourceName, string destName)
+        {
+            if (!File.Exists(sourceName))
+            {
+                return;
+            }
+
+            TryDelete(destName);
+            MakeSureParentDirectory(destName);
+            File.Move(sourceName, destName);
         }
     }
 
 #if UNITY_EDITOR
     public static partial class IOUtility
     {
-        public static void RemoveFiles(string path, string[] exceptFiles)
-        {
-            if (!Directory.Exists(path))
-            {
-                return;
-            }
-            
-            var entries = GetFileSystemEntries(path, searchOption: SearchOption.AllDirectories).OrderByDescending(item => item.Length).ToArray();
-            foreach (var entry in entries)
-            {
-                if (File.Exists(entry))
-                {
-                    var fileName = entry.Substring(path.Length + 1);
-                    if (fileName.IsMetaFile())
-                    {
-                        fileName = fileName.Remove(fileName.Length - PathUtility.MetaExt.Length);
-                        var filePath = $"{fileName}{Path.AltDirectorySeparatorChar}";
-                        if (Array.Exists(exceptFiles, name => name.StartsWith(filePath)))
-                        {
-                            continue;
-                        }
-                    }
-
-                    if (fileName.IsManifestFile())
-                    {
-                        fileName = fileName.Remove(fileName.Length - PathUtility.ManifestExt.Length);
-                    }
-
-                    if (Array.Exists(exceptFiles, name => name == fileName))
-                    {
-                        continue;
-                    }
-
-                    File.Delete(entry);
-                    Debug.LogWarning($"remove unused file({entry})");
-                }
-                else
-                {
-                    DeleteDirectoryIfEmpty(entry);
-                }
-            }
-        }
-        
         public static void CopyDirectory(string from, string to, Func<string, bool> valid = null)
         {
             if (!Directory.Exists(from))
@@ -239,18 +210,6 @@ namespace Framework.Core
                     }
                 }
             }
-        }
-
-        public static void MoveFile(string sourceName, string destName)
-        {
-            if (!File.Exists(sourceName))
-            {
-                return;
-            }
-
-            TryDelete(destName);
-            MakeSureParentDirectory(destName);
-            File.Move(sourceName, destName);
         }
 
         public static string[] GetFileSystemEntries(string path, string searchPattern = "*", SearchOption searchOption = SearchOption.TopDirectoryOnly)

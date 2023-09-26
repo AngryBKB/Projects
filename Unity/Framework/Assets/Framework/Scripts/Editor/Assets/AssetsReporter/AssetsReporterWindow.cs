@@ -43,24 +43,25 @@ namespace Framework.Editor
             if (summaryView == null)
             {
                 summaryView = new AssetsSummaryView();
-                summaryView.SetReporter(reporter);
             }
             
             if (assetView == null)
             {
                 assetView = new AssetsAssetView(this);
-                assetView.SetReporter(reporter);
             }
 
             if (bundleView == null)
             {
                 bundleView = new AssetsBundleView(this);
-                bundleView.SetReporter(reporter);
             }
-            
+
             summaryView.OnEnable();
             assetView.OnEnable();
             bundleView.OnEnable();
+            
+            summaryView.SetReporter(reporter);
+            assetView.SetReporter(reporter);
+            bundleView.SetReporter(reporter);
         }
 
         private void OnGUI()
