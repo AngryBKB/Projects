@@ -20,7 +20,7 @@ namespace Framework.Core
         //         return;
         //     }
         //
-        //     onLoaded.SInvoke(this);
+        //     onLoaded.TryInvoke(this);
         // }
 
         public Asset LoadSprite(string spritePath, string spriteName, Callback<XImage> onLoaded = null, bool isWebAsset = false)
