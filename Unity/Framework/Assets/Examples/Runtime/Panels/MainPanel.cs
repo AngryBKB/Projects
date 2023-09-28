@@ -141,7 +141,7 @@ namespace Examples
                 var img = sheet1.GetChild(i).GetComponent<XImage>();
                 img.LoadSprite("Sprites/Main0/MainSheet1.png", img.name);
             }
-
+            
             sheet = transform.Find("Sheet1");
             for (var i = 0; i < sheet.childCount; i++)
             {

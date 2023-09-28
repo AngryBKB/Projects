@@ -1,12 +1,15 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using UnityEngine;
 using System.Collections.Generic;
+using Object = UnityEngine.Object;
 
 namespace Framework.Core
 {
     internal class AssetBundleLoader : AssetLoader
     {
         private readonly Dictionary<int, AssetBundleFile> allFiles = new Dictionary<int, AssetBundleFile>(64);
+        
 #if UNITY_EDITOR
         public override AssetLoaderType loaderType
         {
@@ -19,26 +22,62 @@ namespace Framework.Core
             
         }
         
-        public override Asset LoadAsset(string path, bool async)
+        public override Asset LoadAsset(string path, Type type, bool async)
         {
             if (!assetsManifest.TryGetValue(path, out AssetManifest assetManifest))
             {
-                return CreateEmptyAsset(path);
+                return CreateEmptyAsset(path, type);
             }
 
             var assetName = assetManifest.assetName;
-            if (!allAssets.TryGetValue(assetName, out var asset))
+            var allAsset = allAssets[AssetMode_Asset];
+            var assetKey = GetAssetKey(assetName, type);
+            if (!allAsset.TryGetValue(assetKey, out var asset))
             {
                 if (!TryGetAssetBundleFiles(assetManifest, out var files))
                 {
-                    return CreateEmptyAsset(path);
+                    return CreateEmptyAsset(path, type);
                 }
                 
-                asset = new AssetBundleAsset(assetName, files);
+                asset = new AssetBundleAsset(assetName, assetKey, type, files);
 #if UNITY_EDITOR
                 asset.rootPath = rootPath;
 #endif
-                allAssets.Add(assetName, asset);
+                allAsset.Add(assetKey, asset);
+
+                if (async)
+                {
+                    AddToLoadingAsset(asset);
+                }
+            }
+
+            asset.Retain();
+            asset.Load(async);
+            return asset;
+        }
+        
+        public override Asset LoadAssetWithSubAssets(string path, Type type, bool async)
+        {
+            if (!assetsManifest.TryGetValue(path, out AssetManifest assetManifest))
+            {
+                return CreateEmptyAsset(path, type);
+            }
+
+            var assetName = assetManifest.assetName;
+            var allAsset = allAssets[AssetMode_AssetWithSubAssets];
+            var assetKey = GetAssetKey(assetName, type);
+            if (!allAsset.TryGetValue(assetKey, out var asset))
+            {
+                if (!TryGetAssetBundleFiles(assetManifest, out var files))
+                {
+                    return CreateEmptyAsset(path, type);
+                }
+                
+                asset = new AssetBundleSubAsset(assetName, assetKey, type, files);
+#if UNITY_EDITOR
+                asset.rootPath = rootPath;
+#endif
+                allAsset.Add(assetKey, asset);
 
                 if (async)
                 {
@@ -55,22 +94,23 @@ namespace Framework.Core
         {
             if (!assetsManifest.TryGetValue(path, out AssetManifest assetManifest))
             {
-                return CreateEmptyAsset(path);
+                return CreateEmptyAsset(path, typeof(Object));
             }
 
             var assetName = assetManifest.assetName;
-            if (!allAssets.TryGetValue(assetName, out var asset))
+            var allAsset = allAssets[AssetMode_Asset];
+            if (!allAsset.TryGetValue(assetName, out var asset))
             {
                 if (!TryGetAssetBundleFiles(assetManifest, out var files))
                 {
-                    return CreateEmptyAsset(path);
+                    return CreateEmptyAsset(path, typeof(Object));
                 }
                 
                 asset = new AssetBundleSceneAsset(assetName, files);
 #if UNITY_EDITOR
                 asset.rootPath = rootPath;
 #endif
-                allAssets.Add(assetName, asset);
+                allAsset.Add(assetName, asset);
                 AddToLoadingAsset(asset);
                 asset.Load(true);
             }
@@ -115,9 +155,9 @@ namespace Framework.Core
             return true;
         }
 
-        private Asset CreateEmptyAsset(string path)
+        private Asset CreateEmptyAsset(string path, Type type)
         {
-            var empty = Asset.Empty(path);
+            var empty = Asset.Empty(path, type);
 #if UNITY_EDITOR
             empty.rootPath = rootPath;
 #endif
@@ -151,12 +191,7 @@ namespace Framework.Core
 
         public override AsyncOperation UnloadUnusedAssets()
         {
-            var assets = allAssets.Values.Where(asset => !asset.inUse).ToArray();
-            foreach (var asset in assets)
-            {
-                allAssets.Remove(asset.name);
-                asset.Dispose();
-            }
+            UnloadAllAssets();
 
             var ids = allFiles.Where(file => !file.Value.inUse).Select(file => file.Key).ToArray();
             foreach (var id in ids)
@@ -170,7 +205,7 @@ namespace Framework.Core
             //GC.Collect();
             return operation;
         }
-
+        
         public override void Dispose()
         {
             allFiles.Clear();
@@ -190,10 +225,13 @@ namespace Framework.Core
                 fileDatas = new List<AssetsDebuggerFileData>(allFiles.Count)
             };
 
-            foreach (var asset in allAssets.Values)
+            foreach (var allAsset in allAssets.Values)
             {
-                var assetData = asset.CreateAssetsDebuggerAssetData();
-                data.assetDatas.Add(assetData);
+                foreach (var asset in allAsset.Values)
+                {
+                    var assetData = asset.CreateAssetsDebuggerAssetData();
+                    data.assetDatas.Add(assetData);
+                }
             }
 
             foreach (var file in allFiles.Values)
@@ -210,11 +248,16 @@ namespace Framework.Core
         public override string ToString()
         {
             var builder = new System.Text.StringBuilder();
+            builder.Clear();
             builder.AppendLine("AssetBundle Loader:");
-            builder.AppendLine($"all Assets ({allAssets.Count}):");
-            foreach (var asset in allAssets.Values)
+
+            foreach (var allAsset in allAssets)
             {
-                builder.AppendLine($"{asset}");
+                builder.AppendLine($"all Assets {allAsset.Key} ({allAsset.Value.Count}):");
+                foreach (var asset in allAsset.Value.Values)
+                {
+                    builder.AppendLine($"{asset}");
+                }
             }
 
             builder.AppendLine($"\nall AssetBundle Files({allFiles.Count}):");

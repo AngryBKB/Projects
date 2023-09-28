@@ -11,7 +11,6 @@ namespace Framework.Core
 #if UNITY_EDITOR
         [Space]
         public AssetLoaderType loaderType;
-        public bool deleteDownloadAssets;
 #endif
 
         private AssetLoader loader;
@@ -51,12 +50,6 @@ namespace Framework.Core
                 {
                     loader = null;
                 }
-#if UNITY_EDITOR
-                else if (deleteDownloadAssets)
-                {
-                    DeleteDownloadAssets();
-                }
-#endif
             };
             
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -108,19 +101,24 @@ namespace Framework.Core
             return operation;
         }
 
-        public Asset LoadAsset(string path)
+        public Asset LoadAsset(string path, Type type)
         {
-            return loader.LoadAsset(path, true);
+            return loader.LoadAsset(path, type, true);
         }
 
-        public Asset LoadAsset(string path, bool async)
+        public Asset LoadAsset(string path, Type type, bool async)
         {
-            return loader.LoadAsset(path, async);
+            return loader.LoadAsset(path, type, async);
         }
 
-        public Asset LoadWeb(string path)
+        public Asset LoadAssetWithSubAssets(string path, Type type)
         {
-            return loader.LoadWeb(path);
+            return loader.LoadAssetWithSubAssets(path, type, true);
+        }
+
+        public Asset LoadWeb(string path, Type type)
+        {
+            return loader.LoadWeb(path, type);
         }
 
         public Asset LoadScene(string path)

@@ -749,6 +749,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57b92f4cb0db4ad48e21e89e852881bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  closeBtn: {fileID: 0}
+  cancelBtn: {fileID: 534565300681194374}
+  sureBtn: {fileID: 7499932963541521339}
+  contentTxt: {fileID: 1847541702721959759}
 --- !u!1 &5502071963864344842
 GameObject:
   m_ObjectHideFlags: 0

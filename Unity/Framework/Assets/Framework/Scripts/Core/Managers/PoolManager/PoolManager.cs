@@ -97,7 +97,7 @@ namespace Framework.Core
         {
             if (!objectPools.TryGetValue(objectName, out var objectPool))
             {
-                var asset = GameEntry.assets.LoadAsset(objectName, async);
+                var asset = GameEntry.assets.LoadAsset(objectName, typeof(GameObject), async);
                 var parent = new GameObject($"{objectName}s").transform;
                 parent.SetParent(transform);
                 objectPool = new ObjectPool(asset, objectName, parent);

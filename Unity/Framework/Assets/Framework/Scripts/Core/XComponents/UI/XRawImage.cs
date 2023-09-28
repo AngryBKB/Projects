@@ -32,7 +32,7 @@ namespace Framework.Core
             texAsset?.Release();
             texPath = texturePath;
 
-            var asset = isWebAsset ? GameEntry.assets.LoadWeb(texturePath) : GameEntry.assets.LoadAsset(texturePath);
+            var asset = isWebAsset ? GameEntry.assets.LoadWeb(texturePath, typeof(Texture)) : GameEntry.assets.LoadAsset(texturePath, typeof(Texture));
             
             //await asset;
             asset.OnComplete += _ =>
@@ -44,7 +44,7 @@ namespace Framework.Core
                 else
                 {
                     texAsset = asset;
-                    texture = texAsset?.texture;
+                    texture = texAsset.texture;
                     color = texture == null ? Color.clear : Color.white;
                     onLoaded.TryInvoke(this);
                 }
@@ -75,7 +75,7 @@ namespace Framework.Core
             matAsset?.Release();
             matPath = materialPath;
             
-            var asset = GameEntry.assets.LoadAsset(materialPath);
+            var asset = GameEntry.assets.LoadAsset(materialPath, typeof(Material));
             //await asset;
             asset.OnComplete += _ =>
             {
@@ -86,7 +86,7 @@ namespace Framework.Core
                 else
                 {
                     matAsset = asset;
-                    material = matAsset?.material;
+                    material = matAsset.material;
                     onLoaded.TryInvoke(this);
                 }
             };

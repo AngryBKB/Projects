@@ -1,8 +1,9 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 namespace Framework.Core
 {
-    public class AssetBundleAsset : Asset
+    public class AssetBundleSubAsset : Asset
     {
         private AssetBundleFile[] files;
         protected AssetBundleRequest assetRequest;
@@ -12,7 +13,7 @@ namespace Framework.Core
             get { return files[0].assetBundle; }
         }
 
-        internal AssetBundleAsset(string name, AssetBundleFile[] files) : base(name)
+        internal AssetBundleSubAsset(string name, string key, Type type, AssetBundleFile[] files) : base(name, key, type)
         {
             this.files = files;
             foreach (var file in files)
@@ -20,7 +21,7 @@ namespace Framework.Core
                 file.Retain();
             }
         }
-
+        
         internal override void Load(bool async)
         {
             if (isDone)
@@ -35,20 +36,24 @@ namespace Framework.Core
 
             if (!async)
             {
-                Object[] assets = null;
                 if (assetRequest == null)
                 {
                     if (assetBundle != null)
                     {
-                        assets = assetBundle.LoadAssetWithSubAssets(name);
+                        allAssets = assetBundle.LoadAssetWithSubAssets(name, type);
+                        if (allAssets.Length > 0)
+                        {
+                            asset = allAssets[0];
+                        }
                     }
                 }
                 else
                 {
-                    assets = assetRequest.allAssets;
+                    asset = assetRequest.asset;
+                    allAssets = assetRequest.allAssets;
                 }
 
-                OnAssetsLoaded(assets);
+                AssetLoadCompleted();
             }
         }
 
@@ -73,7 +78,7 @@ namespace Framework.Core
 
                     if (file.isError)
                     {
-                        OnAssetsLoaded();
+                        AssetLoadCompleted();
                         return false;
                     }
                 }
@@ -85,7 +90,7 @@ namespace Framework.Core
                     return true;
                 }
 
-                assetRequest = assetBundle.LoadAssetWithSubAssetsAsync(name);
+                assetRequest = assetBundle.LoadAssetWithSubAssetsAsync(name, type);
             }
 
             if (!assetRequest.isDone)
@@ -94,25 +99,12 @@ namespace Framework.Core
                 return true;
             }
 
-            OnAssetsLoaded(assetRequest.allAssets);
+            asset = assetRequest.asset;
+            allAssets = assetRequest.allAssets;
+            AssetLoadCompleted();
             assetRequest = null;
             return false;
         }
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        internal override AssetsDebuggerAssetData CreateAssetsDebuggerAssetData()
-        {
-            var assetData = base.CreateAssetsDebuggerAssetData();
-            assetData.fileDatas = new System.Collections.Generic.List<AssetsDebuggerFileData>(files.Length);
-            foreach (var file in files)
-            {
-                var fileData = file.CreateAssetsDebuggerFileData();
-                assetData.fileDatas.Add(fileData);
-            }
-
-            return assetData;
-        }
-#endif
 
         public override void Dispose()
         {

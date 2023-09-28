@@ -66,7 +66,7 @@ namespace Framework.Core
             GameObject prefab;
             if (assets.loaderType == AssetLoaderType.AssetBundle)
             {
-                asset = assets.LoadAsset(launcherFile, false);
+                asset = assets.LoadAsset(launcherFile, typeof(GameObject), false);
                 prefab = asset.prefab;
             }
             else
@@ -74,7 +74,7 @@ namespace Framework.Core
                 prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(assets.GetAssetLoadName(launcherFile));
             }
 #else
-            var asset = assets.LoadAsset(launcherFile, false);
+            var asset = assets.LoadAsset(launcherFile, typeof(GameObject), false);
             var prefab = asset.prefab;
 #endif
        

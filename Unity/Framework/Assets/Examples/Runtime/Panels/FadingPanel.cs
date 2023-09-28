@@ -76,6 +76,7 @@ namespace Examples
             var canvasRenderer = transform.Find("Mask").GetComponent<CanvasRenderer>();
             operation = new FadingOperation(canvasRenderer);
             defaultTime = Mathf.Clamp(defaultTime, float.Epsilon, float.MaxValue);
+            canvasRenderer.gameObject.SetActive(false);
         }
 
         public Operation FadeIn(float time = 0)

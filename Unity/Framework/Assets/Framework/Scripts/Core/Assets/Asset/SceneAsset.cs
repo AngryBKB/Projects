@@ -16,7 +16,7 @@ namespace Framework.Core
         protected AsyncOperation unloadOperation;
         protected LoadSceneMode mode = LoadSceneMode.Additive;
 
-        internal SceneAsset(string name) : base(name)
+        internal SceneAsset(string name) : base(name, typeof(Object))
         {
             sceneName = Path.GetFileNameWithoutExtension(name);
         }
@@ -51,7 +51,7 @@ namespace Framework.Core
                 loadOperation = SceneManager.LoadSceneAsync(sceneName, mode);
                 if (loadOperation == null)
                 {
-                    OnAssetsLoaded();
+                    AssetLoadCompleted();
                     return false;
                 }
             }
@@ -62,7 +62,7 @@ namespace Framework.Core
                 return true;
             }
 
-            OnAssetsLoaded();
+            AssetLoadCompleted();
             return false;
         }
 
@@ -93,19 +93,10 @@ namespace Framework.Core
             return unloadOperation;
         }
 
-        protected override void OnAssetsLoaded(Object[] assets = null)
+        protected override void OnAssetLoadCompleted()
         {
             scene = SceneManager.GetSceneByName(sceneName);
-
-            progress = 1;
-            isDone = true;
             isError = loadOperation == null || !loadOperation.isDone || scene == null;
-            if (isError)
-            {
-                Log.Error($"load scene asset failed: {name}");
-            }
-            
-            InvokeComplete();
             loadOperation = null;
         }
 

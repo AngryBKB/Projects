@@ -34,7 +34,7 @@ namespace Framework.Core
             spPath = spritePath;
             spName = spriteName;
             
-            var asset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath) : GameEntry.assets.LoadAsset(spritePath);
+            var asset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath, typeof(Sprite)) : GameEntry.assets.LoadAssetWithSubAssets(spritePath, typeof(Sprite));
 
             //await asset;
             asset.OnComplete += _ =>
@@ -46,7 +46,7 @@ namespace Framework.Core
                 else
                 {
                     imgAsset = asset;
-                    sprite = imgAsset?.GetSprite(spName);
+                    sprite = imgAsset.GetSprite(spName);
                     color = sprite == null ? Color.clear : Color.white;
                     onLoaded.TryInvoke(this);
                 }
@@ -65,7 +65,7 @@ namespace Framework.Core
             imgAsset?.Release();
             spPath = spritePath;
             
-            var asset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath) : GameEntry.assets.LoadAsset(spritePath);
+            var asset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath, typeof(Sprite)) : GameEntry.assets.LoadAsset(spritePath, typeof(Sprite));
             
             //await asset;
             asset.OnComplete += _ =>
@@ -77,7 +77,7 @@ namespace Framework.Core
                 else
                 {
                     imgAsset = asset;
-                    sprite = imgAsset?.sprite;
+                    sprite = imgAsset.sprite;
                     color = sprite == null ? Color.clear : Color.white;
                     onLoaded.TryInvoke(this);
                 }
@@ -109,7 +109,7 @@ namespace Framework.Core
             matAsset?.Release();
             matPath = materialPath;
             
-            var asset = GameEntry.assets.LoadAsset(materialPath);
+            var asset = GameEntry.assets.LoadAsset(materialPath, typeof(Material));
             //await asset;
             asset.OnComplete += _ =>
             {
@@ -120,7 +120,7 @@ namespace Framework.Core
                 else
                 {
                     matAsset = asset;
-                    material = matAsset?.material;
+                    material = matAsset.material;
                     onLoaded.TryInvoke(this);
                 }
             };

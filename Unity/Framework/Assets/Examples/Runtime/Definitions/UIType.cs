@@ -12,5 +12,6 @@
         Battle = 8,
         Download = 9,
         Init = 10,
+        Confirm = 11,
     }
 }

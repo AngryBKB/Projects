@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Networking;
-using Object = UnityEngine.Object;
 
 namespace Framework.Core
 {
@@ -10,7 +9,7 @@ namespace Framework.Core
     {
         private UnityWebRequest webRequest;
 
-        internal WebAsset(string name) : base(name)
+        internal WebAsset(string name, Type type) : base(name, type)
         {
         }
 
@@ -80,107 +79,38 @@ namespace Framework.Core
                 return true;
             }
 
-            OnAssetsLoaded();
+            if (webRequest.IsError())
+            {
+                Log.Error($"{webRequest.error}");
+            }
+            else
+            {
+                if (type == typeof(AudioClip))
+                {
+                    asset = DownloadHandlerAudioClip.GetContent(webRequest);
+                }
+                else if (type == typeof(Texture))
+                {
+                    asset = DownloadHandlerTexture.GetContent(webRequest);
+                }
+                else if (type == typeof(Sprite))
+                {
+                    var texture2d = DownloadHandlerTexture.GetContent(webRequest);
+                    asset = Sprite.Create(texture2d, new Rect(0, 0, texture2d.width, texture2d.height), Vector2.zero);
+                }
+                else
+                {
+                    asset = new TextAsset(DownloadHandlerBuffer.GetContent(webRequest));
+                }
+            }
+            
+            AssetLoadCompleted();
             return false;
         }
 
-        protected override void OnAssetsLoaded(Object[] assets = null)
+        protected override void OnAssetLoadCompleted()
         {
-            progress = 1;
-            isDone = true;
-            isError = webRequest.IsError();
-
-            if (isError)
-            {
-                Log.Error($"load asset failed: {name}  {webRequest.error}");
-            }
-            
-            InvokeComplete();
-        }
-
-        private AudioClip clip;
-
-        public override AudioClip audioClip
-        {
-            get
-            {
-                if (isError)
-                {
-                    return null;
-                }
-
-                if (clip == null)
-                {
-                    clip = DownloadHandlerAudioClip.GetContent(webRequest);
-                }
-
-                return clip;
-            }
-        }
-
-        public override Texture texture
-        {
-            get { return texture2D; }
-        }
-
-        private Texture2D text2d;
-
-        public override Texture2D texture2D
-        {
-            get
-            {
-                if (isError)
-                {
-                    return null;
-                }
-
-                if (text2d == null)
-                {
-                    text2d = DownloadHandlerTexture.GetContent(webRequest);
-                }
-
-                return text2d;
-            }
-        }
-
-        private Sprite sp;
-
-        public override Sprite sprite
-        {
-            get
-            {
-                if (isError)
-                {
-                    return null;
-                }
-
-                if (sp == null)
-                {
-                    var texture2d = texture2D;
-                    sp = Sprite.Create(texture2d, new Rect(0, 0, texture2d.width, texture2d.height), Vector2.zero);
-                }
-
-                return sp;
-            }
-        }
-
-        // public override Sprite GetSprite(string spriteName)
-        // {
-        //     return sprite;
-        // }
-
-        public override void Dispose()
-        {
-            if (webRequest != null)
-            {
-                webRequest.Dispose();
-                webRequest = null;
-            }
-
-            sp = null;
-            clip = null;
-            text2d = null;
-            base.Dispose();
+            isError = asset == null;
         }
     }
 }

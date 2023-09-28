@@ -13,7 +13,7 @@ namespace Examples
             var cam = Camera.main;
             skybox = cam.gameObject.AddComponent<Skybox>();
             
-            asset = GameEntry.assets.LoadAsset("Materials/Skybox Cubemap Extended Night.mat");
+            asset = GameEntry.assets.LoadAsset("Materials/Skybox Cubemap Extended Night.mat", typeof(Material));
             asset.OnComplete += _ =>
             {
                 if (this == null)

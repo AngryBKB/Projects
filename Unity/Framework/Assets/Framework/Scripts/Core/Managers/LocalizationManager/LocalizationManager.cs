@@ -20,7 +20,7 @@ namespace Framework.Core
             }
 
             var suffix = SystemHelper.GetLanguageSuffix(language);
-            var asset = GameEntry.assets.LoadAsset($"Languages/Language_{suffix}.txt");
+            var asset = GameEntry.assets.LoadAsset($"Languages/Language_{suffix}.txt", typeof(TextAsset));
             yield return asset;
             
             localizations.Parse(asset.textAsset.text);

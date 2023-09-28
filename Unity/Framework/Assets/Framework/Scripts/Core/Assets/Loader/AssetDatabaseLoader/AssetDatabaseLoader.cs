@@ -1,4 +1,6 @@
-﻿#if UNITY_EDITOR
+﻿using System;
+
+#if UNITY_EDITOR
 
 namespace Framework.Core
 {
@@ -13,13 +15,36 @@ namespace Framework.Core
         {
         }
 
-        public override Asset LoadAsset(string path, bool async)
+        public override Asset LoadAsset(string path, Type type, bool async)
         {
-            if (!allAssets.TryGetValue(path, out var asset))
+            var allAsset = allAssets[AssetMode_Asset];
+            var assetKey = GetAssetKey(path, type);
+            if (!allAsset.TryGetValue(assetKey, out var asset))
             {
-                asset = new AssetDatabaseAsset(path);
+                asset = new AssetDatabaseAsset(path, assetKey, type);
                 asset.rootPath = rootPath;
-                allAssets.Add(path, asset);
+                allAsset.Add(assetKey, asset);
+
+                if (async)
+                {
+                    AddToLoadingAsset(asset);
+                }
+            }
+
+            asset.Retain();
+            asset.Load(async);
+            return asset;
+        }
+        
+        public override Asset LoadAssetWithSubAssets(string path, Type type, bool async)
+        {
+            var allAsset = allAssets[AssetMode_AssetWithSubAssets];
+            var assetKey = GetAssetKey(path, type);
+            if (!allAsset.TryGetValue(assetKey, out var asset))
+            {
+                asset = new AssetDatabaseSubAsset(path, assetKey, type);
+                asset.rootPath = rootPath;
+                allAsset.Add(assetKey, asset);
 
                 if (async)
                 {
@@ -34,11 +59,12 @@ namespace Framework.Core
 
         public override Asset LoadScene(string path)
         {
-            if (!allAssets.TryGetValue(path, out var asset))
+            var allAsset = allAssets[AssetMode_Asset];
+            if (!allAsset.TryGetValue(path, out var asset))
             {
                 asset = new AssetDatabaseSceneAsset(path);
                 asset.rootPath = rootPath;
-                allAssets.Add(path, asset);
+                allAsset.Add(path, asset);
                 AddToLoadingAsset(asset);
                 asset.Load(true);
             }
@@ -73,11 +99,16 @@ namespace Framework.Core
         {
             var builder = new System.Text.StringBuilder();
             builder.AppendLine("AssetDatabase Loader:");
-            builder.AppendLine($"all AssetDatabase Assets({allAssets.Count}):");
-            foreach (var asset in allAssets.Values)
+
+            foreach (var allAsset in allAssets)
             {
-                builder.AppendLine($"{asset}");
+                builder.AppendLine($"all AssetDatabase Assets {allAsset.Key} ({allAsset.Value.Count}):");
+                foreach (var asset in allAsset.Value.Values)
+                {
+                    builder.AppendLine($"{asset}");
+                }
             }
+  
 
             return builder.ToString().TrimEnd('\n', '\r');
         }

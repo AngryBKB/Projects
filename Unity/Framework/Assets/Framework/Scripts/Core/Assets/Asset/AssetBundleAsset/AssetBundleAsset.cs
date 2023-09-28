@@ -1,11 +1,19 @@
-﻿using UnityEngine.SceneManagement;
+﻿using System;
+using UnityEngine;
 
 namespace Framework.Core
 {
-    public class AssetBundleSceneAsset : SceneAsset
+    public class AssetBundleAsset : Asset
     {
         private AssetBundleFile[] files;
-        internal AssetBundleSceneAsset(string name, AssetBundleFile[] files) : base(name)
+        protected AssetBundleRequest assetRequest;
+
+        private AssetBundle assetBundle
+        {
+            get { return files[0].assetBundle; }
+        }
+
+        internal AssetBundleAsset(string name, string key, Type type, AssetBundleFile[] files) : base(name, key, type)
         {
             this.files = files;
             foreach (var file in files)
@@ -13,40 +21,45 @@ namespace Framework.Core
                 file.Retain();
             }
         }
-        
+
         internal override void Load(bool async)
         {
-            base.Load(async);
-
-            if (isDone || loadOperation != null)
+            if (isDone)
             {
                 return;
             }
 
             foreach (var file in files)
             {
-                file.Load(true);
-            }   
+                file.Load(async);
+            }
+
+            if (!async)
+            {
+                if (assetRequest == null)
+                {
+                    if (assetBundle != null)
+                    {
+                        asset = assetBundle.LoadAsset(name, type);
+                    }
+                }
+                else
+                {
+                    asset = assetRequest.asset;
+                }
+
+                AssetLoadCompleted();
+            }
         }
-        
+
         internal override bool Update()
         {
             if (isDone)
             {
                 return false;
             }
-            
-            if (unloadOperation != null)
-            {
-                if (!unloadOperation.isDone)
-                {
-                    return true;
-                }
 
-                unloadOperation = null;
-            }
-
-            if (loadOperation == null)
+            if (assetRequest == null)
             {
                 var temp = 0f;
                 var done = true;
@@ -60,7 +73,7 @@ namespace Framework.Core
 
                     if (file.isError)
                     {
-                        OnAssetsLoaded();
+                        AssetLoadCompleted();
                         return false;
                     }
                 }
@@ -72,28 +85,35 @@ namespace Framework.Core
                     return true;
                 }
 
-                loadOperation = SceneManager.LoadSceneAsync(sceneName, mode);
-                if (loadOperation == null)
-                {
-                    OnAssetsLoaded();
-                    return false;
-                }
+                assetRequest = assetBundle.LoadAssetAsync(name, type);
             }
 
-            if (!loadOperation.isDone)
+            if (!assetRequest.isDone)
             {
-                progress = loadOperation.progress * 0.5f + 0.5f;
+                progress = assetRequest.progress * 0.5f + 0.5f;
                 return true;
             }
 
-            OnAssetsLoaded();
+            asset = assetRequest.asset;
+            AssetLoadCompleted();
+            
+            assetRequest = null;
             return false;
         }
-        
+
+        protected override void OnAssetLoadCompleted()
+        {
+            if (asset == null)
+            {
+                isError = true;
+            }
+        }
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal override AssetsDebuggerAssetData CreateAssetsDebuggerAssetData()
         {
             var assetData = base.CreateAssetsDebuggerAssetData();
+            assetData.fileDatas = new System.Collections.Generic.List<AssetsDebuggerFileData>(files.Length);
             foreach (var file in files)
             {
                 var fileData = file.CreateAssetsDebuggerFileData();
@@ -103,7 +123,7 @@ namespace Framework.Core
             return assetData;
         }
 #endif
-        
+
         public override void Dispose()
         {
             foreach (var file in files)
@@ -112,6 +132,7 @@ namespace Framework.Core
             }
 
             files = null;
+            assetRequest = null;
             base.Dispose();
         }
     }

@@ -38,7 +38,7 @@ namespace Framework.Core
 
             isError = false;
             state = UIState.Loading;
-            asset = GameEntry.assets.LoadAsset(config.Asset);
+            asset = GameEntry.assets.LoadAsset(config.Asset, typeof(GameObject));
             asset.OnComplete += _ =>
             {
                 if (state == UIState.Loading)

@@ -35,13 +35,12 @@ namespace Framework.Core
             progress = transform.Find("Download/desc").GetComponent<Text>();
             percent = transform.Find("Download/percent").GetComponent<Text>();
             slider = transform.Find("Download/slider").GetComponent<Slider>();
-            slider.onValueChanged.AddListener(value => percent.text = $"{value:p0}");
-            
             confirmAsync = transform.Find("Tip").GetComponent<XConfirmAsync>();
             bgImage = transform.Find("BG").GetComponent<RawImage>();
             
             confirmAsync.Hide();
             download.SetActive(false);
+            slider.onValueChanged.AddListener(value => percent.text = $"{value:p0}");
 
             var rect = GetComponent<RectTransform>();
             var offset = UIRoot.GetDefaultOffset();
@@ -62,12 +61,12 @@ namespace Framework.Core
             if (asset != null)
             {
                 assets.Add(asset);
-                asset = GameEntry.assets.LoadAsset("Launcher/Lang.txt", false);
+                asset = GameEntry.assets.LoadAsset("Launcher/Lang.txt", typeof(TextAsset), false);
                 
                 assets.Add(asset);
                 textAsset = asset.textAsset;
 
-                asset = GameEntry.assets.LoadAsset("Launcher/BG.jpg", false);
+                asset = GameEntry.assets.LoadAsset("Launcher/BG.jpg", typeof(Texture), false);
                 assets.Add(asset);
                 
                 bgImage.texture = asset.texture;
@@ -79,12 +78,12 @@ namespace Framework.Core
             }
 #else
             assets.Add(asset);
-            asset = GameEntry.assets.LoadAsset("Launcher/Lang.txt", false);
+            asset = GameEntry.assets.LoadAsset("Launcher/Lang.txt", typeof(TextAsset), false);
 
             assets.Add(asset);
             var textAsset = asset.textAsset;
 
-            asset = GameEntry.assets.LoadAsset("Launcher/BG.jpg", false);
+            asset = GameEntry.assets.LoadAsset("Launcher/BG.jpg", typeof(Texture), false);
             assets.Add(asset);
 
             bgImage.texture = asset.texture;
@@ -100,7 +99,7 @@ namespace Framework.Core
             {
                 if (Application.internetReachability == NetworkReachability.NotReachable)
                 {
-                    confirmAsync.ShowTip(localizations.Get("Tip_NoInternet"), _ => QuitGame(), false);
+                    confirmAsync.Show(localizations.Get("Tip_NoInternet"), _ => QuitGame(), false);
                     yield break;
                 }
 
@@ -110,7 +109,7 @@ namespace Framework.Core
 
                 if (operation.isError)
                 {
-                    confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+                    confirmAsync.Show(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
                     yield break;
                 }
 
@@ -119,7 +118,7 @@ namespace Framework.Core
 
                 if (operation.isError)
                 {
-                    confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+                    confirmAsync.Show(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
                     yield break;
                 }
 
@@ -128,7 +127,7 @@ namespace Framework.Core
                 {
                     if (Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork)
                     {
-                        var confirm = confirmAsync.ShowTipAsync(localizations.Get("Tip_NotWiFi", GameUtility.GetDisplayFileSize(size)));
+                        var confirm = confirmAsync.ShowAsync(localizations.Get("Tip_NotWiFi", GameUtility.GetDisplayFileSize(size)));
                         yield return confirm;
                         if (confirm.state == XConfirmState.Cancel)
                         {
@@ -161,7 +160,7 @@ namespace Framework.Core
 
                     if (operation.isError)
                     {
-                        confirmAsync.ShowTip(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+                        confirmAsync.Show(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
                         yield break;
                     }
 

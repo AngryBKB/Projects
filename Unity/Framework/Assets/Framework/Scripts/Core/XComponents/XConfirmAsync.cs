@@ -5,91 +5,110 @@ namespace Framework.Core
 {
     public class XConfirmAsync : MonoBehaviour
     {
-        protected Button cancelBtn;
-        protected Button sureBtn;
-        protected Text tipTxt;
-
-        protected XConfirmOperation operation;
+        [SerializeField]
+        protected Button closeBtn;
         
+        [SerializeField]
+        protected Button cancelBtn;
+        
+        [SerializeField]
+        protected Button sureBtn;
+        
+        [SerializeField]
+        protected Text contentTxt;
+
+        protected XConfirmOperation confirmOperation;
+        protected Callback<XConfirmState> confirmCallback;
+
         protected virtual void Awake()
         {
-            cancelBtn = transform.Find("cancelBtn").GetComponent<Button>();
-            sureBtn = transform.Find("sureBtn").GetComponent<Button>();
-            tipTxt = transform.Find("text").GetComponent<Text>();
+            if (cancelBtn != null)
+            {
+                cancelBtn.AddListener(OnCancel);
+            }
+
+            if (closeBtn != null)
+            {
+                closeBtn.AddListener(OnCancel);
+            }
+
+            if (sureBtn != null)
+            {
+                sureBtn.AddListener(OnConfirm);
+            }
         }
 
-        public void ShowTip(string tip, Callback<XConfirmState> callback, bool showCancel = true)
+        private void OnCancel()
         {
+            TryComfirm(XConfirmState.Cancel);
+            gameObject.SetActive(false);
+        }
+
+        private void OnConfirm()
+        {
+            TryComfirm(XConfirmState.Confirm);
+            gameObject.SetActive(false);
+        }
+
+        public void Show(string content, Callback<XConfirmState> callback, bool showCancel = true)
+        {
+            TryComfirm(XConfirmState.Cancel);
+            
             if (callback == null)
             {
                 return;
             }
-            
+
             gameObject.SetActive(true);
-            tipTxt.text = tip;
+            contentTxt.text = content;
 
-            sureBtn.AddListener(() =>
+            if (cancelBtn != null)
             {
-                callback.Invoke(XConfirmState.Confirm);
-                gameObject.SetActive(false);
-            }, true);
-
-            if (showCancel)
-            {
-                cancelBtn.gameObject.SetActive(true);
-                cancelBtn.AddListener(() =>
-                {
-                    callback.Invoke(XConfirmState.Cancel);
-                    gameObject.SetActive(false);
-                }, true);
+                cancelBtn.gameObject.SetActive(showCancel);
             }
-            else
+            
+            confirmCallback = callback;
+        }
+
+        public XConfirmOperation ShowAsync(string content, bool showCancel = true)
+        {
+            TryComfirm(XConfirmState.Cancel);
+
+            gameObject.SetActive(true);
+            contentTxt.text = content;
+            
+            if (cancelBtn != null)
             {
-                cancelBtn.gameObject.SetActive(false);
+                cancelBtn.gameObject.SetActive(showCancel);
+            }
+
+            confirmOperation = new XConfirmOperation();
+            return confirmOperation;
+        }
+
+        private void TryComfirm(XConfirmState state)
+        {
+            if (confirmOperation != null && !confirmOperation.isDone)
+            {
+                confirmOperation.SetState(state);
+                confirmOperation = null;
+            }
+
+            if (confirmCallback != null)
+            {
+                confirmCallback(state);
+                confirmCallback = null;
             }
         }
 
-        public XConfirmOperation ShowTipAsync(string tip, bool showCancel = true)
+        public void Hide()
         {
-            if (operation != null)
-            {
-                operation.state = XConfirmState.Cancel;
-            }
-
-            gameObject.SetActive(true);
-            cancelBtn.gameObject.SetActive(showCancel);
-            tipTxt.text = tip;
-            operation = new XConfirmOperation();
-            sureBtn.AddListener(() =>
-            {
-                operation?.SetState(XConfirmState.Confirm);
-                gameObject.SetActive(false);
-            }, true);
-            
-            if (showCancel)
-            {
-                cancelBtn.gameObject.SetActive(true);
-                cancelBtn.AddListener(() =>
-                {
-                    operation?.SetState(XConfirmState.Cancel);
-                    gameObject.SetActive(false);
-                }, true);
-            }
-            else
-            {
-                cancelBtn.gameObject.SetActive(false);
-            }
-
-            return operation;
+            gameObject.SetActive(false);
         }
 
         private void OnDestroy()
         {
-            if (operation != null && !operation.isDone)
-            {
-                operation.SetState(XConfirmState.Cancel);
-                operation = null;
-            }
+            TryComfirm(XConfirmState.Cancel);
         }
     }
     

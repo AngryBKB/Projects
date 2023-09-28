@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using UnityEngine;
 
 namespace Framework.Core
@@ -7,11 +9,21 @@ namespace Framework.Core
     public abstract partial class AssetLoader
     {
         private bool initialized;
+        private readonly AssetsMode mode;
+
         protected readonly AssetsManifest assetsManifest = new AssetsManifest();
-        protected readonly Dictionary<string, Asset> allAssets = new Dictionary<string, Asset>(64);
+
+        protected readonly Dictionary<int, Dictionary<string, Asset>> allAssets = new Dictionary<int, Dictionary<string, Asset>>(2)
+        {
+            { AssetMode_Asset, new Dictionary<string, Asset>(64) },
+            { AssetMode_AssetWithSubAssets, new Dictionary<string, Asset>(64) }
+        };
+
         protected readonly List<Asset> loadingAssets = new List<Asset>(16);
-        
-        private AssetsMode mode;
+
+        public const int AssetMode_Asset = 1;
+        public const int AssetMode_AssetWithSubAssets = 2;
+        private readonly StringBuilder builder = new StringBuilder(64);
 
 #if UNITY_EDITOR
         public abstract AssetLoaderType loaderType { get; }
@@ -42,25 +54,31 @@ namespace Framework.Core
             return mode;
         }
         
-        public virtual Asset LoadAsset(string path, bool async)
+        public virtual Asset LoadAsset(string path, Type type, bool async)
         {
             return null;
         }
 
-        public virtual Asset LoadWeb(string path)
+        public virtual Asset LoadAssetWithSubAssets(string path, Type type, bool async)
         {
-            if (!allAssets.TryGetValue(path, out var asset))
+            return null;
+        }
+
+        public virtual Asset LoadWeb(string path, Type type)
+        {
+            var assets = allAssets[AssetMode_Asset];
+            if (!assets.TryGetValue(path, out var asset))
             {
-                asset = new WebAsset(path);
+                asset = new WebAsset(path, type);
 #if UNITY_EDITOR
                 asset.rootPath = rootPath;
 #endif
-                allAssets.Add(path, asset);
+                assets.Add(path, asset);
                 AddToLoadingAsset(asset);
-                asset.Load(true);
             }
 
             asset.Retain();
+            asset.Load(true);
             return asset;
         }
 
@@ -73,7 +91,7 @@ namespace Framework.Core
         {
             foreach (var a in loadingAssets)
             {
-                if (a.name == asset.name)
+                if (a.key == asset.key)
                 {
                     return;
                 }
@@ -143,16 +161,24 @@ namespace Framework.Core
 
         public virtual AsyncOperation UnloadUnusedAssets()
         {
-            var assets = allAssets.Values.Where(asset => !asset.inUse).ToArray();
-            foreach (var asset in assets)
-            {
-                allAssets.Remove(asset.name);
-                asset.Dispose();
-            }
+            UnloadAllAssets();
 
             var operation = Resources.UnloadUnusedAssets();
             //GC.Collect();
             return operation;
+        }
+
+        protected virtual void UnloadAllAssets()
+        {
+            foreach (var allAsset in allAssets.Values)
+            {
+                var assets = allAsset.Values.Where(asset => !asset.inUse).ToArray();
+                foreach (var asset in assets)
+                {
+                    allAsset.Remove(asset.key);
+                    asset.Dispose();
+                }
+            }
         }
 
         public virtual void Update()
@@ -171,6 +197,17 @@ namespace Framework.Core
                     i -= 1;
                 }
             }
+        }
+        
+        protected string GetAssetKey(string name, Type type)
+        {
+            builder.Clear();
+            builder.Append(name);
+            builder.Append('[');
+            builder.Append(type.Name);
+            builder.Append(']');
+
+            return builder.ToString();
         }
 
         public virtual void Dispose()

@@ -32,7 +32,7 @@ namespace Framework.Core
             fntAsset?.Release();
             fntPath = fontPath;
             
-            var asset = GameEntry.assets.LoadAsset(fontPath);
+            var asset = GameEntry.assets.LoadAsset(fontPath, typeof(Font));
             //await asset;
             asset.OnComplete += _ =>
             {
@@ -43,7 +43,7 @@ namespace Framework.Core
                 else
                 {
                     fntAsset = asset;
-                    font = fntAsset?.font;
+                    font = fntAsset.font;
                     onLoaded.TryInvoke(this);
                 }
             };
@@ -72,7 +72,7 @@ namespace Framework.Core
             matAsset?.Release();
             matPath = materialPath;
             
-            var asset = GameEntry.assets.LoadAsset(materialPath);
+            var asset = GameEntry.assets.LoadAsset(materialPath, typeof(Material));
             //await asset;
             asset.OnComplete += _ =>
             {
@@ -83,7 +83,7 @@ namespace Framework.Core
                 else
                 {
                     matAsset = asset;
-                    material = matAsset?.material;
+                    material = matAsset.material;
                     onLoaded.TryInvoke(this);
                 }
             };

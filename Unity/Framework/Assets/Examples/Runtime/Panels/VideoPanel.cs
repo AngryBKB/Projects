@@ -56,7 +56,7 @@ namespace Examples
                 {
                     skipBtnKeepTimer = skipBtnKeepTime;
                     skipBtnDisappearTimer = skipBtnDisappearTime;
-                    canvasGroup.interactable = true;
+                    canvasGroup.blocksRaycasts = true;
                     canvasGroup.alpha = 1;
                 }
                 else
@@ -64,11 +64,11 @@ namespace Examples
                     skipBtnKeepTimer = -1;
                     skipBtnDisappearTimer = -2;
                     canvasGroup.alpha = 0;
-                    canvasGroup.interactable = false;
+                    canvasGroup.blocksRaycasts = false;
                 }
             });
             
-            asset = GameEntry.assets.LoadAsset(args[0] as string);
+            asset = GameEntry.assets.LoadAsset(args[0] as string, typeof(VideoClip));
             asset.OnComplete += _ =>
             {
                 videoPlayer.clip = asset.videoClip;
@@ -96,7 +96,7 @@ namespace Examples
                 }
                 else
                 {
-                    canvasGroup.interactable = false;
+                    canvasGroup.blocksRaycasts = false;
                     canvasGroup.alpha = 0;
                     skipBtnDisappearTimer = -2;
                 }

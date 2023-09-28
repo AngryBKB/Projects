@@ -17,6 +17,10 @@ namespace Examples
             op.locked = true;
             yield return op;
 
+            op = GameEntry.ui.OpenUI(UIType.Confirm);
+            op.locked = true;
+            yield return op;
+
             initPanel.SetProgress(0.1f);
 
             for (var i = 1; i < 100; i += 2)

@@ -1,13 +1,18 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine.Video;
+using Object = UnityEngine.Object;
 
 namespace Framework.Core
 {
     public partial class Asset : RefCounter, IEnumerator
     {
         public string name { get; private set; }
+        
+        public string key { get; private set; }
+        
+        public Type type { get; private set; }
 
         public bool isDone { get; protected set; }
 
@@ -15,8 +20,10 @@ namespace Framework.Core
 
         public Object asset { get; protected set; }
         
-        public float progress { get; protected set; }
+        public Object[] allAssets { get; protected set; }
         
+        public float progress { get; protected set; }
+
 #if UNITY_EDITOR
         public string rootPath { get; set; }
 #endif
@@ -28,8 +35,6 @@ namespace Framework.Core
                 return !isError && base.inUse;
             }
         }
-
-        protected readonly List<Object> subAssets = new List<Object>();
 
         private Callback<Asset> onComplete;
 
@@ -49,16 +54,23 @@ namespace Framework.Core
             remove { onComplete -= value; }
         }
 
-        internal static Asset Empty(string name)
+        internal static Asset Empty(string name, Type type)
         {
-            var asset = new Asset(name) {isDone = true, isError = true};
+            var asset = new Asset(name, type) {isDone = true, isError = true};
             asset.Retain();
             return asset;
         }
 
-        internal Asset(string name)
+        internal Asset(string name, Type type) : this(name, name, type)
+        {
+            
+        }
+
+        internal Asset(string name, string key, Type type)
         {
             this.name = name;
+            this.key = key;
+            this.type = type;
         }
 
         internal virtual void Load(bool async)
@@ -75,25 +87,23 @@ namespace Framework.Core
             return false;
         }
 
-        protected virtual void OnAssetsLoaded(Object[] assets = null)
+        protected void AssetLoadCompleted()
         {
-            if (assets != null && assets.Length > 0)
+            OnAssetLoadCompleted();
+            
+            if (isError)
             {
-                asset = assets[0];
-                for (var i = 1; i < assets.Length; i++)
-                {
-                    subAssets.Add(assets[i]);
-                }
-            }
-            else
-            {
-                isError = true;
                 Log.Error($"load asset failed: {name}");
             }
-
+            
             progress = 1;
             isDone = true;
             InvokeComplete();
+        }
+
+        protected virtual void OnAssetLoadCompleted()
+        {
+            isError = asset == null || allAssets == null || allAssets.Length == 0;
         }
 
         protected void InvokeComplete()
@@ -123,11 +133,13 @@ namespace Framework.Core
         public override void Dispose()
         {
             name = "";
+            key = "";
+            type = null;
             progress = 0;
             isDone = false;
             isError = false;
             asset = null;
-            subAssets.Clear();
+            allAssets = null;
             onComplete = null;
             base.Dispose();
         }
@@ -170,7 +182,7 @@ namespace Framework.Core
                 temp = temp.Substring(rootPath.Length);
             }
             
-            return $"name:{temp}   ref:{refCount}   done:{isDone}   error:{isError}";
+            return $"name:{temp}   ref:{refCount}   type:{type.Name}   done:{isDone}   error:{isError}";
         }
 #endif
     }
@@ -259,14 +271,14 @@ namespace Framework.Core
 
         public virtual Sprite GetSprite(string spriteName)
         {
-            if (string.IsNullOrEmpty(spriteName))
+            if (string.IsNullOrEmpty(spriteName) || allAssets == null)
             {
                 return null;
             }
 
-            foreach (var subAsset in subAssets)
+            foreach (var a in allAssets)
             {
-                if (subAsset.name == spriteName && subAsset is Sprite s)
+                if (a.name == spriteName && a is Sprite s)
                 {
                     return s;
                 }

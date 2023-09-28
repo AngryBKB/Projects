@@ -80,6 +80,17 @@ namespace Framework.Core
             self.transform.SetParent(parent, worldPositionStays);
         }
 
+        public static T Find<T>(this Transform self, string path)
+        {
+            var t = self.Find(path);
+            if (t != null)
+            {
+                return t.GetComponent<T>();
+            }
+
+            return default;
+        }
+
         public static T RequireComponent<T>(this GameObject self) where T : Component
         {
             var component = self.GetComponent<T>();

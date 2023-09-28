@@ -7,20 +7,34 @@ namespace Examples
 {
     public class LoginPanel : UI
     {
-        private Text versionTxt;
+        private Button fixBtn;
         private Button enterBtn;
+        private Text versionTxt;
 
         protected override void OnInit()
         {
-            versionTxt = transform.Find("version").GetComponent<Text>();
+            fixBtn = transform.Find("fixBtn").GetComponent<Button>();
             enterBtn = transform.Find("Enter/enterBtn").GetComponent<Button>();
+            versionTxt = transform.Find("version").GetComponent<Text>();
 
-            versionTxt.text = GameEntry.localization.Get("version", GameEntry.assets.GetVersion(), Application.version);
+            fixBtn.AddListener(() =>
+            {
+                Confirm.Show(GameEntry.localization.Get("FixTip"), state =>
+                {
+                    if (state == XConfirmState.Confirm)
+                    {
+                        
+                    }
+                });
+            });
+            
             enterBtn.AddListener(() =>
             {
                 enterBtn.interactable = false;
                 StartGame().Forget();
             });
+            
+            versionTxt.text = GameEntry.localization.Get("version", GameEntry.assets.GetVersion(), Application.version);
         }
 
         private async UniTaskVoid StartGame()

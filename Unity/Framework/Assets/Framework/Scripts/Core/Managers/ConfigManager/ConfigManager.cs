@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Framework.Core
 {
@@ -12,7 +13,7 @@ namespace Framework.Core
         public override IEnumerator Entry()
         {
             //yield return base.Entry();
-            var asset = GameEntry.assets.LoadAsset("ConfigBytes/ConfigRecorder.bytes");
+            var asset = GameEntry.assets.LoadAsset("ConfigBytes/ConfigRecorder.bytes", typeof(TextAsset));
             yield return asset;
 
             var recorder = new BinaryBuffer(asset.textAsset.bytes);
@@ -25,7 +26,7 @@ namespace Framework.Core
             for (var i = 0; i < count; i++)
             {
                 var configName = recorder.ReadString();
-                assets[i] = GameEntry.assets.LoadAsset($"ConfigBytes/{configName}.bytes");
+                assets[i] = GameEntry.assets.LoadAsset($"ConfigBytes/{configName}.bytes", typeof(TextAsset));
             }
 
             recorder.SetPosition(sizeof(int));
