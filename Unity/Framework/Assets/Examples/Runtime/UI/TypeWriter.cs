@@ -5,13 +5,21 @@ namespace Examples
 {
     public class TypeWriter : BaseMeshEffect
     {
-        public float typingSpeed = 2;
-        public bool playOnAwake;
-        public LoopMethod loopMethod = LoopMethod.Once;
-        public Text targetText;
+        [SerializeField]
+        private float typingSpeed = 5;
+        
+        [SerializeField]
+        private bool playOnAwake;
+        
+        [SerializeField]
+        private LoopMethod loopMethod = LoopMethod.Once;
+        
+        [SerializeField]
+        private Text targetText;
 
         private bool isTyping;
         private float typingIndex;
+        private int lastIndex;
 
         protected override void Awake()
         {
@@ -21,9 +29,9 @@ namespace Examples
                 targetText = GetComponent<Text>();
             }
             
-            if (playOnAwake && targetText != null)
+            if (playOnAwake)
             {
-                Play(targetText.text);
+                PlayInternal(targetText.text);
             }
         }
         
@@ -47,17 +55,20 @@ namespace Examples
                 vertex.color = color;
                 vh.SetUIVertex(vertex, i);
             }
-
-            if (index >= vertCount)
+            
+            if (loopMethod == LoopMethod.Once)
             {
-                if (loopMethod == LoopMethod.Once)
+                if (index >= vertCount)
                 {
                     isTyping = false;
                 }
-                else if (loopMethod == LoopMethod.Loop)
+            }
+            else if (loopMethod == LoopMethod.Loop)
+            {
+                if (index > vertCount)
                 {
                     typingIndex = 0;
-                }
+                }   
             }
         }
 
@@ -67,11 +78,12 @@ namespace Examples
             {
                 return;
             }
-            
-            var _index = (int)typingIndex;
+
             typingIndex += Time.deltaTime * typingSpeed;
-            if (_index != (int)typingIndex)
+            var index = (int)typingIndex;
+            if (lastIndex != index)
             {
+                lastIndex = index;
                 targetText.SetVerticesDirty();
             }
         }
@@ -82,11 +94,18 @@ namespace Examples
             {
                 return;
             }
-            
+
+            PlayInternal(txt);
+        }
+
+        private void PlayInternal(string txt)
+        {
             targetText.text = txt;
             typingIndex = 0;
-            targetText.SetVerticesDirty();
             isTyping = true;
+            lastIndex = -1;
+            
+            targetText.SetVerticesDirty();
         }
     }
 }

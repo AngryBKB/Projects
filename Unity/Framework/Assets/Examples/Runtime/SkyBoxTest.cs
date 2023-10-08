@@ -35,7 +35,10 @@ namespace Examples
                 asset = null;
             }
 
-            skybox.material = null;
+            if (skybox != null)
+            {
+                skybox.material = null;
+            }
         }
     }
 }

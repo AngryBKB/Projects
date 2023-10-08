@@ -33,6 +33,8 @@ namespace Examples
         public XButton playBtn;
         public XButton battleBtn;
         public XButton downloadBtn;
+
+        public TypeWriter typeWriter;
         
         public readonly List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
         protected override void OnInit()
@@ -126,6 +128,8 @@ namespace Examples
 
             image0.LoadSprite("Sprites/Login/apple.png");
             rawImage.LoadTexture("Textures/Background/3.jpg");
+
+            typeWriter.Play(GameEntry.localization.Get("TestText"));
 
             LoadMainSheet();
         }

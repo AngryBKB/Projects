@@ -27,7 +27,7 @@ MonoBehaviour:
   buildPath: BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]
   updatesPath: BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]
     Updates
-  downloadUrl: http://192.168.199.132:7788/Framework/[Framework.Core.PlatformService.buildPlatform]
+  downloadUrl: http://192.168.0.102:7788/Framework/[Framework.Core.PlatformService.buildPlatform]
     Updates
   loadPath: '{UnityEngine.Application.streamingAssetsPath}/[Framework.Core.PlatformService.buildPlatform]'
   downloadPath: '{UnityEngine.Application.persistentDataPath}/[Framework.Core.PlatformService.buildPlatform]

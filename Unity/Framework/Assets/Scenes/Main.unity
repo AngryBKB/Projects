@@ -325,7 +325,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   mode: 0
   loaderType: 1
-  deleteDownloadAssets: 0
 --- !u!1 &585267748
 GameObject:
   m_ObjectHideFlags: 0

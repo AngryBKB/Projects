@@ -8,6 +8,9 @@ namespace Framework.Core
     [DisallowMultipleComponent]
     public sealed class Game : MonoSingleton<Game>
     {
+        [SerializeField]
+        private string launcherFile = "Launcher/Launcher.prefab";
+        
         private Assets assets;
         private Downloader downloader;
         private GameEntry gameEntry;
@@ -60,27 +63,25 @@ namespace Framework.Core
 
         private void InitLauncher(Transform parent)
         {
-            const string launcherFile = "Launcher/Launcher.prefab";
 #if UNITY_EDITOR
-            Asset asset = null;
-            GameObject prefab;
+            GameObject go;
             if (assets.loaderType == AssetLoaderType.AssetBundle)
             {
-                asset = assets.LoadAsset(launcherFile, typeof(GameObject), false);
-                prefab = asset.prefab;
+                var asset = assets.LoadAsset(launcherFile, typeof(GameObject), false);
+                go = asset.Instantiate(parent);
             }
             else
             {
-                prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(assets.GetAssetLoadName(launcherFile));
+                var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(assets.GetAssetLoadName(launcherFile));
+                go = Instantiate(prefab, parent, false);
             }
 #else
             var asset = assets.LoadAsset(launcherFile, typeof(GameObject), false);
-            var prefab = asset.prefab;
+            var go = asset.Instantiate(parent);;
 #endif
-       
-            var go = Instantiate(prefab, parent, false);
+            
             var launcher = go.GetComponent<Launcher>();
-            launcher.Run(asset);
+            launcher.Run();
         }
 
         public IEnumerator StartGame()

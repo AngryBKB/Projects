@@ -96,7 +96,7 @@ namespace Framework.Core
         protected override void OnAssetLoadCompleted()
         {
             scene = SceneManager.GetSceneByName(sceneName);
-            isError = loadOperation == null || !loadOperation.isDone || scene == null;
+            isError = loadOperation == null || !loadOperation.isDone || !scene.IsValid();
             loadOperation = null;
         }
 

@@ -6,14 +6,28 @@ namespace Framework.Core
     {
         private Asset asset;
 
-        public void Init(Asset inAsset)
+        public void Set(Asset inAsset)
         {
+            if (asset != null)
+            {
+                asset.Release();
+            }
+            
             asset = inAsset;
+        }
+
+        public void Release()
+        {
+            if (asset != null)
+            {
+                asset.Release();
+                asset = null;
+            }
         }
 
         private void OnDestroy()
         {
-            asset?.Release();
+            Release();
         }
     }
 }
