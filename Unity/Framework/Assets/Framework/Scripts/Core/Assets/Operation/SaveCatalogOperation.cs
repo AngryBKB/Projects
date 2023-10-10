@@ -6,7 +6,7 @@ namespace Framework.Core
     {
         public class SaveCatalogOperation : AssetOperation
         {
-            internal SaveCatalogOperation(AssetLoader assetLoader, Context context) : base(assetLoader, context)
+            internal SaveCatalogOperation(Context context) : base(context)
             {
                 
             }
@@ -16,7 +16,7 @@ namespace Framework.Core
                 // var buffer = new BinaryBuffer();
                 // context.assetsCatalog.OnSerialize(buffer);
                 // IOUtility.WriteAllBytes(assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName), buffer);
-                IOUtility.MoveFile(assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogTempName), assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName));
+                IOUtility.MoveFile(context.loader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogTempName), context.loader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName));
                 OperationDone();
                 return base.Run();
             }

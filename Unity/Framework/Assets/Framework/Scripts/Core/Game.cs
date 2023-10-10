@@ -63,23 +63,8 @@ namespace Framework.Core
 
         private void InitLauncher(Transform parent)
         {
-#if UNITY_EDITOR
-            GameObject go;
-            if (assets.loaderType == AssetLoaderType.AssetBundle)
-            {
-                var asset = assets.LoadAsset(launcherFile, typeof(GameObject), false);
-                go = asset.Instantiate(parent);
-            }
-            else
-            {
-                var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(assets.GetAssetLoadName(launcherFile));
-                go = Instantiate(prefab, parent, false);
-            }
-#else
             var asset = assets.LoadAsset(launcherFile, typeof(GameObject), false);
-            var go = asset.Instantiate(parent);;
-#endif
-            
+            var go = asset.Instantiate(parent);
             var launcher = go.GetComponent<Launcher>();
             launcher.Run();
         }

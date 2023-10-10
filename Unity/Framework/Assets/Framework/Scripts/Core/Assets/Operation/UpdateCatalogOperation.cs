@@ -8,7 +8,7 @@ namespace Framework.Core
     {
         public class UpdateCatalogOperation : AssetOperation
         {
-            internal UpdateCatalogOperation(AssetLoader assetLoader, Context context) : base(assetLoader, context)
+            internal UpdateCatalogOperation(Context context) : base(context)
             {
                 
             }
@@ -22,7 +22,7 @@ namespace Framework.Core
                     yield break;
                 }
 
-                var downloadPath = assetLoader.GetAssetDownloadPath();
+                var downloadPath = context.loader.GetAssetDownloadPath();
 
                 var count = catalogs.Length;
                 var downloads = new List<AssetCatalog>(count);

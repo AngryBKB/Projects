@@ -11,7 +11,7 @@ namespace Framework.Core
         {
             private UnityWebRequest webRequest;
             
-            internal PostDownloadOperation(AssetLoader assetLoader, Context context) : base(assetLoader, context)
+            internal PostDownloadOperation(Context context) : base(context)
             {
                 
             }
@@ -23,7 +23,7 @@ namespace Framework.Core
                 {
                     yield return InitAssetsManifest($"file://{AssetsManifest.runtimeDownloadFile}");
 
-                    var assetsCatalogPath = assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
+                    var assetsCatalogPath = context.loader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
                     webRequest.Dispose();
                     webRequest = UnityWebRequest.Get($"file://{assetsCatalogPath}");
                     yield return webRequest.SendWebRequest();
@@ -37,7 +37,7 @@ namespace Framework.Core
                         if (data != null)
                         {
                             var buffer = new BinaryBuffer(data);
-                            assetLoader.assetsManifest.UpdateAssetsCatalog(buffer);
+                            context.loader.assetsManifest.UpdateAssetsCatalog(buffer);
                         }              
                     }
                 }
@@ -59,9 +59,9 @@ namespace Framework.Core
                 webRequest.Dispose();
 
                 var hash = HashUtility.CRC32Value(data);
-                if (hash != assetLoader.assetsManifest.GetAssetsManifestHash())
+                if (hash != context.loader.assetsManifest.GetAssetsManifestHash())
                 {
-                    assetLoader.assetsManifest.OnDeserialize(buffer);
+                    context.loader.assetsManifest.OnDeserialize(buffer);
                 }
             }
             

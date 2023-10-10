@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net5.0</TargetFramework>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+      <DefineConstants>TRACE;Server</DefineConstants>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+      <DefineConstants>TRACE;Server</DefineConstants>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Network\Network.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\InputHandler.cs">
+        <Link>MessageHandler\InputHandler.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LoginHandler.cs">
+        <Link>MessageHandler\LoginHandler.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\IMessageHandler.cs">
+        <Link>MessageHelper\IMessageHandler.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageAttribute.cs">
+        <Link>MessageHelper\MessageAttribute.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageDispatcher.cs">
+        <Link>MessageHelper\MessageDispatcher.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageSerializer.cs">
+        <Link>MessageHelper\MessageSerializer.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageTypeHelper.cs">
+        <Link>MessageHelper\MessageTypeHelper.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Input.cs">
+        <Link>Message\Input.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Login.cs">
+        <Link>Message\Login.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Player.cs">
+        <Link>Message\Player.cs</Link>
+      </Compile>
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="LitJson" Version="0.18.0" />
+    </ItemGroup>
+
+</Project>

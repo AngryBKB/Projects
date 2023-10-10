@@ -18,7 +18,7 @@ namespace Framework.Core
         private string filePath;
         private ISettingsHelper settings;
         
-        public override void Awake()
+        protected override void Awake()
         {
             base.Awake();
             filePath = StringEvaluator.Evaluate(settingsFilePath);

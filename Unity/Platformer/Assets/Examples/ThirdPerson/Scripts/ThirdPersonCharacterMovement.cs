@@ -165,7 +165,7 @@ namespace Platformer.Example.ThirdPerson
         {
             var inputVector = pawn.GetPendingMovementInputVector();
             inputVector = inputVector.RelativeTo(GetControllerRotation(), characterUp);
-            return Vector3.Normalize(inputVector) * (maxSpeed * Mathf.Clamp01(inputVector.magnitude));
+            return Vector3.Normalize(inputVector) * (maxSpeed * Mathf.Clamp01(Vector3.Magnitude(inputVector)));
         }
 
         public override Vector3 GetInputMovementDirection()

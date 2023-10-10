@@ -13,7 +13,6 @@ namespace Examples.Editor
             //EditorGUILayout.PropertyField(m_Script);
             //AppearanceControlsGUI();
             RaycastControlsGUI();
-            MaskableControlsGUI();
             serializedObject.ApplyModifiedProperties();
         }
     }

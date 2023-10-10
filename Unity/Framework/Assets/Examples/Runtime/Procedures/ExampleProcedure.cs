@@ -12,6 +12,8 @@ namespace Examples
             yield return base.Enter();
             Log.Debug($"enter {GetType().FullName}");
             Game.events.Add(EventType.OnEscape, OnEscape);
+            Game.events.Add(EventType.OnNetCall, OnNetCall);
+            Game.events.Add(EventType.OnNetResponse, OnNetResponse);
         }
         
         protected virtual void OnEscape(params object[] args)
@@ -19,11 +21,29 @@ namespace Examples
             GameEntry.ui.OpenUI(UIType.QuitApp);
         }
 
+        protected virtual void OnNetCall(params object[] args)
+        {
+            
+        }
+
+        protected virtual void OnNetResponse(params object[] args)
+        {
+            var error = (int)args[0];
+            if (error != 0)
+            {
+                var op = GameEntry.ui.OpenUI(UIType.Confirm);
+                var panel = op.Cast<ConfirmPanel>();
+                panel.Show(error.ToString(), _ => {}, false);
+            }
+        }
+
         public override IEnumerator Leave()
         {
             Log.Debug($"leave {GetType().FullName}");
             DOTween.KillAll();
             Game.events.Remove(EventType.OnEscape, OnEscape);
+            Game.events.Remove(EventType.OnNetCall, OnNetCall);
+            Game.events.Remove(EventType.OnNetResponse, OnNetResponse);
             yield return base.Leave();
         }
 

@@ -55,34 +55,14 @@ namespace Framework.Core
 
         private void InitAssets()
         {
-#if UNITY_EDITOR
-            TextAsset textAsset;
-            if (GameEntry.assets.loaderType == AssetLoaderType.AssetBundle)
-            {
-                var keeper = gameObject.RequireComponent<AssetsKeeper>();
-                var asset = GameEntry.assets.LoadAsset("Launcher/Lang.txt", typeof(TextAsset), false);
-                textAsset = asset.textAsset;
-                keeper.Add(asset);
-                
-                asset = GameEntry.assets.LoadAsset("Launcher/BG.jpg", typeof(Texture), false);
-                bgImage.texture = asset.texture;
-                keeper.Add(asset);
-            }
-            else
-            {
-                textAsset = UnityEditor.AssetDatabase.LoadAssetAtPath<TextAsset>(GameEntry.assets.GetAssetLoadName("Launcher/Lang.txt"));
-                bgImage.texture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture>(GameEntry.assets.GetAssetLoadName("Launcher/BG.jpg"));
-            }
-#else
             var keeper = gameObject.RequireComponent<AssetsKeeper>();
             var asset = GameEntry.assets.LoadAsset("Launcher/Lang.txt", typeof(TextAsset), false);
-            textAsset = asset.textAsset;
+            var textAsset = asset.textAsset;
             keeper.Add(asset);
-
+                
             asset = GameEntry.assets.LoadAsset("Launcher/BG.jpg", typeof(Texture), false);
             bgImage.texture = asset.texture;
             keeper.Add(asset);
-#endif
 
             bgImage.color = Color.white;
             localizations.Parse(textAsset.text);
@@ -98,7 +78,7 @@ namespace Framework.Core
                     yield break;
                 }
 
-                var context = Assets.CreateAssetOperationConext();
+                var context = GameEntry.assets.CreateAssetOperationConext();
                 var operation = GameEntry.assets.CheckCatalogAsync(context);
                 yield return operation;
 

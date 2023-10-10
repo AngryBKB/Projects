@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net5.0</TargetFramework>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+      <DefineConstants>TRACE;Server</DefineConstants>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+      <DefineConstants>TRACE;Server</DefineConstants>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Delegates\Delegates.cs">
+        <Link>Delegates\Delegates.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Log\Log.cs">
+        <Link>Log\Log.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\CircularBuffer.cs">
+        <Link>CircularBuffer.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\Message\IMessage.cs">
+        <Link>Message\IMessage.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\Message\IMessageDispatcher.cs">
+        <Link>Message\IMessageDispatcher.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\Message\IMessageSerializer.cs">
+        <Link>Message\IMessageSerializer.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\NetError.cs">
+        <Link>NetError.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\NetOperation.cs">
+        <Link>NetOperation.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\Network.cs">
+        <Link>Network.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\NetworkID.cs">
+        <Link>NetworkID.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\NetworkProtocol.cs">
+        <Link>NetworkProtocol.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\PacketParser.cs">
+        <Link>PacketParser.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\Service\Channel.cs">
+        <Link>Service\Channel.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\Service\Service.cs">
+        <Link>Service\Service.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\Session\Session.cs">
+        <Link>Session\Session.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\StreamPool.cs">
+        <Link>StreamPool.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\Synchronizer\NetSyncArgs.cs">
+        <Link>Synchronizer\NetSyncArgs.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\Synchronizer\NetSynchronizer.cs">
+        <Link>Synchronizer\NetSynchronizer.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\Tcp\TCPChannel.cs">
+        <Link>Tcp\TCPChannel.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\Tcp\TCPService.cs">
+        <Link>Tcp\TCPService.cs</Link>
+      </Compile>
+    </ItemGroup>
+
+</Project>

@@ -32,7 +32,7 @@ namespace Framework.Core
             private List<DownloadAsset> downloadingAssets;
             private List<DownloadAsset> unusedDownloadAssets;
 
-            internal DownloadOperation(AssetLoader assetLoader, Context context, int maxDownloadCount, int maxTryCount) : base(assetLoader, context)
+            internal DownloadOperation(Context context, int maxDownloadCount, int maxTryCount) : base(context)
             {
                 this.maxDownloadCount = Math.Max(1, maxDownloadCount);
                 this.maxTryCount = Math.Max(1, maxTryCount);
@@ -73,7 +73,7 @@ namespace Framework.Core
                     unusedDownloadAssets.RemoveAt(count - 1);
 
                     var catalog = context.assetCatalogs[downloadedIndex];
-                    downloadAsset.Start(downloadedIndex, assetLoader.GetAssetDownloadUrl(catalog.name), assetLoader.GetAssetDownloadPath(catalog.name), (ulong)catalog.size, catalog.hash, timeout);
+                    downloadAsset.Start(downloadedIndex, context.loader.GetAssetDownloadUrl(catalog.name), context.loader.GetAssetDownloadPath(catalog.name), (ulong)catalog.size, catalog.hash, timeout);
                     downloadingAssets.Add(downloadAsset);
                     downloadedIndex += 1;
                 }

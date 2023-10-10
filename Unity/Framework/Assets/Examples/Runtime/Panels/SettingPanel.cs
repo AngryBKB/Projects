@@ -43,7 +43,7 @@ namespace Examples
                 var offset = GameEntry.ui.offset;
                 offset.x = offset.y = value;
                 GameEntry.ui.offset = offset;
-                GameEntry.settings.SetFloat(SettingsKey.ScreenHorizontalOffset, value);
+                GameEntry.settings.SetFloat(Settings.Key.ScreenHorizontalOffset, value);
             });
             
             offsetResetBtn.AddListener(() =>
@@ -54,7 +54,7 @@ namespace Examples
             musicVolSlider.onValueChanged.AddListener(value =>
             {
                 GameEntry.sound.SetVolume(1, value);
-                GameEntry.settings.SetFloat(string.Format(SettingsKey.SoundVolume, 1), value);
+                GameEntry.settings.SetFloat(string.Format(Settings.Key.SoundVolume, 1), value);
             });
             
             musicResetBtn.AddListener(() =>
@@ -65,7 +65,7 @@ namespace Examples
             effectVolSlider.onValueChanged.AddListener(value =>
             {
                 GameEntry.sound.SetVolume(2, value);
-                GameEntry.settings.SetFloat(string.Format(SettingsKey.SoundVolume, 2), value);
+                GameEntry.settings.SetFloat(string.Format(Settings.Key.SoundVolume, 2), value);
             });
             
             effectResetBtn.AddListener(() =>

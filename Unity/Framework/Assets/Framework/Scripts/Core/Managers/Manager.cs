@@ -6,7 +6,7 @@ namespace Framework.Core
 {
     public class Manager : MonoBehaviour
     {
-        public virtual void Awake()
+        protected virtual void Awake()
         {
             
         }
@@ -16,7 +16,7 @@ namespace Framework.Core
             yield break;
         }
 
-        public virtual void Update()
+        protected virtual void Update()
         {
             
         }
@@ -26,7 +26,7 @@ namespace Framework.Core
             
         }
 
-        public virtual void OnDestroy()
+        protected virtual void OnDestroy()
         {
             Dispose();
         }

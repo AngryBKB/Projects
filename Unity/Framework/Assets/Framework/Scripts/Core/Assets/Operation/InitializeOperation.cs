@@ -11,7 +11,7 @@ namespace Framework.Core
         {
             private UnityWebRequest webRequest;
 
-            internal InitializeOperation(AssetLoader assetLoader, Context context) : base(assetLoader, context)
+            internal InitializeOperation(Context context) : base(context)
             {
             }
 
@@ -25,24 +25,24 @@ namespace Framework.Core
                 {
                     const System.Reflection.BindingFlags invokeAttr = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.GetField | System.Reflection.BindingFlags.GetProperty;
                     var value = type.InvokeMember("rootEntryPath", invokeAttr, null, settings, null);
-                    assetLoader.rootPath = value.ToString();
+                    context.loader.rootPath = value.ToString();
 
-                    if (assetLoader.loaderType == AssetLoaderType.AssetDatabase)
+                    if (context.loader.loaderType == AssetLoaderType.AssetDatabase)
                     {
                         value = type.InvokeMember("version", invokeAttr, null, settings, null);
-                        assetLoader.assetsManifest.SetVersion(value.ToString());
+                        context.loader.assetsManifest.SetVersion(value.ToString());
 
                         value = type.InvokeMember("evaluatedDownloadUrl", invokeAttr, null, settings, null);
                         var downloadUrl = StringEvaluator.Evaluate(value.ToString());
-                        assetLoader.assetsManifest.SetDownloadUrl(downloadUrl);
+                        context.loader.assetsManifest.SetDownloadUrl(downloadUrl);
 
                         value = type.InvokeMember("evaluatedLoadPath", invokeAttr, null, settings, null);
                         var loadPath = StringEvaluator.Evaluate(value.ToString());
-                        assetLoader.assetsManifest.SetLoadPath(loadPath);
+                        context.loader.assetsManifest.SetLoadPath(loadPath);
 
                         value = type.InvokeMember("evaluatedDownloadPath", invokeAttr, null, settings, null);
                         var downloadPath = StringEvaluator.Evaluate(value.ToString());
-                        assetLoader.assetsManifest.SetDownloadPath(downloadPath);
+                        context.loader.assetsManifest.SetDownloadPath(downloadPath);
 
                         OperationDone();
                         yield break;
@@ -50,7 +50,7 @@ namespace Framework.Core
                 }
 #endif
 
-                if (assetLoader.GetMode() == AssetsMode.Updatable)
+                if (context.loader.GetMode() == AssetsMode.Updatable)
                 {
                     const string key = "app_save_build_guid";
                     var buildGuid = Application.buildGUID;
@@ -62,7 +62,7 @@ namespace Framework.Core
                         {
                             yield return InitAssetsManifest($"file://{assetsManifestPath}");
                             
-                            var assetsCatalogPath = assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
+                            var assetsCatalogPath = context.loader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
                             webRequest = UnityWebRequest.Get($"file://{assetsCatalogPath}");
                             yield return webRequest.SendWebRequest();
                             if (webRequest.IsError())
@@ -75,7 +75,7 @@ namespace Framework.Core
                                 if (data != null)
                                 {
                                     var buffer = new BinaryBuffer(data);
-                                    assetLoader.assetsManifest.UpdateAssetsCatalog(buffer);
+                                    context.loader.assetsManifest.UpdateAssetsCatalog(buffer);
                                 }
                             }
                         }
@@ -86,7 +86,7 @@ namespace Framework.Core
                     }
                     else
                     {
-                        var loadPath = assetLoader.GetAssetDownloadPath();
+                        var loadPath = context.loader.GetAssetDownloadPath();
                         IOUtility.DeleteFile(IOUtility.Combine(loadPath, AssetsManifest.AssetsManifestName));
                         IOUtility.DeleteFile(IOUtility.Combine(loadPath, AssetsCatalog.AssetsCatalogName));
                 
@@ -112,7 +112,7 @@ namespace Framework.Core
                 var buffer = new BinaryBuffer(webRequest.downloadHandler.data);
                 webRequest.Dispose();
 
-                assetLoader.assetsManifest.OnDeserialize(buffer);
+                context.loader.assetsManifest.OnDeserialize(buffer);
             }
             
             public override void Dispose()

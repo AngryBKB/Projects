@@ -35,9 +35,9 @@ namespace Framework.Core
             this.mode = mode;
         }
         
-        public virtual InitializeOperation InitializeAsync()
+        public virtual InitializeOperation InitializeAsync(AssetOperation.Context context)
         {
-            var operation = new InitializeOperation(this, null);
+            var operation = new InitializeOperation(context);
             operation.OnComplete += _ =>
             {
                 if (!operation.isError)

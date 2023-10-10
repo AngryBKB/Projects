@@ -16,6 +16,7 @@ namespace Framework.Core
         public static SettingsManager settings { get; private set; }
         public static FileManager file { get; private set; }
         public static Downloader downloader { get; internal set; }
+        public static NetManager net { get; private set; }
 
         private void Awake()
         {
@@ -30,6 +31,7 @@ namespace Framework.Core
             procedure = transform.Find("Procedure").GetComponent<ProcedureManager>();
             settings = transform.Find("Settings").GetComponent<SettingsManager>();
             file = transform.Find("File").GetComponent<FileManager>();
+            net = transform.Find("Net").GetComponent<NetManager>();
         }
 
         internal IEnumerator Entry()
@@ -42,6 +44,7 @@ namespace Framework.Core
             yield return sound.Entry();
             yield return ui.Entry();
             yield return localization.Entry();
+            yield return net.Entry();
         }
     }
 }

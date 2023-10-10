@@ -9,13 +9,13 @@ namespace Framework.Core
         {
             private UnityWebRequest webRequest;
 
-            internal CheckCatalogOperation(AssetLoader assetLoader, Context context) : base(assetLoader, context)
+            internal CheckCatalogOperation(Context context) : base(context)
             {
             }
 
             public override IEnumerator Run()
             {
-                webRequest = UnityWebRequest.Get(assetLoader.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogHashName));
+                webRequest = UnityWebRequest.Get(context.loader.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogHashName));
                 yield return webRequest.SendWebRequest();
                 if (webRequest.responseCode == 404)
                 {
@@ -34,14 +34,14 @@ namespace Framework.Core
                 }
 
                 var checkHash = HashUtility.ToString(webRequest.downloadHandler.data);
-                if (assetLoader.assetsManifest.GetAssetsCatalogHash() == checkHash)
+                if (context.loader.assetsManifest.GetAssetsCatalogHash() == checkHash)
                 {
-                    context.assetsCatalog = assetLoader.assetsManifest.GetAssetsCatalog();
+                    context.assetsCatalog = context.loader.assetsManifest.GetAssetsCatalog();
                     OperationDone();
                     yield break;
                 }
                 
-                var loadPath = assetLoader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogTempName);
+                var loadPath = context.loader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogTempName);
                 webRequest.Dispose();
                 webRequest = UnityWebRequest.Get($"file://{loadPath}");
                 yield return webRequest.SendWebRequest();
@@ -58,7 +58,7 @@ namespace Framework.Core
                 }
 
                 webRequest.Dispose();
-                webRequest = UnityWebRequest.Get(assetLoader.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogName));
+                webRequest = UnityWebRequest.Get(context.loader.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogName));
                 yield return webRequest.SendWebRequest();
                 if (webRequest.IsError())
                 {

@@ -8,5 +8,10 @@ namespace Framework.Core
         OnPanelShowed = 3,
         OnEscape = 4,
         ScreenResolutionChanged = 5,
+        
+        OnNetConnect = 10,
+        OnNetDisconnect = 11,
+        OnNetCall = 12,
+        OnNetResponse = 13,
     }
 }

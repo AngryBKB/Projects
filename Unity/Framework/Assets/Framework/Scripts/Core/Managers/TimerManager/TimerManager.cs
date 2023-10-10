@@ -8,7 +8,7 @@ namespace Framework.Core
         private readonly HashSet<int> ids = new HashSet<int>();
         private readonly MinHeap<TimerInfo, float> timerInfos = new MinHeap<TimerInfo, float>(timer => timer.nextTime);
 
-        public override void Update()
+        protected override void Update()
         {
             var nowTime = Time.time;
             var nowUnscaledTime = Time.unscaledTime;

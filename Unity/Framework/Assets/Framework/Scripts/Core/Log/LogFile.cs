@@ -18,7 +18,7 @@ namespace Framework.Core
         private string fileRootPath = "{UnityEngine.Application.persistentDataPath}/Files/Logs";
         
         private readonly Queue<string> queues = new Queue<string>();
-        private StringBuilder builder = new StringBuilder();
+        private readonly StringBuilder builder = new StringBuilder(512);
         private FileStream fileStream;
         private string rootPath;
 

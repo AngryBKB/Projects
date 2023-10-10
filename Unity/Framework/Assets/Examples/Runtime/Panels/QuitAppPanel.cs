@@ -21,6 +21,7 @@ namespace Examples
             backToLoginBtn.gameObject.SetActive(!GameEntry.procedure.CurrentIs<LoginProcedure>());
             backToLoginBtn.AddListener(() =>
             {
+                GameEntry.net.Dispose();
                 GameEntry.procedure.Change<LoginProcedure>();
             });
         }

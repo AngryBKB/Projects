@@ -22,7 +22,7 @@ namespace Framework.Core
         public string rootPath { get; private set; }
         private readonly List<FileOperation> ops = new List<FileOperation>();
 
-        public override void Awake()
+        protected override void Awake()
         {
             base.Awake();
             aes = new AES(aesKey);
@@ -94,7 +94,7 @@ namespace Framework.Core
             return op;
         }
 
-        public override void Update()
+        protected override void Update()
         {
             for (var i = ops.Count - 1; i >= 0; i--)
             {

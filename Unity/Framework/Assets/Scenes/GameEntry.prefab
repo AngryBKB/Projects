@@ -1,5 +1,52 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1790789165096338255
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1937302991130718473}
+  - component: {fileID: 3025377149981857782}
+  m_Layer: 0
+  m_Name: Net
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1937302991130718473
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790789165096338255}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7251201651521283487}
+  m_RootOrder: 9
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3025377149981857782
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1790789165096338255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66f88470abd84ecab498dc00f930e882, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  ip: 127.0.0.1
+  port: 7788
+  protocol: 0
 --- !u!1 &7251201650392649336
 GameObject:
   m_ObjectHideFlags: 0
@@ -220,7 +267,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1251d6f26d4645f992bdc546b87a9fda, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  type: 0
+  settingsType: 0
   autoSave: 1
   settingsFilePath: '{UnityEngine.Application.persistentDataPath}/Settings/FrameworkSettings.dat'
 --- !u!1 &7251201651282716905
@@ -267,7 +314,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 31f85c53d22e4a09aa26e4727bcabc72, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  audioMixer: {fileID: 24100000, guid: 2b859803a7dcd904c82aa6f28618380b, type: 2}
+  audioMixerPath: Sounds/AudioMixer.mixer
 --- !u!1 &7251201651508725809
 GameObject:
   m_ObjectHideFlags: 0
@@ -351,6 +398,7 @@ Transform:
   - {fileID: 7251201651120019746}
   - {fileID: 7251201651281375470}
   - {fileID: 7251201651820152401}
+  - {fileID: 1937302991130718473}
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

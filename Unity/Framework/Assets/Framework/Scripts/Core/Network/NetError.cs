@@ -1,0 +1,14 @@
+﻿namespace Framework.Core
+{
+    public static class NetError
+    {
+        public const int ERR_TCPAcceptError = 100001;
+        public const int ERR_TCPSendError = 100002;
+        public const int ERR_TCPReceiveError = 100003;
+        public const int ERR_TCPReadError = 100004;
+
+        public const int ERR_Login_TypeInvalid = 200001;
+        public const int ERR_Login_AccountInvalid = 200002;
+        public const int ERR_Login_AccountExist = 200003;
+    }
+}

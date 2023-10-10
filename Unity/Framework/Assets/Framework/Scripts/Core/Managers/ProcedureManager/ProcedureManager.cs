@@ -43,7 +43,7 @@ namespace Framework.Core
             return current != null && current is T;
         }
 
-        public override void Update()
+        protected override void Update()
         {
             if (isLoading)
             {

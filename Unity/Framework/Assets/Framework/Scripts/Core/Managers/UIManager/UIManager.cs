@@ -29,7 +29,7 @@ namespace Framework.Core
 			}
 		}
 
-		public override void Awake()
+		protected override void Awake()
 		{
 			base.Awake();
 			uiRoot = FindObjectOfType<UIRoot>();
@@ -59,7 +59,7 @@ namespace Framework.Core
 			yield break;
 		}
 
-		public override void Update()
+		protected override void Update()
 		{
 			if (Input.GetKeyDown(KeyCode.Escape))
 			{
@@ -258,7 +258,7 @@ namespace Framework.Core
 			uiRoot.eventSystem.enabled = enable;
 		}
 
-		public override void OnDestroy()
+		protected override void OnDestroy()
 		{
 			uiRoot = null;
 			groups = null;

@@ -15,22 +15,24 @@ namespace Examples
             if (GameEntry.procedure.last is InitProcedure)
             {
                 GameEntry.sound.PlaySound(1);
-                if (GameEntry.settings.HasKey(SettingsKey.ScreenHorizontalOffset))
+                if (GameEntry.settings.HasKey(Settings.Key.ScreenHorizontalOffset))
                 {
-                    var value = GameEntry.settings.GetFloat(SettingsKey.ScreenHorizontalOffset);
+                    var value = GameEntry.settings.GetFloat(Settings.Key.ScreenHorizontalOffset);
                     GameEntry.ui.offset = new Vector4(value, value, 0, 0);
                 }
             
                 var groups = GameEntry.config.GetAll<SoundGroupConfig>();
                 foreach (var group in groups)
                 {
-                    var key = string.Format(SettingsKey.SoundVolume, group.ID);
+                    var key = string.Format(Settings.Key.SoundVolume, group.ID);
                     if (GameEntry.settings.HasKey(key))
                     {
                         var volume = GameEntry.settings.GetFloat(key);
                         GameEntry.sound.SetVolume(group.ID, volume); 
                     }
                 }
+                
+                MessageTypeHelper.Init();
             }
             else
             {

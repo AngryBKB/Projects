@@ -7,11 +7,9 @@ namespace Framework.Core
         public abstract class AssetOperation : Operation
         {
             protected readonly Context context;
-            protected readonly AssetLoader assetLoader;
 
-            internal AssetOperation(AssetLoader assetLoader, Context context)
+            internal AssetOperation(Context context)
             {
-                this.assetLoader = assetLoader;
                 this.context = context;
             }
 
@@ -32,13 +30,14 @@ namespace Framework.Core
 
             public class Context
             {
+                public readonly AssetLoader loader;
                 public AssetsCatalog assetsCatalog;
                 public AssetCatalog[] assetCatalogs;
                 public int downloadedBytes;
 
-                public Context()
+                public Context(AssetLoader loader)
                 {
-                    
+                    this.loader = loader;
                 }
                 
                 public int downloadSize

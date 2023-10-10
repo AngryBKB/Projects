@@ -43,7 +43,7 @@ namespace Framework.Core
 #else
             loader = new AssetBundleLoader(mode);
 #endif
-            var operation = loader.InitializeAsync();
+            var operation = loader.InitializeAsync(CreateAssetOperationConext());
             operation.OnComplete += _ =>
             {
                 if (operation.isError)
@@ -61,43 +61,43 @@ namespace Framework.Core
             return operation;
         }
 
-        public static AssetLoader.AssetOperation.Context CreateAssetOperationConext()
+        public AssetLoader.AssetOperation.Context CreateAssetOperationConext()
         {
-            return new AssetLoader.AssetOperation.Context();
+            return new AssetLoader.AssetOperation.Context(loader);
         }
 
         public AssetLoader.AssetOperation CheckCatalogAsync(AssetLoader.AssetOperation.Context context)
         {
-            var operation = new AssetLoader.CheckCatalogOperation(loader, context);
-            StartCoroutine(operation.Run());
+            var operation = new AssetLoader.CheckCatalogOperation(context);
+            assetOperationRunner.Run(operation);
             return operation;
         }
 
         public AssetLoader.AssetOperation UpdateCatalogAsync(AssetLoader.AssetOperation.Context context)
         {
-            var operation = new AssetLoader.UpdateCatalogOperation(loader, context);
-            StartCoroutine(operation.Run());
+            var operation = new AssetLoader.UpdateCatalogOperation(context);
+            assetOperationRunner.Run(operation);
             return operation;
         }
 
         public AssetLoader.AssetOperation PostDownloadAssetAsync(AssetLoader.AssetOperation.Context context)
         {
-            var operation = new AssetLoader.PostDownloadOperation(loader, context);
-            StartCoroutine(operation.Run());
+            var operation = new AssetLoader.PostDownloadOperation(context);
+            assetOperationRunner.Run(operation);
             return operation;
         }
 
         public AssetLoader.AssetOperation DownloadAssetAsync(AssetLoader.AssetOperation.Context context, int maxDownloadCount = 3, int maxTryCount = 3)
         {
-            var operation = new AssetLoader.DownloadOperation(loader, context, maxDownloadCount, maxTryCount);
-            StartCoroutine(operation.Run());
+            var operation = new AssetLoader.DownloadOperation(context, maxDownloadCount, maxTryCount);
+            assetOperationRunner.Run(operation);
             return operation;
         }
 
         public AssetLoader.AssetOperation SaveCatalogAsync(AssetLoader.AssetOperation.Context context)
         {
-            var operation = new AssetLoader.SaveCatalogOperation(loader, context);
-            StartCoroutine(operation.Run());
+            var operation = new AssetLoader.SaveCatalogOperation(context);
+            assetOperationRunner.Run(operation);
             return operation;
         }
 
