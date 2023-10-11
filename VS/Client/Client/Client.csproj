@@ -37,6 +37,9 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Login.cs">
         <Link>Message\Login.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Player.cs">
+        <Link>Message\Player.cs</Link>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

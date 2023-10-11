@@ -12,17 +12,15 @@ namespace Examples
         {
             exit = false;
             MessageTypeHelper.Init();
-            network.onCreateSession += OnCreateSession;
-        }
-
-        private static Session OnCreateSession(Service service, int channelId)
-        {
-            return new ClientSession(service, channelId);
         }
 
         public Session Connect(EndPoint point)
         {
-            return network.Connect(point);
+            var session = network.Connect(point);
+            session.SetMessageSerializer(new MessageSerializer());
+            session.SetMessageDispatcher(new MessageDispatcher());
+
+            return session;
         }
 
         public void Update()
@@ -32,7 +30,6 @@ namespace Examples
 
         public void Close()
         {
-            network.onCreateSession -= OnCreateSession;
             network.Dispose();
             exit = true;
         }

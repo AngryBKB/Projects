@@ -4,7 +4,7 @@ namespace Examples
 {
     public class ServerSession : Session
     {
-        private readonly Player player = new Player();
+        private Player player;
         
         public ServerSession(Service service, int channelId) : base(service, channelId)
         {
@@ -16,6 +16,11 @@ namespace Examples
             base.Init();
             serializer = new MessageSerializer();
             dispatcher = new MessageDispatcher();
+        }
+
+        public void SetPlayer(Player p)
+        {
+            player = p;
         }
     }
 }
