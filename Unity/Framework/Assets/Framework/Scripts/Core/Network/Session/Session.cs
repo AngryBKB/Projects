@@ -1,55 +1,42 @@
-﻿using System.Collections.Generic;
-using System.IO;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Framework.Core
 {
     public class Session
     {
-        protected readonly Dictionary<int, Callback<IResponse>> responseBacks = new Dictionary<int, Callback<IResponse>>();
+        protected readonly Dictionary<int, Action<IResponse>> responseActions = new Dictionary<int, Action<IResponse>>();
 
-        protected readonly Service service;
-        protected readonly Channel channel;
-        protected readonly int channelId;
+        protected Network network;
+        protected int channelId;
         protected int rpcId;
-        
-        protected IMessageSerializer serializer;
-        protected IMessageDispatcher dispatcher;
-        
-        public event Callback onConnect;
-        public event Callback onDisconnect;
-        public event Callback<int> onResponse; 
 
-        public bool isConnect
-        {
-            get
-            {
-                return channel.isConnect;
-            }
-        }
+        public event Action onConnect;
+        public event Action onDisconnect;
+        public event Action<IResponse> onResponse;
 
-        public Session(Service service, int channelId)
+        public bool isConnect { get; private set; }
+
+        public Session(Network network, int channelId)
         {
-            this.service = service;
+            this.network = network;
             this.channelId = channelId;
-            channel = service.GetChannel(channelId);
         }
 
         public virtual void Init()
         {
-            
+            isConnect = false;
         }
         
-        public virtual void Call(IRequest request, Callback<IResponse> callback)
+        public virtual void Call(IRequest request, Action<IResponse> action)
         {
             rpcId += 1;
             request.rpcId = rpcId;
-
-            Send(request);
-
-            if (callback != null)
+            network.Send(channelId, request);
+            if (action != null)
             {
-                responseBacks[rpcId] = callback;
+                responseActions[rpcId] = action;
             }
         }
 
@@ -59,128 +46,86 @@ namespace Framework.Core
             request.rpcId = rpcId;
             
             var tcs = new TaskCompletionSource<IResponse>();
-            responseBacks[rpcId] = response =>
+            responseActions[rpcId] = response =>
             {
                 tcs.SetResult(response);
             };
 
-            Send(request);
+            network.Send(channelId, request);
             return tcs.Task;
-        }
-
-        private void Send(IRequest request)
-        {
-            var stream = service.pool.Get();
-
-            serializer.Serialize(request, stream);
-            stream.Seek(0, SeekOrigin.Begin);
-            Send(stream);
-
-            service.pool.Release(stream);
         }
 
         public virtual void Call(IMessage message)
         {
-            var stream = service.pool.Get();
-
-            serializer.Serialize(message, stream);
-            stream.Seek(0, SeekOrigin.Begin);
-            Send(stream);
-
-            service.pool.Release(stream);
+            network.Send(channelId, message);
         }
         
         public virtual void Reply(IResponse response)
         {
-            var stream = service.pool.Get();
-
-            serializer.Serialize(response, stream);
-            stream.Seek(0, SeekOrigin.Begin);
-            Send(stream);
-
-            service.pool.Release(stream);
+            network.Send(channelId, response);
         }
 
-        public virtual void OnRead(MemoryStream stream)
+        internal void OnResponse(IResponse response)
         {
-            var message = serializer.Deserialize(stream);
-            OnRead(message);
-        }
-
-        protected virtual void OnRead(object obj)
-        {
-            if (obj is IRequest request)
+            var id = response.rpcId;
+            if (responseActions.TryGetValue(id, out var action))
             {
-                dispatcher.Request(this, request);
-            }
-            else if (obj is IResponse response)
-            {
-                var id = response.rpcId;
-                if (responseBacks.TryGetValue(id, out var callback))
-                {
-                    responseBacks.Remove(id);
-                    callback(response);
-                }
-                else
-                {
-                    Log.Warning($"cannot find response callback {id}");
-                }
-
-                dispatcher.Response(this, response);
-
-                if (onResponse != null)
-                {
-                    onResponse.Invoke(response.error);
-                }
-            }
-            else if (obj is IMessage message)
-            {
-                dispatcher.Message(this, message);
+                responseActions.Remove(id);
+                action(response);
             }
             else
             {
-                Log.Error("read error");
+                Log.Warning($"cannot find response callback {id}");
+            }
+            
+            if (onResponse != null)
+            {
+                onResponse.Invoke(response);
             }
         }
 
-        public void Send(byte[] bytes)
+        internal virtual void OnAccept()
         {
-            service.Send(channelId, bytes);
-        }
-
-        public void Send(Stream stream)
-        {
-            service.Send(channelId, stream);
+            isConnect = true;
         }
 
         internal virtual void OnConnect()
         {
+            isConnect = true;
             if (onConnect != null)
             {
                 onConnect.Invoke();
             }
         }
 
-        internal virtual void OnDisconnect()
+        internal void OnError()
         {
+            Disconnect();
+        }
+
+        private void Disconnect()
+        {
+            isConnect = false;
+            network.Disconnect(channelId);
             if (onDisconnect != null)
             {
                 onDisconnect.Invoke();
             }
         }
 
-        public void SetMessageSerializer(IMessageSerializer s)
+        public void Close()
         {
-            serializer = s;
-        }
-
-        public void SetMessageDispatcher(IMessageDispatcher d)
-        {
-            dispatcher = d;
+            Disconnect();
         }
 
         public virtual void Dispose()
         {
+            channelId = 0;
+            network = null;
+            isConnect = false;
+            onConnect = null;
+            onDisconnect = null;
+            onResponse = null;
         }
     }
 }

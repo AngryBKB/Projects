@@ -5,6 +5,6 @@ namespace Framework.Core
     public interface IMessageSerializer
     {
         void Serialize(object message, MemoryStream stream);
-        object Deserialize(MemoryStream stream);
+        ushort Deserialize(MemoryStream stream, out object value);
     }
 }

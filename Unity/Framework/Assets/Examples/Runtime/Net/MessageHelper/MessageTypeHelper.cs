@@ -22,12 +22,12 @@ namespace Examples
                 for (var i = 0; i < attributes.Length; i++)
                 {
                     var attribute = (MessageAttribute)attributes[i];
-                    if (attribute.type == 0)
+                    if (attribute.type == MessageAttribute.Type.Message)
                     {
                         typeCodes.Add(type, attribute.code);
                         codeTypes.Add(attribute.code, type);
                     }
-                    else
+                    else if (attribute.type == MessageAttribute.Type.Handler)
                     {
                         handlerTypes.Add(attribute.code, type);
                     }
@@ -55,12 +55,6 @@ namespace Examples
             return null;
         }
 
-        public static Type GetHandler(Type type)
-        {
-            var code = GetCode(type);
-            return GetHandler(code);
-        }
-        
         public static Type GetHandler(ushort code)
         {
             if (handlerTypes.TryGetValue(code, out var type))

@@ -7,46 +7,46 @@ namespace Framework.Core
     public class TCPService : Service
     {
         private Socket socket;
-        private readonly SocketAsyncEventArgs args = new SocketAsyncEventArgs();
+        private SocketAsyncEventArgs acceptArgs = new SocketAsyncEventArgs();
         private readonly Dictionary<int, TCPChannel> channels = new Dictionary<int, TCPChannel>();
         
         public TCPService(int id) : base(id)
         {
         }
         
-        private void OnCompleted(object sender, SocketAsyncEventArgs a)
+        private void OnCompleted(object sender, SocketAsyncEventArgs args)
         {
             if (socket == null)
             {
                 return;
             }
 
-            if (a.LastOperation == SocketAsyncOperation.Accept)
+            if (args.LastOperation == SocketAsyncOperation.Accept)
             {
-                synchronizer.Add(new NetSyncArgs() {operation = NetOperation.AcceptEnd});
+                synchronizer.Add(new NetSyncArgs() { operation = NetOperation.AcceptEnd });
             }
         }
-        
+
         internal override void Accept(EndPoint point)
         {
             if (socket != null)
             {
                 return;
             }
-            
+
             socket = new Socket(point.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
             socket.Bind(point);
             socket.Listen(1000);
-            
-            args.Completed += OnCompleted;
-            synchronizer.Add(new NetSyncArgs() {operation = NetOperation.AcceptStart});
+
+            acceptArgs.Completed += OnCompleted;
+            synchronizer.Add(new NetSyncArgs() { operation = NetOperation.AcceptStart });
         }
         
         internal override void AcceptAsync()
         {
             Log.Debug($"start accept {socket.LocalEndPoint}");
-            args.AcceptSocket = null;
-            if (socket.AcceptAsync(args))
+            acceptArgs.AcceptSocket = null;
+            if (socket.AcceptAsync(acceptArgs))
             {
                 return;
             }
@@ -61,10 +61,10 @@ namespace Framework.Core
                 return;
             }
 
-            var error = args.SocketError;
+            var error = acceptArgs.SocketError;
             if (error == SocketError.Success)
             {
-                var s = args.AcceptSocket;
+                var s = acceptArgs.AcceptSocket;
                 if (s != null)
                 {
                     Log.Debug($"accept {socket.LocalEndPoint} {s.RemoteEndPoint}");
@@ -108,21 +108,31 @@ namespace Framework.Core
                 Log.Error($"channel disconnect {channel.remoteEndPoint}");
 
                 channels.Remove(channelId);
-                
-                OnDisconnect(channelId);
                 channel.Dispose();
             }
         }
 
         public override void Dispose()
         {
+            id = 0;
+            
+            if (socket != null)
+            {
+                socket.Close();
+                socket = null;
+            }
+            
+            acceptArgs.Completed -= OnCompleted;
+            acceptArgs.Dispose();
+            acceptArgs = null;
+            
             foreach (var channel in channels.Values)
             {
                 channel.Dispose();
             }
             
             channels.Clear();
-            
+
             base.Dispose();
         }
     }

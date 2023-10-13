@@ -23,7 +23,7 @@ namespace Examples
             stream.Write(bytes, 0, bytes.Length);
         }
 
-        public object Deserialize(MemoryStream stream)
+        public ushort Deserialize(MemoryStream stream, out object value)
         {
             var _ = stream.Read(cache, 0, CodeSize);
 
@@ -34,7 +34,8 @@ namespace Examples
 
             Log.Debug(type.Name + ":" + str);
 
-            return JsonMapper.ToObject(str, type);
+            value = JsonMapper.ToObject(str, type);
+            return code;
         }
         
         public byte[] Bit(ushort num)

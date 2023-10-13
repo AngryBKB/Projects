@@ -30,16 +30,21 @@ namespace Framework.Core
 	[DisallowMultipleComponent]
 	public abstract class UI : MonoBehaviour//, IUI
 	{
-		public int id { get; private set; }
+		public UIOperation op;
 
-		public object[] args { get; private set; }
-		
+		public int id
+		{
+			get
+			{
+				return op.id;
+			}
+		}
+
 		//private readonly List<KeyValuePair<Enum, OnEvent>> eventRecords = new List<KeyValuePair<Enum, OnEvent>>();
 
-		internal void Init(int inId, object[] inArgs)
+		internal void Init(UIOperation op)
 		{
-			id = inId;
-			args = inArgs;
+			this.op = op;
 			//eventRecords.Clear();
 			OnInit();
 		}
@@ -73,8 +78,7 @@ namespace Framework.Core
 			if (this != null)
 			{
 				OnClose();
-
-				args = null;
+				
 				//ClearEvents();
 				Destroy(gameObject);
 			}
@@ -82,7 +86,7 @@ namespace Framework.Core
 
 		protected void CloseSelf()
 		{
-			GameEntry.ui.CloseUI(id);
+			GameEntry.ui.CloseUI(op.id);
 		}
 
 		protected virtual void OnClose()
@@ -101,7 +105,7 @@ namespace Framework.Core
 
 		protected void SendMessage(int to, object arg)
 		{
-			GameEntry.ui.SendMessage(to, arg, id);
+			GameEntry.ui.SendMessage(to, arg, op.id);
 		}
 
 		public virtual void AcceptMessage(int from, object arg)

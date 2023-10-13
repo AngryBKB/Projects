@@ -2,7 +2,7 @@
 
 namespace Examples
 {
-    [Message(1)]
+    [Message(MessageCode.C2S_Login)]
     public class C2S_Login : IRequest
     {
         public int rpcId { get; set; }
@@ -16,11 +16,11 @@ namespace Examples
         public int type;
     }
 
-    [Message(2)]
+    [Message(MessageCode.S2C_Login)]
     public class S2C_Login : IResponse
     {
         public int rpcId { get; set; }
         public int error { get; set; }
-        public Player player;
+        public PlayerData player;
     }
 }

@@ -8,12 +8,12 @@ namespace Framework.Core
     public class TCPChannel : Channel
     {
         private Socket socket;
-        private readonly SocketAsyncEventArgs sendArgs = new SocketAsyncEventArgs();
-        private readonly SocketAsyncEventArgs receiveArgs = new SocketAsyncEventArgs();
-        private readonly CircularBuffer sendBuffer = new CircularBuffer();
-        private readonly CircularBuffer receiveBuffer = new CircularBuffer();
-        private readonly PacketParser parser;
-        private readonly EndPoint point;
+        private SocketAsyncEventArgs sendArgs = new SocketAsyncEventArgs();
+        private SocketAsyncEventArgs receiveArgs = new SocketAsyncEventArgs();
+        private CircularBuffer sendBuffer = new CircularBuffer();
+        private CircularBuffer receiveBuffer = new CircularBuffer();
+        private PacketParser parser;
+        private EndPoint point;
 
         public sealed override bool isConnect { get; protected set; }
         public int error { get; private set; }
@@ -32,7 +32,7 @@ namespace Framework.Core
                 {
                     return socket.RemoteEndPoint;
                 }
-                
+
                 return null;
             }
         }
@@ -43,43 +43,39 @@ namespace Framework.Core
             sendArgs.Completed += OnComplete;
             receiveArgs.Completed += OnComplete;
         }
-        
+
         public TCPChannel(int id, Socket socket, Service service) : this(id, service)
         {
             this.socket = socket;
-
             isConnect = true;
-            service.OnConnect(id);
             
-            service.synchronizer.Add(new NetSyncArgs(){operation = NetOperation.SendStart, id = id});
-            service.synchronizer.Add(new NetSyncArgs(){operation = NetOperation.ReceiveStart, id = id});
+            service.synchronizer.Add(new NetSyncArgs() { operation = NetOperation.SendStart, id = id });
+            service.synchronizer.Add(new NetSyncArgs() { operation = NetOperation.ReceiveStart, id = id });
         }
 
         public TCPChannel(int id, EndPoint endPoint, Service service) : this(id, service)
         {
             socket = new Socket(endPoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
             point = endPoint;
-
-            
             isConnect = false;
 
-            service.synchronizer.Add(new NetSyncArgs(){operation = NetOperation.ConnetStart, id = id});
+            service.synchronizer.Add(new NetSyncArgs() { operation = NetOperation.ConnetStart, id = id });
         }
 
-        private void OnComplete(object sender, SocketAsyncEventArgs a)
+        private void OnComplete(object sender, SocketAsyncEventArgs args)
         {
-            var operation = a.LastOperation;
+            var operation = args.LastOperation;
             if (operation == SocketAsyncOperation.Connect)
             {
-                service.synchronizer.Add(new NetSyncArgs(){operation = NetOperation.ConnectEnd, id = id});
+                service.synchronizer.Add(new NetSyncArgs() { operation = NetOperation.ConnectEnd, id = id });
             }
             else if (operation == SocketAsyncOperation.Send)
             {
-                service.synchronizer.Add(new NetSyncArgs(){operation = NetOperation.SendEnd, id = id});
+                service.synchronizer.Add(new NetSyncArgs() { operation = NetOperation.SendEnd, id = id });
             }
             else if (operation == SocketAsyncOperation.Receive)
             {
-                service.synchronizer.Add(new NetSyncArgs(){operation = NetOperation.ReceiveEnd, id = id});
+                service.synchronizer.Add(new NetSyncArgs() { operation = NetOperation.ReceiveEnd, id = id });
             }
         }
 
@@ -106,8 +102,7 @@ namespace Framework.Core
             var err = sendArgs.SocketError;
             if (err != SocketError.Success)
             {
-                Log.Error($"connect error {err}");
-                Error((int)err);                
+                Error((int)err);
                 return;
             }
 
@@ -117,8 +112,8 @@ namespace Framework.Core
 
             isConnect = true;
             sendArgs.RemoteEndPoint = null;
-            service.synchronizer.Add(new NetSyncArgs(){operation = NetOperation.SendStart, id = id});
-            service.synchronizer.Add(new NetSyncArgs(){operation = NetOperation.ReceiveStart, id = id});
+            service.synchronizer.Add(new NetSyncArgs() { operation = NetOperation.SendStart, id = id });
+            service.synchronizer.Add(new NetSyncArgs() { operation = NetOperation.ReceiveStart, id = id });
         }
 
         public override void Send(Stream stream)
@@ -126,7 +121,7 @@ namespace Framework.Core
             var bites = parser.Bit((int)(stream.Length - stream.Position));
             sendBuffer.Write(bites, 0, bites.Length);
             sendBuffer.Write(stream);
-            service.synchronizer.Add(new NetSyncArgs(){operation = NetOperation.SendStart, id = id});
+            service.synchronizer.Add(new NetSyncArgs() { operation = NetOperation.SendStart, id = id });
         }
 
         public override void Send(byte[] bytes)
@@ -134,7 +129,7 @@ namespace Framework.Core
             var bits = parser.Bit(bytes.Length);
             sendBuffer.Write(bits, 0, bits.Length);
             sendBuffer.Write(bytes, 0, bytes.Length);
-            service.synchronizer.Add(new NetSyncArgs(){operation = NetOperation.SendStart, id = id});
+            service.synchronizer.Add(new NetSyncArgs() { operation = NetOperation.SendStart, id = id });
         }
 
         internal override void SendAsync()
@@ -189,7 +184,7 @@ namespace Framework.Core
             //Log.Debug("send complete");
             HandleSend();
             isSending = false;
-            service.synchronizer.Add(new NetSyncArgs(){operation = NetOperation.SendStart, id = id});
+            service.synchronizer.Add(new NetSyncArgs() { operation = NetOperation.SendStart, id = id });
         }
 
         private void HandleSend()
@@ -234,7 +229,7 @@ namespace Framework.Core
                     {
                         break;
                     }
-            
+
                     HandleReceive();
                 }
                 catch (Exception e)
@@ -250,7 +245,7 @@ namespace Framework.Core
             //Log.Debug("receive complete");
 
             HandleReceive();
-            service.synchronizer.Add(new NetSyncArgs(){operation = NetOperation.ReceiveStart, id = id});
+            service.synchronizer.Add(new NetSyncArgs() { operation = NetOperation.ReceiveStart, id = id });
         }
 
         private void HandleReceive()
@@ -260,19 +255,21 @@ namespace Framework.Core
                 return;
             }
 
-            if (receiveArgs.SocketError != SocketError.Success)
+            var err = receiveArgs.SocketError;
+            if (err != SocketError.Success)
             {
-                Error((int)receiveArgs.SocketError);
+                Error((int)err);
                 return;
             }
 
-            if (receiveArgs.BytesTransferred == 0)
+            var count = receiveArgs.BytesTransferred;
+            if (count == 0)
             {
                 Error(NetError.ERR_TCPReceiveError);
                 return;
             }
-            
-            receiveBuffer.AddLastIndex(receiveArgs.BytesTransferred);
+
+            receiveBuffer.AddLastIndex(count);
             Read();
         }
 
@@ -313,22 +310,36 @@ namespace Framework.Core
         {
             Log.Error($"channel error {err}");
             error = err;
-            service.Disconnect(id);
+            service.OnError(id);
         }
 
         internal void Dispose()
         {
+            id = 0;
+            
             if (socket != null)
             {
                 socket.Close();
                 socket = null;
             }
             
+            sendArgs.Completed -= OnComplete;
+            receiveArgs.Completed -= OnComplete;
+            
             sendArgs.Dispose();
             receiveArgs.Dispose();
 
+            sendArgs = null;
+            receiveArgs = null;
+
             sendBuffer.Dispose();
             receiveBuffer.Dispose();
+
+            sendBuffer = null;
+            receiveBuffer = null;
+
+            parser = null;
+            point = null;
             
             isConnect = false;
         }

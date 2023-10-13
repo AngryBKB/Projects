@@ -54,11 +54,6 @@ namespace Framework.Core
         {
             TryComfirm(XConfirmState.Cancel);
             
-            if (callback == null)
-            {
-                return;
-            }
-
             gameObject.SetActive(true);
             contentTxt.text = content;
 

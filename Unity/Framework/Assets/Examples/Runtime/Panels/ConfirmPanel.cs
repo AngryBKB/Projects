@@ -15,6 +15,11 @@ namespace Examples
             confirmAsync.Hide();
         }
 
+        public void Show(string content)
+        {
+            confirmAsync.Show(content, null, false);
+        }
+
         public void Show(string content, Callback<XConfirmState> callback, bool showCancel)
         {
             confirmAsync.Show(content, callback, showCancel);

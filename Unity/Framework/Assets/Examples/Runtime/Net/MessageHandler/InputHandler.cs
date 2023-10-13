@@ -3,7 +3,7 @@
 namespace Examples
 {
 #if Server
-    [Message(3, 1)]
+    [Message(MessageCode.C2S_Input, MessageAttribute.Type.Handler)]
     public partial class InputHandler : IRequestHandler
     {
         public void Run(Session session, IRequest request)
@@ -15,14 +15,15 @@ namespace Examples
         }
     }
 #else
-    [Message(5, 1)]
-    public partial class InputHandler : IMessageHandler
+    [Message(MessageCode.S_Input, MessageAttribute.Type.Handler)]
+    public partial class InputHandler : MessageHandler<S_Input>
     {
-        public void Run(Session session, IMessage message)
+        protected override void Run(Session session, S_Input message)
         {
-            var s_input = (S_Input)message;
-            Log.Debug(s_input.input);
+            Log.Debug(message.input);
         }
+        
+        
     }
 #endif
 }

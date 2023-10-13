@@ -1,6 +1,6 @@
 ﻿namespace Examples
 {
-    public class Player
+    public class PlayerData
     {
         public string account;
         public string password;

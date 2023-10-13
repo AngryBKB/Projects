@@ -1,5 +1,4 @@
 ﻿using System.Net;
-using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Framework.Core
@@ -16,65 +15,20 @@ namespace Framework.Core
         private NetworkProtocol protocol = NetworkProtocol.Tcp;
 
         private Network network;
-        public Session session;
 
-        public event Callback onConnect;
-        public event Callback onDisconnect;
-
-        public void Connect()
+        public Session Connect()
         {
             NetDispose();
             
             network = new Network(protocol);
-            session = network.Connect(new IPEndPoint(IPAddress.Parse(ip), port));
-            session.onConnect += OnConnect;
-            session.onDisconnect += OnDisconnect;
-            session.onResponse += OnResponse;
-        }
-
-        private void OnConnect()
-        {
-            Game.events.Dispatch(EventType.OnNetConnect);
-            if (onConnect != null)
-            {
-                onConnect.Invoke();
-            }
-        }
-
-        private void OnDisconnect()
-        {
-            Game.events.Dispatch(EventType.OnNetDisconnect);
-            if (onDisconnect != null)
-            {
-                onDisconnect.Invoke();
-            }
-        }
-
-        private void OnResponse(int error)
-        {
-            Game.events.Dispatch(EventType.OnNetResponse, error);
+            var session = network.Connect(new IPEndPoint(IPAddress.Parse(ip), port));
+            return session;
         }
         
-        public virtual void Call(IRequest request, Callback<IResponse> callback)
+        public void SetSerializerAndDispatcher(IMessageSerializer serializer, IMessageDispatcher dispatcher)
         {
-            if (session == null || callback == null)
-            {
-                return;
-            }
-
-            session.Call(request, callback);
-            Game.events.Dispatch(EventType.OnNetCall);
-        }
-
-        public virtual Task<IResponse> Call(IRequest request)
-        {
-            if (session == null)
-            {
-                return null;
-            }
-            
-            Game.events.Dispatch(EventType.OnNetCall);
-            return session.Call(request);
+            network.serializer = serializer;
+            network.dispatcher = dispatcher;
         }
 
         protected override void Update()
@@ -87,12 +41,6 @@ namespace Framework.Core
 
         private void NetDispose()
         {
-            if (session != null)
-            {
-                session.Dispose();
-                session = null;
-            }
-            
             if (network != null)
             {
                 network.Dispose();

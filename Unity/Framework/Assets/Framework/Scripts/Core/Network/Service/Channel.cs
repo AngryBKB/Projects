@@ -5,7 +5,7 @@ namespace Framework.Core
 {
     public abstract class Channel
     {
-        public int id { get; private set; }
+        public int id { get; protected set; }
         protected readonly Service service;
         public virtual bool isConnect { get; protected set; }
         

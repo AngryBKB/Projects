@@ -42,32 +42,41 @@ namespace Examples
         private void Connect()
         {
             var account = accountIf.text;
-            var password = passwordIf.text;
-
             if (string.IsNullOrEmpty(account))
             {
                 return;
             }
 
+            var password = passwordIf.text;
             if (string.IsNullOrEmpty(password))
             {
                 return;
             }
             
             enterBtn.interactable = false;
-            GameEntry.net.Connect();
-            GameEntry.net.onConnect += OnConnect;
+            var session = GameEntry.net.Connect();
+            session.onConnect += OnConnect;
+            session.onDisconnect += OnDisconnect;
+            Player.current.GetComponent<NetComponent>().Set(session);
         }
 
         private void OnConnect()
         {
-            GameEntry.net.onConnect -= OnConnect;
-            
-            var session = GameEntry.net.session;
-            session.SetMessageSerializer(new MessageSerializer());
-            session.SetMessageDispatcher(new MessageDispatcher());
+            var netComponent = Player.current.GetComponent<NetComponent>();
+            netComponent.onConnect -= OnConnect;
+            netComponent.onDisconnect -= OnDisconnect;
 
+            GameEntry.net.SetSerializerAndDispatcher(new MessageSerializer(), new MessageDispatcher());
             Login(accountIf.text, passwordIf.text);
+        }
+
+        private void OnDisconnect()
+        {
+            var netComponent = Player.current.GetComponent<NetComponent>();
+            netComponent.onConnect -= OnConnect;
+            netComponent.onDisconnect -= OnDisconnect;
+
+            enterBtn.interactable = true;
         }
 
         private async void Login(string account, string password)
@@ -76,10 +85,10 @@ namespace Examples
             c2s_login.account = account;
             c2s_login.password = password;
             //c2s_login.type = 1;
-            var s2c_login = await GameEntry.net.Call(c2s_login) as S2C_Login;
+            var s2c_login = await Player.current.GetComponent<NetComponent>().Call(c2s_login) as S2C_Login;
             if (s2c_login.error == 0)
             {
-                PlayerModel.instance.SetPlayer(s2c_login.player);
+                Player.current.GetComponent<PlayerComponent>().player = s2c_login.player;
                 GameEntry.settings.SetString(Settings.Key.Player_Account, account);
                 GameEntry.settings.SetString(Settings.Key.Player_Password, password);
                 StartGame().Forget();

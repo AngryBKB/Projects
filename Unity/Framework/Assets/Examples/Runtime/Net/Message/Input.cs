@@ -2,21 +2,21 @@
 
 namespace Examples
 {
-    [Message(3)]
+    [Message(MessageCode.C2S_Input)]
     public class C2S_Input : IRequest
     {
         public int rpcId { get; set; }
         public string input { get; set; }
     }
 
-    [Message(4)]
+    [Message(MessageCode.S2C_Input)]
     public class S2C_Input : IResponse
     {
         public int rpcId { get; set; }
         public int error { get; set; }
     }
 
-    [Message(5)]
+    [Message(MessageCode.S_Input)]
     public class S_Input : IMessage
     {
         public string input { get; set; }

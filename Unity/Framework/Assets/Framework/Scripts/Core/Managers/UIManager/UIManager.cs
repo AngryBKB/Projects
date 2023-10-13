@@ -213,7 +213,7 @@ namespace Framework.Core
 					var ops = group.OpenedOps;
 					foreach (var op in ops)
 					{
-						var node = new UISnapshotNode(op.id, op.ui.args);
+						var node = new UISnapshotNode(op.id, op.args);
 						snapshot.nodes.Add(node);
 					}
 				}

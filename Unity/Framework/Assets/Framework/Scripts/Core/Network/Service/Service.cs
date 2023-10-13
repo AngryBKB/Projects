@@ -1,16 +1,17 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Net;
 
 namespace Framework.Core
 {
     public abstract class Service
     {
-        public int id { get; }
+        public int id { get; protected set; }
         public readonly StreamPool pool = new StreamPool();
-        public event Callback<Service, int> onAccept;
-        public event Callback<Service, int> onConnect;
-        public event Callback<Service, int, MemoryStream> onRead;
-        public event Callback<Service, int> onDisconnect;
+        public event Action<int> onAccept;
+        public event Action<int> onConnect;
+        public event Action<int> onError; 
+        public event Action<int, MemoryStream> onRead;
 
         public readonly NetSynchronizer synchronizer;
 
@@ -77,7 +78,7 @@ namespace Framework.Core
         {
             if (onAccept != null)
             {
-                onAccept.Invoke(this, channelId);
+                onAccept.Invoke(channelId);
             }
         }
 
@@ -85,7 +86,7 @@ namespace Framework.Core
         {
             if (onConnect != null)
             {
-                onConnect.Invoke(this, channelId);
+                onConnect.Invoke(channelId);
             }
         }
         
@@ -93,18 +94,18 @@ namespace Framework.Core
         {
             if (onRead != null)
             {
-                onRead.Invoke(this, channelId, stream);
+                onRead.Invoke(channelId, stream);
             }
         }
 
-        internal void OnDisconnect(int channelId)
+        internal void OnError(int channelId)
         {
-            if (onDisconnect != null)
+            if (onError != null)
             {
-                onDisconnect.Invoke(this, channelId);
+                onError.Invoke(channelId);
             }
         }
-
+        
         public virtual void Dispose()
         {
             pool.Dispose();

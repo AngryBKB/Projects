@@ -69,9 +69,13 @@ namespace Framework.Core
             var op = FindOperation(uiConfig.ID);
             if (op == null)
             {
-                op = new UIOperation(uiConfig);
+                op = new UIOperation(uiConfig)
+                {
+                    args = args
+                };
+                
+                op.Waiting();
                 openningOps.Add(op);
-                op.Waiting(args);
             }
             // else
             // {
@@ -112,20 +116,23 @@ namespace Framework.Core
             var op = openningOps[0];
             if (op.state == UIState.Waiting)
             {
-                var parent = FindPanel(op.config.Layer);
-                op.Open(parent);
+                op.parent = FindPanel(op.config.Layer);
+                op.Open();
             }
-            else if (op.isError)
+            else if (op.state != UIState.Loading)
             {
-                Log.Error($"open panel error: {op.id}");
-                op.ClearAsset();
+                if (op.state == UIState.Show)
+                {
+                    openedOps.Add(op);
+                    Game.events.Dispatch(EventType.OnPanelOpened, op.id);
+                }
+                else
+                {
+                    Log.Error($"open panel error: {op.id}");
+                    op.Close();
+                }
+
                 openningOps.RemoveAt(0);
-            }
-            else if (op.state == UIState.Show)
-            {
-                openningOps.RemoveAt(0);
-                openedOps.Add(op);
-                Game.events.Dispatch(EventType.OnPanelOpened, op.id);
             }
         }
 

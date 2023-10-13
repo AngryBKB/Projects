@@ -6,9 +6,15 @@ namespace Examples
     public class MessageAttribute : Attribute
     {
         public readonly ushort code;
-        public readonly ushort type;
+        public readonly Type type;
 
-        public MessageAttribute(ushort code, ushort type = 0)
+        public enum Type
+        {
+            Message,
+            Handler,
+        }
+
+        public MessageAttribute(ushort code, Type type = Type.Message)
         {
             this.code = code;
             this.type = type;

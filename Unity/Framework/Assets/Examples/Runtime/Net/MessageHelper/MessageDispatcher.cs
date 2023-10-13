@@ -6,56 +6,55 @@ namespace Examples
 {
     public class MessageDispatcher : IMessageDispatcher
     {
-        private static readonly Dictionary<Type, object> handlers = new Dictionary<Type, object>();
+        private static readonly Dictionary<ushort, object> handlers = new Dictionary<ushort, object>();
 
-        public void Request(Session session, IRequest request)
+        public void Request(Session session, ushort code, IRequest request)
         {
-            var type = MessageTypeHelper.GetHandler(request.GetType());
-            var ins = GetHandler<IRequestHandler>(type);
+            var ins = GetHandler<IRequestHandler>(code);
             if (ins != null)
             {
                 ins.Run(session, request);
             }
         }
         
-        public void Response(Session session, IResponse response)
+        public void Response(Session session, ushort code, IResponse response)
         {
-            var type = MessageTypeHelper.GetHandler(response.GetType());
-            var ins = GetHandler<IResponseHandler>(type);
+            var ins = GetHandler<IResponseHandler>(code);
             if (ins != null)
             {
                 ins.Run(session, response);
             }
         }
 
-        public void Message(Session session, IMessage message)
+        public void Message(Session session, ushort code, IMessage message)
         {
-            var type = MessageTypeHelper.GetHandler(message.GetType());
-            var ins = GetHandler<IMessageHandler>(type);
+            var ins = GetHandler<IMessageHandler>(code);
             if (ins != null)
             {
                 ins.Run(session, message);
             }
         }
 
-        private static T GetHandler<T>(Type type) where T : class
+        private static T GetHandler<T>(ushort code) where T : class
         {
+            if (handlers.TryGetValue(code, out var handler))
+            {
+                return handler as T;
+            }
+            
+            var type = MessageTypeHelper.GetHandler(code);
             if (type == null)
             {
                 return null;
             }
-            
-            if (handlers.TryGetValue(type, out var handler))
-            {
-                return handler as T;
-            }
 
             handler = Activator.CreateInstance(type) as T;
-            if (handler != null)
+            if (handler == null)
             {
-                handlers.Add(type, handler);
+                return null;
             }
 
+            handlers.Add(code, handler);
             return (T)handler;
         }
     }

@@ -28,12 +28,14 @@ namespace Examples
 
         protected virtual void OnNetResponse(params object[] args)
         {
-            var error = (int)args[0];
+            var response = (IResponse)args[0];
+            var error = response.error;
             if (error != 0)
             {
                 var op = GameEntry.ui.OpenUI(UIType.Confirm);
                 var panel = op.Cast<ConfirmPanel>();
-                panel.Show(error.ToString(), _ => {}, false);
+                var str = GameEntry.localization.Get($"MessageError_{error}");
+                panel.Show(str);
             }
         }
 

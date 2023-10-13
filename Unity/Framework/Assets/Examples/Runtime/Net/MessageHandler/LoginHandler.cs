@@ -4,7 +4,7 @@ using Framework.Core;
 namespace Examples
 {
 #if Server
-    [Message(1, 1)]
+    [Message(MessageCode.C2S_Login, MessageAttribute.Type.Handler)]
     public partial class LoginHandler : IRequestHandler
     {
         public async void Run(Session session, IRequest request)
@@ -35,7 +35,7 @@ namespace Examples
             if (player != null)
             {
                 s2c_login.player = player;
-                ((ServerSession)session).SetPlayer(player);
+                //((ServerSession)session).SetPlayer(player);
             }
             else
             {

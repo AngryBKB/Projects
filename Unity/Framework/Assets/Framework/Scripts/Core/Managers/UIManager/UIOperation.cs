@@ -4,17 +4,29 @@ namespace Framework.Core
 {
     public class UIOperation : Operation
     {
-        public int id { get; private set; }
+        public int id
+        {
+            get
+            {
+                if (config == null)
+                {
+                    return 0;
+                }
+                
+                return config.ID;
+            }
+        }
+
         public UIConfig config { get; private set; }
         public Asset asset { get; private set; }
-        public object[] args { get; private set; }
-        public UIState state { get; private set; }
+        public object[] args { get; internal set; }
+        internal UIState state { get; private set; }
         public UI ui { get; private set; }
         public bool locked { get; set; }
+        public Transform parent { get; internal set; }
 
         public UIOperation(UIConfig config)
         {
-            id = config.ID;
             this.config = config;
         }
 
@@ -23,40 +35,43 @@ namespace Framework.Core
             return ui as T;
         }
 
-        internal void Waiting(params object[] inArgs)
+        internal void Waiting()
         {
-            args = inArgs;
             state = UIState.Waiting;
         }
 
-        internal void Open(Transform parent)
+        internal void Open()
         {
             if (state != UIState.Waiting)
             {
                 return;
             }
 
-            isError = false;
             state = UIState.Loading;
             asset = GameEntry.assets.LoadAsset(config.Asset, typeof(GameObject));
-            asset.OnComplete += _ =>
+            asset.OnComplete += OnLoadComplete;
+        }
+
+        private void OnLoadComplete(Asset _)
+        {
+            if (state == UIState.Loading)
             {
-                if (state == UIState.Loading)
+                isDone = true;
+                state = UIState.Show;
+                if (asset.isError)
                 {
-                    isDone = true;
-                    state = UIState.Show;
-                    if (asset.isError)
-                    {
-                        isError = true;
-                    }
-                    else if (asset.prefab == null)
+                    isError = true;
+                }
+                else
+                {
+                    var prefab = asset.prefab;
+                    if (prefab == null)
                     {
                         Log.Error($"asset is not GameObject{asset.name}");
                         isError = true;
                     }
                     else
                     {
-                        var prefab = asset.prefab;
                         var go = Object.Instantiate(prefab, parent);
                         go.name = prefab.name;
 
@@ -69,25 +84,25 @@ namespace Framework.Core
                         }
                         else
                         {
-                            ui.Init(id, args);
+                            ui.Init(this);
                             ui.Show();
                         }
                     }
-                    
-                    InvokeComplete();
                 }
-                else
-                {
-                    asset.Release();
-                    asset = null;
-                }
-            };
+
+                InvokeComplete();
+            }
+            else
+            {
+                ClearAsset();
+            }
         }
 
         internal void ClearAsset()
         {
             if (asset != null)
             {
+                asset.OnComplete -= OnLoadComplete;
                 asset.Release();
                 asset = null;
             }
@@ -103,7 +118,6 @@ namespace Framework.Core
 
             ClearAsset();
             
-            id = 0;
             args = null;
             isError = false;
             config = null;
@@ -111,7 +125,7 @@ namespace Framework.Core
         }
     }
 
-    public enum UIState
+    internal enum UIState
     {
         None = 0,
         Waiting = 1,
