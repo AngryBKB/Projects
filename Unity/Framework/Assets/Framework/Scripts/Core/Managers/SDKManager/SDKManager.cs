@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using LitJson;
 using UnityEngine;
@@ -10,9 +11,10 @@ namespace Framework.Core
         private AndroidJavaObject javaObject;
         private readonly Dictionary<SDKType, HashSet<Callback<string>>> sdkEvents = new Dictionary<SDKType, HashSet<Callback<string>>>();
 
-        public void Init()
+        public override IEnumerator Init()
         {
             javaObject = new AndroidJavaClass("com.unity3d.player.UnityPlayer").GetStatic<AndroidJavaObject>("currentActivity");
+            yield return base.Init();
         }
 
         public void SendUnityMessage(SDKType type, string msg = "", Callback<string> onReceiveASMessage = null)

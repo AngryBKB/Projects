@@ -47,26 +47,26 @@ namespace Framework.Core
             {
                 Directory.CreateDirectory(rootPath);
             }
-            
-            var path = $"{rootPath}/log_{DateTime.Now:yyyy_MM_dd_HH_mm_ss}.txt";
-            fileStream = new FileStream(path, FileMode.Append, FileAccess.Write);
         }
 
         private void OnEnable()
         {
+            var path = $"{rootPath}/log_{DateTime.Now:yyyy_MM_dd_HH_mm_ss}.txt";
+            fileStream = new FileStream(path, FileMode.Append, FileAccess.Write);
             Application.logMessageReceivedThreaded += OnReceivedLog;
         }
 
         private void OnReceivedLog(string log, string stack, LogType type)
         {
-            builder.Clear();
             builder.Append(type);
             builder.Append(':');
             builder.Append(log);
             builder.Append('\n');
             builder.Append(stack);
             builder.Append("\n\n");
-            queues.Enqueue(builder.ToString());
+            var str = builder.ToString();
+            builder.Clear();
+            queues.Enqueue(str);
         }
 
         private void Update()

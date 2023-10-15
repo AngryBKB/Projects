@@ -10,7 +10,7 @@ namespace Framework.Core
         private Dictionary<string, BinaryBuffer> configBuffers;// = new Dictionary<string, BinaryBuffer>();
         private Dictionary<Type, ConfigContainer> configContainers;// = new Dictionary<Type, ConfigContainer>();
 
-        public override IEnumerator Entry()
+        public override IEnumerator Init()
         {
             //yield return base.Entry();
             var asset = GameEntry.assets.LoadAsset("ConfigBytes/ConfigRecorder.bytes", typeof(TextAsset));

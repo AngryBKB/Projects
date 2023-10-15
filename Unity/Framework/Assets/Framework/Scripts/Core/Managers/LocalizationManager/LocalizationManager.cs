@@ -10,7 +10,7 @@ namespace Framework.Core
         private readonly Localizations localizations = new Localizations();
         private Language language;
 
-        public override IEnumerator Entry()
+        public override IEnumerator Init()
         {
             //yield return base.Entry();
             language = (Language)GameEntry.settings.GetInt(languageKey);

@@ -35,7 +35,7 @@ namespace Framework.Core
 			uiRoot = FindObjectOfType<UIRoot>();
 		}
 
-		public override IEnumerator Entry()
+		public override IEnumerator Init()
 		{
 			//yield return base.Entry();
 			uiRoot.uiCamera.allowMSAA = true;

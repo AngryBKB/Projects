@@ -214,14 +214,6 @@ PrefabInstance:
   m_Modification:
     m_TransformParent: {fileID: 1741076264}
     m_Modifications:
-    - target: {fileID: 7251201651281375471, guid: da3a24e250a527b4ca3601d8bb00acb3, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7251201651282716911, guid: da3a24e250a527b4ca3601d8bb00acb3, type: 3}
-      propertyPath: audioMixerPath
-      value: Sounds/AudioMixer.mixer
-      objectReference: {fileID: 0}
     - target: {fileID: 7251201651521283480, guid: da3a24e250a527b4ca3601d8bb00acb3, type: 3}
       propertyPath: m_Name
       value: GameEntry
@@ -365,7 +357,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fa6eef8e9554c3a9435d616bc1ccdf1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mode: 1
+  mode: 0
   loaderType: 1
 --- !u!1 &1741076262
 GameObject:
@@ -396,10 +388,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 66a2c528a07a43debed2293a5ff99dd3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  launcherFile: Launcher/Launcher.prefab
   enablePatches: 0
   frameRate: 60
   logEnabled: 1
-  logType: 0
+  logType: 3
 --- !u!4 &1741076264
 Transform:
   m_ObjectHideFlags: 0

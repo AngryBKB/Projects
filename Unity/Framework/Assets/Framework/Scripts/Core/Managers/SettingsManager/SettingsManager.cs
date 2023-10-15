@@ -37,7 +37,7 @@ namespace Framework.Core
             settings.SetPath(filePath);
         }
 
-        public override IEnumerator Entry()
+        public override IEnumerator Init()
         {
             //yield return base.Entry();
             settings.Load();

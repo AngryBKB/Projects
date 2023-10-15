@@ -34,17 +34,17 @@ namespace Framework.Core
             net = transform.Find("Net").GetComponent<NetManager>();
         }
 
-        internal IEnumerator Entry()
+        internal IEnumerator Init()
         {
             gameObject.SetActive(true);
 
-            Log.Debug("GameEntry Entry");
-            yield return config.Entry();
-            yield return settings.Entry();
-            yield return sound.Entry();
-            yield return ui.Entry();
-            yield return localization.Entry();
-            yield return net.Entry();
+            Log.Debug("GameEntry Init");
+            yield return config.Init();
+            yield return settings.Init();
+            yield return sound.Init();
+            yield return ui.Init();
+            yield return localization.Init();
+            yield return net.Init();
         }
     }
 }

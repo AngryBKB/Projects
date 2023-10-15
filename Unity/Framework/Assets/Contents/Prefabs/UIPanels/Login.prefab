@@ -155,6 +155,7 @@ Animator:
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1915374773585422207
 GameObject:
   m_ObjectHideFlags: 0
@@ -886,8 +887,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 4181373616211601679}
   m_TextComponent: {fileID: 5676748865203186028}
   m_Placeholder: {fileID: 292359159624621228}
-  m_ContentType: 0
-  m_InputType: 0
+  m_ContentType: 7
+  m_InputType: 2
   m_AsteriskChar: 42
   m_KeyboardType: 0
   m_LineType: 0

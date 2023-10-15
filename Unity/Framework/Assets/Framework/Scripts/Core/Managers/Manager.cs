@@ -11,7 +11,7 @@ namespace Framework.Core
             
         }
 
-        public virtual IEnumerator Entry()
+        public virtual IEnumerator Init()
         {
             yield break;
         }

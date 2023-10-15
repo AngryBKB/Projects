@@ -13,7 +13,7 @@ namespace Framework.Core
         private AudioMixer audioMixer;
         private Dictionary<int, SoundGroup> soundGroups;// = new Dictionary<int, SoundGroup>();
 
-        public override IEnumerator Entry()
+        public override IEnumerator Init()
         {
             //yield return base.Entry();
             var assets = GameEntry.assets.LoadAsset(audioMixerPath, typeof(AudioMixer));

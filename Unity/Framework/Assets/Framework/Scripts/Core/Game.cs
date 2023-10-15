@@ -13,10 +13,7 @@ namespace Framework.Core
         
         private Assets assets;
         private Downloader downloader;
-        private GameEntry gameEntry;
         public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
-
-        public bool isStarted { get; private set; }
 
 #if UNITY_EDITOR
         public bool enablePatches;
@@ -51,7 +48,6 @@ namespace Framework.Core
             
             assets = transform.Find("Assets").GetComponent<Assets>();
             downloader = transform.Find("Downloader").GetComponent<Downloader>();
-            gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();
             yield return assets.InitializeAsync();
             GameEntry.assets = assets;
             GameEntry.downloader = downloader;
@@ -72,7 +68,8 @@ namespace Framework.Core
         public IEnumerator StartGame()
         {
             Log.Debug("Game StartGame");
-            yield return gameEntry.Entry();
+            var gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();
+            yield return gameEntry.Init();
             
 #if UNITY_EDITOR
             if (enablePatches)
@@ -84,7 +81,6 @@ namespace Framework.Core
 #endif
 
             DOTween.KillAll();
-            isStarted = true;
             
             Application.targetFrameRate = frameRate;
             Log.logEnabled = logEnabled;
@@ -93,7 +89,6 @@ namespace Framework.Core
 
         public void QuitGame()
         {
-            isStarted = false;
             Application.lowMemory -= OnLowMemory;
             
 #if UNITY_EDITOR
