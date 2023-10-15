@@ -8,12 +8,11 @@ namespace Examples
     internal class Program
     {
         private static readonly Server server = new Server();
-        private static Service service;
 
         private static void Main()
         {
             server.Start();
-            service = server.Accept(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 7788));
+            server.Accept(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 7788));
 
             var thread = new Thread(Run);
             thread.Start();

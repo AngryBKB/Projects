@@ -31,14 +31,14 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageTypeHelper.cs">
         <Link>MessageHelper\MessageTypeHelper.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Data.cs">
+        <Link>Message\Data.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Input.cs">
         <Link>Message\Input.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Login.cs">
         <Link>Message\Login.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Player.cs">
-        <Link>Message\Player.cs</Link>
       </Compile>
     </ItemGroup>
 

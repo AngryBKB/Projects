@@ -12,9 +12,9 @@ namespace Examples
     {
         private const string PlayersFile = "Files/players.txt";
 
-        public static async Task<Player> GetPlayer(string account, string password)
+        public static async Task<PlayerData> GetPlayer(string account, string password)
         {
-            Player result = null;
+            PlayerData result = null;
             if (File.Exists(PlayersFile))
             {
                 var file = File.Open(PlayersFile, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -22,7 +22,7 @@ namespace Examples
                 var _ = await file.ReadAsync(bytes.AsMemory(0, bytes.Length));
 
                 var str = Encoding.UTF8.GetString(bytes);
-                var players = JsonMapper.ToObject<List<Player>>(str);
+                var players = JsonMapper.ToObject<List<PlayerData>>(str);
                 if (players != null)
                 {
                     foreach (var player in players)
@@ -41,11 +41,11 @@ namespace Examples
             return result;
         }
         
-        public static async Task<Player> CreatePlayer(string account, string password)
+        public static async Task<PlayerData> CreatePlayer(string account, string password)
         {
-            Player result = null;
+            PlayerData result = null;
             var exist = false;
-            List<Player> players = null;
+            List<PlayerData> players = null;
             if (File.Exists(PlayersFile))
             {
                 var file = File.Open(PlayersFile, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -53,7 +53,7 @@ namespace Examples
                 var _ = await file.ReadAsync(bytes.AsMemory(0, bytes.Length));
 
                 var str = Encoding.UTF8.GetString(bytes);
-                players = JsonMapper.ToObject<List<Player>>(str);
+                players = JsonMapper.ToObject<List<PlayerData>>(str);
                 if (players != null)
                 {
                     foreach (var player in players)
@@ -71,14 +71,14 @@ namespace Examples
 
             if (!exist)
             {
-                result = new Player();
+                result = new PlayerData();
                 result.account = account;
                 result.password = password;
                 result.id = NetworkID.GenerateIDSafe();
 
                 if (players == null)
                 {
-                    players = new List<Player>();
+                    players = new List<PlayerData>();
                 }
                 
                 players.Add(result);
@@ -93,9 +93,9 @@ namespace Examples
             return result;
         }
         
-        public static async Task<Player> GetPlayer(int id)
+        public static async Task<PlayerData> GetPlayer(int id)
         {
-            Player result = null;
+            PlayerData result = null;
             if (File.Exists(PlayersFile))
             {
                 var file = File.Open(PlayersFile, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -103,7 +103,7 @@ namespace Examples
                 var _ = await file.ReadAsync(bytes.AsMemory(0, bytes.Length));
 
                 var str = Encoding.UTF8.GetString(bytes);
-                var players = JsonMapper.ToObject<List<Player>>(str);
+                var players = JsonMapper.ToObject<List<PlayerData>>(str);
 
                 if (players != null)
                 {

@@ -7,23 +7,23 @@ namespace Examples
     public class Server
     {
         public bool exit;
-        private readonly Network network = new Network(NetworkProtocol.Tcp);
+        private Network network;
         
         public void Start()
         {
             exit = false;
+            network = new Network(NetworkProtocol.Tcp)
+            {
+                serializer = new MessageSerializer(),
+                dispatcher = new MessageDispatcher(),
+            };
+            
             MessageTypeHelper.Init();
-            network.onCreateSession += OnCreateSession;
         }
 
-        private static Session OnCreateSession(Service service, int channelId)
+        public void Accept(EndPoint endPoint)
         {
-            return new ServerSession(service, channelId);
-        }
-
-        public Service Accept(EndPoint endPoint)
-        {
-            return network.Accept(endPoint);
+            network.Accept(endPoint);
         }
 
         public void Call(IMessage message)
@@ -43,8 +43,12 @@ namespace Examples
 
         public void Close()
         {
-            network.onCreateSession -= OnCreateSession;
-            network.Dispose();
+            if (network != null)
+            {
+                network.Dispose();
+                network = null;
+            }
+            
             exit = true;
         }
     }
