@@ -10,14 +10,17 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\IMessageHandler.cs">
+        <Link>MessageHandler\IMessageHandler.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\InputHandler.cs">
         <Link>MessageHandler\InputHandler.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LoginHandler.cs">
         <Link>MessageHandler\LoginHandler.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\IMessageHandler.cs">
-        <Link>MessageHelper\IMessageHandler.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\MessageHandler.cs">
+        <Link>MessageHandler\MessageHandler.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageAttribute.cs">
         <Link>MessageHelper\MessageAttribute.cs</Link>
@@ -39,6 +42,9 @@
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Login.cs">
         <Link>Message\Login.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\MessageCode.cs">
+        <Link>Message\MessageCode.cs</Link>
       </Compile>
     </ItemGroup>
 
