@@ -1,14 +1,22 @@
-﻿namespace Framework.Core
+﻿
+using System.Text;
+
+namespace Framework.Core
 {
     public static class TimeUtility
     {
+        private static readonly string[] timeStrings = new string[]
+        {
+            ":",
+        };
+        
         public static string GetDisplayTime(int time)
         {
             if (time <= 0)
             {
                 return StringUtility.ToString(0);
             }
-            
+
             var day = time / 86400;
             time %= 86400;
             var hour = time / 3600;
@@ -16,73 +24,40 @@
             var min = time / 60;
             var sec = time % 60;
 
+            var stringBuilder = StringUtility.sharedStringBuilder;
+            stringBuilder.Clear();
+
             var flag = false;
-            var builder = StringUtility.sharedStringBuilder;
-            builder.Clear();
-            if (day > 0)
-            {
-                builder.Append(day);
-                flag = true;
-            }
-
-            if (hour > 0)
-            {
-                if (flag)
-                {
-                    builder.Append(':');
-                    if (hour < 10)
-                    {
-                        builder.Append('0');
-                    }
-                }
-
-                builder.Append(hour);
-                flag = true;
-            }
-            else if (flag)
-            {
-                builder.Append(":00");
-            }
-            
-            if (min > 0)
+            ConcatTime(stringBuilder, day, ref flag, false);
+            ConcatTime(stringBuilder, hour, ref flag);
+            ConcatTime(stringBuilder, min, ref flag);
+            ConcatTime(stringBuilder, sec, ref flag);
+            return stringBuilder.ToString();
+        }
+        
+        private static void ConcatTime(StringBuilder stringBuilder, int value, ref bool flag, bool towDigit = true)
+        {
+            if (value > 0)
             {
                 if (flag)
                 {
-                    builder.Append(':');
-                    if (min < 10)
+                    stringBuilder.Append(timeStrings[0]);
+                    if (towDigit && value < 10)
                     {
-                        builder.Append('0');
+                        stringBuilder.Append(StringUtility.ToString(0));
                     }
                 }
 
-                builder.Append(min);
+                stringBuilder.Append(StringUtility.ToString(value));
                 flag = true;
             }
             else if (flag)
             {
-                builder.Append(":00");
+                stringBuilder.Append(timeStrings[0]);
+                var zero = StringUtility.ToString(0);
+                stringBuilder.Append(zero);
+                stringBuilder.Append(zero);
             }
-            
-            if (sec > 0)
-            {
-                if (flag)
-                {
-                    builder.Append(':');
-                    if (sec < 10)
-                    {
-                        builder.Append('0');
-                    }
-                }
-
-                builder.Append(sec);
-                //flag = true;
-            }
-            else if (flag)
-            {
-                builder.Append(":00");
-            }
-
-            return builder.ToString();
         }
     }
 }

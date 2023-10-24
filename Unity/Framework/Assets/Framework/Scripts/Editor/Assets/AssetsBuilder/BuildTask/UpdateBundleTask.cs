@@ -19,12 +19,12 @@ namespace Framework.Editor
                 context.buildBundleInfos.Add(info.bundleName, info);
             }
             
-            IOUtility.CopyFile(IOUtility.Combine(context.buildPipelinePath, AssetSettings.AssetsLinkXmlFile), IOUtility.Combine(context.buildOutputPath, AssetSettings.AssetsLinkXmlFile));
+            IOUtility.CopyFile(PathUtility.Combine(context.buildPipelinePath, AssetSettings.AssetsLinkXmlFile), PathUtility.Combine(context.buildOutputPath, AssetSettings.AssetsLinkXmlFile));
         }
 
         private static BuildBundleInfo UpdateBundleInfo(BuildContext context, BuildBundleInfo info)
         {
-            var bundlePath = IOUtility.Combine(context.buildPipelinePath, info.bundleName);
+            var bundlePath = PathUtility.Combine(context.buildPipelinePath, info.bundleName);
             var fileInfo = new FileInfo(bundlePath);
             info.fileSize = (int)fileInfo.Length;
             info.fileHash = HashUtility.MD5Value(fileInfo);
@@ -52,7 +52,7 @@ namespace Framework.Editor
                     throw new ArgumentOutOfRangeException();
             }
 
-            var bundlePath2 = IOUtility.Combine(context.buildOutputPath, info.bundleName);
+            var bundlePath2 = PathUtility.Combine(context.buildOutputPath, info.bundleName);
             IOUtility.CopyFile(bundlePath, bundlePath2);
 
             return info;

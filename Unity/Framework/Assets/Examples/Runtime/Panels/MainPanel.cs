@@ -5,6 +5,7 @@ using DG.Tweening;
 using Framework.Core;
 using UnityEngine;
 using Framework.Extention;
+using UnityEngine.Profiling;
 
 namespace Examples
 {
@@ -35,6 +36,10 @@ namespace Examples
         public XButton downloadBtn;
 
         public TypeWriter typeWriter;
+        public XText timeTxt;
+        
+        [Space]
+        public int time = 3400;
         
         public readonly List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
         protected override void OnInit()
@@ -112,7 +117,7 @@ namespace Examples
             });
 
             //rawImage.LoadTexture("Textures/BackGround/2").Forget();
-            //GameEntry.timer.AddTimer(TimerCall1, 1, 1, false);
+            GameEntry.timer.AddTimer(TimerCall1, 0, 1, false);
             //GameEntry.timer.AddTimer(TimerCall2, 0.5f, 1, false);
 
             settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
@@ -179,9 +184,13 @@ namespace Examples
             Log.Debug(tc.GetValue());
         }
 
-        private static void TimerCall1()
+        private void TimerCall1()
         {
-            Log.Error($"time call1: {Time.unscaledTime:f2}");
+            Profiler.BeginSample("timer call1");
+            timeTxt.text = TimeUtility.GetDisplayTime(time);
+            time -= 1;
+            
+            Profiler.EndSample();
         }
 
         private static void TimerCall2()
@@ -197,7 +206,6 @@ namespace Examples
         private int num;
         private int frame;
 
-        private int a = 3400;
         private void Update()
         {
             frame++;
@@ -213,8 +221,6 @@ namespace Examples
             }
 
             //frameTxt.text = StringUtility.ToString(frame);
-            
-            var s = TimeUtility.GetDisplayTime(a--);
         }
 
         protected override void OnClose()

@@ -87,8 +87,8 @@ namespace Framework.Core
                     else
                     {
                         var loadPath = context.loader.GetAssetDownloadPath();
-                        IOUtility.DeleteFile(IOUtility.Combine(loadPath, AssetsManifest.AssetsManifestName));
-                        IOUtility.DeleteFile(IOUtility.Combine(loadPath, AssetsCatalog.AssetsCatalogName));
+                        IOUtility.DeleteFile(PathUtility.Combine(loadPath, AssetsManifest.AssetsManifestName));
+                        IOUtility.DeleteFile(PathUtility.Combine(loadPath, AssetsCatalog.AssetsCatalogName));
                 
                         PlayerPrefs.SetString(key, buildGuid);
                         PlayerPrefs.Save();

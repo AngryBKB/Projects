@@ -179,10 +179,11 @@ namespace Framework.Editor
             {
                 case BuildTarget.StandaloneWindows:
                 case BuildTarget.StandaloneWindows64:
-                    return IOUtility.Combine(BuildPlayerPath, $"{target}/{productName}.exe");
+                    return StringUtility.Format("{0}/{1}/{2}.exe", BuildPlayerPath, target, productName);
                 case BuildTarget.Android:
-                    return IOUtility.Combine(BuildPlayerPath, $"{target}/{productName}.apk");
+                    return StringUtility.Format("{0}/{1}/{2}.apk", BuildPlayerPath, target, productName);
                 case BuildTarget.iOS:
+                    return StringUtility.Format("{0}/{1}/{2}", BuildPlayerPath, target, productName);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(target), target, null);
             }

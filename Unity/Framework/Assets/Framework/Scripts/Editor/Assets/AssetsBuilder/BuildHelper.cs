@@ -12,7 +12,7 @@ namespace Framework.Editor
         public static void CopyAssetBundleToLoadPath()
         {
             var settings = AssetSettings.GetDefault();
-            var bytes = IOUtility.ReadAllBytes(IOUtility.Combine(settings.evaluatedBuildPath, AssetsManifest.AssetsManifestName));
+            var bytes = IOUtility.ReadAllBytes(PathUtility.Combine(settings.evaluatedBuildPath, AssetsManifest.AssetsManifestName));
             var assetsManifest = new AssetsManifest();
             assetsManifest.OnDeserialize(new BinaryBuffer(bytes));
             
@@ -35,8 +35,8 @@ namespace Framework.Editor
             for (var i = 0; i < count; i++)
             {
                 var file = usedFiles[i];
-                var fromPath = IOUtility.Combine(buildPath, file);
-                var toPath = IOUtility.Combine(loadPath, file);
+                var fromPath = PathUtility.Combine(buildPath, file);
+                var toPath = PathUtility.Combine(loadPath, file);
 
                 var toFileInfo = new FileInfo(toPath);
                 if (toFileInfo.Exists)
@@ -67,13 +67,13 @@ namespace Framework.Editor
 
             IOUtility.ClearDirectory(updatesPath);
 
-            var bytes = IOUtility.ReadAllBytes(IOUtility.Combine(buildPath, AssetsManifest.AssetsManifestName));
+            var bytes = IOUtility.ReadAllBytes(PathUtility.Combine(buildPath, AssetsManifest.AssetsManifestName));
             var binaryBuffer = new BinaryBuffer(bytes);
             var assetsManifest = new AssetsManifest();
             assetsManifest.OnDeserialize(binaryBuffer);
             var sourceFiles = GetCompareAssetBundleFiles(assetsManifest);
 
-            bytes = IOUtility.ReadAllBytes(IOUtility.Combine(loadPath, AssetsManifest.AssetsManifestName));
+            bytes = IOUtility.ReadAllBytes(PathUtility.Combine(loadPath, AssetsManifest.AssetsManifestName));
             binaryBuffer.CopyFrom(bytes);
             
             var assetsManifestCompare = new AssetsManifest();
@@ -85,15 +85,15 @@ namespace Framework.Editor
             var assetCatalogs = new List<AssetCatalog>(8);
             foreach (var file in sourceFiles)
             {
-                var sourcePtah = IOUtility.Combine(buildPath, file);
+                var sourcePtah = PathUtility.Combine(buildPath, file);
                 var sourceFile = new FileInfo(sourcePtah);
                 var sourceHash = HashUtility.CRC32Value(sourceFile);
-                if (Array.Exists(compareFiles, f => f == file) && sourceHash == HashUtility.CRC32Value(new FileInfo(IOUtility.Combine(loadPath, file))))
+                if (Array.Exists(compareFiles, f => f == file) && sourceHash == HashUtility.CRC32Value(new FileInfo(PathUtility.Combine(loadPath, file))))
                 {
                     continue;
                 }
 
-                IOUtility.CopyFile(sourcePtah, IOUtility.Combine(updatesPath, file));
+                IOUtility.CopyFile(sourcePtah, PathUtility.Combine(updatesPath, file));
                 var id = assetsManifest.FindBundleIDs(file);
                 assetCatalogs.Add(new AssetCatalog(id, file, sourceHash, (int)sourceFile.Length));
             }
@@ -105,10 +105,10 @@ namespace Framework.Editor
             };
             
             assetsCatalog.OnSerialize(binaryBuffer);
-            IOUtility.WriteAllBytes(IOUtility.Combine(updatesPath, AssetsCatalog.AssetsCatalogName), binaryBuffer);
+            IOUtility.WriteAllBytes(PathUtility.Combine(updatesPath, AssetsCatalog.AssetsCatalogName), binaryBuffer);
 
             var hash = HashUtility.crc32.Value(binaryBuffer.GetBuffer(), 0, binaryBuffer.GetCount());
-            IOUtility.WriteAllBytes(IOUtility.Combine(updatesPath, AssetsCatalog.AssetsCatalogHashName), hash);
+            IOUtility.WriteAllBytes(PathUtility.Combine(updatesPath, AssetsCatalog.AssetsCatalogHashName), hash);
         }
 
         private static string[] GetCompareAssetBundleFiles(AssetsManifest manifest)

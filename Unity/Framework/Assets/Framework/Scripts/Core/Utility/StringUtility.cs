@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Runtime.CompilerServices;
+using System.Text;
 
 namespace Framework.Core
 {
@@ -49,6 +50,7 @@ namespace Framework.Core
             return stringBuilder.ToString();
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public static string ToString(int value)
         {
             if (value >= 0 && value < intergers.Length)
@@ -58,7 +60,8 @@ namespace Framework.Core
 
             return value.ToString();
         }
-        
+
+        [MethodImpl((MethodImplOptions)256)]
         public static string ToString(uint value)
         {
             if (value < intergers.Length)
@@ -68,7 +71,8 @@ namespace Framework.Core
 
             return value.ToString();
         }
-        
+
+        [MethodImpl((MethodImplOptions)256)]
         public static string ToString(long value)
         {
             if (value >= 0 && value < intergers.Length)
@@ -78,7 +82,8 @@ namespace Framework.Core
 
             return value.ToString();
         }
-        
+
+        [MethodImpl((MethodImplOptions)256)]
         public static string ToString(ulong value)
         {
             if ((uint)value < intergers.Length)

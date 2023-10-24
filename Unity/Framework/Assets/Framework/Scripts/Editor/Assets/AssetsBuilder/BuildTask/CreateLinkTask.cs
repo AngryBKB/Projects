@@ -75,7 +75,7 @@ namespace Framework.Editor
                 builder.AppendLine("</linker>");
 
                 //Debug.LogError(builder.ToString());
-                IOUtility.WriteAllText(IOUtility.Combine(context.buildPipelinePath, AssetSettings.AssetsLinkXmlFile), builder.ToString());
+                IOUtility.WriteAllText(PathUtility.Combine(context.buildPipelinePath, AssetSettings.AssetsLinkXmlFile), builder.ToString());
             }
         }
     }

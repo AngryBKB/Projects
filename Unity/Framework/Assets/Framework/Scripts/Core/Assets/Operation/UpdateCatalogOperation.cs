@@ -29,7 +29,7 @@ namespace Framework.Core
                 for (var i = 0; i < count; i++)
                 {
                     var catalog = catalogs[i];
-                    var path = IOUtility.Combine(downloadPath, catalog.name);
+                    var path = PathUtility.Combine(downloadPath, catalog.name);
                     if (File.Exists(path) )
                     {
                         var fileInfo = new FileInfo(path);

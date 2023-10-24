@@ -231,10 +231,10 @@ namespace Framework.Core
         {
             if (updateBundles != null && updateBundles.Contains(id))
             {
-                return IOUtility.Combine(downloadPath, bundleName);
+                return PathUtility.Combine(downloadPath, bundleName);
             }
 
-            return IOUtility.Combine(loadPath, bundleName);
+            return PathUtility.Combine(loadPath, bundleName);
         }
 
         public bool TryGetValue(string loadName, out AssetManifest assetManifest)

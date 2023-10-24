@@ -21,7 +21,7 @@ namespace Examples
             }
             
             server.Start();
-            server.Accept(new IPEndPoint(IPAddress.Parse("192.168.24.65"), 7788));
+            server.Accept(new IPEndPoint(IPAddress.Parse("192.168.0.102"), 7788));
 
             var thread = new Thread(Run);
             thread.Start();

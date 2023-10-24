@@ -20,7 +20,7 @@ namespace Framework.Editor
                 return;
             }
 
-            var bundlePath = IOUtility.Combine(context.buildOutputPath, info.bundleName);
+            var bundlePath = PathUtility.Combine(context.buildOutputPath, info.bundleName);
             var bytes = IOUtility.ReadAllBytes(bundlePath);
 
             switch (info.encryptionMethod)

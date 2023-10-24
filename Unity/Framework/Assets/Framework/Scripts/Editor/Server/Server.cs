@@ -12,7 +12,7 @@ namespace Framework.Editor
         [MenuItem("Server/Start")]
         public static void StartServer()
         {
-            var file = IOUtility.Combine(Environment.CurrentDirectory, path);
+            var file = PathUtility.Combine(Environment.CurrentDirectory, path);
             var directory = Path.GetDirectoryName(file);
             ProcessHelper.Run(file, "abd", directory:directory);
         }

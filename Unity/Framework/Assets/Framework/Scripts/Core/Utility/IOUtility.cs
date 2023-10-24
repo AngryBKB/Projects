@@ -155,12 +155,6 @@ namespace Framework.Core
             }
         }
 
-        [MethodImpl((MethodImplOptions)256)]
-        public static string Combine(string path1, string path2)
-        {
-            return $"{path1}/{path2}";
-        }
-
         public static void MoveFile(string sourceName, string destName)
         {
             if (!File.Exists(sourceName))
@@ -198,7 +192,7 @@ namespace Framework.Core
                     var filename = Path.GetFileName(entry);
                     if (!string.IsNullOrEmpty(filename))
                     {
-                        CopyFile(entry, Combine(to, filename));
+                        CopyFile(entry, PathUtility.Combine(to, filename));
                     }
                 }
                 else
@@ -206,7 +200,7 @@ namespace Framework.Core
                     var directoryName = entry.Substring(entry.LastIndexOf(Path.AltDirectorySeparatorChar) + 1);
                     if (!string.IsNullOrEmpty(directoryName))
                     {
-                        CopyDirectory(entry, Combine(to, directoryName), valid);
+                        CopyDirectory(entry, PathUtility.Combine(to, directoryName), valid);
                     }
                 }
             }
