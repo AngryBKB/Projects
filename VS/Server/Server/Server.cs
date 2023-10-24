@@ -28,12 +28,18 @@ namespace Examples
 
         public void Call(IMessage message)
         {
-            var sessions = new List<Session>();
-            network.GetSessions(sessions);
-            foreach (var session in sessions)
+            // var sessions = new List<Session>();
+            // network.GetSessions(sessions);
+            // foreach (var session in sessions)
+            // {
+            //     session.Call(message);
+            // }
+            
+            Players.Foreach(player =>
             {
-                session.Call(message);
-            }
+                var net = player.GetComponent<NetComponent>();
+                net.Call(message);
+            });
         }
         
         public void Update()

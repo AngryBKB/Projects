@@ -2,6 +2,7 @@
 using System.Net;
 using System.Threading;
 using Framework.Core;
+using Framework.Entity;
 
 namespace Examples
 {
@@ -9,10 +10,18 @@ namespace Examples
     {
         private static readonly Server server = new Server();
 
-        private static void Main()
+        private static void Main(string[] args)
         {
+            if (args != null)
+            {
+                foreach (var a in args)
+                {
+                    Log.Debug(a);
+                }
+            }
+            
             server.Start();
-            server.Accept(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 7788));
+            server.Accept(new IPEndPoint(IPAddress.Parse("192.168.24.65"), 7788));
 
             var thread = new Thread(Run);
             thread.Start();
@@ -47,7 +56,8 @@ namespace Examples
                 {
                     break;
                 }
-                
+
+                EventSystem.current.Update(0.01f);
                 server.Update();
             }
         }

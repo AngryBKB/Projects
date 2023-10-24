@@ -74,7 +74,7 @@ namespace Examples
                 result = new PlayerData();
                 result.account = account;
                 result.password = password;
-                result.id = NetworkID.GenerateIDSafe();
+                result.id = NetworkID.NextSafe();
 
                 if (players == null)
                 {
