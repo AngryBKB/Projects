@@ -15,7 +15,7 @@ namespace Examples
             var c2s_login = (C2S_Login)request;
             if (c2s_login.type == 0)
             {
-                await HandleLogin(session, c2s_login, s2c_login);
+                await HandleLogin(c2s_login, s2c_login);
             }
             else if (c2s_login.type == 1)
             {
@@ -26,16 +26,23 @@ namespace Examples
                 s2c_login.error = NetError.ERR_Login_TypeInvalid;
             }
 
+            if (s2c_login.error == 0)
+            {
+                var player = new Player();
+                player.AddComponent<PlayerComponent>().player = s2c_login.player;
+                player.AddComponent<NetComponent>().Set(session);
+                Players.AddPlayer(new Player(), session);
+            }
+            
             session.Reply(s2c_login);
         }
         
-        public static async Task HandleLogin(Session session, C2S_Login c2s_login, S2C_Login s2c_login)
+        public static async Task HandleLogin(C2S_Login c2s_login, S2C_Login s2c_login)
         {
             var player = await AccountHelper.GetPlayer(c2s_login.account, c2s_login.password);
             if (player != null)
             {
                 s2c_login.player = player;
-                //((ServerSession)session).SetPlayer(player);
             }
             else
             {

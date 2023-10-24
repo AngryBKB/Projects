@@ -197,6 +197,7 @@ namespace Examples
         private int num;
         private int frame;
 
+        private int a = 3400;
         private void Update()
         {
             frame++;
@@ -211,7 +212,9 @@ namespace Examples
                 GameEntry.assets.UnloadUnusedAssets();
             }
 
-            frameTxt.text = frame.ToString();
+            //frameTxt.text = StringUtility.ToString(frame);
+            
+            var s = TimeUtility.GetDisplayTime(a--);
         }
 
         protected override void OnClose()

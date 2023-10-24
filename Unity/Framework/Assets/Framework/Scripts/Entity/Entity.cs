@@ -20,11 +20,21 @@ namespace Framework.Entity
             internal set;
         }
 
-        protected Entity()
+        public Entity() : this(null)
+        {
+            
+        }
+
+        public Entity(string name) : base(name)
         {
             active = true;
             activeSelf = true;
             EventSystem.current.Create(this);
+        }
+
+        public static Entity Find(string name)
+        {
+            return EventSystem.current.Find(name);
         }
 
         public void SetParent(Entity p)
@@ -36,7 +46,7 @@ namespace Framework.Entity
             
             if (parent != null)
             {
-                parent.RemoveChild(this);
+                parent.RemoveChild(instanceId);
             }
             
             parent = p;
@@ -86,6 +96,20 @@ namespace Framework.Entity
             }
 
             var id = entity.instanceId;
+            if (childs.TryGetValue(id, out var child))
+            {
+                child.parent = null;
+                childs.Remove(id);
+            }
+        }
+        
+        internal void RemoveChild(long id)
+        {
+            if (childs == null)
+            {
+                return;
+            }
+            
             if (childs.TryGetValue(id, out var child))
             {
                 child.parent = null;

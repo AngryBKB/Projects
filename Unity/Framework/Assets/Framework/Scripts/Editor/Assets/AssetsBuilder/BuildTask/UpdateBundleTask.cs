@@ -18,6 +18,8 @@ namespace Framework.Editor
                 var info = UpdateBundleInfo(context, infos[i]);
                 context.buildBundleInfos.Add(info.bundleName, info);
             }
+            
+            IOUtility.CopyFile(IOUtility.Combine(context.buildPipelinePath, AssetSettings.AssetsLinkXmlFile), IOUtility.Combine(context.buildOutputPath, AssetSettings.AssetsLinkXmlFile));
         }
 
         private static BuildBundleInfo UpdateBundleInfo(BuildContext context, BuildBundleInfo info)
@@ -34,7 +36,7 @@ namespace Framework.Editor
             switch (assetSettings.bundleNamingMethod)
             {
                 case BundleNamingMethod.BundleName:
-                    
+
                     break;
                 case BundleNamingMethod.HashOfBundleName:
                 {
@@ -46,7 +48,6 @@ namespace Framework.Editor
                     info.UpdateBundleName(info.fileHash);
                 }
                     break;
-
                 default:
                     throw new ArgumentOutOfRangeException();
             }

@@ -219,7 +219,7 @@ namespace Framework.Editor
                 }
                 else if (column == 1)
                 {
-                    EditorGUI.LabelField(cellRect, GameUtility.GetDisplayFileSize(bundleManifest.fileSize));
+                    EditorGUI.LabelField(cellRect, GameUtility.GetDisplaySize(bundleManifest.fileSize));
                 }
                 else if (column == 2)
                 {

@@ -49,6 +49,58 @@ namespace Framework.Core
 
             return $"not exist({key})";
         }
+        
+        public string Get(string key, object arg0)
+        {
+            if (languages.TryGetValue(key, out var res))
+            {
+                try
+                {
+                    return StringUtility.Format(res, arg0);
+                }
+                catch
+                {
+                    return $"format error({key})";
+                }
+            }
+
+            return $"not exist({key})";
+        }
+        
+        public string Get(string key, object arg1, object arg2)
+        {
+            if (languages.TryGetValue(key, out var res))
+            {
+                try
+                {
+                    return StringUtility.Format(res, arg1, arg2);
+                }
+                catch
+                {
+                    return $"format error({key})";
+                }
+            }
+
+            return $"not exist({key})";
+        }
+        
+         
+        public string Get(string key, object arg1, object arg2, object arg3)
+        {
+            if (languages.TryGetValue(key, out var res))
+            {
+                try
+                {
+                    return StringUtility.Format(res, arg1, arg2, arg3);
+                }
+                catch
+                {
+                    return $"format error({key})";
+                }
+            }
+
+            return $"not exist({key})";
+        }
 
         public string Get(string key, params object[] args)
         {
@@ -56,7 +108,7 @@ namespace Framework.Core
             {
                 try
                 {
-                    return string.Format(res, args);
+                    return StringUtility.Format(res, args);
                 }
                 catch
                 {

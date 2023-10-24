@@ -161,20 +161,6 @@ namespace Platformer.Example.ThirdPerson
             }
         }
 
-        public override Vector3 GetDesiredVelocity(float maxSpeed = 1)
-        {
-            var inputVector = pawn.GetPendingMovementInputVector();
-            inputVector = inputVector.RelativeTo(GetControllerRotation(), characterUp);
-            return Vector3.Normalize(inputVector) * (maxSpeed * Mathf.Clamp01(Vector3.Magnitude(inputVector)));
-        }
-
-        public override Vector3 GetInputMovementDirection()
-        {
-            var inputVector = pawn.GetPendingMovementInputVector();
-            inputVector = inputVector.RelativeTo(GetControllerRotation(), characterUp);
-            return Vector3.Normalize(inputVector);
-        }
-
         protected override void UpdateRotation(float deltaTime)
         {
             if (IsClimbing())

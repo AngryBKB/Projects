@@ -1,0 +1,6 @@
+<linker>
+  <assembly fullname="Framework.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
+  <assembly fullname="Framework.Battle, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
+  <assembly fullname="Framework.Entity, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
+  <assembly fullname="Framework.Extension, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
+</linker>

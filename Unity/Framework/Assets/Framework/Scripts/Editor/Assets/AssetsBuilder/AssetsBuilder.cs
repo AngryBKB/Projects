@@ -6,13 +6,12 @@ namespace Framework.Editor
 {
     public class AssetsBuilder
     {
-        private List<IBuildTask> buildTasks;
         private readonly BuildContext context = new BuildContext();
 
         public void Build(BuildParameters parameters)
         {
             context.Init(parameters);
-            CreateBuildTasks();
+            var buildTasks = CreateBuildTasks();
 
             foreach (var task in buildTasks)
             {
@@ -28,9 +27,9 @@ namespace Framework.Editor
             }
         }
 
-        private void CreateBuildTasks()
+        private static List<IBuildTask> CreateBuildTasks()
         {
-            buildTasks = new List<IBuildTask>(10)
+            return new List<IBuildTask>(10)
             {
                 new PrepareTask(),
                 new CollectAssetTask(),

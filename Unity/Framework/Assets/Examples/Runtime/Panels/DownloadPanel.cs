@@ -49,13 +49,13 @@ namespace Examples
             request.Update();
             
             slider.value = request.downloadProgress;
-            progress.text = $"{GameUtility.GetDisplayFileSize(request.GetDownloadedBytes())}/{GameUtility.GetDisplayFileSize(request.GetDownloadSize())}";
+            progress.text = $"{GameUtility.GetDisplaySize(request.GetDownloadedBytes())}/{GameUtility.GetDisplaySize(request.GetDownloadSize())}";
 
             time -= Time.deltaTime;
             if (time <= 0)
             {
                 var downloadedBytes = request.GetDownloadedBytes();
-                speed.text = $"{GameUtility.GetDisplayFileSize(downloadedBytes - lastDownloadedBytes, "--")}/s";
+                speed.text = $"{GameUtility.GetDisplaySize(downloadedBytes - lastDownloadedBytes, "--")}/s";
                 lastDownloadedBytes = downloadedBytes;
                 time = 1;
             }

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using UnityEditor;
 
 namespace Framework.Editor
 {
@@ -42,6 +43,19 @@ namespace Framework.Editor
             get
             {
                 return collectType == CollectType.MainCollect || refrenceBundleName != null && refrenceBundleName.Length > 0;
+            }
+        }
+
+        public void AddDependeAssetInfo(BuildAssetInfo info)
+        {
+            if (dependAssetInfos == null)
+            {
+                dependAssetInfos = new BuildAssetInfo[1];
+                dependAssetInfos[0] = info;
+            }
+            else
+            {
+                ArrayUtility.Add(ref dependAssetInfos, info);
             }
         }
 

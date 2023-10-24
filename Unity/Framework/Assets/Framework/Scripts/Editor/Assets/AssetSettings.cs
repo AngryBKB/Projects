@@ -12,6 +12,8 @@ namespace Framework.Editor
     {
         public string version;
         public Object rootEntry;
+        public BuildPipeline buildPipeline = BuildPipeline.Builtin;
+        public CompressMethod compressMethod = CompressMethod.LZ4;
         public BundleNamingMethod bundleNamingMethod = BundleNamingMethod.BundleName;
         public BundleEncryptionMethod encryptionMethod = BundleEncryptionMethod.None;
         public byte encryptionKey = 32;
@@ -21,7 +23,6 @@ namespace Framework.Editor
         public bool packByFileForAllSceneData = true;
         public string sceneDataSuffix = DefaultSceneDataSuffix;
         public string shareAssetSuffix = DefaultShareAssetSuffix;
-        public BuildAssetBundleOptions assetBundleOptions = BuildAssetBundleOptions.ChunkBasedCompression | BuildAssetBundleOptions.DeterministicAssetBundle;
         public string buildPath = "BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]";
         public string updatesPath = "BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform] Updates";
         public string downloadUrl = "http://127.0.0.1:1234/[Framework.Core.PlatformService.buildPlatform] Updates";
@@ -52,7 +53,11 @@ namespace Framework.Editor
         public const string DefaultAssetSettingsFile = "Assets/AssetSettings/" + nameof(AssetSettings) + ".asset";
         public const string EditorWebPath = "../../Web/Server/Framework";
         public const string EditorWebUpdatesPath = EditorWebPath + "/{Framework.Core.PlatformService.buildPlatform} Updates";
+        public const string BuildPlayerPath = "BuildCaches/Packages";
+        public static readonly string[] BuildScenes = new string[] { "Assets/Scenes/PackMain.unity" };
         public const string AssetsLinkXmlFile = "link.xml";
+        public const string BuiltInShaderName = "builtin_shader";
+        public const string builtInResourceName = "builtin_resource";
 
         public string rootEntryPath
         {
@@ -153,6 +158,34 @@ namespace Framework.Editor
         {
             var fullName = assetType.FullName;
             return !Array.Exists(typeFilter, filter => filter == fullName);
+        }
+
+        public static BuildPlayerOptions GetBuildPlayerOptions(BuildTarget target)
+        {
+            var options = new BuildPlayerOptions
+            {
+                scenes = BuildScenes,
+                target = target,
+                locationPathName = GetBuildPlayerPath(target)
+            };
+
+            return options;
+        }
+
+        private static string GetBuildPlayerPath(BuildTarget target)
+        {
+            var productName = PlayerSettings.productName;
+            switch (target)
+            {
+                case BuildTarget.StandaloneWindows:
+                case BuildTarget.StandaloneWindows64:
+                    return IOUtility.Combine(BuildPlayerPath, $"{target}/{productName}.exe");
+                case BuildTarget.Android:
+                    return IOUtility.Combine(BuildPlayerPath, $"{target}/{productName}.apk");
+                case BuildTarget.iOS:
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(target), target, null);
+            }
         }
     }
 }

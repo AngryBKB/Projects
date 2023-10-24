@@ -14,25 +14,38 @@ namespace Framework.Entity
 
         private Queue<long> cache = new Queue<long>();
 
-        public void AddTypes(List<Type> types)
+        // public void AddTypes(List<Type> types)
+        // {
+        //     var t = typeof(SystemAttribute);
+        //     foreach (var type in types)
+        //     {
+        //         var attributes = type.GetCustomAttributes(t, true);
+        //         if (attributes.Length == 0)
+        //         {
+        //             continue;
+        //         }
+        //         
+        //         foreach (SystemAttribute attribute in attributes)
+        //         {
+        //             if (attribute == null)
+        //             {
+        //                 continue;
+        //             }
+        //         }
+        //     }
+        // }
+
+        internal Entity Find(string name)
         {
-            var t = typeof(SystemAttribute);
-            foreach (var type in types)
+            foreach (var entity in allEntities.Values)
             {
-                var attributes = type.GetCustomAttributes(t, true);
-                if (attributes.Length == 0)
+                if (entity.name == name)
                 {
-                    continue;
-                }
-                
-                foreach (SystemAttribute attribute in attributes)
-                {
-                    if (attribute == null)
-                    {
-                        continue;
-                    }
+                    return entity;
                 }
             }
+
+            return null;
         }
 
         internal void Awake(ComponentBase component)
@@ -233,15 +246,15 @@ namespace Framework.Entity
 
         public T Create<T>(Entity parent) where T : ComponentBase, new()
         {
-            var t = new T();
+            var component = new T();
             var id = ObjectID.Next();
-            t.instanceId = id;
-            t.entity = parent;
-            allComponents.Add(id, t);
+            component.instanceId = id;
+            component.entity = parent;
+            allComponents.Add(id, component);
 
-            Awake(t);
-            Enable(t);
-            return t;
+            Awake(component);
+            Enable(component);
+            return component;
         }
 
         public void Create(Entity entity)

@@ -16,6 +16,14 @@ namespace Framework.Core
         public event Action onDisconnect;
         public event Action<IResponse> onResponse;
 
+        public int id
+        {
+            get
+            {
+                return channelId;
+            }
+        }
+        
         public bool isConnect { get; private set; }
 
         public Session(Network network, int channelId)

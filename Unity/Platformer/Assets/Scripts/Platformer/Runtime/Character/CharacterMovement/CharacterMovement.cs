@@ -27,6 +27,9 @@ namespace Platformer
         [SerializeField]
         protected MovementMode defaultMovementMode = MovementMode.Falling;
 
+        [SerializeField]
+        protected MovementSpace movementSpace = MovementSpace.Input;
+
         [SerializeField, Min(0)]
         protected float characterRadius = 0.5f;
 
@@ -583,11 +586,8 @@ namespace Platformer
                         updatedRotation = Quaternion.LookRotation(forward, characterUp);
                     }
                 }
-            }
-
-            if (impartPlatformMovement)
-            {
-                if (Math.IsNotZero(platformInfo.velocity))
+                
+                if (impartPlatformMovement)
                 {
                     if (fastPlatformMove)
                     {
@@ -614,10 +614,7 @@ namespace Platformer
                     impartedPlatformVelocity -= platformInfo.velocity;
                 }
 
-                if (Math.IsNotZero(impartedPlatformVelocity))
-                {
-                    velocity += ConstrainVectorToPlane(impartedPlatformVelocity);
-                }
+                velocity += ConstrainVectorToPlane(impartedPlatformVelocity);
             }
         }
 
@@ -1338,12 +1335,39 @@ namespace Platformer
         public virtual Vector3 GetDesiredVelocity(float maxSpeed = 1)
         {
             var inputVector = pawn.GetPendingMovementInputVector();
+            switch (movementSpace)
+            {
+                case MovementSpace.Input:
+
+                    break;
+                case MovementSpace.Controller:
+                    inputVector = inputVector.RelativeTo(GetControllerRotation(), characterUp);
+                    break;
+                default:
+                    Debug.LogError($"not implemented MovementSpace {movementSpace}");
+                    break;
+            }
+            
             return Vector3.Normalize(inputVector) * (maxSpeed * Mathf.Clamp01(Vector3.Magnitude(inputVector)));
         }
 
         public virtual Vector3 GetInputMovementDirection()
         {
-            return Vector3.Normalize(pawn.GetPendingMovementInputVector());
+            var inputVector = pawn.GetPendingMovementInputVector();
+            switch (movementSpace)
+            {
+                case MovementSpace.Input:
+
+                    break;
+                case MovementSpace.Controller:
+                    inputVector = inputVector.RelativeTo(GetControllerRotation(), characterUp);
+                    break;
+                default:
+                    Debug.LogError($"not implemented MovementSpace {movementSpace}");
+                    break;
+            }
+
+            return Vector3.Normalize(inputVector);
         }
         
         private Vector3 SlideAlongSurface(ref int iteration, Vector3 inputSlide, Vector3 slide, Vector3 normal, bool stable, ref Vector3 prevNormal)

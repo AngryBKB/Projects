@@ -140,7 +140,7 @@ namespace Framework.Editor
             IOUtility.CopyDirectory(settings.evaluatedUpdatesPath, updatesPath);
         }
         
-        public static void RemoveBunldeFiles(string path, string[] exceptFiles)
+        public static void RemoveBunldeFiles(string path, string[] exceptFiles, bool checkManifest = true)
         {
             if (!Directory.Exists(path))
             {
@@ -163,7 +163,7 @@ namespace Framework.Editor
                         }
                     }
 
-                    if (fileName.IsManifestFile())
+                    if (checkManifest && fileName.IsManifestFile())
                     {
                         fileName = fileName.Remove(fileName.Length - PathUtility.ManifestExt.Length);
                     }

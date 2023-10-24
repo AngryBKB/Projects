@@ -7,13 +7,13 @@ namespace Framework.Core
         private static int id = int.MinValue;
         private static int idSafe = int.MinValue;
 
-        public static int GenerateID()
+        public static int Next()
         {
             id += 1;
             return id;
         }
         
-        public static int GenerateIDSafe()
+        public static int NextSafe()
         {
             return Interlocked.Add(ref idSafe, 1);
         }

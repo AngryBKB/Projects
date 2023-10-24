@@ -2,6 +2,12 @@
 {
     public class ObjectBase
     {
+        public string name
+        {
+            get;
+            private set;
+        }
+        
         public long instanceId
         {
             get;
@@ -14,6 +20,16 @@
             {
                 return instanceId == 0;
             }
+        }
+
+        public ObjectBase()
+        {
+            
+        }
+
+        public ObjectBase(string name)
+        {
+            this.name = name;
         }
 
         public static void Destroy(Entity entity)

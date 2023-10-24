@@ -8,7 +8,19 @@ namespace Framework.Editor
     {
         public void Run(BuildContext context)
         {
-            var createBundles = context.unityManifest.GetAllAssetBundles();
+            string[] createBundles;
+            switch (context.assetSettings.buildPipeline)
+            {
+                case BuildPipeline.Builtin:
+                    createBundles = context.unityManifest.GetAllAssetBundles();
+                    break;
+                case BuildPipeline.Scriptable:
+                    createBundles = context.unityResults.BundleInfos.Keys.ToArray();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+            
             var bundles = context.buildBundleInfos.Keys;
 
             var differences = createBundles.Except(bundles).ToArray();

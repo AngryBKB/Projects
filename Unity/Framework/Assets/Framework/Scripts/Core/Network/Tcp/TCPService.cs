@@ -68,7 +68,7 @@ namespace Framework.Core
                 if (s != null)
                 {
                     Log.Debug($"accept {socket.LocalEndPoint} {s.RemoteEndPoint}");
-                    var i = NetworkID.GenerateIDSafe();
+                    var i = NetworkID.NextSafe();
                     var channel = new TCPChannel(i, s, this);
                     channels.Add(i, channel);
                     OnAccept(i);
@@ -88,7 +88,7 @@ namespace Framework.Core
         
         internal override Channel Connect(EndPoint point)
         {
-            var i = NetworkID.GenerateIDSafe();
+            var i = NetworkID.NextSafe();
             var channel = new TCPChannel(i, point, this);
             channels.Add(i, channel);
 

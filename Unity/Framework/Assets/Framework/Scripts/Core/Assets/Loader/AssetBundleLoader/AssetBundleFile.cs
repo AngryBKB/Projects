@@ -18,6 +18,10 @@ namespace Framework.Core
 
         private BundleStream stream;
         
+#if UNITY_EDITOR
+        public bool isScene;
+#endif
+        
         public override bool inUse
         {
             get
@@ -110,6 +114,28 @@ namespace Framework.Core
             isDone = true;
             progress = 1;
             isError = assetBundle == null;
+            
+#if UNITY_EDITOR
+            if (!isScene && !isError)
+            {
+                try
+                {
+                    var materials = assetBundle.LoadAllAssets<Material>();
+                    foreach (var material in materials)
+                    {
+                        var shader = material.shader;
+                        if (shader != null)
+                        {
+                            material.shader = Shader.Find(shader.name);
+                        }
+                    }
+                }
+                catch (System.Exception e)
+                {
+                    Log.Exception(e);
+                }
+            }
+#endif
         }
 
         public override void Dispose()

@@ -14,6 +14,7 @@ namespace Examples
     {
         public int rpcId { get; set; }
         public int error { get; set; }
+        public string message { get; set; }
     }
 
     [Message(MessageCode.S_Input)]

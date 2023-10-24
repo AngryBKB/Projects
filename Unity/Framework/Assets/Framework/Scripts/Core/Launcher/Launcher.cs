@@ -102,7 +102,7 @@ namespace Framework.Core
                 {
                     if (Application.internetReachability == NetworkReachability.ReachableViaCarrierDataNetwork)
                     {
-                        var confirm = confirmAsync.ShowAsync(localizations.Get("Tip_NotWiFi", GameUtility.GetDisplayFileSize(size)));
+                        var confirm = confirmAsync.ShowAsync(localizations.Get("Tip_NotWiFi", GameUtility.GetDisplaySize(size)));
                         yield return confirm;
                         if (confirm.state == XConfirmState.Cancel)
                         {
@@ -161,11 +161,11 @@ namespace Framework.Core
             var p = (float)downloadedBytes / downloadBytes;
             slider.value = p;
             percent.text = $"{p:p0}";
-            progress.text = $"({GameUtility.GetDisplayFileSize(downloadedBytes)}/{GameUtility.GetDisplayFileSize(downloadBytes)})";
+            progress.text = $"({GameUtility.GetDisplaySize(downloadedBytes)}/{GameUtility.GetDisplaySize(downloadBytes)})";
 
             if (downloadSpeed > -1)
             {
-                speed.text = $"{GameUtility.GetDisplayFileSize(downloadSpeed)}/s";
+                speed.text = $"{GameUtility.GetDisplaySize(downloadSpeed)}/s";
             }
         }
 

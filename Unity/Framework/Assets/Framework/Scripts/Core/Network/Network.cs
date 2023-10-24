@@ -19,7 +19,7 @@ namespace Framework.Core
             {
                 case NetworkProtocol.Tcp:
                 case NetworkProtocol.Udp:
-                    service = new TCPService(NetworkID.GenerateIDSafe());
+                    service = new TCPService(NetworkID.NextSafe());
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
@@ -163,7 +163,7 @@ namespace Framework.Core
             service.pool.Release(stream);
         }
         
-        public void Disconnect(int channelId)
+        internal void Disconnect(int channelId)
         {
             service.Disconnect(channelId);
             if (sessions.TryGetValue(channelId, out var session))

@@ -14,14 +14,14 @@ namespace Framework.Editor
                 namingMethod = context.assetSettings.bundleNamingMethod,
                 encryptionMethod = context.assetSettings.encryptionMethod,
                 encryptionKey = context.assetSettings.encryptionKey,
-                bundleOptions = context.assetSettings.assetBundleOptions,
+                compressMethod = context.assetSettings.compressMethod,
                 assetsManifest = context.assetsManifest
             };
 
             var buffer = new BinaryBuffer(1024); 
             reporter.OnSerialize(buffer);
 
-            var path = $"{context.buildOutputPath}/{AssetsReporter.AssetsReporterName}.bytes";
+            var path = IOUtility.Combine(context.buildOutputPath, AssetsReporter.AssetsReporterName);
             IOUtility.WriteAllBytes(path, buffer);
         }
     }

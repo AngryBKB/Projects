@@ -12,6 +12,10 @@ namespace Framework.Core
             {
                 file.Retain();
             }
+
+#if UNITY_EDITOR
+            files[0].isScene = true;
+#endif
         }
         
         internal override void Load(bool async)
@@ -89,7 +93,38 @@ namespace Framework.Core
             AssetLoadCompleted();
             return false;
         }
-        
+
+#if UNITY_EDITOR
+        protected override void OnAssetLoadCompleted()
+        {
+            base.OnAssetLoadCompleted();
+
+            if (!isError)
+            {
+                var gameObjects = scene.GetRootGameObjects();
+                foreach (var gameObject in gameObjects)
+                {
+                    var renderers = gameObject.GetComponentsInChildren<UnityEngine.Renderer>();
+                    foreach (var renderer in renderers)
+                    {
+                        var materials = renderer.materials;
+                        if (materials != null)
+                        {
+                            foreach (var mat in materials)
+                            {
+                                var shader = mat.shader;
+                                if (shader != null)
+                                {
+                                    mat.shader = UnityEngine.Shader.Find(shader.name);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+#endif
+
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal override AssetsDebuggerAssetData CreateAssetsDebuggerAssetData()
         {

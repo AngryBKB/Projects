@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Framework.Core;
 using UnityEditor;
+using UnityEditor.Build.Pipeline.Interfaces;
 using UnityEngine;
 
 namespace Framework.Editor
@@ -14,6 +15,7 @@ namespace Framework.Editor
         public int buildTime { get; private set; }
         public string rootEntryPath { get; private set; }
         public AssetBundleManifest unityManifest { get; private set; }
+        public IBundleBuildResults unityResults { get; private set; }
         public AssetsManifest assetsManifest { get; private set; }
         public Dictionary<string, CollectAssetInfo> collectAssetInfos { get; private set; }
         public Dictionary<string, BuildBundleInfo> buildBundleInfos { get; private set; }
@@ -173,9 +175,74 @@ namespace Framework.Editor
             return bundleName + assetSettings.GetShareAssetSuffix();
         }
 
+        public BuildAssetBundleOptions GetBuildOptions()
+        {
+            var options = BuildAssetBundleOptions.None;
+            options |= BuildAssetBundleOptions.StrictMode;
+            
+            if (buildParameters.force)
+            {
+                options |= BuildAssetBundleOptions.ForceRebuildAssetBundle;
+            }
+
+            var compressMethod = assetSettings.compressMethod;
+            switch (compressMethod)
+            {
+                case CompressMethod.Uncompressed:
+                    options |= BuildAssetBundleOptions.UncompressedAssetBundle;
+                    break;
+                case CompressMethod.LZMA:
+                    //ignore
+                    break;
+                case CompressMethod.LZ4:
+                    options |= BuildAssetBundleOptions.ChunkBasedCompression;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+
+            options |= BuildAssetBundleOptions.DisableLoadAssetByFileName;
+            options |= BuildAssetBundleOptions.DisableLoadAssetByFileNameWithExtension;
+
+            return options;
+        }
+
+        public UnityEditor.Build.Pipeline.BundleBuildParameters GetSBPBuildParameters()
+        {
+            var buildTarget = buildParameters.buildTarget;
+            var buildTargetGroup = UnityEditor.BuildPipeline.GetBuildTargetGroup(buildTarget);
+            UnityEditor.Build.Pipeline.BundleBuildParameters parameters = new UnityEditor.Build.Pipeline.BundleBuildParameters(buildTarget, buildTargetGroup, buildPipelinePath);
+           
+            var compressMethod = assetSettings.compressMethod;
+            switch (compressMethod)
+            {
+                case CompressMethod.Uncompressed:
+                    parameters.BundleCompression = BuildCompression.Uncompressed;
+                    break;
+                case CompressMethod.LZMA:
+                    parameters.BundleCompression = BuildCompression.LZMA;
+                    break;
+                case CompressMethod.LZ4:
+                    parameters.BundleCompression = BuildCompression.LZ4;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+
+            parameters.UseCache = true;
+            parameters.WriteLinkXML = true;
+
+            return parameters;
+        }
+
         public void SetUnityManifest(AssetBundleManifest manifest)
         {
             unityManifest = manifest;
+        }
+
+        public void SetBuildResults(IBundleBuildResults results)
+        {
+            unityResults = results;
         }
 
         public void SetAssetsManifest(AssetsManifest manifest)

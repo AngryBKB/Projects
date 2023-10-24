@@ -83,20 +83,30 @@ namespace Examples
             session.onResponse += OnResponse;
         }
         
-        private static void OnConnect()
+        private void OnConnect()
         {
+#if Server
+            
+#else
             Game.events.Dispatch(EventType.OnNetConnect);
+#endif
         }
 
         private void OnDisconnect()
         {
+#if Server
+            Players.RemovePlayer(session);
+#else
             Game.events.Dispatch(EventType.OnNetDisconnect);
+#endif
             session = null;
         }
 
         private static void OnResponse(IResponse response)
         {
+#if !Server
             Game.events.Dispatch(EventType.OnNetResponse, response);
+#endif
         }
         
         public void Call(IRequest request, Action<IResponse> Action)
@@ -106,8 +116,21 @@ namespace Examples
                 return;
             }
 
+#if Server
+#else
             session.Call(request, Action);
             Game.events.Dispatch(EventType.OnNetCall);
+#endif
+        }
+
+        public void Call(IMessage message)
+        {
+            if (session == null)
+            {
+                return;
+            }
+
+            session.Call(message);
         }
 
         public Task<IResponse> Call(IRequest request)
@@ -118,7 +141,11 @@ namespace Examples
             }
             
             var response = session.Call(request);
+#if Server
+#else
             Game.events.Dispatch(EventType.OnNetCall);
+#endif
+
             return response;
         }
     }

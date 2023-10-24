@@ -51,7 +51,7 @@ namespace Framework.Editor
                     items.Add(new SummaryTreeViewItem { id = 4, displayName = "BundleNamingMethod", info = reporter.namingMethod.ToString() });
                     items.Add(new SummaryTreeViewItem { id = 5, displayName = "BundleEncryptionMethod", info = reporter.encryptionMethod.ToString() });
                     items.Add(new SummaryTreeViewItem { id = 6, displayName = "BundleEncryptionKey", info = reporter.encryptionKey.ToString() });
-                    items.Add(new SummaryTreeViewItem { id = 7, displayName = "AssetBundleOptions", info = reporter.bundleOptions.ToString() });
+                    items.Add(new SummaryTreeViewItem { id = 7, displayName = "CompressMethod", info = reporter.compressMethod.ToString() });
                     items.Add(new SummaryTreeViewItem { id = 9, displayName = "", info = "" });
                     items.Add(new SummaryTreeViewItem { id = 10, displayName = "Version", info = reporter.assetsManifest.GetVersion() });
                     items.Add(new SummaryTreeViewItem { id = 11, displayName = "Download Url", info = reporter.assetsManifest.GetDownloadUrl() });

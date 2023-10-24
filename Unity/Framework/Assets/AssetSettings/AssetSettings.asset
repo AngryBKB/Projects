@@ -14,8 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   version: 0.1.0
   rootEntry: {fileID: 102900000, guid: d7171cf2e74ef624cbd660267054318f, type: 3}
+  buildPipeline: 1
+  compressMethod: 2
   bundleNamingMethod: 0
-  encryptionMethod: 1
+  encryptionMethod: 0
   encryptionKey: 32
   replaceExtensionSeparatorCharWith: 95
   bundleNamingRemoveRootEntryPath: 1
@@ -23,7 +25,6 @@ MonoBehaviour:
   packByFileForAllSceneData: 1
   sceneDataSuffix: _scenedata
   shareAssetSuffix: _share
-  assetBundleOptions: 12560
   buildPath: BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]
   updatesPath: BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]
     Updates

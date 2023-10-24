@@ -6,7 +6,7 @@ namespace Framework.Editor
 {
     public class AssetsReporter : IBinaryBufferSerializer, IBinaryBufferDeserializer
     {
-        public const string AssetsReporterName = nameof(AssetsReporter);
+        public const string AssetsReporterName = nameof(AssetsReporter) + ".bytes";
         
         public long startTime;
         public int buildTime;
@@ -14,7 +14,7 @@ namespace Framework.Editor
         public BundleNamingMethod namingMethod;
         public BundleEncryptionMethod encryptionMethod;
         public byte encryptionKey;
-        public BuildAssetBundleOptions bundleOptions;
+        public CompressMethod compressMethod;
         public AssetsManifest assetsManifest;
 
         public string GetStartTime()
@@ -36,7 +36,7 @@ namespace Framework.Editor
             buffer.Write((int)namingMethod);
             buffer.Write((int)encryptionMethod);
             buffer.Write(encryptionKey);
-            buffer.Write((int)bundleOptions);
+            buffer.Write((int)compressMethod);
             assetsManifest.OnSerialize(buffer);
         }
 
@@ -48,7 +48,7 @@ namespace Framework.Editor
             namingMethod = (BundleNamingMethod)buffer.ReadInt();
             encryptionMethod = (BundleEncryptionMethod)buffer.ReadInt();
             buffer.Read(out encryptionKey);
-            bundleOptions = (BuildAssetBundleOptions)buffer.ReadInt();
+            compressMethod = (CompressMethod)buffer.ReadInt();
 
             assetsManifest = new AssetsManifest();
             assetsManifest.OnDeserialize(buffer);

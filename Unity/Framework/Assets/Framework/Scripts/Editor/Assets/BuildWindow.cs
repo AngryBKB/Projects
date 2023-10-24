@@ -1,18 +1,17 @@
 ﻿using System;
-using Framework.Core;
 using UnityEditor;
 using UnityEngine;
 
 namespace Framework.Editor
 {
-    public class AssetsBuildWindow : EditorWindow
+    public class BuildWindow : EditorWindow
     {
         private Vector2 scrPos;
 
         [MenuItem("Tools/Assets/Build Window", priority = 2)]
         private static void Open()
         {
-            GetWindow(typeof(AssetsBuildWindow));
+            GetWindow(typeof(BuildWindow));
         }
 
         private void OnEnable()
@@ -40,7 +39,7 @@ namespace Framework.Editor
 
             if (GUILayout.Button("Build AssetBundle(Force)"))
             {
-                EditorApplication.delayCall += () => BuildAssetBundle(true);;
+                EditorApplication.delayCall += () => BuildAssetBundle(true);
             }
             
             if (GUILayout.Button("Copy AssetBundle To LoadPath"))
@@ -68,6 +67,14 @@ namespace Framework.Editor
             if (GUILayout.Button("Upload Updates AssetBundle To Web"))
             {
                 EditorApplication.delayCall += UploadUpdatesAssetBundleToWeb;
+            }
+
+            EditorGUILayout.Space();
+            
+            GUILayout.Label("Build");
+            if (GUILayout.Button($"Build ({EditorUserBuildSettings.activeBuildTarget})"))
+            {
+                EditorApplication.delayCall += BuildPlayer;
             }
 
             EditorGUILayout.Space();
@@ -143,6 +150,14 @@ namespace Framework.Editor
             BuildHelper.UploadUpdatesAssetBundleToWeb();
             
             Debug.Log("Upload Updates AssetBundle Complete!");
+        }
+
+        private static void BuildPlayer()
+        {
+            var options = AssetSettings.GetBuildPlayerOptions(EditorUserBuildSettings.activeBuildTarget);
+            UnityEditor.BuildPipeline.BuildPlayer(options);
+            
+            Debug.Log("Build Player Complete!");
         }
     }
 }

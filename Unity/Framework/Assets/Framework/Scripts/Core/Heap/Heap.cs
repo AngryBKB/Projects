@@ -72,25 +72,27 @@ namespace Framework.Core
 
             var t = values[0];
             var i = 0;
-            while (i < count / 2)
+            var j = 1;
+            var end = count - 1;
+            while (j <= end)
             {
-                var left = values[i * 2 + 1];
-                var right = values[i * 2 + 2];
-                if (compare(t, left) && compare(t, right))
+                var value = values[j];
+
+                var j1 = j + 1;
+                if (j1 <= end && !compare(value, values[j1]))
+                {
+                    j = j1;
+                    value = values[j];
+                }
+                
+                if (compare(t, value))
                 {
                     break;
                 }
 
-                if (compare(left, right))
-                {
-                    values[i] = left;
-                    i = i * 2 + 1;
-                }
-                else
-                {
-                    values[i] = right;
-                    i = i * 2 + 2;
-                }
+                values[i] = value;
+                i = j;
+                j = i * 2 + 1;
             }
 
             values[i] = t;
@@ -116,7 +118,7 @@ namespace Framework.Core
 
                 values[i] = u;
                 i = p;
-                p = (p - 1) / 2;
+                p = (i - 1) / 2;
             }
 
             values[i] = t;
@@ -169,7 +171,7 @@ namespace Framework.Core
         {
             if (newCapacity < count)
             {
-                throw new ArgumentOutOfRangeException("The capacity cannot be less than the current count");
+                throw new ArgumentOutOfRangeException();
             }
 
             if (newCapacity > count)
