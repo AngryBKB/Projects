@@ -1,7 +1,8 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Net;
 using System.Threading;
-using Framework.Core;
+using CommandLine;
 using Framework.Entity;
 
 namespace Examples
@@ -12,16 +13,13 @@ namespace Examples
 
         private static void Main(string[] args)
         {
-            if (args != null)
-            {
-                foreach (var a in args)
-                {
-                    Log.Debug(a);
-                }
-            }
+            Options options = null;
+            Parser.Default.ParseArguments<Options>(args)
+                .WithNotParsed(err => throw new Exception(err.ToString()))
+                .WithParsed(o => options = o);
             
             server.Start();
-            server.Accept(new IPEndPoint(IPAddress.Parse("192.168.0.102"), 7788));
+            server.Accept(new IPEndPoint(IPAddress.Parse(options.ip), options.port));
 
             var thread = new Thread(Run);
             thread.Start();
@@ -50,14 +48,14 @@ namespace Examples
         {
             while (true)
             {
-                Thread.Sleep(10);
-
                 if (server.exit)
                 {
                     break;
                 }
 
-                EventSystem.current.Update(0.01f);
+                Thread.Sleep(1);
+
+                EventSystem.current.Update(0.001f);
                 server.Update();
             }
         }

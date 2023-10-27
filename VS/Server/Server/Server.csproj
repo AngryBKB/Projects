@@ -67,6 +67,7 @@
     </ItemGroup>
 
     <ItemGroup>
+      <PackageReference Include="CommandLineParser" Version="2.9.1" />
       <PackageReference Include="LitJson" Version="0.18.0" />
     </ItemGroup>
 
