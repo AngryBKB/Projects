@@ -77,6 +77,7 @@ namespace Framework.Battle
                 unit.name = config.name;
                 var asset = GameEntry.assets.LoadAsset(config.model, typeof(GameObject), false);//Assets.LoadAsset(config.model, false);
                 var go = asset.Instantiate();
+                asset.Release();
                 var viewer = go.AddComponent<UnitViewer>();
                 unit.OnInit(config, viewer);
                 viewer.Init(unit);

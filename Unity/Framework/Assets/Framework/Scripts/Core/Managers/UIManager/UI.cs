@@ -75,13 +75,10 @@ namespace Framework.Core
 
 		internal void Close()
 		{
-			if (this != null)
-			{
-				OnClose();
-				
-				//ClearEvents();
-				Destroy(gameObject);
-			}
+			OnClose();
+			
+			//ClearEvents();
+			Destroy(gameObject);
 		}
 
 		protected void CloseSelf()

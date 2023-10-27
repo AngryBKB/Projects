@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Framework.Core
 {
@@ -9,6 +11,7 @@ namespace Framework.Core
         public Procedure last { get; private set; }
         public Procedure current { get; private set; }
         private ProcedureOperation operation;
+        private CoroutineRunner coroutineRunner;
 
         public bool isLoading
         {
@@ -18,23 +21,41 @@ namespace Framework.Core
             }
         }
 
+        public override IEnumerator Init()
+        {
+            var go = new GameObject(nameof(CoroutineRunner));
+            go.transform.SetParent(transform);
+            coroutineRunner = go.AddComponent<CoroutineRunner>();
+            
+            yield break;
+        }
+
         public ProcedureOperation Change<T>() where T : Procedure, new()
         {
             var procedure = new T();
             return Change(procedure);
         }
 
+        public ProcedureOperation Change(Type type)
+        {
+            if (Activator.CreateInstance(type) is Procedure procedure)
+            {
+                return Change(procedure);
+            }
+            
+            return null;
+        }
+
         public ProcedureOperation Change(Procedure target)
         {
             if (isLoading)
             {
-                Log.Error("cannot change procedure while loading");
-                return null;
+                coroutineRunner.Stop();
             }
 
             last = current;
             operation = new ProcedureOperation(current, target);
-            StartCoroutine(operation.Change());
+            coroutineRunner.Run(operation.Change());
             return operation;
         }
 
@@ -51,11 +72,13 @@ namespace Framework.Core
                 {
                     current = operation.target;
                     operation = null;
+                    current.Start();
+                    Game.events.Dispatch(EventType.ProcedureChange, last, current);
                 }
             }
-            else
+            else if (current != null)
             {
-                current?.Update();
+                current.Update();
             }
         }
 
@@ -105,27 +128,24 @@ namespace Framework.Core
         }
         
 #if UNITY_EDITOR
-        public override string ToString()
+        public override void ToString(System.Text.StringBuilder builder)
         {
-            var builder = new System.Text.StringBuilder();
             builder.AppendLine("Procedure Manager:");
 
             if (last != null)
             {
-                builder.AppendLine($"Last: {last}");
+                builder.AppendFormat("Last: {0}\n", last);
             }
             
             if (current != null)
             {
-                builder.AppendLine($"Current: {current}");
+                builder.AppendFormat("Current: {0}\n", current);
             }
 
             if (operation != null)
             {
-                builder.AppendLine($"Next: {operation.target}");
+                builder.AppendFormat("Next: {0}\n", operation.target);
             }
-            
-            return builder.ToString().TrimEnd('\n', '\r');
         }
 #endif
         

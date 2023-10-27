@@ -24,10 +24,7 @@ namespace Examples
             var sceneData = GameEntry.procedure.GetData(this);
             if (sceneData is MainSceneData data && data.snapshot != null)
             {
-                foreach (var node in data.snapshot.nodes)
-                {
-                    yield return GameEntry.ui.OpenUI(node.id, node.args);
-                }
+                yield return data.snapshot.Open();
             }
 
             yield return FadeOut();

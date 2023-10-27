@@ -32,8 +32,7 @@ namespace Examples
 
             var str = Encoding.UTF8.GetString(stream.GetBuffer(), CodeSize, (int)(stream.Length - stream.Position));
 
-            Log.Debug(type.Name + ":" + str);
-
+            Log.Debug("{0}:{1}", type.Name, str);
             value = JsonMapper.ToObject(str, type);
             return code;
         }

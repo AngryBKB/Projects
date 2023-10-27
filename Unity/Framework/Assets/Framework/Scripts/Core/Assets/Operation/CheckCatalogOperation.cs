@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using UnityEngine;
 using UnityEngine.Networking;
 
 namespace Framework.Core
@@ -7,6 +8,7 @@ namespace Framework.Core
     {
         public class CheckCatalogOperation : AssetOperation
         {
+            private const float timeout = 5f;
             private UnityWebRequest webRequest;
 
             internal CheckCatalogOperation(Context context) : base(context)
@@ -16,10 +18,33 @@ namespace Framework.Core
             public override IEnumerator Run()
             {
                 webRequest = UnityWebRequest.Get(context.loader.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogHashName));
-                yield return webRequest.SendWebRequest();
+                webRequest.SendWebRequest();
+
+                var downloaded = 0UL;
+                var time = 0f;
+                while (!webRequest.isDone)
+                {
+                    var prevDownloaded = downloaded;
+                    downloaded += webRequest.downloadedBytes;
+                    if (prevDownloaded == downloaded)
+                    {
+                        time += Time.unscaledDeltaTime;
+                        if (time >= timeout)
+                        {
+                            OperationDone(true);
+                            yield break;
+                        }   
+                    }
+                    else
+                    {
+                        time = 0;
+                    }
+                    
+                    yield return null;
+                }
+
                 if (webRequest.responseCode == 404)
                 {
-                    //TODO
                     Log.Error(webRequest.error);
                     OperationDone();
                     yield break;
@@ -27,9 +52,8 @@ namespace Framework.Core
 
                 if (webRequest.IsError() || webRequest.downloadHandler.data == null)
                 {
-                    isError = true;
                     Log.Error(webRequest.error);
-                    OperationDone();
+                    OperationDone(true);
                     yield break;
                 }
 
@@ -41,9 +65,9 @@ namespace Framework.Core
                     yield break;
                 }
                 
-                var loadPath = context.loader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogTempName);
+                var loadPath = context.loader.GetAssetDownloadTempPath(AssetsCatalog.AssetsCatalogName);
                 webRequest.Dispose();
-                webRequest = UnityWebRequest.Get($"file://{loadPath}");
+                webRequest = UnityWebRequest.Get(PathUtility.GetFileLoadPath(loadPath));
                 yield return webRequest.SendWebRequest();
                 if (!webRequest.IsError())
                 {
@@ -62,9 +86,8 @@ namespace Framework.Core
                 yield return webRequest.SendWebRequest();
                 if (webRequest.IsError())
                 {
-                    isError = true;
                     Log.Error(webRequest.error);
-                    OperationDone();
+                    OperationDone(true);
                     yield break;
                 }
 
@@ -73,17 +96,6 @@ namespace Framework.Core
                 context.assetsCatalog.OnDeserialize(buffer);
 
                 OperationDone();
-            }
-
-            protected override void OperationDone()
-            {
-                if (webRequest != null)
-                {
-                    webRequest.Dispose();
-                    webRequest = null;
-                }
-
-                base.OperationDone();
             }
 
             public override void Dispose()

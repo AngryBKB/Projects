@@ -20,7 +20,7 @@ namespace Examples
                     var value = GameEntry.settings.GetFloat(Settings.Key.ScreenHorizontalOffset);
                     GameEntry.ui.offset = new Vector4(value, value, 0, 0);
                 }
-            
+                
                 var groups = GameEntry.config.GetAll<SoundGroupConfig>();
                 foreach (var group in groups)
                 {
@@ -28,7 +28,7 @@ namespace Examples
                     if (GameEntry.settings.HasKey(key))
                     {
                         var volume = GameEntry.settings.GetFloat(key);
-                        GameEntry.sound.SetVolume(group.ID, volume); 
+                        GameEntry.sound.SetVolume(group.ID, volume);
                     }
                 }
                 

@@ -23,15 +23,32 @@ namespace Framework.Editor
         public bool packByFileForAllSceneData = true;
         public string sceneDataSuffix = DefaultSceneDataSuffix;
         public string shareAssetSuffix = DefaultShareAssetSuffix;
-        public string buildPath = "BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]";
-        public string updatesPath = "BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform] Updates";
-        public string downloadUrl = "http://127.0.0.1:1234/[Framework.Core.PlatformService.buildPlatform] Updates";
-        public string loadPath = "{UnityEngine.Application.streamingAssetsPath}/[Framework.Core.PlatformService.buildPlatform]";
-        public string downloadPath = "{UnityEngine.Application.persistentDataPath}/[Framework.Core.PlatformService.buildPlatform] Updates";
+        public string builtInShaderName = DefaultBuiltInShaderName;
+        public string builtInResourceName = DefaultBuiltInResourceName;
 
-        [NonSerialized]
-        public string assetBundleVariant = "";
+        [SerializeField]
+        private string buildAssetsPath = "BuildCaches/Assets";
+
+        [SerializeField]
+        private string buildPlayerPath = "BuildCaches/Packages";
+
+        [SerializeField]
+        public string downloadUrl = "http://127.0.0.1:7789/Framework";
         
+        [SerializeField]
+        private string loadPath = "{UnityEngine.Application.streamingAssetsPath}";
+        
+        [SerializeField]
+        private string downloadPath = "{UnityEngine.Application.persistentDataPath}";
+
+        [SerializeField]
+        private string editorWebPath = "../../Web/Server/Framework";
+
+        public string[] buildScenes =
+        {
+            "Assets/Scenes/PackMain.unity"
+        };
+
         public string[] extensionFilter =
         {
             ".cs",
@@ -48,17 +65,15 @@ namespace Framework.Editor
 
         public AssetGroup[] groups;
 
+        public const string DefaultAssetSettingsFile = "Assets/AssetSettings/" + nameof(AssetSettings) + ".asset";
         public const string DefaultSceneDataSuffix = "_scenedata";
         public const string DefaultShareAssetSuffix = "_share";
-        public const string DefaultAssetSettingsFile = "Assets/AssetSettings/" + nameof(AssetSettings) + ".asset";
-        public const string EditorWebPath = "../../Web/Server/Framework";
-        public const string EditorWebUpdatesPath = EditorWebPath + "/{Framework.Core.PlatformService.buildPlatform} Updates";
-        public const string BuildPlayerPath = "BuildCaches/Packages";
-        public static readonly string[] BuildScenes = new string[] { "Assets/Scenes/PackMain.unity" };
+        public const string DefaultBuiltInShaderName = "builtin_shader";
+        public const string DefaultBuiltInResourceName = "builtin_resource";
         public const string AssetsLinkXmlFile = "link.xml";
-        public const string BuiltInShaderName = "builtin_shader";
-        public const string builtInResourceName = "builtin_resource";
-
+        public const string UpdatesPathSuffix = "Updates";
+        public const string TempUpdatesPathSuffix = "Updates Temp";
+        
         public string rootEntryPath
         {
             get
@@ -108,44 +123,76 @@ namespace Framework.Editor
             return DefaultShareAssetSuffix;
         }
 
-        public string evaluatedBuildPath
+        public string GetBuiltInShaderName()
         {
-            get
+            if (!string.IsNullOrWhiteSpace(builtInShaderName) && builtInShaderName.Length != 0)
             {
-                return StringEvaluator.Evaluate(buildPath, '[', ']', true);
+                return builtInShaderName;
             }
-        }
-        
-        public string evaluatedUpdatesPath
-        {
-            get
-            {
-                return StringEvaluator.Evaluate(updatesPath, '[', ']', true);
-            }
+            
+            return DefaultBuiltInShaderName;
         }
 
-        public string evaluatedDownloadUrl
+        public string GetBuiltInResourceName()
         {
-            get
+            if (!string.IsNullOrWhiteSpace(builtInResourceName) && builtInResourceName.Length != 0)
             {
-                return StringEvaluator.Evaluate(downloadUrl, '[', ']', true);
+                return builtInResourceName;
             }
+            
+            return DefaultBuiltInResourceName;
         }
         
-        public string evaluatedLoadPath
+        public string GetUpdatesPath(BuildTarget buildTarget)
         {
-            get
-            {
-                return StringEvaluator.Evaluate(loadPath, '[', ']', true);
-            }
+            var platform = PlatformService.GetPlatformFrom(buildTarget);
+            return StringUtility.Format("{0}/{1} {2}", buildAssetsPath, platform, UpdatesPathSuffix);
+        }
+
+        public string GetDownloadUrl(BuildTarget buildTarget)
+        {
+            var platform = PlatformService.GetPlatformFrom(buildTarget);
+            return StringUtility.Format("{0}/{1} {2}", downloadUrl, platform, UpdatesPathSuffix);
         }
         
-        public string evaluatedDownloadPath
+        public string GetLoadPath(BuildTarget buildTarget)
         {
-            get
-            {
-                return StringEvaluator.Evaluate(downloadPath, '[', ']', true);
-            }
+            var platform = PlatformService.GetPlatformFrom(buildTarget);
+            return StringUtility.Format("{0}/{1}", loadPath, platform);
+        }
+        
+        public string GetDownloadPath(BuildTarget buildTarget)
+        {
+            var platform = PlatformService.GetPlatformFrom(buildTarget);
+            return StringUtility.Format("{0}/{1} {2}", downloadPath, platform, UpdatesPathSuffix);
+        }
+        
+        public string GetDownloadTempPath(BuildTarget buildTarget)
+        {
+            var platform = PlatformService.GetPlatformFrom(buildTarget);
+            return StringUtility.Format("{0}/{1} {2}", downloadPath, platform, TempUpdatesPathSuffix);
+        }
+
+        public string GetBuildAssetsPath(BuildTarget buildTarget)
+        {
+            var platform = PlatformService.GetPlatformFrom(buildTarget);
+            return StringUtility.Format("{0}/{1}", buildAssetsPath, platform);
+        }
+
+        public string GetEditorWebPath(BuildTarget buildTarget)
+        {
+            return editorWebPath;
+        }
+
+        public string GetEditorWebUpdatesPath(BuildTarget buildTarget)
+        {
+            var platform = PlatformService.GetPlatformFrom(buildTarget);
+            return StringUtility.Format("{0}/{1} {2}", editorWebPath, platform, UpdatesPathSuffix);
+        }
+
+        public string GetAssetBundleVariant()
+        {
+            return "";
         }
         
         public bool IsValidAsset(string assetPath)
@@ -160,32 +207,32 @@ namespace Framework.Editor
             return !Array.Exists(typeFilter, filter => filter == fullName);
         }
 
-        public static BuildPlayerOptions GetBuildPlayerOptions(BuildTarget target)
+        public BuildPlayerOptions GetBuildPlayerOptions(BuildTarget buildTarget)
         {
             var options = new BuildPlayerOptions
             {
-                scenes = BuildScenes,
-                target = target,
-                locationPathName = GetBuildPlayerPath(target)
+                scenes = buildScenes,
+                target = buildTarget,
+                locationPathName = GetBuildPlayerPath(buildTarget)
             };
 
             return options;
         }
 
-        private static string GetBuildPlayerPath(BuildTarget target)
+        private string GetBuildPlayerPath(BuildTarget buildTarget)
         {
+            var platform = PlatformService.GetPlatformFrom(buildTarget);
             var productName = PlayerSettings.productName;
-            switch (target)
+            switch (platform)
             {
-                case BuildTarget.StandaloneWindows:
-                case BuildTarget.StandaloneWindows64:
-                    return StringUtility.Format("{0}/{1}/{2}.exe", BuildPlayerPath, target, productName);
-                case BuildTarget.Android:
-                    return StringUtility.Format("{0}/{1}/{2}.apk", BuildPlayerPath, target, productName);
-                case BuildTarget.iOS:
-                    return StringUtility.Format("{0}/{1}/{2}", BuildPlayerPath, target, productName);
+                case Platform.Windows:
+                    return StringUtility.Format("{0}/{1}/{2}.exe", buildPlayerPath, platform, productName);
+                case Platform.Android:
+                    return StringUtility.Format("{0}/{1}/{2}.apk", buildPlayerPath, platform, productName);
+                case Platform.iOS:
+                    return StringUtility.Format("{0}/{1}/{2}", buildPlayerPath, platform, productName);
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(target), target, null);
+                    throw new ArgumentOutOfRangeException(nameof(platform), platform, null);
             }
         }
     }

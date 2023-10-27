@@ -5,7 +5,7 @@ namespace Framework.Core
     public interface ISettingsHelper
     {
         public void SetPath(string path);
-        public void Load();
+        public void Init();
         public void Save();
         public void SetInt(string key, int value);
         public int GetInt(string key, int defaultValue = 0);
@@ -19,5 +19,9 @@ namespace Framework.Core
         public void DeleteKey(string key);
         public void DeleteAll();
         public void Dispose();
+        
+#if UNITY_EDITOR
+        public void ToString(System.Text.StringBuilder builder);
+#endif
     }
 }

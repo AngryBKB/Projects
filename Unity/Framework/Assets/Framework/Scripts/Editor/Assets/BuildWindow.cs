@@ -1,4 +1,6 @@
 ﻿using System;
+using Framework.Core;
+using HybridCLR.Editor.Commands;
 using UnityEditor;
 using UnityEngine;
 
@@ -87,7 +89,7 @@ namespace Framework.Editor
 
             if (GUILayout.Button("Open Web Path"))
             {
-                EditorApplication.delayCall += () => Application.OpenURL($"{Environment.CurrentDirectory}/{AssetSettings.EditorWebPath}");
+                EditorApplication.delayCall += OpenWebPath;
             }
 
             GUILayout.EndScrollView();
@@ -118,7 +120,7 @@ namespace Framework.Editor
 
         private static void CopyAssetBundleToLoadPath()
         {
-            BuildHelper.CopyAssetBundleToLoadPath();
+            BuildHelper.CopyAssetBundleToLoadPath(EditorUserBuildSettings.activeBuildTarget);
             AssetDatabase.Refresh();
             
             Debug.Log("Copy AssetBundle Complete!");
@@ -126,38 +128,47 @@ namespace Framework.Editor
 
         private static void ClearUpdatesAssetBundle()
         {
-            BuildHelper.ClearUpdatesAssetBundle();
+            BuildHelper.ClearUpdatesAssetBundle(EditorUserBuildSettings.activeBuildTarget);
             
             Debug.Log("Clear Updates AssetBundle Complete!");
         }
 
         private static void GenUpdatesAssetBundle()
         {
-            BuildHelper.GenUpdatesAssetBundle();
+            BuildHelper.GenUpdatesAssetBundle(EditorUserBuildSettings.activeBuildTarget);
             
             Debug.Log("Gen Updates AssetBundle Complete!");
         }
 
         private static void ClearWebUpdatesAssetBundle()
         {
-            BuildHelper.ClearWebUpdatesAssetBundle();
+            BuildHelper.ClearWebUpdatesAssetBundle(EditorUserBuildSettings.activeBuildTarget);
             
             Debug.Log("Clear Web Updates AssetBundle Complete!");
         }
         
         private static void UploadUpdatesAssetBundleToWeb()
         {
-            BuildHelper.UploadUpdatesAssetBundleToWeb();
+            BuildHelper.UploadUpdatesAssetBundleToWeb(EditorUserBuildSettings.activeBuildTarget);
             
             Debug.Log("Upload Updates AssetBundle Complete!");
         }
 
         private static void BuildPlayer()
         {
-            var options = AssetSettings.GetBuildPlayerOptions(EditorUserBuildSettings.activeBuildTarget);
+            var settings = AssetSettings.GetDefault();
+            var options = settings.GetBuildPlayerOptions(EditorUserBuildSettings.activeBuildTarget);
+            PrebuildCommand.GenerateAll();
             UnityEditor.BuildPipeline.BuildPlayer(options);
             
             Debug.Log("Build Player Complete!");
+        }
+
+        private static void OpenWebPath()
+        {
+            var settings = AssetSettings.GetDefault();
+            var path = settings.GetEditorWebPath(EditorUserBuildSettings.activeBuildTarget);
+            Application.OpenURL(PathUtility.Combine(Environment.CurrentDirectory, path));
         }
     }
 }

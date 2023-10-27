@@ -25,14 +25,16 @@ MonoBehaviour:
   packByFileForAllSceneData: 1
   sceneDataSuffix: _scenedata
   shareAssetSuffix: _share
-  buildPath: BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]
-  updatesPath: BuildCaches/Assets/[Framework.Core.PlatformService.buildPlatform]
-    Updates
-  downloadUrl: http://192.168.0.102:7788/Framework/[Framework.Core.PlatformService.buildPlatform]
-    Updates
-  loadPath: '{UnityEngine.Application.streamingAssetsPath}/[Framework.Core.PlatformService.buildPlatform]'
-  downloadPath: '{UnityEngine.Application.persistentDataPath}/[Framework.Core.PlatformService.buildPlatform]
-    Updates'
+  builtInShaderName: builtin_shader
+  builtInResourceName: builtin_resource
+  buildAssetsPath: BuildCaches/Assets
+  buildPlayerPath: BuildCaches/Packages
+  downloadUrl: http://192.168.0.102:7789/Framework
+  loadPath: '{UnityEngine.Application.streamingAssetsPath}'
+  downloadPath: '{UnityEngine.Application.persistentDataPath}'
+  editorWebPath: ../../Web/Server/Framework
+  buildScenes:
+  - Assets/Scenes/PackMain.unity
   extensionFilter:
   - .cs
   - .dll
@@ -55,3 +57,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8c1fb450003913840924c20b70cb9bbc, type: 2}
   - {fileID: 11400000, guid: a29ca86672f417344997952cd3bad01c, type: 2}
   - {fileID: 11400000, guid: 2003faa2fa04eb747bb8fa52571a29d4, type: 2}
+  - {fileID: 11400000, guid: 2ee74d32490b4514f830eaef7dbb65b6, type: 2}

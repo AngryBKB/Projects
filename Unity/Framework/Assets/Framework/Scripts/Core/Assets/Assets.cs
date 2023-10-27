@@ -14,7 +14,7 @@ namespace Framework.Core
 #endif
 
         private AssetLoader loader;
-        private AssetOperationRunner assetOperationRunner;
+        private OperationRunner operationRunner;
 
         public AssetsMode GetMode()
         {
@@ -56,8 +56,8 @@ namespace Framework.Core
             gameObject.AddComponent<AssetsDebugger>();
 #endif
 
-            assetOperationRunner = gameObject.RequireComponent<AssetOperationRunner>();
-            assetOperationRunner.Run(operation);
+            operationRunner = gameObject.RequireComponent<OperationRunner>();
+            operationRunner.Run(operation);
             return operation;
         }
 
@@ -69,35 +69,28 @@ namespace Framework.Core
         public AssetLoader.AssetOperation CheckCatalogAsync(AssetLoader.AssetOperation.Context context)
         {
             var operation = new AssetLoader.CheckCatalogOperation(context);
-            assetOperationRunner.Run(operation);
+            operationRunner.Run(operation);
             return operation;
         }
 
         public AssetLoader.AssetOperation UpdateCatalogAsync(AssetLoader.AssetOperation.Context context)
         {
             var operation = new AssetLoader.UpdateCatalogOperation(context);
-            assetOperationRunner.Run(operation);
+            operationRunner.Run(operation);
             return operation;
         }
 
         public AssetLoader.AssetOperation PostDownloadAssetAsync(AssetLoader.AssetOperation.Context context)
         {
             var operation = new AssetLoader.PostDownloadOperation(context);
-            assetOperationRunner.Run(operation);
+            operationRunner.Run(operation);
             return operation;
         }
 
         public AssetLoader.AssetOperation DownloadAssetAsync(AssetLoader.AssetOperation.Context context, int maxDownloadCount = 3, int maxTryCount = 3)
         {
             var operation = new AssetLoader.DownloadOperation(context, maxDownloadCount, maxTryCount);
-            assetOperationRunner.Run(operation);
-            return operation;
-        }
-
-        public AssetLoader.AssetOperation SaveCatalogAsync(AssetLoader.AssetOperation.Context context)
-        {
-            var operation = new AssetLoader.SaveCatalogOperation(context);
-            assetOperationRunner.Run(operation);
+            operationRunner.Run(operation);
             return operation;
         }
 
@@ -216,9 +209,9 @@ namespace Framework.Core
 #endif
 
 #if UNITY_EDITOR
-        public override string ToString()
+        public void ToString(System.Text.StringBuilder builder)
         {
-            return loader.ToString();
+            loader.ToString(builder);
         }
 #endif
     }

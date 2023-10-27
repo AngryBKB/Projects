@@ -32,7 +32,7 @@ namespace Framework.Editor
         {
             get
             {
-                return assetSettings.evaluatedBuildPath + " Pipeline";
+                return StringUtility.Format("{0} Pipeline", buildOutputPath);
             }
         }
 
@@ -40,7 +40,7 @@ namespace Framework.Editor
         {
             get
             {
-                return assetSettings.evaluatedBuildPath;
+                return assetSettings.GetBuildAssetsPath(buildParameters.buildTarget);
             }
         }
 

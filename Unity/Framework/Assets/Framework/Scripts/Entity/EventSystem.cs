@@ -141,9 +141,7 @@ namespace Framework.Entity
                 }
             }
 
-            var temp = updateCompnents;
-            updateCompnents = cache;
-            cache = temp;
+            (updateCompnents, cache) = (cache, updateCompnents);
         }
         
         internal void Destroy(Entity entity)

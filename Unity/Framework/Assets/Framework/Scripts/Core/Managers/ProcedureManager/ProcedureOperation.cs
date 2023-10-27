@@ -18,6 +18,7 @@ namespace Framework.Core
             if (current != null)
             {
                 yield return current.Leave();
+                current.Dispose();
             }
 
             yield return target.Enter();

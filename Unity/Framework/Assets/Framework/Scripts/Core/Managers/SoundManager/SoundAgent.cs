@@ -128,15 +128,15 @@ namespace Framework.Core
         }
 
 #if UNITY_EDITOR
-        public override string ToString()
+        public void ToString(System.Text.StringBuilder builder)
         {
-            var res = $"state:{state}";
+            builder.AppendFormat("state:{0}", state);
             if (isUsing)
             {
-                res += $"   clipName:{(asset != null && asset.audioClip != null ? asset.audioClip.name : "")}";
+                builder.AppendFormat("   clipName:{0}", asset != null && asset.audioClip != null ? asset.audioClip.name : "");
             }
 
-            return res;
+            builder.Append('\n');
         }
 #endif
     }

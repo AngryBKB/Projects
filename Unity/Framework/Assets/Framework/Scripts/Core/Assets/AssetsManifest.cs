@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Framework.Core
@@ -6,13 +7,14 @@ namespace Framework.Core
     public class AssetsManifest : IBinaryBufferSerializer, IBinaryBufferDeserializer
     {
         public const string AssetsManifestName = nameof(AssetsManifest);
-        public static readonly string runtimeLoadFile = $"{Application.streamingAssetsPath}/{PlatformService.platform}/{AssetsManifestName}";
-        public static readonly string runtimeDownloadFile = $"{Application.persistentDataPath}/{PlatformService.platform} Updates/{AssetsManifestName}";
+        public static readonly string runtimeLoadFile = StringUtility.Format("{0}/{1}/{2}", Application.streamingAssetsPath, PlatformService.platform, AssetsManifestName);
+        public static readonly string runtimeDownloadFile = StringUtility.Format("{0}/{1} Updates/{2}", Application.persistentDataPath, PlatformService.platform, AssetsManifestName);
         
         private string version;
         private string downloadUrl;
         private string loadPath;
         private string downloadPath;
+        private string downloadTempPath;
 
         private string assetsManifestHash;
         private Dictionary<string, AssetManifest> assetManifests;
@@ -22,7 +24,6 @@ namespace Framework.Core
         private AssetsCatalog assetsCatalog;
 
 #if UNITY_EDITOR
-        
         public void SetAssetManifests(Dictionary<string, AssetManifest> manifests)
         {
             assetManifests = manifests;
@@ -61,6 +62,11 @@ namespace Framework.Core
         public void SetDownloadPath(string path)
         {
             downloadPath = path;
+        }
+
+        public void SetDownloadTempPath(string path)
+        {
+            downloadTempPath = path;
         }
         
         public int FindBundleIDs(string bundleName)
@@ -102,6 +108,16 @@ namespace Framework.Core
         {
             return downloadPath;
         }
+
+        public string GetDownloadTempPath()
+        {
+            return downloadTempPath;
+        }
+        
+        public void SetAssetsManifestHash(string hash)
+        {
+            assetsManifestHash = hash;
+        }
         
         public string GetAssetsManifestHash()
         {
@@ -118,9 +134,14 @@ namespace Framework.Core
             return assetsCatalog;
         }
         
-        internal void UpdateAssetsCatalog(BinaryBuffer buffer)
+        internal void UpdateAssetsCatalog(BinaryBuffer buffer, string hash = null)
         {
-            assetsCatalogHash = HashUtility.CRC32Value(buffer.GetBuffer(), 0, buffer.GetCount());
+            if (string.IsNullOrEmpty(hash))
+            {
+                hash = HashUtility.CRC32Value(buffer.GetBuffer(), 0, buffer.GetCount());
+            }
+
+            assetsCatalogHash = hash;
             assetsCatalog.OnDeserialize(buffer);
 
             var catalogs = assetsCatalog.catalogs;
@@ -153,6 +174,7 @@ namespace Framework.Core
             buffer.Write(downloadUrl);
             buffer.Write(loadPath);
             buffer.Write(downloadPath);
+            buffer.Write(downloadTempPath);
 
             buffer.Write(assetManifests.Count);
             foreach (var manifest in assetManifests.Values)
@@ -180,10 +202,12 @@ namespace Framework.Core
             buffer.Read(out downloadUrl);
             buffer.Read(out loadPath);
             buffer.Read(out downloadPath);
+            buffer.Read(out downloadTempPath);
 
             downloadUrl = StringEvaluator.Evaluate(downloadUrl);
             loadPath = StringEvaluator.Evaluate(loadPath);
             downloadPath = StringEvaluator.Evaluate(downloadPath);
+            downloadTempPath = StringEvaluator.Evaluate(downloadTempPath);
             
             buffer.Read(out int count);
             if (assetManifests == null)
@@ -226,7 +250,7 @@ namespace Framework.Core
             assetsCatalog.Dispose();
             updateBundles?.Clear();
         }
-        
+
         private string GetBundleLoadPath(int id, string bundleName)
         {
             if (updateBundles != null && updateBundles.Contains(id))
@@ -235,6 +259,36 @@ namespace Framework.Core
             }
 
             return PathUtility.Combine(loadPath, bundleName);
+        }
+
+        public int GetBundleId(string bundleName)
+        {
+            var count = bundleManifests.Count;
+            for (var i = 0; i < count; i++)
+            {
+                var bundleManifest = bundleManifests[i];
+                if (bundleManifest.bundleName == bundleName)
+                {
+                    return i;
+                }
+            }
+            
+            return -1;
+        }
+        
+        public bool TryGetValueByAssetName(string assetName, out AssetManifest assetManifest)
+        {
+            foreach (var manifest in assetManifests.Values)
+            {
+                if (manifest.assetName == assetName)
+                {
+                    assetManifest = manifest;
+                    return true;
+                }
+            }
+            
+            assetManifest = default;
+            return false;
         }
 
         public bool TryGetValue(string loadName, out AssetManifest assetManifest)
@@ -246,8 +300,8 @@ namespace Framework.Core
         {
             if (id >= 0 && id < bundleManifests.Count)
             {
-                bundleManifest = bundleManifests[id];
-                bundleManifest.loadPath = GetBundleLoadPath(id, bundleManifest.bundleName);
+                var temp = bundleManifests[id];
+                bundleManifest = new BundleManifest(temp, GetBundleLoadPath(id, temp.bundleName));
                 return true;
             }
 
@@ -262,8 +316,8 @@ namespace Framework.Core
                 var id = assetManifest.bundleIDs[0];
                 if (id >= 0 && id < bundleManifests.Count)
                 {
-                    bundleManifest = bundleManifests[id];
-                    bundleManifest.loadPath = GetBundleLoadPath(id, bundleManifest.bundleName);
+                    var temp = bundleManifests[id];
+                    bundleManifest = new BundleManifest(temp, GetBundleLoadPath(id, temp.bundleName));
                     return true;
                 }
             }
@@ -271,7 +325,7 @@ namespace Framework.Core
             bundleManifest = default;
             return false;
         }
-
+        
         public void Dispose()
         {
             assetManifests = null;
@@ -279,10 +333,11 @@ namespace Framework.Core
             downloadUrl = null;
             loadPath = null;
             downloadPath = null;
+            downloadTempPath = null;
         }
     }
 
-    public struct AssetManifest
+    public readonly struct AssetManifest
     {
         public readonly string loadName;
         public readonly string assetName;
@@ -296,14 +351,13 @@ namespace Framework.Core
         }
     }
 
-    public struct BundleManifest
+    public readonly struct BundleManifest
     {
         public readonly string bundleName;
         public readonly int fileSize;
         public readonly BundleEncryptionMethod encryptionMethod;
         public readonly byte encryptionKey;
-        
-        public string loadPath;
+        public readonly string loadPath;
 
         public BundleManifest(string bundleName, int fileSize, BundleEncryptionMethod encryptionMethod, byte encryptionKey)
         {
@@ -312,6 +366,41 @@ namespace Framework.Core
             this.encryptionMethod = encryptionMethod;
             this.encryptionKey = encryptionKey;
             loadPath = null;
+        }
+
+        public BundleManifest(BundleManifest manifest, string loadPath)
+        {
+            bundleName = manifest.bundleName;
+            fileSize = manifest.fileSize;
+            encryptionMethod = manifest.encryptionMethod;
+            encryptionKey = manifest.encryptionKey;
+            this.loadPath = loadPath;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(bundleName, encryptionMethod, encryptionKey, loadPath);
+        }
+
+        public bool Equals(BundleManifest other)
+        {
+            return this == other;
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is BundleManifest manifest && Equals(manifest);
+        }
+
+        public static bool operator ==(BundleManifest left, BundleManifest right)
+        {
+            return left.bundleName == right.bundleName && left.encryptionMethod == right.encryptionMethod &&
+                   left.encryptionKey == right.encryptionKey && left.loadPath == right.loadPath;
+        }
+
+        public static bool operator !=(BundleManifest left, BundleManifest right)
+        {
+            return !(left == right);
         }
     }
 }

@@ -407,6 +407,7 @@ MonoBehaviour:
   maxTryCount: 3
   maxDownloadCount: 3
   sampleTime: 1
+  entry: Prefabs/Entry.prefab
 --- !u!1 &4037692599173308724
 GameObject:
   m_ObjectHideFlags: 0

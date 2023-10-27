@@ -1,6 +1,4 @@
-﻿using System.Collections;
-
-namespace Framework.Core
+﻿namespace Framework.Core
 {
     public partial class AssetLoader
     {
@@ -13,19 +11,17 @@ namespace Framework.Core
                 this.context = context;
             }
 
-            public virtual IEnumerator Run()
-            {
-                yield break;
-            }
-
-            protected virtual void OperationDone()
+            protected void OperationDone()
             {
                 isDone = true;
                 InvokeComplete();
             }
 
-            public virtual void Dispose()
+            protected void OperationDone(bool error)
             {
+                isError = error;
+                isDone = true;
+                InvokeComplete();
             }
 
             public class Context
@@ -34,6 +30,7 @@ namespace Framework.Core
                 public AssetsCatalog assetsCatalog;
                 public AssetCatalog[] assetCatalogs;
                 public int downloadedBytes;
+                public bool needRestart;
 
                 public Context(AssetLoader loader)
                 {

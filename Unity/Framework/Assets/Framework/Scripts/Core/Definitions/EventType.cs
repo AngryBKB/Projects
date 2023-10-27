@@ -2,16 +2,17 @@ namespace Framework.Core
 {
     public enum EventType
     {
-        OnPanelOpened = 0,
-        OnPanelClosed = 1,
-        OnPanelHided = 2,
-        OnPanelShowed = 3,
-        OnEscape = 4,
-        ScreenResolutionChanged = 5,
+        OnPanelOpened = 10,
+        OnPanelClosed = 11,
+        OnPanelHided = 12,
+        OnPanelShowed = 13,
+        OnEscape = 14,
+        ScreenResolutionChanged = 15,
+        ProcedureChange = 16,
         
-        OnNetConnect = 10,
-        OnNetDisconnect = 11,
-        OnNetCall = 12,
-        OnNetResponse = 13,
+        OnNetConnect = 20,
+        OnNetDisconnect = 21,
+        OnNetCall = 22,
+        OnNetResponse = 23,
     }
 }

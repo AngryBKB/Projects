@@ -27,7 +27,9 @@ namespace Framework.Battle
 
         public void Init()
         {
-            transform = GameEntry.assets.LoadAsset(path, typeof(GameObject), false).Instantiate().transform;//Assets.LoadAsset(path, false).Instantiate().transform;
+            var asset = GameEntry.assets.LoadAsset(path, typeof(GameObject), false);
+            transform = asset.Instantiate().transform;
+            asset.Release();
             transform.localPosition = source.viewer.transform.position;
             
             destPos = target.viewer.transform.position;

@@ -10,7 +10,7 @@ namespace Framework.Core
             
         }
 
-        public void Load()
+        public void Init()
         {
             
         }
@@ -79,5 +79,12 @@ namespace Framework.Core
         {
             
         }
+
+#if UNITY_EDITOR
+        public void ToString(System.Text.StringBuilder builder)
+        {
+            
+        }
+#endif
     }
 }

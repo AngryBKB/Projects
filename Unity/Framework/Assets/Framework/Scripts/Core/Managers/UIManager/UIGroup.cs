@@ -280,20 +280,26 @@ namespace Framework.Core
         }
 
 #if UNITY_EDITOR
-        public override string ToString()
+        public void ToString(System.Text.StringBuilder builder)
         {
-            var builder = new System.Text.StringBuilder();
-            builder.AppendLine($"{config.Canvas}:");
-
-            var line = openedOps.Aggregate("", (current, op) => current + (op.id + ",")).TrimEnd(',');
-            builder.AppendLine($"Opened Panels({openedOps.Count}):{line}");
-            builder.AppendLine($"Opening Panels({openningOps.Count}):");
-            foreach (var op in openningOps)
+            builder.AppendFormat("{0}:\n", config.Canvas);
+            
+            builder.AppendFormat("Opened Panels({0}):\n", openedOps.Count);
+            for (var i = 0; i < openedOps.Count; i++)
             {
-                builder.AppendLine($"id:{op.id}   state:{op.state}");
+                var op = openedOps[i];
+                builder.AppendFormat("id:{0}   asset:{1}\n", op.id, op.config.Asset);
             }
 
-            return builder.ToString();
+            builder.Append('\n');
+
+            builder.AppendFormat("Opening Panels({0}):\n", openningOps.Count);
+            foreach (var op in openningOps)
+            {
+                builder.AppendFormat("id:{0}   state:{1}\n", op.id, op.state);
+            }
+
+            builder.Append('\n');
         }
 #endif
     }

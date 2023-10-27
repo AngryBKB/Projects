@@ -117,8 +117,8 @@ namespace Examples
             });
 
             //rawImage.LoadTexture("Textures/BackGround/2").Forget();
-            GameEntry.timer.AddTimer(TimerCall1, 0, 1, false);
-            //GameEntry.timer.AddTimer(TimerCall2, 0.5f, 1, false);
+            GameEntry.timer.AddTimer(TimerCall1, 0, 1);
+            //GameEntry.timer.AddTimer(TimerCall2, 0.5f, 1);
 
             settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
             playBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Video, "Videos/Dota 2.mp4"));
@@ -168,19 +168,19 @@ namespace Examples
                 s = "ssaafjiew"
             };
 
-            Log.Debug("s:" + frame);
+            Log.Debug("s:{0}", frame);
             yield return GameEntry.file.SaveAsync("test.txt", tc);
-            Log.Debug("e:" + frame);
+            Log.Debug("e:{0}", frame);
         }
 
         private IEnumerator Load()
         {
-            Log.Debug("s:" + frame);
+            Log.Debug("s:{0}", frame);
 
             var tc = GameEntry.file.LoadAsync<TestClass>("test.txt");
             yield return tc;
             
-            Log.Debug("e:" + frame);
+            Log.Debug("e:{0}", frame);
             Log.Debug(tc.GetValue());
         }
 
@@ -195,12 +195,12 @@ namespace Examples
 
         private static void TimerCall2()
         {
-            Log.Error($"time call2: {Time.unscaledTime:f2}");
+            Log.Error("time call2: {0}", Time.unscaledTime.ToString("F2"));
         }
 
         public override void AcceptMessage(int from, object arg)
         {
-            Log.Debug($"{from}--{arg}");
+            Log.Debug("{0}--{1}", from, arg);
         }
 
         private int num;

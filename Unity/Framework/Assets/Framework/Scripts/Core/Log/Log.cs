@@ -90,15 +90,30 @@ namespace Framework.Core
         {
             unityLogger.Log(LogType.Log, message);
         }
+        
+        public static void Debug(string format, params object[] args)
+        {
+            unityLogger.LogFormat(LogType.Log, format, args);
+        }
 
         public static void Warning(object message)
         {
             unityLogger.Log(LogType.Warning, message);
         }
 
+        public static void Warning(string format, params object[] args)
+        {
+            unityLogger.LogFormat(LogType.Warning, format, args);
+        }
+
         public static void Error(object message)
         {
             unityLogger.Log(LogType.Error, message);
+        }
+        
+        public static void Error(string format, params object[] args)
+        {
+            unityLogger.LogFormat(LogType.Error, format, args);
         }
 
         public static void Exception(Exception message)

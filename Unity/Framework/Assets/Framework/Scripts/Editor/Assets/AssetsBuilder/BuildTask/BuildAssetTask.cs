@@ -50,7 +50,7 @@ namespace Framework.Editor
             BuildHelper.RemoveBunldeFiles(outputPath, usedFiles);
             
             ArrayUtility.Add(ref usedFiles, AssetsManifest.AssetsManifestName);
-            ArrayUtility.Add(ref usedFiles, AssetsReporter.AssetsReporterName);
+            ArrayUtility.Add(ref usedFiles, AssetsReporter.AssetsReporterFile);
             BuildHelper.RemoveBunldeFiles(context.buildOutputPath, usedFiles, false);
         }
 
@@ -63,8 +63,8 @@ namespace Framework.Editor
 
             var content = new BundleBuildContent(context.GetPipelineBuilds());
             var parameters = context.GetSBPBuildParameters();
-            const string builtInShaderName = AssetSettings.BuiltInShaderName;
-            const string builtInResourceName = AssetSettings.builtInResourceName;
+            var builtInShaderName = context.assetSettings.GetBuiltInShaderName();
+            var builtInResourceName = context.assetSettings.GetBuiltInResourceName();
             var tasks = CreateTasks(builtInShaderName, builtInResourceName);
             var code = ContentPipeline.BuildAssetBundles(parameters, content, out var results, tasks);
             if (code < ReturnCode.Success)
@@ -107,7 +107,7 @@ namespace Framework.Editor
             BuildHelper.RemoveBunldeFiles(outputPath, usedFiles, false);
             
             ArrayUtility.Add(ref usedFiles, AssetsManifest.AssetsManifestName);
-            ArrayUtility.Add(ref usedFiles, AssetsReporter.AssetsReporterName);
+            ArrayUtility.Add(ref usedFiles, AssetsReporter.AssetsReporterFile);
             BuildHelper.RemoveBunldeFiles(context.buildOutputPath, usedFiles, false);
         }
 

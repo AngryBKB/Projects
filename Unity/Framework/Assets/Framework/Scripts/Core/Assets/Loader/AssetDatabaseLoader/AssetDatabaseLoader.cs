@@ -1,6 +1,5 @@
-﻿using System;
-
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
+using System;
 
 namespace Framework.Core
 {
@@ -75,7 +74,7 @@ namespace Framework.Core
 
         public override string GetAssetLoadName(string asset)
         {
-            return $"{rootPath}/{asset}";
+            return PathUtility.Combine(rootPath, asset);
         }
 
         public override string GetAssetLoadPath()
@@ -85,7 +84,7 @@ namespace Framework.Core
 
         public override string GetAssetLoadPath(string asset)
         {
-            return $"{rootPath}/{asset}";
+            return PathUtility.Combine(rootPath, asset);
         }
         
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -95,22 +94,17 @@ namespace Framework.Core
         }
 #endif
 
-        public override string ToString()
+        public override void ToString(System.Text.StringBuilder builder)
         {
-            var builder = new System.Text.StringBuilder();
             builder.AppendLine("AssetDatabase Loader:");
-
             foreach (var allAsset in allAssets)
             {
-                builder.AppendLine($"all AssetDatabase Assets {allAsset.Key} ({allAsset.Value.Count}):");
+                builder.AppendFormat("all AssetDatabase Assets {0} ({1}):\n", allAsset.Key, allAsset.Value.Count);
                 foreach (var asset in allAsset.Value.Values)
                 {
-                    builder.AppendLine($"{asset}");
+                    asset.ToString(builder);
                 }
             }
-  
-
-            return builder.ToString().TrimEnd('\n', '\r');
         }
     }
 }

@@ -22,6 +22,12 @@ namespace Framework.Core
             "90", "91", "92", "93", "94", "95", "96", "97", "98", "99",
         };
 
+        public static StringBuilder GetSharedStringBuilder()
+        {
+            sharedStringBuilder.Clear();
+            return sharedStringBuilder;
+        }
+        
         public static string Format(string format, object arg0)
         {
             stringBuilder.Clear();

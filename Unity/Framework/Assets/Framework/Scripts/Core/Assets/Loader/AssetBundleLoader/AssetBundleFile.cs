@@ -192,9 +192,9 @@ namespace Framework.Core
 #endif
 
 #if UNITY_EDITOR
-        public override string ToString()
+        public virtual void ToString(System.Text.StringBuilder builder)
         {
-            return $"name:{bundleManifest.bundleName}   loadPath:{bundleManifest.loadPath}   ref:{refCount}   done:{isDone}   error:{isError}";
+            builder.AppendFormat("name:{0}   loadPath:{1}   ref:{2}   done:{3}   error:{4}\n", bundleManifest.bundleName, bundleManifest.loadPath, refCount, isDone, isError);
         }
 #endif
     }

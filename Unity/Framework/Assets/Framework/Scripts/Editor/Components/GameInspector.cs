@@ -8,7 +8,6 @@ namespace Framework.Editor
     [CustomEditor(typeof(Game), true)]
     public class GameInspector : UnityEditor.Editor
     {
-        private SerializedProperty enablePatchesProp;
         private SerializedProperty frameRateProp;
         private SerializedProperty logEnabledProp;
         private SerializedProperty logTypeProp;
@@ -66,7 +65,6 @@ namespace Framework.Editor
 
         private void OnEnable()
         {
-            enablePatchesProp = serializedObject.FindProperty("enablePatches");
             frameRateProp = serializedObject.FindProperty("frameRate");
             logEnabledProp = serializedObject.FindProperty("logEnabled");
             logTypeProp = serializedObject.FindProperty("logType");
@@ -78,8 +76,6 @@ namespace Framework.Editor
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
-
-            EditorGUILayout.PropertyField(enablePatchesProp);
             
             EditorGUILayout.Space();
             EditorGUILayout.PropertyField(frameRateProp);

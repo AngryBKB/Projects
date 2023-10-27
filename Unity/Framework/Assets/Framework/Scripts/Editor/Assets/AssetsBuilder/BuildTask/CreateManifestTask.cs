@@ -9,12 +9,14 @@ namespace Framework.Editor
         public void Run(BuildContext context)
         {
             var manifest = new AssetsManifest();
+            var buildTarget = context.buildParameters.buildTarget;
 
             var assetSettings = context.assetSettings;
             manifest.SetVersion(assetSettings.version);
-            manifest.SetDownloadUrl(assetSettings.evaluatedDownloadUrl);
-            manifest.SetLoadPath(assetSettings.evaluatedLoadPath);
-            manifest.SetDownloadPath(assetSettings.evaluatedDownloadPath);
+            manifest.SetDownloadUrl(assetSettings.GetDownloadUrl(buildTarget));
+            manifest.SetLoadPath(assetSettings.GetLoadPath(buildTarget));
+            manifest.SetDownloadPath(assetSettings.GetDownloadPath(buildTarget));
+            manifest.SetDownloadTempPath(assetSettings.GetDownloadTempPath(buildTarget));
 
             //create bundle manifest
             var bundleManifests = new List<BundleManifest>(128);
@@ -50,8 +52,8 @@ namespace Framework.Editor
                 case BuildPipeline.Scriptable:
                 {
                     var results = context.unityResults;
-                    const string builtInShaderName = AssetSettings.BuiltInShaderName;
-                    const string builtInResourceName = AssetSettings.builtInResourceName;
+                    var builtInShaderName = context.assetSettings.GetBuiltInShaderName();
+                    var builtInResourceName = context.assetSettings.GetBuiltInResourceName();
                     HashSet<string> updateShaderInfos = new HashSet<string>(64);
                     HashSet<string> updateResourceInfos = new HashSet<string>(64);
                     foreach (var bundleInfo in results.BundleInfos)

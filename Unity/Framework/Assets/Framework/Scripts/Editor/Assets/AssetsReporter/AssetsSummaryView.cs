@@ -57,8 +57,9 @@ namespace Framework.Editor
                     items.Add(new SummaryTreeViewItem { id = 11, displayName = "Download Url", info = reporter.assetsManifest.GetDownloadUrl() });
                     items.Add(new SummaryTreeViewItem { id = 12, displayName = "Load Path", info = reporter.assetsManifest.GetLoadPath() });
                     items.Add(new SummaryTreeViewItem { id = 13, displayName = "Download Path", info = reporter.assetsManifest.GetDownloadPath() });
-                    items.Add(new SummaryTreeViewItem { id = 14, displayName = "Asset Count", info = reporter.assetsManifest.GetAssetManifests().Count.ToString() });
-                    items.Add(new SummaryTreeViewItem { id = 15, displayName = "Bundle Count", info = reporter.assetsManifest.GetBundleManifests().Count.ToString() });
+                    items.Add(new SummaryTreeViewItem { id = 14, displayName = "Download Temp Path", info = reporter.assetsManifest.GetDownloadTempPath() });
+                    items.Add(new SummaryTreeViewItem { id = 15, displayName = "Asset Count", info = reporter.assetsManifest.GetAssetManifests().Count.ToString() });
+                    items.Add(new SummaryTreeViewItem { id = 16, displayName = "Bundle Count", info = reporter.assetsManifest.GetBundleManifests().Count.ToString() });
                 }
 
                 SetupParentsAndChildrenFromDepths(root, items);

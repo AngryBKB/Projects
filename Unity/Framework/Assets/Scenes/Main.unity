@@ -920,7 +920,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   launcherFile: Launcher/Launcher.prefab
-  enablePatches: 0
   frameRate: 120
   logEnabled: 1
   logType: 3

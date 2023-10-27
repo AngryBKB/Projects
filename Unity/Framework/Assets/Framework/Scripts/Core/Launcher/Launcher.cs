@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,7 +7,7 @@ namespace Framework.Core
     public class Launcher : MonoBehaviour
     {
         private XConfirmAsync confirmAsync;
-        private RawImage bgImage;
+        private RawImage bg;
         
         private Text speed;
         private Text percent;
@@ -27,7 +26,7 @@ namespace Framework.Core
 
         private readonly Localizations localizations = new Localizations();
 
-        private void Awake()
+        protected virtual void Awake()
         {
             download = transform.Find("Download").gameObject;
             speed = transform.Find("Download/speed").GetComponent<Text>();
@@ -35,11 +34,11 @@ namespace Framework.Core
             percent = transform.Find("Download/percent").GetComponent<Text>();
             slider = transform.Find("Download/slider").GetComponent<Slider>();
             confirmAsync = transform.Find("Tip").GetComponent<XConfirmAsync>();
-            bgImage = transform.Find("BG").GetComponent<RawImage>();
+            bg = transform.Find("BG").GetComponent<RawImage>();
             
             confirmAsync.Hide();
             download.SetActive(false);
-            slider.onValueChanged.AddListener(value => percent.text = $"{value:p0}");
+            slider.onValueChanged.AddListener(value => percent.text = value.ToString("P0"));
 
             var rect = GetComponent<RectTransform>();
             var offset = UIRoot.GetDefaultOffset();
@@ -59,12 +58,14 @@ namespace Framework.Core
             var asset = GameEntry.assets.LoadAsset("Launcher/Lang.txt", typeof(TextAsset), false);
             var textAsset = asset.textAsset;
             keeper.Add(asset);
+            asset.Release();
                 
             asset = GameEntry.assets.LoadAsset("Launcher/BG.jpg", typeof(Texture), false);
-            bgImage.texture = asset.texture;
+            bg.texture = asset.texture;
             keeper.Add(asset);
+            asset.Release();
 
-            bgImage.color = Color.white;
+            bg.color = Color.white;
             localizations.Parse(textAsset.text);
         }
 
@@ -149,8 +150,13 @@ namespace Framework.Core
                     download.SetActive(false);
                 }
 
-                yield return GameEntry.assets.SaveCatalogAsync(context);
                 yield return GameEntry.assets.PostDownloadAssetAsync(context);
+
+                if (context.needRestart)
+                {
+                    confirmAsync.Show(localizations.Get("Tip_Restart"), _ => QuitGame(), false);
+                    yield break;
+                }
             }
             
             yield return StartGame();
@@ -160,7 +166,7 @@ namespace Framework.Core
         {
             var p = (float)downloadedBytes / downloadBytes;
             slider.value = p;
-            percent.text = $"{p:p0}";
+            percent.text = p.ToString("P0");
             progress.text = $"({GameUtility.GetDisplaySize(downloadedBytes)}/{GameUtility.GetDisplaySize(downloadBytes)})";
 
             if (downloadSpeed > -1)
@@ -171,7 +177,10 @@ namespace Framework.Core
 
         private static void QuitGame()
         {
-            Game.Instance.QuitGame();
+            if (Game.Instance)
+            {
+                Game.Instance.QuitGame();
+            }
         }
 
         protected virtual IEnumerator StartGame()

@@ -39,7 +39,9 @@ namespace Framework.Editor
                 return;
             }
 
-            GUI.Label(r, manager.ToString(), previewLabelStyle);
+            var builder = StringUtility.GetSharedStringBuilder();
+            manager.ToString(builder);
+            GUI.Label(r, builder.ToString(), previewLabelStyle);
         }
 
         public override bool HasPreviewGUI()

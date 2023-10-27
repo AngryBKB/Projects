@@ -17,7 +17,6 @@
             if (value > 0)
             {
                 return $"{value:f1}B";
-
             }
 
             return defaultValue;

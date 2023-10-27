@@ -1,4 +1,3 @@
-
 using System.Runtime.CompilerServices;
 
 namespace Framework.Core
@@ -11,6 +10,12 @@ namespace Framework.Core
         public static string Combine(string path1, string path2)
         {
             return StringUtility.Format("{0}/{1}", path1, path2);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public static string GetFileLoadPath(string path)
+        {
+            return StringUtility.Format("file://{0}", path);
         }
     }
 

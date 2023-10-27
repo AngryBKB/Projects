@@ -30,13 +30,10 @@ namespace Framework.Core
                 {
                     var catalog = catalogs[i];
                     var path = PathUtility.Combine(downloadPath, catalog.name);
-                    if (File.Exists(path) )
+                    var fileInfo = new FileInfo(path);
+                    if (fileInfo.Exists && fileInfo.Length == catalog.size && HashUtility.CRC32Value(fileInfo) == catalog.hash)
                     {
-                        var fileInfo = new FileInfo(path);
-                        if (fileInfo.Length == catalog.size && HashUtility.CRC32Value(fileInfo) == catalog.hash)
-                        {
-                            continue;
-                        }
+                        continue;
                     }
                     
                     downloads.Add(catalog);

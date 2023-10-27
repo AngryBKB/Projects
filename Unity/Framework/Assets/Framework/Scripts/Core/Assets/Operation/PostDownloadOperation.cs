@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Collections;
-using UnityEngine;
-using UnityEngine.Networking;
 
 namespace Framework.Core
 {
@@ -9,70 +7,43 @@ namespace Framework.Core
     {
         public class PostDownloadOperation : AssetOperation
         {
-            private UnityWebRequest webRequest;
-            
             internal PostDownloadOperation(Context context) : base(context)
             {
-                
             }
 
             public override IEnumerator Run()
             {
+                MoveFile(context);
                 var isUpdateAssetsManifest = context.assetsCatalog.catalogs != null && Array.Exists(context.assetsCatalog.catalogs, catalog => catalog.name == AssetsManifest.AssetsManifestName);
                 if (isUpdateAssetsManifest)
                 {
-                    yield return InitAssetsManifest($"file://{AssetsManifest.runtimeDownloadFile}");
-
-                    var assetsCatalogPath = context.loader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
-                    webRequest.Dispose();
-                    webRequest = UnityWebRequest.Get($"file://{assetsCatalogPath}");
-                    yield return webRequest.SendWebRequest();
-                    if (webRequest.IsError())
-                    {
-                        Debug.LogError(webRequest.error);
-                    }
-                    else
-                    {
-                        var data = webRequest.downloadHandler.data;
-                        if (data != null)
-                        {
-                            var buffer = new BinaryBuffer(data);
-                            context.loader.assetsManifest.UpdateAssetsCatalog(buffer);
-                        }              
-                    }
+                    yield return AssetsInitializeHelper.InitAssetsManifest(context.loader.assetsManifest, PathUtility.GetFileLoadPath(AssetsManifest.runtimeDownloadFile));
                 }
                 else
                 {
-                    yield return InitAssetsManifest(AssetsManifest.runtimeLoadFile);
-                }
-
-                OperationDone();
-            }
-            
-            private IEnumerator InitAssetsManifest(string path)
-            {
-                webRequest = UnityWebRequest.Get(path);
-                yield return webRequest.SendWebRequest();
-
-                var data = webRequest.downloadHandler.data;
-                var buffer = new BinaryBuffer(data);
-                webRequest.Dispose();
-
-                var hash = HashUtility.CRC32Value(data);
-                if (hash != context.loader.assetsManifest.GetAssetsManifestHash())
-                {
-                    context.loader.assetsManifest.OnDeserialize(buffer);
-                }
-            }
-            
-            public override void Dispose()
-            {
-                if (webRequest != null)
-                {
-                    webRequest.Dispose();
-                    webRequest = null;
+                    yield return AssetsInitializeHelper.InitAssetsManifest(context.loader.assetsManifest, AssetsManifest.runtimeLoadFile);
                 }
                 
+                var assetsCatalogPath = context.loader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
+                yield return AssetsInitializeHelper.InitAssetsCatalog(context.loader.assetsManifest, PathUtility.GetFileLoadPath(assetsCatalogPath));
+
+                context.needRestart = !context.loader.CheckAssetsRefrence();
+                OperationDone();
+            }
+
+            private static void MoveFile(Context context)
+            {
+                foreach (var catalog in context.assetsCatalog.catalogs)
+                {
+                    IOUtility.MoveFile(context.loader.GetAssetDownloadTempPath(catalog.name), context.loader.GetAssetDownloadPath(catalog.name));
+                }
+                
+                IOUtility.MoveFile(context.loader.GetAssetDownloadTempPath(AssetsCatalog.AssetsCatalogName), context.loader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName));
+            }
+
+            public override void Dispose()
+            {
+                AssetsInitializeHelper.Dispose();
                 base.Dispose();
             }
         }

@@ -324,7 +324,7 @@ namespace Framework.Core
             return downloadSize;
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             DisposeRequest();
             isError = false;
@@ -340,6 +340,8 @@ namespace Framework.Core
             lastDownloadedBytes = 0;
             state = DownloadState.Disposed;
             step = DownloadStep.None;
+            
+            base.Dispose();
         }
     }
 }

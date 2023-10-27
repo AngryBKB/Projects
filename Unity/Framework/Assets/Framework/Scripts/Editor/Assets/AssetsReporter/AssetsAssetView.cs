@@ -11,7 +11,6 @@ namespace Framework.Editor
     [Serializable]
     public class AssetsAssetView
     {
-        private readonly EditorWindow window;
         private AssetsReporter reporter;
 
         [SerializeField]
@@ -31,11 +30,6 @@ namespace Framework.Editor
         private Vector2 position1;
         private Vector2 position2;
 
-        public AssetsAssetView(EditorWindow window)
-        {
-            this.window = window;
-        }
-
         public void OnEnable()
         {
             assetTreeViewState = new TreeViewState();
@@ -45,7 +39,7 @@ namespace Framework.Editor
             bundleTreeView = new BundleTreeView(bundleTreeViewState, BundleTreeView.GetMultiColumnHeader());
         }
 
-        public void OnGUI(Rect rect)
+        public void OnGUI(EditorWindow window, Rect rect)
         {
             if (splitterPos == 0)
             {
@@ -91,7 +85,7 @@ namespace Framework.Editor
 
             GUILayout.EndVertical();
 
-            if (Event.current != null)
+            if (Event.current != null && window != null)
             {
                 switch (Event.current.rawType)
                 {

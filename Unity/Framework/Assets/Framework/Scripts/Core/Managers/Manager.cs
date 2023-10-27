@@ -32,9 +32,9 @@ namespace Framework.Core
         }
 
 #if UNITY_EDITOR
-        public override string ToString()
+        public virtual void ToString(System.Text.StringBuilder builder)
         {
-            return "";
+            
         }
 #endif
     }

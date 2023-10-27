@@ -3,3 +3,4 @@ Tip_InternetDisconnect=网络连接已断开，请退出游戏并检查网络。
 Tip_InternetChanged=网络连接以切换至数据流量，是否继续更新{0}m。
 Tip_DownAssetError=下载游戏资源出错，请退出后重启游戏。
 Tip_NotWiFi=当前非WiFi环境，是否更新{0}m。
+Tip_Restart=资源下载已完成，重启后生效。.

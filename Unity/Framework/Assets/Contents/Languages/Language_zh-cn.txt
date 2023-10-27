@@ -6,4 +6,4 @@ version={0}(AssetsVersion)\n{1}(ApplicationVersion)
 TestText=这是一段<color=#ff0000ff>很长</color>的测试文本
 Pause=暂停
 Resume=继续
-FixTip=是否确认修复
+FixTip=是否确认修复?

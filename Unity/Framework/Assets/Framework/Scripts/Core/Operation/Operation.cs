@@ -24,6 +24,11 @@ namespace Framework.Core
             }
             remove { onComplete -= value; }
         }
+        
+        public virtual IEnumerator Run()
+        {
+            yield break;
+        }
 
         public object Current
         {
@@ -42,7 +47,10 @@ namespace Framework.Core
 
         public virtual void Reset()
         {
-            
+        }
+
+        public virtual void Dispose()
+        {
         }
     }
 }

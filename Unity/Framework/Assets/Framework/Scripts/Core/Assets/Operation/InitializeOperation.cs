@@ -1,7 +1,6 @@
 ﻿using System.Collections;
 using System.IO;
 using UnityEngine;
-using UnityEngine.Networking;
 
 namespace Framework.Core
 {
@@ -9,8 +8,6 @@ namespace Framework.Core
     {
         public class InitializeOperation : AssetOperation
         {
-            private UnityWebRequest webRequest;
-
             internal InitializeOperation(Context context) : base(context)
             {
             }
@@ -23,7 +20,7 @@ namespace Framework.Core
                 var settings = type.InvokeMember("GetDefault", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.InvokeMethod, null, null, null);
                 if (settings != null)
                 {
-                    const System.Reflection.BindingFlags invokeAttr = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.GetField | System.Reflection.BindingFlags.GetProperty;
+                    const System.Reflection.BindingFlags invokeAttr = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.GetField | System.Reflection.BindingFlags.GetProperty | System.Reflection.BindingFlags.InvokeMethod;
                     var value = type.InvokeMember("rootEntryPath", invokeAttr, null, settings, null);
                     context.loader.rootPath = value.ToString();
 
@@ -32,17 +29,23 @@ namespace Framework.Core
                         value = type.InvokeMember("version", invokeAttr, null, settings, null);
                         context.loader.assetsManifest.SetVersion(value.ToString());
 
-                        value = type.InvokeMember("evaluatedDownloadUrl", invokeAttr, null, settings, null);
+                        var buildTarget = UnityEditor.EditorUserBuildSettings.activeBuildTarget;
+                        var args = new object[] { buildTarget };
+                        value = type.InvokeMember("GetDownloadUrl", invokeAttr, null, settings, args);
                         var downloadUrl = StringEvaluator.Evaluate(value.ToString());
                         context.loader.assetsManifest.SetDownloadUrl(downloadUrl);
 
-                        value = type.InvokeMember("evaluatedLoadPath", invokeAttr, null, settings, null);
+                        value = type.InvokeMember("GetLoadPath", invokeAttr, null, settings, args);
                         var loadPath = StringEvaluator.Evaluate(value.ToString());
                         context.loader.assetsManifest.SetLoadPath(loadPath);
 
-                        value = type.InvokeMember("evaluatedDownloadPath", invokeAttr, null, settings, null);
+                        value = type.InvokeMember("GetDownloadPath", invokeAttr, null, settings, args);
                         var downloadPath = StringEvaluator.Evaluate(value.ToString());
                         context.loader.assetsManifest.SetDownloadPath(downloadPath);
+                        
+                        value = type.InvokeMember("GetDownloadTempPath", invokeAttr, null, settings, args);
+                        var downloadTempPath = StringEvaluator.Evaluate(value.ToString());
+                        context.loader.assetsManifest.SetDownloadTempPath(downloadTempPath);
 
                         OperationDone();
                         yield break;
@@ -60,29 +63,15 @@ namespace Framework.Core
                         var assetsManifestPath = AssetsManifest.runtimeDownloadFile;
                         if (File.Exists(assetsManifestPath))
                         {
-                            yield return InitAssetsManifest($"file://{assetsManifestPath}");
-                            
-                            var assetsCatalogPath = context.loader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
-                            webRequest = UnityWebRequest.Get($"file://{assetsCatalogPath}");
-                            yield return webRequest.SendWebRequest();
-                            if (webRequest.IsError())
-                            {
-                                Debug.LogError(webRequest.error);
-                            }
-                            else
-                            {
-                                var data = webRequest.downloadHandler.data;
-                                if (data != null)
-                                {
-                                    var buffer = new BinaryBuffer(data);
-                                    context.loader.assetsManifest.UpdateAssetsCatalog(buffer);
-                                }
-                            }
+                            yield return AssetsInitializeHelper.InitAssetsManifest(context.loader.assetsManifest, PathUtility.GetFileLoadPath(assetsManifestPath));
                         }
                         else
                         {
-                            yield return InitAssetsManifest(AssetsManifest.runtimeLoadFile);
+                            yield return AssetsInitializeHelper.InitAssetsManifest(context.loader.assetsManifest, AssetsManifest.runtimeLoadFile);
                         }
+                        
+                        var assetsCatalogPath = context.loader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
+                        yield return AssetsInitializeHelper.InitAssetsCatalog(context.loader.assetsManifest, PathUtility.GetFileLoadPath(assetsCatalogPath));
                     }
                     else
                     {
@@ -93,36 +82,20 @@ namespace Framework.Core
                         PlayerPrefs.SetString(key, buildGuid);
                         PlayerPrefs.Save();
                         
-                        yield return InitAssetsManifest(AssetsManifest.runtimeLoadFile);
+                        yield return AssetsInitializeHelper.InitAssetsManifest(context.loader.assetsManifest, AssetsManifest.runtimeLoadFile);
                     }
                 }
                 else
                 {
-                    yield return InitAssetsManifest(AssetsManifest.runtimeLoadFile);
+                    yield return AssetsInitializeHelper.InitAssetsManifest(context.loader.assetsManifest, AssetsManifest.runtimeLoadFile);
                 }
 
                 OperationDone();
             }
-
-            private IEnumerator InitAssetsManifest(string path)
-            {
-                webRequest = UnityWebRequest.Get(path);
-                yield return webRequest.SendWebRequest();
-
-                var buffer = new BinaryBuffer(webRequest.downloadHandler.data);
-                webRequest.Dispose();
-
-                context.loader.assetsManifest.OnDeserialize(buffer);
-            }
             
             public override void Dispose()
             {
-                if (webRequest != null)
-                {
-                    webRequest.Dispose();
-                    webRequest = null;
-                }
-                
+                AssetsInitializeHelper.Dispose();
                 base.Dispose();
             }
         }

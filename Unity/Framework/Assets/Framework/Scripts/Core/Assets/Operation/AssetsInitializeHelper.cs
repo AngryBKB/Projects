@@ -1,0 +1,71 @@
+﻿using System.Collections;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace Framework.Core
+{
+    public static class AssetsInitializeHelper
+    {
+        private static UnityWebRequest webRequest;
+        
+        public static IEnumerator InitAssetsManifest(AssetsManifest assetsManifest, string path)
+        {
+            webRequest = UnityWebRequest.Get(path);
+            yield return webRequest.SendWebRequest();
+
+            if (webRequest.IsError())
+            {
+                Debug.LogError(webRequest.error);
+            }
+            else
+            {
+                var data = webRequest.downloadHandler.data;
+                if (data != null)
+                {
+                    var hash = HashUtility.CRC32Value(data);
+                    if (hash != assetsManifest.GetAssetsManifestHash())
+                    {
+                        var buffer = new BinaryBuffer(data);
+                        assetsManifest.OnDeserialize(buffer);
+                    }
+                }
+            }
+
+            Dispose();
+        }
+
+        public static IEnumerator InitAssetsCatalog(AssetsManifest assetsManifest, string path)
+        {
+            webRequest = UnityWebRequest.Get(path);
+            yield return webRequest.SendWebRequest();
+            if (webRequest.IsError())
+            {
+                Debug.LogWarning(webRequest.error);
+            }
+            else
+            {
+                var data = webRequest.downloadHandler.data;
+                if (data != null)
+                {
+                    var hash = HashUtility.CRC32Value(data);
+                    if (hash != assetsManifest.GetAssetsCatalogHash())
+                    {
+                        var buffer = new BinaryBuffer(data);
+                        assetsManifest.UpdateAssetsCatalog(buffer);
+                    }
+                }
+            }
+
+            Dispose();
+        }
+
+        public static void Dispose()
+        {
+            if (webRequest != null)
+            {
+                webRequest.Dispose();
+                webRequest = null;
+            }
+        }
+    }
+}

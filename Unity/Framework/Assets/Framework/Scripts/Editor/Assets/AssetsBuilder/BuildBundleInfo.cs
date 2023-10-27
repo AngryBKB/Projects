@@ -50,7 +50,7 @@ namespace Framework.Editor
             {
                 assetBundleName = bundleName,
                 assetNames = assetNames,
-                assetBundleVariant = context.assetSettings.assetBundleVariant,
+                assetBundleVariant = context.assetSettings.GetAssetBundleVariant(),
             };
 
             return build;

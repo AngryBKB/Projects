@@ -14,6 +14,7 @@ namespace Framework.Core
             }
             
             asset = inAsset;
+            asset.Retain();
         }
 
         public void Release()

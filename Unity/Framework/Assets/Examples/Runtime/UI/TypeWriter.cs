@@ -100,12 +100,10 @@ namespace Examples
 
         private void PlayInternal(string txt)
         {
-            targetText.text = txt;
             typingIndex = 0;
             isTyping = true;
             lastIndex = -1;
-            
-            targetText.SetVerticesDirty();
+            targetText.text = txt;
         }
     }
 }

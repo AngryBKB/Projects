@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using UnityEngine;
 
 namespace Framework.Core
@@ -23,7 +22,6 @@ namespace Framework.Core
 
         public const int AssetMode_Asset = 1;
         public const int AssetMode_AssetWithSubAssets = 2;
-        private readonly StringBuilder builder = new StringBuilder(64);
 
 #if UNITY_EDITOR
         public abstract AssetLoaderType loaderType { get; }
@@ -52,6 +50,11 @@ namespace Framework.Core
         public AssetsMode GetMode()
         {
             return mode;
+        }
+        
+        internal virtual bool CheckAssetsRefrence()
+        {
+            return true;
         }
         
         public virtual Asset LoadAsset(string path, Type type, bool async)
@@ -115,7 +118,7 @@ namespace Framework.Core
             var downloadPath = GetAssetDownloadPath();
             foreach (var asset in deleteAssets)
             {
-                IOUtility.DeleteFile($"{downloadPath}/{asset}", true);
+                IOUtility.DeleteFile(PathUtility.Combine(downloadPath, asset), true);
             }
         }
 
@@ -136,7 +139,7 @@ namespace Framework.Core
 
         public virtual string GetAssetDownloadUrl(string asset)
         {
-            return $"{assetsManifest.GetDownloadUrl()}/{asset}";
+            return PathUtility.Combine(assetsManifest.GetDownloadUrl(), asset);
         }
         
         public virtual string GetAssetLoadPath()
@@ -156,7 +159,12 @@ namespace Framework.Core
         
         public virtual string GetAssetDownloadPath(string asset)
         {
-            return $"{assetsManifest.GetDownloadPath()}/{asset}";
+            return PathUtility.Combine(assetsManifest.GetDownloadPath(), asset);
+        }
+        
+        public virtual string GetAssetDownloadTempPath(string asset)
+        {
+            return PathUtility.Combine(assetsManifest.GetDownloadTempPath(), asset);
         }
 
         public virtual AsyncOperation UnloadUnusedAssets()
@@ -199,16 +207,17 @@ namespace Framework.Core
             }
         }
         
-        protected string GetAssetKey(string name, Type type)
+        protected static string GetAssetKey(string name, Type type)
         {
-            builder.Clear();
-            builder.Append(name);
-            builder.Append('[');
-            builder.Append(type.Name);
-            builder.Append(']');
-
-            return builder.ToString();
+            return StringUtility.Format("{0}[{1}]", name, type.Name);
         }
+        
+#if UNITY_EDITOR
+        public virtual void ToString(System.Text.StringBuilder builder)
+        {
+            
+        }
+#endif
 
         public virtual void Dispose()
         {

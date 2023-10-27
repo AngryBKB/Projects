@@ -6,7 +6,7 @@ using DG.Tweening;
 namespace Framework.Core
 {
     [DisallowMultipleComponent]
-    public sealed class Game : MonoSingleton<Game>
+    public sealed class Game : MonoSingletonNoCreate<Game>
     {
         [SerializeField]
         private string launcherFile = "Launcher/Launcher.prefab";
@@ -15,22 +15,19 @@ namespace Framework.Core
         private Downloader downloader;
         public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
 
-#if UNITY_EDITOR
-        public bool enablePatches;
-#endif
-
         [Range(30, 120)]
         public int frameRate;
         public bool logEnabled;
         public LogType logType;
 
-        private void Awake()
+        protected override void Awake()
         {
+            base.Awake();
+            
             Log.Debug("Game Awake");
             
             DOTween.Init();
             Application.lowMemory += OnLowMemory;
-            //AssetBundle.SetAssetBundleDecryptKey("0123456789abcdef");
 
 #if UNITY_EDITOR
             var temp = GameObject.Find("UI Root");
@@ -63,6 +60,7 @@ namespace Framework.Core
             var go = asset.Instantiate(parent);
             var launcher = go.GetComponent<Launcher>();
             launcher.Run();
+            asset.Release();
         }
 
         public IEnumerator StartGame()
@@ -70,15 +68,6 @@ namespace Framework.Core
             Log.Debug("Game StartGame");
             var gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();
             yield return gameEntry.Init();
-            
-#if UNITY_EDITOR
-            if (enablePatches)
-            {
-                IFixHelper.Init();
-            }
-#else
-            IFixHelper.Init();
-#endif
 
             DOTween.KillAll();
             
@@ -92,14 +81,8 @@ namespace Framework.Core
             Application.lowMemory -= OnLowMemory;
             
 #if UNITY_EDITOR
-            if (enablePatches)
-            {
-                IFixHelper.Dispose();
-            }
-            
             UnityEditor.EditorApplication.isPlaying = false;
 #else
-            IFixHelper.Dispose();
             Application.Quit();
 #endif
         }

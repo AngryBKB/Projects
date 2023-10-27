@@ -24,8 +24,7 @@ namespace Framework.Core
             var min = time / 60;
             var sec = time % 60;
 
-            var stringBuilder = StringUtility.sharedStringBuilder;
-            stringBuilder.Clear();
+            var stringBuilder = StringUtility.GetSharedStringBuilder();
 
             var flag = false;
             ConcatTime(stringBuilder, day, ref flag, false);

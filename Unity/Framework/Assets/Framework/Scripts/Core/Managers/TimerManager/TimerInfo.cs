@@ -8,30 +8,26 @@
 
         public float rate { get; }
 
-        public bool timeScale { get; }
-
         public float startTime { get; }
 
         public Callback action { get; }
 
         public float nextTime { get; private set; }
 
-        public TimerInfo(Callback action, float startTime, float delay, float rate, bool timeScale)
+        public TimerInfo(Callback action, float startTime, float delay, float rate)
         {
             this.action = action;
             this.startTime = startTime;
             this.delay = delay;
             this.rate = rate;
-            this.timeScale = timeScale;
 
             id = action.GetHashCode();
             nextTime = this.startTime + delay;
         }
 
-        public (bool, bool) TryAction(float nowTime, float nowUnscaledTime)
+        public (bool, bool) TryAction(float time)
         {
             var actioned = false;
-            var time = timeScale ? nowTime : nowUnscaledTime;
             if (time >= nextTime)
             {
                 action.TryInvoke();
@@ -54,9 +50,9 @@
         }
 
 #if UNITY_EDITOR
-        public override string ToString()
+        public void ToString(System.Text.StringBuilder builder)
         {
-            return $"name:{action.Method.Name}   id:{id}   delay:{delay}   rate:{rate}   timeScale:{timeScale}   startTime:{startTime}   nextTime:{nextTime}";
+            builder.AppendFormat("name:{0}   id:{1}   delay:{2}   rate:{3}   startTime:{4}   nextTime:{5}\n", action.Method.Name, id, delay, rate, startTime, nextTime);
         }
 #endif
     }

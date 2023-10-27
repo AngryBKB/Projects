@@ -21,6 +21,68 @@ namespace Framework.Core
         {
             
         }
+
+        private bool CheckAllFiles()
+        {
+            var fileIds = new Dictionary<int, int>(32);
+            foreach (var file in allFiles)
+            {
+                var id = assetsManifest.GetBundleId(file.Value.bundleManifest.bundleName);
+                if (id >= 0)
+                {
+                    if (id != file.Key)
+                    {
+                        fileIds.Add(file.Key, id);
+                    }
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            foreach (var id in fileIds)
+            {
+                var file = allFiles[id.Key];
+                allFiles.Remove(id.Key);
+                allFiles.Add(id.Value, file);
+            }
+
+            return true;
+        }
+        
+        internal override bool CheckAssetsRefrence()
+        {
+            if (!CheckAllFiles())
+            {
+                return false;
+            }
+            
+            foreach (var assets in allAssets.Values)
+            {
+                foreach (var asset in assets.Values)
+                {
+                    assetsManifest.TryGetValueByAssetName(asset.name, out var assetManifest);
+                    foreach (var bundleID in assetManifest.bundleIDs)
+                    {
+                        if (allFiles.TryGetValue(bundleID, out var file))
+                        {
+                            assetsManifest.TryGetValue(bundleID, out var bundleManifest);
+                            if (bundleManifest != file.bundleManifest)
+                            {
+                                return false;
+                            }
+                        }
+                        else
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            return true;
+        }
         
         public override Asset LoadAsset(string path, Type type, bool async)
         {
@@ -245,28 +307,23 @@ namespace Framework.Core
 #endif
 
 #if UNITY_EDITOR
-        public override string ToString()
+        public override void ToString(System.Text.StringBuilder builder)
         {
-            var builder = new System.Text.StringBuilder();
-            builder.Clear();
             builder.AppendLine("AssetBundle Loader:");
-
             foreach (var allAsset in allAssets)
             {
-                builder.AppendLine($"all Assets {allAsset.Key} ({allAsset.Value.Count}):");
+                builder.AppendFormat("all Assets {0} ({1}):\n", allAsset.Key, allAsset.Value.Count);
                 foreach (var asset in allAsset.Value.Values)
                 {
-                    builder.AppendLine($"{asset}");
+                    asset.ToString(builder);
                 }
             }
 
-            builder.AppendLine($"\nall AssetBundle Files({allFiles.Count}):");
+            builder.AppendFormat("\nall AssetBundle Files({0}):\n", allFiles.Count);
             foreach (var file in allFiles.Values)
             {
-                builder.AppendLine($"{file}");
+                file.ToString(builder);
             }
-
-            return builder.ToString().TrimEnd('\n', '\r');
         }
 #endif
     }

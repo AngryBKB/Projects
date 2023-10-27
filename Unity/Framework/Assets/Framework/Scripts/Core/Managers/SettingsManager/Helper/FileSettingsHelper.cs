@@ -15,7 +15,7 @@ namespace Framework.Core
             filePath = path;
         }
 
-        public void Load()
+        public void Init()
         {
             if (IOUtility.TryReadAllBytes(filePath, out var bytes))
             {
@@ -140,5 +140,18 @@ namespace Framework.Core
                 settings = null;
             }
         }
+
+#if UNITY_EDITOR
+        public void ToString(System.Text.StringBuilder builder)
+        {
+            if (settings != null)
+            {
+                foreach (var setting in settings)
+                {
+                    builder.AppendFormat("{0}   {1}\n", setting.Key, setting.Value);
+                }
+            }
+        }
+#endif
     }
 }

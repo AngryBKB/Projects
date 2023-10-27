@@ -242,26 +242,23 @@ namespace Framework.Core
         }
 
 #if UNITY_EDITOR
-        public override string ToString()
+        public override void ToString(System.Text.StringBuilder builder)
         {
-            var builder = new System.Text.StringBuilder();
             builder.AppendLine("Pool Manager:");
-            builder.AppendLine($"ObjectPool({objectPools.Count}):");
+            builder.AppendFormat("ObjectPool({0}):\n", objectPools.Count);
             foreach (var pool in objectPools.Values)
             {
-                builder.AppendLine($"{pool}");
+                pool.ToString(builder);
             }
 
-            builder.AppendLine($"\nClassPool({classPools.Count}):");
+            builder.AppendFormat("\nClassPool({0}):\n", classPools.Count);
             foreach (var pool in classPools.Values)
             {
-                builder.AppendLine($"{pool}");
+                pool.ToString(builder);
             }
 
-            builder.AppendLine($"\nCachePool({cachePool.count}):");
-            builder.AppendLine($"{cachePool}");
-
-            return builder.ToString().TrimEnd('\n', '\r');
+            builder.AppendFormat("\nCachePool({0}):\n", cachePool.count);
+            cachePool.ToString(builder);
         }
 #endif
     }

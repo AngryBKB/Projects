@@ -128,28 +128,25 @@ namespace Framework.Core
         }
 
 #if UNITY_EDITOR
-        public override string ToString()
+        public override void ToString(System.Text.StringBuilder builder)
         {
             if (configBuffers == null || configContainers == null)
             {
-                return "";
+                return;
             }
-            
-            var builder = new System.Text.StringBuilder();
+
             builder.AppendLine("Config Manager:");
-            builder.AppendLine($"Configs({configBuffers.Count}):");
+            builder.AppendFormat("Configs({0}):\n", configBuffers.Count);
             foreach (var namePos in configBuffers)
             {
-                builder.AppendLine($"name:{namePos.Key}   length:{namePos.Value.GetCount()}");
+                builder.AppendFormat("name:{0}   length:{1}\n", namePos.Key, namePos.Value.GetCount());
             }
 
-            builder.AppendLine($"\nConfigContainers({configContainers.Count}):");
+            builder.AppendFormat("\nConfigContainers({0}):\n", configContainers.Count);
             foreach (var container in configContainers)
             {
-                builder.AppendLine($"type:{container.Key}   count:{container.Value.count}");
+                builder.AppendFormat("type:{0}   count:{1}\n", container.Key, container.Value.count);
             }
-
-            return builder.ToString().TrimEnd('\n', '\r');
         }
 #endif
     }

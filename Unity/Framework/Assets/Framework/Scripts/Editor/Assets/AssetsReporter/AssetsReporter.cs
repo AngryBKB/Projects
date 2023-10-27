@@ -6,7 +6,8 @@ namespace Framework.Editor
 {
     public class AssetsReporter : IBinaryBufferSerializer, IBinaryBufferDeserializer
     {
-        public const string AssetsReporterName = nameof(AssetsReporter) + ".bytes";
+        public const string AssetsReporterName = nameof(AssetsReporter);
+        public const string AssetsReporterFile = AssetsReporterName + ".bytes";
         
         public long startTime;
         public int buildTime;

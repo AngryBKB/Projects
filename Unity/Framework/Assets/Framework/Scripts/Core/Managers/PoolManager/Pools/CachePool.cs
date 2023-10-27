@@ -47,15 +47,12 @@ namespace Framework.Core
         }
 
 #if UNITY_EDITOR
-        public override string ToString()
+        public void ToString(System.Text.StringBuilder builder)
         {
-            var builder = new System.Text.StringBuilder();
             foreach (var cache in caches)
             {
-                builder.AppendLine($"{cache.Key}  {cache.Value}");
+                builder.AppendFormat("{0}  {1}\n", cache.Key, cache.Value);
             }
-
-            return builder.ToString().TrimEnd('\n', '\r');
         }
 #endif
     }

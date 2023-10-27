@@ -266,21 +266,18 @@ namespace Framework.Core
 		}
 
 #if UNITY_EDITOR
-		public override string ToString()
+		public override void ToString(System.Text.StringBuilder builder)
 		{
 			if (groups == null)
 			{
-				return "";
+				return;
 			}
-			
-			var builder = new System.Text.StringBuilder();
+
 			builder.AppendLine("UI Manager:");
 			foreach (var group in groups)
 			{
-				builder.AppendLine($"{group}");
+				group.ToString(builder);
 			}
-
-			return builder.ToString().TrimEnd('\n', '\r');
 		}
 #endif
 	}

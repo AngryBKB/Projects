@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System.Collections;
+using System.Collections.Generic;
 
 namespace Framework.Core
 {
@@ -17,5 +18,18 @@ namespace Framework.Core
     public class UISnapshot
     {
         public readonly List<UISnapshotNode> nodes = new List<UISnapshotNode>();
+
+        public IEnumerator Open()
+        {
+            if (nodes == null)
+            {
+                yield break;
+            }
+            
+            foreach (var node in nodes)
+            {
+                yield return GameEntry.ui.OpenUI(node.id, node.args);
+            }
+        }
     }
 }

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9c2a1fc2f6e426e88a93d7b546f8fda, type: 3}
+  m_Name: AssemblyContainer
+  m_EditorClassIdentifier: 
+  aotAssemblies:
+  - {fileID: 4900000, guid: 47e732ef66032294e97f51446148b354, type: 3}
+  - {fileID: 4900000, guid: 756f8d987a0933f43957a8f36dda5119, type: 3}
+  - {fileID: 4900000, guid: 2dc62beeecc75ae489a7d1bef28b58e0, type: 3}
+  - {fileID: 4900000, guid: d09e095e64bedeb4b98ce4ef8147e841, type: 3}
+  - {fileID: 4900000, guid: 4733f41334302894294339fbfbdb97d6, type: 3}
+  - {fileID: 4900000, guid: 4814004d15abecc4eb9e90079ffcd22c, type: 3}
+  - {fileID: 4900000, guid: df631c455a75fb64aa89d72808fc14bd, type: 3}
+  - {fileID: 4900000, guid: 42c6b20cf59f5604f832c87a2b833cac, type: 3}
+  - {fileID: 4900000, guid: 2790ec1ae091b204fbeb265502f81700, type: 3}
+  hotAssemblies:
+  - {fileID: 4900000, guid: a91d65576d13a43458a30b1ee9285f87, type: 3}

@@ -39,8 +39,7 @@ namespace Framework.Core
 
         public override IEnumerator Init()
         {
-            //yield return base.Entry();
-            settings.Load();
+            settings.Init();
             yield break;
         }
 
@@ -133,5 +132,15 @@ namespace Framework.Core
             settings.Dispose();
             base.Dispose();
         }
+
+#if UNITY_EDITOR
+        public override void ToString(System.Text.StringBuilder builder)
+        {
+            if (settings != null)
+            {
+                settings.ToString(builder);
+            }
+        }
+#endif
     }
 }

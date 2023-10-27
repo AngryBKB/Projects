@@ -5,10 +5,11 @@ namespace Framework.Core
 {
     public class AssetsKeeper : MonoBehaviour
     {
-        private readonly HashSet<Asset> assets = new HashSet<Asset>();
+        private readonly List<Asset> assets = new List<Asset>();
 
         public void Add(Asset asset)
         {
+            asset.Retain();
             assets.Add(asset);
         }
 

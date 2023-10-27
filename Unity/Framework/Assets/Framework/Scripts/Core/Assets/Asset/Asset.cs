@@ -174,15 +174,15 @@ namespace Framework.Core
 #endif
         
 #if UNITY_EDITOR
-        public override string ToString()
+        public virtual void ToString(System.Text.StringBuilder builder)
         {
             var temp = name;
             if (temp.StartsWith(rootPath))
             {
                 temp = temp.Substring(rootPath.Length);
             }
-            
-            return $"name:{temp}   ref:{refCount}   type:{type.Name}   done:{isDone}   error:{isError}";
+
+            builder.AppendFormat("name:{0}   ref:{1}   type:{2}   done:{3}   error:{4}\n", temp, refCount, type.Name, isDone, isError);
         }
 #endif
     }

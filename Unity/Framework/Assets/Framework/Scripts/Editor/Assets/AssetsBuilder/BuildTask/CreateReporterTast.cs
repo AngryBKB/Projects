@@ -21,7 +21,7 @@ namespace Framework.Editor
             var buffer = new BinaryBuffer(1024); 
             reporter.OnSerialize(buffer);
 
-            var path = PathUtility.Combine(context.buildOutputPath, AssetsReporter.AssetsReporterName);
+            var path = PathUtility.Combine(context.buildOutputPath, AssetsReporter.AssetsReporterFile);
             IOUtility.WriteAllBytes(path, buffer);
         }
     }

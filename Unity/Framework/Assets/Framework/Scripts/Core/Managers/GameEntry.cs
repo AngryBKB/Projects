@@ -43,6 +43,7 @@ namespace Framework.Core
             yield return settings.Init();
             yield return sound.Init();
             yield return ui.Init();
+            yield return procedure.Init();
             yield return localization.Init();
             yield return net.Init();
         }

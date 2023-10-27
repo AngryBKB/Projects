@@ -9,6 +9,11 @@ namespace Framework.Core
             yield break;
         }
 
+        public virtual void Start()
+        {
+            
+        }
+
         public virtual void Update()
         {
         }

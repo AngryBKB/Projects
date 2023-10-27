@@ -3,16 +3,18 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Framework.Core;
+using UnityEditor;
 using UnityEngine;
 
 namespace Framework.Editor
 {
     public static class BuildHelper
     {
-        public static void CopyAssetBundleToLoadPath()
+        public static void CopyAssetBundleToLoadPath(BuildTarget buildTarget)
         {
             var settings = AssetSettings.GetDefault();
-            var bytes = IOUtility.ReadAllBytes(PathUtility.Combine(settings.evaluatedBuildPath, AssetsManifest.AssetsManifestName));
+            var buildPath = settings.GetBuildAssetsPath(buildTarget);
+            var bytes = IOUtility.ReadAllBytes(PathUtility.Combine(buildPath, AssetsManifest.AssetsManifestName));
             var assetsManifest = new AssetsManifest();
             assetsManifest.OnDeserialize(new BinaryBuffer(bytes));
             
@@ -25,11 +27,8 @@ namespace Framework.Editor
             }
             
             usedFiles[count] = AssetsManifest.AssetsManifestName;
-            var loadPath = StringEvaluator.Evaluate(settings.evaluatedLoadPath);
+            var loadPath = StringEvaluator.Evaluate(settings.GetLoadPath(buildTarget));
             RemoveBunldeFiles(loadPath, usedFiles);
-
-            var buildPath = settings.evaluatedBuildPath;
-            //IOUtility.CopyDirectory(buildPath, loadPath);
 
             count = usedFiles.Length;
             for (var i = 0; i < count; i++)
@@ -52,18 +51,18 @@ namespace Framework.Editor
             }
         }
 
-        public static void ClearUpdatesAssetBundle()
+        public static void ClearUpdatesAssetBundle(BuildTarget buildTarget)
         {
             var settings = AssetSettings.GetDefault();
-            IOUtility.ClearDirectory(settings.evaluatedUpdatesPath);
+            IOUtility.ClearDirectory(settings.GetUpdatesPath(buildTarget));
         }
 
-        public static void GenUpdatesAssetBundle()
+        public static void GenUpdatesAssetBundle(BuildTarget buildTarget)
         {
             var settings = AssetSettings.GetDefault();
-            var loadPath = StringEvaluator.Evaluate(settings.evaluatedLoadPath);
-            var buildPath = settings.evaluatedBuildPath;
-            var updatesPath = settings.evaluatedUpdatesPath;
+            var loadPath = StringEvaluator.Evaluate(settings.GetLoadPath(buildTarget));
+            var buildPath = settings.GetBuildAssetsPath(buildTarget);
+            var updatesPath = settings.GetUpdatesPath(buildTarget);
 
             IOUtility.ClearDirectory(updatesPath);
 
@@ -125,19 +124,19 @@ namespace Framework.Editor
             return files;
         }
 
-        public static void ClearWebUpdatesAssetBundle()
+        public static void ClearWebUpdatesAssetBundle(BuildTarget buildTarget)
         {
-            var path = StringEvaluator.Evaluate(AssetSettings.EditorWebUpdatesPath);
-            IOUtility.ClearDirectory(path);
+            var settings = AssetSettings.GetDefault();
+            IOUtility.ClearDirectory(settings.GetEditorWebUpdatesPath(buildTarget));
         }
 
-        public static void UploadUpdatesAssetBundleToWeb()
+        public static void UploadUpdatesAssetBundleToWeb(BuildTarget buildTarget)
         {
-            var updatesPath = StringEvaluator.Evaluate(AssetSettings.EditorWebUpdatesPath);
+            var settings = AssetSettings.GetDefault();
+            var updatesPath = settings.GetEditorWebUpdatesPath(buildTarget);
             IOUtility.ClearDirectory(updatesPath);
 
-            var settings = AssetSettings.GetDefault();
-            IOUtility.CopyDirectory(settings.evaluatedUpdatesPath, updatesPath);
+            IOUtility.CopyDirectory(settings.GetUpdatesPath(buildTarget), updatesPath);
         }
         
         public static void RemoveBunldeFiles(string path, string[] exceptFiles, bool checkManifest = true)

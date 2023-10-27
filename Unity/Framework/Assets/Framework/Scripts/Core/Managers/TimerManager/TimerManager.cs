@@ -5,46 +5,22 @@ namespace Framework.Core
 {
     public class TimerManager : Manager
     {
-        private readonly HashSet<int> ids = new HashSet<int>();
-        private readonly MinHeap<TimerInfo, float> timerInfos = new MinHeap<TimerInfo, float>(timer => timer.nextTime);
+        private readonly Dictionary<int, Timer> timers = new Dictionary<int, Timer>();
+
+        private const int ScaledTimer = 0;
+        private const int UnscaledTimer = 1;
+        
+        protected override void Awake()
+        {
+            base.Awake();
+            timers.Add(ScaledTimer, new Timer());
+            timers.Add(UnscaledTimer, new Timer());
+        }
 
         protected override void Update()
         {
-            var nowTime = Time.time;
-            var nowUnscaledTime = Time.unscaledTime;
-
-            while (true)
-            {
-                if (timerInfos.IsEmpty())
-                {
-                    break;
-                }
-
-                var timer = timerInfos.Top();
-                if (!ids.Contains(timer.id))
-                {
-                    timerInfos.Pop();
-                    continue;
-                }
-
-                var (valid, actioned) = timer.TryAction(nowTime, nowUnscaledTime);
-                if (actioned)
-                {
-                    timerInfos.Pop();
-                    if (valid)
-                    {
-                        timerInfos.Push(timer);
-                    }
-                    else
-                    {
-                        ids.Remove(timer.id);
-                    }
-                }
-                else
-                {
-                    break;
-                }
-            }
+            timers[ScaledTimer].Update(Time.time);
+            timers[UnscaledTimer].Update(Time.unscaledTime);
         }
 
         public void AddTimer(Callback action, float delay, float rate = 0, bool timeScale = true)
@@ -61,48 +37,62 @@ namespace Framework.Core
                 return;
             }
 
-            if (ids.Contains(action.GetHashCode()))
+            var timer = timeScale ? timers[ScaledTimer] : timers[UnscaledTimer];
+            var time = timeScale ? Time.time : Time.unscaledTime;
+
+            timer.AddTimer(action, time, delay, rate);
+        }
+
+        public bool RemoveTimer(Callback action, bool timeScale = true)
+        {
+            if (action == null)
             {
-                Log.Warning("action already exist in timers");
-                return;
+                return false;
             }
 
-            var startTime = timeScale ? Time.time : Time.unscaledTime;
-            var timer = new TimerInfo(action, startTime, delay, rate, timeScale);
-
-            ids.Add(timer.id);
-            timerInfos.Push(timer);
+            var timer = timeScale ? timers[ScaledTimer] : timers[UnscaledTimer];
+            return timer.Remove(action);
         }
 
-        public bool RemoveTimer(Callback action)
+        public bool IsExist(Callback action, bool timeScale = true)
         {
-            return action != null && ids.Remove(action.GetHashCode());
-        }
-
-        public bool IsExist(Callback action)
-        {
-            return action != null && ids.Contains(action.GetHashCode());
+            if (action == null)
+            {
+                return false;
+            }
+            
+            var timer = timeScale ? timers[ScaledTimer] : timers[UnscaledTimer];
+            return timer.IsExist(action);
         }
 
         public override void Dispose()
         {
-            ids.Clear();
-            timerInfos.Clear();
+            foreach (var timer in timers.Values)
+            {
+                timer.Dispose();
+            }
+            timers.Clear();
             base.Dispose();
         }
 
 #if UNITY_EDITOR
-        public override string ToString()
+        public override void ToString(System.Text.StringBuilder builder)
         {
-            var builder = new System.Text.StringBuilder();
             builder.AppendLine("Timer Manager:");
-            builder.AppendLine($"TimerInfos({timerInfos.GetCount()}):");
-            foreach (var info in timerInfos)
+            
+            var timer = timers[ScaledTimer];
+            builder.AppendFormat("Timer({0}):\n", timer.GetInfos().GetCount());
+            foreach (var info in timer.GetInfos())
             {
-                builder.AppendLine($"{info}");
+                info.ToString(builder);
             }
-
-            return builder.ToString().TrimEnd('\n', '\r');
+            
+            timer = timers[UnscaledTimer];
+            builder.AppendFormat("\nUnscaled({0}):\n", timer.GetInfos().GetCount());
+            foreach (var info in timer.GetInfos())
+            {
+                info.ToString(builder);
+            }
         }
 #endif
     }

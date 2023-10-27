@@ -8,6 +8,7 @@ namespace Examples
     {
         public override IEnumerator Enter()
         {
+            yield return base.Enter();
             var op = GameEntry.ui.OpenUI(UIType.Init);
             yield return op;
 
@@ -20,9 +21,7 @@ namespace Examples
             op = GameEntry.ui.OpenUI(UIType.Confirm);
             op.locked = true;
             yield return op;
-
-            initPanel.SetProgress(0.1f);
-
+            
             for (var i = 1; i < 100; i += 2)
             {
                 initPanel.SetProgress(i / 100f);
@@ -35,6 +34,11 @@ namespace Examples
             Player.current = player;
             
             GameEntry.ui.CloseUI(UIType.Init, true);
+        }
+
+        public override void Start()
+        {
+            GameEntry.procedure.Change<LoginProcedure>();
         }
     }
 }

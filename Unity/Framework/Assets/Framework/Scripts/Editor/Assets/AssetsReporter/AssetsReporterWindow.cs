@@ -47,12 +47,12 @@ namespace Framework.Editor
             
             if (assetView == null)
             {
-                assetView = new AssetsAssetView(this);
+                assetView = new AssetsAssetView();
             }
 
             if (bundleView == null)
             {
-                bundleView = new AssetsBundleView(this);
+                bundleView = new AssetsBundleView();
             }
 
             summaryView.OnEnable();
@@ -75,11 +75,11 @@ namespace Framework.Editor
             }
             else if (mode == AssetsReporterMode.Asset)
             {
-                assetView.OnGUI(new Rect(0, TopToolbarHeight, position.width, position.height - TopToolbarHeight));
+                assetView.OnGUI(this, new Rect(0, TopToolbarHeight, position.width, position.height - TopToolbarHeight));
             }
             else if (mode == AssetsReporterMode.Bundle)
             {
-                bundleView.OnGUI(new Rect(0, TopToolbarHeight, position.width, position.height - TopToolbarHeight));
+                bundleView.OnGUI(this, new Rect(0, TopToolbarHeight, position.width, position.height - TopToolbarHeight));
             }
         }
 
@@ -95,10 +95,10 @@ namespace Framework.Editor
                 var menu = new GenericMenu();
                 for (var i = 0; i <= (int)AssetsReporterMode.Bundle; i++)
                 {
-                    var j = i;
-                    menu.AddItem(new GUIContent(((AssetsReporterMode)j).ToString()), false, () =>
+                    var temp = (AssetsReporterMode)i;
+                    menu.AddItem(new GUIContent(temp.ToString()), false, () =>
                     {
-                        mode = (AssetsReporterMode)j;
+                        mode = temp;
                     });
                 }
         

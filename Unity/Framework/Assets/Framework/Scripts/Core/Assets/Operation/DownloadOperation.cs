@@ -73,7 +73,7 @@ namespace Framework.Core
                     unusedDownloadAssets.RemoveAt(count - 1);
 
                     var catalog = context.assetCatalogs[downloadedIndex];
-                    downloadAsset.Start(downloadedIndex, context.loader.GetAssetDownloadUrl(catalog.name), context.loader.GetAssetDownloadPath(catalog.name), (ulong)catalog.size, catalog.hash, timeout);
+                    downloadAsset.Start(downloadedIndex, context.loader.GetAssetDownloadUrl(catalog.name), context.loader.GetAssetDownloadTempPath(catalog.name), (ulong)catalog.size, catalog.hash, timeout);
                     downloadingAssets.Add(downloadAsset);
                     downloadedIndex += 1;
                 }

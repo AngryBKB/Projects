@@ -124,16 +124,13 @@ namespace Framework.Core
         }
 
 #if UNITY_EDITOR
-        public override string ToString()
+        public override void ToString(System.Text.StringBuilder builder)
         {
-            var builder = new StringBuilder();
             builder.AppendLine("File Manager:");
             foreach (var op in ops)
             {
-                builder.AppendLine($"{op.GetFilePath()}");
+                builder.AppendLine(op.GetFilePath());
             }
-
-            return builder.ToString().TrimEnd('\n', '\r');
         }
 #endif
     }

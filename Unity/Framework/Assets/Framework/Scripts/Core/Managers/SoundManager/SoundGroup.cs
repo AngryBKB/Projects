@@ -68,16 +68,15 @@ namespace Framework.Core
         }
 
 #if UNITY_EDITOR
-        public override string ToString()
+        public void ToString(System.Text.StringBuilder builder)
         {
-            var builder = new System.Text.StringBuilder();
-            builder.AppendLine($"{config.Name}:");
+            builder.AppendFormat("{0}:\n", config.Name);
             foreach (var agent in soundAgents)
             {
-                builder.AppendLine($"{agent}");
+                agent.ToString(builder);
             }
             
-            return builder.ToString();
+            builder.Append('\n');
         }
 #endif
     }
