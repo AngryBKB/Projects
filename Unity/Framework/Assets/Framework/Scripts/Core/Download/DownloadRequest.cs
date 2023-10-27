@@ -6,7 +6,7 @@ namespace Framework.Core
 {
     public enum DownloadState
     {
-        Waitting,
+        Waiting,
         Paused,
         Downloading,
         Completed,
@@ -24,7 +24,7 @@ namespace Framework.Core
     {
         private string url;
         private string savePath;
-        private ulong downloadSize;
+        private ulong size;
         private string crc;
         private float timeout;
         
@@ -49,7 +49,7 @@ namespace Framework.Core
         {
             get
             {
-                if (downloadSize == 0)
+                if (size == 0)
                 {
                     if (isDone && !isError)
                     {
@@ -59,7 +59,7 @@ namespace Framework.Core
                     return 0;
                 }
 
-                return (float)downloadedBytes / downloadSize;
+                return (float)downloadedBytes / size;
             }
         }
         
@@ -67,28 +67,26 @@ namespace Framework.Core
         {
             this.url = url;
             this.savePath = savePath;
-            downloadSize = size;
+            this.size = size;
             this.crc = crc;
             tempPath = savePath + Temp;
             
             var info = new FileInfo(savePath);
-            if (info.Exists && (string.IsNullOrEmpty(crc) || HashUtility.CRC32Value(info) == crc))
+            if (info.Exists && (string.IsNullOrEmpty(crc) || HashUtility.CRC32Value(info) == crc) && size != 0 && size == (ulong)info.Length)
             {
-                downloadedTempBytes = (ulong)info.Length;
-                downloadedBytes = downloadedTempBytes;
-                downloadSize = downloadedTempBytes;
+                downloadedBytes = size;
                 state = DownloadState.Completed;
 
                 if (File.Exists(tempPath))
                 {
                     File.Delete(tempPath);
                 }
-
-                return;
             }
-    
-            state = DownloadState.Waitting;
-            HandleDownloadedTempBytes();
+            else
+            {
+                state = DownloadState.Waiting;
+                HandleDownloadedTempBytes();
+            }
         }
 
         public void Start()
@@ -99,7 +97,7 @@ namespace Framework.Core
             }
 
             state = DownloadState.Downloading;
-            if (downloadSize == 0)
+            if (size == 0)
             {
                 CreateDownloadHeaderRequest();
             }
@@ -134,13 +132,20 @@ namespace Framework.Core
                 else
                 {
                     var value = request.GetResponseHeader("Content-Length");
-                    var success = ulong.TryParse(value, out var size);
-                    downloadSize = size;
+                    var success = ulong.TryParse(value, out size);
                     DisposeRequest();
 
                     if (success)
                     {
-                        CreateDownloadContentRequest();
+                        HandleDownloadedTempBytes();
+                        if (state == DownloadState.Downloading)
+                        {
+                            CreateDownloadContentRequest();
+                        }
+                        else
+                        {
+                            DownloadComplete();
+                        }
                     }
                     else
                     {
@@ -186,7 +191,6 @@ namespace Framework.Core
             if (state == DownloadState.Downloading)
             {
                 DisposeRequest();
-            
                 state = DownloadState.Paused;
                 step = DownloadStep.None;
                 HandleDownloadedTempBytes();
@@ -197,6 +201,7 @@ namespace Framework.Core
         {
             if (state == DownloadState.Paused)
             {
+                HandleDownloadedTempBytes();
                 Start();
             }
         }
@@ -209,13 +214,21 @@ namespace Framework.Core
             }
             
             DisposeRequest();
+            
+            isError = false;
+            timeoutTimer = 0;
+            size = 0;
+            downloadedBytes = 0;
+            downloadedTempBytes = 0;
+            lastDownloadedBytes = 0;
+            state = DownloadState.Waiting;
+            step = DownloadStep.None;
 
             if (File.Exists(tempPath))
             {
                 File.Delete(tempPath);
             }
 
-            state = DownloadState.Waitting;
             Start();
         }
 
@@ -224,8 +237,39 @@ namespace Framework.Core
             var info = new FileInfo(tempPath);
             if (info.Exists)
             {
-                downloadedTempBytes = (ulong)info.Length;
-                downloadedBytes = downloadedTempBytes;
+                var length = (ulong)info.Length;
+                if (size > 0)
+                {
+                    if (length < size)
+                    {
+                        downloadedTempBytes = length;
+                        downloadedBytes = length;
+                    }
+                    else if (length == size)
+                    {
+                        if (string.IsNullOrEmpty(crc) || HashUtility.CRC32Value(info) == crc)
+                        {
+                            state = DownloadState.Completed;
+                            File.Move(tempPath, savePath);
+                            state = DownloadState.Completed;
+                        }
+                        else
+                        {
+                            downloadedTempBytes = 0;
+                            downloadedBytes = 0;
+                        }
+                    }
+                    else
+                    {
+                        downloadedTempBytes = 0;
+                        downloadedBytes = 0;
+                    }    
+                }
+                else
+                {
+                    downloadedTempBytes = length;
+                    downloadedBytes = length;
+                }
             }
             else
             {
@@ -287,7 +331,7 @@ namespace Framework.Core
                 timeoutTimer = nowTime;
                 lastDownloadedBytes = downloadedBytes;
             }
-            else if (nowTime - timeoutTimer >= timeout)
+            else if (timeoutTimer > 0 && nowTime - timeoutTimer >= timeout)
             {
                 isError = true;
                 DownloadComplete();
@@ -321,7 +365,7 @@ namespace Framework.Core
 
         public ulong GetDownloadSize()
         {
-            return downloadSize;
+            return size;
         }
 
         public override void Dispose()
@@ -334,7 +378,7 @@ namespace Framework.Core
             crc = null;
             timeout = 0;
             timeoutTimer = 0;
-            downloadSize = 0;
+            size = 0;
             downloadedBytes = 0;
             downloadedTempBytes = 0;
             lastDownloadedBytes = 0;

@@ -171,7 +171,7 @@ namespace Framework.Core
 
             if (downloadSpeed > -1)
             {
-                speed.text = $"{GameUtility.GetDisplaySize(downloadSpeed)}/s";
+                speed.text = $"{GameUtility.GetDisplaySize(downloadSpeed, StringUtility.ToString(0))}/s";
             }
         }
 

@@ -38,6 +38,11 @@ namespace Framework.Core
             }
         }
 
+        public void Add(DownloadRequest request)
+        {
+            requests.Add(request);
+        }
+
         public DownloadRequest FindRequest(string url)
         {
             foreach (var request in requests)

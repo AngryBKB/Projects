@@ -47,6 +47,15 @@ namespace Framework.Core
                 Console.WriteLine(message);
             }
         }
+        
+        public static void Debug(string format, params object[] args)
+        {
+            if (logEnabled && filterLogType >= LogType.Log)
+            {
+                var message = string.Format(format, args);
+                Console.WriteLine(message);
+            }
+        }
 
         public static void Warning(object message)
         {

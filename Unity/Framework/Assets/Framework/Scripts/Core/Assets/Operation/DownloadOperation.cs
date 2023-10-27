@@ -182,14 +182,23 @@ namespace Framework.Core
                 public void Restart()
                 {
                     tryCount += 1;
+                    GameEntry.downloader.Add(request);
                     request.Restart();
+                }
+
+                private void DisposeRequest()
+                {
+                    if (request != null)
+                    {
+                        request.Dispose();
+                        request = null;
+                    }            
                 }
 
                 public void Dispose()
                 {
                     tryCount = 0;
-                    request.Dispose();
-                    request = null;
+                    DisposeRequest();
                 }
             }
         }
