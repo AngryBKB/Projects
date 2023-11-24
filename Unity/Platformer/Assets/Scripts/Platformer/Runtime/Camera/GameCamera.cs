@@ -34,24 +34,8 @@ namespace Platformer
         [SerializeField]
         protected float depth = -1;
 
-#if UNITY_EDITOR
-        protected override void OnValidate()
+        public void SyncCameraProperty(CameraBrain cameraBrain)
         {
-            base.OnValidate();
-            if (Application.isPlaying && cameraBrain != null && cameraBrain.IsLiveCamera(this))
-            {
-                SyncCameraProperty();
-            }
-        }
-#endif
-
-        public void SyncCameraProperty()
-        {
-            if (cameraBrain == null)
-            {
-                return;
-            }
-            
             cameraBrain.SetClearFlags(clearFlags);
             cameraBrain.SetBackground(background);
             cameraBrain.SetCullingMask(cullingMask);
@@ -63,11 +47,11 @@ namespace Platformer
             cameraBrain.SetViewportRect(viewportRect);
             cameraBrain.SetDepth(depth);
         }
-
-        public override void OnBlendIn(ICamera outCamera)
+        
+        public override void OnBlendIn(CameraBrain cameraBrain, ICamera outCamera)
         {
-            base.OnBlendIn(outCamera);
-            SyncCameraProperty();
+            base.OnBlendIn(cameraBrain, outCamera);
+            SyncCameraProperty(cameraBrain);
         }
 
         public CameraClearFlags GetClearFlags()
@@ -83,7 +67,6 @@ namespace Platformer
             }
             
             clearFlags = value;
-            cameraBrain.SetClearFlags(value);
         }
 
         public Color GetBackground()
@@ -99,7 +82,6 @@ namespace Platformer
             }
 
             background = value;
-            cameraBrain.SetBackground(value);
         }
 
         public LayerMask GetCullingMask()
@@ -115,7 +97,6 @@ namespace Platformer
             }
 
             cullingMask = value;
-            cameraBrain.SetCullingMask(value);
         }
 
         public bool GetIsOrthographic()
@@ -131,7 +112,6 @@ namespace Platformer
             }
 
             isOrthographic = value;
-            cameraBrain.SetIsOrthographic(value);
         }
 
         public float GetOrthographicSize()
@@ -147,7 +127,6 @@ namespace Platformer
             }
 
             orthographicSize = Mathf.Max(value, 0);
-            cameraBrain.SetOrthographicSize(orthographicSize);
         }
 
         public float GetFieldOfView()
@@ -163,7 +142,6 @@ namespace Platformer
             }
 
             fieldOfView = Mathf.Clamp(value, 0.00001f, 179f);
-            cameraBrain.SetFieldOfView(fieldOfView);
         }
 
         public float GetNearClipPlane()
@@ -179,7 +157,6 @@ namespace Platformer
             }
 
             nearClipPlane = Mathf.Max(value, 0);
-            cameraBrain.SetNearClipPlane(nearClipPlane);
         }
 
         public float GetFarClipPlane()
@@ -195,7 +172,6 @@ namespace Platformer
             }
 
             farClipPlane = value;
-            cameraBrain.SetFarClipPlane(value);
         }
 
         public Rect GetViewportRect()
@@ -211,7 +187,6 @@ namespace Platformer
             }
 
             viewportRect = value;
-            cameraBrain.SetViewportRect(value);
         }
 
         public float GetDepth()
@@ -227,7 +202,6 @@ namespace Platformer
             }
 
             depth = value;
-            cameraBrain.SetDepth(value);
         }
     }
 }

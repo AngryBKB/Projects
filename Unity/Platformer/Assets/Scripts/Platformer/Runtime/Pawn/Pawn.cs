@@ -11,26 +11,24 @@ namespace Platformer
         private AIPossessMethod aiPossessMethod = AIPossessMethod.Disabled;
 
         [SerializeField]
-        private CameraTarget cameraTargetClass;
-        
-        [SerializeField]
         private PlayerID autoPossessPlayerID = PlayerID.None;
     
         protected Controller controller;
         protected PlayerState playerState;
         protected Vector3 prevInputVector;
         protected Vector3 inputVector;
-        protected CameraTarget cameraTarget;
 
         protected override void Awake()
         {
-            cameraTarget = GameHelper.Instantiate(cameraTargetClass);
-            cameraTarget.SetFollow(GetFollow());
-
             if (aiPossessMethod == AIPossessMethod.Spawned)
             {
                 GameMode.Get().CreateAIController(aiControllerClass, this);
             }
+        }
+
+        protected virtual void OnEnable()
+        {
+            
         }
 
         public virtual void PossessedBy(Controller newController)
@@ -92,14 +90,6 @@ namespace Platformer
             return PlayerID.None;
         }
 
-        // public void SetPositionAndDirection(Vector3 position, Vector3 direction)
-        // {
-        //     var up = transform.up;
-        //     direction = Vector3.ProjectOnPlane(direction, up);
-        //     var rotation = Quaternion.LookRotation(direction, up);
-        //     transform.SetPositionAndRotation(position, rotation);
-        // }
-
         public void SetMovementInput(Vector3 value)
         {
             inputVector = value;
@@ -157,14 +147,20 @@ namespace Platformer
             return transform;
         }
 
-        public virtual CameraTarget GetCameraTarget()
-        {
-            return cameraTarget;
-        }
-
         public PlayerID GetAutoPossessPlayerID()
         {
             return autoPossessPlayerID;
+        }
+
+        protected virtual void OnDisable()
+        {
+  
+        }
+
+        protected override void OnDestroy()
+        {
+            UnPossessController();
+            base.OnDestroy();
         }
     }
 }

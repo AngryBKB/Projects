@@ -203,6 +203,15 @@ namespace Examples
             Log.Debug("{0}--{1}", from, arg);
         }
 
+        public void Capture()
+        {
+            var capture = CameraManager.Instance.Capture();
+            capture.OnComplete += _ =>
+            {
+                rawImage0.texture = capture.texture;
+            };
+        }
+
         private int num;
         private int frame;
 

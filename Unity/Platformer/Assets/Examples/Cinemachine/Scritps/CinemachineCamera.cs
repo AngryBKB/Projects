@@ -1,7 +1,7 @@
 ﻿using Cinemachine;
 using UnityEngine;
 
-namespace Platformer.Example.MinimalCinemachine
+namespace Platformer.Example.Cinemachine
 {
     [RequireComponent(typeof(CinemachineVirtualCamera))]
     public class CinemachineCamera : CameraBase

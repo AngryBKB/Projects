@@ -53,7 +53,7 @@ namespace Framework.Core
             source.priority = config.Priority;
             source.spatialBlend = config.SpatialBlend;
 
-            asset = GameEntry.assets.LoadAsset(config.Asset, typeof(AudioClip));
+            asset = GameEntry.assets.LoadAssetAsync<AudioClip>(config.Asset);
             state = SoundAgentState.LoadingAsset;
             asset.OnComplete += OnAssetLoaded;
         }

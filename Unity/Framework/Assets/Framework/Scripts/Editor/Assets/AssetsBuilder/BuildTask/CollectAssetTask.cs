@@ -21,7 +21,7 @@ namespace Framework.Editor
             
             //process scene asset
             var sceneType = typeof(SceneAsset);
-            if (assetSettings.packByFileForAllSceneData)
+            if (assetSettings.packSingleFileForSceneData)
             {
                 var sceneInfos = new List<CollectAssetInfo>(8);
                 foreach (var info in context.collectAssetInfos.Values)

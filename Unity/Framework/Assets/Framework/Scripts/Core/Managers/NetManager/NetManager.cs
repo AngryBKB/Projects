@@ -31,7 +31,7 @@ namespace Framework.Core
             network.dispatcher = dispatcher;
         }
 
-        protected override void Update()
+        protected void Update()
         {
             if (network != null)
             {

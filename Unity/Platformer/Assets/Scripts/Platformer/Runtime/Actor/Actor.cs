@@ -94,5 +94,10 @@ namespace Platformer
         {
             transform.SetPositionAndRotation(position, rotation);
         }
+
+        protected virtual void OnDestroy()
+        {
+            
+        }
     }
 }

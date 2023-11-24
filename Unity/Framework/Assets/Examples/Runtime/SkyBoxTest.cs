@@ -10,10 +10,10 @@ namespace Examples
         
         private void Start()
         {
-            var cam = Camera.main;
+            var cam = CameraManager.Instance.main;
             skybox = cam.gameObject.RequireComponent<Skybox>();
             
-            asset = GameEntry.assets.LoadAsset("Materials/Skybox Cubemap Extended Night.mat", typeof(Material));
+            asset = GameEntry.assets.LoadAssetAsync<Material>("Materials/Skybox Cubemap Extended Night.mat");
             asset.OnComplete += _ =>
             {
                 if (this == null)

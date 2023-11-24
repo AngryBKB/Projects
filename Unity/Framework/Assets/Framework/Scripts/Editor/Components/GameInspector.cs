@@ -8,9 +8,11 @@ namespace Framework.Editor
     [CustomEditor(typeof(Game), true)]
     public class GameInspector : UnityEditor.Editor
     {
+        private SerializedProperty launcherFileProp;
         private SerializedProperty frameRateProp;
         private SerializedProperty logEnabledProp;
         private SerializedProperty logTypeProp;
+        private SerializedProperty loginServerProp;
 
         private AnimBool showLogEnableAnim;
         
@@ -21,43 +23,48 @@ namespace Framework.Editor
             game.frameRate = 60;
             game.logEnabled = true;
             game.logType = LogType.Log;
-            
+
+            var transform = game.transform;
             var assets = new GameObject("Assets").AddComponent<Assets>();
-            assets.SetParent(game.transform);
+            assets.SetParent(transform);
             
             var downloader = new GameObject("Downloader").AddComponent<Downloader>();
-            downloader.SetParent(game.transform);
+            downloader.SetParent(transform);
 
             var entry = new GameObject("GameEntry").AddComponent<GameEntry>();
-            entry.SetParent(game.transform);
+            entry.SetParent(transform);
             entry.gameObject.SetActive(false);
 
+            transform = entry.transform;
             var config = new GameObject("Config").AddComponent<ConfigManager>();
-            config.SetParent(entry.transform);
+            config.SetParent(transform);
 
             var pool = new GameObject("Pool").AddComponent<PoolManager>();
-            pool.SetParent(entry.transform);
+            pool.SetParent(transform);
 
             var localization = new GameObject("Localization").AddComponent<LocalizationManager>();
-            localization.SetParent(entry.transform);
+            localization.SetParent(transform);
 
             var timer = new GameObject("Timer").AddComponent<TimerManager>();
-            timer.SetParent(entry.transform);
+            timer.SetParent(transform);
 
             var sound = new GameObject("Sound").AddComponent<SoundManager>();
-            sound.SetParent(entry.transform);
+            sound.SetParent(transform);
 
             var ui = new GameObject("UI").AddComponent<UIManager>();
-            ui.SetParent(entry.transform);
+            ui.SetParent(transform);
 
             var procedure = new GameObject("Procedure").AddComponent<ProcedureManager>();
-            procedure.SetParent(entry.transform);
+            procedure.SetParent(transform);
 
             var settings = new GameObject("Settings").AddComponent<SettingsManager>();
-            settings.SetParent(entry.transform);
+            settings.SetParent(transform);
 
             var file = new GameObject("File").AddComponent<FileManager>();
-            file.SetParent(entry.transform);
+            file.SetParent(transform);
+
+            var net = new GameObject("Net").AddComponent<NetManager>();
+            net.SetParent(transform);
 
             Selection.activeGameObject = game.gameObject;
             Undo.RegisterCreatedObjectUndo(game, $"Create {game.name}");
@@ -65,9 +72,11 @@ namespace Framework.Editor
 
         private void OnEnable()
         {
+            launcherFileProp = serializedObject.FindProperty("launcherFile");
             frameRateProp = serializedObject.FindProperty("frameRate");
             logEnabledProp = serializedObject.FindProperty("logEnabled");
             logTypeProp = serializedObject.FindProperty("logType");
+            loginServerProp = serializedObject.FindProperty("loginServer");
 
             showLogEnableAnim = new AnimBool(logEnabledProp.boolValue);
             showLogEnableAnim.valueChanged.AddListener(Repaint);
@@ -76,6 +85,8 @@ namespace Framework.Editor
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
+
+            EditorGUILayout.PropertyField(launcherFileProp);
             
             EditorGUILayout.Space();
             EditorGUILayout.PropertyField(frameRateProp);
@@ -92,6 +103,9 @@ namespace Framework.Editor
             }
             
             EditorGUILayout.EndFadeGroup();
+
+            EditorGUILayout.Space();
+            EditorGUILayout.PropertyField(loginServerProp);
 
             serializedObject.ApplyModifiedProperties();
         }

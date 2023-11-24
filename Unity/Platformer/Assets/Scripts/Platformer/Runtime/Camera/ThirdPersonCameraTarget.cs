@@ -10,7 +10,7 @@ namespace Platformer
         {
             var position = cachedTransform.position;
             var delta = follow.position + follow.rotation * offset - position;
-            delta = cachedTransform.InverseTransformVector(delta);
+            delta = follow.InverseTransformVector(delta);
 
             var move = Vector3.zero;
             move.x = Damp(delta.x, speed.x, deltaTime, deadZone.x, softZone.x);
@@ -37,7 +37,7 @@ namespace Platformer
             
             move.z = Damp(delta.z, speed.z, deltaTime, deadZone.z, softZone.z);
 
-            position += cachedTransform.TransformVector(move);
+            position += follow.TransformVector(move);
             return position;
         }
 

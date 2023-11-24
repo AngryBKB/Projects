@@ -10,14 +10,13 @@ namespace Framework.Core
         private const int ScaledTimer = 0;
         private const int UnscaledTimer = 1;
         
-        protected override void Awake()
+        protected void Awake()
         {
-            base.Awake();
             timers.Add(ScaledTimer, new Timer());
             timers.Add(UnscaledTimer, new Timer());
         }
 
-        protected override void Update()
+        protected void Update()
         {
             timers[ScaledTimer].Update(Time.time);
             timers[UnscaledTimer].Update(Time.unscaledTime);

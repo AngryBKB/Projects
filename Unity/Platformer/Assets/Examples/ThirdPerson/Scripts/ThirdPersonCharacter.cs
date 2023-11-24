@@ -13,7 +13,6 @@ namespace Platformer.Example.ThirdPerson
         private readonly List<IInteractable> interactables = new List<IInteractable>();
         private Gravity gravity;
     
-        private Transform model;
         private float savedMaxWalkSpeed;
         private Coroutine modelScaleCoroutine;
 
@@ -23,7 +22,6 @@ namespace Platformer.Example.ThirdPerson
         {
             base.Start();
             gravity = GetComponent<Gravity>();
-            model = transform.Find("Model");
         }
 
         public override void Move(float deltaTime)
@@ -34,8 +32,6 @@ namespace Platformer.Example.ThirdPerson
                 var value = gravity.GetGravity(characterMovement.GetPosition());
                 characterMovement.SetGravity(value);
             }
-            
-            cameraTarget.CustomUpdate(deltaTime);
         }
     
         public void Sprint()
@@ -172,27 +168,61 @@ namespace Platformer.Example.ThirdPerson
                 }
             }
         }
+
+        public Camera GetCamera()
+        {
+            if (controller != null)
+            {
+                return controller.GetCamera();
+            }
+            
+            return null;
+        }
         #endregion
-        
+
+        private float targetScale = 1;
         public void SwitchScaleTest()
         {
-            if (Mathf.Approximately(characterMovement.GetCharacterHeight(), 2))
+            if (modelScaleCoroutine != null)
             {
-                characterMovement.SetCharacterRadiusAndHeight(0.05f, 0.2f);
-                ModelScale(new Vector3(0.1f, 0.1f, 0.1f));
+                return;
+            }
+            
+            if (Mathf.Approximately(targetScale, 1))
+            {
+                targetScale = 0.1f;
+                var raduis = characterMovement.GetCharacterRadius() * targetScale;
+                var height = characterMovement.GetCharacterHeight() * targetScale;
+                characterMovement.SetCharacterRadiusAndHeight(raduis, height);
+
+                var scale = characterModel.transform.localScale * targetScale;
+                ModelScale(scale);
             }
             else
             {
-                characterMovement.SetCharacterRadiusAndHeight(0.5f, 2);
-                ModelScale(Vector3.one);
+                var raduis = characterMovement.GetCharacterRadius() / targetScale;
+                var height = characterMovement.GetCharacterHeight() / targetScale;
+                characterMovement.SetCharacterRadiusAndHeight(raduis, height);
+                var scale = characterModel.transform.localScale / targetScale;
+                ModelScale(scale);
+                
+                targetScale = 1f;
             }
         }
     
         protected override void OnCrouchStateChange(bool isCrouching, float height)
         {
             base.OnCrouchStateChange(isCrouching, height);
-            var scale = model.localScale;
-            scale.y = height / 2;
+            var scale = characterModel.transform.localScale;
+            if (isCrouching)
+            {
+                scale.y *= 0.5f;
+            }
+            else
+            {
+                scale.y *= 2f;
+            }
+
             ModelScale(scale);
         }
 
@@ -208,19 +238,20 @@ namespace Platformer.Example.ThirdPerson
 
         private IEnumerator ModelScaleCoroutine(Vector3 target, float time)
         {
+            var cachedTransform = characterModel.transform;
             if (time > 0)
             {
                 var current = 0f;
-                var now = model.localScale;
+                var now = cachedTransform.localScale;
                 while (current < time)
                 {
                     current += Time.deltaTime;
-                    model.localScale = Vector3.LerpUnclamped(now, target, current / time);
+                    cachedTransform.localScale = Vector3.LerpUnclamped(now, target, current / time);
                     yield return null;
                 }
             }
 
-            model.localScale = target;
+            cachedTransform.localScale = target;
             modelScaleCoroutine = null;
         }
     
@@ -232,11 +263,6 @@ namespace Platformer.Example.ThirdPerson
         public virtual Vector3 GetGravity(Vector3 position)
         {
             return gravity.GetGravity(position);
-        }
-    
-        public override Transform GetFollow()
-        {
-            return transform.Find("Model/Follow");
         }
     }
 }

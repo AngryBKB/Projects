@@ -49,7 +49,7 @@ MonoBehaviour:
   offset: {x: 0, y: 0, z: 0}
   speed: {x: 2, y: 2, z: 2}
   deadZone: {x: 0, y: 0, z: 0}
-  softZone: {x: 0, y: 0, z: 0}
+  softZone: {x: 0, y: 10, z: 0}
   canOrbit: 1
   forward: {x: 0, y: 0, z: 1}
   rotatorDamp:
@@ -72,3 +72,6 @@ MonoBehaviour:
   inversePitchInput: 0
   inverseYawInput: 0
   inverseRollInput: 0
+  onFollowChange:
+    m_PersistentCalls:
+      m_Calls: []

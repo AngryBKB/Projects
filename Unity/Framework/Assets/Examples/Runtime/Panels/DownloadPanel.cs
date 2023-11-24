@@ -46,7 +46,7 @@ namespace Examples
                 return;
             }
 
-            request.Update();
+            //request.Update();
             
             slider.value = request.downloadProgress;
             progress.text = $"{GameUtility.GetDisplaySize(request.GetDownloadedBytes())}/{GameUtility.GetDisplaySize(request.GetDownloadSize())}";
@@ -68,7 +68,7 @@ namespace Examples
                 // http://192.168.24.65:7788/Framework/test2.rar
                 // http://download.unitychina.cn/download_unity/0a5ca18544bf/TargetSupportInstaller/UnitySetup-WebGL-Support-for-Editor-2021.3.11f1.exe
                 var url = inputField.text;
-                request = new DownloadRequest(url, $"{GameEntry.file.rootPath}/{Path.GetFileName(url)}");
+                request = GameEntry.downloader.Download(url, PathUtility.Combine(GameEntry.file.rootPath, Path.GetFileName(url)));
                 lastDownloadedBytes = request.GetDownloadedBytes();
                 request.Start();
                 

@@ -22,7 +22,7 @@ namespace Framework.Editor
             var bundleManifests = new List<BundleManifest>(128);
             foreach (var info in context.buildBundleInfos.Values)
             {
-                var bundleManifest = new BundleManifest(info.bundleName, info.fileSize, info.encryptionMethod, info.encryptionKey);
+                var bundleManifest = new BundleManifest(info.bundleName, info.crc, info.size, info.encryptionMethod, info.encryptionKey);
                 bundleManifests.Add(bundleManifest);
             }
 

@@ -7,28 +7,20 @@ namespace Platformer
         [Header("Camera Settings")]
         [SerializeField]
         protected int priority;
-        
-        protected CameraBrain cameraBrain;
 
-        protected override void Awake()
-        {
-            base.Awake();
-            cameraBrain = GameMode.Get().GetCameraBrain();
-        }
-        
+        [SerializeField]
+        protected int applyPlayer = int.MaxValue;
+
 #if UNITY_EDITOR
         protected virtual void OnValidate()
         {
             
         }
 #endif
-        
+
         protected virtual void OnEnable()
         {
-            if (cameraBrain != null)
-            {
-                cameraBrain.Register(this);
-            }
+            Cameras.Register(this);
         }
         
         protected virtual void Start()
@@ -38,48 +30,7 @@ namespace Platformer
         
         protected virtual void OnDisable()
         {
-            if (cameraBrain != null)
-            {
-                cameraBrain.Unregister(this);
-            }
-        }
-        
-        public override bool ScreenPointToWorld(Vector3 screenPoint, RaycastHit[] hits, LayerMask layerMask, out Vector3 point, float maxDistance = 1000)
-        {
-            var ray = cameraBrain.GetCamera().ScreenPointToRay(screenPoint);
-            var num = Physics.RaycastNonAlloc(ray, hits, maxDistance, layerMask.value);
-            if (num > 0)
-            {
-                var hit = new RaycastHit();
-                for (var i = 0; i < num; i++)
-                {
-                    if (hits[i].distance == 0)
-                    {
-                        continue;
-                    }
-                
-                    if (hit.distance == 0 || hits[i].distance < hit.distance)
-                    {
-                        hit = hits[i];
-                    }
-                }
-    
-                point = hit.point;
-                return true;
-            }
-            
-            point = Vector3.zero;
-            return false;
-        }
-
-        public virtual void OnBlendIn(ICamera outCamera)
-        {
-            
-        }
-
-        public virtual void OnBlendOut(ICamera inCamera)
-        {
-            
+            Cameras.Unregister(this);
         }
 
         public virtual string GetName()
@@ -87,9 +38,10 @@ namespace Platformer
             return name;
         }
 
-        public virtual bool IsActivate()
+        public bool CanApply(CameraBrain cameraBrain)
         {
-            return cameraBrain.IsActivate(this);
+            var playerController = (PlayerController)cameraBrain.GetOwner();
+            return (applyPlayer & (int)playerController.GetPlayerID()) != 0;
         }
 
         public virtual void OnUpdate(float deltaTime)
@@ -105,6 +57,16 @@ namespace Platformer
         public override void SetPriority(int value)
         {
             priority = value;
+        }
+
+        public virtual void OnBlendIn(CameraBrain cameraBrain, ICamera outCamera)
+        {
+            
+        }
+
+        public virtual void OnBlendOut(CameraBrain cameraBrain, ICamera inCamera)
+        {
+            
         }
     }
 }

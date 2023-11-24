@@ -68,25 +68,11 @@ namespace Framework.Core
         {
             downloadTempPath = path;
         }
-        
-        public int FindBundleIDs(string bundleName)
-        {
-            for (var i = 0; i < bundleManifests.Count; i++)
-            {
-                var bundleManifest = bundleManifests[i];
-                if (bundleManifest.bundleName == bundleName)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
 #endif
 
         public string GetVersion()
         {
-            if (!string.IsNullOrEmpty(assetsCatalog.version))
+            if (!string.IsNullOrEmpty(assetsCatalogHash))
             {
                 return assetsCatalog.version;
             }
@@ -113,12 +99,7 @@ namespace Framework.Core
         {
             return downloadTempPath;
         }
-        
-        public void SetAssetsManifestHash(string hash)
-        {
-            assetsManifestHash = hash;
-        }
-        
+
         public string GetAssetsManifestHash()
         {
             return assetsManifestHash;
@@ -136,7 +117,7 @@ namespace Framework.Core
         
         internal void UpdateAssetsCatalog(BinaryBuffer buffer, string hash = null)
         {
-            if (string.IsNullOrEmpty(hash))
+            if (hash == null)
             {
                 hash = HashUtility.CRC32Value(buffer.GetBuffer(), 0, buffer.GetCount());
             }
@@ -188,7 +169,8 @@ namespace Framework.Core
             foreach (var manifest in bundleManifests)
             {
                 buffer.Write(manifest.bundleName);
-                buffer.Write(manifest.fileSize);
+                buffer.Write(manifest.crc);
+                buffer.Write(manifest.size);
                 buffer.Write((byte)manifest.encryptionMethod);
                 buffer.Write(manifest.encryptionKey);
             }
@@ -240,10 +222,11 @@ namespace Framework.Core
             for (var i = 0; i < count; i++)
             {
                 buffer.Read(out string bundleName);
-                buffer.Read(out int fileSize);
+                buffer.Read(out string crc);
+                buffer.Read(out int size);
                 buffer.Read(out byte method);
                 buffer.Read(out byte key);
-                bundleManifests.Add(new BundleManifest(bundleName, fileSize, (BundleEncryptionMethod)method, key));
+                bundleManifests.Add(new BundleManifest(bundleName, crc, size, (BundleEncryptionMethod)method, key));
             }
 
             assetsCatalogHash = null;
@@ -261,7 +244,7 @@ namespace Framework.Core
             return PathUtility.Combine(loadPath, bundleName);
         }
 
-        public int GetBundleId(string bundleName)
+        public int FindBundleId(string bundleName)
         {
             var count = bundleManifests.Count;
             for (var i = 0; i < count; i++)
@@ -354,15 +337,17 @@ namespace Framework.Core
     public readonly struct BundleManifest
     {
         public readonly string bundleName;
-        public readonly int fileSize;
+        public readonly string crc;
+        public readonly int size;
         public readonly BundleEncryptionMethod encryptionMethod;
         public readonly byte encryptionKey;
         public readonly string loadPath;
 
-        public BundleManifest(string bundleName, int fileSize, BundleEncryptionMethod encryptionMethod, byte encryptionKey)
+        public BundleManifest(string bundleName, string crc, int size, BundleEncryptionMethod encryptionMethod, byte encryptionKey)
         {
             this.bundleName = bundleName;
-            this.fileSize = fileSize;
+            this.crc = crc;
+            this.size = size;
             this.encryptionMethod = encryptionMethod;
             this.encryptionKey = encryptionKey;
             loadPath = null;
@@ -371,7 +356,8 @@ namespace Framework.Core
         public BundleManifest(BundleManifest manifest, string loadPath)
         {
             bundleName = manifest.bundleName;
-            fileSize = manifest.fileSize;
+            crc = manifest.crc;
+            size = manifest.size;
             encryptionMethod = manifest.encryptionMethod;
             encryptionKey = manifest.encryptionKey;
             this.loadPath = loadPath;
@@ -379,7 +365,7 @@ namespace Framework.Core
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(bundleName, encryptionMethod, encryptionKey, loadPath);
+            return HashCode.Combine(bundleName, crc, encryptionMethod, encryptionKey);
         }
 
         public bool Equals(BundleManifest other)
@@ -394,8 +380,8 @@ namespace Framework.Core
 
         public static bool operator ==(BundleManifest left, BundleManifest right)
         {
-            return left.bundleName == right.bundleName && left.encryptionMethod == right.encryptionMethod &&
-                   left.encryptionKey == right.encryptionKey && left.loadPath == right.loadPath;
+            return left.bundleName == right.bundleName && left.crc == right.crc &&
+                   left.encryptionMethod == right.encryptionMethod && left.encryptionKey == right.encryptionKey;
         }
 
         public static bool operator !=(BundleManifest left, BundleManifest right)

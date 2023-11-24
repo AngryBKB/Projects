@@ -59,8 +59,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6d8a715bf3c4fb0a7281c818804934a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  uiClass: {fileID: 7818373324648581271, guid: 3dbb3c6daf5784e42b410fb6ff33b4ae, type: 3}
+  cameraBrainBaseClass: {fileID: 6755037754749780620, guid: 28bbebc571a05d64ebd50b4faf3c641c,
+    type: 3}
   cameraBaseClass: {fileID: 1031690784550289649, guid: 33c245f504da32a4eb037100f81c78ee,
     type: 3}
+  cameraTargetClass: {fileID: 5609156903837707164, guid: 25586f4d00b104a48b0509e75cdc754f,
+    type: 3}
+  characters:
+  - {fileID: -6956981398924040160, guid: 760979f14afa17742b229e8adb5dd61b, type: 3}
+  - {fileID: -6956981398924040160, guid: 609104531451b514a879b31b1f82eab4, type: 3}
   overrideInput: 0
   overrideInputValue: {x: 0, y: 0}

@@ -68,7 +68,7 @@ namespace Examples
                 }
             });
             
-            asset = GameEntry.assets.LoadAsset(op.args[0] as string, typeof(VideoClip));
+            asset = GameEntry.assets.LoadAssetAsync<VideoClip>(op.args[0] as string);
             asset.OnComplete += _ =>
             {
                 videoPlayer.clip = asset.videoClip;

@@ -27,7 +27,7 @@ namespace Framework.Core
             var fileIds = new Dictionary<int, int>(32);
             foreach (var file in allFiles)
             {
-                var id = assetsManifest.GetBundleId(file.Value.bundleManifest.bundleName);
+                var id = assetsManifest.FindBundleId(file.Value.bundleManifest.bundleName);
                 if (id >= 0)
                 {
                     if (id != file.Key)
@@ -41,11 +41,20 @@ namespace Framework.Core
                 }
             }
 
-            foreach (var id in fileIds)
+            if (fileIds.Count > 0)
             {
-                var file = allFiles[id.Key];
-                allFiles.Remove(id.Key);
-                allFiles.Add(id.Value, file);
+                var files = new Dictionary<int, AssetBundleFile>(fileIds.Count);
+                foreach (var id in fileIds)
+                {
+                    var file = allFiles[id.Key];
+                    allFiles.Remove(id.Key);
+                    files.Add(id.Value, file);
+                }
+
+                foreach (var file in files)
+                {
+                    allFiles.Add(file.Key, file.Value);
+                }   
             }
 
             return true;
@@ -62,21 +71,27 @@ namespace Framework.Core
             {
                 foreach (var asset in assets.Values)
                 {
-                    assetsManifest.TryGetValueByAssetName(asset.name, out var assetManifest);
-                    foreach (var bundleID in assetManifest.bundleIDs)
+                    if (assetsManifest.TryGetValueByAssetName(asset.name, out var assetManifest))
                     {
-                        if (allFiles.TryGetValue(bundleID, out var file))
+                        foreach (var bundleID in assetManifest.bundleIDs)
                         {
-                            assetsManifest.TryGetValue(bundleID, out var bundleManifest);
-                            if (bundleManifest != file.bundleManifest)
+                            if (allFiles.TryGetValue(bundleID, out var file))
+                            {
+                                assetsManifest.TryGetValue(bundleID, out var bundleManifest);
+                                if (bundleManifest != file.bundleManifest)
+                                {
+                                    return false;
+                                }
+                            }
+                            else
                             {
                                 return false;
                             }
                         }
-                        else
-                        {
-                            return false;
-                        }
+                    }
+                    else
+                    {
+                        return false;
                     }
                 }
             }

@@ -45,6 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   priority: 10
+  applyPlayer: 2147483647
   clearFlags: 1
   background: {r: 0.192, g: 0.302, b: 0.475, a: 0}
   cullingMask:

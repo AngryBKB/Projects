@@ -21,12 +21,6 @@ namespace Platformer
         {
             
         }
-        
-        public virtual bool ScreenPointToWorld(Vector3 screenPoint, RaycastHit[] hits, LayerMask layerMask, out Vector3 point, float maxDistance = 1000)
-        {
-            point = Vector3.zero;
-            return false;
-        }
 
         public virtual void SetPriority(int value)
         {

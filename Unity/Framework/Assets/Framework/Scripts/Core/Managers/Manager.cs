@@ -6,19 +6,9 @@ namespace Framework.Core
 {
     public class Manager : MonoBehaviour
     {
-        protected virtual void Awake()
-        {
-            
-        }
-
         public virtual IEnumerator Init()
         {
             yield break;
-        }
-
-        protected virtual void Update()
-        {
-            
         }
 
         public virtual void Dispose()

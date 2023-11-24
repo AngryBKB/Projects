@@ -35,5 +35,10 @@ namespace Platformer
         {
             gravityVolumes.Remove(volume);
         }
+
+        public List<GravityVolume> GetGravityVolumes()
+        {
+            return gravityVolumes;
+        }
     }
 }

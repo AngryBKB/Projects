@@ -17,6 +17,12 @@ namespace Platformer
 
         public void Show(IInteractor value)
         {
+            var c = value.GetCamera();
+            if (c == null)
+            {
+                return;
+            }
+            
             isShowingFlag = true;
             if (isShowing && interactor == value)
             {
@@ -31,10 +37,8 @@ namespace Platformer
             }
 
             floatingUI.OnShow();
-
-            //GameMode.Get().GetFirstPlayerController().GetCamera().
             floatingUI.SetTaret(transform);
-            floatingUI.SetCamera(Camera.main);
+            floatingUI.SetCamera(c);
         }
 
         public void Hide()

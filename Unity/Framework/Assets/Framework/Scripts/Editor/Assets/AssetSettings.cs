@@ -4,6 +4,7 @@ using Framework.Core;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
+using SceneAsset = UnityEditor.SceneAsset;
 
 namespace Framework.Editor
 {
@@ -12,6 +13,7 @@ namespace Framework.Editor
     {
         public string version;
         public Object rootEntry;
+        public AssemblyContainer assemblyContainer;
         public BuildPipeline buildPipeline = BuildPipeline.Builtin;
         public CompressMethod compressMethod = CompressMethod.LZ4;
         public BundleNamingMethod bundleNamingMethod = BundleNamingMethod.BundleName;
@@ -20,7 +22,7 @@ namespace Framework.Editor
         public char replaceExtensionSeparatorCharWith = '_';
         public bool bundleNamingRemoveRootEntryPath = true;
         public bool assetLoadNameRemoveRootEntryPath = true;
-        public bool packByFileForAllSceneData = true;
+        public bool packSingleFileForSceneData = true;
         public string sceneDataSuffix = DefaultSceneDataSuffix;
         public string shareAssetSuffix = DefaultShareAssetSuffix;
         public string builtInShaderName = DefaultBuiltInShaderName;
@@ -44,10 +46,7 @@ namespace Framework.Editor
         [SerializeField]
         private string editorWebPath = "../../Web/Server/Framework";
 
-        public string[] buildScenes =
-        {
-            "Assets/Scenes/PackMain.unity"
-        };
+        public SceneAsset[] buildScenes;
 
         public string[] extensionFilter =
         {
@@ -190,6 +189,18 @@ namespace Framework.Editor
             return StringUtility.Format("{0}/{1} {2}", editorWebPath, platform, UpdatesPathSuffix);
         }
 
+        public string[] GetBuildScenesPath()
+        {
+            var paths = new string[buildScenes.Length];
+            for (var i = 0; i < buildScenes.Length; i++)
+            {
+                paths[i] = AssetDatabase.GetAssetPath(buildScenes[i]);
+                Log.Error(paths[i]);
+            }
+
+            return paths;
+        }
+
         public string GetAssetBundleVariant()
         {
             return "";
@@ -211,7 +222,7 @@ namespace Framework.Editor
         {
             var options = new BuildPlayerOptions
             {
-                scenes = buildScenes,
+                scenes = GetBuildScenesPath(),
                 target = buildTarget,
                 locationPathName = GetBuildPlayerPath(buildTarget)
             };

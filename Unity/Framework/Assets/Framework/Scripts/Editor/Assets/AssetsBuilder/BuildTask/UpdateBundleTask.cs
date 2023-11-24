@@ -26,8 +26,8 @@ namespace Framework.Editor
         {
             var bundlePath = PathUtility.Combine(context.buildPipelinePath, info.bundleName);
             var fileInfo = new FileInfo(bundlePath);
-            info.fileSize = (int)fileInfo.Length;
-            info.fileHash = HashUtility.MD5Value(fileInfo);
+            info.size = (int)fileInfo.Length;
+            info.crc = HashUtility.CRC32Value(fileInfo);
 
             var assetSettings = context.assetSettings;
             info.encryptionMethod = assetSettings.encryptionMethod;
@@ -45,7 +45,7 @@ namespace Framework.Editor
                     break;
                 case BundleNamingMethod.HashOfBundleFile:
                 {
-                    info.UpdateBundleName(info.fileHash);
+                    info.UpdateBundleName(HashUtility.MD5Value(fileInfo));
                 }
                     break;
                 default:

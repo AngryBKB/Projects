@@ -2,11 +2,11 @@ using System.Collections.Generic;
 
 namespace Platformer.Example
 {
-    public delegate void OnEvent(params object[] args);
-    
     public class GameEvent<T>
     {
         private readonly Dictionary<T, EventContainer> eventContainers = new Dictionary<T, EventContainer>();
+        
+        public delegate void OnEvent(params object[] args);
 
         public bool Add(T key, OnEvent onEvent)
         {
@@ -47,14 +47,6 @@ namespace Platformer.Example
             }
         }
 
-        public void TryDispatch(T key, params object[] args)
-        {
-            if (eventContainers.TryGetValue(key, out var container))
-            {
-                container.TryAction(args);
-            }
-        }
-        
         public void Clear()
         {
             eventContainers.Clear();
@@ -63,6 +55,35 @@ namespace Platformer.Example
         public void Dispose()
         {
             Clear();
+        }
+        
+        private class EventContainer
+        {
+            private readonly HashSet<OnEvent> events = new HashSet<OnEvent>();
+
+            public bool Add(OnEvent onEvent)
+            {
+                return events.Add(onEvent);
+            }
+
+            public bool Remove(OnEvent onEvent)
+            {
+                events.Remove(onEvent);
+                return events.Count > 0;
+            }
+
+            public void RemoveAll()
+            {
+                events.Clear();
+            }
+
+            public void Action(params object[] args)
+            {
+                foreach (var onEvent in events)
+                {
+                    onEvent.Invoke(args);
+                }
+            }
         }
     }
 }

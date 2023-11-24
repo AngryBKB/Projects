@@ -93,7 +93,7 @@ namespace Framework.Editor
                 }
 
                 IOUtility.CopyFile(sourcePtah, PathUtility.Combine(updatesPath, file));
-                var id = assetsManifest.FindBundleIDs(file);
+                var id = assetsManifest.FindBundleId(file);
                 assetCatalogs.Add(new AssetCatalog(id, file, sourceHash, (int)sourceFile.Length));
             }
 

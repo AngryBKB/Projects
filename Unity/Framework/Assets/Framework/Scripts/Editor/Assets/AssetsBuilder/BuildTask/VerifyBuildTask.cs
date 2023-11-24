@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using System.Text;
+using Framework.Core;
 
 namespace Framework.Editor
 {
@@ -34,14 +35,14 @@ namespace Framework.Editor
         {
             if (differences.Length > 0)
             {
-                var builder = new StringBuilder(128);
+                var builder = StringUtility.GetSharedStringBuilder();
                 foreach (var difference in differences)
                 {
                     builder.Append(difference);
                     builder.Append(' ');
                 }
                 
-                throw new Exception(string.Format(tip, builder));
+                throw new Exception(StringUtility.Format(tip, builder.ToString()));
             }
         }
     }

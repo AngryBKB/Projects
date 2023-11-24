@@ -41,7 +41,7 @@ namespace Platformer
         public override void OnUpdate(float deltaTime)
         {
             base.OnUpdate(deltaTime);
-
+            
             var rotation = cameraTarget.GetRotation();
             var followPosition = cameraTarget.GetPosition();
             
@@ -75,9 +75,9 @@ namespace Platformer
             distance = Mathf.Clamp(distance, minDistance, maxDistance);
         }
 
-        public override void OnBlendIn(ICamera outCamera)
+        public override void OnBlendIn(CameraBrain cameraBrain, ICamera outCamera)
         {
-            base.OnBlendIn(outCamera);
+            base.OnBlendIn(cameraBrain, outCamera);
             if (outCamera != null)
             {
                 cameraTarget.SetRotation(outCamera.GetRotation());

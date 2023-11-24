@@ -22,7 +22,6 @@ namespace Platformer.Example.Moba
             character = GameHelper.Instantiate(characterClass);
             aiController = character.GetController() as AIController;
             
-            //((MobaUI)ui).SetCamera(cameraBase as OverheadCamera);
             mobaUI = GameMode.Get().GetUISystem().CreateUI<MobaUI>(this, nameof(MobaUI));
             mobaUI.SetCamera(cameraBase as OverheadCamera);
         }
@@ -37,7 +36,7 @@ namespace Platformer.Example.Moba
             base.Update();
             if (Mouse.current.rightButton.wasPressedThisFrame)
             {
-                if (cameraBase.ScreenPointToWorld(Mouse.current.position.ReadValue(), raycastHits, walkableLayer, out var point))
+                if (cameraBrain.ScreenPointToWorld(Mouse.current.position.ReadValue(), raycastHits, walkableLayer, out var point))
                 {
                     aiController.MoveTo(point);
                 }
@@ -52,7 +51,6 @@ namespace Platformer.Example.Moba
         protected override void OnDestroy()
         {
             playerInput.RemoveAction("Character", "Zoom", InputEvent.Performed, ZoomAction);
-
             base.OnDestroy();
         }
     }

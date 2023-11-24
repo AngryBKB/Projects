@@ -16,6 +16,11 @@ namespace Platformer
             return nameof(BlendSourceCamera);
         }
 
+        public bool CanApply(CameraBrain cameraBrain)
+        {
+            return true;
+        }
+
         public void OnUpdate(float deltaTime)
         {
             blend?.Update(deltaTime);
@@ -61,12 +66,12 @@ namespace Platformer
             
         }
 
-        public void OnBlendIn(ICamera outCamera)
+        public void OnBlendIn(CameraBrain cameraBrain, ICamera outCamera)
         {
             
         }
 
-        public void OnBlendOut(ICamera inCamera)
+        public void OnBlendOut(CameraBrain cameraBrain, ICamera inCamera)
         {
             
         }

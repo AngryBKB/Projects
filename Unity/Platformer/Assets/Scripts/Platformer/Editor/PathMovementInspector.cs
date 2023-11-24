@@ -9,8 +9,6 @@ namespace Platformer.Editor
     {
         protected override void OnRuntimeInspectorGUI()
         {
-            base.OnRuntimeInspectorGUI();
-    
             var pathMovement = (PathMovement)target;
             var state = pathMovement.GetState();
             if (state == PathMovementState.Stop)

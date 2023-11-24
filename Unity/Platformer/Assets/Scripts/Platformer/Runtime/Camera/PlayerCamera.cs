@@ -40,12 +40,8 @@ namespace Platformer
                             break;
                         }
                     }
-
-                    if (!ignore)
-                    {
-                        ignore = hit.collider.TryGetComponent<IFadable>(out _);
-                    }
-
+         
+                    ignore |= hit.collider.TryGetComponent<IFadable>(out _);
                     if (ignore)
                     {
                         continue;
@@ -76,13 +72,16 @@ namespace Platformer
             var num = CollisionOverlap(position, direction, distance - nearClipPlane - cameraRadius, out var hits);
             for (var i = 0; i < num; i++)
             {
-                if (ignoreColliders.Contains(hits[i].collider))
+                var c = hits[i].collider;
+                if (ignoreColliders.Contains(c))
                 {
                     continue;
                 }
 
-                var fadable = hits[i].collider.GetComponent<IFadable>();
-                fadable?.FadeIn();
+                if (c.TryGetComponent(out IFadable fadable))
+                {
+                    fadable.FadeIn();
+                }
             }
         }
         

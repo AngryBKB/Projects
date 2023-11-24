@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Events;
 
 namespace Platformer
 {
@@ -70,8 +71,11 @@ namespace Platformer
         [SerializeField]
         protected bool inverseRollInput;
 
+        [SerializeField]
+        public UnityEvent<Transform> onFollowChange;
+
         protected Transform cachedTransform;
-        
+
 #if UNITY_EDITOR
         protected virtual void OnValidate()
         {
@@ -165,10 +169,10 @@ namespace Platformer
                 {
                     if (value > 0)
                     {
-                        return temp - soft * 0.99f;
+                        return value - soft * 0.99f;
                     }
                 
-                    return soft * 0.99f - temp;
+                    return value + soft * 0.99f;
                 }
                 
                 if (value > 0)
@@ -294,7 +298,14 @@ namespace Platformer
 
         public virtual void SetFollow(Transform value)
         {
+            if (follow == value)
+            {
+                return;
+            }
+
+            var prevFollow = follow;
             follow = value;
+            onFollowChange?.Invoke(prevFollow);
         }
         
         public Vector3 GetOffset()

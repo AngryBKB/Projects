@@ -9,8 +9,6 @@ namespace Platformer.Editor
     {
         protected override void OnRuntimeInspectorGUI()
         {
-            base.OnRuntimeInspectorGUI();
-            
             var movement = (CharacterMovement)target;
             var mode = movement.GetMovementMode();
             var modeStr = mode.ToString();

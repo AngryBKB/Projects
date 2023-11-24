@@ -314,13 +314,17 @@ namespace Framework.Editor
                 }
                 else if (column == 1)
                 {
-                    EditorGUI.LabelField(cellRect, GameUtility.GetDisplaySize(bundleManifest.fileSize));
+                    EditorGUI.LabelField(cellRect, GameUtility.GetDisplaySize(bundleManifest.size));
                 }
                 else if (column == 2)
                 {
-                    EditorGUI.LabelField(cellRect, bundleManifest.encryptionMethod.ToString());
+                    EditorGUI.LabelField(cellRect, bundleManifest.crc);
                 }
                 else if (column == 3)
+                {
+                    EditorGUI.LabelField(cellRect, bundleManifest.encryptionMethod.ToString());
+                }
+                else if (column == 4)
                 {
                     if (bundleManifest.encryptionMethod != BundleEncryptionMethod.None)
                     {
@@ -349,6 +353,7 @@ namespace Framework.Editor
                     new MultiColumnHeaderState.Column(),
                     new MultiColumnHeaderState.Column(),
                     new MultiColumnHeaderState.Column(),
+                    new MultiColumnHeaderState.Column(),
                 };
 
                 var column = columns[0];
@@ -368,9 +373,9 @@ namespace Framework.Editor
                 column.headerTextAlignment = TextAlignment.Left;
                 column.canSort = false;
                 column.autoResize = true;
-
+                
                 column = columns[2];
-                column.headerContent = new GUIContent("Encryption");
+                column.headerContent = new GUIContent("Crc");
                 column.minWidth = 100;
                 column.width = 150;
                 column.maxWidth = 10000;
@@ -379,6 +384,15 @@ namespace Framework.Editor
                 column.autoResize = true;
 
                 column = columns[3];
+                column.headerContent = new GUIContent("Encryption");
+                column.minWidth = 100;
+                column.width = 150;
+                column.maxWidth = 10000;
+                column.headerTextAlignment = TextAlignment.Left;
+                column.canSort = false;
+                column.autoResize = true;
+
+                column = columns[4];
                 column.headerContent = new GUIContent("Key");
                 column.minWidth = 100;
                 column.width = 150;

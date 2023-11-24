@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2547909392605643076}
+  - component: {fileID: 3808427356764406875}
   m_Layer: 10
   m_Name: Model
   m_TagString: Untagged
@@ -33,6 +34,21 @@ Transform:
   m_Father: {fileID: 2547909393144111363}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3808427356764406875
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2547909392605643077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12c11a71b24f40d898fa20b96e92c450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  characterAnimator: {fileID: 9194556981674908395}
+  characterRootMotion: {fileID: 6648913656571196308}
+  follow: {fileID: 2547909393043655052}
 --- !u!1 &2547909393043655053
 GameObject:
   m_ObjectHideFlags: 0
@@ -57,7 +73,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2547909393043655053}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.45, z: 0}
+  m_LocalPosition: {x: 0, y: 1.683, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -145,10 +161,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   aiControllerClass: {fileID: 0}
   aiPossessMethod: 0
-  cameraTargetClass: {fileID: 5609156903837707164, guid: 25586f4d00b104a48b0509e75cdc754f,
-    type: 3}
   autoPossessPlayerID: -1
-  characterAnimator: {fileID: 4748634450854612005}
+  characterModel: {fileID: 3808427356764406875}
   autoSimulate: 1
   maxJumpCount: 2
   jumpVelocity: 10
@@ -157,6 +171,9 @@ MonoBehaviour:
   jumpInputBufferDuration: 0.15
   jumpCoyoteTime: 0.1
   onJumpEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  onMoveEvent:
     m_PersistentCalls:
       m_Calls: []
   sprintSpeed: 12
@@ -182,6 +199,7 @@ MonoBehaviour:
     m_Bits: 15360
   maxAcceleration: 50
   defaultMovementMode: 0
+  movementSpace: 1
   characterRadius: 0.3
   characterHeight: 1.85
   useGravity: 1
@@ -326,11 +344,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: 4b5521cb5d1cb0941a39c402a0df82c4, type: 2}
+      objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: e848bfd9b5d27754bb614c371299926e,
         type: 3}
       propertyPath: m_UpdateMode
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: e848bfd9b5d27754bb614c371299926e,
         type: 3}
@@ -345,7 +363,7 @@ GameObject:
     type: 3}
   m_PrefabInstance: {fileID: 1848434244741004006}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &4748634450854612005
+--- !u!114 &3521138824456901911
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -354,14 +372,67 @@ MonoBehaviour:
   m_GameObject: {fileID: 1542373982344923063}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3b10a739b7b8466cb4d53761c2dc842d, type: 3}
+  m_Script: {fileID: 11500000, guid: 25e63d071e8d438487ebb5becbd100c4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  forward: Forward
-  turn: Turn
-  onAnimatorIKEvent:
-    m_PersistentCalls:
-      m_Calls: []
+  jumpStartTransition:
+    _FadeDuration: 0.25
+    _Events:
+      _NormalizedTimes: []
+      _Callbacks: []
+      _Names: []
+    _Clip: {fileID: -203655887218126122, guid: 8f5d36593c2585b4bbf74067b0337eba, type: 3}
+    _Speed: 1
+    _NormalizedStartTime: NaN
+  jumpAirTransition:
+    _FadeDuration: 0.25
+    _Events:
+      _NormalizedTimes: []
+      _Callbacks: []
+      _Names: []
+    _Clip: {fileID: -203655887218126122, guid: 8f5d36593c2585b4bbf74067b0337eba, type: 3}
+    _Speed: 1
+    _NormalizedStartTime: NaN
+  jumpLandTransition:
+    _FadeDuration: 0.25
+    _Events:
+      _NormalizedTimes: []
+      _Callbacks: []
+      _Names: []
+    _Clip: {fileID: -203655887218126122, guid: 8f5d36593c2585b4bbf74067b0337eba, type: 3}
+    _Speed: 1
+    _NormalizedStartTime: NaN
+--- !u!114 &6138047947459061530
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1542373982344923063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80ae6404b4bd4a39b087ee00b56cf245, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  transition:
+    _FadeDuration: 0.25
+    _Events:
+      _NormalizedTimes: []
+      _Callbacks: []
+      _Names: []
+    _Speed: 1
+    _Animations:
+    - {fileID: -203655887218126122, guid: 4290d448992e8e744ab85f7da4e1b45d, type: 3}
+    - {fileID: -203655887218126122, guid: 5402e4feb38e3134b9d7b2a7b685ab80, type: 3}
+    - {fileID: -203655887218126122, guid: 164a16e5d97ea4c4bbf9f83e1a202643, type: 3}
+    _Speeds: []
+    _SynchronizeChildren: 00
+    _Thresholds:
+    - 0
+    - 3
+    - 7.5
+    _DefaultParameter: 0
+    _ExtrapolateSpeed: 1
 --- !u!114 &6648913656571196308
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -374,10 +445,52 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1cfa35cb9964cfea3a908a511b1daee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  useRootMotion: 1
+  animator: {fileID: 5245673833539880823}
+  useRootMotion: 0
+--- !u!114 &7102921550399236458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1542373982344923063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ad50f81b1d25c441943c37a89ba23f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _Animator: {fileID: 5245673833539880823}
+  _ActionOnDisable: 0
+--- !u!114 &9194556981674908395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1542373982344923063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71a0c47f7797496caa633544f17e11d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  character: {fileID: -6956981398924040160}
+  animator: {fileID: 5245673833539880823}
+  animancer: {fileID: 7102921550399236458}
+  defaultFadeDuration: 0.25
+  enableUpdateRate: 0
+  updateRate: 10
+  transitions:
+  - {fileID: 6138047947459061530}
+  - {fileID: 3521138824456901911}
 --- !u!4 &2174196676167277837 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: e848bfd9b5d27754bb614c371299926e,
+    type: 3}
+  m_PrefabInstance: {fileID: 1848434244741004006}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &5245673833539880823 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: e848bfd9b5d27754bb614c371299926e,
     type: 3}
   m_PrefabInstance: {fileID: 1848434244741004006}
   m_PrefabAsset: {fileID: 0}

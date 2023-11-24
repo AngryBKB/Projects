@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace Framework.Core
 {
@@ -94,19 +95,64 @@ namespace Framework.Core
             return operation;
         }
 
+        public Asset LoadAsset(string path)
+        {
+            return loader.LoadAsset(path, typeof(Object), false);
+        }
+
         public Asset LoadAsset(string path, Type type)
+        {
+            return loader.LoadAsset(path, type, false);
+        }
+        
+        public Asset LoadAsset<T>(string path) where T : Object
+        {
+            return loader.LoadAsset(path, typeof(T), false);
+        }
+        
+        public Asset LoadAssetAsync(string path)
+        {
+            return loader.LoadAsset(path, typeof(Object), true);
+        }
+        
+        public Asset LoadAssetAsync(string path, Type type)
         {
             return loader.LoadAsset(path, type, true);
         }
-
-        public Asset LoadAsset(string path, Type type, bool async)
+        
+        public Asset LoadAssetAsync<T>(string path) where T : Object
         {
-            return loader.LoadAsset(path, type, async);
+            return loader.LoadAsset(path, typeof(T), true);
+        }
+        
+        public Asset LoadAssetWithSubAssets(string path)
+        {
+            return loader.LoadAssetWithSubAssets(path, typeof(Object), false);
         }
 
         public Asset LoadAssetWithSubAssets(string path, Type type)
         {
+            return loader.LoadAssetWithSubAssets(path, type, false);
+        }
+        
+        public Asset LoadAssetWithSubAssets<T>(string path) where T : Object
+        {
+            return loader.LoadAssetWithSubAssets(path, typeof(T), false);
+        }
+        
+        public Asset LoadAssetWithSubAssetsAsync(string path)
+        {
+            return loader.LoadAssetWithSubAssets(path, typeof(Object), true);
+        }
+
+        public Asset LoadAssetWithSubAssetsAsync(string path, Type type)
+        {
             return loader.LoadAssetWithSubAssets(path, type, true);
+        }
+        
+        public Asset LoadAssetWithSubAssetsAsync<T>(string path) where T : Object
+        {
+            return loader.LoadAssetWithSubAssets(path, typeof(T), true);
         }
 
         public Asset LoadWeb(string path, Type type)

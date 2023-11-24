@@ -41,6 +41,14 @@ namespace Examples
 
         private void Connect()
         {
+#if UNITY_EDITOR
+            if (!Game.Instance.loginServer)
+            {
+                StartGame().Forget();
+                return;
+            }
+#endif
+            
             var account = accountIf.text;
             if (string.IsNullOrEmpty(account))
             {

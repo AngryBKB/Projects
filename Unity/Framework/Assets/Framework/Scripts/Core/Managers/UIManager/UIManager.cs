@@ -29,9 +29,8 @@ namespace Framework.Core
 			}
 		}
 
-		protected override void Awake()
+		private void Awake()
 		{
-			base.Awake();
 			uiRoot = FindObjectOfType<UIRoot>();
 		}
 
@@ -59,7 +58,7 @@ namespace Framework.Core
 			yield break;
 		}
 
-		protected override void Update()
+		private void Update()
 		{
 			if (Input.GetKeyDown(KeyCode.Escape))
 			{

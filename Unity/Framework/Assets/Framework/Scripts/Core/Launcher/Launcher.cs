@@ -55,12 +55,12 @@ namespace Framework.Core
         private void InitAssets()
         {
             var keeper = gameObject.RequireComponent<AssetsKeeper>();
-            var asset = GameEntry.assets.LoadAsset("Launcher/Lang.txt", typeof(TextAsset), false);
+            var asset = GameEntry.assets.LoadAsset<TextAsset>("Launcher/Lang.txt");
             var textAsset = asset.textAsset;
             keeper.Add(asset);
             asset.Release();
                 
-            asset = GameEntry.assets.LoadAsset("Launcher/BG.jpg", typeof(Texture), false);
+            asset = GameEntry.assets.LoadAsset<Texture>("Launcher/BG.jpg");
             bg.texture = asset.texture;
             keeper.Add(asset);
             asset.Release();

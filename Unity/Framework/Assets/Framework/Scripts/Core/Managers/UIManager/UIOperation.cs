@@ -48,7 +48,7 @@ namespace Framework.Core
             }
 
             state = UIState.Loading;
-            asset = GameEntry.assets.LoadAsset(config.Asset, typeof(GameObject));
+            asset = GameEntry.assets.LoadAssetAsync<GameObject>(config.Asset);
             asset.OnComplete += OnLoadComplete;
         }
 

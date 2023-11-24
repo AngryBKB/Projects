@@ -6,6 +6,7 @@ namespace Platformer
     public class Movement : MonoBehaviour
     {
         protected Vector3 velocity;
+        protected Vector3 prevVelocity;
 
         protected virtual void Awake()
         {
@@ -55,6 +56,11 @@ namespace Platformer
         public virtual Vector3 GetVelocity()
         {
             return velocity;
+        }
+
+        public virtual Vector3 GetPrevVelocity()
+        {
+            return prevVelocity;
         }
 
         public virtual float GetSpeed()

@@ -1,4 +1,6 @@
-﻿namespace Platformer
+﻿using UnityEngine;
+
+namespace Platformer
 {
     public interface IInteractor
     {
@@ -9,5 +11,6 @@
         void OnInteract(IInteractable interactable, params object[] args);
         void CancelInteract(IInteractable interactable);
         bool HasInteractable(IInteractable interactable);
+        Camera GetCamera();
     }
 }

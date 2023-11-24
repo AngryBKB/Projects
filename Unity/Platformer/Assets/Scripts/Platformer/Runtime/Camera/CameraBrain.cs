@@ -1,12 +1,9 @@
-﻿using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Platformer
 {
     [DefaultExecutionOrder(100)]
-    [RequireComponent(typeof(Camera))]
-    [DisallowMultipleComponent]
-    public class CameraBrain : MonoBehaviour
+    public class CameraBrain : CameraBrainBase
     {
         [SerializeField]
         private UpdateMethod updateMethod = UpdateMethod.LateUpdate;
@@ -14,10 +11,6 @@ namespace Platformer
         [SerializeField]
         private CameraBlendSettings defaultCameraBlend;
         
-        private readonly List<ICamera> cameras = new List<ICamera>();
-        
-        private Transform cachedTransform;
-        private Camera cachedCamera;
         private readonly CameraBlend cameraBlend = new CameraBlend();
 
         public delegate void OnCameraBlendDelegate(ICamera outCamera, ICamera inCamera);
@@ -25,12 +18,6 @@ namespace Platformer
         public event OnCameraBlendDelegate onCameraBlendStartEvent;
 
         public event OnCameraBlendDelegate onCameraBlendCompleteEvent;
-
-        protected virtual void Awake()
-        {
-            cachedTransform = transform;
-            cachedCamera = GetComponent<Camera>();
-        }
 
         private void Update()
         {
@@ -70,8 +57,8 @@ namespace Platformer
             {
                 return;
             }
-            
-            var activeCamera = FindMaxPriorityCamera();
+
+            var activeCamera = Cameras.FindMaxPriorityCamera(this);
             var outCamera = cameraBlend.cameraB;
             if (activeCamera != outCamera)
             {
@@ -97,8 +84,8 @@ namespace Platformer
                 
                 cameraBlend.cameraB = activeCamera;
                 onCameraBlendStartEvent?.Invoke(outCamera, activeCamera);
-                outCamera?.OnBlendOut(activeCamera);
-                activeCamera?.OnBlendIn(outCamera);
+                outCamera?.OnBlendOut(this, activeCamera);
+                activeCamera?.OnBlendIn(this, outCamera);
 
                 if (cameraBlend.IsComplete())
                 {
@@ -132,45 +119,11 @@ namespace Platformer
             return !cameraBlend.IsComplete();
         }
 
-        public void Register(ICamera value)
-        {
-            cameras.Add(value);
-        }
-
-        public void Unregister(ICamera value)
-        {
-            cameras.Remove(value);
-        }
-
-        private ICamera FindMaxPriorityCamera()
-        {
-            if (cameras.Count == 0)
-            {
-                return null;
-            }
-
-            var target = cameras[0];
-            for (var i = 1; i < cameras.Count; i++)
-            {
-                if (cameras[i].GetPriority() > target.GetPriority())
-                {
-                    target = cameras[i];
-                }
-            }
-            
-            return target;
-        }
-        
         private void OnCameraBlendComplete()
         {
             onCameraBlendCompleteEvent?.Invoke(cameraBlend.cameraA, cameraBlend.cameraB);
             cameraBlend.cameraA = null;
             cameraBlend.curve = null;
-        }
-        
-        public Camera GetCamera()
-        {
-            return cachedCamera;
         }
 
         public bool IsActivate(ICamera value)

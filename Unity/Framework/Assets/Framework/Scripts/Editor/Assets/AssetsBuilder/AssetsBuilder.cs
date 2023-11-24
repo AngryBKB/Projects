@@ -32,7 +32,7 @@ namespace Framework.Editor
             return new List<IBuildTask>(10)
             {
                 new PrepareTask(),
-                new CompileUpdateDllTask(),
+                new BuildAssemblyTask(),
                 new CollectAssetTask(),
                 new BuildAssetTask(),
                 new VerifyBuildTask(),

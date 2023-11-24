@@ -54,7 +54,7 @@
         }
     }
 
-    public struct AssetCatalog
+    public readonly struct AssetCatalog
     {
         public readonly int id;
         public readonly string name;

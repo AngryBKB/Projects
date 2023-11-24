@@ -32,7 +32,7 @@ namespace Framework.Core
             fntAsset?.Release();
             fntPath = fontPath;
             
-            var asset = GameEntry.assets.LoadAsset(fontPath, typeof(Font));
+            var asset = GameEntry.assets.LoadAssetAsync<Font>(fontPath);
             //await asset;
             asset.OnComplete += _ =>
             {
@@ -72,7 +72,7 @@ namespace Framework.Core
             matAsset?.Release();
             matPath = materialPath;
             
-            var asset = GameEntry.assets.LoadAsset(materialPath, typeof(Material));
+            var asset = GameEntry.assets.LoadAssetAsync<Material>(materialPath);
             //await asset;
             asset.OnComplete += _ =>
             {

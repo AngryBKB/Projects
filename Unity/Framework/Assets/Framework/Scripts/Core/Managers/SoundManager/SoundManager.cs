@@ -16,7 +16,7 @@ namespace Framework.Core
         public override IEnumerator Init()
         {
             //yield return base.Entry();
-            var assets = GameEntry.assets.LoadAsset(audioMixerPath, typeof(AudioMixer));
+            var assets = GameEntry.assets.LoadAssetAsync<AudioMixer>(audioMixerPath);
             yield return assets;
             
             audioMixer = assets.asset as AudioMixer;

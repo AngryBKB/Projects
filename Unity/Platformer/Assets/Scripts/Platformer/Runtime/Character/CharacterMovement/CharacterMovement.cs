@@ -207,14 +207,10 @@ namespace Platformer
         protected Vector3 characterDown;
         protected Vector3 pendingForces;
         protected Vector3 pendingImpulses;
-        protected bool hasPendingVelocity;
-        protected Vector3 pendingVelocity;
-        protected bool hasPendingPosition;
-        protected Vector3 pendingPosition;
-        protected bool hasPendingRotation;
-        protected Quaternion pendingRotation;
-        protected bool hasPendingRequestVelocity;
-        protected Vector3 pendingRequestVelocity;
+        protected PendingValue<Vector3> pendingVelocity;
+        protected PendingValue<Vector3> pendingPosition;
+        protected PendingValue<Quaternion> pendingRotation;
+        protected PendingValue<Vector3> pendingRequestVelocity;
         protected float forceNoGroundTimer;
         protected float capsuleRadius;
         protected float capsuleHeight;
@@ -358,8 +354,9 @@ namespace Platformer
                 Debug.LogError("Character's lossy scale is not (1,1,1). This is not allowed. Make sure the character's transform and all of its parents have a (1,1,1) scale.", gameObject);
             }
 #endif
+            
             UpdateCachedFields();
-            ValidateMovementMode();
+            //ValidateMovementMode();
             UpdateRotation(deltaTime);
             UpdateVelocity(deltaTime);
             PlatformMovement(deltaTime);
@@ -370,6 +367,7 @@ namespace Platformer
             ResolveDynamicCollisions();
             UpdateTimers(deltaTime);
             SetPositionAndRotationInternal(updatedPosition, updatedRotation);
+            ValidateMovementMode();
             InvokeEvents();
             ClearCachedFields();
             //ConsumeInputVector();
@@ -377,18 +375,19 @@ namespace Platformer
 
         private void UpdateCachedFields()
         {
-            if (hasPendingPosition)
+            prevVelocity = velocity;
+            if (pendingPosition.hasValue)
             {
-                updatedPosition = pendingPosition;
+                updatedPosition = pendingPosition.value;
             }
             else
             {
                 updatedPosition = cachedTransform.position;
             }
 
-            if (hasPendingRotation)
+            if (pendingRotation.hasValue)
             {
-                updatedRotation = pendingRotation;
+                updatedRotation = pendingRotation.value;
             }
             else
             {
@@ -440,9 +439,9 @@ namespace Platformer
             if (rotationMethod == RotationMethod.OrientToMovement)
             {
                 Vector3 direction;
-                if (hasPendingRequestVelocity)
+                if (pendingRequestVelocity.hasValue)
                 {
-                    direction = Vector3.Normalize(pendingRequestVelocity);
+                    direction = Vector3.Normalize(pendingRequestVelocity.value);
                 }
                 else
                 {
@@ -491,9 +490,9 @@ namespace Platformer
 
         private void UpdateVelocity(float deltaTime)
         {
-            if (hasPendingVelocity)
+            if (pendingVelocity.hasValue)
             {
-                velocity = pendingVelocity;
+                velocity = pendingVelocity.value;
             }
             else
             {
@@ -719,7 +718,7 @@ namespace Platformer
         private void FlyingMovement(float deltaTime)
         {
             var desiredVelocity = GetDesiredVelocity(maxFlySpeed);
-            velocity = CalcVelocity(velocity, desiredVelocity, maxFlySpeed, flyingFriction, maxAcceleration, flyingDeceleration, deltaTime, true, hasPendingRequestVelocity, pendingRequestVelocity);
+            velocity = CalcVelocity(velocity, desiredVelocity, maxFlySpeed, flyingFriction, maxAcceleration, flyingDeceleration, deltaTime, true, pendingRequestVelocity.hasValue, pendingRequestVelocity.value);
             PerformMovement(ref velocity, deltaTime);
         }
 
@@ -736,7 +735,7 @@ namespace Platformer
             else
             {
                 desiredVelocity = GetDesiredVelocity(maxSpeed);
-                velocity = CalcVelocity(velocity, desiredVelocity, maxSpeed, friction, acceleration, deceleration, deltaTime, applyFluid, hasPendingRequestVelocity, pendingRequestVelocity);
+                velocity = CalcVelocity(velocity, desiredVelocity, maxSpeed, friction, acceleration, deceleration, deltaTime, applyFluid, pendingRequestVelocity.hasValue, pendingRequestVelocity.value);
             }
             
             velocity = Math.GetTangent(velocity, groundInfo.normal, characterUp) * Vector3.Magnitude(velocity);
@@ -758,7 +757,7 @@ namespace Platformer
                 }
             }
 
-            return CalcVelocity(planarVelocity, desiredPlanarVelocity, maxSpeed, friction, acceleration, deceleration, deltaTime, applyFluid, hasPendingRequestVelocity, pendingRequestVelocity);
+            return CalcVelocity(planarVelocity, desiredPlanarVelocity, maxSpeed, friction, acceleration, deceleration, deltaTime, applyFluid, pendingRequestVelocity.hasValue, pendingRequestVelocity.value);
         }
 
         private Vector3 CalcAirVerticalVelocity(float friction, float maxSpeed, float gravityMultiplier, float deltaTime, bool applyFluid)
@@ -2047,8 +2046,7 @@ namespace Platformer
         {
             pendingForces = Vector3.zero;
             pendingImpulses = Vector3.zero;
-            pendingVelocity = Vector3.zero;
-            hasPendingVelocity = true;
+            pendingVelocity.Set(Vector3.zero);
         }
 
         public void AddForce(Vector3 force, ForceMode forceMode = ForceMode.Force)
@@ -2073,17 +2071,16 @@ namespace Platformer
         private void ClearCachedFields()
         {
             ClearAccumulatedForces();
-            hasPendingPosition = false;
-            hasPendingRotation = false;
-            hasPendingRequestVelocity = false;
+            pendingPosition.Clear();
+            pendingRotation.Clear();
+            pendingRequestVelocity.Clear();
         }
 
         public void ClearAccumulatedForces()
         {
             pendingForces = Vector3.zero;
             pendingImpulses = Vector3.zero;
-            //pendingVelocity = Vector3.zero;
-            hasPendingVelocity = false;
+            pendingVelocity.Clear();
         }
 
         private Vector3 ConstrainDirectionToPlane(Vector3 direction)
@@ -2168,8 +2165,14 @@ namespace Platformer
         public override void SetPosition(Vector3 value)
         {
              //SetPosition(value, false); 
-             pendingPosition = value;
-             hasPendingPosition = true;
+             pendingPosition.Set(value);
+        }
+        
+        public void SetPositionImmediate(Vector3 value)
+        {
+            //SetPosition(value, false); 
+            cachedRigidbody.position = value;
+            cachedTransform.position = value;
         }
 
         public override Quaternion GetRotation()
@@ -2180,18 +2183,27 @@ namespace Platformer
         public override void SetRotation(Quaternion value)
         {
             //SetRotation(value, true);
-            pendingRotation = value;
-            hasPendingRotation = true;
+            pendingRotation.Set(value);
+        }
+        
+        public void SetRotationImmediate(Quaternion value)
+        {
+            //SetRotation(value, true);
+            cachedRigidbody.rotation = value;
+            cachedTransform.rotation = value;
         }
         
         public override void SetPositionAndRotation(Vector3 position, Quaternion rotation)
         {
-            pendingPosition = position;
-            hasPendingPosition = true;
-            pendingRotation = rotation;
-            hasPendingRotation = true;
+            pendingPosition.Set(position);
+            pendingRotation.Set(rotation);
         }
 
+        public void SetPositionAndRotationImmediate(Vector3 position, Quaternion rotation)
+        {
+            SetPositionAndRotationInternal(position, rotation);
+        }
+        
         public override Vector3 GetVelocity()
         {
             return velocity;
@@ -2199,8 +2211,7 @@ namespace Platformer
 
         public override void SetVelocity(Vector3 value)
         {
-            pendingVelocity = value;
-            hasPendingVelocity = true;
+            pendingVelocity.Set(value);
         }
         
         public override void RequestMove(Vector3 moveVelocity)
@@ -2209,9 +2220,8 @@ namespace Platformer
             {
                 moveVelocity = Vector3.ProjectOnPlane(moveVelocity, characterUp);
             }
-            
-            pendingRequestVelocity = moveVelocity;
-            hasPendingRequestVelocity = true;
+
+            pendingRequestVelocity.Set(moveVelocity);
         }
 
         public bool GetUseRootMotion()

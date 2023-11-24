@@ -34,7 +34,7 @@ namespace Examples
             LoadAssemblies();
 #endif
 
-            var asset = GameEntry.assets.LoadAsset(entry, typeof(GameObject), false);
+            var asset = GameEntry.assets.LoadAsset<GameObject>(entry);
             yield return asset;
             asset.Instantiate();
             asset.Release();
@@ -42,7 +42,7 @@ namespace Examples
 
         private static void LoadAssemblies()
         {
-            var assets = GameEntry.assets.LoadAsset("Patches/AssemblyContainer.asset", typeof(AssemblyContainer), false);
+            var assets = GameEntry.assets.LoadAsset<AssemblyContainer>("Patches/AssemblyContainer.asset");
             var container = (AssemblyContainer)assets.asset;
             LoadMetadataForAOTAssemblies(container.aotAssemblies);
             LoadHotAssemblies(container.hotAssemblies);

@@ -1,10 +1,15 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Platformer.Example.ThirdPerson
 {
     public class ThirdPersonPlayerController : PlayerController
     {
+        [Header("Characters")]
+        [SerializeField]
+        private Character[] characters;
+
         [Header("Test")]
         [SerializeField]
         private bool overrideInput;
@@ -12,20 +17,20 @@ namespace Platformer.Example.ThirdPerson
         [SerializeField]
         private Vector2 overrideInputValue;
 
+        private readonly List<Character> possesedCharacters = new List<Character>();
         protected ThirdPersonCharacter character;
         private InputAction movementAction;
 		private InputAction turnAction;
         private InputAction turnRateAction;
         private ThirdPersonUI ui;
-
+        
         protected override void Awake()
         {
             base.Awake();
             OnCameraChange(null);
-            var cameraBrain = GameMode.Get().GetCameraBrain();
-            if (cameraBrain != null)
+            if (cameraBrain is CameraBrain brain)
             {
-                cameraBrain.onCameraBlendStartEvent += OnCameraBlendStart;
+                brain.onCameraBlendStartEvent += OnCameraBlendStart;
             }
         }
 
@@ -52,10 +57,12 @@ namespace Platformer.Example.ThirdPerson
                 }
             }
 
-            cameraBase.SetCameraTarget(inPawn != null ? inPawn.GetCameraTarget() : null);
-
             base.Possess(inPawn);
             character = (ThirdPersonCharacter)inPawn;
+            if (!possesedCharacters.Contains(character))
+            {
+                possesedCharacters.Add(character);
+            }
         }
 
         protected override void SetupInputComponent()
@@ -101,8 +108,58 @@ namespace Platformer.Example.ThirdPerson
             {
                 character.SwitchScaleTest();
             }
+            
+            if (Keyboard.current.digit1Key.wasPressedThisFrame)
+            {
+                SwitchCharacter(0);
+            }
+            
+            if (Keyboard.current.digit2Key.wasPressedThisFrame)
+            {
+                SwitchCharacter(1);
+            }
+            
+            if (Keyboard.current.digit3Key.wasPressedThisFrame)
+            {
+                SwitchCharacter(2);
+            }
         }
 
+        private void SwitchCharacter(int index)
+        {
+            var c = GetCharacter(index);
+            if (c != null && c != pawn)
+            {
+                if (pawn != null)
+                {
+                    c.SetPositionAndRotationImmediate(pawn.GetPosition(), pawn.GetRotation());
+                    pawn.SetActive(false);
+                }
+                
+                c.SetActive(true);
+                Possess(c);
+            }
+        }
+        
+        public Character GetCharacter(int index)
+        {
+            if (index >= 0)
+            {
+                if (index < possesedCharacters.Count)
+                {
+                    return possesedCharacters[index];
+                }
+
+                index -= 1;
+                if (index >= 0 && index < characters.Length)
+                {
+                    return GameHelper.Instantiate(characters[index]);
+                }
+            }
+
+            return null;
+        }
+        
         protected override void OnPauseEvent(bool pause)
         {
             base.OnPauseEvent(pause);
@@ -122,8 +179,7 @@ namespace Platformer.Example.ThirdPerson
             {
                 return;
             }
-
-            var cameraTarget = character.GetCameraTarget();
+            
 #if UNITY_STANDALONE_WIN
             var value = turnAction.ReadValue<Vector2>();
             if (Math.IsNotZero(value.x))
@@ -248,14 +304,9 @@ namespace Platformer.Example.ThirdPerson
 
         protected override void OnDestroy()
         {
-            var gameMode = GameMode.Get();
-            if (gameMode != null)
+            if (cameraBrain is CameraBrain brain)
             {
-                var cameraBrain = gameMode.GetCameraBrain();
-                if (cameraBrain != null)
-                {
-                    cameraBrain.onCameraBlendStartEvent -= OnCameraBlendStart;
-                }
+                brain.onCameraBlendStartEvent -= OnCameraBlendStart;
             }
             
             playerInput.RemoveAction("Character", "Movement", MovementAction);

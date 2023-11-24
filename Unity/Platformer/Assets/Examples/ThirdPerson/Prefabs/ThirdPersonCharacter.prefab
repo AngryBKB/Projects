@@ -175,6 +175,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2547909392605643076}
+  - component: {fileID: 6577383510783737443}
   m_Layer: 10
   m_Name: Model
   m_TagString: Untagged
@@ -200,6 +201,21 @@ Transform:
   m_Father: {fileID: 2547909393144111363}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6577383510783737443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2547909392605643077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12c11a71b24f40d898fa20b96e92c450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  characterAnimator: {fileID: 0}
+  characterRootMotion: {fileID: 0}
+  follow: {fileID: 2547909393043655052}
 --- !u!1 &2547909393043655053
 GameObject:
   m_ObjectHideFlags: 0
@@ -315,7 +331,7 @@ MonoBehaviour:
   cameraTargetClass: {fileID: 5609156903837707164, guid: 25586f4d00b104a48b0509e75cdc754f,
     type: 3}
   autoPossessPlayerID: 0
-  characterAnimator: {fileID: 0}
+  characterModel: {fileID: 6577383510783737443}
   autoSimulate: 1
   maxJumpCount: 1
   jumpVelocity: 10
@@ -324,6 +340,9 @@ MonoBehaviour:
   jumpInputBufferDuration: 0.15
   jumpCoyoteTime: 0.1
   onJumpEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  onMoveEvent:
     m_PersistentCalls:
       m_Calls: []
   sprintSpeed: 12
@@ -349,6 +368,7 @@ MonoBehaviour:
     m_Bits: 7168
   maxAcceleration: 50
   defaultMovementMode: 0
+  movementSpace: 1
   characterRadius: 0.5
   characterHeight: 2
   useGravity: 1

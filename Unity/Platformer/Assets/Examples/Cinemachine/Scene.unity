@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.44657898, g: 0.4964133, b: 0.5748178, a: 1}
+  m_IndirectSpecularColor: {r: 0.16788375, g: 0.21073635, b: 0.28994125, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -170,6 +170,8 @@ GameObject:
   - component: {fileID: 755178670}
   - component: {fileID: 755178669}
   - component: {fileID: 755178672}
+  - component: {fileID: 755178674}
+  - component: {fileID: 755178673}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -277,6 +279,30 @@ MonoBehaviour:
   m_CameraActivatedEvent:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &755178673
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 755178668}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c30205283f54d0685c9d2a2cbb04638, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &755178674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 755178668}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 138e78938edb4cbeb2c8d301f2579085, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &926429198
 GameObject:
   m_ObjectHideFlags: 0
@@ -627,7 +653,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: pb_Mesh27432
+  m_Name: pb_Mesh31364
   serializedVersion: 10
   m_SubMeshes:
   - serializedVersion: 2
@@ -866,7 +892,10 @@ MonoBehaviour:
     type: 3}
   gameStateClass: {fileID: 0}
   playerStateClass: {fileID: 0}
-  uiClass: {fileID: 0}
+  hudClass: {fileID: 0}
+  onPause:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!4 &2024757961
 Transform:
   m_ObjectHideFlags: 0

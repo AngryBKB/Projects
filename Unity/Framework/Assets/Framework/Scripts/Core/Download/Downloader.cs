@@ -21,15 +21,17 @@ namespace Framework.Core
 
         private void Update()
         {
-            if (requests.Count == 0)
+            var count = requests.Count;
+            if (count == 0)
             {
                 return;
             }
-            
-            for (var i = 0; i < requests.Count; i++)
+
+            var deltaTime = Time.deltaTime;
+            for (var i = 0; i < count; i++)
             {
                 var request = requests[i];
-                request.Update();
+                request.Update(deltaTime);
                 if (request.isDone)
                 {
                     requests.RemoveAt(i);

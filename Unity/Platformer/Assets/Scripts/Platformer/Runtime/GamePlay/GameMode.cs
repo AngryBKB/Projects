@@ -28,7 +28,6 @@ namespace Platformer
         protected static GameMode instance;
         protected GameState gameState;
         protected readonly List<PlayerController> playerControllers = new List<PlayerController>();
-        protected CameraBrain cameraBrain;
         protected UISystem uiSystem;
         
         public static GameMode Get()
@@ -41,7 +40,6 @@ namespace Platformer
             if (instance == null)
             {
                 instance = this;
-                cameraBrain = FindObjectOfType<CameraBrain>();
                 PlayerStart.LevelStart();
             }
             else if (instance != this)
@@ -167,11 +165,6 @@ namespace Platformer
         public GameState GetGameState()
         {
             return gameState;
-        }
-
-        public CameraBrain GetCameraBrain()
-        {
-            return cameraBrain;
         }
 
         public PlayerController GetFirstPlayerController()

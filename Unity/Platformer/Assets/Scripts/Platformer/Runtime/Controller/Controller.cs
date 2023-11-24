@@ -42,6 +42,11 @@ namespace Platformer
             return pawn;
         }
 
+        public virtual Camera GetCamera()
+        {
+            return null;
+        }
+        
         public PlayerState GetPlayerState()
         {
             return playerState;

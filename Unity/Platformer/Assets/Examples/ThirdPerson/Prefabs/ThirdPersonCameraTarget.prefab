@@ -62,7 +62,7 @@ MonoBehaviour:
       current: 0
       target: 0
     roll:
-      time: 2
+      time: 0.2
       current: 0
       target: 0
   rotateSpeed: 20

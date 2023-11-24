@@ -11,40 +11,35 @@ namespace Framework.Core
         [SerializeField]
         private string launcherFile = "Launcher/Launcher.prefab";
         
-        private Assets assets;
-        private Downloader downloader;
-        public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
-
         [Range(30, 120)]
         public int frameRate;
         public bool logEnabled;
         public LogType logType;
-
-        protected override void Awake()
-        {
-            base.Awake();
-            
-            Log.Debug("Game Awake");
-            
-            DOTween.Init();
-            Application.lowMemory += OnLowMemory;
-
+        
 #if UNITY_EDITOR
-            var temp = GameObject.Find("UI Root");
-            if (temp != null)
-            {
-                temp.SetActive(false);
-            }
+        public bool loginServer;
 #endif
-        }
-
+        
+        public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
+        
         private IEnumerator Start()
         {
             Log.Debug("Game Start");
             Log.Debug(SystemHelper.SystemInfo);
-            
-            assets = transform.Find("Assets").GetComponent<Assets>();
-            downloader = transform.Find("Downloader").GetComponent<Downloader>();
+
+            DOTween.Init();
+            Application.lowMemory += OnLowMemory;
+
+#if UNITY_EDITOR
+            var temp = FindObjectOfType<UIRoot>();
+            if (temp != null)
+            {
+                temp.gameObject.SetActive(false);
+            }
+#endif
+
+            var assets = transform.Find("Assets").GetComponent<Assets>();
+            var downloader = transform.Find("Downloader").GetComponent<Downloader>();
             yield return assets.InitializeAsync();
             GameEntry.assets = assets;
             GameEntry.downloader = downloader;
@@ -56,7 +51,7 @@ namespace Framework.Core
 
         private void InitLauncher(Transform parent)
         {
-            var asset = assets.LoadAsset(launcherFile, typeof(GameObject), false);
+            var asset = GameEntry.assets.LoadAsset<GameObject>(launcherFile);
             var go = asset.Instantiate(parent);
             var launcher = go.GetComponent<Launcher>();
             launcher.Run();
@@ -87,8 +82,9 @@ namespace Framework.Core
 #endif
         }
 
-        private void OnLowMemory()
+        private static void OnLowMemory()
         {
+            var assets = GameEntry.assets;
             if (assets == null || assets.UnloadUnusedAssets() == null)
             {
                 Resources.UnloadUnusedAssets();

@@ -2,20 +2,16 @@
 
 namespace Platformer
 {
-    [RequireComponent(typeof(Animator))]
     public class CharacterRootMotion : MonoBehaviour
     {
         [SerializeField]
+        private Animator animator;
+
+        [SerializeField]
         private bool useRootMotion;
 
-        private Animator animator;
         private Vector3 deltaPosition;
         private Quaternion deltaRotation;
-
-        private void Awake()
-        {
-            animator = GetComponentInChildren<Animator>();
-        }
 
         private void OnAnimatorMove()
         {

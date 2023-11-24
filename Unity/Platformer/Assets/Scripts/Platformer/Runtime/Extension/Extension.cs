@@ -45,7 +45,6 @@ namespace Platformer
             return rotation * value;
         }
         
-        
         public static Quaternion ProjectTo(this Quaternion rotation, Vector3 up)
         {
             var forward = rotation * Vector3.forward;
@@ -60,6 +59,16 @@ namespace Platformer
             }
             
             return rotation;
+        }
+
+        public static void SetActive(this MonoBehaviour behaviour, bool value)
+        {
+            behaviour.gameObject.SetActive(value);
+        }
+        
+        public static void Destroy(this MonoBehaviour behaviour)
+        {
+            Object.Destroy(behaviour.gameObject);
         }
     }
 }

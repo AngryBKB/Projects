@@ -1,66 +1,83 @@
-﻿using System;
-using UnityEngine;
-using UnityEngine.Events;
+﻿using UnityEngine;
 
 namespace Platformer
 {
-    [RequireComponent(typeof(Animator))]
     public class CharacterAnimator : MonoBehaviour
     {
         [SerializeField]
-        private string forward = "Forward";
-
+        protected Character character;
+        
         [SerializeField]
-        private string turn = "Turn";
-
-        [SerializeField]
-        public AnimatorIKEvent onAnimatorIKEvent;
-
-        [Serializable]
-        public class AnimatorIKEvent : UnityEvent<int>
+        protected Animator animator;
+        
+        public bool isInTransition
         {
-            
+            get
+            {
+                return IsInTransition(0);
+            }
         }
 
-        private Animator animator;
-        private int forwardID;
-        private int turnID;
-
-        private void Awake()
+        public virtual bool IsInTransition(int layerIndex)
         {
-            animator = GetComponent<Animator>();
-            forwardID = Animator.StringToHash(forward);
-            turnID = Animator.StringToHash(turn);
+            return animator.IsInTransition(layerIndex);
         }
 
-        public void SyncParameters(Character character, float dampTime, float deltaTime)
+        protected virtual void Awake()
         {
             var movement = character.GetCharacterMovement();
-            var moveDirection = movement.GetDesiredVelocity();
-            moveDirection = character.transform.InverseTransformDirection(moveDirection);
-            
-            var forwardValue = 0f;
-            var useRootMotion = movement.GetUseRootMotion();
-            if (useRootMotion)
-            {
-                forwardValue = Mathf.Clamp01(Vector3.Magnitude(moveDirection)); //moveDirection.z;
-            }
-            else
-            {
-                var maxSpeed = movement.GetMaxSpeed();
-                if (maxSpeed > 0)
-                {
-                    forwardValue = movement.GetLateralSpeed() / maxSpeed;
-                }
-            }
-            
-            animator.SetFloat(forwardID, forwardValue, dampTime, deltaTime);
-            animator.SetFloat(turnID, Mathf.Atan2(moveDirection.x, moveDirection.z), dampTime, deltaTime);
+            movement.onMovementModeChanged.AddListener(OnMovementModeChange);
+            movement.onCrouchStateChanged.AddListener(OnCrouchStateChange);
         }
 
-        private void OnAnimatorIK(int layerIndex)
+        protected virtual void OnEnable()
         {
-            onAnimatorIKEvent?.Invoke(layerIndex);
+            OnCharacterUpdate();
+        }
+
+        protected virtual void OnMovementModeChange(MovementMode prevMovementMode, int prevCustomMovementMode)
+        {
+            OnCharacterUpdate();
+        }
+        
+        protected virtual void OnCrouchStateChange(bool isCrouching, float height)
+        {
+            OnCharacterUpdate();
+        }
+
+        protected virtual void OnCharacterUpdate()
+        {
+        }
+
+        public virtual void OnCharacterMove(float deltaTime)
+        {
+        }
+
+        protected virtual void OnDisable()
+        {
+        }
+
+        protected virtual void OnDestroy()
+        {
+            if (character != null)
+            {
+                var movement = character.GetCharacterMovement();
+                if (movement != null)
+                {
+                    movement.onMovementModeChanged.RemoveListener(OnMovementModeChange);
+                    movement.onCrouchStateChanged.RemoveListener(OnCrouchStateChange);
+                }
+            }
+        }
+
+        public Character GetCharacter()
+        {
+            return character;
+        }
+
+        public CharacterMovement GetCharacterMovement()
+        {
+            return character.GetCharacterMovement();
         }
     }
 }

@@ -7,8 +7,6 @@ namespace Platformer.Editor
     {
         protected override void OnRuntimeInspectorGUI()
         {
-            base.OnRuntimeInspectorGUI();
-
             var brain = (CameraBrain)target;
             var liveCamera = brain.GetLiveCamera();
             if (liveCamera is CameraBase virtualCamera)

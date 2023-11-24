@@ -6,9 +6,9 @@ namespace Platformer
     [RequireComponent(typeof(CharacterMovement))]
     public class Character : Pawn, ILateSimulator
     {
-        [Header("Animation Settings")]
+        [Header("Model Settings")]
         [SerializeField]
-        private CharacterAnimator characterAnimator;
+        protected CharacterModel characterModel;
         
         [Header("Simulate Settings")]
         [SerializeField]
@@ -37,6 +37,9 @@ namespace Platformer
         [SerializeField]
         public UnityEvent onJumpEvent;
 
+        [SerializeField]
+        public UnityEvent<float> onMoveEvent;
+
         private int jumpCount;
         private bool pressedJump;
         private bool releasedJump;
@@ -44,9 +47,10 @@ namespace Platformer
         private float jumpStartInputBufferTime;
         private bool pressedCrouch;
         private float lastGroundedTime;
+        public bool wasJumpedThisFrame { get; private set; }
     
         protected CharacterMovement characterMovement;
-        
+
         public virtual int priority
         {
             get
@@ -55,8 +59,9 @@ namespace Platformer
             }
         }
 
-        protected virtual void OnEnable()
+        protected override void OnEnable()
         {
+            base.OnEnable();
             if (autoSimulate)
             {
                 PhysicsSimulateSystem.Register(this);
@@ -70,9 +75,10 @@ namespace Platformer
             characterMovement.onPlatformChanged.AddListener(OnPlatformChanged);
             characterMovement.onMovementModeChanged.AddListener(OnMovementModeChange);
             characterMovement.onCrouchStateChanged.AddListener(OnCrouchStateChange);
-            if (characterAnimator != null)
+
+            if (characterModel != null)
             {
-                characterAnimator.onAnimatorIKEvent.AddListener(OnAnimatorIKEvent);
+                characterModel.Init(this);
             }
         }
 
@@ -112,18 +118,16 @@ namespace Platformer
                 lastGroundedTime = Time.time;
             }
 
-            if (characterAnimator != null)
+            if (onMoveEvent != null)
             {
-                characterAnimator.SyncParameters(this, 0.1f, deltaTime);
+                onMoveEvent.Invoke(deltaTime);
             }
         }
         
-        protected virtual void OnDisable()
+        protected override void OnDisable()
         {
-            if (autoSimulate)
-            {
-                PhysicsSimulateSystem.Unregister(this);
-            }
+            PhysicsSimulateSystem.Unregister(this);
+            base.OnDisable();
         }
         
         public void Jump()
@@ -139,6 +143,7 @@ namespace Platformer
     
         private void Jumping()
         {
+            wasJumpedThisFrame = false;
             if (pressedJump)
             {
                 var success = DoJump();
@@ -253,21 +258,16 @@ namespace Platformer
             
         }
 
-        protected virtual void OnAnimatorIKEvent(int layerIndex)
-        {
-            
-        }
-        
         public void Launch(Vector3 launchVelocity, bool overrideVerticalVelocity = false, bool overrideLateralVelocity = false, bool forceNoGround = true)
         {
-            if (!overrideLateralVelocity)
-            {
-                launchVelocity += Vector3.ProjectOnPlane(characterMovement.GetVelocity(), characterMovement.GetCharacterUp());
-            }
-
             if (!overrideVerticalVelocity)
             {
                 launchVelocity += Vector3.Project(characterMovement.GetVelocity(), characterMovement.GetCharacterUp());
+            }
+            
+            if (!overrideLateralVelocity)
+            {
+                launchVelocity += Vector3.ProjectOnPlane(characterMovement.GetVelocity(), characterMovement.GetCharacterUp());
             }
 
             characterMovement.SetVelocity(launchVelocity);
@@ -293,6 +293,7 @@ namespace Platformer
                 }
                 
                 jumpCount += 1;
+                wasJumpedThisFrame = true;
                 Launch(jumpVelocity * characterMovement.GetCharacterUp(), true);
                 characterMovement.SetMovementMode(MovementMode.Falling);
             }
@@ -352,6 +353,16 @@ namespace Platformer
             jumpCount = 0;
         }
 
+        public override Transform GetFollow()
+        {
+            if (characterModel != null)
+            {
+                return characterModel.GetFollow();
+            }
+            
+            return base.GetFollow();
+        }
+
         public override Movement GetMovement()
         {
             return characterMovement;
@@ -392,28 +403,31 @@ namespace Platformer
             characterMovement.SetPositionAndRotation(position, rotation);
         }
 
+        public void SetPositionAndRotationImmediate(Vector3 position, Quaternion rotation)
+        {
+            characterMovement.SetPositionAndRotationImmediate(position, rotation);
+        }
+
         public virtual Vector3 GetGravity()
         {
             return characterMovement.GetGravity();
         }
 
-        public CharacterAnimator GetCharacterAnimator()
+        public CharacterModel GetCharacterModel()
         {
-            return characterAnimator;
+            return characterModel;
         }
 
-        public void SetCharacterAnimator(CharacterAnimator value)
+        public void SetCharacterModel(CharacterModel value)
         {
-            if (characterAnimator != null)
+            if (characterModel == value)
             {
-                characterAnimator.onAnimatorIKEvent.RemoveListener(OnAnimatorIKEvent);
+                return;
             }
 
-            characterAnimator = value;
-            if (characterAnimator != null)
-            {
-                characterAnimator.onAnimatorIKEvent.AddListener(OnAnimatorIKEvent);
-            }
+            characterModel.Init(null);
+            characterModel = value;
+            characterModel.Init(this);
         }
 
         public bool GetAutoSimulate()
@@ -557,7 +571,7 @@ namespace Platformer
             }
         }
         
-        protected virtual void OnDestroy()
+        protected override void OnDestroy()
         {
             if (characterMovement != null)
             {
@@ -565,11 +579,13 @@ namespace Platformer
                 characterMovement.onMovementModeChanged.RemoveListener(OnMovementModeChange);
                 characterMovement.onCrouchStateChanged.RemoveListener(OnCrouchStateChange);
             }
-            
-            if (characterAnimator != null)
+
+            if (characterModel != null)
             {
-                characterAnimator.onAnimatorIKEvent.RemoveListener(OnAnimatorIKEvent);
+                characterModel.Init(null);
             }
+            
+            base.OnDestroy();
         }
     }
 }

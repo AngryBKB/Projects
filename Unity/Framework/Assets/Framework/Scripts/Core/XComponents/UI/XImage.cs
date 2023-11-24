@@ -34,7 +34,7 @@ namespace Framework.Core
             spPath = spritePath;
             spName = spriteName;
             
-            var asset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath, typeof(Sprite)) : GameEntry.assets.LoadAssetWithSubAssets(spritePath, typeof(Sprite));
+            var asset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath, typeof(Sprite)) : GameEntry.assets.LoadAssetWithSubAssetsAsync<Sprite>(spritePath);
 
             //await asset;
             asset.OnComplete += _ =>
@@ -65,7 +65,7 @@ namespace Framework.Core
             imgAsset?.Release();
             spPath = spritePath;
             
-            var asset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath, typeof(Sprite)) : GameEntry.assets.LoadAsset(spritePath, typeof(Sprite));
+            var asset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath, typeof(Sprite)) : GameEntry.assets.LoadAssetAsync<Sprite>(spritePath);
             
             //await asset;
             asset.OnComplete += _ =>
@@ -109,7 +109,7 @@ namespace Framework.Core
             matAsset?.Release();
             matPath = materialPath;
             
-            var asset = GameEntry.assets.LoadAsset(materialPath, typeof(Material));
+            var asset = GameEntry.assets.LoadAssetAsync<Material>(materialPath);
             //await asset;
             asset.OnComplete += _ =>
             {

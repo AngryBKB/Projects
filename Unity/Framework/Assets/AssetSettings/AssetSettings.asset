@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   version: 0.1.0
   rootEntry: {fileID: 102900000, guid: d7171cf2e74ef624cbd660267054318f, type: 3}
+  assemblyContainer: {fileID: 11400000, guid: d98177a2aed42ed43a6e7593177da53b, type: 2}
   buildPipeline: 1
   compressMethod: 2
   bundleNamingMethod: 0
@@ -22,7 +23,7 @@ MonoBehaviour:
   replaceExtensionSeparatorCharWith: 95
   bundleNamingRemoveRootEntryPath: 1
   assetLoadNameRemoveRootEntryPath: 1
-  packByFileForAllSceneData: 1
+  packSingleFileForSceneData: 1
   sceneDataSuffix: _scenedata
   shareAssetSuffix: _share
   builtInShaderName: builtin_shader
@@ -34,7 +35,7 @@ MonoBehaviour:
   downloadPath: '{UnityEngine.Application.persistentDataPath}'
   editorWebPath: ../../Web/Server/Framework
   buildScenes:
-  - Assets/Scenes/PackMain.unity
+  - {fileID: 102900000, guid: 8782721059552b54c822957d5d166997, type: 3}
   extensionFilter:
   - .cs
   - .dll

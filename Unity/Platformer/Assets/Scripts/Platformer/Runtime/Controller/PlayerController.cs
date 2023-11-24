@@ -6,18 +6,30 @@ namespace Platformer
     public class PlayerController : Controller
     {
         [SerializeField]
+        private CameraBrainBase cameraBrainBaseClass;
+    
+        [SerializeField]
         private CameraBase cameraBaseClass;
+
+        [SerializeField]
+        private CameraTarget cameraTargetClass;
 
         protected PlayerID playerID;
         protected HUD hud;
+        protected CameraBrainBase cameraBrain;
         protected CameraBase cameraBase;
+        protected CameraTarget cameraTarget;
         protected PlayerInputComponent playerInput;
     
         protected virtual void Awake()
         {
             playerInput = GetComponent<PlayerInputComponent>();
             hud = GameMode.Get().CreateHUD(this);
+            cameraBrain = GameHelper.Instantiate(cameraBrainBaseClass);
+            cameraBrain.SetOwner(this);
             cameraBase = GameHelper.Instantiate(cameraBaseClass);
+            cameraTarget = GameHelper.Instantiate(cameraTargetClass);
+            cameraBase.SetCameraTarget(cameraTarget);
 
             GameMode.Get().onPause.AddListener(OnPauseEvent);
         }
@@ -31,7 +43,16 @@ namespace Platformer
         {
             SetupInputComponent();
         }
-    
+
+        public override void Possess(Pawn inPawn)
+        {
+            base.Possess(inPawn);
+            if (inPawn != null)
+            {
+                cameraTarget.SetFollow(inPawn.GetFollow());
+            }
+        }
+
         protected virtual void Update()
         {
             
@@ -60,6 +81,16 @@ namespace Platformer
         public CameraBase GetCameraBase()
         {
             return cameraBase;
+        }
+
+        public override Camera GetCamera()
+        {
+            if (cameraBrain != null)
+            {
+                return cameraBrain.GetCamera();
+            }
+
+            return null;
         }
 
         public HUD GetHUD()

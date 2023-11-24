@@ -1,5 +1,4 @@
 ﻿using System.IO;
-using UnityEngine;
 using UnityEngine.Networking;
 
 namespace Framework.Core
@@ -107,7 +106,7 @@ namespace Framework.Core
             }
         }
 
-        public void Update()
+        public void Update(float deltaTime)
         {
             if (state != DownloadState.Downloading)
             {
@@ -118,7 +117,7 @@ namespace Framework.Core
             {
                 if (!request.isDone)
                 {
-                    CheckTimeout();
+                    CheckTimeout(deltaTime);
                     return;
                 }
                 
@@ -142,10 +141,6 @@ namespace Framework.Core
                         {
                             CreateDownloadContentRequest();
                         }
-                        else
-                        {
-                            DownloadComplete();
-                        }
                     }
                     else
                     {
@@ -159,7 +154,7 @@ namespace Framework.Core
                 downloadedBytes = downloadedTempBytes + request.downloadedBytes;
                 if (!request.isDone)
                 {
-                    CheckTimeout();
+                    CheckTimeout(deltaTime);
                     return;
                 }
 
@@ -193,7 +188,6 @@ namespace Framework.Core
                 DisposeRequest();
                 state = DownloadState.Paused;
                 step = DownloadStep.None;
-                HandleDownloadedTempBytes();
             }
         }
 
@@ -216,7 +210,6 @@ namespace Framework.Core
             DisposeRequest();
             
             isError = false;
-            timeoutTimer = 0;
             size = 0;
             downloadedBytes = 0;
             downloadedTempBytes = 0;
@@ -249,9 +242,8 @@ namespace Framework.Core
                     {
                         if (string.IsNullOrEmpty(crc) || HashUtility.CRC32Value(info) == crc)
                         {
-                            state = DownloadState.Completed;
                             File.Move(tempPath, savePath);
-                            state = DownloadState.Completed;
+                            DownloadComplete();
                         }
                         else
                         {
@@ -288,6 +280,7 @@ namespace Framework.Core
 
         private void CreateDownloadContentRequest()
         {
+            timeoutTimer = 0;
             step = DownloadStep.Content;
             request = UnityWebRequest.Get(url);
             request.downloadHandler = new DownloadHandlerFile(tempPath, true);
@@ -302,8 +295,7 @@ namespace Framework.Core
 
         private void DownloadComplete()
         {
-            var str = isError ? "failed" : "success";
-            Log.Error($"download \"{url}\" {str}");
+            Log.Error("download \"{0}\" {1}", url, isError ? "failed" : "success");
             state = DownloadState.Completed;
             InvokeComplete();
         }
@@ -318,23 +310,26 @@ namespace Framework.Core
             }
         }
 
-        private void CheckTimeout()
+        private void CheckTimeout(float deltaTime)
         {
             if (timeout <= 0)
             {
                 return;
             }
-
-            var nowTime = Time.realtimeSinceStartup;
+            
             if (downloadedBytes != lastDownloadedBytes)
             {
-                timeoutTimer = nowTime;
+                timeoutTimer = 0;
                 lastDownloadedBytes = downloadedBytes;
             }
-            else if (timeoutTimer > 0 && nowTime - timeoutTimer >= timeout)
+            else if (timeout > 0)
             {
-                isError = true;
-                DownloadComplete();
+                timeoutTimer += deltaTime;
+                if (timeoutTimer > timeout)
+                {
+                    isError = true;
+                    DownloadComplete();
+                }
             }
         }
 

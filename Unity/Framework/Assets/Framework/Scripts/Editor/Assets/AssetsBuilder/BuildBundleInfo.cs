@@ -8,10 +8,10 @@ namespace Framework.Editor
     public struct BuildBundleInfo
     {
         public string bundleName;
-        public int fileSize;
+        public int size;
+        public string crc;
         public BundleEncryptionMethod encryptionMethod;
         public byte encryptionKey;
-        public string fileHash;
         public List<BuildAssetInfo> assetInfos;
 
         public string[] assetNames

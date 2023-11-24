@@ -22,9 +22,8 @@ namespace Framework.Core
         public string rootPath { get; private set; }
         private readonly List<FileOperation> ops = new List<FileOperation>();
 
-        protected override void Awake()
+        private void Awake()
         {
-            base.Awake();
             aes = new AES(aesKey);
             rootPath = StringEvaluator.Evaluate(fileRootPath);
             Directory.CreateDirectory(rootPath);
@@ -94,7 +93,7 @@ namespace Framework.Core
             return op;
         }
 
-        protected override void Update()
+        private void Update()
         {
             for (var i = ops.Count - 1; i >= 0; i--)
             {

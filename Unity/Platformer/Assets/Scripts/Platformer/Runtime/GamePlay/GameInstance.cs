@@ -76,7 +76,7 @@ namespace Platformer
             }
             else
             {
-                SceneManager.LoadScene(scene);
+                SceneManager.LoadSceneAsync(scene);
             }
         }
 
