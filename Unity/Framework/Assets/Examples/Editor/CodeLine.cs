@@ -20,7 +20,7 @@ namespace Examples.Editor
             var totalLine = 0;
             foreach (var file in fileName)
             {
-                if (file.Contains("Plugins"))
+                if (!file.Contains("Framework") && !file.Contains("Examples"))
                 {
                     continue;
                 }

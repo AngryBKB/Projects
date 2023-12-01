@@ -51,6 +51,7 @@ namespace Framework.Core
 
         public virtual void Dispose()
         {
+            onComplete = null;
         }
     }
 }

@@ -180,10 +180,10 @@ namespace Framework.Editor
             var options = BuildAssetBundleOptions.None;
             options |= BuildAssetBundleOptions.StrictMode;
             
-            if (buildParameters.force)
-            {
-                options |= BuildAssetBundleOptions.ForceRebuildAssetBundle;
-            }
+            // if (buildParameters.force)
+            // {
+            //     options |= BuildAssetBundleOptions.ForceRebuildAssetBundle;
+            // }
 
             var compressMethod = assetSettings.compressMethod;
             switch (compressMethod)
@@ -229,7 +229,7 @@ namespace Framework.Editor
                     throw new ArgumentOutOfRangeException();
             }
 
-            parameters.UseCache = true;
+            parameters.UseCache = !buildParameters.force;
             parameters.WriteLinkXML = true;
 
             return parameters;

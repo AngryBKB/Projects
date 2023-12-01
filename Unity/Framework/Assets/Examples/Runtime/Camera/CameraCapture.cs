@@ -1,33 +1,193 @@
-﻿using Framework.Core;
+﻿using System;
+using Framework.Core;
 using UnityEngine;
 
 namespace Examples
 {
-    public class CameraCapture : Operation
+    public class CameraCapture : MonoBehaviour
     {
-        public RenderTexture texture;
-        public Material material;
+        [SerializeField]
+        protected Capture capture;
+
+        private CaptureOperation captureOperation;
+        private static readonly int rectId = Shader.PropertyToID("_Rect");
+
+        public event Action<RenderTexture> onCapturedEvent;
 
         public CameraCapture()
+        {
+            capture = new Capture()
+            {
+                sampleMethod = SampleMethod.ScreenShot,
+                cameraType = CameraType.Scene,
+                sample = 1,
+                left = 0,
+                right = 1,
+                top = 1,
+                down = 0,
+            };
+        }
+
+#if UNITY_EDITOR
+        protected virtual void OnValidate()
+        {
+            capture.OnValidate();
+            if (captureOperation != null)
+            {
+                var width = (int)(Screen.width * capture.sample);
+                var height = (int)(Screen.height * capture.sample);
+                captureOperation.SetWidthAndHeight(width, height);
+            }
+            
+        }
+#endif
+
+        protected virtual void OnEnable()
+        {
+            var width = Mathf.Max(1, (int)(Screen.width * capture.sample));
+            var height = Mathf.Max(1, (int)(Screen.height * capture.sample));
+            captureOperation = new CaptureOperation(capture.cameraType, capture.sampleMethod, width, height, null);
+            captureOperation.customRate = capture.customRate;
+            captureOperation.onBeforeRender += OnBeforeRender;
+            CameraManager.Instance.Capture(captureOperation);
+
+            captureOperation.OnComplete += OnCaptured;
+        }
+
+        private void OnBeforeRender()
+        {
+            var mat = capture.GetRenderMaterial();
+            if (mat != null)
+            {
+                mat.SetVector(rectId, new Vector4(capture.left, capture.right, capture.top, capture.down));
+            }
+
+            captureOperation.SetMaterial(mat);
+        }
+
+        private void OnCaptured(Operation operation)
+        {
+            if (this == null)
+            {
+                return;
+            }
+
+            OnCaptured(captureOperation.texture);
+            onCapturedEvent?.Invoke(captureOperation.texture);
+        }
+
+        protected virtual void OnCaptured(RenderTexture texture)
         {
             
         }
 
-        public CameraCapture(int width, int height)
+        protected virtual void OnDisable()
         {
-            texture = RenderTexture.GetTemporary(width, height, 0);
+            if (captureOperation != null)
+            {
+                captureOperation.OnComplete -= OnCaptured;
+                captureOperation.onBeforeRender -= OnBeforeRender;
+                captureOperation.Dispose();
+                captureOperation = null;
+            }
         }
 
-        public override void Dispose()
+        public void SetSample(float value)
         {
-            RenderTexture.ReleaseTemporary(texture);
-            texture = null;
+            value = Mathf.Clamp(value, 0.01f, 2);
+            if (!Mathf.Approximately(value, capture.sample))
+            {
+                capture.sample = value;
+                if (captureOperation != null)
+                {
+                    var width = Mathf.Max(1, (int)(Screen.width * capture.sample));
+                    var height = Mathf.Max(1, (int)(Screen.height * capture.sample));
+                    captureOperation.SetWidthAndHeight(width, height);
+                }
+            }
         }
 
-        public void SetResult()
+        public void SetLeft(int value)
         {
-            isDone = true;
-            InvokeComplete();
+            capture.left = Mathf.Clamp01(value);
+        }
+        
+        public void SetRight(int value)
+        {
+            capture.right = Mathf.Clamp01(value);
+        }
+        
+        public void SetTop(int value)
+        {
+            capture.top = Mathf.Clamp01(value);
+        }
+        
+        public void SetDown(int value)
+        {
+            capture.down = Mathf.Clamp01(value);
+        }
+
+        [Serializable]
+        public struct Capture
+        {
+            [SerializeField]
+            public SampleMethod sampleMethod;
+
+            [SerializeField, Min(0)]
+            public float customRate;
+
+            [SerializeField]
+            public CameraType cameraType;
+
+            [SerializeField, Range(0.01f, 2)]
+            public float sample;
+            
+            [SerializeField, Range(0, 1)]
+            public float left;
+        
+            [SerializeField, Range(0, 1)]
+            public float right;
+        
+            [SerializeField, Range(0, 1)]
+            public float top;
+        
+            [SerializeField, Range(0, 1)]
+            public float down;
+
+            [SerializeField]
+            public Shader shader;
+
+            private Material material;
+
+            public void OnValidate()
+            {
+                if (left > right)
+                {
+                    left = right;
+                }
+
+                if (down > top)
+                {
+                    down = top;
+                }
+            }
+
+            public Material GetRenderMaterial()
+            {
+                if (shader != null)
+                {
+                    if (material == null || material.shader != shader)
+                    {
+                        material = new Material(shader);
+                    }
+                }
+                else
+                {
+                    material = null;
+                }
+
+                return material;
+            }
         }
     }
 }

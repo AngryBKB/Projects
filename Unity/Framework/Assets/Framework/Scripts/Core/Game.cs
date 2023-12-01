@@ -3,6 +3,10 @@ using System.Collections;
 using UnityEngine;
 using DG.Tweening;
 
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+
 namespace Framework.Core
 {
     [DisallowMultipleComponent]
@@ -18,9 +22,25 @@ namespace Framework.Core
         
 #if UNITY_EDITOR
         public bool loginServer;
-#endif
         
+        [NonSerialized]
+        public bool isExitingPlayMode; 
+#endif
+
         public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
+
+#if UNITY_EDITOR
+        protected override void Awake()
+        {
+            base.Awake();
+            EditorApplication.playModeStateChanged += PlayModeStateChanged;
+        }
+
+        private void PlayModeStateChanged(PlayModeStateChange playModeStateChange)
+        {
+            isExitingPlayMode = playModeStateChange == PlayModeStateChange.ExitingPlayMode;
+        }
+#endif
         
         private IEnumerator Start()
         {
@@ -41,6 +61,11 @@ namespace Framework.Core
             var assets = transform.Find("Assets").GetComponent<Assets>();
             var downloader = transform.Find("Downloader").GetComponent<Downloader>();
             yield return assets.InitializeAsync();
+            
+            // var asset = assets.LoadAsset<ShaderVariantCollection>("Shaders/ShaderVariants.shadervariants");
+            // asset.stayInMemory = true;
+            // asset.Cast<ShaderVariantCollection>().WarmUp();
+            
             GameEntry.assets = assets;
             GameEntry.downloader = downloader;
             
@@ -64,7 +89,7 @@ namespace Framework.Core
             var gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();
             yield return gameEntry.Init();
 
-            DOTween.KillAll();
+            //DOTween.KillAll();
             
             Application.targetFrameRate = frameRate;
             Log.logEnabled = logEnabled;
@@ -82,6 +107,13 @@ namespace Framework.Core
 #endif
         }
 
+#if UNITY_EDITOR
+        protected override void OnDestroy()
+        {
+            EditorApplication.playModeStateChanged -= PlayModeStateChanged;
+            base.OnDestroy();
+        }
+#endif
         private static void OnLowMemory()
         {
             var assets = GameEntry.assets;

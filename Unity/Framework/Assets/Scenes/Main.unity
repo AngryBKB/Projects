@@ -134,7 +134,6 @@ GameObject:
   - component: {fileID: 25980579}
   - component: {fileID: 25980578}
   - component: {fileID: 25980577}
-  - component: {fileID: 25980580}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -174,7 +173,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 100
+  far clip plane: 1000
   field of view: 60
   orthographic: 0
   orthographic size: 5
@@ -208,18 +207,6 @@ Transform:
   m_Father: {fileID: 0}
   m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 15.343, y: 0, z: 0}
---- !u!114 &25980580
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 25980576}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0c68318fc9254004956b573e7671bda5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &113604087
 GameObject:
   m_ObjectHideFlags: 0
@@ -336,7 +323,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fa6eef8e9554c3a9435d616bc1ccdf1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mode: 1
+  mode: 0
   loaderType: 1
 --- !u!1 &585267748
 GameObject:
@@ -1143,8 +1130,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 66d7ed15aaeb4cac946b5e1972f07234, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  uiCamera: {fileID: 1800787799}
-  eventSystem: {fileID: 1446361125}
 --- !u!4 &2003129301
 Transform:
   m_ObjectHideFlags: 0

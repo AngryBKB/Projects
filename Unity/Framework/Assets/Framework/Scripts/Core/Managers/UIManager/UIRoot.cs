@@ -17,8 +17,8 @@ namespace Framework.Core
         public static readonly List<string> CanvasNames = new List<string> { "Back Canvas", "UI Canvas", "Front Canvas" };
         public static readonly string[] PanelNames = { "Back", "Main", "Top" };
 
-        public Camera uiCamera;
-        public EventSystem eventSystem;
+        public Camera uiCamera { get; private set; }
+        public EventSystem eventSystem { get; private set; }
 
         public static UIRoot CreateUIRoot()
         {
@@ -81,7 +81,7 @@ namespace Framework.Core
         public static Vector4 GetDefaultOffset()
         {
             var screenAspect = (float)Screen.width / Screen.height;
-            if (Mathf.Approximately(screenAspect, UIRoot.DesignAspect))
+            if (Mathf.Approximately(screenAspect, DesignAspect))
             {
                 return Vector4.zero;
             }
@@ -101,6 +101,17 @@ namespace Framework.Core
             var vec = new Vector4(left, right, bottom, top);
             Log.Debug($"Default screen adapt: {vec}");
             return vec;
+        }
+
+        public static Vector2 GetScreenSize()
+        {
+            var size = new Vector2
+            {
+                x = DesignWidth,
+                y = Mathf.Ceil(DesignWidth * ((float)Screen.height / Screen.width))
+            };
+
+            return size;
         }
     }
 }

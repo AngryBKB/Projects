@@ -111,7 +111,7 @@ namespace Examples
 
         private void OnPlayEnd(VideoPlayer source)
         {
-            CloseSelf();
+            CloseUI();
         }
 
         protected override bool OnEscape()

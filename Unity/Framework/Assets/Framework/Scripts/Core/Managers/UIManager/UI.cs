@@ -20,7 +20,7 @@ namespace Framework.Core
 	//
 	// 	bool Escape();
 	//
-	// 	void CloseSelf();
+	// 	void CloseUI();
 	//
 	// 	void SendMessage(int to, object arg, int from);
 	//
@@ -45,6 +45,7 @@ namespace Framework.Core
 		internal void Init(UIOperation op)
 		{
 			this.op = op;
+			
 			//eventRecords.Clear();
 			OnInit();
 		}
@@ -76,12 +77,11 @@ namespace Framework.Core
 		internal void Close()
 		{
 			OnClose();
-			
 			//ClearEvents();
 			Destroy(gameObject);
 		}
 
-		protected void CloseSelf()
+		protected void CloseUI()
 		{
 			GameEntry.ui.CloseUI(op.id);
 		}

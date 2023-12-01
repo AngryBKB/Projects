@@ -40,7 +40,8 @@ namespace Examples
         
         [Space]
         public int time = 3400;
-        
+
+        private CaptureOperation capture;
         public readonly List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
         protected override void OnInit()
         {
@@ -51,10 +52,10 @@ namespace Examples
             button0.AddListenerAsync(async () =>
             {
                 Log.Debug($"start frame Button (1) 1: {frame}");
-                var op = GameEntry.pool.GetObject("Prefabs/Reusables/Image2.prefab", args: new Vector3(-300, 0, 0));
-                ops.Add(op);
-                await op;
-                Log.Debug($"end frame Button (1) 2: {frame} {op.reusable.name}");
+                var temp = GameEntry.pool.GetObject("Prefabs/Reusables/Image2.prefab", args: new Vector3(-300, 0, 0));
+                ops.Add(temp);
+                await temp;
+                Log.Debug($"end frame Button (1) 2: {frame} {temp.reusable.name}");
             });
 
             button1 = transform.Find("LeftPanel/Button (1)").GetComponent<XButton>();
@@ -62,9 +63,9 @@ namespace Examples
             {
                 if (ops.Count > 0)
                 {
-                    var op = ops[0];
+                    var temp = ops[0];
                     ops.RemoveAt(0);
-                    GameEntry.pool.ReleaseObject(op);
+                    GameEntry.pool.ReleaseObject(temp);
                 }
             });
             
@@ -115,6 +116,8 @@ namespace Examples
 
                 //await UniTask.NextFrame();
             });
+            
+            transform.Find("RightPanel/postEffectBtn").GetComponent<XButton>().AddListener(() => GameEntry.ui.OpenUI(UIType.PostEffect));
 
             //rawImage.LoadTexture("Textures/BackGround/2").Forget();
             GameEntry.timer.AddTimer(TimerCall1, 0, 1);
@@ -205,11 +208,14 @@ namespace Examples
 
         public void Capture()
         {
-            var capture = CameraManager.Instance.Capture();
-            capture.OnComplete += _ =>
+            if (capture == null)
             {
-                rawImage0.texture = capture.texture;
-            };
+                capture = CameraManager.Instance.Capture(CameraType.Scene, SampleMethod.PerFrame);
+                capture.OnComplete += _ =>
+                {
+                    rawImage0.texture = capture.texture;
+                };
+            }
         }
 
         private int num;
@@ -234,6 +240,12 @@ namespace Examples
 
         protected override void OnClose()
         {
+            if (capture != null)
+            {
+                capture.Dispose();
+                capture = null;
+            }
+            
             GameEntry.timer.RemoveTimer(TimerCall1);
             GameEntry.timer.RemoveTimer(TimerCall2);
             base.OnClose();

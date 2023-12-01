@@ -69,7 +69,7 @@ namespace Framework.Editor
             var code = ContentPipeline.BuildAssetBundles(parameters, content, out var results, tasks);
             if (code < ReturnCode.Success)
             {
-                throw new Exception("Unity build error");
+                throw new Exception($"Unity build error {code}");
             }
 
             context.SetBuildResults(results);

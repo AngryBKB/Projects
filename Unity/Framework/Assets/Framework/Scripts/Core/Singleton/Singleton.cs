@@ -68,11 +68,17 @@ namespace Framework.Core
             if (Instance == null)
             {
                 Instance = this as T;
+                Init();
             }
             else
             {
                 Destroy(gameObject);
             }
+        }
+
+        protected virtual void Init()
+        {
+            
         }
 
         protected virtual void OnDestroy()

@@ -36,7 +36,7 @@ namespace Examples
             pauseBtn.interactable = false;
             startBtn.AddListener(OnStart);
             pauseBtn.AddListener(OnPause);
-            closeBtn.AddListener(CloseSelf);
+            closeBtn.AddListener(CloseUI);
         }
 
         private void Update()

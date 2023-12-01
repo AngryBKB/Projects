@@ -195,7 +195,6 @@ namespace Framework.Editor
             for (var i = 0; i < buildScenes.Length; i++)
             {
                 paths[i] = AssetDatabase.GetAssetPath(buildScenes[i]);
-                Log.Error(paths[i]);
             }
 
             return paths;

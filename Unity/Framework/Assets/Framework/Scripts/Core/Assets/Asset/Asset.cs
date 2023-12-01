@@ -24,6 +24,8 @@ namespace Framework.Core
         
         public float progress { get; protected set; }
 
+        public bool stayInMemory;
+
 #if UNITY_EDITOR
         public string rootPath { get; set; }
 #endif
@@ -32,7 +34,7 @@ namespace Framework.Core
         {
             get
             {
-                return !isError && base.inUse;
+                return !isError && (stayInMemory || base.inUse);
             }
         }
 
@@ -189,7 +191,7 @@ namespace Framework.Core
 
     public partial class Asset
     {
-        public T GetAsset<T>() where T : Object
+        public T Cast<T>() where T : Object
         {
             return asset as T;
         }

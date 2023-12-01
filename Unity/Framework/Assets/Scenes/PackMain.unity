@@ -173,7 +173,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.3
-  far clip plane: 100
+  far clip plane: 1000
   field of view: 60
   orthographic: 0
   orthographic size: 5
@@ -357,7 +357,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fa6eef8e9554c3a9435d616bc1ccdf1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  mode: 1
+  mode: 0
   loaderType: 1
 --- !u!1 &1741076262
 GameObject:
@@ -392,6 +392,7 @@ MonoBehaviour:
   frameRate: 60
   logEnabled: 1
   logType: 3
+  loginServer: 0
 --- !u!4 &1741076264
 Transform:
   m_ObjectHideFlags: 0

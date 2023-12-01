@@ -110,7 +110,7 @@ namespace Examples
                 }
             });
 
-            closeBtn.AddListener(CloseSelf);
+            closeBtn.AddListener(CloseUI);
         }
     }
 }
