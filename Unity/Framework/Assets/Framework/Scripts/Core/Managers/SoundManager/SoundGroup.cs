@@ -40,7 +40,7 @@ namespace Framework.Core
             SoundAgent agent = null;
             foreach (var soundAgent in soundAgents)
             {
-                if (!soundAgent.isUsing && !soundAgent.GetControled())
+                if (!soundAgent.isUsing && !soundAgent.GetControlled())
                 {
                     agent = soundAgent;
                     break;

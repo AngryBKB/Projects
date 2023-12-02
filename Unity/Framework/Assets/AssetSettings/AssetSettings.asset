@@ -30,7 +30,7 @@ MonoBehaviour:
   builtInResourceName: builtin_resource
   buildAssetsPath: BuildCaches/Assets
   buildPlayerPath: BuildCaches/Packages
-  downloadUrl: http://192.168.0.102:7789/Framework
+  downloadUrl: http://192.168.0.103:7789/Framework
   loadPath: '{UnityEngine.Application.streamingAssetsPath}'
   downloadPath: '{UnityEngine.Application.persistentDataPath}'
   editorWebPath: ../../Web/Server/Framework

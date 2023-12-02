@@ -13,7 +13,7 @@ namespace Framework.Core
     {
         private AudioSource source;
         private SoundAgentState state;
-        private bool controled;
+        private bool controlled;
         private Asset asset;
 
         public bool isUsing
@@ -25,7 +25,7 @@ namespace Framework.Core
         {
             get
             {
-                if (controled)
+                if (controlled)
                 {
                     return int.MaxValue;
                 }
@@ -67,7 +67,7 @@ namespace Framework.Core
             }
             else if (asset.audioClip == null)
             {
-                Log.Error($"asset is not AudioClip{asset.name}");
+                Log.Error($"asset is not AudioClip {asset.name}");
                 Clear();
             }
             else if (source.clip != asset.audioClip)
@@ -92,19 +92,14 @@ namespace Framework.Core
             }
         }
 
-        private void LateUpdate()
+        public bool GetControlled()
         {
-            
-        }
-
-        public bool GetControled()
-        {
-            return controled;
+            return controlled;
         }
         
-        public void SetControled(bool newControled)
+        public void SetControlled(bool newControlled)
         {
-            controled = newControled;
+            controlled = newControlled;
         }
 
         private void Clear()
