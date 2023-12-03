@@ -14,5 +14,6 @@
         Init = 10,
         Confirm = 11,
         PostEffect = 12,
+        NightForest = 13,
     }
 }

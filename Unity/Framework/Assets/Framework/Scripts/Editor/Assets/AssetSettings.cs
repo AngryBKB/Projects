@@ -223,7 +223,8 @@ namespace Framework.Editor
             {
                 scenes = GetBuildScenesPath(),
                 target = buildTarget,
-                locationPathName = GetBuildPlayerPath(buildTarget)
+                locationPathName = GetBuildPlayerPath(buildTarget),
+                options = BuildOptions.Development | BuildOptions.ConnectWithProfiler
             };
 
             return options;

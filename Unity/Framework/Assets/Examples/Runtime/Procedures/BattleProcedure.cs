@@ -13,6 +13,7 @@ namespace Examples
         {
             yield return base.Enter();
 
+            //todo
             sceneAsset = GameEntry.assets.LoadScene("Scenes/Scene1.unity") as SceneAsset;
             yield return sceneAsset;
             

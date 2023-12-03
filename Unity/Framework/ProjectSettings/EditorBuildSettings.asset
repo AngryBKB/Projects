@@ -12,6 +12,6 @@ EditorBuildSettings:
     path: Assets/Scenes/Main.unity
     guid: 32e5bdc63f2e8b44c9ab79b739cee308
   - enabled: 1
-    path: Assets/Contents/Scenes/Scene1.unity
+    path: Assets/Contents/Scenes/Night/Scene1.unity
     guid: d05de8ae017d8644db2e6c50377a355f
   m_configObjects: {}
