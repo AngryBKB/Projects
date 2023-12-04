@@ -88,6 +88,7 @@ namespace Framework.Core
             if (scene.IsValid())
             {
                 unloadOperation = SceneManager.UnloadSceneAsync(scene);
+                scene = default;
             }
             
             return unloadOperation;
@@ -95,8 +96,16 @@ namespace Framework.Core
 
         protected override void OnAssetLoadCompleted()
         {
-            scene = SceneManager.GetSceneByName(sceneName);
-            isError = loadOperation == null || !loadOperation.isDone || !scene.IsValid();
+            if (loadOperation == null || !loadOperation.isDone)
+            {
+                isError = true;
+            }
+            else
+            {
+                scene = SceneManager.GetSceneByName(sceneName);
+                isError = !scene.IsValid();
+            }
+            
             loadOperation = null;
         }
 

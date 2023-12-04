@@ -21,59 +21,59 @@ namespace Framework.Editor
             
             //process scene asset
             var sceneType = typeof(SceneAsset);
-            if (assetSettings.packSingleFileForSceneData)
-            {
-                var sceneInfos = new List<CollectAssetInfo>(8);
-                foreach (var info in context.collectAssetInfos.Values)
-                {
-                    if (info.assetType != sceneType || info.dependAssets.Length == 0)
-                    {
-                        continue;
-                    }
-
-                    var assetPath = info.assetPath;
-                    if (Path.HasExtension(assetPath))
-                    {
-                        assetPath = assetPath.Substring(0, assetPath.Length - Path.GetExtension(assetPath).Length);
-                    }
-
-                    var bundleName = context.ProcessSceneDataBundleName(info.bundleName);
-                    foreach (var dependAsset in info.dependAssets)
-                    {
-                        if (!dependAsset.StartsWith(assetPath))
-                        {
-                            continue;
-                        }
-                        
-                        if (context.collectAssetInfos.TryGetValue(dependAsset, out var collectInfo))
-                        {
-                            if (collectInfo.bundleName == info.bundleName)
-                            {
-                                collectInfo.bundleName = dependAsset;
-                                sceneInfos.Add(collectInfo);
-                            }
-                        }
-                        else
-                        {
-                            sceneInfos.Add(new CollectAssetInfo
-                            {
-                                assetPath = dependAsset,
-                                assetType = AssetDatabase.GetMainAssetTypeAtPath(dependAsset),
-                                collectType = CollectType.DependCollect,
-                                entryPath = info.entryPath,
-                                bundleName = bundleName,
-                                dependAssets = Array.Empty<string>(),
-                            });
-                        }
-                    }
-                }
-
-                for (var i = 0; i < sceneInfos.Count; i++)
-                {
-                    var sceneInfo = sceneInfos[i];
-                    context.collectAssetInfos[sceneInfo.assetPath] = sceneInfo;
-                }
-            }
+            // if (assetSettings.packSingleFileForSceneData)
+            // {
+            //     var sceneInfos = new List<CollectAssetInfo>(8);
+            //     foreach (var info in context.collectAssetInfos.Values)
+            //     {
+            //         if (info.assetType != sceneType || info.dependAssets.Length == 0)
+            //         {
+            //             continue;
+            //         }
+            //
+            //         var assetPath = info.assetPath;
+            //         if (Path.HasExtension(assetPath))
+            //         {
+            //             assetPath = assetPath.Substring(0, assetPath.Length - Path.GetExtension(assetPath).Length);
+            //         }
+            //
+            //         var bundleName = context.ProcessSceneDataBundleName(info.bundleName);
+            //         foreach (var dependAsset in info.dependAssets)
+            //         {
+            //             if (!dependAsset.StartsWith(assetPath))
+            //             {
+            //                 continue;
+            //             }
+            //             
+            //             if (context.collectAssetInfos.TryGetValue(dependAsset, out var collectInfo))
+            //             {
+            //                 if (collectInfo.bundleName == info.bundleName)
+            //                 {
+            //                     collectInfo.bundleName = dependAsset;
+            //                     sceneInfos.Add(collectInfo);
+            //                 }
+            //             }
+            //             else
+            //             {
+            //                 sceneInfos.Add(new CollectAssetInfo
+            //                 {
+            //                     assetPath = dependAsset,
+            //                     assetType = AssetDatabase.GetMainAssetTypeAtPath(dependAsset),
+            //                     collectType = CollectType.DependCollect,
+            //                     entryPath = info.entryPath,
+            //                     bundleName = bundleName,
+            //                     dependAssets = Array.Empty<string>(),
+            //                 });
+            //             }
+            //         }
+            //     }
+            //
+            //     for (var i = 0; i < sceneInfos.Count; i++)
+            //     {
+            //         var sceneInfo = sceneInfos[i];
+            //         context.collectAssetInfos[sceneInfo.assetPath] = sceneInfo;
+            //     }
+            // }
             
             //collect depend asset
             var dependCollectAssetInfos = new Dictionary<string, CollectAssetInfo>(32);

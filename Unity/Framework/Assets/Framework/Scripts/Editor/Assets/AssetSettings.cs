@@ -22,7 +22,7 @@ namespace Framework.Editor
         public char replaceExtensionSeparatorCharWith = '_';
         public bool bundleNamingRemoveRootEntryPath = true;
         public bool assetLoadNameRemoveRootEntryPath = true;
-        public bool packSingleFileForSceneData = true;
+        //public bool packSingleFileForSceneData = true;
         public string sceneDataSuffix = DefaultSceneDataSuffix;
         public string shareAssetSuffix = DefaultShareAssetSuffix;
         public string builtInShaderName = DefaultBuiltInShaderName;

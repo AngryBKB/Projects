@@ -232,15 +232,6 @@ namespace Framework.Core
             return true;
         }
 
-        private Asset CreateEmptyAsset(string path, Type type)
-        {
-            var empty = Asset.Empty(path, type);
-#if UNITY_EDITOR
-            empty.rootPath = rootPath;
-#endif
-            return empty;
-        }
-
         public override string GetAssetLoadName(string asset)
         {
             if (assetsManifest.TryGetValue(asset, out AssetManifest assetManifest))
