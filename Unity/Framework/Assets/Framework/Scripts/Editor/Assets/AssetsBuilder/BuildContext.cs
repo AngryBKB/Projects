@@ -148,11 +148,6 @@ namespace Framework.Editor
             return assetPath;
         }
 
-        public string ProcessSceneDataBundleName(string bundleName)
-        {
-            return bundleName + assetSettings.GetSceneDataSuffix();
-        }
-
         public string ProcessBundleName(string bundleName)
         {
             if (assetSettings.replaceExtensionSeparatorCharWith != '.' && Path.HasExtension(bundleName))

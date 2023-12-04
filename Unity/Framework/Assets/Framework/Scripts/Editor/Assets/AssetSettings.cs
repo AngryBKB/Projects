@@ -22,8 +22,6 @@ namespace Framework.Editor
         public char replaceExtensionSeparatorCharWith = '_';
         public bool bundleNamingRemoveRootEntryPath = true;
         public bool assetLoadNameRemoveRootEntryPath = true;
-        //public bool packSingleFileForSceneData = true;
-        public string sceneDataSuffix = DefaultSceneDataSuffix;
         public string shareAssetSuffix = DefaultShareAssetSuffix;
         public string builtInShaderName = DefaultBuiltInShaderName;
         public string builtInResourceName = DefaultBuiltInResourceName;
@@ -65,7 +63,6 @@ namespace Framework.Editor
         public AssetGroup[] groups;
 
         public const string DefaultAssetSettingsFile = "Assets/AssetSettings/" + nameof(AssetSettings) + ".asset";
-        public const string DefaultSceneDataSuffix = "_scenedata";
         public const string DefaultShareAssetSuffix = "_share";
         public const string DefaultBuiltInShaderName = "builtin_shader";
         public const string DefaultBuiltInResourceName = "builtin_resource";
@@ -100,16 +97,6 @@ namespace Framework.Editor
             }
             
             return settings;
-        }
-
-        public string GetSceneDataSuffix()
-        {
-            if (!string.IsNullOrWhiteSpace(sceneDataSuffix) && sceneDataSuffix.Length != 0)
-            {
-                return sceneDataSuffix;
-            }
-            
-            return DefaultSceneDataSuffix;
         }
 
         public string GetShareAssetSuffix()

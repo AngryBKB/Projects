@@ -23,8 +23,6 @@ MonoBehaviour:
   replaceExtensionSeparatorCharWith: 95
   bundleNamingRemoveRootEntryPath: 1
   assetLoadNameRemoveRootEntryPath: 1
-  packSingleFileForSceneData: 1
-  sceneDataSuffix: _scenedata
   shareAssetSuffix: _share
   builtInShaderName: builtin_shader
   builtInResourceName: builtin_resource

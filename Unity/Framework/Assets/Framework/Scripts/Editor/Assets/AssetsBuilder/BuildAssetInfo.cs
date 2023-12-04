@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using UnityEditor;
+using Framework.Core;
 
 namespace Framework.Editor
 {
@@ -11,18 +11,18 @@ namespace Framework.Editor
         public CollectType collectType;
         public string loadPath;
         public string bundleName;
-        public BuildAssetInfo[] dependAssetInfos;
-        public List<BuildAssetInfo> refrenceAsstInfos;
+        public List<BuildAssetInfo> dependAssetInfos;
+        public List<BuildAssetInfo> referenceAsstInfos;
 
         private string[] bundleNames;
-        public string[] refrenceBundleName
+        public string[] referenceBundleName
         {
             get
             {
-                if (bundleNames == null && refrenceAsstInfos != null && refrenceAsstInfos.Count > 0)
+                if (bundleNames == null && referenceAsstInfos != null && referenceAsstInfos.Count > 0)
                 {
                     var ns = ListPool<string>.Get();
-                    foreach (var info in refrenceAsstInfos)
+                    foreach (var info in referenceAsstInfos)
                     {
                         if (!ns.Contains(info.bundleName))
                         {
@@ -38,39 +38,54 @@ namespace Framework.Editor
             }
         }
 
+        public string referenceKey
+        {
+            get
+            {
+                var names = referenceBundleName;
+                if (names != null && names.Length > 0)
+                {
+                    Array.Sort(names, string.CompareOrdinal);
+                    var builder = StringUtility.GetSharedStringBuilder();
+                    foreach (var name in names)
+                    {
+                        builder.Append(name);
+                    }
+
+                    return builder.ToString();
+                }
+                
+                return "";
+            }
+        }
+
         public bool canBuild
         {
             get
             {
-                return collectType == CollectType.MainCollect || refrenceBundleName != null && refrenceBundleName.Length > 0;
+                return collectType == CollectType.MainCollect || referenceBundleName != null && referenceBundleName.Length > 0;
             }
         }
 
-        public void AddDependeAssetInfo(BuildAssetInfo info)
+        public void AddDependAssetInfo(BuildAssetInfo info)
         {
             if (dependAssetInfos == null)
             {
-                dependAssetInfos = new BuildAssetInfo[1];
-                dependAssetInfos[0] = info;
+                dependAssetInfos = new List<BuildAssetInfo>();
             }
-            else
-            {
-                ArrayUtility.Add(ref dependAssetInfos, info);
-            }
+            
+            dependAssetInfos.Add(info);
         }
-
-        public void AddRefrenceAssetInfo(BuildAssetInfo info)
+        
+        public void AddReferenceAssetInfo(BuildAssetInfo info)
         {
-            if (refrenceAsstInfos == null)
+            if (referenceAsstInfos == null)
             {
-                refrenceAsstInfos = new List<BuildAssetInfo>();
+                referenceAsstInfos = new List<BuildAssetInfo>();
             }
 
-            if (!refrenceAsstInfos.Contains(info))
-            {
-                refrenceAsstInfos.Add(info);
-                bundleNames = null;
-            }
+            referenceAsstInfos.Add(info);
+            bundleNames = null;
         }
     }
 }

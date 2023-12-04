@@ -83,7 +83,6 @@ namespace Framework.Editor
                 {
                     bundleName = builtInShaderName,
                     collectType = CollectType.DependCollect,
-                    dependAssetInfos = Array.Empty<BuildAssetInfo>()
                 });
             }
             
@@ -94,7 +93,6 @@ namespace Framework.Editor
                 {
                     bundleName = builtInResourceName,
                     collectType = CollectType.DependCollect,
-                    dependAssetInfos = Array.Empty<BuildAssetInfo>()
                 });
             }
 

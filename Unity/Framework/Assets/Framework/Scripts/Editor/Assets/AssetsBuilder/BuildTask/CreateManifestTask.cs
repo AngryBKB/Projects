@@ -142,18 +142,22 @@ namespace Framework.Editor
                 }
             }
 
-            foreach (var assetInfo in info.dependAssetInfos)
+            var dependAssetInfos = info.dependAssetInfos;
+            if (dependAssetInfos != null)
             {
-                if (assetInfo.bundleName == info.bundleName)
+                foreach (var assetInfo in dependAssetInfos)
                 {
-                    continue;
-                }
+                    if (assetInfo.bundleName == info.bundleName)
+                    {
+                        continue;
+                    }
 
-                var id = GetBundleID(bundleManifests, assetInfo.bundleName);
-                if (!bundleIDs.Contains(id))
-                {
-                    bundleIDs.Add(id);
-                }
+                    var id = GetBundleID(bundleManifests, assetInfo.bundleName);
+                    if (!bundleIDs.Contains(id))
+                    {
+                        bundleIDs.Add(id);
+                    }
+                }   
             }
         }
 
