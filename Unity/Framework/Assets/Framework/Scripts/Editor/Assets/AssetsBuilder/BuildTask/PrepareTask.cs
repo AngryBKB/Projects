@@ -18,6 +18,8 @@ namespace Framework.Editor
             {
                 IOUtility.ClearDirectory(context.buildPipelinePath);
             }
+            
+            context.Start();
         }
     }
 }

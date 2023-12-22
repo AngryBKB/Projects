@@ -41,7 +41,7 @@ namespace Framework.Editor
                 string dllPath = StringUtility.Format("{0}/{1}.dll", aotAssembliesSrcDir, dll);
                 if (!File.Exists(dllPath))
                 {
-                    Debug.LogError($"ab中添加AOT补充元数据dll:{dllPath} 时发生错误,文件不存在。裁剪后的AOT dll在BuildPlayer时才能生成，因此需要你先构建一次游戏App后再打包。");
+                    Debug.LogWarning($"ab中添加AOT补充元数据dll:{dllPath} 时发生错误,文件不存在。裁剪后的AOT dll在BuildPlayer时才能生成，因此需要你先构建一次游戏App后再打包。");
                     continue;
                 }
 

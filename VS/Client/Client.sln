@@ -4,6 +4,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network", "..\Server\Networ
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client", "Client\Client.csproj", "{7E8CC802-8D4A-4784-81B8-AF2468307B46}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ECS", "..\Server\ECS\ECS.csproj", "{11206D76-5AE4-4979-9C0D-62D3501BD09C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{7E8CC802-8D4A-4784-81B8-AF2468307B46}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7E8CC802-8D4A-4784-81B8-AF2468307B46}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7E8CC802-8D4A-4784-81B8-AF2468307B46}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11206D76-5AE4-4979-9C0D-62D3501BD09C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11206D76-5AE4-4979-9C0D-62D3501BD09C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11206D76-5AE4-4979-9C0D-62D3501BD09C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11206D76-5AE4-4979-9C0D-62D3501BD09C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

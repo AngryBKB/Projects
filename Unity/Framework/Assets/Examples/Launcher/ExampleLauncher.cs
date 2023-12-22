@@ -11,6 +11,9 @@ namespace Examples
     public class ExampleLauncher : Launcher
     {
         [SerializeField]
+        private string patches = "Patches/AssemblyContainer.asset";
+        
+        [SerializeField]
         private string entry = "Prefabs/Entry.prefab";
         
         protected override void Awake()
@@ -40,9 +43,9 @@ namespace Examples
             asset.Release();
         }
 
-        private static void LoadAssemblies()
+        private void LoadAssemblies()
         {
-            var assets = GameEntry.assets.LoadAsset<AssemblyContainer>("Patches/AssemblyContainer.asset");
+            var assets = GameEntry.assets.LoadAsset<AssemblyContainer>(patches);
             var container = (AssemblyContainer)assets.asset;
             LoadMetadataForAOTAssemblies(container.aotAssemblies);
             LoadHotAssemblies(container.hotAssemblies);

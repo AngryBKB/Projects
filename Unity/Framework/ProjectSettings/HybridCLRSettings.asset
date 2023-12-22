@@ -28,6 +28,7 @@ MonoBehaviour:
   - System
   - System.Core
   - Framework.Core
+  - Framework.Utils
   - Framework.Entity
   - Framework.Battle
   - Framework.Extension

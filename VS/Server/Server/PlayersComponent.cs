@@ -1,0 +1,40 @@
+﻿using System;
+using System.Collections.Generic;
+using Framework.Core;
+using Framework.ECS;
+
+namespace Examples
+{
+    public class PlayersComponent : ComponentBase
+    {
+        private readonly Dictionary<long, Player> players = new Dictionary<long, Player>();
+
+        public void AddPlayer(Session session, PlayerData playerData)
+        {
+            var player = Player.Create();
+            player.Parse(playerData);
+            
+            player.GetComponent<SessionComponent>().SetSession(session);
+            session.AddComponent<PlayerComponent>().player = player;
+            
+            players.Add(session.channelId, player);
+        }
+
+        public void RemovePlayer(Session session)
+        {
+            if (players.TryGetValue(session.channelId, out var player))
+            {
+                players.Remove(session.channelId);
+                Destroy(player);
+            }
+        }
+
+        public void Foreach(Action<Player> action)
+        {
+            foreach (var player in players.Values)
+            {
+                action(player);
+            }
+        }
+    }
+}

@@ -37,7 +37,7 @@ namespace Framework.Core
 		public override IEnumerator Init()
 		{
 			//yield return base.Entry();
-			uiRoot.uiCamera.allowMSAA = true;
+			uiRoot.GetUICamera().allowMSAA = true;
 			var configs = GameEntry.config.GetAll<UIGroupConfig>();
 			groups = new List<UIGroup>(configs.Length);
 			foreach (var config in configs)
@@ -254,7 +254,12 @@ namespace Framework.Core
 
 		public void EnableEventSystem(bool enable)
 		{
-			uiRoot.eventSystem.enabled = enable;
+			uiRoot.GetEventSystem().enabled = enable;
+		}
+
+		public void SetSelectedGameObject(GameObject selected)
+		{
+			uiRoot.GetEventSystem().SetSelectedGameObject(selected);
 		}
 
 		protected override void OnDestroy()

@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using Framework.ECS;
 using UnityEngine;
 
 namespace Framework.Core
@@ -14,43 +15,43 @@ namespace Framework.Core
         [SerializeField]
         private NetworkProtocol protocol = NetworkProtocol.Tcp;
 
-        private Network network;
+        private Entity net;
 
         public Session Connect()
         {
-            NetDispose();
-            
-            network = new Network(protocol);
+            CloseNet();
+
+            net = new Entity(nameof(net));
+            var network = net.AddComponent<NetworkComponent>();
+            network.Setup(protocol);
             var session = network.Connect(new IPEndPoint(IPAddress.Parse(ip), port));
             return session;
         }
-        
+
         public void SetSerializerAndDispatcher(IMessageSerializer serializer, IMessageDispatcher dispatcher)
         {
+            var network = net.GetComponent<NetworkComponent>();
             network.serializer = serializer;
             network.dispatcher = dispatcher;
         }
 
-        protected void Update()
+        public void Close()
         {
-            if (network != null)
-            {
-                network.Update();
-            }
+            CloseNet();
         }
 
-        private void NetDispose()
+        private void CloseNet()
         {
-            if (network != null)
+            if (net != null)
             {
-                network.Dispose();
-                network = null;
+                ObjectBase.Destroy(net);
+                net = null;
             }
         }
 
         public override void Dispose()
         {
-            NetDispose();
+            CloseNet();
             base.Dispose();
         }
     }

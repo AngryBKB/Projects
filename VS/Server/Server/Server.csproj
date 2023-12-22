@@ -14,13 +14,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Entity\Entity.csproj" />
+      <ProjectReference Include="..\ECS\ECS.csproj" />
       <ProjectReference Include="..\Network\Network.csproj" />
     </ItemGroup>
 
     <ItemGroup>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\IMessageHandler.cs">
-        <Link>Net\MessageHandler\IMessageHandler.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\IHandler.cs">
+        <Link>Net\MessageHandler\IHandler.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\InputHandler.cs">
         <Link>Net\MessageHandler\InputHandler.cs</Link>
@@ -28,8 +28,8 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LoginHandler.cs">
         <Link>Net\MessageHandler\LoginHandler.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\MessageHandler.cs">
-        <Link>Net\MessageHandler\MessageHandler.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\PingHandler.cs">
+        <Link>Net\MessageHandler\PingHandler.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageAttribute.cs">
         <Link>Net\MessageHelper\MessageAttribute.cs</Link>
@@ -43,6 +43,9 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageTypeHelper.cs">
         <Link>Net\MessageHelper\MessageTypeHelper.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\OK.cs">
+        <Link>Net\Message\OK.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Data.cs">
         <Link>Net\Message\Data.cs</Link>
       </Compile>
@@ -55,14 +58,17 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\MessageCode.cs">
         <Link>Net\Message\MessageCode.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\NetComponent.cs">
-        <Link>Net\NetComponent.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Ping.cs">
+        <Link>Net\Message\Ping.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\PingComponent.cs">
+        <Link>Net\PingComponent.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\SessionComponent.cs">
+        <Link>Net\SessionComponent.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Player\Player.cs">
         <Link>Player\Player.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Player\PlayerComponent.cs">
-        <Link>Player\PlayerComponent.cs</Link>
       </Compile>
     </ItemGroup>
 

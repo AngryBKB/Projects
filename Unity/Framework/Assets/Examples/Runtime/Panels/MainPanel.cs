@@ -36,6 +36,7 @@ namespace Examples
         public XButton downloadBtn;
 
         public TypeWriter typeWriter;
+        public XText timerTxt;
         public XText timeTxt;
         
         [Space]
@@ -190,10 +191,13 @@ namespace Examples
         private void TimerCall1()
         {
             Profiler.BeginSample("timer call1");
-            timeTxt.text = TimeUtility.GetDisplayTime(time);
+            timerTxt.text = TimeUtility.GetDisplayTime(time);
             time -= 1;
             
             Profiler.EndSample();
+
+            timeTxt.text = Player.current.time.dateTime.ToString("yyyy/MM/dd HH:mm:ss");
+            timeTxt.text += "\n" + (int)(Player.current.time.ping * 1000) + "ms";
         }
 
         private static void TimerCall2()

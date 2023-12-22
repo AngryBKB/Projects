@@ -14,11 +14,14 @@ namespace Framework.Core
     {
         [SerializeField]
         private string launcherFile = "Launcher/Launcher.prefab";
+
+        [SerializeField]
+        private string entryFile = "Prefabs/GameEntry.prefab";
         
         [Range(30, 120)]
-        public int frameRate;
-        public bool logEnabled;
-        public LogType logType;
+        public int frameRate = 60;
+        public bool logEnabled = true;
+        public LogType logType = LogType.Log;
         
 #if UNITY_EDITOR
         public bool loginServer;
@@ -70,24 +73,25 @@ namespace Framework.Core
             GameEntry.downloader = downloader;
             
             var uiRoot = UIRoot.CreateUIRoot();
-            uiRoot.uiCamera.orthographic = false;
+            uiRoot.GetUICamera().orthographic = false;
             InitLauncher(uiRoot.transform.Find("UI Canvas"));
         }
 
         private void InitLauncher(Transform parent)
         {
             var asset = GameEntry.assets.LoadAsset<GameObject>(launcherFile);
-            var go = asset.Instantiate(parent);
-            var launcher = go.GetComponent<Launcher>();
-            launcher.Run();
+            asset.Instantiate(parent);
             asset.Release();
         }
 
         public IEnumerator StartGame()
         {
             Log.Debug("Game StartGame");
-            var gameEntry = transform.Find("GameEntry").GetComponent<GameEntry>();
-            yield return gameEntry.Init();
+            var asset = GameEntry.assets.LoadAsset(entryFile);
+            var go = asset.Instantiate(transform);
+            asset.Release();
+            
+            yield return go.GetComponent<GameEntry>().Init();
 
             //DOTween.KillAll();
             
@@ -101,7 +105,7 @@ namespace Framework.Core
             Application.lowMemory -= OnLowMemory;
             
 #if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
+            EditorApplication.isPlaying = false;
 #else
             Application.Quit();
 #endif

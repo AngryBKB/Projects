@@ -63,16 +63,17 @@ namespace Examples
             
             enterBtn.interactable = false;
             var session = GameEntry.net.Connect();
+            
             session.onConnect += OnConnect;
             session.onDisconnect += OnDisconnect;
-            Player.current.GetComponent<NetComponent>().Set(session);
+            Player.current.GetComponent<SessionComponent>().SetSession(session);
         }
 
         private void OnConnect()
         {
-            var netComponent = Player.current.GetComponent<NetComponent>();
-            netComponent.onConnect -= OnConnect;
-            netComponent.onDisconnect -= OnDisconnect;
+            var sessionComponent = Player.current.GetComponent<SessionComponent>();
+            sessionComponent.onConnect -= OnConnect;
+            sessionComponent.onDisconnect -= OnDisconnect;
 
             GameEntry.net.SetSerializerAndDispatcher(new MessageSerializer(), new MessageDispatcher());
             Login(accountIf.text, passwordIf.text);
@@ -80,9 +81,9 @@ namespace Examples
 
         private void OnDisconnect()
         {
-            var netComponent = Player.current.GetComponent<NetComponent>();
-            netComponent.onConnect -= OnConnect;
-            netComponent.onDisconnect -= OnDisconnect;
+            var sessionComponent = Player.current.GetComponent<SessionComponent>();
+            sessionComponent.onConnect -= OnConnect;
+            sessionComponent.onDisconnect -= OnDisconnect;
 
             enterBtn.interactable = true;
         }
@@ -93,16 +94,22 @@ namespace Examples
             c2s_login.account = account;
             c2s_login.password = password;
             //c2s_login.type = 1;
-            var s2c_login = await Player.current.GetComponent<NetComponent>().Call(c2s_login) as S2C_Login;
+            var sessionComponent = Player.current.GetComponent<SessionComponent>();
+            var s2c_login = await sessionComponent.Call(c2s_login) as S2C_Login;
             if (s2c_login.error == 0)
             {
-                Player.current.GetComponent<PlayerComponent>().player = s2c_login.player;
                 GameEntry.settings.SetString(Settings.Key.Player_Account, account);
                 GameEntry.settings.SetString(Settings.Key.Player_Password, password);
+                
+                Player.current.Parse(s2c_login);
+                Player.current.GetComponent<PingComponent>().Start();
                 StartGame().Forget();
             }
-
-            enterBtn.interactable = true;
+            else
+            {
+                sessionComponent.Close();
+                enterBtn.interactable = true;
+            }
         }
 
         private async UniTaskVoid StartGame()

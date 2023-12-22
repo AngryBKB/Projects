@@ -36,8 +36,6 @@ namespace Framework.Core
 
         internal IEnumerator Init()
         {
-            gameObject.SetActive(true);
-
             Log.Debug("GameEntry Init");
             yield return config.Init();
             yield return settings.Init();

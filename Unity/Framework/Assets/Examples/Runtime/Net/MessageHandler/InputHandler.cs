@@ -4,16 +4,19 @@ namespace Examples
 {
 #if Server
     [Message(MessageCode.C2S_Input, MessageAttribute.Type.Handler)]
-    public partial class InputHandler : IRequestHandler
+    public partial class InputHandler : RequestHandler<C2S_Input, S2C_OK>
     {
-        public void Run(Session session, IRequest request)
+        protected override void Run(Session session, C2S_Input request, S2C_OK response)
         {
-            var c2s_input = (C2S_Input)request;
-            var s2c_input = new S2C_Input();
-            var player = Players.GetPlayer(session);
-            s2c_input.rpcId = c2s_input.rpcId;
-            s2c_input.message = player.instanceId.ToString();
-            session.Reply(s2c_input);
+            session.Reply(response);
+            
+            var s_input = new S_Input();
+            s_input.input = request.input;
+            var players = session.parent.GetComponent<PlayersComponent>();
+            players.Foreach(player =>
+            {
+                player.GetComponent<SessionComponent>().Call(s_input);
+            });
         }
     }
 #else

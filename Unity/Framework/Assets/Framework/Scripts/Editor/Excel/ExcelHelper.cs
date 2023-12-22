@@ -15,7 +15,7 @@ namespace Framework.Editor
 		private const string OutputDirectory = "ConfigBytes";
 		private const string ConfigRecorder = "ConfigRecorder.bytes";
 		
-		public static void ParseExcels()
+		public static void ParseExcels(string path)
 		{
 			var files = IOUtility.GetFiles(ConfigExcelsPath, "*.xlsx", selector: file => file.AltDirStyle());
 
@@ -25,8 +25,7 @@ namespace Framework.Editor
 				ParseExcel(file, recorder);
 			}
 
-			var settings = AssetSettings.GetDefault();
-			var configBytesPath = $"{settings.rootEntryPath}{OutputDirectory}";
+			var configBytesPath = $"{path}{OutputDirectory}";
 			foreach (var record in recorder)
 			{
 				IOUtility.WriteAllBytes($"{configBytesPath}/{record.Key}.bytes", record.Value);

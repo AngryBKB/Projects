@@ -4,11 +4,10 @@ using Framework.Core;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
-using SceneAsset = UnityEditor.SceneAsset;
 
 namespace Framework.Editor
 {
-    [CreateAssetMenu(menuName = "Assets/Settings", fileName = nameof(AssetSettings), order = 1)]
+    [CreateAssetMenu(menuName = "Framework/Assets/Settings", fileName = nameof(AssetSettings), order = 2)]
     public class AssetSettings : ScriptableObject
     {
         public string version;
@@ -30,9 +29,6 @@ namespace Framework.Editor
         private string buildAssetsPath = "BuildCaches/Assets";
 
         [SerializeField]
-        private string buildPlayerPath = "BuildCaches/Packages";
-
-        [SerializeField]
         public string downloadUrl = "http://127.0.0.1:7789/Framework";
         
         [SerializeField]
@@ -42,11 +38,7 @@ namespace Framework.Editor
         private string downloadPath = "{UnityEngine.Application.persistentDataPath}";
 
         [SerializeField]
-        private string editorWebPath = "../../Web/Server/Framework";
-
-        public SceneAsset[] buildScenes;
-
-        public string[] extensionFilter =
+        private string[] extensionFilter =
         {
             ".cs",
             ".dll",
@@ -54,15 +46,16 @@ namespace Framework.Editor
             ".meta"
         };
 
-        public string[] typeFilter =
+        [SerializeField]
+        private string[] typeFilter =
         {
             "UnityEditor.LightingDataAsset",
             "UnityEngine.U2D.SpriteAtlas"
         };
 
-        public AssetGroup[] groups;
+        [SerializeField]
+        private AssetGroup[] groups;
 
-        public const string DefaultAssetSettingsFile = "Assets/AssetSettings/" + nameof(AssetSettings) + ".asset";
         public const string DefaultShareAssetSuffix = "_share";
         public const string DefaultBuiltInShaderName = "builtin_shader";
         public const string DefaultBuiltInResourceName = "builtin_resource";
@@ -88,15 +81,9 @@ namespace Framework.Editor
             }
         }
 
-        public static AssetSettings GetDefault()
+        public AssetGroup[] GetGroups()
         {
-            var settings = AssetDatabase.LoadAssetAtPath<AssetSettings>(DefaultAssetSettingsFile);
-            if (settings == null)
-            {
-                throw new Exception("load default asset settings failed!");
-            }
-            
-            return settings;
+            return groups;
         }
 
         public string GetShareAssetSuffix()
@@ -165,28 +152,6 @@ namespace Framework.Editor
             return StringUtility.Format("{0}/{1}", buildAssetsPath, platform);
         }
 
-        public string GetEditorWebPath(BuildTarget buildTarget)
-        {
-            return editorWebPath;
-        }
-
-        public string GetEditorWebUpdatesPath(BuildTarget buildTarget)
-        {
-            var platform = PlatformService.GetPlatformFrom(buildTarget);
-            return StringUtility.Format("{0}/{1} {2}", editorWebPath, platform, UpdatesPathSuffix);
-        }
-
-        public string[] GetBuildScenesPath()
-        {
-            var paths = new string[buildScenes.Length];
-            for (var i = 0; i < buildScenes.Length; i++)
-            {
-                paths[i] = AssetDatabase.GetAssetPath(buildScenes[i]);
-            }
-
-            return paths;
-        }
-
         public string GetAssetBundleVariant()
         {
             return "";
@@ -202,36 +167,6 @@ namespace Framework.Editor
         {
             var fullName = assetType.FullName;
             return !Array.Exists(typeFilter, filter => filter == fullName);
-        }
-
-        public BuildPlayerOptions GetBuildPlayerOptions(BuildTarget buildTarget)
-        {
-            var options = new BuildPlayerOptions
-            {
-                scenes = GetBuildScenesPath(),
-                target = buildTarget,
-                locationPathName = GetBuildPlayerPath(buildTarget),
-                options = BuildOptions.Development | BuildOptions.ConnectWithProfiler
-            };
-
-            return options;
-        }
-
-        private string GetBuildPlayerPath(BuildTarget buildTarget)
-        {
-            var platform = PlatformService.GetPlatformFrom(buildTarget);
-            var productName = PlayerSettings.productName;
-            switch (platform)
-            {
-                case Platform.Windows:
-                    return StringUtility.Format("{0}/{1}/{2}.exe", buildPlayerPath, platform, productName);
-                case Platform.Android:
-                    return StringUtility.Format("{0}/{1}/{2}.apk", buildPlayerPath, platform, productName);
-                case Platform.iOS:
-                    return StringUtility.Format("{0}/{1}/{2}", buildPlayerPath, platform, productName);
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(platform), platform, null);
-            }
         }
     }
 }

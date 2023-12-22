@@ -28,11 +28,6 @@ namespace Examples
                 yield return null;
             }
 
-            var player = new Player();
-            player.AddComponent<PlayerComponent>();
-            player.AddComponent<NetComponent>();
-            Player.current = player;
-            
             GameEntry.ui.CloseUI(UIType.Init, true);
         }
 

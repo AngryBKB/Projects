@@ -46,27 +46,25 @@ namespace Framework.Core
             rect.offsetMax = new Vector2(-offset.y, -offset.w);
         }
 
-        public void Run()
+        protected virtual IEnumerator Start()
         {
             InitAssets();
-            StartCoroutine(AssetsCoroutine());
+            yield return AssetsCoroutine();
         }
 
         private void InitAssets()
         {
             var keeper = gameObject.RequireComponent<AssetsKeeper>();
             var asset = GameEntry.assets.LoadAsset<TextAsset>("Launcher/Lang.txt");
-            var textAsset = asset.textAsset;
+            localizations.Parse(asset.textAsset.text);
             keeper.Add(asset);
             asset.Release();
                 
             asset = GameEntry.assets.LoadAsset<Texture>("Launcher/BG.jpg");
             bg.texture = asset.texture;
+            bg.color = Color.white;
             keeper.Add(asset);
             asset.Release();
-
-            bg.color = Color.white;
-            localizations.Parse(textAsset.text);
         }
 
         private IEnumerator AssetsCoroutine()

@@ -37,8 +37,8 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\NetOperation.cs">
         <Link>NetOperation.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\Network.cs">
-        <Link>Network.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\NetworkComponent.cs">
+        <Link>NetworkComponent.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\NetworkID.cs">
         <Link>NetworkID.cs</Link>
@@ -73,6 +73,10 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\Tcp\TCPService.cs">
         <Link>Tcp\TCPService.cs</Link>
       </Compile>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\ECS\ECS.csproj" />
     </ItemGroup>
 
 </Project>

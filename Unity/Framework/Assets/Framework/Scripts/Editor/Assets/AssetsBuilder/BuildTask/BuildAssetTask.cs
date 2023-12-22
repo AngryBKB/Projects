@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Framework.Core;
+using Framework.Utils;
 using UnityEditor;
 using UnityEditor.Build.Pipeline;
 using UnityEditor.Build.Pipeline.Tasks;
@@ -42,15 +43,16 @@ namespace Framework.Editor
             }
 
             context.SetUnityManifest(manifest);
-            
+
             //remove unused asset bundle
             var usedFiles = Array.ConvertAll(builds, build => AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant));
-            ArrayUtility.Add(ref usedFiles, AssetSettings.AssetsLinkXmlFile);
-            ArrayUtility.Add(ref usedFiles, Path.GetFileName(outputPath));
+            var temps = new string[] { AssetSettings.AssetsLinkXmlFile, Path.GetFileName(outputPath) };
+            ArrayUtility.AddRange(ref usedFiles, temps);
             BuildHelper.RemoveBunldeFiles(outputPath, usedFiles);
-            
-            ArrayUtility.Add(ref usedFiles, AssetsManifest.AssetsManifestName);
-            ArrayUtility.Add(ref usedFiles, AssetsReporter.AssetsReporterFile);
+
+            temps[0] = AssetsManifest.AssetsManifestName;
+            temps[1] = AssetsReporter.AssetsReporterFile;
+            ArrayUtility.AddRange(ref usedFiles, temps);
             BuildHelper.RemoveBunldeFiles(context.buildOutputPath, usedFiles, false);
         }
 
@@ -75,10 +77,11 @@ namespace Framework.Editor
             context.SetBuildResults(results);
             
             //remove unused asset bundle
+            var temps = ListPool<string>.Get();
             var usedFiles = Array.ConvertAll(builds, build => AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant));
             if (results.BundleInfos.ContainsKey(builtInShaderName))
             {
-                ArrayUtility.Add(ref usedFiles, builtInShaderName);
+                temps.Add(builtInShaderName);
                 context.AddBuildAssetInfo(new BuildAssetInfo()
                 {
                     bundleName = builtInShaderName,
@@ -88,7 +91,7 @@ namespace Framework.Editor
             
             if (results.BundleInfos.ContainsKey(builtInResourceName))
             {
-                ArrayUtility.Add(ref usedFiles, builtInResourceName);
+                temps.Add(builtInResourceName);
                 context.AddBuildAssetInfo(new BuildAssetInfo()
                 {
                     bundleName = builtInResourceName,
@@ -98,15 +101,18 @@ namespace Framework.Editor
 
             if (parameters.WriteLinkXML)
             {
-                ArrayUtility.Add(ref usedFiles, AssetSettings.AssetsLinkXmlFile);
+                temps.Add(AssetSettings.AssetsLinkXmlFile);
             }
             
-            ArrayUtility.Add(ref usedFiles, "buildlogtep.json");
+            temps.Add("buildlogtep.json");
+            ArrayUtility.AddRange(ref usedFiles, temps.ToArray());
             BuildHelper.RemoveBunldeFiles(outputPath, usedFiles, false);
-            
-            ArrayUtility.Add(ref usedFiles, AssetsManifest.AssetsManifestName);
-            ArrayUtility.Add(ref usedFiles, AssetsReporter.AssetsReporterFile);
+
+            temps.Add(AssetsManifest.AssetsManifestName);
+            temps.Add(AssetsReporter.AssetsReporterFile);
+            ArrayUtility.AddRange(ref usedFiles, temps.ToArray());
             BuildHelper.RemoveBunldeFiles(context.buildOutputPath, usedFiles, false);
+            ListPool<string>.Release(temps);
         }
 
         private static string AssetBundleNameWithVariant(string name, string variant)
@@ -119,7 +125,7 @@ namespace Framework.Editor
             var buildTasks = new List<UnityEditor.Build.Pipeline.Interfaces.IBuildTask>();
 			
             // Setup
-            buildTasks.Add(new SwitchToBuildPlatform());
+            //buildTasks.Add(new SwitchToBuildPlatform());
             buildTasks.Add(new RebuildSpriteAtlasCache());
 
             // Player Scripts

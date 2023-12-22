@@ -7,49 +7,34 @@ namespace Examples
 {
     internal class Program
     {
-        private static readonly Client client = new Client();
         private static Session session;
-        
         private static void Main()
         {
-            client.Start();
-            session =  client.Connect(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 7788));
-            
-            session.onConnect += OnConnect;
+            MessageTypeHelper.Init();
             
             var thread = new Thread(Run);
             thread.Start();
 
+            session = Game.instance.Connect(new IPEndPoint(IPAddress.Parse("192.168.24.65"), 7788));
+            session.onConnect += OnConnect;
+
             while (true)
             {
-                var line = Console.ReadLine();
-                if (string.IsNullOrEmpty(line))
-                {
-                    continue;
-                }
+                Thread.Sleep(10);
                 
-                if (line.ToLower() == "exit")
+                if (Game.instance.exit)
                 {
-                    client.Close();
                     break;
                 }
 
-                for (var i = 0; i < 100; i++)
-                {
-                    var c2s_input = new C2S_Input();
-                    c2s_input.input = i.ToString();
-                    session.Call(c2s_input, response =>
-                    {
-                    
-                    });
-                }
+                Game.instance.Tick();
             }
         }
 
         private static async void OnConnect()
         {
             var c2s_login = new C2S_Login();
-            c2s_login.account = "abc";
+            c2s_login.account = "xyz";
             c2s_login.password = "123";
 
             // session.Call(c2s_login, response =>
@@ -64,14 +49,27 @@ namespace Examples
         {
             while (true)
             {
-                Thread.Sleep(10);
-                
-                if (client.exit)
+                var line = Console.ReadLine();
+                if (string.IsNullOrEmpty(line))
                 {
+                    continue;
+                }
+                
+                if (line.ToLower() == "exit")
+                {
+                    Game.instance.Close();
                     break;
                 }
 
-                client.Update();
+                //for (var i = 0; i < 5; i++)
+                {
+                    var c2s_input = new C2S_Input();
+                    c2s_input.input = line;
+                    session.Call(c2s_input, response =>
+                    {
+                    
+                    });
+                }
             }          
         } 
     }

@@ -1,39 +1,28 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Framework.ECS;
 
 namespace Framework.Core
 {
-    public class Session
+    public class Session : Entity
     {
         protected readonly Dictionary<int, Action<IResponse>> responseActions = new Dictionary<int, Action<IResponse>>();
 
-        protected Network network;
-        protected int channelId;
+        protected NetworkComponent network;
+        public int channelId { get; private set; }
         protected int rpcId;
 
         public event Action onConnect;
         public event Action onDisconnect;
         public event Action<IResponse> onResponse;
 
-        public int id
-        {
-            get
-            {
-                return channelId;
-            }
-        }
-        
         public bool isConnect { get; private set; }
 
-        public Session(Network network, int channelId)
+        public Session(NetworkComponent network, int channelId)
         {
             this.network = network;
             this.channelId = channelId;
-        }
-
-        public virtual void Init()
-        {
             isConnect = false;
         }
         
@@ -106,15 +95,9 @@ namespace Framework.Core
             }
         }
 
-        internal void OnError()
-        {
-            Disconnect();
-        }
-
-        private void Disconnect()
+        internal void OnDisconnect()
         {
             isConnect = false;
-            network.Disconnect(channelId);
             if (onDisconnect != null)
             {
                 onDisconnect.Invoke();
@@ -123,7 +106,7 @@ namespace Framework.Core
 
         public void Close()
         {
-            Disconnect();
+            network.Disconnect(channelId);
         }
 
         public virtual void Dispose()

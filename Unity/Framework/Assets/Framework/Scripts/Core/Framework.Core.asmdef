@@ -1,7 +1,9 @@
 {
     "name": "Framework.Core",
     "rootNamespace": "Framework.Core",
-    "references": [],
+    "references": [
+        "GUID:ac20696b3f35bb54e86b265e762f5cd2"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": true,

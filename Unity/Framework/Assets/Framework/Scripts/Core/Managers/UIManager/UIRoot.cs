@@ -17,8 +17,21 @@ namespace Framework.Core
         public static readonly List<string> CanvasNames = new List<string> { "Back Canvas", "UI Canvas", "Front Canvas" };
         public static readonly string[] PanelNames = { "Back", "Main", "Top" };
 
-        public Camera uiCamera { get; private set; }
-        public EventSystem eventSystem { get; private set; }
+        [SerializeField]
+        private Camera uiCamera;
+        
+        [SerializeField]
+        private EventSystem eventSystem;
+
+        public Camera GetUICamera()
+        {
+            return uiCamera;
+        }
+
+        public EventSystem GetEventSystem()
+        {
+            return eventSystem;
+        }
 
         public static UIRoot CreateUIRoot()
         {

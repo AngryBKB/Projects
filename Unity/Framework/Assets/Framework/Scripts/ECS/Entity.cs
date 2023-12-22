@@ -1,0 +1,298 @@
+﻿using System.Collections.Generic;
+
+namespace Framework.ECS
+{
+    public class Entity : ObjectBase
+    {
+        public Entity parent { get; private set; }
+        private Dictionary<long, Entity> childs;
+        private Dictionary<long, ComponentBase> components;
+        
+        public bool active
+        {
+            get;
+            internal set;
+        }
+
+        public bool activeSelf
+        {
+            get;
+            internal set;
+        }
+
+        public int childCount
+        {
+            get
+            {
+                if (childs == null)
+                {
+                    return 0;
+                }
+                
+                return childs.Count;
+            }
+        }
+
+        internal EntityState entityState = EntityState.None;
+
+        public Entity() : this(nameof(Entity))
+        {
+            
+        }
+
+        public Entity(string name) : base(name)
+        {
+            active = true;
+            activeSelf = true;
+            EntitySystem.current.Create(this);
+        }
+
+        public Entity Find(string n)
+        {
+            var names = n.Split('/');
+            return Find(names, 0);
+        }
+
+        internal Entity Find(string[] names, int index)
+        {
+            if (index < names.Length)
+            {
+                var n = names[index];
+                var child = GetChild(n);
+                if (child != null)
+                {
+                    if (index == names.Length - 1)
+                    {
+                        return child;
+                    }
+
+                    return child.Find(names, index + 1);
+                }
+            }
+            
+            return default;
+        }
+
+        public void SetParent(Entity p)
+        {
+            if (p == parent || p == this)
+            {
+                return;
+            }
+            
+            if (parent != null)
+            {
+                if (parent.entityState == EntityState.Activating || parent.entityState == EntityState.Deactivating)
+                {
+                    //UnityEngine.Debug.LogError(parent.entityState);
+                    return;
+                }
+                
+                parent.RemoveChild(instanceId);
+            }
+            
+            parent = p;
+            if (parent != null)
+            {
+                parent.AddChild(this);
+            }
+            
+            EntitySystem.current.Active(this);
+        }
+
+        public void SetActive(bool a)
+        {
+            if (activeSelf == a)
+            {
+                if (parent == null && activeSelf != active)
+                {
+                    EntitySystem.current.Active(this);
+                }
+            }
+            else
+            {
+                activeSelf = a;
+                EntitySystem.current.Active(this);
+            }
+        }
+
+        internal void AddChild(Entity entity)
+        {
+            if (entity == null)
+            {
+                return;
+            }
+            
+            if (childs == null)
+            {
+                childs = new Dictionary<long, Entity>();
+            }
+
+            var id = entity.instanceId;
+            if (!childs.ContainsKey(id))
+            {
+                childs.Add(id, entity);
+            }
+        }
+
+        public Entity GetChild(string n)
+        {
+            foreach (var child in childs.Values)
+            {
+                if (child.name == n)
+                {
+                    return child;
+                }
+            }
+
+            return null;
+        }
+
+        public T GetChild<T>() where T : Entity
+        {
+            if (childs == null)
+            {
+                return default;
+            }
+            
+            foreach (var child in childs.Values)
+            {
+                if (child is T t)
+                {
+                    return t;
+                }
+            }
+            
+            return default;
+        }
+        
+        public void GetChilds(List<Entity> list)
+        {
+            if (childs == null)
+            {
+                return;
+            }
+            
+            foreach (var child in childs.Values)
+            {
+                list.Add(child);
+            }
+        }
+
+        public T[] GetChilds<T>() where T : Entity
+        {
+            var lists = new List<T>();
+            GetChilds(lists);
+
+            return lists.ToArray();
+        }
+
+        public void GetChilds<T>(List<T> list) where T : Entity
+        {
+            if (childs == null)
+            {
+                return;
+            }
+            
+            foreach (var child in childs.Values)
+            {
+                if (child is T t)
+                {
+                    list.Add(t);
+                }
+            }
+        }
+
+        internal void RemoveChild(long id)
+        {
+            if (childs == null)
+            {
+                return;
+            }
+            
+            if (childs.TryGetValue(id, out var child))
+            {
+                child.parent = null;
+                childs.Remove(id);
+            }
+        }
+
+        public T AddComponent<T>() where T : ComponentBase, new()
+        {
+            if (components == null)
+            {
+                components = new Dictionary<long, ComponentBase>();
+            }
+            
+            var t = EntitySystem.current.Create<T>(this);
+            components.Add(t.instanceId, t);
+            
+            return t;
+        }
+
+        public T GetComponent<T>()
+        {
+            if (components == null)
+            {
+                return default;
+            }
+            
+            foreach (var component in components.Values)
+            {
+                if (component is T t)
+                {
+                    return t;
+                }
+            }
+            
+            return default;
+        }
+
+        public void GetComponents<T>(List<T> list)
+        {
+            if (components == null)
+            {
+                return;
+            }
+            
+            foreach (var component in components.Values)
+            {
+                if (component is T t)
+                {
+                    list.Add(t);
+                }
+            }
+        }
+        
+        public void GetComponents(List<ComponentBase> list)
+        {
+            if (components == null)
+            {
+                return;
+            }
+            
+            foreach (var component in components.Values)
+            {
+                list.Add(component);
+            }
+        }
+
+        internal void RemoveComponent(long id)
+        {
+            if (components == null)
+            {
+                return;
+            }
+            
+            components.Remove(id);
+        }
+
+        internal override void Destroy()
+        {
+            parent = null;
+            childs = null;
+            components = null;
+            base.Destroy();
+        }
+    }
+}

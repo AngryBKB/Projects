@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Framework.Core;
+using Framework.Utils;
 using UnityEditor;
 using UnityEditor.Build.Pipeline.Interfaces;
 using UnityEngine;
@@ -50,8 +51,12 @@ namespace Framework.Editor
             collectAssetInfos = new Dictionary<string, CollectAssetInfo>(64);
             buildBundleInfos = new Dictionary<string, BuildBundleInfo>(64);
 
-            startTime = DateTime.Now.Ticks;
             rootEntryPath = assetSettings.rootEntryPath;
+        }
+
+        public void Start()
+        {
+            startTime = DateTime.Now.Ticks;
         }
 
         public void End()
@@ -80,10 +85,11 @@ namespace Framework.Editor
                 {
                     bundleName = bundleName
                 };
+
+                buildBundleInfos.Add(bundleName, bundleInfo);
             }
 
             bundleInfo.AddBuildAssetInfo(info);
-            buildBundleInfos[bundleName] = bundleInfo;
         }
         
         public AssetBundleBuild[] GetPipelineBuilds()

@@ -1,0 +1,70 @@
+﻿using UnityEngine;
+using UnityEngine.UI;
+
+public class RedDot : MonoBehaviour
+{
+    [SerializeField]
+    private string key;
+
+    [SerializeField]
+    private GameObject img;
+    
+    [SerializeField]
+    private Text text;
+
+    private RedDotNode redDotNode;
+    private int lastValue;
+    
+    private void Awake()
+    {
+        if (!RedDotSystem.Instance.TryFindRedDotNode(key, out redDotNode))
+        {
+            Debug.LogError($"can not find RedDotNode: {key}");
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (redDotNode != null)
+        {
+            redDotNode.onValueChanged += OnValueChanged;
+            var value = redDotNode.GetValue();
+            lastValue = value > 0 ? 0 : 1;
+            OnValueChanged(value);
+        }
+        else
+        {
+            img.SetActive(false);
+            text.gameObject.SetActive(false);
+        }
+    }
+
+    private void OnValueChanged(int value)
+    {
+        if (value > 0)
+        {
+            if (lastValue <= 0)
+            {
+                img.SetActive(true);
+                text.gameObject.SetActive(true);
+            }
+
+            text.text = value > 1 ? value.ToString() : "";
+        }
+        else if (lastValue > 0)
+        {
+            img.SetActive(false);
+            text.gameObject.SetActive(false);
+        }
+
+        lastValue = value;
+    }
+
+    private void OnDisable()
+    {
+        if (redDotNode != null)
+        {
+            redDotNode.onValueChanged -= OnValueChanged;
+        }
+    }
+}

@@ -9,6 +9,7 @@ namespace Framework.Editor
     public class GameInspector : UnityEditor.Editor
     {
         private SerializedProperty launcherFileProp;
+        private SerializedProperty entryFileProp;
         private SerializedProperty frameRateProp;
         private SerializedProperty logEnabledProp;
         private SerializedProperty logTypeProp;
@@ -19,60 +20,27 @@ namespace Framework.Editor
         [MenuItem("Tools/Creat Game Root")]
         private static void CreateGameRoot()
         {
-            var game = new GameObject("Game").AddComponent<Game>();
-            game.frameRate = 60;
-            game.logEnabled = true;
-            game.logType = LogType.Log;
+            var gameObject = new GameObject(nameof(Game));
+            var game = gameObject.AddComponent<Game>();
 
             var transform = game.transform;
-            var assets = new GameObject("Assets").AddComponent<Assets>();
+            var assets = new GameObject(nameof(Assets)).AddComponent<Assets>();
             assets.SetParent(transform);
             
-            var downloader = new GameObject("Downloader").AddComponent<Downloader>();
+            var downloader = new GameObject(nameof(Downloader)).AddComponent<Downloader>();
             downloader.SetParent(transform);
 
-            var entry = new GameObject("GameEntry").AddComponent<GameEntry>();
-            entry.SetParent(transform);
-            entry.gameObject.SetActive(false);
+            var logFile = new GameObject(nameof(LogFile)).AddComponent<LogFile>();
+            logFile.SetParent(transform);
 
-            transform = entry.transform;
-            var config = new GameObject("Config").AddComponent<ConfigManager>();
-            config.SetParent(transform);
-
-            var pool = new GameObject("Pool").AddComponent<PoolManager>();
-            pool.SetParent(transform);
-
-            var localization = new GameObject("Localization").AddComponent<LocalizationManager>();
-            localization.SetParent(transform);
-
-            var timer = new GameObject("Timer").AddComponent<TimerManager>();
-            timer.SetParent(transform);
-
-            var sound = new GameObject("Sound").AddComponent<SoundManager>();
-            sound.SetParent(transform);
-
-            var ui = new GameObject("UI").AddComponent<UIManager>();
-            ui.SetParent(transform);
-
-            var procedure = new GameObject("Procedure").AddComponent<ProcedureManager>();
-            procedure.SetParent(transform);
-
-            var settings = new GameObject("Settings").AddComponent<SettingsManager>();
-            settings.SetParent(transform);
-
-            var file = new GameObject("File").AddComponent<FileManager>();
-            file.SetParent(transform);
-
-            var net = new GameObject("Net").AddComponent<NetManager>();
-            net.SetParent(transform);
-
-            Selection.activeGameObject = game.gameObject;
-            Undo.RegisterCreatedObjectUndo(game, $"Create {game.name}");
+            Selection.activeGameObject = gameObject;
+            Undo.RegisterCreatedObjectUndo(gameObject, $"Create {gameObject.name}");
         }
 
         private void OnEnable()
         {
             launcherFileProp = serializedObject.FindProperty("launcherFile");
+            entryFileProp = serializedObject.FindProperty("entryFile");
             frameRateProp = serializedObject.FindProperty("frameRate");
             logEnabledProp = serializedObject.FindProperty("logEnabled");
             logTypeProp = serializedObject.FindProperty("logType");
@@ -87,6 +55,7 @@ namespace Framework.Editor
             serializedObject.Update();
 
             EditorGUILayout.PropertyField(launcherFileProp);
+            EditorGUILayout.PropertyField(entryFileProp);
             
             EditorGUILayout.Space();
             EditorGUILayout.PropertyField(frameRateProp);

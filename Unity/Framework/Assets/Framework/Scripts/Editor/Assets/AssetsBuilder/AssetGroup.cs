@@ -6,7 +6,7 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Editor
 {
-    [CreateAssetMenu(menuName = "Assets/Group", fileName = nameof(AssetGroup), order = 2)]
+    [CreateAssetMenu(menuName = "Framework/Assets/Group", fileName = nameof(AssetGroup), order = 3)]
     public class AssetGroup : ScriptableObject
     {
         public bool enable = true;

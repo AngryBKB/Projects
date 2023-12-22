@@ -16,11 +16,14 @@ namespace Framework.Core
             {
 #if UNITY_EDITOR
                 var assembly = System.Reflection.Assembly.Load("Framework.Editor");
-                var type = assembly.GetType("Framework.Editor.AssetSettings", false, false);
-                var settings = type.InvokeMember("GetDefault", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.InvokeMethod, null, null, null);
-                if (settings != null)
+                var type = assembly.GetType("Framework.Editor.BuildSettings", false, false);
+                var buildSettings = type.InvokeMember("GetDefault", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.InvokeMethod, null, null, null);
+                if (buildSettings != null)
                 {
                     const System.Reflection.BindingFlags invokeAttr = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.GetField | System.Reflection.BindingFlags.GetProperty | System.Reflection.BindingFlags.InvokeMethod;
+                    var settings = type.InvokeMember("GetAssetSettings", invokeAttr, null, buildSettings, null);
+
+                    type = settings.GetType();
                     var value = type.InvokeMember("rootEntryPath", invokeAttr, null, settings, null);
                     context.loader.rootPath = value.ToString();
 

@@ -5,7 +5,7 @@ using UnityEditor;
 
 namespace Framework.Editor
 {
-    public struct BuildBundleInfo
+    public class BuildBundleInfo
     {
         public string bundleName;
         public int size;

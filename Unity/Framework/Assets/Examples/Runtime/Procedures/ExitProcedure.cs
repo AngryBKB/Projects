@@ -1,0 +1,24 @@
+﻿using System.Collections;
+using Framework.Core;
+using Framework.ECS;
+
+namespace Examples
+{
+    public class ExitProcedure : ExampleProcedure
+    {
+        public override IEnumerator Enter()
+        {
+            yield return base.Enter();
+            if (Player.current != null)
+            {
+                var session = Player.current.GetComponent<SessionComponent>();
+                session.Close();
+                
+                ObjectBase.Destroy(Player.current);
+                Player.current = null;
+            }
+            
+            GameEntry.net.Close();
+        }
+    }
+}

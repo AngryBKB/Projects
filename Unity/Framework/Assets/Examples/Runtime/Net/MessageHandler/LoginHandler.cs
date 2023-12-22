@@ -1,9 +1,9 @@
-﻿using System.Threading.Tasks;
+﻿#if Server
+using System.Threading.Tasks;
 using Framework.Core;
 
 namespace Examples
 {
-#if Server
     [Message(MessageCode.C2S_Login, MessageAttribute.Type.Handler)]
     public partial class LoginHandler : IRequestHandler
     {
@@ -28,10 +28,9 @@ namespace Examples
 
             if (s2c_login.error == 0)
             {
-                var player = new Player();
-                player.AddComponent<PlayerComponent>().player = s2c_login.player;
-                player.AddComponent<NetComponent>().Set(session);
-                Players.AddPlayer(new Player(), session);
+                s2c_login.time = Time.time;
+                var players = session.parent.GetComponent<PlayersComponent>();
+                players.AddPlayer(session, s2c_login.player);
             }
             
             session.Reply(s2c_login);
@@ -63,5 +62,5 @@ namespace Examples
             }
         }
     }
-#endif
 }
+#endif

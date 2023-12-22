@@ -11,18 +11,17 @@ namespace Framework.Editor
         {
             var infos = context.buildBundleInfos.Values.ToArray();
             context.buildBundleInfos.Clear();
-
-            var count = infos.Length;
-            for (var i = 0; i < count; i++)
+            
+            foreach (var info in infos)
             {
-                var info = UpdateBundleInfo(context, infos[i]);
+                UpdateBundleInfo(context, info);
                 context.buildBundleInfos.Add(info.bundleName, info);
             }
             
             IOUtility.CopyFile(PathUtility.Combine(context.buildPipelinePath, AssetSettings.AssetsLinkXmlFile), PathUtility.Combine(context.buildOutputPath, AssetSettings.AssetsLinkXmlFile));
         }
 
-        private static BuildBundleInfo UpdateBundleInfo(BuildContext context, BuildBundleInfo info)
+        private static void UpdateBundleInfo(BuildContext context, BuildBundleInfo info)
         {
             var bundlePath = PathUtility.Combine(context.buildPipelinePath, info.bundleName);
             var fileInfo = new FileInfo(bundlePath);
@@ -54,8 +53,6 @@ namespace Framework.Editor
 
             var bundlePath2 = PathUtility.Combine(context.buildOutputPath, info.bundleName);
             IOUtility.CopyFile(bundlePath, bundlePath2);
-
-            return info;
         }
     }
 }

@@ -35,14 +35,14 @@ namespace Framework.Core
                 {
                     isError = true;
                 }
-                else if (asset.prefab == null)
+                else if (asset.gameObject == null)
                 {
                     isError = true;
                     Log.Error($"asset is not GameObject{asset.name}");
                 }
                 else
                 {
-                    var instance = Object.Instantiate(asset.prefab);
+                    var instance = Object.Instantiate(asset.gameObject);
                     reusable = instance.GetComponent<ReusableObject>();
                     if (reusable == null)
                     {

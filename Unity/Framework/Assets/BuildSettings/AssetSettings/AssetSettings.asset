@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec2de979cee44720b7c5cb133ac4d9c9, type: 3}
+  m_Name: AssetSettings
+  m_EditorClassIdentifier: 
+  version: 0.1.0
+  rootEntry: {fileID: 102900000, guid: d7171cf2e74ef624cbd660267054318f, type: 3}
+  assemblyContainer: {fileID: 11400000, guid: d98177a2aed42ed43a6e7593177da53b, type: 2}
+  buildPipeline: 1
+  compressMethod: 2
+  bundleNamingMethod: 0
+  encryptionMethod: 0
+  encryptionKey: 32
+  replaceExtensionSeparatorCharWith: 95
+  bundleNamingRemoveRootEntryPath: 1
+  assetLoadNameRemoveRootEntryPath: 1
+  shareAssetSuffix: _share
+  builtInShaderName: builtin_shader
+  builtInResourceName: builtin_resource
+  buildAssetsPath: BuildCaches/Assets
+  downloadUrl: http://192.168.24.65:7789/Framework
+  loadPath: '{UnityEngine.Application.streamingAssetsPath}'
+  downloadPath: '{UnityEngine.Application.persistentDataPath}'
+  extensionFilter:
+  - .cs
+  - .dll
+  - .so
+  - .meta
+  typeFilter:
+  - UnityEditor.LightingDataAsset
+  - UnityEngine.U2D.SpriteAtlas
+  groups:
+  - {fileID: 11400000, guid: 9119564c7b8cb8a46bbbc364cf7f8f3c, type: 2}
+  - {fileID: 11400000, guid: 0245a85ff9392e84d96b31c331936edd, type: 2}
+  - {fileID: 11400000, guid: 8264ac0bde423be4db4c683beb36244b, type: 2}
+  - {fileID: 11400000, guid: 26fff88473fc00f45b877549d0f7f9a3, type: 2}
+  - {fileID: 11400000, guid: ea78e3d28b66ad443a9a2f8c58264dfa, type: 2}
+  - {fileID: 11400000, guid: b78c9888b895c364aba0bd766e74e4e8, type: 2}
+  - {fileID: 11400000, guid: 2fa8f0df48ad4fd49ba9bad3f3c5f72a, type: 2}
+  - {fileID: 11400000, guid: 1f2e3c085fc33fb47a7e95a42c61104b, type: 2}
+  - {fileID: 11400000, guid: f4d335229b6565146916b33d23d6b317, type: 2}
+  - {fileID: 11400000, guid: 3547ed76c948138449459aa6947fe281, type: 2}
+  - {fileID: 11400000, guid: 8c1fb450003913840924c20b70cb9bbc, type: 2}
+  - {fileID: 11400000, guid: a29ca86672f417344997952cd3bad01c, type: 2}
+  - {fileID: 11400000, guid: 2003faa2fa04eb747bb8fa52571a29d4, type: 2}
+  - {fileID: 11400000, guid: 2ee74d32490b4514f830eaef7dbb65b6, type: 2}

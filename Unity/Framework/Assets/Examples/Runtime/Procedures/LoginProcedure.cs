@@ -36,9 +36,13 @@ namespace Examples
             }
             else
             {
+                //ObjectBase.Destroy(Player.current);
                 yield return FadeOut();
             }
             
+            var player = Player.Create();
+            player.time.timeZone = 8;
+            Player.current = player;
             GameEntry.ui.enableEscape = true;
         }
 

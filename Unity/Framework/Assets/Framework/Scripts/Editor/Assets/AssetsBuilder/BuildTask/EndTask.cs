@@ -1,4 +1,6 @@
 ﻿using Framework.Core;
+using Framework.Utils;
+using UnityEngine;
 
 namespace Framework.Editor
 {
@@ -8,6 +10,7 @@ namespace Framework.Editor
         {
             ListPool<string>.Clear();
             StringEvaluator.ClearCache();
+            Resources.UnloadUnusedAssets();
         }
     }
 }

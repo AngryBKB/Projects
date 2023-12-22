@@ -10,10 +10,11 @@ namespace Framework.Editor
             var assetSettings = context.assetSettings;
 
             //collect all asset
-            var groupCount = assetSettings.groups.Length;
+            var groups = assetSettings.GetGroups();
+            var groupCount = groups.Length;
             for (var i = 0; i < groupCount; i++)
             {
-                var group = assetSettings.groups[i];
+                var group = groups[i];
                 group.CollectAssets(context);
             }
             
@@ -71,36 +72,48 @@ namespace Framework.Editor
             var shareAssetInfos = new Dictionary<string, List<BuildAssetInfo>>();
             foreach (var info in buildAssetInfos.Values)
             {
-                if (info.collectType != CollectType.DependCollect || info.referenceBundleName == null || info.referenceBundleName.Length == 0)
+                if (info.collectType != CollectType.DependCollect)
                 {
                     continue;
                 }
 
-                if (info.referenceBundleName.Length == 1)
+                var referenceBundleName = info.referenceBundleName;
+                if (referenceBundleName == null)
                 {
-                    if (info.referenceAsstInfos[0].assetType != sceneType)
+                    continue;
+                }
+
+                var length = referenceBundleName.Length;
+                if (length == 0)
+                {
+                    continue;
+                }
+                
+                if (length == 1 && info.referenceAsstInfos[0].assetType != sceneType)
+                {
+                    info.bundleName = referenceBundleName[0];
+                }
+                else
+                {
+                    var key = info.referenceKey;
+                    if (!shareAssetInfos.TryGetValue(key, out var infos))
                     {
-                        info.bundleName = info.referenceBundleName[0];
-                        continue;
+                        infos = new List<BuildAssetInfo>();
+                        shareAssetInfos.Add(key, infos);
                     }
-                }
 
-                var key = info.referenceKey;
-                if (!shareAssetInfos.TryGetValue(key, out var infos))
-                {
-                    infos = new List<BuildAssetInfo>();
-                    shareAssetInfos.Add(key, infos);
+                    infos.Add(info);
                 }
-
-                infos.Add(info);
             }
 
-            foreach (var kv in shareAssetInfos)
+            foreach (var infos in shareAssetInfos.Values)
             {
-                var bundleName = context.ProcessShareBundleName(kv.Value[0].bundleName);
-                foreach (var info in kv.Value)
+                var bundleName = context.ProcessShareBundleName(infos[0].bundleName);
+                infos[0].bundleName = bundleName;
+                
+                for (var i = 1; i < infos.Count; i++)
                 {
-                    info.bundleName = bundleName;
+                    infos[i].bundleName = bundleName;
                 }
             }
             

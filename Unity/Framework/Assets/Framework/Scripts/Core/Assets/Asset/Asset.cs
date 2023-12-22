@@ -234,22 +234,22 @@ namespace Framework.Core
             }
         }
 
-        public GameObject prefab
+        public GameObject gameObject
         {
             get { return asset as GameObject; }
         }
 
         public GameObject Instantiate(Transform parent = null, bool worldPositionStays = false)
         {
-            if (prefab == null)
+            if (gameObject == null)
             {
                 return null;
             }
 
-            var go = Object.Instantiate(prefab, parent, worldPositionStays);
+            var go = Object.Instantiate(gameObject, parent, worldPositionStays);
             var keeper = go.AddComponent<AssetKeeper>();
             keeper.Set(this);
-            go.name = prefab.name;
+            go.name = gameObject.name;
             return go;
         }
 
