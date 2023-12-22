@@ -328,10 +328,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   launcherFile: Launcher/Launcher.prefab
   entryFile: Prefabs/GameEntry.prefab
-  frameRate: 60
+  frameRate: 120
   logEnabled: 1
   logType: 3
-  loginServer: 0
+  loginServer: 1
 --- !u!4 &1741076264
 Transform:
   m_ObjectHideFlags: 0

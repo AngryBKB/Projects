@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
@@ -10,7 +9,13 @@ namespace Framework.Core
     {
         public Scene scene { get; private set; }
 
-        protected string sceneName;
+        protected virtual string scenePath
+        {
+            get
+            {
+                return name;
+            }
+        }
 
         protected AsyncOperation loadOperation;
         protected AsyncOperation unloadOperation;
@@ -18,7 +23,7 @@ namespace Framework.Core
 
         internal SceneAsset(string name) : base(name, typeof(Object))
         {
-            sceneName = Path.GetFileNameWithoutExtension(name);
+            
         }
 
         internal override void Load(bool async)
@@ -31,37 +36,6 @@ namespace Framework.Core
 
         internal override bool Update()
         {
-            if (isDone)
-            {
-                return false;
-            }
-
-            if (unloadOperation != null)
-            {
-                if (!unloadOperation.isDone)
-                {
-                    return true;
-                }
-
-                unloadOperation = null;
-            }
-
-            if (loadOperation == null)
-            {
-                loadOperation = SceneManager.LoadSceneAsync(sceneName, mode);
-                if (loadOperation == null)
-                {
-                    AssetLoadCompleted();
-                    return false;
-                }
-            }
-
-            if (!loadOperation.isDone)
-            {
-                progress = loadOperation.progress;
-                return true;
-            }
-
             AssetLoadCompleted();
             return false;
         }
@@ -102,7 +76,7 @@ namespace Framework.Core
             }
             else
             {
-                scene = SceneManager.GetSceneByName(sceneName);
+                scene = SceneManager.GetSceneByPath(scenePath);
                 isError = !scene.IsValid();
             }
             
@@ -111,7 +85,6 @@ namespace Framework.Core
 
         public override void Dispose()
         {
-            sceneName = "";
             scene = default;
             loadOperation = null;
             mode = LoadSceneMode.Additive;

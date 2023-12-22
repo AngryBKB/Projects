@@ -5,6 +5,15 @@ namespace Framework.Core
     public class AssetBundleSceneAsset : SceneAsset
     {
         private AssetBundleFile[] files;
+
+        protected override string scenePath
+        {
+            get
+            {
+                return name;
+            }
+        }
+        
         internal AssetBundleSceneAsset(string name, AssetBundleFile[] files) : base(name)
         {
             this.files = files;
@@ -76,7 +85,7 @@ namespace Framework.Core
                     return true;
                 }
 
-                loadOperation = SceneManager.LoadSceneAsync(sceneName, mode);
+                loadOperation = SceneManager.LoadSceneAsync(scenePath, mode);
                 if (loadOperation == null)
                 {
                     AssetLoadCompleted();
@@ -102,9 +111,9 @@ namespace Framework.Core
             if (!isError)
             {
                 var gameObjects = scene.GetRootGameObjects();
-                foreach (var gameObject in gameObjects)
+                foreach (var go in gameObjects)
                 {
-                    var renderers = gameObject.GetComponentsInChildren<UnityEngine.Renderer>();
+                    var renderers = go.GetComponentsInChildren<UnityEngine.Renderer>();
                     foreach (var renderer in renderers)
                     {
                         var materials = renderer.materials;
