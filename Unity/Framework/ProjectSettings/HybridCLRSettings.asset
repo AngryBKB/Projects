@@ -29,7 +29,7 @@ MonoBehaviour:
   - System.Core
   - Framework.Core
   - Framework.Utils
-  - Framework.Entity
+  - Framework.ECS
   - Framework.Battle
   - Framework.Extension
   - UniTask
