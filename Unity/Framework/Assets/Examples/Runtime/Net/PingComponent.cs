@@ -7,7 +7,7 @@ namespace Examples
     {
         private SessionComponent sessionComponent;
 
-        private float interval = 2;
+        private float interval = 5;
         private float lastPingTime;
         private float time;
         private bool isInPing;

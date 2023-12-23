@@ -48,12 +48,12 @@ namespace Framework.Editor
             var usedFiles = Array.ConvertAll(builds, build => AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant));
             var temps = new string[] { AssetSettings.AssetsLinkXmlFile, Path.GetFileName(outputPath) };
             ArrayUtility.AddRange(ref usedFiles, temps);
-            BuildHelper.RemoveBunldeFiles(outputPath, usedFiles);
+            BuildHelper.RemoveBundleFiles(outputPath, usedFiles);
 
             temps[0] = AssetsManifest.AssetsManifestName;
             temps[1] = AssetsReporter.AssetsReporterFile;
             ArrayUtility.AddRange(ref usedFiles, temps);
-            BuildHelper.RemoveBunldeFiles(context.buildOutputPath, usedFiles, false);
+            BuildHelper.RemoveBundleFiles(context.buildOutputPath, usedFiles, false);
         }
 
         private static void BuildSBP(BuildContext context)
@@ -106,12 +106,12 @@ namespace Framework.Editor
             
             temps.Add("buildlogtep.json");
             ArrayUtility.AddRange(ref usedFiles, temps.ToArray());
-            BuildHelper.RemoveBunldeFiles(outputPath, usedFiles, false);
+            BuildHelper.RemoveBundleFiles(outputPath, usedFiles, false);
 
             temps.Add(AssetsManifest.AssetsManifestName);
             temps.Add(AssetsReporter.AssetsReporterFile);
             ArrayUtility.AddRange(ref usedFiles, temps.ToArray());
-            BuildHelper.RemoveBunldeFiles(context.buildOutputPath, usedFiles, false);
+            BuildHelper.RemoveBundleFiles(context.buildOutputPath, usedFiles, false);
             ListPool<string>.Release(temps);
         }
 

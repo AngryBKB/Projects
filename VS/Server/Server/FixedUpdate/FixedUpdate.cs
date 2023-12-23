@@ -18,18 +18,22 @@ namespace Examples
         
         public void Update()
         {
-            if (updateDeltaTime <= 0 || actions == null)
+            if (updateDeltaTime <= 0)
             {
+                lastUpdateTime = Time.time;
                 return;
             }
             
             var deltaTime = Time.time - lastUpdateTime;
             var count = (int)(deltaTime / updateDeltaTime);
-            for (var i = 0; i < count; i++)
+            if (actions != null)
             {
-                actions.Invoke(updateDeltaTime);
+                for (var i = 0; i < count; i++)
+                {
+                    actions.Invoke(updateDeltaTime);
+                }
             }
-
+            
             lastUpdateTime += updateDeltaTime * count;
         }
 

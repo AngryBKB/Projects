@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Framework.Core;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Framework.Editor
@@ -28,7 +29,7 @@ namespace Framework.Editor
             
             usedFiles[count] = AssetsManifest.AssetsManifestName;
             var loadPath = StringEvaluator.Evaluate(settings.GetLoadPath(buildTarget));
-            RemoveBunldeFiles(loadPath, usedFiles);
+            RemoveBundleFiles(loadPath, usedFiles);
 
             count = usedFiles.Length;
             for (var i = 0; i < count; i++)
@@ -139,15 +140,28 @@ namespace Framework.Editor
             IOUtility.CopyDirectory(settings.GetAssetSettings().GetUpdatesPath(buildTarget), updatesPath);
         }
 
-        public static void BuildPlayer(BuildTarget buildTarget)
+        public static void HybridCLRGenerateAll(BuildTarget buildTarget)
         {
+            EditorSceneManager.SaveOpenScenes();
             var settings = BuildSettings.GetDefault();
             var options = settings.GetBuildPlayerOptions(buildTarget);
-            HybridCLRHelper.GenerateAll( options);
+            HybridCLRHelper.GenerateAll(options);
+        }
+
+        public static void BuildPlayer(BuildTarget buildTarget)
+        {
+            EditorSceneManager.SaveOpenScenes();
+            
+            var settings = BuildSettings.GetDefault();
+            var options = settings.GetBuildPlayerOptions(buildTarget);
+            HybridCLRHelper.GenerateAll(options);
             UnityEditor.BuildPipeline.BuildPlayer(options);
+
+            var path = Path.GetDirectoryName(PathUtility.Combine(Environment.CurrentDirectory, options.locationPathName));
+            Application.OpenURL(path);
         }
         
-        public static void RemoveBunldeFiles(string path, string[] exceptFiles, bool checkManifest = true)
+        public static void RemoveBundleFiles(string path, string[] exceptFiles, bool checkManifest = true)
         {
             if (!Directory.Exists(path))
             {

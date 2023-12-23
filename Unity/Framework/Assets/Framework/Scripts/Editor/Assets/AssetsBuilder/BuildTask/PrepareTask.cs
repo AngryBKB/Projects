@@ -1,6 +1,5 @@
 ﻿using Framework.Core;
 using UnityEditor.SceneManagement;
-using UnityEngine.SceneManagement;
 
 namespace Framework.Editor
 {
@@ -8,11 +7,7 @@ namespace Framework.Editor
     {
         public void Run(BuildContext context)
         {
-            var scene = SceneManager.GetActiveScene();
-            if (scene.isDirty)
-            {
-                EditorSceneManager.SaveScene(scene);
-            }
+            EditorSceneManager.SaveOpenScenes();
             
             if (context.buildParameters.force)
             {

@@ -1,4 +1,5 @@
 ﻿using System;
+using Framework.Core;
 using Framework.ECS;
 
 namespace Examples
@@ -37,18 +38,39 @@ namespace Examples
         
         public void Update()
         {
-           EntitySystem.current.Update();
+            try
+            {
+                EntitySystem.current.Update();
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+            }
         }
 
         public void LateUpdate()
         {
-            EntitySystem.current.LateUpdate();
+            try
+            {
+                EntitySystem.current.LateUpdate();
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+            }
         }
 
         public void FixedUpdate(float deltaTime)
         {
             Time.fixedDeltaTime = deltaTime;
-            EntitySystem.current.FixedUpdate();
+            try
+            {
+                EntitySystem.current.FixedUpdate();
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+            }
         }
 
         public Scene GetScene()

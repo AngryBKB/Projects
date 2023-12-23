@@ -72,6 +72,14 @@ namespace Framework.Editor
 
             EditorGUILayout.Space();
             
+            GUILayout.Label("HybridCLR");
+            if (GUILayout.Button("Generate All"))
+            {
+                EditorApplication.delayCall += GenerateAll;
+            }
+
+            EditorGUILayout.Space();
+
             GUILayout.Label("Build");
             if (GUILayout.Button($"Build ({EditorUserBuildSettings.activeBuildTarget})"))
             {
@@ -100,7 +108,7 @@ namespace Framework.Editor
             ExcelHelper.ParseExcels(settings.rootEntryPath);
             AssetDatabase.Refresh();
             
-            Debug.Log("Parse Excels Complete!");
+            Log.Debug("Parse Excels Complete!");
         }
 
         private static void BuildAssetBundle(bool force = false)
@@ -115,7 +123,7 @@ namespace Framework.Editor
             var builder = new AssetsBuilder();
             builder.Build(parameter);
             
-            Debug.Log("Build AssetBundle Complete!");
+            Log.Debug("Build AssetBundle Complete!");
         }
 
         private static void CopyAssetBundleToLoadPath()
@@ -123,41 +131,47 @@ namespace Framework.Editor
             BuildHelper.CopyAssetBundleToLoadPath(EditorUserBuildSettings.activeBuildTarget);
             AssetDatabase.Refresh();
             
-            Debug.Log("Copy AssetBundle Complete!");
+            Log.Debug("Copy AssetBundle Complete!");
         }
 
         private static void ClearUpdatesAssetBundle()
         {
             BuildHelper.ClearUpdatesAssetBundle(EditorUserBuildSettings.activeBuildTarget);
             
-            Debug.Log("Clear Updates AssetBundle Complete!");
+            Log.Debug("Clear Updates AssetBundle Complete!");
         }
 
         private static void GenUpdatesAssetBundle()
         {
             BuildHelper.GenUpdatesAssetBundle(EditorUserBuildSettings.activeBuildTarget);
             
-            Debug.Log("Gen Updates AssetBundle Complete!");
+            Log.Debug("Gen Updates AssetBundle Complete!");
         }
 
         private static void ClearWebUpdatesAssetBundle()
         {
             BuildHelper.ClearWebUpdatesAssetBundle(EditorUserBuildSettings.activeBuildTarget);
             
-            Debug.Log("Clear Web Updates AssetBundle Complete!");
+            Log.Debug("Clear Web Updates AssetBundle Complete!");
         }
         
         private static void UploadUpdatesAssetBundleToWeb()
         {
             BuildHelper.UploadUpdatesAssetBundleToWeb(EditorUserBuildSettings.activeBuildTarget);
             
-            Debug.Log("Upload Updates AssetBundle Complete!");
+            Log.Debug("Upload Updates AssetBundle Complete!");
         }
 
+        private static void GenerateAll()
+        {
+            BuildHelper.HybridCLRGenerateAll(EditorUserBuildSettings.activeBuildTarget);
+            Log.Debug("Generate All Complete!");
+        }
+        
         private static void BuildPlayer()
         {
             BuildHelper.BuildPlayer(EditorUserBuildSettings.activeBuildTarget);
-            Debug.Log("Build Player Complete!");
+            Log.Debug("Build Player Complete!");
         }
 
         private static void OpenWebPath()

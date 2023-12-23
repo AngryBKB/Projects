@@ -1,4 +1,6 @@
-﻿using Framework.ECS;
+﻿using System;
+using Framework.Core;
+using Framework.ECS;
 using UnityEngine;
 
 namespace Examples
@@ -14,7 +16,43 @@ namespace Examples
 
         private void Update()
         {
-            entitySystem.Update();
+            try
+            {
+                entitySystem.Update();
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+            }
+        }
+
+        private void LateUpdate()
+        {
+            try
+            {
+                entitySystem.LateUpdate();
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+            }
+        }
+
+        private void FixedUpdate()
+        {
+            try
+            {
+                entitySystem.FixedUpdate();
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            entitySystem.Destroy();
         }
     }
 }

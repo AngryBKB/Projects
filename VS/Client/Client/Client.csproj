@@ -6,7 +6,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\Server\Network\Network.csproj" />
+      <ProjectReference Include="..\..\Server\Core\Core.csproj" />
     </ItemGroup>
 
     <ItemGroup>

@@ -953,8 +953,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 66d7ed15aaeb4cac946b5e1972f07234, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  uiCamera: {fileID: 1091855969}
-  eventSystem: {fileID: 465033164}
+  uiCamera: {fileID: 0}
+  eventSystem: {fileID: 0}
 --- !u!4 &1519106047
 Transform:
   m_ObjectHideFlags: 0
@@ -1081,7 +1081,7 @@ MonoBehaviour:
   frameRate: 120
   logEnabled: 1
   logType: 3
-  loginServer: 0
+  loginServer: 1
 --- !u!4 &1741076264
 Transform:
   m_ObjectHideFlags: 0

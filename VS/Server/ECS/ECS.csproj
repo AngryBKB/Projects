@@ -6,10 +6,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Uitls\Uitls.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\ECS\ComponentBase.cs">
         <Link>ComponentBase.cs</Link>
       </Compile>
@@ -31,6 +27,10 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\ECS\Systems.cs">
         <Link>Systems.cs</Link>
       </Compile>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Utils\Utils.csproj" />
     </ItemGroup>
 
 </Project>
