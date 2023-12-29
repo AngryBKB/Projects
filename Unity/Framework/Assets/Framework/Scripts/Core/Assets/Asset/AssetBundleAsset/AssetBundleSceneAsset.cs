@@ -6,14 +6,6 @@ namespace Framework.Core
     {
         private AssetBundleFile[] files;
 
-        protected override string scenePath
-        {
-            get
-            {
-                return name;
-            }
-        }
-        
         internal AssetBundleSceneAsset(string name, AssetBundleFile[] files) : base(name)
         {
             this.files = files;
@@ -85,7 +77,7 @@ namespace Framework.Core
                     return true;
                 }
 
-                loadOperation = SceneManager.LoadSceneAsync(scenePath, mode);
+                loadOperation = SceneManager.LoadSceneAsync(name, mode);
                 if (loadOperation == null)
                 {
                     AssetLoadCompleted();
@@ -102,12 +94,22 @@ namespace Framework.Core
             AssetLoadCompleted();
             return false;
         }
-
-#if UNITY_EDITOR
+        
         protected override void OnAssetLoadCompleted()
         {
-            base.OnAssetLoadCompleted();
+            if (loadOperation == null || !loadOperation.isDone)
+            {
+                isError = true;
+            }
+            else
+            {
+                scene = SceneManager.GetSceneByPath(name);
+                isError = !scene.IsValid();
+            }
 
+            loadOperation = null;
+
+#if UNITY_EDITOR
             if (!isError)
             {
                 var gameObjects = scene.GetRootGameObjects();
@@ -131,8 +133,8 @@ namespace Framework.Core
                     }
                 }
             }
-        }
 #endif
+        }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         internal override AssetsDebuggerAssetData CreateAssetsDebuggerAssetData()

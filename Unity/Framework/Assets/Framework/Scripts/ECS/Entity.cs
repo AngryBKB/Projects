@@ -40,7 +40,7 @@ namespace Framework.ECS
             
         }
 
-        public Entity(string name) : base(name)
+        public Entity(string n) : base(n)
         {
             active = true;
             activeSelf = true;

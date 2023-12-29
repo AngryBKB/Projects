@@ -6,7 +6,7 @@ using Framework.ECS;
 
 namespace Framework.Core
 {
-    public class NetworkComponent : ComponentBase, IUpdateSystem, IDestroySystem
+    public class NetworkComponent : ComponentBase, ILateUpdateSystem, IDestroySystem
     {
         private Service service;
         private readonly Dictionary<int, Session> sessions = new Dictionary<int, Session>();
@@ -103,7 +103,7 @@ namespace Framework.Core
             if (sessions.TryGetValue(channelId, out var session))
             {
                 session.OnDisconnect();
-                Disconnect(channelId);
+                CloseChannel(channelId, true);
             }           
         }
 
@@ -119,7 +119,7 @@ namespace Framework.Core
             return session;
         }
 
-        public void Update()
+        public void LateUpdate()
         {
             service.Update();
         }
@@ -157,9 +157,9 @@ namespace Framework.Core
             service.pool.Release(stream);
         }
         
-        internal void Disconnect(int channelId)
+        internal void CloseChannel(int channelId, bool immediate = false)
         {
-            service.Disconnect(channelId);
+            service.CloseChannel(channelId, immediate);
             if (sessions.TryGetValue(channelId, out var session))
             {
                 sessions.Remove(channelId);

@@ -14,16 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   version: 0.1.0
   rootEntry: {fileID: 102900000, guid: d7171cf2e74ef624cbd660267054318f, type: 3}
-  assemblyContainer: {fileID: 11400000, guid: d98177a2aed42ed43a6e7593177da53b, type: 2}
   buildPipeline: 1
   compressMethod: 2
   bundleNamingMethod: 0
   encryptionMethod: 0
   encryptionKey: 32
-  replaceExtensionSeparatorCharWith: 95
+  assemblyContainer: {fileID: 11400000, guid: d98177a2aed42ed43a6e7593177da53b, type: 2}
+  replaceExtensionChar: 95
   bundleNamingRemoveRootEntryPath: 1
   assetLoadNameRemoveRootEntryPath: 1
   shareAssetSuffix: _share
+  folderAssetSuffix: _d
   builtInShaderName: builtin_shader
   builtInResourceName: builtin_resource
   buildAssetsPath: BuildCaches/Assets

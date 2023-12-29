@@ -81,6 +81,7 @@ namespace Examples
             session.onConnect += OnConnect;
             session.onDisconnect += OnDisconnect;
             session.onResponse += OnResponse;
+            session.onDispose += Dispose;
         }
         
         private void OnConnect()
@@ -94,15 +95,7 @@ namespace Examples
 
         private void OnDisconnect()
         {
-            OnDisconnectInternal();
-            session = null;
-        }
-
-        private void OnDisconnectInternal()
-        {
 #if Server
-            var players = session.parent.GetComponent<PlayersComponent>();
-            players.RemovePlayer(session);
 #else
             Game.events.Dispatch(EventType.OnNetDisconnect);
 #endif
@@ -130,14 +123,14 @@ namespace Examples
 #endif
         }
 
-        public void Call(IMessage message)
+        public void Send(IMessage message)
         {
             if (session == null)
             {
                 return;
             }
 
-            session.Call(message);
+            session.Send(message);
         }
 
         public Task<IResponse> Call(IRequest request)
@@ -160,11 +153,20 @@ namespace Examples
         {
             if (session != null)
             {
-                OnDisconnectInternal();
-
+                OnDisconnect();
                 session.Close();
                 session = null;
             }
+        }
+
+        private void Dispose()
+        {
+#if Server
+            var players = session.parent.GetComponent<PlayersComponent>();
+            players.RemovePlayer(session);
+#endif
+            
+            session = null;
         }
     }
 }

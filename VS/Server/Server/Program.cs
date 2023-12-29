@@ -2,7 +2,6 @@
 using System.Runtime.InteropServices;
 using System.Threading;
 using CommandLine;
-using Framework.ECS;
 using Framework.Utils;
 
 namespace Examples
@@ -28,13 +27,13 @@ namespace Examples
 
             MessageTypeHelper.Init();
 
-            var gameScene = Game.instance.GetScene();
+            var root = Game.instance.root;
             var scene = Scene.Create("Scene1", new SceneConfig() { ip = options.ip, port = options.port });
-            scene.SetParent(gameScene);
+            scene.SetParent(root);
             scene.AddComponent<PlayersComponent>();
             
             // scene = Scene.Create("Scene2", new SceneConfig() { ip = options.ip, port = options.port + 1 });
-            // scene.SetParent(gameScene);
+            // scene.SetParent(root);
             // scene.AddComponent<PlayersComponent>();
             
             var thread = new Thread(Run);
@@ -72,7 +71,7 @@ namespace Examples
                 line = line.ToLower();
                 if (line == "exit")
                 {
-                    foreach (var scene in Game.instance.GetScene().GetChilds<Scene>())
+                    foreach (var scene in Game.instance.root.GetChilds<Scene>())
                     {
                         var players = scene.GetComponent<PlayersComponent>();
                         players.Foreach(palyer =>
@@ -90,14 +89,14 @@ namespace Examples
                 var s_input = new S_Input();
                 s_input.input = line;
                 var scenes = ListPool<Scene>.Get();
-                Game.instance.GetScene().GetChilds(scenes);
+                Game.instance.root.GetChilds(scenes);
                 foreach (var scene in scenes)
                 {
                     var players = scene.GetComponent<PlayersComponent>();
                     players.Foreach(palyer =>
                     {
                         var session = palyer.GetComponent<SessionComponent>();
-                        session.Call(s_input);
+                        session.Send(s_input);
                     });
                 }
 

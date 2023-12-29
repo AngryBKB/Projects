@@ -1,4 +1,3 @@
-using Cysharp.Threading.Tasks;
 using Framework.Core;
 using Framework.Extention;
 
@@ -20,11 +19,7 @@ namespace Examples
             quitBtn.AddListener(Game.Instance.QuitGame);
             cancelBtn.AddListener(() => GameEntry.ui.CloseUI(UIType.QuitApp));
             backToLoginBtn.gameObject.SetActive(!GameEntry.procedure.CurrentIs<LoginProcedure>());
-            backToLoginBtn.AddListenerAsync(async () =>
-            {
-                await GameEntry.procedure.Change<ExitProcedure>();
-                await GameEntry.procedure.Change<LoginProcedure>();
-            });
+            backToLoginBtn.AddListenerAsync(LoginProcedure.ExitTo);
         }
 
         protected override bool OnEscape()

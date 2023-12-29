@@ -23,7 +23,7 @@ namespace Framework.Core
 
             if (args.LastOperation == SocketAsyncOperation.Accept)
             {
-                synchronizer.Add(new NetSyncArgs() { operation = NetOperation.AcceptEnd });
+                AddNetSync(NetOperation.AcceptEnd);
             }
         }
 
@@ -39,7 +39,7 @@ namespace Framework.Core
             socket.Listen(1000);
 
             acceptArgs.Completed += OnCompleted;
-            synchronizer.Add(new NetSyncArgs() { operation = NetOperation.AcceptStart });
+            AddNetSync(NetOperation.AcceptStart);
         }
         
         internal override void AcceptAsync()
@@ -101,15 +101,16 @@ namespace Framework.Core
             return channel;
         }
 
-        internal override void Disconnect(int channelId)
+        public override bool TryGetChannel(int channelId, out Channel channel)
         {
-            if (channels.TryGetValue(channelId, out var channel))
-            {
-                Log.Error($"channel disconnect {channel.remoteEndPoint}");
+            var b = channels.TryGetValue(channelId, out var c);
+            channel = c;
+            return b;
+        }
 
-                channels.Remove(channelId);
-                channel.Dispose();
-            }
+        internal override void RemoveChannel(int channelId)
+        {
+            channels.Remove(channelId);
         }
 
         public override void Dispose()

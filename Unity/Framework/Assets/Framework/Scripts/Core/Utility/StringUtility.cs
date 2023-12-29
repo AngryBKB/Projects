@@ -28,6 +28,7 @@ namespace Framework.Core
             return sharedStringBuilder;
         }
         
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public static string Format(string format, object arg0)
         {
             stringBuilder.Clear();
@@ -35,6 +36,7 @@ namespace Framework.Core
             return stringBuilder.ToString();            
         }
         
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public static string Format(string format, object arg0, object arg1)
         {
             stringBuilder.Clear();
@@ -42,6 +44,7 @@ namespace Framework.Core
             return stringBuilder.ToString();            
         }
         
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public static string Format(string format, object arg0, object arg1, object arg2)
         {
             stringBuilder.Clear();
@@ -49,6 +52,7 @@ namespace Framework.Core
             return stringBuilder.ToString();            
         }
         
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public static string Format(string format, params object[] args)
         {
             stringBuilder.Clear();

@@ -7,3 +7,4 @@ TestText=这是一段<color=#ff0000ff>很长</color>的测试文本
 Pause=暂停
 Resume=继续
 FixTip=是否确认修复?
+Tips_Kicked=您的账号在其他地方登录，请注意账号安全！

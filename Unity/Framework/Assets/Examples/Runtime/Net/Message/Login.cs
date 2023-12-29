@@ -24,4 +24,10 @@ namespace Examples
         public double time;
         public PlayerData player;
     }
+
+    [Message(MessageCode.S_Kicked)]
+    public class S_Kicked : IMessage
+    {
+        
+    }
 }

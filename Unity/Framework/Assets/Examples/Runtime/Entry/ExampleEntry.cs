@@ -17,13 +17,17 @@ namespace Examples
             go.AddComponent<CameraManager>();
             
             var mainCamera = Camera.main;
-            if (mainCamera != null)
+            if (mainCamera == null)
             {
-                go = mainCamera.gameObject;
-                go.AddComponent<CameraEffectHandler>();
-                go.AddComponent<CameraCaptureHandler>();
-                go.AddComponent<CameraHandler>().SetCameraType(CameraType.Scene);
+                go = new GameObject("Main Camera");
+                mainCamera = go.AddComponent<Camera>();
+                go.AddComponent<AudioListener>();
             }
+            
+            go = mainCamera.gameObject;
+            go.AddComponent<CameraEffectHandler>();
+            go.AddComponent<CameraCaptureHandler>();
+            go.AddComponent<CameraHandler>().SetCameraType(CameraType.Scene);
             
             var uiCamera = GameEntry.ui.uiRoot.GetUICamera().gameObject;
             uiCamera.AddComponent<CameraEffectHandler>();

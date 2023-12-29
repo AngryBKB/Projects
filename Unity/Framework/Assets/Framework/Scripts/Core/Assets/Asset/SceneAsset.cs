@@ -7,15 +7,7 @@ namespace Framework.Core
 {
     public class SceneAsset : Asset
     {
-        public Scene scene { get; private set; }
-
-        protected virtual string scenePath
-        {
-            get
-            {
-                return name;
-            }
-        }
+        public Scene scene { get; protected set; }
 
         protected AsyncOperation loadOperation;
         protected AsyncOperation unloadOperation;
@@ -66,21 +58,6 @@ namespace Framework.Core
             }
             
             return unloadOperation;
-        }
-
-        protected override void OnAssetLoadCompleted()
-        {
-            if (loadOperation == null || !loadOperation.isDone)
-            {
-                isError = true;
-            }
-            else
-            {
-                scene = SceneManager.GetSceneByPath(scenePath);
-                isError = !scene.IsValid();
-            }
-            
-            loadOperation = null;
         }
 
         public override void Dispose()

@@ -10,5 +10,7 @@
         public const int ERR_Login_TypeInvalid = 200001;
         public const int ERR_Login_AccountInvalid = 200002;
         public const int ERR_Login_AccountExist = 200003;
+
+        public const int ERR_ENTERROOM_FAILED = 200010;
     }
 }

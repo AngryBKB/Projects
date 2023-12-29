@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using System.Net;
 
 namespace Framework.Core
 {
@@ -7,7 +8,12 @@ namespace Framework.Core
         public int id { get; protected set; }
         protected readonly Service service;
         public virtual bool isConnect { get; protected set; }
-        
+
+        public virtual EndPoint remoteEndPoint
+        {
+            get { return null; }
+        }
+
         protected Channel(int id, Service service)
         {
             this.id = id;
@@ -52,6 +58,11 @@ namespace Framework.Core
         public virtual void Send(byte[] bytes)
         {
 
+        }
+
+        internal virtual void Dispose()
+        {
+            
         }
     }
 }

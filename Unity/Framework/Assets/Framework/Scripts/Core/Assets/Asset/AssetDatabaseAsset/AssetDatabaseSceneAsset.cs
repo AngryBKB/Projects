@@ -6,14 +6,6 @@ namespace Framework.Core
 {
     public class AssetDatabaseSceneAsset : SceneAsset
     {
-        protected override string scenePath
-        {
-            get
-            {
-                return $"{rootPath}{name}";
-            }
-        }
-        
         internal AssetDatabaseSceneAsset(string name) : base(name)
         {
         }
@@ -22,8 +14,8 @@ namespace Framework.Core
         {
             base.Load(async);
             
-            var scenePath = AssetDatabase.GetMainAssetTypeAtPath($"{rootPath}{name}");
-            if (scenePath != typeof(UnityEditor.SceneAsset))
+            var assetType = AssetDatabase.GetMainAssetTypeAtPath($"{rootPath}{name}");
+            if (assetType != typeof(UnityEditor.SceneAsset))
             {
                 AssetLoadCompleted();
             }
@@ -53,7 +45,7 @@ namespace Framework.Core
                     loadSceneMode = mode
                 };
                 
-                loadOperation = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(scenePath, loadSceneParameters);
+                loadOperation = UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode($"{rootPath}{name}", loadSceneParameters);
                 if (loadOperation == null)
                 {
                     AssetLoadCompleted();
@@ -69,6 +61,21 @@ namespace Framework.Core
 
             AssetLoadCompleted();
             return false;
+        }
+        
+        protected override void OnAssetLoadCompleted()
+        {
+            if (loadOperation == null || !loadOperation.isDone)
+            {
+                isError = true;
+            }
+            else
+            {
+                scene = SceneManager.GetSceneByPath($"{rootPath}{name}");
+                isError = !scene.IsValid();
+            }
+            
+            loadOperation = null;
         }
     }
 }

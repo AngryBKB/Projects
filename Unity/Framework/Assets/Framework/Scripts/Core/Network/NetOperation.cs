@@ -13,5 +13,7 @@
         
         ReceiveStart,
         ReceiveEnd,
+        
+        CloseChannel,
     }
 }

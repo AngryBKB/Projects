@@ -21,9 +21,13 @@ namespace Framework.Core
         [Range(30, 120)]
         public int frameRate = 60;
         public bool logEnabled = true;
+        
+        [ShowIf(field = nameof(logEnabled), value = true)]
+        [Indent(level = 1)]
         public LogType logType = LogType.Log;
         
 #if UNITY_EDITOR
+        [Space]
         public bool loginServer;
         
         [NonSerialized]

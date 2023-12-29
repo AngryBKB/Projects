@@ -122,7 +122,7 @@ namespace Framework.Editor
         
         public static IList<UnityEditor.Build.Pipeline.Interfaces.IBuildTask> CreateTasks(string builtInShaderBundleName, string builtInResourceBundleName)
         {
-            var buildTasks = new List<UnityEditor.Build.Pipeline.Interfaces.IBuildTask>();
+            var buildTasks = new List<UnityEditor.Build.Pipeline.Interfaces.IBuildTask>(21);
 			
             // Setup
             //buildTasks.Add(new SwitchToBuildPlatform());

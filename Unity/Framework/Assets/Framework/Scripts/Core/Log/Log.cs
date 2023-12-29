@@ -47,13 +47,20 @@ namespace Framework.Core
                 Console.WriteLine(message);
             }
         }
+
+        public static void Debug(string message)
+        {
+            if (logEnabled && filterLogType >= LogType.Log)
+            {
+                Console.WriteLine(message);
+            }
+        }
         
         public static void Debug(string format, params object[] args)
         {
             if (logEnabled && filterLogType >= LogType.Log)
             {
-                var message = string.Format(format, args);
-                Console.WriteLine(message);
+                Console.WriteLine(format, args);
             }
         }
 
@@ -64,12 +71,44 @@ namespace Framework.Core
                 Console.WriteLine(message);
             }
         }
+        
+        public static void Warning(string message)
+        {
+            if (logEnabled && filterLogType >= LogType.Warning)
+            {
+                Console.WriteLine(message);
+            }
+        }
+        
+        public static void Warning(string message, params object[] args)
+        {
+            if (logEnabled && filterLogType >= LogType.Warning)
+            {
+                Console.WriteLine(message, args);
+            }
+        }
 
         public static void Error(object message)
         {
             if (logEnabled && filterLogType >= LogType.Error)
             {
                 Console.WriteLine(message);
+            }
+        }
+        
+        public static void Error(string message)
+        {
+            if (logEnabled && filterLogType >= LogType.Error)
+            {
+                Console.WriteLine(message);
+            }
+        }
+        
+        public static void Error(string message, params object[] args)
+        {
+            if (logEnabled && filterLogType >= LogType.Error)
+            {
+                Console.WriteLine(message, args);
             }
         }
 
@@ -99,7 +138,13 @@ namespace Framework.Core
         {
             unityLogger.Log(LogType.Log, message);
         }
+
+        public static void Debug(string message)
+        {
+            unityLogger.Log(message);
+        }
         
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public static void Debug(string format, params object[] args)
         {
             unityLogger.LogFormat(LogType.Log, format, args);
@@ -110,6 +155,12 @@ namespace Framework.Core
             unityLogger.Log(LogType.Warning, message);
         }
 
+        public static void Warning(string message)
+        {
+            unityLogger.Log(LogType.Warning, message);
+        }
+        
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public static void Warning(string format, params object[] args)
         {
             unityLogger.LogFormat(LogType.Warning, format, args);
@@ -119,7 +170,13 @@ namespace Framework.Core
         {
             unityLogger.Log(LogType.Error, message);
         }
+
+        public static void Error(string message)
+        {
+            unityLogger.Log(LogType.Error, message);
+        }
         
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public static void Error(string format, params object[] args)
         {
             unityLogger.LogFormat(LogType.Error, format, args);

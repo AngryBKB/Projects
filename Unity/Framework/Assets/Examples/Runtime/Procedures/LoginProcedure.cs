@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using Cysharp.Threading.Tasks;
 using Framework.Core;
 using Framework.Extention;
 using UnityEngine;
@@ -36,7 +37,6 @@ namespace Examples
             }
             else
             {
-                //ObjectBase.Destroy(Player.current);
                 yield return FadeOut();
             }
             
@@ -52,6 +52,12 @@ namespace Examples
             yield return FadeIn();
             GameEntry.ui.CloseAllUI(true);
             yield return base.Leave();
+        }
+
+        public static async UniTaskVoid ExitTo()
+        {
+            await GameEntry.procedure.Change<ExitProcedure>();
+            await GameEntry.procedure.Change<LoginProcedure>();
         }
     }
 }

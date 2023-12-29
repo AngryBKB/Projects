@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: BuildSettings
   m_EditorClassIdentifier: 
   assetSettings: {fileID: 11400000, guid: 04f2064a106c851479e713da6b93b230, type: 2}
+  shaderVariantSettings: {fileID: 11400000, guid: 3aeee262455c13846a13440865db171f, type: 2}
   buildPlayerPath: BuildCaches/Packages
   editorWebPath: ../../Web/Server/Framework
   buildScenes:

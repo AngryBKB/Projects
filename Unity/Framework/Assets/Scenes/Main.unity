@@ -356,7 +356,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mode: 0
-  loaderType: 1
+  loaderType: 0
 --- !u!1 &580213151
 GameObject:
   m_ObjectHideFlags: 0
@@ -953,8 +953,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 66d7ed15aaeb4cac946b5e1972f07234, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  uiCamera: {fileID: 0}
-  eventSystem: {fileID: 0}
+  uiCamera: {fileID: 1091855969}
+  eventSystem: {fileID: 465033164}
 --- !u!4 &1519106047
 Transform:
   m_ObjectHideFlags: 0

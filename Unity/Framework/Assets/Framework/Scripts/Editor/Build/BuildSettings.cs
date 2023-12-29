@@ -11,6 +11,9 @@ namespace Framework.Editor
     {
         [SerializeField]
         private AssetSettings assetSettings;
+
+        [SerializeField]
+        private ShaderVariantSettings shaderVariantSettings;
         
         [SerializeField]
         private string buildPlayerPath = "BuildCaches/Packages";
@@ -37,6 +40,11 @@ namespace Framework.Editor
         public AssetSettings GetAssetSettings()
         {
             return assetSettings;
+        }
+
+        public ShaderVariantSettings GetShaderVariantSettings()
+        {
+            return shaderVariantSettings;
         }
         
         public string GetEditorWebPath(BuildTarget buildTarget)

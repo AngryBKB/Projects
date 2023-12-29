@@ -8,7 +8,8 @@ namespace Examples
         
         protected override void OnInit()
         {
-            closeBtn.AddListener(() => GameEntry.procedure.Change<MainProcedure>());
+            //closeBtn.AddListener(() => GameEntry.procedure.Change<MainProcedure>());
+            closeBtn.AddListener(RoomProcedure.LeaveRoom);
         }
     }
 }

@@ -1,9 +1,11 @@
 ﻿#if Server
 using System.Threading.Tasks;
+#endif
 using Framework.Core;
 
 namespace Examples
 {
+#if Server
     [Message(MessageCode.C2S_Login, MessageAttribute.Type.Handler)]
     public partial class LoginHandler : IRequestHandler
     {
@@ -28,8 +30,14 @@ namespace Examples
 
             if (s2c_login.error == 0)
             {
-                s2c_login.time = Time.time;
                 var players = session.parent.GetComponent<PlayersComponent>();
+                var player = players.FindPlayer(s2c_login.player.id);
+                if (player != null)
+                {
+                    player.OnKick();
+                }
+
+                s2c_login.time = Time.time;
                 players.AddPlayer(session, s2c_login.player);
             }
             
@@ -62,5 +70,17 @@ namespace Examples
             }
         }
     }
-}
+#else
+    [Message(MessageCode.S_Kicked, MessageAttribute.Type.Handler)]
+    public partial class LoginHandler : IMessageHandler
+    {
+        public void Run(Session session, IMessage message)
+        {
+            Confirm.Show(GameEntry.localization.Get("Tips_Kicked"), _ =>
+            {
+                LoginProcedure.ExitTo().Forget();
+            }, false);
+        }
+    }
 #endif
+}

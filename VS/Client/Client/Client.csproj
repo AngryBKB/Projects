@@ -20,12 +20,6 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\InputHandler.cs">
         <Link>Net\MessageHandler\InputHandler.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LoginHandler.cs">
-        <Link>Net\MessageHandler\LoginHandler.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\PingHandler.cs">
-        <Link>Net\MessageHandler\PingHandler.cs</Link>
-      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageAttribute.cs">
         <Link>Net\MessageHelper\MessageAttribute.cs</Link>
       </Compile>

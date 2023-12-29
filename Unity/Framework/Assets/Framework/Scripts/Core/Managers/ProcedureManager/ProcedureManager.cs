@@ -72,8 +72,9 @@ namespace Framework.Core
                 {
                     current = operation.target;
                     operation = null;
-                    current.Start();
                     Game.events.Dispatch(EventType.ProcedureChange, last, current);
+                    
+                    current.Start();
                 }
             }
             else if (current != null)

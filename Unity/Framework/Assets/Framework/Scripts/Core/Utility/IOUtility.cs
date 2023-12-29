@@ -111,15 +111,15 @@ namespace Framework.Core
                 return;
             }
 
-            TryDelete(destName);
+            //TryDelete(destName);
             MakeSureParentDirectory(destName);
-            File.Copy(sourceName, destName);
+            File.Copy(sourceName, destName, true);
         }
 
         public static void MakeSureParentDirectory(string path)
         {
             var directoryName = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(directoryName))
+            if (!string.IsNullOrEmpty(directoryName) && !Directory.Exists(directoryName))
             {
                 Directory.CreateDirectory(directoryName);
             }

@@ -10,7 +10,7 @@ namespace Framework.Editor
         public const string AssetsReporterFile = AssetsReporterName + ".bytes";
         
         public long startTime;
-        public int buildTime;
+        public long buildTime;
         public BuildTarget buildTarget;
         public BundleNamingMethod namingMethod;
         public BundleEncryptionMethod encryptionMethod;
@@ -25,7 +25,7 @@ namespace Framework.Editor
 
         public string GetBuildTime()
         {
-            var s = buildTime * 0.0000001;
+            var s = (int)(buildTime * 0.0000001);
             return $"{s:F}s";
         }
         

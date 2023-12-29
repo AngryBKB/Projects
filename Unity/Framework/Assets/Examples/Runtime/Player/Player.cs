@@ -6,6 +6,7 @@ namespace Examples
     {
 #if !Server
         public static Player current;
+        public SessionComponent session { get; private set; }
         public NetTime time { get; private set; } = new NetTime();
 #endif
 
@@ -37,14 +38,24 @@ namespace Examples
         public static Player Create()
         {
             var player = new Player();
-            player.AddComponent<SessionComponent>();
+            var session = player.AddComponent<SessionComponent>();
             player.AddComponent<PingComponent>();
 
 #if !Server
+            player.session = session;
             player.AddComponent<NetTimeComponent>();
 #endif
 
             return player;
         }
+
+#if Server
+        public void OnKick()
+        {
+            var s = GetComponent<SessionComponent>();
+            s.Send(new S_Kicked());
+            s.Close();
+        }
+#endif
     }
 }

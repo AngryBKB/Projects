@@ -126,7 +126,7 @@ namespace Examples
 
             settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
             playBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Video, "Videos/Dota 2.mp4"));
-            battleBtn.AddListener(() => GameEntry.procedure.Change<NightForestProcedure>());
+            battleBtn.AddListener(() => RoomProcedure.EnterRoom().Forget());
             downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
             saveBtn.AddListener(() => StartCoroutine(Save()));
             loadBtn.AddListener(() => StartCoroutine(Load()));

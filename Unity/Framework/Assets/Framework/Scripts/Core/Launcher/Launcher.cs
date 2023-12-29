@@ -8,7 +8,6 @@ namespace Framework.Core
     {
         private XConfirmAsync confirmAsync;
         private RawImage bg;
-        
         private Text speed;
         private Text percent;
         private Text progress;

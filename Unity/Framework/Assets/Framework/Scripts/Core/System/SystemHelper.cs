@@ -1,5 +1,4 @@
-﻿using System.Text;
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Framework.Core
 {
@@ -17,16 +16,16 @@ namespace Framework.Core
         {
             get
             {
-                var builder = new StringBuilder();
+                var builder = StringUtility.GetSharedStringBuilder();
                 builder.AppendLine("System Info:");
-                builder.AppendLine($"Identifier:{Application.identifier}");
-                builder.AppendLine($"Version:{Application.version}");
-                builder.AppendLine($"RuntimePlatform:{Application.platform}");
-                builder.AppendLine($"DeviceModel:{UnityEngine.SystemInfo.deviceModel}");
-                builder.AppendLine($"DeviceName:{UnityEngine.SystemInfo.deviceName}");
-                builder.AppendLine($"ScreenSize:(x:{Screen.width},y:{Screen.height})");
-                builder.AppendLine($"ScreenAspect:{(float)Screen.width / Screen.height}");
-                builder.AppendLine($"SafeArea:{Screen.safeArea}");
+                builder.AppendFormat("Identifier:{0}\n", Application.identifier);
+                builder.AppendFormat("Version:{0}\n", Application.version);
+                builder.AppendFormat("RuntimePlatform:{0}\n", Application.platform);
+                builder.AppendFormat("DeviceModel:{0}\n", UnityEngine.SystemInfo.deviceModel);
+                builder.AppendFormat("DeviceName:{0}\n", UnityEngine.SystemInfo.deviceName);
+                builder.AppendFormat("ScreenSize:(x:{0},y:{1})\n", Screen.width, Screen.height);
+                builder.AppendFormat("ScreenAspect:{0}\n", (float)Screen.width / Screen.height);
+                builder.AppendFormat("SafeArea:{0}\n", Screen.safeArea);
                 return builder.ToString();
             }
         }

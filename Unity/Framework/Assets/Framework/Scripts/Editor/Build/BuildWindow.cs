@@ -69,6 +69,13 @@ namespace Framework.Editor
             {
                 EditorApplication.delayCall += UploadUpdatesAssetBundleToWeb;
             }
+            
+            EditorGUILayout.Space();
+            GUILayout.Label("Shader");
+            if (GUILayout.Button("Collect Shader Variants"))
+            {
+                EditorApplication.delayCall += CollectShaderVariants;
+            }
 
             EditorGUILayout.Space();
             
@@ -160,6 +167,14 @@ namespace Framework.Editor
             BuildHelper.UploadUpdatesAssetBundleToWeb(EditorUserBuildSettings.activeBuildTarget);
             
             Log.Debug("Upload Updates AssetBundle Complete!");
+        }
+
+        private static void CollectShaderVariants()
+        {
+            var collector = new ShaderVariantCollector();
+            collector.Collect(EditorUserBuildSettings.activeBuildTarget);
+            
+            //Log.Debug("Collect Shader Variants Complete!");
         }
 
         private static void GenerateAll()

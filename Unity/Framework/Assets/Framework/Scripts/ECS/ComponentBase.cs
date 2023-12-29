@@ -43,6 +43,16 @@
             }
         }
         
+        public T AddComponent<T>() where T : ComponentBase, new()
+        {
+            return entity.AddComponent<T>();
+        }
+
+        public T GetComponent<T>()
+        {
+            return entity.GetComponent<T>();
+        }
+        
         internal override void Destroy()
         {
             entity = null;

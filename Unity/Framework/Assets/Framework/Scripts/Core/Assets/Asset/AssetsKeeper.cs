@@ -13,6 +13,14 @@ namespace Framework.Core
             assets.Add(asset);
         }
 
+        public void Remove(Asset asset)
+        {
+            if (assets.Remove(asset))
+            {
+                asset.Release();
+            }
+        }
+
         public void Release()
         {
             foreach (var asset in assets)

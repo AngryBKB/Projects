@@ -41,7 +41,7 @@ namespace Framework.Editor
                     builder.Append(' ');
                 }
                 
-                throw new Exception(StringUtility.Format(tip, builder.ToString()));
+                throw new Exception(StringUtility.Format(tip, builder));
             }
         }
     }

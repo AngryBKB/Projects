@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using Framework.Core;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -11,7 +12,9 @@ namespace Framework.Editor
     {
         public bool enable = true;
         public AssetPackMethod packMethod = AssetPackMethod.File;
+        [ShowIf(field = nameof(packMethod), value = AssetPackMethod.CustomName)]
         public string customName = DefaultCustomName;
+        [ShowIf(field = nameof(packMethod), value = AssetPackMethod.CustomMethod)]
         public CustomPackMethod customPackMethod;
         public string filter;
         public Object[] entries;
@@ -89,9 +92,15 @@ namespace Framework.Editor
                     case AssetPackMethod.Folder:
                     {
                         var pos = assetPath.LastIndexOf(Path.AltDirectorySeparatorChar);
-                        bundleName = pos != -1 ? assetPath.Substring(0, pos) : assetPath;
+                        if (pos != -1)
+                        {
+                            bundleName = assetPath.Substring(0, pos) + context.assetSettings.GetFolderAssetSuffix();
+                        }
+                        else
+                        {
+                            bundleName = assetPath;
+                        }
                     }
-
                         break;
                     case AssetPackMethod.Entry:
                     {
@@ -101,20 +110,30 @@ namespace Framework.Editor
                     case AssetPackMethod.TopSubFolder:
                     {
                         var pos = assetPath.IndexOf(Path.AltDirectorySeparatorChar, entryPath.Length + 1);
-                        bundleName = pos != -1 ? assetPath.Substring(0, pos) : entryPath;
+                        if (pos != -1)
+                        {
+                            bundleName = assetPath.Substring(0, pos) + context.assetSettings.GetFolderAssetSuffix();
+                        }
+                        else
+                        {
+                            bundleName = assetPath;
+                        }
                     }
-
                         break;
                     case AssetPackMethod.CustomName:
+                    {
                         bundleName = customName;
+                    }
                         break;
                     case AssetPackMethod.CustomMethod:
+                    {
                         if (customPackMethod == null)
                         {
                             throw new Exception($"{name} custom pack method is null");
                         }
 
                         bundleName = customPackMethod.Pack(context, assetPath, entryPath);
+                    }
                         break;
                     case AssetPackMethod.Editor:
                     default:

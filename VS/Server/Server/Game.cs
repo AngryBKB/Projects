@@ -9,7 +9,7 @@ namespace Examples
         public static readonly Game instance = new Game();
         
         public bool exit;
-        private Scene scene;
+        public Entity root { get; private set; }
         private FixedUpdate fixedUpdate;
 
         private Game()
@@ -19,10 +19,10 @@ namespace Examples
             Time.lastTime = time;
             Time.timeSinceStartup = time;
 
-            scene = new Scene(nameof(Game));
+            root = new Entity(nameof(root));
             
             fixedUpdate = new FixedUpdate(50);
-            fixedUpdate.actions += FixedUpdate;
+            fixedUpdate.onTick += FixedUpdate;
         }
 
         public void Tick()
@@ -73,21 +73,23 @@ namespace Examples
             }
         }
 
-        public Scene GetScene()
-        {
-            return scene;
-        }
-
         public void Close()
         {
-            ObjectBase.Destroy(scene);
-            scene = null;
+            // ObjectBase.Destroy(root);
+            root = null;
             
-            fixedUpdate.actions -= FixedUpdate;
+            fixedUpdate.onTick -= FixedUpdate;
             fixedUpdate = null;
             exit = true;
-            
-            EntitySystem.current.Destroy();
+
+            try
+            {
+                EntitySystem.current.Destroy();
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+            }
         }
     }
 }

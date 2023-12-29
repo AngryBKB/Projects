@@ -52,7 +52,14 @@ namespace Examples
 
         private void OnDestroy()
         {
-            entitySystem.Destroy();
+            try
+            {
+                entitySystem.Destroy();
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+            }
         }
     }
 }

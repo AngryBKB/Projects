@@ -35,7 +35,9 @@ namespace Framework.Editor
             switch (assetSettings.bundleNamingMethod)
             {
                 case BundleNamingMethod.BundleName:
-
+                {
+                    
+                }
                     break;
                 case BundleNamingMethod.HashOfBundleName:
                 {

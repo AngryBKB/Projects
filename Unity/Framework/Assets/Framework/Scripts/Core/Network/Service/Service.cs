@@ -13,7 +13,7 @@ namespace Framework.Core
         public event Action<int> onError; 
         public event Action<int, MemoryStream> onRead;
 
-        public readonly NetSynchronizer synchronizer;
+        private readonly NetSynchronizer synchronizer;
 
         protected Service(int id)
         {
@@ -48,8 +48,7 @@ namespace Framework.Core
 
         public void Send(int channelId, byte[] bytes)
         {
-            var channel = GetChannel(channelId);
-            if (channel != null)
+            if (TryGetChannel(channelId, out var channel))
             {
                 channel.Send(bytes);
             }
@@ -57,8 +56,7 @@ namespace Framework.Core
 
         public void Send(int channelId, Stream stream)
         {
-            var channel = GetChannel(channelId);
-            if (channel != null)
+            if (TryGetChannel(channelId, out var channel))
             {
                 channel.Send(stream);
             }
@@ -68,10 +66,33 @@ namespace Framework.Core
         {
             return null;
         }
-        
-        internal virtual void Disconnect(int channelId)
+
+        public virtual bool TryGetChannel(int channelId, out Channel channel)
         {
-            
+            channel = null;
+            return false;
+        }
+        
+        internal virtual void CloseChannel(int channelId, bool immediate)
+        {
+            if (immediate)
+            {
+                OnCloseChannel(channelId);
+            }
+            else
+            {
+                AddNetSync(NetOperation.CloseChannel, channelId);
+            }
+        }
+
+        internal virtual void OnCloseChannel(int channelId)
+        {
+            if (TryGetChannel(channelId, out var channel))
+            {
+                Log.Error($"channel close {channelId} {channel.remoteEndPoint}");
+                RemoveChannel(channelId);
+                channel.Dispose();
+            }
         }
 
         internal void OnAccept(int channelId)
@@ -89,6 +110,11 @@ namespace Framework.Core
                 onConnect.Invoke(channelId);
             }
         }
+
+        internal virtual void RemoveChannel(int channelId)
+        {
+            
+        }
         
         internal void OnRead(int channelId, MemoryStream stream)
         {
@@ -104,6 +130,11 @@ namespace Framework.Core
             {
                 onError.Invoke(channelId);
             }
+        }
+
+        internal void AddNetSync(NetOperation netOperation, int netId = 0)
+        {
+            synchronizer.Add(new NetSyncArgs(netOperation, netId));
         }
         
         public virtual void Dispose()

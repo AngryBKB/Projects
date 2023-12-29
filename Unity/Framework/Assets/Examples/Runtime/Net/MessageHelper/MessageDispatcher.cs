@@ -6,7 +6,7 @@ namespace Examples
 {
     public class MessageDispatcher : IMessageDispatcher
     {
-        private static readonly Dictionary<ushort, object> handlers = new Dictionary<ushort, object>();
+        private readonly Dictionary<ushort, object> handlers = new Dictionary<ushort, object>();
 
         public void Request(Session session, ushort code, IRequest request)
         {
@@ -35,7 +35,7 @@ namespace Examples
             }
         }
 
-        private static T GetHandler<T>(ushort code) where T : class
+        private T GetHandler<T>(ushort code) where T : class
         {
             if (handlers.TryGetValue(code, out var handler))
             {

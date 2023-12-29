@@ -2,10 +2,17 @@
 {
     public class ObjectBase
     {
+        private string n;
         public virtual string name
         {
-            get;
-            set;
+            get
+            {
+                return n;
+            }
+            set
+            {
+                n = value;
+            }
         }
         
         public long instanceId
@@ -27,9 +34,9 @@
             
         }
 
-        public ObjectBase(string name)
+        public ObjectBase(string n)
         {
-            this.name = name;
+            this.n = n;
         }
 
         public static void Destroy(Entity entity)
@@ -44,12 +51,22 @@
 
         public static void Destroy(ComponentBase component)
         {
+            if (component == null)
+            {
+                return;
+            }
+            
             EntitySystem.current.Destroy(component);
         }
 
         internal virtual void Destroy()
         {
             instanceId = 0;
+        }
+
+        public override string ToString()
+        {
+            return name;
         }
     }
 }

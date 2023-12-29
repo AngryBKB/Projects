@@ -29,15 +29,15 @@ namespace Framework.Editor
             serializedObject.Update();
 
             EditorGUILayout.PropertyField(enableSoundProp);
-            
+
             enableSoundAnim.target = enableSoundProp.boolValue;
             if (EditorGUILayout.BeginFadeGroup(enableSoundAnim.faded))
             {
-                ++EditorGUI.indentLevel;
+                EditorGUI.indentLevel += 1;
                 {
                     EditorGUILayout.PropertyField(soundIDProp);
                 }
-                --EditorGUI.indentLevel;
+                EditorGUI.indentLevel -= 1;
             }
             
             EditorGUILayout.EndFadeGroup();

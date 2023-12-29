@@ -19,6 +19,7 @@ namespace Examples
             var player = session.GetComponent<PlayerComponent>().player;
             var pingComponnet = player.GetComponent<PingComponent>();
             pingComponnet.ReceivePing((float)(s2c_ping.serverTime - c2s_ping.time));
+            
             session.Reply(s2c_ping);
         }
     }

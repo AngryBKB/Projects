@@ -12,12 +12,26 @@ namespace Examples
         public void AddPlayer(Session session, PlayerData playerData)
         {
             var player = Player.Create();
+            player.SetParent(session.parent);
             player.Parse(playerData);
             
             player.GetComponent<SessionComponent>().SetSession(session);
             session.AddComponent<PlayerComponent>().player = player;
             
             players.Add(session.channelId, player);
+        }
+
+        public Player FindPlayer(int userId)
+        {
+            foreach (var player in players.Values)
+            {
+                if (player.userID == userId)
+                {
+                    return player;
+                }
+            }
+            
+            return null;
         }
 
         public void RemovePlayer(Session session)

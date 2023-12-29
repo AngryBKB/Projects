@@ -16,6 +16,7 @@ namespace Framework.Core
         public event Action onConnect;
         public event Action onDisconnect;
         public event Action<IResponse> onResponse;
+        public event Action onDispose; 
 
         public bool isConnect { get; private set; }
 
@@ -52,7 +53,7 @@ namespace Framework.Core
             return tcs.Task;
         }
 
-        public virtual void Call(IMessage message)
+        public virtual void Send(IMessage message)
         {
             network.Send(channelId, message);
         }
@@ -106,11 +107,16 @@ namespace Framework.Core
 
         public void Close()
         {
-            network.Disconnect(channelId);
+            network.CloseChannel(channelId);
         }
 
         public virtual void Dispose()
         {
+            if (onDispose != null)
+            {
+                onDispose.Invoke();
+            }
+            
             channelId = 0;
             network = null;
             isConnect = false;

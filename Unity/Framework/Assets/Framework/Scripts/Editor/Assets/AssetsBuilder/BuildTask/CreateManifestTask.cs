@@ -20,8 +20,9 @@ namespace Framework.Editor
             manifest.SetDownloadTempPath(assetSettings.GetDownloadTempPath(buildTarget));
 
             //create bundle manifest
-            var bundleManifests = new List<BundleManifest>(128);
-            foreach (var info in context.buildBundleInfos.Values)
+            var buildBundleInfos = context.buildBundleInfos;
+            var bundleManifests = new List<BundleManifest>(buildBundleInfos.Count);
+            foreach (var info in buildBundleInfos.Values)
             {
                 var bundleManifest = new BundleManifest(info.bundleName, info.crc, info.size, info.encryptionMethod, info.encryptionKey);
                 bundleManifests.Add(bundleManifest);
@@ -34,7 +35,7 @@ namespace Framework.Editor
             {
                 case BuildPipeline.Builtin:
                 {
-                    foreach (var bundleInfo in context.buildBundleInfos.Values)
+                    foreach (var bundleInfo in buildBundleInfos.Values)
                     {
                         foreach (var assetInfo in bundleInfo.assetInfos)
                         {
@@ -91,7 +92,7 @@ namespace Framework.Editor
                     var shaderID = GetBundleID(manifest, builtInShaderName);
                     var resourceID = GetBundleID(manifest, builtInResourceName);
 
-                    foreach (var bundleInfo in context.buildBundleInfos.Values)
+                    foreach (var bundleInfo in buildBundleInfos.Values)
                     {
                         foreach (var assetInfo in bundleInfo.assetInfos)
                         {

@@ -12,17 +12,21 @@ namespace Framework.Editor
     {
         public string version;
         public Object rootEntry;
-        public AssemblyContainer assemblyContainer;
         public BuildPipeline buildPipeline = BuildPipeline.Builtin;
         public CompressMethod compressMethod = CompressMethod.LZ4;
         public BundleNamingMethod bundleNamingMethod = BundleNamingMethod.BundleName;
         public BundleEncryptionMethod encryptionMethod = BundleEncryptionMethod.None;
+        [ShowIf(field = nameof(encryptionMethod), value = BundleEncryptionMethod.None, method = ShowIfAttribute.CompareMethod.Greate)]
         public byte encryptionKey = 32;
-        public char replaceExtensionSeparatorCharWith = '_';
+        public AssemblyContainer assemblyContainer;
+        public char replaceExtensionChar = '_';
         public bool bundleNamingRemoveRootEntryPath = true;
         public bool assetLoadNameRemoveRootEntryPath = true;
         public string shareAssetSuffix = DefaultShareAssetSuffix;
+        public string folderAssetSuffix = DefaultFolderAssetSuffix;
+        [ShowIf(field = nameof(buildPipeline), value = BuildPipeline.Scriptable)]
         public string builtInShaderName = DefaultBuiltInShaderName;
+        [ShowIf(field = nameof(buildPipeline), value = BuildPipeline.Scriptable)]
         public string builtInResourceName = DefaultBuiltInResourceName;
 
         [SerializeField]
@@ -57,6 +61,7 @@ namespace Framework.Editor
         private AssetGroup[] groups;
 
         public const string DefaultShareAssetSuffix = "_share";
+        public const string DefaultFolderAssetSuffix = "_d";
         public const string DefaultBuiltInShaderName = "builtin_shader";
         public const string DefaultBuiltInResourceName = "builtin_resource";
         public const string AssetsLinkXmlFile = "link.xml";
@@ -94,6 +99,16 @@ namespace Framework.Editor
             }
 
             return DefaultShareAssetSuffix;
+        }
+        
+        public string GetFolderAssetSuffix()
+        {
+            if (!string.IsNullOrWhiteSpace(folderAssetSuffix) && folderAssetSuffix.Length != 0)
+            {
+                return folderAssetSuffix;
+            }
+        
+            return DefaultFolderAssetSuffix;
         }
 
         public string GetBuiltInShaderName()

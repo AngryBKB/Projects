@@ -3,7 +3,7 @@ using System.Collections.Concurrent;
 
 namespace Framework.Core
 {
-    public class NetSynchronizer
+    internal class NetSynchronizer
     {
         private readonly Service service;
         private readonly ConcurrentQueue<NetSyncArgs> syncArgs = new ConcurrentQueue<NetSyncArgs>();
@@ -37,8 +37,7 @@ namespace Framework.Core
                         break;
                     case NetOperation.ConnetStart:
                     {
-                        var channel = service.GetChannel(a.id);
-                        if (channel != null)
+                        if (service.TryGetChannel(a.id, out var channel))
                         {
                             channel.ConnectAsync();
                         }
@@ -46,8 +45,7 @@ namespace Framework.Core
                         break;
                     case NetOperation.ConnectEnd:
                     {
-                        var channel = service.GetChannel(a.id);
-                        if (channel != null)
+                        if (service.TryGetChannel(a.id, out var channel))
                         {
                             channel.OnConnectCompelete();
                         }
@@ -55,8 +53,7 @@ namespace Framework.Core
                         break;
                     case NetOperation.SendStart:
                     {
-                        var channel = service.GetChannel(a.id);
-                        if (channel != null)
+                        if (service.TryGetChannel(a.id, out var channel))
                         {
                             channel.SendAsync();
                         }
@@ -64,8 +61,7 @@ namespace Framework.Core
                         break;
                     case NetOperation.SendEnd:
                     {
-                        var channel = service.GetChannel(a.id);
-                        if (channel != null)
+                        if (service.TryGetChannel(a.id, out var channel))
                         {
                             channel.OnSendComplete();
                         }
@@ -73,8 +69,7 @@ namespace Framework.Core
                         break;
                     case NetOperation.ReceiveStart:
                     {
-                        var channel = service.GetChannel(a.id);
-                        if (channel != null)
+                        if (service.TryGetChannel(a.id, out var channel))
                         {
                             channel.ReceiveAsync();
                         }
@@ -82,11 +77,15 @@ namespace Framework.Core
                         break;
                     case NetOperation.ReceiveEnd:
                     {
-                        var channel = service.GetChannel(a.id);
-                        if (channel != null)
+                        if (service.TryGetChannel(a.id, out var channel))
                         {
                             channel.OnReceiveComplete();
                         }
+                    }
+                        break;
+                    case NetOperation.CloseChannel:
+                    {
+                        service.OnCloseChannel(a.id);
                     }
                         break;
                     default:

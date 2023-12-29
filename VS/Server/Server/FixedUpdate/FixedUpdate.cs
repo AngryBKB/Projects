@@ -8,7 +8,7 @@ namespace Examples
         private float updateDeltaTime;
         private double lastUpdateTime;
 
-        public event Action<float> actions;
+        public event Action<float> onTick;
 
         public FixedUpdate(int frameRate)
         {
@@ -26,14 +26,14 @@ namespace Examples
             
             var deltaTime = Time.time - lastUpdateTime;
             var count = (int)(deltaTime / updateDeltaTime);
-            if (actions != null)
+            if (onTick != null)
             {
                 for (var i = 0; i < count; i++)
                 {
-                    actions.Invoke(updateDeltaTime);
+                    onTick.Invoke(updateDeltaTime);
                 }
             }
-            
+
             lastUpdateTime += updateDeltaTime * count;
         }
 

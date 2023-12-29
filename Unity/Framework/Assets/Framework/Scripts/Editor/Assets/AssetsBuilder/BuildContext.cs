@@ -13,7 +13,7 @@ namespace Framework.Editor
     {
         public BuildParameters buildParameters { get; private set; }
         public long startTime { get; private set; }
-        public int buildTime { get; private set; }
+        public long buildTime { get; private set; }
         public string rootEntryPath { get; private set; }
         public AssetBundleManifest unityManifest { get; private set; }
         public IBundleBuildResults unityResults { get; private set; }
@@ -61,7 +61,7 @@ namespace Framework.Editor
 
         public void End()
         {
-            buildTime = (int)(DateTime.Now.Ticks - startTime);
+            buildTime = (DateTime.Now.Ticks - startTime);
         }
 
         public void AddCollectAssetInfo(CollectAssetInfo info)
@@ -156,10 +156,10 @@ namespace Framework.Editor
 
         public string ProcessBundleName(string bundleName)
         {
-            if (assetSettings.replaceExtensionSeparatorCharWith != '.' && Path.HasExtension(bundleName))
+            if (assetSettings.replaceExtensionChar != '.' && Path.HasExtension(bundleName))
             {
                 var extension = Path.GetExtension(bundleName);
-                var replaceExtension = extension.Replace('.', assetSettings.replaceExtensionSeparatorCharWith);
+                var replaceExtension = extension.Replace('.', assetSettings.replaceExtensionChar);
                 bundleName = bundleName.Substring(0, bundleName.Length - extension.Length) + replaceExtension;
             }
             

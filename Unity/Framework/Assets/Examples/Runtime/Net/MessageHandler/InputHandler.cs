@@ -15,7 +15,7 @@ namespace Examples
             var players = session.parent.GetComponent<PlayersComponent>();
             players.Foreach(player =>
             {
-                player.GetComponent<SessionComponent>().Call(s_input);
+                player.GetComponent<SessionComponent>().Send(s_input);
             });
         }
     }

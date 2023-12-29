@@ -31,6 +31,9 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\PingHandler.cs">
         <Link>Net\MessageHandler\PingHandler.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\RoomHandler.cs">
+        <Link>Net\MessageHandler\RoomHandler.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageAttribute.cs">
         <Link>Net\MessageHelper\MessageAttribute.cs</Link>
       </Compile>
@@ -60,6 +63,9 @@
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Ping.cs">
         <Link>Net\Message\Ping.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Room.cs">
+        <Link>Net\Message\Room.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\PingComponent.cs">
         <Link>Net\PingComponent.cs</Link>
