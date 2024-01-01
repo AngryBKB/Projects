@@ -7,5 +7,6 @@ namespace Framework.Editor
     public class ShaderVariantSettings : ScriptableObject
     {
         public string savePath;
+        public int maxOnceProcessCount = 100;
     }
 }

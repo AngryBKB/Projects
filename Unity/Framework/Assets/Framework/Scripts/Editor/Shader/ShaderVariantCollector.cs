@@ -53,9 +53,9 @@ namespace Framework.Editor
                 buildTarget = context.buildTarget,
                 assetSettings = settings
             };
-            
+
             buildContext.Init(parameters);
-            var buildTasks = new List<IBuildTask>() {new CollectAssetTask()};
+            var buildTasks = new List<IBuildTask>() { new CollectAssetTask() };
 
             foreach (var task in buildTasks)
             {
@@ -158,12 +158,11 @@ namespace Framework.Editor
 
         private void CollectShaderVariants()
         {
-            var count = Mathf.Min(6, context.materials.Count - context.collectCount);
+            var count = Mathf.Min(context.settings.maxOnceProcessCount, context.materials.Count - context.collectCount);
 
             var aspect = context.camera.aspect;
             var height = Mathf.CeilToInt(Mathf.Sqrt(count / aspect)) + 1f;
             var width = height * aspect;
-
             context.camera.orthographicSize = height / 2;
 
             var endCount = context.collectCount + count;
@@ -174,7 +173,7 @@ namespace Framework.Editor
             var widthLeft = -width / 2 + 0.5f;
             for (var i = context.collectCount; i < endCount; i++)
             {
-                var sphere = context.RequrieSphere();
+                var sphere = context.RequireSphere();
                 sphere.SetActive(true);
                 var renderer = sphere.GetComponent<Renderer>();
                 renderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(context.materials[i]);
@@ -194,7 +193,11 @@ namespace Framework.Editor
         private void EndCollect()
         {
             EditorApplication.update -= Update;
-            EditorSceneManager.OpenScene(context.savedScene, OpenSceneMode.Single);
+            if (!string.IsNullOrEmpty(context.savedScene))
+            {
+                EditorSceneManager.OpenScene(context.savedScene, OpenSceneMode.Single);
+            }
+            
             Log.Debug("Collect Shader Variants Complete!");
         }
     }

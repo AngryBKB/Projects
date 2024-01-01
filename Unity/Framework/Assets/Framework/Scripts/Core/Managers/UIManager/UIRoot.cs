@@ -93,21 +93,22 @@ namespace Framework.Core
         
         public static Vector4 GetDefaultOffset()
         {
-            var screenAspect = (float)Screen.width / Screen.height;
-            if (Mathf.Approximately(screenAspect, DesignAspect))
-            {
-                return Vector4.zero;
-            }
+            //var screenAspect = (float)Screen.width / Screen.height;
+            // if (Mathf.Approximately(screenAspect, DesignAspect))
+            // {
+            //     return Vector4.zero;
+            // }
 			
             var safeArea = Screen.safeArea;
-            if (safeArea.x == 0 && safeArea.y == 0 && 
-                Mathf.Approximately(safeArea.width, Screen.width) &&
-                Mathf.Approximately(safeArea.height, Screen.height))
-            {
-                return Vector4.zero;
-            }
-			
-            var left = safeArea.x / Screen.width * DesignWidth;
+            // if (safeArea.x == 0 && safeArea.y == 0 && 
+            //     Mathf.Approximately(safeArea.width, Screen.width) &&
+            //     Mathf.Approximately(safeArea.height, Screen.height))
+            // {
+            //     return Vector4.zero;
+            // }
+
+            var x = Mathf.Max(safeArea.x, Screen.width - safeArea.xMax);
+            var left = x / Screen.width * DesignWidth;
             var right = left;//(Screen.width - safeArea.xMax) / Screen.width * UIRoot.DesignWidth;
             var bottom = 0;//Screen.safeArea.y / Screen.height * UIRoot.DesignHeight;
             var top = 0;//(Screen.height - safeArea.yMax) / Screen.height * UIRoot.DesignHeight;

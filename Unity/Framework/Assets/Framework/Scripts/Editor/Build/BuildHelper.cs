@@ -29,7 +29,7 @@ namespace Framework.Editor
             
             usedFiles[count] = AssetsManifest.AssetsManifestName;
             var loadPath = StringEvaluator.Evaluate(settings.GetLoadPath(buildTarget));
-            RemoveBundleFiles(loadPath, usedFiles);
+            RemoveBundleFiles(loadPath, usedFiles, settings.buildPipeline == BuildPipeline.Builtin);
 
             count = usedFiles.Length;
             for (var i = 0; i < count; i++)

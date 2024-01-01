@@ -17,7 +17,7 @@ namespace Framework.Editor
 
         public int collectCount;
         public readonly Stopwatch stopwatch = new Stopwatch();
-        public const float MaxWaitTime = 200f;
+        public const float MaxWaitTime = 100f;
         
         public event Action collectComplete;
 
@@ -29,7 +29,7 @@ namespace Framework.Editor
             collectComplete?.Invoke();
         }
 
-        public GameObject RequrieSphere()
+        public GameObject RequireSphere()
         {
             if (unusedSpheres.Count > 0)
             {

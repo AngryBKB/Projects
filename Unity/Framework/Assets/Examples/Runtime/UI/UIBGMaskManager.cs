@@ -39,6 +39,7 @@ namespace Examples
             image.color = color;
 
             var btn = go.AddComponent<XButton>();
+            btn.enableSound = false;
             btn.transition = Selectable.Transition.None;
             btn.AddListener(OnAction);
 

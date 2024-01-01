@@ -28,7 +28,7 @@ MonoBehaviour:
   builtInShaderName: builtin_shader
   builtInResourceName: builtin_resource
   buildAssetsPath: BuildCaches/Assets
-  downloadUrl: http://192.168.24.65:7789/Framework
+  downloadUrl: http://192.168.0.104:7789/Framework
   loadPath: '{UnityEngine.Application.streamingAssetsPath}'
   downloadPath: '{UnityEngine.Application.persistentDataPath}'
   extensionFilter:
