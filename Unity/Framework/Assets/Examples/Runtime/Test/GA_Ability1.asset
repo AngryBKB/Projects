@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c5c77cfedda4065a2c91c6192494c37, type: 3}
+  m_Name: GA_Ability1
+  m_EditorClassIdentifier: 
+  abilityTags:
+    isOrdered: 1
+    gameplayTags:
+    - tagName: Ability.Ability1
+    parentTags:
+    - tagName: Ability
+    - tagName: Ability.Ability1
+  costGameplayEffect: {fileID: 0}
+  cooldownGameplayEffect: {fileID: 11400000, guid: b4bb724cb53450a4b88c258f3ea2ccea, type: 2}
+  abilityTriggers: []
+  retriggerInstancedAbility: 1
+  instancingPolicy: 1
+  cancelAbilitiesWithTag:
+    isOrdered: 1
+    gameplayTags: []
+    parentTags:
+    - tagName: A
+    - tagName: A.B
+    - tagName: A.B.C
+  blockAbilitiesWithTag:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  activationOwnedTags:
+    isOrdered: 1
+    gameplayTags:
+    - tagName: A.B.C1
+    parentTags:
+    - tagName: A
+    - tagName: A.B
+    - tagName: A.B.C1
+  activationRequiredTags:
+    isOrdered: 1
+    gameplayTags: []
+    parentTags: []
+  activationBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  sourceRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  sourceBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  targetRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  targetBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  gameplayEffect: {fileID: 11400000, guid: 13a6e1adf1b869b478593c19658b991b, type: 2}
