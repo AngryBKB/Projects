@@ -1,4 +1,5 @@
 using System;
+using Framework.Logger;
 
 namespace Framework.Core
 {

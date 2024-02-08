@@ -10,10 +10,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="LitJson" Version="0.18.0" />
-    </ItemGroup>
-
-    <ItemGroup>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\IHandler.cs">
         <Link>Net\MessageHandler\IHandler.cs</Link>
       </Compile>
@@ -50,6 +46,10 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Ping.cs">
         <Link>Net\Message\Ping.cs</Link>
       </Compile>
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     </ItemGroup>
 
 </Project>

@@ -153,7 +153,7 @@ namespace Examples
         {
             if (session != null)
             {
-                OnDisconnect();
+                //OnDisconnect();
                 session.Close();
                 session = null;
             }
@@ -165,6 +165,11 @@ namespace Examples
             var players = session.parent.GetComponent<PlayersComponent>();
             players.RemovePlayer(session);
 #endif
+            
+            session.onConnect -= OnConnect;
+            session.onDisconnect -= OnDisconnect;
+            session.onResponse -= OnResponse;
+            session.onDispose -= Dispose;
             
             session = null;
         }

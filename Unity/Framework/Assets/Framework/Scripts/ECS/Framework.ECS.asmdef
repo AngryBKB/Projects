@@ -1,0 +1,16 @@
+{
+    "name": "Framework.ECS",
+    "rootNamespace": "",
+    "references": [
+        "GUID:538f42a7090a5b74ebc96e30e79ba6ff"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

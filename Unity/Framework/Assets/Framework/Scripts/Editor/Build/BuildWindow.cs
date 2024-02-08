@@ -1,5 +1,6 @@
 ﻿using System;
 using Framework.Core;
+using Framework.Logger;
 using UnityEditor;
 using UnityEngine;
 

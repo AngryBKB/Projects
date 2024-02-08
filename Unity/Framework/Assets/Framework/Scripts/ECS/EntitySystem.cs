@@ -1,9 +1,9 @@
 ﻿using System.Collections.Generic;
-using Framework.Utils;
+using Framework.Pool;
 
 namespace Framework.ECS
 {
-    public class EntitySystem
+    public sealed class EntitySystem
     {
         public static readonly EntitySystem current = new EntitySystem();
         private readonly Dictionary<long, Entity> allEntities = new Dictionary<long, Entity>();

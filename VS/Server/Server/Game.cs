@@ -63,6 +63,7 @@ namespace Examples
         public void FixedUpdate(float deltaTime)
         {
             Time.fixedDeltaTime = deltaTime;
+            
             try
             {
                 EntitySystem.current.FixedUpdate();

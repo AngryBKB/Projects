@@ -1,4 +1,5 @@
 ﻿using System.IO;
+using Framework.Logger;
 using UnityEngine.Networking;
 
 namespace Framework.Core

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Framework.ECS;
+using Framework.Logger;
 
 namespace Framework.Core
 {
@@ -20,7 +21,7 @@ namespace Framework.Core
 
         public bool isConnect { get; private set; }
 
-        public Session(NetworkComponent network, int channelId)
+        public Session(NetworkComponent network, int channelId, Entity p) : base(nameof(Session), p)
         {
             this.network = network;
             this.channelId = channelId;
@@ -105,8 +106,14 @@ namespace Framework.Core
             }
         }
 
+        public void ForceUpdate()
+        {
+            network.ForceUpdate();
+        }
+
         public void Close()
         {
+            OnDisconnect();
             network.CloseChannel(channelId);
         }
 
@@ -123,6 +130,7 @@ namespace Framework.Core
             onConnect = null;
             onDisconnect = null;
             onResponse = null;
+            onDispose = null;
         }
     }
 }

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
-using Framework.Core;
+using Framework.Logger;
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.SceneManagement;

@@ -1,0 +1,165 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Framework.GameplayTags
+{
+    public class GameplayTagsManager
+    {
+        public static readonly GameplayTagsManager Instance = new GameplayTagsManager();
+        private readonly Dictionary<string, GameplayTagNode> TagNodeMaps = new Dictionary<string, GameplayTagNode>(16);
+
+        private GameplayTagsManager()
+        {
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+            {
+                Init(GameplayTagAsset.defaultForEditor);
+            }
+#endif
+        }
+
+        public void Init(GameplayTagAsset asset)
+        {
+            if (asset == null)
+            {
+                return;
+            }
+            
+            TagNodeMaps.Clear();
+            var tags = new List<string>(16);
+            asset.GetTags(tags);
+            int depth = 0;
+            
+            var parentTags = new List<GameplayTag>(16);
+            foreach (var tag in tags)
+            {
+                parentTags.Clear();
+                GameplayTagNode lastNode = null;
+                var t = "";
+                var ts = tag.Split('.');
+                var count = ts.Length;
+                for (int i = 0; i < count; i++)
+                {
+                    if (i == 0)
+                    {
+                        t = ts[0];
+                    }
+                    else
+                    {
+                        t = string.Format("{0}.{1}", t, ts[i]);
+                    }
+
+                    var gameplayTag = new GameplayTag(t);
+                    parentTags.Add(gameplayTag);
+
+                    if (TagNodeMaps.TryGetValue(t, out var existNode))
+                    {
+                        lastNode = existNode;
+                    }
+                    else
+                    {
+                        var container = GameplayTagContainer.CreateFromArray(gameplayTag, parentTags);
+                        var tagNode = new GameplayTagNode(gameplayTag, depth++, container, lastNode);
+                        TagNodeMaps.Add(gameplayTag.TagName, tagNode);
+                        lastNode = tagNode;
+                    }
+                }
+            }
+        }
+
+        public GameplayTag RequestGameplayTag(string tagName, bool errorIfNotFound = true)
+        {
+            if (TagNodeMaps.TryGetValue(tagName, out var tagNode))
+            {
+                return tagNode.tag;
+            }
+
+            if (errorIfNotFound)
+            {
+                Debug.LogError($"Requested Gameplay Tag {tagName} was not found, tags must be loaded from asset config");
+            }
+
+            return GameplayTag.Empty;
+        }
+        
+        public bool TryRequestGameplayTag(string tagName, out GameplayTag gameplayTag, bool errorIfNotFound = true)
+        {
+            if (TagNodeMaps.TryGetValue(tagName, out var tagNode))
+            {
+                gameplayTag = tagNode.tag;
+                return true;
+            }
+
+            if (errorIfNotFound)
+            {
+                Debug.LogError($"Requested Gameplay Tag {tagName} was not found, tags must be loaded from asset config");
+            }
+
+            gameplayTag = GameplayTag.Empty;
+            return false;
+        }
+
+        public bool CheckIsValid(GameplayTag gameplayTag)
+        {
+            return gameplayTag.IsValid && TagNodeMaps.ContainsKey(gameplayTag.TagName);
+        }
+
+        public bool CheckIsValid(string tagName)
+        {
+            return !string.IsNullOrEmpty(tagName) && TagNodeMaps.ContainsKey(tagName);
+        }
+
+        public bool CheckIsValid(GameplayTagContainer container)
+        {
+            foreach (var tag in container.GameplayTags)
+            {
+                if (!CheckIsValid(tag))
+                {
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+
+        public GameplayTagContainer GetSingleTagContainer(GameplayTag tag)
+        {
+            if (tag.IsValid && TagNodeMaps.TryGetValue(tag.TagName, out var tagNode))
+            {
+                return tagNode.singleContainer;
+            }
+
+            return GameplayTagContainer.Empty;
+        }
+
+        public GameplayTagNode GetGameplayTagNode(GameplayTag tag)
+        {
+            if (tag.IsValid)
+            {
+                if (TagNodeMaps.TryGetValue(tag.TagName, out var node))
+                {
+                    return node;
+                }
+            }
+
+            return null;
+        }
+
+        public int GameplayTagsMatchDepth(GameplayTag left, GameplayTag right)
+        {
+            int leftDepth = -1;
+            if (left.IsValid && TagNodeMaps.TryGetValue(left.TagName, out var node))
+            {
+                leftDepth = node.depth;
+            }
+
+            int rightDepth = -1;
+            if (right.IsValid && TagNodeMaps.TryGetValue(right.TagName, out node))
+            {
+                rightDepth = node.depth;
+            }
+
+            return leftDepth - rightDepth;
+        }
+    }
+}

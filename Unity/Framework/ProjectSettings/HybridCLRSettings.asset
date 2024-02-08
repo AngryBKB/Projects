@@ -32,11 +32,14 @@ MonoBehaviour:
   - Framework.ECS
   - Framework.Battle
   - Framework.Extension
+  - Framework.GameplayTag
+  - Framework.GameplayAbilities
   - UniTask
   - UniTask.DOTween
   - UniTask.Linq
   - UniTask.TextMeshPro
   - Unity.TextMeshPro
+  - Newtonsoft.Json
   outputLinkFile: HybridCLRGenerate/link.xml
   outputAOTGenericReferenceFile: HybridCLRGenerate/AOTGenericReferences.cs
   maxGenericReferenceIteration: 10

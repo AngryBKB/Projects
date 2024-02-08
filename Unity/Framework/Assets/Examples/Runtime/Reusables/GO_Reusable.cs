@@ -1,4 +1,5 @@
 using Framework.Core;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Examples

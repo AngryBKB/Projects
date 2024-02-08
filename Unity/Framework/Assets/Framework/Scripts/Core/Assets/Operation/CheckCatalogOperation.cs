@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using Framework.Logger;
 using UnityEngine;
 using UnityEngine.Networking;
 

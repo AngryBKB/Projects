@@ -1,66 +1,44 @@
-﻿using System.Collections.Generic;
-using Framework.Core;
+﻿using Framework.Core;
 
-namespace Examples
+namespace Examples.Lockstep
 {
 #if Server
     [Message(MessageCode.C2S_EnterRoom, MessageAttribute.Type.Handler)]
-    public partial class EnterRoomHandler : RequestHandler<C2S_EnterRoom>
+    public class EnterRoomHandler : RequestHandler<C2S_EnterRoom>
     {
         protected override void Run(Session session, C2S_EnterRoom request)
         {
             var room = session.parent.GetChild<Room>();
             if (room == null)
             {
-                room = Room.Create();
-                room.SetParent(session.parent);
+                room = new Room(session.parent);
             }
 
             IResponse response;
             var player = session.GetComponent<PlayerComponent>().player;
-            if (room.Enter(player, out var unit))
+            if (room.Enter(player))
             {
                 var s2c_enterRoom = new S2C_EnterRoom
                 {
                     roomData = new RoomData()
                     {
-                        tick = room.tick
+                        frame = room.frame,
+                        seed = room.seed,
+                        cmds = room.historyCmds,
                     }
                 };
 
-                var units = new List<UnitData>
-                {
-                    new UnitData()
-                    {
-                        id = unit.player.userID, name = unit.player.userName, tranform = new TranformData()
-                        {
-                            position = unit.position,
-                            rotation = unit.rotation
-                        }
-                    }
-                };
-
-                foreach (var u in room.units)
-                {
-                    if (u == unit)
-                    {
-                        continue;
-                    }
-                    
-                    units.Add(new UnitData() { id = u.player.userID, name = u.player.userName, tranform = new TranformData()
-                    {
-                        position = u.position,
-                        rotation = u.rotation
-                    }});
-                }
-
-                s2c_enterRoom.roomData.units = units;
+                // var units = new List<UnitData>();
+                // foreach (var u in room.units)
+                // {
+                //     units.Add(new UnitData() { id = u.player.userID, name = u.player.userName });
+                // }
+                
                 response = s2c_enterRoom;
             }
             else
             {
-                response = new S2C_OK();
-                response.rpcId = request.rpcId;
+                response = new S2C_Response();
                 response.error = NetError.ERR_ENTERROOM_FAILED;
             }
 
@@ -70,9 +48,9 @@ namespace Examples
     }
     
     [Message(MessageCode.C2S_LeaveRoom, MessageAttribute.Type.Handler)]
-    public partial class LeaveRoomHandler : RequestHandler<C2S_LeaveRoom, S2C_OK>
+    public class LeaveRoomHandler : RequestHandler<C2S_LeaveRoom, S2C_Response>
     {
-        protected override void Run(Session session, C2S_LeaveRoom request, S2C_OK response)
+        protected override void Run(Session session, C2S_LeaveRoom request, S2C_Response response)
         {
             var room = session.parent.GetChild<Room>();
             if (room != null)
@@ -83,9 +61,23 @@ namespace Examples
             session.Reply(response);
         }
     }
+
+    [Message(MessageCode.C_UnitCmd, MessageAttribute.Type.Handler)]
+    public class UnitCmdHandler : MessageHandler<C_UnitCmd>
+    {
+        protected override void Run(Session session, C_UnitCmd request)
+        {
+            var room = session.parent.GetChild<Room>();
+            if (room != null)
+            {
+                var id = session.GetComponent<PlayerComponent>().player.userID;
+                room.OnUnitCmd(id, request.frame, request.cmd);
+            }
+        }
+    }
 #else
     [Message(MessageCode.S_EnterRoom, MessageAttribute.Type.Handler)]
-    public partial class EnterRoomHandler : MessageHandler<S_EnterRoom>
+    public class EnterRoomHandler : MessageHandler<S_EnterRoom>
     {
         protected override void Run(Session session, S_EnterRoom message)
         {
@@ -98,7 +90,7 @@ namespace Examples
     }
     
     [Message(MessageCode.S_LeaveRoom, MessageAttribute.Type.Handler)]
-    public partial class LeaveRoomHandler : MessageHandler<S_LeaveRoom>
+    public class LeaveRoomHandler : MessageHandler<S_LeaveRoom>
     {
         protected override void Run(Session session, S_LeaveRoom message)
         {
@@ -106,6 +98,19 @@ namespace Examples
             if (room != null)
             {
                 room.UnitLeave(message.id);
+            }
+        }
+    }
+    
+    [Message(MessageCode.S_StepRoom, MessageAttribute.Type.Handler)]
+    public class StepRoomHandler : MessageHandler<S_StepRoom>
+    {
+        protected override void Run(Session session, S_StepRoom message)
+        {
+            var room = Player.current.GetChild<Room>();
+            if (room != null)
+            {
+                room.Step(message.cmd);
             }
         }
     }

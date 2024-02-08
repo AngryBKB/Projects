@@ -1,24 +1,23 @@
-﻿namespace Examples
+﻿using Examples.StateSync;
+
+namespace Examples
 {
     public class PlayerData
     {
-        public string account;
-        public string password;
         public int id;
         public string name;
         public int exp;
     }
 
-    public struct TranformData
-    {
-        public float[] position;
-        public float rotation;
-    }
-
-    public class UnitData
+    public struct UnitData
     {
         public int id;
         public string name;
-        public TranformData tranform;
+    }
+
+    public struct UnitInfo
+    {
+        public UnitData data;
+        public UnitState state;
     }
 }

@@ -6,6 +6,7 @@ namespace Framework.Core
     {
         public Procedure current { get; private set; }
         public Procedure target { get; private set; }
+        internal bool isProcedureDone { get; private set; }
 
         public ProcedureOperation(Procedure current, Procedure target)
         {
@@ -23,6 +24,11 @@ namespace Framework.Core
 
             yield return target.Enter();
             yield return GameEntry.assets.UnloadUnusedAssets();
+            isProcedureDone = true;
+        }
+
+        internal void Complete()
+        {
             isDone = true;
             InvokeComplete();
         }

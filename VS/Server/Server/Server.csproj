@@ -19,11 +19,41 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\FixedUpdate\FixedUpdate.cs">
+        <Link>FixedUpdate\FixedUpdate.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\LMath\LFloat.cs">
+        <Link>LMath\LFloat.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\LMath\LFloat.Json.cs">
+        <Link>LMath\LFloat.Json.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\LMath\LMath.cs">
+        <Link>LMath\LMath.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\LMath\LRandom.cs">
+        <Link>LMath\LRandom.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\LMath\LVector2.cs">
+        <Link>LMath\LVector2.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\LMath\LVector2.Json.cs">
+        <Link>LMath\LVector2.Json.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\LMath\LVector3.cs">
+        <Link>LMath\LVector3.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\LMath\LVector3.Json.cs">
+        <Link>LMath\LVector3.Json.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\IHandler.cs">
         <Link>Net\MessageHandler\IHandler.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\InputHandler.cs">
         <Link>Net\MessageHandler\InputHandler.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LobbyHandler.cs">
+        <Link>Net\MessageHandler\LobbyHandler.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LoginHandler.cs">
         <Link>Net\MessageHandler\LoginHandler.cs</Link>
@@ -46,8 +76,11 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageTypeHelper.cs">
         <Link>Net\MessageHelper\MessageTypeHelper.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\OK.cs">
-        <Link>Net\Message\OK.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Common.cs">
+        <Link>Net\Message\Common.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Lobby.cs">
+        <Link>Net\Message\Lobby.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Data.cs">
         <Link>Net\Message\Data.cs</Link>
@@ -76,15 +109,25 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Player\Player.cs">
         <Link>Player\Player.cs</Link>
       </Compile>
+      <Compile Remove="FixedUpdate\FixedUpdate.cs" />
+      <Compile Remove="Lobby\UnitState.cs" />
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Unit\TransformComponent.cs">
+        <Link>Unit\TransformComponent.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Unit\UnitConfig.cs">
+        <Link>Unit\UnitConfig.cs</Link>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>
       <PackageReference Include="CommandLineParser" Version="2.9.1" />
-      <PackageReference Include="LitJson" Version="0.18.0" />
+      <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
     </ItemGroup>
 
     <ItemGroup>
+      <Folder Include="FixedUpdate" />
       <Folder Include="Player" />
+      <Folder Include="Sync" />
     </ItemGroup>
 
 </Project>

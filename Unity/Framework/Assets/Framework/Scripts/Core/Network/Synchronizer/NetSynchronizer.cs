@@ -8,6 +8,8 @@ namespace Framework.Core
         private readonly Service service;
         private readonly ConcurrentQueue<NetSyncArgs> syncArgs = new ConcurrentQueue<NetSyncArgs>();
 
+        private bool isInUpdate;
+        
         public NetSynchronizer(Service service)
         {
             this.service = service;
@@ -20,6 +22,12 @@ namespace Framework.Core
 
         public void Update()
         {
+            if (isInUpdate)
+            {
+                return;
+            }
+
+            isInUpdate = true;
             while (true)
             {
                 if (!syncArgs.TryDequeue(out var a))
@@ -92,6 +100,8 @@ namespace Framework.Core
                         throw new ArgumentOutOfRangeException();
                 }
             }
+
+            isInUpdate = false;
         }
     }
 }

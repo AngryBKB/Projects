@@ -16,5 +16,6 @@
         PostEffect = 12,
         NightForest = 13,
         Room = 14,
+        Lobby = 15,
     }
 }

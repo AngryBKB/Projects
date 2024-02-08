@@ -24,7 +24,7 @@ namespace Examples
             time = interval;
             isInPing = false;
         }
-        
+
         public void Update()
         {
             if (isInPing)
@@ -33,7 +33,7 @@ namespace Examples
             }
 
             time += UnityEngine.Time.deltaTime;
-            if (time - lastPingTime> interval)
+            if (time - lastPingTime > interval)
             {
                 time = lastPingTime;
                 Ping();
@@ -47,7 +47,7 @@ namespace Examples
             {
                 time = Player.current.time.time,
             };
-            
+
             sessionComponent.Call(c2s_ping, response =>
             {
                 var s2c_ping = (S2C_Ping)response;
@@ -55,6 +55,8 @@ namespace Examples
                 Player.current.time.time = s2c_ping.serverTime;
                 isInPing = false;
             });
+            
+            sessionComponent.session.ForceUpdate();
         }
     }
 #else

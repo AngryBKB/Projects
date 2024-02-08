@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using LitJson;
+using Framework.Logger;
+using Newtonsoft.Json;
 using UnityEngine;
 
 namespace Framework.Core
@@ -35,8 +36,8 @@ namespace Framework.Core
             {
                 var stream = new FileStream($"{rootPath}/{filename}", FileMode.Create);
                 stream.WriteByte((byte)useEncrypt.GetHashCode());
-                
-                var json = JsonMapper.ToJson(value);
+
+                var json = JsonConvert.SerializeObject(value);//JsonMapper.ToJson(value);
                 var bytes = Encoding.UTF8.GetBytes(json);
                 if (useEncrypt)
                 {
@@ -76,7 +77,7 @@ namespace Framework.Core
                 }
 
                 var json = Encoding.UTF8.GetString(bytes);
-                return JsonMapper.ToObject<T>(json);
+                return JsonConvert.DeserializeObject<T>(json); //JsonMapper.ToObject<T>(json);
             }
             catch (Exception e)
             {

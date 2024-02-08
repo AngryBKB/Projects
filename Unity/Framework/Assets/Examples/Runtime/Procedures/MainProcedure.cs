@@ -1,6 +1,7 @@
 using System.Collections;
 using Framework.Core;
 using Framework.Extention;
+using Framework.Logger;
 using EventType = Framework.Core.EventType;
 
 namespace Examples
@@ -26,6 +27,8 @@ namespace Examples
             {
                 yield return data.snapshot.Open();
             }
+
+            GameEntry.ui.uiRoot.GetUICamera().orthographic = false;
 
             yield return FadeOut();
             GameEntry.ui.enableEscape = true;

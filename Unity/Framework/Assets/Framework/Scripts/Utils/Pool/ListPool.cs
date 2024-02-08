@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Framework.Utils
+namespace Framework.Pool
 {
     public static class ListPool<T>
     {
@@ -14,12 +14,27 @@ namespace Framework.Utils
             {
                 list = lists[count - 1];
                 lists.RemoveAt(count - 1);
+                if (capacity > list.Capacity)
+                {
+                    list.Capacity = capacity;
+                }
             }
             else
             {
                 list = new List<T>(capacity);
             }
             
+            return list;
+        }
+
+        public static List<T> Get(IEnumerable<T> source)
+        {
+            List<T> list = Get();
+            if (source != null)
+            {
+                list.AddRange(source);
+            }
+
             return list;
         }
 

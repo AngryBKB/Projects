@@ -10,28 +10,28 @@ namespace Examples
 
         public void Request(Session session, ushort code, IRequest request)
         {
-            var ins = GetHandler<IRequestHandler>(code);
-            if (ins != null)
+            var handler = GetHandler<IRequestHandler>(code);
+            if (handler != null)
             {
-                ins.Run(session, request);
+                handler.Run(session, request);
             }
         }
         
         public void Response(Session session, ushort code, IResponse response)
         {
-            var ins = GetHandler<IResponseHandler>(code);
-            if (ins != null)
+            var handler = GetHandler<IResponseHandler>(code);
+            if (handler != null)
             {
-                ins.Run(session, response);
+                handler.Run(session, response);
             }
         }
 
         public void Message(Session session, ushort code, IMessage message)
         {
-            var ins = GetHandler<IMessageHandler>(code);
-            if (ins != null)
+            var handler = GetHandler<IMessageHandler>(code);
+            if (handler != null)
             {
-                ins.Run(session, message);
+                handler.Run(session, message);
             }
         }
 

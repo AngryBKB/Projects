@@ -1,7 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using LitJson;
+using Framework.Logger;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using UnityEngine;
 
 namespace Framework.Core
@@ -34,15 +36,15 @@ namespace Framework.Core
                 }
             }
 
-            var jsonData = new JsonData {["type"] = (int) type, ["msg"] = msg};
-            javaObject.Call("ReceiveUnityMessage", jsonData.ToJson());
+            var jObject = new JObject {["type"] = (int) type, ["msg"] = msg};
+            javaObject.Call("ReceiveUnityMessage", jObject.ToString());
         }
 
         public void ReceiveASMessage(string message)
         {
             try
             {
-                var jsonData = JsonMapper.ToObject(message);
+                var jsonData = JsonConvert.DeserializeObject<JObject>(message);//JsonMapper.ToObject(message);
                 var type = (SDKType) int.Parse(jsonData["type"].ToString());
                 if (sdkEvents.TryGetValue(type, out var events))
                 {

@@ -58,5 +58,10 @@
             entity = null;
             base.Destroy();
         }
+
+        public override string ToString()
+        {
+            return GetType().Name;
+        }
     }
 }

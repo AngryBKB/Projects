@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Net;
+using Framework.Logger;
 
 namespace Framework.Core
 {

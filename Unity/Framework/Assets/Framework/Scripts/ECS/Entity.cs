@@ -35,16 +35,31 @@ namespace Framework.ECS
 
         internal EntityState entityState = EntityState.None;
 
-        public Entity() : this(nameof(Entity))
+        public Entity() : this(nameof(Entity), null)
         {
             
         }
 
-        public Entity(string n) : base(n)
+        public Entity(string n) : this(n, null)
+        {
+
+        }
+
+        public Entity(Entity p) : this(nameof(Entity), p)
+        {
+
+        }
+
+        public Entity(string n, Entity p) : base(n)
         {
             active = true;
             activeSelf = true;
             EntitySystem.current.Create(this);
+
+            if (p != null)
+            {
+                SetParentInternal(p);
+            }
         }
 
         public Entity Find(string n)
@@ -90,13 +105,18 @@ namespace Framework.ECS
                 
                 parent.RemoveChild(instanceId);
             }
-            
+
+            SetParentInternal(p);
+        }
+
+        private void SetParentInternal(Entity p)
+        {
             parent = p;
             if (parent != null)
             {
                 parent.AddChild(this);
             }
-            
+
             EntitySystem.current.Active(this);
         }
 

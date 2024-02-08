@@ -1,3 +1,4 @@
+using Framework.Logger;
 using UnityEngine;
 using UnityEngine.Serialization;
 

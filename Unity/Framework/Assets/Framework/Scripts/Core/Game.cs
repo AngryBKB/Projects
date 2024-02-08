@@ -2,6 +2,9 @@ using System;
 using System.Collections;
 using UnityEngine;
 using DG.Tweening;
+using Framework.Property;
+using Framework.Logger;
+using LogType = Framework.Logger.LogType;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -30,8 +33,7 @@ namespace Framework.Core
         [Space]
         public bool loginServer;
         
-        [NonSerialized]
-        public bool isExitingPlayMode; 
+        public bool isExitingPlayMode { get; private set; }
 #endif
 
         public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
@@ -77,7 +79,6 @@ namespace Framework.Core
             GameEntry.downloader = downloader;
             
             var uiRoot = UIRoot.CreateUIRoot();
-            uiRoot.GetUICamera().orthographic = false;
             InitLauncher(uiRoot.transform.Find("UI Canvas"));
         }
 

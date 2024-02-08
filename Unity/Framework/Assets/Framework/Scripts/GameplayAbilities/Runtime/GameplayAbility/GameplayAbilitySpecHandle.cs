@@ -1,0 +1,77 @@
+﻿using System.Runtime.CompilerServices;
+
+namespace Framework.GameplayAbilities
+{
+    public readonly struct GameplayAbilitySpecHandle
+    {
+        public readonly int handle;
+
+        public bool isValid
+        {
+            [MethodImpl((MethodImplOptions)256)]
+            get
+            {
+                return handle != 0;
+            }
+        }
+
+        private static readonly GameplayAbilitySpecHandle emptyHandle = new GameplayAbilitySpecHandle();
+
+        public static GameplayAbilitySpecHandle empty
+        {
+            [MethodImpl((MethodImplOptions)256)]
+            get
+            {
+                return emptyHandle;
+            }
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public GameplayAbilitySpecHandle(int handle)
+        {
+            this.handle = handle;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public static GameplayAbilitySpecHandle GenerateNew()
+        {
+            return new GameplayAbilitySpecHandle(HandleGenerator.GenerateNew());
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public override bool Equals(object obj)
+        {
+            return obj is GameplayAbilitySpecHandle specHandle && Equals(specHandle);
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public bool Equals(GameplayAbilitySpecHandle other)
+        {
+            return handle == other.handle;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public static bool operator ==(GameplayAbilitySpecHandle left, GameplayAbilitySpecHandle right)
+        {
+            return left.handle == right.handle;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public static bool operator !=(GameplayAbilitySpecHandle left, GameplayAbilitySpecHandle right)
+        {
+            return !(left == right);
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public override int GetHashCode()
+        {
+            return handle;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public override string ToString()
+        {
+            return handle.ToString();
+        }
+    }
+}

@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Framework.Core

@@ -2,6 +2,7 @@
 using System.Linq;
 using UnityEngine;
 using System.Collections.Generic;
+using Framework.Logger;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core

@@ -1,5 +1,5 @@
 using UnityEngine;
-using Framework.Core;
+using Framework.Logger;
 using UnityEngine.AI;
 
 namespace Framework.Battle

@@ -68,9 +68,10 @@ namespace Framework.Core
         {
             if (isLoading)
             {
-                if (operation.isDone)
+                if (operation.isProcedureDone)
                 {
                     current = operation.target;
+                    operation.Complete();
                     operation = null;
                     Game.events.Dispatch(EventType.ProcedureChange, last, current);
                     

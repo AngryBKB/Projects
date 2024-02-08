@@ -6,17 +6,27 @@ namespace Examples
     {
 #if !Server
         public static Player current;
-        public SessionComponent session { get; private set; }
         public NetTime time { get; private set; } = new NetTime();
 #endif
 
         public int userID { get; private set; }
         public string userName { get; private set; }
         public int exp { get; private set; }
-        
-        public Player() : base(nameof(Player))
+        public SessionComponent session { get; private set; }
+
+        public Player() : this(null)
         {
             
+        }
+        
+        public Player(Entity p) : base(nameof(Player), p)
+        {
+            session = AddComponent<SessionComponent>();
+            AddComponent<PingComponent>();
+            
+#if !Server
+            AddComponent<NetTimeComponent>();
+#endif
         }
 
         public void Parse(S2C_Login login)
@@ -33,20 +43,6 @@ namespace Examples
             userID = player.id;
             userName = player.name;
             exp = player.exp;
-        }
-        
-        public static Player Create()
-        {
-            var player = new Player();
-            var session = player.AddComponent<SessionComponent>();
-            player.AddComponent<PingComponent>();
-
-#if !Server
-            player.session = session;
-            player.AddComponent<NetTimeComponent>();
-#endif
-
-            return player;
         }
 
 #if Server

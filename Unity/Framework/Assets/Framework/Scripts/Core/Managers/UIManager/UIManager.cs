@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Framework.Core

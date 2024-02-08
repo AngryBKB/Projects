@@ -11,8 +11,7 @@ namespace Examples
 
         public void AddPlayer(Session session, PlayerData playerData)
         {
-            var player = Player.Create();
-            player.SetParent(session.parent);
+            var player = new Player(session.parent);
             player.Parse(playerData);
             
             player.GetComponent<SessionComponent>().SetSession(session);

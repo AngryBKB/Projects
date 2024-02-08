@@ -1,0 +1,134 @@
+﻿using System.Runtime.CompilerServices;
+using Framework.GameplayTags;
+
+namespace Framework.GameplayAbilities
+{
+    public class GameplayEffectContext
+    {
+        private Actor instigator;
+        private Actor effectCauser;
+        private GameplayAbility ability;
+        private int abilityLevel;
+        private Actor source;
+        private AbilitySystemComponent instigatorAbilitySystemComponent;
+
+        public GameplayEffectContext()
+        {
+            
+        }
+
+        public GameplayEffectContext(GameplayEffectContext other)
+        {
+            instigator = other.instigator;
+            effectCauser = other.effectCauser;
+            ability = other.ability;
+            abilityLevel = other.abilityLevel;
+            source = other.source;
+            instigatorAbilitySystemComponent = other.instigatorAbilitySystemComponent;
+        }
+
+        public void AddInstigator(Actor inInstigator, Actor inEffectCauser)
+        {
+            instigator = inInstigator;
+            effectCauser = inEffectCauser;
+            if (instigator is IAbilitySystemInterface abilitySystemInterface)
+            {
+                instigatorAbilitySystemComponent = abilitySystemInterface.GetAbilitySystemComponent();
+            }
+            else
+            {
+                instigatorAbilitySystemComponent = null;
+            }
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public Actor GetInstigator()
+        {
+            return instigator;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetEffectCauser(Actor inEffectCauser)
+        {
+            effectCauser = inEffectCauser;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public Actor GetEffectCauser()
+        {
+            return effectCauser;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public AbilitySystemComponent GetInstigatorAbilitySystemComponent()
+        {
+            return instigatorAbilitySystemComponent;
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetAbility(GameplayAbility inAbility)
+        {
+            ability = inAbility;
+            if (ability != null)
+            {
+                abilityLevel = ability.GetAbilityLevel();
+            }
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public GameplayAbility GetAbility()
+        {
+            return ability;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public int GetAbilityLevel()
+        {
+            return abilityLevel;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetSource(Actor inSource)
+        {
+            source = inSource;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public Actor GetSource()
+        {
+            return source;
+        }
+
+        public void GetOwnedGameplayTags(ref GameplayTagContainer tagContainer)
+        {
+            if (instigator is IGameplayTagAssetInterface tagInterface)
+            {
+                tagInterface.GetOwnedGameplayTags(ref tagContainer);
+            }
+            else if (instigatorAbilitySystemComponent != null)
+            {
+                instigatorAbilitySystemComponent.GetOwnedGameplayTags(ref tagContainer);
+            }
+        }
+
+        public virtual void Clear()
+        {
+            instigator = null;
+            effectCauser = null;
+            ability = null;
+            abilityLevel = 0;
+            source = null;
+            instigatorAbilitySystemComponent = null;
+        }
+
+        public override string ToString()
+        {
+            if (instigator != null)
+            {
+                return instigator.name;
+            }
+            
+            return "none";
+        }
+    }
+}

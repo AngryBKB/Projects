@@ -1,0 +1,61 @@
+﻿using System.Collections.Generic;
+using Framework.Core;
+using UnityEngine;
+
+namespace Examples
+{
+    public class UnitViewManager : MonoSingletonNoCreate<UnitViewManager>
+    {
+        [SerializeField]
+        private UnitView unitViewClass;
+        
+        private readonly List<UnitView> views = new List<UnitView>();
+        public UnitView Create(Unit unit)
+        {
+            var view = Instantiate(unitViewClass);
+            view.Setup(unit);
+            views.Add(view);
+
+            return view;
+        }
+
+        public UnitView Remove(Unit unit)
+        {
+            for (var i = 0; i < views.Count; i++)
+            {
+                var view = views[i];
+                if (view.unit == unit)
+                {
+                    views.RemoveAt(i);
+                    view.Dispose();
+                    Destroy(view.gameObject);
+                    return view;
+                }
+            }
+
+            return null;
+        }
+
+        public void RemoveAll()
+        {
+            foreach (var view in views)
+            {
+                if (view != null)
+                {
+                    view.Dispose();
+                    Destroy(view.gameObject);
+                }
+            }
+            
+            views.Clear();
+        }
+
+        private void Update()
+        {
+            foreach (var view in views)
+            {
+                view.OnUpdate();
+            }
+        }
+    }
+}

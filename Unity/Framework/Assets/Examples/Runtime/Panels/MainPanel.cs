@@ -5,6 +5,7 @@ using DG.Tweening;
 using Framework.Core;
 using UnityEngine;
 using Framework.Extention;
+using Framework.Logger;
 using UnityEngine.Profiling;
 
 namespace Examples
@@ -33,6 +34,8 @@ namespace Examples
         public XButton settingBtn;
         public XButton playBtn;
         public XButton battleBtn;
+        public XButton lockstepBtn;
+        public XButton stateSyncBtn;
         public XButton downloadBtn;
 
         public TypeWriter typeWriter;
@@ -126,7 +129,9 @@ namespace Examples
 
             settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
             playBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Video, "Videos/Dota 2.mp4"));
-            battleBtn.AddListener(() => RoomProcedure.EnterRoom().Forget());
+            battleBtn.AddListener(() => GameEntry.procedure.Change<NightForestProcedure>());
+            lockstepBtn.AddListener(() => RoomProcedure.EnterRoom().Forget());
+            stateSyncBtn.AddListener(() => LobbyProcedure.EnterLobby().Forget());
             downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
             saveBtn.AddListener(() => StartCoroutine(Save()));
             loadBtn.AddListener(() => StartCoroutine(Load()));

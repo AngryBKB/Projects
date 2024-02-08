@@ -6,6 +6,9 @@ namespace Examples
     public class SkyBoxTest : MonoBehaviour
     {
         [SerializeField]
+        private string material;
+        
+        [SerializeField]
         private bool fog = true;
 
         [SerializeField] 
@@ -23,30 +26,28 @@ namespace Examples
         [SerializeField, Min(0)]
         private float density = 0.01f;
         
-        //private Skybox skybox;
         private Asset asset;
-        
+
         private void Start()
         {
-            //var cam = CameraManager.Instance.main;
-            //skybox = cam.gameObject.RequireComponent<Skybox>();
-            
-            asset = GameEntry.assets.LoadAssetAsync<Material>("Materials/Skybox Cubemap Extended Night.mat");
-            asset.OnComplete += _ =>
+            if (!string.IsNullOrEmpty(material))
             {
-                if (this == null)
+                asset = GameEntry.assets.LoadAssetAsync<Material>(material);
+                asset.OnComplete += _ =>
                 {
-                    asset.Release();
-                    asset = null;
-                    return;
-                }
+                    if (this == null)
+                    {
+                        asset.Release();
+                        asset = null;
+                        return;
+                    }
 
-                //skybox.material = asset.material;
-                RenderSettings.skybox = asset.material; 
-            };
+                    RenderSettings.skybox = asset.material;
+                };
+            }
 
             RenderSettings.sun = FindObjectOfType<Light>();
-            
+
             RenderSettings.fog = fog;
             RenderSettings.fogMode = mode;
             RenderSettings.fogColor = color;
@@ -66,10 +67,6 @@ namespace Examples
             RenderSettings.skybox = null;
             RenderSettings.sun = null;
             RenderSettings.fog = false;
-            // if (skybox != null)
-            // {
-            //     skybox.material = null;
-            // }
         }
     }
 }

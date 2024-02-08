@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
+using Framework.Logger;
 
 namespace Framework.Core
 {

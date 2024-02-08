@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using Framework.Core;
+using Framework.GameplayTags;
 using UnityEngine;
 
 namespace Examples
@@ -44,6 +45,10 @@ namespace Examples
             RedDotSystem.Instance.AddNodes(keys);
             go = new GameObject(nameof(EntitySystemUpdater));
             go.AddComponent<EntitySystemUpdater>();
+
+            var asset = GameEntry.assets.LoadAsset<GameplayTagAsset>("ScriptableAssets/GameplayTagAsset.asset");
+            GameplayTagsManager.Instance.Init(asset.asset as GameplayTagAsset);
+            asset.Release();
 
             yield return GameEntry.procedure.Change<InitProcedure>();
             Destroy(gameObject);

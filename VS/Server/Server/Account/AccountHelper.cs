@@ -4,32 +4,41 @@ using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 using Framework.Core;
-using LitJson;
+using Newtonsoft.Json;
 
 namespace Examples
 {
+    public class AccountData
+    {
+        public string account;
+        public string password;
+        public int id;
+        public string name;
+        public int exp;
+    }
+    
     public static class AccountHelper
     {
-        private const string PlayersFile = "Files/players.txt";
+        private const string AccountsFile = "Files/accounts.txt";
 
-        public static async Task<PlayerData> GetPlayer(string account, string password)
+        public static async Task<AccountData> GetAccount(string account, string password)
         {
-            PlayerData result = null;
-            if (File.Exists(PlayersFile))
+            AccountData result = null;
+            if (File.Exists(AccountsFile))
             {
-                var file = File.Open(PlayersFile, FileMode.Open, FileAccess.Read, FileShare.Read);
+                var file = File.Open(AccountsFile, FileMode.Open, FileAccess.Read, FileShare.Read);
                 var bytes = new byte[file.Length];
                 var _ = await file.ReadAsync(bytes.AsMemory(0, bytes.Length));
 
                 var str = Encoding.UTF8.GetString(bytes);
-                var players = JsonMapper.ToObject<List<PlayerData>>(str);
-                if (players != null)
+                var accountDatas = JsonConvert.DeserializeObject<List<AccountData>>(str);
+                if (accountDatas != null)
                 {
-                    foreach (var player in players)
+                    foreach (var accountData in accountDatas)
                     {
-                        if (player.account == account && player.password == password)
+                        if (accountData.account == account && accountData.password == password)
                         {
-                            result = player;
+                            result = accountData;
                             break;
                         }
                     }   
@@ -41,24 +50,24 @@ namespace Examples
             return result;
         }
         
-        public static async Task<PlayerData> CreatePlayer(string account, string password)
+        public static async Task<AccountData> CreateAccount(string account, string password)
         {
-            PlayerData result = null;
+            AccountData result = null;
             var exist = false;
-            List<PlayerData> players = null;
-            if (File.Exists(PlayersFile))
+            List<AccountData> accountDatas = null;
+            if (File.Exists(AccountsFile))
             {
-                var file = File.Open(PlayersFile, FileMode.Open, FileAccess.Read, FileShare.Read);
+                var file = File.Open(AccountsFile, FileMode.Open, FileAccess.Read, FileShare.Read);
                 var bytes = new byte[file.Length];
                 var _ = await file.ReadAsync(bytes.AsMemory(0, bytes.Length));
 
                 var str = Encoding.UTF8.GetString(bytes);
-                players = JsonMapper.ToObject<List<PlayerData>>(str);
-                if (players != null)
+                accountDatas = JsonConvert.DeserializeObject<List<AccountData>>(str);
+                if (accountDatas != null)
                 {
-                    foreach (var player in players)
+                    foreach (var accountData in accountDatas)
                     {
-                        if (player.account == account)
+                        if (accountData.account == account)
                         {
                             exist = true;
                             break;
@@ -71,21 +80,21 @@ namespace Examples
 
             if (!exist)
             {
-                result = new PlayerData();
+                result = new AccountData();
                 result.account = account;
                 result.password = password;
                 result.id = NetworkID.NextSafe();
 
-                if (players == null)
+                if (accountDatas == null)
                 {
-                    players = new List<PlayerData>();
+                    accountDatas = new List<AccountData>();
                 }
                 
-                players.Add(result);
+                accountDatas.Add(result);
 
-                var str = JsonMapper.ToJson(players);
+                var str = JsonConvert.SerializeObject(accountDatas);
                 var bytes = Encoding.UTF8.GetBytes(str);
-                var file = File.Open(PlayersFile, FileMode.Create, FileAccess.Write, FileShare.Write);
+                var file = File.Open(AccountsFile, FileMode.Create, FileAccess.Write, FileShare.Write);
                 await file.WriteAsync(bytes);
                 file.Close();
             }
@@ -93,25 +102,25 @@ namespace Examples
             return result;
         }
         
-        public static async Task<PlayerData> GetPlayer(int id)
+        public static async Task<AccountData> GetAccount(int id)
         {
-            PlayerData result = null;
-            if (File.Exists(PlayersFile))
+            AccountData result = null;
+            if (File.Exists(AccountsFile))
             {
-                var file = File.Open(PlayersFile, FileMode.Open, FileAccess.Read, FileShare.Read);
+                var file = File.Open(AccountsFile, FileMode.Open, FileAccess.Read, FileShare.Read);
                 var bytes = new byte[file.Length];
                 var _ = await file.ReadAsync(bytes.AsMemory(0, bytes.Length));
 
                 var str = Encoding.UTF8.GetString(bytes);
-                var players = JsonMapper.ToObject<List<PlayerData>>(str);
+                var accountDatas = JsonConvert.DeserializeObject<List<AccountData>>(str);
 
-                if (players != null)
+                if (accountDatas != null)
                 {
-                    foreach (var player in players)
+                    foreach (var accountData in accountDatas)
                     {
-                        if (player.id == id)
+                        if (accountData.id == id)
                         {
-                            result = player;
+                            result = accountData;
                             break;
                         }
                     }   

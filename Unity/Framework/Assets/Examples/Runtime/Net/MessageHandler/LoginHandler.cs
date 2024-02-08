@@ -7,7 +7,7 @@ namespace Examples
 {
 #if Server
     [Message(MessageCode.C2S_Login, MessageAttribute.Type.Handler)]
-    public partial class LoginHandler : IRequestHandler
+    public class LoginHandler : IRequestHandler
     {
         public async void Run(Session session, IRequest request)
         {
@@ -46,10 +46,15 @@ namespace Examples
         
         public static async Task HandleLogin(C2S_Login c2s_login, S2C_Login s2c_login)
         {
-            var player = await AccountHelper.GetPlayer(c2s_login.account, c2s_login.password);
-            if (player != null)
+            var account = await AccountHelper.GetAccount(c2s_login.account, c2s_login.password);
+            if (account != null)
             {
-                s2c_login.player = player;
+                s2c_login.player = new PlayerData()
+                {
+                    id = account.id,
+                    name = account.name,
+                    exp = account.exp,
+                };
             }
             else
             {
@@ -59,10 +64,15 @@ namespace Examples
     
         public static async Task HandleRgister(C2S_Login c2s_login, S2C_Login s2c_login)
         {
-            var player = await AccountHelper.CreatePlayer(c2s_login.account, c2s_login.password);
-            if (player != null)
+            var account = await AccountHelper.CreateAccount(c2s_login.account, c2s_login.password);
+            if (account != null)
             {
-                s2c_login.player = player;       
+                s2c_login.player = new PlayerData()
+                {
+                    id = account.id,
+                    name = account.name,
+                    exp = account.exp,
+                };       
             }
             else
             {
@@ -72,12 +82,13 @@ namespace Examples
     }
 #else
     [Message(MessageCode.S_Kicked, MessageAttribute.Type.Handler)]
-    public partial class LoginHandler : IMessageHandler
+    public class LoginHandler : IMessageHandler
     {
         public void Run(Session session, IMessage message)
         {
             Confirm.Show(GameEntry.localization.Get("Tips_Kicked"), _ =>
             {
+                GameEntry.procedure.current.Dispose();
                 LoginProcedure.ExitTo().Forget();
             }, false);
         }

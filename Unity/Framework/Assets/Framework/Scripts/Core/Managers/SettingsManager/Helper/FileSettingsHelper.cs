@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using LitJson;
+using Newtonsoft.Json;
 
 namespace Framework.Core
 {
@@ -104,14 +104,14 @@ namespace Framework.Core
                 throw new NullReferenceException("value is null");
             }
 
-            settings[key] = JsonMapper.ToJson(value);
+            settings[key] = JsonConvert.SerializeObject(value); //JsonMapper.ToJson(value);
         }
 
         public object GetObject(string key, Type type, object defaultValue = null)
         {
             if (settings.TryGetValue(key, out var str))
             {
-                return JsonMapper.ToObject(str, type);
+                return JsonConvert.DeserializeObject(str, type); //JsonMapper.ToObject(str, type);
             }
 
             return defaultValue;

@@ -56,7 +56,7 @@ namespace Framework.Core
             Application.logMessageReceivedThreaded += OnReceivedLog;
         }
 
-        private void OnReceivedLog(string log, string stack, LogType type)
+        private void OnReceivedLog(string log, string stack, UnityEngine.LogType type)
         {
             builder.Append(type);
             builder.Append(':');

@@ -66,7 +66,7 @@ namespace Examples
             {
                 // 加载assembly对应的dll，会自动为它hook。一旦aot泛型函数的native函数不存在，用解释器版本代码
                 var err = RuntimeApi.LoadMetadataForAOTAssembly(assembly.bytes, HomologousImageMode.SuperSet);
-                Log.Error("LoadMetadataForAOTAssembly:{0}. mode:{1} ret:{2}", assembly.name, mode, err);
+                Debug.LogErrorFormat("LoadMetadataForAOTAssembly:{0}. mode:{1} ret:{2}", assembly.name, mode, err);
             }
         }
 
@@ -75,7 +75,7 @@ namespace Examples
             foreach (var assembly in assemblies)
             {
                 Assembly.Load(assembly.bytes);
-                Log.Error("LoadHotAssemblies {0}", assembly.name);
+                Debug.LogErrorFormat("LoadHotAssemblies {0}", assembly.name);
             }
         }
         

@@ -1,10 +1,11 @@
 ﻿using System;
-using Framework.Core;
+using Framework.Logger;
 using Framework.ECS;
 using UnityEngine;
 
 namespace Examples
 {
+    [DefaultExecutionOrder(-1)]
     public class EntitySystemUpdater : MonoBehaviour
     {
         private EntitySystem entitySystem;

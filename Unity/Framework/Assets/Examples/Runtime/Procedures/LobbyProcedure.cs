@@ -1,0 +1,83 @@
+﻿using System.Collections;
+using Cysharp.Threading.Tasks;
+using Examples.StateSync;
+using Framework.Core;
+using Framework.ECS;
+using Framework.Extention;
+
+namespace Examples
+{
+    public class LobbyProcedure : ExampleProcedure
+    {
+        private SceneAsset sceneAsset;
+
+        public override IEnumerator Enter()
+        {
+            yield return base.Enter();
+
+            sceneAsset = GameEntry.assets.LoadScene("Scenes/StateSync/Scene1.unity") as SceneAsset;
+            yield return sceneAsset;
+
+            yield return GameEntry.ui.OpenUI(UIType.Lobby);
+            GameEntry.ui.uiRoot.GetUICamera().orthographic = true;
+            
+            yield return FadeOut();
+            GameEntry.ui.enableEscape = true;
+        }
+
+        public static async UniTaskVoid EnterLobby()
+        {
+            await GameEntry.procedure.Change<LobbyProcedure>();
+            
+            var c2s_enterLobby = new C2S_EnterLobby();
+            var response = await Player.current.session.Call(c2s_enterLobby);
+            
+            if (response.error == 0 && response is S2C_EnterLobby s2c_enterLobby)
+            {
+                var lobby = Lobby.Create(Player.current);
+                lobby.Enter(s2c_enterLobby.units);
+            }
+        }
+
+        public static async void LeaveLobby()
+        {
+            var c2s_leaveLobby = new C2S_LeaveLobby();
+            await Player.current.session.Call(c2s_leaveLobby);
+            CloseLobby();
+            await GameEntry.procedure.Change<MainProcedure>();
+        }
+
+        protected override void OnEscape(params object[] args)
+        {
+        }
+
+        public override IEnumerator Leave()
+        {
+            GameEntry.ui.enableEscape = false;
+            yield return FadeIn();
+            GameEntry.ui.CloseAllUI(true);
+            yield return sceneAsset.UnloadAsync();
+            yield return base.Leave();
+        }
+
+        private static void CloseLobby()
+        {
+            var player = Player.current;
+            if (player != null)
+            {
+                var lobby = player.GetChild<Lobby>();
+                if (lobby != null)
+                {
+                    lobby.Exit();
+                    ObjectBase.Destroy(lobby);
+                }
+            }
+        }
+
+        public override void Dispose()
+        {
+            CloseLobby();
+            base.Dispose();
+        }
+    }
+}

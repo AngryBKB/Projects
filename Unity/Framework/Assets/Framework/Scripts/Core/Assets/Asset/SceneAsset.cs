@@ -1,4 +1,5 @@
 using System;
+using Framework.Logger;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;

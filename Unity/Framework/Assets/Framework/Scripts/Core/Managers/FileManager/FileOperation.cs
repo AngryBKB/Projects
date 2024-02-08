@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Text;
-using LitJson;
+using Newtonsoft.Json;
 
 namespace Framework.Core
 {
@@ -42,7 +42,7 @@ namespace Framework.Core
             stream.EndWrite(ar);
             if (stream.Length == 1)
             {
-                var json = JsonMapper.ToJson(value);
+                var json = JsonConvert.SerializeObject(value);//JsonMapper.ToJson(value);
                 var bytes = Encoding.UTF8.GetBytes(json);
                 if ((byte)ar.AsyncState == 1)
                 {
@@ -86,7 +86,7 @@ namespace Framework.Core
             }
             
             var json = Encoding.UTF8.GetString(bytes);
-            value = JsonMapper.ToObject(json, type);
+            value = JsonConvert.DeserializeObject(json, type);//JsonMapper.ToObject(json, type);
             stream.Close();
             isDone = true;
         }

@@ -1,0 +1,107 @@
+﻿using System.Collections.Generic;
+using Framework.Core;
+using UnityEngine;
+using EventType = Framework.Core.EventType;
+
+namespace Examples
+{
+    public class UIFloatManager : MonoSingletonNoCreate<UIFloatManager>
+    {
+        [SerializeField]
+        private UIFloat UIFloatClass;
+        
+        [SerializeField]
+        private UpdateType updateType = UpdateType.LateUpdate;
+        
+        public readonly List<UIFloat> uiFloats = new List<UIFloat>();
+        private Transform root;
+        private Camera cachedCamera;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            root = GameEntry.ui.FindPanel(1, "Back");
+            cachedCamera = CameraManager.Instance.main.GetCamera();
+            Game.events.Add(EventType.ScreenResolutionChanged, ScreenResolutionChanged);
+        }
+        
+        protected virtual void Update()
+        {
+            if (updateType == UpdateType.Update)
+            {
+                OnUpdate();
+            }
+        }
+
+        protected virtual void LateUpdate()
+        {
+            if (updateType == UpdateType.LateUpdate)
+            {
+                OnUpdate();
+            }
+        }
+
+        protected virtual void FixedUpdate()
+        {
+            if (updateType == UpdateType.FixedUpdate)
+            {
+                OnUpdate();
+            }
+        }
+
+        private void OnUpdate()
+        {
+            foreach (var uiFloat in uiFloats)
+            {
+                uiFloat.OnUpdate();
+            }
+        }
+
+        private void ScreenResolutionChanged(object[] args)
+        {
+            foreach (var f in uiFloats)
+            {
+                f.ScreenResolutionChanged();
+            }
+        }
+
+        public UIFloat Create()
+        {
+            var f = Instantiate(UIFloatClass, root);
+            f.viewCam = cachedCamera;
+            uiFloats.Add(f);
+            return f;
+        }
+
+        public void Remove(UIFloat uiFloat)
+        {
+            if (uiFloat == null)
+            {
+                return;
+            }
+
+            uiFloats.Remove(uiFloat);
+            Destroy(uiFloat.gameObject);
+        }
+
+        public void RemoveAll()
+        {
+            foreach (var uiFloat in uiFloats)
+            {
+                if (uiFloat != null)
+                {
+                    Destroy(uiFloat.gameObject);
+                }
+            }
+            
+            uiFloats.Clear();
+        }
+
+        protected override void OnDestroy()
+        {
+            root = null;
+            Game.events.Remove(EventType.ScreenResolutionChanged, ScreenResolutionChanged);
+            base.OnDestroy();
+        }
+    }
+}

@@ -2,7 +2,7 @@
 
 namespace Examples
 {
-    [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, AllowMultiple = true)]
     public class MessageAttribute : Attribute
     {
         public readonly ushort code;

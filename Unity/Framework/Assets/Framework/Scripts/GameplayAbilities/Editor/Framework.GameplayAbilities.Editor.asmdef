@@ -1,0 +1,19 @@
+{
+    "name": "Framework.GameplayAbilities.Editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:c93625438e900f34ea23153fae59c674",
+        "GUID:6f0e1c82e4a9436c8492d21e57cbe4b8"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

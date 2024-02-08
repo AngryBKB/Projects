@@ -1,0 +1,977 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using Framework.GameplayTags;
+using Framework.Pool;
+using Framework.Logger;
+using UnityEngine;
+
+namespace Framework.GameplayAbilities
+{
+    [CreateAssetMenu(menuName = "GameplayAbilities/GameplayAbility", fileName = nameof(GameplayAbility))]
+    public class GameplayAbility : ScriptableObject
+    {
+        public GameplayTagContainer abilityTags;
+        public GameplayEffect costGameplayEffect;
+        public GameplayEffect cooldownGameplayEffect;
+        public AbilityTriggerData[] abilityTriggers;
+
+        public bool retriggerInstancedAbility = true;
+        public GameplayAbilityInstancingPolicy instancingPolicy = GameplayAbilityInstancingPolicy.InstancedPerExecution;
+
+        /** Abilities with these tags are cancelled when this ability is executed */
+        public GameplayTagContainer cancelAbilitiesWithTag;
+        /** Abilities with these tags are blocked while this ability is active */
+        public GameplayTagContainer blockAbilitiesWithTag;
+        /** Tags to apply to activating owner while this ability is active */
+        public GameplayTagContainer activationOwnedTags;
+        /** This ability can only be activated if the activating actor/component has all of these tags */
+        public GameplayTagContainer activationRequiredTags;
+        /** This ability is blocked if the activating actor/component has any of these tags */
+        public GameplayTagContainer activationBlockedTags;
+        /** This ability can only be activated if the source actor/component has all of these tags */
+        public GameplayTagContainer sourceRequiredTags;
+        /** This ability is blocked if the source actor/component has any of these tags */
+        public GameplayTagContainer sourceBlockedTags;
+        /** This ability can only be activated if the target actor/component has all of these tags */
+        public GameplayTagContainer targetRequiredTags;
+        /** This ability is blocked if the target actor/component has any of these tags */
+        public GameplayTagContainer targetBlockedTags;
+        
+        private bool isInstance;
+        private bool isActive;
+        private bool isAbilityEnding;
+        private bool isCancelable;
+        private bool isBlockingOtherAbilities;
+        private bool isMarkPendingKillOnAbilityEnd;
+        private GameplayAbilityActorInfo currentActorInfo;
+        private GameplayAbilitySpecHandle currentSpecHandle;
+        private List<AbilityTask> activeTasks;
+
+        public event GameplayAbilityGenericDelegate onGameplayAbilityEndedEvent;
+        public event GameplayAbilityEndedWithDataDelegate onGameplayAbilityEndedWithDataEvent;
+        public event GameplayAbilityGenericDelegate onGameplayAbilityCancelled;
+
+        public bool IsInstance
+        {
+            get
+            {
+                return isInstance;
+            }
+        }
+        
+        public void OnGiveAbility(GameplayAbilityActorInfo actorInfo, GameplayAbilitySpec spec)
+        {
+            SetCurrentActorInfo(spec.handle, actorInfo);
+            if (actorInfo != null && actorInfo.ownerActor != null)
+            {
+                OnAvaterSet(actorInfo, spec);
+            }
+        }
+
+        public void CallActivateAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, GameplayAbilityGenericDelegate onGameplayAbilityEnded = null)
+        {
+            PreActivateAbility(handle, actorInfo, onGameplayAbilityEnded);
+            ActivateAbility(handle, actorInfo);
+        }
+
+        public void CancelAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        {
+            if (!CanBeCanceled())
+            {
+                return;
+            }
+
+            if (onGameplayAbilityCancelled != null)
+            {
+                onGameplayAbilityCancelled.Invoke(this);
+            }
+
+            EndAbility(handle, actorInfo, true);
+        }
+
+        protected virtual void PreActivateAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, GameplayAbilityGenericDelegate onGameplayAbilityEnded)
+        {
+            if (instancingPolicy != GameplayAbilityInstancingPolicy.NonInstanced)
+            {
+                isActive = true;
+                isBlockingOtherAbilities = true;
+                isCancelable = true;
+            }
+
+            SetCurrentActorInfo(handle, actorInfo);
+            
+            if (onGameplayAbilityEnded != null)
+            {
+                onGameplayAbilityEndedEvent += onGameplayAbilityEnded;
+            }
+            
+            var abilitySystemComponent = actorInfo.abilitySystemComponent;
+            abilitySystemComponent.HandleChangeAbilityCanBeCanceled(abilityTags, this, true);
+            abilitySystemComponent.AddLooseGameplayTags(activationOwnedTags);
+
+            abilitySystemComponent.NotifyAbilityActivated(handle, this);
+            abilitySystemComponent.ApplyAbilityBlockTags(blockAbilitiesWithTag, true);
+            abilitySystemComponent.ApplyAbilityCancelTags(this, cancelAbilitiesWithTag);
+        }
+
+        protected virtual void ActivateAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        {
+
+        }
+
+        public bool CommitAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, ref GameplayTagContainer? relevantTags)
+        {
+            if (!CommitCheck(handle, actorInfo, ref relevantTags))
+            {
+                return false;
+            }
+
+            CommitExecute(handle, actorInfo);
+            actorInfo.abilitySystemComponent.NotifyAbilityCommit(handle, this);
+            return true;
+        }
+
+        public bool CommitCheck(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, ref GameplayTagContainer? relevantTags)
+        {
+            var isValidHandle = handle.isValid;
+            var isValidAbilitySystemComponent = actorInfo != null && actorInfo.abilitySystemComponent != null;
+            var isValidSpecFound = isValidAbilitySystemComponent && actorInfo.abilitySystemComponent.FindAbilitySpecFromHandle(handle) != null;
+            if (!isValidHandle || !isValidAbilitySystemComponent || !isValidSpecFound)
+            {
+                Log.Warning("GameplayAbility.CommitCheck provided an invalid handle or actor info or couldn't find ability spec: {0} Handle Valid: {1} ActorInfo Valid: {2} Spec Not Found: {3}", name, isValidHandle, isValidAbilitySystemComponent, isValidSpecFound);
+                return false;
+            }
+
+            if (!CheckCooldown(handle, actorInfo, ref relevantTags))
+            {
+                return false;
+            }
+
+            if (!CheckCost(handle, actorInfo, ref relevantTags))
+            {
+                return false;
+            }
+            
+            return true;
+        }
+
+        public bool CheckCooldown(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, ref GameplayTagContainer? relevantTags)
+        {
+            var cooldownTag = GetCooldownTags();
+            if (!cooldownTag.IsEmpty)
+            {
+                if (actorInfo.abilitySystemComponent.HasAnyMatchingGameplayTags(cooldownTag))
+                {
+                    relevantTags.Add(AbilitySystemGlobals.Get().activateFailCooldownTag);
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+
+        private GameplayTagContainer GetCooldownTags()
+        {
+            if (cooldownGameplayEffect != null)
+            {
+                return cooldownGameplayEffect.ownedTagsContainer;
+            }
+            
+            return GameplayTagContainer.Empty;
+        }
+        
+        public bool CheckCost(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, ref GameplayTagContainer? relevantTags)
+        {
+            if (costGameplayEffect != null)
+            {
+                
+            }
+            
+            return true;
+        }
+
+        private void CommitExecute(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        {
+            ApplyCooldown(handle, actorInfo);
+            ApplyCost(handle, actorInfo);
+        }
+
+        private void ApplyCooldown(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        {
+            if (cooldownGameplayEffect != null)
+            {
+                ApplyGameplayEffectToOwner(handle, actorInfo, cooldownGameplayEffect, GetAbilityLevel(handle, actorInfo));
+            }
+        }
+
+        public float GetCooldownTimeRemaining(GameplayAbilityActorInfo actorInfo)
+        {
+            var abilitySystemComponent = actorInfo.abilitySystemComponent;
+            if (abilitySystemComponent != null)
+            {
+                var tags = GetCooldownTags();
+                var query = new GameplayEffectQuery
+                {
+                    owningTagQuery = GameplayTagQuery.MakeQuery_MatchAnyTags(tags)
+                };
+
+                return abilitySystemComponent.GetActiveGameplayEffectRemaining(query);
+            }
+        
+            return 0;
+        }
+
+        private void ApplyCost(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        {
+            if (costGameplayEffect != null)
+            {
+                ApplyGameplayEffectToOwner(handle, actorInfo, costGameplayEffect, GetAbilityLevel(handle, actorInfo));
+            }
+        }
+
+        public void OnRemoveAbility(GameplayAbilityActorInfo actorInfo, GameplayAbilitySpec spec)
+        {
+            
+        }
+
+        private void SetCurrentActorInfo(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        {
+            if (isInstance)
+            {
+                currentActorInfo = actorInfo;
+                currentSpecHandle = handle;
+            }
+        }
+
+        protected virtual void OnAvaterSet(GameplayAbilityActorInfo actorInfo, GameplayAbilitySpec spec)
+        {
+            
+        }
+
+        public static GameplayAbility CreateInstance(GameplayAbility ability)
+        {
+            var instance = Instantiate(ability);
+            instance.isInstance = true;
+            return instance;
+        }
+
+        public bool CanActivateAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, GameplayTagContainer? sourceTags, GameplayTagContainer? targetTags, ref GameplayTagContainer? relevantTags)
+        {
+            var actor = actorInfo.avatarActor;
+            if (actor == null)
+            {
+                return false;
+            }
+
+            var abilitySystemComponent = actorInfo.abilitySystemComponent;
+            if (abilitySystemComponent == null)
+            {
+                return false;
+            }
+
+            var spec = abilitySystemComponent.FindAbilitySpecFromHandle(handle);
+            if (spec == null)
+            {
+                Log.Warning("CanActivateAbility called with invalid Handle:{0}", handle.ToString());
+                return false;
+            }
+
+            var abilitySystemGlobals = AbilitySystemGlobals.Get();
+            if (!abilitySystemGlobals.ignoreAbilitySystemCooldowns && !CheckCooldown(handle, actorInfo, ref relevantTags))
+            {
+                return false;
+            }
+
+            if (!abilitySystemGlobals.ignoreAbilitySystemCosts && !CheckCost(handle, actorInfo, ref relevantTags))
+            {
+                return false;
+            }
+
+            if (!DoesAbilitySatisfyTagRequirements(abilitySystemComponent, sourceTags, targetTags, ref relevantTags))
+            {
+                return false;
+            }
+            
+            return true;
+        }
+
+        private bool DoesAbilitySatisfyTagRequirements(AbilitySystemComponent abilitySystemComponent, GameplayTagContainer? sourceTags, GameplayTagContainer? targetTags, ref GameplayTagContainer? relevantTags)
+        {
+            var blocked = false;
+            var missed = false;
+
+            if (abilitySystemComponent.AreAbilityTagsBlocked(abilityTags))
+            {
+                blocked = true;
+            }
+
+            if (!activationBlockedTags.IsEmpty || !activationRequiredTags.IsEmpty)
+            {
+                var tags = GameplayTagContainerPool.Get();
+                abilitySystemComponent.GetOwnedGameplayTags(ref tags);
+
+                if (tags.HasAny(activationBlockedTags))
+                {
+                    blocked = true;
+                }
+
+                if (!tags.HasAll(activationRequiredTags))
+                {
+                    missed = true;
+                }
+
+                GameplayTagContainerPool.Release(tags);
+            }
+
+            if (sourceTags.HasValue)
+            {
+                if (!sourceBlockedTags.IsEmpty || !sourceRequiredTags.IsEmpty)
+                {
+                    var tags = sourceTags.Value;
+                    if (tags.HasAny(sourceBlockedTags))
+                    {
+                        blocked = true;
+                    }
+
+                    if (!tags.HasAll(sourceRequiredTags))
+                    {
+                        missed = true;
+                    }
+                }
+            }
+
+            if (targetTags.HasValue)
+            {
+                if (!targetBlockedTags.IsEmpty || !targetRequiredTags.IsEmpty)
+                {
+                    var tags = targetTags.Value;
+                    if (tags.HasAny(targetBlockedTags))
+                    {
+                        blocked = true;
+                    }
+
+                    if (!tags.HasAll(targetRequiredTags))
+                    {
+                        missed = true;
+                    }
+                }
+            }
+            
+            if (blocked)
+            {
+                relevantTags.Add(AbilitySystemGlobals.Get().activateFailTagsBlockedTag);
+                return false;
+            }
+
+            if (missed)
+            {
+                relevantTags.Add(AbilitySystemGlobals.Get().activateFailTagsMissingTag);
+                return false;
+            }
+            
+            return true;
+        }
+
+        public void EndAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, bool wasCancelled)
+        {
+            if (!IsEndAbilityValid(handle, actorInfo))
+            {
+                return;
+            }
+
+            if (instancingPolicy != GameplayAbilityInstancingPolicy.NonInstanced)
+            {
+                isAbilityEnding = true;
+            }
+
+            if (onGameplayAbilityEndedEvent != null)
+            {
+                onGameplayAbilityEndedEvent.Invoke(this);
+                onGameplayAbilityEndedEvent = null;
+            }
+
+            if (onGameplayAbilityEndedWithDataEvent != null)
+            {
+                var data = new AbilityEndedData
+                {
+                    ability = this,
+                    handle = handle,
+                    wasCancelled = wasCancelled
+                };
+                
+                onGameplayAbilityEndedWithDataEvent.Invoke(data);
+                onGameplayAbilityEndedWithDataEvent = null;
+            }
+            
+            if (instancingPolicy != GameplayAbilityInstancingPolicy.NonInstanced)
+            {
+                isActive = false;
+                isAbilityEnding = false;
+            }
+
+            if (activeTasks != null)
+            {
+                for (var i = activeTasks.Count - 1; i >= 0; i--)
+                {
+                    activeTasks[i].EndTask();
+                }
+            }
+            
+            var abilitySystemComponent = actorInfo.abilitySystemComponent;
+            if (abilitySystemComponent != null)
+            {
+                abilitySystemComponent.RemoveLooseGameplayTags(activationOwnedTags);
+
+                if (CanBeCanceled())
+                {
+                    abilitySystemComponent.HandleChangeAbilityCanBeCanceled(abilityTags, this, false);
+                }
+                
+                if (IsBlockingOtherAbilities())
+                {
+                    // If we're still blocking other abilities, cancel now
+                    abilitySystemComponent.ApplyAbilityBlockTags(blockAbilitiesWithTag, false);
+                }
+
+                abilitySystemComponent.NotifyAbilityEnded(handle, this, wasCancelled);
+            }
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        internal void EndAbilityInstance()
+        {
+            if (isInstance)
+            {
+                EndAbility(currentSpecHandle, currentActorInfo, false);
+            }
+        }
+
+        private bool IsEndAbilityValid(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        {
+            if ((isActive == false || isAbilityEnding) && instancingPolicy != GameplayAbilityInstancingPolicy.NonInstanced)
+            {
+                Log.Debug("IsEndAbilityValid returning false on Ability {0} due to EndAbility being called multiple times", name);
+                return false;
+            }
+
+            // check if ability has valid owner
+            AbilitySystemComponent abilitySystemComponent;
+            if (actorInfo == null)
+            {
+                abilitySystemComponent = null;
+            }
+            else
+            {
+                abilitySystemComponent = actorInfo.abilitySystemComponent;
+            }
+            
+            if (abilitySystemComponent == null)
+            {
+                Log.Debug("IsEndAbilityValid returning false on Ability {0} due to AbilitySystemComponent being invalid", name);
+                return false;
+            }
+
+            // check to see if this is an NonInstanced or if the ability is active.
+            var spec = abilitySystemComponent.FindAbilitySpecFromHandle(handle);
+            bool isSpecActive;
+            if (spec == null)
+            {
+                isSpecActive = IsActive();
+            }
+            else
+            {
+                isSpecActive = spec.IsActive();
+            }
+
+            if (!isSpecActive)
+            {
+                Log.Debug("IsEndAbilityValid returning false on Ability {0} due spec not being active", name);
+                return false;
+            }
+
+            return true;
+        }
+        
+        public GameplayEffectContextHandle MakeEffectContext(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        {
+            if (actorInfo == null)
+            {
+                return GameplayEffectContextHandle.empty;
+            }
+
+            var context = AbilitySystemGlobals.Get().AllocGameplayEffectContext();
+            if (context != null)
+            {
+                context.AddInstigator(actorInfo.ownerActor, actorInfo.avatarActor);
+                context.SetAbility(this);
+
+                var spec = actorInfo.abilitySystemComponent.FindAbilitySpecFromHandle(handle);
+                if (spec != null)
+                {
+                    context.SetSource(spec.source);
+                }
+
+                return new GameplayEffectContextHandle(context);
+            }
+
+            return GameplayEffectContextHandle.empty;
+        }
+
+        public GameplayEffectSpecHandle MakeOutgoingGameplayEffectSpec(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, GameplayEffect gameplayEffect, int level)
+        {
+            if (actorInfo == null)
+            {
+                return GameplayEffectSpecHandle.empty;
+            }
+
+            var effectSpecHandle = actorInfo.abilitySystemComponent.MakeOutgoingSpec(gameplayEffect, level, MakeEffectContext(handle, actorInfo));
+            if (effectSpecHandle.IsValid())
+            {
+                var abilitySpec = actorInfo.abilitySystemComponent.FindAbilitySpecFromHandle(handle);
+                ApplyAbilityTagsToGameplayEffectSpec(effectSpecHandle.Get(), abilitySpec);
+            }
+
+            return effectSpecHandle;
+        }
+
+        private void ApplyAbilityTagsToGameplayEffectSpec(GameplayEffectSpec effectSpec, GameplayAbilitySpec abilitySpec)
+        {
+            effectSpec.capturedSourceTags.AddSpecTags(abilityTags);
+            if (abilitySpec != null)
+            {
+                effectSpec.capturedSourceTags.AddSpecTags(abilitySpec.dynamicAbilityTags);
+                if (abilitySpec.source is IGameplayTagAssetInterface gameplayTagAssetInterface)
+                {
+                    var tags = GameplayTagContainerPool.Get();
+                    gameplayTagAssetInterface.GetOwnedGameplayTags(ref tags);
+                    effectSpec.capturedSourceTags.AddSpecTags(tags);
+                    GameplayTagContainerPool.Release(tags);
+                }
+                
+                effectSpec.MergeSetByCallerMagnitudes(abilitySpec.GetSetByCallerTagMagnitudes());
+            }
+        }
+
+        protected ActiveGameplayEffectHandle ApplyGameplayEffectToOwner(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, GameplayEffect gameplayEffect, int level, int stacks = 1)
+        {
+            if (gameplayEffect != null)
+            {
+                var specHandle = MakeOutgoingGameplayEffectSpec(handle, actorInfo, gameplayEffect, level);
+                if (specHandle.IsValid())
+                {
+                    specHandle.Get().stackCount = stacks;
+                    return ApplyGameplayEffectToOwner(handle, actorInfo, specHandle);
+                }
+            }
+
+            return ActiveGameplayEffectHandle.empty;
+        }
+
+        protected ActiveGameplayEffectHandle ApplyGameplayEffectToOwner(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, GameplayEffectSpecHandle effectSpecHandle)
+        {
+            if (effectSpecHandle.IsValid())
+            {
+                var abilitySystemComponent = actorInfo.abilitySystemComponent;
+                return abilitySystemComponent.ApplyGameplayEffectSpecToSelf(effectSpecHandle.Get());
+            }
+            
+            return ActiveGameplayEffectHandle.empty;
+        }
+
+        public ActiveGameplayEffectHandle ApplyGameplayEffectToTarget(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, AbilitySystemComponent target, GameplayEffect gameplayEffect, int level, int stacks = 1)
+        {
+            if (target != null && gameplayEffect != null)
+            {
+                var specHandle = MakeOutgoingGameplayEffectSpec(handle, actorInfo, gameplayEffect, level);
+                specHandle.Get().stackCount = stacks;
+                actorInfo.abilitySystemComponent.ApplyGameplayEffectSpecToTarget(specHandle.Get(), target);
+            }
+            
+            return ActiveGameplayEffectHandle.empty;
+        }
+
+        public void SendGameplayEvent(GameplayTag eventTag, GameplayEventData payload)
+        {
+            if (currentActorInfo != null)
+            {
+                var abilitySystemComponent = currentActorInfo.abilitySystemComponent;
+                if (abilitySystemComponent != null)
+                {
+                    abilitySystemComponent.HandleGameplayEvent(eventTag, payload);
+                }
+            }
+        }
+        
+        public bool CanBeCanceled()
+        {
+            if (instancingPolicy != GameplayAbilityInstancingPolicy.NonInstanced)
+            {
+                return isCancelable;
+            }
+
+            // Non instanced are always cancelable
+            return true;
+        }
+
+        void SetCanBeCanceled(bool canBeCanceled)
+        {
+            if (instancingPolicy != GameplayAbilityInstancingPolicy.NonInstanced && canBeCanceled != isCancelable)
+            {
+                isCancelable = canBeCanceled;
+
+                var abilitySystemComponent = currentActorInfo.abilitySystemComponent;
+                if (abilitySystemComponent != null)
+                {
+                    abilitySystemComponent.HandleChangeAbilityCanBeCanceled(abilityTags, this, canBeCanceled);
+                }
+            }
+        }
+
+        public bool IsActive()
+        {
+            if (instancingPolicy == GameplayAbilityInstancingPolicy.InstancedPerActor)
+            {
+                return isActive;
+            }
+            
+            if (instancingPolicy == GameplayAbilityInstancingPolicy.NonInstanced)
+            {
+                Log.Warning("GameplayAbility.IsActive() called on {0} NonInstanced ability, call IsActive on the Ability Spec instead", name);
+            }
+
+            return this != null;
+        }
+
+        public void OnTaskActivated(AbilityTask task)
+        {
+            if (activeTasks == null)
+            {
+                activeTasks = ListPool<AbilityTask>.Get();
+            }
+            
+            activeTasks.Add(task);
+        }
+
+        public void OnTaskDeactivated(AbilityTask task)
+        {
+            if (activeTasks != null)
+            {
+                activeTasks.Remove(task);
+                if (activeTasks.Count == 0)
+                {
+                    ListPool<AbilityTask>.Release(activeTasks);
+                    activeTasks = null;
+                }
+            }
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public bool IsBlockingOtherAbilities()
+        {
+            if (instancingPolicy != GameplayAbilityInstancingPolicy.NonInstanced)
+            {
+                return isBlockingOtherAbilities;
+            }
+
+            return true;
+        }
+
+        public void SetShouldBlockOtherAbilities(bool shouldBlockOtherAbilities)
+        {
+            if (isActive && isBlockingOtherAbilities != shouldBlockOtherAbilities && instancingPolicy != GameplayAbilityInstancingPolicy.NonInstanced)
+            {
+                isBlockingOtherAbilities = shouldBlockOtherAbilities;
+                var abilitySystemComponent = currentActorInfo.abilitySystemComponent;
+                if (abilitySystemComponent != null)
+                {
+                    abilitySystemComponent.ApplyAbilityBlockTags(blockAbilitiesWithTag, isBlockingOtherAbilities);
+                }
+            }
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetMarkPendingKillOnAbilityEnd(bool markPendingKillOnAbilityEnd)
+        {
+            isMarkPendingKillOnAbilityEnd = markPendingKillOnAbilityEnd; 
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public bool IsMarkPendingKillOnAbilityEnd()
+        {
+            return isMarkPendingKillOnAbilityEnd;
+        }
+
+        public Actor GetOwningActorFromActorInfo()
+        {
+            if (!isInstance)
+            {
+                Log.Warning("{0}: GetOwningActorFromActorInfo can not be called on a non-instanced ability", name);
+                return null;
+            }
+            
+            if (currentActorInfo != null)
+            {
+                return currentActorInfo.ownerActor;
+            }
+            
+            return null;
+        }
+        
+        public Actor GetAvatarActorFromActorInfo()
+        {
+            if (!isInstance)
+            {
+                Log.Warning("{0}: GetAvatarActorFromActorInfo can not be called on a non-instanced ability", name);
+                return null;
+            }
+            
+            if (currentActorInfo != null)
+            {
+                return currentActorInfo.avatarActor;
+            }
+            
+            return null;
+        }
+
+        public AbilitySystemComponent GetAbilitySystemComponentFromActorInfo()
+        {
+            if (!isInstance)
+            {
+                Log.Warning("{0}: GetAbilitySystemComponentFromActorInfo can not be called on a non-instanced ability", name);
+                return null;
+            }
+            
+            if (currentActorInfo != null)
+            {
+                return currentActorInfo.abilitySystemComponent;
+            }
+            
+            return null;
+        }
+
+        public GameplayAbilityActorInfo GetCurrentActorInfo()
+        {
+            if (isInstance)
+            {
+                return currentActorInfo;
+            }
+
+            return null;
+        }
+        
+        public GameplayAbilitySpecHandle GetCurrentAbilitySpechandle()
+        {
+            if (isInstance)
+            {
+                return currentSpecHandle;
+            }
+            
+            return GameplayAbilitySpecHandle.empty;
+        }
+        
+        public GameplayAbilitySpec GetCurrentAbilitySpec()
+        {
+            if (isInstance)
+            {
+                var abilitySystemComponent = currentActorInfo.abilitySystemComponent;
+                return abilitySystemComponent.FindAbilitySpecFromHandle(currentSpecHandle);
+            }
+
+            return null;
+        }
+
+        public Actor GetCurrentSource()
+        {
+            var spec = GetCurrentAbilitySpec();
+            if (spec != null)
+            {
+                return spec.source;
+            }
+
+            return null;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public int GetAbilityLevel()
+        {
+            if (!isInstance)
+            {
+                return 1;
+            }
+
+            return GetAbilityLevel(currentSpecHandle, currentActorInfo);
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public int GetAbilityLevel(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        {
+            return AbilitySystemHelper.GetAbilityLevel(handle, actorInfo);
+        }
+
+        public void Dispose()
+        {
+            if (this != null)
+            {
+                Destroy(this);
+            }
+        }
+    }
+
+    public enum GameplayAbilityInstancingPolicy
+    {
+        /**
+	 *	How the ability is instanced when executed. This limits what an ability can do in its implementation. For example, a NonInstanced
+	 *	Ability cannot have state. It is probably unsafe for an InstancedPerActor ability to have latent actions, etc.
+	 */
+        // This ability is never instanced. Anything that executes the ability is operating on the CDO.
+        NonInstanced,
+
+        // Each actor gets their own instance of this ability. State can be saved, replication is possible.
+        InstancedPerActor,
+
+        // We instance this ability each time it is executed. Replication possible but not recommended.
+        InstancedPerExecution,
+    }
+
+    [Serializable]
+    public struct AbilityTriggerData
+    {
+        public GameplayTag triggerTag;
+        public GameplayAbilityTriggerSource triggerSource;
+    }
+
+    public enum GameplayAbilityTriggerSource
+    {
+        /**	Defines what type of trigger will activate the ability, paired to a tag */
+        // Triggered from a gameplay event, will come with payload
+        GameplayEvent,
+
+        // Triggered if the ability's owner gets a tag added, triggered once whenever it's added
+        OwnedTagAdded,
+
+        // Triggered if the ability's owner gets tag added, removed when the tag is removed
+        OwnedTagPresent,
+    }
+
+    public class GameplayAbilityTargetData
+    {
+        private static readonly GameplayAbilityTargetData emptyData = new GameplayAbilityTargetData();
+
+        public static GameplayAbilityTargetData empty
+        {
+            [MethodImpl((MethodImplOptions)256)]
+            get
+            {
+                return emptyData;
+            }
+        }
+
+        public virtual void ApplyGameplayEffect(GameplayEffect gameplayEffect, GameplayEffectContextHandle context, int level, int stacks = 1, List<ActiveGameplayEffectHandle> appliedHandles = null)
+        {
+            var actors = GetActors();
+            if (actors == null)
+            {
+                return;
+            }
+            
+            var spec = new GameplayEffectSpec(gameplayEffect, context, level)
+            {
+                stackCount = stacks
+            };
+
+            ApplyGameplayEffectSpec(actors, spec, appliedHandles);
+        }
+
+        public virtual void ApplyGameplayEffectSpec(GameplayEffectSpec spec, List<ActiveGameplayEffectHandle> appliedHandles = null)
+        {
+            var actors = GetActors();
+            if (actors == null)
+            {
+                return;
+            }
+            
+            ApplyGameplayEffectSpec(actors, spec, appliedHandles);
+        }
+
+        protected virtual void ApplyGameplayEffectSpec(List<Actor> actors, GameplayEffectSpec spec, List<ActiveGameplayEffectHandle> appliedHandles = null)
+        {
+            foreach (var actor in actors)
+            {
+                var target = AbilitySystemHelper.GetAbilitySystemComponentFromActor(actor);
+                if (target)
+                {
+                    var applySpec = new GameplayEffectSpec(spec);
+                    applySpec.SetContext(spec.GetContext().Duplicate());
+
+                    var handle = applySpec.GetContext().GetInstigatorAbilitySystemComponent().ApplyGameplayEffectSpecToTarget(spec, target);
+                    if (appliedHandles != null)
+                    {
+                        appliedHandles.Add(handle);
+                    }
+                }
+            }
+        }
+
+        public virtual List<Actor> GetActors()
+        {
+            return null;
+        }
+    }
+    
+    public struct GameplayAbilityTargetDataHandle
+    {
+        private List<GameplayAbilityTargetData> datas;
+
+        public GameplayAbilityTargetDataHandle(GameplayAbilityTargetData data)
+        {
+            datas = new List<GameplayAbilityTargetData>(1) { data };
+        }
+        
+        public GameplayAbilityTargetDataHandle(IEnumerable<GameplayAbilityTargetData> datas)
+        {
+            this.datas = new List<GameplayAbilityTargetData>(datas);
+        }
+
+        public int Num()
+        {
+            return datas != null ? datas.Count : 0;
+        }
+
+        public GameplayAbilityTargetData Get(int index)
+        {
+            return IsValid(index) ? datas[index] : GameplayAbilityTargetData.empty;
+        }
+        
+        void Append(GameplayAbilityTargetDataHandle other)
+        {
+            if (other.datas != null)
+            {
+                if (datas == null)
+                {
+                    datas = new List<GameplayAbilityTargetData>();
+                }
+
+                datas.AddRange(other.datas);
+            }
+        }
+
+        public bool IsValid(int index)
+        {
+            if (datas != null && index >= 0 && index < datas.Count)
+            {
+                return true;
+            }
+            
+            return false;
+        }
+
+        public void Clear()
+        {
+            if (datas != null)
+            {
+                datas.Clear();
+            }
+        }
+    }
+}

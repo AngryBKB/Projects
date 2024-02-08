@@ -1,6 +1,7 @@
 ﻿using System;
 using UnityEngine;
 using System.Collections;
+using Framework.Logger;
 using UnityEngine.Video;
 using Object = UnityEngine.Object;
 

@@ -39,9 +39,15 @@ namespace Examples
             {
                 yield return FadeOut();
             }
+
+            var player = new Player
+            {
+                time =
+                {
+                    timeZone = 8
+                }
+            };
             
-            var player = Player.Create();
-            player.time.timeZone = 8;
             Player.current = player;
             GameEntry.ui.enableEscape = true;
         }

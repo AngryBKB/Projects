@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using Framework.ECS;
+using Framework.Logger;
 
 namespace Framework.Core
 {
@@ -104,19 +105,23 @@ namespace Framework.Core
             {
                 session.OnDisconnect();
                 CloseChannel(channelId, true);
-            }           
+            }
         }
 
         private Session CreateSession(int channelId)
         {
             if (!sessions.TryGetValue(channelId, out var session))
             {
-                session = new Session(this, channelId);
-                session.SetParent(entity);
+                session = new Session(this, channelId, entity);
                 sessions.Add(channelId, session);
             }
 
             return session;
+        }
+
+        public void ForceUpdate()
+        {
+            service.Update();
         }
 
         public void LateUpdate()
