@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
-using Framework.Core;
 using Framework.ECS;
+using Framework.Logger;
 
 namespace Examples.Lockstep
 {

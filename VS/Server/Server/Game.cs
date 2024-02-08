@@ -1,6 +1,6 @@
 ﻿using System;
-using Framework.Core;
 using Framework.ECS;
+using Framework.Logger;
 
 namespace Examples
 {

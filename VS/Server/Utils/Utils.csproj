@@ -4,10 +4,31 @@
         <TargetFramework>net5.0</TargetFramework>
     </PropertyGroup>
 
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+      <DefineConstants>TRACE;Server</DefineConstants>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+      <DefineConstants>TRACE;Server</DefineConstants>
+    </PropertyGroup>
+
     <ItemGroup>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\Default\ConsoleLogger.cs">
+        <Link>Log\Default\ConsoleLogger.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\ILogger.cs">
+        <Link>Log\ILogger.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\Log.cs">
+        <Link>Log\Log.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\ListPool.cs">
         <Link>Pool\ListPool.cs</Link>
       </Compile>
+    </ItemGroup>
+
+    <ItemGroup>
+      <PackageReference Include="JetBrains.Annotations" Version="2023.3.0" />
     </ItemGroup>
 
 </Project>

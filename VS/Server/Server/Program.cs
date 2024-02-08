@@ -2,7 +2,7 @@
 using System.Runtime.InteropServices;
 using System.Threading;
 using CommandLine;
-using Framework.Utils;
+using Framework.Pool;
 
 namespace Examples
 {
