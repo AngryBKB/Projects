@@ -68,6 +68,7 @@ namespace Framework.GameplayAbilities
     {
         public CurveTable curveTable;
         public string curveRow;
+        
 
 #if UNITY_EDITOR
         public int previewLevel;
