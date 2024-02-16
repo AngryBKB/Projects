@@ -1,9 +1,7 @@
 {
     "name": "Framework.GameplayTag",
     "rootNamespace": "Framework.GameplayTags",
-    "references": [
-        "GUID:538f42a7090a5b74ebc96e30e79ba6ff"
-    ],
+    "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

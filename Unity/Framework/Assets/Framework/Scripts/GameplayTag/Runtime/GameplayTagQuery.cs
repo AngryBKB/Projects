@@ -44,14 +44,14 @@ namespace Framework.GameplayTags
         private int curStreamIdx;
         private bool readError;
 
-        public static QueryEvaluator Build(GameplayTagQuery Query)
+        public static QueryEvaluator Build(GameplayTagQuery query)
         {
-            var evaluator = new QueryEvaluator() { query = Query, curStreamIdx = 0, readError = false };
+            var evaluator = new QueryEvaluator() { query = query, curStreamIdx = 0, readError = false };
             return evaluator;
         }
 
         /** Evaluates the query against the given tag container and returns the result (true if matching, false otherwise). */
-        public bool Eval(GameplayTagContainer Tags)
+        public bool Eval(GameplayTagContainer tags)
         {
             curStreamIdx = 0;
             if (readError)
@@ -59,306 +59,306 @@ namespace Framework.GameplayTags
                 return false;
             }
 
-            var bRet = false;
+            var ret = false;
 
-            var bHasRootExpression = GetToken();
-            if (!readError && bHasRootExpression > 0)
+            var hasRootExpression = GetToken();
+            if (!readError && hasRootExpression > 0)
             {
-                bRet = EvalExpr(Tags);
+                ret = EvalExpr(tags);
             }
 
-            Assert.IsTrue(curStreamIdx == query.QueryTokenStream.Count);
-            return bRet;
+            Assert.IsTrue(curStreamIdx == query.queryTokenStream.Count);
+            return ret;
         }
 
         /** Parses the token stream into an Expr. */
-        public void Read(out GameplayTagQueryExpression E)
+        public void Read(out GameplayTagQueryExpression e)
         {
-            E = new GameplayTagQueryExpression();
+            e = new GameplayTagQueryExpression();
             curStreamIdx = 0;
 
-            if (query.QueryTokenStream.Count > 0)
+            if (query.queryTokenStream.Count > 0)
             {
                 if (!readError)
                 {
-                    var bHasRootExpression = GetToken();
-                    if (!readError && bHasRootExpression > 0)
+                    var hasRootExpression = GetToken();
+                    if (!readError && hasRootExpression > 0)
                     {
-                        ReadExpr(ref E);
+                        ReadExpr(ref e);
                     }
                 }
 
-                Assert.IsTrue(curStreamIdx == query.QueryTokenStream.Count);
+                Assert.IsTrue(curStreamIdx == query.queryTokenStream.Count);
             }
         }
 
-        private void ReadExpr(ref GameplayTagQueryExpression E)
+        private void ReadExpr(ref GameplayTagQueryExpression e)
         {
-            E.SetExprType((GameplayTagQueryExprType)GetToken());
+            e.SetExprType((GameplayTagQueryExprType)GetToken());
             if (readError)
             {
                 return;
             }
 
-            if (E.UsesTagSet())
+            if (e.UsesTagSet())
             {
                 // parse tag set
-                var NumTags = GetToken();
+                var numTags = GetToken();
                 if (readError)
                 {
                     return;
                 }
 
-                for (int Idx = 0; Idx < NumTags; ++Idx)
+                for (var idx = 0; idx < numTags; ++idx)
                 {
-                    var TagIdx = GetToken();
+                    var tagIdx = GetToken();
                     if (readError)
                     {
                         return;
                     }
 
-                    var Tag = query.GetTagFromIndex(TagIdx);
-                    E.AddTag(Tag);
+                    var tag = query.GetTagFromIndex(tagIdx);
+                    e.AddTag(tag);
                 }
             }
-            else if (E.UsesExprSet())
+            else if (e.UsesExprSet())
             {
                 // parse expr set
-                var NumExprs = GetToken();
+                var numExprs = GetToken();
                 if (readError)
                 {
                     return;
                 }
 
-                for (int Idx = 0; Idx < NumExprs; ++Idx)
+                for (var idx = 0; idx < numExprs; ++idx)
                 {
-                    var Exp = new GameplayTagQueryExpression();
-                    ReadExpr(ref Exp);
-                    E.AddExpr(Exp);
+                    var exp = new GameplayTagQueryExpression();
+                    ReadExpr(ref exp);
+                    e.AddExpr(exp);
                 }
             }
         }
 
-        private bool EvalAnyTagsMatch(GameplayTagContainer Tags, bool bSkip)
+        private bool EvalAnyTagsMatch(GameplayTagContainer tags, bool skip)
         {
-            var bShortCircuit = bSkip;
-            var Result = false;
+            var shortCircuit = skip;
+            var result = false;
 
             // parse tagset
-            var NumTags = GetToken();
+            var numTags = GetToken();
             if (readError)
             {
                 return false;
             }
 
-            for (int Idx = 0; Idx < NumTags; ++Idx)
+            for (var idx = 0; idx < numTags; ++idx)
             {
-                var TagIdx = GetToken();
+                var tagIdx = GetToken();
                 if (readError)
                 {
                     return false;
                 }
 
-                if (bShortCircuit == false)
+                if (shortCircuit == false)
                 {
-                    var Tag = query.GetTagFromIndex(TagIdx);
-                    var bHasTag = Tags.HasTag(Tag);
-                    if (bHasTag)
+                    var tag = query.GetTagFromIndex(tagIdx);
+                    var hasTag = tags.HasTag(tag);
+                    if (hasTag)
                     {
                         // one match is sufficient for a true result!
-                        bShortCircuit = true;
-                        Result = true;
+                        shortCircuit = true;
+                        result = true;
                     }
                 }
             }
 
-            return Result;
+            return result;
         }
 
-        private bool EvalAllTagsMatch(GameplayTagContainer Tags, bool bSkip)
+        private bool EvalAllTagsMatch(GameplayTagContainer tags, bool skip)
         {
-            var bShortCircuit = bSkip;
+            var shortCircuit = skip;
 
             // assume true until proven otherwise
-            var Result = true;
+            var result = true;
 
             // parse tagset
-            var NumTags = GetToken();
+            var numTags = GetToken();
             if (readError)
             {
                 return false;
             }
 
-            for (int Idx = 0; Idx < NumTags; ++Idx)
+            for (var idx = 0; idx < numTags; ++idx)
             {
-                var TagIdx = GetToken();
+                var tagIdx = GetToken();
                 if (readError)
                 {
                     return false;
                 }
 
-                if (bShortCircuit == false)
+                if (shortCircuit == false)
                 {
-                    var Tag = query.GetTagFromIndex(TagIdx);
-                    var bHasTag = Tags.HasTag(Tag);
-                    if (!bHasTag)
+                    var tag = query.GetTagFromIndex(tagIdx);
+                    var hasTag = tags.HasTag(tag);
+                    if (!hasTag)
                     {
                         // one failed match is sufficient for a false result
-                        bShortCircuit = true;
-                        Result = false;
+                        shortCircuit = true;
+                        result = false;
                     }
                 }
             }
 
-            return Result;
+            return result;
         }
 
-        private bool EvalNoTagsMatch(GameplayTagContainer Tags, bool bSkip)
+        private bool EvalNoTagsMatch(GameplayTagContainer tags, bool skip)
         {
-            var bShortCircuit = bSkip;
+            var shortCircuit = skip;
 
             // assume true until proven otherwise
-            var Result = true;
+            var result = true;
 
             // parse tagset
-            var NumTags = GetToken();
+            var numTags = GetToken();
             if (readError)
             {
                 return false;
             }
 
-            for (int Idx = 0; Idx < NumTags; ++Idx)
+            for (var idx = 0; idx < numTags; ++idx)
             {
-                var TagIdx = GetToken();
+                var tagIdx = GetToken();
                 if (readError)
                 {
                     return false;
                 }
 
-                if (!bShortCircuit)
+                if (!shortCircuit)
                 {
-                    var Tag = query.GetTagFromIndex(TagIdx);
-                    var bHasTag = Tags.HasTag(Tag);
-                    if (bHasTag)
+                    var tag = query.GetTagFromIndex(tagIdx);
+                    var hasTag = tags.HasTag(tag);
+                    if (hasTag)
                     {
                         // one match is sufficient for a false result
-                        bShortCircuit = true;
-                        Result = false;
+                        shortCircuit = true;
+                        result = false;
                     }
                 }
             }
 
-            return Result;
+            return result;
         }
 
-        private bool EvalAnyExprMatch(GameplayTagContainer Tags, bool bSkip)
+        private bool EvalAnyExprMatch(GameplayTagContainer tags, bool skip)
         {
-            var bShortCircuit = bSkip;
+            var shortCircuit = skip;
 
             // assume false until proven otherwise
-            var Result = false;
+            var result = false;
 
             // parse exprset
-            var NumExprs = GetToken();
+            var numExprs = GetToken();
             if (readError)
             {
                 return false;
             }
 
-            for (int Idx = 0; Idx < NumExprs; ++Idx)
+            for (var idx = 0; idx < numExprs; ++idx)
             {
-                var bExprResult = EvalExpr(Tags, bShortCircuit);
-                if (!bShortCircuit && bExprResult)
+                var exprResult = EvalExpr(tags, shortCircuit);
+                if (!shortCircuit && exprResult)
                 {
                     // one match is sufficient for true result
-                    Result = true;
-                    bShortCircuit = true;
+                    result = true;
+                    shortCircuit = true;
                 }
             }
 
-            return Result;
+            return result;
         }
 
-        private bool EvalAllExprMatch(GameplayTagContainer Tags, bool bSkip)
+        private bool EvalAllExprMatch(GameplayTagContainer tags, bool skip)
         {
-            var bShortCircuit = bSkip;
+            var shortCircuit = skip;
 
             // assume true until proven otherwise
-            var Result = true;
+            var result = true;
 
             // parse exprset
-            var NumExprs = GetToken();
+            var numExprs = GetToken();
             if (readError)
             {
                 return false;
             }
 
-            for (int Idx = 0; Idx < NumExprs; ++Idx)
+            for (var idx = 0; idx < numExprs; ++idx)
             {
-                var bExprResult = EvalExpr(Tags, bShortCircuit);
-                if (!bShortCircuit && !bExprResult)
+                var exprResult = EvalExpr(tags, shortCircuit);
+                if (!shortCircuit && !exprResult)
                 {
                     // one fail is sufficient for false result
-                    Result = false;
-                    bShortCircuit = true;
+                    result = false;
+                    shortCircuit = true;
                 }
             }
 
-            return Result;
+            return result;
         }
 
-        private bool EvalNoExprMatch(GameplayTagContainer Tags, bool bSkip)
+        private bool EvalNoExprMatch(GameplayTagContainer tags, bool skip)
         {
-            var bShortCircuit = bSkip;
+            var shortCircuit = skip;
 
             // assume true until proven otherwise
-            var Result = true;
+            var result = true;
 
             // parse exprset
-            var NumExprs = GetToken();
+            var numExprs = GetToken();
             if (readError)
             {
                 return false;
             }
 
-            for (int Idx = 0; Idx < NumExprs; ++Idx)
+            for (var idx = 0; idx < numExprs; ++idx)
             {
-                var bExprResult = EvalExpr(Tags, bShortCircuit);
-                if (!bShortCircuit && bExprResult)
+                var exprResult = EvalExpr(tags, shortCircuit);
+                if (!shortCircuit && exprResult)
                 {
                     // one match is sufficient for fail result
-                    Result = false;
-                    bShortCircuit = true;
+                    result = false;
+                    shortCircuit = true;
                 }
             }
 
-            return Result;
+            return result;
         }
 
-        private bool EvalExpr(GameplayTagContainer Tags, bool bSkip = false)
+        private bool EvalExpr(GameplayTagContainer tags, bool skip = false)
         {
-            var ExprType = (GameplayTagQueryExprType)GetToken();
+            var exprType = (GameplayTagQueryExprType)GetToken();
             if (readError)
             {
                 return false;
             }
 
             // emit exprdata
-            switch (ExprType)
+            switch (exprType)
             {
                 case GameplayTagQueryExprType.AnyTagsMatch:
-                    return EvalAnyTagsMatch(Tags, bSkip);
+                    return EvalAnyTagsMatch(tags, skip);
                 case GameplayTagQueryExprType.AllTagsMatch:
-                    return EvalAllTagsMatch(Tags, bSkip);
+                    return EvalAllTagsMatch(tags, skip);
                 case GameplayTagQueryExprType.NoTagsMatch:
-                    return EvalNoTagsMatch(Tags, bSkip);
+                    return EvalNoTagsMatch(tags, skip);
 
                 case GameplayTagQueryExprType.AnyExprMatch:
-                    return EvalAnyExprMatch(Tags, bSkip);
+                    return EvalAnyExprMatch(tags, skip);
                 case GameplayTagQueryExprType.AllExprMatch:
-                    return EvalAllExprMatch(Tags, bSkip);
+                    return EvalAllExprMatch(tags, skip);
                 case GameplayTagQueryExprType.NoExprMatch:
-                    return EvalNoExprMatch(Tags, bSkip);
+                    return EvalNoExprMatch(tags, skip);
             }
 
             Assert.IsTrue(false);
@@ -368,9 +368,9 @@ namespace Framework.GameplayTags
         /** Returns the next token in the stream. If there's a read error, sets bReadError and returns zero, so be sure to check that. */
         private ushort GetToken()
         {
-            if (curStreamIdx >= 0 && curStreamIdx < query.QueryTokenStream.Count)
+            if (curStreamIdx >= 0 && curStreamIdx < query.queryTokenStream.Count)
             {
-                return query.QueryTokenStream[curStreamIdx++];
+                return query.queryTokenStream[curStreamIdx++];
             }
 
             Debug.LogError("Error parsing GameplayTagQuery!");
@@ -382,154 +382,288 @@ namespace Framework.GameplayTags
     public struct GameplayTagQueryExpression
     {
         /** Which type of expression this is. */
-        public GameplayTagQueryExprType ExprType;
+        public GameplayTagQueryExprType exprType;
 
         /** Expression list, for expression types that need it */
-        public List<GameplayTagQueryExpression> ExprSet;
+        public List<GameplayTagQueryExpression> exprSet;
 
         /** Tag list, for expression types that need it */
-        public List<GameplayTag> TagSet;
+        public List<GameplayTag> tagSet;
 
         public void SetExprType(GameplayTagQueryExprType type)
         {
-            ExprType = type;
+            exprType = type;
             if (UsesExprSet())
             {
-                if (ExprSet == null)
+                if (exprSet == null)
                 {
-                    ExprSet = new List<GameplayTagQueryExpression>();
+                    exprSet = new List<GameplayTagQueryExpression>();
                 }
             }
             else if (UsesTagSet())
             {
-                if (TagSet == null)
+                if (tagSet == null)
                 {
-                    TagSet = new List<GameplayTag>();
+                    tagSet = new List<GameplayTag>();
                 }
             }
+        }
+
+        public void Clear()
+        {
+            exprType = GameplayTagQueryExprType.Undefined;
+            if (exprSet != null)
+            {
+                exprSet.Clear();
+            }
+
+            if (tagSet != null)
+            {
+                tagSet.Clear();
+            }
+        }
+
+        public static GameplayTagQueryExpression CreateForPool(int capacity = 32)
+        {
+            var expression = new GameplayTagQueryExpression();
+            expression.exprSet = new List<GameplayTagQueryExpression>(capacity);
+            expression.tagSet = new List<GameplayTag>(capacity);
+            
+            return expression;
         }
 
         /** 
 	 * Fluid syntax approach for setting the type of this expression. 
 	 */
-        public static GameplayTagQueryExpression AnyTagsMatch()
+        public static GameplayTagQueryExpression MakeExpression_AnyTagsMatch()
         {
             var expression = new GameplayTagQueryExpression
             {
-                ExprType = GameplayTagQueryExprType.AnyTagsMatch,
-                TagSet = new List<GameplayTag>()
+                exprType = GameplayTagQueryExprType.AnyTagsMatch,
+                tagSet = new List<GameplayTag>()
             };
 
             return expression;
         }
 
-        public static GameplayTagQueryExpression AllTagsMatch()
+        public static GameplayTagQueryExpression MakeExpression_AllTagsMatch()
         {
             var expression = new GameplayTagQueryExpression
             {
-                ExprType = GameplayTagQueryExprType.AllTagsMatch,
-                TagSet = new List<GameplayTag>()
+                exprType = GameplayTagQueryExprType.AllTagsMatch,
+                tagSet = new List<GameplayTag>()
             };
 
             return expression;
         }
 
-        public static GameplayTagQueryExpression NoTagsMatch()
+        public static GameplayTagQueryExpression MakeExpression_NoTagsMatch()
         {
             var expression = new GameplayTagQueryExpression
             {
-                ExprType = GameplayTagQueryExprType.NoTagsMatch,
-                TagSet = new List<GameplayTag>()
+                exprType = GameplayTagQueryExprType.NoTagsMatch,
+                tagSet = new List<GameplayTag>()
             };
 
             return expression;
         }
 
-        public static GameplayTagQueryExpression AnyExprMatch()
+        public static GameplayTagQueryExpression MakeExpression_AnyExprMatch()
         {
             var expression = new GameplayTagQueryExpression
             {
-                ExprType = GameplayTagQueryExprType.AnyExprMatch,
-                ExprSet = new List<GameplayTagQueryExpression>(),
+                exprType = GameplayTagQueryExprType.AnyExprMatch,
+                exprSet = new List<GameplayTagQueryExpression>(),
             };
 
             return expression;
         }
 
-        public static GameplayTagQueryExpression AllExprMatch()
+        public static GameplayTagQueryExpression MakeExpression_AllExprMatch()
         {
             var expression = new GameplayTagQueryExpression
             {
-                ExprType = GameplayTagQueryExprType.AllExprMatch,
-                ExprSet = new List<GameplayTagQueryExpression>(),
+                exprType = GameplayTagQueryExprType.AllExprMatch,
+                exprSet = new List<GameplayTagQueryExpression>(),
             };
 
             return expression;
         }
 
-        public static GameplayTagQueryExpression NoExprMatch()
+        public static GameplayTagQueryExpression MakeExpression_NoExprMatch()
         {
             var expression = new GameplayTagQueryExpression
             {
-                ExprType = GameplayTagQueryExprType.NoExprMatch,
-                ExprSet = new List<GameplayTagQueryExpression>(),
+                exprType = GameplayTagQueryExprType.NoExprMatch,
+                exprSet = new List<GameplayTagQueryExpression>(),
             };
 
             return expression;
         }
+        
+        public void AnyTagsMatch()
+        {
+            exprType = GameplayTagQueryExprType.AnyTagsMatch;
+            if (tagSet == null)
+            {
+                tagSet = new List<GameplayTag>();
+            }
+            else
+            {
+                tagSet.Clear();
+            }
 
-        public GameplayTagQueryExpression AddTag(string TagName)
+            if (exprSet != null)
+            {
+                exprSet.Clear();
+            }
+        }
+
+        public void AllTagsMatch()
+        {
+            exprType = GameplayTagQueryExprType.AllTagsMatch;
+            if (tagSet == null)
+            {
+                tagSet = new List<GameplayTag>();
+            }
+            else
+            {
+                tagSet.Clear();
+            }
+
+            if (exprSet != null)
+            {
+                exprSet.Clear();
+            }
+        }
+
+        public void NoTagsMatch()
+        {
+            exprType = GameplayTagQueryExprType.NoTagsMatch;
+            if (tagSet == null)
+            {
+                tagSet = new List<GameplayTag>();
+            }
+            else
+            {
+                tagSet.Clear();
+            }
+
+            if (exprSet != null)
+            {
+                exprSet.Clear();
+            }
+        }
+
+        public void AnyExprMatch()
+        {
+            exprType = GameplayTagQueryExprType.AnyExprMatch;
+            if (tagSet != null)
+            {
+                tagSet.Clear();
+            }
+            
+            if (exprSet == null)
+            {
+                exprSet = new List<GameplayTagQueryExpression>();
+            }
+            else
+            {
+                exprSet.Clear();
+            }
+        }
+
+        public void AllExprMatch()
+        {
+            exprType = GameplayTagQueryExprType.AllExprMatch;
+            if (tagSet != null)
+            {
+                tagSet.Clear();
+            }
+            
+            if (exprSet == null)
+            {
+                exprSet = new List<GameplayTagQueryExpression>();
+            }
+            else
+            {
+                exprSet.Clear();
+            }
+        }
+
+        public void NoExprMatch()
+        {
+            exprType = GameplayTagQueryExprType.NoExprMatch;
+            if (tagSet != null)
+            {
+                tagSet.Clear();
+            }
+            
+            if (exprSet == null)
+            {
+                exprSet = new List<GameplayTagQueryExpression>();
+            }
+            else
+            {
+                exprSet.Clear();
+            }
+        }
+
+        public GameplayTagQueryExpression AddTag(string tagName)
         {
             Assert.IsTrue(UsesTagSet());
-            var Tag = GameplayTagsManager.Instance.RequestGameplayTag(TagName);
-            return AddTag(Tag);
+            var tag = GameplayTagsManager.Instance.RequestGameplayTag(tagName);
+            return AddTag(tag);
         }
 
-        public GameplayTagQueryExpression AddTag(GameplayTag Tag)
+        public GameplayTagQueryExpression AddTag(GameplayTag tag)
         {
             Assert.IsTrue(UsesTagSet());
-            TagSet.Add(Tag);
+            tagSet.Add(tag);
             return this;
         }
 
-        public GameplayTagQueryExpression AddTags(GameplayTagContainer Tags)
+        public GameplayTagQueryExpression AddTags(GameplayTagContainer tags)
         {
             Assert.IsTrue(UsesTagSet());
-            var ts = Tags.GetGameplayTags();
-            TagSet.AddRange(ts);
+            var ts = tags.GetGameplayTags();
+            if (ts != null)
+            {
+                tagSet.AddRange(ts);
+            }
             return this;
         }
 
-        public GameplayTagQueryExpression AddExpr(GameplayTagQueryExpression Expr)
+        public GameplayTagQueryExpression AddExpr(GameplayTagQueryExpression expr)
         {
             Assert.IsTrue(UsesExprSet());
-            ExprSet.Add(Expr);
+            exprSet.Add(expr);
             return this;
         }
 
         /** Writes this expression to the given token stream. */
-        public void EmitTokens(List<ushort> TokenStream, List<GameplayTag> TagDictionary)
+        public void EmitTokens(List<ushort> tokenStream, List<GameplayTag> tgDictionary)
         {
             // emit exprtype
-            TokenStream.Add((ushort)ExprType);
+            tokenStream.Add((ushort)exprType);
 
             // emit exprdata
-            switch (ExprType)
+            switch (exprType)
             {
                 case GameplayTagQueryExprType.AnyTagsMatch:
                 case GameplayTagQueryExprType.AllTagsMatch:
                 case GameplayTagQueryExprType.NoTagsMatch:
                 {
                     // emit tagset
-                    var NumTags = (ushort)TagSet.Count;
-                    TokenStream.Add(NumTags);
+                    var numTags = (ushort)tagSet.Count;
+                    tokenStream.Add(numTags);
 
-                    foreach (GameplayTag Tag in TagSet)
+                    foreach (var tag in tagSet)
                     {
-                        TagDictionary.AddUnique(Tag, out var index);
-                        var TagIdx = (ushort)index;
-                        Assert.IsTrue(TagIdx <= 254); // we reserve token 255 for internal use, so 254 is max unique tags
-                        TokenStream.Add(TagIdx);
+                        tgDictionary.AddUnique(tag, out var index);
+                        var tagIdx = (ushort)index;
+                        Assert.IsTrue(tagIdx <= 254); // we reserve token 255 for internal use, so 254 is max unique tags
+                        tokenStream.Add(tagIdx);
                     }
                 }
                     break;
@@ -539,12 +673,12 @@ namespace Framework.GameplayTags
                 case GameplayTagQueryExprType.NoExprMatch:
                 {
                     // emit tagset
-                    var NumExprs = (ushort)ExprSet.Count;
-                    TokenStream.Add(NumExprs);
+                    var numExprs = (ushort)exprSet.Count;
+                    tokenStream.Add(numExprs);
 
-                    foreach (var E in ExprSet)
+                    foreach (var e in exprSet)
                     {
-                        E.EmitTokens(TokenStream, TagDictionary);
+                        e.EmitTokens(tokenStream, tgDictionary);
                     }
                 }
                     break;
@@ -555,14 +689,14 @@ namespace Framework.GameplayTags
         [MethodImpl((MethodImplOptions)256)]
         public bool UsesTagSet()
         {
-            return ExprType.IsTagType();
+            return exprType.IsTagType();
         }
 
         /** Returns true if this expression uses the expression list data. */
         [MethodImpl((MethodImplOptions)256)]
         public bool UsesExprSet()
         {
-            return ExprType.IsExprType();
+            return exprType.IsExprType();
         }
     }
 
@@ -570,97 +704,169 @@ namespace Framework.GameplayTags
     public struct GameplayTagQuery
     {
         /** List of tags referenced by this entire query. Token stream stored indices into this list. */
-        public List<GameplayTag> TagDictionary;
+        public List<GameplayTag> tagDictionary;
 
         /** Stream representation of the actual hierarchical query */
-        public List<ushort> QueryTokenStream;
+        public List<ushort> queryTokenStream;
 
-        [MethodImpl((MethodImplOptions)256)]
-        public static GameplayTagQuery MakeQuery_MatchAnyTags(GameplayTagContainer InTags)
+        private static readonly GameplayTagQuery emptyQuery = new GameplayTagQuery();
+
+        public static GameplayTagQuery empty
         {
-            return BuildQuery(GameplayTagQueryExpression.AnyTagsMatch().AddTags(InTags));
+            [MethodImpl((MethodImplOptions)256)]
+            get
+            {
+                return emptyQuery;
+            }
+        }
+
+        public static GameplayTagQuery CreateForPool(int capacity = 32)
+        {
+            var query = new GameplayTagQuery();
+
+            query.tagDictionary = new List<GameplayTag>(capacity);
+            query.queryTokenStream = new List<ushort>(capacity);
+
+            return query;
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public static GameplayTagQuery MakeQuery_MatchAllTags(GameplayTagContainer InTags)
+        public static GameplayTagQuery MakeQuery_MatchAnyTags(GameplayTagContainer tags)
         {
-            return BuildQuery(GameplayTagQueryExpression.AllTagsMatch().AddTags(InTags));
+            return BuildQuery(GameplayTagQueryExpression.MakeExpression_AnyTagsMatch().AddTags(tags));
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public static GameplayTagQuery MakeQuery_MatchNoTags(GameplayTagContainer InTags)
+        public static GameplayTagQuery MakeQuery_MatchAllTags(GameplayTagContainer tags)
         {
-            return BuildQuery(GameplayTagQueryExpression.NoTagsMatch().AddTags(InTags));
+            return BuildQuery(GameplayTagQueryExpression.MakeExpression_AllTagsMatch().AddTags(tags));
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public static GameplayTagQuery MakeQuery_MatchTag(GameplayTag InTag)
+        public static GameplayTagQuery MakeQuery_MatchNoTags(GameplayTagContainer tags)
         {
-            return BuildQuery(GameplayTagQueryExpression.AllTagsMatch().AddTag(InTag));
+            return BuildQuery(GameplayTagQueryExpression.MakeExpression_NoTagsMatch().AddTags(tags));
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public static GameplayTagQuery MakeQuery_MatchTag(GameplayTag tag)
+        {
+            return BuildQuery(GameplayTagQueryExpression.MakeExpression_AllTagsMatch().AddTag(tag));
         }
 
         /** Returns a gameplay tag from the tag dictionary */
-        public GameplayTag GetTagFromIndex(int TagIdx)
+        public GameplayTag GetTagFromIndex(int tagIdx)
         {
-            Assert.IsTrue(TagIdx >= 0 && TagIdx < TagDictionary.Count);
-            return TagDictionary[TagIdx];
+            Assert.IsTrue(tagIdx >= 0 && tagIdx < tagDictionary.Count);
+            return tagDictionary[tagIdx];
         }
 
-        public void ReplaceTagsFast(GameplayTagContainer Tags)
+        public void ReplaceTagsFast(GameplayTagContainer tags)
         {
-            Assert.IsTrue(Tags.Count == TagDictionary.Count);
-            TagDictionary.Clear();
-            var ts = Tags.GetGameplayTags();
-            TagDictionary.AddRange(ts);
+            Assert.IsTrue(tags.Count == tagDictionary.Count);
+            tagDictionary.Clear();
+            var ts = tags.GetGameplayTags();
+            if (ts != null)
+            {
+                tagDictionary.AddRange(ts);
+            }
         }
 
         /** Replaces existing tags with passed in tag. Does not modify the tag query expression logic. Useful when you need to cache off and update often used query. */
-        public void ReplaceTagFast(GameplayTag Tag)
+        public void ReplaceTagFast(GameplayTag tag)
         {
-            Assert.IsTrue(1 == TagDictionary.Count);
-            TagDictionary.Clear();
-            TagDictionary.Add(Tag);
+            Assert.IsTrue(1 == tagDictionary.Count);
+            tagDictionary.Clear();
+            tagDictionary.Add(tag);
         }
 
         /** Returns true if the given tags match this query, or false otherwise. */
-        public bool Matches(GameplayTagContainer Tags)
+        public readonly bool Matches(GameplayTagContainer tags)
         {
             var evaluator = QueryEvaluator.Build(this);
-            return evaluator.Eval(Tags);
+            return evaluator.Eval(tags);
         }
 
         /** Returns true if this query is empty, false otherwise. */
         public bool IsEmpty
         {
-            get { return QueryTokenStream == null || QueryTokenStream.Count == 0; }
+            get { return queryTokenStream == null || queryTokenStream.Count == 0 || queryTokenStream[0] <= 0; }
         }
 
         /** Resets this query to its default empty state. */
         public void Clear()
         {
-            TagDictionary.Clear();
-            QueryTokenStream.Clear();
+            if (tagDictionary != null)
+            {
+                tagDictionary.Clear();
+            }
+
+            if (queryTokenStream != null)
+            {
+                queryTokenStream.Clear();
+            }
         }
 
         /** Static function to assemble and return a query. */
-        public static GameplayTagQuery BuildQuery(GameplayTagQueryExpression RootQueryExpr)
+        public static GameplayTagQuery BuildQuery(GameplayTagQueryExpression rootQueryExpr)
         {
-            // Reserve size here is arbitrary, goal is to minimizing reallocs while being respectful of mem usage
-            var tagQuery = new GameplayTagQuery { QueryTokenStream = new List<ushort>(128), TagDictionary = new List<GameplayTag>(32) };
-
-            // emit the query
-            tagQuery.QueryTokenStream.Add(1); // true to indicate is has a root expression
-            RootQueryExpr.EmitTokens(tagQuery.QueryTokenStream, tagQuery.TagDictionary);
-
+            if (rootQueryExpr.exprType == GameplayTagQueryExprType.Undefined)
+            {
+                return empty;
+            }            
+            
+            var tagQuery = new GameplayTagQuery();
+            tagQuery.Build(rootQueryExpr);
             return tagQuery;
         }
 
+        public void Build(GameplayTagQueryExpression rootQueryExpr)
+        {
+            if (rootQueryExpr.exprType == GameplayTagQueryExprType.Undefined)
+            {
+                if (tagDictionary != null)
+                {
+                    tagDictionary.Clear();
+                }
+
+                if (queryTokenStream != null)
+                {
+                    queryTokenStream.Clear();
+                }
+            }
+            else
+            {
+                // Reserve size here is arbitrary, goal is to minimizing reallocs while being respectful of mem usage
+                if (tagDictionary == null)
+                {
+                    tagDictionary = new List<GameplayTag>(32);
+                }
+                else
+                {
+                    tagDictionary.Clear();
+                }
+
+                if (queryTokenStream == null)
+                {
+                    queryTokenStream = new List<ushort>(32);
+                }
+                else
+                {
+                    queryTokenStream.Clear();
+                }
+                
+                // emit the query
+                queryTokenStream.Add(1); // true to indicate is has a root expression
+                rootQueryExpr.EmitTokens(queryTokenStream, tagDictionary);
+            }
+        }
+
         /** Builds a GameplayTagQueryExpression from this query. */
-        public void GetQueryExpr(out GameplayTagQueryExpression OutExpr)
+        public readonly void GetQueryExpr(out GameplayTagQueryExpression outExpr)
         {
             // build the FExpr tree from the token stream and return it
             var evaluator = QueryEvaluator.Build(this);
-            evaluator.Read(out OutExpr);
+            evaluator.Read(out outExpr);
         }
     }
 }

@@ -1,22 +1,22 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using System.Text;
 using Framework.GameplayTags;
 using Framework.Logger;
+using Framework.Pool;
 
 namespace Framework.GameplayAbilities
 {
-    public class GameplayEffectSpec
+    public class GameplayEffectSpec : IDisposable
     {
-        public readonly GameplayEffect gameplayEffect;
+        internal GameplayEffect gameplayEffect;
         private GameplayEffectContextHandle context;
 
-        public int level = -1;
-        public int stackCount = 1;
+        private int level = -1;
+        private int stackCount = 1;
         private float duration;
-        private float tickedDuration;
         private float period;
-        private float tickedPeriod;
+   
         private float chanceToApplyToTarget = 1;
         public TagContainerAggregator capturedSourceTags;
         public TagContainerAggregator capturedTargetTags;
@@ -24,105 +24,180 @@ namespace Framework.GameplayAbilities
         public GameplayTagContainer dynamicGrantedTags;
         public GameplayTagContainer dynamicAssetTags;
         
-        private ModifierSpec[] modifiers;
+        private List<ModifierSpec> modifiers;
         private List<GameplayEffectModifiedAttribute> modifiedAttributes;
+        public GameplayEffectAttributeCaptureSpecContainer capturedRelevantAttributes;
+        private List<GameplayEffectSpecHandle> targetEffectSpecs;
+        
+        /** List of abilities granted by this effect */
+        private List<GameplayAbilitySpecDef> grantedAbilitySpecs;
         
         private Dictionary<GameplayTag, float> setByCallerTagMagnitudes;
-
-        public GameplayEffectSpec()
+        
+        public void Initialize(GameplayEffect inGameplayEffect, GameplayEffectContextHandle inContext, int inLevel)
         {
+            gameplayEffect = inGameplayEffect;
+            context = inContext;
+            SetLevel(inLevel);
             
+            //InitialModifiers();
+            SetupAttributeCaptureDefinitions();
+            capturedSourceTags.AddSpecTags(gameplayEffect.gameplayEffectTags);
+
+            CaptureSourceActorTags();
+            capturedRelevantAttributes.CaptureAttributes(context.GetInstigatorAbilitySystemComponent(), GameplayEffectAttributeCaptureSource.Source);
+            
+            if (gameplayEffect.conditionalGameplayEffects != null && gameplayEffect.conditionalGameplayEffects.Length > 0)
+            {
+                var tags = capturedSourceTags.GetActorTags();
+                foreach (var conditionalEffect in gameplayEffect.conditionalGameplayEffects)
+                {
+                    if (conditionalEffect.CanApply(tags, level))
+                    {
+                        var specHandle = conditionalEffect.CreateSpec(context, level);
+                        if (specHandle.IsValid())
+                        {
+                            if (targetEffectSpecs == null)
+                            {
+                                targetEffectSpecs = new List<GameplayEffectSpecHandle>();
+                            }
+
+                            targetEffectSpecs.Add(specHandle);
+                        }
+                    }
+                }
+            }
         }
 
-        public GameplayEffectSpec(GameplayEffectSpec other)
+        public void InitializeFromLinkedSpec(GameplayEffect inGameplayEffect, GameplayEffectSpec originalSpec)
+        {
+            // We need to manually initialize the new GE spec. We want to pass on all of the tags from the originating GE *Except* for that GE's asset tags. (InheritableGameplayEffectTags).
+            // But its very important that the ability tags and anything else that was added to the source tags in the originating GE carries over
+            var contextHandle = originalSpec.context.Duplicate();
+            
+            // Make a full copy
+            capturedSourceTags.Clear();
+            capturedSourceTags.AddFrom(originalSpec.capturedSourceTags);
+
+            // But then remove the tags the originating GE added
+            capturedSourceTags.RemoveSpecTags(originalSpec.gameplayEffect.gameplayEffectTags);
+            
+            Initialize(inGameplayEffect, contextHandle, originalSpec.level);
+            AbilitySystemHelper.CopyDict(ref setByCallerTagMagnitudes, originalSpec.setByCallerTagMagnitudes);
+        }
+        
+        public void CopyFrom(GameplayEffectSpec other, bool ignoreGrantedAbilities = false)
         {
             gameplayEffect = other.gameplayEffect;
             duration = other.duration;
-            tickedDuration = other.tickedDuration;
             period = other.period;
-            tickedPeriod = other.tickedPeriod;
             chanceToApplyToTarget = other.chanceToApplyToTarget;
-            capturedSourceTags = new TagContainerAggregator(other.capturedSourceTags);
-            capturedTargetTags = new TagContainerAggregator(other.capturedTargetTags);
             
-            dynamicGrantedTags = new GameplayTagContainer(other.dynamicGrantedTags);
-            dynamicAssetTags = new GameplayTagContainer(other.dynamicAssetTags);
-
-            if (other.modifiers != null && other.modifiers.Length > 0)
+            capturedSourceTags.Clear();
+            capturedSourceTags.AddFrom(other.capturedSourceTags);
+            
+            capturedTargetTags.Clear();
+            capturedTargetTags.AddFrom(other.capturedTargetTags);
+            
+            dynamicGrantedTags.Clear();
+            dynamicGrantedTags.AddTags(other.dynamicGrantedTags);
+            
+            dynamicAssetTags.Clear();
+            dynamicAssetTags.AddTags(other.dynamicAssetTags);
+            
+            AbilitySystemHelper.CopyList(ref modifiers, other.modifiers);
+            AbilitySystemHelper.CopyList(ref modifiedAttributes, other.modifiedAttributes);
+            AbilitySystemHelper.CopyList(ref targetEffectSpecs, other.targetEffectSpecs);
+            
+            if (!ignoreGrantedAbilities)
             {
-                modifiers = new ModifierSpec[other.modifiers.Length];
-                for (var i = 0; i < other.modifiers.Length; i++)
-                {
-                    modifiers[i] = other.modifiers[i];
-                }
+                AbilitySystemHelper.CopyList(ref grantedAbilitySpecs, other.grantedAbilitySpecs);
             }
+            
+            AbilitySystemHelper.CopyDict(ref setByCallerTagMagnitudes, other.setByCallerTagMagnitudes);
 
-            if (other.modifiedAttributes != null && other.modifiedAttributes.Count > 0)
-            {
-                modifiedAttributes = new List<GameplayEffectModifiedAttribute>(other.modifiedAttributes);
-            }
+            capturedRelevantAttributes.Clear();
+            capturedRelevantAttributes.AddFrom(other.capturedRelevantAttributes);
             
             stackCount = other.stackCount;
-
-            if (other.setByCallerTagMagnitudes != null && other.setByCallerTagMagnitudes.Count > 0)
-            {
-                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>(other.setByCallerTagMagnitudes);
-            }
             
             context = other.context;
             level = other.level;
         }
-        
-        public GameplayEffectSpec(GameplayEffect gameplayEffect, GameplayEffectContextHandle context, int level)
-        {
-            this.gameplayEffect = gameplayEffect;
-            this.context = context;
-            SetLevel(level);
-            
-            Initialize();
-        }
 
-        private void Initialize()
+        private void SetupAttributeCaptureDefinitions()
         {
-            modifiers = new ModifierSpec[gameplayEffect.modifiers.Length];
-            capturedSourceTags.AddSpecTags(gameplayEffect.gameplayEffectTags);
-        }
+            var captureDefinitions = ListPool<GameplayEffectAttributeCaptureDefinition>.Get();
 
-        public void Tick(float deltaTime, out bool periodExecute, out bool durationExecute)
-        {
-            if (period > GameplayEffect.NO_PERIOD)
+            // Gather capture definitions from duration	
+            gameplayEffect.durationMagnitude.GetAttributeCaptureDefinitions(captureDefinitions);
+            foreach (var captureDefinition in captureDefinitions)
             {
-                tickedPeriod += deltaTime;
-                periodExecute = tickedPeriod > period;
-                if (periodExecute)
+                capturedRelevantAttributes.AddCaptureDefinition(captureDefinition);
+            }
+
+            // Gather all capture definitions from modifiers
+            var num = gameplayEffect.modifiers.Length;
+            for (var i = 0; i < num; i++)
+            {
+                captureDefinitions.Clear();
+                gameplayEffect.modifiers[i].modifierMagnitude.GetAttributeCaptureDefinitions(captureDefinitions);
+                foreach (var captureDefinition in captureDefinitions)
                 {
-                    tickedPeriod -= period;
+                    capturedRelevantAttributes.AddCaptureDefinition(captureDefinition);
                 }
             }
-            else
-            {
-                periodExecute = false;
-            }
-
-            tickedDuration += deltaTime;
-            durationExecute = tickedDuration >= duration;
-        }
-
-        public void SetLevel(int newLevel)
-        {
-            level = newLevel;
-            if (AttemptCalculateDurationFromDef(out var outDuration))
-            {
-                SetDuration(outDuration);
-            }
             
-            period = gameplayEffect.period.GetValueAtLevel(level);
-            chanceToApplyToTarget = gameplayEffect.chanceToApplyToTarget.GetValueAtLevel(level);
+            // Gather all capture definitions from executions
+            if (gameplayEffect.executions != null)
+            {
+                for (var i = 0; i < gameplayEffect.executions.Length; i++)
+                {
+                    captureDefinitions.Clear();
+                    gameplayEffect.executions[i].GetAttributeCaptureDefinitions(captureDefinitions);
+                    foreach (var captureDefinition in captureDefinitions)
+                    {
+                        capturedRelevantAttributes.AddCaptureDefinition(captureDefinition);
+                    }
+                }
+            }
+
+            ListPool<GameplayEffectAttributeCaptureDefinition>.Release(captureDefinitions);
         }
 
-        public bool AttemptCalculateDurationFromDef(out float outDuration)
+        [MethodImpl((MethodImplOptions)256)]
+        public void CaptureAttributeDataFromTarget(AbilitySystemComponent target)
         {
-            bool calculatedDuration = true;
+            capturedRelevantAttributes.CaptureAttributes(target, GameplayEffectAttributeCaptureSource.Target);
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public void RegisterLinkedAggregatorCallbacks(ActiveGameplayEffectHandle handle)
+        {
+            if (period <= GameplayEffect.NO_PERIOD)
+            {
+                capturedRelevantAttributes.RegisterLinkedAggregatorCallbacks(handle);
+            }
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public void UnregisterLinkedAggregatorCallbacks(ActiveGameplayEffectHandle handle)
+        {
+            capturedRelevantAttributes.UnregisterLinkedAggregatorCallbacks(handle);
+        }
+
+        private void CaptureSourceActorTags()
+        {
+            var tags = GameplayTagContainerPool.Get();
+            context.GetOwnedGameplayTags(ref tags);
+            capturedSourceTags.AddActorTags(tags);
+
+            GameplayTagContainerPool.Release(tags);
+        }
+
+        public bool AttemptCalculateDuration(out float outDuration)
+        {
+            var calculatedDuration = true;
 
             var durType = gameplayEffect.durationPolicy;
             if (durType == GameplayEffectDurationType.Infinite)
@@ -143,15 +218,61 @@ namespace Framework.GameplayAbilities
 
             return calculatedDuration;
         }
+
+        public bool HasValidCapturedAttributes(List<GameplayEffectAttributeCaptureDefinition> definitions)
+        {
+            return capturedRelevantAttributes.HasValidCapturedAttributes(definitions);
+        }
         
+        public float CalculateModifiedDuration()
+        {
+            return duration;
+        }
+        
+        private void InitialModifiers()
+        {
+            var count = gameplayEffect.modifiers.Length;
+            if (modifiers != null)
+            {
+                if (modifiers.Count == count)
+                {
+                    return;
+                }
+                
+                modifiers.Clear();
+            }
+            else
+            {
+                if (count == 0)
+                {
+                    return;
+                }
+      
+                modifiers = new List<ModifierSpec>(count);
+            }
+            
+            var spec = new ModifierSpec();
+            for (var i = 0; i < count; i++)
+            {
+                modifiers.Add(spec);
+            }
+        }
+        
+        public int NumModifiers()
+        {
+            InitialModifiers();
+            return modifiers == null ? 0 : modifiers.Count;
+        }
+
         public void CalculateModifierMagnitudes()
         {
+            InitialModifiers();
             if (modifiers == null)
             {
                 return;
             }
 
-            for (var i = 0; i < modifiers.Length; i++)
+            for (var i = 0; i < modifiers.Count; i++)
             {
                 var mod = gameplayEffect.modifiers[i];
                 ModifierSpec modSpec;
@@ -167,100 +288,45 @@ namespace Framework.GameplayAbilities
                 modifiers[i] = modSpec;
             }
         }
-
-        public float CalculateModifiedDuration()
-        {
-            return duration;
-        }
-
-        public GameplayEffectContextHandle GetContext()
-        {
-            return context;
-        }
-
-        public void SetContext(GameplayEffectContextHandle newContext)
-        {
-            context = newContext;
-        }
         
-        public float GetDuration()
+        public float GetModifierMagnitude(int index, bool factorInStackCount = true)
         {
-            return duration;
-        }
-
-        public void SetDuration(float value)
-        {
-            duration = value;
-        }
-
-        public float GetLeftDuration()
-        {
-            return duration - tickedDuration;
-        }
-
-        public void SetLeftDuration(float value)
-        {
-            tickedDuration = duration - value;
-        }
-
-        public void ResetDuration()
-        {
-            tickedDuration = 0;
-        }
-
-        public float GetPeriod()
-        {
-            return period;
-        }
-
-        public float GetLeftPeriod()
-        {
-            return period - tickedPeriod;
-        }
-
-        public void SetLeftPeriod(float value)
-        {
-            tickedPeriod = period - value;
-        }
-
-        public void ResetPeriod()
-        {
-            tickedPeriod = 0;
-        }
-
-        public float GetChanceToApplyToTarget()
-        {
-            return chanceToApplyToTarget;
-        }
-
-        public float GetModifireMagnitude(int index)
-        {
-            if ( index >= 0 && modifiers != null && index < modifiers.Length)
+            InitialModifiers();
+            if (index >= 0 && modifiers != null && index < modifiers.Count)
             {
-                return modifiers[index].GetEvaluatedMagnitude();
+                return GetModifierMagnitudeUnsafe(index, factorInStackCount);
             }
-            
+
             return 0;
         }
 
-        public int NumModifiers()
+        public void SetModifierMagnitudeUnsafe(int index, float magnitude)
         {
-            return modifiers == null ? 0 : modifiers.Length;
+            modifiers[index] = new ModifierSpec(magnitude);
         }
 
-        public void ClearModifiedAttributes()
+        public float GetModifierMagnitudeUnsafe(int index, bool factorInStackCount = true)
         {
-            if (modifiedAttributes != null)
+            var magnitude = modifiers[index].GetEvaluatedMagnitude();
+
+            if (factorInStackCount)
             {
-                modifiedAttributes.Clear();
+                magnitude = GameplayEffectUtilities.ComputeStackedModifierMagnitude(magnitude, stackCount, gameplayEffect.modifiers[index].modifierOp);
             }
+                
+            return magnitude;
         }
 
-        public void AddModifiedAttributeMagnitude(GameplayAttribute attribute, float magnitude)
+        public bool HasModifiedAttributes()
+        {
+            return modifiedAttributes != null && modifiedAttributes.Count > 0;
+        }
+
+        public void AddModifiedAttributeMagnitude(in GameplayAttribute attribute, float magnitude)
         {
             if (modifiedAttributes == null)
             {
-                modifiedAttributes = new List<GameplayEffectModifiedAttribute>();
+                modifiedAttributes = new List<GameplayEffectModifiedAttribute>(NumModifiers());
             }
 
             for (var i = 0; i < modifiedAttributes.Count; i++)
@@ -283,6 +349,129 @@ namespace Framework.GameplayAbilities
                 
                 modifiedAttributes.Add(modifiedAttribute);
             }
+        }
+
+        public void ClearModifiedAttributes()
+        {
+            if (modifiedAttributes != null)
+            {
+                modifiedAttributes.Clear();
+            }
+        }
+
+        public bool HasTargetEffectSpecs()
+        {
+            return targetEffectSpecs != null && targetEffectSpecs.Count > 0;
+        }
+
+        public int NumTargetEffectSpecs()
+        {
+            return targetEffectSpecs != null ? targetEffectSpecs.Count : 0;
+        }
+        
+        public GameplayEffectSpecHandle GetTargetEffectSpecUnsafe(int i)
+        {
+            return targetEffectSpecs[i];
+        }
+
+        public bool HasGrantedAbilities()
+        {
+            return grantedAbilitySpecs != null && grantedAbilitySpecs.Count > 0;
+        }
+
+        public int NumGrantedAbilities()
+        {
+            return grantedAbilitySpecs != null ? grantedAbilitySpecs.Count : 0;
+        }
+
+        public GameplayAbilitySpecDef GetGrantedAbilityUnsafe(int i)
+        {
+            return grantedAbilitySpecs[i];
+        }
+
+        public void SetGrantedAbilityUnsafe(int i, GameplayAbilitySpecDef def)
+        {
+            grantedAbilitySpecs[i] = def;
+        }
+
+        public void AddGrantedAbility(in GameplayAbilitySpecDef def)
+        {
+            if (grantedAbilitySpecs == null)
+            {
+                grantedAbilitySpecs = new List<GameplayAbilitySpecDef>();
+            }
+
+            grantedAbilitySpecs.Add(def);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public GameplayEffect GetGameplayEffect()
+        {
+            return gameplayEffect;
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public GameplayEffectContextHandle GetContext()
+        {
+            return context;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetContext(GameplayEffectContextHandle newContext)
+        {
+            context = newContext;
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public int GetLevel()
+        {
+            return level;
+        }
+
+        public void SetLevel(int newLevel)
+        {
+            level = newLevel;
+            if (AttemptCalculateDuration(out var outDuration))
+            {
+                SetDuration(outDuration);
+            }
+            
+            period = gameplayEffect.period.GetValueAtLevel(level);
+            chanceToApplyToTarget = gameplayEffect.chanceToApplyToTarget.GetValueAtLevel(level);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public int GetStackCount()
+        {
+            return stackCount;
+        }
+
+        public void SetStackCount(int count)
+        {
+            stackCount = count;
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetDuration()
+        {
+            return duration;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetDuration(float value)
+        {
+            duration = value;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetPeriod()
+        {
+            return period;
+        }
+
+        public float GetChanceToApplyToTarget()
+        {
+            return chanceToApplyToTarget;
         }
         
         public Dictionary<GameplayTag, float> GetSetByCallerTagMagnitudes()
@@ -318,7 +507,7 @@ namespace Framework.GameplayAbilities
 
             if (setByCallerTagMagnitudes == null)
             {
-                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>();
+                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>(GameplayTag.comparer);
             }
 
             foreach (var magnitude in magnitudes)
@@ -334,7 +523,7 @@ namespace Framework.GameplayAbilities
         {
             if (setByCallerTagMagnitudes == null)
             {
-                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>();
+                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>(GameplayTag.comparer);
             }
 
             setByCallerTagMagnitudes[gameplayTag] = magnitude;
@@ -347,121 +536,60 @@ namespace Framework.GameplayAbilities
                 setByCallerTagMagnitudes.Remove(gameplayTag);
             }
         }
-    }
 
-    public struct TagContainerAggregator
-    {
-        private GameplayTagContainer capturedActorTags;
-        private GameplayTagContainer capturedSpecTags;
-        private GameplayTagContainer cachedAggregator;
-        private bool cacheIsValid;
-
-        public TagContainerAggregator(TagContainerAggregator other)
+        public void Dispose()
         {
-            capturedActorTags = new GameplayTagContainer(other.cachedAggregator);
-            capturedSpecTags = new GameplayTagContainer(other.capturedSpecTags);
-            cachedAggregator = new GameplayTagContainer(other.cachedAggregator);
-            cacheIsValid = other.cacheIsValid;
-        }
-
-        public void AddActorTags(GameplayTagContainer gameplayTags)
-        {
-            cacheIsValid = false;
-            capturedActorTags.AddTags(gameplayTags);
-        }
-
-        public void ClearActorTags()
-        {
-            cacheIsValid = false;
-            capturedActorTags.Clear();
-        }
-
-        public void AddSpecTags(GameplayTagContainer gameplayTags)
-        {
-            cacheIsValid = false;
-            capturedSpecTags.AddTags(gameplayTags);
-        }
-
-        public void ClearSpecTags()
-        {
-            cacheIsValid = false;
-            capturedSpecTags.Clear();
-        }
-
-        public GameplayTagContainer GetActorTags()
-        {
-            return capturedActorTags;
-        }
-
-        public GameplayTagContainer GetSpecTags()
-        {
-            return capturedSpecTags;
-        }
-
-        public GameplayTagContainer GetAggregatedTags()
-        {
-            if (!cacheIsValid)
+            gameplayEffect = null;
+            if (context.IsValid())
             {
-                cacheIsValid = true;
-                cachedAggregator.Clear();
-                cachedAggregator.AddTags(capturedActorTags);
-                cachedAggregator.AddTags(capturedSpecTags);
+                //AbilitySystemGlobals.Get().ReleaseGameplayEffectContext(context);
+                context = GameplayEffectContextHandle.empty;
+            }
+
+            level = -1;
+            stackCount = 1;
+            duration = 0;
+            period = 0;
+
+            chanceToApplyToTarget = 1;
+
+            capturedSourceTags.Clear();
+            capturedTargetTags.Clear();
+
+            dynamicGrantedTags.Clear();
+            dynamicAssetTags.Clear();
+            
+            capturedRelevantAttributes.Clear();
+
+            if (modifiers != null)
+            {
+                modifiers.Clear();
             }
             
-            return cachedAggregator;
-        }
-
-        public override string ToString()
-        {
-            var builder = new StringBuilder();
-            ToString(builder);
-            return builder.ToString();
-        }
-
-        public void ToString(StringBuilder builder)
-        {
-            builder.Append("ActorTags:");
-            capturedActorTags.ToString(builder);
-            builder.Append("   ");
-            
-            builder.Append("SpecTags:");
-            capturedSpecTags.ToString(builder);
-        }
-    }
-
-    public readonly struct ModifierSpec
-    {
-        /** In the event that the modifier spec requires custom magnitude calculations, this is the authoritative, last evaluated value of the magnitude */
-        private readonly float evaluatedMagnitude;
-
-        private static readonly ModifierSpec emptySpec = new ModifierSpec();
-
-        public static ModifierSpec empty
-        {
-            [MethodImpl((MethodImplOptions)256)]
-            get
+            if (modifiedAttributes != null)
             {
-                return emptySpec;
+                modifiedAttributes.Clear();
+            }
+
+            if (targetEffectSpecs != null)
+            {
+                foreach (var specHandle in targetEffectSpecs)
+                {
+                    ReferencePool<GameplayEffectSpec>.Release(specHandle.Get());
+                }
+                
+                targetEffectSpecs.Clear();
+            }
+
+            if (grantedAbilitySpecs != null)
+            {
+                grantedAbilitySpecs.Clear();
+            }
+
+            if (setByCallerTagMagnitudes != null)
+            {
+                setByCallerTagMagnitudes.Clear();
             }
         }
-
-        public ModifierSpec(float evaluatedMagnitude)
-        {
-            this.evaluatedMagnitude = evaluatedMagnitude;
-        }
-        
-        public float GetEvaluatedMagnitude()
-        {
-            return evaluatedMagnitude;
-        }
-    };
-
-    public struct GameplayEffectModifiedAttribute
-    {
-        /** The attribute that has been modified */
-        public GameplayAttribute attribute;
-
-        /** Total magnitude applied to that attribute */
-        public float totalMagnitude;
-    };
+    }
 }

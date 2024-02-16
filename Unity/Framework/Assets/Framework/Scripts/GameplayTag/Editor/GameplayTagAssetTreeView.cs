@@ -231,7 +231,7 @@ namespace Framework.GameplayTags.Editor
                 cellRect.x += 16;
             }
                 
-            EditorGUI.LabelField(cellRect, item.displayName);
+            GUI.Label(cellRect, item.displayName);
 
             if (showAction)
             {

@@ -10,11 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3c7861ba0a4b4ca4872fe1e94cf5910e, type: 3}
-  m_Name: GE_Ability1Cooldown
+  m_Name: GE_Ability1_Cooldown
   m_EditorClassIdentifier: 
   durationPolicy: 2
   durationMagnitude:
-    magnitudeCalculationType: 0
+    magnitudeCalculationType: 3
     scalableFloatMagnitude:
       value: 5
       curve:

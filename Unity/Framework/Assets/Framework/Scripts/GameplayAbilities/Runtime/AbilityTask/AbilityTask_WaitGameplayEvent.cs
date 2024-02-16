@@ -8,7 +8,7 @@ namespace Framework.GameplayAbilities
         private bool matchExact;
         private bool triggerOnce;
 
-        public delegate void WaitGameplayEventDelegate(GameplayEventData payload);
+        public delegate void WaitGameplayEventDelegate(in GameplayEventData payload);
 
         public event WaitGameplayEventDelegate eventReceived;
         
@@ -40,18 +40,22 @@ namespace Framework.GameplayAbilities
             }
         }
 
-        private void OnGameplayEventExplicity(GameplayEventData payload)
+        private void OnGameplayEventExplicity(in GameplayEventData payload)
         {
-            OnGameplayEventTagContainer(gameplayTag, payload);
+            OnReceivedGameplayEvent(in payload);
         }
 
-        private void OnGameplayEventTagContainer(GameplayTag matchingTag, GameplayEventData payload)
+        private void OnGameplayEventTagContainer(GameplayTag matchingTag, in GameplayEventData payload)
+        {
+            var eventData = new GameplayEventData(matchingTag, payload);
+            OnReceivedGameplayEvent(in eventData);
+        }
+
+        private void OnReceivedGameplayEvent(in GameplayEventData eventData)
         {
             if (ShouldBroadcastAbilityTaskEvents() && eventReceived != null)
             {
-                var eventData = payload;
-                eventData.eventTag = matchingTag;
-                eventReceived.Invoke(eventData);
+                eventReceived.Invoke(in eventData);
             }
             
             if (triggerOnce)

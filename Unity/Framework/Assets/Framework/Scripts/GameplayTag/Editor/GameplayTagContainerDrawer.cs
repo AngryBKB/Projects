@@ -35,21 +35,18 @@ namespace Framework.GameplayTags.Editor
 
             if (count == 0)
             {
-                EditorGUI.LabelField(position, "no tag");
+                GUI.Label(position, "no tag");
             }
             else
             {
-                foldout = EditorGUI.Foldout(new Rect(position.x, position.y, 8, 16), foldout, new GUIContent());
+                foldout = EditorGUI.Foldout(new Rect(position.x, position.y, position.width * 0.5f, 18), foldout, "", !foldout, EditorStyles.foldout);
                 if (foldout)
                 {
                     var rect = position;
                     rect.height = 18;
                     for (var i = 0; i < count; i++)
                     {
-                        var btnRect = rect;
-                        btnRect.width = 24;
-                        
-                        if (GUI.Button(btnRect, new GUIContent("X", "delete tag")))
+                        if (GUI.Button(new Rect(rect.x, rect.y, 24, 16), new GUIContent("X", "delete tag")))
                         {
                             tagsProp.DeleteArrayElementAtIndex(i);
                             break;
@@ -63,10 +60,10 @@ namespace Framework.GameplayTags.Editor
                             style.normal.textColor = Color.red;
                         }
 
-                        var labelRect = rect;
-                        labelRect.x += 24;
-                        labelRect.width -= labelRect.width * 0.5f + 24;
-                        EditorGUI.LabelField(labelRect, tagName, style);
+                        // var labelRect = rect;
+                        // labelRect.x += 24;
+                        // labelRect.width -= labelRect.width * 0.5f + 24;
+                        GUI.Label(new Rect(rect.x + 24, rect.y, rect.width - rect.width * 0.5f - 24, rect.height), tagName, style);
                         
                         rect.y += 16;
                         rect.height = 16;
@@ -102,7 +99,7 @@ namespace Framework.GameplayTags.Editor
                         }
                     }
 
-                    EditorGUI.LabelField(position, showName, style);
+                    GUI.Label(position, showName, style);
                 }
             }
 
@@ -145,29 +142,45 @@ namespace Framework.GameplayTags.Editor
                     {
                         gameplayTags.Add(new GameplayTag(s));
                     }
-                    
-                    var tagContainer = GameplayTagContainer.CreateFromArray(gameplayTags);
-                    tagContainer.Sort();
 
-                    var tags = tagContainer.GetGameplayTags();
-                    count = tags.Count;
-                    tagsProp.arraySize = count;
-                    for (var i = 0; i < count; i++)
+                    if (gameplayTags.Count > 0)
                     {
-                        var prop = tagsProp.GetArrayElementAtIndex(i);
-                        prop.FindPropertyRelative("tagName").stringValue = tags[i].TagName;
+                        var tagContainer = GameplayTagContainer.CreateFromArray(gameplayTags);
+                        tagContainer.Sort();
+
+                        var tags = tagContainer.GetGameplayTags();
+                        count = tags.Count;
+                        tagsProp.arraySize = count;
+                        for (var i = 0; i < count; i++)
+                        {
+                            var prop = tagsProp.GetArrayElementAtIndex(i);
+                            prop.FindPropertyRelative("tagName").stringValue = tags[i].TagName;
+                        }
+                    
+                        var parentTagsProp = property.FindPropertyRelative("parentTags");
+                        parentTagsProp.ClearArray();
+
+                        tags = tagContainer.GetParentGameplayTags();
+                        if (tags != null && tags.Count > 0)
+                        {
+                            count = tags.Count;
+                            parentTagsProp.arraySize = count;
+                            for (var i = 0; i < count; i++)
+                            {
+                                var prop = parentTagsProp.GetArrayElementAtIndex(i);
+                                prop.FindPropertyRelative("tagName").stringValue = tags[i].TagName;
+                            }
+                        }
+                        else
+                        {
+                            parentTagsProp.ClearArray();
+                        }
                     }
-                    
-                    var parentTagsProp = property.FindPropertyRelative("parentTags");
-                    parentTagsProp.ClearArray();
-
-                    tags = tagContainer.GetParentGameplayTags();
-                    count = tags.Count;
-                    parentTagsProp.arraySize = count;
-                    for (var i = 0; i < count; i++)
+                    else
                     {
-                        var prop = parentTagsProp.GetArrayElementAtIndex(i);
-                        prop.FindPropertyRelative("tagName").stringValue = tags[i].TagName;
+                        tagsProp.ClearArray();
+                        var parentTagsProp = property.FindPropertyRelative("parentTags");
+                        parentTagsProp.ClearArray();
                     }
 
                     property.FindPropertyRelative("isOrdered").boolValue = true;

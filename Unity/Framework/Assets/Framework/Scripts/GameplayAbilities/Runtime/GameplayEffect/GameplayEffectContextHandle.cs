@@ -3,9 +3,9 @@ using Framework.GameplayTags;
 
 namespace Framework.GameplayAbilities
 {
-    public struct GameplayEffectContextHandle
+    public readonly struct GameplayEffectContextHandle
     {
-        private GameplayEffectContext context;
+        private readonly GameplayEffectContext context;
         
         private static readonly GameplayEffectContextHandle emptyHandle = new GameplayEffectContextHandle();
 
@@ -18,6 +18,11 @@ namespace Framework.GameplayAbilities
             }
         }
 
+        public GameplayEffectContext Get()
+        {
+            return context;
+        }
+        
         [MethodImpl((MethodImplOptions)256)]
         public GameplayEffectContextHandle(GameplayEffectContext context)
         {
@@ -145,19 +150,12 @@ namespace Framework.GameplayAbilities
         {
             if (IsValid())
             {
-                var newContext = new GameplayEffectContext(context);
+                var newContext = AbilitySystemGlobals.Get().AllocGameplayEffectContext();
+                newContext.CopyFrom(context);
                 return new GameplayEffectContextHandle(newContext);
             }
-            else
-            {
-                return empty;
-            }
-        }
-        
-        [MethodImpl((MethodImplOptions)256)]
-        public void Clear()
-        {
-            context = null;
+
+            return empty;
         }
 
         [MethodImpl((MethodImplOptions)256)]

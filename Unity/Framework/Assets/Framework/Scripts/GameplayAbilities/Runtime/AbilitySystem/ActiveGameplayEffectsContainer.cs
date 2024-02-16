@@ -2,8 +2,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using Framework.Extension;
 using Framework.GameplayTags;
 using Framework.Logger;
+using Framework.Pool;
 
 namespace Framework.GameplayAbilities
 {
@@ -11,14 +13,19 @@ namespace Framework.GameplayAbilities
     {
         private AbilitySystemComponent owner;
         private readonly List<ActiveGameplayEffect> gameplayEffects = new List<ActiveGameplayEffect>();
-        private readonly LinkedList<ActiveGameplayEffect> pendingAddEffects = new LinkedList<ActiveGameplayEffect>();
+        private readonly List<ActiveGameplayEffect> pendingAddEffects = new List<ActiveGameplayEffect>();
 
         private readonly List<GameplayEffect> applicationImmunityQueryEffects = new List<GameplayEffect>();
-        private GameplayTagCountContainer applicationImmunityGameplayTagCountContainer = new GameplayTagCountContainer();
-        private readonly Dictionary<GameplayTag, HashSet<ActiveGameplayEffectHandle>> activeEffectTagDependencies = new Dictionary<GameplayTag, HashSet<ActiveGameplayEffectHandle>>();
+        internal GameplayTagCountContainer applicationImmunityGameplayTagCountContainer = new GameplayTagCountContainer();
+        private readonly Dictionary<GameplayTag, HashSet<ActiveGameplayEffectHandle>> activeEffectTagDependencies = new Dictionary<GameplayTag, HashSet<ActiveGameplayEffectHandle>>(GameplayTag.comparer);
+
+        private event AnyGameplayAttributeValueChangedDelegate onAnyGameplayAttributeValueChangedEvent;
+        private readonly Dictionary<GameplayAttribute, GameplayAttributeValueChangedDelegate> gameplayAttributeValueChangedDelegates = new Dictionary<GameplayAttribute, GameplayAttributeValueChangedDelegate>(GameplayAttribute.comparer);
+        private readonly Dictionary<GameplayAttribute, Aggregator> attributeAggregatorMap = new Dictionary<GameplayAttribute, Aggregator>(GameplayAttribute.comparer);
         
         public int scopeLockCount { get; set; }
         private int pendingRemoves;
+        private GameplayEffectModCallbackData? currentModCallbackData;
         
         public void RegisterWithOwner(AbilitySystemComponent inOwner)
         {
@@ -31,12 +38,14 @@ namespace Framework.GameplayAbilities
             }
         }
 
-        public void Unreigster()
+        public void Unregister()
         {
             if (owner != null)
             {
                 owner.UnregisterGenericGameplayTagEvent(GameplayTagEventType.AnyCountChange, OnOwnerTagChange);
             }
+
+            ClearAllAttributeAggregators();
         }
 
         public void Tick(float deltaTime)
@@ -57,59 +66,262 @@ namespace Framework.GameplayAbilities
                 }
             }
         }
-
-        public void ExecuteActiveEffectsFrom(GameplayEffectSpec spec)
+        
+        private float GetAttributeBaseValue(in GameplayAttribute attribute)
         {
-            if (owner == null)
+            float value;
+            if (owner != null)
             {
-                return;
-            }
-            
-            spec.capturedTargetTags.ClearActorTags();
-            spec.capturedTargetTags.AddActorTags(owner.GetOwnedGameplayTags());
-            
-            spec.CalculateModifierMagnitudes();
-            
-            var modifierSuccessfullyExecuted = false;
-            var numModifiers = spec.NumModifiers();
-            for (var i = 0; i < numModifiers; i++)
-            {
-                var modInfo = spec.gameplayEffect.modifiers[i];
-                var magnitude = spec.GetModifireMagnitude(i);
-                var evalData = new GameplayModifierEvaluatedData(modInfo.attribute, modInfo.modifierOp, magnitude, ActiveGameplayEffectHandle.empty);
-                modifierSuccessfullyExecuted |= ExecuteModInternal(spec, evalData);
-            }
-        }
-
-        private bool ExecuteModInternal(GameplayEffectSpec spec, in GameplayModifierEvaluatedData evalData)
-        {
-            bool executed;
-            var attributeSet = owner.GetAttributeSet(evalData.attribute);
-            if (attributeSet != null)
-            {
-                var executeData = new GameplayEffectModCallbackData(spec, evalData, owner);
-                if (attributeSet.PreGameplayEffectExecute(executeData))
-                {
-
-                    spec.AddModifiedAttributeMagnitude(evalData.attribute, evalData.magnitude);
-                    
-                    attributeSet.PostGameplayEffectExecute(executeData);
-                    executed = true;
-                }
-                else
-                {
-                    executed = false;
-                }
+                value = owner.GetAttributeBaseValue(in attribute);
             }
             else
             {
-                executed = false;
-                Log.Debug("{0} does not have attribute {1}. Skipping modifier", owner.name, evalData.attribute.name);
+                value = 0;
+                Log.Warning("No Owner for FActiveGameplayEffectsContainer in GetAttributeBaseValue");
+
             }
 
-            return executed;
+            return value;
         }
 
+        public void SetAttributeBaseValue(in GameplayAttribute attribute, float value)
+        {
+            var attributeSet = owner.GetAttributeSet(in attribute);
+            if (attributeSet == null)
+            {
+                Log.Warning("Unable to get attribute set for attribute {0}", attribute.GetName());
+                return;
+            }
+
+            attributeSet.PreAttributeBaseChange(in attribute, ref value);
+            attributeSet.SetAttributeBaseValueInternal(in attribute, value);
+
+            if (attributeAggregatorMap.TryGetValue(attribute, out var aggregator))
+            {
+                // There is an aggregator for this attribute, so set the base value. The dirty callback chain
+                // will update the actual AttributeSet property value for us.
+                aggregator.SetBaseValue(value);
+            }
+            else
+            {
+                UpdateAttributeValueInternal(in attribute, value);
+            }
+        }
+        
+        public void ApplyModToAttribute(in GameplayAttribute attribute, GameplayModOp modOp, float magnitude, in GameplayEffectModCallbackData? modData = null)
+        {
+            currentModCallbackData = modData;
+            var currentBase = GetAttributeBaseValue(in attribute);
+            var newBase = Aggregator.StaticExecModOnBaseValue(currentBase, modOp, magnitude);
+            SetAttributeBaseValue(in attribute, newBase);
+
+            if (currentModCallbackData != null)
+            {
+                // We expect this to be cleared for us in UpdateAttributeValueInternal
+                Log.Warning("FActiveGameplayEffectsContainer::ApplyModToAttribute CurrentModcallbackData was not consumed For attribute {0} on {1}.", attribute.GetName(), owner.name);
+                currentModCallbackData = null;
+            }
+        }
+        
+        public ActiveGameplayEffect ApplyGameplayEffectSpec(GameplayEffectSpec spec, out bool foundExistingStackableGE)
+        {
+            foundExistingStackableGE = false;
+            if (owner == null)
+            {
+                return null;
+            }
+            
+            using var locker = new ScopeLocker(this);
+
+            if (spec.gameplayEffect == null)
+            {
+                Log.Error("Tried to apply GE with no GameplayEffect (context == {0})", spec.GetContext().ToString());
+                return null;
+            }
+            
+            var existingStackableActiveEffect = FindStackableActiveGameplayEffect(spec);
+            var setDuration = true;
+            var setPeriod = true;
+            var startingStackCount = 0;
+            var newStackCount = 0;
+            ActiveGameplayEffect appliedActiveEffect;
+
+            if (existingStackableActiveEffect != null)
+            {
+                foundExistingStackableGE = true;
+                var existingSpec = existingStackableActiveEffect.spec;
+                startingStackCount = existingSpec.GetStackCount();
+
+                if (startingStackCount == existingSpec.gameplayEffect.stackLimitCount)
+                {
+                    if (!HandleActiveGameplayEffectStackOverflow(existingStackableActiveEffect, existingSpec, spec))
+                    {
+                        return null;
+                    }
+                }
+
+                newStackCount = startingStackCount + spec.GetStackCount();
+                if (existingSpec.gameplayEffect.stackLimitCount > 0)
+                {
+                    newStackCount = Math.Min(newStackCount, existingSpec.gameplayEffect.stackLimitCount);
+                }
+
+                if (existingSpec.dynamicGrantedTags != spec.dynamicGrantedTags)
+                {
+                    Log.Error("While adding a stack of the gameplay effect: {0}, the old stack and the new application had different dynamically granted tags, which is currently not resolved properly!", spec.gameplayEffect.name);
+                }
+
+                if (existingSpec.dynamicAssetTags != spec.dynamicAssetTags)
+                {
+                    Log.Error("While adding a stack of the gameplay effect: {0}, the old stack and the new application had different dynamic asset tags, which is currently not resolved properly!", spec.gameplayEffect.name );
+                }
+
+                existingSpec.UnregisterLinkedAggregatorCallbacks(existingStackableActiveEffect.handle);
+                
+                // We only grant abilities on the first apply. So we *dont* want the new spec's GrantedAbilitySpecs list
+                existingStackableActiveEffect.spec.CopyFrom(spec, true);
+                existingStackableActiveEffect.spec.SetStackCount(newStackCount);
+
+                if (existingSpec.gameplayEffect.stackDurationRefreshPolicy == GameplayEffectStackingDurationPolicy.NeverRefresh)
+                {
+                    setDuration = false;
+                }
+                else
+                {
+                    RestartActiveGameplayEffectDuration(existingStackableActiveEffect);
+                }
+
+                if (existingSpec.gameplayEffect.stackPeriodResetPolicy == GameplayEffectStackingPeriodPolicy.NeverReset)
+                {
+                    setPeriod = false;
+                }
+
+                appliedActiveEffect = existingStackableActiveEffect;
+            }
+            else
+            {
+                var newHandle = ActiveGameplayEffectHandle.GenerateNew(owner);
+                var appliedSpec = ReferencePool<GameplayEffectSpec>.Get();
+                appliedSpec.CopyFrom(spec);
+                
+                appliedActiveEffect = ReferencePool<ActiveGameplayEffect>.Get();
+                appliedActiveEffect.Init(newHandle, appliedSpec);
+                if (this.IsLocked())
+                {
+                    pendingAddEffects.Add(appliedActiveEffect);
+                }
+                else
+                {
+                    gameplayEffects.Add(appliedActiveEffect);
+                }
+            }
+
+            var appliedEffectSpec = appliedActiveEffect.spec;
+            
+            // Make sure our target's tags are collected, so we can properly filter infinite effects
+            appliedEffectSpec.capturedTargetTags.ClearActorTags();
+            appliedEffectSpec.capturedTargetTags.AddActorTags(owner.GetOwnedGameplayTags());
+
+            appliedEffectSpec.CaptureAttributeDataFromTarget(owner);
+            
+            // Register Source and Target non snapshot capture delegates here
+            appliedEffectSpec.RegisterLinkedAggregatorCallbacks(appliedActiveEffect.handle);
+
+            if (appliedEffectSpec.GetPeriod() <= GameplayEffect.NO_PERIOD)
+            {
+                appliedEffectSpec.CalculateModifierMagnitudes();
+                if (!appliedEffectSpec.HasModifiedAttributes())
+                {
+                    var numModifiers = spec.NumModifiers();
+                    for (var i = 0; i < numModifiers; i++)
+                    {
+                        var modInfo = spec.gameplayEffect.modifiers[i];
+                        var magnitude = spec.GetModifierMagnitudeUnsafe(i);
+                        appliedEffectSpec.AddModifiedAttributeMagnitude(modInfo.attribute, magnitude);
+                    }
+                }
+            }
+            
+            if (appliedEffectSpec.AttemptCalculateDuration(out var duration))
+            {
+                appliedEffectSpec.SetDuration(duration);
+            }
+            // else if (appliedEffectSpec.gameplayEffect.durationMagnitude.GetMagnitudeCalculationType() == GameplayEffectMagnitudeCalculation.SetByCaller)
+            // {
+            //     appliedEffectSpec.gameplayEffect.durationMagnitude.AttemptCalculateMagnitude(appliedEffectSpec, out duration);
+            //     appliedEffectSpec.SetDuration(duration);
+            // }
+            
+            var durationBaseValue = appliedEffectSpec.GetDuration();
+            if (durationBaseValue > 0)
+            {
+                var finalDuration = appliedEffectSpec.CalculateModifiedDuration();
+
+                appliedEffectSpec.SetDuration(finalDuration);
+                if (setDuration)
+                {
+                    appliedActiveEffect.ResetDuration();
+                }
+            }
+
+            if (existingStackableActiveEffect != null)
+            {
+                OnStackCountChange(existingStackableActiveEffect, startingStackCount, newStackCount);
+            }
+            else
+            {
+                OnActiveGameplayEffectAddedInternal(appliedActiveEffect);
+            }
+            
+            if (setPeriod && appliedEffectSpec.GetPeriod() > GameplayEffect.NO_PERIOD)
+            {
+                appliedActiveEffect.ResetPeriod();
+                if (appliedEffectSpec.gameplayEffect.executePeriodicEffectOnApplication)
+                {
+                    owner.ExecutePeriodicEffect(appliedActiveEffect.handle);
+                }
+            }
+            
+            return appliedActiveEffect;
+        }
+        
+        public bool HasApplicationImmunityToSpec(GameplayEffectSpec spec, out ActiveGameplayEffect immunityEffect)
+        {
+            var aggregatedTags = spec.capturedSourceTags.GetAggregatedTags();
+            if (aggregatedTags.HasAny(applicationImmunityGameplayTagCountContainer.GetExplicitGameplayTags()))
+            {
+                foreach (var effect in this)
+                {
+                    if (!effect.spec.gameplayEffect.grantedApplicationImmunityTags.IsEmpty() && effect.spec.gameplayEffect.grantedApplicationImmunityTags.RequirementsMet(aggregatedTags))
+                    {
+                        immunityEffect = effect;
+                        return true;
+                    }
+                }
+            }
+
+            foreach (var queryEffect in applicationImmunityQueryEffects)
+            {
+                if (queryEffect.grantedApplicationImmunityQuery.Match(spec))
+                {
+                    foreach (var effect in this)
+                    {
+                        if (effect.spec.gameplayEffect == queryEffect)
+                        {
+                            immunityEffect = effect;
+                            return true;
+                        }
+                    }
+
+                    Log.Error("Application Immunity was triggered for Applied GE: {0} by Granted GE: {1}. But this GE was not found in the Active GameplayEffects list!", spec.gameplayEffect.name, queryEffect.name);
+                    break;
+                }
+            }
+
+            immunityEffect = null;
+            return false;
+        }
+        
         public void ExecutePeriodicGameplayEffect(ActiveGameplayEffectHandle handle)
         {
             using var locker = new ScopeLocker(this);
@@ -141,6 +353,57 @@ namespace Framework.GameplayAbilities
             }
         }
 
+        public void ExecuteActiveEffectsFrom(GameplayEffectSpec spec)
+        {
+            if (owner == null)
+            {
+                return;
+            }
+            
+            spec.capturedTargetTags.ClearActorTags();
+            spec.capturedTargetTags.AddActorTags(owner.GetOwnedGameplayTags());
+            
+            spec.CalculateModifierMagnitudes();
+            
+            var modifierSuccessfullyExecuted = false;
+            var numModifiers = spec.NumModifiers();
+            for (var i = 0; i < numModifiers; i++)
+            {
+                var modInfo = spec.gameplayEffect.modifiers[i];
+                var magnitude = spec.GetModifierMagnitudeUnsafe(i);
+                var evalData = new GameplayModifierEvaluatedData(modInfo.attribute, modInfo.modifierOp, magnitude, ActiveGameplayEffectHandle.empty);
+                modifierSuccessfullyExecuted |= ExecuteModInternal(spec, evalData);
+            }
+        }
+
+        private bool ExecuteModInternal(GameplayEffectSpec spec, in GameplayModifierEvaluatedData evalData)
+        {
+            bool executed;
+            var attributeSet = owner.GetAttributeSet(in evalData.attribute);
+            if (attributeSet != null)
+            {
+                var executeData = new GameplayEffectModCallbackData(spec, evalData, owner);
+                if (attributeSet.PreGameplayEffectExecute(executeData))
+                {
+                    ApplyModToAttribute(in evalData.attribute, evalData.modOp, evalData.magnitude, executeData);
+                    spec.AddModifiedAttributeMagnitude(in evalData.attribute, evalData.magnitude);
+                    attributeSet.PostGameplayEffectExecute(in executeData);
+                    executed = true;
+                }
+                else
+                {
+                    executed = false;
+                }
+            }
+            else
+            {
+                executed = false;
+                Log.Debug("{0} does not have attribute {1}. Skipping modifier", owner.name, evalData.attribute.GetName());
+            }
+            
+            return executed;
+        }
+        
         public void CheckDurationExpired(ActiveGameplayEffectHandle handle)
         {
             using var locker = new ScopeLocker(this);
@@ -166,13 +429,11 @@ namespace Framework.GameplayAbilities
                         break;
                     case GameplayEffectStackingExpirationPolicy.RemoveSingleStackAndRefreshDuration:
                         stacksToRemove = 1;
-                        refreshDurationTimer = true;
+                        refreshDurationTimer = effect.spec.GetStackCount() > 1;
                         break;
                     case GameplayEffectStackingExpirationPolicy.RefreshDuration:
                         refreshDurationTimer = true;
                         break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
                 }
 
                 if (stacksToRemove >= -1)
@@ -184,13 +445,14 @@ namespace Framework.GameplayAbilities
                 {
                     RestartActiveGameplayEffectDuration(effect);
                 }
-                    
+                
                 break;
             }
         }
 
         public bool RemoveActiveGameplayEffect(ActiveGameplayEffectHandle handle, int stacksToRemove)
         {
+            // Iterating through manually since this is a removal operation and we need to pass the index into InternalRemoveActiveGameplayEffect
             var numGameplayEffects = GetNumGameplayEffects();
             for (var i = 0; i < numGameplayEffects; i++)
             {
@@ -201,9 +463,32 @@ namespace Framework.GameplayAbilities
                     return true;
                 }
             }
+
+            if (Log.IsLogTypeAllowed(LogType.Log))
+            {
+                Log.Debug("RemoveActiveGameplayEffect called with invalid Handle: {0}", handle.ToString());
+            }
             
-            Log.Debug("RemoveActiveGameplayEffect called with invalid Handle: {0}", handle.ToString());
             return false;
+        }
+        
+        public int RemoveActiveGameplayEffects(GameplayEffectQuery query, int stacksToRemove)
+        {
+            using var locker = new ScopeLocker(this);
+            var numRemoved = 0;
+            
+            // Manually iterating through in reverse because this is a removal operation
+            for (var i = GetNumGameplayEffects() - 1; i >= 0; i--)
+            {
+                var activeEffect = GetActiveGameplayEffect(i);
+                if (!activeEffect.isPendingRemove && query.Match(activeEffect))
+                {
+                    RemoveActiveGameplayEffectInternal(i, stacksToRemove, true);
+                    numRemoved += 1;
+                }
+            }
+
+            return numRemoved;
         }
 
         private bool RemoveActiveGameplayEffectInternal(int index, int stacksToRemove, bool prematureRemoval)
@@ -217,32 +502,32 @@ namespace Framework.GameplayAbilities
             var isLocked = this.IsLocked();
             using var locker = new ScopeLocker(this);
 
-            var effect = GetActiveGameplayEffect(index);
-            if (effect.isPendingRemove)
+            var activeEffect = GetActiveGameplayEffect(index);
+            if (activeEffect.isPendingRemove)
             {
                 // This effect is already being removed. This probably means a bug at the callsite, but we can handle it gracefully here by earlying out and pretending the effect was removed.
                 return true;
             }
 
-            Log.Debug("RemoveActiveGameplayEffectInternal: Handle: {0} GameplayEffect: {1}",  effect.handle.ToString(), effect.spec.gameplayEffect != null ? effect.spec.gameplayEffect.name : "NONE");
-           
-            if (stacksToRemove > 0 && effect.spec.stackCount > stacksToRemove)
+            if (Log.IsLogTypeAllowed(LogType.Log))
             {
-                var startingStackCount = effect.spec.stackCount;
-                effect.spec.stackCount -= stacksToRemove;
-                OnStackCountChange(effect, startingStackCount, effect.spec.stackCount);
+                Log.Debug("RemoveActiveGameplayEffectInternal: Handle: {0} GameplayEffect: {1}",  activeEffect.handle.ToString(), activeEffect.spec.gameplayEffect != null ? activeEffect.spec.gameplayEffect.name : "NONE");
+            }
+
+            var startingStackCount = activeEffect.spec.GetStackCount();
+            if (stacksToRemove > 0 && startingStackCount > stacksToRemove)
+            {
+                var newStackCount = startingStackCount - stacksToRemove;
+                activeEffect.spec.SetStackCount(newStackCount);
+                OnStackCountChange(activeEffect, startingStackCount, newStackCount);
                 return false;
             }
-            
-            var removalInfo = new GameplayEffectRemovalInfo
-            {
-                prematureRemoval = prematureRemoval,
-                stackCount = stacksToRemove,
-                context = effect.spec.GetContext()
-            };
 
-            OnActiveGameplayEffectRemovedInternal(effect, !effect.isInhibited, removalInfo);
+            var removalInfo = new GameplayEffectRemovalInfo(prematureRemoval, startingStackCount, activeEffect.spec.GetContext());
+            OnActiveGameplayEffectRemovedInternal(activeEffect, !activeEffect.isInhibited, in removalInfo);
 
+            // Attempt to apply expiration effects, if necessary
+            ApplyExpirationEffects(activeEffect.spec, prematureRemoval);
             var modifiedArray = false;
             if (isLocked)
             {
@@ -257,204 +542,83 @@ namespace Framework.GameplayAbilities
             return modifiedArray;
         }
 
-        public ActiveGameplayEffect GetActiveGameplayEffect(ActiveGameplayEffectHandle handle)
+        private void ApplyExpirationEffects(GameplayEffectSpec spec, bool prematureRemoval)
         {
-            foreach (var activeGameplayEffect in this)
-            {
-                if (activeGameplayEffect.handle == handle)
-                {
-                    return activeGameplayEffect;
-                }
-            }
-
-            return null;
-        }
-
-        public ActiveGameplayEffect GetActiveGameplayEffect(int index)
-        {
-            if (index < 0)
-            {
-                return null;
-            }
-            
-            if (index < gameplayEffects.Count)
-            {
-                return gameplayEffects[index];
-            }
-
-            if (pendingAddEffects.Count > 0)
-            {
-                index -= gameplayEffects.Count;
-                var now = pendingAddEffects.First;
-                while (index > 0)
-                {
-                    if (now == null)
-                    {
-                        break;
-                    }
-                    
-                    now = now.Next;
-                    index -= 1;
-                }
-
-                if (now != null)
-                {
-                    return now.Value;
-                }
-            }
-            
-            return null;
-        }
-
-        public ActiveGameplayEffect ApplyGameplayEffectSpec(GameplayEffectSpec spec, out bool foundExistingStackableGE)
-        {
-            foundExistingStackableGE = false;
-            if (owner == null)
-            {
-                return null;
-            }
-            
             using var locker = new ScopeLocker(this);
 
-            if (spec.gameplayEffect == null)
+            var expiringGameplayEffect = spec.gameplayEffect;
+            if (expiringGameplayEffect == null)
             {
-                Log.Error("Tried to apply GE with no GameplayEffect (context == {0})", spec.GetContext().ToString());
-                return null;
+                return;
             }
-            
-            var existingStackableActiveEffect = FindStackableActiveGameplayEffect(spec);
-            var setDuration = true;
-            var setPeriod = true;
-            var startingStackCount = 0;
-            var newStackCount = 0;
-            ActiveGameplayEffect appliedActiveEffect;
 
-            if (existingStackableActiveEffect != null)
+            var expiryEffects = prematureRemoval ? expiringGameplayEffect.prematureExpirationEffectClasses : expiringGameplayEffect.routineExpirationEffectClasses;
+            if (expiryEffects == null || expiryEffects.Length == 0)
             {
-                foundExistingStackableGE = true;
-                var existingSpec = existingStackableActiveEffect.spec;
-                startingStackCount = existingSpec.stackCount;
+                return;
+            }
 
-                if (existingSpec.stackCount == existingSpec.gameplayEffect.stackLimitCount)
+            foreach (var gameplayEffect in expiryEffects)
+            {
+                var newSpec = new GameplayEffectSpec();//ReferencePool<GameplayEffectSpec>.Get();
+                newSpec.InitializeFromLinkedSpec(gameplayEffect, spec);
+                owner.ApplyGameplayEffectSpecToSelf(newSpec);
+            }
+        }
+        
+        public bool CanApplyAttributeModifies(GameplayEffect gameplayEffect, int level, GameplayEffectContextHandle context)
+        {
+            using var spec = AbilitySystemGlobals.Get().GetGlobalCachedGameplayEffectSpec();
+            spec.Initialize(gameplayEffect, context, level);
+            return CanApplyAttributeModifies(spec);
+        }
+        
+        public bool CanApplyAttributeModifies(GameplayEffectSpec spec)
+        {
+            var result = true;
+            
+            spec.CalculateModifierMagnitudes();
+            var num = spec.NumModifiers();
+            for (var i = 0; i < num; i++)
+            {
+                var modInfo = spec.gameplayEffect.modifiers[i];
+                if (modInfo.modifierOp == GameplayModOp.Add)
                 {
-                    if (!HandleActiveGameplayEffectStackOverflow(existingStackableActiveEffect, existingSpec, spec))
+                    if (!modInfo.attribute.IsValid())
                     {
-                        return null;
+                        continue;
+                    }
+                    
+                    var costValue = spec.GetModifierMagnitudeUnsafe(i);
+                    var currentValue = owner.GetAttributeValue(in modInfo.attribute);
+                    if (currentValue + costValue < 0)
+                    {
+                        result = false;
+                        break;
                     }
                 }
-
-                newStackCount = existingSpec.stackCount + spec.stackCount;
-                if (existingSpec.gameplayEffect.stackLimitCount > 0)
-                {
-                    newStackCount = Math.Min(newStackCount, existingSpec.gameplayEffect.stackLimitCount);
-                }
-
-                if (existingSpec.dynamicGrantedTags != spec.dynamicGrantedTags)
-                {
-                    Log.Error("While adding a stack of the gameplay effect: {0}, the old stack and the new application had different dynamically granted tags, which is currently not resolved properly!", spec.gameplayEffect.name);
-                }
-
-                if (existingSpec.dynamicAssetTags != spec.dynamicAssetTags)
-                {
-                    Log.Error("While adding a stack of the gameplay effect: {0}, the old stack and the new application had different dynamic asset tags, which is currently not resolved properly!", spec.gameplayEffect.name );
-                }
-
-                existingStackableActiveEffect.spec = new GameplayEffectSpec(spec);
-                existingStackableActiveEffect.spec.stackCount = newStackCount;
-
-                if (existingSpec.gameplayEffect.stackDurationRefreshPolicy == GameplayEffectStackingDurationPolicy.NeverRefresh)
-                {
-                    setDuration = false;
-                }
-                else
-                {
-                    RestartActiveGameplayEffectDuration(existingStackableActiveEffect);
-                }
-
-                if (existingSpec.gameplayEffect.stackPeriodResetPolicy == GameplayEffectStackingPeriodPolicy.NeverReset)
-                {
-                    setPeriod = false;
-                }
-
-                appliedActiveEffect = existingStackableActiveEffect;
-            }
-            else
-            {
-                var newHandle = ActiveGameplayEffectHandle.GenerateNew();
-                appliedActiveEffect = new ActiveGameplayEffect(newHandle, spec);
-                if (this.IsLocked())
-                {
-                    pendingAddEffects.AddLast(appliedActiveEffect);
-                }
-                else
-                {
-                    gameplayEffects.Add(appliedActiveEffect);
-                }
             }
 
-            var appliedEffectSpec = appliedActiveEffect.spec;
-            
-            appliedEffectSpec.capturedTargetTags.ClearActorTags();
-            appliedEffectSpec.capturedTargetTags.AddActorTags(owner.GetOwnedGameplayTags());
-
-            appliedEffectSpec.CalculateModifierMagnitudes();
-
-            {
-                
-            }
-            
-            if (appliedEffectSpec.AttemptCalculateDurationFromDef(out var duration))
-            {
-                appliedEffectSpec.SetDuration(duration);
-            }
-            else if (appliedEffectSpec.gameplayEffect.durationMagnitude.GetMagnitudeCalculationType() == GameplayEffectMagnitudeCalculation.SetByCaller)
-            {
-                appliedEffectSpec.gameplayEffect.durationMagnitude.AttemptCalculateMagnitude(appliedEffectSpec, out duration);
-                appliedEffectSpec.SetDuration(duration);
-            }
-            
-            var durationBaseValue = appliedEffectSpec.GetDuration();
-            if (durationBaseValue > 0)
-            {
-                var fianlDuration = appliedEffectSpec.CalculateModifiedDuration();
-
-                appliedEffectSpec.SetDuration(fianlDuration);
-                if (setDuration)
-                {
-                    appliedEffectSpec.ResetDuration();
-                }
-            }
-
-            if (existingStackableActiveEffect != null)
-            {
-                OnStackCountChange(existingStackableActiveEffect, startingStackCount, newStackCount);
-            }
-            else
-            {
-                OnActiveGameplayEffectAddedInternal(appliedActiveEffect);
-            }
-            
-            if (setPeriod && appliedEffectSpec.GetPeriod() > GameplayEffect.NO_PERIOD)
-            {
-                appliedEffectSpec.ResetPeriod();
-                if (appliedEffectSpec.gameplayEffect.executePeriodicEffectOnApplication)
-                {
-                    owner.ExecutePeriodicEffect(appliedActiveEffect.handle);
-                }
-            }
-            
-            return appliedActiveEffect;
+            return result;
         }
-
-        private void RestartActiveGameplayEffectDuration(ActiveGameplayEffect activeEffect)
-        {
-            activeEffect.spec.ResetDuration();
-            OnDurationChange(activeEffect);
-        }
-
+        
         private bool HandleActiveGameplayEffectStackOverflow(ActiveGameplayEffect activeEffect, GameplayEffectSpec oldSpec, GameplayEffectSpec overflowingSpec)
         {
-            return true;
+            var gameplayEffect = activeEffect.spec.gameplayEffect;
+            var allowOverflowApplication = !gameplayEffect.denyOverflowApplication;
+            foreach (var effect in gameplayEffect.overflowEffects)
+            {
+                var newSpec = new GameplayEffectSpec();
+                newSpec.InitializeFromLinkedSpec(effect, activeEffect.spec);
+                owner.ApplyGameplayEffectSpecToSelf(newSpec);
+            }
+
+            if (!allowOverflowApplication && gameplayEffect.clearStackOnOverflow)
+            {
+                owner.RemoveActiveGameplayEffect(activeEffect.handle);
+            }
+            
+            return allowOverflowApplication;
         }
 
         private void OnActiveGameplayEffectAddedInternal(ActiveGameplayEffect activeEffect)
@@ -475,20 +639,111 @@ namespace Framework.GameplayAbilities
 
             activeEffect.isInhibited = true;
 
-            var tags = GameplayTagContainerPool.Get();
-            using (tags)
-            {
-                //owner.GetOwnedGameplayTags(ref tags);
-                tags.CopyFrom(owner.GetOwnedGameplayTags());
-                activeEffect.CheckOngoingTagRequirements(tags, this, false);
-            }
+            using var ownerTags = GameplayTagContainerPool.Get();
+            ownerTags.CopyFrom(owner.GetOwnedGameplayTags());
+            activeEffect.CheckOngoingTagRequirements(ownerTags, this, false);
             
             owner.NotifyActiveGameplayEffectAdded(activeEffect);
         }
 
-        private void OnActiveGameplayEffectRemovedInternal(ActiveGameplayEffect activeEffect, bool invokeGameplayCueEvents, GameplayEffectRemovalInfo removalInfo)
+        private void AddActiveEffectTagDependencies(GameplayTagContainer gameplayTags, ActiveGameplayEffectHandle handle)
+        {
+            foreach (var tag in gameplayTags)
+            {
+                if (!activeEffectTagDependencies.TryGetValue(tag, out var handles))
+                {
+                    handles = new HashSet<ActiveGameplayEffectHandle>(16, ActiveGameplayEffectHandle.comparer);
+                    activeEffectTagDependencies.Add(tag, handles);
+                }
+
+                handles.Add(handle);
+            }
+        }
+        
+        public void AddActiveGameplayEffectGrantedTagsAndModifiers(ActiveGameplayEffect activeEffect, bool checkInhibitionPeriod = true, bool invokeGameplayCueEvents = false)
+        {
+            if (activeEffect.spec.gameplayEffect == null)
+            {
+                Log.Error("AddActiveGameplayEffectGrantedTagsAndModifiers called with null Def!");
+                return;
+            }
+
+            using var locker = new ScopeLocker(this);
+
+            owner.UpdateTagMap(activeEffect.spec.gameplayEffect.ownedTagsContainer, 1);
+            owner.UpdateTagMap(activeEffect.spec.dynamicGrantedTags, 1);
+
+            var spec = activeEffect.spec;
+            applicationImmunityGameplayTagCountContainer.UpdateTagCount(spec.gameplayEffect.grantedApplicationImmunityTags.requireTags, 1);
+            applicationImmunityGameplayTagCountContainer.UpdateTagCount(spec.gameplayEffect.grantedApplicationImmunityTags.ignoreTags, 1);
+
+            if (spec.gameplayEffect.hasGrantedApplicationImmunityQuery)
+            {
+                applicationImmunityQueryEffects.Add(spec.gameplayEffect);
+            }
+            
+            if (spec.GetPeriod() <= GameplayEffect.NO_PERIOD)
+            {
+                var num = spec.NumModifiers();
+                for (var i = 0; i < num; i++)
+                {
+                    if (i >= spec.gameplayEffect.modifiers.Length)
+                    {
+                        Log.Error("Spec Modifiers[{0}] (max {1}) is invalid with Def ({2}) modifiers (max {3})", i, num, spec.gameplayEffect.name, spec.gameplayEffect.modifiers.Length);
+                        continue;
+                    }
+
+                    var modInfo = spec.gameplayEffect.modifiers[i];
+                    if (!owner.HasAttributeSet(modInfo.attribute))
+                    {
+                        continue;
+                    }
+
+                    var magnitude = spec.GetModifierMagnitudeUnsafe(i);
+                    var aggregator = FindOrCreateAttributeAggregator(modInfo.attribute);
+                    aggregator.AddAggregatorMod(magnitude, modInfo.modifierOp, modInfo.modifierEvaluationChannel, modInfo.sourceTags, modInfo.targetTags, activeEffect.handle);
+                }
+            }
+            else if (checkInhibitionPeriod)
+            {
+                if (spec.gameplayEffect.periodicInhibitionPolicy != GameplayEffectPeriodInhibitionRemovedPolicy.NeverReset)
+                {
+                    activeEffect.ResetPeriod();
+                    if (spec.gameplayEffect.periodicInhibitionPolicy == GameplayEffectPeriodInhibitionRemovedPolicy.ExecuteAndResetPeriod)
+                    {
+                        owner.ExecutePeriodicEffect(activeEffect.handle);
+                    }
+                }
+            }
+
+            if (!owner.ShouldSuppressGrantAbility() && !spec.HasGrantedAbilities() && spec.gameplayEffect.grantedAbilities.Length > 0)
+            {
+                var source = spec.GetContext().GetSource();
+                for (var i = 0; i < spec.gameplayEffect.grantedAbilities.Length; i++)
+                {
+                    var def = spec.gameplayEffect.grantedAbilities[i];
+                    var level = (int)def.levelScalableFloat.GetValueAtLevel(spec.GetLevel());
+
+                    var abilitySpec = new GameplayAbilitySpec(def.ability, level, source);
+                    abilitySpec.SetGameplayEffectHandle(activeEffect.handle);
+                    abilitySpec.MergeSetByCallerMagnitudes(spec.GetSetByCallerTagMagnitudes());
+                    owner.GiveAbility(abilitySpec);
+                    def.assignedHandle = abilitySpec.handle;
+                    spec.AddGrantedAbility(def);
+
+                    if (def.activatePolicy == GameplayEffectGrantedAbilityActivatePolicy.ActivateOnGive)
+                    {
+                        owner.TryActivateAbility(abilitySpec.handle);
+                    }
+                }
+            }
+        }
+
+        private void OnActiveGameplayEffectRemovedInternal(ActiveGameplayEffect activeEffect, bool invokeGameplayCueEvents, in GameplayEffectRemovalInfo removalInfo)
         {
             activeEffect.isPendingRemove = true;
+            activeEffect.spec.UnregisterLinkedAggregatorCallbacks(activeEffect.handle);
+            activeEffect.handle.Clear();
 
             var gameplayEffect = activeEffect.spec.gameplayEffect;
             if (gameplayEffect != null)
@@ -511,20 +766,6 @@ namespace Framework.GameplayAbilities
             activeEffect.events.OnEffectRemoved(removalInfo);
             owner.NotifyActiveGameplayEffectRemoved(activeEffect);
         }
-
-        private void AddActiveEffectTagDependencies(GameplayTagContainer gameplayTags, ActiveGameplayEffectHandle handle)
-        {
-            foreach (var tag in gameplayTags)
-            {
-                if (!activeEffectTagDependencies.TryGetValue(tag, out var handles))
-                {
-                    handles = new HashSet<ActiveGameplayEffectHandle>();
-                    activeEffectTagDependencies.Add(tag, handles);
-                }
-
-                handles.Add(handle);
-            }
-        }
         
         private void RemoveActiveEffectTagDependencies(GameplayTagContainer gameplayTags, ActiveGameplayEffectHandle handle)
         {
@@ -533,9 +774,60 @@ namespace Framework.GameplayAbilities
                 if (activeEffectTagDependencies.TryGetValue(tag, out var handles))
                 {
                     handles.Remove(handle);
-                    if (handles.Count <= 0)
+                    // if (handles.Count == 0)
+                    // {
+                    //     activeEffectTagDependencies.Remove(tag);
+                    // }
+                }
+            }
+        }
+        
+        public void RemoveActiveGameplayEffectGrantedTagsAndModifiers(ActiveGameplayEffect activeEffect, bool invokeGameplayCueEvents)
+        {
+            var spec = activeEffect.spec;
+            if (spec.GetPeriod() <= GameplayEffect.NO_PERIOD)
+            {
+                foreach (var modInfo in spec.gameplayEffect.modifiers)
+                {
+                    if (modInfo.attribute.IsValid())
                     {
-                        activeEffectTagDependencies.Remove(tag);
+                        RemoveAttributeAggregator(in modInfo.attribute, activeEffect.handle);
+                    }
+                }
+            }
+            
+            owner.UpdateTagMap(spec.gameplayEffect.ownedTagsContainer, -1);
+            owner.UpdateTagMap(spec.dynamicGrantedTags, -1);
+
+            applicationImmunityGameplayTagCountContainer.UpdateTagCount(spec.gameplayEffect.grantedApplicationImmunityTags.requireTags, -1);
+            applicationImmunityGameplayTagCountContainer.UpdateTagCount(spec.gameplayEffect.grantedApplicationImmunityTags.ignoreTags, -1);
+
+            if (spec.gameplayEffect.hasGrantedApplicationImmunityQuery)
+            {
+                applicationImmunityQueryEffects.Remove(spec.gameplayEffect);
+            }
+
+            if (spec.HasGrantedAbilities())
+            {
+                var num = spec.NumGrantedAbilities();
+                for (var i = 0; i < num; i++)
+                {
+                    var def = spec.GetGrantedAbilityUnsafe(i);
+                    if (def.assignedHandle.isValid)
+                    {
+                        switch (def.removalPolicy)
+                        {
+                            case GameplayEffectGrantedAbilityRemovePolicy.CancelAbilityImmediately:
+                                owner.ClearAbility(def.assignedHandle);
+                                break;
+                            case GameplayEffectGrantedAbilityRemovePolicy.RemoveAbilityOnEnd:
+                                owner.SetRemoveAbilityOnEnd(def.assignedHandle);
+                                break;
+                            case GameplayEffectGrantedAbilityRemovePolicy.DoNothing:
+                                break;
+                            default:
+                                throw new ArgumentOutOfRangeException();
+                        }
                     }
                 }
             }
@@ -549,48 +841,350 @@ namespace Framework.GameplayAbilities
             }
 
             using var locker = new ScopeLocker(this);
-
-            GameplayEffectQuery query = GameplayEffectQuery.empty;
+            
+            var query = GameplayEffectQuery.empty;
             if (!spec.gameplayEffect.removeGameplayEffectsWithTags.IsEmpty)
             {
-                query = new GameplayEffectQuery
-                {
-                    owningTagQuery = GameplayTagQuery.MakeQuery_MatchAnyTags(spec.gameplayEffect.removeGameplayEffectsWithTags)
-                };
+                query = new GameplayEffectQuery();
+                
+                var expression = GameplayTagQueryExpressionPool.Get();
+                expression.AnyTagsMatch();
+                expression.AddTags(spec.gameplayEffect.removeGameplayEffectsWithTags);
 
-                query.AddIgnore(handle);
+                var owningTagQuery = GameplayTagQueryPool.Get();
+                owningTagQuery.Build(expression);
+                query.owningTagQuery = owningTagQuery;
+
+                GameplayTagQueryExpressionPool.Release(expression);
             }
 
             var sourceTags = spec.capturedSourceTags.GetAggregatedTags();
             for (var i = GetNumGameplayEffects() - 1; i >= 0; i--)
             {
                 var activeEffect = GetActiveGameplayEffect(i);
-                if (activeEffect.isPendingRemove)
+                if (activeEffect.isPendingRemove || activeEffect.handle == handle)
                 {
                     continue;
                 }
 
+                var isMoved = false;
                 var gameplayEffect = activeEffect.spec.gameplayEffect;
                 if (gameplayEffect != null)
                 {
                     if (!gameplayEffect.removalTagRequirements.IsEmpty() && gameplayEffect.removalTagRequirements.RequirementsMet(sourceTags))
                     {
-                        RemoveActiveGameplayEffectInternal(i, -1, true);
-                        continue;
+                        //RemoveActiveGameplayEffectInternal(i, -1, true);
+                        //continue;
+                        isMoved = true;
                     }
-                    
-                    if (gameplayEffect.hasRemoveGameplayEffectsQuery && gameplayEffect.removeGameplayEffectQuery.Match(spec))
+                    else if (gameplayEffect.hasRemoveGameplayEffectsQuery && gameplayEffect.removeGameplayEffectQuery.Match(spec))
                     {
-                        RemoveActiveGameplayEffectInternal(i, -1, true);
-                        continue;
+                        //RemoveActiveGameplayEffectInternal(i, -1, true);
+                        //continue;
+                        isMoved = true;
                     }
                 }
-
-                if (!query.IsEmpty() && query.Match(activeEffect))
+                
+                if (!isMoved && !query.IsEmpty() && query.Match(activeEffect))
+                {
+                    //RemoveActiveGameplayEffectInternal(i, -1, true);
+                    isMoved = true;
+                }
+                
+                if (isMoved)
                 {
                     RemoveActiveGameplayEffectInternal(i, -1, true);
                 }
             }
+
+            if (!spec.gameplayEffect.removeGameplayEffectsWithTags.IsEmpty)
+            {
+                GameplayTagQueryPool.Release(query.owningTagQuery);
+            }
+        }
+        
+        public void CaptureAttributeForGameplayEffect(ref GameplayEffectAttributeCaptureSpec spec)
+        {
+            var aggregator = FindOrCreateAttributeAggregator(spec.backingDefinition.attributeToCapture);
+            if (spec.backingDefinition.snapshot)
+            {
+                aggregator = aggregator.TakeSnapshotOf();
+            }
+            
+            spec.SetAggregator(aggregator);
+        }
+        
+        public void OnMagnitudeDependencyChange(ActiveGameplayEffectHandle handle, Aggregator aggregator)
+        {
+            if (!handle.isValid)
+            {
+                return;
+            }
+
+            using var locker = new ScopeLocker(this);
+            var activeEffect = GetActiveGameplayEffect(handle);
+            if (activeEffect == null)
+            {
+                return;
+            }
+            
+            // This handle registered with the ChangedAgg to be notified when the aggregator changed.
+            // At this point we don't know what actually needs to be updated inside this active gameplay effect.
+            var spec = activeEffect.spec;
+
+            // We must update attribute aggregators only if we are actually 'on' right now, and if we are non periodic (periodic effects do their thing on execute callbacks)
+            if (spec.GetPeriod() > GameplayEffect.NO_PERIOD)
+            {
+                return;
+            }
+            
+            var mustUpdateAttributeAggregator = !activeEffect.isInhibited;
+            
+            // First pass: update magnitudes of our modifiers that changed
+            var num = spec.NumModifiers();
+            for (var i = 0; i < num; i++)
+            {
+                var modInfo = spec.gameplayEffect.modifiers[i];
+                if (!modInfo.attribute.IsValid())
+                {
+                    continue;
+                }
+
+                using var locker1 = ScopedAggregatorOnDirtyBatch.Lock();
+                if (modInfo.modifierMagnitude.AttemptRecalculateMagnitudeFromDependentAggregatorChange(spec, out var magnitude, aggregator))
+                {
+                    spec.SetModifierMagnitudeUnsafe(i, magnitude);
+                    if (mustUpdateAttributeAggregator)
+                    {
+                        var findAggregator = FindOrCreateAttributeAggregator(in modInfo.attribute);
+                        findAggregator.UpdateAggregatorMod(magnitude, modInfo.modifierOp, modInfo.modifierEvaluationChannel, modInfo.sourceTags, modInfo.targetTags, activeEffect.handle);
+                    }
+                }
+            }
+        }
+
+        public void OnAttributeAggregatorDirty(Aggregator aggregator, GameplayAttribute attribute, bool fromRecursiveCall)
+        {
+            if (!attributeAggregatorMap.TryGetValue(attribute, out var outAggregator) || aggregator != outAggregator)
+            {
+                return;
+            }
+
+            var parameters = AggregatorEvaluateParameters.empty;
+            var value = aggregator.Evaluate(in parameters);
+            UpdateAttributeValueInternal(attribute, value, fromRecursiveCall);
+        }
+        
+        private Aggregator FindOrCreateAttributeAggregator(in GameplayAttribute attribute)
+        {
+            if (!attributeAggregatorMap.TryGetValue(attribute, out var aggregator))
+            {
+                var attributeSet = owner.GetAttributeSet(in attribute);
+                var value = attributeSet.GetAttributeBaseValue(in attribute);
+                aggregator = ReferencePool<Aggregator>.Get(); //new Aggregator(value, attribute);
+                aggregator.Init(value, in attribute);
+                aggregator.onDirty += owner.OnAttributeAggregatorDirty;
+                attributeAggregatorMap.Add(attribute, aggregator);
+
+                attributeSet.OnAttributeAggregatorCreated(in attribute, aggregator);
+            }
+
+            return aggregator;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        private void RemoveAttributeAggregator(in GameplayAttribute attribute, ActiveGameplayEffectHandle handle)
+        {
+            if (attributeAggregatorMap.TryGetValue(attribute, out var aggregator))
+            {
+                aggregator.RemoveAggregatorMod(handle);
+            }
+        }
+
+        private void ClearAllAttributeAggregators()
+        {
+            foreach (var aggregator in attributeAggregatorMap.Values)
+            {
+                ReferencePool<Aggregator>.Release(aggregator);
+            }
+            
+            attributeAggregatorMap.Clear();
+        }
+        
+        private void UpdateAllAggregatorModMagnitudes(ActiveGameplayEffect activeEffect)
+        {
+            // We should never be doing this for periodic effects since their mods are not persistent on attribute aggregators
+            if (activeEffect.spec.GetPeriod() > GameplayEffect.NO_PERIOD)
+            {
+                return;
+            }
+            
+            // we don't need to update inhibited effects
+            if (activeEffect.isInhibited)
+            {
+                return;
+            }
+
+            var spec = activeEffect.spec;
+            if (spec.gameplayEffect == null)
+            {
+                Log.Error("UpdateAllAggregatorModMagnitudes called with no GameplayEffect def.");
+                return;
+            }
+
+            var num = spec.NumModifiers();
+            if (num == 0)
+            {
+                return;
+            }
+            
+            using var locker = ScopedAggregatorOnDirtyBatch.Lock();
+            for (var i = 0; i < num; i++)
+            {
+                if (i >= activeEffect.spec.gameplayEffect.modifiers.Length)
+                {
+                    Log.Error("Spec Modifiers[{0}] (max {1}) is invalid with Def ({2}) modifiers (max {3})", i, num, activeEffect.spec.gameplayEffect.name, activeEffect.spec.gameplayEffect.modifiers.Length);
+                    continue;
+                }
+
+                var modInfo = activeEffect.spec.gameplayEffect.modifiers[i];
+                if (!owner.HasAttributeSet(modInfo.attribute))
+                {
+                    continue;
+                }
+
+                var magnitude = activeEffect.spec.GetModifierMagnitudeUnsafe(i);
+                var aggregator = FindOrCreateAttributeAggregator(modInfo.attribute);
+                aggregator.UpdateAggregatorMod(magnitude, modInfo.modifierOp, modInfo.modifierEvaluationChannel, modInfo.sourceTags, modInfo.targetTags, activeEffect.handle);
+            }
+        }
+
+        // private void UpdateAggregatorModMagnitudes(List<GameplayAttribute> attributes, ActiveGameplayEffect activeEffect)
+        // {
+        //     var spec = activeEffect.spec;
+        //     foreach (var attribute in attributes)
+        //     {
+        //         if (!owner.HasAttributeSet(attribute))
+        //         {
+        //             continue;
+        //         }
+        //
+        //         var aggregator = FindOrCreateAttributeAggregator(in attribute);
+        //         aggregator.UpdateAggregatorMod(activeEffect.handle, attribute, spec);
+        //     }
+        // }
+        
+        public ActiveGameplayEffect GetActiveGameplayEffect(ActiveGameplayEffectHandle handle)
+        {
+            foreach (var activeGameplayEffect in this)
+            {
+                if (activeGameplayEffect.handle == handle)
+                {
+                    return activeGameplayEffect;
+                }
+            }
+
+            return null;
+        }
+
+        public ActiveGameplayEffect GetActiveGameplayEffect(int index)
+        {
+            if (index < 0)
+            {
+                return null;
+            }
+
+            var count = gameplayEffects.Count;
+            if (index < count)
+            {
+                return gameplayEffects[index];
+            }
+
+            var pendingCount = pendingAddEffects.Count;
+            if (pendingCount > 0)
+            {
+                index -= count;
+                if (index < pendingCount)
+                {
+                    return pendingAddEffects[index];
+                }
+            }
+            
+            return null;
+        }
+
+        public ActiveGameplayEffectHandle FindActiveGameplayEffectHandle(GameplayAbilitySpecHandle handle)
+        {
+            foreach (var activeEffect in this)
+            {
+                var spec = activeEffect.spec;
+                if (spec.HasGrantedAbilities())
+                {
+                    var num = spec.NumGrantedAbilities();
+                    for (var i = 0; i < num; i++)
+                    {
+                        var def = spec.GetGrantedAbilityUnsafe(i);
+                        if (def.assignedHandle == handle)
+                        {
+                            return activeEffect.handle;
+                        }
+                    }
+                }
+            }
+            
+            return ActiveGameplayEffectHandle.empty;
+        }
+        
+        public float GetActiveGameplayEffectRemaining(GameplayEffect gameplayEffect)
+        {
+            foreach (var activeEffect in this)
+            {
+                if (activeEffect.spec.gameplayEffect == gameplayEffect)
+                {
+                    return activeEffect.GetDurationRemaining();
+                }
+            }
+
+            return 0;
+        }
+
+        public ActiveGameplayEffectTimeInfo GetActiveGameplayEffectTimeInfo(GameplayEffect gameplayEffect)
+        {
+            foreach (var activeEffect in this)
+            {
+                if (activeEffect.spec.gameplayEffect == gameplayEffect)
+                {
+                    return activeEffect.GetActiveGameplayEffectTimeInfo();
+                }
+            }
+            
+            return ActiveGameplayEffectTimeInfo.empty;
+        }
+        
+        public float GetActiveGameplayEffectRemaining(ActiveGameplayEffectHandle handle)
+        {
+            foreach (var activeEffect in this)
+            {
+                if (activeEffect.handle == handle)
+                {
+                    return activeEffect.GetDurationRemaining();
+                }
+            }
+
+            return 0;
+        }
+        
+        public ActiveGameplayEffectTimeInfo GetActiveGameplayEffectTimeInfo(ActiveGameplayEffectHandle handle)
+        {
+            foreach (var activeEffect in this)
+            {
+                if (activeEffect.handle == handle)
+                {
+                    return activeEffect.GetActiveGameplayEffectTimeInfo();
+                }
+            }
+            
+            return ActiveGameplayEffectTimeInfo.empty;
         }
         
         public ActiveGameplayEffect FindStackableActiveGameplayEffect(GameplayEffectSpec spec)
@@ -621,168 +1215,6 @@ namespace Framework.GameplayAbilities
 
             return stackableGe;
         }
-
-        public bool HasApplicationImmunityToSpec(GameplayEffectSpec spec, out ActiveGameplayEffect immunityEffect)
-        {
-            var aggregatedTags = spec.capturedSourceTags.GetAggregatedTags();
-            if (aggregatedTags.HasAny(applicationImmunityGameplayTagCountContainer.GetExplicitGameplayTags()))
-            {
-                foreach (var effect in this)
-                {
-                    if (!effect.spec.gameplayEffect.grantedApplicationImmunityTags.IsEmpty() && effect.spec.gameplayEffect.grantedApplicationImmunityTags.RequirementsMet(aggregatedTags))
-                    {
-                        immunityEffect = effect;
-                        return true;
-                    }
-                }
-
-                Log.Error("Application Immunity was triggered for Applied GE: {0}. But this GE was not found in the Active GameplayEffects list!", spec.gameplayEffect.name);
-            }
-
-            foreach (var queryEffect in applicationImmunityQueryEffects)
-            {
-                if (queryEffect.grantedApplicationImmunityQuery.Match(spec))
-                {
-                    foreach (var effect in this)
-                    {
-                        if (effect.spec.gameplayEffect == queryEffect)
-                        {
-                            immunityEffect = effect;
-                            return true;
-                        }
-                    }
-
-                    Log.Error("Application Immunity was triggered for Applied GE: {0} by Granted GE: {1}. But this GE was not found in the Active GameplayEffects list!", spec.gameplayEffect.name, queryEffect.name);
-                    break;
-                }
-            }
-
-            immunityEffect = null;
-            return false;
-        }
-
-        public void AddActiveGameplayEffectGrantedTagsAndModifiers(ActiveGameplayEffect effect, bool checkInbitionPeriod = true, bool invokeGameplayCueEvents = false)
-        {
-            if (effect.spec.gameplayEffect == null)
-            {
-                Log.Error("AddActiveGameplayEffectGrantedTagsAndModifiers called with null Def!");
-                return;
-            }
-
-            using var locker = new ScopeLocker(this);
-
-            owner.UpdateTagMap(effect.spec.gameplayEffect.ownedTagsContainer, 1);
-            owner.UpdateTagMap(effect.spec.dynamicGrantedTags, 1);
-
-            applicationImmunityGameplayTagCountContainer.UpdateTagCount(effect.spec.gameplayEffect.grantedApplicationImmunityTags.requireTags, 1);
-            applicationImmunityGameplayTagCountContainer.UpdateTagCount(effect.spec.gameplayEffect.grantedApplicationImmunityTags.ignoreTags, 1);
-
-            if (effect.spec.gameplayEffect.hasGrantedApplicationImmunityQuery)
-            {
-                applicationImmunityQueryEffects.Add(effect.spec.gameplayEffect);
-            }
-            
-            if (effect.spec.GetPeriod() <= GameplayEffect.NO_PERIOD)
-            {
-                
-                
-            }
-            else if (checkInbitionPeriod)
-            {
-                if (effect.spec.gameplayEffect.periodicInhibitionPolicy != GameplayEffectPeriodInhibitionRemovedPolicy.NeverReset)
-                {
-                    effect.spec.ResetPeriod();
-                    if (effect.spec.gameplayEffect.periodicInhibitionPolicy == GameplayEffectPeriodInhibitionRemovedPolicy.ExecuteAndResetPeriod)
-                    {
-                        owner.ExecutePeriodicEffect(effect.handle);
-                    }
-                }
-            }
-        }
-
-        public void RemoveActiveGameplayEffectGrantedTagsAndModifiers(ActiveGameplayEffect activeEffect, bool invokeGameplayCueEvents)
-        {
-            owner.UpdateTagMap(activeEffect.spec.gameplayEffect.ownedTagsContainer, -1);
-            owner.UpdateTagMap(activeEffect.spec.dynamicGrantedTags, -1);
-
-            applicationImmunityGameplayTagCountContainer.UpdateTagCount(activeEffect.spec.gameplayEffect.grantedApplicationImmunityTags.requireTags, -1);
-            applicationImmunityGameplayTagCountContainer.UpdateTagCount(activeEffect.spec.gameplayEffect.grantedApplicationImmunityTags.ignoreTags, -1);
-
-            if (activeEffect.spec.gameplayEffect.hasGrantedApplicationImmunityQuery)
-            {
-                applicationImmunityQueryEffects.Remove(activeEffect.spec.gameplayEffect);
-            }
-        }
-        
-        public float GetActiveGameplayEffectRemaining(GameplayEffect gameplayEffect)
-        {
-            foreach (var activeEffect in this)
-            {
-                if (activeEffect.spec.gameplayEffect == gameplayEffect)
-                {
-                    return activeEffect.spec.GetLeftDuration();
-                }
-            }
-
-            return 0;
-        }
-
-        public ActiveGameplayEffectTimeInfo GetActiveGameplayEffectTimeInfo(GameplayEffect gameplayEffect)
-        {
-            foreach (var activeEffect in this)
-            {
-                if (activeEffect.spec.gameplayEffect == gameplayEffect)
-                {
-                    var timeInfo = new ActiveGameplayEffectTimeInfo
-                    {
-                        handle = activeEffect.handle,
-                        duration = activeEffect.spec.GetDuration(),
-                        leftDuration = activeEffect.spec.GetLeftDuration(),
-                        period = activeEffect.spec.GetPeriod(),
-                        leftPeriod = activeEffect.spec.GetLeftPeriod()
-                    };
-
-                    return timeInfo;
-                }
-            }
-            
-            return ActiveGameplayEffectTimeInfo.empty;
-        }
-        
-        public float GetActiveGameplayEffectRemaining(ActiveGameplayEffectHandle handle)
-        {
-            foreach (var activeEffect in this)
-            {
-                if (activeEffect.handle == handle)
-                {
-                    return activeEffect.spec.GetLeftDuration();
-                }
-            }
-
-            return 0;
-        }
-        
-        public ActiveGameplayEffectTimeInfo GetActiveGameplayEffectTimeInfo(ActiveGameplayEffectHandle handle)
-        {
-            foreach (var activeEffect in this)
-            {
-                if (activeEffect.handle == handle)
-                {
-                    var timeInfo = new ActiveGameplayEffectTimeInfo
-                    {
-                        handle = activeEffect.handle,
-                        duration = activeEffect.spec.GetDuration(),
-                        leftDuration = activeEffect.spec.GetLeftDuration(),
-                        period = activeEffect.spec.GetPeriod(),
-                        leftPeriod = activeEffect.spec.GetLeftPeriod()
-                    };
-
-                    return timeInfo;
-                }
-            }
-            
-            return ActiveGameplayEffectTimeInfo.empty;
-        }
         
         public float GetActiveGameplayEffectRemaining(GameplayEffectQuery query)
         {
@@ -790,7 +1222,7 @@ namespace Framework.GameplayAbilities
             {
                 if (query.Match(activeEffect))
                 {
-                    return activeEffect.spec.GetLeftDuration();
+                    return activeEffect.GetDurationRemaining();
                 }
             }
 
@@ -808,7 +1240,7 @@ namespace Framework.GameplayAbilities
             {
                 if (query.Match(activeEffect))
                 {
-                    remainings.Add(activeEffect.spec.GetLeftDuration());
+                    remainings.Add(activeEffect.GetDurationRemaining());
                 }
             }
         }
@@ -819,16 +1251,7 @@ namespace Framework.GameplayAbilities
             {
                 if (query.Match(activeEffect))
                 {
-                    var timeInfo = new ActiveGameplayEffectTimeInfo
-                    {
-                        handle = activeEffect.handle,
-                        duration = activeEffect.spec.GetDuration(),
-                        leftDuration = activeEffect.spec.GetLeftDuration(),
-                        period = activeEffect.spec.GetPeriod(),
-                        leftPeriod = activeEffect.spec.GetLeftPeriod()
-                    };
-
-                    return timeInfo;
+                    return activeEffect.GetActiveGameplayEffectTimeInfo();
                 }
             }
             
@@ -846,27 +1269,65 @@ namespace Framework.GameplayAbilities
             {
                 if (query.Match(activeEffect))
                 {
-                    var timeInfo = new ActiveGameplayEffectTimeInfo
-                    {
-                        handle = activeEffect.handle,
-                        duration = activeEffect.spec.GetDuration(),
-                        leftDuration = activeEffect.spec.GetLeftDuration(),
-                        period = activeEffect.spec.GetPeriod(),
-                        leftPeriod = activeEffect.spec.GetLeftPeriod()
-                    };
-
+                    var timeInfo = activeEffect.GetActiveGameplayEffectTimeInfo();
                     timeInfos.Add(timeInfo);
                 }
             }
         }
+        
+        private void RestartActiveGameplayEffectDuration(ActiveGameplayEffect activeEffect)
+        {
+            activeEffect.ResetDuration();
+            OnDurationChange(activeEffect);
+        }
 
         private void OnOwnerTagChange(GameplayTag gameplayTag, int newCount)
         {
+            using var locker = new ScopeLocker(this);
+
+            using var ownerTags = GameplayTagContainerPool.Get();
+            ownerTags.CopyFrom(owner.GetOwnedGameplayTags());
             
+            if (activeEffectTagDependencies.ContainsKey(gameplayTag))
+            {
+                for (var i = GetNumGameplayEffects() - 1; i >= 0; i--)
+                {
+                    var effect = GetActiveGameplayEffect(i);
+                    if (effect == null || effect.spec.gameplayEffect == null)
+                    {
+                        Log.Warning("GetActiveGameplayEffect({0}) returned invalid. GetNumGameplayEffects is {1}.", i, GetNumGameplayEffects());
+                        continue;
+                    }
+
+                    if (effect.isPendingRemove == false && effect.CheckRemovalTagRequirements(ownerTags))
+                    {
+                        RemoveActiveGameplayEffectInternal(i, -1, true);
+                    }
+                }
+            }
+
+            // Removing effects could change and/or remove the dependency entries, so find the set after we
+            // perform any removals.
+            if (activeEffectTagDependencies.TryGetValue(gameplayTag, out var handles))
+            {
+                foreach (var handle in handles)
+                {
+                    var effect = GetActiveGameplayEffect(handle);
+                    if (effect != null)
+                    {
+                        effect.CheckOngoingTagRequirements(ownerTags, this, true, true);
+                    }
+                }
+            }
         }
 
         private void OnStackCountChange(ActiveGameplayEffect activeEffect, int oldStackCount, int newStackCount)
         {
+            if (oldStackCount != newStackCount)
+            {
+                UpdateAllAggregatorModMagnitudes(activeEffect);
+            }
+            
             if (activeEffect.spec.gameplayEffect != null)
             {
                 owner.NotifyTagMapStackCountChange(activeEffect.spec.gameplayEffect.ownedTagsContainer);
@@ -874,14 +1335,73 @@ namespace Framework.GameplayAbilities
 
             owner.NotifyTagMapStackCountChange(activeEffect.spec.dynamicGrantedTags);
             
-            activeEffect.events.OnStackChanged(activeEffect, activeEffect.spec.stackCount, oldStackCount);
-            owner.NotifyActiveGameplayEffectStackCountChange(activeEffect, activeEffect.spec.stackCount, oldStackCount);
+            activeEffect.events.OnStackCountChanged(activeEffect, newStackCount, oldStackCount);
+            owner.NotifyActiveGameplayEffectStackCountChange(activeEffect, newStackCount, oldStackCount);
         }
 
         private void OnDurationChange(ActiveGameplayEffect effect)
         {
-            effect.events.OnTimeChanged(effect, effect.spec.GetDuration(), effect.spec.GetLeftDuration());
-            owner.NotifyActiveGameplayEffectDurationChange(effect, effect.spec.GetDuration(), effect.spec.GetLeftDuration());
+            effect.events.OnTimeChanged(effect, effect.GetDuration(), effect.GetDurationRemaining());
+            owner.NotifyActiveGameplayEffectDurationChange(effect, effect.GetDuration(), effect.GetDurationRemaining());
+        }
+        
+        public void UpdateAttributeValueInternal(in GameplayAttribute attribute, float value, bool fromRecursiveCall = false)
+        {
+            var attributeSet = owner.GetAttributeSet(in attribute);
+            var oldValue = attributeSet.GetAttributeValue(in attribute);
+            attributeSet.PreAttributeChange(attribute, ref value);
+            attributeSet.SetAttributeValueInternal(in attribute, value);
+            attributeSet.PostAttributeChange(in attribute, oldValue);
+
+            if (!fromRecursiveCall)
+            {
+                if (gameplayAttributeValueChangedDelegates.TryGetValue(attribute, out var attributeValueChangedDelegate) && attributeValueChangedDelegate != null)
+                {
+                    var data = new GameplayAttributeValueChangedData(attribute, value, oldValue, currentModCallbackData);
+                    attributeValueChangedDelegate.Invoke(in data);
+                }
+
+                if (onAnyGameplayAttributeValueChangedEvent != null)
+                {
+                    var data = new GameplayAttributeValueChangedData(attribute, value, oldValue, currentModCallbackData);
+                    onAnyGameplayAttributeValueChangedEvent.Invoke(in attribute, in data);
+                }
+            }
+
+            currentModCallbackData = null;
+        }
+        
+        public void RegisterAnyGameplayAttributeValueChangedEvent(AnyGameplayAttributeValueChangedDelegate onAnyGameplayAttributeChanged)
+        {
+            onAnyGameplayAttributeValueChangedEvent += onAnyGameplayAttributeChanged;
+        }
+        
+        public void UnregisterAnyGameplayAttributeValueChangedEvent(AnyGameplayAttributeValueChangedDelegate onAnyGameplayAttributeChanged)
+        {
+            onAnyGameplayAttributeValueChangedEvent -= onAnyGameplayAttributeChanged;
+        }
+
+        public void RegisterGameplayAttributeValueChangedEvent(GameplayAttribute attribute, GameplayAttributeValueChangedDelegate onGameplayAttributeChanged)
+        {
+            if (gameplayAttributeValueChangedDelegates.TryGetValue(attribute, out var attributeValueChangedDelegate))
+            {
+                attributeValueChangedDelegate += onGameplayAttributeChanged;
+            }
+            else
+            {
+                attributeValueChangedDelegate = onGameplayAttributeChanged;
+            }
+
+            gameplayAttributeValueChangedDelegates[attribute] = attributeValueChangedDelegate;
+        }
+        
+        public void UnregisterGameplayAttributeValueChangedEvent(GameplayAttribute attribute, GameplayAttributeValueChangedDelegate onGameplayAttributeChanged)
+        {
+            if (gameplayAttributeValueChangedDelegates.TryGetValue(attribute, out var attributeValueChangedDelegate))
+            {
+                attributeValueChangedDelegate -= onGameplayAttributeChanged;
+                gameplayAttributeValueChangedDelegates[attribute] = attributeValueChangedDelegate;
+            }
         }
 
         internal AbilitySystemComponent GetOwner()
@@ -909,77 +1429,77 @@ namespace Framework.GameplayAbilities
         {
             if (pendingAddEffects.Count > 0)
             {
-                var pendingNode = pendingAddEffects.First;
-                while (pendingNode != null)
+                for (var i = 0; i < pendingAddEffects.Count; i++)
                 {
-                    var effect = pendingNode.Value;
-                    if (effect.isPendingRemove)
+                    var activeEffect = pendingAddEffects[i];
+                    if (activeEffect.isPendingRemove)
                     {
                         pendingRemoves -= 1;
+                        ReferencePool<ActiveGameplayEffect>.Release(activeEffect);
                     }
                     else
                     {
-                        gameplayEffects.Add(effect);
+                        gameplayEffects.Add(activeEffect);
                     }
-                    
-                    pendingNode = pendingNode.Next;
                 }
                 
                 pendingAddEffects.Clear();
             }
-            
-            for (var i = gameplayEffects.Count - 1; i >= 0 && pendingRemoves > 0; i--)
+
+            if (pendingRemoves > 0)
             {
-                var effect = gameplayEffects[i];
-                if (effect.isPendingRemove)
+                for (var i = gameplayEffects.Count - 1; i >= 0 && pendingRemoves > 0; i--)
                 {
-                    gameplayEffects.RemoveAt(i);
-                    pendingRemoves -= 1;
+                    var activeEffect = gameplayEffects[i];
+                    if (activeEffect.isPendingRemove)
+                    {
+                        gameplayEffects.RemoveAtSwap(i);
+                        pendingRemoves -= 1;
+
+                        ReferencePool<ActiveGameplayEffect>.Release(activeEffect);
+                    }
                 }
             }
                 
             if (pendingRemoves != 0)
             {
-                Log.Error("ScopedActiveGameplayEffectLock has {0} pending removes after a scope lock removal", pendingRemoves);
+                Log.Error("ActiveGameplayEffectsContainer has {0} pending removes after a scope lock removal", pendingRemoves);
                 pendingRemoves = 0;
             }
         }
 
-        public IEnumerator<ActiveGameplayEffect> GetEnumerator()
+        public Enumerator GetEnumerator()
         {
-            return new ActiveGameplayEffectsContainerEnumerator(this);
+            return new Enumerator(this);
+        }
+        
+        IEnumerator<ActiveGameplayEffect> IEnumerable<ActiveGameplayEffect>.GetEnumerator()
+        {
+            return new Enumerator(this);
         }
 
         IEnumerator IEnumerable.GetEnumerator()
         {
-            return GetEnumerator();
+            return new Enumerator(this);
         }
         
-        private struct ActiveGameplayEffectsContainerEnumerator : IEnumerator<ActiveGameplayEffect>
+        public struct Enumerator : IEnumerator<ActiveGameplayEffect>
         {
-            private ActiveGameplayEffectsContainer container;
+            private readonly ActiveGameplayEffectsContainer container;
             private int index;
-            private LinkedListNode<ActiveGameplayEffect> pending;
 
-            public ActiveGameplayEffectsContainerEnumerator(ActiveGameplayEffectsContainer container)
+            internal Enumerator(ActiveGameplayEffectsContainer container)
             {
                 this.container = container;
                 index = 0;
-                if (container.pendingAddEffects.Count > 0)
-                {
-                    pending = container.pendingAddEffects.First;
-                }
-                else
-                {
-                    pending = null;
-                }
-
                 Current = null;
             }
 
             public bool MoveNext()
             {
-                while (index >= 0 && index < container.gameplayEffects.Count)
+                var count = container.gameplayEffects.Count;
+
+                while (index >= 0 && index < count)
                 {
                     Current = container.gameplayEffects[index];
                     index += 1;
@@ -990,11 +1510,12 @@ namespace Framework.GameplayAbilities
                     }
                 }
 
-                while (pending != null)
+                var totalCount = count + container.pendingAddEffects.Count;
+                while (index >= count && index < totalCount)
                 {
-                    Current = pending.Value;
-                    pending = pending.Next;
-                    
+                    Current = container.pendingAddEffects[index - count];
+                    index += 1;
+
                     if (Current != null && !Current.isPendingRemove)
                     {
                         return true;

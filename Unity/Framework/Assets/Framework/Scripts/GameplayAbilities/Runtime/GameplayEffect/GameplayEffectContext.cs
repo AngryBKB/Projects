@@ -1,9 +1,15 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System;
+using System.Runtime.CompilerServices;
 using Framework.GameplayTags;
 
 namespace Framework.GameplayAbilities
 {
-    public class GameplayEffectContext
+    /// <summary>
+    /// Data structure that stores an instigator and related data, such as positions and targets
+    /// Games can subclass this structure and add game-specific information
+    /// It is passed throughout effect execution so it is a great place to track transient information about an execution
+    /// </summary>
+    public class GameplayEffectContext : IDisposable
     {
         private Actor instigator;
         private Actor effectCauser;
@@ -11,13 +17,8 @@ namespace Framework.GameplayAbilities
         private int abilityLevel;
         private Actor source;
         private AbilitySystemComponent instigatorAbilitySystemComponent;
-
-        public GameplayEffectContext()
-        {
-            
-        }
-
-        public GameplayEffectContext(GameplayEffectContext other)
+        
+        public void CopyFrom(GameplayEffectContext other)
         {
             instigator = other.instigator;
             effectCauser = other.effectCauser;
@@ -111,7 +112,7 @@ namespace Framework.GameplayAbilities
             }
         }
 
-        public virtual void Clear()
+        public void Dispose()
         {
             instigator = null;
             effectCauser = null;

@@ -15,54 +15,170 @@ MonoBehaviour:
   durationPolicy: 2
   durationMagnitude:
     magnitudeCalculationType: 0
-    scalableFloatMagnitude:
-      value: 10
+    scalableMagnitude:
+      value: 3
       curve:
         serializedVersion: 2
         m_Curve: []
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
-    setByCallerMagnitude:
-      name: 
-      tag:
-        tagName: 
-  period:
-    value: 5
-    curve:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-  executePeriodicEffectOnApplication: 0
-  periodicInhibitionPolicy: 0
-  chanceToApplyToTarget:
-    value: 1
-    curve:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-  applicationRequirements: []
-  modifiers:
-  - attribute: {fileID: 143668588018762415, guid: 8159d65cd2059594d81321aefdd0a15b, type: 2}
-    modifierOp: 0
-    modifierMagnitude:
-      magnitudeCalculationType: 0
-      scalableFloatMagnitude:
-        value: 10
+    attributeBasedMagnitude:
+      backingAttribute:
+        attributeToCapture:
+          attributeSetClass: 
+          attribute: 
+        attributeSource: 0
+        snapshot: 0
+      attributeCalculationType: 0
+      finalChannel: 0
+      coefficient:
+        value: 1
         curve:
           serializedVersion: 2
           m_Curve: []
-          m_PreInfinity: 0
-          m_PostInfinity: 0
-          m_RotationOrder: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      preMultiplyAdditiveValue:
+        value: 0
+        curve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      postMultiplyAdditiveValue:
+        value: 0
+        curve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      sourceTagFilter:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+      targetTagFilter:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+    customCalculationBasedMagnitude:
+      calculationClassMagnitude: {fileID: 0}
+      coefficient:
+        value: 1
+        curve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      preMultiplyAdditiveValue:
+        value: 0
+        curve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      postMultiplyAdditiveValue:
+        value: 0
+        curve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+    setByCallerMagnitude:
+      tag:
+        tagName: 
+  modifiers:
+  - attribute:
+      attributeSetClass: Examples.RPGAttributeSet
+      attribute: Health
+    modifierOp: 0
+    modifierMagnitude:
+      magnitudeCalculationType: 1
+      scalableMagnitude:
+        value: -100
+        curve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      attributeBasedMagnitude:
+        backingAttribute:
+          attributeToCapture:
+            attributeSetClass: Examples.RPGAttributeSet
+            attribute: Health
+          attributeSource: 1
+          snapshot: 0
+        attributeCalculationType: 0
+        finalChannel: 0
+        coefficient:
+          value: -0.1
+          curve:
+            serializedVersion: 2
+            m_Curve: []
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+        preMultiplyAdditiveValue:
+          value: 0
+          curve:
+            serializedVersion: 2
+            m_Curve: []
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+        postMultiplyAdditiveValue:
+          value: 0
+          curve:
+            serializedVersion: 2
+            m_Curve: []
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+        sourceTagFilter:
+          isOrdered: 0
+          gameplayTags: []
+          parentTags: []
+        targetTagFilter:
+          isOrdered: 0
+          gameplayTags: []
+          parentTags: []
+      customCalculationBasedMagnitude:
+        calculationClassMagnitude: {fileID: 0}
+        coefficient:
+          value: 0
+          curve:
+            serializedVersion: 2
+            m_Curve: []
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+        preMultiplyAdditiveValue:
+          value: 0
+          curve:
+            serializedVersion: 2
+            m_Curve: []
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
+        postMultiplyAdditiveValue:
+          value: 0
+          curve:
+            serializedVersion: 2
+            m_Curve: []
+            m_PreInfinity: 2
+            m_PostInfinity: 2
+            m_RotationOrder: 4
       setByCallerMagnitude:
-        name: 
         tag:
           tagName: 
+    modifierEvaluationChannel: 0
     sourceTags:
       requireTags:
         isOrdered: 0
@@ -81,10 +197,46 @@ MonoBehaviour:
         isOrdered: 0
         gameplayTags: []
         parentTags: []
+  executions: []
+  conditionalGameplayEffects:
+  - gameplayEffect: {fileID: 11400000, guid: b2e6a910bb3d30041a921568386ea7d7, type: 2}
+    requireSourceTags:
+      isOrdered: 0
+      gameplayTags: []
+      parentTags: []
+  period:
+    value: 0.5
+    curve:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  executePeriodicEffectOnApplication: 1
+  periodicInhibitionPolicy: 0
+  chanceToApplyToTarget:
+    value: 1
+    curve:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  applicationRequirements: []
+  overflowEffects: []
+  denyOverflowApplication: 0
+  clearStackOnOverflow: 0
+  prematureExpirationEffectClasses: []
+  routineExpirationEffectClasses: []
+  requireModifierSuccessToTriggerCues: 0
+  suppressStackingCues: 0
   gameplayEffectTags:
-    isOrdered: 0
-    gameplayTags: []
-    parentTags: []
+    isOrdered: 1
+    gameplayTags:
+    - tagName: Effect.Ability1
+    parentTags:
+    - tagName: Effect
+    - tagName: Effect.Ability1
   ownedTagsContainer:
     isOrdered: 1
     gameplayTags:
@@ -123,6 +275,17 @@ MonoBehaviour:
     isOrdered: 0
     gameplayTags: []
     parentTags: []
+  removeGameplayEffectQuery:
+    customMatch: {fileID: 0}
+    owningTagQuery:
+      tagDictionary: []
+      queryTokenStream: 
+    effectTagQuery:
+      tagDictionary: []
+      queryTokenStream: 
+    sourceTagQuery:
+      tagDictionary: []
+      queryTokenStream: 
   grantedApplicationImmunityTags:
     requireTags:
       isOrdered: 0
@@ -135,28 +298,17 @@ MonoBehaviour:
   grantedApplicationImmunityQuery:
     customMatch: {fileID: 0}
     owningTagQuery:
-      TagDictionary: []
-      QueryTokenStream: 
+      tagDictionary: []
+      queryTokenStream: 
     effectTagQuery:
-      TagDictionary: []
-      QueryTokenStream: 
+      tagDictionary: []
+      queryTokenStream: 
     sourceTagQuery:
-      TagDictionary: []
-      QueryTokenStream: 
-  removeGameplayEffectQuery:
-    customMatch: {fileID: 0}
-    owningTagQuery:
-      TagDictionary: []
-      QueryTokenStream: 
-    effectTagQuery:
-      TagDictionary: []
-      QueryTokenStream: 
-    sourceTagQuery:
-      TagDictionary: []
-      QueryTokenStream: 
-  stackingType: 0
+      tagDictionary: []
+      queryTokenStream: 
+  stackingType: 1
   stackLimitCount: 0
   stackDurationRefreshPolicy: 0
   stackPeriodResetPolicy: 0
-  stackExpirationPolicy: 1
-  suppressStackingCues: 0
+  stackExpirationPolicy: 0
+  grantedAbilities: []

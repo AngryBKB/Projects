@@ -28,8 +28,7 @@ namespace Framework.GameplayTags.Editor
             position.height = height;
             EditorGUI.LabelField(position, label);
             
-            var rect = new Rect(position.x - 1, position.y, 5, position.height);
-            foldout = EditorGUI.Foldout(rect, foldout, "", EditorStyles.foldout);
+            foldout = EditorGUI.Foldout(position, foldout, "", true, EditorStyles.foldout);
             
             if (foldout)
             {
@@ -75,8 +74,8 @@ namespace Framework.GameplayTags.Editor
 
             var query = new GameplayTagQuery
             {
-                TagDictionary = tags,
-                QueryTokenStream = stream
+                tagDictionary = tags,
+                queryTokenStream = stream
             };
 
             query.GetQueryExpr(out var expression);
@@ -89,7 +88,7 @@ namespace Framework.GameplayTags.Editor
             var drawer = new GameplayTagQueryItemDrawer(expression);
             if (expression.UsesExprSet())
             {
-                foreach (var expr in expression.ExprSet)
+                foreach (var expr in expression.exprSet)
                 {
                     var child = CreateDrawer(expr);
                     child.parent = drawer;
@@ -102,7 +101,7 @@ namespace Framework.GameplayTags.Editor
 
         private void InitDrawer(GameplayTagQueryItemDrawer drawer, int depth = 1)
         {
-            drawer.depth = depth;
+            //drawer.depth = depth;
             depth += 1;
 
             drawer.onItemChange = OnGameplayTagQueryItemDrawerChange;
@@ -125,7 +124,7 @@ namespace Framework.GameplayTags.Editor
                 var query = CreateQueryFromDrawer();
                 var tagsProp = savedProperty.FindPropertyRelative("TagDictionary");
                 tagsProp.ClearArray();
-                var tags = query.TagDictionary;
+                var tags = query.tagDictionary;
                 if (tags != null)
                 {
                     var count = tags.Count;
@@ -142,7 +141,7 @@ namespace Framework.GameplayTags.Editor
 
                 var streamProp = savedProperty.FindPropertyRelative("QueryTokenStream");
                 streamProp.ClearArray();
-                var stream = query.QueryTokenStream;
+                var stream = query.queryTokenStream;
                 if (stream != null)
                 {
                     var count = stream.Count;
@@ -172,16 +171,16 @@ namespace Framework.GameplayTags.Editor
         {
             var expression = new GameplayTagQueryExpression
             {
-                ExprType = drawer.exprType
+                exprType = drawer.exprType
             };
             
             if (expression.UsesExprSet())
             {
-                expression.ExprSet = new List<GameplayTagQueryExpression>();
+                expression.exprSet = new List<GameplayTagQueryExpression>();
                 if (drawer.childs != null)
                 {
                     var count = drawer.childs.Count;
-                    expression.ExprSet = new List<GameplayTagQueryExpression>(count);
+                    expression.exprSet = new List<GameplayTagQueryExpression>(count);
 
                     for (var i = 0; i < count; i++)
                     {
@@ -192,13 +191,13 @@ namespace Framework.GameplayTags.Editor
                 }
                 else
                 {
-                    expression.ExprSet = new List<GameplayTagQueryExpression>();
+                    expression.exprSet = new List<GameplayTagQueryExpression>();
                 }
             }
             else if (expression.UsesTagSet())
             {
                 var tags = drawer.tags;
-                expression.TagSet = new List<GameplayTag>(tags.Count);
+                expression.tagSet = new List<GameplayTag>(tags.Count);
                 expression.AddTags(tags);
             }
 
@@ -217,6 +216,8 @@ namespace Framework.GameplayTags.Editor
 
         private void DisplayDrawer(ref Rect position, GameplayTagQueryItemDrawer drawer)
         {
+            EditorGUI.indentLevel += 1;
+
             height += drawer.OnGUI(ref position);
 
             if (drawer.foldout && drawer.exprType.IsExprType() && drawer.childs != null)
@@ -227,6 +228,8 @@ namespace Framework.GameplayTags.Editor
                     DisplayDrawer(ref position, drawer.childs[i]);
                 }
             }
+            
+            EditorGUI.indentLevel -= 1;
         }
 
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
@@ -240,7 +243,7 @@ namespace Framework.GameplayTags.Editor
         public List<GameplayTagQueryItemDrawer> childs;
         public GameplayTagQueryItemDrawer parent;
 
-        public int depth;
+        //public int depth;
         public bool foldout;
         
         public GameplayTagQueryExprType exprType;
@@ -255,120 +258,141 @@ namespace Framework.GameplayTags.Editor
 
         public GameplayTagQueryItemDrawer(GameplayTagQueryExpression expression)
         {
-            exprType = expression.ExprType;
+            exprType = expression.exprType;
             if (expression.UsesExprSet())
             {
                 childs = new List<GameplayTagQueryItemDrawer>();
             }
             else if (expression.UsesTagSet())
             {
-                tags = GameplayTagContainer.CreateFromArray(expression.TagSet);
+                tags = GameplayTagContainer.CreateFromArray(expression.tagSet);
             }
         }
 
         public float OnGUI(ref Rect position)
         {
-            var height = GameplayTagQueryDrawer.SingleHeight;
-            position.y += height;
-
-            var indent = 15 * depth;
-            var intWidth = 0;
+            var height = 0f;
+            AddHeight(ref height, ref position, GameplayTagQueryDrawer.SingleHeight + 1);
+            
+            Rect rect;
             if (exprType.IsExprType())
             {
-                EditorGUI.LabelField(new Rect(position.x + indent, position.y, position.width * 0.5f - indent, position.height), "Expression");
+                rect = EditorGUI.PrefixLabel(position, new GUIContent("Expression"));
 
                 if (childs == null)
                 {
                     childs = new List<GameplayTagQueryItemDrawer>();
                 }
-                
-                Rect rect1 = new Rect(position.x + indent + 65, position.y, 25f, position.height);
+
+                var rect1 = new Rect(rect.x - 48, position.y, 48, position.height);
+                using (new EditorGUI.IndentLevelScope(-EditorGUI.indentLevel))
+                {
+                    EditorGUI.BeginChangeCheck();
+                    var count = EditorGUI.IntField(rect1, childs.Count);
+                    if (EditorGUI.EndChangeCheck())
+                    {
+                        OnChildCountChange(count);
+                    }
+                }
+
+                rect1 = new Rect(rect.x  - (48 + 15), position.y, 15, position.height);
                 if (GUI.Button(rect1, GameplayTagQueryDrawer.IconToolbarPlus, "RL FooterButton"))
                 {
-                    OnChildsCountChange(childs.Count + 1);
+                    OnChildCountChange(childs.Count + 1);
                 }
 
                 GUI.enabled = childs.Count > 0;
-                rect1 = new Rect(position.x + indent + 90, position.y, 25f, position.height);
+                rect1 = new Rect(rect.x  - (48 + 15 + 15), position.y, 15, position.height);
                 if (GUI.Button(rect1, GameplayTagQueryDrawer.IconToolbarMinus, "RL FooterButton"))
                 {
-                    OnChildsCountChange(childs.Count - 1);
+                    OnChildCountChange(childs.Count - 1);
                 }
 
                 GUI.enabled = true;
-                
-                intWidth = 48;
-                
-                EditorGUI.BeginChangeCheck();
-                var count = EditorGUI.IntField(new Rect(position.x + position.width - intWidth, position.y, intWidth, position.height), childs.Count);
-                if (EditorGUI.EndChangeCheck())
-                {
-                    OnChildsCountChange(count);
-                }
             }
             else if (exprType.IsTagType())
             {
-                EditorGUI.LabelField(new Rect(position.x + indent, position.y, position.width * 0.5f - indent, position.height), "Tag");
+                rect = EditorGUI.PrefixLabel(position, new GUIContent("Tag"));
             }
             else
             {
-                EditorGUI.LabelField(new Rect(position.x + indent, position.y, position.width * 0.5f - indent, position.height), "None");
+                rect = EditorGUI.PrefixLabel(position, new GUIContent("None"));
             }
 
             if (parent != null && parent.exprType.IsExprType())
             {
                 var index = parent.childs.IndexOf(this);
                 GUI.enabled = index != 0;
-                if (GUI.Button(new Rect(position.x + indent + 115, position.y, 25f, position.height), "▲", "RL FooterButton"))
+                if (GUI.Button(new Rect(rect.x  - (48 + 15 + 15 + 15), position.y, 15, position.height), "▲", "RL FooterButton"))
                 {
                     OnChildIndexChange(index, index - 1);
                 }
 
                 GUI.enabled = index != parent.childs.Count - 1;
                 
-                if (GUI.Button(new Rect(position.x + indent + 140, position.y, 25f, position.height), "▼", "RL FooterButton"))
+                if (GUI.Button(new Rect(rect.x  - (48 + 15 + 15 + 15 + 15), position.y, 15, position.height), "▼", "RL FooterButton"))
                 {
-                    OnChildIndexChange(index, indent + 1);
+                    OnChildIndexChange(index, index + 1);
                 }
                 
                 GUI.enabled = true;
             }
 
             EditorGUI.BeginChangeCheck();
-            exprType = (GameplayTagQueryExprType)EditorGUI.EnumPopup(new Rect(position.x + EditorGUIUtility.labelWidth, position.y, position.width - EditorGUIUtility.labelWidth - intWidth, position.height), exprType);
+            using (new EditorGUI.IndentLevelScope(-EditorGUI.indentLevel))
+            {
+                exprType = (GameplayTagQueryExprType)EditorGUI.EnumPopup(rect, exprType);
+            }
+            
             if (EditorGUI.EndChangeCheck())
             {
                 onItemChange?.Invoke(this);
             }
-
+            
             if (exprType != GameplayTagQueryExprType.Undefined)
             {
-                foldout = EditorGUI.Foldout(new Rect(position.x + indent, position.y, 5, position.height), foldout, "", EditorStyles.foldout);
+                foldout = EditorGUI.Foldout(new Rect(position.x, position.y, position.width - rect.width, position.height), foldout, "", true, EditorStyles.foldout);
                 if (foldout)
                 {
-                    indent += 15;
+                    AddHeight(ref height, ref position, 1);
+                    
                     if (exprType.IsTagType())
                     {
-                        position.y += GameplayTagQueryDrawer.SingleHeight;
-                        height += GameplayTagQueryDrawer.SingleHeight;
+                        EditorGUI.indentLevel += 1;
+                        const float addHeight = GameplayTagQueryDrawer.SingleHeight + 1;
+                        position.y += addHeight;
+                        height += addHeight;
                     
-                        EditorGUI.LabelField(new Rect(position.x + indent, position.y, position.width * 0.5f - indent, position.height), "Tags");
-                    
-                        var h = DrawTags(new Rect(position.x + EditorGUIUtility.labelWidth, position.y, position.width - EditorGUIUtility.labelWidth, position.height));
-                        height += h;
-                        position.y += h;
+                        EditorGUI.LabelField(new Rect(position.x, position.y, position.width, position.height), "Tags");
+
+                        var h = DrawTags(new Rect(rect.x, rect.y + addHeight + 1, rect.width, rect.height));
+                        h += 1;
+                        
+                        AddHeight(ref height, ref position, h);
+                        EditorGUI.indentLevel -= 1;
                     }
+                }
+                else
+                {
+                    AddHeight(ref height, ref position, 1);
                 }
             }
             else
             {
                 foldout = false;
+                AddHeight(ref height, ref position, 1);
             }
             
             return height;
         }
 
-        private void OnChildsCountChange(int newCount)
+        private static void AddHeight(ref float height, ref Rect position, float add)
+        {
+            height += add;
+            position.y += add;
+        }
+        
+        private void OnChildCountChange(int newCount)
         {
             if (newCount == childs.Count)
             {
@@ -408,7 +432,7 @@ namespace Framework.GameplayTags.Editor
             var count = tags.Count;
             if (count == 0)
             {
-                EditorGUI.LabelField(position, "no tag");
+                GUI.Label(position, "no tag");
             }
             else
             {
@@ -422,7 +446,7 @@ namespace Framework.GameplayTags.Editor
                         style.normal.textColor = Color.red;
                     }
 
-                    EditorGUI.LabelField(rect, tag.TagName, style);
+                    GUI.Label(rect, tag.TagName, style);
 
                     rect.y += 16;
                 }

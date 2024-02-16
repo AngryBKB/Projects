@@ -26,7 +26,7 @@ namespace Framework.GameplayTags.Editor
                 style.normal.textColor = Color.red;
             }
 
-            EditorGUI.LabelField(position, showName, style);
+            GUI.Label(position, showName, style);
 
             position.x += position.width * 0.5f;
             position.width *= 0.25f;

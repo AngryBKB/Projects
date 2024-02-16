@@ -2,6 +2,7 @@
 using Framework.GameplayTags;
 using Framework.Logger;
 using UnityEngine;
+using LogType = Framework.Logger.LogType;
 
 namespace Examples
 {
@@ -10,30 +11,35 @@ namespace Examples
     {
         [Space]
         [SerializeField]
-        private GameplayEffect gameplayEffect;
+        private GameplayEffect[] gameplayEffects;
         
-        protected override void ActivateAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        protected override void ActivateAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, in GameplayEventData eventData)
         {
             //base.ActivateAbility(handle, actorInfo);
-            GameplayTagContainer? relevantTags = null;
-            if (!CommitAbility(handle, actorInfo, ref relevantTags))
+            if (!CommitAbility(handle, actorInfo))
             {
-                EndAbility(handle, actorInfo, true);
+                EndAbility(handle, actorInfo);
                 return;
             }
 
-            Log.Error("{0} Activate", nameof(GA_Ability1));
+            if (Log.IsLogTypeAllowed(LogType.Error))
+            {
+                Log.Error("{0} Activate", nameof(GA_Ability1));
+            }
 
             var heros = FindObjectsOfType<Hero>();
             foreach (var hero in heros)
             {
                 if (!hero.isPlayer)
                 {
-                    actorInfo.abilitySystemComponent.ApplyGameplayEffectToTarget(gameplayEffect, hero.GetAbilitySystemComponent(), GetAbilityLevel(handle, actorInfo), 1);
+                    foreach (var gameplayEffect in gameplayEffects)
+                    {
+                        actorInfo.abilitySystemComponent.ApplyGameplayEffectToTarget(gameplayEffect, hero.GetAbilitySystemComponent(), GetAbilityLevel(handle, actorInfo), 1);
+                    }
                 }
             }
-            
-            EndAbility(handle, actorInfo, true);
+
+            EndAbility(handle, actorInfo);
 
             // var task = AbilityTask_WaitGameplayEvent.WaitGameplayEvent(this, GameplayTag.RequestGameplayTag("A"), false, true);
             // task.eventReceived += payload =>

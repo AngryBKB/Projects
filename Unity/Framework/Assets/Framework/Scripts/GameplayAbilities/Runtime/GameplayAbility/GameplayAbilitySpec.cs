@@ -11,12 +11,13 @@ namespace Framework.GameplayAbilities
         public int level;
         public int activeCount;
         public bool activateOnce;
-        public bool pendingRemove;
+        public bool isPendingRemove;
         public bool removeAfterActivation;
         public GameplayTagContainer dynamicAbilityTags;
         public List<GameplayAbility> abilityInstances;
 
         private Dictionary<GameplayTag, float> setByCallerTagMagnitudes;
+        private ActiveGameplayEffectHandle gameplayEffectHandle;
 
         public GameplayAbilitySpec(GameplayAbility ability, int level, Actor source)
         {
@@ -88,6 +89,16 @@ namespace Framework.GameplayAbilities
             return ability != null && activeCount > 0;
         }
 
+        public ActiveGameplayEffectHandle GetGameplayEffectHandle()
+        {
+            return gameplayEffectHandle;
+        }
+        
+        public void SetGameplayEffectHandle(ActiveGameplayEffectHandle inHandle)
+        {
+            gameplayEffectHandle = inHandle;
+        }
+
         public Dictionary<GameplayTag, float> GetSetByCallerTagMagnitudes()
         {
             return setByCallerTagMagnitudes;
@@ -108,10 +119,31 @@ namespace Framework.GameplayAbilities
         {
             if (setByCallerTagMagnitudes == null)
             {
-                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>();
+                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>(GameplayTag.comparer);
             }
 
             setByCallerTagMagnitudes[gameplayTag] = magnitude;
+        }
+        
+        public void MergeSetByCallerMagnitudes(Dictionary<GameplayTag, float> magnitudes)
+        {
+            if (magnitudes == null)
+            {
+                return;
+            }
+
+            if (setByCallerTagMagnitudes == null)
+            {
+                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>(GameplayTag.comparer);
+            }
+
+            foreach (var magnitude in magnitudes)
+            {
+                if (!setByCallerTagMagnitudes.ContainsKey(magnitude.Key))
+                {
+                    setByCallerTagMagnitudes[magnitude.Key] = magnitude.Value;
+                }
+            }
         }
 
         public void RemoveSetByCallerTagMagnitude(GameplayTag gameplayTag)

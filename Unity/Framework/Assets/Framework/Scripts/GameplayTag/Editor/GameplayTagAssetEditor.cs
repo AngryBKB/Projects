@@ -29,7 +29,7 @@ namespace Framework.GameplayTags.Editor
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
-
+            
             var rect = EditorGUILayout.GetControlRect(true, 700);
             view.OnGUI(rect);
 

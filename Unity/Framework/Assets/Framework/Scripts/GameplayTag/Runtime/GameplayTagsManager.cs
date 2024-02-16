@@ -99,7 +99,7 @@ namespace Framework.GameplayTags
             return false;
         }
 
-        public bool CheckIsValid(GameplayTag gameplayTag)
+        public bool CheckIsValid(in GameplayTag gameplayTag)
         {
             return gameplayTag.IsValid && TagNodeMaps.ContainsKey(gameplayTag.TagName);
         }
@@ -122,7 +122,7 @@ namespace Framework.GameplayTags
             return true;
         }
 
-        public GameplayTagContainer GetSingleTagContainer(GameplayTag tag)
+        public GameplayTagContainer GetSingleTagContainer(in GameplayTag tag)
         {
             if (tag.IsValid && TagNodeMaps.TryGetValue(tag.TagName, out var tagNode))
             {
@@ -132,7 +132,7 @@ namespace Framework.GameplayTags
             return GameplayTagContainer.Empty;
         }
 
-        public GameplayTagNode GetGameplayTagNode(GameplayTag tag)
+        public GameplayTagNode GetGameplayTagNode(in GameplayTag tag)
         {
             if (tag.IsValid)
             {
@@ -145,7 +145,7 @@ namespace Framework.GameplayTags
             return null;
         }
 
-        public int GameplayTagsMatchDepth(GameplayTag left, GameplayTag right)
+        public int GameplayTagsMatchDepth(in GameplayTag left, in GameplayTag right)
         {
             int leftDepth = -1;
             if (left.IsValid && TagNodeMaps.TryGetValue(left.TagName, out var node))

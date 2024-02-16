@@ -6,11 +6,25 @@ using UnityEngine;
 
 namespace Framework.GameplayAbilities
 {
+    public abstract class ActiveGameplayEffectQueryCustomMatch : ScriptableObject
+    {
+        public virtual bool Match(GameplayEffectSpec spec)
+        {
+            return false;
+        }
+    }
+    
     [Serializable]
     public struct GameplayEffectQuery
     {
+        /** exposed delegate for providing custom matching conditions. */
         public ActiveGameplayEffectQueryCustomMatch customMatch;
+
+        /** Native delegate for providing custom matching conditions. */
+        [NonSerialized]
+        public ActiveGameplayEffectQueryCustomMatchDelegate customMatchDelegate;
         
+        /** Query that is matched against tags this GE gives */
         public GameplayTagQuery owningTagQuery;
 
         /** Query that is matched against tags this GE has */
@@ -21,7 +35,7 @@ namespace Framework.GameplayAbilities
 
         private List<ActiveGameplayEffectHandle> ignoreHandles;
 
-        private static GameplayEffectQuery emptyQuery = new GameplayEffectQuery();
+        private static readonly GameplayEffectQuery emptyQuery = new GameplayEffectQuery();
 
         public static GameplayEffectQuery empty
         {
@@ -125,14 +139,6 @@ namespace Framework.GameplayAbilities
         public bool IsEmpty()
         {
             return customMatch == null && owningTagQuery.IsEmpty && effectTagQuery.IsEmpty && sourceTagQuery.IsEmpty;
-        }
-    }
-
-    public abstract class ActiveGameplayEffectQueryCustomMatch : ScriptableObject
-    {
-        public virtual bool Match(GameplayEffectSpec spec)
-        {
-            return false;
         }
     }
 }

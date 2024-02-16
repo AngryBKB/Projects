@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e3478f8b10f4f89ae6ec43e138c88b0, type: 3}
+  m_Name: GA_Granted
+  m_EditorClassIdentifier: 
+  abilityTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  cancelAbilitiesWithTag:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  blockAbilitiesWithTag:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  activationOwnedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  activationRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  activationBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  sourceRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  sourceBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  targetRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  targetBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  retriggerInstancedAbility: 1
+  instancingPolicy: 2
+  abilityTriggers: []
+  costGameplayEffect: {fileID: 0}
+  cooldownGameplayEffect: {fileID: 0}

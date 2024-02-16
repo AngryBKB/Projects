@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Framework.ECS;
 using Framework.GameplayAbilities;
 using Framework.GameplayTags;
@@ -49,9 +50,10 @@ namespace Examples
                 be.SetParent(null);
             }
         }
-
+        
         private void Awake()
         {
+            Log.logEnabled = false;
             // ae = new AEntity();
             // ae.SetActive(false);
             // be = new BEntity();
@@ -69,35 +71,35 @@ namespace Examples
             // Log.Error(v1.magnitude);
             // Log.Error(v1.normalized.ToString("0.00000"));
             
-            var v2 = new LVector3(0.002f, 1.2f, 1.3f);
+            //var v2 = new LVector3(0.002f, 1.2f, 1.3f);
             // Log.Error(v2.magnitude);
             // Log.Error(v2.normalized);
             
             // var jObject = new JObject {["type"] = 1, ["msg"] = "abc"};
             // Log.Error(jObject.ToString());
 
-            var str = JsonConvert.SerializeObject(v2);
-            Log.Debug(str);
+            //var str = JsonConvert.SerializeObject(v2);
+            //Log.Debug(str);
 
-            var v4 =  JsonConvert.DeserializeObject<LVector3>(str);
-            Log.Debug(v4);
+            //var v4 =  JsonConvert.DeserializeObject<LVector3>(str);
+            //Log.Debug(v4);
 
-            var r = new LRandom((int)DateTime.Now.Ticks);
-            var b = r.InSphere();
-            Log.Debug(b);
+            //var r = new LRandom((int)DateTime.Now.Ticks);
+            //var b = r.InSphere();
+            //Log.Debug(b);
 
-            var lf = new LFloat(1234);
-            var s1 = JsonConvert.SerializeObject(lf);
-            Log.Debug(s1);
+            //var lf = new LFloat(1234);
+            //var s1 = JsonConvert.SerializeObject(lf);
+            //Log.Debug(s1);
 
-            var lf1 = JsonConvert.DeserializeObject<LFloat>(s1);
-            Log.Debug(lf1.GetRaw());
+            //var lf1 = JsonConvert.DeserializeObject<LFloat>(s1);
+            //Log.Debug(lf1.GetRaw());
 
 #if UNITY_EDITOR
             GameplayTagsManager.Instance.Init(GameplayTagAsset.defaultForEditor);
 #endif
             
-            Log.Debug(gameplayTagContainer.HasTag(gameplayTag));
+            //Log.Debug(gameplayTagContainer.HasTag(gameplayTag));
             
             //Log.Debug(gameplayTagContainer.HasTag(GameplayTag.RequestGameplayTag("X.Y")));
 
@@ -107,12 +109,12 @@ namespace Examples
             // gameplayTagCountContainer.UpdateTagCount(gameplayTag2, 6);
             // gameplayTagCountContainer.UpdateTagCount(gameplayTagContainer, 5);
 
-            var expression = GameplayTagQueryExpression.AnyExprMatch();
-            expression.AddExpr(GameplayTagQueryExpression.AllTagsMatch().AddTag(GameplayTag.RequestGameplayTag("A")));
-            expression.AddExpr(GameplayTagQueryExpression.AllTagsMatch().AddTag(GameplayTag.RequestGameplayTag("Ability")));
-            var query = GameplayTagQuery.BuildQuery(expression);//GameplayTagQuery.MakeQuery_MatchTag(GameplayTag.RequestGameplayTag("A"));
-            var match = gameplayTagContainer.MatchesQuery(query);
-            Log.Debug(match);
+            // var expression = GameplayTagQueryExpression.AnyExprMatch();
+            // expression.AddExpr(GameplayTagQueryExpression.AllTagsMatch().AddTag(GameplayTag.RequestGameplayTag("A")));
+            // expression.AddExpr(GameplayTagQueryExpression.AllTagsMatch().AddTag(GameplayTag.RequestGameplayTag("Ability")));
+            // var query = GameplayTagQuery.BuildQuery(expression);//GameplayTagQuery.MakeQuery_MatchTag(GameplayTag.RequestGameplayTag("A"));
+            // var match = gameplayTagContainer.MatchesQuery(query);
+            //Log.Debug(match);
         }
 
         private void Start()
@@ -121,20 +123,6 @@ namespace Examples
             // gameplayTagCountContainer.RegisterGameplayTagEvent(GameplayTag.RequestGameplayTag("X"), GameplayTagEventType.AnyCountChange, OnAnyChange);
             // gameplayTagCountContainer.RegisterGenericGameplayEvent(GenericNewOrRemovedEvent, GameplayTagEventType.NewOrRemoved);
             // gameplayTagCountContainer.RegisterGenericGameplayEvent(GenericAnyChange, GameplayTagEventType.AnyCountChange);
-            
-            hero.GetAbilitySystemComponent().RegisterGameplayTagEvent(GameplayTag.RequestGameplayTag("Ability"), GameplayTagEventType.NewOrRemoved, NewOrRemoved);
-            hero.GetAbilitySystemComponent().RegisterGameplayTagEvent(GameplayTag.RequestGameplayTag("Ability"), GameplayTagEventType.AnyCountChange, OnAnyChange);
-            hero.GetAbilitySystemComponent().RegisterGenericGameplayTagEvent(GameplayTagEventType.NewOrRemoved, GenericNewOrRemovedEvent);
-            hero.GetAbilitySystemComponent().RegisterGenericGameplayTagEvent(GameplayTagEventType.AnyCountChange, GenericAnyChange);
-
-            hero.GetAbilitySystemComponent().RegisterGameplayAbilityEndedEvent(OnGameplayAbilityEndedEvent);
-            hero.GetAbilitySystemComponent().RegisterGameplayAbilityEndedWithDataEvent(OnGameplayAbilityEndedWithDataEvent);
-            hero.GetAbilitySystemComponent().RegisterGameplayAbilityCommitedEvent(OnGameplayAbilityCommitedEvent);
-            hero.GetAbilitySystemComponent().RegisterGameplayAbilityActivatedEvent(OnGameplayAbilityActivatedEvent);
-            hero.GetAbilitySystemComponent().RegisterGameplayAbilityFailedEvent(OnGameplayAbilityFailedEvent);
-            
-            hero.GetAbilitySystemComponent().RegisterGameplayEventExplicityEvent(GameplayTag.RequestGameplayTag("A.B"), OnGameplayEventExplicityEvent);
-            hero.GetAbilitySystemComponent().RegisterGameplayEventTagContainerEvent(gameplayTagContainer, OnGameplayEventTagContainerEvent);
         }
 
         private void OnDisable()
@@ -157,18 +145,17 @@ namespace Examples
             //
             // hero.GetAbilitySystemComponent().UnregisterGameplayEventExplicityEvent(GameplayTag.RequestGameplayTag("A.B"), OnGameplayEventExplicityEvent);
             // hero.GetAbilitySystemComponent().UnregisterGameplayEventTagContainerEvent(gameplayTagContainer, OnGameplayEventTagContainerEvent);
-
         }
 
         private void Update()
         {
             EntitySystem.current.Update();
 
-            if (Input.GetKeyDown(KeyCode.Space))
-            {
-                //gameObject.SetActive(false);
-                ObjectBase.Destroy(ae);
-            }
+            // if (Input.GetKeyDown(KeyCode.Space))
+            // {
+            //     //gameObject.SetActive(false);
+            //     ObjectBase.Destroy(ae);
+            // }
 
             // var g = new GameplayTag("X");
             // if (Input.GetKeyDown(KeyCode.Q))
@@ -187,65 +174,6 @@ namespace Examples
             // }
         }
 
-        private void OnAnyChange(GameplayTag t, int count)
-        {
-            Log.Debug("OnAnyChange:{0}...{1}", t, count);
-        }
-
-        private void NewOrRemoved(GameplayTag t, int count)
-        {
-            Log.Debug("NewOrRemoved:{0}...{1}", t, count);
-        }
-
-        private void GenericNewOrRemovedEvent(GameplayTag t, int count)
-        {
-            Log.Debug("GenericNewOrRemovedEvent:{0}...{1}", t, count);
-        }
-
-        private void GenericAnyChange(GameplayTag t, int count)
-        {
-            Log.Debug("GenericAnyChange:{0}...{1}", t, count);
-        }
-
-        private void OnGameplayAbilityEndedEvent(GameplayAbility ability)
-        {
-            Log.Debug("{0}:{1}", ability.name, nameof(OnGameplayAbilityEndedEvent));
-        }
-
-        private void OnGameplayAbilityEndedWithDataEvent(AbilityEndedData data)
-        {
-            Log.Debug("{0}:{1}", data.ability.name, nameof(OnGameplayAbilityEndedWithDataEvent));
-        }
-
-        private void OnGameplayAbilityCommitedEvent(GameplayAbility ability)
-        {
-            Log.Debug("{0}:{1}", ability.name, nameof(OnGameplayAbilityCommitedEvent));
-        }
-
-        private void OnGameplayAbilityActivatedEvent(GameplayAbility ability)
-        {
-            Log.Debug("{0}:{1}", ability.name, nameof(OnGameplayAbilityActivatedEvent));
-        }
-
-        private void OnGameplayAbilityFailedEvent(GameplayAbility ability, GameplayTagContainer failuerReason)
-        {
-            Log.Debug("{0}:{1} {2}", ability.name, nameof(OnGameplayAbilityFailedEvent), failuerReason.Count);
-            foreach (var gt in failuerReason)
-            {
-                Log.Debug(gt);
-            }
-        }
-
-        private void OnGameplayEventExplicityEvent(GameplayEventData data)
-        {
-            Log.Debug("{0}:{1}", nameof(OnGameplayEventExplicityEvent), data.eventTag.ToString());
-        }
-
-        private void OnGameplayEventTagContainerEvent(GameplayTag gt, GameplayEventData data)
-        {
-            Log.Debug("{0}:{1}, {2}", nameof(OnGameplayEventTagContainerEvent), gt, data.eventTag.ToString());
-        }
-
         private void LateUpdate()
         {
             EntitySystem.current.LateUpdate();
@@ -259,20 +187,6 @@ namespace Examples
         private void OnDestroy()
         {
             EntitySystem.current.Destroy();
-            
-            hero.GetAbilitySystemComponent().UnregisterGameplayTagEvent(GameplayTag.RequestGameplayTag("Ability"), GameplayTagEventType.NewOrRemoved, NewOrRemoved);
-            hero.GetAbilitySystemComponent().UnregisterGameplayTagEvent(GameplayTag.RequestGameplayTag("Ability"), GameplayTagEventType.AnyCountChange, OnAnyChange);
-            hero.GetAbilitySystemComponent().UnregisterGenericGameplayTagEvent(GameplayTagEventType.NewOrRemoved, GenericNewOrRemovedEvent);
-            hero.GetAbilitySystemComponent().UnregisterGenericGameplayTagEvent(GameplayTagEventType.AnyCountChange, GenericAnyChange);
-            
-            hero.GetAbilitySystemComponent().UnregisterGameplayAbilityEndedEvent(OnGameplayAbilityEndedEvent);
-            hero.GetAbilitySystemComponent().UnregisterGameplayAbilityEndedWithDataEvent(OnGameplayAbilityEndedWithDataEvent);
-            hero.GetAbilitySystemComponent().UnregisterGameplayAbilityCommitedEvent(OnGameplayAbilityCommitedEvent);
-            hero.GetAbilitySystemComponent().UnregisterGameplayAbilityActivatedEvent(OnGameplayAbilityActivatedEvent);
-            hero.GetAbilitySystemComponent().UnregisterGameplayAbilityFailedEvent(OnGameplayAbilityFailedEvent);
-            
-            hero.GetAbilitySystemComponent().UnregisterGameplayEventExplicityEvent(GameplayTag.RequestGameplayTag("A.B"), OnGameplayEventExplicityEvent);
-            hero.GetAbilitySystemComponent().UnregisterGameplayEventTagContainerEvent(gameplayTagContainer, OnGameplayEventTagContainerEvent);
         }
     }
     
@@ -305,12 +219,12 @@ namespace Examples
 
         public void OnEnable()
         {
-            Log.Error("a enable");
+            //Log.Error("a enable");
         }
 
         public void OnDisable()
         {
-            Log.Error("a disable");
+            //Log.Error("a disable");
             //Destroy(entity.parent);
             //entity.SetParent(null);
         }
@@ -340,12 +254,12 @@ namespace Examples
 
         public void OnEnable()
         {
-            Log.Error("b enable");
+            //Log.Error("b enable");
         }
 
         public void OnDisable()
         {
-            Log.Error("b disable");
+            //Log.Error("b disable");
         }
     }
 }

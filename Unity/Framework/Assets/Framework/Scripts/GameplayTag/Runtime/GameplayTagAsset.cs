@@ -34,15 +34,15 @@ namespace Framework.GameplayTags
 
         public void GetGameplayTags(List<GameplayTag> list)
         {
-            HashSet<string> tagNames = new HashSet<string>();
+            var tagNames = new HashSet<string>();
 
             foreach (var tag in tags)
             {
                 var ts = tag.Split('.');
-                for (int i = 0; i < ts.Length; i++)
+                for (var i = 0; i < ts.Length; i++)
                 {
-                    string t = ts[0];
-                    for (int j = 1; j < i + 1; j++)
+                    var t = ts[0];
+                    for (var j = 1; j < i + 1; j++)
                     {
                         t = string.Format("{0}.{1}", t, ts[j]);
                     }
@@ -82,9 +82,9 @@ namespace Framework.GameplayTags
         
         public bool AddTagForEditor(string tagName)
         {
-            bool replaced = false;
+            var replaced = false;
             var count = tags.Count;
-            for (int i = 0; i < count; i++)
+            for (var i = 0; i < count; i++)
             {
                 var tag = tags[i];
                 if (string.Equals(tag, tagName, StringComparison.CurrentCulture))
@@ -123,10 +123,10 @@ namespace Framework.GameplayTags
                 length = tagName.Length - tagNames[tagNames.Length - 1].Length - 1;
             }
 
-            bool changed = false;
+            var changed = false;
             var count = tags.Count;
             var tagLength = tagName.Length;
-            for (int i = 0; i < count; i++)
+            for (var i = 0; i < count; i++)
             {
                 var tag = tags[i];
                 if (string.Equals(tag, tagName, StringComparison.CurrentCulture) || tag.Length > tagLength && tag[tagLength] == '.' && tag.StartsWith(tagName, StringComparison.CurrentCulture))
@@ -147,10 +147,10 @@ namespace Framework.GameplayTags
 
         public bool RenameTagForEditor(string oldName, string newName)
         {
-            bool changed = false;
+            var changed = false;
             var length = oldName.Length;
             var count = tags.Count;
-            for (int i = 0; i < count; i++)
+            for (var i = 0; i < count; i++)
             {
                 var tag = tags[i];
                 if (string.Equals(tag, oldName, StringComparison.CurrentCulture) || tag.Length > length && tag[length] == '.' && tag.StartsWith(oldName, StringComparison.CurrentCulture))
@@ -172,7 +172,7 @@ namespace Framework.GameplayTags
         private void SortTags()
         {
             tags.Sort((x, y) => string.Compare(x, y, StringComparison.CurrentCulture));
-            for (int i = 0; i < tags.Count; i++)
+            for (var i = 0; i < tags.Count; i++)
             {
                 var tag = tags[i];
                 if (string.IsNullOrEmpty(tag))
@@ -183,7 +183,7 @@ namespace Framework.GameplayTags
                 }
 
                 var length = tag.Length;
-                for (int j = i + 1; j < tags.Count; j++)
+                for (var j = i + 1; j < tags.Count; j++)
                 {
                     var t = tags[j];
                     if (string.Equals(t, tag, StringComparison.CurrentCulture) || t.Length > length && t[length] == '.' && t.StartsWith(tag, StringComparison.CurrentCulture))

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
@@ -28,43 +29,52 @@ namespace Framework.GameplayTags
             this.tagName = tagName;
         }
 
-        public string TagName
+        public readonly string TagName
         {
             [MethodImpl((MethodImplOptions)256)]
             get { return tagName; }
         }
 
-        public bool IsValid
+        public readonly bool IsValid
         {
-            [MethodImpl((MethodImplOptions)256)]
-            get { return !string.IsNullOrEmpty(tagName); }
+            [MethodImpl((MethodImplOptions) 256)]
+            get
+            {
+                return !string.IsNullOrEmpty(tagName);
+            }
         }
 
-        public bool CheckIsValid
+        public readonly bool CheckIsValid
         {
-            [MethodImpl((MethodImplOptions)256)]
-            get { return GameplayTagsManager.Instance.CheckIsValid(this); }
+            [MethodImpl((MethodImplOptions) 256)]
+            get
+            {
+                return GameplayTagsManager.Instance.CheckIsValid(this);
+            }
         }
 
-        public GameplayTagContainer GetGameplayTagParents()
+        public readonly void GetGameplayTagParents(ref GameplayTagContainer tags)
         {
             var node = GameplayTagsManager.Instance.GetGameplayTagNode(this);
             if (node != null)
             {
-                var result = GameplayTagContainer.CreateFromArray(node.singleContainer.ParentTags);
-                return result;
+                //return GameplayTagContainer.CreateFromArray(node.singleContainer.ParentTags);
+                tags.CopyFrom(node.singleContainer.parentTags);
             }
-      
-            return GameplayTagContainer.Empty;
+            else
+            {
+                tags = GameplayTagContainer.Empty;
+            }
         }
 
-        public GameplayTag RequestDirectParent()
+        public readonly GameplayTag RequestDirectParent()
         {
             var node = GameplayTagsManager.Instance.GetGameplayTagNode(this);
             if (node != null && node.parent != null)
             {
                 return node.parent.tag;
             }
+            
             return emptyTag;
         }
         
@@ -85,18 +95,18 @@ namespace Framework.GameplayTags
         /// <para>"A.1".MatchesTag("A") will return True, "A".MatchesTag("A.1") will return False</para>
         /// <para>If TagToCheck is not Valid it will always return False</para>
         /// </summary>
-        /// <param name="TagToCheck"></param>
+        /// <param name="tagToCheck"></param>
         /// <returns>True if this tag matches TagToCheck</returns>
         [MethodImpl((MethodImplOptions)256)]
-        public bool MatchesTag(GameplayTag TagToCheck)
+        public readonly bool MatchesTag(in GameplayTag tagToCheck)
         {
-            if (!TagToCheck.IsValid)
+            if (!tagToCheck.IsValid)
             {
                 return false;
             }
 
             var container = GameplayTagsManager.Instance.GetSingleTagContainer(this);
-            return container.HasTag(TagToCheck);
+            return container.HasTag(tagToCheck);
         }
 
         /// <summary>
@@ -104,13 +114,13 @@ namespace Framework.GameplayTags
         /// <para>"A.1".MatchesTagExact("A") will return False</para>
         /// <para>If TagToCheck is not Valid it will always return False</para>
         /// </summary>
-        /// <param name="TagToCheck"></param>
+        /// <param name="tagToCheck"></param>
         /// <returns>True if TagToCheck is Valid and is exactly this tag</returns>
         [MethodImpl((MethodImplOptions)256)]
-        public bool MatchesTagExact(GameplayTag TagToCheck)
+        public readonly bool MatchesTagExact(in GameplayTag tagToCheck)
         {
             // Only check check explicit tag list
-            return TagToCheck.IsValid && Equals(TagToCheck);
+            return tagToCheck.IsValid && Equals(tagToCheck);
         }
 
         /// <summary>
@@ -120,7 +130,7 @@ namespace Framework.GameplayTags
         /// <param name="tag">Tag to match against</param>
         /// <returns>The depth of the match, higher means they are closer to an exact match</returns>
         [MethodImpl((MethodImplOptions)256)]
-        public int MatchesTagDepth(GameplayTag tag)
+        public readonly int MatchesTagDepth(in GameplayTag tag)
         {
             return GameplayTagsManager.Instance.GameplayTagsMatchDepth(this, tag);
         }
@@ -130,13 +140,13 @@ namespace Framework.GameplayTags
         /// <para>"A.1".MatchesAny({"A","B"}) will return True, "A".MatchesAny({"A.1","B"}) will return False</para>
         /// <para>If ContainerToCheck is empty/invalid it will always return False</para>
         /// </summary>
-        /// <param name="ContainerToCheck"></param>
+        /// <param name="containerToCheck"></param>
         /// <returns>True if this tag matches ANY of the tags of in ContainerToCheck</returns>
         [MethodImpl((MethodImplOptions)256)]
-        public bool MatchesAny(GameplayTagContainer ContainerToCheck)
+        public readonly bool MatchesAny(in GameplayTagContainer containerToCheck)
         {
             var container = GameplayTagsManager.Instance.GetSingleTagContainer(this);
-            return container.HasAny(ContainerToCheck);
+            return container.HasAny(containerToCheck);
         }
 
         /// <summary>
@@ -144,28 +154,28 @@ namespace Framework.GameplayTags
         /// <para>"A.1".MatchesAnyExact({"A","B"}) will return False</para>
         /// <para>If ContainerToCheck is empty/invalid it will always return False</para>
         /// </summary>
-        /// <param name="ContainerToCheck"></param>
+        /// <param name="containerToCheck"></param>
         /// <returns>True if this tag matches ANY of the tags of in ContainerToCheck exactly</returns>
         [MethodImpl((MethodImplOptions)256)]
-        public bool MatchesAnyExact(GameplayTagContainer ContainerToCheck)
+        public readonly bool MatchesAnyExact(in GameplayTagContainer containerToCheck)
         {
-            return ContainerToCheck.HasTagExact(this);
+            return containerToCheck.HasTagExact(this);
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public bool Equals(GameplayTag other)
+        public readonly bool Equals(GameplayTag other)
         {
             return string.Equals(tagName, other.tagName, StringComparison.CurrentCulture);
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public override bool Equals(object obj)
+        public readonly override bool Equals(object obj)
         {
-            return obj is GameplayTag Tag && Equals(Tag);
+            return obj is GameplayTag tag && Equals(tag);
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public override int GetHashCode()
+        public readonly override int GetHashCode()
         {
             return tagName == null ? 0 : tagName.GetHashCode();
         }
@@ -189,9 +199,23 @@ namespace Framework.GameplayTags
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public override string ToString()
+        public readonly override string ToString()
         {
             return tagName;
+        }
+        
+        public static readonly Comparer comparer = new Comparer();
+        public class Comparer : IEqualityComparer<GameplayTag>
+        {
+            public bool Equals(GameplayTag x, GameplayTag y)
+            {
+                return x.Equals(y);
+            }
+
+            public int GetHashCode(GameplayTag gameplayTag)
+            {
+                return gameplayTag.GetHashCode();
+            }
         }
     }
 }

@@ -11,7 +11,7 @@ namespace Framework.Editor
     {
         private bool CanShow(SerializedProperty property)
         {
-            return true;
+            //return true;
             // object obj = property.serializedObject.targetObject;
             //
             // const BindingFlags invokeAttr = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.GetField | BindingFlags.GetProperty | BindingFlags.InvokeMethod;
@@ -42,13 +42,37 @@ namespace Framework.Editor
             // }
             //
             // return false;
+            
+            var showIfAttribute = (ShowIfAttribute)attribute;
+            var obj = property.serializedObject.targetObject;
+            const BindingFlags invokeAttr = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.GetField | BindingFlags.GetProperty | BindingFlags.InvokeMethod;
+            var value = obj.GetType().InvokeMember(showIfAttribute.field, invokeAttr, null, obj, null);
+            var method = showIfAttribute.method;
+            var result = Comparer.Default.Compare(value, showIfAttribute.value);
+            
+            if ((method & ShowIfAttribute.CompareMethod.Less) != 0 && result == -1)
+            {
+                return true;
+            }
+            
+            if ((method & ShowIfAttribute.CompareMethod.Equal) != 0 && result == 0)
+            {
+                return true;
+            }
+            
+            if ((method & ShowIfAttribute.CompareMethod.Greate) != 0 && result == 1)
+            {
+                return true;
+            }
+            
+            return false;
         }
         
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
             if (CanShow(property))
             {
-                EditorGUI.PropertyField(position, property, label);
+                EditorGUI.PropertyField(position, property, label, true);
             }
         }
 
@@ -56,7 +80,7 @@ namespace Framework.Editor
         {
             if (CanShow(property))
             {
-                return base.GetPropertyHeight(property, label);
+                return EditorGUI.GetPropertyHeight(property, true);
             }
             
             return 0;

@@ -1,33 +1,56 @@
-﻿using Framework.GameplayTags;
+﻿using System;
+using System.Runtime.CompilerServices;
+using Framework.GameplayTags;
+using Framework.Pool;
 
 namespace Framework.GameplayAbilities
 {
-    public class ActiveGameplayEffect
+    public class ActiveGameplayEffect : IDisposable
     {
-        public readonly ActiveGameplayEffectHandle handle;
+        public ActiveGameplayEffectHandle handle;
         public GameplayEffectSpec spec;
 
+        private float tickedDuration;
+        private float tickedPeriod;
         public bool isInhibited;
         public bool isPendingRemove;
 
         public ActiveGameplayEffectEvents events;
-        
-        public ActiveGameplayEffect(ActiveGameplayEffectHandle handle, GameplayEffectSpec spec)
+
+        public void Init(ActiveGameplayEffectHandle inHandle, GameplayEffectSpec inSpec)
         {
-            this.handle = handle;
-            this.spec = spec;
+            handle = inHandle;
+            spec = inSpec;
         }
 
         public void Tick(float deltaTime, out bool periodExecute, out bool durationExecute)
         {
-            spec.Tick(deltaTime, out periodExecute, out durationExecute);
+            var period = spec.GetPeriod();
+            if (period > GameplayEffect.NO_PERIOD)
+            {
+                tickedPeriod += deltaTime;
+                periodExecute = tickedPeriod > period;
+                if (periodExecute)
+                {
+                    tickedPeriod -= period;
+                }
+            }
+            else
+            {
+                periodExecute = false;
+            }
+
+            tickedDuration += deltaTime;
+            durationExecute = spec.gameplayEffect.durationPolicy == GameplayEffectDurationType.HasDuration && tickedDuration >= spec.GetDuration();
         }
 
-        public void CheckOngoingTagRequirements(GameplayTagContainer ownerTags, ActiveGameplayEffectsContainer owningContainer, bool checkInbitionPeriod = true, bool invokeGameplayCueEvents = false)
+        public void CheckOngoingTagRequirements(GameplayTagContainer ownerTags, ActiveGameplayEffectsContainer owningContainer, bool checkInhibitionPeriod = true, bool invokeGameplayCueEvents = false)
         {
             var shouldBeInhibited = !spec.gameplayEffect.ongoingTagRequirements.RequirementsMet(ownerTags);
             if (isInhibited != shouldBeInhibited)
             {
+                // All OnDirty callbacks must be inhibited until we update this entire GameplayEffect.
+                //using var locker = ScopedAggregatorOnDirtyBatch.Lock();
                 isInhibited = shouldBeInhibited;
 
                 if (isInhibited)
@@ -37,7 +60,7 @@ namespace Framework.GameplayAbilities
                 }
                 else
                 {
-                    owningContainer.AddActiveGameplayEffectGrantedTagsAndModifiers(this, checkInbitionPeriod, invokeGameplayCueEvents);
+                    owningContainer.AddActiveGameplayEffectGrantedTagsAndModifiers(this, checkInhibitionPeriod, invokeGameplayCueEvents);
                 }
                 
                 events.OnInhibitionChanged(this, isInhibited);
@@ -55,54 +78,102 @@ namespace Framework.GameplayAbilities
             return false;
         }
 
+        public ActiveGameplayEffectTimeInfo GetActiveGameplayEffectTimeInfo()
+        {
+            var timeInfo = new ActiveGameplayEffectTimeInfo
+            {
+                handle = handle,
+                duration = spec.GetDuration(),
+                leftDuration = GetDurationRemaining(),
+                period = spec.GetPeriod(),
+                leftPeriod = GetPeriodRemaining()
+            };
+
+            return timeInfo;
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
         public float GetDuration()
         {
             return spec.GetDuration();
         }
 
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetDuration(float duration)
+        {
+            spec.SetDuration(duration);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetDurationRemaining()
+        {
+            if (spec.gameplayEffect.durationPolicy == GameplayEffectDurationType.Infinite)
+            {
+                return GameplayEffect.INFINITE_DURATION;
+            }
+            
+            return spec.GetDuration() - tickedDuration;
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void ResetDuration()
+        {
+            tickedDuration = 0;
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetDurationRemaining(float value)
+        {
+            if (spec.gameplayEffect.durationPolicy == GameplayEffectDurationType.HasDuration)
+            {
+                tickedDuration = spec.GetDuration() - value;
+                if (tickedDuration < 0)
+                {
+                    tickedDuration = 0;
+                }
+            }
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
         public float GetPeriod()
         {
             return spec.GetPeriod();
         }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetPeriodRemaining()
+        {
+            return spec.GetPeriod() - tickedPeriod;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetPeriodRemaining(float value)
+        {
+            tickedPeriod = spec.GetPeriod() - value;
+            if (tickedPeriod < 0)
+            {
+                tickedPeriod = 0;
+            }
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public void ResetPeriod()
+        {
+            tickedPeriod = 0;
+        }
+
+        public void Dispose()
+        {
+            handle = ActiveGameplayEffectHandle.empty;
+            //AbilitySystemGlobals.Get().ReleaseGameplayEffectSpec(spec);
+            ReferencePool<GameplayEffectSpec>.Release(spec);
+            spec = null;
+            tickedDuration = 0;
+            tickedPeriod = 0;
+            isInhibited = false;
+            isPendingRemove = false;
+
+            events.Clear();
+        }
     }
-    
-    public struct ActiveGameplayEffectEvents
-    {
-        public event ActiveGameplayEffectRemovedWithInfoDelegate onEffectRemovedEvent;
-        public event ActiveGameplayEffectStackChangedDelegate onStackChangedEvent;
-        public event ActiveGameplayEffectTimeChangedDelegate onTimeChangedEvent;
-        public event ActiveGameplayEffectInhibitionChangedDelegate onInhibitionChangedEvent;
-        
-        public void OnEffectRemoved(GameplayEffectRemovalInfo removalInfo)
-        {
-            if (onEffectRemovedEvent != null)
-            {
-                onEffectRemovedEvent.Invoke(removalInfo);
-            }
-        }
-        
-        public void OnInhibitionChanged(ActiveGameplayEffect activeEffect, bool isInhibited)
-        {
-            if (onInhibitionChangedEvent != null)
-            {
-                onInhibitionChangedEvent.Invoke(activeEffect, isInhibited);
-            }
-        }
-
-        public void OnStackChanged(ActiveGameplayEffect activeEffect, int newCount, int previousCount)
-        {
-            if (onStackChangedEvent != null)
-            {
-                onStackChangedEvent.Invoke(activeEffect, newCount, previousCount);
-            }
-        }
-
-        public void OnTimeChanged(ActiveGameplayEffect activeEffect, float duration, float leftDuration)
-        {
-            if (onTimeChangedEvent != null)
-            {
-                onTimeChangedEvent.Invoke(activeEffect, duration, leftDuration);
-            }
-        }
-    };
 }

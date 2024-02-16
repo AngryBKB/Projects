@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Framework.GameplayAbilities
 {
@@ -15,6 +16,8 @@ namespace Framework.GameplayAbilities
             }
         }
 
+        public static readonly Comparer comparer = new Comparer();
+        private static Dictionary<int, AbilitySystemComponent> map = new Dictionary<int, AbilitySystemComponent>(32);
         private static readonly ActiveGameplayEffectHandle emptyHandle = new ActiveGameplayEffectHandle();
 
         public static ActiveGameplayEffectHandle empty
@@ -33,9 +36,23 @@ namespace Framework.GameplayAbilities
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public static ActiveGameplayEffectHandle GenerateNew()
+        public static ActiveGameplayEffectHandle GenerateNew(AbilitySystemComponent abilitySystemComponent)
         {
-            return new ActiveGameplayEffectHandle(HandleGenerator.GenerateNew());
+            var handle = new ActiveGameplayEffectHandle(HandleGenerator.GenerateNew());
+            map.Add(handle.handle, abilitySystemComponent);
+
+            return handle;
+        }
+
+        public AbilitySystemComponent GetOwningAbilitySystemComponent()
+        {
+            map.TryGetValue(handle, out var abilitySystemComponent);
+            return abilitySystemComponent;
+        }
+
+        public void Clear()
+        {
+            map.Remove(handle);
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -72,6 +89,19 @@ namespace Framework.GameplayAbilities
         public override string ToString()
         {
             return handle.ToString();
+        }
+
+        public class Comparer : IEqualityComparer<ActiveGameplayEffectHandle>
+        {
+            public bool Equals(ActiveGameplayEffectHandle x, ActiveGameplayEffectHandle y)
+            {
+                return x.handle == y.handle;
+            }
+
+            public int GetHashCode(ActiveGameplayEffectHandle handle)
+            {
+                return handle.handle;
+            }
         }
     }
 }

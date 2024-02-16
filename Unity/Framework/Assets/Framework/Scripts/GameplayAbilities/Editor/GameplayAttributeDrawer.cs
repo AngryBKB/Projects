@@ -1,0 +1,155 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Reflection;
+using UnityEditor;
+using UnityEngine;
+
+namespace Framework.GameplayAbilities.Editor
+{
+    [CustomPropertyDrawer(typeof(GameplayAttribute))]
+    public class GameplayAttributeDrawer : PropertyDrawer
+    {
+        private static readonly GameplayAttributeShowInfo[] showInfos;
+        private static readonly string[] showNames;
+
+        static GameplayAttributeDrawer()
+        {
+            //allAttributes.Add("None");
+
+            var list = new List<GameplayAttributeShowInfo>(16);
+            var attributeSetType = typeof(AttributeSet);
+            var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+            foreach (var assembly in assemblies)
+            {
+                var types = assembly.GetTypes();
+                foreach (var type in types)
+                {
+                    if (type.IsInterface || (type != attributeSetType && !type.IsSubclassOf(attributeSetType)))
+                    {
+                        continue;
+                    }
+                    
+                    var fields = type.GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
+                    foreach (var field in fields)
+                    {
+                        if (field.FieldType != typeof(GameplayAttributeDefinition))
+                        {
+                            continue;
+                        }
+                        
+                        var info = new GameplayAttributeShowInfo();
+                        info.attributeSetClass = type.FullName;
+                        info.attribute = field.Name;
+                        info.UseSimpleName();
+                        var useIdentifierName = false;
+
+                        for (var i = 0; i < list.Count; i++)
+                        {
+                            var l = list[i];
+                            if (string.Equals(l.showName, info.showName, StringComparison.CurrentCulture))
+                            {
+                                useIdentifierName = true;
+                                l.UseIdentifierName();
+                                list[i] = l;
+                            }
+                        }
+
+                        if (useIdentifierName)
+                        {
+                            info.UseIdentifierName();
+                        }
+                                
+                        list.Add(info);
+                    }
+                }
+            }
+
+            list.Sort((a, b) => string.Compare(a.attributeSetClass, b.attributeSetClass, StringComparison.CurrentCulture));
+
+            showInfos = new GameplayAttributeShowInfo[list.Count + 1];
+            showInfos[0] = new GameplayAttributeShowInfo() {showName = "None"};
+
+            list.CopyTo(0, showInfos, 1, list.Count);
+
+            showNames = new string[showInfos.Length];
+            for (var i = 0; i < showNames.Length; i++)
+            {
+                showNames[i] = showInfos[i].showName;
+            }
+        }
+        
+        public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
+        {
+            var attributeSetClassProp = property.FindPropertyRelative("attributeSetClass");
+            var attributeProp = property.FindPropertyRelative("attribute");
+            
+            position = EditorGUI.PrefixLabel(position, label);
+            position.x -= EditorGUI.indentLevel * 15f;
+            position.width += EditorGUI.indentLevel * 15f;
+
+            var index = 0;
+            var attributeSetClassValue = attributeSetClassProp.stringValue;
+            var attributeValue = attributeProp.stringValue;
+            if (!string.IsNullOrEmpty(attributeSetClassValue) && !string.IsNullOrEmpty(attributeValue))
+            {
+                for (var i = 0; i < showInfos.Length; i++)
+                {
+                    var info = showInfos[i];
+                    if (info.attributeSetClass == attributeSetClassValue && info.attribute == attributeValue)
+                    {
+                        index = i;
+                        break;
+                    }
+                }
+            }
+            
+            EditorGUI.LabelField(position, showNames[index]);
+            
+            EditorGUI.BeginChangeCheck();
+            index = EditorGUI.Popup(position, index, showNames);
+            if (EditorGUI.EndChangeCheck())
+            {
+                if (index == 0)
+                {
+                    attributeSetClassProp.stringValue = "";
+                    attributeProp.stringValue = "";
+                }
+                else
+                {
+                    var showInfo = showInfos[index];
+                    attributeSetClassProp.stringValue = showInfo.attributeSetClass;
+                    attributeProp.stringValue = showInfo.attribute;
+                }
+            }
+        }
+    }
+
+    public struct GameplayAttributeShowInfo
+    {
+        public string attributeSetClass;
+        public string attribute;
+        public string showName;
+
+        public void UseSimpleName()
+        {
+            string temp;
+            
+            var index = attributeSetClass.LastIndexOf('.');
+            if (index >= 0)
+            {
+                temp = attributeSetClass.Substring(index + 1, attributeSetClass.Length - 1 - index);
+            }
+            else
+            {
+                temp = attributeSetClass;
+            }
+            
+            showName = string.Format("{0}.{1}", temp, attribute);
+        }
+
+        public void UseIdentifierName()
+        {
+            showName = string.Format("{0}.{1}", attributeSetClass, attribute);
+        }
+    }
+}

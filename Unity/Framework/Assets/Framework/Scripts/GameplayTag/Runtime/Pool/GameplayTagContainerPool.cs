@@ -4,7 +4,7 @@ namespace Framework.GameplayTags
 {
     public static class GameplayTagContainerPool
     {
-        private static readonly List<GameplayTagContainer> containers = new List<GameplayTagContainer>();
+        private static readonly List<GameplayTagContainer> containers = new List<GameplayTagContainer>(32);
 
         public static GameplayTagContainer Get()
         {
@@ -19,7 +19,7 @@ namespace Framework.GameplayTags
             }
             else
             {
-                container = new GameplayTagContainer();
+                container = GameplayTagContainer.CreateForPool();
             }
 
             return container;
@@ -29,6 +29,15 @@ namespace Framework.GameplayTags
         {
             container.Clear();
             containers.Add(container);
+        }
+        
+        public static void Precache(int count, int capacity)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                var container = GameplayTagContainer.CreateForPool();
+                containers.Add(container);
+            }
         }
     }
 }

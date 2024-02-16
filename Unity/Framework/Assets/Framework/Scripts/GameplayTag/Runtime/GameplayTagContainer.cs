@@ -31,7 +31,7 @@ namespace Framework.GameplayTags
         }
 
         [SerializeField]
-        private List<GameplayTag> parentTags;
+        internal List<GameplayTag> parentTags;
 
         internal List<GameplayTag> ParentTags
         {
@@ -58,7 +58,7 @@ namespace Framework.GameplayTags
             }
         }
 
-        public int Count
+        public readonly int Count
         {
             [MethodImpl((MethodImplOptions)256)]
             get
@@ -72,7 +72,7 @@ namespace Framework.GameplayTags
             }
         }
 
-        public bool IsEmpty
+        public readonly bool IsEmpty
         {
             [MethodImpl((MethodImplOptions)256)]
             get
@@ -81,18 +81,52 @@ namespace Framework.GameplayTags
             }
         }
 
+        public static GameplayTagContainer CreateForPool(int capacity = 32)
+        {
+            var container = new GameplayTagContainer();
+            container.gameplayTags = new List<GameplayTag>(capacity);
+            container.parentTags = new List<GameplayTag>(capacity);
+            return container;
+        }
+
         public GameplayTagContainer(GameplayTag tag)
         {
-            gameplayTags = new List<GameplayTag>();
-            parentTags = new List<GameplayTag>();
-            isOrdered = true;
-            AddTag(tag);
+            parentTags = null;
+
+            if (tag.IsValid)
+            {
+                gameplayTags = new List<GameplayTag>(1) {tag};
+                isOrdered = false;
+
+                AddParentsForTag(tag);
+            }
+            else
+            {
+                gameplayTags = null;
+                isOrdered = true;
+            }
         }
 
         public GameplayTagContainer(GameplayTagContainer other)
         {
-            gameplayTags = new List<GameplayTag>(other.GameplayTags);
-            parentTags = new List<GameplayTag>(other.ParentTags);
+            if (other.Count > 0)
+            {
+                gameplayTags = new List<GameplayTag>(other.GameplayTags);
+            }
+            else
+            {
+                gameplayTags = null;
+            }
+
+            if (other.parentTags != null && other.parentTags.Count > 0)
+            {
+                parentTags = new List<GameplayTag>(other.parentTags);
+            }
+            else
+            {
+                parentTags = null;
+            }
+            
             isOrdered = other.isOrdered;
         }
 
@@ -142,52 +176,68 @@ namespace Framework.GameplayTags
 
         public void CopyFrom(GameplayTagContainer other)
         {
-            if (other.gameplayTags != null && other.gameplayTags.Count > 0)
+            if (other.Count > 0)
             {
                 if (gameplayTags == null)
                 {
-                    gameplayTags = new List<GameplayTag>(other.gameplayTags.Count);
+                    gameplayTags = new List<GameplayTag>(other.gameplayTags);
                 }
                 else
                 {
                     gameplayTags.Clear();
+                    gameplayTags.AddRange(other.gameplayTags);
                 }
-
-                gameplayTags.AddRange(other.gameplayTags);
             }
-            else
+            else if (gameplayTags != null)
             {
-                if (gameplayTags != null)
-                {
-                    gameplayTags.Clear();
-                }
+                gameplayTags.Clear();
             }
 
             if (other.parentTags != null && other.parentTags.Count > 0)
             {
                 if (parentTags == null)
                 {
-                    parentTags = new List<GameplayTag>(other.parentTags.Count);
+                    parentTags = new List<GameplayTag>(other.parentTags);
                 }
                 else
                 {
                     parentTags.Clear();
+                    parentTags.AddRange(other.parentTags);
                 }
 
-                parentTags.AddRange(other.parentTags);
             }
-            else
+            else if (parentTags != null)
             {
-                if (parentTags != null)
-                {
-                    parentTags.Clear();
-                }
+                parentTags.Clear();
             }
             
             isOrdered = other.isOrdered;
         }
 
-        public GameplayTag GetFirst
+        public void CopyFrom(List<GameplayTag> tags)
+        {
+            if (tags != null && tags.Count > 0)
+            {
+                if (gameplayTags == null)
+                {
+                    gameplayTags = new List<GameplayTag>(tags);
+                }
+                else
+                {
+                    gameplayTags.Clear();
+                    gameplayTags.AddRange(tags);
+                }
+            }
+            else if (gameplayTags != null)
+            {
+                gameplayTags.Clear();
+            }
+
+            FillParentTags();
+            isOrdered = false;
+        }
+
+        public readonly GameplayTag GetFirst
         {
             [MethodImpl((MethodImplOptions)256)]
             get
@@ -251,14 +301,31 @@ namespace Framework.GameplayTags
                 return;
             }
 
-            foreach (var tag in other.GameplayTags)
+            if (IsEmpty)
             {
-                GameplayTags.AddUnique(tag);
+                GameplayTags.AddRange(other.gameplayTags);
+            }
+            else
+            {
+                foreach (var tag in other.gameplayTags)
+                {
+                    GameplayTags.AddUnique(tag);
+                }
             }
 
-            foreach (var tag in other.ParentTags)
+            if (other.parentTags != null && other.parentTags.Count > 0)
             {
-                ParentTags.AddUnique(tag);
+                if (ParentTags.Count == 0)
+                {
+                    ParentTags.AddRange(other.parentTags);
+                }
+                else
+                {
+                    foreach (var tag in other.parentTags)
+                    {
+                        ParentTags.AddUnique(tag);
+                    }    
+                }
             }
 
             isOrdered = false;
@@ -266,7 +333,7 @@ namespace Framework.GameplayTags
 
         public void RemoveTag(GameplayTag tag)
         {
-            if (GameplayTags.Remove(tag))
+            if (!IsEmpty && gameplayTags.Remove(tag))
             {
                 FillParentTags();
             }
@@ -274,7 +341,7 @@ namespace Framework.GameplayTags
 
         public void RemoveTag(GameplayTag tag, bool deferParentTags)
         {
-            if (GameplayTags.Remove(tag) && !deferParentTags)
+            if (!IsEmpty && gameplayTags.Remove(tag) && !deferParentTags)
             {
                 FillParentTags();
             }
@@ -282,10 +349,15 @@ namespace Framework.GameplayTags
 
         public void RemoveTags(GameplayTagContainer other)
         {
-            bool changed = false;
-            foreach (var tag in other.GameplayTags)
+            if (other.IsEmpty || IsEmpty)
             {
-                changed |= GameplayTags.Remove(tag);
+                return;
+            }
+            
+            var changed = false;
+            foreach (var tag in other.gameplayTags)
+            {
+                changed |= gameplayTags.Remove(tag);
             }
 
             if (changed)
@@ -296,24 +368,34 @@ namespace Framework.GameplayTags
 
         public void FillParentTags()
         {
-            ParentTags.Clear();
-            foreach (var tag in GameplayTags)
+            if (parentTags != null)
             {
-                AddParentsForTag(tag);
+                parentTags.Clear();
+            }
+            
+            if (!IsEmpty)
+            {
+                foreach (var tag in gameplayTags)
+                {
+                    AddParentsForTag(tag);
+                }   
             }
         }
 
         private void AddParentsForTag(GameplayTag tag)
         {
-            var singleContainer = GameplayTagsManager.Instance.GetSingleTagContainer(tag);
+            var container = GameplayTagsManager.Instance.GetSingleTagContainer(tag);
             // Add Parent tags from this tag to our own
-            foreach (var parentTag in singleContainer.ParentTags)
+            if (container.parentTags != null && container.parentTags.Count > 0)
             {
-                ParentTags.AddUnique(parentTag);
+                foreach (var parentTag in container.parentTags)
+                {
+                    ParentTags.AddUnique(parentTag);
+                }              
             }
         }
 
-        public GameplayTag GetGameplayTag(int index)
+        public readonly GameplayTag GetGameplayTag(int index)
         {
             if (index >= 0 && gameplayTags != null && index < gameplayTags.Count)
             {
@@ -325,12 +407,12 @@ namespace Framework.GameplayTags
         
         public IReadOnlyList<GameplayTag> GetGameplayTags()
         {
-            return GameplayTags;
+            return gameplayTags;
         }
 
         public IReadOnlyList<GameplayTag> GetParentGameplayTags()
         {
-            return ParentTags;
+            return parentTags;
         }
         
         #region Query
@@ -340,17 +422,17 @@ namespace Framework.GameplayTags
         /// <para>{"A.1"}.HasTag("A") will return True, {"A"}.HasTag("A.1") will return False</para>
         /// <para>If TagToCheck is not Valid it will always return False</para>
         /// </summary>
-        /// <param name="TagToCheck"></param>
+        /// <param name="tagToCheck"></param>
         /// <returns>True if TagToCheck is in this container, false if it is not</returns>
-        public bool HasTag(GameplayTag TagToCheck)
+        public readonly bool HasTag(in GameplayTag tagToCheck)
         {
-            if (!TagToCheck.IsValid)
+            if (!tagToCheck.IsValid || IsEmpty)
             {
                 return false;
             }
 
             // Check explicit and parent tag list 
-            return GameplayTags.Contains(TagToCheck) || ParentTags.Contains(TagToCheck);
+            return gameplayTags.Contains(tagToCheck) || parentTags != null && parentTags.Contains(tagToCheck);
         }
 
         /// <summary>
@@ -358,12 +440,12 @@ namespace Framework.GameplayTags
         /// <para>{"A.1"}.HasTagExact("A") will return False</para>
         /// <para>If TagToCheck is not Valid it will always return False</para>
         /// </summary>
-        /// <param name="TagToCheck"></param>
+        /// <param name="tagToCheck"></param>
         /// <returns>True if TagToCheck is in this container, false if it is not</returns>
-        public bool HasTagExact(GameplayTag TagToCheck)
+        public readonly bool HasTagExact(in GameplayTag tagToCheck)
         {
             // Only check check explicit tag list
-            return TagToCheck.IsValid && GameplayTags.Contains(TagToCheck);
+            return tagToCheck.IsValid && !IsEmpty && gameplayTags.Contains(tagToCheck);
         }
 
         /// <summary>
@@ -372,16 +454,16 @@ namespace Framework.GameplayTags
         /// <para>{"A.1"}.HasAny({"A","B"}) will return True, {"A"}.HasAny({"A.1","B"}) will return False</para>
         /// </summary>
         /// <returns>True if this container has ANY of the tags of in ContainerToCheck</returns>
-        public bool HasAny(GameplayTagContainer ContainerToCheck)
+        public readonly bool HasAny(in GameplayTagContainer containerToCheck)
         {
-            if (ContainerToCheck.IsEmpty)
+            if (containerToCheck.IsEmpty || IsEmpty)
             {
                 return false;
             }
 
-            foreach (GameplayTag tag in ContainerToCheck.GameplayTags)
+            foreach (var tag in containerToCheck.gameplayTags)
             {
-                if (GameplayTags.Contains(tag) || ParentTags.Contains(tag))
+                if (gameplayTags.Contains(tag) || parentTags != null && parentTags.Contains(tag))
                 {
                     return true;
                 }
@@ -395,18 +477,18 @@ namespace Framework.GameplayTags
         /// <para>{"A.1"}.HasAny({"A","B"}) will return False</para>
         /// <para>If ContainerToCheck is empty/invalid it will always return False</para>
         /// </summary>
-        /// <param name="ContainerToCheck"></param>
+        /// <param name="containerToCheck"></param>
         /// <returns>True if this container has ANY of the tags of in ContainerToCheck</returns>
-        public bool HasAnyExact(GameplayTagContainer ContainerToCheck)
+        public readonly bool HasAnyExact(in GameplayTagContainer containerToCheck)
         {
-            if (ContainerToCheck.IsEmpty)
+            if (containerToCheck.IsEmpty || IsEmpty)
             {
                 return false;
             }
 
-            foreach (GameplayTag OtherTag in ContainerToCheck.GameplayTags)
+            foreach (var otherTag in containerToCheck.gameplayTags)
             {
-                if (GameplayTags.Contains(OtherTag))
+                if (gameplayTags.Contains(otherTag))
                 {
                     return true;
                 }
@@ -420,18 +502,23 @@ namespace Framework.GameplayTags
         /// <para>{"A.1","B.1"}.HasAll({"A","B"}) will return True, {"A","B"}.HasAll({"A.1","B.1"}) will return False</para>
         /// <para>If ContainerToCheck is empty/invalid it will always return True, because there were no failed checks</para>
         /// </summary>
-        /// <param name="ContainerToCheck"></param>
+        /// <param name="containerToCheck"></param>
         /// <returns>True if this container has ALL of the tags of in ContainerToCheck, including if ContainerToCheck is empty</returns>
-        public bool HasAll(GameplayTagContainer ContainerToCheck)
+        public readonly bool HasAll(in GameplayTagContainer containerToCheck)
         {
-            if (ContainerToCheck.IsEmpty)
+            if (containerToCheck.IsEmpty)
             {
                 return true;
             }
-
-            foreach (GameplayTag OtherTag in ContainerToCheck.GameplayTags)
+            
+            if (IsEmpty)
             {
-                if (!GameplayTags.Contains(OtherTag) && !ParentTags.Contains(OtherTag))
+                return false;
+            }
+
+            foreach (var otherTag in containerToCheck.gameplayTags)
+            {
+                if (!gameplayTags.Contains(otherTag) && (parentTags == null || !parentTags.Contains(otherTag)))
                 {
                     return false;
                 }
@@ -445,18 +532,23 @@ namespace Framework.GameplayTags
         /// <para>{"A.1","B.1"}.HasAll({"A","B"}) will return False</para>
         /// <para>If ContainerToCheck is empty/invalid it will always return True, because there were no failed checks</para>
         /// </summary>
-        /// <param name="ContainerToCheck"></param>
+        /// <param name="containerToCheck"></param>
         /// <returns>True if this container has ALL of the tags of in ContainerToCheck, including if ContainerToCheck is empty</returns>
-        public bool HasAllExact(GameplayTagContainer ContainerToCheck)
+        public bool HasAllExact(in GameplayTagContainer containerToCheck)
         {
-            if (ContainerToCheck.IsEmpty)
+            if (containerToCheck.IsEmpty)
             {
                 return true;
             }
 
-            foreach (GameplayTag OtherTag in ContainerToCheck.GameplayTags)
+            if (IsEmpty)
             {
-                if (!GameplayTags.Contains(OtherTag))
+                return false;
+            }
+
+            foreach (var otherTag in containerToCheck.gameplayTags)
+            {
+                if (!gameplayTags.Contains(otherTag))
                 {
                     return false;
                 }
@@ -468,49 +560,55 @@ namespace Framework.GameplayTags
         /// <summary>
         /// Returns a filtered version of this container, returns all tags that match against any of the tags in OtherContainer, expanding parents
         /// </summary>
-        /// <param name="OtherContainer">The Container to filter against</param>
+        /// <param name="otherContainer">The Container to filter against</param>
         /// <returns>A GameplayTagContainer containing the filtered tags</returns>
-        public GameplayTagContainer Filter(GameplayTagContainer OtherContainer)
+        public readonly GameplayTagContainer Filter(in GameplayTagContainer otherContainer)
         {
-            var ResultContainer = new GameplayTagContainer();
-            foreach (GameplayTag tag in GameplayTags)
+            var resultContainer = new GameplayTagContainer();
+            if (!IsEmpty)
             {
-                if (tag.MatchesAny(OtherContainer))
+                foreach (var tag in gameplayTags)
                 {
-                    ResultContainer.AddTagFast(tag);
-                }
+                    if (tag.MatchesAny(otherContainer))
+                    {
+                        resultContainer.AddTagFast(tag);
+                    }
+                }   
             }
 
-            return ResultContainer;
+            return resultContainer;
         }
 
         /// <summary>
         /// Returns a filtered version of this container, returns all tags that match exactly one in OtherContainer
         /// </summary>
-        /// <param name="OtherContainer">The Container to filter against</param>
+        /// <param name="otherContainer">The Container to filter against</param>
         /// <returns>GameplayTagContainer containing the filtered tags</returns>
-        public GameplayTagContainer FilterExact(GameplayTagContainer OtherContainer)
+        public readonly GameplayTagContainer FilterExact(in GameplayTagContainer otherContainer)
         {
-            var ResultContainer = new GameplayTagContainer();
-            foreach (GameplayTag tag in GameplayTags)
+            var resultContainer = new GameplayTagContainer();
+            if (!IsEmpty)
             {
-                if (tag.MatchesAnyExact(OtherContainer))
+                foreach (var tag in gameplayTags)
                 {
-                    ResultContainer.AddTagFast(tag);
-                }
+                    if (tag.MatchesAnyExact(otherContainer))
+                    {
+                        resultContainer.AddTagFast(tag);
+                    }
+                }   
             }
 
-            return ResultContainer;
+            return resultContainer;
         }
 
         /// <summary>
         /// Checks if this container matches the given query.
         /// </summary>
-        /// <param name="Query">Query we are checking against</param>
+        /// <param name="query">Query we are checking against</param>
         /// <returns>True if this container matches the query, false otherwise.</returns>
-        public bool MatchesQuery(GameplayTagQuery Query)
+        public readonly bool MatchesQuery(in GameplayTagQuery query)
         {
-            return Query.Matches(this);
+            return query.Matches(this);
         }
 
         #endregion
@@ -522,12 +620,17 @@ namespace Framework.GameplayTags
                 return;
             }
 
-            if (GameplayTags.Count > 1)
+            if (gameplayTags != null && gameplayTags.Count > 1)
             {
-                GameplayTags.Sort(GameplayTag.Compare);
+                gameplayTags.Sort(GameplayTag.Compare);
             }
 
             isOrdered = true;
+        }
+
+        public void MarkNeedSort()
+        {
+            isOrdered = false;
         }
 
         public bool Equals(GameplayTagContainer other)
@@ -538,13 +641,18 @@ namespace Framework.GameplayTags
                 return false;
             }
 
+            if (count == 0)
+            {
+                return true;
+            }
+
             Sort();
             other.Sort();
 
             for (var i = 0; i < count; i++)
             {
-                var tag1 = GameplayTags[i];
-                var tag2 = other.GameplayTags[i];
+                var tag1 = gameplayTags[i];
+                var tag2 = other.gameplayTags[i];
                 if (tag1 != tag2)
                 {
                     return false;
@@ -580,7 +688,7 @@ namespace Framework.GameplayTags
             {
                 Sort();
 
-                for (int i = 0; i < count; i++)
+                for (var i = 0; i < count; i++)
                 {
                     hash = HashCode.Combine(hash, gameplayTags[i].GetHashCode());
                 }
@@ -589,14 +697,14 @@ namespace Framework.GameplayTags
             return hash;
         }
 
-        public override string ToString()
+        public readonly override string ToString()
         {
             var builder = new StringBuilder();
             ToString(builder);
             return builder.ToString();
         }
 
-        public void ToString(StringBuilder builder)
+        public readonly void ToString(StringBuilder builder)
         {
             var count = Count;
             if (count == 0)
@@ -618,14 +726,19 @@ namespace Framework.GameplayTags
             GameplayTagContainerPool.Release(this);
         }
 
-        public IEnumerator<GameplayTag> GetEnumerator()
+        public readonly Enumerator GetEnumerator()
+        {
+            return new Enumerator(gameplayTags);
+        }
+        
+        readonly IEnumerator<GameplayTag> IEnumerable<GameplayTag>.GetEnumerator()
         {
             return new Enumerator(gameplayTags);
         }
 
-        IEnumerator IEnumerable.GetEnumerator()
+        readonly IEnumerator IEnumerable.GetEnumerator()
         {
-            return GetEnumerator();
+            return new Enumerator(gameplayTags);
         }
         
         [Serializable]
@@ -680,6 +793,20 @@ namespace Framework.GameplayTags
             public void Dispose()
             {
                 
+            }
+        }
+        
+        public static readonly Comparer comparer = new Comparer();
+        public class Comparer : IEqualityComparer<GameplayTagContainer>
+        {
+            public bool Equals(GameplayTagContainer x, GameplayTagContainer y)
+            {
+                return x.Equals(y);
+            }
+
+            public int GetHashCode(GameplayTagContainer container)
+            {
+                return container.GetHashCode();
             }
         }
     }

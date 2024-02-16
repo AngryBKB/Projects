@@ -2,9 +2,9 @@
 
 namespace Framework.GameplayAbilities
 {
-    public struct GameplayEffectSpecHandle
+    public readonly struct GameplayEffectSpecHandle
     {
-        private GameplayEffectSpec spec;
+        private readonly GameplayEffectSpec spec;
         
         private static readonly GameplayEffectSpecHandle emptyHandle = new GameplayEffectSpecHandle();
 
@@ -33,12 +33,6 @@ namespace Framework.GameplayAbilities
         public bool IsValid()
         {
             return spec != null;
-        }
-        
-        [MethodImpl((MethodImplOptions)256)]
-        public void Clear()
-        {
-            spec = null;
         }
 
         [MethodImpl((MethodImplOptions)256)]

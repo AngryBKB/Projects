@@ -1,21 +1,23 @@
-﻿using System.Runtime.CompilerServices;
-using Framework.GameplayTags;
+﻿using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Framework.Logger;
+using Framework.Pool;
 
 namespace Framework.GameplayAbilities
 {
     public static class AbilitySystemHelper
     {
-        public static void SendGameplayEventToActor(Actor actor, GameplayTag eventTag, GameplayEventData eventData)
+        public static void SendGameplayEventToActor(Actor actor, in GameplayEventData eventData)
         {
             var abilitySystemComponent = GetAbilitySystemComponentFromActor(actor);
             if (abilitySystemComponent != null)
             {
-                abilitySystemComponent.HandleGameplayEvent(eventTag, eventData);
+                abilitySystemComponent.HandleGameplayEvent(in eventData);
             }
             else
             {
-                Log.Error("AbilitySystemHelper.SendGameplayEventToActor: Invalid ability system component retrieved from Actor {0}. EventTag was {1}", actor.name, eventTag.ToString());
+                Log.Error("AbilitySystemHelper.SendGameplayEventToActor: Invalid ability system component retrieved from Actor {0}. EventTag was {1}", actor.name, eventData.eventTag.ToString());
             }
         }
 
@@ -60,17 +62,76 @@ namespace Framework.GameplayAbilities
             {
                 return false;
             }
-            
-            if (chance < 1)
+
+            if (chance >= 1)
             {
-                var random = UnityEngine.Random.Range(0, 1);
-                if (random > chance)
+                return true;
+            }
+
+            var random = UnityEngine.Random.Range(0, 1);
+            return random <= chance;
+        }
+        
+        public static void CopyList<T>(ref List<T> list, IReadOnlyCollection<T> other, bool createFromPool = false)
+        {
+            if (other != null && other.Count > 0)
+            {
+                if (list == null)
                 {
-                    return false;
+                    if (createFromPool)
+                    {
+                        list = ListPool<T>.Get(other);
+                    }
+                    else
+                    {
+                        list = new List<T>(other);
+                    }
+                }
+                else
+                {
+                    list.Clear();
+                    list.AddRange(other);
                 }
             }
-            
-            return true;
+            else if (list != null)
+            {
+                list.Clear();
+            }
+        }
+        
+        public static void CopyDict<TK, TV>(ref Dictionary<TK, TV> dict, IReadOnlyDictionary<TK, TV> other, IEqualityComparer<TK> comparer = null)
+        {
+            if (other != null && other.Count > 0)
+            {
+                if (dict == null)
+                {
+                    dict = new Dictionary<TK, TV>(other, comparer);
+                }
+                else
+                {
+                    dict.Clear();
+                    foreach (var kv in other)
+                    {
+                        dict.Add(kv.Key, kv.Value);
+                    }
+                }
+            }
+            else if (dict != null)
+            {
+                dict.Clear();
+            }
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public static bool IsNearlyZero(float value)
+        {
+            return Math.Abs(value) <= 1E-8;
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public static bool IsNearlyEqual(float a, float b)
+        {
+            return Math.Abs(a - b) <= 1E-8;
         }
     }
 }

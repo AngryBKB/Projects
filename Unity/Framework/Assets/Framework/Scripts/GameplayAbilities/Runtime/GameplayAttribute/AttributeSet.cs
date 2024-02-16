@@ -1,27 +1,82 @@
 ﻿using System;
 using System.Collections.Generic;
-using UnityEngine;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Framework.Logger;
 
 namespace Framework.GameplayAbilities
 {
-    [CreateAssetMenu(menuName = "GameplayAbilities/AttributeSet", fileName = nameof(AttributeSet))]
-    public class AttributeSet : ScriptableObject
+    public class AttributeSet
     {
-        public GameplayAttribute[] attributes = Array.Empty<GameplayAttribute>();
-
         protected AbilitySystemComponent owner;
-        private readonly List<GameplayAttributeData> attributeDatas = new List<GameplayAttributeData>();
-        private readonly Dictionary<int, int> attributeMaps = new Dictionary<int, int>();
+        private readonly Dictionary<string, GameplayAttributeData> gameplayAttributeDatas = new Dictionary<string, GameplayAttributeData>();
 
-        private void Awake()
+        private readonly Type selfType;
+        private static readonly Dictionary<string, Type> typeMaps = new Dictionary<string, Type>();
+        private static readonly Dictionary<Type, Dictionary<string, GameplayAttribute>> gameplayAttributeMaps = new Dictionary<Type, Dictionary<string, GameplayAttribute>>();
+        
+        static AttributeSet()
         {
-            var count = attributes.Length;
-            attributeMaps.EnsureCapacity(count);
-            attributeDatas.Capacity = Mathf.Max(attributeDatas.Capacity, count);
-            for (var i = 0; i < count; i++)
+            AddGameplayAttributeMap(typeof(AttributeSet));
+        }
+
+        public AttributeSet()
+        {
+            selfType = GetType();
+            AddGameplayAttributeData(typeof(AttributeSet));
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        protected static GameplayAttribute GetAttribute(Type type, string name)
+        {
+            if (gameplayAttributeMaps.TryGetValue(type, out var attributes))
             {
-                attributeMaps.Add(attributes[i].GetHashCode(), i);
-                attributeDatas.Add(new GameplayAttributeData());
+                if (attributes.TryGetValue(name, out var attribute))
+                {
+                    return attribute;
+                }
+            }
+            
+            return GameplayAttribute.empty;
+        }
+        
+        protected static void AddGameplayAttributeMap(Type type)
+        {
+            typeMaps.Add(type.FullName, type);
+            var fields = type.GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
+            foreach (var field in fields)
+            {
+                if (field.FieldType == typeof(GameplayAttributeDefinition))
+                {
+                    if (!gameplayAttributeMaps.TryGetValue(type, out var attributes))
+                    {
+                        attributes = new Dictionary<string, GameplayAttribute>(16);
+                        gameplayAttributeMaps.Add(type, attributes);
+                    }
+
+                    var gameplayAttribute = new GameplayAttribute(type.FullName, field.Name);
+                    attributes.Add(gameplayAttribute.GetAttribute(), gameplayAttribute);
+                }
+            }
+        }
+
+        protected void AddGameplayAttributeData(Type type)
+        {
+            var fields = type.GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
+            foreach (var field in fields)
+            {
+                if (field.FieldType == typeof(GameplayAttributeDefinition))
+                {
+                    var attribute = field.Name;
+                    if (gameplayAttributeDatas.ContainsKey(attribute))
+                    {
+                        Log.Error("Already exist attribute. type:{0}, attribute:{1}", type.FullName, attribute);
+                    }
+                    else
+                    {
+                        gameplayAttributeDatas.Add(attribute, new GameplayAttributeData());
+                    }
+                }
             }
         }
 
@@ -35,54 +90,22 @@ namespace Framework.GameplayAbilities
             owner = null;
         }
 
-        public bool HasAttribute(GameplayAttribute attribute)
+        public bool IsAttributeSetClass(string attributeSetClass)
         {
-            var code = attribute.GetHashCode();
-            return attributeMaps.TryGetValue(code, out _);
-        }
-
-        internal float GetAttributeBaseValue(GameplayAttribute attribute)
-        {
-            var code = attribute.GetHashCode();
-            if (attributeMaps.TryGetValue(code, out var index))
+            if (string.Equals(selfType.FullName, attributeSetClass, StringComparison.CurrentCulture))
             {
-                return attributeDatas[index].GetBaseValue();
+                return true;
             }
 
-            return 0;
-        }
-
-        internal void SetAttributeBaseValue(GameplayAttribute attribute, float value)
-        {
-            var code = attribute.GetHashCode();
-            if (attributeMaps.TryGetValue(code, out var index))
+            if (typeMaps.TryGetValue(attributeSetClass, out var type))
             {
-                var data = attributeDatas[index];
-                data.SetBaseValue(value);
-                attributeDatas[index] = data;
-            }
-        }
-        
-        internal float GetAttributeValue(GameplayAttribute attribute)
-        {
-            var code = attribute.GetHashCode();
-            if (attributeMaps.TryGetValue(code, out var index))
-            {
-                return attributeDatas[index].GetCurrentValue();
+                if (selfType.IsSubclassOf(type))
+                {
+                    return true;
+                }
             }
 
-            return 0;
-        }
-
-        internal void SetAttributeValue(GameplayAttribute attribute, float value)
-        {
-            var code = attribute.GetHashCode();
-            if (attributeMaps.TryGetValue(code, out var index))
-            {
-                var data = attributeDatas[index];
-                data.SetCurrentValue(value);
-                attributeDatas[index] = data;
-            }
+            return false;
         }
 
         public virtual bool PreGameplayEffectExecute(in GameplayEffectModCallbackData data)
@@ -95,44 +118,93 @@ namespace Framework.GameplayAbilities
             
         }
 
-        public virtual void PreAttributeChange(GameplayAttribute attribute, ref float newValue)
+        public virtual void PreAttributeChange(in GameplayAttribute attribute, ref float newValue)
         {
             
         }
 
-        public virtual void PreAttributeBaseChange(GameplayAttribute attribute, ref float newValue)
+        public virtual void PostAttributeChange(in GameplayAttribute attribute, float oldValue)
         {
             
         }
-    }
 
-    public readonly struct GameplayEffectModCallbackData
-    {
-        public readonly GameplayEffectSpec spec;
-        public readonly GameplayModifierEvaluatedData evaluatedData;
-        public readonly AbilitySystemComponent target;
-
-        public GameplayEffectModCallbackData(GameplayEffectSpec spec, in GameplayModifierEvaluatedData evaluatedData, AbilitySystemComponent target)
+        public virtual void PreAttributeBaseChange(in GameplayAttribute attribute, ref float newValue)
         {
-            this.spec = spec;
-            this.evaluatedData = evaluatedData;
-            this.target = target;
+            
         }
-    }
 
-    public readonly struct GameplayModifierEvaluatedData
-    {
-        public readonly GameplayAttribute attribute;
-        public readonly GameplayModOp modOp;
-        public readonly float magnitude;
-        public readonly ActiveGameplayEffectHandle handle;
-
-        public GameplayModifierEvaluatedData(GameplayAttribute attribute, GameplayModOp modOp, float magnitude, ActiveGameplayEffectHandle handle)
+        public virtual void OnAttributeAggregatorCreated(in GameplayAttribute attribute, Aggregator aggregator)
         {
-            this.attribute = attribute;
-            this.modOp = modOp;
-            this.magnitude = magnitude;
-            this.handle = handle;
+            
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public AbilitySystemComponent GetOwningAbilitySystemComponent()
+        {
+            return owner;
+        }
+        
+        public float GetAttributeBaseValue(in GameplayAttribute attribute)
+        {
+            if (gameplayAttributeDatas.TryGetValue(attribute.GetAttribute(), out var data))
+            {
+                return data.GetBaseValue();
+            }
+
+            return 0;
+        }
+
+        internal void SetAttributeBaseValueInternal(in GameplayAttribute attribute, float value)
+        {
+            var key = attribute.GetAttribute();
+            if (gameplayAttributeDatas.TryGetValue(key, out var data))
+            {
+                data.SetBaseValue(value);
+                gameplayAttributeDatas[key] = data;
+            }
+        }
+        
+        public float GetAttributeValue(in GameplayAttribute attribute)
+        {
+            if (gameplayAttributeDatas.TryGetValue(attribute.GetAttribute(), out var data))
+            {
+                return data.GetCurrentValue();
+            }
+
+            return 0;
+        }
+
+        internal void SetAttributeValueInternal(in GameplayAttribute attribute, float value)
+        {
+            var key = attribute.GetAttribute();
+            if (gameplayAttributeDatas.TryGetValue(key, out var data))
+            {
+                data.SetCurrentValue(value);
+                gameplayAttributeDatas[key] = data;
+            }
+        }
+
+        public GameplayAttributeData GetAttributeData(in GameplayAttribute attribute)
+        {
+            if (gameplayAttributeDatas.TryGetValue(attribute.GetAttribute(), out var data))
+            {
+                return data;
+            }
+            
+            return GameplayAttributeData.zero;
+        }
+        
+        protected void SetAttributeValue(in GameplayAttribute attribute, float value)
+        {
+            if (owner != null)
+            {
+                owner.SetAttributeBaseValue(in attribute, value);
+            }
+        }
+        
+        public IReadOnlyDictionary<string, GameplayAttributeData> GetGameplayAttributeDatas()
+        {
+            return gameplayAttributeDatas;
         }
     }
 }

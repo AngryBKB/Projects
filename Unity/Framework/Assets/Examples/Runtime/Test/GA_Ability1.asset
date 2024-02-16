@@ -19,7 +19,7 @@ MonoBehaviour:
     parentTags:
     - tagName: Ability
     - tagName: Ability.Ability1
-  costGameplayEffect: {fileID: 0}
+  costGameplayEffect: {fileID: 11400000, guid: 6a11da91590e14c4b88d7c7f6e48c9fa, type: 2}
   cooldownGameplayEffect: {fileID: 11400000, guid: b4bb724cb53450a4b88c258f3ea2ccea, type: 2}
   abilityTriggers: []
   retriggerInstancedAbility: 1
@@ -37,12 +37,8 @@ MonoBehaviour:
     parentTags: []
   activationOwnedTags:
     isOrdered: 1
-    gameplayTags:
-    - tagName: A.B.C1
-    parentTags:
-    - tagName: A
-    - tagName: A.B
-    - tagName: A.B.C1
+    gameplayTags: []
+    parentTags: []
   activationRequiredTags:
     isOrdered: 1
     gameplayTags: []
@@ -67,4 +63,5 @@ MonoBehaviour:
     isOrdered: 0
     gameplayTags: []
     parentTags: []
-  gameplayEffect: {fileID: 11400000, guid: 13a6e1adf1b869b478593c19658b991b, type: 2}
+  gameplayEffects:
+  - {fileID: 11400000, guid: 13a6e1adf1b869b478593c19658b991b, type: 2}

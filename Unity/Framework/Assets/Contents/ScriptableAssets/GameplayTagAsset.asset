@@ -20,4 +20,5 @@ MonoBehaviour:
   - Ability.Activate.Fail.Cooldown
   - Ability.Activate.Fail.Cost
   - Ability.Activate.Fail.Miss
+  - Effect.Ability1
   - X.Y.Z

@@ -1,93 +1,126 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using Framework.Property;
 using UnityEngine;
 
 namespace Framework.GameplayAbilities
 {
-    [CreateAssetMenu(menuName = "GameplayAbilities/GameplayAttribute", fileName = nameof(GameplayAttribute))]
-    public class GameplayAttribute : ScriptableObject
+    [Serializable]
+    public struct GameplayAttribute
     {
-        [SerializeField, ReadOnly]
-        private AttributeSet attributeSet;
+        [SerializeField]
+        private string attributeSetClass;
 
-        private AttributeSetClass attributeSetClass = AttributeSetClass.empty;
+        [SerializeField]
+        private string attribute;
 
-        private void OnEnable()
-        {
-            if (attributeSet != null)
-            {
-                attributeSetClass = new AttributeSetClass(attributeSet.GetType());
-            }
-        }
+        private static readonly GameplayAttribute emptyAttribute = new GameplayAttribute();
 
-        public AttributeSetClass GetAttributeSetClass()
-        {
-            return attributeSetClass;
-        }
-
-#if UNITY_EDITOR
-        public void SetAttributeSet(AttributeSet set)
-        {
-            attributeSet = set;
-        }
-#endif
-    }
-
-    public readonly struct AttributeSetClass
-    {
-        private readonly Type type;
-
-        private static readonly AttributeSetClass emptyClass = new AttributeSetClass();
-
-        public static AttributeSetClass empty
+        public static GameplayAttribute empty
         {
             [MethodImpl((MethodImplOptions)256)]
             get
             {
-                return emptyClass;
+                return emptyAttribute;
             }
         }
-        
-        public AttributeSetClass(Type type)
+       
+        public GameplayAttribute(string attributeSetClass, string attribute)
         {
-            this.type = type;
+            this.attributeSetClass = attributeSetClass;
+            this.attribute = attribute;
         }
 
         [MethodImpl((MethodImplOptions)256)]
+        public readonly bool IsValid()
+        {
+            return !string.IsNullOrEmpty(attributeSetClass) && !string.IsNullOrEmpty(attribute);
+        }
+        
+        public readonly string GetAttributeSetClass()
+        {
+            return attributeSetClass;
+        }
+
+        public readonly string GetAttribute()
+        {
+            return attribute;
+        }
+
+        public readonly string GetName()
+        {
+            if (!string.IsNullOrEmpty(attributeSetClass) && !string.IsNullOrEmpty(attribute))
+            {
+                return string.Format("{0}.{1}", attributeSetClass, attribute);
+            }
+            
+            return "None";
+        }
+
         public override bool Equals(object obj)
         {
-            return obj is AttributeSetClass attributeSetClass && Equals(attributeSetClass);
+            return obj is GameplayAttribute gameplayAttribute && Equals(gameplayAttribute);
         }
 
-        [MethodImpl((MethodImplOptions)256)]
-        public override int GetHashCode()
+        public bool Equals(GameplayAttribute other)
         {
-            return type != null ? type.GetHashCode() : 0;
+            return string.Equals(attributeSetClass, other.attributeSetClass, StringComparison.CurrentCulture) &&  string.Equals(attribute, other.attribute, StringComparison.CurrentCulture);
         }
 
-        [MethodImpl((MethodImplOptions)256)]
-        public bool Equals(AttributeSetClass other)
+        public static bool operator ==(GameplayAttribute left, GameplayAttribute right)
         {
-            return type == other.type;
-        }
-        
-        [MethodImpl((MethodImplOptions)256)]
-        public static bool operator ==(AttributeSetClass left, AttributeSetClass right)
-        {
-            return left.type == right.type;
+            return string.Equals(left.attributeSetClass, right.attributeSetClass, StringComparison.CurrentCulture) &&  string.Equals(left.attribute, right.attribute, StringComparison.CurrentCulture);
         }
 
-        [MethodImpl((MethodImplOptions)256)]
-        public static bool operator !=(AttributeSetClass left, AttributeSetClass right)
+        public static bool operator !=(GameplayAttribute left, GameplayAttribute right)
         {
             return !(left == right);
         }
 
-        [MethodImpl((MethodImplOptions)256)]
+        public override int GetHashCode()
+        {
+            var isNull1 = string.IsNullOrEmpty(attributeSetClass);
+            var isNull2 = string.IsNullOrEmpty(attribute);
+            if (isNull1 && isNull2)
+            {
+                return 0;
+            }
+
+            if (isNull1)
+            {
+                return attribute.GetHashCode();
+            }
+
+            if (isNull2)
+            {
+                return attributeSetClass.GetHashCode();
+            }
+
+            return HashCode.Combine(attributeSetClass.GetHashCode(), attribute.GetHashCode());
+        }
+
         public override string ToString()
         {
-            return type != null ? type.FullName : "null";
+            if (!string.IsNullOrEmpty(attributeSetClass) && !string.IsNullOrEmpty(attribute))
+            {
+                return string.Format("{0}.{1}", attributeSetClass, attribute);
+            }
+
+            return "None";
+        }
+
+        public static readonly Comparer comparer = new Comparer();
+        public class Comparer : IEqualityComparer<GameplayAttribute>
+        {
+            public bool Equals(GameplayAttribute x, GameplayAttribute y)
+            {
+                return x.Equals(y);
+            }
+
+            public int GetHashCode(GameplayAttribute attribute)
+            {
+                return attribute.GetHashCode();
+            }
         }
     }
 }

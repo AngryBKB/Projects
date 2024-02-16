@@ -13,22 +13,22 @@ namespace Framework.GameplayAbilities
     {
         public struct DelegateInfo
         {
-            public GameplayEffectTagCountChangeDelegate onNewOrRemove;
-            public GameplayEffectTagCountChangeDelegate onAnyChange;
+            public GameplayEffectTagCountChangedDelegate onNewOrRemove;
+            public GameplayEffectTagCountChangedDelegate onAnyChanged;
         }
         
         public struct DeferredChangeEvent
         {
-            public GameplayEffectTagCountChangeDelegate changeEvent;
+            public GameplayEffectTagCountChangedDelegate changedEvent;
             public GameplayTag tag;
             public int count;
 
             [MethodImpl((MethodImplOptions)256)]
             public void Execute()
             {
-                if (changeEvent != null)
+                if (changedEvent != null)
                 {
-                    changeEvent.Invoke(tag, count);
+                    changedEvent.Invoke(tag, count);
                 }
             }
         }
@@ -41,16 +41,16 @@ namespace Framework.GameplayAbilities
 
         public void Init()
         {
-            gameplayTagCountMap = new Dictionary<GameplayTag, int>();
-            explicitTagCountMap = new Dictionary<GameplayTag, int>();
-            gameplayTagEventMap = new Dictionary<GameplayTag, DelegateInfo>();
+            gameplayTagCountMap = new Dictionary<GameplayTag, int>(GameplayTag.comparer);
+            explicitTagCountMap = new Dictionary<GameplayTag, int>(GameplayTag.comparer);
+            gameplayTagEventMap = new Dictionary<GameplayTag, DelegateInfo>(GameplayTag.comparer);
             explicityTags = new GameplayTagContainer();
         }
 
         [MethodImpl((MethodImplOptions)256)]
         public bool HasMatchingGameplayTag(GameplayTag tag)
         {
-            return GetGamplayTagCountInternal(tag) > 0;
+            return GetGameplayTagCountInternal(tag) > 0;
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -64,7 +64,7 @@ namespace Framework.GameplayAbilities
             var allMatch = true;
             foreach (var tag in tagContainer)
             {
-                if (GetGamplayTagCountInternal(tag) <= 0)
+                if (GetGameplayTagCountInternal(tag) <= 0)
                 {
                     allMatch = false;
                     break;
@@ -85,7 +85,7 @@ namespace Framework.GameplayAbilities
             var anyMatch = false;
             foreach (var tag in tagContainer)
             {
-                if (GetGamplayTagCountInternal(tag) > 0)
+                if (GetGameplayTagCountInternal(tag) > 0)
                 {
                     anyMatch = true;
                     break;
@@ -184,15 +184,18 @@ namespace Framework.GameplayAbilities
 
         public void NotifyStackCountChange(GameplayTag gameplayTag)
         {
-            var tags = gameplayTag.GetGameplayTagParents();
+            var tags = GameplayTagContainerPool.Get();
+            gameplayTag.GetGameplayTagParents(ref tags);
             foreach (var tag in tags)
             {
                 if (gameplayTagEventMap.TryGetValue(tag, out var delegateInfo))
                 {
                     gameplayTagCountMap.TryGetValue(tag, out var count);
-                    delegateInfo.onAnyChange?.Invoke(tag, count);
+                    delegateInfo.onAnyChanged?.Invoke(tag, count);
                 }
             }
+
+            GameplayTagContainerPool.Release(tags);
         }
         
         private bool UpdateTagMapInternal(GameplayTag tag, int countDelta)
@@ -260,7 +263,7 @@ namespace Framework.GameplayAbilities
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        private int GetGamplayTagCountInternal(GameplayTag tag)
+        private int GetGameplayTagCountInternal(GameplayTag tag)
         {
             gameplayTagCountMap.TryGetValue(tag, out var count);
             return count;
@@ -268,8 +271,9 @@ namespace Framework.GameplayAbilities
 
         private bool GatherTagChangeDelegates(GameplayTag tag, int countDelta, List<DeferredChangeEvent> deferredChangeEvents)
         {
-            var tags = tag.GetGameplayTagParents();
-            bool createdSignificantChange = false;
+            var tags = GameplayTagContainerPool.Get();
+            tag.GetGameplayTagParents(ref tags);
+            var createdSignificantChange = false;
             foreach (var currTag in tags)
             {
                 gameplayTagCountMap.TryGetValue(currTag, out var count);
@@ -293,16 +297,17 @@ namespace Framework.GameplayAbilities
                 }
             }
 
+            GameplayTagContainerPool.Release(tags);
             return createdSignificantChange;
         }
 
         private static void AddDeferredChangeEvents(GameplayTag tag, int count, DelegateInfo info, List<DeferredChangeEvent> deferredChangeEvents, bool significantChange)
         {
-            if (info.onAnyChange != null)
+            if (info.onAnyChanged != null)
             {
                 var change = new DeferredChangeEvent
                 {
-                    changeEvent = info.onAnyChange,
+                    changedEvent = info.onAnyChanged,
                     tag = tag,
                     count = count
                 };
@@ -314,7 +319,7 @@ namespace Framework.GameplayAbilities
             {
                 var change = new DeferredChangeEvent
                 {
-                    changeEvent = info.onNewOrRemove,
+                    changedEvent = info.onNewOrRemove,
                     tag = tag,
                     count = count
                 };
@@ -323,7 +328,7 @@ namespace Framework.GameplayAbilities
             }
         }
 
-        public void RegisterGameplayTagEvent(GameplayTag tag, GameplayTagEventType type, GameplayEffectTagCountChangeDelegate onGameplayEffectTagCountChange)
+        public void RegisterGameplayTagEvent(GameplayTag tag, GameplayTagEventType type, GameplayEffectTagCountChangedDelegate onGameplayEffectTagCountChanged)
         {
             if (!gameplayTagEventMap.TryGetValue(tag, out var delegateInfo))
             {
@@ -332,17 +337,17 @@ namespace Framework.GameplayAbilities
 
             if (type == GameplayTagEventType.NewOrRemoved)
             {
-                delegateInfo.onNewOrRemove += onGameplayEffectTagCountChange;
+                delegateInfo.onNewOrRemove += onGameplayEffectTagCountChanged;
             }
             else
             {
-                delegateInfo.onAnyChange += onGameplayEffectTagCountChange;
+                delegateInfo.onAnyChanged += onGameplayEffectTagCountChanged;
             }
             
             gameplayTagEventMap[tag] = delegateInfo;
         }
         
-        public void UnregisterGameplayTagEvent(GameplayTag tag, GameplayTagEventType type, GameplayEffectTagCountChangeDelegate onGameplayEffectTagCountChange)
+        public void UnregisterGameplayTagEvent(GameplayTag tag, GameplayTagEventType type, GameplayEffectTagCountChangedDelegate onGameplayEffectTagCountChanged)
         {
             if (!gameplayTagEventMap.TryGetValue(tag, out var delegateInfo))
             {
@@ -351,14 +356,14 @@ namespace Framework.GameplayAbilities
 
             if (type == GameplayTagEventType.NewOrRemoved)
             {
-                delegateInfo.onNewOrRemove -= onGameplayEffectTagCountChange;
+                delegateInfo.onNewOrRemove -= onGameplayEffectTagCountChanged;
             }
             else
             {
-                delegateInfo.onAnyChange -= onGameplayEffectTagCountChange;
+                delegateInfo.onAnyChanged -= onGameplayEffectTagCountChanged;
             }
 
-            if (delegateInfo.onNewOrRemove == null && delegateInfo.onAnyChange == null)
+            if (delegateInfo.onNewOrRemove == null && delegateInfo.onAnyChanged == null)
             {
                 gameplayTagEventMap.Remove(tag);
             }
@@ -368,27 +373,27 @@ namespace Framework.GameplayAbilities
             }
         }
 
-        public void RegisterGenericGameplayEvent(GameplayTagEventType type, GameplayEffectTagCountChangeDelegate onGameplayEffectTagCountChange)
+        public void RegisterGenericGameplayEvent(GameplayTagEventType type, GameplayEffectTagCountChangedDelegate onGameplayEffectTagCountChanged)
         {
             if (type == GameplayTagEventType.NewOrRemoved)
             {
-                onTagChangeEvent.onNewOrRemove += onGameplayEffectTagCountChange;
+                onTagChangeEvent.onNewOrRemove += onGameplayEffectTagCountChanged;
             }
             else
             {
-                onTagChangeEvent.onAnyChange += onGameplayEffectTagCountChange;
+                onTagChangeEvent.onAnyChanged += onGameplayEffectTagCountChanged;
             }
         }
 
-        public void UnregisterGenericGameplayEvent(GameplayTagEventType type, GameplayEffectTagCountChangeDelegate onGameplayEffectTagCountChange)
+        public void UnregisterGenericGameplayEvent(GameplayTagEventType type, GameplayEffectTagCountChangedDelegate onGameplayEffectTagCountChanged)
         {
             if (type == GameplayTagEventType.NewOrRemoved)
             {
-                onTagChangeEvent.onNewOrRemove -= onGameplayEffectTagCountChange;
+                onTagChangeEvent.onNewOrRemove -= onGameplayEffectTagCountChanged;
             }
             else
             {
-                onTagChangeEvent.onAnyChange -= onGameplayEffectTagCountChange;
+                onTagChangeEvent.onAnyChanged -= onGameplayEffectTagCountChanged;
             }
         }
 

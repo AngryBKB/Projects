@@ -55,7 +55,15 @@ namespace Framework.GameplayAbilities.Editor
                 EditorGUILayout.ObjectField(new GUIContent("Source"), abilitySpec.source, typeof(Actor), false);
                 GUI.enabled = true;
             
-                GUILayout.Label($"Level:{abilitySpec.level} ActiveCount:{abilitySpec.activeCount} ActivateOnce:{abilitySpec.activateOnce} AbilityInstanceCount:{abilitySpec.GetAbilityInstanceCount()} PendingRemove:{abilitySpec.pendingRemove}, RemoveAfterActivation:{abilitySpec.removeAfterActivation}");
+                GUILayout.Label($"Level:{abilitySpec.level} ActiveCount:{abilitySpec.activeCount} ActivateOnce:{abilitySpec.activateOnce} AbilityInstanceCount:{abilitySpec.GetAbilityInstanceCount()} PendingRemove:{abilitySpec.isPendingRemove}, RemoveAfterActivation:{abilitySpec.removeAfterActivation}");
+
+                if (abilitySpec.GetGameplayEffectHandle().isValid)
+                {
+                    builder.Clear();
+                    builder.Append("GameplayEffect:");
+                    builder.Append(abilitySpec.GetGameplayEffectHandle().handle);
+                    GUILayout.Label(builder.ToString());
+                }
                 
                 builder.Clear();
                 builder.Append("Cooldown:");
@@ -96,14 +104,14 @@ namespace Framework.GameplayAbilities.Editor
             var effects = abilitySystemComponent.GetActiveGameplayEffects();
             foreach (var effect in effects)
             {
+                var spec = effect.spec;
                 GUI.enabled = false;
-                EditorGUILayout.ObjectField(new GUIContent("Effect"), effect.spec.gameplayEffect, typeof(GameplayAbility), false);
+                EditorGUILayout.ObjectField(new GUIContent("Effect"), spec.GetGameplayEffect(), typeof(GameplayAbility), false);
                 GUI.enabled = true;
                 
                 GUILayout.Label($"IsInhibited:{effect.isInhibited} PendingRemove:{effect.isPendingRemove}");
 
-                var spec = effect.spec;
-                GUILayout.Label($"Level:{spec.level} stackCount:{spec.stackCount} duration:{spec.GetDuration():F} LeftDuration:{spec.GetLeftDuration():F} Period:{spec.GetPeriod():F} LeftPeriod:{spec.GetLeftPeriod():F} ChanceToApplyToTarget:{spec.GetChanceToApplyToTarget()}");
+                GUILayout.Label($"Level:{spec.GetLevel()} stackCount:{spec.GetStackCount()} duration:{spec.GetDuration():F} LeftDuration:{effect.GetDurationRemaining():F} Period:{spec.GetPeriod():F} LeftPeriod:{effect.GetPeriodRemaining():F} ChanceToApplyToTarget:{spec.GetChanceToApplyToTarget()}");
 
                 builder.Clear();
                 builder.Append("CapturedSourceTags:");
@@ -127,20 +135,48 @@ namespace Framework.GameplayAbilities.Editor
             }
 
             EditorGUILayout.Space();
-
             builder.Clear();
             builder.Append("OwnedGameplayTags:");
-            abilitySystemComponent.GetGetOwnedGameplayTagCountContainer().ToString(builder);
+            abilitySystemComponent.GetOwnedGameplayTagCountContainer().ToString(builder);
             GUILayout.Label(builder.ToString());
-
             
             EditorGUILayout.Space();
-
             builder.Clear();
             builder.Append("BlockAbilityTags:");
             abilitySystemComponent.GetBlockAbilityTags().ToString(builder);
             GUILayout.Label(builder.ToString());
             
+            EditorGUILayout.Space();
+            builder.Clear();
+            builder.Append("ImmunityEffectTags:");
+            abilitySystemComponent.GetImmunityEffectTags().ToString(builder);
+            GUILayout.Label(builder.ToString());
+
+            
+            EditorGUILayout.Space();
+            GUILayout.Label("Attributes:");
+
+            var attributeSets = abilitySystemComponent.GetAttributeSets();
+            foreach (var attributeSet in attributeSets)
+            {
+               var datas =  attributeSet.GetGameplayAttributeDatas();
+               if (datas.Count > 0)
+               {
+                   foreach (var data in datas)
+                   {
+                       builder.Clear();
+                       builder.Append(data.Key);
+                       builder.Append(" BaseValue:");
+                       builder.Append(data.Value.GetBaseValue());
+                       builder.Append(" CurrentValue:");
+                       builder.Append(data.Value.GetCurrentValue());
+                       EditorGUILayout.LabelField(builder.ToString());
+                   }
+                   
+                   EditorGUILayout.Space();
+               }
+            }
+
             GUILayout.EndScrollView();
         }
 
@@ -149,7 +185,7 @@ namespace Framework.GameplayAbilities.Editor
             abilitySystemComponent = null;
         
             var selectGo = Selection.activeGameObject;
-            if (selectGo != null)
+            if (selectGo != null && !EditorUtility.IsPersistent(selectGo))
             {
                 abilitySystemComponent = selectGo.GetComponent<AbilitySystemComponent>();
             }
