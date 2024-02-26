@@ -67,9 +67,9 @@ namespace Framework.GameplayAbilities
     {
         public ActiveGameplayEffectHandle handle;
         public float duration;
-        public float leftDuration;
+        public float durationRemaining;
         public float period;
-        public float leftPeriod;
+        public float periodRemaining;
 
         private static readonly ActiveGameplayEffectTimeInfo emptyInfo = new ActiveGameplayEffectTimeInfo();
 

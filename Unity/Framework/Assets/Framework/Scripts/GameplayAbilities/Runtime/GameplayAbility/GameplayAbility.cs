@@ -164,7 +164,11 @@ namespace Framework.GameplayAbilities
             var isValidSpecFound = isValidAbilitySystemComponent && actorInfo.abilitySystemComponent.FindAbilitySpecFromHandle(handle) != null;
             if (!isValidHandle || !isValidAbilitySystemComponent || !isValidSpecFound)
             {
-                Log.Warning("GameplayAbility.CommitCheck provided an invalid handle or actor info or couldn't find ability spec: {0} Handle Valid: {1} ActorInfo Valid: {2} Spec Not Found: {3}", name, isValidHandle, isValidAbilitySystemComponent, isValidSpecFound);
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("GameplayAbility.CommitCheck provided an invalid handle or actor info or couldn't find ability spec: {0} Handle Valid: {1} ActorInfo Valid: {2} Spec Not Found: {3}", name, isValidHandle, isValidAbilitySystemComponent, isValidSpecFound);
+                }
+                
                 return false;
             }
 
@@ -197,7 +201,7 @@ namespace Framework.GameplayAbilities
             return true;
         }
 
-        private GameplayTagContainer GetCooldownTags()
+        public GameplayTagContainer GetCooldownTags()
         {
             if (cooldownGameplayEffect != null)
             {
@@ -329,7 +333,11 @@ namespace Framework.GameplayAbilities
             var spec = abilitySystemComponent.FindAbilitySpecFromHandle(handle);
             if (spec == null)
             {
-                Log.Warning("CanActivateAbility called with invalid Handle:{0}", handle.ToString());
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("CanActivateAbility called with invalid Handle:{0}", handle.ToString());
+                }
+                
                 return false;
             }
 
@@ -352,7 +360,13 @@ namespace Framework.GameplayAbilities
             return true;
         }
 
-        private bool DoesAbilitySatisfyTagRequirements(AbilitySystemComponent abilitySystemComponent, GameplayTagContainer? sourceTags, GameplayTagContainer? targetTags, ref GameplayTagContainer? relevantTags)
+        public bool DoesAbilitySatisfyTagRequirements(AbilitySystemComponent abilitySystemComponent)
+        {
+            GameplayTagContainer? relevantTags = null;
+            return DoesAbilitySatisfyTagRequirements(abilitySystemComponent, null, null, ref relevantTags);
+        }
+
+        public bool DoesAbilitySatisfyTagRequirements(AbilitySystemComponent abilitySystemComponent, GameplayTagContainer? sourceTags, GameplayTagContainer? targetTags, ref GameplayTagContainer? relevantTags)
         {
             var blocked = false;
             var missed = false;
@@ -506,7 +520,11 @@ namespace Framework.GameplayAbilities
         {
             if ((isActive == false || isAbilityEnding) && instancingPolicy != GameplayAbilityInstancingPolicy.NonInstanced)
             {
-                Log.Debug("IsEndAbilityValid returning false on Ability {0} due to EndAbility being called multiple times", name);
+                if (AbilitySystemLog.IsDebugAllowed())
+                {
+                    AbilitySystemLog.Debug("IsEndAbilityValid returning false on Ability {0} due to EndAbility being called multiple times", name);
+                }
+                
                 return false;
             }
 
@@ -523,7 +541,11 @@ namespace Framework.GameplayAbilities
             
             if (abilitySystemComponent == null)
             {
-                Log.Debug("IsEndAbilityValid returning false on Ability {0} due to AbilitySystemComponent being invalid", name);
+                if (AbilitySystemLog.IsDebugAllowed())
+                {
+                    AbilitySystemLog.Debug("IsEndAbilityValid returning false on Ability {0} due to AbilitySystemComponent being invalid", name);
+                }
+                
                 return false;
             }
 
@@ -541,7 +563,11 @@ namespace Framework.GameplayAbilities
 
             if (!isSpecActive)
             {
-                Log.Debug("IsEndAbilityValid returning false on Ability {0} due spec not being active", name);
+                if (AbilitySystemLog.IsDebugAllowed())
+                {
+                    AbilitySystemLog.Debug("IsEndAbilityValid returning false on Ability {0} due spec not being active", name);
+                }
+                
                 return false;
             }
 
@@ -699,7 +725,10 @@ namespace Framework.GameplayAbilities
             
             if (instancingPolicy == GameplayAbilityInstancingPolicy.NonInstanced)
             {
-                Log.Warning("GameplayAbility.IsActive() called on {0} NonInstanced ability, call IsActive on the Ability Spec instead", name);
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("GameplayAbility.IsActive() called on {0} NonInstanced ability, call IsActive on the Ability Spec instead", name);
+                }
             }
 
             return this != null;
@@ -768,7 +797,11 @@ namespace Framework.GameplayAbilities
         {
             if (!isInstance)
             {
-                Log.Warning("{0}: GetOwningActorFromActorInfo can not be called on a non-instanced ability", name);
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("{0}: GetOwningActorFromActorInfo can not be called on a non-instanced ability", name);
+                }
+                
                 return null;
             }
             
@@ -784,7 +817,11 @@ namespace Framework.GameplayAbilities
         {
             if (!isInstance)
             {
-                Log.Warning("{0}: GetAvatarActorFromActorInfo can not be called on a non-instanced ability", name);
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("{0}: GetAvatarActorFromActorInfo can not be called on a non-instanced ability", name);
+                }
+                
                 return null;
             }
             
@@ -800,7 +837,11 @@ namespace Framework.GameplayAbilities
         {
             if (!isInstance)
             {
-                Log.Warning("{0}: GetAbilitySystemComponentFromActorInfo can not be called on a non-instanced ability", name);
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("{0}: GetAbilitySystemComponentFromActorInfo can not be called on a non-instanced ability", name);
+                }
+                
                 return null;
             }
             

@@ -17,7 +17,6 @@ namespace Examples
             
             yield return GameEntry.ui.OpenUI(UIType.NightForest);
             yield return FadeOut();
-            GameEntry.ui.enableEscape = true;
         }
 
         protected override void OnEscape(params object[] args)
@@ -26,7 +25,6 @@ namespace Examples
 
         public override IEnumerator Leave()
         {
-            GameEntry.ui.enableEscape = false;
             yield return FadeIn();
             GameEntry.ui.CloseAllUI(true);
             yield return sceneAsset.UnloadAsync();

@@ -1,20 +1,32 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using Framework.Pool;
 using UnityEngine;
 
 namespace Framework.GameplayAbilities
 {
     public abstract class GameplayEffectCalculation : ScriptableObject
     {
+        [NonSerialized]
         private List<GameplayEffectAttributeCaptureDefinition> relevantAttributesToCapture;
+
+        protected virtual void OnEnable()
+        {
+            
+        }
 
         protected void AddAttributeCaptureDefinition(in GameplayEffectAttributeCaptureDefinition definition)
         {
             if (relevantAttributesToCapture == null)
             {
-                relevantAttributesToCapture = new List<GameplayEffectAttributeCaptureDefinition>(8);
+                //new List<GameplayEffectAttributeCaptureDefinition>(8);
+                relevantAttributesToCapture = ListPool<GameplayEffectAttributeCaptureDefinition>.Get();
             }
 
-            relevantAttributesToCapture.Add(definition);
+            if (!relevantAttributesToCapture.Contains(definition))
+            {
+                relevantAttributesToCapture.Add(definition);
+            }
         }
 
         public List<GameplayEffectAttributeCaptureDefinition> GetAttributeCaptureDefinitions()
@@ -28,6 +40,11 @@ namespace Framework.GameplayAbilities
             {
                 outCaptureDefinitions.AddRange(relevantAttributesToCapture);
             }
+        }
+        
+        protected virtual void OnDestroy()
+        {
+            ListPool<GameplayEffectAttributeCaptureDefinition>.Release(relevantAttributesToCapture);
         }
     }
 }

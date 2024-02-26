@@ -2,10 +2,16 @@
 using System.Collections.Generic;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using Framework.Logger;
 
 namespace Framework.GameplayAbilities
 {
+    /**
+     * Defines the set of all GameplayAttributes for your game
+     * Games should subclass this and add FGameplayAttributeData properties to represent attributes like health, damage, etc
+     * AttributeSets are added to the actors as subobjects, and then registered with the AbilitySystemComponent
+     * It often desired to have several sets per project that inherit from each other
+     * You could make a base health set, then have a player set that inherits from it and adds more attributes
+     */
     public class AttributeSet
     {
         protected AbilitySystemComponent owner;
@@ -70,7 +76,10 @@ namespace Framework.GameplayAbilities
                     var attribute = field.Name;
                     if (gameplayAttributeDatas.ContainsKey(attribute))
                     {
-                        Log.Error("Already exist attribute. type:{0}, attribute:{1}", type.FullName, attribute);
+                        if (AbilitySystemLog.IsErrorAllowed())
+                        {
+                            AbilitySystemLog.Error("Already exist attribute. type:{0}, attribute:{1}", type.FullName, attribute);
+                        }
                     }
                     else
                     {
@@ -108,16 +117,36 @@ namespace Framework.GameplayAbilities
             return false;
         }
 
+        /**
+	     *	Called just before modifying the value of an attribute. AttributeSet can make additional modifications here. Return true to continue, or false to throw out the modification.
+	     *	Note this is only called during an 'execute'. E.g., a modification to the 'base value' of an attribute. It is not called during an application of a GameplayEffect, such as a 5 ssecond +10 movement speed buff.
+	     */	
         public virtual bool PreGameplayEffectExecute(in GameplayEffectModCallbackData data)
         {
             return true;
         }
 
+        /**
+	     *	Called just before a GameplayEffect is executed to modify the base value of an attribute. No more changes can be made.
+	     *	Note this is only called during an 'execute'. E.g., a modification to the 'base value' of an attribute. It is not called during an application of a GameplayEffect, such as a 5 ssecond +10 movement speed buff.
+	     */
         public virtual void PostGameplayEffectExecute(in GameplayEffectModCallbackData data)
         {
             
         }
 
+        /**
+	     *	An "On Aggregator Change" type of event could go here, and that could be called when active gameplay effects are added or removed to an attribute aggregator.
+    	 *	It is difficult to give all the information in these cases though - aggregators can change for many reasons: being added, being removed, being modified, having a modifier change, immunity, stacking rules, etc.
+    	 */
+
+        /**
+         *	Called just before any modification happens to an attribute. This is lower level than PreAttributeModify/PostAttribute modify.
+         *	There is no additional context provided here since anything can trigger this. Executed effects, duration based effects, effects being removed, immunity being applied, stacking rules changing, etc.
+         *	This function is meant to enforce things like "Health = Clamp(Health, 0, MaxHealth)" and NOT things like "trigger this extra thing if damage is applied, etc".
+         *	
+         *	NewValue is a mutable reference so you are able to clamp the newly applied value as well.
+         */
         public virtual void PreAttributeChange(in GameplayAttribute attribute, ref float newValue)
         {
             
@@ -128,11 +157,18 @@ namespace Framework.GameplayAbilities
             
         }
 
+        /**
+	    *	This is called just before any modification happens to an attribute's base value when an attribute aggregator exists.
+	    *	This function should enforce clamping (presuming you wish to clamp the base value along with the final value in PreAttributeChange)
+	    *	This function should NOT invoke gameplay related events or callbacks. Do those in PreAttributeChange() which will be called prior to the
+	    *	final value of the attribute actually changing.
+	    */
         public virtual void PreAttributeBaseChange(in GameplayAttribute attribute, ref float newValue)
         {
             
         }
 
+        /** Callback for when an FAggregator is created for an attribute in this set. Allows custom setup of FAggregator::EvaluationMetaData */
         public virtual void OnAttributeAggregatorCreated(in GameplayAttribute attribute, Aggregator aggregator)
         {
             

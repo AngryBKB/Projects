@@ -17,12 +17,10 @@ MonoBehaviour:
     magnitudeCalculationType: 0
     scalableMagnitude:
       value: 2
-      curve:
-        serializedVersion: 2
-        m_Curve: []
-        m_PreInfinity: 2
-        m_PostInfinity: 2
-        m_RotationOrder: 4
+      curveTable:
+        curveTable: {fileID: 0}
+        curveRow: 
+        previewLevel: 0
     attributeBasedMagnitude:
       backingAttribute:
         attributeToCapture:
@@ -34,28 +32,22 @@ MonoBehaviour:
       finalChannel: 0
       coefficient:
         value: 1
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
+        curveTable:
+          curveTable: {fileID: 0}
+          curveRow: 
+          previewLevel: 0
       preMultiplyAdditiveValue:
         value: 0
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
+        curveTable:
+          curveTable: {fileID: 0}
+          curveRow: 
+          previewLevel: 0
       postMultiplyAdditiveValue:
         value: 0
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
+        curveTable:
+          curveTable: {fileID: 0}
+          curveRow: 
+          previewLevel: 0
       sourceTagFilter:
         isOrdered: 0
         gameplayTags: []
@@ -68,28 +60,22 @@ MonoBehaviour:
       calculationClassMagnitude: {fileID: 0}
       coefficient:
         value: 1
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
+        curveTable:
+          curveTable: {fileID: 0}
+          curveRow: 
+          previewLevel: 0
       preMultiplyAdditiveValue:
         value: 0
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
+        curveTable:
+          curveTable: {fileID: 0}
+          curveRow: 
+          previewLevel: 0
       postMultiplyAdditiveValue:
         value: 0
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
+        curveTable:
+          curveTable: {fileID: 0}
+          curveRow: 
+          previewLevel: 0
     setByCallerMagnitude:
       tag:
         tagName: 
@@ -102,12 +88,10 @@ MonoBehaviour:
       magnitudeCalculationType: 1
       scalableMagnitude:
         value: 0
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
+        curveTable:
+          curveTable: {fileID: 0}
+          curveRow: 
+          previewLevel: 0
       attributeBasedMagnitude:
         backingAttribute:
           attributeToCapture:
@@ -119,28 +103,22 @@ MonoBehaviour:
         finalChannel: 0
         coefficient:
           value: -0.4
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         preMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         postMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         sourceTagFilter:
           isOrdered: 0
           gameplayTags: []
@@ -153,28 +131,22 @@ MonoBehaviour:
         calculationClassMagnitude: {fileID: 0}
         coefficient:
           value: 1
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         preMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         postMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 2
-            m_PostInfinity: 2
-            m_RotationOrder: 4
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
       setByCallerMagnitude:
         tag:
           tagName: 
@@ -201,22 +173,18 @@ MonoBehaviour:
   conditionalGameplayEffects: []
   period:
     value: 0
-    curve:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
+    curveTable:
+      curveTable: {fileID: 0}
+      curveRow: 
+      previewLevel: 0
   executePeriodicEffectOnApplication: 1
   periodicInhibitionPolicy: 0
   chanceToApplyToTarget:
     value: 1
-    curve:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
+    curveTable:
+      curveTable: {fileID: 0}
+      curveRow: 
+      previewLevel: 0
   applicationRequirements: []
   overflowEffects: []
   denyOverflowApplication: 0
@@ -307,11 +275,9 @@ MonoBehaviour:
   - ability: {fileID: 11400000, guid: 7391a5c5a3bbb894b9e0aceab18e264b, type: 2}
     levelScalableFloat:
       value: 0
-      curve:
-        serializedVersion: 2
-        m_Curve: []
-        m_PreInfinity: 0
-        m_PostInfinity: 0
-        m_RotationOrder: 0
+      curveTable:
+        curveTable: {fileID: 0}
+        curveRow: 
+        previewLevel: 0
     activatePolicy: 0
     removalPolicy: 0

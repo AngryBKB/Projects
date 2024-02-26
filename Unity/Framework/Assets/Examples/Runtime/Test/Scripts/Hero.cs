@@ -23,6 +23,27 @@ namespace Examples
             abilitySystemComponent = GetComponent<AbilitySystemComponent>();
             abilitySystemComponent.AddAttributeSet(new RPGAttributeSet());
             abilitySystemComponent.InitAbilityActorInfo(this, this);
+            
+            if (gameplayAbilities != null)
+            {
+                var count = gameplayAbilities.Length;
+                if (count > 0)
+                {
+                    gameplayAbilitySpecHandles = new GameplayAbilitySpecHandle[count];
+                    for (var i = 0; i < count; i++)
+                    {
+                        gameplayAbilitySpecHandles[i] = abilitySystemComponent.GiveAbility(new GameplayAbilitySpec(gameplayAbilities[i], 1, this));
+                    }
+                }
+            }
+
+            if (initializeGameplayEffects != null)
+            {
+                foreach (var gameplayEffect in initializeGameplayEffects)
+                {
+                    abilitySystemComponent.ApplyGameplayEffectToSelf(gameplayEffect, 1);
+                }
+            }
         }
 
         private void OnEnable()
@@ -50,30 +71,6 @@ namespace Examples
             abilitySystemComponent.RegisterActiveGameplayEffectStackCountChanged(OnActiveGameplayEffectStackCountChanged);
             abilitySystemComponent.RegisterActiveGameplayEffectTimeChanged(OnActiveGameplayEffectTimeChanged);
             abilitySystemComponent.RegisterActiveGameplayEffectInhibitionChanged(OnActiveGameplayEffectInhibitionChanged);
-        }
-
-        private void Start()
-        {
-            if (gameplayAbilities != null)
-            {
-                var count = gameplayAbilities.Length;
-                if (count > 0)
-                {
-                    gameplayAbilitySpecHandles = new GameplayAbilitySpecHandle[count];
-                    for (var i = 0; i < count; i++)
-                    {
-                        gameplayAbilitySpecHandles[i] = abilitySystemComponent.GiveAbility(new GameplayAbilitySpec(gameplayAbilities[i], 1, this));
-                    }
-                }
-            }
-
-            if (initializeGameplayEffects != null)
-            {
-                foreach (var gameplayEffect in initializeGameplayEffects)
-                {
-                    abilitySystemComponent.ApplyGameplayEffectToSelf(gameplayEffect, 1);
-                }
-            }
         }
 
         private void Update()

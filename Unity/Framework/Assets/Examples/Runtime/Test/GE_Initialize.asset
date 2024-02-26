@@ -17,12 +17,10 @@ MonoBehaviour:
     magnitudeCalculationType: 0
     scalableMagnitude:
       value: 0
-      curve:
-        serializedVersion: 2
-        m_Curve: []
-        m_PreInfinity: 2
-        m_PostInfinity: 2
-        m_RotationOrder: 4
+      curveTable:
+        curveTable: {fileID: 0}
+        curveRow: 
+        previewLevel: 0
     attributeBasedMagnitude:
       backingAttribute:
         attributeToCapture:
@@ -34,28 +32,22 @@ MonoBehaviour:
       finalChannel: 0
       coefficient:
         value: 1
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
+        curveTable:
+          curveTable: {fileID: 0}
+          curveRow: 
+          previewLevel: 0
       preMultiplyAdditiveValue:
         value: 0
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
+        curveTable:
+          curveTable: {fileID: 0}
+          curveRow: 
+          previewLevel: 0
       postMultiplyAdditiveValue:
         value: 0
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
+        curveTable:
+          curveTable: {fileID: 0}
+          curveRow: 
+          previewLevel: 0
       sourceTagFilter:
         isOrdered: 0
         gameplayTags: []
@@ -68,28 +60,22 @@ MonoBehaviour:
       calculationClassMagnitude: {fileID: 0}
       coefficient:
         value: 1
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
+        curveTable:
+          curveTable: {fileID: 0}
+          curveRow: 
+          previewLevel: 0
       preMultiplyAdditiveValue:
         value: 0
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
+        curveTable:
+          curveTable: {fileID: 0}
+          curveRow: 
+          previewLevel: 0
       postMultiplyAdditiveValue:
         value: 0
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
+        curveTable:
+          curveTable: {fileID: 0}
+          curveRow: 
+          previewLevel: 0
     setByCallerMagnitude:
       tag:
         tagName: 
@@ -101,13 +87,11 @@ MonoBehaviour:
     modifierMagnitude:
       magnitudeCalculationType: 0
       scalableMagnitude:
-        value: 1000
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 0
-          m_PostInfinity: 0
-          m_RotationOrder: 0
+        value: 1
+        curveTable:
+          curveTable: {fileID: 11400000, guid: da1f3261aa1f03a49b73c3eda3b316b9, type: 2}
+          curveRow: MaxHealth
+          previewLevel: 1
       attributeBasedMagnitude:
         backingAttribute:
           attributeToCapture:
@@ -119,28 +103,22 @@ MonoBehaviour:
         finalChannel: 0
         coefficient:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         preMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         postMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         sourceTagFilter:
           isOrdered: 0
           gameplayTags: []
@@ -153,28 +131,111 @@ MonoBehaviour:
         calculationClassMagnitude: {fileID: 0}
         coefficient:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         preMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         postMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+      setByCallerMagnitude:
+        tag:
+          tagName: 
+    modifierEvaluationChannel: 0
+    sourceTags:
+      requireTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+      ignoreTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+    targetTags:
+      requireTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+      ignoreTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+  - attribute:
+      attributeSetClass: Examples.RPGAttributeSet
+      attribute: HealthRegen
+    modifierOp: 0
+    modifierMagnitude:
+      magnitudeCalculationType: 0
+      scalableMagnitude:
+        value: 1
+        curveTable:
+          curveTable: {fileID: 11400000, guid: da1f3261aa1f03a49b73c3eda3b316b9, type: 2}
+          curveRow: HealthRegen
+          previewLevel: 0
+      attributeBasedMagnitude:
+        backingAttribute:
+          attributeToCapture:
+            attributeSetClass: 
+            attribute: 
+          attributeSource: 0
+          snapshot: 0
+        attributeCalculationType: 0
+        finalChannel: 0
+        coefficient:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        preMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        postMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        sourceTagFilter:
+          isOrdered: 0
+          gameplayTags: []
+          parentTags: []
+        targetTagFilter:
+          isOrdered: 0
+          gameplayTags: []
+          parentTags: []
+      customCalculationBasedMagnitude:
+        calculationClassMagnitude: {fileID: 0}
+        coefficient:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        preMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        postMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
       setByCallerMagnitude:
         tag:
           tagName: 
@@ -204,13 +265,11 @@ MonoBehaviour:
     modifierMagnitude:
       magnitudeCalculationType: 0
       scalableMagnitude:
-        value: 1000
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 0
-          m_PostInfinity: 0
-          m_RotationOrder: 0
+        value: 1
+        curveTable:
+          curveTable: {fileID: 11400000, guid: da1f3261aa1f03a49b73c3eda3b316b9, type: 2}
+          curveRow: MaxMana
+          previewLevel: 0
       attributeBasedMagnitude:
         backingAttribute:
           attributeToCapture:
@@ -222,28 +281,22 @@ MonoBehaviour:
         finalChannel: 0
         coefficient:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         preMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         postMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         sourceTagFilter:
           isOrdered: 0
           gameplayTags: []
@@ -256,28 +309,289 @@ MonoBehaviour:
         calculationClassMagnitude: {fileID: 0}
         coefficient:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         preMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         postMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+      setByCallerMagnitude:
+        tag:
+          tagName: 
+    modifierEvaluationChannel: 0
+    sourceTags:
+      requireTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+      ignoreTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+    targetTags:
+      requireTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+      ignoreTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+  - attribute:
+      attributeSetClass: Examples.RPGAttributeSet
+      attribute: ManaRegen
+    modifierOp: 0
+    modifierMagnitude:
+      magnitudeCalculationType: 0
+      scalableMagnitude:
+        value: 1
+        curveTable:
+          curveTable: {fileID: 11400000, guid: da1f3261aa1f03a49b73c3eda3b316b9, type: 2}
+          curveRow: ManaRegen
+          previewLevel: 0
+      attributeBasedMagnitude:
+        backingAttribute:
+          attributeToCapture:
+            attributeSetClass: 
+            attribute: 
+          attributeSource: 0
+          snapshot: 0
+        attributeCalculationType: 0
+        finalChannel: 0
+        coefficient:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        preMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        postMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        sourceTagFilter:
+          isOrdered: 0
+          gameplayTags: []
+          parentTags: []
+        targetTagFilter:
+          isOrdered: 0
+          gameplayTags: []
+          parentTags: []
+      customCalculationBasedMagnitude:
+        calculationClassMagnitude: {fileID: 0}
+        coefficient:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        preMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        postMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+      setByCallerMagnitude:
+        tag:
+          tagName: 
+    modifierEvaluationChannel: 0
+    sourceTags:
+      requireTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+      ignoreTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+    targetTags:
+      requireTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+      ignoreTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+  - attribute:
+      attributeSetClass: Examples.RPGAttributeSet
+      attribute: AttackPower
+    modifierOp: 0
+    modifierMagnitude:
+      magnitudeCalculationType: 0
+      scalableMagnitude:
+        value: 1
+        curveTable:
+          curveTable: {fileID: 11400000, guid: da1f3261aa1f03a49b73c3eda3b316b9, type: 2}
+          curveRow: AttackPower
+          previewLevel: 0
+      attributeBasedMagnitude:
+        backingAttribute:
+          attributeToCapture:
+            attributeSetClass: 
+            attribute: 
+          attributeSource: 0
+          snapshot: 0
+        attributeCalculationType: 0
+        finalChannel: 0
+        coefficient:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        preMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        postMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        sourceTagFilter:
+          isOrdered: 0
+          gameplayTags: []
+          parentTags: []
+        targetTagFilter:
+          isOrdered: 0
+          gameplayTags: []
+          parentTags: []
+      customCalculationBasedMagnitude:
+        calculationClassMagnitude: {fileID: 0}
+        coefficient:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        preMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        postMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+      setByCallerMagnitude:
+        tag:
+          tagName: 
+    modifierEvaluationChannel: 0
+    sourceTags:
+      requireTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+      ignoreTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+    targetTags:
+      requireTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+      ignoreTags:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+  - attribute:
+      attributeSetClass: Examples.RPGAttributeSet
+      attribute: DefensePower
+    modifierOp: 0
+    modifierMagnitude:
+      magnitudeCalculationType: 0
+      scalableMagnitude:
+        value: 1
+        curveTable:
+          curveTable: {fileID: 11400000, guid: da1f3261aa1f03a49b73c3eda3b316b9, type: 2}
+          curveRow: DefenserPower
+          previewLevel: 0
+      attributeBasedMagnitude:
+        backingAttribute:
+          attributeToCapture:
+            attributeSetClass: 
+            attribute: 
+          attributeSource: 0
+          snapshot: 0
+        attributeCalculationType: 0
+        finalChannel: 0
+        coefficient:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        preMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        postMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        sourceTagFilter:
+          isOrdered: 0
+          gameplayTags: []
+          parentTags: []
+        targetTagFilter:
+          isOrdered: 0
+          gameplayTags: []
+          parentTags: []
+      customCalculationBasedMagnitude:
+        calculationClassMagnitude: {fileID: 0}
+        coefficient:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        preMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
+        postMultiplyAdditiveValue:
+          value: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
       setByCallerMagnitude:
         tag:
           tagName: 
@@ -307,13 +621,11 @@ MonoBehaviour:
     modifierMagnitude:
       magnitudeCalculationType: 0
       scalableMagnitude:
-        value: 500
-        curve:
-          serializedVersion: 2
-          m_Curve: []
-          m_PreInfinity: 0
-          m_PostInfinity: 0
-          m_RotationOrder: 0
+        value: 1
+        curveTable:
+          curveTable: {fileID: 11400000, guid: da1f3261aa1f03a49b73c3eda3b316b9, type: 2}
+          curveRow: Speed
+          previewLevel: 0
       attributeBasedMagnitude:
         backingAttribute:
           attributeToCapture:
@@ -325,28 +637,22 @@ MonoBehaviour:
         finalChannel: 0
         coefficient:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         preMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         postMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         sourceTagFilter:
           isOrdered: 0
           gameplayTags: []
@@ -359,28 +665,22 @@ MonoBehaviour:
         calculationClassMagnitude: {fileID: 0}
         coefficient:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         preMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
         postMultiplyAdditiveValue:
           value: 0
-          curve:
-            serializedVersion: 2
-            m_Curve: []
-            m_PreInfinity: 0
-            m_PostInfinity: 0
-            m_RotationOrder: 0
+          curveTable:
+            curveTable: {fileID: 0}
+            curveRow: 
+            previewLevel: 0
       setByCallerMagnitude:
         tag:
           tagName: 
@@ -407,22 +707,18 @@ MonoBehaviour:
   conditionalGameplayEffects: []
   period:
     value: 0
-    curve:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
+    curveTable:
+      curveTable: {fileID: 0}
+      curveRow: 
+      previewLevel: 0
   executePeriodicEffectOnApplication: 0
   periodicInhibitionPolicy: 0
   chanceToApplyToTarget:
     value: 1
-    curve:
-      serializedVersion: 2
-      m_Curve: []
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
+    curveTable:
+      curveTable: {fileID: 0}
+      curveRow: 
+      previewLevel: 0
   applicationRequirements: []
   overflowEffects: []
   denyOverflowApplication: 0
@@ -473,14 +769,14 @@ MonoBehaviour:
   removeGameplayEffectQuery:
     customMatch: {fileID: 0}
     owningTagQuery:
-      TagDictionary: []
-      QueryTokenStream: 
+      tagDictionary: []
+      queryTokenStream: 
     effectTagQuery:
-      TagDictionary: []
-      QueryTokenStream: 
+      tagDictionary: []
+      queryTokenStream: 
     sourceTagQuery:
-      TagDictionary: []
-      QueryTokenStream: 
+      tagDictionary: []
+      queryTokenStream: 
   grantedApplicationImmunityTags:
     requireTags:
       isOrdered: 0
@@ -493,16 +789,17 @@ MonoBehaviour:
   grantedApplicationImmunityQuery:
     customMatch: {fileID: 0}
     owningTagQuery:
-      TagDictionary: []
-      QueryTokenStream: 
+      tagDictionary: []
+      queryTokenStream: 
     effectTagQuery:
-      TagDictionary: []
-      QueryTokenStream: 
+      tagDictionary: []
+      queryTokenStream: 
     sourceTagQuery:
-      TagDictionary: []
-      QueryTokenStream: 
+      tagDictionary: []
+      queryTokenStream: 
   stackingType: 0
   stackLimitCount: 0
   stackDurationRefreshPolicy: 0
   stackPeriodResetPolicy: 0
   stackExpirationPolicy: 0
+  grantedAbilities: []

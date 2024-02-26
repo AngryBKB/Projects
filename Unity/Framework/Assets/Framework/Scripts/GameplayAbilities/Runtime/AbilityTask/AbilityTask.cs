@@ -1,5 +1,4 @@
 ﻿using System.Runtime.CompilerServices;
-using Framework.Logger;
 
 namespace Framework.GameplayAbilities
 {
@@ -156,7 +155,10 @@ namespace Framework.GameplayAbilities
 
             if (!shouldBroadcast)
             {
-                Log.Warning("Suppressing ability task {0},{1} broadcsat", ability != null ? ability.name : "", name);
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("Suppressing ability task {0},{1} broadcsat", ability != null ? ability.name : "", name);
+                }
             }
 
             return shouldBroadcast;

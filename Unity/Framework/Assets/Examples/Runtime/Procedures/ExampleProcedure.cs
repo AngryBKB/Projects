@@ -52,6 +52,7 @@ namespace Examples
 
         protected static IEnumerator FadeIn()
         {
+            GameEntry.ui.enableEscape = false;
             var op = GameEntry.ui.OpenUI(UIType.Fading);
             yield return op;
             if (op.isError)
@@ -74,6 +75,7 @@ namespace Examples
             
             var fading = op.Cast<FadingPanel>();
             yield return fading.FadeOut();
+            GameEntry.ui.enableEscape = true;
         }
     }
 }

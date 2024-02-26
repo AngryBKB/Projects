@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
 using Framework.GameplayTags;
-using Framework.Logger;
 
 namespace Framework.GameplayAbilities
 {
@@ -37,6 +36,7 @@ namespace Framework.GameplayAbilities
     [Serializable]
     public struct AttributeBasedFloat
     {
+        /** Attribute backing the calculation */
         public GameplayEffectAttributeCaptureDefinition backingAttribute;
         
         /** Calculation policy in regards to the attribute */
@@ -65,7 +65,11 @@ namespace Framework.GameplayAbilities
             var captureSpec = spec.capturedRelevantAttributes.FindCaptureSpecByDefinition(backingAttribute);
             if (!captureSpec.isValid)
             {
-                Log.Error("Attempted to calculate an attribute-based float from spec: {0} that did not have the required captured attribute: {1}", spec.gameplayEffect.name, backingAttribute.ToString());
+                if (AbilitySystemLog.IsErrorAllowed())
+                {
+                    AbilitySystemLog.Error("Attempted to calculate an attribute-based float from spec: {0} that did not have the required captured attribute: {1}", spec.gameplayEffect.name, backingAttribute.ToString());
+                }
+                
                 return 0;
             }
 
@@ -88,7 +92,13 @@ namespace Framework.GameplayAbilities
                 }
                 else if (attributeCalculationType == AttributeBasedFloatCalculationType.AttributeMagnitudeEvaluatedUpToChannel)
                 {
-                    captureSpec.AttemptCalculateAttributeMagnitudeUpToChannel(in evaluationParameters, finalChannel, out value);
+                    var channel = finalChannel;
+                    if (!AbilitySystemGlobals.Get().ShouldAllowGameplayModEvaluationChannels())
+                    {
+                        channel = GameplayModifierEvaluationChannel.Channel0;
+                    }
+                    
+                    captureSpec.AttemptCalculateAttributeMagnitudeUpToChannel(in evaluationParameters, channel, out value);
                 }
                 else
                 {
@@ -252,12 +262,20 @@ namespace Framework.GameplayAbilities
         }
     }
 
-    public readonly struct GameplayModifierEvaluatedData
+    public struct GameplayModifierEvaluatedData
     {
         public readonly GameplayAttribute attribute;
         public readonly GameplayModOp modOp;
-        public readonly float magnitude;
+        public float magnitude;
         public readonly ActiveGameplayEffectHandle handle;
+        
+        public GameplayModifierEvaluatedData(GameplayAttribute attribute, GameplayModOp modOp, float magnitude)
+        {
+            this.attribute = attribute;
+            this.modOp = modOp;
+            this.magnitude = magnitude;
+            handle = ActiveGameplayEffectHandle.empty;
+        }
 
         public GameplayModifierEvaluatedData(GameplayAttribute attribute, GameplayModOp modOp, float magnitude, ActiveGameplayEffectHandle handle)
         {

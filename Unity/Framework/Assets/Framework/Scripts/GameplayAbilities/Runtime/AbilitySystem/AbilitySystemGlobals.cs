@@ -8,6 +8,9 @@ namespace Framework.GameplayAbilities
     public class AbilitySystemGlobals : ScriptableObject
     {
         [SerializeField]
+        private GameplayCueManager gameplayCueManager;
+        
+        [SerializeField]
         private GameplayTag activateFailTagsBlockedTag;
         
         [SerializeField]
@@ -25,25 +28,39 @@ namespace Framework.GameplayAbilities
         [SerializeField]
         private bool ignoreAbilitySystemCosts;
 
+        [SerializeField]
+        private bool allowGameplayModEvaluationChannels;
+
         private GameplayEffectContext globalCachedContext;
         private GameplayEffectSpec globalCachedSpec;
 
         private static AbilitySystemGlobals instance;
+
         public static AbilitySystemGlobals Get()
         {
-            if (instance == null)
-            {
-                instance = Resources.Load<AbilitySystemGlobals>("AbilitySystemGlobals");
-                instance.InitGlobalDatas();
-            }
-            
             return instance;
+        }
+
+        public static void Set(AbilitySystemGlobals newInstance)
+        {
+            instance = newInstance;
+            instance.Init();
+        }
+
+        protected virtual void Init()
+        {
+            InitGlobalDatas();
         }
 
         private void InitGlobalDatas()
         {
             globalCachedContext = AllocGameplayEffectContext();
             globalCachedSpec = new GameplayEffectSpec();
+        }
+
+        public GameplayCueManager GetGameplayCueManager()
+        {
+            return gameplayCueManager;
         }
 
         public virtual GameplayAbilityActorInfo AllocGameplayAbilityActorInfo()
@@ -127,6 +144,17 @@ namespace Framework.GameplayAbilities
         public void ToggleIgnoreAbilitySystemCosts()
         {
             ignoreAbilitySystemCosts = !ignoreAbilitySystemCosts;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public bool ShouldAllowGameplayModEvaluationChannels()
+        {
+            return allowGameplayModEvaluationChannels;
+        }
+
+        public virtual void Dispose()
+        {
+            instance = null;
         }
     }
 }

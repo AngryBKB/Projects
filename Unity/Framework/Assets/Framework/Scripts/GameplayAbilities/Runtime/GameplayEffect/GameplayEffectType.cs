@@ -157,15 +157,20 @@ namespace Framework.GameplayAbilities
     [Serializable]
     public class GameplayEffectModifierMagnitude
     {
-        [SerializeField] private GameplayEffectMagnitudeCalculation magnitudeCalculationType = GameplayEffectMagnitudeCalculation.ScalableFloat;
+        [SerializeField]
+        private GameplayEffectMagnitudeCalculation magnitudeCalculationType = GameplayEffectMagnitudeCalculation.ScalableFloat;
 
-        [SerializeField] private ScalableFloat scalableMagnitude = new ScalableFloat();
+        [SerializeField]
+        private ScalableFloat scalableMagnitude = new ScalableFloat();
 
-        [SerializeField] private AttributeBasedFloat attributeBasedMagnitude = new() {coefficient = new ScalableFloat(1)};
+        [SerializeField]
+        private AttributeBasedFloat attributeBasedMagnitude = new() { coefficient = new ScalableFloat(1) };
 
-        [SerializeField] private CustomCalculationBasedFloat customCalculationBasedMagnitude = new() {coefficient = new ScalableFloat(1)};
+        [SerializeField]
+        private CustomCalculationBasedFloat customCalculationBasedMagnitude = new() { coefficient = new ScalableFloat(1) };
 
-        [SerializeField] private SetByCallerFloat setByCallerMagnitude = new SetByCallerFloat();
+        [SerializeField]
+        private SetByCallerFloat setByCallerMagnitude = new SetByCallerFloat();
 
         public bool AttemptCalculateMagnitude(GameplayEffectSpec spec, out float calculatedMagnitude, bool warnIfSetByCallerFail = true, float defaultSetByCaller = 0)
         {
@@ -316,11 +321,22 @@ namespace Framework.GameplayAbilities
         /** Magnitude of the modifier */
         public GameplayEffectModifierMagnitude modifierMagnitude;
 
-        public GameplayModifierEvaluationChannel modifierEvaluationChannel;
+        [SerializeField]
+        private GameplayModifierEvaluationChannel modifierEvaluationChannel;
 
         public GameplayTagRequirements sourceTags;
 
         public GameplayTagRequirements targetTags;
+
+        public GameplayModifierEvaluationChannel GetModifierEvaluationChannel()
+        {
+            if (AbilitySystemGlobals.Get().ShouldAllowGameplayModEvaluationChannels())
+            {
+                return modifierEvaluationChannel;
+            }
+
+            return GameplayModifierEvaluationChannel.Channel0;
+        }
     }
     
     /// <summary>
@@ -344,11 +360,18 @@ namespace Framework.GameplayAbilities
             }
         }
     }
+
+    public enum ConditionalGameplayEffectCreatePolicy
+    {
+        Create,
+        Application,
+    }
     
     [Serializable]
     public struct ConditionalGameplayEffect
     {
         public GameplayEffect gameplayEffect;
+        public ConditionalGameplayEffectCreatePolicy createPolicy;
         public GameplayTagContainer requireSourceTags;
         
         public readonly bool CanApply(in GameplayTagContainer sourceTags, int level)
@@ -389,7 +412,7 @@ namespace Framework.GameplayAbilities
             [MethodImpl((MethodImplOptions) 256)] get { return emptyDefinition; }
         }
 
-        public GameplayEffectAttributeCaptureDefinition(GameplayAttribute attributeToCapture, GameplayEffectAttributeCaptureSource attributeSource, bool snapshot)
+        public GameplayEffectAttributeCaptureDefinition(in GameplayAttribute attributeToCapture, GameplayEffectAttributeCaptureSource attributeSource, bool snapshot)
         {
             this.attributeToCapture = attributeToCapture;
             this.attributeSource = attributeSource;
@@ -403,7 +426,7 @@ namespace Framework.GameplayAbilities
 
         public readonly bool Equals(GameplayEffectAttributeCaptureDefinition other)
         {
-            return attributeSource == other.attributeSource && attributeSource == other.attributeSource && snapshot == other.snapshot;
+            return attributeToCapture == other.attributeToCapture && attributeSource == other.attributeSource && snapshot == other.snapshot;
         }
 
         public static bool operator ==(GameplayEffectAttributeCaptureDefinition left, GameplayEffectAttributeCaptureDefinition right)
@@ -496,6 +519,18 @@ namespace Framework.GameplayAbilities
             return false;
         }
 
+        public readonly bool AttemptCalculateAttributeMagnitudeWithBase(in AggregatorEvaluateParameters parameters, float baseValue, out float value)
+        {
+            if (attributeAggregator != null)
+            {
+                value = attributeAggregator.EvaluateWithBase(baseValue, in parameters);
+                return true;
+            }
+
+            value = 0;
+            return false;
+        }
+
         public readonly bool AttemptCalculateAttributeBonusMagnitude(in AggregatorEvaluateParameters parameters, out float value)
         {
             if (attributeAggregator != null)
@@ -517,6 +552,54 @@ namespace Framework.GameplayAbilities
             }
 
             value = 0;
+            return false;
+        }
+
+        public readonly bool AttemptGetAttributeAggregatorSnapshot(out Aggregator aggregator)
+        {
+            if (attributeAggregator != null)
+            {
+                aggregator = attributeAggregator.TakeSnapshotOf();
+                return true;
+            }
+
+            aggregator = null;
+            return false;
+        }
+        
+        public readonly bool AttemptAttributeAggregatorSnapshot(ref Aggregator aggregator)
+        {
+            if (attributeAggregator != null)
+            {
+                attributeAggregator.TakeSnapshotOf(aggregator);
+                return true;
+            }
+
+            aggregator = null;
+            return false;
+        }
+
+        public readonly bool AttemptGatherAttributeMods(in AggregatorEvaluateParameters parameters, ref Dictionary<GameplayModifierEvaluationChannel, Dictionary<GameplayModOp, List<AggregatorMod>>> outModMap)
+        {
+            if (attributeAggregator != null)
+            {
+                attributeAggregator.EvaluateQualificationForAllMods(in parameters);
+                attributeAggregator.GetAllAggregatorMods(ref outModMap);
+                return true;
+            }
+
+            return false;
+        }
+
+        public readonly bool ForEachQualifiedAttributeMod(in AggregatorEvaluateParameters parameters, Action<GameplayModifierEvaluationChannel, GameplayModOp, AggregatorMod> action)
+        {
+            if (attributeAggregator != null)
+            {
+                attributeAggregator.EvaluateQualificationForAllMods(in parameters);
+                attributeAggregator.ForEachQualifiedAttributeMod(action);
+                return true;
+            }
+
             return false;
         }
 
@@ -555,8 +638,8 @@ namespace Framework.GameplayAbilities
             return !backingDefinition.snapshot && (aggregator == null || aggregator == attributeAggregator);
         }
     }
-    
-        public struct TagContainerAggregator
+
+    public struct TagContainerAggregator
     {
         private GameplayTagContainer capturedActorTags;
         private GameplayTagContainer capturedSpecTags;
@@ -569,7 +652,7 @@ namespace Framework.GameplayAbilities
             capturedSpecTags.AddTags(other.capturedSpecTags);
             cacheIsValid = false;
         }
-        
+
         public void AddActorTags(GameplayTagContainer gameplayTags)
         {
             cacheIsValid = false;
@@ -885,12 +968,44 @@ namespace Framework.GameplayAbilities
         [NonSerialized]
         public Actor source;
 
-        /** SetbyCaller Magnitudes that were passed in to this ability by a GE (GE's that grant abilities) */
+        /** SetByCaller Magnitudes that were passed in to this ability by a GE (GE's that grant abilities) */
         [NonSerialized]
         public Dictionary<GameplayTag, float> setByCallerTagMagnitudes;
 
         /** This handle can be set if the SpecDef is used to create a real FGameplaybilitySpec */
         [NonSerialized]
         public GameplayAbilitySpecHandle assignedHandle;
+    }
+
+    [Serializable]
+    public struct GameplayEffectCue
+    {
+        public GameplayAttribute magnitudeAttribute;
+        public GameplayTagContainer gameplayCueTags;
+        public float minLevel;
+        public float maxLevel;
+        
+        public float NormalizeLevel(float level)
+        {
+            float Range = maxLevel - minLevel;
+            if (Range <= 0)
+            {
+                return 1;
+            }
+
+            return Math.Clamp((level - minLevel) / Range, 0, 1);
+        }
+    }
+
+    [Serializable]
+    public struct GameplayCueParameters
+    {
+        private GameplayEffectSpec spec;
+        
+        /** Magnitude of source gameplay effect, normalzed from 0-1. Use this for "how strong is the gameplay effect" (0=min, 1=,max) */
+        public float normalizedMagnitude;
+
+        /** Raw final magnitude of source gameplay effect. Use this is you need to display numbers or for other informational purposes. */
+        public float rawMagnitude;
     }
 }

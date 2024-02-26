@@ -6,10 +6,12 @@ using Framework.GameplayAbilities;
 using Framework.GameplayTags;
 using Framework.Logger;
 using Newtonsoft.Json;
+using UnityEditor;
 using UnityEngine;
 
 namespace Examples
 {
+    [DefaultExecutionOrder(-100)]
     public class Test : MonoBehaviour
     {
         public Hero hero;
@@ -35,6 +37,8 @@ namespace Examples
 
         public List<int> list = new List<int>();
 
+        public int a;
+
         //private GameplayTagCountContainer gameplayTagCountContainer;
         
         private void OnValidate()
@@ -53,7 +57,10 @@ namespace Examples
         
         private void Awake()
         {
-            Log.logEnabled = false;
+            var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystemGlobals.asset");
+            AbilitySystemGlobals.Set(abilitySystemGlobals);
+            
+            //Log.logEnabled = false;
             // ae = new AEntity();
             // ae.SetActive(false);
             // be = new BEntity();
@@ -115,8 +122,37 @@ namespace Examples
             // var query = GameplayTagQuery.BuildQuery(expression);//GameplayTagQuery.MakeQuery_MatchTag(GameplayTag.RequestGameplayTag("A"));
             // var match = gameplayTagContainer.MatchesQuery(query);
             //Log.Debug(match);
+
+            int[] a = new int[4];
+            foreach (ref var b in this)
+            {
+                //b = 10;
+            }
         }
 
+        public Enumerator GetEnumerator()
+        {
+            return new Enumerator();
+        }
+
+        public ref struct Enumerator
+        {
+            private Test test;
+            
+
+            public ref int Current
+            {
+                get
+                {
+                    return ref test.a;
+                }
+            }
+
+            public bool MoveNext()
+            {
+                return true;
+            }
+        }
         private void Start()
         {
             // gameplayTagCountContainer.RegisterGameplayTagEvent(GameplayTag.RequestGameplayTag("X"), GameplayTagEventType.NewOrRemoved, NewOrRemoved);
@@ -188,6 +224,14 @@ namespace Examples
         {
             EntitySystem.current.Destroy();
         }
+    }
+    
+    public static class MyClass
+    {
+        public static void A(this Array a)
+        {
+            
+        }  
     }
     
     public class AEntity : Entity

@@ -30,7 +30,6 @@ namespace Examples
             }
             
             yield return FadeOut();
-            GameEntry.ui.enableEscape = true;
         }
 
         public static async UniTaskVoid EnterRoom()
@@ -60,7 +59,6 @@ namespace Examples
 
         public override IEnumerator Leave()
         {
-            GameEntry.ui.enableEscape = false;
             yield return FadeIn();
             GameEntry.ui.CloseAllUI(true);
             yield return sceneAsset.UnloadAsync();

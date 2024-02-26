@@ -42,14 +42,14 @@ namespace Framework.Editor
             // }
             //
             // return false;
-            
+
             var showIfAttribute = (ShowIfAttribute)attribute;
             var obj = property.serializedObject.targetObject;
             const BindingFlags invokeAttr = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.GetField | BindingFlags.GetProperty | BindingFlags.InvokeMethod;
             var value = obj.GetType().InvokeMember(showIfAttribute.field, invokeAttr, null, obj, null);
             var method = showIfAttribute.method;
             var result = Comparer.Default.Compare(value, showIfAttribute.value);
-            
+
             if ((method & ShowIfAttribute.CompareMethod.Less) != 0 && result == -1)
             {
                 return true;

@@ -12,15 +12,17 @@ namespace Framework.GameplayAbilities
         public float GetValueAtLevel(string n, int level)
         {
             level -= 1;
-            if (!string.IsNullOrEmpty(n) && level >= 0)
+            if (level >= 0 && !string.IsNullOrEmpty(n))
             {
                 foreach (var item in items)
                 {
                     if (item.name == n)
                     {
-                        if (level < item.columns.Count)
+                        var count = item.columns.Count;
+                        if (count > 0)
                         {
-                            return item.columns[level];
+                            var index = Math.Min(level, count - 1);
+                            return item.columns[index];
                         }
                     
                         break;
@@ -69,9 +71,9 @@ namespace Framework.GameplayAbilities
         public CurveTable curveTable;
         public string curveRow;
         
-
 #if UNITY_EDITOR
-        public int previewLevel;
+        [SerializeField]
+        private int previewLevel;
 #endif
         
         public readonly bool isValid

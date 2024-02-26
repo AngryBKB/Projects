@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using Framework.Logger;
 using Framework.Pool;
 
 namespace Framework.GameplayAbilities
@@ -17,7 +16,10 @@ namespace Framework.GameplayAbilities
             }
             else
             {
-                Log.Error("AbilitySystemHelper.SendGameplayEventToActor: Invalid ability system component retrieved from Actor {0}. EventTag was {1}", actor.name, eventData.eventTag.ToString());
+                if (AbilitySystemLog.IsErrorAllowed())
+                {
+                    AbilitySystemLog.Error("AbilitySystemHelper.SendGameplayEventToActor: Invalid ability system component retrieved from Actor {0}. EventTag was {1}", actor.name, eventData.eventTag.ToString());
+                }
             }
         }
 
@@ -34,7 +36,11 @@ namespace Framework.GameplayAbilities
                 return abilitySystemInterface.GetAbilitySystemComponent();
             }
 
-            Log.Warning("GetAbilitySystemComponentFromActor called on {0} that is not IAbilitySystemInterface. This slow!", actor.name);
+            if (AbilitySystemLog.IsWarningAllowed())
+            {
+                AbilitySystemLog.Warning("GetAbilitySystemComponentFromActor called on {0} that is not IAbilitySystemInterface. This slow!", actor.name);
+            }
+            
             return actor.GetComponent<AbilitySystemComponent>();
         }
         

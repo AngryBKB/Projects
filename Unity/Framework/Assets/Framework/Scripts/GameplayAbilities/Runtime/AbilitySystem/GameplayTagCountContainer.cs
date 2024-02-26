@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Framework.GameplayTags;
-using Framework.Logger;
 using Framework.Pool;
 
 namespace Framework.GameplayAbilities
@@ -240,7 +239,10 @@ namespace Framework.GameplayAbilities
                 {
                     if (explicityTags.HasTag(tag))
                     {
-                        Log.Warning("Attempted to remove tag: {0} from tag count container, but it is not explicitly in the container!", tag.ToString());
+                        if (AbilitySystemLog.IsWarningAllowed())
+                        {
+                            AbilitySystemLog.Warning("Attempted to remove tag: {0} from tag count container, but it is not explicitly in the container!", tag.ToString());
+                        }
                     }
                     
                     return false;

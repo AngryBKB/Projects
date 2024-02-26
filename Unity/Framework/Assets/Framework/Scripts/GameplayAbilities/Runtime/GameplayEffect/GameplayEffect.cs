@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using Framework.GameplayTags;
-using Framework.Pool;
+﻿using Framework.GameplayTags;
 using Framework.Property;
 using UnityEngine;
 
@@ -14,7 +10,7 @@ namespace Framework.GameplayAbilities
         [Header("GameplayEffect"), Tooltip("Policy for the duration of this effect")]
         public GameplayEffectDurationType durationPolicy = GameplayEffectDurationType.Instant;
         
-        [ShowIf(field = "durationPolicy", value = GameplayEffectDurationType.Instant, method = ShowIfAttribute.CompareMethod.Less | ShowIfAttribute.CompareMethod.Greate)]
+        [ShowIf(field = "durationPolicy", value = GameplayEffectDurationType.HasDuration, method = ShowIfAttribute.CompareMethod.Equal)]
         [Tooltip("Duration in seconds. 0.0 for instantaneous effects; -1.0 for infinite duration.")]
         public GameplayEffectModifierMagnitude durationMagnitude;
 
@@ -29,11 +25,11 @@ namespace Framework.GameplayAbilities
         [Header("Period"), Tooltip("Period in seconds. 0.0 for non-periodic effects")]
         public ScalableFloat period;
         
-        [ShowIf(field = "durationPolicy", value = GameplayEffectDurationType.Instant, method = ShowIfAttribute.CompareMethod.Less | ShowIfAttribute.CompareMethod.Greate)]
+        //[ShowIf(field = "durationPolicy", value = GameplayEffectDurationType.Instant, method = ShowIfAttribute.CompareMethod.Greate)]
         [Tooltip("If true, the effect executes on application and then at every period interval. If false, no execution occurs until the first period elapses.")]
         public bool executePeriodicEffectOnApplication;
 
-        [ShowIf(field = "durationPolicy", value = GameplayEffectDurationType.Instant, method = ShowIfAttribute.CompareMethod.Less | ShowIfAttribute.CompareMethod.Greate)]
+        //[ShowIf(field = "durationPolicy", value = GameplayEffectDurationType.Instant, method = ShowIfAttribute.CompareMethod.Greate)]
         public GameplayEffectPeriodInhibitionRemovedPolicy periodicInhibitionPolicy;
         
         [Header("Application"), Tooltip("Probability that this gameplay effect will be applied to the target actor (0.0 for never, 1.0 for always)")]
@@ -108,6 +104,13 @@ namespace Framework.GameplayAbilities
 
         [Header("Granted Abilities")]
         public GameplayAbilitySpecDef[] grantedAbilities;
+        
+        [Header("Display")]
+        [Tooltip("Cues to trigger non-simulated reactions in response to this GameplayEffect such as sounds, particle effects, etc")]
+        public GameplayEffectCue[] gameplayCues;
+
+        [Tooltip("Data for the UI representation of this effect. This should include things like text, icons, etc. Not available in server-only builds.")]
+        public GameplayEffectUIData uiData;
         
         public bool hasGrantedApplicationImmunityQuery { get; private set; }
         public bool hasRemoveGameplayEffectsQuery { get; private set; }

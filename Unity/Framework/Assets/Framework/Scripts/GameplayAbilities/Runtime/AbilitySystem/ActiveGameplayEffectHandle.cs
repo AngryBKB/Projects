@@ -17,7 +17,7 @@ namespace Framework.GameplayAbilities
         }
 
         public static readonly Comparer comparer = new Comparer();
-        private static Dictionary<int, AbilitySystemComponent> map = new Dictionary<int, AbilitySystemComponent>(32);
+        private static readonly Dictionary<int, AbilitySystemComponent> map = new Dictionary<int, AbilitySystemComponent>(32);
         private static readonly ActiveGameplayEffectHandle emptyHandle = new ActiveGameplayEffectHandle();
 
         public static ActiveGameplayEffectHandle empty
@@ -44,12 +44,20 @@ namespace Framework.GameplayAbilities
             return handle;
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public AbilitySystemComponent GetOwningAbilitySystemComponent()
         {
             map.TryGetValue(handle, out var abilitySystemComponent);
             return abilitySystemComponent;
         }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public bool TryGetOwningAbilitySystemComponent(out AbilitySystemComponent abilitySystemComponent)
+        {
+            return map.TryGetValue(handle, out abilitySystemComponent);
+        }
 
+        [MethodImpl((MethodImplOptions)256)]
         public void Clear()
         {
             map.Remove(handle);

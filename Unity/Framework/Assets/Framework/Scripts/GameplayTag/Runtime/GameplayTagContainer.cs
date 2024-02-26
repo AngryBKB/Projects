@@ -237,7 +237,7 @@ namespace Framework.GameplayTags
             isOrdered = false;
         }
 
-        public readonly GameplayTag GetFirst
+        public readonly GameplayTag First
         {
             [MethodImpl((MethodImplOptions)256)]
             get

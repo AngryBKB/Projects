@@ -84,9 +84,9 @@ namespace Framework.GameplayAbilities
             {
                 handle = handle,
                 duration = spec.GetDuration(),
-                leftDuration = GetDurationRemaining(),
+                durationRemaining = GetDurationRemaining(),
                 period = spec.GetPeriod(),
-                leftPeriod = GetPeriodRemaining()
+                periodRemaining = GetPeriodRemaining()
             };
 
             return timeInfo;

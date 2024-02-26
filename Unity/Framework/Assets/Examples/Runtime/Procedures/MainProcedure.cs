@@ -31,7 +31,6 @@ namespace Examples
             GameEntry.ui.uiRoot.GetUICamera().orthographic = false;
 
             yield return FadeOut();
-            GameEntry.ui.enableEscape = true;
         }
         
         private static void OnPanelOpened(object[] args)
@@ -46,7 +45,6 @@ namespace Examples
 
         public override IEnumerator Leave()
         {
-            GameEntry.ui.enableEscape = false;
             yield return FadeIn();
             Game.events.Remove(EventType.OnPanelClosed, OnPanelClosed);
             Game.events.Remove(EventType.OnPanelOpened, OnPanelOpened);

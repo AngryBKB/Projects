@@ -37,6 +37,7 @@ namespace Examples
         public XButton lockstepBtn;
         public XButton stateSyncBtn;
         public XButton downloadBtn;
+        public XButton abilityBtn;
 
         public TypeWriter typeWriter;
         public XText timerTxt;
@@ -133,6 +134,7 @@ namespace Examples
             lockstepBtn.AddListener(() => RoomProcedure.EnterRoom().Forget());
             stateSyncBtn.AddListener(() => LobbyProcedure.EnterLobby().Forget());
             downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
+            abilityBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());
             saveBtn.AddListener(() => StartCoroutine(Save()));
             loadBtn.AddListener(() => StartCoroutine(Load()));
             image0.transform.DOLocalMoveX(420, 1);

@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Framework.GameplayTags;
-using Framework.Logger;
 using Framework.Pool;
 
 namespace Framework.GameplayAbilities
@@ -46,27 +45,8 @@ namespace Framework.GameplayAbilities
 
             CaptureSourceActorTags();
             capturedRelevantAttributes.CaptureAttributes(context.GetInstigatorAbilitySystemComponent(), GameplayEffectAttributeCaptureSource.Source);
-            
-            if (gameplayEffect.conditionalGameplayEffects != null && gameplayEffect.conditionalGameplayEffects.Length > 0)
-            {
-                var tags = capturedSourceTags.GetActorTags();
-                foreach (var conditionalEffect in gameplayEffect.conditionalGameplayEffects)
-                {
-                    if (conditionalEffect.CanApply(tags, level))
-                    {
-                        var specHandle = conditionalEffect.CreateSpec(context, level);
-                        if (specHandle.IsValid())
-                        {
-                            if (targetEffectSpecs == null)
-                            {
-                                targetEffectSpecs = new List<GameplayEffectSpecHandle>();
-                            }
 
-                            targetEffectSpecs.Add(specHandle);
-                        }
-                    }
-                }
-            }
+            CreateTagetEffectSpecs(ConditionalGameplayEffectCreatePolicy.Create);
         }
 
         public void InitializeFromLinkedSpec(GameplayEffect inGameplayEffect, GameplayEffectSpec originalSpec)
@@ -219,11 +199,13 @@ namespace Framework.GameplayAbilities
             return calculatedDuration;
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public bool HasValidCapturedAttributes(List<GameplayEffectAttributeCaptureDefinition> definitions)
         {
             return capturedRelevantAttributes.HasValidCapturedAttributes(definitions);
         }
         
+        [MethodImpl((MethodImplOptions)256)]
         public float CalculateModifiedDuration()
         {
             return duration;
@@ -300,6 +282,7 @@ namespace Framework.GameplayAbilities
             return 0;
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public void SetModifierMagnitudeUnsafe(int index, float magnitude)
         {
             modifiers[index] = new ModifierSpec(magnitude);
@@ -317,9 +300,16 @@ namespace Framework.GameplayAbilities
             return magnitude;
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public bool HasModifiedAttributes()
         {
             return modifiedAttributes != null && modifiedAttributes.Count > 0;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public int NumModifiedAttributes()
+        {
+            return modifiedAttributes != null ? modifiedAttributes.Count : 0;
         }
 
         public void AddModifiedAttributeMagnitude(in GameplayAttribute attribute, float magnitude)
@@ -351,6 +341,26 @@ namespace Framework.GameplayAbilities
             }
         }
 
+        public bool GetModifiedAttribute(in GameplayAttribute attribute, out float magnitude)
+        {
+            var num = NumModifiedAttributes();
+            if (num > 0)
+            {
+                for (var i = 0; i < num; i++)
+                {
+                    if (modifiedAttributes[i].attribute == attribute)
+                    {
+                        magnitude = modifiedAttributes[i].totalMagnitude;
+                        return true;
+                    }
+                }
+            }
+            
+            magnitude = 0;
+            return false;
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
         public void ClearModifiedAttributes()
         {
             if (modifiedAttributes != null)
@@ -359,36 +369,67 @@ namespace Framework.GameplayAbilities
             }
         }
 
+        public void CreateTagetEffectSpecs(ConditionalGameplayEffectCreatePolicy policy)
+        {
+            if (gameplayEffect.conditionalGameplayEffects != null && gameplayEffect.conditionalGameplayEffects.Length > 0)
+            {
+                var tags = capturedSourceTags.GetActorTags();
+                foreach (var conditionalEffect in gameplayEffect.conditionalGameplayEffects)
+                {
+                    if (conditionalEffect.createPolicy == policy && conditionalEffect.CanApply(tags, level))
+                    {
+                        var specHandle = conditionalEffect.CreateSpec(context, level);
+                        if (specHandle.IsValid())
+                        {
+                            if (targetEffectSpecs == null)
+                            {
+                                targetEffectSpecs = new List<GameplayEffectSpecHandle>();
+                            }
+
+                            targetEffectSpecs.Add(specHandle);
+                        }
+                    }
+                }
+            }
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
         public bool HasTargetEffectSpecs()
         {
             return targetEffectSpecs != null && targetEffectSpecs.Count > 0;
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public int NumTargetEffectSpecs()
         {
             return targetEffectSpecs != null ? targetEffectSpecs.Count : 0;
         }
         
+        [MethodImpl((MethodImplOptions)256)]
         public GameplayEffectSpecHandle GetTargetEffectSpecUnsafe(int i)
         {
             return targetEffectSpecs[i];
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public bool HasGrantedAbilities()
         {
             return grantedAbilitySpecs != null && grantedAbilitySpecs.Count > 0;
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public int NumGrantedAbilities()
         {
             return grantedAbilitySpecs != null ? grantedAbilitySpecs.Count : 0;
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public GameplayAbilitySpecDef GetGrantedAbilityUnsafe(int i)
         {
             return grantedAbilitySpecs[i];
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public void SetGrantedAbilityUnsafe(int i, GameplayAbilitySpecDef def)
         {
             grantedAbilitySpecs[i] = def;
@@ -446,6 +487,7 @@ namespace Framework.GameplayAbilities
             return stackCount;
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public void SetStackCount(int count)
         {
             stackCount = count;
@@ -469,11 +511,13 @@ namespace Framework.GameplayAbilities
             return period;
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public float GetChanceToApplyToTarget()
         {
             return chanceToApplyToTarget;
         }
         
+        [MethodImpl((MethodImplOptions)256)]
         public Dictionary<GameplayTag, float> GetSetByCallerTagMagnitudes()
         {
             return setByCallerTagMagnitudes;
@@ -491,7 +535,10 @@ namespace Framework.GameplayAbilities
                 magnitude = defaultIfNotFound;
                 if (warnIfNotFound)
                 {
-                    Log.Error("FGameplayEffectSpec::GetMagnitude called for Data {0} on Def {1} when magnitude had not yet been set by caller.", gameplayTag.ToString(), gameplayEffect.name);
+                    if (AbilitySystemLog.IsErrorAllowed())
+                    {
+                        AbilitySystemLog.Error("FGameplayEffectSpec::GetMagnitude called for Data {0} on Def {1} when magnitude had not yet been set by caller.", gameplayTag.ToString(), gameplayEffect.name);
+                    }
                 }
             }
             

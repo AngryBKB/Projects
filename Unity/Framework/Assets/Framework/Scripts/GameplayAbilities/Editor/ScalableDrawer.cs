@@ -35,7 +35,7 @@ namespace Framework.GameplayAbilities.Editor
                     curveTableProp.objectReferenceValue = tempObject;
                 }
 
-                if (curveTableProp.objectReferenceValue is CurveTable curveTable && curveTable != null)
+                if (tempObject is CurveTable curveTable && curveTable != null)
                 {
                     position.y += 19;
 
@@ -43,8 +43,7 @@ namespace Framework.GameplayAbilities.Editor
                     names.Add("None");
 
                     curveTable.GetNames(names);
-                    
-                    
+
                     var nameProp = curveTableHandleProp.FindPropertyRelative("curveRow");
                     var index = names.IndexOf(nameProp.stringValue);
                     if (index < 0)
@@ -73,10 +72,11 @@ namespace Framework.GameplayAbilities.Editor
                             {
                                 var previewLevel = previewLevelProp.intValue;
                             
+                                previewLevel = Mathf.Clamp(previewLevel, 1, maxLevel);
+
                                 var value = curveTable.GetValueAtLevel(names[index], previewLevel) * valueProp.floatValue;
                                 GUI.Label(new Rect(rect.x, rect.y, rect.width * 0.2f, rect.height), value.ToString(CultureInfo.CurrentCulture));
 
-                                previewLevel = Mathf.Clamp(previewLevel, 1, maxLevel);
                             
                                 EditorGUI.BeginChangeCheck();
                                 previewLevel = EditorGUI.IntSlider(new Rect(rect.x + rect.width * 0.2f, rect.y, rect.width * 0.8f, rect.height), previewLevel, 1, maxLevel);
@@ -95,9 +95,7 @@ namespace Framework.GameplayAbilities.Editor
 
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
         {
-            var curveTableProp = property.FindPropertyRelative("curveTable");
-
-            var curveTable = curveTableProp.FindPropertyRelative("curveTable").objectReferenceValue as CurveTable;
+            var curveTable = property.FindPropertyRelative("curveTable.curveTable").objectReferenceValue as CurveTable;
             if (curveTable != null)
             {
                 return 18 + 1 + 18;

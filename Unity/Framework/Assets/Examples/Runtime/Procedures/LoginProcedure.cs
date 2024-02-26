@@ -49,12 +49,10 @@ namespace Examples
             };
             
             Player.current = player;
-            GameEntry.ui.enableEscape = true;
         }
 
         public override IEnumerator Leave()
         {
-            GameEntry.ui.enableEscape = false;
             yield return FadeIn();
             GameEntry.ui.CloseAllUI(true);
             yield return base.Leave();

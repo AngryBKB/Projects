@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Framework.Extension;
 using Framework.GameplayTags;
-using Framework.Logger;
 using Framework.Pool;
 
 namespace Framework.GameplayAbilities
@@ -77,8 +76,10 @@ namespace Framework.GameplayAbilities
             else
             {
                 value = 0;
-                Log.Warning("No Owner for FActiveGameplayEffectsContainer in GetAttributeBaseValue");
-
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("No Owner for FActiveGameplayEffectsContainer in GetAttributeBaseValue");
+                }
             }
 
             return value;
@@ -89,7 +90,11 @@ namespace Framework.GameplayAbilities
             var attributeSet = owner.GetAttributeSet(in attribute);
             if (attributeSet == null)
             {
-                Log.Warning("Unable to get attribute set for attribute {0}", attribute.GetName());
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("Unable to get attribute set for attribute {0}", attribute.GetName());
+                }
+                
                 return;
             }
 
@@ -118,7 +123,11 @@ namespace Framework.GameplayAbilities
             if (currentModCallbackData != null)
             {
                 // We expect this to be cleared for us in UpdateAttributeValueInternal
-                Log.Warning("FActiveGameplayEffectsContainer::ApplyModToAttribute CurrentModcallbackData was not consumed For attribute {0} on {1}.", attribute.GetName(), owner.name);
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("FActiveGameplayEffectsContainer::ApplyModToAttribute CurrentModcallbackData was not consumed For attribute {0} on {1}.", attribute.GetName(), owner.name);
+                }
+                
                 currentModCallbackData = null;
             }
         }
@@ -135,7 +144,11 @@ namespace Framework.GameplayAbilities
 
             if (spec.gameplayEffect == null)
             {
-                Log.Error("Tried to apply GE with no GameplayEffect (context == {0})", spec.GetContext().ToString());
+                if (AbilitySystemLog.IsErrorAllowed())
+                {
+                    AbilitySystemLog.Error("Tried to apply GE with no GameplayEffect (context == {0})", spec.GetContext().ToString());
+                }
+                
                 return null;
             }
             
@@ -168,12 +181,18 @@ namespace Framework.GameplayAbilities
 
                 if (existingSpec.dynamicGrantedTags != spec.dynamicGrantedTags)
                 {
-                    Log.Error("While adding a stack of the gameplay effect: {0}, the old stack and the new application had different dynamically granted tags, which is currently not resolved properly!", spec.gameplayEffect.name);
+                    if (AbilitySystemLog.IsErrorAllowed())
+                    {
+                        AbilitySystemLog.Error("While adding a stack of the gameplay effect: {0}, the old stack and the new application had different dynamically granted tags, which is currently not resolved properly!", spec.gameplayEffect.name);
+                    }
                 }
 
                 if (existingSpec.dynamicAssetTags != spec.dynamicAssetTags)
                 {
-                    Log.Error("While adding a stack of the gameplay effect: {0}, the old stack and the new application had different dynamic asset tags, which is currently not resolved properly!", spec.gameplayEffect.name );
+                    if (AbilitySystemLog.IsErrorAllowed())
+                    {
+                        AbilitySystemLog.Error("While adding a stack of the gameplay effect: {0}, the old stack and the new application had different dynamic asset tags, which is currently not resolved properly!", spec.gameplayEffect.name );
+                    }
                 }
 
                 existingSpec.UnregisterLinkedAggregatorCallbacks(existingStackableActiveEffect.handle);
@@ -313,7 +332,11 @@ namespace Framework.GameplayAbilities
                         }
                     }
 
-                    Log.Error("Application Immunity was triggered for Applied GE: {0} by Granted GE: {1}. But this GE was not found in the Active GameplayEffects list!", spec.gameplayEffect.name, queryEffect.name);
+                    if (AbilitySystemLog.IsErrorAllowed())
+                    {
+                        AbilitySystemLog.Error("Application Immunity was triggered for Applied GE: {0} by Granted GE: {1}. But this GE was not found in the Active GameplayEffects list!", spec.gameplayEffect.name, queryEffect.name);
+                    }
+                    
                     break;
                 }
             }
@@ -371,9 +394,86 @@ namespace Framework.GameplayAbilities
             {
                 var modInfo = spec.gameplayEffect.modifiers[i];
                 var magnitude = spec.GetModifierMagnitudeUnsafe(i);
-                var evalData = new GameplayModifierEvaluatedData(modInfo.attribute, modInfo.modifierOp, magnitude, ActiveGameplayEffectHandle.empty);
+                var evalData = new GameplayModifierEvaluatedData(modInfo.attribute, modInfo.modifierOp, magnitude);
                 modifierSuccessfullyExecuted |= ExecuteModInternal(spec, evalData);
             }
+
+            var gameplayCuesWereManuallyHandled = false;
+
+            var conditionalEffectSpecs = ListPool<GameplayEffectSpecHandle>.Get();
+            foreach (var execution in spec.gameplayEffect.executions)
+            {
+                var runConditionalEffects = true; // Default to true if there is no CalculationClass specified.
+                if (execution.calculationClass != null)
+                {
+                    var executionParams = new GameplayEffectCustomExecutionParameters(spec, owner, execution.passedInTags);
+                    execution.calculationClass.Execute(in executionParams, out var executionOutput);
+
+                    runConditionalEffects = executionOutput.ShouldTriggerConditionalGameplayEffects();
+
+                    if (executionOutput.HasOutputModifiers())
+                    {
+                        var applyStackCountToEmittedMods = !executionOutput.IsStackCountHandledManually();
+                        var specStackCount = spec.GetStackCount();
+
+                        var outModifiers = executionOutput.GetOutputModifiers();
+                        for (var i = 0; i < outModifiers.Count; i++)
+                        {
+                            var modifier = outModifiers[i];
+                            if (applyStackCountToEmittedMods && specStackCount > 1)
+                            {
+                                var mod = GameplayEffectUtilities.ComputeStackedModifierMagnitude(modifier.magnitude, specStackCount, modifier.modOp);
+                                modifier.magnitude = mod;
+                            }
+                            
+                            modifierSuccessfullyExecuted |= ExecuteModInternal(spec, modifier);
+                        }
+                    }
+
+                    if (executionOutput.AreGameplayCuesHandledManually())
+                    {
+                        gameplayCuesWereManuallyHandled = true;
+                    }
+                    
+                    executionOutput.Dispose();
+                }
+
+                if (runConditionalEffects)
+                {
+                    var level = spec.GetLevel();
+                    foreach (var conditionalEffect in execution.conditionalGameplayEffect)
+                    {
+                        if (conditionalEffect.CanApply(spec.capturedSourceTags.GetAggregatedTags(), level))
+                        {
+                            var specHandle = conditionalEffect.CreateSpec(spec.GetContext(), level);
+                            if (specHandle.IsValid())
+                            {
+                                conditionalEffectSpecs.Add(specHandle);
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // Don't trigger gameplay cues if one of the executions says it manually handled them
+            if (!gameplayCuesWereManuallyHandled)
+            {
+                if (numModifiers == 0 || !spec.gameplayEffect.requireModifierSuccessToTriggerCues || // If there are no modifiers or we don't require modifier success to trigger, we apply the GameplayCue. 
+                    modifierSuccessfullyExecuted) // If there are modifiers, we only want to invoke the GameplayCue if one of them went through (could be blocked by immunity or % chance roll)
+                {
+                }
+            }
+
+
+            foreach (var specHandle in conditionalEffectSpecs)
+            {
+                if (specHandle.IsValid())
+                {
+                    owner.ApplyGameplayEffectSpecToSelf(specHandle.Get());
+                }
+            }
+            
+            ListPool<GameplayEffectSpecHandle>.Release(conditionalEffectSpecs);
         }
 
         private bool ExecuteModInternal(GameplayEffectSpec spec, in GameplayModifierEvaluatedData evalData)
@@ -398,7 +498,10 @@ namespace Framework.GameplayAbilities
             else
             {
                 executed = false;
-                Log.Debug("{0} does not have attribute {1}. Skipping modifier", owner.name, evalData.attribute.GetName());
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("{0} does not have attribute {1}. Skipping modifier", owner.name, evalData.attribute.GetName());
+                }
             }
             
             return executed;
@@ -464,9 +567,9 @@ namespace Framework.GameplayAbilities
                 }
             }
 
-            if (Log.IsLogTypeAllowed(LogType.Log))
+            if (AbilitySystemLog.IsDebugAllowed())
             {
-                Log.Debug("RemoveActiveGameplayEffect called with invalid Handle: {0}", handle.ToString());
+                AbilitySystemLog.Debug("RemoveActiveGameplayEffect called with invalid Handle: {0}", handle.ToString());
             }
             
             return false;
@@ -495,7 +598,11 @@ namespace Framework.GameplayAbilities
         {
             if (index < 0 || index >= GetNumGameplayEffects())
             {
-                Log.Warning("InternalRemoveActiveGameplayEffect called with invalid index: {0}", index);
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("InternalRemoveActiveGameplayEffect called with invalid index: {0}", index);
+                }
+                
                 return false;
             }
             
@@ -509,9 +616,9 @@ namespace Framework.GameplayAbilities
                 return true;
             }
 
-            if (Log.IsLogTypeAllowed(LogType.Log))
+            if (AbilitySystemLog.IsDebugAllowed())
             {
-                Log.Debug("RemoveActiveGameplayEffectInternal: Handle: {0} GameplayEffect: {1}",  activeEffect.handle.ToString(), activeEffect.spec.gameplayEffect != null ? activeEffect.spec.gameplayEffect.name : "NONE");
+                AbilitySystemLog.Debug("RemoveActiveGameplayEffectInternal: Handle: {0} GameplayEffect: {1}",  activeEffect.handle.ToString(), activeEffect.spec.gameplayEffect != null ? activeEffect.spec.gameplayEffect.name : "NONE");
             }
 
             var startingStackCount = activeEffect.spec.GetStackCount();
@@ -626,7 +733,11 @@ namespace Framework.GameplayAbilities
             var gameplayEffect = activeEffect.spec.gameplayEffect;
             if (gameplayEffect == null)
             {
-                Log.Error("FActiveGameplayEffectsContainer serialized new GameplayEffect with NULL Def!");
+                if (AbilitySystemLog.IsErrorAllowed())
+                {
+                    AbilitySystemLog.Error("FActiveGameplayEffectsContainer serialized new GameplayEffect with NULL Def!");
+                }
+                
                 return;
             }
 
@@ -664,7 +775,11 @@ namespace Framework.GameplayAbilities
         {
             if (activeEffect.spec.gameplayEffect == null)
             {
-                Log.Error("AddActiveGameplayEffectGrantedTagsAndModifiers called with null Def!");
+                if (AbilitySystemLog.IsErrorAllowed())
+                {
+                    AbilitySystemLog.Error("AddActiveGameplayEffectGrantedTagsAndModifiers called with null Def!");
+                }
+                
                 return;
             }
 
@@ -689,7 +804,11 @@ namespace Framework.GameplayAbilities
                 {
                     if (i >= spec.gameplayEffect.modifiers.Length)
                     {
-                        Log.Error("Spec Modifiers[{0}] (max {1}) is invalid with Def ({2}) modifiers (max {3})", i, num, spec.gameplayEffect.name, spec.gameplayEffect.modifiers.Length);
+                        if (AbilitySystemLog.IsErrorAllowed())
+                        {
+                            AbilitySystemLog.Error("Spec Modifiers[{0}] (max {1}) is invalid with Def ({2}) modifiers (max {3})", i, num, spec.gameplayEffect.name, spec.gameplayEffect.modifiers.Length);
+                        }
+                        
                         continue;
                     }
 
@@ -701,7 +820,7 @@ namespace Framework.GameplayAbilities
 
                     var magnitude = spec.GetModifierMagnitudeUnsafe(i);
                     var aggregator = FindOrCreateAttributeAggregator(modInfo.attribute);
-                    aggregator.AddAggregatorMod(magnitude, modInfo.modifierOp, modInfo.modifierEvaluationChannel, modInfo.sourceTags, modInfo.targetTags, activeEffect.handle);
+                    aggregator.AddAggregatorMod(magnitude, modInfo.modifierOp, modInfo.GetModifierEvaluationChannel(), modInfo.sourceTags, modInfo.targetTags, activeEffect.handle);
                 }
             }
             else if (checkInhibitionPeriod)
@@ -760,7 +879,10 @@ namespace Framework.GameplayAbilities
             }
             else
             {
-                Log.Warning("OnActiveGameplayEffectRemovedInternal called with no GameplayEffect: {0}", activeEffect.handle.ToString());
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("OnActiveGameplayEffectRemovedInternal called with no GameplayEffect: {0}", activeEffect.handle.ToString());
+                }
             }
 
             activeEffect.events.OnEffectRemoved(removalInfo);
@@ -957,7 +1079,7 @@ namespace Framework.GameplayAbilities
                     if (mustUpdateAttributeAggregator)
                     {
                         var findAggregator = FindOrCreateAttributeAggregator(in modInfo.attribute);
-                        findAggregator.UpdateAggregatorMod(magnitude, modInfo.modifierOp, modInfo.modifierEvaluationChannel, modInfo.sourceTags, modInfo.targetTags, activeEffect.handle);
+                        findAggregator.UpdateAggregatorMod(magnitude, modInfo.modifierOp, modInfo.GetModifierEvaluationChannel(), modInfo.sourceTags, modInfo.targetTags, activeEffect.handle);
                     }
                 }
             }
@@ -1028,7 +1150,11 @@ namespace Framework.GameplayAbilities
             var spec = activeEffect.spec;
             if (spec.gameplayEffect == null)
             {
-                Log.Error("UpdateAllAggregatorModMagnitudes called with no GameplayEffect def.");
+                if (AbilitySystemLog.IsErrorAllowed())
+                {
+                    AbilitySystemLog.Error("UpdateAllAggregatorModMagnitudes called with no GameplayEffect def.");
+                }
+                
                 return;
             }
 
@@ -1043,7 +1169,11 @@ namespace Framework.GameplayAbilities
             {
                 if (i >= activeEffect.spec.gameplayEffect.modifiers.Length)
                 {
-                    Log.Error("Spec Modifiers[{0}] (max {1}) is invalid with Def ({2}) modifiers (max {3})", i, num, activeEffect.spec.gameplayEffect.name, activeEffect.spec.gameplayEffect.modifiers.Length);
+                    if (AbilitySystemLog.IsErrorAllowed())
+                    {
+                        AbilitySystemLog.Error("Spec Modifiers[{0}] (max {1}) is invalid with Def ({2}) modifiers (max {3})", i, num, activeEffect.spec.gameplayEffect.name, activeEffect.spec.gameplayEffect.modifiers.Length);
+                    }
+                    
                     continue;
                 }
 
@@ -1055,7 +1185,7 @@ namespace Framework.GameplayAbilities
 
                 var magnitude = activeEffect.spec.GetModifierMagnitudeUnsafe(i);
                 var aggregator = FindOrCreateAttributeAggregator(modInfo.attribute);
-                aggregator.UpdateAggregatorMod(magnitude, modInfo.modifierOp, modInfo.modifierEvaluationChannel, modInfo.sourceTags, modInfo.targetTags, activeEffect.handle);
+                aggregator.UpdateAggregatorMod(magnitude, modInfo.modifierOp, modInfo.GetModifierEvaluationChannel(), modInfo.sourceTags, modInfo.targetTags, activeEffect.handle);
             }
         }
 
@@ -1133,6 +1263,51 @@ namespace Framework.GameplayAbilities
             }
             
             return ActiveGameplayEffectHandle.empty;
+        }
+
+        public GameplayTagContainer GetActiveGameplayEffectSourceTagsFromHandle(ActiveGameplayEffectHandle handle)
+        {
+            foreach (var activeEffect in this)
+            {
+                if (activeEffect.handle == handle)
+                {
+                    return activeEffect.spec.capturedSourceTags.GetAggregatedTags();
+                }
+            }
+            
+            return GameplayTagContainer.Empty;
+        }
+
+        public GameplayTagContainer GetActiveGameplayEffectTargetTagsFromHandle(ActiveGameplayEffectHandle handle)
+        {
+            foreach (var activeEffect in this)
+            {
+                if (activeEffect.handle == handle)
+                {
+                    return activeEffect.spec.capturedTargetTags.GetAggregatedTags();
+                }
+            }
+            
+            return GameplayTagContainer.Empty;
+        }
+
+        public void SetActiveGameplayEffectLevel(ActiveGameplayEffectHandle handle, int level)
+        {
+            foreach (var activeEffect in this)
+            {
+                if (activeEffect.handle == handle)
+                {
+                    var spec = activeEffect.spec;
+                    if (spec.GetLevel() != level)
+                    {
+                        spec.SetLevel(level);
+                        spec.CalculateModifierMagnitudes();
+                        UpdateAllAggregatorModMagnitudes(activeEffect);
+                    }
+                    
+                    return;
+                }
+            }
         }
         
         public float GetActiveGameplayEffectRemaining(GameplayEffect gameplayEffect)
@@ -1285,8 +1460,9 @@ namespace Framework.GameplayAbilities
         {
             using var locker = new ScopeLocker(this);
 
-            using var ownerTags = GameplayTagContainerPool.Get();
-            ownerTags.CopyFrom(owner.GetOwnedGameplayTags());
+            //using var ownerTags = GameplayTagContainerPool.Get();
+            //ownerTags.CopyFrom(owner.GetOwnedGameplayTags());
+            var ownerTags = owner.GetOwnedGameplayTags();
             
             if (activeEffectTagDependencies.ContainsKey(gameplayTag))
             {
@@ -1295,7 +1471,11 @@ namespace Framework.GameplayAbilities
                     var effect = GetActiveGameplayEffect(i);
                     if (effect == null || effect.spec.gameplayEffect == null)
                     {
-                        Log.Warning("GetActiveGameplayEffect({0}) returned invalid. GetNumGameplayEffects is {1}.", i, GetNumGameplayEffects());
+                        if (AbilitySystemLog.IsWarningAllowed())
+                        {
+                            AbilitySystemLog.Warning("GetActiveGameplayEffect({0}) returned invalid. GetNumGameplayEffects is {1}.", i, GetNumGameplayEffects());
+                        }
+                        
                         continue;
                     }
 
@@ -1463,7 +1643,11 @@ namespace Framework.GameplayAbilities
                 
             if (pendingRemoves != 0)
             {
-                Log.Error("ActiveGameplayEffectsContainer has {0} pending removes after a scope lock removal", pendingRemoves);
+                if (AbilitySystemLog.IsErrorAllowed())
+                {
+                    AbilitySystemLog.Error("ActiveGameplayEffectsContainer has {0} pending removes after a scope lock removal", pendingRemoves);
+                }
+                
                 pendingRemoves = 0;
             }
         }

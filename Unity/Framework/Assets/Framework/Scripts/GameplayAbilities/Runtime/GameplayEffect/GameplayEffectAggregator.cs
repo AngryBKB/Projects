@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Framework.Extension;
 using Framework.GameplayTags;
-using Framework.Logger;
 using Framework.Pool;
 
 namespace Framework.GameplayAbilities
@@ -68,9 +67,7 @@ namespace Framework.GameplayAbilities
         {
             if (!modChannelMap.TryGetValue(channel, out var modChannel))
             {
-                modChannel = new AggregatorModChannel();
-                modChannel.Init();
-
+                modChannel = AggregatorModChannel.Create();
                 modChannelMap.Add(channel, modChannel);
             }
 
@@ -191,7 +188,11 @@ namespace Framework.GameplayAbilities
                 if (onDirty != null)
                 {
                     onDirty.Invoke(this, attribute, true);
-                    Log.Warning("FAggregator detected cyclic attribute dependencies. We are skipping a recursive dirty call. Its possible the resulting attribute values are not what you expect!");
+                    if (AbilitySystemLog.IsWarningAllowed())
+                    {
+                        AbilitySystemLog.Warning("FAggregator detected cyclic attribute dependencies. We are skipping a recursive dirty call. Its possible the resulting attribute values are not what you expect!");
+                    }
+                    
                     return;
                 }
             }
@@ -210,8 +211,7 @@ namespace Framework.GameplayAbilities
                 
                 foreach (var handle in handles)
                 {
-                    var abilitySystemComponent = handle.GetOwningAbilitySystemComponent();
-                    if (abilitySystemComponent != null)
+                    if (handle.TryGetOwningAbilitySystemComponent(out var abilitySystemComponent))
                     {
                         abilitySystemComponent.OnMagnitudeDependencyChange(handle, this);
                         dependentHandles.Add(handle);
@@ -266,16 +266,14 @@ namespace Framework.GameplayAbilities
             
             return baseValue;
         }
-
-        public Aggregator TakeSnapshotOf()
+        
+        public void TakeSnapshotOf(Aggregator aggregator)
         {
-            var aggregator = ReferencePool<Aggregator>.Get(); //new Aggregator(baseValue, attribute);
             aggregator.Init(baseValue, in attribute);
             foreach (var map in modChannelMap)
             {
                 var key = map.Key;
-                var modChannel = new AggregatorModChannel();
-                modChannel.Init();
+                var modChannel = AggregatorModChannel.Create();
                 
                 foreach (var modMap in map.Value.modMap)
                 {
@@ -302,10 +300,54 @@ namespace Framework.GameplayAbilities
                 
                 aggregator.modChannelMap.Add(key, modChannel);
             }
-            
+        }
+
+        public Aggregator TakeSnapshotOf()
+        {
+            var aggregator = ReferencePool<Aggregator>.Get(); //new Aggregator(baseValue, attribute);
+            TakeSnapshotOf(aggregator);
             return aggregator;
         }
 
+        public void GetAllAggregatorMods(ref Dictionary<GameplayModifierEvaluationChannel, Dictionary<GameplayModOp, List<AggregatorMod>>> outModMap)
+        {
+            foreach (var kv in modChannelMap)
+            {
+                outModMap.Add(kv.Key, kv.Value.modMap);
+            }
+        }
+        
+        public void ForEachAttributeMod(Action<GameplayModifierEvaluationChannel, GameplayModOp, AggregatorMod> action)
+        {
+            foreach (var kv in modChannelMap)
+            {
+                foreach (var kv2 in kv.Value.modMap)
+                {
+                    foreach (var mod in kv2.Value)
+                    {
+                        action(kv.Key, kv2.Key, mod);
+                    }
+                }
+            }
+        }
+
+        public void ForEachQualifiedAttributeMod(Action<GameplayModifierEvaluationChannel, GameplayModOp, AggregatorMod> action)
+        {
+            foreach (var kv in modChannelMap)
+            {
+                foreach (var kv2 in kv.Value.modMap)
+                {
+                    foreach (var mod in kv2.Value)
+                    {
+                        if (mod.Qualifies())
+                        {
+                            action(kv.Key, kv2.Key, mod);
+                        }
+                    }
+                }
+            }
+        }
+        
         public void Dispose()
         {
             foreach (var modChannel in modChannelMap.Values)
@@ -332,9 +374,17 @@ namespace Framework.GameplayAbilities
     {
         internal Dictionary<GameplayModOp, List<AggregatorMod>> modMap;
 
-        public void Init()
+        public static AggregatorModChannel Create()
         {
-            modMap = new Dictionary<GameplayModOp, List<AggregatorMod>>((int) GameplayModOp.Max);
+            var modChannel = new AggregatorModChannel();
+            var modMap = CachePool.Get<Dictionary<GameplayModOp, List<AggregatorMod>>>(nameof(AggregatorModChannel));
+            if (modMap == null)
+            {
+                modMap = new Dictionary<GameplayModOp, List<AggregatorMod>>((int)GameplayModOp.Max);
+            }
+
+            modChannel.modMap = modMap;
+            return modChannel;
         }
 
         public void AddMod(float magnitude, GameplayModOp modOp, GameplayTagRequirements sourceTagReqs, GameplayTagRequirements targetTagReqs, ActiveGameplayEffectHandle handle)
@@ -412,7 +462,11 @@ namespace Framework.GameplayAbilities
 
             if (AbilitySystemHelper.IsNearlyZero(division))
             {
-                Log.Warning("Division summation was 0.0f in FAggregatorModChannel.");
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("Division summation was 0.0f in AggregatorModChannel.");
+                }
+                
                 division = 1;
             }
 
@@ -448,6 +502,8 @@ namespace Framework.GameplayAbilities
                 ListPool<AggregatorMod>.Release(mods);
             }
 
+            modMap.Clear();
+            CachePool.Cache(nameof(AggregatorModChannel), modMap);
             modMap = null;
         }
     }
@@ -493,6 +549,27 @@ namespace Framework.GameplayAbilities
                 return;
             }
 
+            if (handle.TryGetOwningAbilitySystemComponent(out var abilitySystemComponent))
+            {
+                if (!parameters.appliedSourceTagFilter.IsEmpty)
+                {
+                    var tags = abilitySystemComponent.GetActiveGameplayEffectSourceTagsFromHandle(handle);
+                    if (tags.HasAll(parameters.appliedSourceTagFilter))
+                    {
+                        return;
+                    }
+                }
+
+                if (!parameters.appliedTargetTagFilter.IsEmpty)
+                {
+                    var tags = abilitySystemComponent.GetActiveGameplayEffectTargetTagsFromHandle(handle);
+                    if (tags.HasAll(parameters.appliedTargetTagFilter))
+                    {
+                        return;
+                    }
+                }
+            }
+
             isQualified = true;
         }
 
@@ -523,6 +600,15 @@ namespace Framework.GameplayAbilities
             {
                 return emptyParameters;
             }
+        }
+        
+        public AggregatorEvaluateParameters(GameplayTagContainer sourceTags, GameplayTagContainer targetTags)
+        {
+            this.sourceTags = sourceTags;
+            this.targetTags = targetTags;
+            appliedSourceTagFilter = GameplayTagContainer.Empty;
+            appliedTargetTagFilter = GameplayTagContainer.Empty;
+            ignoreHandles = null;
         }
 
         public AggregatorEvaluateParameters(GameplayTagContainer sourceTags, GameplayTagContainer targetTags, GameplayTagContainer appliedSourceTagFilter, GameplayTagContainer appliedTargetTagFilter, List<ActiveGameplayEffectHandle> ignoreHandles = null)

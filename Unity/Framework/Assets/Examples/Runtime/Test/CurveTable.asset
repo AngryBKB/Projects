@@ -13,17 +13,37 @@ MonoBehaviour:
   m_Name: CurveTable
   m_EditorClassIdentifier: 
   items:
+  - name: MaxHealth
+    columns:
+    - 1000
+    - 1100
+    - 1200
+  - name: HealthRegen
+    columns:
+    - 1
+    - 2
+    - 3
+  - name: MaxMana
+    columns:
+    - 1000
+    - 1100
+    - 1200
+  - name: ManaRegen
+    columns:
+    - 0.5
+    - 0.6
+    - 0.7
   - name: AttackPower
     columns:
-    - 100
-    - 110
-    - 120
-    - 120
-  - name: DefenserPower
-    columns:
-    - 10
+    - 200
     - 11
     - 12
+    - 13
+  - name: DefenserPower
+    columns:
+    - 1
+    - 2
+    - 3
   - name: Speed
     columns:
     - 400
