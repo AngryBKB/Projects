@@ -174,9 +174,10 @@ namespace Framework.Core
 
         private static void QuitGame()
         {
-            if (Game.Instance)
+            var game = Game.Instance;
+            if (game != null)
             {
-                Game.Instance.QuitGame();
+                game.QuitGame();
             }
         }
 

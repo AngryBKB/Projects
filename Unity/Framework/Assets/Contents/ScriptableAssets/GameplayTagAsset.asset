@@ -20,5 +20,16 @@ MonoBehaviour:
   - Ability.Activate.Fail.Cooldown
   - Ability.Activate.Fail.Cost
   - Ability.Activate.Fail.Miss
+  - Ability.Death.Cooldown
+  - Effect.Ability
   - Effect.Ability1
-  - X.Y.Z
+  - Effect.Remove.OnDeath
+  - Effect.Remove.OnSpawn
+  - Event.Death
+  - GameplayCue.Actor
+  - GameplayCue.Static
+  - GameplayCue.Test.Test1
+  - RedDot.A.A1
+  - RedDot.A.B
+  - RedDot.B
+  - Status.Death

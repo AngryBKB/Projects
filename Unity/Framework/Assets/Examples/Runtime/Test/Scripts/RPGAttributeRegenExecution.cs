@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Examples
 {
-    [CreateAssetMenu(menuName = "GameplayAbilities/CustomEffectCalculations/RPGAttributeRegenExecution", fileName = nameof(RPGAttributeRegenExecution))]
+    [CreateAssetMenu(menuName = "GameplayAbilities/Custom/ExecutionCalculations/RPGAttributeRegenExecution", fileName = nameof(RPGAttributeRegenExecution))]
     public class RPGAttributeRegenExecution : GameplayEffectExecutionCalculation
     {
         private static readonly RPGAttributeRegenStatics rpgAttributeRegenStatics;

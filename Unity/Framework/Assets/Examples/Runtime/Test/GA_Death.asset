@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd5c4be398104a97a04d5e9881241980, type: 3}
+  m_Name: GA_Death
+  m_EditorClassIdentifier: 
+  abilityTags:
+    isOrdered: 1
+    gameplayTags:
+    - tagName: Ability.Death
+    parentTags:
+    - tagName: Ability
+    - tagName: Ability.Death
+  cancelAbilitiesWithTag:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  blockAbilitiesWithTag:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  activationOwnedTags:
+    isOrdered: 1
+    gameplayTags:
+    - tagName: Status.Death
+    parentTags:
+    - tagName: Status
+    - tagName: Status.Death
+  activationRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  activationBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  sourceRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  sourceBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  targetRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  targetBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  retriggerInstancedAbility: 1
+  instancingPolicy: 1
+  abilityTriggers:
+  - triggerTag:
+      tagName: Event.Death
+    triggerSource: 0
+  costGameplayEffect: {fileID: 0}
+  cooldownGameplayEffect: {fileID: 11400000, guid: dde007dedd46f8847bbd34e3cc3d525c, type: 2}

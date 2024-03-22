@@ -5,7 +5,7 @@ namespace Framework.Core
 {
     public static class DelegateEx
     {
-        public static void TryInvoke(this OnEvent self, params object[] args)
+        public static void TryInvoke(this EventDelegate self, params object[] args)
         {
             try
             {

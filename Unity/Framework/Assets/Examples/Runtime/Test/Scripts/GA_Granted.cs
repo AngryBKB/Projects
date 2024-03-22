@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Examples
 {
-    [CreateAssetMenu(menuName = "GameplayAbilities/CustomAbilities/GA_Granted", fileName = nameof(GA_Granted))]
-    public class GA_Granted : GameplayAbility
+    [CreateAssetMenu(menuName = "GameplayAbilities/Custom/Abilities/GA_Granted", fileName = nameof(GA_Granted))]
+    public class GA_Granted : RPGGameplayAbility
     {
         protected override void ActivateAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, in GameplayEventData eventData)
         {

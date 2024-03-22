@@ -4,7 +4,7 @@ using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using Framework.Core;
 using UnityEngine;
-using Framework.Extention;
+using Framework.Core.Extention;
 using Framework.Logger;
 using UnityEngine.Profiling;
 

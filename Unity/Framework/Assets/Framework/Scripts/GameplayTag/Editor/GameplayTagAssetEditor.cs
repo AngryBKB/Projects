@@ -23,7 +23,19 @@ namespace Framework.GameplayTags.Editor
             }
 
             view = new GameplayTagAssetTreeView(asset, treeViewState);
-            view.onPopMenuAction += view.DefaultOnPopMenuAction;
+            view.onPopMenuAction += OnPopMenuAction;
+        }
+
+        private void OnPopMenuAction(int i, string tag, Rect rect)
+        {
+            if (i == 0)
+            {
+                newTag = tag + ".";
+            }
+            else
+            {
+                view.DefaultOnPopMenuAction(i, tag, rect);
+            }
         }
 
         public override void OnInspectorGUI()
@@ -76,6 +88,8 @@ namespace Framework.GameplayTags.Editor
 
         private void OnDisable()
         {
+            view.onPopMenuAction -= OnPopMenuAction;
+
             if (EditorUtility.IsDirty(asset))
             {
                 AssetDatabase.SaveAssets();

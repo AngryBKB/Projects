@@ -395,6 +395,15 @@ namespace Framework.GameplayTags
             }
         }
 
+        public readonly GameplayTag this[int index]
+        {
+            [MethodImpl((MethodImplOptions)256)]
+            get
+            {
+                return GetGameplayTag(index);
+            }
+        }
+
         public readonly GameplayTag GetGameplayTag(int index)
         {
             if (index >= 0 && gameplayTags != null && index < gameplayTags.Count)
@@ -405,12 +414,12 @@ namespace Framework.GameplayTags
             return GameplayTag.Empty;
         }
         
-        public IReadOnlyList<GameplayTag> GetGameplayTags()
+        public readonly IReadOnlyList<GameplayTag> GetGameplayTags()
         {
             return gameplayTags;
         }
 
-        public IReadOnlyList<GameplayTag> GetParentGameplayTags()
+        public readonly IReadOnlyList<GameplayTag> GetParentGameplayTags()
         {
             return parentTags;
         }
@@ -534,7 +543,7 @@ namespace Framework.GameplayTags
         /// </summary>
         /// <param name="containerToCheck"></param>
         /// <returns>True if this container has ALL of the tags of in ContainerToCheck, including if ContainerToCheck is empty</returns>
-        public bool HasAllExact(in GameplayTagContainer containerToCheck)
+        public readonly bool HasAllExact(in GameplayTagContainer containerToCheck)
         {
             if (containerToCheck.IsEmpty)
             {

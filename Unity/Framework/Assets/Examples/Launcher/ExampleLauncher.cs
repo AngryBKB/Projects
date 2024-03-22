@@ -59,6 +59,8 @@ namespace Examples
         /// </summary>
         private static void LoadMetadataForAOTAssemblies(List<TextAsset> assemblies)
         {
+            Debug.LogError("Start LoadMetadataForAOTAssemblies");
+            
             /// 注意，补充元数据是给AOT dll补充元数据，而不是给热更新dll补充元数据。
             /// 热更新dll不缺元数据，不需要补充，如果调用LoadMetadataForAOTAssembly会返回错误
             const HomologousImageMode mode = HomologousImageMode.SuperSet;
@@ -66,16 +68,18 @@ namespace Examples
             {
                 // 加载assembly对应的dll，会自动为它hook。一旦aot泛型函数的native函数不存在，用解释器版本代码
                 var err = RuntimeApi.LoadMetadataForAOTAssembly(assembly.bytes, HomologousImageMode.SuperSet);
-                Debug.LogErrorFormat("LoadMetadataForAOTAssembly:{0}. mode:{1} ret:{2}", assembly.name, mode, err);
+                Debug.LogFormat("LoadMetadataForAOTAssembly:{0}. mode:{1} ret:{2}", assembly.name, mode, err);
             }
         }
 
         private static void LoadHotAssemblies(List<TextAsset> assemblies)
         {
+            Debug.LogError("Start LoadHotAssemblies");
+            
             foreach (var assembly in assemblies)
             {
                 Assembly.Load(assembly.bytes);
-                Debug.LogErrorFormat("LoadHotAssemblies {0}", assembly.name);
+                Debug.LogFormat("LoadHotAssemblies {0}", assembly.name);
             }
         }
         

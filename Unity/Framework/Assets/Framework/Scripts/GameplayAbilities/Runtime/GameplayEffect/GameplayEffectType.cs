@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
+using Framework.Gameplay;
 using Framework.GameplayTags;
 using Framework.Pool;
 using UnityEngine;
@@ -253,7 +254,7 @@ namespace Framework.GameplayAbilities
             {
                 if (!definition.snapshot)
                 {
-                    var captureSpec = spec.capturedRelevantAttributes.FindCaptureSpecByDefinition(definition, true);
+                    var captureSpec = spec.capturedRelevantAttributes.FindCaptureSpecByDefinition(definition);
                     if (captureSpec.isValid & captureSpec.ShouldRefreshLinkedAggregator(aggregator))
                     {
                         isValid = AttemptCalculateMagnitude(spec, out magnitude);
@@ -291,7 +292,7 @@ namespace Framework.GameplayAbilities
         }
 
         /** True if all required tags and no ignore tags found */
-        public bool RequirementsMet(GameplayTagContainer container)
+        public bool RequirementsMet(in GameplayTagContainer container)
         {
             var hasRequireTags = container.HasAll(requireTags);
             var hasIgnoreTags = container.HasAny(ignoreTags);
@@ -843,7 +844,7 @@ namespace Framework.GameplayAbilities
             var valid = true;
             foreach (var definition in definitions)
             {
-                var captureSpec = FindCaptureSpecByDefinition(definition, true);
+                var captureSpec = FindCaptureSpecByDefinition(definition);
                 if (!captureSpec.isValid)
                 {
                     valid = false;
@@ -1000,12 +1001,32 @@ namespace Framework.GameplayAbilities
     [Serializable]
     public struct GameplayCueParameters
     {
-        private GameplayEffectSpec spec;
+        public GameplayEffectSpec spec;
         
-        /** Magnitude of source gameplay effect, normalzed from 0-1. Use this for "how strong is the gameplay effect" (0=min, 1=,max) */
+        /** Magnitude of source gameplay effect, normalized from 0-1. Use this for "how strong is the gameplay effect" (0=min, 1=,max) */
         public float normalizedMagnitude;
 
         /** Raw final magnitude of source gameplay effect. Use this is you need to display numbers or for other informational purposes. */
         public float rawMagnitude;
+
+        private static readonly GameplayCueParameters emptyParameters = new GameplayCueParameters();
+
+        public static GameplayCueParameters empty
+        {
+            get
+            {
+                return emptyParameters;
+            }
+        }
+
+        public readonly Actor GetInstigator()
+        {
+            return spec.GetContext().GetInstigator();
+        }
+
+        public readonly object GetSource()
+        {
+            return spec.GetContext().GetSource();
+        }
     }
 }

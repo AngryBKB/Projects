@@ -2,6 +2,7 @@
     "name": "Framework.GameplayAbilities",
     "rootNamespace": "",
     "references": [
+        "GUID:18ca93d410ef16149b55787a552ba520",
         "GUID:6f0e1c82e4a9436c8492d21e57cbe4b8",
         "GUID:538f42a7090a5b74ebc96e30e79ba6ff"
     ],

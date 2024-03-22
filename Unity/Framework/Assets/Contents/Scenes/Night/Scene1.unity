@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 726373625}
-  m_IndirectSpecularColor: {r: 0.16467828, g: 0.036085363, b: 0.16425611, a: 1}
+  m_IndirectSpecularColor: {r: 0.19581205, g: 0.036993563, b: 0.1717521, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -2333,6 +2333,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69bf9d5e983c470fab431bf6de8a8e55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  material: Materials/Skybox Cubemap Extended Night.mat
   fog: 1
   color: {r: 0.78431374, g: 0.21176471, b: 0.5882353, a: 1}
   mode: 1

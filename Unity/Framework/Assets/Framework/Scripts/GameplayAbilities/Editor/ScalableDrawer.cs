@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using Framework.Gameplay;
 using Framework.Pool;
 using UnityEditor;
 using UnityEngine;
@@ -71,13 +72,11 @@ namespace Framework.GameplayAbilities.Editor
                             if (previewLevelProp != null)
                             {
                                 var previewLevel = previewLevelProp.intValue;
-                            
                                 previewLevel = Mathf.Clamp(previewLevel, 1, maxLevel);
 
                                 var value = curveTable.GetValueAtLevel(names[index], previewLevel) * valueProp.floatValue;
                                 GUI.Label(new Rect(rect.x, rect.y, rect.width * 0.2f, rect.height), value.ToString(CultureInfo.CurrentCulture));
-
-                            
+                                
                                 EditorGUI.BeginChangeCheck();
                                 previewLevel = EditorGUI.IntSlider(new Rect(rect.x + rect.width * 0.2f, rect.y, rect.width * 0.8f, rect.height), previewLevel, 1, maxLevel);
                                 if (EditorGUI.EndChangeCheck())

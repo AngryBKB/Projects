@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using Framework.Gameplay;
 
 namespace Framework.GameplayAbilities
 {
@@ -108,7 +109,7 @@ namespace Framework.GameplayAbilities
 
             public int GetHashCode(ActiveGameplayEffectHandle handle)
             {
-                return handle.handle;
+                return handle.GetHashCode();
             }
         }
     }

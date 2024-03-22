@@ -1,7 +1,7 @@
 ﻿using System.Collections;
 using Cysharp.Threading.Tasks;
 using Framework.Core;
-using Framework.Extention;
+using Framework.Core.Extention;
 using UnityEngine;
 
 namespace Examples

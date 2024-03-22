@@ -24,6 +24,7 @@ namespace Framework.GameplayAbilities
 
         protected override void OnActivate()
         {
+            base.OnActivate();
             var abilitySystemComponent = GetAbilitySystemComponent();
             if (abilitySystemComponent != null)
             {
@@ -45,10 +46,9 @@ namespace Framework.GameplayAbilities
             OnReceivedGameplayEvent(in payload);
         }
 
-        private void OnGameplayEventTagContainer(GameplayTag matchingTag, in GameplayEventData payload)
+        private void OnGameplayEventTagContainer(in GameplayEventData payload)
         {
-            var eventData = new GameplayEventData(matchingTag, payload);
-            OnReceivedGameplayEvent(in eventData);
+            OnReceivedGameplayEvent(in payload);
         }
 
         private void OnReceivedGameplayEvent(in GameplayEventData eventData)
@@ -62,6 +62,13 @@ namespace Framework.GameplayAbilities
             {
                 EndTask();
             }
+        }
+
+        protected override void OnDispose()
+        {
+            matchExact = false;
+            triggerOnce = false;
+            base.OnDispose();
         }
 
         protected override void OnDestroy()
@@ -80,6 +87,10 @@ namespace Framework.GameplayAbilities
                     abilitySystemComponent.UnregisterGameplayEventTagContainerEvent(tags, OnGameplayEventTagContainer);
                 }
             }
+
+            eventReceived = null;
+            gameplayTag = GameplayTag.Empty;
+            base.OnDestroy();
         }
     }
 }

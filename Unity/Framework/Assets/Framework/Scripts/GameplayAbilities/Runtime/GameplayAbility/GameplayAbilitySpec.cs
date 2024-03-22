@@ -7,7 +7,7 @@ namespace Framework.GameplayAbilities
     {
         public readonly GameplayAbility ability;
         public readonly GameplayAbilitySpecHandle handle;
-        public readonly Actor source;
+        public readonly object source;
         public int level;
         public int activeCount;
         public bool activateOnce;
@@ -19,7 +19,7 @@ namespace Framework.GameplayAbilities
         private Dictionary<GameplayTag, float> setByCallerTagMagnitudes;
         private ActiveGameplayEffectHandle gameplayEffectHandle;
 
-        public GameplayAbilitySpec(GameplayAbility ability, int level, Actor source)
+        public GameplayAbilitySpec(GameplayAbility ability, int level, object source)
         {
             this.ability = ability;
             this.level = level;
@@ -117,31 +117,24 @@ namespace Framework.GameplayAbilities
         
         public void SetSetByCallerTagMagnitude(GameplayTag gameplayTag, float magnitude)
         {
-            if (setByCallerTagMagnitudes == null)
-            {
-                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>(GameplayTag.comparer);
-            }
-
+            EnsureSetByCallerTagMagnitudes();
             setByCallerTagMagnitudes[gameplayTag] = magnitude;
         }
         
-        public void MergeSetByCallerMagnitudes(Dictionary<GameplayTag, float> magnitudes)
+        public void MergeSetByCallerMagnitudes(Dictionary<GameplayTag, float> magnitudes, bool updateExist = true)
         {
             if (magnitudes == null)
             {
                 return;
             }
 
-            if (setByCallerTagMagnitudes == null)
-            {
-                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>(GameplayTag.comparer);
-            }
-
+            EnsureSetByCallerTagMagnitudes();
             foreach (var magnitude in magnitudes)
             {
-                if (!setByCallerTagMagnitudes.ContainsKey(magnitude.Key))
+                var key = magnitude.Key;
+                if (updateExist || !setByCallerTagMagnitudes.ContainsKey(key))
                 {
-                    setByCallerTagMagnitudes[magnitude.Key] = magnitude.Value;
+                    setByCallerTagMagnitudes[key] = magnitude.Value;
                 }
             }
         }
@@ -151,6 +144,14 @@ namespace Framework.GameplayAbilities
             if (setByCallerTagMagnitudes != null)
             {
                 setByCallerTagMagnitudes.Remove(gameplayTag);
+            }
+        }
+
+        private void EnsureSetByCallerTagMagnitudes()
+        {
+            if (setByCallerTagMagnitudes == null)
+            {
+                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>(4, GameplayTag.comparer);
             }
         }
     }

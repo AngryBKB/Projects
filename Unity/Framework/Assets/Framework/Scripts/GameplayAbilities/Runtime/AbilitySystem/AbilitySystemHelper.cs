@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using Framework.Gameplay;
 using Framework.Pool;
 
 namespace Framework.GameplayAbilities
@@ -26,16 +27,16 @@ namespace Framework.GameplayAbilities
         [MethodImpl((MethodImplOptions)256)]
         public static AbilitySystemComponent GetAbilitySystemComponentFromActor(Actor actor)
         {
-            if (actor == null)
-            {
-                return null;
-            }
-
             if (actor is IAbilitySystemInterface abilitySystemInterface)
             {
                 return abilitySystemInterface.GetAbilitySystemComponent();
             }
-
+            
+            if (actor == null)
+            {
+                return null;
+            }
+            
             if (AbilitySystemLog.IsWarningAllowed())
             {
                 AbilitySystemLog.Warning("GetAbilitySystemComponentFromActor called on {0} that is not IAbilitySystemInterface. This slow!", actor.name);

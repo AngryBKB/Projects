@@ -241,8 +241,9 @@ namespace Framework.GameplayTags.Editor
                 if (GUI.Button(rect, "", EditorStyles.foldoutHeaderIcon))
                 {
                     var menu = new GenericMenu();
-                    menu.AddItem(new GUIContent("Rename"), false, obj => onPopMenuAction?.Invoke(0, obj as string, rect), item.tag);
-                    menu.AddItem(new GUIContent("Delete"), false, obj => onPopMenuAction?.Invoke(1, obj as string, rect), item.tag);
+                    menu.AddItem(new GUIContent("Add"), false, obj => onPopMenuAction?.Invoke(0, obj as string, rect), item.tag);
+                    menu.AddItem(new GUIContent("Rename"), false, obj => onPopMenuAction?.Invoke(1, obj as string, rect), item.tag);
+                    menu.AddItem(new GUIContent("Delete"), false, obj => onPopMenuAction?.Invoke(2, obj as string, rect), item.tag);
                     menu.ShowAsContext();
                 }
             }
@@ -276,6 +277,10 @@ namespace Framework.GameplayTags.Editor
         {
             if (i == 0)
             {
+                
+            }
+            else if (i == 1)
+            {
                 var window = EditorWindow.GetWindow<GameplayTagRenameWindow>();
                 var btnRect = new Rect(rect.xMin, rect.yMin + 120, 0, 0);
                 btnRect.position = GUIUtility.GUIToScreenPoint(btnRect.position);
@@ -293,7 +298,7 @@ namespace Framework.GameplayTags.Editor
                     window.Close();
                 };
             }
-            else if (i == 1)
+            else if (i == 2)
             {
                 if (asset.RemoveTagForEditor(tag))
                 {

@@ -3,7 +3,7 @@ using Cysharp.Threading.Tasks;
 using Examples.Lockstep;
 using Framework.Core;
 using Framework.ECS;
-using Framework.Extention;
+using Framework.Core.Extention;
 
 namespace Examples
 {

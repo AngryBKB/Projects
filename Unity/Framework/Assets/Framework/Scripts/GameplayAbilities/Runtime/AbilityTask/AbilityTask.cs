@@ -1,127 +1,47 @@
 ﻿using System.Runtime.CompilerServices;
+using Framework.Gameplay;
 
 namespace Framework.GameplayAbilities
 {
-    public abstract class AbilityTask
+    public abstract class AbilityTask : GameplayTask
     {
-        private string name;
-        private AbilityTaskState state = AbilityTaskState.Uninitialized;
         private GameplayAbility ability;
         private AbilitySystemComponent abilitySystemComponent;
-        protected bool tickingTask;
 
-        protected AbilityTask()
+        protected static T NewAbilityTask<T>(GameplayAbility ability, string name = nameof(AbilityTask)) where T : AbilityTask, new()
         {
-            tickingTask = false;
-        }
-
-        protected static T NewAbilityTask<T>(GameplayAbility ability, string name = "") where T : AbilityTask, new()
-        {
-            var task = new T
-            {
-                ability = ability,
-                name = name
-            };
-
-            AbilityTaskManager.Get().Register(task);
+            var task = NewGameplayTask<T>(name);
+            task.ability = ability;
+            
             return task;
         }
 
-        public void TaskInitialize()
+        protected override void OnInitialize()
         {
-            if (state != AbilityTaskState.Uninitialized)
-            {
-                return;
-            }
-            
             var actorInfo = ability.GetCurrentActorInfo();
             if (actorInfo != null)
             {
                 SetAbilitySystemComponent(actorInfo.abilitySystemComponent);
             }
-
-            state = AbilityTaskState.AwaitingActivation;
         }
 
-        public void TaskActivate()
+        protected override void OnActivate()
         {
-            if (state != AbilityTaskState.AwaitingActivation)
-            {
-                return;
-            }
-            
+            base.OnActivate();
             ability.OnTaskActivated(this);
-            state = AbilityTaskState.Active;
-            OnActivate();
         }
 
-        protected virtual void OnActivate()
+        protected override void OnDestroy()
         {
-            
+            ability.OnTaskDeactivated(this);
+            base.OnDestroy();
         }
 
-        public void TickTask(float deltaTime)
+        protected override void OnDispose()
         {
-            if (state == AbilityTaskState.Active)
-            {
-                OnTick(deltaTime);
-            }
-        }
-
-        protected virtual void OnTick(float deltaTime)
-        {
-            
-        }
-
-        public void EndTask()
-        {
-            if (state != AbilityTaskState.Finished)
-            {
-                AbilityTaskManager.Get().Unregister(this);
-            }
-        }
-
-        public void PauseTask()
-        {
-            if (state == AbilityTaskState.Active)
-            {
-                state = AbilityTaskState.Paused;
-            }
-        }
-
-        public void UnpauseTask()
-        {
-            if (state == AbilityTaskState.Paused)
-            {
-                state = AbilityTaskState.Active;
-            }
-        }
-
-        public void TaskDestroy()
-        {
-            if (state != AbilityTaskState.Finished)
-            {
-                OnDestroy();
-                ability.OnTaskDeactivated(this);
-                state = AbilityTaskState.Finished;
-            }
-        }
-        
-        protected virtual void OnDestroy()
-        {
-            
-        }
-
-        [MethodImpl((MethodImplOptions)256)]
-        public AbilityTaskState GetState()
-        {
-            return state;
-        }
-        
-        [MethodImpl((MethodImplOptions)256)]
-        public bool GetTickingTask()
-        {
-            return tickingTask;
+            ability = null;
+            abilitySystemComponent = null;
+            base.OnDispose();
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -152,25 +72,15 @@ namespace Framework.GameplayAbilities
         public bool ShouldBroadcastAbilityTaskEvents()
         {
             bool shouldBroadcast = ability != null && ability.IsActive();
-
             if (!shouldBroadcast)
             {
                 if (AbilitySystemLog.IsWarningAllowed())
                 {
-                    AbilitySystemLog.Warning("Suppressing ability task {0},{1} broadcsat", ability != null ? ability.name : "", name);
+                    AbilitySystemLog.Warning("Suppressing ability task {0},{1} broadcsat", ability != null ? ability.name : "", GetName());
                 }
             }
 
             return shouldBroadcast;
         }
     }
-    
-    public enum AbilityTaskState
-    {
-        Uninitialized,
-        AwaitingActivation,
-        Paused,
-        Active,
-        Finished
-    };
 }

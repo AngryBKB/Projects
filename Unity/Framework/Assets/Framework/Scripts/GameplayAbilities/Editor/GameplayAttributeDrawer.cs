@@ -14,8 +14,6 @@ namespace Framework.GameplayAbilities.Editor
 
         static GameplayAttributeDrawer()
         {
-            //allAttributes.Add("None");
-
             var list = new List<GameplayAttributeShowInfo>(16);
             var attributeSetType = typeof(AttributeSet);
             var assemblies = AppDomain.CurrentDomain.GetAssemblies();
@@ -33,6 +31,21 @@ namespace Framework.GameplayAbilities.Editor
                     foreach (var field in fields)
                     {
                         if (field.FieldType != typeof(GameplayAttributeDefinition))
+                        {
+                            continue;
+                        }
+
+                        var hide = false;
+                        foreach (var attribute in field.CustomAttributes)
+                        {
+                            if (attribute.GetType() == typeof(HideGameplayAttributeAttribute))
+                            {
+                                hide = true;
+                                break;
+                            }
+                        }
+
+                        if (hide)
                         {
                             continue;
                         }
@@ -84,8 +97,7 @@ namespace Framework.GameplayAbilities.Editor
             var attributeProp = property.FindPropertyRelative("attribute");
             
             position = EditorGUI.PrefixLabel(position, label);
-            position.x -= EditorGUI.indentLevel * 15f;
-            position.width += EditorGUI.indentLevel * 15f;
+            using var _ = new EditorGUI.IndentLevelScope(-EditorGUI.indentLevel);
 
             var index = 0;
             var attributeSetClassValue = attributeSetClassProp.stringValue;
@@ -102,9 +114,7 @@ namespace Framework.GameplayAbilities.Editor
                     }
                 }
             }
-            
-            EditorGUI.LabelField(position, showNames[index]);
-            
+
             EditorGUI.BeginChangeCheck();
             index = EditorGUI.Popup(position, index, showNames);
             if (EditorGUI.EndChangeCheck())

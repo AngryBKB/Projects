@@ -2,7 +2,7 @@
 {
     public static class GameplayEffectUtilities
     {
-        private static float[] modifierOpBiases = new float[4] {0, 1, 1, 0};
+        private static readonly float[] modifierOpBiases = new float[4] {0, 1, 1, 0};
 
         public static float GetModifierBiasByModifierOp(GameplayModOp modOp)
         {

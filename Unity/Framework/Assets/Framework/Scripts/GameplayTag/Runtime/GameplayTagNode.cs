@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Framework.GameplayTags
 {
     public class GameplayTagNode
@@ -6,6 +8,7 @@ namespace Framework.GameplayTags
         public readonly int depth;
         public readonly GameplayTagContainer singleContainer;
         public readonly GameplayTagNode parent;
+        public readonly List<GameplayTagNode> childs = new List<GameplayTagNode>();
 
         public GameplayTagNode(GameplayTag tag, int depth, GameplayTagContainer singleContainer, GameplayTagNode parent)
         {

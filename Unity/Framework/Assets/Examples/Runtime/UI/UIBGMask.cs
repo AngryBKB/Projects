@@ -6,7 +6,8 @@ namespace Examples
 {
     public class UIBGMask : MonoBehaviour
     {
-        public UnityEvent onMaskClicked;
+        [SerializeField]
+        private UnityEvent onMaskClicked;
 
         private void OnEnable()
         {
@@ -16,7 +17,7 @@ namespace Examples
         public void OnActive(RectTransform bg)
         {
             bg.SetParent(transform.parent);
-            bg.Identity();
+            //bg.Identity();
             bg.SetSiblingIndex(transform.GetSiblingIndex());
         }
 

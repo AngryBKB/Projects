@@ -67,6 +67,7 @@ namespace Examples
     
     public class FadingPanel : UI
     {
+        [Min(0.001f)]
         public float defaultTime = 0.35f;
         private FadingOperation operation;
 
@@ -75,7 +76,6 @@ namespace Examples
             base.OnInit();
             var canvasRenderer = transform.Find("Mask").GetComponent<CanvasRenderer>();
             operation = new FadingOperation(canvasRenderer);
-            defaultTime = Mathf.Clamp(defaultTime, float.Epsilon, float.MaxValue);
             canvasRenderer.gameObject.SetActive(false);
         }
 

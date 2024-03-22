@@ -6,7 +6,7 @@ namespace Framework.Core
     {
         private readonly Dictionary<T, EventContainer> eventContainers = new Dictionary<T, EventContainer>();
 
-        public bool Add(T key, OnEvent onEvent)
+        public bool Add(T key, EventDelegate onEvent)
         {
             if (!eventContainers.TryGetValue(key, out var container))
             {
@@ -17,7 +17,7 @@ namespace Framework.Core
             return container.Add(onEvent);
         }
 
-        public void Remove(T key, OnEvent onEvent)
+        public void Remove(T key, EventDelegate onEvent)
         {
             if (!eventContainers.TryGetValue(key, out var container))
             {

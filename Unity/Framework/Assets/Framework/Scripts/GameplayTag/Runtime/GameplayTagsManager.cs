@@ -60,6 +60,12 @@ namespace Framework.GameplayTags
                     {
                         var container = GameplayTagContainer.CreateFromArray(gameplayTag, parentTags);
                         var tagNode = new GameplayTagNode(gameplayTag, depth++, container, lastNode);
+                        
+                        if (lastNode != null)
+                        {
+                            lastNode.childs.Add(tagNode);
+                        }
+                        
                         TagNodeMaps.Add(gameplayTag.TagName, tagNode);
                         lastNode = tagNode;
                     }
@@ -145,15 +151,27 @@ namespace Framework.GameplayTags
             return null;
         }
 
+        public void AddChildrenTags(ref GameplayTagContainer tags, GameplayTagNode node, bool recurve = true)
+        {
+            foreach (var child in node.childs)
+            {
+                tags.AddTag(child.tag);
+                if (recurve)
+                {
+                    AddChildrenTags(ref tags, child);
+                }
+            }
+        }
+
         public int GameplayTagsMatchDepth(in GameplayTag left, in GameplayTag right)
         {
-            int leftDepth = -1;
+            var leftDepth = -1;
             if (left.IsValid && TagNodeMaps.TryGetValue(left.TagName, out var node))
             {
                 leftDepth = node.depth;
             }
 
-            int rightDepth = -1;
+            var rightDepth = -1;
             if (right.IsValid && TagNodeMaps.TryGetValue(right.TagName, out node))
             {
                 rightDepth = node.depth;

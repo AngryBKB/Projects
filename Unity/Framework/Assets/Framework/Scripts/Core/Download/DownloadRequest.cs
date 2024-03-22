@@ -236,39 +236,42 @@ namespace Framework.Core
                 {
                     if (length < size)
                     {
-                        downloadedTempBytes = length;
-                        downloadedBytes = length;
+                        SetDownloadedCount(length, length);
                     }
                     else if (length == size)
                     {
                         if (string.IsNullOrEmpty(crc) || HashUtility.CRC32Value(info) == crc)
                         {
                             File.Move(tempPath, savePath);
+                            
+                            SetDownloadedCount(0, length);
                             DownloadComplete();
                         }
                         else
                         {
-                            downloadedTempBytes = 0;
-                            downloadedBytes = 0;
+                            SetDownloadedCount(0, 0);
                         }
                     }
                     else
                     {
-                        downloadedTempBytes = 0;
-                        downloadedBytes = 0;
+                        SetDownloadedCount(0, 0);
                     }    
                 }
                 else
                 {
-                    downloadedTempBytes = length;
-                    downloadedBytes = length;
+                    SetDownloadedCount(length, length);
                 }
             }
             else
             {
-                downloadedTempBytes = 0;
-                downloadedBytes = 0;
+                SetDownloadedCount(0, 0);
             }
+        }
+
+        private void SetDownloadedCount(ulong tempCount, ulong count)
+        {
+            downloadedTempBytes = tempCount;
+            downloadedBytes = count;
         }
 
         private void CreateDownloadHeaderRequest()

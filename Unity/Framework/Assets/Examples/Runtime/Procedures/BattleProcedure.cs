@@ -1,7 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using Framework.Core;
-using Framework.Extention;
+using Framework.Core.Extention;
 using Framework.GameplayAbilities;
 using Framework.Pool;
 
@@ -15,16 +15,26 @@ namespace Examples
         public override IEnumerator Enter()
         {
             yield return base.Enter();
+            
+            loadedAsset = ListPool<Asset>.Get();
 
+            var asset = GameEntry.assets.LoadAsset<AbilitySystemGlobals>("ScriptableAssets/AbilitySystemGlobals.asset");
+            AddLoadedAsset(asset);
+
+            var abilitySystemGlobals = (AbilitySystemGlobals)asset.asset;
+            abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoader(this));
+            AbilitySystemGlobals.Set(abilitySystemGlobals);
+            
+            asset = GameEntry.assets.LoadAsset<RPGSystemGlobals>("ScriptableAssets/RPGSystemGlobals.asset");
+            AddLoadedAsset(asset);
+            
             //todo
             sceneAsset = GameEntry.assets.LoadScene("Scenes/Ability/Scene1.unity") as SceneAsset;
             yield return sceneAsset;
-
-            loadedAsset = ListPool<Asset>.Get();
-            var asset = GameEntry.assets.LoadAsset<AbilitySystemGlobals>("ScriptableAssets/AbilitySystemGlobals.asset");
-            loadedAsset.Add(asset);
-            AbilitySystemGlobals.Set(asset.asset as AbilitySystemGlobals);
             
+            var rpgSystemGlobals = (RPGSystemGlobals)asset.asset;
+            RPGSystemGlobals.Set(rpgSystemGlobals);
+
             //BattleManager.Instance.Init(1);
             yield return GameEntry.ui.OpenUI(UIType.Battle);
             yield return FadeOut();
@@ -34,11 +44,23 @@ namespace Examples
         {
         }
 
+        public void AddLoadedAsset(Asset asset)
+        {
+            if (loadedAsset.Contains(asset))
+            {
+                asset.Release();
+                return;
+            }
+            
+            loadedAsset.Add(asset);
+        }
+
         public override IEnumerator Leave()
         {
             yield return FadeIn();
             
             AbilitySystemGlobals.Get().Dispose();
+            RPGSystemGlobals.Get().Dispose();
 
             foreach (var asset in loadedAsset)
             {

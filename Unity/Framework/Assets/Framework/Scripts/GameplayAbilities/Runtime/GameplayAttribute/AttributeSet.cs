@@ -117,6 +117,11 @@ namespace Framework.GameplayAbilities
             return false;
         }
 
+        public bool IsAttributeSetClass(Type type)
+        {
+            return selfType == type;
+        }
+
         /**
 	     *	Called just before modifying the value of an attribute. AttributeSet can make additional modifications here. Return true to continue, or false to throw out the modification.
 	     *	Note this is only called during an 'execute'. E.g., a modification to the 'base value' of an attribute. It is not called during an application of a GameplayEffect, such as a 5 ssecond +10 movement speed buff.
@@ -152,7 +157,8 @@ namespace Framework.GameplayAbilities
             
         }
 
-        public virtual void PostAttributeChange(in GameplayAttribute attribute, float oldValue)
+        /** Called just after any modification happens to an attribute. */
+        public virtual void PostAttributeChange(in GameplayAttribute attribute, float oldValue, float newValue)
         {
             
         }
@@ -164,6 +170,12 @@ namespace Framework.GameplayAbilities
 	    *	final value of the attribute actually changing.
 	    */
         public virtual void PreAttributeBaseChange(in GameplayAttribute attribute, ref float newValue)
+        {
+            
+        }
+        
+        /** Called just after any modification happens to an attribute's base value when an attribute aggregator exists. */
+        public virtual void PostAttributeBaseChange(in GameplayAttribute attribute, float oldValue, float newValue)
         {
             
         }
@@ -237,10 +249,12 @@ namespace Framework.GameplayAbilities
                 owner.SetAttributeBaseValue(in attribute, value);
             }
         }
-        
+
+#if UNITY_EDITOR
         public IReadOnlyDictionary<string, GameplayAttributeData> GetGameplayAttributeDatas()
         {
             return gameplayAttributeDatas;
         }
+#endif
     }
 }

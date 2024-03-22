@@ -625,7 +625,7 @@ MonoBehaviour:
         curveTable:
           curveTable: {fileID: 11400000, guid: da1f3261aa1f03a49b73c3eda3b316b9, type: 2}
           curveRow: Speed
-          previewLevel: 0
+          previewLevel: 1
       attributeBasedMagnitude:
         backingAttribute:
           attributeToCapture:
@@ -725,8 +725,6 @@ MonoBehaviour:
   clearStackOnOverflow: 0
   prematureExpirationEffectClasses: []
   routineExpirationEffectClasses: []
-  requireModifierSuccessToTriggerCues: 0
-  suppressStackingCues: 0
   gameplayEffectTags:
     isOrdered: 0
     gameplayTags: []
@@ -803,3 +801,7 @@ MonoBehaviour:
   stackPeriodResetPolicy: 0
   stackExpirationPolicy: 0
   grantedAbilities: []
+  gameplayCues: []
+  requireModifierSuccessToTriggerCues: 0
+  suppressStackingCues: 0
+  uiData: {fileID: 0}

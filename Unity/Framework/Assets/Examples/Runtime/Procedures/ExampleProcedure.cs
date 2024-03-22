@@ -1,7 +1,7 @@
 using System.Collections;
 using DG.Tweening;
 using Framework.Core;
-using Framework.Extention;
+using Framework.Core.Extention;
 using Framework.Logger;
 
 namespace Examples

@@ -191,12 +191,14 @@ MonoBehaviour:
   clearStackOnOverflow: 0
   prematureExpirationEffectClasses: []
   routineExpirationEffectClasses: []
-  requireModifierSuccessToTriggerCues: 0
-  suppressStackingCues: 0
   gameplayEffectTags:
-    isOrdered: 0
-    gameplayTags: []
-    parentTags: []
+    isOrdered: 1
+    gameplayTags:
+    - tagName: Effect.Remove.OnDeath
+    parentTags:
+    - tagName: Effect
+    - tagName: Effect.Remove
+    - tagName: Effect.Remove.OnDeath
   ownedTagsContainer:
     isOrdered: 1
     gameplayTags:
@@ -280,4 +282,8 @@ MonoBehaviour:
         curveRow: 
         previewLevel: 0
     activatePolicy: 0
-    removalPolicy: 0
+    removalPolicy: 1
+  gameplayCues: []
+  requireModifierSuccessToTriggerCues: 0
+  suppressStackingCues: 0
+  uiData: {fileID: 11400000, guid: 91949d4e15b81754fb4583187bc951f9, type: 2}

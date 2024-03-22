@@ -13,7 +13,7 @@ namespace Framework.GameplayAbilities
 
     public delegate void GameplayEventDelegate(in GameplayEventData data);
 
-    public delegate void GameplayEventTagDelegate(GameplayTag tag, in GameplayEventData data);
+    public delegate void GameplayEventTagDelegate(in GameplayEventData data);
 
     public delegate void GameplayEffectImmunityBlockDelegate(GameplayEffectSpec spec, ActiveGameplayEffect immunityEffect);
 
@@ -26,6 +26,8 @@ namespace Framework.GameplayAbilities
     public delegate void ActiveGameplayEffectInhibitionChangedDelegate(ActiveGameplayEffect activeEffect, bool isInhibited);
     
     public delegate void ActiveGameplayEffectAddedOrRemovedDelegate(ActiveGameplayEffect activeEffect);
+
+    public delegate void GameplayEffectAppliedDelegate(AbilitySystemComponent abilitySystemComponent, GameplayEffectSpec spec, ActiveGameplayEffectHandle handle);
 
     public delegate void GameplayAttributeValueChangedDelegate(in GameplayAttributeValueChangedData data);
 

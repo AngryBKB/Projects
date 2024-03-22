@@ -18,6 +18,7 @@ namespace Examples
         private static readonly GameplayAttributeDefinition DefensePower;
 
         private static readonly GameplayAttributeDefinition Speed;
+        private static readonly GameplayAttributeDefinition Exp;
         
         static RPGAttributeSet()
         {
@@ -42,6 +43,27 @@ namespace Examples
             }
         }
 
+        public override void PostAttributeChange(in GameplayAttribute attribute, float oldValue, float newValue)
+        {
+            base.PostAttributeChange(in attribute, oldValue, newValue);
+            if (attribute == GetMaxHealthAttribute())
+            {
+                AdjustAttributeForMaxChange(GetHealthAttribute(), oldValue, newValue);
+            }
+            else if (attribute == GetHealthAttribute())
+            {
+                //newValue = Mathf.Clamp(newValue, 0, GetMaxHealth());
+            }
+            else if (attribute == GetMaxManaAttribute())
+            {
+                AdjustAttributeForMaxChange(GetManaAttribute(), oldValue, newValue);
+            }
+            else if (attribute == GetManaAttribute())
+            {
+                //newValue = Mathf.Clamp(newValue, 0, GetMaxMana());
+            }
+        }
+
         public override void PreAttributeBaseChange(in GameplayAttribute attribute, ref float newValue)
         {
             base.PreAttributeBaseChange(in attribute, ref newValue);
@@ -55,48 +77,23 @@ namespace Examples
             }
         }
 
-        public override void PostAttributeChange(in GameplayAttribute attribute, float oldValue)
-        {
-            base.PostAttributeChange(in attribute, oldValue);
-            if (attribute == GetMaxHealthAttribute())
-            {
-                AdjustAttributeForMaxChange(GetHealthAttribute(), in attribute, oldValue);
-            }
-            else if (attribute == GetHealthAttribute())
-            {
-                //newValue = Mathf.Clamp(newValue, 0, GetMaxHealth());
-            }
-            else if (attribute == GetMaxManaAttribute())
-            {
-                AdjustAttributeForMaxChange(GetManaAttribute(), in attribute, oldValue);
-            }
-            else if (attribute == GetManaAttribute())
-            {
-                //newValue = Mathf.Clamp(newValue, 0, GetMaxMana());
-            }
-        }
+        // public override void PostGameplayEffectExecute(in GameplayEffectModCallbackData data)
+        // {
+        //     base.PostGameplayEffectExecute(in data);
+        //
+        //     if (data.evaluatedData.attribute == GetHealthAttribute())
+        //     {
+        //         SetHealth(Mathf.Clamp(GetHealth(), 0, GetMaxHealth()));
+        //     }
+        // }
 
-        public override void PostGameplayEffectExecute(in GameplayEffectModCallbackData data)
+        private void AdjustAttributeForMaxChange(in GameplayAttribute affectedAttribute, float oldMaxValue, float newMaxValue)
         {
-            base.PostGameplayEffectExecute(in data);
-
-            // if (data.evaluatedData.attribute == GetHealthAttribute())
-            // {
-            //     SetHealth(Mathf.Clamp(GetHealth(), 0, GetMaxHealth()));
-            // }
-        }
-
-        private void AdjustAttributeForMaxChange(in GameplayAttribute affectedAttribute, in GameplayAttribute maxAttribute, float oldMaxValue)
-        {
-            if (owner != null)
+            if (!AbilitySystemHelper.IsNearlyEqual(newMaxValue, oldMaxValue) && owner != null)
             {
-                var currentMaxValue = GetAttributeValue(in maxAttribute);
-                if (!AbilitySystemHelper.IsNearlyEqual(currentMaxValue, oldMaxValue))
-                {
-                    var currentValue = GetAttributeValue(in affectedAttribute);
-                    currentValue = oldMaxValue > 0 ? currentValue * currentMaxValue / oldMaxValue : currentMaxValue;
-                    owner.SetAttributeBaseValue(in affectedAttribute, currentValue);
-                }
+                var currentValue = GetAttributeValue(in affectedAttribute);
+                currentValue = oldMaxValue > 0 ? currentValue * newMaxValue / oldMaxValue : newMaxValue;
+                owner.SetAttributeBaseValue(in affectedAttribute, currentValue);
             }
         }
 
@@ -152,6 +149,12 @@ namespace Examples
         public static GameplayAttribute GetSpeedAttribute()
         {
             return GetAttribute(typeof(RPGAttributeSet), nameof(Speed));
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public static GameplayAttribute GetExpAttribute()
+        {
+            return GetAttribute(typeof(RPGAttributeSet), nameof(Exp));
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -260,6 +263,18 @@ namespace Examples
         public void SetSpeed(float value)
         {
             SetAttributeValue(GetSpeedAttribute(), value);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetExp()
+        {
+            return GetAttributeValue(GetExpAttribute());
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetExp(float value)
+        {
+            SetAttributeValue(GetExpAttribute(), value);
         }
     }
 }

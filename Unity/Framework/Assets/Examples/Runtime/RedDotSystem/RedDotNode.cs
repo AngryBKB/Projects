@@ -1,31 +1,37 @@
 ﻿using System;
 using System.Collections.Generic;
+using Framework.GameplayTags;
 using UnityEngine.Events;
 
 public class RedDotNode
 {
-    private readonly string name;
+    private readonly GameplayTag tag;
     
     private readonly RedDotNode parent;
-    private readonly Dictionary<string, RedDotNode> childs = new Dictionary<string, RedDotNode>();
+    private readonly Dictionary<GameplayTag, RedDotNode> childs = new Dictionary<GameplayTag, RedDotNode>();
 
     private int value;
     public UnityAction<int> onValueChanged;
 
-    public RedDotNode(string name, RedDotNode parent)
+    public RedDotNode(GameplayTag tag, RedDotNode parent)
     {
-        this.name = name;
+        this.tag = tag;
         this.parent = parent;
     }
 
     public void AddChild(RedDotNode node)
     {
-        childs.Add(node.name, node);
+        childs.Add(node.tag, node);
     }
 
-    public bool TryFindChild(string child, out RedDotNode node)
+    public bool TryFindChild(GameplayTag child, out RedDotNode node)
     {
         return childs.TryGetValue(child, out node);
+    }
+
+    public GameplayTag GetTag()
+    {
+        return tag;
     }
 
     public int GetValue()
@@ -37,7 +43,7 @@ public class RedDotNode
     {
         if (childs.Count > 0)
         {
-            throw new Exception($"Cannot set values for non leaf nodes: {name}");
+            throw new Exception($"Cannot set values for non leaf nodes: {tag.ToString()}");
         }
         
         if (value == newValue)

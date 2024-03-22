@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using Framework.Core;
 using Framework.ECS;
 using Framework.GameplayAbilities;
 using Framework.GameplayTags;
@@ -8,14 +10,14 @@ using Framework.Logger;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Playables;
+using UnityEngine.Animations;
 
 namespace Examples
 {
     [DefaultExecutionOrder(-100)]
     public class Test : MonoBehaviour
     {
-        public Hero hero;
-        
         Entity ae;
         Entity be;
 
@@ -35,11 +37,11 @@ namespace Examples
 
         public GameplayTagQuery gameplayTagQuery;
 
-        public List<int> list = new List<int>();
-
-        public int a;
-
         //private GameplayTagCountContainer gameplayTagCountContainer;
+        
+        public AnimationClip clip;
+        public ProjectileMovement projectile;
+        public int projectileCount = 10;
         
         private void OnValidate()
         {
@@ -57,9 +59,6 @@ namespace Examples
         
         private void Awake()
         {
-            var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystemGlobals.asset");
-            AbilitySystemGlobals.Set(abilitySystemGlobals);
-            
             //Log.logEnabled = false;
             // ae = new AEntity();
             // ae.SetActive(false);
@@ -72,7 +71,6 @@ namespace Examples
             // var f1 = new LFloat(1100);
             // var f2 = new LFloat(1200);
             // var f3 = 1 / f1;
-
 
             //var v1 = new Vector3(1.1f, 1.2f, 1.3f);
             // Log.Error(v1.magnitude);
@@ -104,8 +102,15 @@ namespace Examples
 
 #if UNITY_EDITOR
             GameplayTagsManager.Instance.Init(GameplayTagAsset.defaultForEditor);
-#endif
             
+            var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystemGlobals.asset");
+            abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoaderTest());
+            AbilitySystemGlobals.Set(abilitySystemGlobals);
+            
+            var rpgSystemGlobals = AssetDatabase.LoadAssetAtPath<RPGSystemGlobals>("Assets/Contents/ScriptableAssets/RPGSystemGlobals.asset");
+            RPGSystemGlobals.Set(rpgSystemGlobals);
+#endif
+
             //Log.Debug(gameplayTagContainer.HasTag(gameplayTag));
             
             //Log.Debug(gameplayTagContainer.HasTag(GameplayTag.RequestGameplayTag("X.Y")));
@@ -123,36 +128,91 @@ namespace Examples
             // var match = gameplayTagContainer.MatchesQuery(query);
             //Log.Debug(match);
 
-            int[] a = new int[4];
-            foreach (ref var b in this)
-            {
-                //b = 10;
-            }
-        }
-
-        public Enumerator GetEnumerator()
-        {
-            return new Enumerator();
-        }
-
-        public ref struct Enumerator
-        {
-            private Test test;
+            XCoroutineManager.Instance.StartCoroutine(TestC());
             
+            // var playableGraph = PlayableGraph.Create();
+            //
+            // playableGraph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
+            //
+            // var playableOutput = AnimationPlayableOutput.Create(playableGraph, "Animation", GetComponent<Animator>());
+            //
+            // // 将剪辑包裹在可播放项中
+            //
+            // var clipPlayable = AnimationClipPlayable.Create(playableGraph, clip);
+            //
+            // // 将可播放项连接到输出
+            //
+            // var mixerPlayable = AnimationMixerPlayable.Create(playableGraph, 2);
+            // playableOutput.SetSourcePlayable(clipPlayable);
+            //
+            // // 播放该图。
+            //
+            // playableGraph.Play();
 
-            public ref int Current
+            //var target = GameObject.Find("Cube (1)").transform;
+            //projectile.InitTrackingTarget(target, new Vector3(10, 0, 10), 0, 10, 10, 80, 0);
+            //projectile.InitHomingTarget(target, new Vector3(0, 0, 10), 50, 10, 20);
+            //projectile.Launch();
+
+            InitProjectiles();
+        }
+
+        private void InitProjectiles()
+        {
+            var target = GameObject.Find("Cube (1)").transform;
+            var v = new Vector3(0, 0, 60);
+            var per = 90f / projectileCount;
+            for (var i = 0; i < projectileCount; i++)
             {
-                get
+                var p1 = Instantiate(projectile);
+                var rotation1 = Quaternion.Euler(0, 0 + (i * per), 0);
+                p1.InitTrackingTarget(target, rotation1 * v, 0, 0, 10, 360, 0);
+                //p1.InitHomingTarget(target, rotation1 * v, 50, 10, 20);
+                p1.Launch();
+                p1.onHitEvent += () => p1.Destroy();
+
+                if (i > 0)
                 {
-                    return ref test.a;
+                    var p2 = Instantiate(projectile);
+                    var rotation2 = Quaternion.Euler(0, 360 - (i * per), 0);
+                    p2.InitTrackingTarget(target, rotation2 * v, 0, 0, 10, 360, 0);
+                    //p2.InitHomingTarget(target, rotation2 * v, 50, 10, 20);
+                    p2.Launch();
+                
+                    p2.onHitEvent += () => p2.Destroy();
                 }
             }
-
-            public bool MoveNext()
-            {
-                return true;
-            }
         }
+
+        private IEnumerator TestC()
+        {
+            Debug.LogError(Time.time);
+            
+            yield return null;
+            
+            yield return TestC2();
+            
+            //Debug.LogError(Time.time);
+
+            yield return new XWaitForSeconds(1);
+            Debug.LogError(Time.time);
+
+        }
+        
+        private IEnumerator TestC2()
+        {
+            yield return new XWaitForSeconds(1);
+            Debug.LogError(Time.time);
+
+            yield return XCoroutineManager.Instance.StartCoroutine(TestC3());
+        }
+        
+        private IEnumerator TestC3()
+        {
+            yield return new XWaitForSeconds(1);
+            Debug.LogError(Time.time);
+        }
+        
         private void Start()
         {
             // gameplayTagCountContainer.RegisterGameplayTagEvent(GameplayTag.RequestGameplayTag("X"), GameplayTagEventType.NewOrRemoved, NewOrRemoved);
@@ -213,6 +273,7 @@ namespace Examples
         private void LateUpdate()
         {
             EntitySystem.current.LateUpdate();
+            XCoroutineManager.Instance.Update(Time.deltaTime);
         }
 
         private void FixedUpdate()

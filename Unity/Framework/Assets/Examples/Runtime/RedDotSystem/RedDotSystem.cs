@@ -1,63 +1,54 @@
 ﻿using System.Collections.Generic;
 using Framework.Core;
+using Framework.GameplayTags;
 
 public class RedDotSystem : Singleton<RedDotSystem>
 {
-    private readonly Dictionary<string, RedDotTree> trees = new Dictionary<string, RedDotTree>();
+    private readonly Dictionary<GameplayTag, RedDotTree> trees = new Dictionary<GameplayTag, RedDotTree>(GameplayTag.comparer);
 
     private RedDotSystem()
     {
         
     }
 
-    public RedDotNode AddNode(string key)
+    public void InitNode(GameplayTag node)
     {
-        var names = key.Split('.');
-        if (names != null && names.Length > 0)
+        if (!node.IsRoot)
         {
-            var name = names[0];
-            if (!trees.TryGetValue(name, out var tree))
-            {
-                tree = new RedDotTree(name);
-                trees.Add(name, tree);
-            }
-            
-            return tree.AddNode(names, 1);
+            return;
+        }
+        
+        if (trees.TryGetValue(node, out var tree))
+        {
+            return;
         }
 
-        return null;
+        tree = new RedDotTree(node);
+        trees.Add(node, tree);
     }
 
-    public void AddNodes(string[] keys)
+    public void InitNodes(GameplayTagContainer tags)
     {
-        var count = keys.Length;
+        var count = tags.Count;
         for (var i = 0; i < count; i++)
         {
-            var key = keys[i];
-            var names = key.Split('.');
-            if (names != null && names.Length > 0)
-            {
-                var name = names[0];
-                if (!trees.TryGetValue(name, out var tree))
-                {
-                    tree = new RedDotTree(name);
-                    trees.Add(name, tree);
-                }
-
-                tree.AddNode(names, 1);
-            }
+            var tag = tags[i];
+            InitNode(tag);
         }
     }
 
-    public void SetValue(string key, int value)
+    public void SetValue(GameplayTag tag, int value)
     {
-        var names = key.Split('.');
-        if (names != null && names.Length > 0)
+        using var tags = GameplayTagContainerPool.Get();
+        var temp = tags;
+        tag.GetGameplayTagParents(ref temp);
+        
+        if (tags.Count > 0)
         {
-            var name = names[0];
-            if (trees.TryGetValue(name, out var tree))
+            var root = tags.First;
+            if (trees.TryGetValue(root, out var tree))
             {
-                if (tree.TryFindRedDotNode(names, out var node, 1))
+                if (tree.TryFindRedDotNode(tags, out var node))
                 {
                     node.SetValue(value);
                 }
@@ -65,14 +56,17 @@ public class RedDotSystem : Singleton<RedDotSystem>
         }
     }
 
-    public bool TryFindRedDotNode(string key, out RedDotNode redDotNode)
+    public bool TryFindRedDotNode(GameplayTag tag, out RedDotNode redDotNode)
     {
-        var names = key.Split('.');
-        if (names != null && names.Length > 0)
+        using var tags = GameplayTagContainerPool.Get();
+        var temp = tags;
+        tag.GetGameplayTagParents(ref temp);
+        
+        if (tags.Count > 0)
         {
-            if (trees.TryGetValue(names[0], out var tree))
+            if (trees.TryGetValue(tags.First, out var tree))
             {
-                return tree.TryFindRedDotNode(names, out redDotNode, 1);
+                return tree.TryFindRedDotNode(tags, out redDotNode);
             }
         }
 

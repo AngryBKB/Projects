@@ -403,7 +403,7 @@ namespace Framework.GameplayAbilities
         {
             return explicityTags;
         }
-        
+
         public void GetExplicitGameplayTags(ref GameplayTagContainer tagContainer)
         {
             tagContainer.AddTags(explicityTags);

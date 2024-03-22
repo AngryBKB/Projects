@@ -14,16 +14,16 @@
         public static AbilityTask_WaitDelay WaitDelay(GameplayAbility gameplayAbility, float time, int count = 1)
         {
             var task = NewAbilityTask<AbilityTask_WaitDelay>(gameplayAbility, nameof(AbilityTask_WaitDelay));
-
+            task.tickingTask = true;
             task.time = time;
             task.count = count;
             return task;
         }
-        
 
         protected override void OnTick(float deltaTime)
         {
-            tickedTime += time;
+            base.OnTick(deltaTime);
+            tickedTime += deltaTime;
             if (tickedTime > time)
             {
                 OnTimeFinish();
@@ -46,6 +46,21 @@
             {
                 EndTask();
             }
+        }
+
+        protected override void OnDispose()
+        {
+            time = 0;
+            count = 1;
+            tickedTime = 0;
+            tickedCount = 0;
+            base.OnDispose();
+        }
+
+        protected override void OnDestroy()
+        {
+            onFinishEvent = null;
+            base.OnDestroy();
         }
     }
 }

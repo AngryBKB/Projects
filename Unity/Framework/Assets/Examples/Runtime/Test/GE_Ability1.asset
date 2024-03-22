@@ -89,6 +89,7 @@ MonoBehaviour:
     conditionalGameplayEffect: []
   conditionalGameplayEffects:
   - gameplayEffect: {fileID: 11400000, guid: b2e6a910bb3d30041a921568386ea7d7, type: 2}
+    createPolicy: 0
     requireSourceTags:
       isOrdered: 0
       gameplayTags: []
@@ -113,15 +114,14 @@ MonoBehaviour:
   clearStackOnOverflow: 0
   prematureExpirationEffectClasses: []
   routineExpirationEffectClasses: []
-  requireModifierSuccessToTriggerCues: 0
-  suppressStackingCues: 0
   gameplayEffectTags:
     isOrdered: 1
     gameplayTags:
-    - tagName: Effect.Ability1
+    - tagName: Effect.Remove.OnDeath
     parentTags:
     - tagName: Effect
-    - tagName: Effect.Ability1
+    - tagName: Effect.Remove
+    - tagName: Effect.Remove.OnDeath
   ownedTagsContainer:
     isOrdered: 1
     gameplayTags:
@@ -197,3 +197,21 @@ MonoBehaviour:
   stackPeriodResetPolicy: 0
   stackExpirationPolicy: 0
   grantedAbilities: []
+  gameplayCues:
+  - magnitudeAttribute:
+      attributeSetClass: 
+      attribute: 
+    gameplayCueTags:
+      isOrdered: 1
+      gameplayTags:
+      - tagName: GameplayCue.Actor
+      - tagName: GameplayCue.Static
+      parentTags:
+      - tagName: GameplayCue
+      - tagName: GameplayCue.Actor
+      - tagName: GameplayCue.Static
+    minLevel: 0
+    maxLevel: 0
+  requireModifierSuccessToTriggerCues: 0
+  suppressStackingCues: 0
+  uiData: {fileID: 11400000, guid: 91949d4e15b81754fb4583187bc951f9, type: 2}

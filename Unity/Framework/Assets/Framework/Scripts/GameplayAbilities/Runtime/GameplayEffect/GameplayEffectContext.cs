@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
+using Framework.Gameplay;
+
 using Framework.GameplayTags;
 
 namespace Framework.GameplayAbilities
@@ -15,7 +17,7 @@ namespace Framework.GameplayAbilities
         private Actor effectCauser;
         private GameplayAbility ability;
         private int abilityLevel;
-        private Actor source;
+        private object source;
         private AbilitySystemComponent instigatorAbilitySystemComponent;
         
         public void CopyFrom(GameplayEffectContext other)
@@ -89,13 +91,13 @@ namespace Framework.GameplayAbilities
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public void SetSource(Actor inSource)
+        public void SetSource(object inSource)
         {
             source = inSource;
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public Actor GetSource()
+        public object GetSource()
         {
             return source;
         }

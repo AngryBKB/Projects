@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
+using Framework.Gameplay;
 using Framework.GameplayTags;
 
 namespace Framework.GameplayAbilities
@@ -17,6 +18,16 @@ namespace Framework.GameplayAbilities
         }
 
         public readonly float GetValueAtLevel(int level)
+        {
+            if (curveTable.isValid)
+            {
+                return value * curveTable.GetValueAtLevel(level);
+            }
+
+            return value;
+        }
+        
+        public readonly float GetValueAtLevel(float level)
         {
             if (curveTable.isValid)
             {

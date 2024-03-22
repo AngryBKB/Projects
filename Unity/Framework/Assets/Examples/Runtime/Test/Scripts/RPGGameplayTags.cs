@@ -1,0 +1,40 @@
+﻿using Framework.Core;
+using Framework.GameplayTags;
+
+namespace Examples
+{
+    public static class RPGGameplayTags
+    {
+        public static readonly GameplayTag Ability;
+        public static readonly GameplayTag Ability_Death;
+        public static readonly GameplayTag Ability_Death_Cooldown;
+        
+        public static readonly GameplayTag Effect;
+        public static readonly GameplayTag Effect_Ability;
+        public static readonly GameplayTag Effect_Remove_OnSpawn;
+        public static readonly GameplayTag Effect_Remove_OnDeath;
+
+        public static readonly GameplayTag Status;
+        public static readonly GameplayTag Status_Death;
+
+        public static readonly GameplayTag Event_Death;
+
+        static RPGGameplayTags()
+        {
+            Ability = GameplayTag.RequestGameplayTag("Ability");
+            Ability_Death = GameplayTag.RequestGameplayTag("Ability.Death");
+            Ability_Death_Cooldown = GameplayTag.RequestGameplayTag("Ability.Death.Cooldown");
+            
+            Effect = GameplayTag.RequestGameplayTag("Effect");
+            Effect_Ability = GameplayTag.RequestGameplayTag("Effect.Ability");
+            
+            Effect_Remove_OnSpawn = GameplayTag.RequestGameplayTag("Effect.Remove.OnSpawn");
+            Effect_Remove_OnDeath = GameplayTag.RequestGameplayTag("Effect.Remove.OnDeath");
+            
+            Status = GameplayTag.RequestGameplayTag("Status");
+            Status_Death = GameplayTag.RequestGameplayTag("Status.Death");
+            
+            Event_Death = GameplayTag.RequestGameplayTag("Event.Death");
+        }
+    }
+}

@@ -35,20 +35,20 @@ namespace Examples
             uiCamera.AddComponent<CameraCaptureHandler>();
             uiCamera.AddComponent<CameraHandler>().SetCameraType(CameraType.UI);
 
-            var keys = new string[]
-            {
-                RedDotKey.MainRedPanelView,
-                RedDotKey.MainRedPanelPage1,
-                RedDotKey.MainRedPanelPage2,
-            };
-            
-            RedDotSystem.Instance.AddNodes(keys);
-            go = new GameObject(nameof(EntitySystemUpdater));
-            go.AddComponent<EntitySystemUpdater>();
-
             var asset = GameEntry.assets.LoadAsset<GameplayTagAsset>("ScriptableAssets/GameplayTagAsset.asset");
             GameplayTagsManager.Instance.Init(asset.asset as GameplayTagAsset);
             asset.Release();
+            
+            // var keys = new string[]
+            // {
+            //     RedDotKey.MainRedPanelView,
+            //     RedDotKey.MainRedPanelPage1,
+            //     RedDotKey.MainRedPanelPage2,
+            // };
+            
+            RedDotSystem.Instance.InitNode(GameplayTag.RequestGameplayTag("RedDot"));
+            go = new GameObject(nameof(EntitySystemUpdater));
+            go.AddComponent<EntitySystemUpdater>();
 
             yield return GameEntry.procedure.Change<InitProcedure>();
             Destroy(gameObject);

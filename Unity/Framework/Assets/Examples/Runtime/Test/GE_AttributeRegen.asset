@@ -108,8 +108,6 @@ MonoBehaviour:
   clearStackOnOverflow: 0
   prematureExpirationEffectClasses: []
   routineExpirationEffectClasses: []
-  requireModifierSuccessToTriggerCues: 0
-  suppressStackingCues: 0
   gameplayEffectTags:
     isOrdered: 0
     gameplayTags: []
@@ -124,9 +122,12 @@ MonoBehaviour:
       gameplayTags: []
       parentTags: []
     ignoreTags:
-      isOrdered: 0
-      gameplayTags: []
-      parentTags: []
+      isOrdered: 1
+      gameplayTags:
+      - tagName: Status.Death
+      parentTags:
+      - tagName: Status
+      - tagName: Status.Death
   applicationTagRequirements:
     requireTags:
       isOrdered: 0
@@ -186,3 +187,7 @@ MonoBehaviour:
   stackPeriodResetPolicy: 0
   stackExpirationPolicy: 0
   grantedAbilities: []
+  gameplayCues: []
+  requireModifierSuccessToTriggerCues: 0
+  suppressStackingCues: 0
+  uiData: {fileID: 0}

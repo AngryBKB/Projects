@@ -17,6 +17,10 @@ MonoBehaviour:
   hybridclrRepoURL: https://gitee.com/focus-creative-games/hybridclr
   il2cppPlusRepoURL: https://gitee.com/focus-creative-games/il2cpp_plus
   hotUpdateAssemblyDefinitions:
+  - {fileID: 5897886265953266890, guid: 190dc91cde6ed0d4ca0b44b123bc2a61, type: 3}
+  - {fileID: 5897886265953266890, guid: 18ca93d410ef16149b55787a552ba520, type: 3}
+  - {fileID: 5897886265953266890, guid: 6f0e1c82e4a9436c8492d21e57cbe4b8, type: 3}
+  - {fileID: 5897886265953266890, guid: c93625438e900f34ea23153fae59c674, type: 3}
   - {fileID: 5897886265953266890, guid: 21114b4f6947e7b4d9cc48f1f3f2949f, type: 3}
   hotUpdateAssemblies: []
   preserveHotUpdateAssemblies: []
@@ -30,10 +34,6 @@ MonoBehaviour:
   - Framework.Core
   - Framework.Utils
   - Framework.ECS
-  - Framework.Battle
-  - Framework.Extension
-  - Framework.GameplayTag
-  - Framework.GameplayAbilities
   - UniTask
   - UniTask.DOTween
   - UniTask.Linq

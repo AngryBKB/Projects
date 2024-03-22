@@ -1,10 +1,13 @@
-﻿using UnityEngine;
+﻿using Framework.Core;
+using Framework.GameplayTags;
+using Framework.Logger;
+using UnityEngine;
 using UnityEngine.UI;
 
 public class RedDot : MonoBehaviour
 {
     [SerializeField]
-    private string key;
+    private GameplayTag redTag;
 
     [SerializeField]
     private GameObject img;
@@ -17,9 +20,9 @@ public class RedDot : MonoBehaviour
     
     private void Awake()
     {
-        if (!RedDotSystem.Instance.TryFindRedDotNode(key, out redDotNode))
+        if (!RedDotSystem.Instance.TryFindRedDotNode(redTag, out redDotNode))
         {
-            Debug.LogError($"can not find RedDotNode: {key}");
+            Log.Error($"can not find RedDotNode: {redTag.ToString()}");
         }
     }
 
@@ -49,7 +52,7 @@ public class RedDot : MonoBehaviour
                 text.gameObject.SetActive(true);
             }
 
-            text.text = value > 1 ? value.ToString() : "";
+            text.text = value > 1 ? StringUtility.ToString(value) : "";
         }
         else if (lastValue > 0)
         {

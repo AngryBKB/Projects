@@ -36,6 +36,7 @@ namespace Framework.GameplayAbilities
 
         private static AbilitySystemGlobals instance;
 
+        [MethodImpl((MethodImplOptions)256)]
         public static AbilitySystemGlobals Get()
         {
             return instance;
@@ -50,6 +51,7 @@ namespace Framework.GameplayAbilities
         protected virtual void Init()
         {
             InitGlobalDatas();
+            gameplayCueManager.Init();
         }
 
         private void InitGlobalDatas()
@@ -58,11 +60,13 @@ namespace Framework.GameplayAbilities
             globalCachedSpec = new GameplayEffectSpec();
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public GameplayCueManager GetGameplayCueManager()
         {
             return gameplayCueManager;
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public virtual GameplayAbilityActorInfo AllocGameplayAbilityActorInfo()
         {
             return new GameplayAbilityActorInfo();

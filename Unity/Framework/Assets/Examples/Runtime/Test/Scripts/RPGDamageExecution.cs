@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Examples
 {
-    [CreateAssetMenu(menuName = "GameplayAbilities/CustomEffectCalculations/RPGDamageExecution", fileName = nameof(RPGDamageExecution))]
+    [CreateAssetMenu(menuName = "GameplayAbilities/Custom/ExecutionCalculations/RPGDamageExecution", fileName = nameof(RPGDamageExecution))]
     public class RPGDamageExecution : GameplayEffectExecutionCalculation
     {
         private static readonly RPGDamageStatics rpgDamageStatics;
@@ -18,7 +18,7 @@ namespace Examples
             base.OnEnable();
             AddAttributeCaptureDefinition(rpgDamageStatics.attackPowerDefinition);
             AddAttributeCaptureDefinition(rpgDamageStatics.defensePowerDefinition);
-            AddAttributeCaptureDefinition(rpgDamageStatics.healthDefinition);
+            //AddAttributeCaptureDefinition(rpgDamageStatics.healthDefinition);
         }
 
         public override void Execute(in GameplayEffectCustomExecutionParameters parameters, out GameplayEffectCustomExecutionOutput outExecutionOutput)
@@ -46,7 +46,7 @@ namespace Examples
             var damageDone = attackPower * defense;
             if (damageDone > 0)
             {
-                var evaluatedData = new GameplayModifierEvaluatedData(rpgDamageStatics.health, GameplayModOp.Add, -damageDone);
+                var evaluatedData = new GameplayModifierEvaluatedData(RPGAttributeSet.GetHealthAttribute(), GameplayModOp.Add, -damageDone);
                 outExecutionOutput.AddOutputModifier(in evaluatedData);
             }
         }
@@ -60,8 +60,8 @@ namespace Examples
         public GameplayAttribute defensePower;
         public GameplayEffectAttributeCaptureDefinition defensePowerDefinition;
 
-        public GameplayAttribute health;
-        public GameplayEffectAttributeCaptureDefinition healthDefinition;
+        // public GameplayAttribute health;
+        // public GameplayEffectAttributeCaptureDefinition healthDefinition;
 
         public static RPGDamageStatics Create()
         {
@@ -72,8 +72,8 @@ namespace Examples
             rpgDamageStatics.defensePower = RPGAttributeSet.GetDefensePowerAttribute();
             rpgDamageStatics.defensePowerDefinition = new GameplayEffectAttributeCaptureDefinition(rpgDamageStatics.defensePower, GameplayEffectAttributeCaptureSource.Target, false);
 
-            rpgDamageStatics.health = RPGAttributeSet.GetHealthAttribute();
-            rpgDamageStatics.healthDefinition = new GameplayEffectAttributeCaptureDefinition(rpgDamageStatics.health, GameplayEffectAttributeCaptureSource.Target, false);
+            // rpgDamageStatics.health = RPGAttributeSet.GetHealthAttribute();
+            // rpgDamageStatics.healthDefinition = new GameplayEffectAttributeCaptureDefinition(rpgDamageStatics.health, GameplayEffectAttributeCaptureSource.Target, false);
 
             return rpgDamageStatics;
         }

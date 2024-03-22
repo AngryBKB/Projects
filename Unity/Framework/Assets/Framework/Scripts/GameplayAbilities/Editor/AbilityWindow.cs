@@ -52,7 +52,17 @@ namespace Framework.GameplayAbilities.Editor
             {
                 GUI.enabled = false;
                 EditorGUILayout.ObjectField(new GUIContent("Ability"), abilitySpec.ability, typeof(GameplayAbility), false);
-                EditorGUILayout.ObjectField(new GUIContent("Source"), abilitySpec.source, typeof(Actor), false);
+                var source = abilitySpec.source;
+                if (source is Object sourceObj)
+                {
+                    EditorGUILayout.ObjectField(new GUIContent("Source"), sourceObj, typeof(Object), false);
+                }
+                else if (source != null)
+                {
+                    //EditorGUILayout.ObjectField(new GUIContent("Source"), sourceObj, typeof(Object), false);
+                    EditorGUILayout.LabelField(source.ToString());
+                }
+                
                 GUI.enabled = true;
             
                 GUILayout.Label($"Level:{abilitySpec.level} ActiveCount:{abilitySpec.activeCount} ActivateOnce:{abilitySpec.activateOnce} AbilityInstanceCount:{abilitySpec.GetAbilityInstanceCount()} PendingRemove:{abilitySpec.isPendingRemove}, RemoveAfterActivation:{abilitySpec.removeAfterActivation}");
@@ -152,7 +162,6 @@ namespace Framework.GameplayAbilities.Editor
             abilitySystemComponent.GetImmunityEffectTags().ToString(builder);
             GUILayout.Label(builder.ToString());
 
-            
             EditorGUILayout.Space();
             GUILayout.Label("Attributes:");
 

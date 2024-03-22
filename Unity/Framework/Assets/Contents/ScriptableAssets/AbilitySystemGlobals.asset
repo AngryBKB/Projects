@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e8ec1d24aa44f31bdb9596e8e7806a5, type: 3}
   m_Name: AbilitySystemGlobals
   m_EditorClassIdentifier: 
+  gameplayCueManager: {fileID: 11400000, guid: 2ccaad7f4212e74418ff84bb5cd24eea, type: 2}
   activateFailTagsBlockedTag:
     tagName: Ability.Activate.Fail.Blocked
   activateFailTagsMissingTag:
@@ -22,3 +23,4 @@ MonoBehaviour:
     tagName: Ability.Activate.Fail.Cost
   ignoreAbilitySystemCooldowns: 0
   ignoreAbilitySystemCosts: 0
+  allowGameplayModEvaluationChannels: 0

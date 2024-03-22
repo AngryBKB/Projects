@@ -46,7 +46,7 @@ namespace Framework.GameplayAbilities
             CaptureSourceActorTags();
             capturedRelevantAttributes.CaptureAttributes(context.GetInstigatorAbilitySystemComponent(), GameplayEffectAttributeCaptureSource.Source);
 
-            CreateTagetEffectSpecs(ConditionalGameplayEffectCreatePolicy.Create);
+            CreateTargetEffectSpecs(ConditionalGameplayEffectCreatePolicy.Create);
         }
 
         public void InitializeFromLinkedSpec(GameplayEffect inGameplayEffect, GameplayEffectSpec originalSpec)
@@ -63,7 +63,7 @@ namespace Framework.GameplayAbilities
             capturedSourceTags.RemoveSpecTags(originalSpec.gameplayEffect.gameplayEffectTags);
             
             Initialize(inGameplayEffect, contextHandle, originalSpec.level);
-            AbilitySystemHelper.CopyDict(ref setByCallerTagMagnitudes, originalSpec.setByCallerTagMagnitudes);
+            AbilitySystemHelper.CopyDict(ref setByCallerTagMagnitudes, originalSpec.setByCallerTagMagnitudes, GameplayTag.comparer);
         }
         
         public void CopyFrom(GameplayEffectSpec other, bool ignoreGrantedAbilities = false)
@@ -94,7 +94,7 @@ namespace Framework.GameplayAbilities
                 AbilitySystemHelper.CopyList(ref grantedAbilitySpecs, other.grantedAbilitySpecs);
             }
             
-            AbilitySystemHelper.CopyDict(ref setByCallerTagMagnitudes, other.setByCallerTagMagnitudes);
+            AbilitySystemHelper.CopyDict(ref setByCallerTagMagnitudes, other.setByCallerTagMagnitudes, GameplayTag.comparer);
 
             capturedRelevantAttributes.Clear();
             capturedRelevantAttributes.AddFrom(other.capturedRelevantAttributes);
@@ -369,7 +369,7 @@ namespace Framework.GameplayAbilities
             }
         }
 
-        public void CreateTagetEffectSpecs(ConditionalGameplayEffectCreatePolicy policy)
+        public void CreateTargetEffectSpecs(ConditionalGameplayEffectCreatePolicy policy)
         {
             if (gameplayEffect.conditionalGameplayEffects != null && gameplayEffect.conditionalGameplayEffects.Length > 0)
             {
@@ -545,34 +545,27 @@ namespace Framework.GameplayAbilities
             return magnitude;
         }
         
-        public void MergeSetByCallerMagnitudes(Dictionary<GameplayTag, float> magnitudes)
+        public void MergeSetByCallerMagnitudes(Dictionary<GameplayTag, float> magnitudes, bool updateExist = true)
         {
             if (magnitudes == null)
             {
                 return;
             }
 
-            if (setByCallerTagMagnitudes == null)
-            {
-                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>(GameplayTag.comparer);
-            }
-
+            EnsureSetByCallerTagMagnitudes();
             foreach (var magnitude in magnitudes)
             {
-                if (!setByCallerTagMagnitudes.ContainsKey(magnitude.Key))
+                var key = magnitude.Key;
+                if (updateExist || !setByCallerTagMagnitudes.ContainsKey(key))
                 {
-                    setByCallerTagMagnitudes[magnitude.Key] = magnitude.Value;
+                    setByCallerTagMagnitudes[key] = magnitude.Value;
                 }
             }
         }
         
         public void SetSetByCallerTagMagnitude(GameplayTag gameplayTag, float magnitude)
         {
-            if (setByCallerTagMagnitudes == null)
-            {
-                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>(GameplayTag.comparer);
-            }
-
+            EnsureSetByCallerTagMagnitudes();
             setByCallerTagMagnitudes[gameplayTag] = magnitude;
         }
 
@@ -581,6 +574,14 @@ namespace Framework.GameplayAbilities
             if (setByCallerTagMagnitudes != null)
             {
                 setByCallerTagMagnitudes.Remove(gameplayTag);
+            }
+        }
+
+        private void EnsureSetByCallerTagMagnitudes()
+        {
+            if (setByCallerTagMagnitudes == null)
+            {
+                setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>(4, GameplayTag.comparer);
             }
         }
 

@@ -1,13 +1,12 @@
 ﻿using Framework.GameplayAbilities;
-using Framework.GameplayTags;
 using Framework.Logger;
 using UnityEngine;
 using LogType = Framework.Logger.LogType;
 
 namespace Examples
 {
-    [CreateAssetMenu(menuName = "GameplayAbilities/CustomAbilities/GA_Ability1", fileName = nameof(GA_Ability1))]
-    public class GA_Ability1 : GameplayAbility
+    [CreateAssetMenu(menuName = "GameplayAbilities/Custom/Abilities/GA_Ability1", fileName = nameof(GA_Ability1))]
+    public class GA_Ability1 : RPGGameplayAbility
     {
         [Space]
         [SerializeField]
@@ -27,14 +26,14 @@ namespace Examples
                 Log.Error("{0} Activate", nameof(GA_Ability1));
             }
 
-            var heros = FindObjectsOfType<Hero>();
-            foreach (var hero in heros)
+            var characters = FindObjectsOfType<RPGCharacter>();
+            foreach (var character in characters)
             {
-                if (!hero.isPlayer)
+                if (!character.isPlayer)
                 {
                     foreach (var gameplayEffect in gameplayEffects)
                     {
-                        actorInfo.abilitySystemComponent.ApplyGameplayEffectToTarget(gameplayEffect, hero.GetAbilitySystemComponent(), GetAbilityLevel(handle, actorInfo), 1);
+                        actorInfo.abilitySystemComponent.ApplyGameplayEffectToTarget(gameplayEffect, character.GetAbilitySystemComponent(), GetAbilityLevel(handle, actorInfo), 1);
                     }
                 }
             }

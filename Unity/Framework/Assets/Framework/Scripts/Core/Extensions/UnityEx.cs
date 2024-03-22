@@ -12,16 +12,18 @@ namespace Framework.Core
         public static void Identity<T>(this T self) where T : Component
         {
             var transform = self.transform;
-            transform.position = Vector3.zero;
-            transform.rotation = Quaternion.identity;
+            //transform.position = Vector3.zero;
+            //transform.rotation = Quaternion.identity;
+            transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             transform.localScale = Vector3.one;
         }
 
         public static void LocalIdentity<T>(this T self) where T : Component
         {
             var transform = self.transform;
-            transform.localPosition = Vector3.zero;
-            transform.localRotation = Quaternion.identity;
+            // transform.localPosition = Vector3.zero;
+            // transform.localRotation = Quaternion.identity;
+            transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             transform.localScale = Vector3.one;
         }
 

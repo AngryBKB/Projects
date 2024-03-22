@@ -1,0 +1,13 @@
+﻿using System;
+using Framework.Core;
+
+namespace Framework.Core.Extention
+{
+    public static partial class Extensions
+    {
+        public static void SendMessage(this UI ui, Enum to, object arg)
+        {
+            GameEntry.ui.SendMessage(to.GetHashCode(), arg, ui.id);
+        }
+    }
+}

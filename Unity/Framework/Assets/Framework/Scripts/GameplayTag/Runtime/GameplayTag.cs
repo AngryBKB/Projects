@@ -53,6 +53,32 @@ namespace Framework.GameplayTags
             }
         }
 
+        public readonly GameplayTag Root
+        {
+            get
+            {
+                var root = this;
+                
+                var node = GameplayTagsManager.Instance.GetGameplayTagNode(root);
+                while (node != null)
+                {
+                    root = node.tag;
+                    node = node.parent;
+                }
+
+                return root;
+            }
+        }
+
+        public readonly bool IsRoot
+        {
+            get
+            {
+                var node = GameplayTagsManager.Instance.GetGameplayTagNode(this);
+                return node != null && node.parent == null;
+            }
+        }
+
         public readonly void GetGameplayTagParents(ref GameplayTagContainer tags)
         {
             var node = GameplayTagsManager.Instance.GetGameplayTagNode(this);
@@ -60,6 +86,20 @@ namespace Framework.GameplayTags
             {
                 //return GameplayTagContainer.CreateFromArray(node.singleContainer.ParentTags);
                 tags.CopyFrom(node.singleContainer.parentTags);
+            }
+            else
+            {
+                tags = GameplayTagContainer.Empty;
+            }
+        }
+
+        public readonly void GetGameplayTagChilds(ref GameplayTagContainer tags, bool recurve = true)
+        {
+            var node = GameplayTagsManager.Instance.GetGameplayTagNode(this);
+            if (node != null)
+            {
+                tags.AddTag(node.tag);
+                GameplayTagsManager.Instance.AddChildrenTags(ref tags, node, recurve);
             }
             else
             {

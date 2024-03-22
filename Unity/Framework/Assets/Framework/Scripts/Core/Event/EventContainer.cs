@@ -4,14 +4,14 @@ namespace Framework.Core
 {
     internal class EventContainer
     {
-        private readonly HashSet<OnEvent> events = new HashSet<OnEvent>();
+        private readonly HashSet<EventDelegate> events = new HashSet<EventDelegate>();
 
-        public bool Add(OnEvent onEvent)
+        public bool Add(EventDelegate onEvent)
         {
             return events.Add(onEvent);
         }
 
-        public bool Remove(OnEvent onEvent)
+        public bool Remove(EventDelegate onEvent)
         {
             events.Remove(onEvent);
             return events.Count > 0;

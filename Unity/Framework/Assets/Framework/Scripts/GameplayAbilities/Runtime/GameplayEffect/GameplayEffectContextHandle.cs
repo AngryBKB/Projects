@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using Framework.Gameplay;
 using Framework.GameplayTags;
 
 namespace Framework.GameplayAbilities
@@ -127,7 +128,7 @@ namespace Framework.GameplayAbilities
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public Actor GetSource()
+        public object GetSource()
         {
             if (IsValid())
             {

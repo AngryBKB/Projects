@@ -1,20 +1,47 @@
-﻿public class RedDotTree
+﻿using Framework.GameplayTags;
+
+public class RedDotTree
 {
     private readonly RedDotNode root;
 
-    public RedDotTree(string name)
+    public RedDotTree(GameplayTag tag)
     {
-        root = new RedDotNode(name, null);
+        root = new RedDotNode(tag, null);
+        InitNode(root, tag);
+    }
+
+    private static void InitNode(RedDotNode parent, GameplayTag tag)
+    {
+        using var tags = GameplayTagContainerPool.Get();
+        var temp = tags;
+        tag.GetGameplayTagChilds(ref temp, false);
+        
+        for (var i = 1; i < tags.Count; i++)
+        {
+            InitChild(parent, tags[i]);
+        }
+    }
+
+    private static void InitChild(RedDotNode parent, GameplayTag tag)
+    {
+        if (parent.TryFindChild(tag, out var child))
+        {
+            child = new RedDotNode(tag, parent);
+            parent.AddChild(child);
+        }
+
+        InitNode(child, tag);
     }
     
-    public RedDotNode AddNode(string[] names, int index = 0)
+    public RedDotNode AddNode(GameplayTagContainer tags, int index = 1)
     {
         var parent = root;
-        for (var i = index; i < names.Length; i++)
+        for (var i = index; i < tags.Count; i++)
         {
-            if (!parent.TryFindChild(names[i], out var node))
+            var tag = tags[i];
+            if (!parent.TryFindChild(tag, out var node))
             {
-                node = new RedDotNode(names[i], parent);
+                node = new RedDotNode(tag, parent);
                 parent.AddChild(node);
             }
 
@@ -24,12 +51,12 @@
         return parent;
     }
 
-    public bool TryFindRedDotNode(string[] names, out RedDotNode redDotNode, int index = 0)
+    public bool TryFindRedDotNode(GameplayTagContainer tags, out RedDotNode redDotNode, int index = 1)
     {
         var node = root;
-        for (var i = index; i < names.Length; i++)
+        for (var i = index; i < tags.Count; i++)
         {
-            if (node.TryFindChild(names[i], out var child))
+            if (node.TryFindChild(tags[i], out var child))
             {
                 node = child;
             }

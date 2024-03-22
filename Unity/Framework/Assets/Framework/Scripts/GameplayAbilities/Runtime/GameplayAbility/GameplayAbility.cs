@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using Framework.Gameplay;
 using Framework.GameplayTags;
 using Framework.Pool;
-using Framework.Logger;
 using UnityEngine;
 
 namespace Framework.GameplayAbilities
@@ -62,8 +61,8 @@ namespace Framework.GameplayAbilities
         private bool isCancelable;
         private bool isBlockingOtherAbilities;
         private bool isMarkPendingKillOnAbilityEnd;
-        private GameplayAbilityActorInfo currentActorInfo;
-        private GameplayAbilitySpecHandle currentSpecHandle;
+        protected GameplayAbilityActorInfo currentActorInfo;
+        protected GameplayAbilitySpecHandle currentSpecHandle;
         private List<AbilityTask> activeTasks;
 
         public event GameplayAbilityGenericDelegate onGameplayAbilityEndedEvent;
@@ -186,6 +185,12 @@ namespace Framework.GameplayAbilities
             return true;
         }
 
+        public bool CheckCooldown(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        {
+            GameplayTagContainer? relevantTags = null;
+            return CheckCooldown(handle, actorInfo, ref relevantTags);
+        }
+
         public bool CheckCooldown(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, ref GameplayTagContainer? relevantTags)
         {
             var cooldownTag = GetCooldownTags();
@@ -236,18 +241,20 @@ namespace Framework.GameplayAbilities
             return true;
         }
 
-        private void CommitExecute(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        protected void CommitExecute(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
         {
             ApplyCooldown(handle, actorInfo);
             ApplyCost(handle, actorInfo);
         }
 
-        private void ApplyCooldown(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        protected ActiveGameplayEffectHandle ApplyCooldown(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
         {
             if (cooldownGameplayEffect != null)
             {
-                ApplyGameplayEffectToOwner(handle, actorInfo, cooldownGameplayEffect, GetAbilityLevel(handle, actorInfo));
+                return ApplyGameplayEffectToOwner(handle, actorInfo, cooldownGameplayEffect, GetAbilityLevel(handle, actorInfo));
             }
+            
+            return ActiveGameplayEffectHandle.empty;
         }
 
         public float GetCooldownTimeRemaining(GameplayAbilityActorInfo actorInfo)
@@ -366,7 +373,7 @@ namespace Framework.GameplayAbilities
             return DoesAbilitySatisfyTagRequirements(abilitySystemComponent, null, null, ref relevantTags);
         }
 
-        public bool DoesAbilitySatisfyTagRequirements(AbilitySystemComponent abilitySystemComponent, GameplayTagContainer? sourceTags, GameplayTagContainer? targetTags, ref GameplayTagContainer? relevantTags)
+        public virtual bool DoesAbilitySatisfyTagRequirements(AbilitySystemComponent abilitySystemComponent, GameplayTagContainer? sourceTags, GameplayTagContainer? targetTags, ref GameplayTagContainer? relevantTags)
         {
             var blocked = false;
             var missed = false;
@@ -378,16 +385,17 @@ namespace Framework.GameplayAbilities
 
             if (!activationBlockedTags.IsEmpty || !activationRequiredTags.IsEmpty)
             {
-                using var tags = GameplayTagContainerPool.Get();
+                //using var ownerTags = GameplayTagContainerPool.Get();
                 //abilitySystemComponent.GetOwnedGameplayTags(ref tags);
-                tags.CopyFrom(abilitySystemComponent.GetOwnedGameplayTags());
+                //ownerTags.CopyFrom(abilitySystemComponent.GetOwnedGameplayTags());
 
-                if (tags.HasAny(activationBlockedTags))
+                var ownerTags = abilitySystemComponent.GetOwnedGameplayTags();
+                if (ownerTags.HasAny(activationBlockedTags))
                 {
                     blocked = true;
                 }
 
-                if (!tags.HasAll(activationRequiredTags))
+                if (!ownerTags.HasAll(activationRequiredTags))
                 {
                     missed = true;
                 }
@@ -456,6 +464,8 @@ namespace Framework.GameplayAbilities
                 isAbilityEnding = true;
             }
 
+            OnEndAbility(handle, actorInfo, wasCancelled);
+
             if (onGameplayAbilityEndedEvent != null)
             {
                 onGameplayAbilityEndedEvent.Invoke(this);
@@ -505,6 +515,11 @@ namespace Framework.GameplayAbilities
 
                 abilitySystemComponent.NotifyAbilityEnded(handle, this, wasCancelled);
             }
+        }
+
+        protected virtual void OnEndAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, bool wasCancelled)
+        {
+            
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -702,7 +717,7 @@ namespace Framework.GameplayAbilities
             return true;
         }
 
-        void SetCanBeCanceled(bool canBeCanceled)
+        public void SetCanBeCanceled(bool canBeCanceled)
         {
             if (instancingPolicy != GameplayAbilityInstancingPolicy.NonInstanced && canBeCanceled != isCancelable)
             {
@@ -884,7 +899,7 @@ namespace Framework.GameplayAbilities
             return null;
         }
 
-        public Actor GetCurrentSource()
+        public object GetCurrentSource()
         {
             var spec = GetCurrentAbilitySpec();
             if (spec != null)
