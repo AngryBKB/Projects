@@ -18,6 +18,7 @@ namespace Examples
         public static readonly GameplayTag Status_Death;
 
         public static readonly GameplayTag Event_Death;
+        public static readonly GameplayTag Event_Spawn;
 
         static RPGGameplayTags()
         {
@@ -35,6 +36,7 @@ namespace Examples
             Status_Death = GameplayTag.RequestGameplayTag("Status.Death");
             
             Event_Death = GameplayTag.RequestGameplayTag("Event.Death");
+            Event_Spawn = GameplayTag.RequestGameplayTag("Event.Spawn");
         }
     }
 }

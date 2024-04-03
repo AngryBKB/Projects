@@ -13,22 +13,24 @@ namespace Examples
         private Image mask;
 
         private ActiveGameplayEffect activeEffect;
-        private bool showMask;
+        private ActiveGameplayEffectTimeInfo timeInfo = new ActiveGameplayEffectTimeInfo();
+        private bool showFill;
 
         public void InitFrom(ActiveGameplayEffect effect)
         {
             activeEffect = effect;
 
             var gameplayEffect = activeEffect.spec.GetGameplayEffect();
-            showMask = gameplayEffect.durationPolicy == GameplayEffectDurationType.HasDuration;
-            if (showMask)
+            showFill = gameplayEffect.durationPolicy == GameplayEffectDurationType.HasDuration;
+            activeEffect.GetActiveGameplayEffectTimeInfo(ref timeInfo);
+            if (showFill && timeInfo.duration > 0)
             {
                 mask.gameObject.SetActive(true);
                 mask.fillAmount = 1;
             }
             else
             {
-                mask.gameObject.SetActive(true);
+                mask.gameObject.SetActive(false);
             }
 
             var uiData = gameplayEffect.uiData as RPGGameplayEffectUIData;
@@ -42,15 +44,12 @@ namespace Examples
             }
         }
 
-        public void OnUpdate(EffectUIContainer container, float deltaTime)
+        public void OnUpdate(float deltaTime)
         {
-            if (showMask)
+            if (showFill)
             {
-                var info = activeEffect.GetActiveGameplayEffectTimeInfo();
-                if (info.duration > 0)
-                {
-                    mask.fillAmount = info.durationRemaining / info.duration;
-                }
+                timeInfo.ReduceDurationRemaining(deltaTime);
+                mask.fillAmount = timeInfo.durationRemaining / timeInfo.duration;
             }
         }
 

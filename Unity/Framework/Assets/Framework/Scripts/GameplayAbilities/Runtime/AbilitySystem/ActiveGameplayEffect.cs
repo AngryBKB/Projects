@@ -80,16 +80,17 @@ namespace Framework.GameplayAbilities
 
         public ActiveGameplayEffectTimeInfo GetActiveGameplayEffectTimeInfo()
         {
-            var timeInfo = new ActiveGameplayEffectTimeInfo
-            {
-                handle = handle,
-                duration = spec.GetDuration(),
-                durationRemaining = GetDurationRemaining(),
-                period = spec.GetPeriod(),
-                periodRemaining = GetPeriodRemaining()
-            };
-
+            var timeInfo = new ActiveGameplayEffectTimeInfo(handle, spec.GetDuration(), GetDurationRemaining(), spec.GetPeriod(), GetPeriodRemaining());
             return timeInfo;
+        }
+        
+        public void GetActiveGameplayEffectTimeInfo(ref ActiveGameplayEffectTimeInfo timeInfo)
+        {
+            timeInfo.handle = handle;
+            timeInfo.duration = spec.GetDuration();
+            timeInfo.durationRemaining = GetDurationRemaining();
+            timeInfo.period = GetPeriod();
+            timeInfo.periodRemaining = GetPeriodRemaining();
         }
         
         [MethodImpl((MethodImplOptions)256)]

@@ -12,20 +12,39 @@ namespace Framework.Core
             get { return key; }
             set
             {
-                if (value == key)
-                {
-                    return;
-                }
-
-                key = value;
-                text = GameEntry.localization.Get(key);
+                SetKey(value);
             }
         }
         
         protected override void Awake()
         {
             base.Awake();
-            if (!string.IsNullOrEmpty(key))
+            UpdateValue();
+        }
+
+        public void SetKey(string newKey)
+        {
+            if (newKey == key)
+            {
+                return;
+            }
+
+            key = newKey;
+            UpdateValue(false);
+        }
+
+        private void UpdateValue(bool ignoreEmpty = true)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                if (ignoreEmpty)
+                {
+                    return;
+                }
+                
+                text = "";
+            }
+            else
             {
 #if UNITY_EDITOR
                 if (Application.isPlaying)

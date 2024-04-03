@@ -7,25 +7,20 @@ namespace Framework.GameplayAbilities
         private GameplayAttribute attribute;
         private WaitAttributeChangeComparison comparisonType = WaitAttributeChangeComparison.None;
         private float comparisonValue;
-        private bool triggerOnce;
 
-        public delegate void WaitAttributeChangedDelegate();
-
-        private event WaitAttributeChangedDelegate onChanged;
+        private event AbilityTaskEventReceived onReceived;
         
-        public static AbilityTask_WaitAttributeChange WaitAttributeChange(GameplayAbility gameplayAbility, GameplayAttribute attribute, bool triggerOnce = true)
+        public static AbilityTask_WaitAttributeChange WaitAttributeChange(GameplayAbility gameplayAbility, GameplayAttribute attribute, int triggerCount = 1)
         {
-            var task = NewAbilityTask<AbilityTask_WaitAttributeChange>(gameplayAbility, nameof(AbilityTask_WaitAttributeChange));
+            var task = NewAbilityTask<AbilityTask_WaitAttributeChange>(gameplayAbility, nameof(AbilityTask_WaitAttributeChange), triggerCount);
             task.attribute = attribute;
-            task.triggerOnce = triggerOnce;
             return task;
         }
 
-        public static AbilityTask_WaitAttributeChange WaitForAttributeChangeWithComparison(GameplayAbility gameplayAbility, GameplayAttribute attribute, WaitAttributeChangeComparison comparisonType, float comparisonValue, bool triggerOnce = true)
+        public static AbilityTask_WaitAttributeChange WaitForAttributeChangeWithComparison(GameplayAbility gameplayAbility, GameplayAttribute attribute, WaitAttributeChangeComparison comparisonType, float comparisonValue, int triggerCount = 1)
         {
-            var task = NewAbilityTask<AbilityTask_WaitAttributeChange>(gameplayAbility, nameof(AbilityTask_WaitAttributeChange));
+            var task = NewAbilityTask<AbilityTask_WaitAttributeChange>(gameplayAbility, nameof(AbilityTask_WaitAttributeChange), triggerCount);
             task.attribute = attribute;
-            task.triggerOnce = triggerOnce;
             task.comparisonType = comparisonType;
             task.comparisonValue = comparisonValue;
 
@@ -79,28 +74,18 @@ namespace Framework.GameplayAbilities
             {
                 if (ShouldBroadcastAbilityTaskEvents())
                 {
-                    if (onChanged != null)
+                    AddOnceTriggeredCount();
+                    if (onReceived != null)
                     {
-                        onChanged.Invoke();
+                        onReceived.Invoke(triggeredCount);
                     }
                 }
-                
-                if (triggerOnce)
-                {
-                    EndTask();
-                }
+
+                CheckTriggerEnd();
             }
         }
 
-        protected override void OnDispose()
-        {
-            comparisonType = WaitAttributeChangeComparison.None;
-            comparisonValue = 0;
-            triggerOnce = true;
-            base.OnDispose();
-        }
-
-        protected override void OnDestroy()
+        protected override void OnFinish()
         {
             if (attribute.IsValid())
             {
@@ -109,10 +94,14 @@ namespace Framework.GameplayAbilities
                 {
                     abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(attribute, OnGameplayAttributeChanged);
                 }
+                
+                attribute = GameplayAttribute.empty;
             }
 
-            onChanged = null;
-            base.OnDestroy();
+            comparisonType = WaitAttributeChangeComparison.None;
+            comparisonValue = 0;
+            onReceived = null;
+            base.OnFinish();
         }
     }
     

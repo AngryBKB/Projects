@@ -5,6 +5,8 @@ using UnityEngine;
 
 namespace Examples
 {
+    public delegate void CharacterLevelChangedDelegate(int newLevel, int oldLevel);
+    
     public class RPGCharacter : Character, IAbilitySystemInterface
     {
         public bool isPlayer;
@@ -13,9 +15,12 @@ namespace Examples
         [GameplayTagFilter(filter = "A.B")]
         public GameplayTagContainer gameplayTagContainer;
 
+        private int lv = 1;
         private GameplayAbilitySpecHandle[] abilitySpecHandles;
         private AbilitySystemComponent abilitySystemComponent;
         private RPGCharacterHealthComponent healthComponent;
+
+        public event CharacterLevelChangedDelegate onCharacterLevelChangedEvent;
 
         private void Awake()
         {
@@ -75,15 +80,12 @@ namespace Examples
                 return;
             }
             
-            if (Input.GetKeyDown(KeyCode.Space) && abilitySpecHandles != null)
+            if (Input.GetKeyDown(KeyCode.Space) && abilitySpecHandles.Length > 0)
             {
                 abilitySystemComponent.TryActivateAbility(abilitySpecHandles[0]);
-                // var data = new GameplayEventData();
-                // data.instigator = this;
-                // data.target = this;
-                // data.eventTag = GameplayTag.RequestGameplayTag("A.B.C");
-                // data.eventMagnitude = 1;
-                // AbilitySystemHelper.SendGameplayEventToActor(this, data.eventTag, data);
+                var data = new GameplayEventData(GameplayTag.RequestGameplayTag("A.B.C"), this, this);
+                //AbilitySystemHelper.SendGameplayEventToActor(this, data);
+                abilitySystemComponent.HandleGameplayEvent(data);
             }
 
             //if (Input.GetKeyDown(KeyCode.S))
@@ -127,6 +129,29 @@ namespace Examples
             abilitySystemComponent.UnregisterActiveGameplayEffectInhibitionChanged(OnActiveGameplayEffectInhibitionChanged);
         }
 
+        public int GetLv()
+        {
+            return lv;
+        }
+
+        public bool TrySetLv(int newLv)
+        {
+            if (lv == newLv)
+            {
+                return false;
+            }
+
+            var oldLv = lv;
+            lv = newLv;
+
+            if (onCharacterLevelChangedEvent != null)
+            {
+                onCharacterLevelChangedEvent.Invoke(lv, oldLv);
+            }
+            
+            return true;
+        }
+
         public GameplayAbilitySpecHandle[] GetAbilityHandles()
         {
             return abilitySpecHandles;
@@ -135,6 +160,16 @@ namespace Examples
         public RPGCharacterHealthComponent GetHealthComponent()
         {
             return healthComponent;
+        }
+
+        public void RegisterCharacterLevelChangedEvent(CharacterLevelChangedDelegate onCharacterLevelChanged)
+        {
+            onCharacterLevelChangedEvent += onCharacterLevelChanged;
+        }
+        
+        public void UnregisterCharacterLevelChangedEvent(CharacterLevelChangedDelegate onCharacterLevelChanged)
+        {
+            onCharacterLevelChangedEvent -= onCharacterLevelChanged;
         }
         
         private void OnAnyChange(GameplayTag t, int count)

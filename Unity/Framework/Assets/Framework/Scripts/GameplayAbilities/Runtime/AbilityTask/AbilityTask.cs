@@ -3,14 +3,19 @@ using Framework.Gameplay;
 
 namespace Framework.GameplayAbilities
 {
+    public delegate void AbilityTaskEventReceived(int count);
+    
     public abstract class AbilityTask : GameplayTask
     {
         private GameplayAbility ability;
         private AbilitySystemComponent abilitySystemComponent;
+        protected int triggerCount;
+        protected int triggeredCount;
 
-        protected static T NewAbilityTask<T>(GameplayAbility ability, string name = nameof(AbilityTask)) where T : AbilityTask, new()
+        protected static T NewAbilityTask<T>(GameplayAbility ability, string name = nameof(AbilityTask), int triggerCount = 1) where T : AbilityTask, new()
         {
             var task = NewGameplayTask<T>(name);
+            task.triggerCount = triggerCount;
             task.ability = ability;
             
             return task;
@@ -29,19 +34,6 @@ namespace Framework.GameplayAbilities
         {
             base.OnActivate();
             ability.OnTaskActivated(this);
-        }
-
-        protected override void OnDestroy()
-        {
-            ability.OnTaskDeactivated(this);
-            base.OnDestroy();
-        }
-
-        protected override void OnDispose()
-        {
-            ability = null;
-            abilitySystemComponent = null;
-            base.OnDispose();
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -65,7 +57,7 @@ namespace Framework.GameplayAbilities
         [MethodImpl((MethodImplOptions)256)]
         public GameplayAbilitySpecHandle GetAbilitySpecHandle()
         {
-            return ability != null ? ability.GetCurrentAbilitySpechandle() : GameplayAbilitySpecHandle.empty;
+            return ability != null ? ability.GetCurrentAbilitySpecHandle() : GameplayAbilitySpecHandle.empty;
         }
         
         [MethodImpl((MethodImplOptions)256)]
@@ -76,11 +68,47 @@ namespace Framework.GameplayAbilities
             {
                 if (AbilitySystemLog.IsWarningAllowed())
                 {
-                    AbilitySystemLog.Warning("Suppressing ability task {0},{1} broadcsat", ability != null ? ability.name : "", GetName());
+                    AbilitySystemLog.Warning("Suppressing ability task {0},{1} broadcast", ability != null ? ability.name : "", GetName());
                 }
             }
 
             return shouldBroadcast;
+        }
+
+        protected void AddOnceTriggeredCount()
+        {
+            triggeredCount += 1;
+        }
+
+        protected bool HasTriggerCount()
+        {
+            if (triggerCount <= 0)
+            {
+                return true;
+            }
+
+            return triggeredCount < triggerCount;
+        }
+
+        protected void CheckTriggerEnd()
+        {
+            if (!HasTriggerCount())
+            {
+                EndTask();
+            }
+        }
+
+        protected override void OnFinish()
+        {
+            ability.OnTaskDeactivated(this);
+        }
+
+        protected override void OnDestroy()
+        {
+            ability = null;
+            abilitySystemComponent = null;
+            triggerCount = 0;
+            triggeredCount = 0;
         }
     }
 }

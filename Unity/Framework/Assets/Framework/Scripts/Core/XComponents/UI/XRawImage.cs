@@ -6,10 +6,11 @@ namespace Framework.Core
 {
     public class XRawImage : RawImage
     {
-        private string texPath;
-        private string matPath;
         private Asset texAsset;
         private Asset matAsset;
+
+        private XComponentLoadInfo<XRawImage> textureInfo;
+        private XComponentLoadInfo<XRawImage> materialInfo;
 
         // public async UniTask Load(string texturePath, string materialPath, Callback<XRawImage> onLoaded = null)
         // {
@@ -26,40 +27,39 @@ namespace Framework.Core
         {
             if (string.IsNullOrEmpty(texturePath))
             {
+                UnloadTexture();
                 return null;
             }
 
-            texAsset?.Release();
-            texPath = texturePath;
-
-            var asset = isWebAsset ? GameEntry.assets.LoadWeb(texturePath, typeof(Texture)) : GameEntry.assets.LoadAssetAsync<Texture>(texturePath);
+            UnloadTextureAsset();
             
-            //await asset;
-            asset.OnComplete += _ =>
-            {
-                if (IsDestroyed() || texPath != texturePath)
-                {
-                    asset.Release();
-                }
-                else
-                {
-                    texAsset = asset;
-                    texture = texAsset.texture;
-                    color = texture == null ? Color.clear : Color.white;
-                    onLoaded.TryInvoke(this);
-                }
-            };
+            textureInfo = new XComponentLoadInfo<XRawImage>(texturePath, null, onLoaded);
+            texAsset = isWebAsset ? GameEntry.assets.LoadWeb(texturePath, typeof(Texture)) : GameEntry.assets.LoadAssetAsync<Texture>(texturePath);
+            texAsset.OnComplete += OnLoadTextureComplete;
+            return texAsset;
+        }
 
-            return asset;
+        private void OnLoadTextureComplete(Asset _)
+        {
+            texture = texAsset.texture;
+            if (textureInfo.onLoaded != null)
+            {
+                textureInfo.onLoaded.Invoke(this);
+            }
         }
 
         public void UnloadTexture()
         {
             texture = null;
-            color =  Color.clear;
-            texPath = "";
+            textureInfo = XComponentLoadInfo<XRawImage>.empty;
+            UnloadTextureAsset();
+        }
+
+        private void UnloadTextureAsset()
+        {
             if (texAsset != null)
             {
+                texAsset.OnComplete -= OnLoadTextureComplete;
                 texAsset.Release();
                 texAsset = null;
             }
@@ -69,37 +69,39 @@ namespace Framework.Core
         {
             if (string.IsNullOrEmpty(materialPath))
             {
+                UnloadMaterial();
                 return null;
             }
 
-            matAsset?.Release();
-            matPath = materialPath;
+            UnloadMaterialAsset();
             
-            var asset = GameEntry.assets.LoadAssetAsync<Material>(materialPath);
-            //await asset;
-            asset.OnComplete += _ =>
-            {
-                if (IsDestroyed() || matPath != materialPath)
-                {
-                    asset.Release();
-                }
-                else
-                {
-                    matAsset = asset;
-                    material = matAsset.material;
-                    onLoaded.TryInvoke(this);
-                }
-            };
+            materialInfo = new XComponentLoadInfo<XRawImage>(materialPath, null, onLoaded);
+            matAsset = GameEntry.assets.LoadAssetAsync<Material>(materialPath);
+            matAsset.OnComplete += OnLoadMaterialComplete;
+            return matAsset;
+        }
 
-            return asset;
+        private void OnLoadMaterialComplete(Asset _)
+        {
+            material = matAsset.material;
+            if (materialInfo.onLoaded != null)
+            {
+                materialInfo.onLoaded.Invoke(this);
+            }
         }
         
         public void UnloadMaterial()
         {
             material = null;
-            matPath = "";
+            materialInfo = XComponentLoadInfo<XRawImage>.empty;
+            UnloadMaterialAsset();
+        }
+
+        private void UnloadMaterialAsset()
+        {
             if (matAsset != null)
             {
+                matAsset.OnComplete -= OnLoadMaterialComplete;
                 matAsset.Release();
                 matAsset = null;
             }

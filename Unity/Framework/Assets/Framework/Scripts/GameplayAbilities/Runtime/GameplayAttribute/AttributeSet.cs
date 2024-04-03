@@ -7,7 +7,7 @@ namespace Framework.GameplayAbilities
 {
     /**
      * Defines the set of all GameplayAttributes for your game
-     * Games should subclass this and add FGameplayAttributeData properties to represent attributes like health, damage, etc
+     * Games should subclass this and add FGameplayAttributeData/GameplayAttributeDefinition properties to represent attributes like health, damage, etc
      * AttributeSets are added to the actors as subobjects, and then registered with the AbilitySystemComponent
      * It often desired to have several sets per project that inherit from each other
      * You could make a base health set, then have a player set that inherits from it and adds more attributes
@@ -15,9 +15,9 @@ namespace Framework.GameplayAbilities
     public class AttributeSet
     {
         protected AbilitySystemComponent owner;
+        protected readonly Type selfType;
         private readonly Dictionary<string, GameplayAttributeData> gameplayAttributeDatas = new Dictionary<string, GameplayAttributeData>();
 
-        private readonly Type selfType;
         private static readonly Dictionary<string, Type> typeMaps = new Dictionary<string, Type>();
         private static readonly Dictionary<Type, Dictionary<string, GameplayAttribute>> gameplayAttributeMaps = new Dictionary<Type, Dictionary<string, GameplayAttribute>>();
         
@@ -232,6 +232,7 @@ namespace Framework.GameplayAbilities
             }
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public GameplayAttributeData GetAttributeData(in GameplayAttribute attribute)
         {
             if (gameplayAttributeDatas.TryGetValue(attribute.GetAttribute(), out var data))
@@ -242,6 +243,7 @@ namespace Framework.GameplayAbilities
             return GameplayAttributeData.zero;
         }
         
+        [MethodImpl((MethodImplOptions)256)]
         protected void SetAttributeValue(in GameplayAttribute attribute, float value)
         {
             if (owner != null)

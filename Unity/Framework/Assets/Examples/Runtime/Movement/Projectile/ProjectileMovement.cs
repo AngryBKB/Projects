@@ -304,8 +304,18 @@ namespace Examples
             }
         }
 
-        public void Destroy(float delay = 0)
+        public void Destroy()
         {
+            Destroy(0);
+        }
+        
+        public void Destroy(float delay)
+        {
+            if (state == ProjectileState.Destroyed)
+            {
+                return;
+            }
+            
             state = ProjectileState.Destroyed;
             Object.Destroy(gameObject, delay);
         }

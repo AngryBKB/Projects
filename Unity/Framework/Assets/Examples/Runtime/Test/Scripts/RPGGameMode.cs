@@ -1,4 +1,5 @@
-﻿using Framework.GameplayTags;
+﻿using Framework.Core;
+using Framework.GameplayTags;
 using Framework.Logger;
 using UnityEngine;
 
@@ -9,17 +10,26 @@ namespace Examples
     {
         public void Awake()
         {
-            RPGSystemGlobals.Get().GetMessageSystem().RegisterListener(RPGGameplayTags.Event_Death, OnRPGMessage, RPGMessageMatch.Exact);
+            var messageSystem = RPGSystemGlobals.Get().GetMessageSystem();
+            messageSystem.RegisterListener(RPGGameplayTags.Event_Death, OnRPGDeathMessage, RPGMessageMatch.Exact);
+            messageSystem.RegisterListener(RPGGameplayTags.Event_Spawn, OnRPGSpawnMessage, RPGMessageMatch.Exact);
         }
         
-        public void OnRPGMessage(GameplayTag gameplayTag, in RPGMessage message)
+        public void OnRPGDeathMessage(GameplayTag gameplayTag, in RPGMessage message)
         {
-            Log.Error(message.instigator.ToString());
+            Log.Error("Death:{0} {1}", message.instigator, message.target);
+        }
+        
+        public void OnRPGSpawnMessage(GameplayTag gameplayTag, in RPGMessage message)
+        {
+            Log.Error("Spawn:{0}", message.target);
         }
 
         private void OnDestroy()
         {
-            RPGSystemGlobals.Get().GetMessageSystem().UnregisterListener(RPGGameplayTags.Event_Death, OnRPGMessage, RPGMessageMatch.Exact);
+            var messageSystem = RPGSystemGlobals.Get().GetMessageSystem();
+            messageSystem.UnregisterListener(RPGGameplayTags.Event_Death, OnRPGDeathMessage, RPGMessageMatch.Exact);
+            messageSystem.UnregisterListener(RPGGameplayTags.Event_Spawn, OnRPGSpawnMessage, RPGMessageMatch.Exact);
         }
     }
 }

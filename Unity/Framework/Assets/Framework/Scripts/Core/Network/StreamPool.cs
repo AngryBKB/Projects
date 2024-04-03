@@ -68,17 +68,12 @@ namespace Framework.Core
 
         public void Dispose()
         {
-            while (true)
+            foreach (var stream in streams)
             {
-                if (streams.TryDequeue(out var stream))
-                {
-                    stream.Dispose();
-                }
-                else
-                {
-                    break;
-                }
+                stream.Dispose();
             }
+            
+            streams.Clear();
         }
     }
 }

@@ -318,12 +318,12 @@ namespace Framework.GameplayAbilities
 
         /** The numeric operation of this modifier: Override, Add, Multiply, etc  */
         public GameplayModOp modifierOp;
+        
+        [SerializeField]
+        private GameplayModifierEvaluationChannel modifierEvaluationChannel;
 
         /** Magnitude of the modifier */
         public GameplayEffectModifierMagnitude modifierMagnitude;
-
-        [SerializeField]
-        private GameplayModifierEvaluationChannel modifierEvaluationChannel;
 
         public GameplayTagRequirements sourceTags;
 
@@ -442,7 +442,7 @@ namespace Framework.GameplayAbilities
 
         public readonly override int GetHashCode()
         {
-            return HashCode.Combine(attributeToCapture, (int) attributeSource, snapshot);
+            return HashCode.Combine(attributeToCapture.GetHashCode(), (int)attributeSource, snapshot);
         }
 
         public readonly override string ToString()
@@ -592,7 +592,7 @@ namespace Framework.GameplayAbilities
             return false;
         }
 
-        public readonly bool ForEachQualifiedAttributeMod(in AggregatorEvaluateParameters parameters, Action<GameplayModifierEvaluationChannel, GameplayModOp, AggregatorMod> action)
+        public readonly bool ForEachQualifiedAttributeMod(in AggregatorEvaluateParameters parameters, AggregatorForEachDelegate action)
         {
             if (attributeAggregator != null)
             {

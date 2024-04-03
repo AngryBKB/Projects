@@ -129,7 +129,7 @@ namespace Examples
         {
             foreach (var effectUI in effectUIs)
             {
-                effectUI.OnUpdate(this, deltaTime);
+                effectUI.OnUpdate(deltaTime);
             }
         }
         

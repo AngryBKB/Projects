@@ -56,55 +56,67 @@ namespace Framework.Gameplay
             
         }
 
+        public void Pause()
+        {
+            if (state == GameplayTaskState.Active)
+            {
+                state = GameplayTaskState.Paused;
+                OnPause();
+            }
+        }
+
+        protected virtual void OnPause()
+        {
+            
+        }
+
+        public void Unpause()
+        {
+            if (state == GameplayTaskState.Paused)
+            {
+                state = GameplayTaskState.Active;
+                OnUnpause();
+            }
+        }
+
+        protected virtual void OnUnpause()
+        {
+            
+        }
+
+        internal void Finish()
+        {
+            if (state != GameplayTaskState.Finished)
+            {
+                state = GameplayTaskState.Finished;
+                OnFinish();
+            }
+        }
+        
+        protected virtual void OnFinish()
+        {
+            
+        }
+
+        public void Destroy()
+        {
+            OnDestroy();
+            name = null;
+            state = GameplayTaskState.Uninitialized;
+            tickingTask = false;
+        }
+
+        protected virtual void OnDestroy()
+        {
+            
+        }
+
         public void EndTask()
         {
             if (state != GameplayTaskState.Finished)
             {
                 GameplayTaskManager.Get().Unregister(this);
             }
-        }
-
-        public void PauseTask()
-        {
-            if (state == GameplayTaskState.Active)
-            {
-                state = GameplayTaskState.Paused;
-            }
-        }
-
-        public void UnpauseTask()
-        {
-            if (state == GameplayTaskState.Paused)
-            {
-                state = GameplayTaskState.Active;
-            }
-        }
-
-        public void Destroy()
-        {
-            if (state != GameplayTaskState.Finished)
-            {
-                OnDestroy();
-                state = GameplayTaskState.Finished;
-            }
-        }
-        
-        protected virtual void OnDestroy()
-        {
-            
-        }
-
-        public void Dispose()
-        {
-            OnDispose();
-            state = GameplayTaskState.Uninitialized;
-            name = null;
-            tickingTask = false;
-        }
-
-        protected virtual void OnDispose()
-        {
-            
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -123,6 +135,12 @@ namespace Framework.Gameplay
         public bool GetTickingTask()
         {
             return tickingTask;
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetTickingTask(bool newTikingTask)
+        {
+            tickingTask = newTikingTask;
         }
         
         [MethodImpl((MethodImplOptions)256)]

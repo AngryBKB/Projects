@@ -878,7 +878,7 @@ namespace Framework.GameplayAbilities
             return null;
         }
         
-        public GameplayAbilitySpecHandle GetCurrentAbilitySpechandle()
+        public GameplayAbilitySpecHandle GetCurrentAbilitySpecHandle()
         {
             if (isInstance)
             {

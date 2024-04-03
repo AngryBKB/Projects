@@ -6,42 +6,42 @@ namespace Examples
     [CreateAssetMenu(menuName = "GameplayAbilities/Custom/ExecutionCalculations/RPGAttributeRegenExecution", fileName = nameof(RPGAttributeRegenExecution))]
     public class RPGAttributeRegenExecution : GameplayEffectExecutionCalculation
     {
-        private static readonly RPGAttributeRegenStatics rpgAttributeRegenStatics;
-        private static readonly AggregatorEvaluateParameters evaluateParameters = new AggregatorEvaluateParameters();
+        private static readonly Statics statics;
+        private static readonly AggregatorEvaluateParameters evaluateParameters = AggregatorEvaluateParameters.empty;
 
         static RPGAttributeRegenExecution()
         {
-            rpgAttributeRegenStatics = RPGAttributeRegenStatics.Create();
+            statics = Statics.Create();
         }
         
         protected override void OnEnable()
         {
             base.OnEnable();
-            AddAttributeCaptureDefinition(rpgAttributeRegenStatics.healthDefinition);
-            AddAttributeCaptureDefinition(rpgAttributeRegenStatics.maxHealthDefinition);
-            AddAttributeCaptureDefinition(rpgAttributeRegenStatics.healthRegenDefinition);
-            AddAttributeCaptureDefinition(rpgAttributeRegenStatics.manaDefinition);
-            AddAttributeCaptureDefinition(rpgAttributeRegenStatics.maxManaDefinition);
-            AddAttributeCaptureDefinition(rpgAttributeRegenStatics.manaRegenDefinition);
+            AddAttributeCaptureDefinition(statics.healthDefinition);
+            AddAttributeCaptureDefinition(statics.maxHealthDefinition);
+            AddAttributeCaptureDefinition(statics.healthRegenDefinition);
+            AddAttributeCaptureDefinition(statics.manaDefinition);
+            AddAttributeCaptureDefinition(statics.maxManaDefinition);
+            AddAttributeCaptureDefinition(statics.manaRegenDefinition);
         }
         
         public override void Execute(in GameplayEffectCustomExecutionParameters parameters, out GameplayEffectCustomExecutionOutput outExecutionOutput)
         {
             outExecutionOutput = new GameplayEffectCustomExecutionOutput();
 
-            parameters.AttemptCalculateCapturedAttributeMagnitude(rpgAttributeRegenStatics.healthDefinition, in evaluateParameters, out var health);
-            parameters.AttemptCalculateCapturedAttributeMagnitude(rpgAttributeRegenStatics.maxHealthDefinition, in evaluateParameters, out var maxHealth);
-            parameters.AttemptCalculateCapturedAttributeMagnitude(rpgAttributeRegenStatics.healthRegenDefinition, in evaluateParameters, out var healthRegen);
-            parameters.AttemptCalculateCapturedAttributeMagnitude(rpgAttributeRegenStatics.manaDefinition, in evaluateParameters, out var mana);
-            parameters.AttemptCalculateCapturedAttributeMagnitude(rpgAttributeRegenStatics.maxManaDefinition, in evaluateParameters, out var maxMana);
-            parameters.AttemptCalculateCapturedAttributeMagnitude(rpgAttributeRegenStatics.manaRegenDefinition, in evaluateParameters, out var manaRegen);
+            parameters.AttemptCalculateCapturedAttributeMagnitude(statics.healthDefinition, in evaluateParameters, out var health);
+            parameters.AttemptCalculateCapturedAttributeMagnitude(statics.maxHealthDefinition, in evaluateParameters, out var maxHealth);
+            parameters.AttemptCalculateCapturedAttributeMagnitude(statics.healthRegenDefinition, in evaluateParameters, out var healthRegen);
+            parameters.AttemptCalculateCapturedAttributeMagnitude(statics.manaDefinition, in evaluateParameters, out var mana);
+            parameters.AttemptCalculateCapturedAttributeMagnitude(statics.maxManaDefinition, in evaluateParameters, out var maxMana);
+            parameters.AttemptCalculateCapturedAttributeMagnitude(statics.manaRegenDefinition, in evaluateParameters, out var manaRegen);
 
             var period = parameters.GetOwningSpec().GetPeriod();
             var healhValue = healthRegen * period;
             healhValue = Mathf.Min(health + healhValue, maxHealth) - health;
             if (healhValue > 0)
             {
-                var evaluatedData = new GameplayModifierEvaluatedData(rpgAttributeRegenStatics.health, GameplayModOp.Add, healhValue);
+                var evaluatedData = new GameplayModifierEvaluatedData(statics.health, GameplayModOp.Add, healhValue);
                 outExecutionOutput.AddOutputModifier(in evaluatedData);
             }
 
@@ -49,53 +49,46 @@ namespace Examples
             manaValue = Mathf.Min(mana + manaValue, maxMana) - mana;
             if (manaValue > 0)
             {
-                var evaluatedData = new GameplayModifierEvaluatedData(rpgAttributeRegenStatics.mana, GameplayModOp.Add, manaValue);
+                var evaluatedData = new GameplayModifierEvaluatedData(statics.mana, GameplayModOp.Add, manaValue);
                 outExecutionOutput.AddOutputModifier(in evaluatedData);
             }
         }
-    }
-    
-    public struct RPGAttributeRegenStatics
-    {
-        public GameplayAttribute health;
-        public GameplayEffectAttributeCaptureDefinition healthDefinition;
-        
-        public GameplayAttribute maxHealth;
-        public GameplayEffectAttributeCaptureDefinition maxHealthDefinition;
-        
-        public GameplayAttribute healthRegen;
-        public GameplayEffectAttributeCaptureDefinition healthRegenDefinition;
-        
-        public GameplayAttribute mana;
-        public GameplayEffectAttributeCaptureDefinition manaDefinition;
-        
-        public GameplayAttribute maxMana;
-        public GameplayEffectAttributeCaptureDefinition maxManaDefinition;
-        
-        public GameplayAttribute manaRegen;
-        public GameplayEffectAttributeCaptureDefinition manaRegenDefinition;
 
-        public static RPGAttributeRegenStatics Create()
+        public struct Statics
         {
-            var rpgAttributeRegenStatics = new RPGAttributeRegenStatics();
-            rpgAttributeRegenStatics.health = RPGAttributeSet.GetHealthAttribute();
-            rpgAttributeRegenStatics.healthDefinition = new GameplayEffectAttributeCaptureDefinition(rpgAttributeRegenStatics.health, GameplayEffectAttributeCaptureSource.Target, false);
-            rpgAttributeRegenStatics.maxHealth = RPGAttributeSet.GetMaxHealthAttribute();
-            rpgAttributeRegenStatics.maxHealthDefinition = new GameplayEffectAttributeCaptureDefinition(rpgAttributeRegenStatics.maxHealth, GameplayEffectAttributeCaptureSource.Target, false);
+            public GameplayAttribute health;
+            public GameplayEffectAttributeCaptureDefinition healthDefinition;
+            public GameplayEffectAttributeCaptureDefinition maxHealthDefinition;
+            public GameplayEffectAttributeCaptureDefinition healthRegenDefinition;
 
-            rpgAttributeRegenStatics.healthRegen = RPGAttributeSet.GetHealthRegenAttribute();
-            rpgAttributeRegenStatics.healthRegenDefinition = new GameplayEffectAttributeCaptureDefinition(rpgAttributeRegenStatics.healthRegen, GameplayEffectAttributeCaptureSource.Target, false);
+            public GameplayAttribute mana;
+            public GameplayEffectAttributeCaptureDefinition manaDefinition;
+            public GameplayEffectAttributeCaptureDefinition maxManaDefinition;
+            public GameplayEffectAttributeCaptureDefinition manaRegenDefinition;
 
-            rpgAttributeRegenStatics.mana = RPGAttributeSet.GetManaAttribute();
-            rpgAttributeRegenStatics.manaDefinition = new GameplayEffectAttributeCaptureDefinition(rpgAttributeRegenStatics.mana, GameplayEffectAttributeCaptureSource.Target, false);
+            public static Statics Create()
+            {
+                var statics = new Statics();
+                statics.health = RPGAttributeSet.GetHealthAttribute();
+                statics.healthDefinition = new GameplayEffectAttributeCaptureDefinition(statics.health, GameplayEffectAttributeCaptureSource.Target, false);
+                
+                var maxHealth = RPGAttributeSet.GetMaxHealthAttribute();
+                statics.maxHealthDefinition = new GameplayEffectAttributeCaptureDefinition(maxHealth, GameplayEffectAttributeCaptureSource.Target, false);
 
-            rpgAttributeRegenStatics.maxMana = RPGAttributeSet.GetMaxManaAttribute();
-            rpgAttributeRegenStatics.maxManaDefinition = new GameplayEffectAttributeCaptureDefinition(rpgAttributeRegenStatics.maxMana, GameplayEffectAttributeCaptureSource.Target, false);
+                var healthRegen = RPGAttributeSet.GetHealthRegenAttribute();
+                statics.healthRegenDefinition = new GameplayEffectAttributeCaptureDefinition(healthRegen, GameplayEffectAttributeCaptureSource.Target, false);
 
-            rpgAttributeRegenStatics.manaRegen = RPGAttributeSet.GetManaRegenAttribute();
-            rpgAttributeRegenStatics.manaRegenDefinition = new GameplayEffectAttributeCaptureDefinition(rpgAttributeRegenStatics.manaRegen, GameplayEffectAttributeCaptureSource.Target, false);
+                statics.mana = RPGAttributeSet.GetManaAttribute();
+                statics.manaDefinition = new GameplayEffectAttributeCaptureDefinition(statics.mana, GameplayEffectAttributeCaptureSource.Target, false);
 
-            return rpgAttributeRegenStatics;
+                var maxMana = RPGAttributeSet.GetMaxManaAttribute();
+                statics.maxManaDefinition = new GameplayEffectAttributeCaptureDefinition(maxMana, GameplayEffectAttributeCaptureSource.Target, false);
+
+                var manaRegen = RPGAttributeSet.GetManaRegenAttribute();
+                statics.manaRegenDefinition = new GameplayEffectAttributeCaptureDefinition(manaRegen, GameplayEffectAttributeCaptureSource.Target, false);
+
+                return statics;
+            }
         }
     }
 }

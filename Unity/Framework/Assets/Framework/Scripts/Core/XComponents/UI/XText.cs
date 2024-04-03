@@ -6,10 +6,11 @@ namespace Framework.Core
 {
     public class XText : Text
     {
-        private string fntPath;
-        private string matPath;
         private Asset fntAsset;
         private Asset matAsset;
+        
+        private XComponentLoadInfo<XText> fontInfo;
+        private XComponentLoadInfo<XText> materialInfo;
 
         // public async UniTask Load(string fontPath, string materialPath, Callback<XText> onLoaded = null)
         // {
@@ -26,37 +27,39 @@ namespace Framework.Core
         {
             if (string.IsNullOrEmpty(fontPath))
             {
+                UnloadFont();
                 return null;
             }
 
-            fntAsset?.Release();
-            fntPath = fontPath;
-            
-            var asset = GameEntry.assets.LoadAssetAsync<Font>(fontPath);
-            //await asset;
-            asset.OnComplete += _ =>
-            {
-                if (IsDestroyed() || fntPath != fontPath)
-                {
-                    asset.Release();
-                }
-                else
-                {
-                    fntAsset = asset;
-                    font = fntAsset.font;
-                    onLoaded.TryInvoke(this);
-                }
-            };
+            UnloadFontAsset();
 
-            return asset;
+            fontInfo = new XComponentLoadInfo<XText>(fontPath, null, onLoaded);
+            fntAsset = GameEntry.assets.LoadAssetAsync<Font>(fontPath);
+            fntAsset.OnComplete += OnLoadFontComplete;
+            return fntAsset;
+        }
+
+        private void OnLoadFontComplete(Asset _)
+        {
+            font = fntAsset.font;
+            if (fontInfo.onLoaded != null)
+            {
+                fontInfo.onLoaded.Invoke(this);
+            }
         }
 
         public void UnloadFont()
         {
             font = null;
-            fntPath = "";
+            fontInfo = XComponentLoadInfo<XText>.empty;
+            UnloadFontAsset();
+        }
+
+        private void UnloadFontAsset()
+        {
             if (fntAsset != null)
             {
+                fntAsset.OnComplete -= OnLoadFontComplete;
                 fntAsset.Release();
                 fntAsset = null;
             }
@@ -66,37 +69,39 @@ namespace Framework.Core
         {
             if (string.IsNullOrEmpty(materialPath))
             {
+                UnloadMaterial();
                 return null;
             }
 
-            matAsset?.Release();
-            matPath = materialPath;
-            
-            var asset = GameEntry.assets.LoadAssetAsync<Material>(materialPath);
-            //await asset;
-            asset.OnComplete += _ =>
-            {
-                if (IsDestroyed() || matPath != materialPath)
-                {
-                    asset.Release();
-                }
-                else
-                {
-                    matAsset = asset;
-                    material = matAsset.material;
-                    onLoaded.TryInvoke(this);
-                }
-            };
+            OnLoadMaterialAsset();
 
-            return asset;
+            materialInfo = new XComponentLoadInfo<XText>(materialPath, null, onLoaded);
+            matAsset = GameEntry.assets.LoadAssetAsync<Material>(materialPath);
+            matAsset.OnComplete += OnLoadMaterialComplete;
+            return matAsset;
         }
-        
+
+        private void OnLoadMaterialComplete(Asset _)
+        {
+            material = matAsset.material;
+            if (materialInfo.onLoaded != null)
+            {
+                materialInfo.onLoaded.Invoke(this);
+            }
+        }
+
         public void UnloadMaterial()
         {
             material = null;
-            matPath = "";
+            materialInfo = XComponentLoadInfo<XText>.empty;
+            OnLoadMaterialAsset();
+        }
+
+        private void OnLoadMaterialAsset()
+        {
             if (matAsset != null)
             {
+                matAsset.OnComplete -= OnLoadMaterialComplete;
                 matAsset.Release();
                 matAsset = null;
             }

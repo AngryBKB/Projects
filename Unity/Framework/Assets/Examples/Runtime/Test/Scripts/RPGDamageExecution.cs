@@ -6,18 +6,18 @@ namespace Examples
     [CreateAssetMenu(menuName = "GameplayAbilities/Custom/ExecutionCalculations/RPGDamageExecution", fileName = nameof(RPGDamageExecution))]
     public class RPGDamageExecution : GameplayEffectExecutionCalculation
     {
-        private static readonly RPGDamageStatics rpgDamageStatics;
+        private static readonly Statics statics;
 
         static RPGDamageExecution()
         {
-            rpgDamageStatics = RPGDamageStatics.Create();
+            statics = Statics.Create();
         }
         
         protected override void OnEnable()
         {
             base.OnEnable();
-            AddAttributeCaptureDefinition(rpgDamageStatics.attackPowerDefinition);
-            AddAttributeCaptureDefinition(rpgDamageStatics.defensePowerDefinition);
+            AddAttributeCaptureDefinition(statics.attackPowerDefinition);
+            AddAttributeCaptureDefinition(statics.defensePowerDefinition);
             //AddAttributeCaptureDefinition(rpgDamageStatics.healthDefinition);
         }
 
@@ -33,13 +33,13 @@ namespace Examples
 
             var evaluationParameters = new AggregatorEvaluateParameters(sourceTags, targetTags);
             
-            parameters.AttemptCalculateCapturedAttributeMagnitude(rpgDamageStatics.defensePowerDefinition, evaluationParameters, out var defensePower);
+            parameters.AttemptCalculateCapturedAttributeMagnitude(statics.defensePowerDefinition, evaluationParameters, out var defensePower);
             // if (defensePower == 0.0f)
             // {
             //     defensePower = 1.0f;
             // }
 
-            parameters.AttemptCalculateCapturedAttributeMagnitude(rpgDamageStatics.attackPowerDefinition, evaluationParameters, out var attackPower);
+            parameters.AttemptCalculateCapturedAttributeMagnitude(statics.attackPowerDefinition, evaluationParameters, out var attackPower);
             //parameters.AttemptCalculateCapturedAttributeMagnitude(rpgDamageStatics.healthDefinition, evaluationParameters, out var health);
 
             var defense = 20 / (20 + defensePower);
@@ -50,32 +50,23 @@ namespace Examples
                 outExecutionOutput.AddOutputModifier(in evaluatedData);
             }
         }
-    }
 
-    public struct RPGDamageStatics
-    {
-        public GameplayAttribute attackPower;
-        public GameplayEffectAttributeCaptureDefinition attackPowerDefinition;
-        
-        public GameplayAttribute defensePower;
-        public GameplayEffectAttributeCaptureDefinition defensePowerDefinition;
-
-        // public GameplayAttribute health;
-        // public GameplayEffectAttributeCaptureDefinition healthDefinition;
-
-        public static RPGDamageStatics Create()
+        public struct Statics
         {
-            var rpgDamageStatics = new RPGDamageStatics();
-            rpgDamageStatics.attackPower = RPGAttributeSet.GetAttackPowerAttribute();
-            rpgDamageStatics.attackPowerDefinition = new GameplayEffectAttributeCaptureDefinition(rpgDamageStatics.attackPower, GameplayEffectAttributeCaptureSource.Source, false);
+            public GameplayEffectAttributeCaptureDefinition attackPowerDefinition;
+            public GameplayEffectAttributeCaptureDefinition defensePowerDefinition;
 
-            rpgDamageStatics.defensePower = RPGAttributeSet.GetDefensePowerAttribute();
-            rpgDamageStatics.defensePowerDefinition = new GameplayEffectAttributeCaptureDefinition(rpgDamageStatics.defensePower, GameplayEffectAttributeCaptureSource.Target, false);
+            public static Statics Create()
+            {
+                var statics = new Statics();
+                var attackPower = RPGAttributeSet.GetAttackPowerAttribute();
+                statics.attackPowerDefinition = new GameplayEffectAttributeCaptureDefinition(attackPower, GameplayEffectAttributeCaptureSource.Source, false);
 
-            // rpgDamageStatics.health = RPGAttributeSet.GetHealthAttribute();
-            // rpgDamageStatics.healthDefinition = new GameplayEffectAttributeCaptureDefinition(rpgDamageStatics.health, GameplayEffectAttributeCaptureSource.Target, false);
+                var defensePower = RPGAttributeSet.GetDefensePowerAttribute();
+                statics.defensePowerDefinition = new GameplayEffectAttributeCaptureDefinition(defensePower, GameplayEffectAttributeCaptureSource.Target, false);
 
-            return rpgDamageStatics;
+                return statics;
+            }
         }
     }
 }

@@ -25,9 +25,9 @@ MonoBehaviour:
     - 3
   - name: MaxMana
     columns:
-    - 1000
-    - 1100
-    - 1200
+    - 500
+    - 550
+    - 600
   - name: ManaRegen
     columns:
     - 0.5

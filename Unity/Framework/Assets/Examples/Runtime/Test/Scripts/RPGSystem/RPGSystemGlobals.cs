@@ -6,6 +6,7 @@ namespace Examples
     [CreateAssetMenu(menuName = "RPGSystem/RPGSystemGlobals", fileName = nameof(RPGSystemGlobals))]
     public class RPGSystemGlobals : ScriptableObject
     {
+        [SerializeField]
         private RPGCharacterExpTable expTable;
         
         private static RPGSystemGlobals instance;
@@ -33,9 +34,14 @@ namespace Examples
             messageSystem = new RPGMessageSystem();
         }
         
-        public int ExpToLv(float exp, int defaultLevel = 1)
+        public int ExpToLevel(float exp, int initLevel = 1)
         {
-            return expTable.ExpToLv(exp, defaultLevel);
+            return expTable.ExpToLevel(exp, initLevel);
+        }
+
+        public void GetExpUpgradeInfo(float exp, out float nowExp, out float maxExp)
+        {
+            expTable.GetExpUpgradeInfo(exp, out nowExp, out maxExp);
         }
         
         public virtual void Dispose()

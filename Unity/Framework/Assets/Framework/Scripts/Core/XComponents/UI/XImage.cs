@@ -6,11 +6,11 @@ namespace Framework.Core
 {
     public class XImage : Image
     {
-        private string spPath;
-        private string spName;
-        private string matPath;
         private Asset imgAsset;
         private Asset matAsset;
+
+        private XComponentLoadInfo<XImage> spriteInfo;
+        private XComponentLoadInfo<XImage> materialInfo;
 
         // public async UniTask Load(string spritePath, string spriteName, string materialPath, Callback<XImage> onLoaded = null)
         // {
@@ -27,73 +27,62 @@ namespace Framework.Core
         {
             if (string.IsNullOrEmpty(spritePath) || string.IsNullOrEmpty(spriteName))
             {
+                UnloadSprite();
                 return null;
             }
-            
-            imgAsset?.Release();
-            spPath = spritePath;
-            spName = spriteName;
-            
-            var asset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath, typeof(Sprite)) : GameEntry.assets.LoadAssetWithSubAssetsAsync<Sprite>(spritePath);
 
-            //await asset;
-            asset.OnComplete += _ =>
-            {
-                if (IsDestroyed() || spPath != spritePath || spName != spriteName)
-                {
-                    asset.Release();
-                }
-                else
-                {
-                    imgAsset = asset;
-                    sprite = imgAsset.GetSprite(spName);
-                    color = sprite == null ? Color.clear : Color.white;
-                    onLoaded.TryInvoke(this);
-                }
-            };
+            UnloadSpriteAsset();
 
-            return asset;
+            spriteInfo = new XComponentLoadInfo<XImage>(spritePath, spriteName, onLoaded);
+            imgAsset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath, typeof(Sprite)) : GameEntry.assets.LoadAssetWithSubAssetsAsync<Sprite>(spritePath);
+            imgAsset.OnComplete += OnLoadSpriteComplete;
+            return imgAsset;
         }
-
         public Asset LoadSprite(string spritePath, Callback<XImage> onLoaded = null, bool isWebAsset = false)
         {
             if (string.IsNullOrEmpty(spritePath))
             {
+                UnloadSprite();
                 return null;
             }
 
-            imgAsset?.Release();
-            spPath = spritePath;
+            UnloadSpriteAsset();
             
-            var asset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath, typeof(Sprite)) : GameEntry.assets.LoadAssetAsync<Sprite>(spritePath);
-            
-            //await asset;
-            asset.OnComplete += _ =>
-            {
-                if (IsDestroyed() || spPath != spritePath)
-                {
-                    asset.Release();
-                }
-                else
-                {
-                    imgAsset = asset;
-                    sprite = imgAsset.sprite;
-                    color = sprite == null ? Color.clear : Color.white;
-                    onLoaded.TryInvoke(this);
-                }
-            };
+            spriteInfo = new XComponentLoadInfo<XImage>(spritePath, null, onLoaded);
+            imgAsset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath, typeof(Sprite)) : GameEntry.assets.LoadAssetAsync<Sprite>(spritePath);
+            imgAsset.OnComplete += OnLoadSpriteComplete;
+            return imgAsset;
+        }
 
-            return asset;
+        private void OnLoadSpriteComplete(Asset _)
+        {
+            if (spriteInfo.name == null)
+            {
+                sprite = imgAsset.sprite;
+            }
+            else
+            {
+                sprite = imgAsset.GetSprite(spriteInfo.name);
+            }
+            
+            if (spriteInfo.onLoaded != null)
+            {
+                spriteInfo.onLoaded.Invoke(this);
+            }
         }
 
         public void UnloadSprite()
         {
             sprite = null;
-            color = Color.clear;
-            spName = "";
+            spriteInfo = XComponentLoadInfo<XImage>.empty;
+            UnloadSpriteAsset();
+        }
 
+        private void UnloadSpriteAsset()
+        {
             if (imgAsset != null)
             {
+                imgAsset.OnComplete -= OnLoadSpriteComplete;
                 imgAsset.Release();
                 imgAsset = null;
             }
@@ -103,37 +92,39 @@ namespace Framework.Core
         {
             if (string.IsNullOrEmpty(materialPath))
             {
+                UnloadMaterial();
                 return null;
             }
 
-            matAsset?.Release();
-            matPath = materialPath;
-            
-            var asset = GameEntry.assets.LoadAssetAsync<Material>(materialPath);
-            //await asset;
-            asset.OnComplete += _ =>
-            {
-                if (IsDestroyed() || matPath != materialPath)
-                {
-                    asset.Release();
-                }
-                else
-                {
-                    matAsset = asset;
-                    material = matAsset.material;
-                    onLoaded.TryInvoke(this);
-                }
-            };
+            UnloadMaterialAsset();
 
-            return asset;
+            materialInfo = new XComponentLoadInfo<XImage>(materialPath, null, onLoaded);
+            matAsset = GameEntry.assets.LoadAssetAsync<Material>(materialPath);
+            matAsset.OnComplete += OnLoadMaterialComplete;
+            return matAsset;
+        }
+
+        private void OnLoadMaterialComplete(Asset _)
+        {
+            material = matAsset.material;
+            if (materialInfo.onLoaded != null)
+            {
+                materialInfo.onLoaded.Invoke(this);
+            }
         }
         
         public void UnloadMaterial()
         {
             material = null;
-            matPath = "";
+            materialInfo = XComponentLoadInfo<XImage>.empty;
+            UnloadMaterialAsset();
+        }
+
+        private void UnloadMaterialAsset()
+        {
             if (matAsset != null)
             {
+                matAsset.OnComplete -= OnLoadMaterialComplete;
                 matAsset.Release();
                 matAsset = null;
             }

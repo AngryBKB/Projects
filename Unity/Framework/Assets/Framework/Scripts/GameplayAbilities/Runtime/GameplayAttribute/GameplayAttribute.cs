@@ -37,19 +37,22 @@ namespace Framework.GameplayAbilities
             return !string.IsNullOrEmpty(attributeSetClass) && !string.IsNullOrEmpty(attribute);
         }
         
+        [MethodImpl((MethodImplOptions)256)]
         public readonly string GetAttributeSetClass()
         {
             return attributeSetClass;
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public readonly string GetAttribute()
         {
             return attribute;
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public readonly string GetName()
         {
-            if (!string.IsNullOrEmpty(attributeSetClass) && !string.IsNullOrEmpty(attribute))
+            if (IsValid())
             {
                 return string.Format("{0}.{1}", attributeSetClass, attribute);
             }
@@ -57,27 +60,31 @@ namespace Framework.GameplayAbilities
             return "None";
         }
 
-        public override bool Equals(object obj)
+        [MethodImpl((MethodImplOptions)256)]
+        public readonly override bool Equals(object obj)
         {
-            return obj is GameplayAttribute gameplayAttribute && Equals(gameplayAttribute);
+            return obj is GameplayAttribute other && Equals(other);
         }
 
-        public bool Equals(GameplayAttribute other)
+        [MethodImpl((MethodImplOptions)256)]
+        public readonly bool Equals(GameplayAttribute other)
         {
             return string.Equals(attributeSetClass, other.attributeSetClass, StringComparison.CurrentCulture) &&  string.Equals(attribute, other.attribute, StringComparison.CurrentCulture);
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public static bool operator ==(GameplayAttribute left, GameplayAttribute right)
         {
             return string.Equals(left.attributeSetClass, right.attributeSetClass, StringComparison.CurrentCulture) &&  string.Equals(left.attribute, right.attribute, StringComparison.CurrentCulture);
         }
 
+        [MethodImpl((MethodImplOptions)256)]
         public static bool operator !=(GameplayAttribute left, GameplayAttribute right)
         {
             return !(left == right);
         }
 
-        public override int GetHashCode()
+        public readonly override int GetHashCode()
         {
             var isNull1 = string.IsNullOrEmpty(attributeSetClass);
             var isNull2 = string.IsNullOrEmpty(attribute);
@@ -99,14 +106,10 @@ namespace Framework.GameplayAbilities
             return HashCode.Combine(attributeSetClass.GetHashCode(), attribute.GetHashCode());
         }
 
-        public override string ToString()
+        [MethodImpl((MethodImplOptions)256)]
+        public readonly override string ToString()
         {
-            if (!string.IsNullOrEmpty(attributeSetClass) && !string.IsNullOrEmpty(attribute))
-            {
-                return string.Format("{0}.{1}", attributeSetClass, attribute);
-            }
-
-            return "None";
+            return GetName();
         }
 
         public static readonly Comparer comparer = new Comparer();

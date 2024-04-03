@@ -15,7 +15,7 @@ using UnityEngine.Animations;
 
 namespace Examples
 {
-    [DefaultExecutionOrder(-100)]
+    [DefaultExecutionOrder(-200)]
     public class Test : MonoBehaviour
     {
         Entity ae;
@@ -42,6 +42,8 @@ namespace Examples
         public AnimationClip clip;
         public ProjectileMovement projectile;
         public int projectileCount = 10;
+
+        public GameplayModifierInfo1 gameplayModifierInfo1;
         
         private void OnValidate()
         {
@@ -155,6 +157,59 @@ namespace Examples
             //projectile.Launch();
 
             InitProjectiles();
+            
+            unsafe
+            {
+                var type = typeof(GameplayTagContainer1);
+                var size = Marshal.SizeOf(type);
+                Log.Debug($"Size: {size} bytes");
+            }
+        }
+        
+        //[StructLayout(LayoutKind.Explicit)]
+        [Serializable]
+        public struct GameplayModifierInfo1
+        {
+            /** The Attribute we modify or the GE we modify modifies. */
+            //[FieldOffset(0)]
+            public GameplayAttribute attribute; //16
+
+            //[FieldOffset(16)]
+            /** The numeric operation of this modifier: Override, Add, Multiply, etc  */
+            public GameplayModOp modifierOp; //4
+        
+            //[FieldOffset(20)]
+            [SerializeField]
+            private GameplayModifierEvaluationChannel modifierEvaluationChannel; //4
+
+            /** Magnitude of the modifier */
+            //public GameplayEffectModifierMagnitude modifierMagnitude;
+
+            //[FieldOffset(24)]
+            public GameplayTagRequirements sourceTags; //48
+
+            //[FieldOffset(136)]
+            public GameplayTagRequirements targetTags; //48
+
+            public GameplayModifierEvaluationChannel GetModifierEvaluationChannel()
+            {
+                if (AbilitySystemGlobals.Get().ShouldAllowGameplayModEvaluationChannels())
+                {
+                    return modifierEvaluationChannel;
+                }
+
+                return GameplayModifierEvaluationChannel.Channel0;
+            }
+        }
+
+        public struct GameplayTagContainer1
+        {
+            //private bool isOrdered;
+
+            private List<GameplayTag> gameplayTags;
+            
+            //internal List<GameplayTag> parentTags;
+   
         }
 
         private void InitProjectiles()
@@ -169,7 +224,7 @@ namespace Examples
                 p1.InitTrackingTarget(target, rotation1 * v, 0, 0, 10, 360, 0);
                 //p1.InitHomingTarget(target, rotation1 * v, 50, 10, 20);
                 p1.Launch();
-                p1.onHitEvent += () => p1.Destroy();
+                p1.onHitEvent += p1.Destroy;
 
                 if (i > 0)
                 {
@@ -179,7 +234,7 @@ namespace Examples
                     //p2.InitHomingTarget(target, rotation2 * v, 50, 10, 20);
                     p2.Launch();
                 
-                    p2.onHitEvent += () => p2.Destroy();
+                    p2.onHitEvent += p2.Destroy;
                 }
             }
         }

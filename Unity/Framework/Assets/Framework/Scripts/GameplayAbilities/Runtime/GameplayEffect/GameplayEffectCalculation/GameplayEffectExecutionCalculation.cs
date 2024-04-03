@@ -123,7 +123,7 @@ namespace Framework.GameplayAbilities
             return false;
         }
 
-        public bool ForEachQualifiedAttributeMod(in GameplayEffectAttributeCaptureDefinition captureDefinition, in AggregatorEvaluateParameters parameters, Action<GameplayModifierEvaluationChannel, GameplayModOp, AggregatorMod> action)
+        public bool ForEachQualifiedAttributeMod(in GameplayEffectAttributeCaptureDefinition captureDefinition, in AggregatorEvaluateParameters parameters, AggregatorForEachDelegate action)
         {
             var captureSpec = spec.capturedRelevantAttributes.FindCaptureSpecByDefinition(in captureDefinition);
             if (captureSpec.isValid)

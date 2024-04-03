@@ -6,5 +6,15 @@ namespace Framework.GameplayTags
     public class GameplayTagFilterAttribute : Attribute
     {
         public string filter;
+
+        public GameplayTagFilterAttribute()
+        {
+            
+        }
+
+        public GameplayTagFilterAttribute(string filter)
+        {
+            this.filter = filter;
+        }
     }
 }

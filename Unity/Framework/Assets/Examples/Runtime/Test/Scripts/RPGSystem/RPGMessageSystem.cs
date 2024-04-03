@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Framework.Gameplay;
 using Framework.GameplayTags;
 using Framework.Pool;
 
@@ -148,23 +149,26 @@ namespace Examples
     public readonly struct RPGMessage
     {
         public readonly object instigator;
+        public readonly Actor target;
         public readonly ValueType optionalValue;
         public readonly ValueType optionalValue2;
         public readonly object optional;
         public readonly object optional2;
         
-        public RPGMessage(object instigator)
+        public RPGMessage(object instigator, Actor target)
         {
             this.instigator = instigator;
+            this.target = target;
             optionalValue = default;
             optionalValue2 = default;
             optional = null;
             optional2 = null;
         }
 
-        public RPGMessage(object instigator, ValueType optionalValue, ValueType optionalValue2, object optional = null, object optional2 = null)
+        public RPGMessage(object instigator, Actor target, ValueType optionalValue, ValueType optionalValue2, object optional = null, object optional2 = null)
         {
             this.instigator = instigator;
+            this.target = target;
             this.optionalValue = optionalValue;
             this.optionalValue2 = optionalValue2;
             this.optional = optional;

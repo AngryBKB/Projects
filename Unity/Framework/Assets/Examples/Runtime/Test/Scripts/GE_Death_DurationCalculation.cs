@@ -6,12 +6,11 @@ namespace Examples
     [CreateAssetMenu(menuName = "GameplayAbilities/Custom/MagnitudeCalculation/GE_Death_DurationCalculation", fileName = nameof(GE_Death_DurationCalculation))]
     public class GE_Death_DurationCalculation : GameplayModMagnitudeCalculation
     {
-        private static readonly GE_Death_Statics statics;
-        private static readonly AggregatorEvaluateParameters evaluateParameters = new AggregatorEvaluateParameters();
+        private static readonly Statics statics;
 
         static GE_Death_DurationCalculation()
         {
-            statics = GE_Death_Statics.Create();
+            statics = Statics.Create();
         }
         
         protected override void OnEnable()
@@ -22,24 +21,23 @@ namespace Examples
         
         public override float CalculateBaseMagnitude(GameplayEffectSpec spec)
         {
-            GetCapturedAttributeMagnitude(spec, statics.expDefinition, in evaluateParameters, out var exp);
-            var lv = RPGSystemGlobals.Get().ExpToLv(exp);
+            GetCapturedAttributeMagnitude(spec, statics.expDefinition, AggregatorEvaluateParameters.empty, out var exp);
+            var lv = RPGSystemGlobals.Get().ExpToLevel(exp);
             return 10 + lv * 5;
         }
-    }
-
-    public struct GE_Death_Statics
-    {
-        public GameplayAttribute exp;
-        public GameplayEffectAttributeCaptureDefinition expDefinition;
-
-        public static GE_Death_Statics Create()
+        
+        public struct Statics
         {
-            var statics = new GE_Death_Statics();
-            statics.exp = RPGAttributeSet.GetExpAttribute();
-            statics.expDefinition = new GameplayEffectAttributeCaptureDefinition(statics.exp, GameplayEffectAttributeCaptureSource.Target, false);
+            public GameplayEffectAttributeCaptureDefinition expDefinition;
 
-            return statics;
+            public static Statics Create()
+            {
+                var statics = new Statics();
+                var exp = RPGAttributeSet.GetExpAttribute();
+                statics.expDefinition = new GameplayEffectAttributeCaptureDefinition(exp, GameplayEffectAttributeCaptureSource.Target, false);
+
+                return statics;
+            }
         }
     }
 }

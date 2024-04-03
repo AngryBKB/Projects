@@ -16,7 +16,7 @@ namespace Examples
             }
             
             var task = AbilityTask_WaitDelay.WaitDelay(this, 5);
-            task.onFinishEvent += () =>
+            task.onReceived += _ =>
             {
                 EndAbility(handle, actorInfo);
             };

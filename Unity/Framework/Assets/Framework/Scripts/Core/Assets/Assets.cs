@@ -155,6 +155,11 @@ namespace Framework.Core
             return loader.LoadAssetWithSubAssets(path, typeof(T), true);
         }
 
+        public Asset LoadWeb<T>(string path) where T : Object
+        {
+            return loader.LoadWeb(path, typeof(T));
+        }
+        
         public Asset LoadWeb(string path, Type type)
         {
             return loader.LoadWeb(path, type);

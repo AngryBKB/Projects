@@ -83,6 +83,32 @@ namespace Framework.GameplayAbilities
                 return emptyInfo;
             }
         }
+
+        public bool isValid
+        {
+            get
+            {
+                return handle != ActiveGameplayEffectHandle.empty;
+            }
+        }
+
+        public void ReduceDurationRemaining(float time)
+        {
+            durationRemaining -= time;
+            if (durationRemaining < 0)
+            {
+                durationRemaining = 0;
+            }
+        }
+
+        public ActiveGameplayEffectTimeInfo(ActiveGameplayEffectHandle handle, float duration, float durationRemaining, float period, float periodRemaining)
+        {
+            this.handle = handle;
+            this.duration = duration;
+            this.durationRemaining = durationRemaining;
+            this.period = period;
+            this.periodRemaining = periodRemaining;
+        }
     }
 
     public readonly struct GameplayAttributeValueChangedData

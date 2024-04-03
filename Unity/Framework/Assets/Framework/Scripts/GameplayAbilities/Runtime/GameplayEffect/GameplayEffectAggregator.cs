@@ -7,6 +7,8 @@ using Framework.Pool;
 
 namespace Framework.GameplayAbilities
 {
+    public delegate void AggregatorForEachDelegate(GameplayModifierEvaluationChannel channel, GameplayModOp modOp, AggregatorMod aggregatorMod);
+    
     public class Aggregator : IDisposable
     {
         private float baseValue;
@@ -317,7 +319,7 @@ namespace Framework.GameplayAbilities
             }
         }
         
-        public void ForEachAttributeMod(Action<GameplayModifierEvaluationChannel, GameplayModOp, AggregatorMod> action)
+        public void ForEachAttributeMod(AggregatorForEachDelegate action)
         {
             foreach (var kv in modChannelMap)
             {
@@ -331,7 +333,7 @@ namespace Framework.GameplayAbilities
             }
         }
 
-        public void ForEachQualifiedAttributeMod(Action<GameplayModifierEvaluationChannel, GameplayModOp, AggregatorMod> action)
+        public void ForEachQualifiedAttributeMod(AggregatorForEachDelegate action)
         {
             foreach (var kv in modChannelMap)
             {

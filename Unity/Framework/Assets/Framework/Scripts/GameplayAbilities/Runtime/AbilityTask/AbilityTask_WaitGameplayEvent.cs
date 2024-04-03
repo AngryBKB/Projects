@@ -2,23 +2,20 @@
 
 namespace Framework.GameplayAbilities
 {
+    public delegate void WaitGameplayEventDelegate(in GameplayEventData payload);
+
     public class AbilityTask_WaitGameplayEvent : AbilityTask
     {
         private GameplayTag gameplayTag;
         private bool matchExact;
-        private bool triggerOnce;
 
-        public delegate void WaitGameplayEventDelegate(in GameplayEventData payload);
-
-        public event WaitGameplayEventDelegate eventReceived;
+        public event WaitGameplayEventDelegate onReceived;
         
-        public static AbilityTask_WaitGameplayEvent WaitGameplayEvent(GameplayAbility ability, GameplayTag gameplayTag, bool matchExact, bool triggerOnce)
+        public static AbilityTask_WaitGameplayEvent WaitGameplayEvent(GameplayAbility ability, GameplayTag gameplayTag, bool matchExact, int triggerCount = 1)
         {
-            var task = NewAbilityTask<AbilityTask_WaitGameplayEvent>(ability, nameof(AbilityTask_WaitGameplayEvent));
-
+            var task = NewAbilityTask<AbilityTask_WaitGameplayEvent>(ability, nameof(AbilityTask_WaitGameplayEvent), triggerCount);
             task.gameplayTag = gameplayTag;
             task.matchExact = matchExact;
-            task.triggerOnce = triggerOnce;
             return task;
         }
 
@@ -53,25 +50,19 @@ namespace Framework.GameplayAbilities
 
         private void OnReceivedGameplayEvent(in GameplayEventData eventData)
         {
-            if (ShouldBroadcastAbilityTaskEvents() && eventReceived != null)
+            if (ShouldBroadcastAbilityTaskEvents())
             {
-                eventReceived.Invoke(in eventData);
+                AddOnceTriggeredCount();
+                if (onReceived != null)
+                {
+                    onReceived.Invoke(in eventData);
+                }
             }
-            
-            if (triggerOnce)
-            {
-                EndTask();
-            }
+
+            CheckTriggerEnd();
         }
 
-        protected override void OnDispose()
-        {
-            matchExact = false;
-            triggerOnce = false;
-            base.OnDispose();
-        }
-
-        protected override void OnDestroy()
+        protected override void OnFinish()
         {
             var abilitySystemComponent = GetAbilitySystemComponent();
             if (abilitySystemComponent != null)
@@ -88,9 +79,10 @@ namespace Framework.GameplayAbilities
                 }
             }
 
-            eventReceived = null;
             gameplayTag = GameplayTag.Empty;
-            base.OnDestroy();
+            matchExact = false;
+            onReceived = null;
+            base.OnFinish();
         }
     }
 }

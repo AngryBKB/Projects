@@ -1,4 +1,5 @@
-﻿using Framework.GameplayAbilities;
+﻿using Framework.Core;
+using Framework.GameplayAbilities;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,6 +15,9 @@ namespace Examples
 
         [SerializeField]
         private Slider slider;
+
+        [SerializeField]
+        private Text text;
 
         [SerializeField]
         private float slideSpeed;
@@ -34,14 +38,7 @@ namespace Examples
             character = newCharacter;
             RegisterEvent();
             
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
-
-            var maxValue = abilitySystemComponent.GetAttributeValue(maxAttribute);
-            OnGameplayAttributeMaxValueChanged(maxValue);
-            
-            var value = abilitySystemComponent.GetAttributeValue(attribute);
-            OnGameplayAttributeValueChanged(value);
-
+            CheckCharacterAll();
             UpdateSlider(-1);
         }
 
@@ -69,6 +66,17 @@ namespace Examples
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(attribute, OnGameplayAttributeValueChanged);
         }
 
+        private void CheckCharacterAll()
+        {
+            var abilitySystemComponent = character.GetAbilitySystemComponent();
+
+            var maxValue = abilitySystemComponent.GetAttributeValue(maxAttribute);
+            OnGameplayAttributeMaxValueChanged(maxValue);
+            
+            var value = abilitySystemComponent.GetAttributeValue(attribute);
+            OnGameplayAttributeValueChanged(value);
+        }
+
         private void OnGameplayAttributeValueChanged(in GameplayAttributeValueChangedData data)
         {
             OnGameplayAttributeValueChanged(data.newValue);
@@ -82,12 +90,14 @@ namespace Examples
         private void OnGameplayAttributeValueChanged(float value)
         {
             attributeValue = value;
+            text.text = StringUtility.Format("{0:D}/{1:D}", (int)attributeValue, (int)attributeMaxValue);
         }
         
         private void OnGameplayAttributeMaxValueChanged(float value)
         {
             attributeMaxValue = value;
             slider.maxValue = attributeMaxValue;
+            text.text = StringUtility.Format("{0:D}/{1:D}", (int)attributeValue, (int)attributeMaxValue);
         }
 
         public void OnUpdate(float deltaTime)

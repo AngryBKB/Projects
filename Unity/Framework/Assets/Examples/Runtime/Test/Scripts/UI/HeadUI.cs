@@ -9,10 +9,13 @@ namespace Examples
 {
     public class HeadUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
+        public Text lvTxt;
+        public Slider expSlider;
+        public Text expTxt;
         public Text deathTimeTxt;
         
         private RPGCharacter character;
-        private ActiveGameplayEffect deathCooldown;
+        private ActiveGameplayEffectTimeInfo timeInfo;
 
         public event Action showDetailUIEvent;
         public event Action hideDetailUIEvent; 
@@ -23,7 +26,7 @@ namespace Examples
 
             character = newCharacter;
             RegisterEvent();
-            CheckCharacterDeath();
+            CheckCharacterAll();
         }
 
         private void RegisterEvent()
@@ -36,19 +39,11 @@ namespace Examples
             var healthComponent = character.GetHealthComponent();
             healthComponent.onCharacterStartDeathEvent += OnCharacterStartDeath;
             healthComponent.onCharacterFinishDeathEvent += OnCharacterFinishDeath;
-        }
-
-        private void OnCharacterStartDeath()
-        {
+            
+            character.RegisterCharacterLevelChangedEvent(OnCharacterLevelChanged);
+            
             var abilitySystemComponent = character.GetAbilitySystemComponent();
-            var handle = abilitySystemComponent.FindActiveGameplayEffectWithTag(RPGGameplayTags.Ability_Death_Cooldown);
-            deathCooldown = abilitySystemComponent.GetActiveGameplayEffect(handle);
-        }
-
-        private void OnCharacterFinishDeath()
-        {
-            deathCooldown = null;
-            deathTimeTxt.text = "";
+            abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetExpAttribute(), OnGameplayExpAttributeValueChanged);
         }
 
         private void UnReigsterEvent()
@@ -61,16 +56,83 @@ namespace Examples
             var healthComponent = character.GetHealthComponent();
             healthComponent.onCharacterStartDeathEvent -= OnCharacterStartDeath;
             healthComponent.onCharacterFinishDeathEvent -= OnCharacterFinishDeath;
+            
+            character.UnregisterCharacterLevelChangedEvent(OnCharacterLevelChanged);
+            
+            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetExpAttribute(), OnGameplayExpAttributeValueChanged);
         }
 
-        private void CheckCharacterDeath()
+        private void OnCharacterLevelChanged(int newLevel, int oldLevel)
+        {
+            OnCharacterLevelChanged(newLevel);
+        }
+
+        private void OnCharacterLevelChanged(int lv)
+        {
+            lvTxt.text = StringUtility.ToString(lv);
+        }
+
+        private void OnCharacterStartDeath()
+        {
+            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var handle = abilitySystemComponent.FindActiveGameplayEffectWithTag(RPGGameplayTags.Ability_Death_Cooldown);
+            timeInfo = abilitySystemComponent.GetActiveGameplayEffectTimeInfo(handle);
+        }
+
+        private void OnCharacterFinishDeath()
+        {
+            timeInfo = ActiveGameplayEffectTimeInfo.empty;
+            deathTimeTxt.text = "";
+        }
+        
+        private void OnGameplayExpAttributeValueChanged(in GameplayAttributeValueChangedData data)
+        {
+            OnGameplayExpAttributeValueChanged(data.newValue);
+        }
+
+        private void OnGameplayExpAttributeValueChanged(float exp)
+        {
+            RPGSystemGlobals.Get().GetExpUpgradeInfo(exp, out float nowExp, out float maxExp);
+            OnGameplayExpAttributeValueChanged(nowExp, maxExp);
+        }
+
+        private void OnGameplayExpAttributeValueChanged(float nowExp, float maxExp)
+        {
+            expSlider.maxValue = maxExp;
+            expSlider.value = nowExp;
+            expTxt.text = StringUtility.Format("{0}/{1}", nowExp, maxExp);
+        }
+
+        private void CheckCharacterAll()
         {
             OnCharacterFinishDeath();
+
             if (character == null)
             {
                 return;
             }
-   
+            
+            CheckCharacterLevel();
+            CheckCharacterExp();
+            CheckCharacterDeath();
+        }
+
+        private void CheckCharacterLevel()
+        {
+            var lv = character.GetLv();
+            OnCharacterLevelChanged(lv);
+        }
+
+        private void CheckCharacterExp()
+        {
+            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var exp = abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetExpAttribute());
+            OnGameplayExpAttributeValueChanged(exp);
+        }
+        
+        private void CheckCharacterDeath()
+        {
             var healthComponent = character.GetHealthComponent();
             var state = healthComponent.GetState();
             if (state == RPGCharacterHealthState.Death)
@@ -81,17 +143,21 @@ namespace Examples
 
         public void OnUpdate(float deltaTime)
         {
-            if (deathCooldown != null)
+            if (timeInfo.isValid)
             {
-                var info = deathCooldown.GetActiveGameplayEffectTimeInfo();
-                var remaining = info.durationRemaining;
+                timeInfo.ReduceDurationRemaining(deltaTime);
+                var remaining = timeInfo.durationRemaining;
                 if (remaining >= 1)
                 {
-                    deathTimeTxt.text = StringUtility.ToString(Mathf.CeilToInt(info.durationRemaining));
+                    deathTimeTxt.text = StringUtility.ToString(Mathf.CeilToInt(remaining));
+                }
+                else if (remaining > 0)
+                {
+                    deathTimeTxt.text = remaining.ToString("F1");
                 }
                 else
                 {
-                    deathTimeTxt.text = remaining.ToString("F1");
+                    deathTimeTxt.text = StringUtility.ToString(0);
                 }
             }
         }

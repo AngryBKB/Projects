@@ -8,9 +8,7 @@ namespace Examples
         public HeadUI headUI;
         public EffectUIContainer effectUIContainer;
         public AbilityUIContainer abilityUIContainer;
-        public AttributeUIBar hpUIBar;
-        public AttributeUIBar manaUIBar;
-
+        public HealthManaUIBar healthManaUIBar;
         public AttributesUI attributesUI;
         
         private RPGCharacter character;
@@ -42,8 +40,7 @@ namespace Examples
             headUI.OnUpdate(deltaTime);
             effectUIContainer.OnUpdate(deltaTime);
             abilityUIContainer.OnUpdate(deltaTime);
-            hpUIBar.OnUpdate(deltaTime);
-            manaUIBar.OnUpdate(deltaTime);
+            healthManaUIBar.OnUpdate(deltaTime);
         }
 
         private void OnCharacterChange(RPGCharacter newCharacter)
@@ -61,8 +58,7 @@ namespace Examples
         {
             headUI.OnCharacterChange(character);
             abilityUIContainer.OnCharacterChange(character);
-            hpUIBar.OnCharacterChange(character);
-            manaUIBar.OnCharacterChange(character);
+            healthManaUIBar.OnCharacterChange(character);
             effectUIContainer.OnCharacterChange(character);
             attributesUI.OnCharacterChange(character);
         }

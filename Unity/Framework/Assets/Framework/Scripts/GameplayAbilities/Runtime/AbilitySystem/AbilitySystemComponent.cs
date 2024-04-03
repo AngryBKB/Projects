@@ -2432,6 +2432,21 @@ namespace Framework.GameplayAbilities
             
             return 0;
         }
+
+        public Actor GetAbilityOwnerActor()
+        {
+            return abilityActorInfo.ownerActor;
+        }
+        
+        public Actor GetAbilityAvatarActor()
+        {
+            return abilityActorInfo.avatarActor;
+        }
+
+        public GameplayAbilityActorInfo GetAbilityActorInfo()
+        {
+            return abilityActorInfo;
+        }
         
         public bool ShouldSuppressGrantAbility()
         {

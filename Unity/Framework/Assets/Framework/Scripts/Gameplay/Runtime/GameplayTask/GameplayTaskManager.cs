@@ -78,7 +78,7 @@ namespace Framework.Gameplay
 
         public void Unregister(GameplayTask task)
         {
-            task.Destroy();
+            task.Finish();
             if (this.IsLocked())
             {
                 pendingRemoves += 1;
@@ -86,6 +86,8 @@ namespace Framework.Gameplay
             else
             {
                 tasks.Remove(task);
+                task.Destroy();
+
                 PutInCache(task);
             }
         }
@@ -130,7 +132,6 @@ namespace Framework.Gameplay
                 cachedTasks.Add(type, ts);
             }
 
-            task.Dispose();
             ts.Add(task);
         }
 
@@ -159,6 +160,7 @@ namespace Framework.Gameplay
                 {
                     if (task.GetState() == GameplayTaskState.Finished)
                     {
+                        task.Destroy();
                         pendingRemoves -= 1;
                         PutInCache(task);
                     }
@@ -179,6 +181,7 @@ namespace Framework.Gameplay
                     if (task.GetState() == GameplayTaskState.Finished)
                     {
                         tasks.RemoveAtSwap(i);
+                        task.Destroy();
                         pendingRemoves -= 1;
                         PutInCache(task);
                     }
