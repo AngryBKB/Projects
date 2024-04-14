@@ -68,9 +68,9 @@ namespace Examples
             OnCharacterLevelChanged(newLevel);
         }
 
-        private void OnCharacterLevelChanged(int lv)
+        private void OnCharacterLevelChanged(int level)
         {
-            lvTxt.text = StringUtility.ToString(lv);
+            lvTxt.text = StringUtility.ToString(level);
         }
 
         private void OnCharacterStartDeath()
@@ -120,8 +120,8 @@ namespace Examples
 
         private void CheckCharacterLevel()
         {
-            var lv = character.GetLv();
-            OnCharacterLevelChanged(lv);
+            var level = character.GetLevel();
+            OnCharacterLevelChanged(level);
         }
 
         private void CheckCharacterExp()

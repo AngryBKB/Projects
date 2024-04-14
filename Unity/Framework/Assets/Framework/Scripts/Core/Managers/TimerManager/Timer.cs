@@ -79,13 +79,13 @@ namespace Framework.Core
         {
             return timerIds.Contains(action.GetHashCode());
         }
-        
-        #if UNITY_EDITOR
+
+#if UNITY_EDITOR
         internal MinHeap<TimerInfo, float> GetInfos()
         {
             return timerInfos;
         }
-        #endif
+#endif
 
         public void Dispose()
         {

@@ -15,7 +15,7 @@ namespace Examples
         [GameplayTagFilter(filter = "A.B")]
         public GameplayTagContainer gameplayTagContainer;
 
-        private int lv = 1;
+        private int level = 1;
         private GameplayAbilitySpecHandle[] abilitySpecHandles;
         private AbilitySystemComponent abilitySystemComponent;
         private RPGCharacterHealthComponent healthComponent;
@@ -129,24 +129,24 @@ namespace Examples
             abilitySystemComponent.UnregisterActiveGameplayEffectInhibitionChanged(OnActiveGameplayEffectInhibitionChanged);
         }
 
-        public int GetLv()
+        public int GetLevel()
         {
-            return lv;
+            return level;
         }
 
-        public bool TrySetLv(int newLv)
+        public bool TrySetLevel(int newLevel)
         {
-            if (lv == newLv)
+            if (level == newLevel)
             {
                 return false;
             }
 
-            var oldLv = lv;
-            lv = newLv;
+            var oldLevel = level;
+            level = newLevel;
 
             if (onCharacterLevelChangedEvent != null)
             {
-                onCharacterLevelChangedEvent.Invoke(lv, oldLv);
+                onCharacterLevelChangedEvent.Invoke(level, oldLevel);
             }
             
             return true;

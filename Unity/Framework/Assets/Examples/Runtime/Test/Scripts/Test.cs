@@ -233,7 +233,6 @@ namespace Examples
                     p2.InitTrackingTarget(target, rotation2 * v, 0, 0, 10, 360, 0);
                     //p2.InitHomingTarget(target, rotation2 * v, 50, 10, 20);
                     p2.Launch();
-                
                     p2.onHitEvent += p2.Destroy;
                 }
             }
@@ -341,15 +340,7 @@ namespace Examples
             EntitySystem.current.Destroy();
         }
     }
-    
-    public static class MyClass
-    {
-        public static void A(this Array a)
-        {
-            
-        }  
-    }
-    
+
     public class AEntity : Entity
     {
         

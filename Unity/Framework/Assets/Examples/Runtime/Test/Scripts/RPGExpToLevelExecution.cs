@@ -26,8 +26,8 @@ namespace Examples
                 var target = parameters.GetTargetAbilitySystemComponent();
                 if (target.GetAbilityOwnerActor().TryGetComponent(out RPGCharacter character))
                 {
-                    var lv = RPGSystemGlobals.Get().ExpToLevel(exp);
-                    if (character.TrySetLv(lv))
+                    var level = RPGSystemGlobals.Get().ExpToLevel(exp);
+                    if (character.TrySetLevel(level))
                     {
                         target.InvokeGameplayCueEvent(parameters.GetOwningSpec(), GameplayCueEvent.Executed);
                     }
