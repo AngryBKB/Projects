@@ -203,13 +203,17 @@ namespace Examples
             
             Profiler.EndSample();
 
-            timeTxt.text = Player.current.time.dateTime.ToString("yyyy/MM/dd HH:mm:ss");
-            timeTxt.text += "\n" + (int)(Player.current.time.ping * 1000) + "ms";
+            var builder = StringUtility.GetSharedStringBuilder();
+            builder.AppendLine(Player.current.time.dateTime.ToString("yyyy/MM/dd HH:mm:ss"));
+            builder.Append((int)(Player.current.time.ping * 1000));
+            builder.Append("ms");
+            
+            timeTxt.text += builder.ToString();
         }
 
         private static void TimerCall2()
         {
-            Log.Error("time call2: {0}", Time.unscaledTime.ToString("F2"));
+            Log.Error("time call2: {0:F2}", Time.unscaledTime);
         }
 
         public override void AcceptMessage(int from, object arg)

@@ -43,8 +43,8 @@ namespace Examples
         public ProjectileMovement projectile;
         public int projectileCount = 10;
 
-        public GameplayModifierInfo1 gameplayModifierInfo1;
-        
+        private readonly GameEvent<int> gameEvent = new GameEvent<int>();
+
         private void OnValidate()
         {
             if (Application.isPlaying)
@@ -157,61 +157,38 @@ namespace Examples
             //projectile.Launch();
 
             InitProjectiles();
-            
-            unsafe
-            {
-                var type = typeof(GameplayTagContainer1);
-                var size = Marshal.SizeOf(type);
-                Log.Debug($"Size: {size} bytes");
-            }
+
+            gameEvent.Add(1, OnEvent);
+            gameEvent.Add<int>(1, OnEvent);
+            gameEvent.Add<float>(1, OnEvent);
+            gameEvent.Add<object>(1, OnEvent);
+
+            gameEvent.Dispatch(1, new object[1] {1});
+            gameEvent.Dispatch<int>(1, 1);
+            gameEvent.Dispatch<float>(1, 1f);
+            gameEvent.Dispatch<object>(1, 1f);
+        }
+
+        private void OnEvent(params object[] args)
+        {
+            Log.Error(1);
+        }
+
+        private void OnEvent(int i)
+        {
+            Log.Error(1);
         }
         
-        //[StructLayout(LayoutKind.Explicit)]
-        [Serializable]
-        public struct GameplayModifierInfo1
+        private void OnEvent(float f)
         {
-            /** The Attribute we modify or the GE we modify modifies. */
-            //[FieldOffset(0)]
-            public GameplayAttribute attribute; //16
-
-            //[FieldOffset(16)]
-            /** The numeric operation of this modifier: Override, Add, Multiply, etc  */
-            public GameplayModOp modifierOp; //4
+            Log.Error(1);
+        }
         
-            //[FieldOffset(20)]
-            [SerializeField]
-            private GameplayModifierEvaluationChannel modifierEvaluationChannel; //4
-
-            /** Magnitude of the modifier */
-            //public GameplayEffectModifierMagnitude modifierMagnitude;
-
-            //[FieldOffset(24)]
-            public GameplayTagRequirements sourceTags; //48
-
-            //[FieldOffset(136)]
-            public GameplayTagRequirements targetTags; //48
-
-            public GameplayModifierEvaluationChannel GetModifierEvaluationChannel()
-            {
-                if (AbilitySystemGlobals.Get().ShouldAllowGameplayModEvaluationChannels())
-                {
-                    return modifierEvaluationChannel;
-                }
-
-                return GameplayModifierEvaluationChannel.Channel0;
-            }
-        }
-
-        public struct GameplayTagContainer1
+        private void OnEvent(object o)
         {
-            //private bool isOrdered;
-
-            private List<GameplayTag> gameplayTags;
-            
-            //internal List<GameplayTag> parentTags;
-   
+            Log.Error(1);
         }
-
+        
         private void InitProjectiles()
         {
             var target = GameObject.Find("Cube (1)").transform;

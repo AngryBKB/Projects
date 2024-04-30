@@ -73,7 +73,7 @@ namespace Framework.Editor
             }
         }
 
-        public static void GenerateStripedAOTDlls(BuildPlayerOptions options)
+        private static void GenerateStripedAOTDlls(BuildPlayerOptions options)
         {
             var target = options.target;
             string outputPath = $"{SettingsUtil.HybridCLRDataDir}/StrippedAOTDllsTempProj/{target}";

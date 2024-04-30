@@ -88,7 +88,7 @@ namespace Framework.Core
         {
             MakeSureParentDirectory(path);
 
-            var stream = File.Create(path);
+            var stream = File.Create(path, count);
             stream.Write(bytes, 0, count);
             stream.Close();
         }

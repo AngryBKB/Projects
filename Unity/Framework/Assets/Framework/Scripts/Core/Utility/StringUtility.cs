@@ -6,7 +6,7 @@ namespace Framework.Core
     public static class StringUtility
     {
         private static readonly StringBuilder stringBuilder = new StringBuilder(1024);
-        public static readonly StringBuilder sharedStringBuilder = new StringBuilder();
+        public static readonly StringBuilder sharedStringBuilder = new StringBuilder(1024);
 
         private static readonly string[] intergers = new string[]
         {
@@ -22,6 +22,7 @@ namespace Framework.Core
             "90", "91", "92", "93", "94", "95", "96", "97", "98", "99",
         };
 
+        [MethodImpl((MethodImplOptions)256)]
         public static StringBuilder GetSharedStringBuilder()
         {
             sharedStringBuilder.Clear();
