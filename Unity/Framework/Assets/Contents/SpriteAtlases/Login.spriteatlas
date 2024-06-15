@@ -7,7 +7,6 @@ SpriteAtlas:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Login
-  serializedVersion: 2
   m_EditorData:
     serializedVersion: 2
     textureSettings:
@@ -37,6 +36,12 @@ SpriteAtlas:
     bindAsDefault: 1
     isAtlasV2: 0
     cachedData: {fileID: 0}
+    packedSpriteRenderDataKeys:
+    - 6f5a92920bf2c0845b06cd314cf22813: 21300000
+    - 90193a281b5227049811f51f6ff2ab2f: 21300000
+    - 27e07bca5b8b1db409997a15434a9c63: 21300000
+    - 82c38a5c15aec72479183f75808c70d1: 21300000
+    - 70ef3a1f307386a4b973fba5bb6728b7: 21300000
   m_MasterAtlas: {fileID: 0}
   m_PackedSprites:
   - {fileID: 21300000, guid: 6f5a92920bf2c0845b06cd314cf22813, type: 3}
@@ -53,4 +58,3 @@ SpriteAtlas:
   m_RenderDataMap: {}
   m_Tag: Login
   m_IsVariant: 0
-  m_IsPlaceholder: 0

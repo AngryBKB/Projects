@@ -6,9 +6,9 @@ namespace Framework.Core
     public static class StringUtility
     {
         private static readonly StringBuilder stringBuilder = new StringBuilder(1024);
-        public static readonly StringBuilder sharedStringBuilder = new StringBuilder();
+        public static readonly StringBuilder sharedStringBuilder = new StringBuilder(1024);
 
-        private static readonly string[] intergers = new string[]
+        private static readonly string[] integers = new string[]
         {
             "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
             "10", "11", "12", "13", "14", "15", "16", "17", "18", "19",
@@ -22,9 +22,14 @@ namespace Framework.Core
             "90", "91", "92", "93", "94", "95", "96", "97", "98", "99",
         };
 
-        public static StringBuilder GetSharedStringBuilder()
+        [MethodImpl((MethodImplOptions)256)]
+        public static StringBuilder GetSharedStringBuilder(bool clear = true)
         {
-            sharedStringBuilder.Clear();
+            if (clear)
+            {
+                sharedStringBuilder.Clear();
+            }
+            
             return sharedStringBuilder;
         }
         
@@ -63,9 +68,9 @@ namespace Framework.Core
         [MethodImpl((MethodImplOptions)256)]
         public static string ToString(int value)
         {
-            if (value >= 0 && value < intergers.Length)
+            if (value >= 0 && value < integers.Length)
             {
-                return intergers[value];
+                return integers[value];
             }
 
             return value.ToString();
@@ -74,9 +79,9 @@ namespace Framework.Core
         [MethodImpl((MethodImplOptions)256)]
         public static string ToString(uint value)
         {
-            if (value < intergers.Length)
+            if (value < integers.Length)
             {
-                return intergers[value];
+                return integers[value];
             }
 
             return value.ToString();
@@ -85,9 +90,9 @@ namespace Framework.Core
         [MethodImpl((MethodImplOptions)256)]
         public static string ToString(long value)
         {
-            if (value >= 0 && value < intergers.Length)
+            if (value >= 0 && value < integers.Length)
             {
-                return intergers[value];
+                return integers[value];
             }
 
             return value.ToString();
@@ -96,9 +101,9 @@ namespace Framework.Core
         [MethodImpl((MethodImplOptions)256)]
         public static string ToString(ulong value)
         {
-            if ((uint)value < intergers.Length)
+            if ((uint)value < integers.Length)
             {
-                return intergers[value];
+                return integers[value];
             }
 
             return value.ToString();

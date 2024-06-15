@@ -91,7 +91,7 @@ namespace Framework.Editor
                         break;
                     case AssetPackMethod.Folder:
                     {
-                        var pos = assetPath.LastIndexOf(Path.AltDirectorySeparatorChar);
+                        var pos = assetPath.LastIndexOf(Path.AltDirectorySeparatorChar, entryPath.Length);
                         if (pos != -1)
                         {
                             bundleName = assetPath.Substring(0, pos) + context.assetSettings.GetFolderAssetSuffix();

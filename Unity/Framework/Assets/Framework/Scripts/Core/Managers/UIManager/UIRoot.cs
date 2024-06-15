@@ -15,8 +15,72 @@ namespace Framework.Core
         public const float OrthographicSize = 5;
         public const float FOV = 60;
         
-        public static readonly List<string> CanvasNames = new List<string> { "Back Canvas", "UI Canvas", "Front Canvas" };
-        public static readonly string[] PanelNames = { "Back", "Main", "Top" };
+        public static readonly List<UICanvas> DesignCanvases = new List<UICanvas>()
+        {
+            new UICanvas()
+            {
+                name = "Back Canvas",
+                planeDistance = 200,
+                sortingOrder = 0,
+                layers = new List<UILayer>()
+                {
+                    new UILayer()
+                    {
+                        name = "Back",
+                    },
+                    new UILayer()
+                    {
+                        name = "Main",
+                    },
+                    new UILayer()
+                    {
+                        name = "Top",
+                    },
+                },
+            },
+            new UICanvas()
+            {
+                name = "UI Canvas",
+                planeDistance = 150,
+                sortingOrder = 10000,
+                layers = new List<UILayer>()
+                {
+                    new UILayer()
+                    {
+                        name = "Back",
+                    },
+                    new UILayer()
+                    {
+                        name = "Main",
+                    },
+                    new UILayer()
+                    {
+                        name = "Top",
+                    },
+                },
+            },
+            new UICanvas()
+            {
+                name = "Front Canvas",
+                planeDistance = 100,
+                sortingOrder = 20000,
+                layers = new List<UILayer>()
+                {
+                    new UILayer()
+                    {
+                        name = "Back",
+                    },
+                    new UILayer()
+                    {
+                        name = "Main",
+                    },
+                    new UILayer()
+                    {
+                        name = "Top",
+                    },
+                },
+            },
+        };
 
         [SerializeField]
         private Camera uiCamera;
@@ -60,16 +124,18 @@ namespace Framework.Core
             uiCamera.useOcclusionCulling = false;
             root.uiCamera = uiCamera;
 
-            var uiLayer = LayerMask.NameToLayer("UI");
-            for (var i = 0; i < CanvasNames.Count; i++)
+            var layer = LayerMask.NameToLayer("UI");
+            var count1 = DesignCanvases.Count;
+            for (var i = 0; i < count1; i++)
             {
-                var canvasName = CanvasNames[i];
-                var canvas = new GameObject(canvasName) { layer = uiLayer }.AddComponent<Canvas>();
+                var uiCanvas = DesignCanvases[i];
+                var canvasName = uiCanvas.name;
+                var canvas = new GameObject(canvasName) { layer = layer }.AddComponent<Canvas>();
                 canvas.SetParent(root.transform, false);
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = uiCamera;
-                canvas.planeDistance = 100;
-                canvas.sortingOrder = i;
+                canvas.planeDistance = uiCanvas.planeDistance;
+                canvas.sortingOrder = uiCanvas.sortingOrder;
 
                 var scaler = canvas.gameObject.AddComponent<CanvasScaler>();
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -78,9 +144,11 @@ namespace Framework.Core
                 var raycaster = canvas.gameObject.AddComponent<GraphicRaycaster>();
                 raycaster.ignoreReversedGraphics = false;
 
-                foreach (var name in PanelNames)
+                var count2 = uiCanvas.layers.Count;
+                for (var j = 0; j < count2; j++)
                 {
-                    var panel = new GameObject(name) { layer = uiLayer }.AddComponent<RectTransform>();
+                    var uiLayer = uiCanvas.layers[j];
+                    var panel = new GameObject(uiLayer.name) { layer = layer }.AddComponent<RectTransform>();
                     panel.SetParent(canvas.transform, false);
                     panel.anchorMin = Vector2.zero;
                     panel.anchorMax = Vector2.one;
@@ -128,5 +196,18 @@ namespace Framework.Core
 
             return size;
         }
+    }
+    
+    public struct UICanvas
+    {
+        public string name;
+        public float planeDistance;
+        public int sortingOrder;
+        public List<UILayer> layers;
+    }
+
+    public struct UILayer
+    {
+        public string name;
     }
 }

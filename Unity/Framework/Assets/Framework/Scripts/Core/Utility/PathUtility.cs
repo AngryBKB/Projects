@@ -11,7 +11,7 @@ namespace Framework.Core
         {
             return StringUtility.Format("{0}/{1}", path1, path2);
         }
-        
+
         [MethodImpl((MethodImplOptions)256)]
         public static string GetFileLoadPath(string path)
         {

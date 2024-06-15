@@ -85,7 +85,7 @@ namespace Framework.Core
 			return group.OpenUI(config, args);
 		}
 
-		public bool  GetGroup(int id, out UIGroup group)
+		public bool GetGroup(int id, out UIGroup group)
 		{
 			group = null;
 			foreach (var g in groups)
@@ -251,6 +251,19 @@ namespace Framework.Core
 			}
 			
 			return group.IsExistUI(id);
+		}
+
+		public bool IsOpeningWindow()
+		{
+			foreach (var group in groups)
+			{
+				if (group.IsOpeningWindow())
+				{
+					return true;
+				}
+			}
+			
+			return false;
 		}
 
 		public void EnableEventSystem(bool enable)

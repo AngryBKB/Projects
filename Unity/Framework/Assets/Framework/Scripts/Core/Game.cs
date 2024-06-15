@@ -31,7 +31,7 @@ namespace Framework.Core
         
 #if UNITY_EDITOR
         [Space]
-        public bool loginServer;
+        public bool loginServer = true;
         
         public bool isExitingPlayMode { get; private set; }
 #endif

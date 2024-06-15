@@ -44,7 +44,18 @@ namespace Framework.Editor
                                 var bundleIDs = ListPool<int>.Get();
                                 FindBundleIDs(bundleManifests, assetInfo, bundleIDs);
                                 var assetManifest = new AssetManifest(assetInfo.loadPath, assetInfo.assetPath, bundleIDs.ToArray());
-                                assetManifests.Add(assetManifest.loadName, assetManifest);
+
+                                var loadName = assetManifest.loadName;
+                                assetManifests.Add(loadName, assetManifest);
+                                if (context.assetSettings.canLoadAssetWithoutExtension)
+                                {
+                                    var loadNameWithoutExtension = context.ProcessLoadName(assetInfo.assetPath, true);
+                                    if (!string.Equals(loadName, loadNameWithoutExtension, StringComparison.Ordinal))
+                                    {
+                                        assetManifests.Add(loadNameWithoutExtension, new AssetManifest(loadNameWithoutExtension, assetInfo.assetPath, bundleIDs.ToArray()));
+                                    }
+                                }
+                                
                                 ListPool<int>.Release(bundleIDs);
                             }
                         }
@@ -56,8 +67,8 @@ namespace Framework.Editor
                     var results = context.unityResults;
                     var builtInShaderName = context.assetSettings.GetBuiltInShaderName();
                     var builtInResourceName = context.assetSettings.GetBuiltInResourceName();
-                    HashSet<string> updateShaderInfos = new HashSet<string>(64);
-                    HashSet<string> updateResourceInfos = new HashSet<string>(64);
+                    var updateShaderInfos = new HashSet<string>(64);
+                    var updateResourceInfos = new HashSet<string>(64);
                     foreach (var bundleInfo in results.BundleInfos)
                     {
                         var dependencies = bundleInfo.Value.Dependencies;
@@ -111,7 +122,18 @@ namespace Framework.Editor
                                 }
 
                                 var assetManifest = new AssetManifest(assetInfo.loadPath, assetInfo.assetPath, bundleIDs.ToArray());
-                                assetManifests.Add(assetManifest.loadName, assetManifest);
+                                
+                                var loadName = assetManifest.loadName;
+                                assetManifests.Add(loadName, assetManifest);
+                                if (context.assetSettings.canLoadAssetWithoutExtension)
+                                {
+                                    var loadNameWithoutExtension = context.ProcessLoadName(assetInfo.assetPath, true);
+                                    if (!string.Equals(loadName, loadNameWithoutExtension, StringComparison.Ordinal))
+                                    {
+                                        assetManifests.Add(loadNameWithoutExtension, new AssetManifest(loadNameWithoutExtension, assetInfo.assetPath, bundleIDs.ToArray()));
+                                    }
+                                }
+                                
                                 ListPool<int>.Release(bundleIDs);
                             }
                         }

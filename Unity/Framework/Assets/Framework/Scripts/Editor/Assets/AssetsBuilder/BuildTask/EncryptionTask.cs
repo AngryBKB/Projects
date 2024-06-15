@@ -1,16 +1,21 @@
 ﻿using System;
 using Framework.Core;
+using Framework.Logger;
 
 namespace Framework.Editor
 {
     public class EncryptionTask : IBuildTask
     {
+        private static byte[] tempBytes;
+        
         public void Run(BuildContext context)
         {
             foreach (var info in context.buildBundleInfos.Values)
             {
                 EncryptionBundleInfo(context, info);
             }
+
+            tempBytes = null;
         }
 
         private static void EncryptionBundleInfo(BuildContext context, BuildBundleInfo info)
@@ -27,9 +32,14 @@ namespace Framework.Editor
             {
                 case BundleEncryptionMethod.FileOffset:
                 {
-                    var temps = new byte[bytes.Length + info.encryptionKey];
-                    Array.Copy(bytes, 0, temps, info.encryptionKey, bytes.Length);
-                    bytes = temps;
+                    var tempCount = bytes.Length + info.encryptionKey;
+                    if (tempBytes == null || tempBytes.Length < tempCount)
+                    {
+                        tempBytes = new byte[tempCount];
+                    }
+                    
+                    Array.Copy(bytes, 0, tempBytes, info.encryptionKey, bytes.Length);
+                    IOUtility.WriteAllBytes(bundlePath, tempBytes, bytes.Length);
                 }
                     break;
                 case BundleEncryptionMethod.FileStream:
@@ -38,14 +48,15 @@ namespace Framework.Editor
                     {
                         bytes[i] ^= info.encryptionKey;
                     }
+                    
+                    IOUtility.WriteAllBytes(bundlePath, bytes);
                 }
                     break;
                 case BundleEncryptionMethod.None:
                 default:
-                    throw new ArgumentOutOfRangeException();
+                    Log.Exception(new ArgumentOutOfRangeException());
+                    break;
             }
-            
-            IOUtility.WriteAllBytes(bundlePath, bytes);
         }
     }
 }
