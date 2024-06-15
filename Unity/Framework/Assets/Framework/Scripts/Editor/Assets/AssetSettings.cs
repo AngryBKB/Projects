@@ -23,6 +23,7 @@ namespace Framework.Editor
         public char replaceExtensionChar = '_';
         public bool bundleNamingRemoveRootEntryPath = true;
         public bool assetLoadNameRemoveRootEntryPath = true;
+        public bool canLoadAssetWithoutExtension = false;
         public string shareAssetSuffix = DefaultShareAssetSuffix;
         public string folderAssetSuffix = DefaultFolderAssetSuffix;
         [ShowIf(field = nameof(buildPipeline), value = BuildPipeline.Scriptable)]

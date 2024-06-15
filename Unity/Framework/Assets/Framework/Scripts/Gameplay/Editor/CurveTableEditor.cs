@@ -12,7 +12,7 @@ namespace Framework.Gameplay.Editor
         {
             var elements = serializedObject.FindProperty("items");
             reorderableLists = new ReorderableList(serializedObject, elements, true, false, true, true);
-            reorderableLists.drawElementCallback += (rect, index, _, _) =>
+            reorderableLists.drawElementCallback += (rect, index, isActive, isFocused) =>
             {
                 EditorGUI.indentLevel += 1;
                 var element = elements.GetArrayElementAtIndex(index);

@@ -11,6 +11,12 @@ namespace Framework.Editor
     {
         public static void GenerateAll(BuildPlayerOptions options)
         {
+            var installer = new InstallerController();
+            if (!installer.HasInstalledHybridCLR())
+            {
+                throw new Exception("You have not initialized HybridCLR, please install it via menu 'HybridCLR/Installer'");
+            }
+            
             var target = options.target;
             CompileDllCommand.CompileDll(target);
             Il2CppDefGeneratorCommand.GenerateIl2CppDef();
@@ -21,10 +27,10 @@ namespace Framework.Editor
             // 生成裁剪后的aot dll
             //StripAOTDllCommand.GenerateStripedAOTDlls(target);
             GenerateStripedAOTDlls(options);
-
+            
             // 桥接函数生成依赖于AOT dll，必须保证已经build过，生成AOT dll
-            MethodBridgeGeneratorCommand.GenerateMethodBridge(target);
-            ReversePInvokeWrapperGeneratorCommand.GenerateReversePInvokeWrapper(target);
+            MethodBridgeGeneratorCommand.GenerateMethodBridgeAndReversePInvokeWrapper(target);
+            //ReversePInvokeWrapperGeneratorCommand.GenerateReversePInvokeWrapper(target);
             AOTReferenceGeneratorCommand.GenerateAOTGenericReference(target);
         }
         
@@ -79,8 +85,7 @@ namespace Framework.Editor
             string outputPath = $"{SettingsUtil.HybridCLRDataDir}/StrippedAOTDllsTempProj/{target}";
             BashUtil.RemoveDir(outputPath);
 
-            var buildOptions = options.options;//GetBuildPlayerOptions(target, options);
-            buildOptions |= BuildOptions.BuildScriptsOnly;
+            var buildOptions = options.options; //GetBuildPlayerOptions(target, options);
 #if UNITY_2021_2_OR_NEWER
             buildOptions |= BuildOptions.CleanBuildCache;
 #endif
@@ -91,76 +96,113 @@ namespace Framework.Editor
 #elif UNITY_EDITOR_WIN
             bool oldCreateSolution = UnityEditor.WindowsStandalone.UserBuildSettings.createSolution;
 #endif
+#if TUANJIE_2022_3_OR_NEWER
+            bool oldOpenHarmonyProj = EditorUserBuildSettings.exportAsOpenHarmonyProject;
+#endif
             bool oldBuildScriptsOnly = EditorUserBuildSettings.buildScriptsOnly;
-            EditorUserBuildSettings.buildScriptsOnly = true;
 
-            switch (target)
+            string oldBuildLocation = EditorUserBuildSettings.GetBuildLocation(target);
+            try
             {
-                case BuildTarget.StandaloneWindows:
-                case BuildTarget.StandaloneWindows64:
+                //CheckSettings.DisableMethodBridgeDevelopmentFlagChecking = true;
+                EditorUserBuildSettings.buildScriptsOnly = true;
+
+                string location = GetLocationPathName(outputPath, target);
+                EditorUserBuildSettings.SetBuildLocation(target, location);
+
+                switch (target)
                 {
-#if UNITY_EDITOR_WIN
-                    UnityEditor.WindowsStandalone.UserBuildSettings.createSolution = true;
-#endif
-                        break;
-                }
-                case BuildTarget.StandaloneOSX:
-                {
-#if UNITY_EDITOR_OSX
-                    UnityEditor.OSXStandalone.UserBuildSettings.createXcodeProject = true;
-#endif
-                    break;
-                }
-                case BuildTarget.Android:
-                {
-                    EditorUserBuildSettings.exportAsGoogleAndroidProject = true;
-                    break;
-                }
-            }
-
-            Debug.Log($"GenerateStripedAOTDlls build option:{buildOptions}");
-
-            BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions()
-            {
-                scenes = options.scenes,//EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
-                locationPathName = GetLocationPathName(outputPath, target),
-                options = buildOptions,
-                target = target,
-                targetGroup = options.targetGroup,
-            };
-
-            var report = UnityEditor.BuildPipeline.BuildPlayer(buildPlayerOptions);
-
-            EditorUserBuildSettings.buildScriptsOnly = oldBuildScriptsOnly;
-            switch (target)
-            {
-                case BuildTarget.StandaloneWindows:
-                case BuildTarget.StandaloneWindows64:
+                    case BuildTarget.StandaloneWindows:
+                    case BuildTarget.StandaloneWindows64:
                     {
 #if UNITY_EDITOR_WIN
-                    UnityEditor.WindowsStandalone.UserBuildSettings.createSolution = oldCreateSolution;
+                        UnityEditor.WindowsStandalone.UserBuildSettings.createSolution = true;
 #endif
                         break;
                     }
-                case BuildTarget.StandaloneOSX:
+                    case BuildTarget.StandaloneOSX:
                     {
 #if UNITY_EDITOR_OSX
-                        UnityEditor.OSXStandalone.UserBuildSettings.createXcodeProject = oldCreateSolution;
+                        UnityEditor.OSXStandalone.UserBuildSettings.createXcodeProject = true;
 #endif
                         break;
                     }
-                case BuildTarget.Android:
+#if TUANJIE_2022_3_OR_NEWER
+                    case BuildTarget.HMIAndroid:
+#endif
+                    case BuildTarget.Android:
+                    {
+                        EditorUserBuildSettings.exportAsGoogleAndroidProject = true;
+                        break;
+                    }
+#if TUANJIE_2022_3_OR_NEWER
+                    case BuildTarget.OpenHarmony:
+                    {
+                        EditorUserBuildSettings.exportAsOpenHarmonyProject = true;
+                        break;
+                    }
+#endif
+                }
+
+                Debug.Log($"GenerateStripedAOTDlls build option:{buildOptions}");
+
+                BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions()
                 {
-                    EditorUserBuildSettings.exportAsGoogleAndroidProject = oldExportAndroidProj;
-                    break;
+                    scenes = options.scenes, //EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                    locationPathName = GetLocationPathName(outputPath, target),
+                    options = buildOptions,
+                    target = target,
+                    targetGroup = options.targetGroup,
+                };
+
+                var report = UnityEditor.BuildPipeline.BuildPlayer(buildPlayerOptions);
+
+                if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                {
+                    throw new Exception("GenerateStripedAOTDlls failed");
+                }
+            }
+            finally
+            {
+                //CheckSettings.DisableMethodBridgeDevelopmentFlagChecking = false;
+                EditorUserBuildSettings.buildScriptsOnly = oldBuildScriptsOnly;
+                EditorUserBuildSettings.SetBuildLocation(target, oldBuildLocation);
+
+                switch (target)
+                {
+                    case BuildTarget.StandaloneWindows:
+                    case BuildTarget.StandaloneWindows64:
+                    {
+#if UNITY_EDITOR_WIN
+                        UnityEditor.WindowsStandalone.UserBuildSettings.createSolution = oldCreateSolution;
+#endif
+                        break;
+                    }
+                    case BuildTarget.StandaloneOSX:
+                    {
+#if UNITY_EDITOR_OSX
+                            UnityEditor.OSXStandalone.UserBuildSettings.createXcodeProject = oldCreateSolution;
+#endif
+                        break;
+                    }
+#if TUANJIE_2022_3_OR_NEWER
+                    case BuildTarget.HMIAndroid:
+#endif
+                    case BuildTarget.Android:
+                    {
+                        EditorUserBuildSettings.exportAsGoogleAndroidProject = oldExportAndroidProj;
+                        break;
+                    }
+#if TUANJIE_2022_3_OR_NEWER
+                    case BuildTarget.OpenHarmony:
+                    {
+                        EditorUserBuildSettings.exportAsOpenHarmonyProject = oldOpenHarmonyProj;
+                        break;
+                    }
+#endif
                 }
             }
 
-            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
-            {
-                throw new Exception("GenerateStripedAOTDlls failed");
-            }
-            
             Debug.Log($"GenerateStripedAOTDlls target:{target} path:{outputPath}");
         }
     }

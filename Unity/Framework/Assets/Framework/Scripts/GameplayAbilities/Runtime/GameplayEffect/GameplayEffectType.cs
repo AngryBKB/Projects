@@ -165,10 +165,10 @@ namespace Framework.GameplayAbilities
         private ScalableFloat scalableMagnitude = new ScalableFloat();
 
         [SerializeField]
-        private AttributeBasedFloat attributeBasedMagnitude = new() { coefficient = new ScalableFloat(1) };
+        private AttributeBasedFloat attributeBasedMagnitude = new AttributeBasedFloat() { coefficient = new ScalableFloat(1) };
 
         [SerializeField]
-        private CustomCalculationBasedFloat customCalculationBasedMagnitude = new() { coefficient = new ScalableFloat(1) };
+        private CustomCalculationBasedFloat customCalculationBasedMagnitude = new CustomCalculationBasedFloat() { coefficient = new ScalableFloat(1) };
 
         [SerializeField]
         private SetByCallerFloat setByCallerMagnitude = new SetByCallerFloat();

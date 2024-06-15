@@ -144,11 +144,17 @@ namespace Framework.Editor
             return result;
         }
 
-        public string ProcessLoadName(string assetPath)
+        public string ProcessLoadName(string assetPath, bool removeExtension = false)
         {
             if (assetSettings.assetLoadNameRemoveRootEntryPath && !string.IsNullOrEmpty(rootEntryPath) && assetPath.StartsWith(rootEntryPath))
             {
                 assetPath = assetPath.Substring(rootEntryPath.Length);
+            }
+
+            if (removeExtension && Path.HasExtension(assetPath))
+            {
+                var extension = Path.GetExtension(assetPath);
+                assetPath = assetPath.Substring(0, assetPath.Length - extension.Length);
             }
 
             return assetPath;

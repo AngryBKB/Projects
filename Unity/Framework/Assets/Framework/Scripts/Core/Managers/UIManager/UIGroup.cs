@@ -10,10 +10,12 @@ namespace Framework.Core
         private Canvas canvas;
         private GraphicRaycaster raycaster;
         private UIGroupConfig config;
+        private int canvasSortingOrder;
+        private int currentSortingOrder;
         
         public readonly Dictionary<string, RectTransform> panels = new Dictionary<string, RectTransform>();
         private readonly List<UIOperation> openedOps = new List<UIOperation>();
-        private readonly List<UIOperation> openningOps = new List<UIOperation>();
+        private readonly List<UIOperation> openingOps = new List<UIOperation>();
 
         public IReadOnlyList<UIOperation> OpenedOps
         {
@@ -29,6 +31,8 @@ namespace Framework.Core
             canvas = GetComponent<Canvas>();
             raycaster = GetComponent<GraphicRaycaster>();
             raycaster.enabled = config.Raycast;
+            canvasSortingOrder = canvas.sortingOrder;
+            currentSortingOrder = canvasSortingOrder;
             
             foreach (var panel in config.Panels)
             {
@@ -75,7 +79,7 @@ namespace Framework.Core
                 };
                 
                 op.Waiting();
-                openningOps.Add(op);
+                openingOps.Add(op);
             }
             // else
             // {
@@ -95,7 +99,7 @@ namespace Framework.Core
                 }
             }
             
-            foreach (var op in openningOps)
+            foreach (var op in openingOps)
             {
                 if (op.id == id)
                 {
@@ -108,12 +112,12 @@ namespace Framework.Core
 
         private void Update()
         {
-            if (openningOps.Count == 0)
+            if (openingOps.Count == 0)
             {
                 return;
             }
             
-            var op = openningOps[0];
+            var op = openingOps[0];
             if (op.state == UIState.Waiting)
             {
                 op.parent = FindPanel(op.config.Layer);
@@ -124,6 +128,7 @@ namespace Framework.Core
                 if (op.state == UIState.Show)
                 {
                     openedOps.Add(op);
+                    OnUIOpened(op);
                     Game.events.Dispatch(EventType.OnPanelOpened, op.id);
                 }
                 else
@@ -132,7 +137,7 @@ namespace Framework.Core
                     op.Close();
                 }
 
-                openningOps.RemoveAt(0);
+                openingOps.RemoveAt(0);
             }
         }
 
@@ -154,7 +159,7 @@ namespace Framework.Core
                 return false;
             }
             
-            if (openningOps.Count > 0 || openedOps.Count == 0)
+            if (openingOps.Count > 0 || openedOps.Count == 0)
             {
                 return false;
             }
@@ -177,13 +182,13 @@ namespace Framework.Core
 
         public void CloseUI(int id, bool force)
         {
-            for (var i = 0; i < openningOps.Count; i++)
+            for (var i = 0; i < openingOps.Count; i++)
             {
-                var op = openningOps[i];
+                var op = openingOps[i];
                 if (!op.locked && id == op.id && (force || op.config.Closable))
                 {
                     CloseUI(op);
-                    openningOps.RemoveAt(i);
+                    openingOps.RemoveAt(i);
                     break;
                 }
             }
@@ -200,8 +205,9 @@ namespace Framework.Core
             }
         }
         
-        private static void CloseUI(UIOperation op)
+        private void CloseUI(UIOperation op)
         {
+            OnUIClosed(op);
             var id = op.id;
             op.Close();
             Game.events.Dispatch(EventType.OnPanelClosed, id);
@@ -209,13 +215,13 @@ namespace Framework.Core
 
         public void CloseAllUI(bool force)
         {
-            for (var i = openningOps.Count - 1; i >= 0; i--)
+            for (var i = openingOps.Count - 1; i >= 0; i--)
             {
-                var op = openningOps[i];
+                var op = openingOps[i];
                 if (!op.locked && (force || op.config.Closable))
                 {
                     CloseUI(op);
-                    openningOps.RemoveAt(i);
+                    openingOps.RemoveAt(i);
                 }
             }
 
@@ -232,13 +238,13 @@ namespace Framework.Core
 
         public void CloseAllUI(bool force, List<int> exclude)
         {
-            for (var i = openningOps.Count - 1; i >= 0; i--)
+            for (var i = openingOps.Count - 1; i >= 0; i--)
             {
-                var op = openningOps[i];
+                var op = openingOps[i];
                 if (!exclude.Contains(op.config.ID) && (force || op.config.Closable))
                 {
                     CloseUI(op);
-                    openningOps.RemoveAt(i);
+                    openingOps.RemoveAt(i);
                 }
             }
 
@@ -253,6 +259,37 @@ namespace Framework.Core
             }
         }
 
+        private void OnUIOpened(UIOperation op)
+        {
+            currentSortingOrder += 100;
+            op.ui.canvas.sortingOrder = currentSortingOrder;
+        }
+
+        private void OnUIClosed(UIOperation op)
+        {
+            var count = openedOps.Count;
+            if (count > 0)
+            {
+                var last = openedOps[count - 1];
+                if (last == op)
+                {
+                    if (count > 1)
+                    {
+                        last = openedOps[count - 2];
+                        currentSortingOrder = last.ui.canvas.sortingOrder;
+                    }
+                    else
+                    {
+                        currentSortingOrder = canvasSortingOrder;
+                    }
+                }
+            }
+            else
+            {
+                currentSortingOrder = canvasSortingOrder;
+            }
+        }
+        
         public UI GetUI(int id)
         {
             foreach (var op in openedOps)
@@ -278,6 +315,11 @@ namespace Framework.Core
             
             return false;
         }
+        
+        public bool IsOpeningWindow()
+        {
+            return openingOps.Count > 0;
+        }
 
 #if UNITY_EDITOR
         public void ToString(System.Text.StringBuilder builder)
@@ -293,8 +335,8 @@ namespace Framework.Core
 
             builder.Append('\n');
 
-            builder.AppendFormat("Opening Panels({0}):\n", openningOps.Count);
-            foreach (var op in openningOps)
+            builder.AppendFormat("Opening Panels({0}):\n", openingOps.Count);
+            foreach (var op in openingOps)
             {
                 builder.AppendFormat("id:{0}   state:{1}\n", op.id, op.state);
             }

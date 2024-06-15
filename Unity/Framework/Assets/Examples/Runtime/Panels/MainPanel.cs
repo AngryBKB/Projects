@@ -42,6 +42,7 @@ namespace Examples
         public TypeWriter typeWriter;
         public XText timerTxt;
         public XText timeTxt;
+        public XTextMeshProUGUI xTextPro;
         
         [Space]
         public int time = 3400;
@@ -148,6 +149,9 @@ namespace Examples
             typeWriter.Play(GameEntry.localization.Get("TestText"));
 
             LoadMainSheet();
+
+            xTextPro.LoadFont("Fonts/simkai/simkai SDF.asset");
+            xTextPro.LoadMaterial("Fonts/simkai/simkai Atlas Material Underlay.mat");
         }
 
         private void LoadMainSheet()
@@ -208,7 +212,7 @@ namespace Examples
             builder.Append((int)(Player.current.time.ping * 1000));
             builder.Append("ms");
             
-            timeTxt.text += builder.ToString();
+            timeTxt.text = builder.ToString();
         }
 
         private static void TimerCall2()

@@ -31,7 +31,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7974667207547026270}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -110,7 +109,6 @@ RectTransform:
   m_Children:
   - {fileID: 3671588589792878432}
   m_Father: {fileID: 5576186861107869375}
-  m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.25}
   m_AnchorMax: {x: 1, y: 0.75}
@@ -151,7 +149,6 @@ RectTransform:
   m_Children:
   - {fileID: 7321912347994476720}
   m_Father: {fileID: 8412369288501309335}
-  m_RootOrder: 1
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -208,8 +205,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af92a4b2f1724afb9bb388dd06771b23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  gameplayAbility: {fileID: 11400000, guid: 661d7ce590f629d44a980ca6fa738fa2, type: 2}
-  abilitySystemComponent: {fileID: 0}
   mask: {fileID: 4814734761557312379}
   text: {fileID: 3173642806349243827}
 --- !u!114 &6428770800727823969
@@ -287,7 +282,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5936990397277839753}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -365,7 +359,6 @@ RectTransform:
   m_Children:
   - {fileID: 6670523389273768867}
   m_Father: {fileID: 8412369288501309335}
-  m_RootOrder: 2
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
@@ -487,7 +480,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5576186861107869375}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.25}
   m_AnchorMax: {x: 1, y: 0.75}
@@ -563,7 +555,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7321912347994476720}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -622,6 +613,8 @@ GameObject:
   m_Component:
   - component: {fileID: 8412369288501309335}
   - component: {fileID: 114868565558236044}
+  - component: {fileID: -3640735410173564310}
+  - component: {fileID: -623877620162904082}
   m_Layer: 5
   m_Name: Battle
   m_TagString: Untagged
@@ -645,7 +638,6 @@ RectTransform:
   - {fileID: 1428843211489634264}
   - {fileID: 7974667207547026270}
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
@@ -665,6 +657,46 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   closeBtn: {fileID: 6056330344183405029}
+--- !u!223 &-3640735410173564310
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7279823908683994346}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 2
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 0
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 0
+  m_TargetDisplay: 0
+--- !u!114 &-623877620162904082
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7279823908683994346}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &8383427605875483846
 GameObject:
   m_ObjectHideFlags: 0
@@ -697,7 +729,6 @@ RectTransform:
   m_Children:
   - {fileID: 3280009284548698944}
   m_Father: {fileID: 1428843211489634264}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -775,7 +806,6 @@ RectTransform:
   - {fileID: 5783037421235170615}
   - {fileID: 5936990397277839753}
   m_Father: {fileID: 8412369288501309335}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -851,6 +881,6 @@ MonoBehaviour:
   maxAttribute:
     attributeSetClass: Examples.RPGAttributeSet
     attribute: MaxHealth
-  abilitySystemComponent: {fileID: 0}
   slider: {fileID: 4809184849586035319}
+  text: {fileID: 0}
   slideSpeed: 10

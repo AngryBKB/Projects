@@ -24,7 +24,7 @@ public class RedDotTree
 
     private static void InitChild(RedDotNode parent, GameplayTag tag)
     {
-        if (parent.TryFindChild(tag, out var child))
+        if (!parent.TryFindChild(tag, out var child))
         {
             child = new RedDotNode(tag, parent);
             parent.AddChild(child);

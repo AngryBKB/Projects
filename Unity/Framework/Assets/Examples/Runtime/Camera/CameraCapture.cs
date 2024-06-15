@@ -154,11 +154,11 @@ namespace Examples
             [SerializeField, Range(0, 1)]
             public float down;
 
-            [SerializeField]
-            public Shader shader;
+            [SerializeField] public Shader shader;
 
             private Material material;
 
+#if UNITY_EDITOR
             public void OnValidate()
             {
                 if (left > right)
@@ -171,6 +171,7 @@ namespace Examples
                     down = top;
                 }
             }
+#endif
 
             public Material GetRenderMaterial()
             {

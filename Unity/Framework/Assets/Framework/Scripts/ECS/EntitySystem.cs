@@ -8,7 +8,7 @@ namespace Framework.ECS
         public static readonly EntitySystem current = new EntitySystem();
         private readonly Dictionary<long, Entity> allEntities = new Dictionary<long, Entity>();
         private readonly Dictionary<long, ComponentBase> allComponents = new Dictionary<long, ComponentBase>();
-        private Queue<long> updateCompnents = new Queue<long>();
+        private Queue<long> updateComponents = new Queue<long>();
         private Queue<long> lateUpdateComponents = new Queue<long>();
         private Queue<long> fixedUpdateComponents = new Queue<long>();
 
@@ -174,9 +174,9 @@ namespace Framework.ECS
             
             if (component is IUpdateSystem)
             {
-                if (!updateCompnents.Contains(id))
+                if (!updateComponents.Contains(id))
                 {
-                    updateCompnents.Enqueue(id);
+                    updateComponents.Enqueue(id);
                 }
             }
 
@@ -216,9 +216,9 @@ namespace Framework.ECS
         public void Update()
         {
             cache.Clear();
-            while (updateCompnents.Count > 0)
+            while (updateComponents.Count > 0)
             {
-                var update = updateCompnents.Dequeue();
+                var update = updateComponents.Dequeue();
                 
                 if (!allComponents.TryGetValue(update, out var component))
                 {
@@ -234,7 +234,7 @@ namespace Framework.ECS
                 ((IUpdateSystem)component).Update();
             }
 
-            (updateCompnents, cache) = (cache, updateCompnents);
+            (updateComponents, cache) = (cache, updateComponents);
         }
         
         public void LateUpdate()

@@ -53,7 +53,7 @@ namespace Examples
 
             abilitySystemComponent.RegisterGameplayAbilityEndedEvent(OnGameplayAbilityEndedEvent);
             abilitySystemComponent.RegisterGameplayAbilityEndedWithDataEvent(OnGameplayAbilityEndedWithDataEvent);
-            abilitySystemComponent.RegisterGameplayAbilityCommitedEvent(OnGameplayAbilityCommitedEvent);
+            abilitySystemComponent.RegisterGameplayAbilityCommittedEvent(OnGameplayAbilityCommittedEvent);
             abilitySystemComponent.RegisterGameplayAbilityActivatedEvent(OnGameplayAbilityActivatedEvent);
             abilitySystemComponent.RegisterGameplayAbilityFailedEvent(OnGameplayAbilityFailedEvent);
 
@@ -111,7 +111,7 @@ namespace Examples
             
             abilitySystemComponent.UnregisterGameplayAbilityEndedEvent(OnGameplayAbilityEndedEvent);
             abilitySystemComponent.UnregisterGameplayAbilityEndedWithDataEvent(OnGameplayAbilityEndedWithDataEvent);
-            abilitySystemComponent.UnregisterGameplayAbilityCommitedEvent(OnGameplayAbilityCommitedEvent);
+            abilitySystemComponent.UnregisterGameplayAbilityCommittedEvent(OnGameplayAbilityCommittedEvent);
             abilitySystemComponent.UnregisterGameplayAbilityActivatedEvent(OnGameplayAbilityActivatedEvent);
             abilitySystemComponent.UnregisterGameplayAbilityFailedEvent(OnGameplayAbilityFailedEvent);
             
@@ -202,9 +202,9 @@ namespace Examples
             //Log.Debug("{0}:{1} {2}", data.ability.name, name + nameof(OnGameplayAbilityEndedWithDataEvent), data.wasCancelled);
         }
 
-        private void OnGameplayAbilityCommitedEvent(GameplayAbility ability)
+        private void OnGameplayAbilityCommittedEvent(GameplayAbility ability)
         {
-            //Log.Debug("{0}:{1}", ability.name, name + nameof(OnGameplayAbilityCommitedEvent));
+            //Log.Debug("{0}:{1}", ability.name, name + nameof(OnGameplayAbilityCommittedEvent));
         }
 
         private void OnGameplayAbilityActivatedEvent(GameplayAbility ability)

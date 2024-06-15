@@ -40,7 +40,7 @@ namespace Framework.GameplayAbilities
         
         private event GameplayAbilityGenericDelegate onGameplayAbilityEndedEvent;
         private event GameplayAbilityEndedWithDataDelegate onGameplayAbilityEndedWithDataEvent;
-        private event GameplayAbilityGenericDelegate onGameplayAbilityCommitedEvent;
+        private event GameplayAbilityGenericDelegate onGameplayAbilityCommittedEvent;
         private event GameplayAbilityGenericDelegate onGameplayAbilityActivatedEvent;
         private event GameplayAbilityFailedDelegate onGameplayAbilityFailedEvent;
         private event GameplayEffectImmunityBlockDelegate onGameplayEffectImmunityBlockEvent;
@@ -1824,9 +1824,9 @@ namespace Framework.GameplayAbilities
         [MethodImpl((MethodImplOptions)256)]
         internal void NotifyAbilityCommit(GameplayAbilitySpecHandle handle, GameplayAbility ability)
         {
-            if (onGameplayAbilityCommitedEvent != null)
+            if (onGameplayAbilityCommittedEvent != null)
             {
-                onGameplayAbilityCommitedEvent.Invoke(ability);
+                onGameplayAbilityCommittedEvent.Invoke(ability);
             }
         }
 
@@ -2212,15 +2212,15 @@ namespace Framework.GameplayAbilities
         }
         
         [MethodImpl((MethodImplOptions)256)]
-        public void RegisterGameplayAbilityCommitedEvent(GameplayAbilityGenericDelegate onGameplayAbilityCommited)
+        public void RegisterGameplayAbilityCommittedEvent(GameplayAbilityGenericDelegate onGameplayAbilityCommitted)
         {
-            onGameplayAbilityCommitedEvent += onGameplayAbilityCommited;
+            onGameplayAbilityCommittedEvent += onGameplayAbilityCommitted;
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public void UnregisterGameplayAbilityCommitedEvent(GameplayAbilityGenericDelegate onGameplayAbilityCommited)
+        public void UnregisterGameplayAbilityCommittedEvent(GameplayAbilityGenericDelegate onGameplayAbilityCommitted)
         {
-            onGameplayAbilityCommitedEvent -= onGameplayAbilityCommited;
+            onGameplayAbilityCommittedEvent -= onGameplayAbilityCommitted;
         }
         
         [MethodImpl((MethodImplOptions)256)]

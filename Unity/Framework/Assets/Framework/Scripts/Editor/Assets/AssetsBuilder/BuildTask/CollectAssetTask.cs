@@ -17,9 +17,10 @@ namespace Framework.Editor
                 var group = groups[i];
                 group.CollectAssets(context);
             }
-            
+
+            var collectAssetInfos = context.collectAssetInfos;
             var buildAssetInfos = new Dictionary<string, BuildAssetInfo>(32);
-            foreach (var info in context.collectAssetInfos.Values)
+            foreach (var info in collectAssetInfos.Values)
             {
                 if (info.isEditor)
                 {
@@ -38,7 +39,7 @@ namespace Framework.Editor
                 buildAssetInfos.Add(info.assetPath, buildAssetInfo);
             }
             
-            foreach (var info in context.collectAssetInfos.Values)
+            foreach (var info in collectAssetInfos.Values)
             {
                 if (info.isEditor)
                 {
@@ -50,6 +51,11 @@ namespace Framework.Editor
                 var dependAssets = info.dependAssets;
                 foreach (var dependAsset in dependAssets)
                 {
+                    if (collectAssetInfos.TryGetValue(dependAsset, out var temp) && temp.isEditor)
+                    {
+                        continue;
+                    }
+                    
                     if (!buildAssetInfos.TryGetValue(dependAsset, out var dependAssetInfo))
                     {
                         dependAssetInfo = new BuildAssetInfo
@@ -69,7 +75,7 @@ namespace Framework.Editor
             }
 
             var sceneType = typeof(SceneAsset);
-            var shareAssetInfos = new Dictionary<string, List<BuildAssetInfo>>();
+            var shareAssetInfos = new Dictionary<string, List<BuildAssetInfo>>(32);
             foreach (var info in buildAssetInfos.Values)
             {
                 if (info.collectType != CollectType.DependCollect)
