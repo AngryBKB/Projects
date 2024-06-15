@@ -157,13 +157,6 @@ namespace Examples
             //projectile.Launch();
 
             InitProjectiles();
-            
-            unsafe
-            {
-                var type = typeof(GameplayTagContainer1);
-                var size = Marshal.SizeOf(type);
-                Log.Debug($"Size: {size} bytes");
-            }
         }
         
         //[StructLayout(LayoutKind.Explicit)]
