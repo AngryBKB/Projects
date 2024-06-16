@@ -3,7 +3,7 @@ using Framework.Core.Extention;
 
 namespace Examples
 {
-    public class ConfirmPanel : UI
+    public class ConfirmPanel : UIBase
     {
         private XConfirmAsync confirmAsync;
 

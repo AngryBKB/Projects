@@ -2,7 +2,7 @@
 
 namespace Examples
 {
-    public class LobbyPanel : UI
+    public class LobbyPanel : UIBase
     {
         public XButton closeBtn;
         

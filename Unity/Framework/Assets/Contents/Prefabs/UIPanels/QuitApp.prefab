@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 3263936499283891928}
   - component: {fileID: 1248425934550916914}
-  - component: {fileID: 566795880021500952}
   - component: {fileID: -2348127109739655744}
   - component: {fileID: 2650719561097240828}
+  - component: {fileID: 2804039143672086315}
   m_Layer: 5
   m_Name: QuitApp
   m_TagString: Untagged
@@ -53,21 +53,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9db97e0da46848fb9ca3320619d5d4a8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &566795880021500952
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 68728137167722579}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d9398c52efe64b00b06130147fabeeb5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  onMaskClicked:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!223 &-2348127109739655744
 Canvas:
   m_ObjectHideFlags: 0
@@ -108,6 +93,23 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &2804039143672086315
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 68728137167722579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a192213f6e0640799833929c45bd013e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  canvas: {fileID: -2348127109739655744}
+  onMaskClicked:
+    m_PersistentCalls:
+      m_Calls: []
+  color: {r: 0, g: 0, b: 0, a: 0.6}
 --- !u!1 &1087439529502620958
 GameObject:
   m_ObjectHideFlags: 0

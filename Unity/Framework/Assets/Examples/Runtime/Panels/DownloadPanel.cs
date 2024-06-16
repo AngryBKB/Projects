@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Examples
 {
-    public class DownloadPanel : UI
+    public class DownloadPanel : UIBase
     {
         private Slider slider;
         private Text speed;

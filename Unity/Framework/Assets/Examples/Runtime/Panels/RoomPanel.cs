@@ -3,7 +3,7 @@ using Framework.Core;
 
 namespace Examples
 {
-    public class RoomPanel : UI
+    public class RoomPanel : UIBase
     {
         public XButton closeBtn;
         public XText frameTxt;

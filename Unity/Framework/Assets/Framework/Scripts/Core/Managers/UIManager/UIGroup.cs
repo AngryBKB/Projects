@@ -1,21 +1,24 @@
+using System;
 using System.Collections.Generic;
 using Framework.Logger;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Framework.Core
 {
     public class UIGroup : MonoBehaviour
     {
+        private RectTransform rectTransform;
         private Canvas canvas;
-        private GraphicRaycaster raycaster;
+        private UIManager uiManager;
         private UIGroupConfig config;
         private int canvasSortingOrder;
         private int currentSortingOrder;
         
-        public readonly Dictionary<string, RectTransform> panels = new Dictionary<string, RectTransform>();
         private readonly List<UIOperation> openedOps = new List<UIOperation>();
         private readonly List<UIOperation> openingOps = new List<UIOperation>();
+
+        public event Action<UIGroup, UIOperation> onUIOpenedEvent;
+        public event Action<UIGroup, UIOperation> onUIClosedEvent;
 
         public IReadOnlyList<UIOperation> OpenedOps
         {
@@ -25,41 +28,22 @@ namespace Framework.Core
             }
         }
 
-        public void Init(UIGroupConfig inConfig)
+        public void Init(UIManager inUIManager, UIGroupConfig inConfig)
         {
+            uiManager = inUIManager;
             config = inConfig;
+            rectTransform = transform as RectTransform;
             canvas = GetComponent<Canvas>();
-            raycaster = GetComponent<GraphicRaycaster>();
-            raycaster.enabled = config.Raycast;
             canvasSortingOrder = canvas.sortingOrder;
             currentSortingOrder = canvasSortingOrder;
-            
-            foreach (var panel in config.Panels)
-            {
-                var p = transform.Find(panel);
-                if (p == null)
-                {
-                    Log.Error($"not exist panel for {panel}");
-                    continue;
-                }
-
-                var rect = p.GetComponent<RectTransform>();
-                if (rect == null)
-                {
-                    Log.Error($"{panel} has not RectTransform component");
-                    continue;
-                }
-                
-                panels.Add(panel, rect);
-            }
         }
 
         public void SetOffset(Vector4 offset)
         {
-            foreach (var panel in panels.Values)
+            foreach (var op in openedOps)
             {
-                panel.offsetMin = new Vector2(offset.x, offset.z);
-                panel.offsetMax = new Vector2(-offset.y, -offset.w);
+                var rect = (RectTransform)op.ui.transform;
+                UIUtility.SetUIOffset(rect, offset);
             }
         }
 
@@ -75,7 +59,8 @@ namespace Framework.Core
             {
                 op = new UIOperation(uiConfig)
                 {
-                    args = args
+                    args = args,
+                    parent = rectTransform
                 };
                 
                 op.Waiting();
@@ -120,7 +105,6 @@ namespace Framework.Core
             var op = openingOps[0];
             if (op.state == UIState.Waiting)
             {
-                op.parent = FindPanel(op.config.Layer);
                 op.Open();
             }
             else if (op.state != UIState.Loading)
@@ -139,17 +123,6 @@ namespace Framework.Core
 
                 openingOps.RemoveAt(0);
             }
-        }
-
-        public Transform FindPanel(string panel)
-        {
-            if (panels.TryGetValue(panel, out var p))
-            {
-                return p;
-            }
-
-            Log.Error($"not exist layer for {panel}");
-            return transform;
         }
 
         public bool OnEscape()
@@ -205,6 +178,30 @@ namespace Framework.Core
             }
         }
         
+        public void CloseAllUI(bool force, List<int> exclude = null)
+        {
+            var hasExclude = exclude != null && exclude.Count > 0;
+            for (var i = openingOps.Count - 1; i >= 0; i--)
+            {
+                var op = openingOps[i];
+                if (!op.locked && (force || op.config.Closable) && (!hasExclude || !exclude.Contains(op.config.ID)))
+                {
+                    CloseUI(op);
+                    openingOps.RemoveAt(i);
+                }
+            }
+
+            for (var i = openedOps.Count - 1; i >= 0; i--)
+            {
+                var op = openedOps[i];
+                if (!op.locked && (force || op.config.Closable) && (!hasExclude || !exclude.Contains(op.config.ID)))
+                {
+                    CloseUI(op);
+                    openedOps.RemoveAt(i);
+                }
+            }
+        }
+        
         private void CloseUI(UIOperation op)
         {
             OnUIClosed(op);
@@ -213,56 +210,18 @@ namespace Framework.Core
             Game.events.Dispatch(EventType.OnPanelClosed, id);
         }
 
-        public void CloseAllUI(bool force)
-        {
-            for (var i = openingOps.Count - 1; i >= 0; i--)
-            {
-                var op = openingOps[i];
-                if (!op.locked && (force || op.config.Closable))
-                {
-                    CloseUI(op);
-                    openingOps.RemoveAt(i);
-                }
-            }
-
-            for (var i = openedOps.Count - 1; i >= 0; i--)
-            {
-                var op = openedOps[i];
-                if (!op.locked && (force || op.config.Closable))
-                {
-                    CloseUI(op);
-                    openedOps.RemoveAt(i);
-                }
-            }
-        }
-
-        public void CloseAllUI(bool force, List<int> exclude)
-        {
-            for (var i = openingOps.Count - 1; i >= 0; i--)
-            {
-                var op = openingOps[i];
-                if (!exclude.Contains(op.config.ID) && (force || op.config.Closable))
-                {
-                    CloseUI(op);
-                    openingOps.RemoveAt(i);
-                }
-            }
-
-            for (var i = openedOps.Count - 1; i >= 0; i--)
-            {
-                var op = openedOps[i];
-                if (!exclude.Contains(op.config.ID) && (force || op.config.Closable))
-                {
-                    CloseUI(op);
-                    openedOps.RemoveAt(i);
-                }
-            }
-        }
-
         private void OnUIOpened(UIOperation op)
         {
             currentSortingOrder += 100;
-            op.ui.canvas.sortingOrder = currentSortingOrder;
+            op.ui.SetSortingOrder(currentSortingOrder);
+            
+            var rect = (RectTransform)op.ui.transform;
+            UIUtility.SetUIOffset(rect, uiManager.offset);
+
+            if (onUIOpenedEvent != null)
+            {
+                onUIOpenedEvent.Invoke(this, op);
+            }
         }
 
         private void OnUIClosed(UIOperation op)
@@ -276,7 +235,7 @@ namespace Framework.Core
                     if (count > 1)
                     {
                         last = openedOps[count - 2];
-                        currentSortingOrder = last.ui.canvas.sortingOrder;
+                        currentSortingOrder = last.ui.GetSortingOrder();
                     }
                     else
                     {
@@ -287,6 +246,11 @@ namespace Framework.Core
             else
             {
                 currentSortingOrder = canvasSortingOrder;
+            }
+            
+            if (onUIClosedEvent != null)
+            {
+                onUIClosedEvent.Invoke(this, op);
             }
         }
         
@@ -321,10 +285,15 @@ namespace Framework.Core
             return openingOps.Count > 0;
         }
 
+        public Transform GetTransform()
+        {
+            return rectTransform;
+        }
+
 #if UNITY_EDITOR
         public void ToString(System.Text.StringBuilder builder)
         {
-            builder.AppendFormat("{0}:\n", config.Canvas);
+            builder.AppendFormat("{0}:\n", config.Layer);
             
             builder.AppendFormat("Opened Panels({0}):\n", openedOps.Count);
             for (var i = 0; i < openedOps.Count; i++)

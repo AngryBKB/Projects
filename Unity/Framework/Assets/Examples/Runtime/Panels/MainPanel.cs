@@ -10,7 +10,7 @@ using UnityEngine.Profiling;
 
 namespace Examples
 {
-    public class MainPanel : UI
+    public class MainPanel : UIBase
     {
         private XLocText content;
         public XButton saveBtn;
@@ -43,6 +43,7 @@ namespace Examples
         public XText timerTxt;
         public XText timeTxt;
         public XTextMeshProUGUI xTextPro;
+        public Animation anim;
         
         [Space]
         public int time = 3400;
@@ -51,7 +52,7 @@ namespace Examples
         public readonly List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
         protected override void OnInit()
         {
-            content = transform.Find("LocText").GetComponent<XLocText>();
+            content = transform.Find("LeftPanel/LocText").GetComponent<XLocText>();
             rawImage = transform.Find("Image").GetComponent<XRawImage>();
 
             button0 = transform.Find("LeftPanel/Button").GetComponent<XButton>();
@@ -154,9 +155,14 @@ namespace Examples
             xTextPro.LoadMaterial("Fonts/simkai/simkai Atlas Material Underlay.mat");
         }
 
+        protected override void OnShow()
+        {
+            anim.Play("MainOpen");
+        }
+
         private void LoadMainSheet()
         {
-            var sheet = transform.Find("Sheet0");
+            var sheet = transform.Find("LeftPanel/Sheet0");
             var sheet0 = sheet.Find("0/MainSheet0").GetComponent<XImage>();
             sheet0.LoadSprite("Sprites/Main0/MainSheet0.png", "MainSheet0");
             var sheet1 = sheet.Find("1");
@@ -166,7 +172,7 @@ namespace Examples
                 img.LoadSprite("Sprites/Main0/MainSheet1.png", img.name);
             }
             
-            sheet = transform.Find("Sheet1");
+            sheet = transform.Find("RightPanel/Sheet1");
             for (var i = 0; i < sheet.childCount; i++)
             {
                 var img = sheet.GetChild(i).GetComponent<XImage>();

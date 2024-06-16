@@ -65,7 +65,7 @@ namespace Examples
         }
     }
     
-    public class FadingPanel : UI
+    public class FadingPanel : UIBase
     {
         [Min(0.001f)]
         public float defaultTime = 0.35f;

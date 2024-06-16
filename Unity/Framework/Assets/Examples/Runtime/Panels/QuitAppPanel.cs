@@ -3,7 +3,7 @@ using Framework.Core.Extention;
 
 namespace Examples
 {
-    public class QuitAppPanel : UI
+    public class QuitAppPanel : UIBase
     {
         private XButton cancelBtn;
         private XButton quitBtn;

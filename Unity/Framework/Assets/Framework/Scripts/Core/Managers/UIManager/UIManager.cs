@@ -41,17 +41,21 @@ namespace Framework.Core
 			uiRoot.GetUICamera().allowMSAA = true;
 			var configs = GameEntry.config.GetAll<UIGroupConfig>();
 			groups = new List<UIGroup>(configs.Length);
+			var uiLayers = uiRoot.GetUILayers();
 			foreach (var config in configs)
 			{
-				var canvas = uiRoot.transform.Find(config.Canvas);
-				if (canvas == null)
+				var layer = uiLayers.Find(config.Layer);
+				if (layer == null)
 				{
-					Log.Error($"not exist canvas for {config.ID}");
+					Log.Error($"not exist layer for {config.ID}");
 					continue;
 				}
 				
-				var group = canvas.gameObject.AddComponent<UIGroup>();
-				group.Init(config);
+				var group = layer.gameObject.AddComponent<UIGroup>();
+				group.Init(this, config);
+				group.onUIOpenedEvent += OnUIOpened;
+				group.onUIClosedEvent += OnUIClosed;
+				
 				groups.Add(group);
 			}
 
@@ -76,7 +80,7 @@ namespace Framework.Core
 				return null;
 			}
 			
-			if (!GetGroup(config.GroupId, out var group))
+			if (!TryGetGroup(config.GroupId, out var group))
 			{
 				Log.Error($"not exist ui group for: {id}");
 				return null;
@@ -85,7 +89,7 @@ namespace Framework.Core
 			return group.OpenUI(config, args);
 		}
 
-		public bool GetGroup(int id, out UIGroup group)
+		public bool TryGetGroup(int id, out UIGroup group)
 		{
 			group = null;
 			foreach (var g in groups)
@@ -109,7 +113,7 @@ namespace Framework.Core
 				return;
 			}
 
-			if (!GetGroup(config.GroupId, out var group))
+			if (!TryGetGroup(config.GroupId, out var group))
 			{
 				Log.Error($"not exist ui group for: {id}");
 				return;
@@ -118,15 +122,7 @@ namespace Framework.Core
 			group.CloseUI(id, force);
 		}
 
-		public void CloseAllUI(bool force = false)
-		{
-			foreach (var group in groups)
-			{
-				group.CloseAllUI(force);
-			}
-		}
-
-		public void CloseAllUI(bool force, List<int> exclude)
+		public void CloseAllUI(bool force = false, List<int> exclude = null)
 		{
 			foreach (var group in groups)
 			{
@@ -152,6 +148,90 @@ namespace Framework.Core
 			}
 
 			Game.events.Dispatch(EventType.OnEscape);
+		}
+
+		private void OnUIOpened(UIGroup group, UIOperation op)
+		{
+			if (op.config.Style != UIStyle.Fullscreen)
+			{
+				return;
+			}
+			
+			for (var i = group.GetConfig().ID - 1; i >= 0; i--)
+			{
+				var g = groups[i];
+				var openedOps = g.OpenedOps;
+				var c = openedOps.Count;
+
+				UIOperation o;
+				if (g == group)
+				{
+					if (c < 2)
+					{
+						continue;
+					}
+					
+					o = openedOps[c - 2];
+				}
+				else
+				{
+					if (c == 0)
+					{
+						continue;
+					}
+					
+					o = openedOps[c - 1];
+				}
+				
+				if (o.config.Style == UIStyle.Fullscreen)
+				{
+					o.ui.Hide();
+				}
+				
+				break;
+			}
+		}
+
+		private void OnUIClosed(UIGroup group, UIOperation op)
+		{
+			if (op.config.Style != UIStyle.Fullscreen)
+			{
+				return;
+			}
+
+			for (var i = group.GetConfig().ID - 1; i >= 0; i--)
+			{
+				var g = groups[i];
+				var openedOps = g.OpenedOps;
+				var c = openedOps.Count;
+
+				UIOperation o;
+				if (g == group)
+				{
+					if (c < 2)
+					{
+						continue;
+					}
+					
+					o = openedOps[c - 2];
+				}
+				else
+				{
+					if (c == 0)
+					{
+						continue;
+					}
+					
+					o = openedOps[c - 1];
+				}
+				
+				if (o.config.Style == UIStyle.Fullscreen)
+				{
+					o.ui.Show();
+				}
+				
+				break;
+			}
 		}
 
 		public void SendMessage(int to, object arg, int from = 0)
@@ -182,7 +262,7 @@ namespace Framework.Core
 		public bool GetUI(UIConfig config, out UI ui)
 		{
 			ui = null;
-			if (GetGroup(config.ID, out var group))
+			if (TryGetGroup(config.ID, out var group))
 			{
 				Log.Error($"not exist ui group for: {config.ID}");
 				return false;
@@ -190,17 +270,6 @@ namespace Framework.Core
 
 			ui = group.GetUI(config.ID);
 			return ui != null;
-		}
-		
-		public Transform FindPanel(int id, string panel)
-		{
-			if (!GetGroup(id, out var group))
-			{
-				Log.Error($"not exist ui group for: {id}");
-				return null;
-			}
-
-			return group.FindPanel(panel);
 		}
 
 		public UISnapshot CreateSnapshot(int groupId = 0)
@@ -244,7 +313,7 @@ namespace Framework.Core
 				return false;
 			}
 
-			if (!GetGroup(config.GroupId, out var group))
+			if (!TryGetGroup(config.GroupId, out var group))
 			{
 				Log.Error($"not exist ui group for: {id}");
 				return false;

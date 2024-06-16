@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Examples
 {
-    public class SettingPanel : UI
+    public class SettingPanel : UIBase
     {
         private XButton closeBtn;
         private Slider offsetSlider;

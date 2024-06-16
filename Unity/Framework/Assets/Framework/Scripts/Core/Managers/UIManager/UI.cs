@@ -56,22 +56,24 @@ namespace Framework.Core
 
 		protected virtual void OnInit()
 		{
+			
 		}
 
 		internal void Show()
 		{
-			gameObject.SetActive(true);
+			canvas.enabled = true;
 			OnShow();
 		}
 
 		protected virtual void OnShow()
 		{
+			
 		}
 
 		internal void Hide()
 		{
 			OnHide();
-			gameObject.SetActive(false);
+			canvas.enabled = false;
 		}
 
 		protected virtual void OnHide()
@@ -85,13 +87,14 @@ namespace Framework.Core
 			Destroy(gameObject);
 		}
 
+		protected virtual void OnClose()
+		{
+			
+		}
+
 		protected void CloseUI()
 		{
 			GameEntry.ui.CloseUI(op.id);
-		}
-
-		protected virtual void OnClose()
-		{
 		}
 
 		internal bool Escape()
@@ -111,8 +114,19 @@ namespace Framework.Core
 
 		public virtual void AcceptMessage(int from, object arg)
 		{
+			
 		}
 
+		public virtual void SetSortingOrder(int sortingOrder)
+		{
+			canvas.sortingOrder = sortingOrder;
+		}
+		
+		public virtual int GetSortingOrder()
+		{
+			return canvas.sortingOrder;
+		}
+		
 //		protected void RegisterEvent(Enum key, OnEvent onEvent) {
 //			if (EventManager.Register(key, onEvent)) {
 //				eventRecords.Add(new KeyValuePair<Enum, OnEvent>(key, onEvent));

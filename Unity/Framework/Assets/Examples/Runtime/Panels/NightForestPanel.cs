@@ -2,7 +2,7 @@
 
 namespace Examples
 {
-    public class NightForestPanel : UI
+    public class NightForestPanel : UIBase
     {
         public XButton closeBtn;
         

@@ -13,12 +13,12 @@ namespace Examples
             yield return op;
 
             var initPanel = op.Cast<InitPanel>();
-            
-            op = GameEntry.ui.OpenUI(UIType.Fading);
-            op.locked = true;
-            yield return op;
 
             op = GameEntry.ui.OpenUI(UIType.Confirm);
+            op.locked = true;
+            yield return op;
+            
+            op = GameEntry.ui.OpenUI(UIType.Fading);
             op.locked = true;
             yield return op;
             

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Framework.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,42 +9,15 @@ namespace Examples
     [DefaultExecutionOrder(-10)]
     public class UIBGMaskManager : MonoSingletonNoCreate<UIBGMaskManager>
     {
-        [SerializeField]
-        private  Color color = new Color(0f, 0f, 0f, 0.6f);
-        
-        private RectTransform bg;
+        private UIBGMaskHandler handler;
         private UIBGMask current;
         private readonly List<UIBGMask> masks = new List<UIBGMask>(4);
-
-#if UNITY_EDITOR
-        private void OnValidate()
-        {
-            if (Application.isPlaying && bg != null)
-            {
-                if (bg.TryGetComponent(out RawImage image))
-                {
-                    image.color = color;
-                }
-            }
-        }
-#endif
 
         protected override void Init()
         {
             var go = new GameObject("Mask");
-            bg = go.AddComponent<RectTransform>();
-            bg.SetParent(transform);
-            bg.sizeDelta = UIRoot.GetScreenSize();
-
-            var image = go.AddComponent<RawImage>();
-            image.color = color;
-
-            var btn = go.AddComponent<XButton>();
-            btn.enableSound = false;
-            btn.transition = Selectable.Transition.None;
-            btn.AddListener(OnAction);
-
-            go.SetActive(false);
+            handler = go.AddComponent<UIBGMaskHandler>();
+            handler.button.AddListener(OnAction);
         }
 
         public static void Add(UIBGMask mask)
@@ -106,7 +80,7 @@ namespace Examples
 
             if (current != null)
             {
-                current.OnDeactive(bg);
+                current.OnDeactive(handler);
             }
 
             current = mask;
@@ -119,13 +93,13 @@ namespace Examples
                 }
 #endif
                 
-                bg.gameObject.SetActive(false);
-                bg.SetParent(transform);
+                handler.SetActive(false);
+                handler.SetParent(transform);
             }
             else
             {
-                bg.gameObject.SetActive(true);
-                current.OnActive(bg);
+                handler.SetActive(true);
+                current.OnActive(handler);
             }
         }
 
@@ -139,10 +113,10 @@ namespace Examples
 
         protected override void OnDestroy()
         {
-            if (bg != null)
+            if (handler != null)
             {
-                Destroy(bg.gameObject);
-                bg = null;
+                Destroy(handler.cachedGameObject);
+                handler = null;
             }
             
             masks.Clear();

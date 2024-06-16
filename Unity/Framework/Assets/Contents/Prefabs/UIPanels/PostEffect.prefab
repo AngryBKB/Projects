@@ -1117,10 +1117,10 @@ GameObject:
   - component: {fileID: 390612779626466905}
   - component: {fileID: -3266106507108574841}
   - component: {fileID: 1219580533365826512}
-  - component: {fileID: 1219580533365826510}
   - component: {fileID: 1219580533365826511}
   - component: {fileID: 5868770204602358679}
   - component: {fileID: 6999069324743164927}
+  - component: {fileID: 783413925689089657}
   m_Layer: 5
   m_Name: PostEffect
   m_TagString: Untagged
@@ -1176,21 +1176,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cameraType: 1
   blur: {fileID: 11400000, guid: f58a23735a057994698dae0c073913dd, type: 2}
---- !u!114 &1219580533365826510
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8831677396175168622}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d9398c52efe64b00b06130147fabeeb5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  onMaskClicked:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!114 &1219580533365826511
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1248,3 +1233,20 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &783413925689089657
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8831677396175168622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a192213f6e0640799833929c45bd013e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  canvas: {fileID: 5868770204602358679}
+  onMaskClicked:
+    m_PersistentCalls:
+      m_Calls: []
+  color: {r: 0, g: 0, b: 0, a: 0.6}

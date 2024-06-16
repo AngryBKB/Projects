@@ -522,7 +522,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5312115056541894627}
   - component: {fileID: 4567364935271981835}
-  - component: {fileID: 9116288800199734246}
+  - component: {fileID: 7356501902162617440}
   m_Layer: 5
   m_Name: Content
   m_TagString: Untagged
@@ -570,7 +570,7 @@ MonoBehaviour:
   cancelBtn: {fileID: 7112072561439483994}
   sureBtn: {fileID: 5186564215812463158}
   contentTxt: {fileID: 9043821203468800472}
---- !u!114 &9116288800199734246
+--- !u!114 &7356501902162617440
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -579,12 +579,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 6158030458427466745}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d9398c52efe64b00b06130147fabeeb5, type: 3}
+  m_Script: {fileID: 11500000, guid: a192213f6e0640799833929c45bd013e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  canvas: {fileID: -1314902171302506320}
   onMaskClicked:
     m_PersistentCalls:
       m_Calls: []
+  color: {r: 0, g: 0, b: 0, a: 0.6}
 --- !u!1 &7136572042607475948
 GameObject:
   m_ObjectHideFlags: 0
@@ -757,6 +759,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9971f01815ff49708fe09b3d67d5ad17, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  onSortingOrderChangedEvent:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 7356501902162617440}
+        m_TargetAssemblyTypeName: Examples.UIBGMask, Examples.Runtime
+        m_MethodName: OnCanvasSortingOrderChanged
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!223 &-1314902171302506320
 Canvas:
   m_ObjectHideFlags: 0

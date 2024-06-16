@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Examples
 {
-    public class LoginPanel : UI
+    public class LoginPanel : UIBase
     {
         private Button fixBtn;
         private Button enterBtn;

@@ -41,8 +41,7 @@ namespace Framework.Core
 
             var rect = GetComponent<RectTransform>();
             var offset = UIRoot.GetDefaultOffset();
-            rect.offsetMin = new Vector2(offset.x, offset.z);
-            rect.offsetMax = new Vector2(-offset.y, -offset.w);
+            UIUtility.SetUIOffset(rect, offset);
         }
 
         protected virtual IEnumerator Start()

@@ -4,7 +4,7 @@ using Framework.Logger;
 
 namespace Examples
 {
-    public class Test2Panel : UI
+    public class Test2Panel : UIBase
     {
         protected override void OnInit()
         {

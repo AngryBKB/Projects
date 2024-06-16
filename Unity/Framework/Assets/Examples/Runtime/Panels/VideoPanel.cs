@@ -6,7 +6,7 @@ using UnityEngine.Video;
 
 namespace Examples
 {
-    public class VideoPanel : UI
+    public class VideoPanel : UIBase
     {
         public float skipBtnKeepTime = 3;
         public float skipBtnDisappearTime = 1;

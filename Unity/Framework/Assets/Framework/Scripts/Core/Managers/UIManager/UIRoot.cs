@@ -15,70 +15,37 @@ namespace Framework.Core
         public const float OrthographicSize = 5;
         public const float FOV = 60;
         
-        public static readonly List<UICanvas> DesignCanvases = new List<UICanvas>()
+        public static readonly List<UILayer> DesignLayers = new List<UILayer>()
         {
-            new UICanvas()
+            new UILayer()
             {
-                name = "Back Canvas",
-                planeDistance = 200,
+                name = "Back Layer",
+                planeDistance = 250,
                 sortingOrder = 0,
-                layers = new List<UILayer>()
-                {
-                    new UILayer()
-                    {
-                        name = "Back",
-                    },
-                    new UILayer()
-                    {
-                        name = "Main",
-                    },
-                    new UILayer()
-                    {
-                        name = "Top",
-                    },
-                },
             },
-            new UICanvas()
+            new UILayer()
             {
-                name = "UI Canvas",
+                name = "Bottom Layer",
+                planeDistance = 200,
+                sortingOrder = 5000,
+            },
+            new UILayer()
+            {
+                name = "Main Layer",
                 planeDistance = 150,
                 sortingOrder = 10000,
-                layers = new List<UILayer>()
-                {
-                    new UILayer()
-                    {
-                        name = "Back",
-                    },
-                    new UILayer()
-                    {
-                        name = "Main",
-                    },
-                    new UILayer()
-                    {
-                        name = "Top",
-                    },
-                },
             },
-            new UICanvas()
+            new UILayer()
             {
-                name = "Front Canvas",
+                name = "Front Layer",
                 planeDistance = 100,
+                sortingOrder = 15000,
+            },
+            new UILayer()
+            {
+                name = "Top Layer",
+                planeDistance = 50,
                 sortingOrder = 20000,
-                layers = new List<UILayer>()
-                {
-                    new UILayer()
-                    {
-                        name = "Back",
-                    },
-                    new UILayer()
-                    {
-                        name = "Main",
-                    },
-                    new UILayer()
-                    {
-                        name = "Top",
-                    },
-                },
             },
         };
 
@@ -88,6 +55,9 @@ namespace Framework.Core
         [SerializeField]
         private EventSystem eventSystem;
 
+        [SerializeField]
+        private Transform uiLayers;
+
         public Camera GetUICamera()
         {
             return uiCamera;
@@ -96,6 +66,11 @@ namespace Framework.Core
         public EventSystem GetEventSystem()
         {
             return eventSystem;
+        }
+
+        public Transform GetUILayers()
+        {
+            return uiLayers;
         }
 
         public static UIRoot CreateUIRoot()
@@ -110,7 +85,7 @@ namespace Framework.Core
 
             var uiCamera = new GameObject("UI Camera").AddComponent<Camera>();
             uiCamera.SetParent(root.transform, false);
-            uiCamera.SetLocalPosition(0, 0, -100);
+            uiCamera.SetLocalPosition(0, 0, -150);
             uiCamera.cullingMask = LayerMask.GetMask("UI");
             uiCamera.clearFlags = CameraClearFlags.Depth;
             uiCamera.backgroundColor = Color.clear;
@@ -118,43 +93,48 @@ namespace Framework.Core
             uiCamera.orthographic = true;
             uiCamera.orthographicSize = OrthographicSize;
             uiCamera.fieldOfView = FOV;
-            uiCamera.farClipPlane = 200;
+            uiCamera.farClipPlane = 300;
             uiCamera.allowHDR = false;
             uiCamera.allowMSAA = false;
             uiCamera.useOcclusionCulling = false;
             root.uiCamera = uiCamera;
 
+            var tmp = new GameObject("UI Layers");
+            var layers = tmp.transform;
+            root.uiLayers = tmp.transform;
+            root.uiLayers.SetParent(root.transform, false);
+            
             var layer = LayerMask.NameToLayer("UI");
-            var count1 = DesignCanvases.Count;
+            var count1 = DesignLayers.Count;
             for (var i = 0; i < count1; i++)
             {
-                var uiCanvas = DesignCanvases[i];
-                var canvasName = uiCanvas.name;
+                var uiLayer = DesignLayers[i];
+                var canvasName = uiLayer.name;
                 var canvas = new GameObject(canvasName) { layer = layer }.AddComponent<Canvas>();
-                canvas.SetParent(root.transform, false);
+                canvas.SetParent(layers, false);
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = uiCamera;
-                canvas.planeDistance = uiCanvas.planeDistance;
-                canvas.sortingOrder = uiCanvas.sortingOrder;
+                canvas.planeDistance = uiLayer.planeDistance;
+                canvas.sortingOrder = uiLayer.sortingOrder;
 
                 var scaler = canvas.gameObject.AddComponent<CanvasScaler>();
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = new Vector2(DesignWidth, DesignHeight);
 
-                var raycaster = canvas.gameObject.AddComponent<GraphicRaycaster>();
-                raycaster.ignoreReversedGraphics = false;
+                // var raycaster = canvas.gameObject.AddComponent<GraphicRaycaster>();
+                // raycaster.ignoreReversedGraphics = false;
 
-                var count2 = uiCanvas.layers.Count;
-                for (var j = 0; j < count2; j++)
-                {
-                    var uiLayer = uiCanvas.layers[j];
-                    var panel = new GameObject(uiLayer.name) { layer = layer }.AddComponent<RectTransform>();
-                    panel.SetParent(canvas.transform, false);
-                    panel.anchorMin = Vector2.zero;
-                    panel.anchorMax = Vector2.one;
-                    panel.offsetMin = Vector2.zero;
-                    panel.offsetMax = Vector2.zero;
-                }
+                // var count2 = uiLayer.subLayers.Count;
+                // for (var j = 0; j < count2; j++)
+                // {
+                //     var subLayer = uiLayer.subLayers[j];
+                //     var panel = new GameObject(subLayer.name) { layer = layer }.AddComponent<RectTransform>();
+                //     panel.SetParent(canvas.transform, false);
+                //     panel.anchorMin = Vector2.zero;
+                //     panel.anchorMax = Vector2.one;
+                //     panel.offsetMin = Vector2.zero;
+                //     panel.offsetMax = Vector2.zero;
+                // }
             }
 
             return root;
@@ -198,16 +178,10 @@ namespace Framework.Core
         }
     }
     
-    public struct UICanvas
+    public struct UILayer
     {
         public string name;
         public float planeDistance;
         public int sortingOrder;
-        public List<UILayer> layers;
-    }
-
-    public struct UILayer
-    {
-        public string name;
     }
 }

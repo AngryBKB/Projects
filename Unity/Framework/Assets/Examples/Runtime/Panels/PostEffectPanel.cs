@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Examples
 {
-    public class PostEffectPanel : UI
+    public class PostEffectPanel : UIBase
     {
         private CameraEffect grayEffect;
         private CameraEffect blurEffect;

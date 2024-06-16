@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Examples
 {
-    public class BattlePanel : UI
+    public class BattlePanel : UIBase
     {
         public XButton closeBtn;
         

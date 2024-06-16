@@ -79,7 +79,7 @@ namespace Framework.Core
             GameEntry.downloader = downloader;
             
             var uiRoot = UIRoot.CreateUIRoot();
-            InitLauncher(uiRoot.transform.Find("UI Canvas"));
+            InitLauncher(uiRoot.GetUILayers().Find("Back Layer"));
         }
 
         private void InitLauncher(Transform parent)

@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace Examples
 {   
-    public class InitPanel : UI
+    public class InitPanel : UIBase
     {
         private Slider slider;
 

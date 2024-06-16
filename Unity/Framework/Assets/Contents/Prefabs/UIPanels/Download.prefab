@@ -416,6 +416,7 @@ GameObject:
   - component: {fileID: -8050996069268112342}
   - component: {fileID: 4930551744668287208}
   - component: {fileID: -6596476570940828285}
+  - component: {fileID: 1543792938288991366}
   m_Layer: 5
   m_Name: Download
   m_TagString: Untagged
@@ -502,6 +503,23 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &1543792938288991366
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2043127975503254557}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a192213f6e0640799833929c45bd013e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  canvas: {fileID: 4930551744668287208}
+  onMaskClicked:
+    m_PersistentCalls:
+      m_Calls: []
+  color: {r: 0.21568628, g: 0.21568628, b: 0.21568628, a: 1}
 --- !u!1 &2043127976340941856
 GameObject:
   m_ObjectHideFlags: 0
@@ -1267,7 +1285,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &499541664073705796
 RectTransform:
   m_ObjectHideFlags: 0
