@@ -49,7 +49,7 @@ namespace Framework.Core
             UnloadSpriteAsset();
             
             spriteInfo = new XComponentLoadInfo<XImage>(spritePath, null, onLoaded);
-            imgAsset = isWebAsset ? GameEntry.assets.LoadWeb(spritePath, typeof(Sprite)) : GameEntry.assets.LoadAssetAsync<Sprite>(spritePath);
+            imgAsset = isWebAsset ? GameEntry.assets.LoadWeb<Sprite>(spritePath) : GameEntry.assets.LoadAssetAsync<Sprite>(spritePath);
             imgAsset.OnComplete += OnLoadSpriteComplete;
             return imgAsset;
         }

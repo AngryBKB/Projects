@@ -25,7 +25,7 @@ namespace Framework.Core
      
         }
 
-        internal virtual void OnConnectCompelete()
+        internal virtual void OnConnectComplete()
         {
 
         }

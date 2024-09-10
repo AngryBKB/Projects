@@ -108,14 +108,14 @@ namespace Examples
 #endif
         }
         
-        public void Call(IRequest request, Action<IResponse> Action)
+        public void Call(IRequest request, Action<IResponse> action)
         {
             if (session == null)
             {
                 return;
             }
 
-            session.Call(request, Action);
+            session.Call(request, action);
             
 #if Server
 #else

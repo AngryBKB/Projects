@@ -132,7 +132,7 @@ namespace Framework.Editor
                 multiColumnHeader.sortingChanged += OnSortingChanged;
             }
 
-            void OnSortingChanged(MultiColumnHeader mch)
+            private void OnSortingChanged(MultiColumnHeader mch)
             {
                 SortChildren(rootItem);
                 Reload();
@@ -198,7 +198,7 @@ namespace Framework.Editor
 
             protected override void RowGUI(RowGUIArgs args)
             {
-                for (int i = 0; i < args.GetNumVisibleColumns(); ++i)
+                for (var i = 0; i < args.GetNumVisibleColumns(); ++i)
                 {
                     CellGUI(args.GetCellRect(i), ((BundleTreeViewItem)args.item).manifest, args.GetColumn(i));
                 }
@@ -343,7 +343,7 @@ namespace Framework.Editor
 
             protected override void RowGUI(RowGUIArgs args)
             {
-                for (int i = 0; i < args.GetNumVisibleColumns(); ++i)
+                for (var i = 0; i < args.GetNumVisibleColumns(); ++i)
                 {
                     CellGUI(args.GetCellRect(i), ((AssetTreeViewItem)args.item).manifest, args.GetColumn(i));
                 }

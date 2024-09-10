@@ -109,11 +109,11 @@ namespace Framework.Core
             }
             else if (op.state != UIState.Loading)
             {
-                if (op.state == UIState.Show)
+                if (op.state == UIState.Show && !op.isError)
                 {
                     openedOps.Add(op);
                     OnUIOpened(op);
-                    Game.events.Dispatch(EventType.OnPanelOpened, op.id);
+                    Game.events.Dispatch(EventType.OnUIOpened, op.id);
                 }
                 else
                 {
@@ -207,7 +207,7 @@ namespace Framework.Core
             OnUIClosed(op);
             var id = op.id;
             op.Close();
-            Game.events.Dispatch(EventType.OnPanelClosed, id);
+            Game.events.Dispatch(EventType.OnUIClosed, id);
         }
 
         private void OnUIOpened(UIOperation op)

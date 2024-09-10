@@ -16,6 +16,6 @@ MonoBehaviour:
   packMethod: 7
   customName: customname
   customPackMethod: {fileID: 0}
-  filter: 
+  filters: []
   entries:
   - {fileID: 102900000, guid: 03e66ab93bba9d44eafb1a41205eecb7, type: 3}

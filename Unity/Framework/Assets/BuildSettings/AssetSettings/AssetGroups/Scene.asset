@@ -16,6 +16,7 @@ MonoBehaviour:
   packMethod: 1
   customName: customname
   customPackMethod: {fileID: 0}
-  filter: t:scene
+  filters:
+  - t:scene
   entries:
   - {fileID: 102900000, guid: b741743f95538c849a1e8eb2f96d6b2f, type: 3}

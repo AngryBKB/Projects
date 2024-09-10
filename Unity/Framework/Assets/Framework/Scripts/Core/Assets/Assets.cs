@@ -262,7 +262,10 @@ namespace Framework.Core
 #if UNITY_EDITOR
         public void ToString(System.Text.StringBuilder builder)
         {
-            loader.ToString(builder);
+            if (loader != null)
+            {
+                loader.ToString(builder);
+            }
         }
 #endif
     }

@@ -34,7 +34,7 @@ namespace Examples
             if (error != 0)
             {
                 var op = GameEntry.ui.OpenUI(UIType.Confirm);
-                var panel = op.Cast<ConfirmPanel>();
+                var panel = op.Cast<ConfirmUI>();
                 var str = GameEntry.localization.Get($"MessageError_{error}");
                 panel.Show(str);
             }
@@ -60,7 +60,7 @@ namespace Examples
                 yield break;
             }
             
-            var fading = op.Cast<FadingPanel>();
+            var fading = op.Cast<FadingUI>();
             yield return fading.FadeIn();
         }
 
@@ -73,7 +73,7 @@ namespace Examples
                 yield break;
             }
             
-            var fading = op.Cast<FadingPanel>();
+            var fading = op.Cast<FadingUI>();
             yield return fading.FadeOut();
             GameEntry.ui.enableEscape = true;
         }

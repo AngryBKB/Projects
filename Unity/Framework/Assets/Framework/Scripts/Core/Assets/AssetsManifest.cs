@@ -23,6 +23,8 @@ namespace Framework.Core
         private string assetsCatalogHash;
         private AssetsCatalog assetsCatalog;
 
+        private Dictionary<string, string> loadNameMap;
+
 #if UNITY_EDITOR
         public void SetAssetManifests(Dictionary<string, AssetManifest> manifests)
         {
@@ -114,7 +116,7 @@ namespace Framework.Core
         {
             return assetsCatalog;
         }
-        
+
         internal void UpdateAssetsCatalog(BinaryBuffer buffer, string hash = null)
         {
             if (hash == null)
@@ -148,6 +150,24 @@ namespace Framework.Core
                 updateBundles?.Clear();
             }
         }
+
+#if UNITY_EDITOR
+        public bool AddLoadName(string loadName, string srcLoadName, out string errorLoadName)
+        {
+            if (loadNameMap == null)
+            {
+                loadNameMap = new Dictionary<string, string>();
+            }
+
+            if (loadNameMap.TryGetValue(loadName, out errorLoadName))
+            {
+                return false;
+            }
+
+            loadNameMap[loadName] = srcLoadName;
+            return true;
+        }
+#endif
         
         public void OnSerialize(BinaryBuffer buffer)
         {
@@ -157,22 +177,41 @@ namespace Framework.Core
             buffer.Write(downloadPath);
             buffer.Write(downloadTempPath);
 
-            buffer.Write(assetManifests.Count);
-            foreach (var manifest in assetManifests.Values)
+            var count = assetManifests == null ? 0 : assetManifests.Count;
+            buffer.Write(count);
+            if (count > 0)
             {
-                buffer.Write(manifest.loadName);
-                buffer.Write(manifest.assetName);
-                buffer.Write(manifest.bundleIDs);
+                foreach (var manifest in assetManifests.Values)
+                {
+                    buffer.Write(manifest.loadName);
+                    buffer.Write(manifest.assetName);
+                    buffer.Write(manifest.bundleIDs);
+                }                
+            }
+            
+            count = bundleManifests == null ? 0 : bundleManifests.Count;
+            buffer.Write(count);
+            if (count > 0)
+            {
+                foreach (var manifest in bundleManifests)
+                {
+                    buffer.Write(manifest.bundleName);
+                    buffer.Write(manifest.crc);
+                    buffer.Write(manifest.size);
+                    buffer.Write((byte)manifest.encryptionMethod);
+                    buffer.Write(manifest.encryptionKey);
+                }   
             }
 
-            buffer.Write(bundleManifests.Count);
-            foreach (var manifest in bundleManifests)
+            count = loadNameMap == null ? 0 : loadNameMap.Count;
+            buffer.Write(count);
+            if (count > 0)
             {
-                buffer.Write(manifest.bundleName);
-                buffer.Write(manifest.crc);
-                buffer.Write(manifest.size);
-                buffer.Write((byte)manifest.encryptionMethod);
-                buffer.Write(manifest.encryptionKey);
+                foreach (var map in loadNameMap)
+                {
+                    buffer.Write(map.Key);
+                    buffer.Write(map.Value);
+                }
             }
         }
 
@@ -194,7 +233,10 @@ namespace Framework.Core
             buffer.Read(out int count);
             if (assetManifests == null)
             {
-                assetManifests = new Dictionary<string, AssetManifest>(count);
+                if (count > 0)
+                {
+                    assetManifests = new Dictionary<string, AssetManifest>(count);
+                }
             }
             else
             {
@@ -212,7 +254,10 @@ namespace Framework.Core
             buffer.Read(out count);
             if (bundleManifests == null)
             {
-                bundleManifests = new List<BundleManifest>(count);
+                if (count > 0)
+                {
+                    bundleManifests = new List<BundleManifest>(count);
+                }
             }
             else
             {
@@ -227,6 +272,26 @@ namespace Framework.Core
                 buffer.Read(out byte method);
                 buffer.Read(out byte key);
                 bundleManifests.Add(new BundleManifest(bundleName, crc, size, (BundleEncryptionMethod)method, key));
+            }
+
+            buffer.Read(out count);
+            if (loadNameMap == null)
+            {
+                if (count > 0)
+                {
+                    loadNameMap = new Dictionary<string, string>(count);
+                }
+            }
+            else
+            {
+                loadNameMap.Clear();
+            }
+
+            for (var i = 0; i < count; i++)
+            {
+                buffer.Read(out string key);
+                buffer.Read(out string value);
+                loadNameMap.Add(key, value);
             }
 
             assetsCatalogHash = null;
@@ -276,6 +341,7 @@ namespace Framework.Core
 
         public bool TryGetValue(string loadName, out AssetManifest assetManifest)
         {
+            loadName = GetLoadName(loadName);
             return assetManifests.TryGetValue(loadName, out assetManifest);
         }
 
@@ -294,6 +360,7 @@ namespace Framework.Core
         
         public bool TryGetValue(string loadName, out BundleManifest bundleManifest)
         {
+            loadName = GetLoadName(loadName);
             if (assetManifests.TryGetValue(loadName, out var assetManifest) && assetManifest.bundleIDs.Length > 0)
             {
                 var id = assetManifest.bundleIDs[0];
@@ -308,6 +375,19 @@ namespace Framework.Core
             bundleManifest = default;
             return false;
         }
+
+        public string GetLoadName(string loadName)
+        {
+            if (loadNameMap != null)
+            {
+                if (loadNameMap.TryGetValue(loadName, out var srcLoadName))
+                {
+                    loadName = srcLoadName;
+                }
+            }
+
+            return loadName;
+        }
         
         public void Dispose()
         {
@@ -317,6 +397,12 @@ namespace Framework.Core
             loadPath = null;
             downloadPath = null;
             downloadTempPath = null;
+            loadNameMap = null;
+            assetsManifestHash = null;
+            bundleManifests = null;
+            updateBundles = null;
+            assetsCatalogHash = null;
+            assetsCatalog = new AssetsCatalog();
         }
     }
 

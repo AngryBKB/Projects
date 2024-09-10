@@ -71,6 +71,7 @@ namespace Framework.Core
             {
                 timer.Dispose();
             }
+            
             timers.Clear();
             base.Dispose();
         }

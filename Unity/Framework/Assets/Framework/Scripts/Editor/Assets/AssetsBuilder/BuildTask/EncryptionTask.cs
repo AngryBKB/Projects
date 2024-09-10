@@ -14,7 +14,7 @@ namespace Framework.Editor
             {
                 EncryptionBundleInfo(context, info);
             }
-
+            
             tempBytes = null;
         }
 
@@ -38,6 +38,7 @@ namespace Framework.Editor
                         tempBytes = new byte[tempCount];
                     }
                     
+                    Array.Copy(bytes, 0, tempBytes, 0, Math.Min(bytes.Length, info.encryptionKey));
                     Array.Copy(bytes, 0, tempBytes, info.encryptionKey, bytes.Length);
                     IOUtility.WriteAllBytes(bundlePath, tempBytes, bytes.Length);
                 }
@@ -52,7 +53,6 @@ namespace Framework.Editor
                     IOUtility.WriteAllBytes(bundlePath, bytes);
                 }
                     break;
-                case BundleEncryptionMethod.None:
                 default:
                     Log.Exception(new ArgumentOutOfRangeException());
                     break;

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Framework.Core;
+using Framework.Logger;
 using JetBrains.Annotations;
 using OfficeOpenXml;
 using UnityEngine;
@@ -70,7 +71,7 @@ namespace Framework.Editor
 				
 				if (recorder.TryGetValue(key, out var buffer))
 				{
-					Debug.LogWarning($"already exist same sheet({key}) in excels");
+					Log.Warning($"already exist same sheet({key}) in excels");
 					continue;
 				}
 

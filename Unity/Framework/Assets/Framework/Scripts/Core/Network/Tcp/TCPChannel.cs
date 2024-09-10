@@ -60,7 +60,7 @@ namespace Framework.Core
             point = endPoint;
             isConnect = false;
 
-            service.AddNetSync(NetOperation.ConnetStart, id);
+            service.AddNetSync(NetOperation.ConnectStart, id);
         }
 
         private void OnComplete(object sender, SocketAsyncEventArgs args)
@@ -90,10 +90,10 @@ namespace Framework.Core
                 return;
             }
 
-            OnConnectCompelete();
+            OnConnectComplete();
         }
 
-        internal override void OnConnectCompelete()
+        internal override void OnConnectComplete()
         {
             if (socket == null)
             {

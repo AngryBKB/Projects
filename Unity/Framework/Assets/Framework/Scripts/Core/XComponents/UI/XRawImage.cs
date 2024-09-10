@@ -34,7 +34,7 @@ namespace Framework.Core
             UnloadTextureAsset();
             
             textureInfo = new XComponentLoadInfo<XRawImage>(texturePath, null, onLoaded);
-            texAsset = isWebAsset ? GameEntry.assets.LoadWeb(texturePath, typeof(Texture)) : GameEntry.assets.LoadAssetAsync<Texture>(texturePath);
+            texAsset = isWebAsset ? GameEntry.assets.LoadWeb<Texture>(texturePath) : GameEntry.assets.LoadAssetAsync<Texture>(texturePath);
             texAsset.OnComplete += OnLoadTextureComplete;
             return texAsset;
         }

@@ -56,17 +56,11 @@ namespace Framework.Core
             Application.logMessageReceivedThreaded += OnReceivedLog;
         }
 
-        private void OnReceivedLog(string log, string stack, UnityEngine.LogType type)
+        private void OnReceivedLog(string log, string stack, LogType type)
         {
-            builder.Append(type);
-            builder.Append(':');
-            builder.Append(log);
-            builder.Append('\n');
-            builder.Append(stack);
-            builder.Append("\n\n");
-            var str = builder.ToString();
+            builder.AppendFormat("{0}:{1}\n{2}\n\n", type, log, stack);
+            queues.Enqueue(builder.ToString());
             builder.Clear();
-            queues.Enqueue(str);
         }
 
         private void Update()

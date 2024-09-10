@@ -61,7 +61,7 @@ namespace Framework.Core
             return true;
         }
         
-        internal override bool CheckAssetsRefrence()
+        internal override bool CheckAssetsReference()
         {
             if (!CheckAllFiles())
             {

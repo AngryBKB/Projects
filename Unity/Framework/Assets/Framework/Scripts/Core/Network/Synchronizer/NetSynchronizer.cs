@@ -43,7 +43,7 @@ namespace Framework.Core
                     case NetOperation.AcceptEnd:
                         service.OnAcceptComplete();
                         break;
-                    case NetOperation.ConnetStart:
+                    case NetOperation.ConnectStart:
                     {
                         if (service.TryGetChannel(a.id, out var channel))
                         {
@@ -55,7 +55,7 @@ namespace Framework.Core
                     {
                         if (service.TryGetChannel(a.id, out var channel))
                         {
-                            channel.OnConnectCompelete();
+                            channel.OnConnectComplete();
                         }
                     }
                         break;

@@ -12,7 +12,7 @@ namespace Examples
             var op = GameEntry.ui.OpenUI(UIType.Init);
             yield return op;
 
-            var initPanel = op.Cast<InitPanel>();
+            var initPanel = op.Cast<InitUI>();
 
             op = GameEntry.ui.OpenUI(UIType.Confirm);
             op.locked = true;

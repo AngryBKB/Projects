@@ -43,19 +43,11 @@ namespace Framework.Editor
                             {
                                 var bundleIDs = ListPool<int>.Get();
                                 FindBundleIDs(bundleManifests, assetInfo, bundleIDs);
-                                var assetManifest = new AssetManifest(assetInfo.loadPath, assetInfo.assetPath, bundleIDs.ToArray());
-
-                                var loadName = assetManifest.loadName;
-                                assetManifests.Add(loadName, assetManifest);
-                                if (context.assetSettings.canLoadAssetWithoutExtension)
-                                {
-                                    var loadNameWithoutExtension = context.ProcessLoadName(assetInfo.assetPath, true);
-                                    if (!string.Equals(loadName, loadNameWithoutExtension, StringComparison.Ordinal))
-                                    {
-                                        assetManifests.Add(loadNameWithoutExtension, new AssetManifest(loadNameWithoutExtension, assetInfo.assetPath, bundleIDs.ToArray()));
-                                    }
-                                }
                                 
+                                var assetManifest = new AssetManifest(assetInfo.loadName, assetInfo.assetPath, bundleIDs.ToArray());
+                                assetManifests.Add(assetManifest.loadName, assetManifest);
+                                ProcessOtherLoadName(context, manifest, assetInfo);
+
                                 ListPool<int>.Release(bundleIDs);
                             }
                         }
@@ -121,18 +113,9 @@ namespace Framework.Editor
                                     bundleIDs.Add(resourceID);
                                 }
 
-                                var assetManifest = new AssetManifest(assetInfo.loadPath, assetInfo.assetPath, bundleIDs.ToArray());
-                                
-                                var loadName = assetManifest.loadName;
-                                assetManifests.Add(loadName, assetManifest);
-                                if (context.assetSettings.canLoadAssetWithoutExtension)
-                                {
-                                    var loadNameWithoutExtension = context.ProcessLoadName(assetInfo.assetPath, true);
-                                    if (!string.Equals(loadName, loadNameWithoutExtension, StringComparison.Ordinal))
-                                    {
-                                        assetManifests.Add(loadNameWithoutExtension, new AssetManifest(loadNameWithoutExtension, assetInfo.assetPath, bundleIDs.ToArray()));
-                                    }
-                                }
+                                var assetManifest = new AssetManifest(assetInfo.loadName, assetInfo.assetPath, bundleIDs.ToArray());
+                                assetManifests.Add(assetManifest.loadName, assetManifest);
+                                ProcessOtherLoadName(context, manifest, assetInfo);
                                 
                                 ListPool<int>.Release(bundleIDs);
                             }
@@ -148,10 +131,26 @@ namespace Framework.Editor
 
             var buffer = new BinaryBuffer(1024);
             manifest.OnSerialize(buffer);
-            IOUtility.WriteAllBytes($"{context.buildOutputPath}/{AssetsManifest.AssetsManifestName}", buffer);
+            IOUtility.WriteAllBytes(PathUtility.Combine(context.buildOutputPath, AssetsManifest.AssetsManifestName), buffer);
 
             context.SetAssetsManifest(manifest);
             context.End();
+        }
+
+        private static void ProcessOtherLoadName(BuildContext context, AssetsManifest manifest, BuildAssetInfo assetInfo)
+        {
+            if (context.assetSettings.canLoadAssetWithoutExtension)
+            {
+                var loadName = assetInfo.loadName;
+                var loadNameWithoutExtension = context.ProcessLoadName(assetInfo.assetPath, true);
+                if (!string.Equals(loadName, loadNameWithoutExtension, StringComparison.Ordinal))
+                {
+                    if (!manifest.AddLoadName(loadNameWithoutExtension, loadName, out var errorName))
+                    {
+                        throw new Exception($"exist same load name({loadNameWithoutExtension}): {loadName} {errorName}");
+                    }
+                }
+            }
         }
 
         private static void FindBundleIDs(List<BundleManifest> bundleManifests, BuildAssetInfo info, List<int> bundleIDs)

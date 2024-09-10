@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using UnityEngine;
+using Framework.Logger;
 
 namespace Framework.Editor
 {
@@ -21,15 +21,15 @@ namespace Framework.Editor
                 }
                 catch (Exception e)
                 {
-                    Debug.LogError($"{task.GetType()} build failed: {e}");
+                    Log.Error($"{task.GetType()} build failed: {e}");
                     break;
                 }
             }
         }
 
-        private static List<IBuildTask> CreateBuildTasks()
+        private static IEnumerable<IBuildTask> CreateBuildTasks()
         {
-            return new List<IBuildTask>(10)
+            return new List<IBuildTask>(11)
             {
                 new PrepareTask(),
                 new BuildAssemblyTask(),

@@ -8,7 +8,6 @@ namespace Examples
         private SessionComponent sessionComponent;
 
         private float interval = 5;
-        private float lastPingTime;
         private float time;
         private bool isInPing;
 
@@ -20,7 +19,6 @@ namespace Examples
 
         public void Start()
         {
-            lastPingTime = 0;
             time = interval;
             isInPing = false;
         }
@@ -33,9 +31,9 @@ namespace Examples
             }
 
             time += UnityEngine.Time.deltaTime;
-            if (time - lastPingTime > interval)
+            if (time > interval)
             {
-                time = lastPingTime;
+                time = 0;
                 Ping();
             }
         }

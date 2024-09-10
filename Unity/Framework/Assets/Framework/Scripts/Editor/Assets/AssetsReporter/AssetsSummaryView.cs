@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Framework.Core;
 using UnityEditor;
 using UnityEditor.IMGUI.Controls;
 using UnityEngine;
@@ -49,8 +50,14 @@ namespace Framework.Editor
                     items.Add(new SummaryTreeViewItem { id = 2, displayName = "Build Time", info = reporter.GetBuildTime() });
                     items.Add(new SummaryTreeViewItem { id = 3, displayName = "Build Target", info = reporter.buildTarget.ToString() });
                     items.Add(new SummaryTreeViewItem { id = 4, displayName = "BundleNamingMethod", info = reporter.namingMethod.ToString() });
-                    items.Add(new SummaryTreeViewItem { id = 5, displayName = "BundleEncryptionMethod", info = reporter.encryptionMethod.ToString() });
-                    items.Add(new SummaryTreeViewItem { id = 6, displayName = "BundleEncryptionKey", info = reporter.encryptionKey.ToString() });
+
+                    var encryptionMethod = reporter.encryptionMethod;
+                    items.Add(new SummaryTreeViewItem { id = 5, displayName = "BundleEncryptionMethod", info = encryptionMethod.ToString() });
+                    if (encryptionMethod != BundleEncryptionMethod.None)
+                    {
+                        items.Add(new SummaryTreeViewItem { id = 6, displayName = "BundleEncryptionKey", info = reporter.encryptionKey.ToString() });
+                    }
+                    
                     items.Add(new SummaryTreeViewItem { id = 7, displayName = "CompressMethod", info = reporter.compressMethod.ToString() });
                     items.Add(new SummaryTreeViewItem { id = 9, displayName = "", info = "" });
                     items.Add(new SummaryTreeViewItem { id = 10, displayName = "Version", info = reporter.assetsManifest.GetVersion() });

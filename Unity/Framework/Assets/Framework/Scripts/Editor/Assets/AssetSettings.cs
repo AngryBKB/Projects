@@ -102,7 +102,17 @@ namespace Framework.Editor
 
             return DefaultShareAssetSuffix;
         }
+
+        public string GetGroupAssetSuffix()
+        {
+            return "_g";
+        }
         
+        public string GetEntryAssetSuffix()
+        {
+            return "_e";
+        }
+
         public string GetFolderAssetSuffix()
         {
             if (!string.IsNullOrWhiteSpace(folderAssetSuffix) && folderAssetSuffix.Length != 0)

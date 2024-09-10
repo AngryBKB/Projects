@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Framework.Core;
+using Framework.Logger;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -195,7 +196,7 @@ namespace Framework.Editor
                     }
 
                     File.Delete(entry);
-                    Debug.LogWarning($"remove unused file({entry})");
+                    Log.Warning($"remove unused file({entry})");
                 }
                 else
                 {

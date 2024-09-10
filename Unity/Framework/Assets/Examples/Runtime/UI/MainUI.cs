@@ -1,0 +1,279 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
+using DG.Tweening;
+using Framework.Core;
+using UnityEngine;
+using Framework.Core.Extention;
+using Framework.Logger;
+using UnityEngine.Profiling;
+
+namespace Examples
+{
+    public class MainUI : UIBase
+    {
+        private XLocText content;
+        public XButton saveBtn;
+        public XButton loadBtn;
+        private XRawImage rawImage;
+
+        public XImage image0;
+        public XImage image1;
+        public XImage image2;
+
+        public XRawImage rawImage0;
+        public XRawImage rawImage1;
+        public XRawImage rawImage2;
+
+        public XButton button0;
+        public XButton button1;
+        public XButton button2;
+        public XButton button3;
+        public XText frameTxt;
+
+        public XButton settingBtn;
+        public XButton playBtn;
+        public XButton battleBtn;
+        public XButton lockstepBtn;
+        public XButton stateSyncBtn;
+        public XButton downloadBtn;
+        public XButton abilityBtn;
+
+        public TypeWriter typeWriter;
+        public XText timerTxt;
+        public XText timeTxt;
+        public XTextMeshProUGUI xTextPro;
+        public Animation anim;
+        
+        [Space]
+        public int time = 3400;
+
+        private CaptureOperation capture;
+        public readonly List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
+        protected override void OnInit()
+        {
+            content = transform.Find("LeftPanel/LocText").GetComponent<XLocText>();
+            rawImage = transform.Find("Image").GetComponent<XRawImage>();
+
+            button0 = transform.Find("LeftPanel/Button").GetComponent<XButton>();
+            button0.AddListenerAsync(async () =>
+            {
+                Log.Debug($"start frame Button (1) 1: {frame}");
+                var temp = GameEntry.pool.GetObject("Prefabs/Reusables/Image2.prefab", args: new Vector3(-300, 0, 0));
+                ops.Add(temp);
+                await temp;
+                Log.Debug($"end frame Button (1) 2: {frame} {temp.reusable.name}");
+            });
+
+            button1 = transform.Find("LeftPanel/Button (1)").GetComponent<XButton>();
+            button1.AddListener(() =>
+            {
+                if (ops.Count > 0)
+                {
+                    var temp = ops[0];
+                    ops.RemoveAt(0);
+                    GameEntry.pool.ReleaseObject(temp);
+                }
+            });
+            
+            // button2 = transform.Find("Button (2)").GetComponent<XButton>();
+            // button2.AddListenerAsync(async () =>
+            // {
+            //     Log.Debug($"start frame Button (2) 1: {frame}");
+            //     var keeper = GameEntry.pool.GetObject("Prefabs/Reusables/Image2.prefab", args: new Vector3(-300, 0, 0));
+            //     await keeper;
+            //     Log.Debug($"end frame Button (2) 2: {frame} {keeper.reusable.name}");
+            // });
+            
+            button3 = transform.Find("RightPanel/Button (3)").GetComponent<XButton>();
+            button3.AddListener(() =>
+            {
+                GameEntry.pool.ClearObjectPool("Prefabs/Reusables/Image2.prefab");
+                ops.Clear();
+            });
+
+            transform.Find("RightPanel/Button (4)").GetComponent<XButton>().AddListenerAsync(async () =>
+            {
+                num++;
+                switch (num)
+                {
+                    case 1:
+                    {
+                        Log.Debug($"start frame: {frame}");
+                        await rawImage2.LoadTexture($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png", isWebAsset:true);
+                        Log.Debug($"end frame: {frame}");
+                    }
+                        break;
+                    case 2:
+                    {
+                        await image2.LoadSprite($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png", isWebAsset:true);
+                    }
+                        break;
+                    case 3:
+                    {
+                        rawImage2.UnloadTexture();
+                        image2.UnloadSprite();
+                    }
+                        break;
+                    default:
+                    {
+                    }
+                        break;
+                }
+
+                //await UniTask.NextFrame();
+            });
+            
+            transform.Find("RightPanel/postEffectBtn").GetComponent<XButton>().AddListener(() => GameEntry.ui.OpenUI(UIType.PostEffect));
+
+            //rawImage.LoadTexture("Textures/BackGround/2").Forget();
+            GameEntry.timer.AddTimer(TimerCall1, 0, 1);
+            //GameEntry.timer.AddTimer(TimerCall2, 0.5f, 1);
+
+            settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
+            playBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Video, "Videos/Dota 2.mp4"));
+            battleBtn.AddListener(() => GameEntry.procedure.Change<NightForestProcedure>());
+            lockstepBtn.AddListener(() => RoomProcedure.EnterRoom().Forget());
+            stateSyncBtn.AddListener(() => LobbyProcedure.EnterLobby().Forget());
+            downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
+            abilityBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());
+            saveBtn.AddListener(() => StartCoroutine(Save()));
+            loadBtn.AddListener(() => StartCoroutine(Load()));
+            image0.transform.DOLocalMoveX(420, 1);
+
+            var config = GameEntry.config.Get<TestConfig>(1);
+            Log.Debug(config);
+
+            image0.LoadSprite("Sprites/Login/apple.png");
+            rawImage.LoadTexture("Textures/Background/3.jpg");
+
+            typeWriter.Play(GameEntry.localization.Get("TestText"));
+
+            LoadMainSheet();
+
+            xTextPro.LoadFont("Fonts/simkai/simkai SDF.asset");
+            xTextPro.LoadMaterial("Fonts/simkai/simkai Atlas Material Underlay.mat");
+        }
+
+        protected override void OnShow()
+        {
+            anim.Play("MainOpen");
+        }
+
+        private void LoadMainSheet()
+        {
+            var sheet = transform.Find("LeftPanel/Sheet0");
+            var sheet0 = sheet.Find("0/MainSheet0").GetComponent<XImage>();
+            sheet0.LoadSprite("Sprites/Main0/MainSheet0.png", "MainSheet0");
+            var sheet1 = sheet.Find("1");
+            for (var i = 0; i < sheet1.childCount; i++)
+            {
+                var img = sheet1.GetChild(i).GetComponent<XImage>();
+                img.LoadSprite("Sprites/Main0/MainSheet1.png", img.name);
+            }
+            
+            sheet = transform.Find("RightPanel/Sheet1");
+            for (var i = 0; i < sheet.childCount; i++)
+            {
+                var img = sheet.GetChild(i).GetComponent<XImage>();
+                img.LoadSprite($"Sprites/Main1/{img.name}.png");
+            }
+        }
+
+        private IEnumerator Save()
+        {
+            var tc = new TestClass
+            {
+                a = 1,
+                b = true,
+                s = "ssaafjiew"
+            };
+
+            Log.Debug("s:{0}", frame);
+            yield return GameEntry.file.SaveAsync("test.txt", tc);
+            Log.Debug("e:{0}", frame);
+        }
+
+        private IEnumerator Load()
+        {
+            Log.Debug("s:{0}", frame);
+
+            var tc = GameEntry.file.LoadAsync<TestClass>("test.txt");
+            yield return tc;
+            
+            Log.Debug("e:{0}", frame);
+            Log.Debug(tc.GetValue());
+        }
+
+        private void TimerCall1()
+        {
+            Profiler.BeginSample("timer call1");
+            timerTxt.text = TimeUtility.GetDisplayTime(time);
+            time -= 1;
+            
+            Profiler.EndSample();
+
+            var builder = StringUtility.GetSharedStringBuilder();
+            builder.AppendLine(Player.current.time.dateTime.ToString("yyyy/MM/dd HH:mm:ss"));
+            builder.Append((int)(Player.current.time.ping * 1000));
+            builder.Append("ms");
+            
+            timeTxt.text = builder.ToString();
+        }
+
+        private static void TimerCall2()
+        {
+            Log.Error("time call2: {0:F2}", Time.unscaledTime);
+        }
+
+        public override void AcceptMessage(int from, object arg)
+        {
+            Log.Debug("{0}--{1}", from, arg);
+        }
+
+        public void Capture()
+        {
+            if (capture == null)
+            {
+                capture = CameraManager.Instance.Capture(CameraType.Scene, SampleMethod.PerFrame);
+                capture.OnComplete += _ =>
+                {
+                    rawImage0.texture = capture.texture;
+                };
+            }
+        }
+
+        private int num;
+        private int frame;
+
+        private void Update()
+        {
+            frame++;
+
+            if (Input.GetKeyDown(KeyCode.Q))
+            {
+                image0.UnloadSprite();
+            }
+            
+            if (Input.GetKeyDown(KeyCode.U))
+            {
+                GameEntry.assets.UnloadUnusedAssets();
+            }
+
+            //frameTxt.text = StringUtility.ToString(frame);
+        }
+
+        protected override void OnClose()
+        {
+            if (capture != null)
+            {
+                capture.Dispose();
+                capture = null;
+            }
+            
+            GameEntry.timer.RemoveTimer(TimerCall1);
+            GameEntry.timer.RemoveTimer(TimerCall2);
+            base.OnClose();
+        }
+    }
+}

@@ -10,6 +10,7 @@ namespace Framework.Editor
         {
             ListPool<string>.Clear();
             StringEvaluator.ClearCache();
+            context.Clear();
             Resources.UnloadUnusedAssets();
         }
     }

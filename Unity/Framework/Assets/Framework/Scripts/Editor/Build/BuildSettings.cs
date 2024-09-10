@@ -60,8 +60,9 @@ namespace Framework.Editor
 
         public string[] GetBuildScenesPath()
         {
-            var paths = new string[buildScenes.Length];
-            for (var i = 0; i < buildScenes.Length; i++)
+            var count = buildScenes.Length;
+            var paths = new string[count];
+            for (var i = 0; i < count; i++)
             {
                 paths[i] = AssetDatabase.GetAssetPath(buildScenes[i]);
             }

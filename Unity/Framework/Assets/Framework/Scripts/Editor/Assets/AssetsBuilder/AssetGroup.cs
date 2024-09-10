@@ -1,5 +1,7 @@
 ﻿using System;
 using System.IO;
+using Framework.Core;
+using Framework.Logger;
 using Framework.Property;
 using UnityEditor;
 using UnityEngine;
@@ -16,7 +18,7 @@ namespace Framework.Editor
         public string customName = DefaultCustomName;
         [ShowIf(field = nameof(packMethod), value = AssetPackMethod.CustomMethod)]
         public CustomPackMethod customPackMethod;
-        public string filter;
+        public string[] filters = Array.Empty<string>();
         public Object[] entries;
 
         public const string DefaultCustomName = "custom_name";
@@ -27,11 +29,20 @@ namespace Framework.Editor
             {
                 return;
             }
-            
-            foreach (var entry in entries)
+
+            var count = entries.Length;
+            if (count == 0)
             {
+                return;
+            }
+            
+            var filter = GetFilter();
+            for (var i = 0; i < count; i++)
+            {
+                var entry = entries[i];
                 if (entry == null)
                 {
+                    Log.Warning($"entry is null: {name} {i}");
                     continue;
                 }
                 
@@ -81,7 +92,7 @@ namespace Framework.Editor
                 {
                     case AssetPackMethod.Group:
                     {
-                        bundleName = name;
+                        bundleName = name + context.assetSettings.GetGroupAssetSuffix();
                     }
                         break;
                     case AssetPackMethod.File:
@@ -91,7 +102,7 @@ namespace Framework.Editor
                         break;
                     case AssetPackMethod.Folder:
                     {
-                        var pos = assetPath.LastIndexOf(Path.AltDirectorySeparatorChar, entryPath.Length);
+                        var pos = assetPath.LastIndexOf(Path.AltDirectorySeparatorChar);
                         if (pos != -1)
                         {
                             bundleName = assetPath.Substring(0, pos) + context.assetSettings.GetFolderAssetSuffix();
@@ -104,7 +115,7 @@ namespace Framework.Editor
                         break;
                     case AssetPackMethod.Entry:
                     {
-                        bundleName = entryPath;
+                        bundleName = entryPath + context.assetSettings.GetEntryAssetSuffix();
                     }
                         break;
                     case AssetPackMethod.TopSubFolder:
@@ -122,7 +133,7 @@ namespace Framework.Editor
                         break;
                     case AssetPackMethod.CustomName:
                     {
-                        bundleName = customName;
+                        bundleName = GetCustomName();
                     }
                         break;
                     case AssetPackMethod.CustomMethod:
@@ -145,6 +156,35 @@ namespace Framework.Editor
             }
 
             context.AddCollectAssetInfo(info);
+        }
+
+        private string GetFilter()
+        {
+            var builder = StringUtility.GetSharedStringBuilder();
+            var count = filters.Length;
+            for (var i = 0; i < count; i++)
+            {
+                if (i < count)
+                {
+                    builder.AppendFormat("{0} ", filters[i]);
+                }
+                else
+                {
+                    builder.Append(filters[i]);
+                }
+            }
+                
+            return builder.ToString();
+        }
+        
+        private string GetCustomName()
+        {
+            if (!string.IsNullOrWhiteSpace(customName) && customName.Length > 0)
+            {
+                return customName;
+            }
+            
+            return DefaultCustomName;
         }
     }
 }

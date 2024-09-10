@@ -44,11 +44,11 @@ namespace Framework.GameplayTags.Editor
                 return;
             }
             
-            //var obj = property.serializedObject.targetObject;
+            // var obj = property.serializedObject.targetObject;
             // var query = (GameplayTagQuery)fieldInfo.GetValue(obj);
             // query.GetQueryExpr(out var expression);
 
-            var tagsProp = property.FindPropertyRelative("TagDictionary");
+            var tagsProp = property.FindPropertyRelative("tagDictionary");
             var size = tagsProp.arraySize;
             var tags = new List<GameplayTag>(size);
             for (var i = 0; i < size; i++)
@@ -63,7 +63,7 @@ namespace Framework.GameplayTags.Editor
                 tags.Add(new GameplayTag(value));
             }
             
-            var streamProp = savedProperty.FindPropertyRelative("QueryTokenStream");
+            var streamProp = savedProperty.FindPropertyRelative("queryTokenStream");
             size = streamProp.arraySize;
             var stream = new List<ushort>(size);
             for (var i = 0; i < size; i++)
@@ -122,7 +122,7 @@ namespace Framework.GameplayTags.Editor
             if (savedProperty != null)
             {
                 var query = CreateQueryFromDrawer();
-                var tagsProp = savedProperty.FindPropertyRelative("TagDictionary");
+                var tagsProp = savedProperty.FindPropertyRelative("tagDictionary");
                 tagsProp.ClearArray();
                 var tags = query.tagDictionary;
                 if (tags != null)
@@ -139,7 +139,7 @@ namespace Framework.GameplayTags.Editor
                     }
                 }
 
-                var streamProp = savedProperty.FindPropertyRelative("QueryTokenStream");
+                var streamProp = savedProperty.FindPropertyRelative("queryTokenStream");
                 streamProp.ClearArray();
                 var stream = query.queryTokenStream;
                 if (stream != null)

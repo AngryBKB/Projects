@@ -1,0 +1,122 @@
+﻿using Cysharp.Threading.Tasks;
+using Framework.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Examples
+{
+    public class LoginUI : UIBase
+    {
+        private Button fixBtn;
+        private Button enterBtn;
+        private Text versionTxt;
+        private InputField accountIf;
+        private InputField passwordIf;
+
+        protected override void OnInit()
+        {
+            fixBtn = transform.Find("fixBtn").GetComponent<Button>();
+            enterBtn = transform.Find("Enter/enterBtn").GetComponent<Button>();
+            versionTxt = transform.Find("version").GetComponent<Text>();
+            accountIf = transform.Find("account/accountIf").GetComponent<InputField>();
+            passwordIf = transform.Find("account/passwordIf").GetComponent<InputField>();
+
+            fixBtn.AddListener(() =>
+            {
+                Confirm.Show(GameEntry.localization.Get("FixTip"), state =>
+                {
+                    if (state == XConfirmState.Confirm)
+                    {
+                        GameEntry.assets.DeleteDownloadAssets();
+                        Game.Instance.QuitGame();
+                    }
+                });
+            });
+            
+            enterBtn.AddListener(Connect);
+            
+            versionTxt.text = GameEntry.localization.Get("version", GameEntry.assets.GetVersion(), Application.version);
+            accountIf.text = GameEntry.settings.GetString(Settings.Key.Player_Account);
+            passwordIf.text = GameEntry.settings.GetString(Settings.Key.Player_Password);
+        }
+
+        private void Connect()
+        {
+#if UNITY_EDITOR
+            if (!Game.Instance.loginServer)
+            {
+                StartGame().Forget();
+                return;
+            }
+#endif
+            
+            var account = accountIf.text;
+            if (string.IsNullOrEmpty(account))
+            {
+                return;
+            }
+
+            var password = passwordIf.text;
+            if (string.IsNullOrEmpty(password))
+            {
+                return;
+            }
+            
+            enterBtn.interactable = false;
+            var session = GameEntry.net.Connect();
+            
+            session.onConnect += OnConnect;
+            session.onDisconnect += OnDisconnect;
+            Player.current.GetComponent<SessionComponent>().SetSession(session);
+        }
+
+        private void OnConnect()
+        {
+            var sessionComponent = Player.current.GetComponent<SessionComponent>();
+            sessionComponent.onConnect -= OnConnect;
+            sessionComponent.onDisconnect -= OnDisconnect;
+
+            GameEntry.net.SetSerializerAndDispatcher(new MessageSerializer(), new MessageDispatcher());
+            Login(accountIf.text, passwordIf.text);
+        }
+
+        private void OnDisconnect()
+        {
+            var sessionComponent = Player.current.GetComponent<SessionComponent>();
+            sessionComponent.onConnect -= OnConnect;
+            sessionComponent.onDisconnect -= OnDisconnect;
+
+            enterBtn.interactable = true;
+        }
+
+        private async void Login(string account, string password)
+        {
+            var c2s_login = new C2S_Login();
+            c2s_login.account = account;
+            c2s_login.password = password;
+            //c2s_login.type = 1;
+            var sessionComponent = Player.current.GetComponent<SessionComponent>();
+            var s2c_login = await sessionComponent.Call(c2s_login) as S2C_Login;
+            if (s2c_login.error == 0)
+            {
+                GameEntry.settings.SetString(Settings.Key.Player_Account, account);
+                GameEntry.settings.SetString(Settings.Key.Player_Password, password);
+                
+                Player.current.Parse(s2c_login);
+                Player.current.GetComponent<PingComponent>().Start();
+                StartGame().Forget();
+            }
+            else
+            {
+                sessionComponent.Close();
+                enterBtn.interactable = true;
+            }
+        }
+
+        private async UniTaskVoid StartGame()
+        {
+            await GameEntry.procedure.Change<MainProcedure>();
+            //CloseSelf();
+        }
+    }
+}

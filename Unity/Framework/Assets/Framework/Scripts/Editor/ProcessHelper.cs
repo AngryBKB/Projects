@@ -59,7 +59,7 @@ namespace Framework.Editor
                 }
 
 #if UNITY_EDITOR
-                UnityEngine.Debug.Log(output);
+                Logger.Log.Debug(output);
                 output = "";
 #endif
             }

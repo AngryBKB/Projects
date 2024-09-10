@@ -27,7 +27,7 @@ namespace Framework.Core
                 var assetsCatalogPath = context.loader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName);
                 yield return AssetsInitializeHelper.InitAssetsCatalog(context.loader.assetsManifest, PathUtility.GetFileLoadPath(assetsCatalogPath));
 
-                context.needRestart = !context.loader.CheckAssetsRefrence();
+                context.needRestart = !context.loader.CheckAssetsReference();
                 OperationDone();
             }
 

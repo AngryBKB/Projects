@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Framework.Core;
 
@@ -8,14 +9,14 @@ namespace Framework.Editor
     {
         public void Run(BuildContext context)
         {
-            string[] createBundles;
+            IEnumerable<string> createBundles;
             switch (context.assetSettings.buildPipeline)
             {
                 case BuildPipeline.Builtin:
                     createBundles = context.unityManifest.GetAllAssetBundles();
                     break;
                 case BuildPipeline.Scriptable:
-                    createBundles = context.unityResults.BundleInfos.Keys.ToArray();
+                    createBundles = context.unityResults.BundleInfos.Keys;
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
@@ -23,19 +24,20 @@ namespace Framework.Editor
             
             var bundles = context.buildBundleInfos.Keys;
 
-            var differences = createBundles.Except(bundles).ToArray();
+            var differences = createBundles.Except(bundles);
             CheckDifferences(differences, "there are differences in create bundles: {0}");
 
-            differences = bundles.Except(createBundles).ToArray();
+            differences = bundles.Except(createBundles);
             CheckDifferences(differences, "there are differences in bundles: {0}");
         }
 
-        private static void CheckDifferences(string[] differences, string tip)
+        private static void CheckDifferences(IEnumerable<string> differences, string tip)
         {
-            if (differences.Length > 0)
+            var enumerable = differences as string[] ?? differences.ToArray();
+            if (enumerable.Length > 0)
             {
                 var builder = StringUtility.GetSharedStringBuilder();
-                foreach (var difference in differences)
+                foreach (var difference in enumerable)
                 {
                     builder.Append(difference);
                     builder.Append(' ');

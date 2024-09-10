@@ -2,10 +2,10 @@ namespace Framework.Core
 {
     public enum EventType
     {
-        OnPanelOpened = 10,
-        OnPanelClosed = 11,
-        OnPanelHided = 12,
-        OnPanelShowed = 13,
+        OnUIOpened = 10,
+        OnUIClosed = 11,
+        OnUIHid = 12,
+        OnUIShowed = 13,
         OnEscape = 14,
         ScreenResolutionChanged = 15,
         ProcedureChange = 16,

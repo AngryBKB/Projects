@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Framework.Pool;
+using UnityEngine;
 
 namespace Framework.Core
 {
@@ -62,6 +63,15 @@ namespace Framework.Core
 		internal void Show()
 		{
 			canvas.enabled = true;
+			var adders = ListPool<XCanvasOrderAdder>.Get();
+			transform.GetComponentsInChildren(true, adders);
+			foreach (var adder in adders)
+			{
+				adder.Show();
+			}
+
+			ListPool<XCanvasOrderAdder>.Release(adders);
+			
 			OnShow();
 		}
 
@@ -74,6 +84,14 @@ namespace Framework.Core
 		{
 			OnHide();
 			canvas.enabled = false;
+			var adders = ListPool<XCanvasOrderAdder>.Get();
+			transform.GetComponentsInChildren(true, adders);
+			foreach (var adder in adders)
+			{
+				adder.Hide();
+			}
+
+			ListPool<XCanvasOrderAdder>.Release(adders);
 		}
 
 		protected virtual void OnHide()
@@ -120,6 +138,14 @@ namespace Framework.Core
 		public virtual void SetSortingOrder(int sortingOrder)
 		{
 			canvas.sortingOrder = sortingOrder;
+			var adders = ListPool<XCanvasOrderAdder>.Get();
+			transform.GetComponentsInChildren(true, adders);
+			foreach (var adder in adders)
+			{
+				adder.SetOrder(sortingOrder);
+			}
+
+			ListPool<XCanvasOrderAdder>.Release(adders);
 		}
 		
 		public virtual int GetSortingOrder()

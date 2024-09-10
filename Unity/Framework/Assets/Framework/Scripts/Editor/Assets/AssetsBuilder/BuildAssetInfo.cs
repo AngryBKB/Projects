@@ -10,7 +10,7 @@ namespace Framework.Editor
         public string assetPath;
         public Type assetType;
         public CollectType collectType = CollectType.MainCollect;
-        public string loadPath;
+        public string loadName;
         public string bundleName;
         public List<BuildAssetInfo> dependAssetInfos;
         public List<BuildAssetInfo> referenceAsstInfos;

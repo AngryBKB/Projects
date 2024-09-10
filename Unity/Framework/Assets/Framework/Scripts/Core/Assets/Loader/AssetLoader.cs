@@ -52,7 +52,7 @@ namespace Framework.Core
             return mode;
         }
         
-        internal virtual bool CheckAssetsRefrence()
+        internal virtual bool CheckAssetsReference()
         {
             return true;
         }
@@ -110,14 +110,21 @@ namespace Framework.Core
 
         public void DeleteDownloadAssets(string[] deleteAssets)
         {
-            if (deleteAssets == null || deleteAssets.Length == 0)
+            if (deleteAssets == null)
+            {
+                return;
+            }
+
+            var length = deleteAssets.Length;
+            if (length == 0)
             {
                 return;
             }
             
             var downloadPath = GetAssetDownloadPath();
-            foreach (var asset in deleteAssets)
+            for (var i = 0; i < length; i++)
             {
+                var asset = deleteAssets[i];
                 IOUtility.DeleteFile(PathUtility.Combine(downloadPath, asset), true);
             }
         }

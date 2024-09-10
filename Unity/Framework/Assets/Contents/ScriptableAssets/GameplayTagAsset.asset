@@ -26,6 +26,7 @@ MonoBehaviour:
   - Effect.Remove.OnDeath
   - Effect.Remove.OnSpawn
   - Event.Death
+  - Event.Spawn
   - GameplayCue.Actor
   - GameplayCue.Static
   - GameplayCue.Test.Test1

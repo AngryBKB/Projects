@@ -15,7 +15,7 @@ namespace Framework.Editor
         {
             if (context.assetSettings.buildPipeline == BuildPipeline.Builtin)
             {
-                Dictionary<Assembly, HashSet<Type>> allTypes = new Dictionary<Assembly, HashSet<Type>>();
+                var allTypes = new Dictionary<Assembly, HashSet<Type>>(32);
 
                 var buildBundleInfos = context.buildBundleInfos;
                 var gameObjectType = typeof(GameObject);

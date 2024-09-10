@@ -16,8 +16,8 @@ namespace Examples
         public override IEnumerator Enter()
         {
             yield return base.Enter();
-            Game.events.Add(EventType.OnPanelOpened, OnPanelOpened);
-            Game.events.Add(EventType.OnPanelClosed, OnPanelClosed);
+            Game.events.Add(EventType.OnUIOpened, OnUIOpened);
+            Game.events.Add(EventType.OnUIClosed, OnUIClosed);
             
             GameEntry.sound.PlaySound(1);
             yield return GameEntry.ui.OpenUI(UIType.Main);
@@ -32,22 +32,22 @@ namespace Examples
 
             yield return FadeOut();
         }
-        
-        private static void OnPanelOpened(object[] args)
+
+        private static void OnUIOpened(object[] args)
         {
-            Log.Debug($"{(UIType) args[0]} opened");
+            Log.Debug($"{(UIType) args[0]}UI opened");
         }
 
-        private static void OnPanelClosed(object[] args)
+        private static void OnUIClosed(object[] args)
         {
-            Log.Debug($"{(UIType) args[0]} closed");
+            Log.Debug($"{(UIType) args[0]}UI closed");
         }
 
         public override IEnumerator Leave()
         {
             yield return FadeIn();
-            Game.events.Remove(EventType.OnPanelClosed, OnPanelClosed);
-            Game.events.Remove(EventType.OnPanelOpened, OnPanelOpened);
+            Game.events.Remove(EventType.OnUIClosed, OnUIClosed);
+            Game.events.Remove(EventType.OnUIOpened, OnUIOpened);
             GameEntry.pool.ClearObjectPool();
             GameEntry.pool.ClearClassPool();
 

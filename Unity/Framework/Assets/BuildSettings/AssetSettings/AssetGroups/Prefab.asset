@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   enable: 1
   packMethod: 1
-  filter: 
+  customName: custom_name
+  customPackMethod: {fileID: 0}
+  filters:
+  - t:prefab
   entries:
   - {fileID: 102900000, guid: 8d4606f46c683e74d94309b12b1d5431, type: 3}

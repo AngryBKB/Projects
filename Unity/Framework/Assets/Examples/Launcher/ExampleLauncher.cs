@@ -19,10 +19,10 @@ namespace Examples
         protected override void Awake()
         {
             base.Awake();
-            Game.events.Add(EventType.OnPanelOpened, OnPanelOpened);
+            Game.events.Add(EventType.OnUIOpened, OnUIOpened);
         }
 
-        private void OnPanelOpened(params object[] args)
+        private void OnUIOpened(params object[] args)
         {
             var id = (int)args[0];
             if (id == 1)
@@ -61,8 +61,8 @@ namespace Examples
         {
             Debug.LogError("Start LoadMetadataForAOTAssemblies");
             
-            /// 注意，补充元数据是给AOT dll补充元数据，而不是给热更新dll补充元数据。
-            /// 热更新dll不缺元数据，不需要补充，如果调用LoadMetadataForAOTAssembly会返回错误
+            // 注意，补充元数据是给AOT dll补充元数据，而不是给热更新dll补充元数据。
+            // 热更新dll不缺元数据，不需要补充，如果调用LoadMetadataForAOTAssembly会返回错误
             const HomologousImageMode mode = HomologousImageMode.SuperSet;
             foreach (var assembly in assemblies)
             {
@@ -85,7 +85,7 @@ namespace Examples
         
         protected override void OnDestroy()
         {
-            Game.events.Remove(EventType.OnPanelOpened, OnPanelOpened);
+            Game.events.Remove(EventType.OnUIOpened, OnUIOpened);
             base.OnDestroy();
         }
     }

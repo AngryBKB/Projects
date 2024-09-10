@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Framework.Editor
 {
-    [CreateAssetMenu(menuName = "Framework/Assets/Custom/Pack Method", fileName = nameof(AssetGroup), order = 4)]
+    [CreateAssetMenu(menuName = "Framework/Assets/Custom/Pack Method", fileName = nameof(CustomPackMethod), order = 4)]
     public class CustomPackMethod : ScriptableObject
     {
         public virtual string Pack(BuildContext context, string assetPath, string entryPath)

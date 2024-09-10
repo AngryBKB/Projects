@@ -10,7 +10,7 @@ namespace Framework.Gameplay
         private static GameplayTaskManager instance;
 
         [SerializeField]
-        private bool useCahce = true;
+        private bool useCache = true;
         public int scopeLockCount { get; set; }
         private readonly List<GameplayTask> tasks = new List<GameplayTask>(32);
         private int pendingRemoves;
@@ -21,7 +21,7 @@ namespace Framework.Gameplay
         private void Awake()
         {
             instance = this;
-            if (useCahce)
+            if (useCache)
             {
                 cachedTasks = new Dictionary<Type, List<GameplayTask>>(32);
             }
@@ -94,7 +94,7 @@ namespace Framework.Gameplay
 
         private bool GetInCache<T>(out T t) where T : GameplayTask
         {
-            if (useCahce)
+            if (useCache)
             {
                 var type = typeof(T);
                 if (cachedTasks.TryGetValue(type, out var ts))
@@ -120,7 +120,7 @@ namespace Framework.Gameplay
 
         private void PutInCache(GameplayTask task)
         {
-            if (!useCahce)
+            if (!useCache)
             {
                 return;
             }

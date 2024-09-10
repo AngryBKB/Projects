@@ -82,7 +82,7 @@ namespace Framework.GameplayAbilities
             SetCurrentActorInfo(spec.handle, actorInfo);
             if (actorInfo != null && actorInfo.ownerActor != null)
             {
-                OnAvaterSet(actorInfo, spec);
+                OnAvatarSet(actorInfo, spec);
             }
         }
 
@@ -311,7 +311,7 @@ namespace Framework.GameplayAbilities
             }
         }
 
-        protected virtual void OnAvaterSet(GameplayAbilityActorInfo actorInfo, GameplayAbilitySpec spec)
+        protected virtual void OnAvatarSet(GameplayAbilityActorInfo actorInfo, GameplayAbilitySpec spec)
         {
             
         }

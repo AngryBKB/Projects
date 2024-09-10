@@ -55,19 +55,14 @@ namespace Framework.Editor
             };
 
             buildContext.Init(parameters);
-            var buildTasks = new List<IBuildTask>() { new CollectAssetTask() };
+            var buildTasks = new List<IBuildTask>(1)
+            {
+                new CollectAssetTask(),
+            };
 
             foreach (var task in buildTasks)
             {
-                try
-                {
-                    task.Run(buildContext);
-                }
-                catch (Exception e)
-                {
-                    Debug.LogError($"{task.GetType()} build failed: {e}");
-                    break;
-                }
+                task.Run(buildContext);
             }
 
             var materialType = typeof(Material);

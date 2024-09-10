@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Framework.Core;
+using Framework.Logger;
 using Framework.Pool;
 using UnityEditor;
 using UnityEditor.Build.Pipeline.Interfaces;
@@ -49,9 +50,14 @@ namespace Framework.Editor
         {
             buildParameters = parameters;
             collectAssetInfos = new Dictionary<string, CollectAssetInfo>(64);
-            buildBundleInfos = new Dictionary<string, BuildBundleInfo>(64);
+            //buildBundleInfos = new Dictionary<string, BuildBundleInfo>(64);
 
             rootEntryPath = assetSettings.rootEntryPath;
+        }
+
+        public void InitBuildBundleInfos(int count)
+        {
+            buildBundleInfos = new Dictionary<string, BuildBundleInfo>(count);
         }
 
         public void Start()
@@ -69,7 +75,7 @@ namespace Framework.Editor
             var assetPath = info.assetPath;
             if (collectAssetInfos.TryGetValue(assetPath, out var assetInfo) && assetInfo.Compare(info))
             {
-                Debug.LogError($"already exist collect asset info {info.assetPath}");
+                Log.Error($"already exist collect asset info {info.assetPath}");
                 return;
             }
 
@@ -275,6 +281,15 @@ namespace Framework.Editor
         public bool IsValidAsset(Type assetType)
         {
             return assetSettings.IsValidAsset(assetType);
+        }
+
+        public void Clear()
+        {
+            unityManifest = null;
+            unityResults = null;
+            assetsManifest = null;
+            collectAssetInfos = null;
+            buildBundleInfos = null;
         }
     }
 }

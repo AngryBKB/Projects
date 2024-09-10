@@ -1,5 +1,4 @@
-﻿using Framework.Core;
-using Framework.GameplayTags;
+﻿using Framework.GameplayTags;
 
 namespace Examples
 {

@@ -1,9 +1,9 @@
 ﻿using System;
+using Framework.Logger;
 using HybridCLR.Editor;
 using HybridCLR.Editor.Commands;
 using HybridCLR.Editor.Installer;
 using UnityEditor;
-using UnityEngine;
 
 namespace Framework.Editor
 {
@@ -144,7 +144,7 @@ namespace Framework.Editor
 #endif
                 }
 
-                Debug.Log($"GenerateStripedAOTDlls build option:{buildOptions}");
+                Log.Debug($"GenerateStripedAOTDlls build option:{buildOptions}");
 
                 BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions()
                 {
@@ -203,7 +203,7 @@ namespace Framework.Editor
                 }
             }
 
-            Debug.Log($"GenerateStripedAOTDlls target:{target} path:{outputPath}");
+            Log.Debug($"GenerateStripedAOTDlls target:{target} path:{outputPath}");
         }
     }
 }

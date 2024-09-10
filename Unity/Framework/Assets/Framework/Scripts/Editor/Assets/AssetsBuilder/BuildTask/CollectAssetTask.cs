@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Framework.Logger;
 using UnityEditor;
 
 namespace Framework.Editor
@@ -15,11 +16,17 @@ namespace Framework.Editor
             for (var i = 0; i < groupCount; i++)
             {
                 var group = groups[i];
+                if (group == null)
+                {
+                    Log.Warning($"group is null: {i}");
+                    continue;
+                }
+
                 group.CollectAssets(context);
             }
 
             var collectAssetInfos = context.collectAssetInfos;
-            var buildAssetInfos = new Dictionary<string, BuildAssetInfo>(32);
+            var buildAssetInfos = new Dictionary<string, BuildAssetInfo>(collectAssetInfos.Count * 2);
             foreach (var info in collectAssetInfos.Values)
             {
                 if (info.isEditor)
@@ -32,7 +39,7 @@ namespace Framework.Editor
                     assetPath = info.assetPath,
                     assetType = info.assetType,
                     collectType = info.collectType,
-                    loadPath = context.ProcessLoadName(info.assetPath),
+                    loadName = context.ProcessLoadName(info.assetPath),
                     bundleName = context.ProcessBundleName(info.bundleName)
                 };
 
@@ -116,14 +123,16 @@ namespace Framework.Editor
             {
                 var bundleName = context.ProcessShareBundleName(infos[0].bundleName);
                 infos[0].bundleName = bundleName;
-                
-                for (var i = 1; i < infos.Count; i++)
+
+                var count = infos.Count;
+                for (var i = 1; i < count; i++)
                 {
                     infos[i].bundleName = bundleName;
                 }
             }
             
             //create build bundle info
+            context.InitBuildBundleInfos(buildAssetInfos.Count);
             foreach (var info in buildAssetInfos.Values)
             {
                 if (info.canBuild)
