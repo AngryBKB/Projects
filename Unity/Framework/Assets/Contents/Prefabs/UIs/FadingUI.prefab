@@ -123,6 +123,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09e4c277f3a920542880d585bcfde3a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  onSortingOrderChangedEvent:
+    m_PersistentCalls:
+      m_Calls: []
   defaultTime: 0.35
 --- !u!223 &-6894097310170969396
 Canvas:
@@ -159,7 +162,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_IgnoreReversedGraphics: 1
+  m_IgnoreReversedGraphics: 0
   m_BlockingObjects: 0
   m_BlockingMask:
     serializedVersion: 2

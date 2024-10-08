@@ -1,8 +1,8 @@
 ﻿using System;
-using System.Linq;
 using UnityEngine;
 using System.Collections.Generic;
 using Framework.Logger;
+using Framework.Pool;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core
@@ -109,7 +109,7 @@ namespace Framework.Core
             }
 
             var assetName = assetManifest.assetName;
-            var allAsset = allAssets[AssetMode_Asset];
+            var allAsset = allAssets[AssetLoadMode.Asset];
             var assetKey = GetAssetKey(assetName, type);
             if (!allAsset.TryGetValue(assetKey, out var asset))
             {
@@ -144,7 +144,7 @@ namespace Framework.Core
             }
 
             var assetName = assetManifest.assetName;
-            var allAsset = allAssets[AssetMode_AssetWithSubAssets];
+            var allAsset = allAssets[AssetLoadMode.AssetWithSubAssets];
             var assetKey = GetAssetKey(assetName, type);
             if (!allAsset.TryGetValue(assetKey, out var asset))
             {
@@ -179,7 +179,7 @@ namespace Framework.Core
             }
 
             var assetName = assetManifest.assetName;
-            var allAsset = allAssets[AssetMode_Asset];
+            var allAsset = allAssets[AssetLoadMode.Asset];
             if (!allAsset.TryGetValue(assetName, out var asset))
             {
                 if (!TryGetAssetBundleFiles(assetManifest, out var files))
@@ -265,7 +265,15 @@ namespace Framework.Core
         {
             UnloadAllAssets();
 
-            var ids = allFiles.Where(file => !file.Value.inUse).Select(file => file.Key).ToArray();
+            var ids = ListPool<int>.Get();
+            foreach (var file in allFiles)
+            {
+                if (!file.Value.inUse)
+                {
+                    ids.Add(file.Key);
+                }
+            }
+            
             foreach (var id in ids)
             {
                 var file = allFiles[id];
@@ -273,6 +281,8 @@ namespace Framework.Core
                 file.Dispose();
             }
 
+            ListPool<int>.Release(ids);
+            
             var operation = Resources.UnloadUnusedAssets();
             //GC.Collect();
             return operation;

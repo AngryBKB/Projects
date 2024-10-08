@@ -95,7 +95,16 @@ namespace Framework.Core
 
                 OperationDone();
             }
-            
+
+            protected override void OperationDone(bool error = false)
+            {
+                base.OperationDone(error);
+                if (!error)
+                {
+                    context.loader.OnInitialized();
+                }
+            }
+
             public override void Dispose()
             {
                 AssetsInitializeHelper.Dispose();

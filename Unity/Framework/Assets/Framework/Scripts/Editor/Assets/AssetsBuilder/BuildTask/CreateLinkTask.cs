@@ -32,7 +32,7 @@ namespace Framework.Editor
                             continue;
                         }
 
-                        var go = (GameObject)AssetDatabase.LoadMainAssetAtPath(assetInfo.assetPath);
+                        var go = (GameObject) AssetDatabase.LoadMainAssetAtPath(assetInfo.assetPath);
                         go.GetComponentsInChildren(true, components);
 
                         foreach (var component in components)

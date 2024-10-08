@@ -15,7 +15,7 @@ namespace Framework.Core
             Asset = buffer.ReadString();
             GroupId = buffer.ReadInt();
             //Layer = buffer.ReadString();
-            Style = (UIStyle)buffer.ReadInt();
+            Style = (UIStyle) buffer.ReadInt();
             Closable = buffer.ReadBool();
         }
     }

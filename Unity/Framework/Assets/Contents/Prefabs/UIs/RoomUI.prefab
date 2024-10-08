@@ -349,6 +349,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b30c4b3128f0413db166619c1ca2e552, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  onSortingOrderChangedEvent:
+    m_PersistentCalls:
+      m_Calls: []
   closeBtn: {fileID: 6056330344183405029}
   frameTxt: {fileID: 1238728081510375746}
 --- !u!223 &2137874050185894360
@@ -386,7 +389,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_IgnoreReversedGraphics: 1
+  m_IgnoreReversedGraphics: 0
   m_BlockingObjects: 0
   m_BlockingMask:
     serializedVersion: 2

@@ -496,7 +496,7 @@ namespace Framework.GameplayAbilities
 
             using var locker = new ScopeLocker(this);
 
-            var handles = ListPool<GameplayAbilitySpecHandle>.Get(handlesCount);
+            var handles = ListPool<GameplayAbilitySpecHandle>.Get();
             handles.AddRange(specHandles);
 
             foreach (var handle in handles)
@@ -816,7 +816,7 @@ namespace Framework.GameplayAbilities
                 var count = spec.GetAbilityInstanceCount();
                 if (count > 0)
                 {
-                    var instances = ListPool<GameplayAbility>.Get(count);
+                    var instances = ListPool<GameplayAbility>.Get();
                     spec.GetAbilityInstances(instances);
                     foreach (var instance in instances)
                     {
@@ -1052,7 +1052,7 @@ namespace Framework.GameplayAbilities
                 var count = spec.GetAbilityInstanceCount();
                 if (count > 0)
                 {
-                    var instances = ListPool<GameplayAbility>.Get(count);
+                    var instances = ListPool<GameplayAbility>.Get();
                     spec.GetAbilityInstances(instances);
                     foreach (var instance in instances)
                     {
@@ -1094,7 +1094,7 @@ namespace Framework.GameplayAbilities
                     var count = handles.Count;
                     if (count > 0)
                     {
-                        var specHandles = ListPool<GameplayAbilitySpecHandle>.Get(count);
+                        var specHandles = ListPool<GameplayAbilitySpecHandle>.Get();
                         specHandles.AddRange(handles);
                         foreach (var handle in specHandles)
                         {
@@ -2374,8 +2374,8 @@ namespace Framework.GameplayAbilities
             }
             else if (count < 0)
             {
-                var removedTags = ListPool<GameplayTag>.Get(gameplayTags.Count);
-                var deferredChangeEventCaches = ListPool<GameplayTagCountContainer.DeferredChangeEvent>.Get(8);
+                var removedTags = ListPool<GameplayTag>.Get();
+                var deferredChangeEventCaches = ListPool<GameplayTagCountContainer.DeferredChangeEvent>.Get();
 
                 foreach (var gameplayTag in gameplayTags)
                 {
@@ -2505,7 +2505,7 @@ namespace Framework.GameplayAbilities
             var count = abilityPendingAdds.Count;
             if (count > 0)
             {
-                var specs = ListPool<GameplayAbilitySpec>.Get(count);
+                var specs = ListPool<GameplayAbilitySpec>.Get();
                 specs.AddRange(abilityPendingAdds);
                 abilityPendingAdds.Clear();
 

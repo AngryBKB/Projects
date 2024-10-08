@@ -85,7 +85,6 @@ namespace Framework.Core
             return $"not exist({key})";
         }
         
-         
         public string Get(string key, object arg1, object arg2, object arg3)
         {
             if (languages.TryGetValue(key, out var res))

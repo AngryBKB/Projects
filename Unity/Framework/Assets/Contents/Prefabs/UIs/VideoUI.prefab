@@ -341,6 +341,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14b00ea8179f06843b4eef3845e1fc5c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  onSortingOrderChangedEvent:
+    m_PersistentCalls:
+      m_Calls: []
   skipBtnKeepTime: 3
   skipBtnDisappearTime: 1
 --- !u!223 &-4866999163914039829
@@ -378,7 +381,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_IgnoreReversedGraphics: 1
+  m_IgnoreReversedGraphics: 0
   m_BlockingObjects: 0
   m_BlockingMask:
     serializedVersion: 2

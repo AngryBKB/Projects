@@ -38,7 +38,8 @@ namespace Examples
         public XButton stateSyncBtn;
         public XButton downloadBtn;
         public XButton abilityBtn;
-
+        public XButton quadTreeBtn;
+        
         public TypeWriter typeWriter;
         public XText timerTxt;
         public XText timeTxt;
@@ -137,6 +138,7 @@ namespace Examples
             stateSyncBtn.AddListener(() => LobbyProcedure.EnterLobby().Forget());
             downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
             abilityBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());
+            quadTreeBtn.AddListener(() => GameEntry.procedure.Change<QuadTreeProcedure>());
             saveBtn.AddListener(() => StartCoroutine(Save()));
             loadBtn.AddListener(() => StartCoroutine(Load()));
             image0.transform.DOLocalMoveX(420, 1);

@@ -21,10 +21,10 @@ namespace Examples
         {
             if (reader.TokenType == JsonToken.Integer && reader.Value != null)
             {
-                var value = (long)reader.Value;
-                return new LFloat((int)value);
+                var value = (long) reader.Value;
+                return new LFloat((int) value);
             }
-            
+
             return LFloat.zero;
         }
     }

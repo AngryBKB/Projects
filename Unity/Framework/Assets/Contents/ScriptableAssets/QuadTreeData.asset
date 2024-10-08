@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0381ee2f15d44e44a96752d1ba48a9c1, type: 3}
+  m_Name: QuadTreeData
+  m_EditorClassIdentifier: 
+  bounds2D:
+    center: {x: 0, y: 0}
+    extents: {x: 50, y: 50}
+  nodeDatas:
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: -30.9, y: 4.6}
+      extents: {x: 2.5, y: 2.5}
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: -3.8, y: 17.9}
+      extents: {x: 2.5, y: 2.5}
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: 18.2, y: 1.5}
+      extents: {x: 2.5, y: 2.5}
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: -10.9, y: -13.8}
+      extents: {x: 2.5, y: 2.5}
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: -0.9, y: -1.6}
+      extents: {x: 2.5, y: 2.5}
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: 7, y: -23.8}
+      extents: {x: 2.5, y: 2.5}
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: 22.5, y: -21.5}
+      extents: {x: 2.5, y: 2.5}
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: -19.5, y: -35}
+      extents: {x: 2.5, y: 2.5}
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: -42.6, y: -17.1}
+      extents: {x: 2.5, y: 2.5}
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: -42.6, y: 22.4}
+      extents: {x: 2.5, y: 2.5}
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: -22.4, y: 25}
+      extents: {x: 2.5, y: 2.5}
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: 5.4, y: 29.8}
+      extents: {x: 2.5, y: 2.5}
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: 5.4, y: 29.8}
+      extents: {x: 2.5, y: 2.5}
+  - assetPath: Prefabs/NodePrefab.prefab
+    bounds:
+      center: {x: 18.4, y: 16.5}
+      extents: {x: 2.5, y: 2.5}

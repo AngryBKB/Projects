@@ -72,7 +72,7 @@ namespace Framework.Core
                 return null;
             }
 
-            OnLoadMaterialAsset();
+            UnloadMaterialAsset();
 
             materialInfo = new XComponentLoadInfo<XTextMeshProUGUI>(materialPath, null, onLoaded);
             matAsset = GameEntry.assets.LoadAssetAsync<Material>(materialPath);
@@ -97,10 +97,10 @@ namespace Framework.Core
             }
             
             materialInfo = XComponentLoadInfo<XTextMeshProUGUI>.empty;
-            OnLoadMaterialAsset();
+            UnloadMaterialAsset();
         }
 
-        private void OnLoadMaterialAsset()
+        private void UnloadMaterialAsset()
         {
             if (matAsset != null)
             {

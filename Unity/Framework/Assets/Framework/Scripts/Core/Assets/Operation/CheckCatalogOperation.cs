@@ -9,7 +9,7 @@ namespace Framework.Core
     {
         public class CheckCatalogOperation : AssetOperation
         {
-            private const float timeout = 5f;
+            private const float Timeout = 5f;
             private UnityWebRequest webRequest;
 
             internal CheckCatalogOperation(Context context) : base(context)
@@ -30,7 +30,7 @@ namespace Framework.Core
                     if (prevDownloaded == downloaded)
                     {
                         time += Time.unscaledDeltaTime;
-                        if (time >= timeout)
+                        if (time >= Timeout)
                         {
                             OperationDone(true);
                             yield break;
@@ -51,14 +51,15 @@ namespace Framework.Core
                     yield break;
                 }
 
-                if (webRequest.IsError() || webRequest.downloadHandler.data == null)
+                var data = webRequest.downloadHandler.data;
+                if (webRequest.IsError() || data == null)
                 {
                     Log.Error(webRequest.error);
                     OperationDone(true);
                     yield break;
                 }
 
-                var checkHash = HashUtility.ToString(webRequest.downloadHandler.data);
+                var checkHash = HashUtility.ToString(data);
                 if (context.loader.assetsManifest.GetAssetsCatalogHash() == checkHash)
                 {
                     context.assetsCatalog = context.loader.assetsManifest.GetAssetsCatalog();
@@ -72,7 +73,7 @@ namespace Framework.Core
                 yield return webRequest.SendWebRequest();
                 if (!webRequest.IsError())
                 {
-                    var data = webRequest.downloadHandler.data;
+                    data = webRequest.downloadHandler.data;
                     var hash = HashUtility.CRC32Value(data);
                     if (hash == checkHash)
                     {
@@ -92,8 +93,9 @@ namespace Framework.Core
                     yield break;
                 }
 
-                IOUtility.WriteAllBytes(loadPath, webRequest.downloadHandler.data);
-                var buffer = new BinaryBuffer(webRequest.downloadHandler.data);
+                data = webRequest.downloadHandler.data;
+                IOUtility.WriteAllBytes(loadPath, data);
+                var buffer = new BinaryBuffer(data);
                 context.assetsCatalog.OnDeserialize(buffer);
 
                 OperationDone();

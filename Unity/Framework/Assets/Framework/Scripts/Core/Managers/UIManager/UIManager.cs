@@ -12,16 +12,20 @@ namespace Framework.Core
 		public bool enableEscape { get; set; } = true;
 		
 		private Vector4 m_Offset; //left, right, bottom, top
+
 		public Vector4 offset
 		{
-			get { return m_Offset; }
+			get
+			{
+				return m_Offset;
+			}
 			set
 			{
 				if (m_Offset == value)
 				{
-				    return;
+					return;
 				}
-				
+
 				m_Offset = value;
 				foreach (var group in groups)
 				{
@@ -50,12 +54,12 @@ namespace Framework.Core
 					Log.Error($"not exist layer for {config.ID}");
 					continue;
 				}
-				
+
 				var group = layer.gameObject.AddComponent<UIGroup>();
 				group.Init(this, config);
 				group.onUIOpenedEvent += OnUIOpened;
 				group.onUIClosedEvent += OnUIClosed;
-				
+
 				groups.Add(group);
 			}
 

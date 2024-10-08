@@ -121,7 +121,7 @@ namespace Framework.Editor
                 return Array.Empty<string>();
             }
 
-            var list = ListPool<string>.Get(count - 1);
+            var list = ListPool<string>.Get();
             for (var i = 0; i < count; i++)
             {
                 var depend = depends[i];

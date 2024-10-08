@@ -32,20 +32,22 @@ namespace Framework.Editor
             {
                 case BundleEncryptionMethod.FileOffset:
                 {
-                    var tempCount = bytes.Length + info.encryptionKey;
+                    var count = bytes.Length;
+                    var tempCount = count + info.encryptionKey;
                     if (tempBytes == null || tempBytes.Length < tempCount)
                     {
                         tempBytes = new byte[tempCount];
                     }
                     
-                    Array.Copy(bytes, 0, tempBytes, 0, Math.Min(bytes.Length, info.encryptionKey));
-                    Array.Copy(bytes, 0, tempBytes, info.encryptionKey, bytes.Length);
-                    IOUtility.WriteAllBytes(bundlePath, tempBytes, bytes.Length);
+                    Array.Copy(bytes, 0, tempBytes, 0, Math.Min(count, info.encryptionKey));
+                    Array.Copy(bytes, 0, tempBytes, info.encryptionKey, count);
+                    IOUtility.WriteAllBytes(bundlePath, tempBytes, count);
                 }
                     break;
                 case BundleEncryptionMethod.FileStream:
                 {
-                    for (var i = 0; i < bytes.Length; i++)
+                    var count = bytes.Length;
+                    for (var i = 0; i < count; i++)
                     {
                         bytes[i] ^= info.encryptionKey;
                     }

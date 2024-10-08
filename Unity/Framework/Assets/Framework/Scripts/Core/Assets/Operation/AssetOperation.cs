@@ -11,13 +11,7 @@
                 this.context = context;
             }
 
-            protected void OperationDone()
-            {
-                isDone = true;
-                InvokeComplete();
-            }
-
-            protected void OperationDone(bool error)
+            protected virtual void OperationDone(bool error = false)
             {
                 isError = error;
                 isDone = true;
@@ -54,6 +48,12 @@
 
                         return size;
                     }
+                }
+
+                public static Context Create(AssetLoader loader)
+                {
+                    var context = new Context(loader);
+                    return context;
                 }
             }
         }

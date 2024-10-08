@@ -463,6 +463,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9c628c1d24c4882905aac1a06dfde59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  onSortingOrderChangedEvent:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!223 &4930551744668287208
 Canvas:
   m_ObjectHideFlags: 0
@@ -498,7 +501,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_IgnoreReversedGraphics: 1
+  m_IgnoreReversedGraphics: 0
   m_BlockingObjects: 0
   m_BlockingMask:
     serializedVersion: 2
@@ -516,7 +519,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   canvas: {fileID: 4930551744668287208}
-  onMaskClicked:
+  onClicked:
     m_PersistentCalls:
       m_Calls: []
   color: {r: 0.21568628, g: 0.21568628, b: 0.21568628, a: 1}

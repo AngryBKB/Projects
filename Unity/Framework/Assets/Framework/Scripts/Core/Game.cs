@@ -96,7 +96,7 @@ namespace Framework.Core
             var go = asset.Instantiate(transform);
             asset.Release();
             
-            yield return go.GetComponent<GameEntry>().Init();
+            yield return GameEntry.Init();
 
             //DOTween.KillAll();
             

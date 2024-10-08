@@ -80,7 +80,7 @@ namespace Framework.Editor
             context.SetBuildResults(results);
             
             //remove unused asset bundle
-            var temps = ListPool<string>.Get(4);
+            var temps = ListPool<string>.Get();
             var usedFiles = Array.ConvertAll(builds, build => AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant));
             if (results.BundleInfos.ContainsKey(builtInShaderName))
             {

@@ -7,24 +7,34 @@ namespace Framework.Core
     {
         [SerializeField]
         private string languageKey = "LocalizationManager-languageKey";
+
+        [SerializeField]
+        private string languagePath = "Languages/Language_{0}.txt";
+
         private readonly Localizations localizations = new Localizations();
         private Language language;
 
         public override IEnumerator Init()
         {
             //yield return base.Entry();
-            language = (Language)GameEntry.settings.GetInt(languageKey);
+            language = (Language) GameEntry.settings.GetInt(languageKey);
             if (language == Language.Unspecified)
             {
                 language = SystemHelper.systemLanguage;
             }
 
-            var suffix = SystemHelper.GetLanguageSuffix(language);
-            var asset = GameEntry.assets.LoadAssetAsync<TextAsset>($"Languages/Language_{suffix}.txt");
+            var path = GetLanguagePath(language);
+            var asset = GameEntry.assets.LoadAssetAsync<TextAsset>(path);
             yield return asset;
-            
+
             localizations.Parse(asset.textAsset.text);
             asset.Release();
+        }
+
+        public string GetLanguagePath(Language l)
+        {
+            var suffix = SystemHelper.GetLanguageSuffix(l);
+            return string.Format(languagePath, suffix);
         }
 
         public Language GetLanguage()

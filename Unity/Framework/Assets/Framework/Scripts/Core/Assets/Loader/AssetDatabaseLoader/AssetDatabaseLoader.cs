@@ -16,7 +16,7 @@ namespace Framework.Core
 
         public override Asset LoadAsset(string path, Type type, bool async)
         {
-            var allAsset = allAssets[AssetMode_Asset];
+            var allAsset = allAssets[AssetLoadMode.Asset];
             var assetKey = GetAssetKey(path, type);
             if (!allAsset.TryGetValue(assetKey, out var asset))
             {
@@ -37,7 +37,7 @@ namespace Framework.Core
         
         public override Asset LoadAssetWithSubAssets(string path, Type type, bool async)
         {
-            var allAsset = allAssets[AssetMode_AssetWithSubAssets];
+            var allAsset = allAssets[AssetLoadMode.AssetWithSubAssets];
             var assetKey = GetAssetKey(path, type);
             if (!allAsset.TryGetValue(assetKey, out var asset))
             {
@@ -58,7 +58,7 @@ namespace Framework.Core
 
         public override Asset LoadScene(string path)
         {
-            var allAsset = allAssets[AssetMode_Asset];
+            var allAsset = allAssets[AssetLoadMode.Asset];
             if (!allAsset.TryGetValue(path, out var asset))
             {
                 asset = new AssetDatabaseSceneAsset(path);

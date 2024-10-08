@@ -132,7 +132,7 @@ namespace Framework.GameplayAbilities
             }
 
             var updateAny = false;
-            var deferredChangeEventCaches = ListPool<DeferredChangeEvent>.Get(8);
+            var deferredChangeEventCaches = ListPool<DeferredChangeEvent>.Get();
 
             foreach (var tag in tags)
             {
@@ -155,7 +155,7 @@ namespace Framework.GameplayAbilities
         public void SetTagCount(GameplayTagContainer tags, int count)
         {
             var updateAny = false;
-            var deferredChangeEventCaches = ListPool<DeferredChangeEvent>.Get(8);
+            var deferredChangeEventCaches = ListPool<DeferredChangeEvent>.Get();
 
             foreach (var tag in tags)
             {
@@ -204,7 +204,7 @@ namespace Framework.GameplayAbilities
                 return false;
             }
 
-            var deferredChangeEventCaches = ListPool<DeferredChangeEvent>.Get(8);
+            var deferredChangeEventCaches = ListPool<DeferredChangeEvent>.Get();
 
             var significantChange = GatherTagChangeDelegates(tag, countDelta, deferredChangeEventCaches);
             foreach (var deferredChangeEvent in deferredChangeEventCaches)

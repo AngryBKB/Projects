@@ -12,16 +12,19 @@ namespace Framework.Core
 
         protected readonly AssetsManifest assetsManifest = new AssetsManifest();
 
-        protected readonly Dictionary<int, Dictionary<string, Asset>> allAssets = new Dictionary<int, Dictionary<string, Asset>>(2)
+        protected readonly Dictionary<AssetLoadMode, Dictionary<string, Asset>> allAssets = new Dictionary<AssetLoadMode, Dictionary<string, Asset>>(2)
         {
-            { AssetMode_Asset, new Dictionary<string, Asset>(64) },
-            { AssetMode_AssetWithSubAssets, new Dictionary<string, Asset>(64) }
+            { AssetLoadMode.Asset, new Dictionary<string, Asset>(64) },
+            { AssetLoadMode.AssetWithSubAssets, new Dictionary<string, Asset>(64) }
         };
 
         protected readonly List<Asset> loadingAssets = new List<Asset>(16);
 
-        public const int AssetMode_Asset = 1;
-        public const int AssetMode_AssetWithSubAssets = 2;
+        protected enum AssetLoadMode : short
+        {
+            Asset = 1,
+            AssetWithSubAssets = 2
+        }
 
 #if UNITY_EDITOR
         public abstract AssetLoaderType loaderType { get; }
@@ -33,18 +36,9 @@ namespace Framework.Core
             this.mode = mode;
         }
         
-        public virtual InitializeOperation InitializeAsync(AssetOperation.Context context)
+        public virtual void OnInitialized()
         {
-            var operation = new InitializeOperation(context);
-            operation.OnComplete += _ =>
-            {
-                if (!operation.isError)
-                {
-                    initialized = true;
-                }
-            };
-            
-            return operation;
+            initialized = true;
         }
         
         public AssetsMode GetMode()
@@ -69,7 +63,7 @@ namespace Framework.Core
 
         public virtual Asset LoadWeb(string path, Type type)
         {
-            var assets = allAssets[AssetMode_Asset];
+            var assets = allAssets[AssetLoadMode.Asset];
             if (!assets.TryGetValue(path, out var asset))
             {
                 asset = new WebAsset(path, type);
@@ -207,18 +201,23 @@ namespace Framework.Core
 
         public virtual void Update()
         {
-            if (!initialized || loadingAssets.Count == 0)
+            if (!initialized)
             {
                 return;
             }
 
-            for (var i = 0; i < loadingAssets.Count; i++)
+            var count = loadingAssets.Count;
+            if (count == 0)
+            {
+                return;
+            }
+            
+            for (var i = count - 1; i >= 0; i--)
             {
                 var asset = loadingAssets[i];
                 if (!asset.Update())
                 {
                     loadingAssets.RemoveAt(i);
-                    i -= 1;
                 }
             }
         }

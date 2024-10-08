@@ -35,7 +35,7 @@ namespace Framework.Core
             net = transform.Find("Net").GetComponent<NetManager>();
         }
 
-        internal IEnumerator Init()
+        internal static IEnumerator Init()
         {
             Log.Debug("GameEntry Init");
             yield return config.Init();

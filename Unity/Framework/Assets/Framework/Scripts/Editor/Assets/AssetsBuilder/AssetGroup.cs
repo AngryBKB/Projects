@@ -37,19 +37,21 @@ namespace Framework.Editor
             }
             
             var filter = GetFilter();
+            var folder = new string[1];
             for (var i = 0; i < count; i++)
             {
                 var entry = entries[i];
                 if (entry == null)
                 {
-                    Log.Warning($"entry is null: {name} {i}");
+                    Log.Warning("entry is null: {0} {1}", name, i);
                     continue;
                 }
                 
                 var entryPath = AssetDatabase.GetAssetPath(entry);
                 if (AssetDatabase.IsValidFolder(entryPath))
                 {
-                    var allGuids = AssetDatabase.FindAssets(filter, new[] { entryPath });
+                    folder[1] = entryPath;
+                    var allGuids = AssetDatabase.FindAssets(filter, folder);
                     foreach (var guid in allGuids)
                     {
                         var assetPath = AssetDatabase.GUIDToAssetPath(guid);

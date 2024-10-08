@@ -34,7 +34,7 @@ namespace Framework.Editor
         private static void CheckDifferences(IEnumerable<string> differences, string tip)
         {
             var enumerable = differences as string[] ?? differences.ToArray();
-            if (enumerable.Length > 0)
+            if (enumerable != null && enumerable.Length > 0)
             {
                 var builder = StringUtility.GetSharedStringBuilder();
                 foreach (var difference in enumerable)

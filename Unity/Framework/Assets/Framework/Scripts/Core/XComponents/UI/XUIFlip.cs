@@ -9,54 +9,43 @@ namespace Framework.Core
     public class XUIFlip : BaseMeshEffect
     {
         [SerializeField]
+        private UIFlipAs flipAs = UIFlipAs.Rect;
+
+        [SerializeField]
         private UIFlipType flipType = UIFlipType.UV;
-        
+
         [SerializeField]
         private bool horizontal = false;
-        
+
         [SerializeField]
         private bool vertical = false;
-        
+
         public enum UIFlipType
         {
             UV,
             Position,
         }
 
-        public bool Horizontal
+        public enum UIFlipAs
         {
-            get
-            {
-                return horizontal;
-            }
-
-            set
-            {
-                if (horizontal == value)
-                {
-                    return;
-                }
-
-                horizontal = value;
-                graphic.SetVerticesDirty();
-            }
+            Rect,
+            Square,
         }
-        
-        public bool Vertical
+
+        public UIFlipAs FlipAs
         {
             get
             {
-                return vertical;
+                return flipAs;
             }
-
             set
             {
-                if (vertical == value)
+                if (flipAs == value)
                 {
                     return;
                 }
 
-                vertical = value;
+                flipAs = value;
                 graphic.SetVerticesDirty();
             }
         }
@@ -79,6 +68,44 @@ namespace Framework.Core
             }
         }
 
+        public bool Horizontal
+        {
+            get
+            {
+                return horizontal;
+            }
+
+            set
+            {
+                if (horizontal == value)
+                {
+                    return;
+                }
+
+                horizontal = value;
+                graphic.SetVerticesDirty();
+            }
+        }
+
+        public bool Vertical
+        {
+            get
+            {
+                return vertical;
+            }
+
+            set
+            {
+                if (vertical == value)
+                {
+                    return;
+                }
+
+                vertical = value;
+                graphic.SetVerticesDirty();
+            }
+        }
+
         private void ModifyVertices(IList<UIVertex> vertices)
         {
             if (!horizontal && !vertical)
@@ -86,7 +113,34 @@ namespace Framework.Core
                 return;
             }
 
+            if (flipAs == UIFlipAs.Rect)
+            {
+                ModifyVerticesAsRect(vertices);
+            }
+            else if (flipAs == UIFlipAs.Square)
+            {
+                ModifyVerticesAsSquare(vertices);
+            }
+        }
+
+        private void ModifyVerticesAsRect(IList<UIVertex> vertices)
+        {
             var count = vertices.Count;
+            if (count == 0)
+            {
+                return;
+            }
+
+            var center = Vector2.zero;
+            if (flipType == UIFlipType.UV)
+            {
+                center = new Vector2(0.5f, 0.5f);
+            }
+            else if (flipType == UIFlipType.Position)
+            {
+                center = ((RectTransform) transform).rect.center;
+            }
+
             for (var i = 0; i < count; i++)
             {
                 var vertex = vertices[i];
@@ -95,34 +149,127 @@ namespace Framework.Core
                     var uv = vertex.uv0;
                     if (horizontal)
                     {
-                        uv[0] += (0.5f - uv[0]) * 2;
+                        uv.x += (center.x - uv.x) * 2;
                     }
 
                     if (vertical)
                     {
-                        uv[1] += (0.5f - uv[1]) * 2;
+                        uv.y += (center.y - uv.y) * 2;
                     }
 
                     vertex.uv0 = uv;
                 }
                 else if (flipType == UIFlipType.Position)
                 {
-                    var center = ((RectTransform)(transform)).rect.center;
                     var position = vertex.position;
-                     if (horizontal)
-                     {
-                         position.x += (center.x - position.x) * 2;
-                     }
-                    
-                     if (vertical)
-                     {
-                         position.y += (center.y - position.y) * 2;
-                     }
+                    if (horizontal)
+                    {
+                        position.x += (center.x - position.x) * 2;
+                    }
 
-                     vertex.position = position;
+                    if (vertical)
+                    {
+                        position.y += (center.y - position.y) * 2;
+                    }
+
+                    vertex.position = position;
                 }
 
                 vertices[i] = vertex;
+            }
+        }
+
+        private void ModifyVerticesAsSquare(IList<UIVertex> vertices)
+        {
+            var count = vertices.Count;
+            if (count == 0)
+            {
+                return;
+            }
+
+            const int squareCount = 6;
+            for (var i = 0; i < count; i += squareCount)
+            {
+                var center = Vector4.zero;
+                for (var j = 0; j < squareCount; j++)
+                {
+                    var vertex = vertices[j + i];
+                    var c = Vector2.zero;
+                    if (flipType == UIFlipType.UV)
+                    {
+                        c = vertex.uv0;
+                    }
+                    else if (flipType == UIFlipType.Position)
+                    {
+                        c = vertex.position;
+                    }
+
+                    if (j == 0)
+                    {
+                        center = new Vector4(c.x, c.x, c.y, c.y);
+                    }
+                    else
+                    {
+                        var x = c.x;
+                        if (x < center.x)
+                        {
+                            center.x = x;
+                        }
+                        else if (x > center.y)
+                        {
+                            center.y = x;
+                        }
+
+                        var y = c.y;
+                        if (y < center.z)
+                        {
+                            center.z = y;
+                        }
+                        else if (y > center.w)
+                        {
+                            center.w = y;
+                        }
+                    }
+                }
+
+                center.x = (center.x + center.y) * 0.5f;
+                center.y = (center.z + center.w) * 0.5f;
+                for (var j = 0; j < squareCount; j++)
+                {
+                    var vertex = vertices[j + i];
+                    if (flipType == UIFlipType.UV)
+                    {
+                        var uv = vertex.uv0;
+                        if (horizontal)
+                        {
+                            uv.x += (center.x - uv.x) * 2;
+                        }
+
+                        if (vertical)
+                        {
+                            uv.y += (center.y - uv.y) * 2;
+                        }
+
+                        vertex.uv0 = uv;
+                    }
+                    else if (flipType == UIFlipType.Position)
+                    {
+                        var position = vertex.position;
+                        if (horizontal)
+                        {
+                            position.x += (center.x - position.x) * 2;
+                        }
+
+                        if (vertical)
+                        {
+                            position.y += (center.y - position.y) * 2;
+                        }
+
+                        vertex.position = position;
+                    }
+
+                    vertices[j + i] = vertex;
+                }
             }
         }
 
@@ -132,8 +279,8 @@ namespace Framework.Core
             {
                 return;
             }
-            
-            var vertices = ListPool<UIVertex>.Get(vh.currentVertCount);
+
+            var vertices = ListPool<UIVertex>.Get();
             vh.GetUIVertexStream(vertices);
             ModifyVertices(vertices);
 

@@ -208,7 +208,8 @@ namespace Framework.GameplayAbilities
 
             if (dependentHandles != null)
             {
-                var handles = ListPool<ActiveGameplayEffectHandle>.Get(dependentHandles);
+                var handles = ListPool<ActiveGameplayEffectHandle>.Get();
+                handles.AddRange(dependentHandles);
                 dependentHandles.Clear();
                 
                 foreach (var handle in handles)
@@ -284,7 +285,7 @@ namespace Framework.GameplayAbilities
                         continue;
                     }
                     
-                    var mods = ListPool<AggregatorMod>.Get(modMap.Value.Count); //new List<AggregatorMod>(modMap.Value.Count);
+                    var mods = ListPool<AggregatorMod>.Get(); //new List<AggregatorMod>(modMap.Value.Count);
                     for (var i = 0; i < mods.Count; i++)
                     {
                         var other = mods[i];

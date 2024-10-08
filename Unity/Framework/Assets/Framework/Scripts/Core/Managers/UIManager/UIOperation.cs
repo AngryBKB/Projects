@@ -68,7 +68,7 @@ namespace Framework.Core
                     var prefab = asset.gameObject;
                     if (prefab == null)
                     {
-                        Log.Error($"asset is not GameObject{asset.name}");
+                        Log.Error($"asset is not GameObject {asset.name}");
                         isError = true;
                     }
                     else

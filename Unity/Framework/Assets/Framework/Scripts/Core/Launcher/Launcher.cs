@@ -75,7 +75,7 @@ namespace Framework.Core
                     yield break;
                 }
 
-                var context = GameEntry.assets.CreateAssetOperationConext();
+                var context = GameEntry.assets.CreateAssetOperationContext();
                 var operation = GameEntry.assets.CheckCatalogAsync(context);
                 yield return operation;
 

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Framework.Core;
 using Framework.Pool;
 
@@ -22,17 +23,14 @@ namespace Framework.Editor
             {
                 if (bundleNames == null && referenceAsstInfos != null && referenceAsstInfos.Count > 0)
                 {
-                    var ns = ListPool<string>.Get();
+                    var ns = HashSetPool<string>.Get();
                     foreach (var info in referenceAsstInfos)
                     {
-                        if (!ns.Contains(info.bundleName))
-                        {
-                            ns.Add(info.bundleName);
-                        }
+                        ns.Add(info.bundleName);
                     }
 
                     bundleNames = ns.ToArray();
-                    ListPool<string>.Release(ns);
+                    HashSetPool<string>.Release(ns);
                 }
 
                 return bundleNames;

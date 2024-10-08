@@ -15,12 +15,16 @@ namespace Framework.Core
         private static readonly Vector2 half = new Vector2(0.5f, 0.5f);
         
         private RectTransform rect;
+
         private RectTransform rectTransform
         {
             get
             {
                 if (rect == null)
+                {
                     rect = GetComponent<RectTransform>();
+                }
+
                 return rect;
             }
         }
@@ -58,10 +62,18 @@ namespace Framework.Core
             base.OnDisable();
         }
 
+        protected override void OnRectTransformDimensionsChange()
+        {
+            base.OnRectTransformDimensionsChange();
+            Identity();
+        }
+
         private void SetDirty()
         {
             if (!IsActive())
+            {
                 return;
+            }
 
             LayoutRebuilder.MarkLayoutForRebuild(rectTransform);
         }

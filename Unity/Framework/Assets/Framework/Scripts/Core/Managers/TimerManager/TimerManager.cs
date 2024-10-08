@@ -6,21 +6,24 @@ namespace Framework.Core
 {
     public class TimerManager : Manager
     {
-        private readonly Dictionary<int, Timer> timers = new Dictionary<int, Timer>();
+        private readonly Dictionary<TimerType, Timer> timers = new Dictionary<TimerType, Timer>();
 
-        private const int ScaledTimer = 0;
-        private const int UnscaledTimer = 1;
+        private enum TimerType : short
+        {
+            Scaled = 1,
+            Unscaled = 2,
+        }
         
         protected void Awake()
         {
-            timers.Add(ScaledTimer, new Timer());
-            timers.Add(UnscaledTimer, new Timer());
+            timers.Add(TimerType.Scaled, new Timer());
+            timers.Add(TimerType.Unscaled, new Timer());
         }
 
         protected void Update()
         {
-            timers[ScaledTimer].Update(Time.time);
-            timers[UnscaledTimer].Update(Time.unscaledTime);
+            timers[TimerType.Scaled].Update(Time.time);
+            timers[TimerType.Unscaled].Update(Time.unscaledTime);
         }
 
         public void AddTimer(Callback action, float delay, float rate = 0, bool timeScale = true)
@@ -37,7 +40,7 @@ namespace Framework.Core
                 return;
             }
 
-            var timer = timeScale ? timers[ScaledTimer] : timers[UnscaledTimer];
+            var timer = timeScale ? timers[TimerType.Scaled] : timers[TimerType.Unscaled];
             var time = timeScale ? Time.time : Time.unscaledTime;
 
             timer.AddTimer(action, time, delay, rate);
@@ -50,7 +53,7 @@ namespace Framework.Core
                 return false;
             }
 
-            var timer = timeScale ? timers[ScaledTimer] : timers[UnscaledTimer];
+            var timer = timeScale ? timers[TimerType.Scaled] : timers[TimerType.Unscaled];
             return timer.Remove(action);
         }
 
@@ -61,7 +64,7 @@ namespace Framework.Core
                 return false;
             }
             
-            var timer = timeScale ? timers[ScaledTimer] : timers[UnscaledTimer];
+            var timer = timeScale ? timers[TimerType.Scaled] : timers[TimerType.Unscaled];
             return timer.IsExist(action);
         }
 
@@ -81,14 +84,14 @@ namespace Framework.Core
         {
             builder.AppendLine("Timer Manager:");
             
-            var timer = timers[ScaledTimer];
+            var timer = timers[TimerType.Scaled];
             builder.AppendFormat("Timer({0}):\n", timer.GetInfos().GetCount());
             foreach (var info in timer.GetInfos())
             {
                 info.ToString(builder);
             }
             
-            timer = timers[UnscaledTimer];
+            timer = timers[TimerType.Unscaled];
             builder.AppendFormat("\nUnscaled({0}):\n", timer.GetInfos().GetCount());
             foreach (var info in timer.GetInfos())
             {

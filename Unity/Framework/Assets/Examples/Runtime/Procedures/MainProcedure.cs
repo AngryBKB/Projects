@@ -25,7 +25,7 @@ namespace Examples
             var sceneData = GameEntry.procedure.GetData(this);
             if (sceneData is MainSceneData data && data.snapshot != null)
             {
-                yield return data.snapshot.Open();
+                yield return data.snapshot.OpenAsync();
             }
 
             GameEntry.ui.uiRoot.GetUICamera().orthographic = false;

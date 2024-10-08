@@ -19,7 +19,7 @@ namespace Framework.Core
     {
         public readonly List<UISnapshotNode> nodes = new List<UISnapshotNode>();
 
-        public IEnumerator Open()
+        public IEnumerator OpenAsync()
         {
             if (nodes == null)
             {
@@ -29,6 +29,19 @@ namespace Framework.Core
             foreach (var node in nodes)
             {
                 yield return GameEntry.ui.OpenUI(node.id, node.args);
+            }
+        }
+        
+        public void Open()
+        {
+            if (nodes == null)
+            {
+                return;
+            }
+            
+            foreach (var node in nodes)
+            {
+                GameEntry.ui.OpenUI(node.id, node.args);
             }
         }
     }

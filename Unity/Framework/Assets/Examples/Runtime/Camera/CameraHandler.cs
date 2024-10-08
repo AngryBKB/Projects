@@ -9,13 +9,13 @@ namespace Examples
         private CameraType cameraType = CameraType.Scene;
         
         private Camera cachedCamera;
-        private CameraEffectHandler camereEffect;
+        private CameraEffectHandler cameraEffect;
         private CameraCaptureHandler cameraCapture;
 
         private void Awake()
         {
             cachedCamera = GetComponent<Camera>();
-            camereEffect = GetComponent<CameraEffectHandler>();
+            cameraEffect = GetComponent<CameraEffectHandler>();
             cameraCapture = GetComponent<CameraCaptureHandler>();
         }
 
@@ -53,22 +53,22 @@ namespace Examples
 
         public void AddEffect(CameraEffect effect)
         {
-            if (camereEffect == null)
+            if (cameraEffect == null)
             {
-                camereEffect = gameObject.AddComponent<CameraEffectHandler>();
+                cameraEffect = gameObject.AddComponent<CameraEffectHandler>();
             }
 
-            camereEffect.AddEffect(effect);
+            cameraEffect.AddEffect(effect);
         }
 
         public void RemoveEffect(CameraEffect effect)
         {
-            if (camereEffect == null)
+            if (cameraEffect == null)
             {
                 return;
             }
             
-            camereEffect.RemoveEffect(effect);
+            cameraEffect.RemoveEffect(effect);
         }
 
         public void Capture(CaptureOperation capture)

@@ -28,43 +28,53 @@ namespace Framework.Core
             {
                 throw new Exception("The assets is being initialized or has already been initialized!");
             }
-            
+
+            AssetLoader assetLoader = null;
 #if UNITY_EDITOR
             switch (loaderType)
             {
                 case AssetLoaderType.AssetDatabase:
-                    loader = new AssetDatabaseLoader(mode);
+                    assetLoader = new AssetDatabaseLoader(mode);
                     break;
                 case AssetLoaderType.AssetBundle:
-                    loader = new AssetBundleLoader(mode);
+                    assetLoader = new AssetBundleLoader(mode);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
 #else
-            loader = new AssetBundleLoader(mode);
+            assetLoader = new AssetBundleLoader(mode);
 #endif
-            var operation = loader.InitializeAsync(CreateAssetOperationConext());
-            operation.OnComplete += _ =>
-            {
-                if (operation.isError)
-                {
-                    loader = null;
-                }
-            };
             
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             gameObject.AddComponent<AssetsDebugger>();
 #endif
 
             operationRunner = gameObject.RequireComponent<OperationRunner>();
-            operationRunner.Run(operation);
+            
+            var operation = InitializeLoaderAsync(assetLoader);
             return operation;
         }
 
-        public AssetLoader.AssetOperation.Context CreateAssetOperationConext()
+        public AssetLoader.AssetOperation.Context CreateAssetOperationContext()
         {
-            return new AssetLoader.AssetOperation.Context(loader);
+            return AssetLoader.AssetOperation.Context.Create(loader);
+        }
+        
+        public AssetLoader.AssetOperation InitializeLoaderAsync(AssetLoader assetLoader)
+        {
+            var context = AssetLoader.AssetOperation.Context.Create(assetLoader);
+            var operation = new AssetLoader.InitializeOperation(context);
+            operation.OnComplete += op =>
+            {
+                if (!op.isError)
+                {
+                    loader = context.loader;
+                }
+            };
+
+            operationRunner.Run(operation);
+            return operation;
         }
 
         public AssetLoader.AssetOperation CheckCatalogAsync(AssetLoader.AssetOperation.Context context)
@@ -185,7 +195,7 @@ namespace Framework.Core
             return loader.GetAssetLoadName(asset);
         }
 
-        public string GetAsestLoadPath()
+        public string GetAssetLoadPath()
         {
             return loader.GetAssetLoadPath();
         }
@@ -222,12 +232,7 @@ namespace Framework.Core
 
         public AsyncOperation UnloadUnusedAssets()
         {
-            if (loader != null)
-            {
-                return loader.UnloadUnusedAssets();
-            }
-
-            return null;
+            return loader.UnloadUnusedAssets();
         }
 
         private void Update()
