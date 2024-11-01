@@ -2,6 +2,7 @@
 using System.Runtime.InteropServices;
 using System.Threading;
 using CommandLine;
+using Examples.Lockstep;
 using Framework.Pool;
 
 namespace Examples
@@ -28,9 +29,11 @@ namespace Examples
             MessageTypeHelper.Init();
 
             var root = Game.instance.root;
+            
             var scene = Scene.Create("Scene1", new SceneConfig() { ip = options.ip, port = options.port });
             scene.SetParent(root);
             scene.AddComponent<PlayersComponent>();
+            scene.AddComponent<RoomsComponent>();
             
             // scene = Scene.Create("Scene2", new SceneConfig() { ip = options.ip, port = options.port + 1 });
             // scene.SetParent(root);

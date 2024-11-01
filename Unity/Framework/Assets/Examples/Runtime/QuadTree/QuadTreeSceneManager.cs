@@ -118,9 +118,11 @@ namespace Examples
             }
         }
         
+#if UNITY_EDITOR
         public void DrawGizmos()
         {
             tree.DrawGizmos();
         }
+#endif
     }
 }

@@ -11,20 +11,18 @@ namespace Examples.StateSync
         public UnitCommand lastCommand { get; private set; }
         public UnitCommand localCommand { get; private set; }
 
-        public StateSyncUnit(UnitData data, Entity p) : base(data, p)
+        public StateSyncUnit(UnitData data, Entity p) : base(data.id, data.name, p)
         {
             
         }
 
-        public override void Tick(LFloat deltaTime)
+        protected override void OnTick()
         {
             if (isLocalPlayer)
             {
-                VerifyCommands(deltaTime);
-                ExecuteLocalCommand(deltaTime);
+                VerifyCommands(LFloat.zero);
+                ExecuteLocalCommand(LFloat.zero);
             }
-
-            base.Tick(deltaTime);
         }
 
         private void VerifyCommands(LFloat deltaTime)

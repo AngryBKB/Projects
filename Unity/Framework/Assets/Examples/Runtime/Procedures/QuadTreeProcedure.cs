@@ -73,15 +73,17 @@ namespace Examples
             
             loadedAsset.Add(asset);
         }
-        
+       
         private void OnDrawGizmos()
         {
+#if UNITY_EDITOR
             if (quadTreeSceneManager != null)
             {
                 quadTreeSceneManager.DrawGizmos();
             }
+#endif
         }
-
+        
         public override IEnumerator Leave()
         {
             yield return FadeIn();

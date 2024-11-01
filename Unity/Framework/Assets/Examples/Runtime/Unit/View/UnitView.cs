@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Examples.Lockstep;
+using UnityEngine;
 
 namespace Examples
 {
@@ -12,14 +13,25 @@ namespace Examples
         {
             cachedTransform = transform;
         }
-        
-        public virtual void Setup(Unit u)
+
+        public virtual void OnCreate(Unit u)
         {
             unit = u;
-            unit.onTick += OnTick;
-
+            unit.onAfterTick += OnAfterTick;
             mover = RequireMover();
-            mover.OnMoveSetup(unit);
+            mover.OnCreate(unit);
+
+            LockstepManager.instance.world.events.Add(LockstepEventType.Start, OnStartEvent);
+        }
+
+        private void OnStartEvent(params object[] args)
+        {
+            OnStart();
+        }
+        
+        public virtual void OnStart()
+        {
+            mover.OnStart();
         }
 
         protected virtual UnitViewMover RequireMover()
@@ -39,27 +51,18 @@ namespace Examples
         
         public void OnUpdate()
         {
-            if (unit.isLocalPlayer)
-            {
-                HandlePlayerInput();
-            }
-            
-            mover.OnMoveUpdate();
+            mover.OnUpdate();
         }
 
-        protected virtual void HandlePlayerInput()
-        {
-            
-        }
-        
-        private void OnTick()
+        private void OnAfterTick()
         {
             mover.OnUnitMove();
         }
 
         public void Dispose()
         {
-            unit.onTick -= OnTick;
+            LockstepManager.instance.world.events.Remove(LockstepEventType.Start, OnStartEvent);
+            unit.onAfterTick -= OnAfterTick;
             mover.Dispose();
         }
     }

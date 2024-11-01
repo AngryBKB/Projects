@@ -82,7 +82,7 @@ namespace Framework.Core
 
             if (webRequest.IsError())
             {
-                Log.Error($"{webRequest.error}");
+                Log.Error(webRequest.error);
             }
             else
             {

@@ -6,7 +6,7 @@ namespace Examples
     {
         public SceneConfig config { get; private set; }
 
-        public Scene(string name) : base(name)
+        private Scene(string name) : base(name)
         {
             
         }

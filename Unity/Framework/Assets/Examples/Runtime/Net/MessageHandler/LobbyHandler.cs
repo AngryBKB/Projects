@@ -6,7 +6,7 @@ using System.Collections.Generic;
 namespace Examples.StateSync
 {
 #if Server
-    [Message(MessageCode.C2S_EnterLobby, MessageAttribute.Type.Handler)]
+    [MessageHandler(MessageCode.C2S_EnterLobby)]
     public class EnterLobbyHandler : RequestHandler<C2S_EnterLobby>
     {
         protected override void Run(Session session, C2S_EnterLobby request)
@@ -49,8 +49,7 @@ namespace Examples.StateSync
             }
             else
             {
-                response = new S2C_Response();
-                response.error = NetError.ERR_ENTERLOBBY_FAILED;
+                response = S2C_Response.GetGlobalResponse(request.rpcId, NetError.ERR_ENTERLOBBY_FAILED);
             }
 
             response.rpcId = request.rpcId;
@@ -58,15 +57,12 @@ namespace Examples.StateSync
         }
     }
 
-    [Message(MessageCode.C2S_LeaveLobby, MessageAttribute.Type.Handler)]
+    [MessageHandler(MessageCode.C2S_LeaveLobby)]
     public class LeaveLobbyHandler : RequestHandler<C2S_LeaveLobby>
     {
         protected override void Run(Session session, C2S_LeaveLobby request)
         {
-            var response = new S2C_Response
-            {
-                rpcId = request.rpcId
-            };
+            var response = S2C_Response.GetGlobalResponse(request.rpcId);
 
             var lobby = session.parent.GetChild<Lobby>();
             if (lobby != null)
@@ -103,7 +99,7 @@ namespace Examples.StateSync
         }
     }
 
-    [Message(MessageCode.C_UnitCommand, MessageAttribute.Type.Handler)]
+    [MessageHandler(MessageCode.C_UnitCommand)]
     public class UnitCommandHandler : MessageHandler<C_UnitCommand>
     {
         protected override void Run(Session session, C_UnitCommand request)
@@ -117,7 +113,7 @@ namespace Examples.StateSync
         }
     }
 #else
-    [Message(MessageCode.S_EnterLobby, MessageAttribute.Type.Handler)]
+    [MessageHandler(MessageCode.S_EnterLobby)]
     public class EnterLobbyHandler : MessageHandler<S_EnterLobby>
     {
         protected override void Run(Session session, S_EnterLobby message)
@@ -130,7 +126,7 @@ namespace Examples.StateSync
         }
     }
     
-    [Message(MessageCode.S_LeaveLobby, MessageAttribute.Type.Handler)]
+    [MessageHandler(MessageCode.S_LeaveLobby)]
     public class LeaveLobbyHandler : MessageHandler<S_LeaveLobby>
     {
         protected override void Run(Session session, S_LeaveLobby message)
@@ -143,7 +139,7 @@ namespace Examples.StateSync
         }
     }
 
-    [Message(MessageCode.S_UnitCommand, MessageAttribute.Type.Handler)]
+    [MessageHandler(MessageCode.S_UnitCommand)]
     public class UnitCommandHandler : MessageHandler<S_UnitCommand>
     {
         protected override void Run(Session session, S_UnitCommand message)
@@ -156,7 +152,7 @@ namespace Examples.StateSync
         }
     }
 
-    [Message(MessageCode.S_UnitState, MessageAttribute.Type.Handler)]
+    [MessageHandler(MessageCode.S_UnitState)]
     public class UnitStateHandler : MessageHandler<S_UnitState>
     {
         protected override void Run(Session session, S_UnitState message)

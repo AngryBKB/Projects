@@ -1,25 +1,74 @@
-﻿using Examples.Lockstep;
+﻿using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
+using Examples.Lockstep;
 using Framework.Core;
+using Framework.Core.Extention;
+using UnityEngine;
+using EventType = Framework.Core.EventType;
 
 namespace Examples
 {
     public class RoomUI : UIBase
     {
         public XButton closeBtn;
-        public XText frameTxt;
+        public Transform playerParent;
+        public RoomPlayerItem prefab;
+        private readonly List<RoomPlayerItem> items = new List<RoomPlayerItem>();
 
-        private Room room;
-        
         protected override void OnInit()
         {
-            closeBtn.AddListener(RoomProcedure.LeaveRoom);
+            closeBtn.AddListenerAsync(Close);
+            
+            UpdateRoom();
 
-            room = Player.current.GetChild<Room>();
+            Game.events.Add(EventType.OnRoomPlayerEnter, OnRoomChange);
+            Game.events.Add(EventType.OnRoomPlayerLeave, OnRoomChange);
         }
 
-        private void Update()
+        private void OnRoomChange(params object[] args)
         {
-            frameTxt.text = StringUtility.ToString(room.frame);
+            UpdateRoom();
+        }
+
+        private void UpdateRoom()
+        {
+            var playerDatas = RoomManager.Instance.GetPlayerDatas();
+            var count = playerDatas.Count;
+            for (var i = 0; i < count; i++)
+            {
+                RoomPlayerItem item;
+                if (i < items.Count)
+                {
+                    item = items[i];
+                }
+                else
+                {
+                    item = Instantiate(prefab, playerParent);
+                    items.Add(item);
+                }
+
+                item.Show();
+                item.Init(playerDatas[i]);
+            }
+
+            for (var i = count; i < items.Count ; i++)
+            {
+                items[i].Hide();
+            }
+        }
+
+        protected override void OnClose()
+        {
+            Game.events.Remove(EventType.OnRoomPlayerEnter, OnRoomChange);
+            Game.events.Remove(EventType.OnRoomPlayerLeave, OnRoomChange);
+            RoomManager.Instance.Clear();
+        }
+
+        private async UniTaskVoid Close()
+        {
+            var c2s_leaveRoom = new C2S_LeaveRoom();
+            await Player.current.session.Call(c2s_leaveRoom);
+            CloseUI();
         }
     }
 }

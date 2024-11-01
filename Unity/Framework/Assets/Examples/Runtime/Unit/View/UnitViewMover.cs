@@ -6,16 +6,23 @@ namespace Examples
     {
         protected Unit unit;
         protected Transform cachedTransform;
-        protected LFloat lerpDeltaTime;
+        protected TransformComponent unitTransform;
+        protected bool isStart;
 
         private void Awake()
         {
             cachedTransform = transform;
         }
 
-        public virtual void OnMoveSetup(Unit u)
+        public virtual void OnCreate(Unit u)
         {
             unit = u;
+            unitTransform = u.transform;
+        }
+        
+        public virtual void OnStart()
+        {
+            isStart = true;
         }
 
         public virtual void OnUnitMove()
@@ -23,16 +30,11 @@ namespace Examples
             
         }
 
-        public virtual void OnMoveUpdate()
+        public virtual void OnUpdate()
         {
             
         }
-
-        public void SetLerpDeltaTime(LFloat deltaTime)
-        {
-            lerpDeltaTime = deltaTime;
-        }
-
+        
         public virtual void Dispose()
         {
             

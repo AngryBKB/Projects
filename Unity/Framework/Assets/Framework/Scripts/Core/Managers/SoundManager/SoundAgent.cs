@@ -68,7 +68,7 @@ namespace Framework.Core
             }
             else if (asset.audioClip == null)
             {
-                Log.Error($"asset is not AudioClip {asset.name}");
+                Log.Error("asset is not AudioClip {0}", asset.name);
                 Clear();
             }
             else if (source.clip != asset.audioClip)

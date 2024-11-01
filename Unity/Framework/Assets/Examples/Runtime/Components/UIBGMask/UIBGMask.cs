@@ -1,5 +1,4 @@
-﻿using System;
-using Framework.Core;
+﻿using Framework.Core;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -13,27 +12,68 @@ namespace Examples
         [SerializeField]
         private UnityEvent onClicked;
 
-        private Action<int> setSortingOrderMethod;
+        protected UIBGMaskHandler handler;
+
+        private void Awake()
+        {
+            if (canvas == null)
+            {
+                canvas = GetComponent<Canvas>();
+            }
+
+            var changeable = GetComponent<ISortingOrderChangeable>();
+            if (changeable != null)
+            {
+                var changedEvent = changeable.GetSortingOrderChangedEvent();
+                if (changedEvent != null)
+                {
+                    changedEvent.AddListener(OnCanvasSortingOrderChanged);
+                }
+            }
+        }
 
         private void OnEnable()
         {
             UIBGMaskManager.Add(this);
         }
         
-        public virtual void OnActive(UIBGMaskHandler handler)
+        public virtual void OnActive(UIBGMaskHandler inHandler)
         {
+            handler = inHandler;
+            
             var t = handler.cachedTransform;
-            t.SetParent(transform.parent);
-            t.SetSiblingIndex(transform.GetSiblingIndex());
+            var nowParent = t.parent;
+            var newParent = transform.parent;
+
+            int siblingIndex;
+            if (nowParent != newParent)
+            {
+                t.SetParent(newParent);
+                siblingIndex = transform.GetSiblingIndex();
+            }
+            else
+            {
+                var nowSiblingIndex = t.GetSiblingIndex();
+                var newSiblingIndex = transform.GetSiblingIndex();
+                if (nowSiblingIndex < newSiblingIndex)
+                {
+                    siblingIndex = newSiblingIndex - 1;
+                }
+                else
+                {
+                    siblingIndex = newSiblingIndex;
+                }
+            }
+
+            t.SetSiblingIndex(siblingIndex);
             t.LocalIdentity();
 
             handler.SetSortingOrder(canvas.sortingOrder - 1);
-            setSortingOrderMethod = handler.SetSortingOrder;
         }
 
-        public virtual void OnDeactive(UIBGMaskHandler handler)
+        public virtual void OnDeactive(UIBGMaskHandler inHandler)
         {
-            setSortingOrderMethod = null;
+            handler = null;
         }
 
         public void OnClicked()
@@ -51,9 +91,9 @@ namespace Examples
 
         public void OnCanvasSortingOrderChanged(int sortingOrder)
         {
-            if (setSortingOrderMethod != null)
+            if (handler != null)
             {
-                setSortingOrderMethod.Invoke(sortingOrder - 1);
+                handler.SetSortingOrder(sortingOrder - 1);
             }
         }
 

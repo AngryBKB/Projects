@@ -25,7 +25,7 @@ namespace Examples
 
         public void Update()
         {
-            if (isInPing)
+            if (isInPing || sessionComponent.session == null)
             {
                 return;
             }
@@ -48,8 +48,8 @@ namespace Examples
 
             sessionComponent.Call(c2s_ping, response =>
             {
-                var s2c_ping = (S2C_Ping)response;
-                Player.current.time.ping = (float)(Player.current.time.time - s2c_ping.clientTime);
+                var s2c_ping = (S2C_Ping) response;
+                Player.current.time.ping = (float) (Player.current.time.time - s2c_ping.clientTime);
                 Player.current.time.time = s2c_ping.serverTime;
                 isInPing = false;
             });

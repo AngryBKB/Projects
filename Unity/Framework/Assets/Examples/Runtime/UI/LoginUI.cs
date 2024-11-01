@@ -36,8 +36,8 @@ namespace Examples
             enterBtn.AddListener(Connect);
             
             versionTxt.text = GameEntry.localization.Get("version", GameEntry.assets.GetVersion(), Application.version);
-            accountIf.text = GameEntry.settings.GetString(Settings.Key.Player_Account);
-            passwordIf.text = GameEntry.settings.GetString(Settings.Key.Player_Password);
+            accountIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Account));
+            passwordIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Password));
         }
 
         private void Connect()
@@ -63,6 +63,7 @@ namespace Examples
             }
             
             enterBtn.interactable = false;
+            GameEntry.net.Setup();
             var session = GameEntry.net.Connect();
             
             session.onConnect += OnConnect;
@@ -99,8 +100,8 @@ namespace Examples
             var s2c_login = await sessionComponent.Call(c2s_login) as S2C_Login;
             if (s2c_login.error == 0)
             {
-                GameEntry.settings.SetString(Settings.Key.Player_Account, account);
-                GameEntry.settings.SetString(Settings.Key.Player_Password, password);
+                GameEntry.settings.SetString(GetKey(Settings.Key.Player_Account), account);
+                GameEntry.settings.SetString(GetKey(Settings.Key.Player_Password), password);
                 
                 Player.current.Parse(s2c_login);
                 Player.current.GetComponent<PingComponent>().Start();
@@ -111,6 +112,15 @@ namespace Examples
                 sessionComponent.Close();
                 enterBtn.interactable = true;
             }
+        }
+
+        private static string GetKey(string key)
+        {
+#if UNITY_EDITOR
+            return Application.dataPath + key;
+#else
+            return key;
+#endif
         }
 
         private async UniTaskVoid StartGame()

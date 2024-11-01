@@ -13,7 +13,7 @@ namespace Examples
         public UnitView Create(Unit unit)
         {
             var view = Instantiate(unitViewClass);
-            view.Setup(unit);
+            view.OnCreate(unit);
             views.Add(view);
 
             return view;

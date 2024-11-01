@@ -51,7 +51,7 @@ namespace Framework.Core
 				var layer = uiLayers.Find(config.Layer);
 				if (layer == null)
 				{
-					Log.Error($"not exist layer for {config.ID}");
+					Log.Error("not exist layer for {0}", config.ID);
 					continue;
 				}
 
@@ -80,13 +80,13 @@ namespace Framework.Core
 			var config = GameEntry.config.Get<UIConfig>(id);
 			if (config == null)
 			{
-				Log.Error($"not exist PanelConfig for type({id}) to open");
+				Log.Error("not exist PanelConfig for type({0}) to open", id);
 				return null;
 			}
 			
 			if (!TryGetGroup(config.GroupId, out var group))
 			{
-				Log.Error($"not exist ui group for: {id}");
+				Log.Error("not exist ui group for: {0}", id);
 				return null;
 			}
 

@@ -42,7 +42,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Log.Warning($"already exist same config({configName})");
+                    Log.Warning("already exist same config({0})", configName);
                 }
                 
                 a.Release();
@@ -64,13 +64,13 @@ namespace Framework.Core
                 var typeName = type.FullName;
                 if (string.IsNullOrEmpty(typeName))
                 {
-                    Log.Error($"not exist config for {type} {id}");
+                    Log.Error("not exist config for {0} {1}", type, id);
                     return null;
                 }
 
                 if (!configBuffers.TryGetValue(typeName, out var buffer))
                 {
-                    Log.Error($"not exist config for {typeName} {id}");
+                    Log.Error("not exist config for {0} {1}", typeName, id);
                     return null;
                 }
 
@@ -94,13 +94,13 @@ namespace Framework.Core
                 var fullName = type.FullName;
                 if (string.IsNullOrEmpty(fullName))
                 {
-                    Log.Error($"not exist config for {type}");
+                    Log.Error("not exist config for {0}", type);
                     return null;
                 }
                 
                 if (!configBuffers.TryGetValue(fullName, out var buffer))
                 {
-                    Log.Error($"not exist config for {fullName}");
+                    Log.Error("not exist config for {0}", fullName);
                     return null;
                 }
 

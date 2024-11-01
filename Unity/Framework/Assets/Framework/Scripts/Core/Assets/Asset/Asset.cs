@@ -96,7 +96,7 @@ namespace Framework.Core
             
             if (isError)
             {
-                Log.Error($"load asset failed: {name}");
+                Log.Error("load asset failed: {0}", name);
             }
             
             progress = 1;

@@ -71,13 +71,13 @@ namespace Framework.Core
             {
                 if (op.pool != this)
                 {
-                    Log.Error($"{op.reusable.name} not belonging to this object pool({name})");
+                    Log.Error("{0} not belonging to this object pool({1})", op.reusable.name, name);
                     return;
                 }
 
                 if (!op.reusable.inUse)
                 {
-                    Log.Warning($"{op.reusable.name} already released!");
+                    Log.Warning("{0} already released!", op.reusable.name);
                     return;
                 }
 

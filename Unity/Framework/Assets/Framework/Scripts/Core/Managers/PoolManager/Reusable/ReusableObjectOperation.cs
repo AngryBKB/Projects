@@ -39,7 +39,7 @@ namespace Framework.Core
                 else if (asset.gameObject == null)
                 {
                     isError = true;
-                    Log.Error($"asset is not GameObject{asset.name}");
+                    Log.Error("asset is not GameObject {0}", asset.name);
                 }
                 else
                 {

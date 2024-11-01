@@ -13,7 +13,7 @@ namespace Examples
             uiFloat.Setup();
 
             var text = uiFloat.transform.Find("XText").GetComponent<XText>();
-            text.text = unit.data.name;
+            text.text = unit.userName;
         }
     }
 }

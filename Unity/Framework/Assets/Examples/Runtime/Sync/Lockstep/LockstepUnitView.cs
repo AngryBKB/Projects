@@ -1,26 +1,21 @@
-﻿using UnityEngine;
+﻿using Framework.Core;
 
 namespace Examples.Lockstep
 {
     public class LockstepUnitView : UnitView
     {
-        protected override UnitViewMover RequireMover()
+        public override void OnCreate(Unit u)
         {
-            return gameObject.AddComponent<UnitViewProxyMover>();
+            base.OnCreate(u);
+            if (unit.isLocalPlayer)
+            {
+                gameObject.AddComponent<PlayerInputComponent>();
+            }
         }
 
-        protected override void HandlePlayerInput()
+        protected override UnitViewMover RequireMover()
         {
-            var x = Input.GetAxis("Horizontal");
-            var y = Input.GetAxis("Vertical");
-
-            var u = (LockstepUnit)unit;
-            u.SetLocalCommandMove(new LVector2(x, y));
-                
-            if (Input.GetKey(KeyCode.LeftShift))
-            {
-                u.SetLocalCommandSprint(true);
-            }
+            return gameObject.RequireComponent<UnitViewProxyMover>();
         }
     }
 }

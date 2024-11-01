@@ -40,7 +40,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Log.Error($"already exist same config({id}) in {type}");
+                    Log.Error("already exist same config({0}) in {1}", id, type);
                 }
             }
         }
@@ -51,7 +51,7 @@ namespace Framework.Core
             {
                 if (!idPosMaps.TryGetValue(id, out var pos))
                 {
-                    Log.Error($"not exist config for {id} in {type}");
+                    Log.Error("not exist config for {0} in {1}", id, type);
                     return null;
                 }
 
@@ -63,7 +63,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Log.Error($"create config({type}) failed!");
+                    Log.Error("create config({0}) failed!", type);
                 }
             }
 
@@ -81,7 +81,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Log.Error($"create config({type}) failed!");
+                    Log.Error("create config({0}) failed!", type);
                 }
             }
 

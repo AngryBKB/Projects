@@ -5,34 +5,77 @@ namespace Examples
 {
     public class Unit : Entity
     {
-        public UnitData data { get; }
+        public int id { get; private set; }
+        public string userName { get; private set; }
+
+        public SyncWorld world
+        {
+            get
+            {
+                return (SyncWorld) parent;
+            }
+        }
+
         public bool isLocalPlayer { get; private set; }
-        public bool isRemovePlayer { get; private set; }
+        public bool isRemotePlayer { get; private set; }
         public UnitConfig config { get; }
+        public bool isSprint { get; set; }
         
         public TransformComponent transform { get; }
-        public event Action onTick;
+        public event Action onAfterTick;
         public Action onStateSync;
 
-        public Unit(UnitData data, Entity p) : base(nameof(Unit), p)
+        public Unit(int id, string name, Entity p) : base(nameof(Unit), p)
         {
-            this.data = data;
+            this.id = id;
+            userName = name;
             isLocalPlayer = false;
-            isRemovePlayer = true;
+            isRemotePlayer = true;
             config = new UnitConfig();
 
             transform = AddComponent<TransformComponent>();
         }
 
-        public virtual void Tick(LFloat deltaTime)
+        public void BeforeTick()
         {
-            onTick?.Invoke();
+            OnBeforeTick();
+        }
+
+        protected virtual void OnBeforeTick()
+        {
+            
+        }
+
+        public void Tick()
+        {
+            OnTick();
+        }
+
+        protected virtual void OnTick()
+        {
+            
+        }
+
+        public void AfterTick()
+        {
+            OnAfterTick();
+            onAfterTick?.Invoke();
+        }
+
+        protected virtual void OnAfterTick()
+        {
+            
         }
 
         public void SetLocalPlayer()
         {
             isLocalPlayer = true;
-            isRemovePlayer = false;
+            isRemotePlayer = false;
+        }
+
+        public LFloat GetSpeed()
+        {
+            return isSprint ? config.sprintSpeed : config.moveSpeed;
         }
     }
 }

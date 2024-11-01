@@ -15,7 +15,11 @@
         Confirm = 11,
         PostEffect = 12,
         NightForest = 13,
-        Room = 14,
-        Lobby = 15,
+        RoomModeSelect = 14,
+        Room = 15,
+        RoomJoin = 16,
+        LockstepLoading = 17,
+        Lockstep = 18,
+        Lobby = 19,
     }
 }

@@ -50,7 +50,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Error($"save file failed! Exception: {e.Message}");
+                Log.Error("save file failed! Exception: {0}", e.Message);
                 return false;
             }
         }
@@ -81,7 +81,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Error($"load file failed! Exception: {e.Message}");
+                Log.Error("load file failed! Exception: {0}", e.Message);
                 return default;
             }
         }

@@ -1,0 +1,242 @@
+﻿using System.Collections.Generic;
+using Framework.Core;
+
+namespace Examples.Lockstep
+{
+    [Message(MessageCode.Lockstep.C2S_EnterRoom)]
+    public class C2S_EnterRoom : IRequest
+    {
+        public int rpcId { get; set; }
+        public int id;
+    }
+    
+    [Message(MessageCode.Lockstep.S2C_EnterRoom)]
+    public class S2C_EnterRoom : IResponse
+    {
+        public int rpcId { get; set; }
+        public int error { get; set; }
+        public RoomData roomData;
+    }
+
+    public struct RoomData
+    {
+        public int id;
+        public List<RoomPlayerData> playerDatas;
+    }
+
+    public struct RoomPlayerData
+    {
+        public int id;
+        public string name;
+    }
+
+    [Message(MessageCode.Lockstep.C2S_CreateRoom)]
+    public class C2S_CreateRoom : IRequest
+    {
+        public int rpcId
+        {
+            get;
+            set;
+        }
+    }
+
+    [Message(MessageCode.Lockstep.S2C_CreateRoom)]
+    public class S2C_CreateRoom : IResponse
+    {
+        public int rpcId { get; set; }
+        public int error { get; set; }
+        public RoomData roomData;
+    }
+    
+    [Message(MessageCode.Lockstep.C2S_GetRooms)]
+    public class C2S_GetRooms : IRequest
+    {
+        public int rpcId
+        {
+            get;
+            set;
+        }
+    }
+
+    [Message(MessageCode.Lockstep.S2C_GetRooms)]
+    public class S2C_GetRooms : IResponse
+    {
+        public int rpcId
+        {
+            get;
+            set;
+        }
+
+        public int error
+        {
+            get;
+            set;
+        }
+
+        public List<RoomSimpleData> datas;
+    }
+
+    public struct RoomSimpleData
+    {
+        public int id;
+        public int playerNum;
+        public int maxPlayerNum;
+    }
+
+    [Message(MessageCode.Lockstep.S_EnterRoom)]
+    public class S_EnterRoom : IMessage
+    {
+        public RoomPlayerData data;
+    }
+
+    [Message(MessageCode.Lockstep.C2S_LeaveRoom)]
+    public class C2S_LeaveRoom : IRequest
+    {
+        public int rpcId { get; set; }
+    }
+    
+    [Message(MessageCode.Lockstep.S_LeaveRoom)]
+    public class S_LeaveRoom : IMessage
+    {
+        public int id;
+    }
+
+    public struct UnitCmds
+    {
+        public List<CommandJson> commands;
+    }
+    
+    public struct CommandJson
+    {
+        public int type;
+        public string json;
+    }
+
+    [Message(MessageCode.Lockstep.C_UnitCmd)]
+    public class C_UnitCmd : IMessage
+    {
+        public int frame;
+        public UnitCmds cmds;
+    }
+
+    public class FrameCmd
+    {
+        public int frame;
+        public List<UnitCmds> unitCmds;
+
+        public void Clear()
+        {
+            frame = 0;
+            unitCmds.Clear();
+        }
+
+        public bool HasAnyCmd()
+        {
+            return unitCmds != null && unitCmds.Count > 0;
+        }
+    }
+
+    [Message(MessageCode.Lockstep.S_EnterGame)]
+    public class S_EnterGame : IMessage
+    {
+        public string ip;
+        public int port;
+    }
+
+    [Message(MessageCode.Lockstep.C2S_EnterGame)]
+    public class C2S_EnterGame : IRequest
+    {
+        public int rpcId
+        {
+            get;
+            set;
+        }
+
+        public int userId;
+    }
+
+    [Message(MessageCode.Lockstep.S2C_EnterGame)]
+    public class S2C_EnterGame : IResponse
+    {
+        public int rpcId
+        {
+            get;
+            set;
+        }
+
+        public int error
+        {
+            get;
+            set;
+        }
+        
+        public GameData gameData;
+    }
+
+    public class GameData
+    {
+        public int frame;
+        public LFloat deltaTime;
+        public int seed;
+        public List<GamePlayerData> playerDatas;
+        public List<FrameCmd> cmds;
+    }
+
+    public struct GamePlayerData
+    {
+        public int id;
+        public string name;
+        public int pos;
+        public float loadingPercent;
+    }
+
+    [Message(MessageCode.Lockstep.C2S_ExitGame)]
+    public class C2S_ExitGame : IRequest
+    {
+        public int rpcId
+        {
+            get;
+            set;
+        }
+    }
+
+    [Message(MessageCode.Lockstep.S2C_ExitGame)]
+    public class S2C_ExitGame : IResponse
+    {
+        public int rpcId
+        {
+            get;
+            set;
+        }
+
+        public int error
+        {
+            get;
+            set;
+        }
+    }
+
+    [Message(MessageCode.Lockstep.C_GameLoading)]
+    public class C_GameLoading : IMessage
+    {
+        public float value;
+    }
+    
+    [Message(MessageCode.Lockstep.S_GameLoadings)]
+    public class S_GameLoadings : IMessage
+    {
+        public List<KeyValuePair<int, float>> values;
+    }
+
+    [Message(MessageCode.Lockstep.S_StartGame)]
+    public class S_StartGame : IMessage
+    {
+        
+    }
+
+    [Message(MessageCode.Lockstep.S_TickGame)]
+    public class S_TickGame : IMessage
+    {
+        public FrameCmd cmd;
+    }
+}

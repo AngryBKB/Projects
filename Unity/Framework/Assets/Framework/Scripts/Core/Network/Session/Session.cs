@@ -74,7 +74,7 @@ namespace Framework.Core
             }
             else
             {
-                Log.Warning($"cannot find response callback {id}");
+                Log.Warning("cannot find response callback {0}", id);
             }
             
             if (onResponse != null)

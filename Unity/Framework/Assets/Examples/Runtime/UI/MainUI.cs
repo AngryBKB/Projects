@@ -59,11 +59,11 @@ namespace Examples
             button0 = transform.Find("LeftPanel/Button").GetComponent<XButton>();
             button0.AddListenerAsync(async () =>
             {
-                Log.Debug($"start frame Button (1) 1: {frame}");
+                Log.Debug("start frame Button (1) 1: {0}", frame);
                 var temp = GameEntry.pool.GetObject("Prefabs/Reusables/Image2.prefab", args: new Vector3(-300, 0, 0));
                 ops.Add(temp);
                 await temp;
-                Log.Debug($"end frame Button (1) 2: {frame} {temp.reusable.name}");
+                Log.Debug("end frame Button (1) 2: {0} {1}", frame, temp.reusable.name);
             });
 
             button1 = transform.Find("LeftPanel/Button (1)").GetComponent<XButton>();
@@ -100,9 +100,9 @@ namespace Examples
                 {
                     case 1:
                     {
-                        Log.Debug($"start frame: {frame}");
+                        Log.Debug("start frame: {0}", frame);
                         await rawImage2.LoadTexture($"{PathUtility.ServerPath}/Files/Images/20_thumbnail.png", isWebAsset:true);
-                        Log.Debug($"end frame: {frame}");
+                        Log.Debug("end frame: {0}", frame);
                     }
                         break;
                     case 2:
@@ -134,7 +134,7 @@ namespace Examples
             settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
             playBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Video, "Videos/Dota 2.mp4"));
             battleBtn.AddListener(() => GameEntry.procedure.Change<NightForestProcedure>());
-            lockstepBtn.AddListener(() => RoomProcedure.EnterRoom().Forget());
+            lockstepBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.RoomModeSelect));
             stateSyncBtn.AddListener(() => LobbyProcedure.EnterLobby().Forget());
             downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
             abilityBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());

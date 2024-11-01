@@ -90,7 +90,7 @@ namespace Framework.Core
         {
             if (TryGetChannel(channelId, out var channel))
             {
-                Log.Error($"channel close {channelId} {channel.remoteEndPoint}");
+                Log.Error("channel close {0} {1}", channelId, channel.remoteEndPoint);
                 RemoveChannel(channelId);
                 channel.Dispose();
             }

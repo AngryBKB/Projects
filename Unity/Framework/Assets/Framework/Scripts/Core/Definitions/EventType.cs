@@ -14,5 +14,8 @@ namespace Framework.Core
         OnNetDisconnect = 21,
         OnNetCall = 22,
         OnNetResponse = 23,
+        
+        OnRoomPlayerEnter = 31,
+        OnRoomPlayerLeave = 32,
     }
 }

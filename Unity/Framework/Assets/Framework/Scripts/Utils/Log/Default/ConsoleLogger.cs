@@ -37,7 +37,7 @@ namespace Framework.Logger
                 return;
             }
             
-            Console.WriteLine(string.Format("{0}: {1}", logType, message));
+            Console.WriteLine("{0}: {1}", logType, message);
         }
 
         [JetBrains.Annotations.StringFormatMethod("format")]
@@ -48,7 +48,7 @@ namespace Framework.Logger
                 return;
             }
             
-            Console.WriteLine(string.Format("{0}: {1}", logType, string.Format(format, args)));
+            Console.WriteLine("{0}: {1}", logType, string.Format(format, args));
         }
     }
 }

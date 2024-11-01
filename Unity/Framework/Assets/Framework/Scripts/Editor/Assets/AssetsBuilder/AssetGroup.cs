@@ -50,7 +50,7 @@ namespace Framework.Editor
                 var entryPath = AssetDatabase.GetAssetPath(entry);
                 if (AssetDatabase.IsValidFolder(entryPath))
                 {
-                    folder[1] = entryPath;
+                    folder[0] = entryPath;
                     var allGuids = AssetDatabase.FindAssets(filter, folder);
                     foreach (var guid in allGuids)
                     {

@@ -11,7 +11,7 @@ public class RedDotNode
     private readonly Dictionary<GameplayTag, RedDotNode> childs = new Dictionary<GameplayTag, RedDotNode>();
 
     private int value;
-    public UnityAction<int> onValueChanged;
+    public event UnityAction<int> onValueChanged;
 
     public RedDotNode(GameplayTag tag, RedDotNode parent)
     {

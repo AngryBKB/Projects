@@ -1,0 +1,7 @@
+﻿namespace Examples.Lockstep
+{
+    public enum LockstepEventType
+    {
+        Start,
+    }
+}

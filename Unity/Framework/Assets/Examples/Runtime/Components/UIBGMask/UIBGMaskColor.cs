@@ -7,10 +7,10 @@ namespace Examples
         [SerializeField]
         protected  Color color = new Color(0f, 0f, 0f, 0.6f);
 
-        public override void OnActive(UIBGMaskHandler handler)
+        public override void OnActive(UIBGMaskHandler inHandler)
         {
-            base.OnActive(handler);
-            handler.image.color = color;
+            base.OnActive(inHandler);
+            inHandler.image.color = color;
         }
     }
 }

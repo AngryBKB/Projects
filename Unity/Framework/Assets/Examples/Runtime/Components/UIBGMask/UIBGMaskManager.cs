@@ -1,8 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Framework.Core;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Examples
 {

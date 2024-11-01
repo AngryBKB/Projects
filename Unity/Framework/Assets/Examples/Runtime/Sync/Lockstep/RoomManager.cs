@@ -1,0 +1,40 @@
+﻿using System.Collections.Generic;
+using Framework.Core;
+
+namespace Examples.Lockstep
+{
+    public class RoomManager : Singleton<RoomManager>
+    {
+        private int id;
+        private readonly List<RoomPlayerData> datas = new List<RoomPlayerData>();
+
+        public void EnterRoom(RoomData roomData)
+        {
+            id = roomData.id;
+            datas.AddRange(roomData.playerDatas);
+        }
+
+        public void OnPlayerEnter(RoomPlayerData data)
+        {
+            datas.Add(data);
+            Game.events.Dispatch(EventType.OnRoomPlayerEnter);
+        }
+
+        public void OnPlayerLeave(int playerId)
+        {
+            datas.RemoveAll(data => data.id == playerId);
+            Game.events.Dispatch(EventType.OnRoomPlayerLeave);
+        }
+
+        public List<RoomPlayerData> GetPlayerDatas()
+        {
+            return datas;
+        }
+
+        public void Clear()
+        {
+            id = 0;
+            datas.Clear();
+        }
+    }
+}

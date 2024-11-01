@@ -75,7 +75,7 @@ namespace Framework.Editor
             var assetPath = info.assetPath;
             if (collectAssetInfos.TryGetValue(assetPath, out var assetInfo) && assetInfo.Compare(info))
             {
-                Log.Error($"already exist collect asset info {info.assetPath}");
+                Log.Error("already exist collect asset info {0}", info.assetPath);
                 return;
             }
 
@@ -168,16 +168,17 @@ namespace Framework.Editor
 
         public string ProcessBundleName(string bundleName)
         {
-            if (assetSettings.replaceExtensionChar != '.' && Path.HasExtension(bundleName))
-            {
-                var extension = Path.GetExtension(bundleName);
-                var replaceExtension = extension.Replace('.', assetSettings.replaceExtensionChar);
-                bundleName = bundleName.Substring(0, bundleName.Length - extension.Length) + replaceExtension;
-            }
-            
             if (assetSettings.bundleNamingRemoveRootEntryPath && !string.IsNullOrEmpty(rootEntryPath) && bundleName.StartsWith(rootEntryPath))
             {
                 bundleName = bundleName.Substring(rootEntryPath.Length);
+            }
+            
+            if (assetSettings.replaceExtensionChar != '.')
+            {
+                // var extension = Path.GetExtension(bundleName);
+                // var replaceExtension = extension.Replace('.', assetSettings.replaceExtensionChar);
+                // bundleName = bundleName.Substring(0, bundleName.Length - extension.Length) + replaceExtension;
+                bundleName = bundleName.Replace('.', assetSettings.replaceExtensionChar);
             }
 
             return bundleName.ToLower();

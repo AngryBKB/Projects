@@ -95,7 +95,7 @@ namespace Framework.Core
             else
             {
                 var type = value == null ? "null" : value.GetType().FullName;
-                Log.Error($"message error {value} {type}");
+                Log.Error("message error {0} {1}", value, type);
             }
         }
 
@@ -161,7 +161,7 @@ namespace Framework.Core
 
             service.pool.Release(stream);
         }
-        
+
         internal void CloseChannel(int channelId, bool immediate = false)
         {
             service.CloseChannel(channelId, immediate);
@@ -173,7 +173,7 @@ namespace Framework.Core
             }
         }
 
-        public void OnDestroy()
+        public void Close()
         {
             foreach (var session in sessions.Values)
             {
@@ -187,6 +187,11 @@ namespace Framework.Core
                 service.Dispose();
                 service = null;
             }
+        }
+        
+        public void OnDestroy()
+        {
+            Close();
         }
     }
 }

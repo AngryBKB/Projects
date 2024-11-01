@@ -8,7 +8,8 @@ namespace Framework.Core
     [RequireComponent(typeof(RectTransform))]
     public class XBGAdapter : UIBehaviour, ILayoutSelfController
     {
-        public Vector2 size = new Vector2(UIRoot.DesignWidth, 960);
+        [SerializeField]
+        private Vector2 size = UIRoot.GetAdaptScreenSize();
         
         private DrivenRectTransformTracker tracker;
 
@@ -29,11 +30,23 @@ namespace Framework.Core
             }
         }
 
+#if UNITY_EDITOR
+        protected override void OnValidate()
+        {
+            SetDirty();
+        }
+
+        protected override void Reset()
+        {
+            base.Reset();
+            SetDirty();
+        }
+#endif
+
         protected override void OnEnable()
         {
             base.OnEnable();
             tracker.Add(this, rectTransform, DrivenTransformProperties.All);
-            Identity();
             SetDirty();
         }
 
@@ -75,14 +88,8 @@ namespace Framework.Core
                 return;
             }
 
+            Identity();
             LayoutRebuilder.MarkLayoutForRebuild(rectTransform);
         }
-
-#if UNITY_EDITOR
-        protected override void OnValidate()
-        {
-            SetDirty();
-        }
-#endif
     }
 }

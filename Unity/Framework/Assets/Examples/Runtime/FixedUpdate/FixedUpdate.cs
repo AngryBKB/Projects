@@ -60,9 +60,13 @@ namespace Examples
             }
         }
 
-        public void SetDeltaTime(int time)
+        public void SetDeltaTime(float time, bool resetTimer = false)
         {
             updateDeltaTime = time;
+            if (resetTimer)
+            {
+                lastUpdateTime = Time.time;
+            }
         }
     }
 }

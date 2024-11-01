@@ -3,7 +3,7 @@ using Framework.Core;
 
 namespace Examples
 {
-    [Message(MessageCode.C2S_Ping, MessageAttribute.Type.Handler)]
+    [MessageHandler(MessageCode.C2S_Ping)]
     public partial class PingHandler : IRequestHandler
     {
         public void Run(Session session, IRequest request)
@@ -17,8 +17,8 @@ namespace Examples
             };
 
             var player = session.GetComponent<PlayerComponent>().player;
-            var pingComponnet = player.GetComponent<PingComponent>();
-            pingComponnet.ReceivePing((float)(s2c_ping.serverTime - c2s_ping.time));
+            var pingComponent = player.GetComponent<PingComponent>();
+            pingComponent.ReceivePing((float)(s2c_ping.serverTime - c2s_ping.time));
             
             session.Reply(s2c_ping);
         }

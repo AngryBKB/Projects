@@ -12,16 +12,16 @@ namespace Examples
             color = Color.white;
         }
         
-        public override void OnActive(UIBGMaskHandler handler)
+        public override void OnActive(UIBGMaskHandler inHandler)
         {
-            base.OnActive(handler);
-            handler.image.texture = texture;
+            base.OnActive(inHandler);
+            inHandler.image.texture = texture;
         }
 
-        public override void OnDeactive(UIBGMaskHandler handler)
+        public override void OnDeactive(UIBGMaskHandler inHandler)
         {
-            handler.image.texture = null;
-            base.OnDeactive(handler);
+            inHandler.image.texture = null;
+            base.OnDeactive(inHandler);
         }
     }
 }

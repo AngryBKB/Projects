@@ -12,24 +12,27 @@ namespace Examples
 
         public static void Init()
         {
-            var assembly = Assembly.GetExecutingAssembly();
-            var types = assembly.GetTypes();
-            var attributeType = typeof(MessageAttribute);
-            
-            foreach (var type in types)
+            var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+            foreach (var assembly in assemblies)
             {
-                var attributes = type.GetCustomAttributes(attributeType, true);
-                for (var i = 0; i < attributes.Length; i++)
+                var types = assembly.GetTypes();
+                var attributeType = typeof(MessageAttribute);
+            
+                foreach (var type in types)
                 {
-                    var attribute = (MessageAttribute)attributes[i];
-                    if (attribute.type == MessageAttribute.Type.Message)
+                    var attributes = type.GetCustomAttributes(attributeType, true);
+                    for (var i = 0; i < attributes.Length; i++)
                     {
-                        typeCodes.Add(type, attribute.code);
-                        codeTypes.Add(attribute.code, type);
-                    }
-                    else if (attribute.type == MessageAttribute.Type.Handler)
-                    {
-                        handlerTypes.Add(attribute.code, type);
+                        var attribute = (MessageAttribute)attributes[i];
+                        if (attribute.type == MessageAttribute.Type.Message)
+                        {
+                            typeCodes.Add(type, attribute.code);
+                            codeTypes.Add(attribute.code, type);
+                        }
+                        else if (attribute.type == MessageAttribute.Type.Handler)
+                        {
+                            handlerTypes.Add(attribute.code, type);
+                        }
                     }
                 }
             }

@@ -23,7 +23,11 @@ namespace Examples
             var bounds = boxCollider2D.bounds;
             tree = new QuadTreeSceneManager(new Bounds2D(bounds.center, bounds.size));
 
-            var nodeDatas = AssetDatabase.LoadAssetAtPath<QuadTreeData>("Assets/QuadTreeData.asset");
+            QuadTreeData nodeDatas = null;
+            
+#if UNITY_EDITOR
+            nodeDatas = AssetDatabase.LoadAssetAtPath<QuadTreeData>("Assets/QuadTreeData.asset");
+#endif
             
             for (var i = 0; i < nodeDatas.nodeDatas.Count; i++)
             {

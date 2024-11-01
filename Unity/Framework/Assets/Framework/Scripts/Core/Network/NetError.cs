@@ -13,6 +13,7 @@
 
         public const int ERR_ENTERROOM_FAILED = 200010;
         public const int ERR_LEAVEROOM_FAILED = 200011;
+        public const int ERR_ENTERGAME_FAILED = 200012;
 
         public const int ERR_ENTERLOBBY_FAILED = 300010;
         public const int ERR_LEAVELOBBY_FAILED = 300011;

@@ -73,9 +73,9 @@ namespace Examples
         private float lerpWaitTime;
         private readonly System.Collections.Generic.List<CachedTransform> cachedTransforms = new System.Collections.Generic.List<CachedTransform>();
     
-        public override void OnMoveSetup(Unit u)
+        public override void OnStart()
         {
-            base.OnMoveSetup(u);
+            base.OnStart();
             
             StopLerp();
             var pos = unit.transform.position.ToVector3();
@@ -138,7 +138,7 @@ namespace Examples
             }
         }
     
-        public override void OnMoveUpdate()
+        public override void OnUpdate()
         {
             var count = cachedTransforms.Count;
             if (!isLerp)
@@ -174,7 +174,7 @@ namespace Examples
             else
             {
                 t += Time.deltaTime;
-                var p = t / lerpDeltaTime;
+                var p = t / unit.world.deltaTime;
 
                 LerpTransform(p, out var pos, out var rot);
                 
@@ -183,7 +183,7 @@ namespace Examples
                     cachedTransforms.RemoveAt(0);
                     count -= 1;
 
-                    t -= lerpDeltaTime;
+                    t -= unit.world.deltaTime;
                     if (count > 1)
                     {
                         LerpTransform(p - 1, out pos, out rot);

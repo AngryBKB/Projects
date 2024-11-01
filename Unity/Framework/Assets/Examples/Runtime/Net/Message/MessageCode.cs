@@ -1,6 +1,6 @@
 ﻿namespace Examples
 {
-    public class MessageCode
+    public static class MessageCode
     {
         public const ushort C2S_Login = 10001;
         public const ushort S2C_Login = 10002;
@@ -15,14 +15,32 @@
         public const ushort C2S_Ping = 10101;
         public const ushort S2C_Ping = 10102;
         
-        public const ushort C2S_EnterRoom = 10201;
-        public const ushort S2C_EnterRoom = 10202;
-        public const ushort S_EnterRoom = 10203;
-        public const ushort C2S_LeaveRoom = 10204;
-        public const ushort S_LeaveRoom = 10205;
-        public const ushort C_UnitCmd = 10206;
-        public const ushort S_StepRoom = 10207;
-        
+        public static class Lockstep
+        {
+            public const ushort C2S_CreateRoom = 10201;
+            public const ushort S2C_CreateRoom = 10202;
+            public const ushort S2C_GetRooms = 10203;
+            public const ushort C2S_GetRooms = 10204;
+            public const ushort C2S_EnterRoom = 10205;
+            public const ushort S2C_EnterRoom = 10206;
+            
+            public const ushort S_EnterRoom = 10221;
+            public const ushort C2S_LeaveRoom = 10222;
+            public const ushort S_LeaveRoom = 10231;
+
+            public const ushort S_EnterGame = 10251;
+            public const ushort C2S_EnterGame = 10252;
+            public const ushort S2C_EnterGame = 10253;
+            public const ushort C2S_ExitGame = 10254;
+            public const ushort S2C_ExitGame = 10255;
+            public const ushort C_GameLoading = 10256;
+            public const ushort S_GameLoadings = 10257;
+
+            public const ushort S_StartGame = 10260;
+            public const ushort C_UnitCmd = 10261;
+            public const ushort S_TickGame = 10262;
+        }
+
         public const ushort C2S_EnterLobby = 10301;
         public const ushort S2C_EnterLobby = 10302;
         public const ushort S_EnterLobby = 10303;
@@ -31,6 +49,5 @@
         public const ushort C_UnitCommand = 10306;
         public const ushort S_UnitCommand = 10307;
         public const ushort S_UnitState = 10308;
-
     }
 }

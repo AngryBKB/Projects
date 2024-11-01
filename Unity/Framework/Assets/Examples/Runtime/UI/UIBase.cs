@@ -4,7 +4,7 @@ using UnityEngine.Events;
 
 namespace Examples
 {
-    public abstract class UIBase : UI
+    public abstract class UIBase : UI, ISortingOrderChangeable
     {
         [SerializeField]
         protected UnityEvent<int> onSortingOrderChangedEvent;
@@ -16,6 +16,11 @@ namespace Examples
             {
                 onSortingOrderChangedEvent.Invoke(sortingOrder);
             }
+        }
+
+        public UnityEvent<int> GetSortingOrderChangedEvent()
+        {
+            return onSortingOrderChangedEvent;
         }
     }
 }

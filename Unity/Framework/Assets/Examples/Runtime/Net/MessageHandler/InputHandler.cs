@@ -4,7 +4,7 @@ using Framework.Logger;
 namespace Examples
 {
 #if Server
-    [Message(MessageCode.C2S_Input, MessageAttribute.Type.Handler)]
+    [MessageHandler(MessageCode.C2S_Input)]
     public class InputHandler : RequestHandler<C2S_Input, S2C_Response>
     {
         protected override void Run(Session session, C2S_Input request, S2C_Response response)
@@ -21,7 +21,7 @@ namespace Examples
         }
     }
 #else
-    [Message(MessageCode.S_Input, MessageAttribute.Type.Handler)]
+    [MessageHandler(MessageCode.S_Input)]
     public class InputHandler : MessageHandler<S_Input>
     {
         protected override void Run(Session session, S_Input message)

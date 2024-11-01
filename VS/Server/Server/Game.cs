@@ -20,7 +20,7 @@ namespace Examples
             Time.timeSinceStartup = time;
 
             root = new Entity(nameof(root));
-            
+
             fixedUpdate = new FixedUpdate(50);
             fixedUpdate.onTick += FixedUpdate;
         }
@@ -28,9 +28,9 @@ namespace Examples
         public void Tick()
         {
             Time.time = (DateTime.UtcNow - Time.dt19700101).TotalSeconds;
-            Time.deltaTime = (float)(Time.time - Time.lastTime);
+            Time.deltaTime = (float) (Time.time - Time.lastTime);
             Time.lastTime = Time.time;
-            
+
             Update();
             LateUpdate();
             fixedUpdate.Update();

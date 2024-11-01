@@ -4,10 +4,9 @@ namespace Examples
 {
     public class SyncViewManager : MonoSingletonNoCreate<SyncViewManager>
     {
-        public static void CreateView(Unit unit, LFloat deltaTime)
+        public static void CreateView(Unit unit)
         {
             var view = UnitViewManager.Instance.Create(unit);
-            view.mover.SetLerpDeltaTime(deltaTime);
             var uiFloat = UIFloatManager.Instance.Create();
             view.SetUIFloat(uiFloat);
         }

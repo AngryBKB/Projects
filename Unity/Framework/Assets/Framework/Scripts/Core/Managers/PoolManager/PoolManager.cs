@@ -76,7 +76,7 @@ namespace Framework.Core
             string poolName = op.pool.name;
             if (!objectPools.ContainsKey(poolName))
             {
-                Log.Warning($"[Pool Manager:ReleaseObject] {poolName} not belonging to any object pool!");
+                Log.Warning("[Pool Manager:ReleaseObject] {0} not belonging to any object pool!", poolName);
                 return;
             }
 
@@ -87,7 +87,7 @@ namespace Framework.Core
         {
             if (!objectPools.ContainsKey(objectName))
             {
-                Log.Warning($"[Pool Manager:ReleaseAllObject] not exist object pool for {objectName}");
+                Log.Warning("[Pool Manager:ReleaseAllObject] not exist object pool for {0}", objectName);
                 return;
             }
 
@@ -129,7 +129,7 @@ namespace Framework.Core
         {
             if (!objectPools.ContainsKey(objectName))
             {
-                Log.Warning($"[Pool Manager:ClearObjectPool] not exist object pool for {objectName}");
+                Log.Warning("[Pool Manager:ClearObjectPool] not exist object pool for {0}", objectName);
                 return;
             }
 
@@ -180,7 +180,7 @@ namespace Framework.Core
             string poolName = reusable.pool.name;
             if (!classPools.ContainsKey(poolName))
             {
-                Log.Warning($"[Pool Manager:ReleaseClass] {poolName} not belonging to any class pool!");
+                Log.Warning("[Pool Manager:ReleaseClass] {0} not belonging to any class pool!", poolName);
                 return;
             }
 
@@ -197,7 +197,7 @@ namespace Framework.Core
 
             if (!classPools.ContainsKey(typeName))
             {
-                Log.Warning($"[Pool Manager:ReleaseAllClass] not exist class pool for {typeName}");
+                Log.Warning("[Pool Manager:ReleaseAllClass] not exist class pool for {0}", typeName);
                 return;
             }
 
@@ -222,7 +222,7 @@ namespace Framework.Core
 
             if (!classPools.ContainsKey(typeName))
             {
-                Log.Warning($"[Pool Manager:ClearClassPool] not exist class pool for {typeName}");
+                Log.Warning("[Pool Manager:ClearClassPool] not exist class pool for {0}", typeName);
                 return;
             }
 

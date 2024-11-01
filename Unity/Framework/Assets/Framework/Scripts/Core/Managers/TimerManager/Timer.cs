@@ -54,7 +54,7 @@ namespace Framework.Core
 
             if (rate < 0)
             {
-                Log.Warning($"rate({rate}) < 0 not allowed");
+                Log.Warning("rate({0}) < 0 not allowed", rate);
                 return;
             }
             

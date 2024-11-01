@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.Collections;
+using System.Net;
 using Framework.ECS;
 using UnityEngine;
 
@@ -17,14 +18,29 @@ namespace Framework.Core
 
         private Entity net;
 
-        public Session Connect()
+        public override IEnumerator Init()
         {
-            CloseNet();
-
             net = new Entity(nameof(net));
+            yield return base.Init();
+        }
+
+        public void Setup()
+        {
             var network = net.AddComponent<NetworkComponent>();
             network.Setup(protocol);
+        }
+
+        public Session Connect()
+        {
+            var network = net.GetComponent<NetworkComponent>();
             var session = network.Connect(new IPEndPoint(IPAddress.Parse(ip), port));
+            return session;
+        }
+
+        public Session ConnectWith(string inIp, int inPort)
+        {
+            var network = net.GetComponent<NetworkComponent>();
+            var session = network.Connect(new IPEndPoint(IPAddress.Parse(inIp), inPort));
             return session;
         }
 
@@ -37,21 +53,20 @@ namespace Framework.Core
 
         public void Close()
         {
-            CloseNet();
-        }
-
-        private void CloseNet()
-        {
             if (net != null)
             {
-                ObjectBase.Destroy(net);
-                net = null;
+                var network = net.GetComponent<NetworkComponent>();
+                if (network != null)
+                {
+                    network.Close();
+                    ObjectBase.Destroy(network);
+                }
             }
         }
 
         public override void Dispose()
         {
-            CloseNet();
+            Close();
             base.Dispose();
         }
     }

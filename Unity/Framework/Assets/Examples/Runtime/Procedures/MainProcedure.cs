@@ -35,12 +35,12 @@ namespace Examples
 
         private static void OnUIOpened(object[] args)
         {
-            Log.Debug($"{(UIType) args[0]}UI opened");
+            Log.Debug("{0} UI opened", (UIType) args[0]);
         }
 
         private static void OnUIClosed(object[] args)
         {
-            Log.Debug($"{(UIType) args[0]}UI closed");
+            Log.Debug("{0} UI closed", (UIType) args[0]);
         }
 
         public override IEnumerator Leave()
@@ -54,6 +54,8 @@ namespace Examples
             var sceneData = new MainSceneData { snapshot = GameEntry.ui.CreateSnapshot(2) };
             GameEntry.procedure.SaveData(this, sceneData);
             GameEntry.ui.CloseAllUI(true);
+
+            GameEntry.ui.uiRoot.GetUICamera().orthographic = true;
 
             yield return base.Leave();
         }

@@ -1,207 +1,160 @@
 ﻿using System.Collections.Generic;
+using Framework.Core;
 using Framework.ECS;
-using Framework.Logger;
 
 namespace Examples.Lockstep
 {
     public class Room : Entity
     {
-        public int frame { get; private set; }
-        public int seed { get; private set; }
-        private readonly FixedUpdate fixedUpdate;
-        public readonly List<Unit> units = new List<Unit>();
-        private readonly FrameCmd frameCmd = new FrameCmd() { roomCmds = new List<RoomCmd>(), unitCmds = new List<UnitCmds>()};
-        public readonly List<FrameCmd> historyCmds = new List<FrameCmd>();
-        public const float deltaTime = 0.066f;
+        public readonly int id;
+        public RoomState state = RoomState.Prepare;
+        private RoomNetworkComponent networkComponent;
+        public LockstepWorld world { get; private set; }
+        
+        public readonly List<Player> players = new List<Player>();
 
-        public Room(Entity p) : base(nameof(Room), p)
+        public bool isInGame
         {
-            frame = 0;
-            seed = (int)Time.time;
-            fixedUpdate = new FixedUpdate(deltaTime);
-            fixedUpdate.onTick += Step;
-
-            AddComponent<RoomComponent>();
+            get
+            {
+                return state == RoomState.Game;
+            }
+        }
+        
+        public const int MaxPlayer = 1;
+        
+        public int count
+        {
+            get
+            {
+                return players.Count;
+            }
         }
 
-        public void Update()
+        public bool hasPlayer
         {
-            fixedUpdate.Update();
+            get
+            {
+                return count > 0;
+            }
         }
 
-        private void Step(float _)
+        public Room(int id, Entity parent) : base(nameof(Room) + id, parent)
         {
-            frame += 1;
-            var sendCmd = new FrameCmd
-            {
-                frame = frame,
-            };
+            this.id = id;
+        }
 
-            var count = frameCmd.roomCmds.Count;
-            if (count > 0)
+        public bool AddPlayer(Player player)
+        {
+            if (players.Contains(player) || count >= MaxPlayer)
             {
-                sendCmd.roomCmds = new List<RoomCmd>(count);
-                for (var i = 0; i < count; i++)
+                return false;
+            }
+
+            if (hasPlayer)
+            {
+                var s_enterRoom = new S_EnterRoom();
+                var data = new RoomPlayerData {id = player.userID, name = player.userName};
+                s_enterRoom.data = data;
+                
+                foreach (var p in players)
                 {
-                    var cmd = frameCmd.roomCmds[i];
-                    if (HandleRoomCmd(cmd))
-                    {
-                        sendCmd.roomCmds.Add(cmd);
-                    }
+                    p.session.Send(s_enterRoom);
                 }
             }
             
-            count = frameCmd.unitCmds.Count;
-            if (count > 0)
+            players.Add(player);
+            return true;
+        }
+
+        public void CheckState()
+        {
+            if (count == MaxPlayer)
             {
-                sendCmd.unitCmds = new List<UnitCmds>(frameCmd.unitCmds);
+                EnterGame();
+            }
+        }
+        
+        public void EnterGame()
+        {
+            if (state != RoomState.Prepare)
+            {
+                return;
             }
 
-            if (sendCmd.HasAnyCmd())
-            {
-                historyCmds.Add(sendCmd);
-            }
+            state = RoomState.Game;
+            networkComponent = AddComponent<RoomNetworkComponent>();
+            world = new LockstepWorld(this);
+            world.SetPlayersFrom(players);
+            world.StartGame();
 
-            var s_stepRoom = new S_StepRoom
+            var s_EnterGame = new S_EnterGame();
+            s_EnterGame.ip = networkComponent.ip;
+            s_EnterGame.port = networkComponent.port;
+            foreach (var player in players)
             {
-                cmd = sendCmd,
-            };
-            
-            count = units.Count;
-            for (var i = 0; i < count; i++)
-            {
-                var unit = units[i];
-                unit.player.session.Send(s_stepRoom);
-            }
-
-            frameCmd.Clear();
-
-            if (count == 0)
-            {
-                Destroy(this);
+                player.session.Send(s_EnterGame);
             }
         }
 
-        public bool Enter(Player player)
+        public bool RemovePlayer(Player player)
         {
-            if (!units.Exists(u => u.player == player))
+            if (state == RoomState.Game)
             {
-                var data = new UnitData()
-                {
-                    id = player.userID, name = player.userName
-                };
-
-                var roomCmd = new RoomCmd()
-                {
-                    type = RoomCmdType.EnterRoom,
-                    unit = data
-                };
-
-                roomCmd.SetPlayer(player);
-
-                AddRoomCmd(roomCmd);
-                return true;
+                return false;
             }
             
-            return false;
-        }
-
-        public void Leave(Player player)
-        {
-            AddRoomCmd(new RoomCmd()
+            if (players.Remove(player))
             {
-                type = RoomCmdType.LeaveRoom,
-                id = player.userID
-            });
-        }
-
-        public void OnUnitCmd(int id, int f, UnitCmd cmd)
-        {
-            var t = frame + 1;
-            if (f == t)
-            {
-                frameCmd.unitCmds.Add(new UnitCmds() { id = id, unitCmd = cmd });
-            }
-            else if (f < t)
-            {
-                if (t - f <= 3)
+                if (hasPlayer)
                 {
-                    frameCmd.unitCmds.Add(new UnitCmds() { id = id, unitCmd = cmd });
-                }
-                else
-                {
-                    Log.Error("ignore cmd: {0}, {1}", f, t);
-                }
-            }
-            else
-            {
-                Log.Error("receive cmd: {0}, {1}", f, t);
-            }
-        }
-
-        public void AddRoomCmd(RoomCmd cmd)
-        {
-            frameCmd.roomCmds.Add(cmd);
-        }
-
-        private bool HandleRoomCmd(RoomCmd cmd)
-        {
-            switch (cmd.type)
-            {
-                case RoomCmdType.EnterRoom:
-                {
-                    var player = cmd.GetPlayer();
-                    if (player.isDisposed)
+                    var s_leaveRoom = new S_LeaveRoom {id = player.userID};
+                    foreach (var p in players)
                     {
-                        return false;
+                        p.session.Send(s_leaveRoom);
                     }
-
-                    var unit = new Unit(player, this);
-                    unit.onDisconnect += OnUnitDisconnect;
-                    units.Add(unit);
-                    break;
-                }
-                case RoomCmdType.LeaveRoom:
-                {
-                    var id = cmd.id;
-                    var count = units.Count;
-                    for (var i = 0; i < count; i++)
-                    {
-                        var unit = units[i];
-                        if (unit.player.userID == id)
-                        {
-                            units.RemoveAt(i);
-                            unit.onDisconnect -= OnUnitDisconnect;
-                            Destroy(unit);
-                            break;
-                        }
-                    }
-
-                    break;
                 }
             }
 
             return true;
         }
 
-        private void OnUnitDisconnect(Unit unit)
+        public bool PlayerEnterGame(Session session, int userId)
         {
-            Leave(unit.player);
+            var player = players.Find(p => p.userID == userId);
+            if (player != null)
+            {
+                world.PlayerEnterGame(session, userId);
+                return true;
+            }
+
+            return false;
+        }
+
+        public GameData GetGameData()
+        {
+            return world.GetGameData();
+        }
+
+        public List<RoomPlayerData> GetPlayerData()
+        {
+            var datas = new List<RoomPlayerData>();
+            foreach (var player in players)
+            {
+                var data = new RoomPlayerData();
+                data.id = player.userID;
+                data.name = player.userName;
+
+                datas.Add(data);
+            }
+
+            return datas;
         }
     }
 
-    public class RoomComponent : ComponentBase, IAwakeSystem, IUpdateSystem
+    public enum RoomState
     {
-        private Room room;
-        
-        public void Awake()
-        {
-            room = (Room)entity;
-        }
-
-        public void Update()
-        {
-            room.Update();
-        }
+        Prepare,
+        Game,
     }
 }

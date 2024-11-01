@@ -6,7 +6,7 @@ using Framework.Core;
 namespace Examples
 {
 #if Server
-    [Message(MessageCode.C2S_Login, MessageAttribute.Type.Handler)]
+    [MessageHandler(MessageCode.C2S_Login)]
     public class LoginHandler : IRequestHandler
     {
         public async void Run(Session session, IRequest request)
@@ -21,7 +21,7 @@ namespace Examples
             }
             else if (c2s_login.type == 1)
             {
-                await HandleRgister(c2s_login, s2c_login);
+                await HandleRegister(c2s_login, s2c_login);
             }
             else
             {
@@ -62,7 +62,7 @@ namespace Examples
             }
         }
     
-        public static async Task HandleRgister(C2S_Login c2s_login, S2C_Login s2c_login)
+        public static async Task HandleRegister(C2S_Login c2s_login, S2C_Login s2c_login)
         {
             var account = await AccountHelper.CreateAccount(c2s_login.account, c2s_login.password);
             if (account != null)
@@ -81,7 +81,7 @@ namespace Examples
         }
     }
 #else
-    [Message(MessageCode.S_Kicked, MessageAttribute.Type.Handler)]
+    [MessageHandler(MessageCode.S_Kicked)]
     public class LoginHandler : IMessageHandler
     {
         public void Run(Session session, IMessage message)

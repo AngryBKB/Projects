@@ -19,7 +19,6 @@ namespace Examples
             cachedTransform = cachedGameObject.AddComponent<RectTransform>();
             
             canvas = cachedGameObject.AddComponent<Canvas>();
-            canvas.overrideSorting = true;
 
             cachedGameObject.AddComponent<GraphicRaycaster>();
             
@@ -37,6 +36,7 @@ namespace Examples
 
         public void SetSortingOrder(int sortingOrder)
         {
+            canvas.overrideSorting = true;
             canvas.sortingOrder = sortingOrder;
         }
         

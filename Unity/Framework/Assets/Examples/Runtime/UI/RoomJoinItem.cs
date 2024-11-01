@@ -1,0 +1,33 @@
+﻿using Examples.Lockstep;
+using Framework.Core;
+using UnityEngine;
+
+namespace Examples
+{
+    public class RoomJoinItem : MonoBehaviour
+    {
+        public XText idTxt;
+        public XText numTxt;
+        public XButton joinBtn;
+
+        private RoomSimpleData data;
+        public RoomJoinUI ui;
+        
+        private void Awake()
+        {
+            joinBtn.AddListener(Join);
+        }
+
+        public void Init(in RoomSimpleData inData)
+        {
+            data = inData;
+            idTxt.text = data.id.ToString();
+            numTxt.text = StringUtility.Format("{0}/{1}", data.playerNum, data.maxPlayerNum);
+        }
+
+        public void Join()
+        {
+            ui.JoinRoom(data.id).Forget();
+        }
+    }
+}

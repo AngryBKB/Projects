@@ -10,6 +10,7 @@ namespace Examples.StateSync
         public static readonly LFloat deltaTime = new LFloat(33);
 
         public StateSyncUnit localUnit { get; private set; }
+        public int sequence { get; private set; }
         
         private Lobby(Entity p) : base(nameof(Lobby), p)
         {
@@ -38,12 +39,16 @@ namespace Examples.StateSync
         private StateSyncUnit CreateUnit(UnitData data)
         {
             var unit = new StateSyncUnit(data, this);
-            if (unit.data.id == Player.current.userID)
+            if (unit.id == Player.current.userID)
             {
                 unit.SetLocalPlayer();
                 localUnit = unit;
             }
-            
+            else
+            {
+                //unit.AddComponent<CommandComponent>();
+            }
+
             return unit;
         }
         
@@ -51,7 +56,7 @@ namespace Examples.StateSync
         {
             var unit = CreateUnit(info.data);
             unit.OnUnitState(info.state);
-            SyncViewManager.CreateView(unit, deltaTime);
+            SyncViewManager.CreateView(unit);
             units.Add(unit);
         }
         
@@ -61,7 +66,7 @@ namespace Examples.StateSync
             for (var i = 0; i < count; i++)
             {
                 var unit = units[i];
-                if (unit.data.id == id)
+                if (unit.id == id)
                 {
                     units.RemoveAt(i);
                     SyncViewManager.RemoveView(unit);
@@ -77,7 +82,7 @@ namespace Examples.StateSync
             for (var i = 0; i < count; i++)
             {
                 var unit = units[i];
-                if (unit.data.id == id)
+                if (unit.id == id)
                 {
                     return unit;
                 }
@@ -92,7 +97,7 @@ namespace Examples.StateSync
             for (var i = 0; i < count; i++)
             {
                 var state = states[i];
-                if (state.id == localUnit.data.id)
+                if (state.id == localUnit.id)
                 {
                     continue;
                 }
@@ -109,11 +114,13 @@ namespace Examples.StateSync
 
         private void Tick(float _)
         {
+            sequence += 1;
+            
             var count = units.Count;
             for (var i = 0; i < count; i++)
             {
                 var unit = units[i];
-                unit.Tick(deltaTime);
+                unit.Tick();
             }
         }
 

@@ -45,7 +45,7 @@ namespace Framework.Core
                 reusable = constructorInfo.Invoke(null) as ReusableClass;
                 if (reusable == null)
                 {
-                    Log.Error($"Create reusable class failed! type:{type}");
+                    Log.Error("Create reusable class failed! type:{0}", type);
                     return null;
                 }
 
@@ -61,13 +61,13 @@ namespace Framework.Core
         {
             if (reusable.pool != this)
             {
-                Log.Error($"{reusable} not belonging to this class pool({name})");
+                Log.Error("{reusable} not belonging to this class pool({0})", name);
                 return;
             }
 
             if (!reusable.inUse)
             {
-                Log.Warning($"{reusable} already released!");
+                Log.Warning("{0} already released!", reusable);
                 return;
             }
 

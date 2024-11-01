@@ -12,6 +12,7 @@ namespace Framework.Core
         public const float DesignWidth = 1280;
         public const float DesignHeight = 720;
         public const float DesignAspect = DesignWidth / DesignHeight;
+        public const float AdaptAspect = 4f / 3f;
         public const float OrthographicSize = 5;
         public const float FOV = 60;
         
@@ -162,7 +163,7 @@ namespace Framework.Core
             var bottom = 0;//Screen.safeArea.y / Screen.height * UIRoot.DesignHeight;
             var top = 0;//(Screen.height - safeArea.yMax) / Screen.height * UIRoot.DesignHeight;
             var vec = new Vector4(left, right, bottom, top);
-            Log.Debug($"Default screen adapt: {vec}");
+            Log.Debug("Default screen adapt: {0}", vec);
             return vec;
         }
 
@@ -172,6 +173,17 @@ namespace Framework.Core
             {
                 x = DesignWidth,
                 y = Mathf.Ceil(DesignWidth * ((float)Screen.height / Screen.width))
+            };
+
+            return size;
+        }
+
+        public static Vector2 GetAdaptScreenSize()
+        {
+            var size = new Vector2
+            {
+                x = DesignWidth,
+                y = Mathf.Ceil(DesignWidth / AdaptAspect)
             };
 
             return size;

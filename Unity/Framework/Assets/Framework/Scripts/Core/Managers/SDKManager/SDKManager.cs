@@ -31,7 +31,7 @@ namespace Framework.Core
 
                 if (!events.Add(onReceiveASMessage))
                 {
-                    Log.Warning($"send message to AS with same callback: {type}");
+                    Log.Warning("send message to AS with same callback: {0}", type);
                     return;
                 }
             }
@@ -59,7 +59,7 @@ namespace Framework.Core
             }
             catch (Exception e)
             {
-                Log.Error($"error message from AS: {message}   exception: {e.Message}");
+                Log.Error("error message from AS: {0}   exception: {1}", message, e.Message);
             }
         }
 
