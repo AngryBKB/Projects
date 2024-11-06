@@ -39,21 +39,9 @@ namespace Examples
             if (players.TryGetValue(session.channelId, out var player))
             {
                 players.Remove(session.channelId);
-                var roomComponent = player.GetComponent<RoomComponent>();
-                if (roomComponent != null)
-                {
-                    var room = roomComponent.room;
-                    if (room != null)
-                    {
-                        room.RemovePlayer(player);
-                        if (!room.hasPlayer)
-                        {
-                            var roomsComponent = session.parent.GetComponent<RoomsComponent>();
-                            roomsComponent.RemoveRoom(room.id);
-                        }
-                    }
-                }
-                
+                var roomsComponent = session.parent.GetComponent<RoomsComponent>();
+                roomsComponent.OnPlayerLeaveRoom(player);
+  
                 Destroy(player);
             }
         }

@@ -11,6 +11,11 @@ namespace Examples.Lockstep
 
         public LockstepWorld world { get; private set; }
 
+        private LockstepManager()
+        {
+            
+        }
+
         public void Connect(string ip, int port)
         {
             world = new LockstepWorld();
@@ -27,7 +32,7 @@ namespace Examples.Lockstep
             var c2s_enterGame = new C2S_EnterGame();
             c2s_enterGame.userId = Player.current.userID;
             var s2c_enterGame = await world.session.Call(c2s_enterGame) as S2C_EnterGame;
-            if (s2c_enterGame != null && s2c_enterGame.error == 0)
+            if (s2c_enterGame.IsSuccess())
             {
                 Enter(s2c_enterGame.gameData);
                 GameEntry.procedure.Change<LockstepProcedure>();
@@ -53,6 +58,14 @@ namespace Examples.Lockstep
             world.Init();
         }
 
+        public void TryStart()
+        {
+            if (world.serverFrame > 0)
+            {
+                Start();
+            }
+        }
+        
         public void Start()
         {
             GameEntry.ui.CloseUI(UIType.LockstepLoading, true);
@@ -66,9 +79,16 @@ namespace Examples.Lockstep
 
         public void SendLoadingValue(float value)
         {
-            var c_gameLoading = new C_GameLoading();
-            c_gameLoading.value = value;
-            world.session.Send(c_gameLoading);
+            if (world.serverFrame > 0)
+            {
+                world.SetGameLoading(new PlayerLoadingData(Player.current.userID, value));
+            }
+            else
+            {
+                var c_gameLoading = new C_GameLoading();
+                c_gameLoading.value = value;
+                world.session.Send(c_gameLoading);
+            }
         }
 
         public async void Exit(Action action)

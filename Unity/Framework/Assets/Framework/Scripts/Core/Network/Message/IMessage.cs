@@ -16,4 +16,12 @@ namespace Framework.Core
         int rpcId { get; set; }
         int error { get; set; }
     }
+
+    public static class ResponseEx
+    {
+        public static bool IsSuccess(this IResponse response)
+        {
+            return response != null && response.error == 0;
+        }
+    }
 }

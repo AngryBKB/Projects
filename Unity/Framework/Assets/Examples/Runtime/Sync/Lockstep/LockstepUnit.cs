@@ -1,5 +1,4 @@
-﻿
-using Framework.ECS;
+﻿using Framework.ECS;
 
 namespace Examples.Lockstep
 {

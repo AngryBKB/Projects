@@ -1,6 +1,4 @@
-﻿using Framework.ECS;
-
-namespace Examples.Lockstep
+﻿namespace Examples.Lockstep
 {
     public static class LockstepUnitCreator
     {

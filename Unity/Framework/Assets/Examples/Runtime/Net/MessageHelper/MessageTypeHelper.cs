@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Reflection;
 
 namespace Examples
 {
@@ -13,23 +12,24 @@ namespace Examples
         public static void Init()
         {
             var assemblies = AppDomain.CurrentDomain.GetAssemblies();
+            var messageAttribute = typeof(MessageBaseAttribute);
+            
             foreach (var assembly in assemblies)
             {
                 var types = assembly.GetTypes();
-                var attributeType = typeof(MessageAttribute);
-            
                 foreach (var type in types)
                 {
-                    var attributes = type.GetCustomAttributes(attributeType, true);
-                    for (var i = 0; i < attributes.Length; i++)
+                    var attributes = type.GetCustomAttributes(messageAttribute, true);
+                    var count = attributes.Length;
+                    for (var i = 0; i < count; i++)
                     {
-                        var attribute = (MessageAttribute)attributes[i];
-                        if (attribute.type == MessageAttribute.Type.Message)
+                        var attribute = (MessageBaseAttribute) attributes[i];
+                        if (attribute.type == MessageBaseAttribute.Type.Message)
                         {
                             typeCodes.Add(type, attribute.code);
                             codeTypes.Add(attribute.code, type);
                         }
-                        else if (attribute.type == MessageAttribute.Type.Handler)
+                        else if (attribute.type == MessageBaseAttribute.Type.Handler)
                         {
                             handlerTypes.Add(attribute.code, type);
                         }

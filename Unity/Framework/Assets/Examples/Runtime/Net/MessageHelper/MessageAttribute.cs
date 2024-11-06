@@ -2,8 +2,7 @@
 
 namespace Examples
 {
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, AllowMultiple = false, Inherited = true)]
-    public class MessageAttribute : Attribute
+    public abstract class MessageBaseAttribute : Attribute
     {
         public readonly ushort code;
         public readonly Type type;
@@ -14,17 +13,28 @@ namespace Examples
             Handler,
         }
 
-        public MessageAttribute(ushort code, Type type = Type.Message)
+        public MessageBaseAttribute(ushort code, Type type)
         {
             this.code = code;
             this.type = type;
         }
     }
 
-    public class MessageHandlerAttribute : MessageAttribute
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
+    public class MessageAttribute : MessageBaseAttribute
+    {
+        public MessageAttribute(ushort code) : base(code, Type.Message)
+        {
+            
+        }
+    }
+
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
+    public class MessageHandlerAttribute : MessageBaseAttribute
     {
         public MessageHandlerAttribute(ushort code) : base(code, Type.Handler)
         {
+            
         }
     }
 }

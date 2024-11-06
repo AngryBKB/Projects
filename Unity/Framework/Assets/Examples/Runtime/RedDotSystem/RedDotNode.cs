@@ -59,8 +59,7 @@ public class RedDotNode
 
     private void OnChildValueChanged(int oldValue, int newValue)
     {
-        value -= oldValue;
-        value += newValue;
+        value += newValue - oldValue;
         onValueChanged?.Invoke(value);
         parent?.OnChildValueChanged(oldValue, newValue);
     }

@@ -76,6 +76,36 @@ namespace Examples.Lockstep
         public List<RoomSimpleData> datas;
     }
 
+    [Message(MessageCode.Lockstep.C2S_GetRoom)]
+    public class C2S_GetRoom : IRequest
+    {
+        public int rpcId
+        {
+            get;
+            set;
+        }
+    }
+
+    [Message(MessageCode.Lockstep.S2C_GetRoom)]
+    public class S2C_GetRoom : IResponse
+    {
+        public int rpcId
+        {
+            get;
+            set;
+        }
+
+        public int error
+        {
+            get;
+            set;
+        }
+
+        public RoomData roomData;
+        public string ip;
+        public int port;
+    }
+
     public struct RoomSimpleData
     {
         public int id;
@@ -225,7 +255,19 @@ namespace Examples.Lockstep
     [Message(MessageCode.Lockstep.S_GameLoadings)]
     public class S_GameLoadings : IMessage
     {
-        public List<KeyValuePair<int, float>> values;
+        public List<PlayerLoadingData> datas;
+    }
+
+    public struct PlayerLoadingData
+    {
+        public int userID;
+        public float percent;
+
+        public PlayerLoadingData(int userID, float percent)
+        {
+            this.userID = userID;
+            this.percent = percent;
+        }
     }
 
     [Message(MessageCode.Lockstep.S_StartGame)]

@@ -11,7 +11,8 @@ namespace Examples
     {
         private int bufferCount;
         private List<MoveInfo> buffers;
-
+        private bool isTeleportedThisTick;
+        
         [SerializeField, Min(0)]
         private float interpolationBackTime = 0.1f;
         private float localTime;
@@ -38,43 +39,36 @@ namespace Examples
             base.OnStart();
             localTime = 0;
             
-            bufferCount = (1f / unit.world.deltaTime + 1) * (1 + interpolationBackTime) + 1;
+            bufferCount = Mathf.Max(30, (1f / unit.world.deltaTime + 1) * (1 + interpolationBackTime) * 2 + 1);
             Log.Error("bufferCount:{0}", bufferCount);
             buffers = new List<MoveInfo>(bufferCount);
             
-            CreateMoveInfo();
+            AddMoveInfo();
+
+            unitTransform.onPositionTeleport += OnUnitPositionTeleport;
+        }
+
+        private void OnUnitPositionTeleport()
+        {
+            isTeleportedThisTick = true;
         }
 
         public override void OnUnitMove()
         {
-            CreateMoveInfo();
+            AddMoveInfo();
+            isTeleportedThisTick = false;
         }
 
-        public void OnUnitTeleport()
-        {
-            CreateMoveInfo(true);
-        }
-
-        private void CreateMoveInfo(bool teleport = false)
+        private void AddMoveInfo()
         {
             var info = RequireMoveInfo();
 
             info.position = unitTransform.position.ToVector3();
             info.rotation = Quaternion.LookRotation(unitTransform.direction.ToVector3(), Vector3.up);
+            info.teleport = isTeleportedThisTick;
             info.time = unit.world.time;
             info.receivedTime = localTime;
-            info.teleport = teleport;
             
-            AddMoveInfo(info);
-        }
-
-        private void AddMoveInfo(MoveInfo info)
-        {
-            if (buffers.Count >= bufferCount)
-            {
-                buffers.RemoveAt(buffers.Count - 1);
-            }
-
             buffers.Insert(0, info);
             Log.Error("AddMoveInfo: {0}", info);
         }
@@ -114,6 +108,7 @@ namespace Examples
             }
             
             stringBuilder.Clear();
+            stringBuilder.AppendFormat("localTime:{0}", localTime);
 
             AdjustServerTime();
             
@@ -124,9 +119,9 @@ namespace Examples
             Quaternion rotation;
             if (count == 1)
             {
+                stringBuilder.AppendFormat("\nCount == 1");
                 position = info.position;
                 rotation = info.rotation;
-                stringBuilder.AppendFormat("\nCount == 1");
             }
             else if (info.time > lerpTime)
             {
@@ -140,12 +135,13 @@ namespace Examples
             var oldPosition = cachedTransform.position;
             cachedTransform.SetPositionAndRotation(position, rotation);
 
-            stringBuilder.AppendFormat("\nPosition:{0}, Rotation:{1}, Speed: {2}", position, rotation, Vector3.Distance(oldPosition, position) / Time.deltaTime);
+            stringBuilder.AppendFormat("\nPosition:{0}, Rotation:{1}, Speed:{2}", position, rotation.eulerAngles, Vector3.Distance(oldPosition, position) / Time.deltaTime);
             Log.Error(stringBuilder.ToString());
         }
 
         private void AdjustServerTime()
         {
+            stringBuilder.Append("\nAdjustServerTime");
             var info = buffers[0];
             var time = info.time + (localTime - info.receivedTime);
 
@@ -160,7 +156,10 @@ namespace Examples
             }
             else if (approximateServerTime < time)
             {
-                approximateServerTime += timeCorrection;
+                var scale = timeChangeMagnitude / 3;
+                var multi = timeChangeMagnitude / timeCorrection;
+                stringBuilder.AppendFormat(", correction:{0}", timeCorrection * (scale * (multi - 1) + 1));
+                approximateServerTime += timeCorrection * (scale * (multi - 1) + 1);
                 color = "0000FF";
             }
             else
@@ -169,7 +168,7 @@ namespace Examples
                 color = "FF0000";
             }
             
-            stringBuilder.AppendFormat("AdjustServerTime: <color=#{0}>timeChangeMagnitude:{1}, timeCorrection:{2}, time:{3}, approximateServerTime:{4}</color>", color, timeChangeMagnitude, timeCorrection, time, approximateServerTime);
+            stringBuilder.AppendFormat(", <color=#{0}>timeChangeMagnitude:{1}, timeCorrection:{2}, time:{3}, approximateServerTime:{4}</color>", color, timeChangeMagnitude, timeCorrection, time, approximateServerTime);
         }
 
         private void Interpolate(float lerpTime, out Vector3 position, out Quaternion rotation)
@@ -223,26 +222,35 @@ namespace Examples
         }
     }
 
-    public class MoveInfo
+    public abstract class MoveInfoBase
     {
         public Vector3 position;
         public Quaternion rotation;
         public bool teleport;
-        public float time;
-        public float receivedTime;
 
-        public void Clear()
+        public virtual void Clear()
         {
             position = Vector3.zero;
             rotation = Quaternion.identity;
             teleport = false;
+        }
+    }
+    
+    public class MoveInfo : MoveInfoBase
+    {
+        public float time;
+        public float receivedTime;
+
+        public override void Clear()
+        {
             time = 0;
             receivedTime = 0;
+            base.Clear();
         }
 
         public override string ToString()
         {
-            return StringUtility.Format("position:{0}, rotation:{1}, time:{2}, receivedTime:{3}", position, rotation, time, receivedTime);
+            return StringUtility.Format("position:{0}, rotation:{1}, teleport:{2}, time:{3}, receivedTime:{4}", position, rotation, teleport, time, receivedTime);
         }
     }
 }

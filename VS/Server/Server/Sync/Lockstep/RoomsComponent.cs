@@ -7,6 +7,7 @@ namespace Examples.Lockstep
     {
         private static int RoomId = 22000;
         private readonly Dictionary<int, Room> rooms = new Dictionary<int, Room>();
+        private readonly Dictionary<int, int> playerIdMap = new Dictionary<int, int>();
 
         public Room CreateRoom()
         {
@@ -20,6 +21,75 @@ namespace Examples.Lockstep
         {
             rooms.TryGetValue(id, out var room);
             return room;
+        }
+
+        public Room OnPlayerCreateRoom(Player player)
+        {
+            var userId = player.userID;
+            if (!playerIdMap.ContainsKey(userId))
+            {
+                var room = CreateRoom();
+                room.AddPlayer(player);
+                playerIdMap[userId] = room.id;
+                
+                var roomComponent = GetPlayerRoomComponent(player);
+                roomComponent.room = room;
+                return room;
+            }
+            
+            return null;
+        }
+
+        public Room OnPlayerEnterRoom(Player player, int roomId)
+        {
+            var userId = player.userID;
+            if (!playerIdMap.ContainsKey(userId) && rooms.TryGetValue(roomId, out var room))
+            {
+                if (room.AddPlayer(player))
+                {
+                    playerIdMap[userId] = room.id;
+                    var roomComponent = GetPlayerRoomComponent(player);
+                    roomComponent.room = room;
+                    return room;
+                }
+            }
+
+            return null;
+        }
+
+        public bool OnPlayerLeaveRoom(Player player)
+        {
+            var userId = player.userID;
+            if (playerIdMap.ContainsKey(userId) && rooms.TryGetValue(userId, out var room))
+            {
+                var valid = room.RemovePlayer(player);
+                if (valid)
+                {
+                    playerIdMap.Remove(userId);
+                    
+                    var roomComponent = player.GetComponent<RoomComponent>();
+                    if (roomComponent != null)
+                    {
+                        roomComponent.room = null;
+                    }
+                    
+                    RemoveRoom(room.id);
+                }
+
+                return valid;
+            }
+
+            return false;
+        }
+        
+        public Room FindRoomByPlayerId(int id)
+        {
+            if (playerIdMap.TryGetValue(id, out var roomId))
+            {
+                return rooms[roomId];
+            }
+
+            return null;
         }
 
         public void RemoveRoom(int id)

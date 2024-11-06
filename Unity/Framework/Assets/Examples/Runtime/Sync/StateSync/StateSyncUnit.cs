@@ -145,7 +145,7 @@ namespace Examples.StateSync
             //positionBeforeExecute = transform.position;
 
             var speed = sprint ? unit.config.sprintSpeed : unit.config.moveSpeed;
-            transform.Move(new LVector3(move.x, 0, move.y) * (speed * deltaTime));
+            transform.MovePosition(new LVector3(move.x, 0, move.y) * (speed * deltaTime));
             positionAfterExecute = transform.position;
         }
 

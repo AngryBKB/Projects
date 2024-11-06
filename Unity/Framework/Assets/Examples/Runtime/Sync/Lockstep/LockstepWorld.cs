@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Examples.Lockstep
 {
@@ -13,6 +14,8 @@ namespace Examples.Lockstep
         private readonly Dictionary<int, int> unitIndexMap = new Dictionary<int, int>();
         private readonly List<Unit> units = new List<Unit>();
         public const int MaxTickFrameCount = 15;
+        public event Action onBeforeTick;
+        public event Action onAfterTick;
 
         public LockstepWorld() : base(nameof(LockstepWorld))
         {
@@ -31,6 +34,11 @@ namespace Examples.Lockstep
             {
                 gamePlayerDatas.Add(data.id, data);
             }
+
+            foreach (var cmd in gameData.cmds)
+            {
+                commandSyncComponent.AddCommand(cmd.frame, cmd.unitCmds);
+            }
         }
 
         public void Init()
@@ -48,18 +56,27 @@ namespace Examples.Lockstep
 
         public void Start()
         {
-            events.Dispatch(LockstepEventType.Start);
+            if (state == WorldState.Loading)
+            {
+                state = WorldState.Game;
+                events.Dispatch(LockstepEventType.Start);
+            }
         }
         
-        public void OnGameLoadings(List<KeyValuePair<int, float>> values)
+        public void SetGameLoadings(List<PlayerLoadingData> datas)
         {
-            foreach (var (key, value) in values)
+            foreach (var data in datas)
             {
-                if (gamePlayerDatas.TryGetValue(key, out var data))
-                {
-                    data.loadingPercent = value;
-                    gamePlayerDatas[key] = data;
-                }
+                SetGameLoading(data);
+            }
+        }
+
+        public void SetGameLoading(PlayerLoadingData data)
+        {
+            if (gamePlayerDatas.TryGetValue(data.userID, out var playerData))
+            {
+                playerData.loadingPercent = data.percent;
+                gamePlayerDatas[data.userID] = playerData;
             }
         }
         
@@ -76,12 +93,22 @@ namespace Examples.Lockstep
 
         private void Tick()
         {
+            if (state != WorldState.Game)
+            {
+                return;
+            }
+            
             var tickedFrame = 0;
             while (frame < serverFrame && tickedFrame < MaxTickFrameCount)
             {
                 frame += 1;
                 time += deltaTime;
                 tickedFrame += 1;
+
+                if (onBeforeTick != null)
+                {
+                    onBeforeTick();
+                }
 
                 foreach (var unit in units)
                 {
@@ -102,6 +129,11 @@ namespace Examples.Lockstep
                 foreach (var unit in units)
                 {
                     unit.AfterTick();
+                }
+
+                if (onAfterTick != null)
+                {
+                    onAfterTick();
                 }
             }
         }

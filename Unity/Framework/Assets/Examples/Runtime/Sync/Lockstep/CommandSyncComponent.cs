@@ -78,12 +78,19 @@ namespace Examples.Lockstep
 
         private void ExecuteMoveCommand(MoveCommand command)
         {
-            var move = LVector2.Normalize(command.move);//LVector2.ClampMagnitude(command.move, LFloat.one);
-            var direction = new LVector3(move.x, 0, move.y);
+            var moveInput = LVector2.Normalize(command.move);
+            var direction = new LVector3(moveInput.x, 0, moveInput.y);
             
             var unit = world.FindUnit(command.id);
-            unit.transform.direction = direction;
-            unit.transform.Move(direction * (world.deltaTime * unit.GetSpeed()));
+            var transform = unit.transform;
+            transform.MoveDirection(direction);
+            transform.MovePosition(transform.position + direction * (world.deltaTime * unit.GetSpeed()));
+
+            var position = transform.position;
+            if (LMath.Abs(position.x) >= 10 || LMath.Abs(position.z) >= 10)
+            {
+                transform.TeleportPosition(LVector3.zero);
+            }
         }
 
         private void ExecuteSprintCommand(SprintCommand command)

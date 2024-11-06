@@ -1,4 +1,5 @@
 ﻿using Cysharp.Threading.Tasks;
+using Examples.Lockstep;
 using Framework.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -68,12 +69,12 @@ namespace Examples
             
             session.onConnect += OnConnect;
             session.onDisconnect += OnDisconnect;
-            Player.current.GetComponent<SessionComponent>().SetSession(session);
+            Player.current.session.SetSession(session);
         }
 
         private void OnConnect()
         {
-            var sessionComponent = Player.current.GetComponent<SessionComponent>();
+            var sessionComponent = Player.current.session;
             sessionComponent.onConnect -= OnConnect;
             sessionComponent.onDisconnect -= OnDisconnect;
 
@@ -83,7 +84,7 @@ namespace Examples
 
         private void OnDisconnect()
         {
-            var sessionComponent = Player.current.GetComponent<SessionComponent>();
+            var sessionComponent = Player.current.session;
             sessionComponent.onConnect -= OnConnect;
             sessionComponent.onDisconnect -= OnDisconnect;
 
@@ -96,16 +97,33 @@ namespace Examples
             c2s_login.account = account;
             c2s_login.password = password;
             //c2s_login.type = 1;
-            var sessionComponent = Player.current.GetComponent<SessionComponent>();
+            var sessionComponent = Player.current.session;
             var s2c_login = await sessionComponent.Call(c2s_login) as S2C_Login;
-            if (s2c_login.error == 0)
+            if (s2c_login.IsSuccess())
             {
                 GameEntry.settings.SetString(GetKey(Settings.Key.Player_Account), account);
                 GameEntry.settings.SetString(GetKey(Settings.Key.Player_Password), password);
                 
                 Player.current.Parse(s2c_login);
                 Player.current.GetComponent<PingComponent>().Start();
-                StartGame().Forget();
+                
+                var c2s_getRoom = new C2S_GetRoom();
+                var s2c_getRoom = await sessionComponent.session.Call(c2s_getRoom) as S2C_GetRoom;
+                if (s2c_getRoom.IsSuccess())
+                {
+                    if (!string.IsNullOrEmpty(s2c_getRoom.ip) && s2c_getRoom.port > 0)
+                    {
+                        LockstepManager.instance.Connect(s2c_getRoom.ip, s2c_getRoom.port);
+                    }
+                    else
+                    {
+                        RoomManager.Instance.EnterRoom(s2c_getRoom.roomData);
+                    }
+                }
+                else
+                {
+                    StartGame().Forget();
+                }
             }
             else
             {

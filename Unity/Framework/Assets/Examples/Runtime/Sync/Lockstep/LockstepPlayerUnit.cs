@@ -13,7 +13,7 @@ namespace Examples.Lockstep
             SendCmd();
         }
         
-        public void SendCmd()
+        private void SendCmd()
         {
             var lockstepWorld = (LockstepWorld) world;
             if (lockstepWorld.frame < lockstepWorld.serverFrame - 5)

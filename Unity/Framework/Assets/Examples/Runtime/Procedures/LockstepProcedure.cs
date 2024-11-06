@@ -53,6 +53,8 @@ namespace Examples
 
             loadingValue = 1;
             LockstepManager.instance.SendLoadingValue(loadingValue);
+            
+            LockstepManager.instance.TryStart();
         }
 
         private void LoadingTimer()

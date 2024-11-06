@@ -9,17 +9,12 @@ namespace Examples.Lockstep
     {
         protected override void Run(Session session, C2S_CreateRoom request)
         {
-            IResponse response;
+            IResponse s2c_response;
             var player = session.GetComponent<PlayerComponent>().player;
-            var roomComponent = RoomsComponent.GetPlayerRoomComponent(player);
-            if (roomComponent.room == null)
+            var roomsComponent = session.parent.GetComponent<RoomsComponent>();
+            var room = roomsComponent.OnPlayerCreateRoom(player);
+            if (room != null)
             {
-                var roomsComponent = session.parent.GetComponent<RoomsComponent>();
-                var room = roomsComponent.CreateRoom();
-
-                room.AddPlayer(player);
-                roomComponent.room = room;
-                    
                 var s2c_CreateRoom = new S2C_CreateRoom()
                 {
                     roomData = new RoomData()
@@ -29,21 +24,20 @@ namespace Examples.Lockstep
                     }
                 };
 
-                response = s2c_CreateRoom;
+                s2c_response = s2c_CreateRoom;
             }
             else
             {
-                response = S2C_Response.s2c_Response;
-                response.rpcId = request.rpcId;
-                response.error = NetError.ERR_ENTERROOM_FAILED;
+                s2c_response = S2C_Response.s2c_Response;
+                s2c_response.error = NetError.ERR_ENTERROOM_FAILED;
             }
-
-            response.rpcId = request.rpcId;
-            session.Reply(response);
             
-            if (roomComponent.room != null)
+            s2c_response.rpcId = request.rpcId;
+            session.Reply(s2c_response);
+            
+            if (room != null)
             {
-                roomComponent.room.CheckState();
+                room.CheckState();
             }
         }
     }
@@ -65,51 +59,76 @@ namespace Examples.Lockstep
         }
     }
 
+    [MessageHandler(MessageCode.Lockstep.C2S_GetRoom)]
+    public class GetRoomHandler : RequestHandler<C2S_GetRoom>
+    {
+        protected override void Run(Session session, C2S_GetRoom request)
+        {
+            IResponse s2c_response;
+            
+            var player = session.GetComponent<PlayerComponent>().player;
+            var roomsComponent = session.parent.GetComponent<RoomsComponent>();
+            var room = roomsComponent.FindRoomByPlayerId(player.userID);
+            if (room != null)
+            {
+                var roomComponent = RoomsComponent.GetPlayerRoomComponent(player);
+                roomComponent.room = room;
+                
+                var s2c_getRoom = new S2C_GetRoom();
+                s2c_getRoom.roomData = new RoomData() {id = room.id, playerDatas = room.GetPlayerData()};
+                if (room.isInGame)
+                {
+                    var (ip, port) = room.GetIpPort();
+                    s2c_getRoom.ip = ip;
+                    s2c_getRoom.port = port;
+                }
+
+                s2c_response = s2c_getRoom;
+            }
+            else
+            {
+                s2c_response = S2C_Response.GetGlobalResponse();
+            }
+
+            s2c_response.rpcId = request.rpcId;
+            session.Reply(s2c_response);
+        }
+    }
+
     [MessageHandler(MessageCode.Lockstep.C2S_EnterRoom)]
     public class EnterRoomHandler : RequestHandler<C2S_EnterRoom>
     {
         protected override void Run(Session session, C2S_EnterRoom request)
         {
-            IResponse response;
+            IResponse s2c_response;
             var player = session.GetComponent<PlayerComponent>().player;
-            var roomComponent = RoomsComponent.GetPlayerRoomComponent(player);
-            if (roomComponent.room == null)
+            var roomsComponent = session.parent.GetComponent<RoomsComponent>();
+            var room = roomsComponent.OnPlayerEnterRoom(player, request.id);
+            if (room != null)
             {
-                var roomsComponent = session.parent.GetComponent<RoomsComponent>();
-                var room = roomsComponent.FindRoom(request.id);
-
-                if (room != null)
+                var s2c_enterRoom = new S2C_EnterRoom
                 {
-                    room.AddPlayer(player);
-                    roomComponent.room = room;
-                
-                    var s2c_enterRoom = new S2C_EnterRoom
+                    roomData = new RoomData()
                     {
-                        roomData = new RoomData()
-                        {
-                            id = room.id,
-                            playerDatas = room.GetPlayerData(),
-                        }
-                    };
+                        id = room.id,
+                        playerDatas = room.GetPlayerData(),
+                    }
+                };
 
-                    response = s2c_enterRoom;
-                }
-                else
-                {
-                    response = S2C_Response.GetGlobalResponse(request.rpcId, NetError.ERR_ENTERROOM_FAILED);
-                }
+                s2c_response = s2c_enterRoom;
             }
             else
             {
-                response = S2C_Response.GetGlobalResponse(request.rpcId, NetError.ERR_ENTERROOM_FAILED);
+                s2c_response = S2C_Response.s2c_Response;
+                s2c_response.error = NetError.ERR_ENTERROOM_FAILED;
             }
+            
+            s2c_response.rpcId = request.rpcId;
+            session.Reply(s2c_response);
 
-            response.rpcId = request.rpcId;
-            session.Reply(response);
-
-            if (roomComponent.room != null)
+            if (room != null)
             {
-                roomComponent.room.CheckState();
+                room.CheckState();
             }
         }
     }
@@ -120,29 +139,12 @@ namespace Examples.Lockstep
         protected override void Run(Session session, C2S_LeaveRoom request, S2C_Response response)
         {
             var player = session.GetComponent<PlayerComponent>().player;
-            var roomComponent = RoomsComponent.GetPlayerRoomComponent(player);
-            if (roomComponent != null)
+            var roomsComponent = session.parent.GetComponent<RoomsComponent>();
+            if (!roomsComponent.OnPlayerLeaveRoom(player))
             {
-                var room = roomComponent.room;
-                if (room != null)
-                {
-                    roomComponent.room = null;
-                    var valid = room.RemovePlayer(player);
-                    if (valid)
-                    {
-                        if (!room.hasPlayer)
-                        {
-                            var roomsComponent = session.parent.GetComponent<RoomsComponent>();
-                            roomsComponent.RemoveRoom(room.id);
-                        }
-                    }
-                    else
-                    {
-                        response.error = NetError.ERR_LEAVEROOM_FAILED;
-                    }
-                }
+                response.error = NetError.ERR_LEAVEROOM_FAILED;
             }
-
+            
             session.Reply(response);
         }
     }
@@ -152,30 +154,24 @@ namespace Examples.Lockstep
     {
         protected override void Run(Session session, C2S_EnterGame request)
         {
-            IResponse response;
+            IResponse s2c_response;
             
             var room = (Room) session.parent;
-            if (room != null && room.isInGame)
+            if (room != null && room.isInGame && room.PlayerEnterGame(session, request.userId))
             {
-                if (room.PlayerEnterGame(session, request.userId))
-                {
-                    var s2c_enterGame = new S2C_EnterGame();
-                    s2c_enterGame.rpcId = request.rpcId;
-                    s2c_enterGame.gameData = room.GetGameData();
+                var s2c_enterGame = new S2C_EnterGame();
+                s2c_enterGame.gameData = room.GetGameData();
 
-                    response = s2c_enterGame;
-                }
-                else
-                {
-                    response = S2C_Response.GetGlobalResponse(request.rpcId, NetError.ERR_ENTERGAME_FAILED);
-                }
+                s2c_response = s2c_enterGame;
             }
             else
             {
-                response = S2C_Response.GetGlobalResponse(request.rpcId, NetError.ERR_ENTERGAME_FAILED);
+                s2c_response = S2C_Response.s2c_Response;
+                s2c_response.error = NetError.ERR_ENTERGAME_FAILED;
             }
 
-            session.Reply(response);
+            s2c_response.rpcId = request.rpcId;
+            session.Reply(s2c_response);
         }
     }
 
@@ -250,7 +246,7 @@ namespace Examples.Lockstep
     {
         protected override void Run(Session session, S_GameLoadings message)
         {
-            LockstepManager.instance.world.OnGameLoadings(message.values);
+            LockstepManager.instance.world.SetGameLoadings(message.datas);
         }
     }
 

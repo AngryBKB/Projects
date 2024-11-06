@@ -108,6 +108,7 @@ namespace Examples.Lockstep
             var s_startGame = new S_StartGame();
             foreach (var data in playerDatas.Values)
             {
+                data.loadingPercent = 1;
                 if (data.isConnect)
                 {
                     data.session.Send(s_startGame);
@@ -134,14 +135,14 @@ namespace Examples.Lockstep
 
         private void TickLoading()
         {
-            var values = ListPool<KeyValuePair<int, float>>.Get();
+            var datas = ListPool<PlayerLoadingData>.Get();
             foreach (var playerData in playerDatas.Values)
             {
-                values.Add(new KeyValuePair<int, float>(playerData.player.userID, playerData.loadingPercent));
+                datas.Add(new PlayerLoadingData(playerData.player.userID, playerData.loadingPercent));
             }
 
             var s_gameLoadings = new S_GameLoadings();
-            s_gameLoadings.values = values;
+            s_gameLoadings.datas = datas;
             foreach (var playerData in playerDatas.Values)
             {
                 if (playerData.isConnect)
@@ -150,7 +151,7 @@ namespace Examples.Lockstep
                 }
             }
 
-            ListPool<KeyValuePair<int, float>>.Release(values);
+            ListPool<PlayerLoadingData>.Release(datas);
         }
 
         private void TickGame()

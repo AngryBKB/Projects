@@ -33,7 +33,7 @@ namespace Examples.StateSync
                 {
                     var reqCmd = reqCommands[i];
                     var speed = reqCmd.sprint ? config.sprintSpeed : config.moveSpeed;
-                    transform.Move(new LVector3(reqCmd.move.x, 0, reqCmd.move.y) * (speed * deltaTime));
+                    transform.MovePosition(transform.position + new LVector3(reqCmd.move.x, 0, reqCmd.move.y) * (speed * deltaTime));
 
                     var ackCmd = new AckCommand
                     {

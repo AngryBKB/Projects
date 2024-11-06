@@ -8,6 +8,7 @@ namespace Examples
     {
         public int frame { get; protected set; }
         public LFloat deltaTime { get; protected set; }
+        public WorldState state { get; protected set; } = WorldState.Loading;
 
         public virtual LFloat time
         {
@@ -54,5 +55,11 @@ namespace Examples
         {
             syncWorld.LateUpdate();
         }
+    }
+
+    public enum WorldState
+    {
+        Loading,
+        Game,
     }
 }

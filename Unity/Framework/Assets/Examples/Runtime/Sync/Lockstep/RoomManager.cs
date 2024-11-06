@@ -8,6 +8,14 @@ namespace Examples.Lockstep
         private int id;
         private readonly List<RoomPlayerData> datas = new List<RoomPlayerData>();
 
+        public bool hasRoom
+        {
+            get
+            {
+                return id > 0;
+            }
+        }
+
         public void EnterRoom(RoomData roomData)
         {
             id = roomData.id;

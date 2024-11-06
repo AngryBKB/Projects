@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using DG.Tweening;
+using Examples.Lockstep;
 using Framework.Core;
 using UnityEngine;
 using Framework.Core.Extention;
@@ -134,7 +135,17 @@ namespace Examples
             settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
             playBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Video, "Videos/Dota 2.mp4"));
             battleBtn.AddListener(() => GameEntry.procedure.Change<NightForestProcedure>());
-            lockstepBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.RoomModeSelect));
+            lockstepBtn.AddListener(() =>
+            {
+                if (RoomManager.Instance.hasRoom)
+                {
+                    GameEntry.ui.OpenUI(UIType.Room);
+                }
+                else
+                {
+                    GameEntry.ui.OpenUI(UIType.RoomModeSelect);
+                }
+            });
             stateSyncBtn.AddListener(() => LobbyProcedure.EnterLobby().Forget());
             downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
             abilityBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());

@@ -150,6 +150,16 @@ namespace Examples.Lockstep
 
             return datas;
         }
+
+        public (string, int) GetIpPort()
+        {
+            if (networkComponent != null)
+            {
+                return (networkComponent.ip, networkComponent.port);
+            }
+            
+            return (null, 0);
+        }
     }
 
     public enum RoomState

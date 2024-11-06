@@ -23,6 +23,8 @@
             public const ushort C2S_GetRooms = 10204;
             public const ushort C2S_EnterRoom = 10205;
             public const ushort S2C_EnterRoom = 10206;
+            public const ushort C2S_GetRoom = 10207;
+            public const ushort S2C_GetRoom = 10208;
             
             public const ushort S_EnterRoom = 10221;
             public const ushort C2S_LeaveRoom = 10222;

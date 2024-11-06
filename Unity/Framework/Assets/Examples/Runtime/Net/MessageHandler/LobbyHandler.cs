@@ -49,7 +49,8 @@ namespace Examples.StateSync
             }
             else
             {
-                response = S2C_Response.GetGlobalResponse(request.rpcId, NetError.ERR_ENTERLOBBY_FAILED);
+                response = S2C_Response.s2c_Response;
+                response.error = NetError.ERR_ENTERLOBBY_FAILED;
             }
 
             response.rpcId = request.rpcId;
