@@ -20,7 +20,7 @@ namespace Examples
         }
     }
 
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
+    [AttributeUsage(AttributeTargets.Class)]
     public class MessageAttribute : MessageBaseAttribute
     {
         public MessageAttribute(ushort code) : base(code, Type.Message)
@@ -29,7 +29,7 @@ namespace Examples
         }
     }
 
-    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
     public class MessageHandlerAttribute : MessageBaseAttribute
     {
         public MessageHandlerAttribute(ushort code) : base(code, Type.Handler)

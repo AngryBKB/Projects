@@ -144,7 +144,7 @@ namespace Framework.Editor
 #endif
                 }
 
-                Log.Debug($"GenerateStripedAOTDlls build option:{buildOptions}");
+                Log.Debug("GenerateStripedAOTDlls build option:{0}", buildOptions);
 
                 BuildPlayerOptions buildPlayerOptions = new BuildPlayerOptions()
                 {
@@ -203,7 +203,7 @@ namespace Framework.Editor
                 }
             }
 
-            Log.Debug($"GenerateStripedAOTDlls target:{target} path:{outputPath}");
+            Log.Debug("GenerateStripedAOTDlls target:{0} path:{1}", target, outputPath);
         }
     }
 }

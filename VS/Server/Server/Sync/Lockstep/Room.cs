@@ -153,7 +153,7 @@ namespace Examples.Lockstep
 
         public (string, int) GetIpPort()
         {
-            if (networkComponent != null)
+            if (isInGame && networkComponent != null)
             {
                 return (networkComponent.ip, networkComponent.port);
             }

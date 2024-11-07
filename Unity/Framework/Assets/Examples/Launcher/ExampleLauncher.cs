@@ -14,7 +14,7 @@ namespace Examples
         private string patches = "Patches/AssemblyContainer.asset";
         
         [SerializeField]
-        private string entry = "Prefabs/Entry.prefab";
+        private string entry = "Prefabs/ExampleEntry.prefab";
         
         protected override void Awake()
         {
@@ -67,8 +67,8 @@ namespace Examples
             foreach (var assembly in assemblies)
             {
                 // 加载assembly对应的dll，会自动为它hook。一旦aot泛型函数的native函数不存在，用解释器版本代码
-                var err = RuntimeApi.LoadMetadataForAOTAssembly(assembly.bytes, HomologousImageMode.SuperSet);
-                Debug.LogFormat("LoadMetadataForAOTAssembly:{0}. mode:{1} ret:{2}", assembly.name, mode, err);
+                var err = RuntimeApi.LoadMetadataForAOTAssembly(assembly.bytes, mode);
+                Debug.LogFormat("LoadMetadataForAOTAssembly:{0}, mode:{1}, ret:{2}", assembly.name, mode, err);
             }
         }
 
@@ -79,7 +79,7 @@ namespace Examples
             foreach (var assembly in assemblies)
             {
                 Assembly.Load(assembly.bytes);
-                Debug.LogFormat("LoadHotAssemblies {0}", assembly.name);
+                Debug.LogFormat("LoadHotAssemblies:{0}", assembly.name);
             }
         }
         

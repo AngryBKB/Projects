@@ -1,0 +1,56 @@
+﻿using Framework.Core;
+
+namespace Examples.StateSync
+{
+    [MessageHandler(MessageCode.S_EnterLobby)]
+    public class EnterLobbyHandler : MessageHandler<S_EnterLobby>
+    {
+        protected override void Run(Session session, S_EnterLobby message)
+        {
+            var lobby = Player.current.GetChild<Lobby>();
+            if (lobby != null)
+            {
+                lobby.UnitEnter(message.unit);
+            }
+        }
+    }
+    
+    [MessageHandler(MessageCode.S_LeaveLobby)]
+    public class LeaveLobbyHandler : MessageHandler<S_LeaveLobby>
+    {
+        protected override void Run(Session session, S_LeaveLobby message)
+        {
+            var lobby = Player.current.GetChild<Lobby>();
+            if (lobby != null)
+            {
+                lobby.UnitLeave(message.id);
+            }
+        }
+    }
+
+    [MessageHandler(MessageCode.S_UnitCommand)]
+    public class UnitCommandHandler : MessageHandler<S_UnitCommand>
+    {
+        protected override void Run(Session session, S_UnitCommand message)
+        {
+            var lobby = Player.current.GetChild<Lobby>();
+            if (lobby != null)
+            {
+                lobby.localUnit.OnAckCommand(message.commands);
+            }
+        }
+    }
+
+    [MessageHandler(MessageCode.S_UnitState)]
+    public class UnitStateHandler : MessageHandler<S_UnitState>
+    {
+        protected override void Run(Session session, S_UnitState message)
+        {
+            var lobby = Player.current.GetChild<Lobby>();
+            if (lobby != null)
+            {
+                lobby.OnUnitState(message.states);
+            }
+        }
+    }
+}

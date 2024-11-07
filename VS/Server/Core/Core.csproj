@@ -4,14 +4,6 @@
         <TargetFramework>net5.0</TargetFramework>
     </PropertyGroup>
 
-    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
-      <DefineConstants>TRACE;Server</DefineConstants>
-    </PropertyGroup>
-
-    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
-      <DefineConstants>TRACE;Server</DefineConstants>
-    </PropertyGroup>
-
     <ItemGroup>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core\Network\CircularBuffer.cs">
         <Link>Network\CircularBuffer.cs</Link>

@@ -48,7 +48,7 @@ namespace Framework.Core
                         return Language.Japanese;
                 }
 
-                Log.Error($"not support system language: {Application.systemLanguage}");
+                Log.Error("not support system language: {0}", Application.systemLanguage);
                 return Language.ChineseSimplified;
             }
         }
@@ -67,7 +67,7 @@ namespace Framework.Core
                     return "ja-jp";
             }
 
-            Log.Error($"not support language: {language}");
+            Log.Error("not support language: {0}", language);
             return "";
         }
         

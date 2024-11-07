@@ -68,7 +68,7 @@ namespace Framework.Core
                     var prefab = asset.gameObject;
                     if (prefab == null)
                     {
-                        Log.Error($"asset is not GameObject {asset.name}");
+                        Log.Error("asset is not GameObject {0}", asset.name);
                         isError = true;
                     }
                     else
@@ -79,7 +79,7 @@ namespace Framework.Core
                         ui = go.GetComponent<UI>();
                         if (ui == null)
                         {
-                            Log.Error($"no ui component on {asset.name}");
+                            Log.Error("no ui component on {0}", asset.name);
                             isError = true;
                             Object.Destroy(go);
                         }

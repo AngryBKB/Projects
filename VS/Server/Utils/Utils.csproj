@@ -4,17 +4,12 @@
         <TargetFramework>net5.0</TargetFramework>
     </PropertyGroup>
 
-    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
-      <DefineConstants>TRACE;Server</DefineConstants>
-    </PropertyGroup>
-
-    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
-      <DefineConstants>TRACE;Server</DefineConstants>
-    </PropertyGroup>
-
     <ItemGroup>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\Default\ConsoleLogger.cs">
         <Link>Log\Default\ConsoleLogger.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\Default\UnityLogger.cs">
+        <Link>Log\Default\UnityLogger.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\ILogger.cs">
         <Link>Log\ILogger.cs</Link>

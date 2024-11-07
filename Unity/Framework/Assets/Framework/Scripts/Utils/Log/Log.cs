@@ -6,10 +6,10 @@ namespace Framework.Logger
     public static class Log
     {
         public static ILogger logger { get; set; }
-#if Server
-            = new ConsoleLogger();
-#else
+#if UNITY_5_3_OR_NEWER
             = new UnityLogger();
+#else
+            = new ConsoleLogger();
 #endif
 
         public static bool logEnabled

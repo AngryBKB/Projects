@@ -4,9 +4,9 @@ using Framework.Core;
 namespace Examples
 {
     [MessageHandler(MessageCode.C2S_Ping)]
-    public partial class PingHandler : IRequestHandler
+    public class PingHandler : IRequestHandler
     {
-        public void Run(Session session, IRequest request)
+        public void Run(Session session, ushort code, IRequest request)
         {
             var c2s_ping = (C2S_Ping)request;
             var s2c_ping = new S2C_Ping

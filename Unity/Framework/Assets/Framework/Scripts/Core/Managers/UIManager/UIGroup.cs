@@ -117,7 +117,7 @@ namespace Framework.Core
                 }
                 else
                 {
-                    Log.Error($"open panel error: {op.id}");
+                    Log.Error("open panel error: {0}", op.id);
                     op.Close();
                 }
 

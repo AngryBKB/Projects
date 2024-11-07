@@ -18,7 +18,7 @@ namespace Framework.Editor
                 var group = groups[i];
                 if (group == null)
                 {
-                    Log.Warning($"group is null: {i}");
+                    Log.Warning("group is null: {0}", i);
                     continue;
                 }
 

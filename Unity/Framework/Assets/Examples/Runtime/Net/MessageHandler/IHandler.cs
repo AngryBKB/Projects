@@ -5,12 +5,12 @@ namespace Examples
 {
     public interface IRequestHandler
     {
-        void Run(Session session, IRequest request);
+        void Run(Session session, ushort code, IRequest request);
     }
 
     public abstract class RequestHandler<T> : IRequestHandler where T : IRequest
     {
-        public void Run(Session session, IRequest request)
+        public void Run(Session session, ushort code, IRequest request)
         {
             Run(session, (T)request);
         }
@@ -23,7 +23,7 @@ namespace Examples
 
     public abstract class RequestHandler<T1, T2> : IRequestHandler where T1 : IRequest where T2 : IResponse, new()
     {
-        public void Run(Session session, IRequest request)
+        public void Run(Session session, ushort code, IRequest request)
         {
             var response = new T2();
             response.rpcId = request.rpcId;
@@ -38,12 +38,12 @@ namespace Examples
 
     public interface IResponseHandler
     {
-        void Run(Session session, IResponse response);
+        void Run(Session session, ushort code, IResponse response);
     }
 
     public abstract class ResponseHandler<T> : IResponseHandler where T : IResponse
     {
-        public void Run(Session session, IResponse response)
+        public void Run(Session session, ushort code, IResponse response)
         {
             Run(session, (T)response);
         }
@@ -56,12 +56,12 @@ namespace Examples
 
     public interface IMessageHandler
     {
-        void Run(Session session, IMessage message);
+        void Run(Session session, ushort code, IMessage message);
     }
 
     public abstract class MessageHandler<T> : IMessageHandler where T : IMessage
     {
-        public void Run(Session session, IMessage message)
+        public void Run(Session session, ushort code, IMessage message)
         {
             Run(session, (T)message);
         }

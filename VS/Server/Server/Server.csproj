@@ -6,11 +6,11 @@
     </PropertyGroup>
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
-      <DefineConstants>TRACE;Server</DefineConstants>
+      <DefineConstants>TRACECOREAPP;Server;</DefineConstants>
     </PropertyGroup>
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
-      <DefineConstants>TRACE;Server</DefineConstants>
+      <DefineConstants>TRACECOREAPP;Server;</DefineConstants>
     </PropertyGroup>
 
     <ItemGroup>
@@ -49,20 +49,20 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\IHandler.cs">
         <Link>Net\MessageHandler\IHandler.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\InputHandler.cs">
-        <Link>Net\MessageHandler\InputHandler.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\InputHandler.Server.cs">
+        <Link>Net\MessageHandler\InputHandler.Server.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LobbyHandler.cs">
-        <Link>Net\MessageHandler\LobbyHandler.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LobbyHandler.Server.cs">
+        <Link>Net\MessageHandler\LobbyHandler.Server.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LockstepHandler.cs">
-        <Link>Net\MessageHandler\LockstepHandler.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LockstepHandler.Server.cs">
+        <Link>Net\MessageHandler\LockstepHandler.Server.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LoginHandler.cs">
-        <Link>Net\MessageHandler\LoginHandler.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LoginHandler.Server.cs">
+        <Link>Net\MessageHandler\LoginHandler.Server.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\PingHandler.cs">
-        <Link>Net\MessageHandler\PingHandler.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\PingHandler.Server.cs">
+        <Link>Net\MessageHandler\PingHandler.Server.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageAttribute.cs">
         <Link>Net\MessageHelper\MessageAttribute.cs</Link>

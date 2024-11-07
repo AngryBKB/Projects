@@ -1,9 +1,9 @@
-﻿using Framework.Core;
+﻿#if Server
+using Framework.Core;
 using Framework.Pool;
 
 namespace Examples.Lockstep
 {
-#if Server
     [MessageHandler(MessageCode.Lockstep.C2S_CreateRoom)]
     public class CreateRoomHandler : RequestHandler<C2S_CreateRoom>
     {
@@ -213,59 +213,5 @@ namespace Examples.Lockstep
             }
         }
     }
-#else
-    [MessageHandler(MessageCode.Lockstep.S_EnterRoom)]
-    public class EnterRoomHandler : MessageHandler<S_EnterRoom>
-    {
-        protected override void Run(Session session, S_EnterRoom message)
-        {
-            RoomManager.Instance.OnPlayerEnter(message.data);
-        }
-    }
-
-    [MessageHandler(MessageCode.Lockstep.S_LeaveRoom)]
-    public class LeaveRoomHandler : MessageHandler<S_LeaveRoom>
-    {
-        protected override void Run(Session session, S_LeaveRoom message)
-        {
-            RoomManager.Instance.OnPlayerLeave(message.id);
-        }
-    }
-
-    [MessageHandler(MessageCode.Lockstep.S_EnterGame)]
-    public class EnterGameHandler : MessageHandler<S_EnterGame>
-    {
-        protected override void Run(Session session, S_EnterGame message)
-        {
-            LockstepManager.instance.Connect(message.ip, message.port);
-        }
-    }
-
-    [MessageHandler(MessageCode.Lockstep.S_GameLoadings)]
-    public class GameLoadingsHandler : MessageHandler<S_GameLoadings>
-    {
-        protected override void Run(Session session, S_GameLoadings message)
-        {
-            LockstepManager.instance.world.SetGameLoadings(message.datas);
-        }
-    }
-
-    [MessageHandler(MessageCode.Lockstep.S_StartGame)]
-    public class StartGameHandler : MessageHandler<S_StartGame>
-    {
-        protected override void Run(Session session, S_StartGame message)
-        {
-            LockstepManager.instance.Start();
-        }
-    }
-
-    [MessageHandler(MessageCode.Lockstep.S_TickGame)]
-    public class TickGameHandler : MessageHandler<S_TickGame>
-    {
-        protected override void Run(Session session, S_TickGame message)
-        {
-            LockstepManager.instance.Tick(message.cmd);
-        }
-    }
-#endif
 }
+#endif

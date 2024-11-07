@@ -1,9 +1,8 @@
-﻿using Framework.Core;
-using Framework.Logger;
+﻿#if Server
+using Framework.Core;
 
 namespace Examples
 {
-#if Server
     [MessageHandler(MessageCode.C2S_Input)]
     public class InputHandler : RequestHandler<C2S_Input, S2C_Response>
     {
@@ -20,14 +19,5 @@ namespace Examples
             });
         }
     }
-#else
-    [MessageHandler(MessageCode.S_Input)]
-    public class InputHandler : MessageHandler<S_Input>
-    {
-        protected override void Run(Session session, S_Input message)
-        {
-            Log.Debug(message.input);
-        }
-    }
-#endif
 }
+#endif

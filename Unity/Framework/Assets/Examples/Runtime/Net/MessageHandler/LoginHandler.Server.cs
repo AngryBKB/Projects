@@ -1,15 +1,13 @@
 ﻿#if Server
 using System.Threading.Tasks;
-#endif
 using Framework.Core;
 
 namespace Examples
 {
-#if Server
     [MessageHandler(MessageCode.C2S_Login)]
     public class LoginHandler : IRequestHandler
     {
-        public async void Run(Session session, IRequest request)
+        public async void Run(Session session, ushort code, IRequest request)
         {
             var s2c_login = new S2C_Login();
             s2c_login.rpcId = request.rpcId;
@@ -80,18 +78,5 @@ namespace Examples
             }
         }
     }
-#else
-    [MessageHandler(MessageCode.S_Kicked)]
-    public class LoginHandler : IMessageHandler
-    {
-        public void Run(Session session, IMessage message)
-        {
-            Confirm.Show(GameEntry.localization.Get("Tips_Kicked"), _ =>
-            {
-                GameEntry.procedure.current.Dispose();
-                LoginProcedure.ExitTo().Forget();
-            }, false);
-        }
-    }
-#endif
 }
+#endif

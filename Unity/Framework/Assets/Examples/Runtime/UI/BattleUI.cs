@@ -1,6 +1,4 @@
 using Framework.Core;
-using Framework.GameplayAbilities;
-using UnityEngine;
 
 namespace Examples
 {
