@@ -8,18 +8,21 @@ namespace Examples
     {
         [SerializeField]
         private UnitView unitViewClass;
+
+        [SerializeField]
+        private Transform unitParent;
         
         private readonly List<UnitView> views = new List<UnitView>();
         public UnitView Create(Unit unit)
         {
-            var view = Instantiate(unitViewClass);
+            var view = Instantiate(unitViewClass, unitParent);
             view.OnCreate(unit);
             views.Add(view);
 
             return view;
         }
 
-        public UnitView Remove(Unit unit)
+        public void Remove(Unit unit)
         {
             for (var i = 0; i < views.Count; i++)
             {
@@ -29,11 +32,9 @@ namespace Examples
                     views.RemoveAt(i);
                     view.Dispose();
                     Destroy(view.gameObject);
-                    return view;
+                    break;
                 }
             }
-
-            return null;
         }
 
         public void RemoveAll()

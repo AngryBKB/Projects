@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Examples.Lockstep.FSM;
 
 namespace Examples.Lockstep
 {
@@ -19,7 +20,8 @@ namespace Examples.Lockstep
 
         public LockstepWorld() : base(nameof(LockstepWorld))
         {
-            
+            var stateSystemManager = AddComponent<StateSystemManager>();
+            worldComponents.Add(stateSystemManager);
         }
 
         public void Enter(GameData gameData)
@@ -45,13 +47,29 @@ namespace Examples.Lockstep
         {
             foreach (var playerData in gamePlayerDatas.Values)
             {
-                var unit = LockstepUnitCreator.CreateUnit(playerData, this);
-
-                unitIndexMap.Add(unit.id, units.Count);
-                units.Add(unit);
-                
-                SyncViewManager.CreateView(unit);
+                CreateUnit(playerData.id, playerData.name);
             }
+        }
+
+        public Unit CreateUnit(int unitId, string unitName)
+        {
+            Unit unit;
+            if (unitId == Player.current.userID)
+            {
+                unit = new LockstepPlayerUnit(unitId, unitName, this);
+                unit.SetLocalPlayer();
+            }
+            else
+            {
+                unit = new LockstepUnit(unitId, unitName, this);
+            }
+
+            unitIndexMap.Add(unit.id, units.Count);
+            units.Add(unit);
+            
+            events.Dispatch(LockstepEventType.SpawnUnit, unit);
+
+            return unit;
         }
 
         public void Start()

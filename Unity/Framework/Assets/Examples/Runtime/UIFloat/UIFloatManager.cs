@@ -20,7 +20,7 @@ namespace Examples
         protected override void Awake()
         {
             base.Awake();
-            GameEntry.ui.TryGetGroup(3, out var group);
+            GameEntry.ui.TryGetGroup(2, out var group);
             root = group.GetTransform();
             cachedCamera = CameraManager.Instance.main.GetCamera();
             Game.events.Add(EventType.ScreenResolutionChanged, ScreenResolutionChanged);

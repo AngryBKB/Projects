@@ -1,4 +1,5 @@
 ﻿using Examples.Lockstep;
+using Framework.Core;
 using UnityEngine;
 
 namespace Examples
@@ -17,6 +18,8 @@ namespace Examples
         public virtual void OnCreate(Unit u)
         {
             unit = u;
+            name = unit.userName;
+            
             unit.onAfterTick += OnAfterTick;
             mover = RequireMover();
             mover.OnCreate(unit);
@@ -28,25 +31,15 @@ namespace Examples
         {
             OnStart();
         }
-        
-        public virtual void OnStart()
+
+        protected virtual void OnStart()
         {
             mover.OnStart();
         }
 
         protected virtual UnitViewMover RequireMover()
         {
-            UnitViewMover m;
-            if (unit.isLocalPlayer)
-            {
-                m = gameObject.AddComponent<UnitViewProxyMover>();
-            }
-            else
-            {
-                m = gameObject.AddComponent<UnitViewSimulateMover>();
-            }
-
-            return m;
+            return gameObject.RequireComponent<UnitViewProxyMover>();
         }
         
         public void OnUpdate()
@@ -63,6 +56,12 @@ namespace Examples
         {
             LockstepManager.instance.world.events.Remove(LockstepEventType.Start, OnStartEvent);
             unit.onAfterTick -= OnAfterTick;
+
+            if (uiFloat != null)
+            {
+                UIFloatManager.Instance.Remove(uiFloat);
+            }
+
             mover.Dispose();
         }
     }

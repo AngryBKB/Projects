@@ -1,22 +1,15 @@
 ﻿namespace Examples.Lockstep
 {
-    public class SprintCommand : CommandBase
+    [Command(CommandCode.Sprint)]
+    public class SprintCommand : ICommand
     {
-        public override int type
-        {
-            get
-            {
-                return (int) CommandType.Sprint;
-            }
-        }
-
         public StateInput stateInput
         {
             get;
             set;
         }
         
-        public SprintCommand(int id, StateInput stateInput) : base(id)
+        public SprintCommand(StateInput stateInput)
         {
             this.stateInput = stateInput;
         }

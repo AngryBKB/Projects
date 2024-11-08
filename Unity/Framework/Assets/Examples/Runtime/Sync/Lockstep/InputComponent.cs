@@ -5,13 +5,14 @@ namespace Examples.Lockstep
 {
     public class InputComponent : ComponentBase, IAwakeSystem
     {
-        private Unit unit;
         private LVector2 moveInput = LVector2.zero;
         private StateInput sprintInput = StateInput.None;
+        private bool spawn = false;
+        private LVector3 spawnPosition = LVector3.zero;
 
         public void Awake()
         {
-            unit = (Unit) entity;
+            
         }
         
         public void Move(LVector2 move)
@@ -25,21 +26,34 @@ namespace Examples.Lockstep
             sprintInput = sprint;
         }
 
-        public void Consume(List<CommandJson> commandJsons)
+        public void Consume(List<CommandJson> commands)
         {
             if (LVector2.SqrMagnitude(moveInput) > 0)
             {
-                var moveCommand = new MoveCommand(unit.id, moveInput);
-                commandJsons.Add(moveCommand.ToJson());
+                var moveCommand = new MoveCommand(moveInput);
+                commands.Add(moveCommand.ToJson());
             }
 
             if (sprintInput != StateInput.None)
             {
-                var sprintCommand = new SprintCommand(unit.id, sprintInput);
-                commandJsons.Add(sprintCommand.ToJson());
+                var sprintCommand = new SprintCommand(sprintInput);
+                commands.Add(sprintCommand.ToJson());
+            }
+
+            if (spawn)
+            {
+                var spawnCommand = new SpawnCommand(spawnPosition);
+                commands.Add(spawnCommand.ToJson());
+                spawn = false;
             }
             
             ClearAllInput();
+        }
+
+        public void Spawn(LVector3 inSpawnPosition)
+        {
+            spawnPosition = inSpawnPosition;
+            spawn = true;
         }
 
         public void ClearAllInput()

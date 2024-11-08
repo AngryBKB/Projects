@@ -11,9 +11,8 @@ namespace Examples
 
         public static void Init()
         {
-            var assemblies = AppDomain.CurrentDomain.GetAssemblies();
             var messageAttribute = typeof(MessageBaseAttribute);
-            
+            var assemblies = AppDomain.CurrentDomain.GetAssemblies();
             foreach (var assembly in assemblies)
             {
                 var types = assembly.GetTypes();

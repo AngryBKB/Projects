@@ -136,7 +136,7 @@ namespace Examples
             cachedTransform.SetPositionAndRotation(position, rotation);
 
             stringBuilder.AppendFormat("\nPosition:{0}, Rotation:{1}, Speed:{2}", position, rotation.eulerAngles, Vector3.Distance(oldPosition, position) / Time.deltaTime);
-            Log.Error(stringBuilder.ToString());
+            //Log.Error(stringBuilder.ToString());
         }
 
         private void AdjustServerTime()

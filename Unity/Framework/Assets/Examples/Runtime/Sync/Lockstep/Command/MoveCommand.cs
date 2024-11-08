@@ -1,18 +1,11 @@
 ﻿namespace Examples.Lockstep
 {
-    public class MoveCommand : CommandBase
+    [Command(CommandCode.Move)]
+    public class MoveCommand : ICommand
     {
-        public override int type
-        {
-            get
-            {
-                return (int) CommandType.Move;
-            }
-        }
-
         public LVector2 move { get; set; }
 
-        public MoveCommand(int id, LVector2 move) : base(id)
+        public MoveCommand(LVector2 move)
         {
             this.move = move;
         }

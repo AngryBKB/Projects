@@ -133,12 +133,13 @@ namespace Examples.Lockstep
 
     public struct UnitCmds
     {
+        public int id;
         public List<CommandJson> commands;
     }
     
     public struct CommandJson
     {
-        public int type;
+        public ushort code;
         public string json;
     }
 
@@ -157,7 +158,10 @@ namespace Examples.Lockstep
         public void Clear()
         {
             frame = 0;
-            unitCmds.Clear();
+            if (unitCmds != null)
+            {
+                unitCmds.Clear();
+            }
         }
 
         public bool HasAnyCmd()

@@ -34,6 +34,7 @@ namespace Examples
                 }
                 
                 MessageTypeHelper.Init();
+                Lockstep.CommandTypeHelper.Init();
             }
             else
             {

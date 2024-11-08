@@ -8,7 +8,7 @@ namespace Examples.Lockstep
     public class CommandSyncComponent : ComponentBase, IAwakeSystem
     {
         private LockstepWorld world;
-        public readonly Dictionary<int, List<ICommand>> commands = new Dictionary<int, List<ICommand>>();
+        public readonly Dictionary<int, List<Commands>> frameCommands = new Dictionary<int, List<Commands>>();
 
         public void Awake()
         {
@@ -21,88 +21,50 @@ namespace Examples.Lockstep
             {
                 foreach (var cmd in cmds)
                 {
-                    AddCommand(frame, cmd.commands);
+                    AddCommand(frame, cmd.id, cmd.commands);
                 }
             }
         }
         
-        public void AddCommand(int frame, List<CommandJson> cmds)
+        public void AddCommand(int frame, int id, List<CommandJson> cmds)
         {
-            if (cmds == null)
+            if (id == 0 || cmds == null || cmds.Count == 0)
             {
                 return;
             }
             
-            if (!commands.TryGetValue(frame, out var lists))
+            if (!frameCommands.TryGetValue(frame, out var lists))
             {
-                lists = ListPool<ICommand>.Get();
-                commands.Add(frame, lists);
+                lists = ListPool<Commands>.Get();
+                frameCommands.Add(frame, lists);
             }
 
+            var commands = new Commands();
+            commands.id = id;
             foreach (var cmd in cmds)
             {
-                var type = cmd.type;
                 var json = cmd.json;
-                if (type == (int) CommandType.Move)
-                {
-                    var moveCommand = JsonConvert.DeserializeObject<MoveCommand>(json);
-                    lists.Add(moveCommand);
-                }
-                else if (type == (int) CommandType.Sprint)
-                {
-                    var sprintCommand = JsonConvert.DeserializeObject<SprintCommand>(json);
-                    lists.Add(sprintCommand);
-                }
+                var type = CommandTypeHelper.GetType(cmd.code);
+
+                var command = (ICommand) JsonConvert.DeserializeObject(json, type);
+                commands.Add(command);
             }
+
+            lists.Add(commands);
         }
         public void Execute(int frame)
         {
-            if (commands.TryGetValue(frame, out var cmds))
+            if (frameCommands.TryGetValue(frame, out var cmds))
             {
                 foreach (var cmd in cmds)
                 {
-                    if (cmd is MoveCommand moveCommand)
-                    {
-                        ExecuteMoveCommand(moveCommand);
-                    }
-                    else if (cmd is SprintCommand sprintCommand)
-                    {
-                        ExecuteSprintCommand(sprintCommand);
-                    }
+                    var unit = (LockstepUnit) world.FindUnit(cmd.id);
+                    unit.Execute(cmd.commands);
+                    cmd.Dispose();
                 }
                 
-                ListPool<ICommand>.Release(cmds);
-                commands.Remove(frame);
-            }
-        }
-
-        private void ExecuteMoveCommand(MoveCommand command)
-        {
-            var moveInput = LVector2.Normalize(command.move);
-            var direction = new LVector3(moveInput.x, 0, moveInput.y);
-            
-            var unit = world.FindUnit(command.id);
-            var transform = unit.transform;
-            transform.MoveDirection(direction);
-            transform.MovePosition(transform.position + direction * (world.deltaTime * unit.GetSpeed()));
-
-            var position = transform.position;
-            if (LMath.Abs(position.x) >= 10 || LMath.Abs(position.z) >= 10)
-            {
-                transform.TeleportPosition(LVector3.zero);
-            }
-        }
-
-        private void ExecuteSprintCommand(SprintCommand command)
-        {
-            var unit = world.FindUnit(command.id);
-            if (command.stateInput == StateInput.Enter)
-            {
-                unit.isSprint = true;
-            }
-            else if (command.stateInput == StateInput.Leave)
-            {
-                unit.isSprint = false;
+                ListPool<Commands>.Release(cmds);
+                frameCommands.Remove(frame);
             }
         }
     }

@@ -1,6 +1,4 @@
-﻿using Framework.Core;
-
-namespace Examples.Lockstep
+﻿namespace Examples.Lockstep
 {
     public class LockstepUnitView : UnitView
     {
@@ -11,11 +9,6 @@ namespace Examples.Lockstep
             {
                 gameObject.AddComponent<PlayerInputComponent>();
             }
-        }
-
-        protected override UnitViewMover RequireMover()
-        {
-            return gameObject.RequireComponent<UnitViewProxyMover>();
         }
     }
 }

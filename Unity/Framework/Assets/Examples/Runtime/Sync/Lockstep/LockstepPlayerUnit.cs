@@ -4,41 +4,44 @@ namespace Examples.Lockstep
 {
     public class LockstepPlayerUnit : LockstepUnit
     {
-        public LockstepPlayerUnit(GamePlayerData data, LockstepWorld p) : base(data.id, data.name, p)
+        private readonly InputComponent inputComponent;
+        
+        public LockstepPlayerUnit(int id, string name, LockstepWorld p) : base(id, name, p)
         {
+            inputComponent = AddComponent<InputComponent>();
         }
 
         protected override void OnBeforeTick()
         {
-            SendCmd();
+            SendCommand();
         }
         
-        private void SendCmd()
+        private void SendCommand()
         {
             var lockstepWorld = (LockstepWorld) world;
             if (lockstepWorld.frame < lockstepWorld.serverFrame - 5)
             {
                 return;
             }
-            
-            var inputComponent = GetComponent<InputComponent>();
-            var commandJsons = ListPool<CommandJson>.Get();
-            inputComponent.Consume(commandJsons);
-            if (commandJsons.Count > 0)
+
+            var commands = ListPool<CommandJson>.Get();
+            inputComponent.Consume(commands);
+            if (commands.Count > 0)
             {
                 var c_unitCmd = new C_UnitCmd()
                 {
                     frame = lockstepWorld.frame + 1,
                     cmds = new UnitCmds()
                     {
-                        commands = commandJsons
+                        id = id,
+                        commands = commands,
                     }
                 };
 
                 world.session.Send(c_unitCmd);
             }
 
-            ListPool<CommandJson>.Release(commandJsons);
+            ListPool<CommandJson>.Release(commands);
         }
     }
 }
