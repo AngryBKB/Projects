@@ -33,7 +33,7 @@ namespace Examples
         
         public LFloat NextFloat()
         {
-            return new LFloat(random.Next());
+            return new LFloat(random.Next() * LFloat.Precision);
         }
 
         public LVector3 InSphere()

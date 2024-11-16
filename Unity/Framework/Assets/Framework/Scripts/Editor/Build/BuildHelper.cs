@@ -94,6 +94,7 @@ namespace Framework.Editor
                     continue;
                 }
 
+                Debug.LogErrorFormat("{0}, {1}, {2}", file, sourceHash, HashUtility.CRC32Value(new FileInfo(PathUtility.Combine(loadPath, file))));
                 IOUtility.CopyFile(sourcePtah, PathUtility.Combine(updatesPath, file));
                 var id = assetsManifest.FindBundleId(file);
                 assetCatalogs.Add(new AssetCatalog(id, file, sourceHash, (int)sourceFile.Length));

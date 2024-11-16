@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Examples.Lockstep.FSM;
+using Framework.ECS;
 
 namespace Examples.Lockstep
 {
@@ -9,19 +10,29 @@ namespace Examples.Lockstep
         public int serverFrame { get; private set; }
         public LRandom random { get; private set; }
         public override LFloat time { get; protected set; }
+        public bool isReplay { get; }
         private CommandSyncComponent commandSyncComponent;
         public readonly Dictionary<int, GamePlayerData> gamePlayerDatas = new Dictionary<int, GamePlayerData>();
-        private readonly List<WorldComponent> worldComponents = new List<WorldComponent>();
-        private readonly Dictionary<int, int> unitIndexMap = new Dictionary<int, int>();
-        private readonly List<Unit> units = new List<Unit>();
-        public const int MaxTickFrameCount = 15;
+        private readonly FastList<int, Unit> units = new FastList<int, Unit>();
+        private readonly List<Unit> addUnits = new List<Unit>();
+        private readonly List<Unit> removeUnits = new List<Unit>();
+        private readonly int maxTickFrameCount = 15;
         public event Action onBeforeTick;
         public event Action onAfterTick;
 
-        public LockstepWorld() : base(nameof(LockstepWorld))
+        public bool isEnd
         {
-            var stateSystemManager = AddComponent<StateSystemManager>();
-            worldComponents.Add(stateSystemManager);
+            get
+            {
+                return frame >= serverFrame;
+            }
+        }
+
+        public LockstepWorld(bool isReplay = false) : base(nameof(LockstepWorld))
+        {
+            this.isReplay = isReplay;
+            maxTickFrameCount = isReplay ? 1 : 15;
+            AddWorldComponent<StateSystemManager>();
         }
 
         public void Enter(GameData gameData)
@@ -37,9 +48,12 @@ namespace Examples.Lockstep
                 gamePlayerDatas.Add(data.id, data);
             }
 
-            foreach (var cmd in gameData.cmds)
+            if (gameData.cmds != null)
             {
-                commandSyncComponent.AddCommand(cmd.frame, cmd.unitCmds);
+                foreach (var cmd in gameData.cmds)
+                {
+                    commandSyncComponent.AddCommand(cmd.frame, cmd.unitCmds);
+                }
             }
         }
 
@@ -47,29 +61,8 @@ namespace Examples.Lockstep
         {
             foreach (var playerData in gamePlayerDatas.Values)
             {
-                CreateUnit(playerData.id, playerData.name);
+                CreateUnit(playerData.id, playerData.name, LVector3.zero);
             }
-        }
-
-        public Unit CreateUnit(int unitId, string unitName)
-        {
-            Unit unit;
-            if (unitId == Player.current.userID)
-            {
-                unit = new LockstepPlayerUnit(unitId, unitName, this);
-                unit.SetLocalPlayer();
-            }
-            else
-            {
-                unit = new LockstepUnit(unitId, unitName, this);
-            }
-
-            unitIndexMap.Add(unit.id, units.Count);
-            units.Add(unit);
-            
-            events.Dispatch(LockstepEventType.SpawnUnit, unit);
-
-            return unit;
         }
 
         public void Start()
@@ -77,6 +70,7 @@ namespace Examples.Lockstep
             if (state == WorldState.Loading)
             {
                 state = WorldState.Game;
+                //AddComponent<LockstepWorldUpdateComponent>();
                 events.Dispatch(LockstepEventType.Start);
             }
         }
@@ -98,31 +92,26 @@ namespace Examples.Lockstep
             }
         }
         
-        public void TickGame(FrameCmd cmd)
+        public void Step(FrameCmd cmd)
         {
             serverFrame = cmd.frame;
             commandSyncComponent.AddCommand(cmd.frame, cmd.unitCmds);
         }
 
-        public override void LateUpdate()
+        public void Tick()
         {
-            Tick();
-        }
-
-        private void Tick()
-        {
-            if (state != WorldState.Game)
+            if (state != WorldState.Game || isEnd)
             {
                 return;
             }
             
             var tickedFrame = 0;
-            while (frame < serverFrame && tickedFrame < MaxTickFrameCount)
+            while (frame < serverFrame && tickedFrame < maxTickFrameCount)
             {
                 frame += 1;
                 time += deltaTime;
                 tickedFrame += 1;
-
+                
                 if (onBeforeTick != null)
                 {
                     onBeforeTick();
@@ -153,17 +142,108 @@ namespace Examples.Lockstep
                 {
                     onAfterTick();
                 }
+
+                if (addUnits.Count > 0)
+                {
+                    foreach (var unit in addUnits)
+                    {
+                        units.Add(unit.id, unit);
+                    }
+                    
+                    addUnits.Clear();
+                }
+
+                if (removeUnits.Count > 0)
+                {
+                    foreach (var unit in removeUnits)
+                    {
+                        DestroyUnitInternal(unit);
+                    }
+                    
+                    removeUnits.Clear();
+                }
             }
+        }
+
+        public T AddWorldComponent<T>() where T : WorldComponent, new()
+        {
+            var t = AddComponent<T>();
+            worldComponents.Add(t);
+            
+            return t;
+        }
+        
+        public Unit CreateUnit(int unitId, string unitName, LVector3 position)
+        {
+            var unit = new LockstepUnit(unitId, unitName, this);
+            if (unitId == Player.current.userID && !isReplay)
+            {
+                unit.AddComponent<InputComponent>();
+                unit.SetLocalPlayer();
+            }
+
+            unit.transform.TeleportPosition(position);
+            AddUnit(unit);
+            events.Dispatch(LockstepEventType.SpawnUnit, unit);
+
+            return unit;
+        }
+
+        public void DestroyUnit(Unit unit)
+        {
+            if (state == WorldState.Game)
+            {
+                removeUnits.Add(unit);
+            }
+            else
+            {
+                DestroyUnitInternal(unit);
+            }
+        }
+
+        private void DestroyUnitInternal(Unit unit)
+        {
+            events.Dispatch(LockstepEventType.DestroyUnit, unit);
+            RemoveUnit(unit);
+            Destroy(unit);
+        }
+
+        private void AddUnit(Unit unit)
+        {
+            if (state == WorldState.Game)
+            {
+                addUnits.Add(unit);
+            }
+            else
+            {
+                units.Add(unit.id, unit);
+            }
+        }
+
+        private void RemoveUnit(Unit unit)
+        {
+            units.Remove(unit.id);
         }
 
         public Unit FindUnit(int id)
         {
-            if (unitIndexMap.TryGetValue(id, out var index))
-            {
-                return units[index];
-            }
+            units.TryGetValue(id, out var unit);
+            return unit;
+        }
+    }
+    
+    public class LockstepWorldUpdateComponent : ComponentBase, IAwakeSystem, ILateUpdateSystem
+    {
+        private LockstepWorld world;
 
-            return null;
+        public void Awake()
+        {
+            world = (LockstepWorld) entity;
+        }
+        
+        public void LateUpdate()
+        {
+            world.Tick();
         }
     }
 }

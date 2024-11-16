@@ -1,14 +1,14 @@
 ﻿using Framework.ECS;
 
-namespace Examples.Lockstep
+namespace Examples
 {
     public abstract class WorldComponent : ComponentBase, IAwakeSystem
     {
-        public LockstepWorld world { get; private set; }
+        public SyncWorld world { get; private set; }
 
         public virtual void Awake()
         {
-            world = (LockstepWorld) entity;
+            world = (SyncWorld) entity;
         }
         
         public virtual void Tick()

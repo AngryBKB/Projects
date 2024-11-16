@@ -56,7 +56,7 @@ namespace Framework.Core
                 }
 #endif
 
-                if (context.loader.GetMode() == AssetsMode.Updatable)
+                //if (context.loader.GetMode() == AssetsMode.Updatable)
                 {
                     const string key = "app_save_build_guid";
                     var buildGuid = Application.buildGUID;
@@ -88,10 +88,10 @@ namespace Framework.Core
                         yield return AssetsInitializeHelper.InitAssetsManifest(context.loader.assetsManifest, AssetsManifest.runtimeLoadFile);
                     }
                 }
-                else
-                {
-                    yield return AssetsInitializeHelper.InitAssetsManifest(context.loader.assetsManifest, AssetsManifest.runtimeLoadFile);
-                }
+                // else
+                // {
+                //     yield return AssetsInitializeHelper.InitAssetsManifest(context.loader.assetsManifest, AssetsManifest.runtimeLoadFile);
+                // }
 
                 OperationDone();
             }

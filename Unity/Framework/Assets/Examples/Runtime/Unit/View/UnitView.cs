@@ -24,7 +24,7 @@ namespace Examples
             mover = RequireMover();
             mover.OnCreate(unit);
 
-            LockstepManager.instance.world.events.Add(LockstepEventType.Start, OnStartEvent);
+            LockstepManager.Instance.world.events.Add(LockstepEventType.Start, OnStartEvent);
         }
 
         private void OnStartEvent(params object[] args)
@@ -54,7 +54,7 @@ namespace Examples
 
         public void Dispose()
         {
-            LockstepManager.instance.world.events.Remove(LockstepEventType.Start, OnStartEvent);
+            LockstepManager.Instance.world.events.Remove(LockstepEventType.Start, OnStartEvent);
             unit.onAfterTick -= OnAfterTick;
 
             if (uiFloat != null)

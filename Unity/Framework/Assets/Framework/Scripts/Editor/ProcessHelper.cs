@@ -4,9 +4,9 @@ using System.Text;
 
 namespace Framework.Editor
 {
-    public class ProcessHelper
+    public static class ProcessHelper
     {
-        public static string Run(string fileName, string arguments = "", string directory = ".", bool useShell = true, int waitTime = 10000)
+        public static string Run(string fileName, string arguments = "", string directory = "", bool useShell = true, bool waitForExit = true)
         {
             var process = new Process
             {
@@ -19,10 +19,15 @@ namespace Framework.Editor
                 }
             };
 
-            var output = "";
+            string returnOutput = null;
             if (useShell)
             {
                 process.Start();
+                if (waitForExit)
+                {
+                    process.WaitForExit();
+                    process.Close();
+                }
             }
             else
             {
@@ -31,46 +36,74 @@ namespace Framework.Editor
                 process.StartInfo.RedirectStandardOutput = true;
                 process.StartInfo.RedirectStandardError = true;
 
-                var gbk = Encoding.GetEncoding("GBK");
-                process.StartInfo.StandardOutputEncoding = gbk;
-                process.StartInfo.StandardOutputEncoding = gbk;
+                // var gbk = Encoding.GetEncoding("GBK");
+                // process.StartInfo.StandardOutputEncoding = gbk;
+                // process.StartInfo.StandardOutputEncoding = gbk;
 
-                string _output = "", _error = "";
-                process.OutputDataReceived += (_, received) => _output += $"{received.Data}\n";
-                process.ErrorDataReceived += (_, received) => _error += $"{received.Data}\n";
+                var outputBuilder = new StringBuilder();
+                process.OutputDataReceived += (_, received) =>
+                {
+                    var data = received.Data;
+                    if (!string.IsNullOrEmpty(data))
+                    {
+                        outputBuilder.AppendFormat("{0}\n", data);
+                    }
+                };
+
+                var errorBuilder = new StringBuilder();
+                process.ErrorDataReceived += (_, received) =>
+                {
+                    var data = received.Data;
+                    if (!string.IsNullOrEmpty(data))
+                    {
+                        errorBuilder.AppendFormat("{0}\n", data);
+                    }
+                };
 
                 process.Start();
                 process.StandardInput.Close();
-
                 process.BeginOutputReadLine();
                 process.BeginErrorReadLine();
 
-                process.WaitForExit(waitTime);
+                process.WaitForExit();
 
-                var output_pre = $"{Environment.CurrentDirectory.Replace('/', '\\')}>";
-                _output = _output.Replace(output_pre, "").Trim(' ', '\r', '\n');
-                _error = _error.Replace(output_pre, "").Trim(' ', '\r', '\n');
-                output = $"{_output}\n{_error}";
+                var exitCode = process.ExitCode;
+                process.Close();
 
-                if (process.ExitCode != 0 || !string.IsNullOrEmpty(_error))
+                var output = outputBuilder.ToString();
+                var error = errorBuilder.ToString();
+                if (!string.IsNullOrEmpty(output) && !string.IsNullOrEmpty(error))
                 {
-                    process.Close();
-                    throw new Exception($"{output}\n");
+                    returnOutput = $"{output}\n{error}";
+                }
+                else if (!string.IsNullOrEmpty(output))
+                {
+                    returnOutput = output;
+                }
+                else if (!string.IsNullOrEmpty(error))
+                {
+                    returnOutput = error;
+                }
+
+                if (exitCode != 0)
+                {
+                    throw new Exception(returnOutput);
                 }
 
 #if UNITY_EDITOR
-                Logger.Log.Debug(output);
-                output = "";
+                if (returnOutput != null)
+                {
+                    UnityEngine.Debug.Log(returnOutput);
+                }
 #endif
             }
 
-            process.Close();
-            return output;
+            return returnOutput;
         }
 
         public static string RunWithCmd(string fileName, string arguments = "", string directory = ".")
         {
-            return Run("cmd.exe", $"/k {fileName} {arguments}", directory, false);
+            return Run("cmd.exe", $"/k {fileName} {arguments}", directory, false, false);
         }
     }
 }

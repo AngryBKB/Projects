@@ -280,8 +280,8 @@ namespace Examples.Lockstep
         
     }
 
-    [Message(MessageCode.Lockstep.S_TickGame)]
-    public class S_TickGame : IMessage
+    [Message(MessageCode.Lockstep.S_StepGame)]
+    public class S_StepGame : IMessage
     {
         public FrameCmd cmd;
     }

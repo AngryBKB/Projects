@@ -6,7 +6,7 @@ namespace Examples.Lockstep
     [MessageHandler(MessageCode.Lockstep.S_EnterGame)]
     [MessageHandler(MessageCode.Lockstep.S_GameLoadings)]
     [MessageHandler(MessageCode.Lockstep.S_StartGame)]
-    [MessageHandler(MessageCode.Lockstep.S_TickGame)]
+    [MessageHandler(MessageCode.Lockstep.S_StepGame)]
     public class LockstepHandler : IMessageHandler
     {
         public void Run(Session session, ushort code, IMessage message)
@@ -28,37 +28,45 @@ namespace Examples.Lockstep
                 case MessageCode.Lockstep.S_StartGame:
                     StartGameHandler(session, (S_StartGame) message);
                     break;
-                case MessageCode.Lockstep.S_TickGame:
-                    TickGameHandler(session, (S_TickGame) message);
+                case MessageCode.Lockstep.S_StepGame:
+                    StepGameHandler(session, (S_StepGame) message);
                     break;
             }
         }
+        
         private static void EnterRoomHandler(Session session, S_EnterRoom message)
         {
             RoomManager.Instance.OnPlayerEnter(message.data);
         }
+        
         private static void LeaveRoomHandler(Session session, S_LeaveRoom message)
         {
             RoomManager.Instance.OnPlayerLeave(message.id);
         }
+        
         private static void EnterGameHandler(Session session, S_EnterGame message)
         {
-            LockstepManager.instance.Connect(message.ip, message.port);
+            LockstepManager.Instance.Connect(message.ip, message.port);
         }
         
         private static void GameLoadingsHandler(Session session, S_GameLoadings message)
         {
-            LockstepManager.instance.world.SetGameLoadings(message.datas);
+            LockstepManager.Instance.world.SetGameLoadings(message.datas);
         }
         
         private static void StartGameHandler(Session session, S_StartGame message)
         {
-            LockstepManager.instance.Start();
+            LockstepManager.Instance.Start();
         }
 
-        private static void TickGameHandler(Session session, S_TickGame message)
+        private static float time;
+        private static void StepGameHandler(Session session, S_StepGame message)
         {
-            LockstepManager.instance.Tick(message.cmd);
+            var nowTime = UnityEngine.Time.time;
+            LockstepManager.Instance.Step(message.cmd);
+
+            UnityEngine.Debug.LogErrorFormat("TickGameHandler:{0}, {1}", nowTime, nowTime - time);
+            time = nowTime;
         }
     }
 }

@@ -34,17 +34,18 @@ namespace Examples
 
         private readonly StringBuilder stringBuilder = new StringBuilder();
 
-        public override void OnStart()
+        public override void OnCreate(Unit u)
         {
-            base.OnStart();
+            base.OnCreate(u);
             localTime = 0;
             
             bufferCount = Mathf.Max(30, (1f / unit.world.deltaTime + 1) * (1 + interpolationBackTime) * 2 + 1);
-            Log.Error("bufferCount:{0}", bufferCount);
+            //Log.Error("bufferCount:{0}", bufferCount);
             buffers = new List<MoveInfo>(bufferCount);
             
             AddMoveInfo();
-
+            
+            cachedTransform.SetPositionAndRotation(unitTransform.position.ToVector3(), Quaternion.LookRotation(unitTransform.direction.ToVector3(), Vector3.up));
             unitTransform.onPositionTeleport += OnUnitPositionTeleport;
         }
 
@@ -94,11 +95,6 @@ namespace Examples
 
         public override void OnUpdate()
         {
-            if (!isStart)
-            {
-                return;
-            }
-            
             localTime += Time.deltaTime;
 
             var count = buffers.Count;
@@ -136,7 +132,7 @@ namespace Examples
             cachedTransform.SetPositionAndRotation(position, rotation);
 
             stringBuilder.AppendFormat("\nPosition:{0}, Rotation:{1}, Speed:{2}", position, rotation.eulerAngles, Vector3.Distance(oldPosition, position) / Time.deltaTime);
-            //Log.Error(stringBuilder.ToString());
+            Log.Error(stringBuilder.ToString());
         }
 
         private void AdjustServerTime()

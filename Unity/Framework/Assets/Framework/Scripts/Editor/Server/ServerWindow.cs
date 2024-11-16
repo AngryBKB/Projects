@@ -10,7 +10,7 @@ namespace Framework.Editor
     {
         private const string path = "../../VS/Server/Server/bin/Debug/net5.0/Server.exe";
 
-        private string ip;
+        private string ip = default_ip;
         private int port = 7788;
 
         private const string default_ip = "127.0.0.1";
@@ -19,21 +19,33 @@ namespace Framework.Editor
         private const string key_ip = "server_ip";
         private const string key_port = "server_port";
         
-        [MenuItem("Tools/Server/Window", priority = 10)]
-        public static void OpenDebugger()
+        [MenuItem("Tools/Server/ServerWindow", priority = 10)]
+        public static void Open()
         {
             var window = GetWindow<ServerWindow>();
             window.titleContent = new GUIContent("Server Window");
             window.minSize = new Vector2(430, 250);
 
-            window.ip = EditorPrefs.GetString(key_ip, default_ip);
-            window.port = EditorPrefs.GetInt(key_port, default_port);
-            
             window.Show();
+        }
+
+        private void OnFocus()
+        {
+            if (string.IsNullOrEmpty(ip))
+            {
+                ip = EditorPrefs.GetString(key_ip, default_ip);
+            }
+
+            if (port <= 0)
+            {
+                port = EditorPrefs.GetInt(key_port, default_port);
+            }
         }
 
         private void OnGUI()
         {
+            GUILayout.BeginVertical();
+            
             GUILayout.BeginHorizontal();
             EditorGUI.BeginChangeCheck();
             ip = EditorGUILayout.TextField(new GUIContent("ip"), ip, GUILayout.ExpandWidth(true));
@@ -43,7 +55,6 @@ namespace Framework.Editor
             }
             
             EditorGUI.BeginChangeCheck();
-
             port = EditorGUILayout.IntField(new GUIContent("port"), port, GUILayout.ExpandWidth(true));
             if (EditorGUI.EndChangeCheck())
             {
@@ -57,13 +68,15 @@ namespace Framework.Editor
             {
                 EditorApplication.delayCall += StartServer;
             }
+            
+            GUILayout.EndVertical();
         }
 
-        public void StartServer()
+        private void StartServer()
         {
             var file = PathUtility.Combine(Environment.CurrentDirectory, path);
             var directory = Path.GetDirectoryName(file);
-            ProcessHelper.Run(file, $"-i {ip} -p {port}", directory:directory);
+            ProcessHelper.Run(file, $"-i {ip} -p {port}", directory, waitForExit:false);
         }
     }
 }

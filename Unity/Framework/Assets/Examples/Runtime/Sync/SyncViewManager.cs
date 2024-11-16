@@ -8,15 +8,25 @@ namespace Examples
         protected override void Awake()
         {
             base.Awake();
-            LockstepManager.instance.world.events.Add(LockstepEventType.SpawnUnit, OnSpawnUnit);
+            LockstepManager.Instance.world.events.Add(LockstepEventType.SpawnUnit, OnSpawnUnit);
+            LockstepManager.Instance.world.events.Add(LockstepEventType.DestroyUnit, OnDestroyUnit);
         }
 
-        private void OnSpawnUnit(params object[] args)
+        private static void OnSpawnUnit(params object[] args)
         {
             var unit = args[0] as Unit;
             if (unit != null)
             {
                 CreateView(unit);
+            }
+        }
+
+        private static void OnDestroyUnit(params object[] args)
+        {
+            var unit = args[0] as Unit;
+            if (unit != null)
+            {
+                RemoveView(unit);
             }
         }
 
@@ -47,7 +57,8 @@ namespace Examples
 
         protected override void OnDestroy()
         {
-            LockstepManager.instance.world.events.Remove(LockstepEventType.SpawnUnit, OnSpawnUnit);
+            LockstepManager.Instance.world.events.Remove(LockstepEventType.SpawnUnit, OnSpawnUnit);
+            LockstepManager.Instance.world.events.Remove(LockstepEventType.DestroyUnit, OnDestroyUnit);
             base.OnDestroy();
         }
     }

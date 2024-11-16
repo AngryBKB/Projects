@@ -6,7 +6,7 @@
         StateType type { get; }
         LFloat time { get; }
         void Enter();
-        void Update(LFloat deltaTime);
+        void Tick();
         void Exit();
     }
 }

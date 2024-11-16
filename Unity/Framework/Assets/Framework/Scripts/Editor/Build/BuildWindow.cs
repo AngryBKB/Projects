@@ -11,14 +11,11 @@ namespace Framework.Editor
         private Vector2 scrPos;
 
         [MenuItem("Tools/Assets/Build Window", priority = 2)]
-        private static void Open()
+        public static void Open()
         {
-            GetWindow(typeof(BuildWindow));
-        }
-
-        private void OnEnable()
-        {
-            titleContent = new GUIContent("Build Window");
+            var window = GetWindow(typeof(BuildWindow));
+            window.titleContent = new GUIContent("Build Window");
+            window.Show();
         }
 
         private void OnGUI()

@@ -2,7 +2,7 @@
 {
     public class IdleState : StateBase
     {
-        private int targetTime;
+        private LFloat targetTime;
         
         public override StateType type
         {
@@ -15,12 +15,14 @@
         public override void Enter()
         {
             base.Enter();
-            targetTime = LockstepManager.instance.world.random.Next(1, 5);
+            
+            var world = (LockstepWorld) system.unit.world;
+            targetTime = (world.random.NextFloat01() + 1) * new LFloat(2000);
         }
 
-        public override void Update(LFloat deltaTime)
+        public override void Tick()
         {
-            base.Update(deltaTime);
+            base.Tick();
             if (time >= targetTime)
             {
                 system.ChangeState(StateType.Move);

@@ -4,5 +4,6 @@
     {
         Start,
         SpawnUnit,
+        DestroyUnit,
     }
 }

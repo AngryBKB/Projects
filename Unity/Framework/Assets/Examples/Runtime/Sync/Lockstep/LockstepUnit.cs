@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Examples.Lockstep.FSM;
 using Framework.ECS;
 
@@ -6,9 +7,13 @@ namespace Examples.Lockstep
 {
     public class LockstepUnit : Unit
     {
+        private Dictionary<ushort, Action<ICommand>> commandActions = new Dictionary<ushort, Action<ICommand>>();
+        
         public LockstepUnit(int id, string name, Entity world) : base(id, name, world)
         {
-            
+            commandActions.Add(CommandCode.Move, ExecuteMoveCommand);
+            commandActions.Add(CommandCode.Sprint, ExecuteSprintCommand);
+            commandActions.Add(CommandCode.Spawn, ExecuteSpawnCommand);
         }
 
         public void Execute(List<ICommand> commands)
@@ -21,23 +26,17 @@ namespace Examples.Lockstep
 
         private void Execute(ICommand command)
         {
-            if (command is MoveCommand moveCommand)
+            var code = CommandTypeHelper.GetCode(command.GetType());
+            if (commandActions.TryGetValue(code, out var action))
             {
-                ExecuteMoveCommand(moveCommand);
-            }
-            else if (command is SprintCommand sprintCommand)
-            {
-                ExecuteSprintCommand(sprintCommand);
-            }
-            else if (command is SpawnCommand spawnCommand)
-            {
-                ExecuteSpawnCommand(spawnCommand);
+                action(command);
             }
         }
-        
-        private void ExecuteMoveCommand(MoveCommand command)
+
+        private void ExecuteMoveCommand(ICommand command)
         {
-            var moveInput = LVector2.Normalize(command.move);
+            var moveCommand = (MoveCommand) command;
+            var moveInput = LVector2.Normalize(moveCommand.move);
             var direction = new LVector3(moveInput.x, 0, moveInput.y);
             
             transform.MoveDirection(direction);
@@ -50,24 +49,31 @@ namespace Examples.Lockstep
             }
         }
 
-        private void ExecuteSprintCommand(SprintCommand command)
+        private void ExecuteSprintCommand(ICommand command)
         {
-            if (command.stateInput == StateInput.Enter)
+            var sprintCommand = (SprintCommand) command;
+            if (sprintCommand.stateInput == StateInput.Enter)
             {
                 isSprint = true;
             }
-            else if (command.stateInput == StateInput.Leave)
+            else if (sprintCommand.stateInput == StateInput.Leave)
             {
                 isSprint = false;
             }
         }
 
-        private void ExecuteSpawnCommand(SpawnCommand spawnCommand)
+        private void ExecuteSpawnCommand(ICommand command)
         {
+            var spawnCommand = (SpawnCommand) command;
+            
             var w = (LockstepWorld) world;
 
             var unitId = w.random.Next();
-            var unit = w.CreateUnit(unitId, nameof(spawnCommand) + unitId);
+            var unit = w.CreateUnit(unitId, "spawn:" + unitId, spawnCommand.position);
+
+            var lifeTimeComponent = unit.AddUnitComponent<UnitLifeTimeComponent>();
+            lifeTimeComponent.SetLifeTime(w.random.Next(10, 20));
+
             var stateSystem = unit.AddComponent<StateSystem>();
             stateSystem.AddState(new IdleState());
             stateSystem.AddState(new MoveState());

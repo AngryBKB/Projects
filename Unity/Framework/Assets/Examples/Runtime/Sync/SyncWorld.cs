@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Framework.Core;
 using Framework.ECS;
 
@@ -9,6 +10,7 @@ namespace Examples
         public int frame { get; protected set; }
         public LFloat deltaTime { get; protected set; }
         public WorldState state { get; protected set; } = WorldState.Loading;
+        protected readonly List<WorldComponent> worldComponents = new List<WorldComponent>();
 
         public virtual LFloat time
         {
@@ -33,27 +35,19 @@ namespace Examples
         public SyncWorld(string name) : base(name)
         {
             session = AddComponent<SessionComponent>();
-            AddComponent<SyncWorldComponent>();
         }
 
-        public virtual void LateUpdate()
+        public T GetWorldComponent<T>() where T : WorldComponent
         {
+            foreach (var worldComponent in worldComponents)
+            {
+                if (worldComponent is T t)
+                {
+                    return t;
+                }
+            }
             
-        }
-    }
-
-    public class SyncWorldComponent : ComponentBase, IAwakeSystem, ILateUpdateSystem
-    {
-        private SyncWorld syncWorld;
-
-        public void Awake()
-        {
-            syncWorld = (SyncWorld) entity;
-        }
-        
-        public void LateUpdate()
-        {
-            syncWorld.LateUpdate();
+            return null;
         }
     }
 

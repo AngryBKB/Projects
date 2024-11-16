@@ -3,6 +3,7 @@ using Framework.Core;
 using Framework.ECS;
 using Framework.Logger;
 using Framework.Pool;
+using Newtonsoft.Json;
 
 namespace Examples.Lockstep
 {
@@ -10,16 +11,18 @@ namespace Examples.Lockstep
     {
         public int frame { get; private set; }
         public int seed { get; private set; }
+        public double startTime { get; private set; }
         private FixedUpdate fixedUpdate;
-        public readonly Dictionary<int, LockstepPlayerData> playerDatas = new Dictionary<int, LockstepPlayerData>();
+        private readonly Dictionary<int, LockstepPlayerData> playerDatas = new Dictionary<int, LockstepPlayerData>();
         private readonly FrameCmd frameCmd = new FrameCmd() { unitCmds = new List<UnitCmds>()};
-        public readonly List<FrameCmd> historyCmds = new List<FrameCmd>();
+        private readonly List<FrameCmd> historyCmds = new List<FrameCmd>();
         public const float deltaTime = 0.066f;
         
         public LockstepWorld(Entity parent) : base(nameof(LockstepWorld), parent)
         {
             frame = 0;
-            seed = (int) Time.time;
+            startTime = Time.time;
+            seed = (int) startTime;
             AddComponent<LockstepComponent>();
         }
 
@@ -173,7 +176,7 @@ namespace Examples.Lockstep
                 historyCmds.Add(sendCmd);
             }
 
-            var s_tickGame = new S_TickGame()
+            var s_stepGame = new S_StepGame()
             {
                 cmd = sendCmd,
             };
@@ -182,11 +185,19 @@ namespace Examples.Lockstep
             {
                 if (playerData.isConnect)
                 {
-                    playerData.session.Send(s_tickGame);
+                    playerData.session.Send(s_stepGame);
                 }
             }
     
             frameCmd.Clear();
+
+            if (historyCmds.Count > 0 && historyCmds.Count % 100 == 0)
+            {
+                var gameData = GetGameData();
+                var json = JsonConvert.SerializeObject(gameData);
+                var path = string.Format("Files/Lockstep/{0:yyyy_MM_dd_HH_mm_ss}.txt", Time.dt19700101.AddSeconds(startTime + 3600 * 8));
+                System.IO.File.WriteAllText(path, json);
+            }
         }
 
         public void OnUnitCmd(int f, UnitCmds unitCmds) {

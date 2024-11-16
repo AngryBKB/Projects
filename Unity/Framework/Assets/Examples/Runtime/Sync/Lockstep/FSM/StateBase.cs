@@ -16,7 +16,7 @@
         public LFloat time
         {
             get;
-            protected set;
+            private set;
         }
 
         public virtual void Enter()
@@ -24,9 +24,9 @@
             time = 0;
         }
 
-        public virtual void Update(LFloat deltaTime)
+        public virtual void Tick()
         {
-            time += deltaTime;
+            time += system.unit.world.deltaTime;
         }
 
         public virtual void Exit()

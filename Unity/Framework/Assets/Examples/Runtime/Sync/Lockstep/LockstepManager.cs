@@ -5,10 +5,8 @@ using Framework.ECS;
 
 namespace Examples.Lockstep
 {
-    public class LockstepManager
+    public class LockstepManager : Singleton<LockstepManager>
     {
-        public static readonly LockstepManager instance = new LockstepManager();
-
         public LockstepWorld world { get; private set; }
 
         private LockstepManager()
@@ -48,8 +46,17 @@ namespace Examples.Lockstep
             
         }
 
-        public void Enter(GameData gameData)
+        public void Replay(GameData gameData)
         {
+            world = new LockstepWorld(true);
+            Enter(gameData);
+            
+            GameEntry.procedure.Change<LockstepProcedure>();
+        }
+
+        private void Enter(GameData gameData)
+        {
+            LockstepTicker.Instance.SetDeltaTime(gameData.deltaTime);
             world.Enter(gameData);
         }
 
@@ -68,13 +75,18 @@ namespace Examples.Lockstep
         
         public void Start()
         {
-            GameEntry.ui.CloseUI(UIType.LockstepLoading, true);
             world.Start();
+            GameEntry.ui.CloseUI(UIType.LockstepLoading, true);
         }
 
-        public void Tick(FrameCmd cmd)
+        public void Step(FrameCmd cmd)
         {
-            world.TickGame(cmd);
+            world.Step(cmd);
+        }
+
+        public void Tick()
+        {
+            world.Tick();
         }
 
         public void SendLoadingValue(float value)
@@ -93,24 +105,38 @@ namespace Examples.Lockstep
 
         public async void Exit(Action action)
         {
-            var c2s_exitGame = new C2S_ExitGame();
-            await world.session.Call(c2s_exitGame);
+            if (world.isReplay)
+            {
+                
+            }
+            else
+            {
+                var c2s_exitGame = new C2S_ExitGame();
+                await world.session.Call(c2s_exitGame);
+            }
+            
             if (action != null)
             {
                 action();
             }
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             SyncViewManager.RemoveAll();
 
             if (world != null)
             {
-                world.session.Close();
+                if (!world.isReplay)
+                {
+                    world.session.Close();
+                }
+                
                 ObjectBase.Destroy(world);
                 world = null;
             }
+            
+            //base.Dispose();
         }
     }
 }

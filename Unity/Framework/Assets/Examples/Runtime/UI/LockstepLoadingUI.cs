@@ -19,7 +19,7 @@ namespace Examples
 
         private void InitView()
         {
-            var datas = LockstepManager.instance.world.gamePlayerDatas.Values;
+            var datas = LockstepManager.Instance.world.gamePlayerDatas.Values;
             foreach (var data in datas)
             {
                 var item = Instantiate(prefab, parent);
@@ -32,7 +32,7 @@ namespace Examples
         
         public void UpdateView()
         {
-            var datas = LockstepManager.instance.world.gamePlayerDatas.Values;
+            var datas = LockstepManager.Instance.world.gamePlayerDatas.Values;
             foreach (var data in datas)
             {
                 if (items.TryGetValue(data.id, out var item))

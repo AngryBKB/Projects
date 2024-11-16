@@ -40,7 +40,7 @@
 
             public const ushort S_StartGame = 10260;
             public const ushort C_UnitCmd = 10261;
-            public const ushort S_TickGame = 10262;
+            public const ushort S_StepGame = 10262;
         }
 
         public const ushort C2S_EnterLobby = 10301;

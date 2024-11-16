@@ -113,7 +113,7 @@ namespace Examples
                 {
                     if (!string.IsNullOrEmpty(s2c_getRoom.ip) && s2c_getRoom.port > 0)
                     {
-                        LockstepManager.instance.Connect(s2c_getRoom.ip, s2c_getRoom.port);
+                        LockstepManager.Instance.Connect(s2c_getRoom.ip, s2c_getRoom.port);
                     }
                     else
                     {

@@ -1,8 +1,6 @@
 ﻿using System.Collections;
-using Cysharp.Threading.Tasks;
 using Examples.Lockstep;
 using Framework.Core;
-using Framework.ECS;
 using Framework.Core.Extention;
 using UnityEngine;
 
@@ -11,7 +9,7 @@ namespace Examples
     public class LockstepProcedure : ExampleProcedure
     {
         private SceneAsset sceneAsset;
-        private float loadingValue = 0;
+        private float loadingValue;
 
         public override IEnumerator Enter()
         {
@@ -35,7 +33,7 @@ namespace Examples
             GameEntry.ui.uiRoot.GetUICamera().orthographic = true;
             yield return GameEntry.ui.OpenUI(UIType.Lockstep);
 
-            LockstepManager.instance.Init();
+            LockstepManager.Instance.Init();
 
             var wait = new WaitForSeconds(0.25f);
             while (loadingValue < 1)
@@ -52,19 +50,19 @@ namespace Examples
             GameEntry.timer.RemoveTimer(LoadingTimer);
 
             loadingValue = 1;
-            LockstepManager.instance.SendLoadingValue(loadingValue);
+            LockstepManager.Instance.SendLoadingValue(loadingValue);
             
-            LockstepManager.instance.TryStart();
+            LockstepManager.Instance.TryStart();
         }
 
         private void LoadingTimer()
         {
-            LockstepManager.instance.SendLoadingValue(loadingValue);
+            LockstepManager.Instance.SendLoadingValue(loadingValue);
         }
 
         public static void ExitGame()
         {
-            LockstepManager.instance.Exit(() =>
+            LockstepManager.Instance.Exit(() =>
             {
                 GameEntry.procedure.Change<MainProcedure>();
             });
@@ -79,7 +77,7 @@ namespace Examples
             yield return FadeIn();
             GameEntry.ui.CloseAllUI(true);
             yield return sceneAsset.UnloadAsync();
-            LockstepManager.instance.Dispose();
+            LockstepManager.Instance.Dispose();
             yield return base.Leave();
         }
     }

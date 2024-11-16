@@ -7,7 +7,6 @@ namespace Examples
         protected Unit unit;
         protected Transform cachedTransform;
         protected TransformComponent unitTransform;
-        protected bool isStart;
 
         private void Awake()
         {
@@ -22,7 +21,7 @@ namespace Examples
         
         public virtual void OnStart()
         {
-            isStart = true;
+            
         }
 
         public virtual void OnUnitMove()

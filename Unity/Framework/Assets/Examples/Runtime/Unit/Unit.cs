@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Framework.ECS;
 
 namespace Examples
@@ -22,9 +23,12 @@ namespace Examples
         public bool isSprint { get; set; }
         
         public TransformComponent transform { get; }
+        public event Action onBeforeTick;
         public event Action onAfterTick;
         public Action onStateSync;
 
+        protected readonly List<UnitComponent> unitComponents = new List<UnitComponent>();
+        
         public Unit(int id, string name, Entity p) : base(nameof(Unit), p)
         {
             this.id = id;
@@ -38,6 +42,11 @@ namespace Examples
 
         public void BeforeTick()
         {
+            if (onBeforeTick != null)
+            {
+                onBeforeTick();
+            }
+            
             OnBeforeTick();
         }
 
@@ -48,6 +57,11 @@ namespace Examples
 
         public void Tick()
         {
+            foreach (var unitComponent in unitComponents)
+            {
+                unitComponent.Tick();
+            }
+            
             OnTick();
         }
 
@@ -59,7 +73,11 @@ namespace Examples
         public void AfterTick()
         {
             OnAfterTick();
-            onAfterTick?.Invoke();
+
+            if (onAfterTick != null)
+            {
+                onAfterTick();
+            }
         }
 
         protected virtual void OnAfterTick()
@@ -76,6 +94,14 @@ namespace Examples
         public LFloat GetSpeed()
         {
             return isSprint ? config.sprintSpeed : config.moveSpeed;
+        }
+
+        public T AddUnitComponent<T>() where T : UnitComponent, new()
+        {
+            var t = AddComponent<T>();
+            unitComponents.Add(t);
+
+            return t;
         }
     }
 }

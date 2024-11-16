@@ -1,5 +1,6 @@
 ﻿using Examples.Lockstep;
 using Framework.Core;
+using UnityEngine.UI;
 
 namespace Examples
 {
@@ -8,33 +9,39 @@ namespace Examples
         public XButton closeBtn;
         public XText frameTxt;
         public XText timeTxt;
+        public Slider slider;
 
         private LockstepWorld world;
         
         protected override void OnInit()
         {
             closeBtn.AddListener(LockstepProcedure.ExitGame);
-            world = LockstepManager.instance.world;
+            world = LockstepManager.Instance.world;
             world.onAfterTick += OnTick;
-            GameEntry.timer.AddTimer(OnTimer, 0, 1);
+
+            if (world.isReplay)
+            {
+                slider.gameObject.SetActive(true);
+                world.onAfterTick += TickSlider;
+            }
         }
 
         private void OnTick()
         {
             frameTxt.text = StringUtility.ToString(world.frame);
+            timeTxt.text = TimeUtility.GetDisplayTime(world.time);
         }
 
-        private void OnTimer()
+        private void TickSlider()
         {
-            timeTxt.text = TimeUtility.GetDisplayTime(world.time);
+            slider.value = (float) world.frame / world.serverFrame;
         }
 
         protected override void OnClose()
         {
             world.onAfterTick -= OnTick;
+            world.onAfterTick -= TickSlider;
             world = null;
-            
-            GameEntry.timer.RemoveTimer(OnTimer);
         }
     }
 }

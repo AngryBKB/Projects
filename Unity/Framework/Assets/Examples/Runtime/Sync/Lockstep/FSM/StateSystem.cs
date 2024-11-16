@@ -12,8 +12,7 @@ namespace Examples.Lockstep.FSM
         public void Awake()
         {
             unit = (Unit) entity;
-            var world = (LockstepWorld) unit.world;
-            var stateSystemManager = world.GetComponent<StateSystemManager>();
+            var stateSystemManager = unit.world.GetWorldComponent<StateSystemManager>();
             stateSystemManager.AddSystem(this);
         }
 
@@ -40,18 +39,17 @@ namespace Examples.Lockstep.FSM
             }
         }
 
-        public void Update(float deltaTime)
+        public void Tick()
         {
             if (currState != null)
             {
-                currState.Update(deltaTime);
+                currState.Tick();
             }
         }
 
         public void OnDestroy()
         {
-            var world = (LockstepWorld) unit.world;
-            var stateSystemManager = world.GetComponent<StateSystemManager>();
+            var stateSystemManager = unit.world.GetWorldComponent<StateSystemManager>();
             stateSystemManager.RemoveSystem(this);
         }
     }
