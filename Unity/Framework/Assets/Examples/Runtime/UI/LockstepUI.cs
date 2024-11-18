@@ -21,7 +21,7 @@ namespace Examples
 
             if (world.isReplay)
             {
-                slider.gameObject.SetActive(true);
+                //slider.gameObject.SetActive(true);
                 world.onAfterTick += TickSlider;
             }
         }
@@ -34,7 +34,7 @@ namespace Examples
 
         private void TickSlider()
         {
-            slider.value = (float) world.frame / world.serverFrame;
+            //slider.value = (float) world.frame / world.serverFrame;
         }
 
         protected override void OnClose()

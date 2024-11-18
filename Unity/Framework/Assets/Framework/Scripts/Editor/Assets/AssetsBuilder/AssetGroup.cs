@@ -22,6 +22,7 @@ namespace Framework.Editor
         public Object[] entries;
 
         public const string DefaultCustomName = "custom_name";
+        private static readonly string[] cache = new string[1];
 
         public void CollectAssets(BuildContext context)
         {
@@ -37,21 +38,20 @@ namespace Framework.Editor
             }
             
             var filter = GetFilter();
-            var folder = new string[1];
             for (var i = 0; i < count; i++)
             {
                 var entry = entries[i];
                 if (entry == null)
                 {
-                    Log.Warning("entry is null: {0} {1}", name, i);
+                    Log.Error("entry is empty: {0} {1}", name, i);
                     continue;
                 }
                 
                 var entryPath = AssetDatabase.GetAssetPath(entry);
                 if (AssetDatabase.IsValidFolder(entryPath))
                 {
-                    folder[0] = entryPath;
-                    var allGuids = AssetDatabase.FindAssets(filter, folder);
+                    cache[0] = entryPath;
+                    var allGuids = AssetDatabase.FindAssets(filter, cache);
                     foreach (var guid in allGuids)
                     {
                         var assetPath = AssetDatabase.GUIDToAssetPath(guid);

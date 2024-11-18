@@ -36,10 +36,6 @@ namespace Framework.Editor
                 process.StartInfo.RedirectStandardOutput = true;
                 process.StartInfo.RedirectStandardError = true;
 
-                // var gbk = Encoding.GetEncoding("GBK");
-                // process.StartInfo.StandardOutputEncoding = gbk;
-                // process.StartInfo.StandardOutputEncoding = gbk;
-
                 var outputBuilder = new StringBuilder();
                 process.OutputDataReceived += (_, received) =>
                 {
@@ -103,7 +99,7 @@ namespace Framework.Editor
 
         public static string RunWithCmd(string fileName, string arguments = "", string directory = ".")
         {
-            return Run("cmd.exe", $"/k {fileName} {arguments}", directory, false, false);
+            return Run("cmd.exe", $"/k {fileName} {arguments}", directory, false);
         }
     }
 }

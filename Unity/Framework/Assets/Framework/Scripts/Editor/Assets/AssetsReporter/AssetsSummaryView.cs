@@ -25,7 +25,7 @@ namespace Framework.Editor
         {
             treeView.SetReporter(value);
         }
-
+        
         public void OnGUI(Rect rect)
         {
             treeView.OnGUI(rect);
@@ -33,17 +33,29 @@ namespace Framework.Editor
 
         public class SummaryTreeView : TreeView
         {
+            private readonly List<TreeViewItem> items = new List<TreeViewItem>();
             private AssetsReporter reporter;
+            private bool reload;
 
             public SummaryTreeView(TreeViewState state, MultiColumnHeader multiColumnHeader) : base(state, multiColumnHeader)
             {
-                Reload();
+                reload = true;
+            }
+
+            public override void OnGUI(Rect rect)
+            {
+                if (reload)
+                {
+                    Reload();
+                    reload = false;
+                }
+                
+                base.OnGUI(rect);
             }
 
             protected override TreeViewItem BuildRoot()
             {
-                var root = new SummaryTreeViewItem { id = 0, depth = -1, displayName = "Root" };
-                var items = new List<TreeViewItem>();
+                items.Clear();
                 if (reporter != null)
                 {
                     items.Add(new SummaryTreeViewItem { id = 1, displayName = "Build Start Time", info = reporter.GetStartTime() });
@@ -69,13 +81,14 @@ namespace Framework.Editor
                     items.Add(new SummaryTreeViewItem { id = 16, displayName = "Bundle Count", info = reporter.assetsManifest.GetBundleManifests().Count.ToString() });
                 }
 
+                var root = new SummaryTreeViewItem { id = 0, depth = -1, displayName = "Root" };
                 SetupParentsAndChildrenFromDepths(root, items);
                 return root;
             }
 
             protected override void RowGUI(RowGUIArgs args)
             {
-                for (int i = 0; i < args.GetNumVisibleColumns(); ++i)
+                for (var i = 0; i < args.GetNumVisibleColumns(); ++i)
                 {
                     CellGUI(args.GetCellRect(i), args.item as SummaryTreeViewItem, args.GetColumn(i));
                 }
@@ -97,7 +110,7 @@ namespace Framework.Editor
             public void SetReporter(AssetsReporter value)
             {
                 reporter = value;
-                Reload();
+                reload = true;
             }
 
             public static MultiColumnHeader GetMultiColumnHeader()

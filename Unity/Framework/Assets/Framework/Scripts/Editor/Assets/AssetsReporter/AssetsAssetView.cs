@@ -29,6 +29,7 @@ namespace Framework.Editor
         private const float SplitterHeight = 3;
         private Vector2 position1;
         private Vector2 position2;
+        private AssetTreeView.AssetTreeViewItem selectedItem;
 
         public void OnEnable()
         {
@@ -37,6 +38,13 @@ namespace Framework.Editor
 
             bundleTreeViewState = new TreeViewState();
             bundleTreeView = new BundleTreeView(bundleTreeViewState, BundleTreeView.GetMultiColumnHeader());
+        }
+
+        public void SetReporter(AssetsReporter value)
+        {
+            reporter = value;
+            assetTreeView.SetReporter(value);
+            bundleTreeView.SetReporter(value);
         }
 
         public void OnGUI(EditorWindow window, Rect rect)
@@ -60,23 +68,42 @@ namespace Framework.Editor
 
             position2 = GUILayout.BeginScrollView(position2, GUILayout.ExpandHeight(true));
 
-            AssetManifest manifest = default;
+            AssetTreeView.AssetTreeViewItem tempItem = null;
             if (reporter != null)
             {
                 var selects = assetTreeView.GetSelection();
                 if (selects.Count > 0)
                 {
                     var select = selects[0];
-                    var items = assetTreeView.GetRows();
-                    foreach (var item in items)
+                    if (selectedItem == null || selectedItem.id != select)
                     {
-                        if (item.id == select)
+                        var items = assetTreeView.GetRows();
+                        foreach (var item in items)
                         {
-                            manifest = ((AssetTreeView.AssetTreeViewItem)item).manifest;
-                            break;
+                            if (item.id == select)
+                            {
+                                tempItem = (AssetTreeView.AssetTreeViewItem) item;
+                                break;
+                            }
                         }
                     }
+                    else
+                    {
+                        tempItem = selectedItem;
+                    }
                 }
+            }
+
+            selectedItem = tempItem;
+
+            AssetManifest manifest;
+            if (selectedItem != null)
+            {
+                manifest = selectedItem.manifest;
+            }
+            else
+            {
+                manifest = new AssetManifest();
             }
 
             bundleTreeView.SetAssetManifest(manifest);
@@ -115,61 +142,65 @@ namespace Framework.Editor
             }
         }
 
-        public void SetReporter(AssetsReporter value)
-        {
-            reporter = value;
-            assetTreeView.SetReporter(value);
-            bundleTreeView.SetReporter(value);
-        }
-
         public class AssetTreeView : TreeView
         {
+            private readonly List<TreeViewItem> items = new List<TreeViewItem>();
             private AssetsReporter reporter;
+            private bool reload;
 
             public AssetTreeView(TreeViewState state, MultiColumnHeader multiColumnHeader) : base(state, multiColumnHeader)
             {
-                Reload();
-
+                reload = true;
                 multiColumnHeader.sortingChanged += OnSortingChanged;
             }
 
             private void OnSortingChanged(MultiColumnHeader mch)
             {
-                SortChildren(rootItem);
-                Reload();
+                reload = true;
             }
 
-            private void SortChildren(TreeViewItem root)
+            private void SortChildren()
             {
-                if (!root.hasChildren)
+                if (items.Count == 0)
                 {
                     return;
                 }
 
-                var items = root.children;
                 var sortedColumns = multiColumnHeader.state.sortedColumns;
                 if (sortedColumns.Length == 0)
                 {
                     return;
                 }
 
-                if (sortedColumns[0] == 0)
+                var ascending = multiColumnHeader.IsSortedAscending(sortedColumns[0]);
+                items.Sort((a, b) =>
                 {
-                    bool ascending = multiColumnHeader.IsSortedAscending(sortedColumns[0]);
-                    items.Sort((a, b) =>
-                    {
-                        var a1 = (AssetTreeViewItem)a;
-                        var b1 = (AssetTreeViewItem)b;
+                    var a1 = (AssetTreeViewItem)a;
+                    var b1 = (AssetTreeViewItem)b;
 
-                        return ascending ? string.Compare(a1.manifest.assetName, b1.manifest.assetName, StringComparison.Ordinal) : string.Compare(b1.manifest.assetName, a1.manifest.assetName, StringComparison.Ordinal);
-                    });
+                    if (ascending)
+                    {
+                        return string.Compare(a1.manifest.assetName, b1.manifest.assetName, StringComparison.Ordinal);
+                    }
+                    
+                    return string.Compare(b1.manifest.assetName, a1.manifest.assetName, StringComparison.Ordinal);
+                });
+            }
+
+            public override void OnGUI(Rect rect)
+            {
+                if (reload)
+                {
+                    Reload();
+                    reload = false;
                 }
+                
+                base.OnGUI(rect);
             }
 
             protected override TreeViewItem BuildRoot()
             {
-                var root = new AssetTreeViewItem { id = 0, depth = -1, displayName = "Root" };
-                var items = new List<TreeViewItem>();
+                items.Clear();
                 if (reporter != null)
                 {
                     var assetManifests = reporter.assetsManifest.GetAssetManifests();
@@ -185,16 +216,13 @@ namespace Framework.Editor
                         items.Add(item);
                         id += 1;
                     }
+                    
+                    SortChildren();
                 }
 
+                var root = new AssetTreeViewItem { id = 0, depth = -1, displayName = "Root" };
                 SetupParentsAndChildrenFromDepths(root, items);
                 return root;
-            }
-
-            protected override IList<TreeViewItem> BuildRows(TreeViewItem root)
-            {
-                SortChildren(root);
-                return base.BuildRows(root);
             }
 
             protected override void RowGUI(RowGUIArgs args)
@@ -224,7 +252,7 @@ namespace Framework.Editor
             public void SetReporter(AssetsReporter value)
             {
                 reporter = value;
-                Reload();
+                reload = true;
             }
 
             public static MultiColumnHeader GetMultiColumnHeader()
@@ -264,18 +292,30 @@ namespace Framework.Editor
 
         public class BundleTreeView : TreeView
         {
+            private readonly List<TreeViewItem> items = new List<TreeViewItem>();
             private AssetsReporter reporter;
             private AssetManifest manifest;
+            private bool reload;
 
             public BundleTreeView(TreeViewState state, MultiColumnHeader multiColumnHeader) : base(state, multiColumnHeader)
             {
-                Reload();
+                reload = true;
+            }
+
+            public override void OnGUI(Rect rect)
+            {
+                if (reload)
+                {
+                    Reload();
+                    reload = false;
+                }
+                
+                base.OnGUI(rect);
             }
 
             protected override TreeViewItem BuildRoot()
             {
-                var root = new BundleTreeViewItem { id = 0, depth = -1, displayName = "Root" };
-                var items = new List<TreeViewItem>();
+                items.Clear();
                 if (reporter != null && !string.IsNullOrEmpty(manifest.assetName))
                 {
                     var id = 1;
@@ -293,6 +333,7 @@ namespace Framework.Editor
                     }
                 }
 
+                var root = new BundleTreeViewItem { id = 0, depth = -1, displayName = "Root" };
                 SetupParentsAndChildrenFromDepths(root, items);
                 return root;
             }
@@ -336,13 +377,18 @@ namespace Framework.Editor
             public void SetReporter(AssetsReporter value)
             {
                 reporter = value;
-                Reload();
+                reload = true;
             }
 
             public void SetAssetManifest(AssetManifest value)
             {
+                if (manifest.assetName == value.assetName)
+                {
+                    return;
+                }
+                
                 manifest = value;
-                Reload();
+                reload = true;
             }
 
             public static MultiColumnHeader GetMultiColumnHeader()

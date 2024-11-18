@@ -49,7 +49,7 @@ namespace Framework.Editor
             {
                 assetView = new AssetsAssetView();
             }
-
+            
             if (bundleView == null)
             {
                 bundleView = new AssetsBundleView();

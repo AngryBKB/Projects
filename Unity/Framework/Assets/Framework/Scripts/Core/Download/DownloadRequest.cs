@@ -42,7 +42,18 @@ namespace Framework.Core
 
         public override bool isDone
         {
-            get { return state >= DownloadState.Completed; }
+            get
+            {
+                return state >= DownloadState.Completed;
+            }
+        }
+
+        public bool isDisposed
+        {
+            get
+            {
+                return state == DownloadState.Disposed;
+            }
         }
         
         public float downloadProgress
@@ -126,7 +137,6 @@ namespace Framework.Core
                 {
                     Log.Error(request.error);
                     isError = true;
-                    DisposeRequest();
                     DownloadComplete();
                 }
                 else
@@ -164,8 +174,6 @@ namespace Framework.Core
                     Log.Error(request.error);
                     isError = true;
                 }
-                
-                DisposeRequest();
                 
                 isError |= !string.IsNullOrEmpty(crc) && HashUtility.CRC32Value(new FileInfo(tempPath)) != crc;
                 if (!isError)
@@ -301,6 +309,7 @@ namespace Framework.Core
         {
             Log.Error("download \"{0}\" {1}", url, isError ? "failed" : "success");
             state = DownloadState.Completed;
+            DisposeRequest();
             InvokeComplete();
         }
 

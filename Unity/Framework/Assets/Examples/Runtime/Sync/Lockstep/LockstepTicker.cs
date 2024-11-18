@@ -16,14 +16,9 @@ namespace Examples.Lockstep
             Time.timeScale = timeScale;
         }
 
-        private float time;
         private void FixedUpdate()
         {
-            var nowTime = Time.time;
             LockstepManager.Instance.Tick();
-            
-            Log.Error("FixedUpdate:{0}, {1}", nowTime, nowTime - time);
-            time = nowTime;
         }
     }
 }

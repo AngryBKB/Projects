@@ -70,7 +70,7 @@ namespace Examples
                     id = account.id,
                     name = account.name,
                     exp = account.exp,
-                };       
+                };
             }
             else
             {

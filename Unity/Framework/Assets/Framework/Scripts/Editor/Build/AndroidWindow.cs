@@ -11,10 +11,12 @@ namespace Framework.Editor
         private string adbPath;
         private string pushFrom;
         private string pushTo;
+        private string deletePath;
 
         private const string key_adbPath = "adb_path";
         private const string key_pushFrom = "push_pathFrom";
         private const string key_pushTo = "push_pathTo";
+        private const string key_deletePath = "delete_path";
 
         [MenuItem("Tools/Android/Android Window", priority = 5)]
         public static void Open()
@@ -39,6 +41,11 @@ namespace Framework.Editor
             if (string.IsNullOrEmpty(pushTo))
             {
                 pushTo = EditorPrefs.GetString(key_pushTo, "");
+            }
+
+            if (string.IsNullOrEmpty(deletePath))
+            {
+                deletePath = EditorPrefs.GetString(key_deletePath, "");
             }
         }
 
@@ -93,15 +100,32 @@ namespace Framework.Editor
             
             GUILayout.EndHorizontal();
 
-            if (GUILayout.Button("Push Hotfix"))
+            if (GUILayout.Button("Push Files"))
             {
-                EditorApplication.delayCall += PushHotfix;
+                EditorApplication.delayCall += PushFiles;
+            }
+            
+            GUILayout.Space(20);
+            GUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField(new GUIContent("Delete"), GUILayout.Width(80));
+            EditorGUI.BeginChangeCheck();
+            deletePath = EditorGUILayout.TextField(deletePath);
+            if (EditorGUI.EndChangeCheck())
+            {
+                EditorPrefs.SetString(key_deletePath, deletePath);
+            }
+            
+            GUILayout.EndHorizontal();
+
+            if (GUILayout.Button("Delete Files"))
+            {
+                EditorApplication.delayCall += DeleteFiles;
             }
             
             GUILayout.EndVertical();
         }
 
-        private void PushHotfix()
+        private void PushFiles()
         {
             if (!File.Exists(adbPath))
             {
@@ -120,7 +144,15 @@ namespace Framework.Editor
             args = string.Format("push \"{0}\" \"{1}\"", pushFrom, pushTo);
             ProcessHelper.Run(adb, args, useShell:false);
             
-            Log.Debug("Push Finish!");
+            Log.Debug("Push Files Finish!");
+        }
+
+        private void DeleteFiles()
+        {
+            var adb = string.Format("\"{0}\"", adbPath);
+            var args = string.Format("shell rm -rf '{0}'", deletePath);
+            ProcessHelper.Run(adb, args, useShell:false);
+            Log.Debug("Delete Files Finish!");
         }
         
         private void SelectAdbFile()

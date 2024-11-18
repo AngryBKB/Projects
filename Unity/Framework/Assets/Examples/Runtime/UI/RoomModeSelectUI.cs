@@ -19,6 +19,12 @@ namespace Examples
             createRoomBtn.AddListenerAsync(CreateRoom);
             joinRoomBtn.AddListener(JoinRoom);
             replayBtn.AddListener(Replay);
+            
+#if UNITY_EDITOR
+            replayBtn.gameObject.SetActive(true);
+#else
+            replayBtn.gameObject.SetActive(fales)
+#endif
         }
         
         private static async UniTaskVoid CreateRoom()

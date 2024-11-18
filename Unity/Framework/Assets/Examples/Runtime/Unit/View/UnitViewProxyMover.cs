@@ -9,13 +9,14 @@ namespace Examples
     //SmoothSync
     public class UnitViewProxyMover : UnitViewMover
     {
-        private int bufferCount;
         private List<MoveInfo> buffers;
+        private readonly List<MoveInfo> unusedBuffers = new List<MoveInfo>(8);
         private bool isTeleportedThisTick;
         
         [SerializeField, Min(0)]
         private float interpolationBackTime = 0.1f;
         private float localTime;
+        
         private float serverTime;
         private float lastServerTimeWasSet;
 
@@ -39,8 +40,7 @@ namespace Examples
             base.OnCreate(u);
             localTime = 0;
             
-            bufferCount = Mathf.Max(30, (1f / unit.world.deltaTime + 1) * (1 + interpolationBackTime) * 2 + 1);
-            //Log.Error("bufferCount:{0}", bufferCount);
+            var bufferCount = Mathf.Max(30, (1f / unit.world.deltaTime + 1) * interpolationBackTime * 2 + 1);
             buffers = new List<MoveInfo>(bufferCount);
             
             AddMoveInfo();
@@ -70,20 +70,21 @@ namespace Examples
             info.time = unit.world.time;
             info.receivedTime = localTime;
             
-            buffers.Insert(0, info);
+            buffers.Add(info);
             Log.Error("AddMoveInfo: {0}", info);
         }
 
         private MoveInfo RequireMoveInfo()
         {
             MoveInfo info;
-            if (buffers.Count >= bufferCount)
+            var count = unusedBuffers.Count;
+            if (count > 0)
             {
-                var lastIndex = buffers.Count - 1;
-                info = buffers[lastIndex];
+                var lastIndex = count - 1;
+                info = unusedBuffers[lastIndex];
                 info.Clear();
                 
-                buffers.RemoveAt(lastIndex);
+                unusedBuffers.RemoveAt(lastIndex);
             }
             else
             {
@@ -96,7 +97,7 @@ namespace Examples
         public override void OnUpdate()
         {
             localTime += Time.deltaTime;
-
+            
             var count = buffers.Count;
             if (count == 0)
             {
@@ -105,116 +106,119 @@ namespace Examples
             
             stringBuilder.Clear();
             stringBuilder.AppendFormat("localTime:{0}", localTime);
-
-            AdjustServerTime();
             
-            var info = buffers[0];
+            AdjustServerTime();
             var lerpTime = approximateServerTime - interpolationBackTime;
+            
+            var index = -1;
+            var endIndex = count - 1;
+            for (var i = 0; i < endIndex; i++)
+            {
+                if (lerpTime >= buffers[i].time && lerpTime < buffers[i + 1].time)
+                {
+                    index = i;
+                    break;
+                }
+            }
+
+            if (index < 0)
+            {
+                Log.Error(stringBuilder.ToString());
+                return;
+            }
 
             Vector3 position;
             Quaternion rotation;
-            if (count == 1)
+            if (index < endIndex)
             {
-                stringBuilder.AppendFormat("\nCount == 1");
-                position = info.position;
-                rotation = info.rotation;
+                var end = buffers[index + 1];
+                if (end.teleport)
+                {
+                    position = end.position;
+                    rotation = end.rotation;
+                }
+                else
+                {
+                    var start = buffers[index];
+                    var t = (lerpTime - start.time) / (end.time - start.time);
+                    position = Vector3.Lerp(start.position, end.position, t);
+                    rotation = Quaternion.Lerp(start.rotation, end.rotation, t);
+
+                    stringBuilder.AppendFormat("\nInterpolate: lerpTime:{0}, start:{1}, end:{2}, t:{3}", lerpTime, start.position, end.position, t);
+                }
             }
-            else if (info.time > lerpTime)
+            else if (index > 0)
             {
-                Interpolate(lerpTime, out position, out rotation);
+                var start = buffers[index - 1];
+                var end = buffers[index];
+                var velocity = (end.position - start.position) / (end.time - start.time);
+                position = end.position + velocity * Time.deltaTime;
+                rotation = end.rotation;
+            
+                stringBuilder.AppendFormat("\nExtrapolate: velocity:{0}", velocity);
             }
             else
             {
-                Extrapolate(out position, out rotation);
+                var info = buffers[0];
+                position = info.position;
+                rotation = info.rotation;
+                
+                stringBuilder.AppendFormat("\nCount == 1");
             }
 
+            var removeIndex = index - 1;
+            if (removeIndex > 0)
+            {
+                for (var i = 0; i < removeIndex; i++)
+                {
+                    unusedBuffers.Add(buffers[i]);
+                }
+
+                buffers.RemoveRange(0, removeIndex);
+            }
+            
             var oldPosition = cachedTransform.position;
             cachedTransform.SetPositionAndRotation(position, rotation);
 
             stringBuilder.AppendFormat("\nPosition:{0}, Rotation:{1}, Speed:{2}", position, rotation.eulerAngles, Vector3.Distance(oldPosition, position) / Time.deltaTime);
             Log.Error(stringBuilder.ToString());
         }
-
+        
         private void AdjustServerTime()
         {
             stringBuilder.Append("\nAdjustServerTime");
-            var info = buffers[0];
+            var info = buffers[buffers.Count - 1];
             var time = info.time + (localTime - info.receivedTime);
-
+            
             var timeChangeMagnitude = Mathf.Abs(approximateServerTime - time);
             var timeCorrection = Mathf.Max(0.1f * Time.deltaTime, 0.000244f);
-
-            string color;
-            if (buffers.Count < bufferCount || timeChangeMagnitude >= 3 || timeChangeMagnitude <= timeCorrection)
+            
+            var color = "FFFFFF";
+            if (buffers.Count <= 2 || timeChangeMagnitude >= 3)
             {
                 approximateServerTime = time;
                 color = "00FF00";
             }
-            else if (approximateServerTime < time)
+            else if (timeChangeMagnitude > interpolationBackTime * 0.5f)
             {
                 var scale = timeChangeMagnitude / 3;
                 var multi = timeChangeMagnitude / timeCorrection;
-                stringBuilder.AppendFormat(", correction:{0}", timeCorrection * (scale * (multi - 1) + 1));
-                approximateServerTime += timeCorrection * (scale * (multi - 1) + 1);
-                color = "0000FF";
-            }
-            else
-            {
-                approximateServerTime -= timeCorrection;
-                color = "FF0000";
-            }
-            
-            stringBuilder.AppendFormat(", <color=#{0}>timeChangeMagnitude:{1}, timeCorrection:{2}, time:{3}, approximateServerTime:{4}</color>", color, timeChangeMagnitude, timeCorrection, time, approximateServerTime);
-        }
-
-        private void Interpolate(float lerpTime, out Vector3 position, out Quaternion rotation)
-        {
-            stringBuilder.AppendFormat("\nInterpolate: lerpTime:{0}", lerpTime);
-            var count = buffers.Count;
-            var stateIndex = 0;
-            for (; stateIndex < count; stateIndex++)
-            {
-                if (buffers[stateIndex].time <= lerpTime)
+                var correction = time * (scale * (multi - 1) + 1);
+                stringBuilder.AppendFormat(", correction:{0}", correction);
+                
+                if (approximateServerTime < time)
                 {
-                    break;
+                    approximateServerTime += correction;
+                    color = "0000FF";
+                }
+                else
+                {
+                    approximateServerTime -= correction;
+                    color = "FF0000";
                 }
             }
-            
-            if (stateIndex == count)
-            {
-                //Log.Error("Interpolate out of range");
-                stateIndex -= 1;
-            }
-
-            var end = buffers[stateIndex - 1];
-            var start = buffers[stateIndex];
-            
-            stringBuilder.AppendFormat(", teleport:{0}", end.teleport);
-
-            if (end.teleport)
-            {
-                position = end.position;
-                rotation = end.rotation;
-            }
-            else
-            {
-                var t = (lerpTime - start.time) / (end.time - start.time);
-                position = Vector3.Lerp(start.position, end.position, t);
-                rotation = Quaternion.Lerp(start.rotation, end.rotation, t);
-            }
-        }
-        
-        private void Extrapolate(out Vector3 position, out Quaternion rotation)
-        {
-            stringBuilder.AppendFormat("\nExtrapolate: ");
-            
-            var start = buffers[1];
-            var end = buffers[0];
-            var velocity = (end.position - start.position) / (end.time - start.time);
-            position = end.position + velocity * Time.deltaTime;
-            rotation = end.rotation;
-            
-            stringBuilder.AppendFormat("velocity:{0}", velocity);
+             
+            stringBuilder.AppendFormat(", <color=#{0}>timeChangeMagnitude:{1}, timeCorrection:{2}, time:{3}, approximateServerTime:{4}, buffCount:{5}</color>", color, timeChangeMagnitude, timeCorrection, time, approximateServerTime, buffers.Count);
         }
     }
 

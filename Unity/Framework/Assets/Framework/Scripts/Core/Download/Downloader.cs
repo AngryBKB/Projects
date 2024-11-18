@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Framework.Core
@@ -28,21 +29,32 @@ namespace Framework.Core
             }
 
             var deltaTime = Time.deltaTime;
-            for (var i = 0; i < count; i++)
+            for (var i = count - 1; i >= 0; i--)
             {
                 var request = requests[i];
                 request.Update(deltaTime);
-                if (request.isDone)
+                if (request.isDisposed || request.isDone)
                 {
                     requests.RemoveAt(i);
-                    i -= 1;
                 }
             }
         }
 
         public void Add(DownloadRequest request)
         {
-            requests.Add(request);
+            if (!requests.Contains(request))
+            {
+                requests.Add(request);
+            }
+            else
+            {
+                Log.Warning("Already exist request:{0}", request.GetUrl());
+            }
+        }
+
+        public void Remove(DownloadRequest request)
+        {
+            requests.Remove(request);
         }
 
         public DownloadRequest FindRequest(string url)
