@@ -1,4 +1,5 @@
 ﻿using Framework.Core;
+
 namespace Examples.Lockstep
 {
     [MessageHandler(MessageCode.Lockstep.S_EnterRoom)]
@@ -57,16 +58,12 @@ namespace Examples.Lockstep
         private static void StartGameHandler(Session session, S_StartGame message)
         {
             LockstepManager.Instance.Start();
+            GameEntry.ui.CloseUI((int) UIType.LockstepLoading, true);
         }
 
-        private static float time;
         private static void StepGameHandler(Session session, S_StepGame message)
         {
-            var nowTime = UnityEngine.Time.time;
             LockstepManager.Instance.Step(message.cmd);
-
-            UnityEngine.Debug.LogErrorFormat("TickGameHandler:{0}, {1}", nowTime, nowTime - time);
-            time = nowTime;
         }
     }
 }

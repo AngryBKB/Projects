@@ -32,7 +32,7 @@ namespace Examples
 
     public static class Confirm
     {
-        public static void Show(string content, Callback<XConfirmState> callback, bool showCancel = true)
+        public static void Show(string content, Callback<XConfirmState> callback = null, bool showCancel = true)
         {
             var op = GameEntry.ui.OpenUI(UIType.Confirm);
             var confirmPanel = op.Cast<ConfirmUI>();

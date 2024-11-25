@@ -121,10 +121,15 @@ namespace Framework.Core
 
         public void ForceUpdate()
         {
-            service.Update();
+            ServiceUpdate();
         }
 
         public void LateUpdate()
+        {
+            ServiceUpdate();
+        }
+
+        private void ServiceUpdate()
         {
             service.Update();
         }

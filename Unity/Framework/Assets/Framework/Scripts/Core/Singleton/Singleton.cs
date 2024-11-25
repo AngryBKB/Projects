@@ -54,8 +54,12 @@ namespace Framework.Core
 
         public virtual void Dispose()
         {
-            instance = null;
             Destroy(gameObject);
+        }
+
+        protected virtual void OnDestroy()
+        {
+            instance = null;
         }
     }
 

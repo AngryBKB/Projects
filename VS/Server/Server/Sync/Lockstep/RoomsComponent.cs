@@ -60,7 +60,7 @@ namespace Examples.Lockstep
         public bool OnPlayerLeaveRoom(Player player)
         {
             var userId = player.userID;
-            if (playerIdMap.ContainsKey(userId) && rooms.TryGetValue(userId, out var room))
+            if (playerIdMap.TryGetValue(userId, out var roomId) && rooms.TryGetValue(roomId, out var room))
             {
                 var valid = room.RemovePlayer(player);
                 if (valid)
@@ -72,8 +72,11 @@ namespace Examples.Lockstep
                     {
                         roomComponent.room = null;
                     }
-                    
-                    RemoveRoom(room.id);
+
+                    if (!room.hasPlayer)
+                    {
+                        RemoveRoom(room.id);
+                    }
                 }
 
                 return valid;

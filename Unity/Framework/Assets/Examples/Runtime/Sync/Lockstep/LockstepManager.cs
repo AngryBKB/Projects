@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using Framework.Core;
 using Framework.Core.Extention;
 using Framework.ECS;
@@ -65,18 +66,31 @@ namespace Examples.Lockstep
             world.Init();
         }
 
-        public void TryStart()
+        public IEnumerator TryStart()
         {
-            if (world.serverFrame > 0)
+            if (world.serverFrame == 0)
             {
-                Start();
+                yield break;
             }
+            
+            Start();
+            if (world.isReplay)
+            {
+                yield break;
+            }
+            
+            LockstepTicker.Instance.SetSpeed(6);
+            while (world.frame < world.serverFrame)
+            {
+                yield return null;
+            }
+            
+            LockstepTicker.Instance.SetSpeed(1);
         }
         
         public void Start()
         {
             world.Start();
-            GameEntry.ui.CloseUI(UIType.LockstepLoading, true);
         }
 
         public void Step(FrameCmd cmd)
@@ -136,7 +150,7 @@ namespace Examples.Lockstep
                 world = null;
             }
             
-            //base.Dispose();
+            base.Dispose();
         }
     }
 }

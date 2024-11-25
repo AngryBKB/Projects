@@ -8,7 +8,7 @@ namespace Examples.Lockstep
     public class CommandSyncComponent : ComponentBase, IAwakeSystem
     {
         private LockstepWorld world;
-        public readonly Dictionary<int, List<Commands>> frameCommands = new Dictionary<int, List<Commands>>();
+        private readonly Dictionary<int, List<Commands>> frameCommands = new Dictionary<int, List<Commands>>();
 
         public void Awake()
         {

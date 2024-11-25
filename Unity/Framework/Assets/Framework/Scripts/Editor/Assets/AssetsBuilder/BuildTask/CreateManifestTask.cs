@@ -1,7 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
 using Framework.Core;
 using Framework.Pool;
+using System.Collections.Generic;
 
 namespace Framework.Editor
 {
@@ -30,7 +30,7 @@ namespace Framework.Editor
 
             manifest.SetBundleManifests(bundleManifests);
 
-            var assetManifests = new Dictionary<string, AssetManifest>(128);
+            var assetManifests = new Dictionary<string, AssetManifest>(1024);
             switch (context.assetSettings.buildPipeline)
             {
                 case BuildPipeline.Builtin:

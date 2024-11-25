@@ -7,7 +7,7 @@ namespace Examples.Lockstep
     public class Room : Entity
     {
         public readonly int id;
-        public RoomState state = RoomState.Prepare;
+        public RoomState state { get; private set; }
         private RoomNetworkComponent networkComponent;
         public LockstepWorld world { get; private set; }
         
@@ -42,6 +42,7 @@ namespace Examples.Lockstep
         public Room(int id, Entity parent) : base(nameof(Room) + id, parent)
         {
             this.id = id;
+            state = RoomState.Prepare;
         }
 
         public bool AddPlayer(Player player)

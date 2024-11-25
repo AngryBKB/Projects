@@ -9,16 +9,16 @@ namespace Examples.Lockstep
         private Unit unit;
         private LVector2 moveInput = LVector2.zero;
         private StateInput sprintInput = StateInput.None;
-        private bool spawn = false;
+        private bool spawn;
         private LVector3 spawnPosition = LVector3.zero;
 
         public void Awake()
         {
             unit = (Unit) entity;
-            unit.onBeforeTick += OnBeforeTick;
+            unit.onStep += OnStep;
         }
 
-        private void OnBeforeTick()
+        private void OnStep()
         {
             SendCommand();
         }
@@ -37,7 +37,7 @@ namespace Examples.Lockstep
             {
                 var c_unitCmd = new C_UnitCmd()
                 {
-                    frame = lockstepWorld.frame + 1,
+                    frame = lockstepWorld.serverFrame + 1,
                     cmds = new UnitCmds()
                     {
                         id = unit.id,

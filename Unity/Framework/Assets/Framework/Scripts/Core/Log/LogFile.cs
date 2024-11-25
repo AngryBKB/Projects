@@ -20,6 +20,7 @@ namespace Framework.Core
         private readonly Queue<string> queues = new Queue<string>();
         private readonly StringBuilder builder = new StringBuilder(512);
         private FileStream fileStream;
+        private StreamWriter streamWriter;
         private string rootPath;
 
         private void Awake()
@@ -51,8 +52,10 @@ namespace Framework.Core
 
         private void OnEnable()
         {
-            var path = $"{rootPath}/log_{DateTime.Now:yyyy_MM_dd_HH_mm_ss}.txt";
+            var path = StringUtility.Format("{0}/log_{1:yyyy_MM_dd_HH_mm_ss}.txt", rootPath, DateTime.Now);
             fileStream = new FileStream(path, FileMode.Append, FileAccess.Write);
+            streamWriter = new StreamWriter(fileStream);
+
             Application.logMessageReceivedThreaded += OnReceivedLog;
         }
 
@@ -74,8 +77,7 @@ namespace Framework.Core
             while (writeCount < maxWriteCount && queues.Count > 0)
             {
                 var str = queues.Dequeue();
-                var bytes = Encoding.UTF8.GetBytes(str);
-                fileStream.Write(bytes, 0, bytes.Length);
+                streamWriter.Write(str);
                 writeCount += 1;
             }
 
@@ -97,9 +99,15 @@ namespace Framework.Core
 
         public void Dispose()
         {
+            if (streamWriter != null)
+            {
+                streamWriter.Close();
+                streamWriter = null;
+            }
+            
             if (fileStream != null)
             {
-                fileStream.Dispose();
+                fileStream.Close();
                 fileStream = null;
             }
         }

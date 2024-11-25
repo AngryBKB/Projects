@@ -7,8 +7,8 @@ namespace Examples.Lockstep
 {
     public class LockstepUnit : Unit
     {
-        private Dictionary<ushort, Action<ICommand>> commandActions = new Dictionary<ushort, Action<ICommand>>();
-        
+        private readonly Dictionary<ushort, Action<ICommand>> commandActions = new Dictionary<ushort, Action<ICommand>>();
+
         public LockstepUnit(int id, string name, Entity world) : base(id, name, world)
         {
             commandActions.Add(CommandCode.Move, ExecuteMoveCommand);
@@ -43,7 +43,7 @@ namespace Examples.Lockstep
             transform.MovePosition(transform.position + direction * (world.deltaTime * GetSpeed()));
 
             var position = transform.position;
-            if (LMath.Abs(position.x) >= 10 || LMath.Abs(position.z) >= 10)
+            if (LMath.Abs(position.x) >= 30 || LMath.Abs(position.z) >= 30)
             {
                 transform.TeleportPosition(LVector3.zero);
             }

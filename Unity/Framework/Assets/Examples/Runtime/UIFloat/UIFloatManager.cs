@@ -12,8 +12,8 @@ namespace Examples
         
         [SerializeField]
         private UpdateType updateType = UpdateType.LateUpdate;
-        
-        public readonly List<UIFloat> uiFloats = new List<UIFloat>();
+
+        private readonly List<UIFloat> uiFloats = new List<UIFloat>();
         private Transform root;
         private Camera cachedCamera;
 
@@ -60,18 +60,18 @@ namespace Examples
 
         private void ScreenResolutionChanged(object[] args)
         {
-            foreach (var f in uiFloats)
+            foreach (var uiFloat in uiFloats)
             {
-                f.ScreenResolutionChanged();
+                uiFloat.ScreenResolutionChanged();
             }
         }
 
         public UIFloat Create()
         {
-            var f = Instantiate(UIFloatClass, root);
-            f.viewCam = cachedCamera;
-            uiFloats.Add(f);
-            return f;
+            var uiFloat = Instantiate(UIFloatClass, root);
+            uiFloat.viewCam = cachedCamera;
+            uiFloats.Add(uiFloat);
+            return uiFloat;
         }
 
         public void Remove(UIFloat uiFloat)

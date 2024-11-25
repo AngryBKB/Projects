@@ -29,8 +29,8 @@ namespace Framework.Editor
             
             AssetDatabase.SaveAssetIfDirty(container);
         }
-        
-        public static void CopyAOTAssemblies(BuildContext context, AssemblyContainer container, string folder)
+
+        private static void CopyAOTAssemblies(BuildContext context, AssemblyContainer container, string folder)
         {
             var aotAssembliesSrcDir = SettingsUtil.GetAssembliesPostIl2CppStripDir(context.buildParameters.buildTarget);
             container.aotAssemblies.Clear();
@@ -52,8 +52,8 @@ namespace Framework.Editor
                 container.aotAssemblies.Add(asset);
             }
         }
-        
-        public static void CopyHotAssemblies(BuildContext context, AssemblyContainer container, string folder)
+
+        private static void CopyHotAssemblies(BuildContext context, AssemblyContainer container, string folder)
         {
             var hotfixDllSrcDir = SettingsUtil.GetHotUpdateDllsOutputDirByTarget(context.buildParameters.buildTarget);
             container.hotAssemblies.Clear();

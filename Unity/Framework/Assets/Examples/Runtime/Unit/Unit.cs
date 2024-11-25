@@ -23,6 +23,7 @@ namespace Examples
         public bool isSprint { get; set; }
         
         public TransformComponent transform { get; }
+        public event Action onStep;
         public event Action onBeforeTick;
         public event Action onAfterTick;
         public Action onStateSync;
@@ -40,6 +41,14 @@ namespace Examples
             transform = AddComponent<TransformComponent>();
         }
 
+        public void Step()
+        {
+            if (onStep != null)
+            {
+                onStep();
+            }
+        }
+        
         public void BeforeTick()
         {
             if (onBeforeTick != null)

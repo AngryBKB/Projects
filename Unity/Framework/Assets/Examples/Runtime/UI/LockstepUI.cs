@@ -1,5 +1,8 @@
-﻿using Examples.Lockstep;
+﻿using System.Collections;
+using System.Globalization;
+using Examples.Lockstep;
 using Framework.Core;
+using UnityEngine;
 using UnityEngine.UI;
 
 namespace Examples
@@ -10,19 +13,38 @@ namespace Examples
         public XText frameTxt;
         public XText timeTxt;
         public Slider slider;
+        public Joystick joystick;
+        public XButton speedBtn;
+
+        private XText speedTxt;
+        private Coroutine updateCoroutine;
+        private float targetSliderValue;
 
         private LockstepWorld world;
         
         protected override void OnInit()
         {
             closeBtn.AddListener(LockstepProcedure.ExitGame);
+            speedBtn.AddListener(ChangeSpeed);
+            speedTxt = speedBtn.transform.Find("XText").GetComponent<XText>();
             world = LockstepManager.Instance.world;
             world.onAfterTick += OnTick;
 
             if (world.isReplay)
             {
-                //slider.gameObject.SetActive(true);
-                world.onAfterTick += TickSlider;
+                speedBtn.gameObject.SetActive(true);
+                slider.gameObject.SetActive(true);
+                updateCoroutine = StartCoroutine(UpdateCoroutine());
+                world.onAfterTick += OnTickSlider;
+
+                joystick.gameObject.SetActive(false);
+            }
+            else
+            {
+                speedBtn.gameObject.SetActive(false);
+                slider.gameObject.SetActive(false);
+                joystick.gameObject.SetActive(true);
+                joystick.SetCamera(GameEntry.ui.uiRoot.GetUICamera());
             }
         }
 
@@ -32,15 +54,41 @@ namespace Examples
             timeTxt.text = TimeUtility.GetDisplayTime(world.time);
         }
 
-        private void TickSlider()
+        private void OnTickSlider()
         {
-            //slider.value = (float) world.frame / world.serverFrame;
+            targetSliderValue = (float) world.frame / world.serverFrame;
+        }
+
+        private IEnumerator UpdateCoroutine()
+        {
+            slider.value = 0;
+            while (true)
+            {
+                var deltaTime = Time.deltaTime;
+                var currentValue = slider.value;
+                var value = currentValue + (targetSliderValue - currentValue) * deltaTime;
+                slider.value = value;
+
+                if (value >= 1)
+                {
+                    break;
+                }
+                
+                yield return null;
+            }
+        }
+
+        private void ChangeSpeed()
+        {
+            LockstepTicker.Instance.ChangeSpeed();
+            speedTxt.text = StringUtility.Format("x{0}", Time.timeScale);
         }
 
         protected override void OnClose()
         {
+            StopCoroutine(updateCoroutine);
             world.onAfterTick -= OnTick;
-            world.onAfterTick -= TickSlider;
+            world.onAfterTick -= OnTickSlider;
             world = null;
         }
     }

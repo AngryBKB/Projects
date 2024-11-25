@@ -1,19 +1,44 @@
 ﻿using Framework.Core;
-using Framework.Logger;
 using UnityEngine;
 
 namespace Examples.Lockstep
 {
     public class LockstepTicker : MonoSingleton<LockstepTicker>
     {
+        public void Init()
+        {
+            
+        }
+        
         public void SetDeltaTime(float deltaTime)
         {
             Time.fixedDeltaTime = deltaTime;
         }
 
-        public void SetTimeScale(float timeScale)
+        public void SetSpeed(float speed)
         {
-            Time.timeScale = timeScale;
+            Time.timeScale = speed;
+        }
+        
+        public void ChangeSpeed()
+        {
+            var timeScale = Time.timeScale;
+            if (Mathf.Approximately(timeScale, 1))
+            {
+                Time.timeScale = 1.5f;
+            }
+            else if (Mathf.Approximately(timeScale, 1.5f))
+            {
+                Time.timeScale = 2f;
+            }
+            // else if (Mathf.Approximately(timeScale, 2f))
+            // {
+            //     Time.timeScale = 1f;
+            // }
+            else
+            {
+                Time.timeScale = 1f;
+            }
         }
 
         private void FixedUpdate()

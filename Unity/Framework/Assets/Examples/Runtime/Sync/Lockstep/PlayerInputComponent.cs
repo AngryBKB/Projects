@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Framework.Core;
+using UnityEngine;
 using Random = UnityEngine.Random;
 
 namespace Examples.Lockstep
@@ -6,11 +7,18 @@ namespace Examples.Lockstep
     public class PlayerInputComponent : MonoBehaviour
     {
         private InputComponent inputComponent;
+        private Joystick joystick;
 
         private void Start()
         {
             var unitView = GetComponent<UnitView>();
             inputComponent = unitView.unit.GetComponent<InputComponent>();
+
+            if (GameEntry.ui.GetUI((int) UIType.Lockstep, out var ui))
+            {
+                var lockstepUI = (LockstepUI) ui;
+                joystick = lockstepUI.joystick;
+            }
         }
 
         public void Update()
@@ -21,6 +29,12 @@ namespace Examples.Lockstep
             }
             
             var move = new LVector2(0, 0);
+            if (joystick != null)
+            {
+                var input = joystick.GetInput();
+                move = new LVector2(input.x, input.y);
+            }
+            
             if (Input.GetKey(KeyCode.A))
             {
                 move.x -= 1;

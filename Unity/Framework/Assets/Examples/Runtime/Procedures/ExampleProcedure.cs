@@ -33,10 +33,9 @@ namespace Examples
             var error = response.error;
             if (error != 0)
             {
-                var op = GameEntry.ui.OpenUI(UIType.Confirm);
-                var panel = op.Cast<ConfirmUI>();
-                var str = GameEntry.localization.Get($"MessageError_{error}");
-                panel.Show(str);
+                var config = GameEntry.config.Get<NetErrorConfig>(error);
+                var str = GameEntry.localization.Get(config.Tip);
+                Confirm.Show(str);
             }
         }
 

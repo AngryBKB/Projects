@@ -21,7 +21,7 @@ namespace Framework.Core
         [SerializeField]
         private string entryFile = "Prefabs/GameEntry.prefab";
         
-        [Range(30, 120)]
+        [Range(1, 240)]
         public int frameRate = 60;
         public bool logEnabled = true;
         

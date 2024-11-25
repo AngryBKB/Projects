@@ -1,4 +1,5 @@
-﻿using Cysharp.Threading.Tasks;
+﻿using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using Examples.Lockstep;
 using Framework.Core;
 using Framework.Core.Extention;
@@ -23,7 +24,7 @@ namespace Examples
 #if UNITY_EDITOR
             replayBtn.gameObject.SetActive(true);
 #else
-            replayBtn.gameObject.SetActive(fales)
+            replayBtn.gameObject.SetActive(false);
 #endif
         }
         
@@ -41,8 +42,38 @@ namespace Examples
 
         private static void Replay()
         {
-            var json = IOUtility.ReadAllText(@"E:\Projects\Projects\VS\Server\Server\bin\Debug\net5.0\Files\Lockstep\2024_11_12_09_35_12.txt");
+            const string path = @"E:\Projects\Projects\VS\Server\Server\bin\Debug\net5.0\Files\Lockstep\2024_11_21_12_52_34.json";
+            var json = IOUtility.ReadAllText(path);
             var gameData = JsonConvert.DeserializeObject<GameData>(json);
+
+            // var temp = false;
+            // var ids = new HashSet<int>();
+            // foreach (var cmds in gameData.cmds)
+            // {
+            //     var list = cmds.unitCmds;
+            //     ids.Clear();
+            //     for (var i = 0; i < list.Count; i++)
+            //     {
+            //         var unitCmd = list[i];
+            //         if (!ids.Contains(unitCmd.id))
+            //         {
+            //             ids.Add(unitCmd.id);
+            //         }
+            //         else
+            //         {
+            //             temp = true;
+            //             list.RemoveAt(i);
+            //             i -= 1;
+            //         }
+            //     }
+            // }
+            //
+            // if (temp)
+            // {
+            //     json = JsonConvert.SerializeObject(gameData);
+            //     IOUtility.WriteAllText(path, json);
+            // }
+            
             LockstepManager.Instance.Replay(gameData);
         }
     }

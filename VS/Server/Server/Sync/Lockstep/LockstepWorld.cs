@@ -195,7 +195,7 @@ namespace Examples.Lockstep
             {
                 var gameData = GetGameData();
                 var json = JsonConvert.SerializeObject(gameData);
-                var path = string.Format("Files/Lockstep/{0:yyyy_MM_dd_HH_mm_ss}.txt", Time.dt19700101.AddSeconds(startTime + 3600 * 8));
+                var path = string.Format("Files/Lockstep/{0:yyyy_MM_dd_HH_mm_ss}.json", Time.dt19700101.AddSeconds(startTime + 3600 * 8));
                 System.IO.File.WriteAllText(path, json);
             }
         }
@@ -210,6 +210,7 @@ namespace Examples.Lockstep
             {
                 if (t - f <= 3) {
                     frameCmd.unitCmds.Add(unitCmds);
+                    Log.Error("correct cmd: {0}, {1}", f, t);
                 }
                 else
                 {
@@ -218,7 +219,7 @@ namespace Examples.Lockstep
             }
             else
             {
-                Log.Error("receive cmd: {0}, {1}", f, t);
+                Log.Error("ignore cmd: {0}, {1}", f, t);
             }
         }
 

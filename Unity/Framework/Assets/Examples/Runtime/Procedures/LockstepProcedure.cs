@@ -33,6 +33,8 @@ namespace Examples
             GameEntry.ui.uiRoot.GetUICamera().orthographic = true;
             yield return GameEntry.ui.OpenUI(UIType.Lockstep);
 
+            LockstepTicker.Instance.Init();
+            //MoverMoveManager.Instance.Init();
             LockstepManager.Instance.Init();
 
             var wait = new WaitForSeconds(0.25f);
@@ -52,7 +54,8 @@ namespace Examples
             loadingValue = 1;
             LockstepManager.Instance.SendLoadingValue(loadingValue);
             
-            LockstepManager.Instance.TryStart();
+            yield return LockstepManager.Instance.TryStart();
+            GameEntry.ui.CloseUI(UIType.LockstepLoading, true);
         }
 
         private void LoadingTimer()
@@ -77,6 +80,7 @@ namespace Examples
             yield return FadeIn();
             GameEntry.ui.CloseAllUI(true);
             yield return sceneAsset.UnloadAsync();
+            MoverMoveManager.Instance.Dispose();
             LockstepManager.Instance.Dispose();
             yield return base.Leave();
         }

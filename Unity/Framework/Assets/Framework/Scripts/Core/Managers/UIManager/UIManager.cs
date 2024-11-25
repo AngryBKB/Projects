@@ -266,7 +266,7 @@ namespace Framework.Core
 		public bool GetUI(UIConfig config, out UI ui)
 		{
 			ui = null;
-			if (TryGetGroup(config.ID, out var group))
+			if (!TryGetGroup(config.GroupId, out var group))
 			{
 				Log.Error("not exist ui group for: {0}", config.ID);
 				return false;

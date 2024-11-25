@@ -8,9 +8,9 @@ namespace Framework.Editor
     {
         public void Run(BuildContext context)
         {
-            ListPool<string>.Clear();
-            StringEvaluator.ClearCache();
             context.Clear();
+            StringEvaluator.ClearCache();
+            ListPool<string>.Clear();
             Resources.UnloadUnusedAssets();
         }
     }

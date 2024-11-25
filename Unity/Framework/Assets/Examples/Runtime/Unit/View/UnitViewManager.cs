@@ -51,7 +51,7 @@ namespace Examples
             views.Clear();
         }
 
-        private void Update()
+        public void OnUpdate()
         {
             foreach (var view in views)
             {

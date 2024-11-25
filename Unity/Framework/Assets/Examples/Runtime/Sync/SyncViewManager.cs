@@ -5,11 +5,19 @@ namespace Examples
 {
     public class SyncViewManager : MonoSingletonNoCreate<SyncViewManager>
     {
+        private LockstepWorld world;
         protected override void Awake()
         {
             base.Awake();
-            LockstepManager.Instance.world.events.Add(LockstepEventType.SpawnUnit, OnSpawnUnit);
-            LockstepManager.Instance.world.events.Add(LockstepEventType.DestroyUnit, OnDestroyUnit);
+            world = LockstepManager.Instance.world;
+            world.events.Add(LockstepEventType.SpawnUnit, OnSpawnUnit);
+            world.events.Add(LockstepEventType.DestroyUnit, OnDestroyUnit);
+            world.events.Add(LockstepEventType.Start, OnStart);
+        }
+
+        private static void OnStart(params object[] args)
+        {
+            
         }
 
         private static void OnSpawnUnit(params object[] args)
@@ -55,10 +63,20 @@ namespace Examples
             }
         }
 
+        private void Update()
+        {
+            if (world.state == WorldState.Game)
+            {
+                UnitViewManager.Instance.OnUpdate();
+            }
+        }
+
         protected override void OnDestroy()
         {
-            LockstepManager.Instance.world.events.Remove(LockstepEventType.SpawnUnit, OnSpawnUnit);
-            LockstepManager.Instance.world.events.Remove(LockstepEventType.DestroyUnit, OnDestroyUnit);
+            world.events.Remove(LockstepEventType.SpawnUnit, OnSpawnUnit);
+            world.events.Remove(LockstepEventType.DestroyUnit, OnDestroyUnit);
+            world.events.Remove(LockstepEventType.Start, OnStart);
+            world = null;
             base.OnDestroy();
         }
     }

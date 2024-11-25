@@ -16,7 +16,6 @@ namespace Examples.Lockstep
         private readonly FastList<int, Unit> units = new FastList<int, Unit>();
         private readonly List<Unit> addUnits = new List<Unit>();
         private readonly List<Unit> removeUnits = new List<Unit>();
-        private readonly int maxTickFrameCount = 15;
         public event Action onBeforeTick;
         public event Action onAfterTick;
 
@@ -31,7 +30,6 @@ namespace Examples.Lockstep
         public LockstepWorld(bool isReplay = false) : base(nameof(LockstepWorld))
         {
             this.isReplay = isReplay;
-            maxTickFrameCount = isReplay ? 1 : 15;
             AddWorldComponent<StateSystemManager>();
         }
 
@@ -96,6 +94,11 @@ namespace Examples.Lockstep
         {
             serverFrame = cmd.frame;
             commandSyncComponent.AddCommand(cmd.frame, cmd.unitCmds);
+
+            foreach (var unit in units)
+            {
+                unit.Step();
+            }
         }
 
         public void Tick()
@@ -105,12 +108,10 @@ namespace Examples.Lockstep
                 return;
             }
             
-            var tickedFrame = 0;
-            while (frame < serverFrame && tickedFrame < maxTickFrameCount)
+            //while (frame < serverFrame)
             {
                 frame += 1;
                 time += deltaTime;
-                tickedFrame += 1;
                 
                 if (onBeforeTick != null)
                 {
