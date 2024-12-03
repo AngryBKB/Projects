@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using Framework.Core;
 using Framework.Core.Extention;
+using UnityEngine;
 
 namespace Examples
 {
@@ -21,10 +22,12 @@ namespace Examples
             op = GameEntry.ui.OpenUI(UIType.Fading);
             op.locked = true;
             yield return op;
-            
-            for (var i = 1; i < 100; i += 2)
+
+            var time = 0f;
+            while (time <= 1)
             {
-                initPanel.SetProgress(i / 100f);
+                time += Time.deltaTime * 1.5f;
+                initPanel.SetProgress(time);
                 yield return null;
             }
 

@@ -25,10 +25,15 @@ namespace Examples.Lockstep
                 }
             }
         }
-        
-        public void AddCommand(int frame, int id, List<CommandJson> cmds)
+
+        public void AddCommand(int frame, UnitCmds cmd)
         {
-            if (id == 0 || cmds == null || cmds.Count == 0)
+            AddCommand(frame, cmd.id, cmd.commands);
+        }
+        
+        private void AddCommand(int frame, int id, List<CommandJson> cmds)
+        {
+            if (cmds == null || cmds.Count == 0)
             {
                 return;
             }

@@ -8,7 +8,7 @@ namespace Examples
         protected Transform cachedTransform;
         protected TransformComponent unitTransform;
 
-        private void Awake()
+        protected virtual void Awake()
         {
             cachedTransform = transform;
         }
@@ -16,6 +16,7 @@ namespace Examples
         public virtual void OnCreate(Unit u)
         {
             unit = u;
+            unit.onAfterTick += OnAfterTick;
             unitTransform = u.transform;
         }
         
@@ -24,7 +25,7 @@ namespace Examples
             
         }
 
-        public virtual void OnUnitMove()
+        protected virtual void OnAfterTick()
         {
             
         }
@@ -36,7 +37,11 @@ namespace Examples
         
         public virtual void Dispose()
         {
-            
+            if (unit != null)
+            {
+                unit.onAfterTick -= OnAfterTick;
+                unit = null;
+            }
         }
     }
 }

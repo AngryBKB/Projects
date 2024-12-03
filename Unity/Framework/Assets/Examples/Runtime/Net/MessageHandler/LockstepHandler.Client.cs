@@ -1,4 +1,5 @@
 ﻿using Framework.Core;
+using Framework.Core.Extention;
 
 namespace Examples.Lockstep
 {
@@ -58,7 +59,7 @@ namespace Examples.Lockstep
         private static void StartGameHandler(Session session, S_StartGame message)
         {
             LockstepManager.Instance.Start();
-            GameEntry.ui.CloseUI((int) UIType.LockstepLoading, true);
+            GameEntry.ui.CloseUI(UIType.LockstepLoading, true);
         }
 
         private static void StepGameHandler(Session session, S_StepGame message)

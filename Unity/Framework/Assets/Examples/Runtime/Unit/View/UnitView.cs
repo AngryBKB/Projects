@@ -49,20 +49,26 @@ namespace Examples
 
         private void OnAfterTick()
         {
-            mover.OnUnitMove();
+            
         }
 
         public void Dispose()
         {
             LockstepManager.Instance.world.events.Remove(LockstepEventType.Start, OnStartEvent);
-            unit.onAfterTick -= OnAfterTick;
+            
+            mover.Dispose();
 
             if (uiFloat != null)
             {
                 UIFloatManager.Instance.Remove(uiFloat);
+                uiFloat = null;
             }
-
-            mover.Dispose();
+            
+            if (unit != null)
+            {
+                unit.onAfterTick -= OnAfterTick;
+                unit = null;
+            }
         }
     }
 }

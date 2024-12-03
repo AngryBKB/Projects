@@ -17,7 +17,7 @@ namespace Examples.Lockstep
 
         public void Connect(string ip, int port)
         {
-            world = new LockstepWorld();
+            world = LockstepWorld.Create(GameMode.MultiPlayer);
             
             var session = GameEntry.net.ConnectWith(ip, port);
             session.onConnect += OnConnect;
@@ -47,9 +47,9 @@ namespace Examples.Lockstep
             
         }
 
-        public void Replay(GameData gameData)
+        public void Create(GameData gameData, GameMode gameMode)
         {
-            world = new LockstepWorld(true);
+            world = LockstepWorld.Create(gameMode);
             Enter(gameData);
             
             GameEntry.procedure.Change<LockstepProcedure>();
@@ -63,29 +63,37 @@ namespace Examples.Lockstep
 
         public void Init()
         {
+            LockstepTicker.Instance.Init();
+            //MoverMoveManager.Instance.Init();
+
             world.Init();
         }
 
         public IEnumerator TryStart()
         {
-            if (world.serverFrame == 0)
+            if (world.isMultiPlayer)
             {
-                yield break;
+                if (world.serverFrame == 0)
+                {
+                    yield break;
+                }
+                
+                Start();
+                
+                LockstepTicker.Instance.SetSpeed(6);
+                while (world.frame < world.serverFrame)
+                {
+                    yield return null;
+                }
+            
+                LockstepTicker.Instance.SetSpeed(1);
+            }
+            else
+            {
+                Start();
             }
             
-            Start();
-            if (world.isReplay)
-            {
-                yield break;
-            }
-            
-            LockstepTicker.Instance.SetSpeed(6);
-            while (world.frame < world.serverFrame)
-            {
-                yield return null;
-            }
-            
-            LockstepTicker.Instance.SetSpeed(1);
+            GameEntry.ui.CloseUI(UIType.LockstepLoading, true);
         }
         
         public void Start()
@@ -105,30 +113,26 @@ namespace Examples.Lockstep
 
         public void SendLoadingValue(float value)
         {
-            if (world.serverFrame > 0)
-            {
-                world.SetGameLoading(new PlayerLoadingData(Player.current.userID, value));
-            }
-            else
+            if (world.isMultiPlayer)
             {
                 var c_gameLoading = new C_GameLoading();
                 c_gameLoading.value = value;
                 world.session.Send(c_gameLoading);
             }
+            else
+            {
+                world.SetGameLoading(new PlayerLoadingData(Player.current.userID, value));
+            }
         }
 
         public async void Exit(Action action)
         {
-            if (world.isReplay)
-            {
-                
-            }
-            else
+            if (world.isMultiPlayer)
             {
                 var c2s_exitGame = new C2S_ExitGame();
                 await world.session.Call(c2s_exitGame);
             }
-            
+
             if (action != null)
             {
                 action();
@@ -137,11 +141,14 @@ namespace Examples.Lockstep
 
         public override void Dispose()
         {
+            //MoverMoveManager.Instance.Dispose();
+            LockstepTicker.Instance.Dispose();
+
             SyncViewManager.RemoveAll();
 
             if (world != null)
             {
-                if (!world.isReplay)
+                if (world.isMultiPlayer)
                 {
                     world.session.Close();
                 }
@@ -149,7 +156,7 @@ namespace Examples.Lockstep
                 ObjectBase.Destroy(world);
                 world = null;
             }
-            
+
             base.Dispose();
         }
     }

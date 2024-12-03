@@ -30,9 +30,6 @@ namespace Framework.Core
         public LogType logType = LogType.Log;
         
 #if UNITY_EDITOR
-        [Space]
-        public bool loginServer = true;
-        
         public bool isExitingPlayMode { get; private set; }
 #endif
 
@@ -79,7 +76,9 @@ namespace Framework.Core
             GameEntry.downloader = downloader;
             
             var uiRoot = UIRoot.CreateUIRoot();
-            InitLauncher(uiRoot.GetUILayers().Find("Back Layer"));
+
+            var layer = UIRoot.DesignLayers[0];
+            InitLauncher(uiRoot.GetUILayers().Find(layer.name));
         }
 
         private void InitLauncher(Transform parent)
@@ -93,7 +92,7 @@ namespace Framework.Core
         {
             Log.Debug("Game StartGame");
             var asset = GameEntry.assets.LoadAsset(entryFile);
-            var go = asset.Instantiate(transform);
+            asset.Instantiate(transform);
             asset.Release();
             
             yield return GameEntry.Init();

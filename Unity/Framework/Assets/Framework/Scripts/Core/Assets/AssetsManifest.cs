@@ -186,7 +186,7 @@ namespace Framework.Core
                     buffer.Write(manifest.loadName);
                     buffer.Write(manifest.assetName);
                     buffer.Write(manifest.bundleIDs);
-                }                
+                }
             }
             
             count = bundleManifests == null ? 0 : bundleManifests.Count;
@@ -200,7 +200,7 @@ namespace Framework.Core
                     buffer.Write(manifest.size);
                     buffer.Write((byte)manifest.encryptionMethod);
                     buffer.Write(manifest.encryptionKey);
-                }   
+                }
             }
 
             count = loadNameMap == null ? 0 : loadNameMap.Count;

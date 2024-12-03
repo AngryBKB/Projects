@@ -87,7 +87,10 @@ namespace Framework.Core
 
         protected virtual void OnDestroy()
         {
-            Instance = null;
+            if (Instance != null && Instance == this)
+            {
+                Instance = null;
+            }
         }
     }
 }

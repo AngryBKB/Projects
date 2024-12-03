@@ -10,6 +10,7 @@ namespace Examples
     {
         private Button fixBtn;
         private Button enterBtn;
+        private Button skipBtn;
         private Text versionTxt;
         private InputField accountIf;
         private InputField passwordIf;
@@ -18,6 +19,7 @@ namespace Examples
         {
             fixBtn = transform.Find("fixBtn").GetComponent<Button>();
             enterBtn = transform.Find("Enter/enterBtn").GetComponent<Button>();
+            skipBtn = transform.Find("skipBtn").GetComponent<Button>();
             versionTxt = transform.Find("version").GetComponent<Text>();
             accountIf = transform.Find("account/accountIf").GetComponent<InputField>();
             passwordIf = transform.Find("account/passwordIf").GetComponent<InputField>();
@@ -35,6 +37,7 @@ namespace Examples
             });
             
             enterBtn.AddListener(Connect);
+            skipBtn.AddListener(Skip);
             
             versionTxt.text = GameEntry.localization.Get("version", GameEntry.assets.GetVersion(), Application.version);
             accountIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Account));
@@ -43,14 +46,6 @@ namespace Examples
 
         private void Connect()
         {
-#if UNITY_EDITOR
-            if (!Game.Instance.loginServer)
-            {
-                StartGame().Forget();
-                return;
-            }
-#endif
-            
             var account = accountIf.text;
             if (string.IsNullOrEmpty(account))
             {
@@ -70,6 +65,11 @@ namespace Examples
             session.onConnect += OnConnect;
             session.onDisconnect += OnDisconnect;
             Player.current.session.SetSession(session);
+        }
+
+        private void Skip()
+        {
+            StartGame().Forget();
         }
 
         private void OnConnect()
@@ -141,7 +141,7 @@ namespace Examples
 #endif
         }
 
-        private async UniTaskVoid StartGame()
+        private static async UniTaskVoid StartGame()
         {
             await GameEntry.procedure.Change<MainProcedure>();
             //CloseSelf();

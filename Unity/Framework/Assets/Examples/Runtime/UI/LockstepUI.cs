@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using System.Globalization;
 using Examples.Lockstep;
 using Framework.Core;
 using UnityEngine;
@@ -50,7 +49,7 @@ namespace Examples
 
         private void OnTick()
         {
-            frameTxt.text = StringUtility.ToString(world.frame);
+            frameTxt.text = string.Format("{0}   {1}", StringUtility.ToString(world.frame), StringUtility.ToString(world.serverFrame));
             timeTxt.text = TimeUtility.GetDisplayTime(world.time);
         }
 

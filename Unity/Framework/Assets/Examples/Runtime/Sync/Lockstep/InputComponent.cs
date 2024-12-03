@@ -45,7 +45,7 @@ namespace Examples.Lockstep
                     }
                 };
 
-                lockstepWorld.session.Send(c_unitCmd);
+                lockstepWorld.SendCommand(c_unitCmd);
             }
 
             ListPool<CommandJson>.Release(commands);

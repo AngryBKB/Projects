@@ -1,8 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Text;
-using Examples.Lockstep;
+﻿using System.Text;
 using Framework.Core;
-using Framework.Logger;
 using UnityEngine;
 
 namespace Examples
@@ -13,7 +10,10 @@ namespace Examples
         private int bufferCount;
         //private List<MoveInfo> buffers;
         private CircleList<MoveInfo> buffers;
-        private bool isTeleportedThisTick;
+        private bool isTeleportedPositionThisTick;
+        private bool isTeleportedRotationThisTick;
+        private Vector3 position;
+        private Quaternion rotation;
         
         [SerializeField, Min(0)]
         private float interpolationBackTime = 0.1f;
@@ -38,8 +38,15 @@ namespace Examples
         }
 
         private Rigidbody cachedRigidbody;
-        private Vector3 offset = new Vector3(5, 0, 0);
+        private readonly Vector3 offset = new Vector3(5, 0, 0);
         private readonly StringBuilder stringBuilder = new StringBuilder();
+
+        protected override void Awake()
+        {
+            base.Awake();
+            position = cachedTransform.position;
+            rotation = cachedTransform.rotation;
+        }
 
         public override void OnCreate(Unit u)
         {
@@ -49,40 +56,54 @@ namespace Examples
             bufferCount = Mathf.Max(15, (1f / unit.world.deltaTime + 1) * (1 + interpolationBackTime) + 1);
             buffers = new CircleList<MoveInfo>(bufferCount);
             
-            AddMoveInfo();
+            var moveInfo = AddMoveInfo();
             
-            cachedTransform.SetPositionAndRotation(unitTransform.position.ToVector3(), Quaternion.LookRotation(unitTransform.direction.ToVector3(), Vector3.up));
+            SetPositionAndRotation(moveInfo.position, moveInfo.rotation);
             unitTransform.onPositionTeleport += OnUnitPositionTeleport;
+            unitTransform.onRotationTeleport += OnUniRotationTeleport;
             
             cachedRigidbody = FindObjectOfType<Rigidbody>();
-            cachedRigidbody.position = unitTransform.position.ToVector3() + offset;
-            cachedRigidbody.transform.position = unitTransform.position.ToVector3() + offset;
-            cachedRigidbody.rotation = Quaternion.LookRotation(unitTransform.direction.ToVector3(), Vector3.up);
-            cachedRigidbody.transform.rotation = Quaternion.LookRotation(unitTransform.direction.ToVector3(), Vector3.up);
+            cachedRigidbody.position = moveInfo.position + offset;
+            cachedRigidbody.rotation = moveInfo.rotation;
+            cachedRigidbody.transform.SetPositionAndRotation(moveInfo.position + offset, moveInfo.rotation);
         }
 
         private void OnUnitPositionTeleport()
         {
-            isTeleportedThisTick = true;
+            isTeleportedPositionThisTick = true;
         }
 
-        public override void OnUnitMove()
+        private void OnUniRotationTeleport()
         {
-            AddMoveInfo();
-            isTeleportedThisTick = false;
-            
-            cachedRigidbody.MovePosition(unitTransform.position.ToVector3() + offset);
-            cachedRigidbody.MoveRotation(Quaternion.LookRotation(unitTransform.direction.ToVector3(), Vector3.up));
+            isTeleportedRotationThisTick = true;
         }
 
-        private void AddMoveInfo()
+        protected override void OnAfterTick()
+        {
+            base.OnAfterTick();
+            OnUnitMove();
+        }
+
+        private void OnUnitMove()
+        {
+            var moveInfo = AddMoveInfo();
+            isTeleportedPositionThisTick = false;
+            isTeleportedRotationThisTick = false;
+            
+            cachedRigidbody.MovePosition(moveInfo.position + offset);
+            cachedRigidbody.MoveRotation(moveInfo.rotation);
+        }
+
+        private MoveInfo AddMoveInfo()
         {
             var info = RequireMoveInfo();
 
             info.position = unitTransform.position.ToVector3();
             info.rotation = Quaternion.LookRotation(unitTransform.direction.ToVector3(), Vector3.up);
-            info.teleport = isTeleportedThisTick;
+            info.teleportPosition = isTeleportedPositionThisTick;
+            info.teleportRotation = isTeleportedRotationThisTick;
             info.time = unit.world.time;
+            
             info.receivedTime = localTime;
             
             buffers.AddLast(info);
@@ -96,6 +117,8 @@ namespace Examples
             //var go = MoverMoveManager.Instance.AddTickData(unit.id, data);
             var str = StringUtility.Format("AddMoveInfo: {0}, {1}", unit.world.frame, info);
             Debug.LogWarning(str, go);
+
+            return info;
         }
 
         private MoveInfo RequireMoveInfo()
@@ -129,7 +152,7 @@ namespace Examples
             }
             
             stringBuilder.Clear();
-            stringBuilder.AppendFormat("localTime:{0}, deltaTime{1}", localTime, deltaTime);
+            stringBuilder.AppendFormat("localTime:{0}, deltaTime:{1}", localTime, deltaTime);
             
             var endIndex = count - 1;
             AdjustServerTime(endIndex);
@@ -137,12 +160,12 @@ namespace Examples
             var lerpTime = approximateServerTime - interpolationBackTime;
             var latestInfo = buffers[endIndex];
 
-            Vector3 position;
-            Quaternion rotation;
+            Vector3 targetPosition;
+            Quaternion targetRotation;
             if (count == 1)
             {
-                position = latestInfo.position;
-                rotation = latestInfo.rotation;
+                targetPosition = latestInfo.position;
+                targetRotation = latestInfo.rotation;
                 
                 stringBuilder.AppendFormat("\nCount == 1");
             }
@@ -164,20 +187,32 @@ namespace Examples
                 }
                 
                 var end = buffers[index + 1];
-                if (end.teleport)
+                if (end.teleportPosition)
                 {
-                    position = end.position;
-                    rotation = end.rotation;
-                    stringBuilder.AppendFormat("\nInterpolate: teleport:{0}, start:{1}, end:{2}", lerpTime, end.position, end.position);
+                    targetPosition = end.position;
+                    stringBuilder.AppendFormat("\nInterpolate position: teleport:{0}, start:{1}, end:{2}", lerpTime, end.position, end.position);
                 }
                 else
                 {
                     var start = buffers[index];
                     var t = (lerpTime - start.time) / (end.time - start.time);
-                    position = Vector3.Lerp(start.position, end.position, t);
-                    rotation = Quaternion.Lerp(start.rotation, end.rotation, t);
+                    targetPosition = Vector3.Lerp(start.position, end.position, t);
 
-                    stringBuilder.AppendFormat("\nInterpolate: lerpTime:{0}, start:{1}, end:{2}, t:{3}, index:{4}", lerpTime, start, end, t, index);
+                    stringBuilder.AppendFormat("\nInterpolate position: lerpTime:{0}, start:{1}, end:{2}, t:{3}, index:{4}", lerpTime, start, end, t, index);
+                }
+
+                if (end.teleportRotation)
+                {
+                    targetRotation = end.rotation;
+                    //stringBuilder.AppendFormat("\nInterpolate rotation: teleport:{0}, start:{1}, end:{2}", lerpTime, end.rotation, end.rotation);
+                }
+                else
+                {
+                    var start = buffers[index];
+                    var t = (lerpTime - start.time) / (end.time - start.time);
+                    targetRotation = Quaternion.Lerp(start.rotation, end.rotation, t);
+
+                    //stringBuilder.AppendFormat("\nInterpolate rotation: lerpTime:{0}, start:{1}, end:{2}, t:{3}, index:{4}", lerpTime, start, end, t, index);
                 }
             }
             else
@@ -186,31 +221,32 @@ namespace Examples
                 var start = buffers[endIndex - 1];
                 var end = buffers[endIndex];
                 var velocity = (end.position - start.position) / (end.time - start.time);
-                position = cachedTransform.position + velocity * deltaTime;
-                rotation = end.rotation;
+                targetPosition = position + velocity * deltaTime;
+                targetRotation = end.rotation;
             
-                stringBuilder.AppendFormat("\nExtrapolate: velocity:{0}, endIndex:{1}", velocity, endIndex);
+                stringBuilder.AppendFormat("\n<color=#FF0000>Extrapolate</color>: velocity:{0}, endIndex:{1}", velocity, endIndex);
             }
 
-            var oldPosition = cachedTransform.position;
-            cachedTransform.SetPositionAndRotation(position, rotation);
+            var oldPosition = position;
+            SetPositionAndRotation(targetPosition, targetRotation);
 
-            var speed = Vector3.Distance(oldPosition, position) / deltaTime;
-            stringBuilder.AppendFormat("\nPosition:{0:F6}, Speed:{1}", position, speed);
+            var speed = Vector3.Distance(oldPosition, targetPosition) / deltaTime;
+            stringBuilder.AppendFormat("\nPosition:{0:F6}, Speed:{1}", targetPosition, speed);
             
             var data = new MoverMoveData();
             data.frame = unit.world.frame;
-            data.position = position;
-            data.rotation = rotation;
+            data.position = targetPosition;
+            data.rotation = targetRotation;
             data.deltaTime = deltaTime;
             data.speed = speed;
             GameObject go = null;
             //go = MoverMoveManager.Instance.AddData(unit.id, data);
 
             stringBuilder.AppendLine();
-            for (var i = 0; i < buffers.Count; i++)
+            for (var i = buffers.Count - 1; i >= 0; i--)
             {
-                stringBuilder.AppendFormat("\n{0}:{1}, frame:{2}", i, buffers[i], (int) (buffers[i].time / unit.world.deltaTime));
+                var buffer = buffers[i];
+                stringBuilder.AppendFormat("\n{0}:{1}, frame:{2}", i, buffer, (int) (buffer.time / unit.world.deltaTime));
             }
 
             var s = stringBuilder.ToString();
@@ -234,7 +270,7 @@ namespace Examples
             var timeCorrection = Mathf.Max(0.1f * Time.deltaTime, 0.000244f);
             
             var color = "FFFFFF";
-            if (buffers.Count < bufferCount || timeChangeMagnitude >= 3 || isInCorrection && timeChangeMagnitude <= timeCorrection)
+            if (buffers.Count < 3 || timeChangeMagnitude >= 3 || isInCorrection && timeChangeMagnitude <= timeCorrection)
             {
                 approximateServerTime = time;
                 isInCorrection = false;
@@ -262,19 +298,28 @@ namespace Examples
              
             stringBuilder.AppendFormat(", <color=#{0}>timeChangeMagnitude:{1}, timeCorrection:{2}, time:{3}, approximateServerTime:{4}</color>", color, timeChangeMagnitude, timeCorrection, time, approximateServerTime);
         }
+
+        private void SetPositionAndRotation(Vector3 newPosition, Quaternion newRotation)
+        {
+            position = newPosition;
+            rotation = newRotation;
+            cachedTransform.SetPositionAndRotation(position, rotation);
+        }
     }
 
     public abstract class MoveInfoBase
     {
         public Vector3 position;
         public Quaternion rotation;
-        public bool teleport;
+        public bool teleportPosition;
+        public bool teleportRotation;
 
         public virtual void Clear()
         {
             position = Vector3.zero;
             rotation = Quaternion.identity;
-            teleport = false;
+            teleportPosition = false;
+            teleportRotation = false;
         }
     }
     
