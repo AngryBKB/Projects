@@ -1,15 +1,22 @@
 ﻿using System.Collections.Generic;
-using Framework.ECS;
+using Framework.Core;
 using Framework.Logger;
 using Framework.Pool;
+using UnityEngine;
 
 namespace Examples.Lockstep
 {
-    public class SimulatorServer : ComponentBase, IFixedUpdateSystem
+    [DefaultExecutionOrder(-1)]
+    public class SimulatorServer : MonoSingleton<SimulatorServer>
     {
         private int frame;
-        private readonly List<UnitCmds> unitCmds = new List<UnitCmds>();
+        private readonly List<UnitCmds> receivedUnitCmds = new List<UnitCmds>();
         private readonly List<FrameCmd> historyCmds = new List<FrameCmd>();
+
+        public void Init()
+        {
+            
+        }
 
         public void FixedUpdate()
         {
@@ -20,24 +27,24 @@ namespace Examples.Lockstep
                 frame = frame,
             };
             
-            var count = unitCmds.Count;
+            var count = receivedUnitCmds.Count;
             if (count > 0)
             {
                 sendCmd.unitCmds = new List<UnitCmds>(count);
 
                 for (var i = 0; i < count; i++)
                 {
-                    var unitCmd = unitCmds[i];
+                    var unitCmd = receivedUnitCmds[i];
                     
                     var newCmd = new UnitCmds();
                     newCmd.id = unitCmd.id;
                     newCmd.commands = new List<CommandJson>(unitCmd.commands);
                     sendCmd.unitCmds.Add(newCmd);
 
-                    ListPool<CommandJson>.Release(unitCmds[i].commands);
+                    ListPool<CommandJson>.Release(unitCmd.commands);
                 }
                 
-                unitCmds.Clear();
+                receivedUnitCmds.Clear();
                 
                 historyCmds.Add(sendCmd);
             }
@@ -76,7 +83,7 @@ namespace Examples.Lockstep
             newCmd.id = cmd.id;
             newCmd.commands = ListPool<CommandJson>.Get();
             newCmd.commands.AddRange(cmd.commands);
-            unitCmds.Add(newCmd);
+            receivedUnitCmds.Add(newCmd);
         }
     }
 }

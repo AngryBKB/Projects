@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Framework.Core;
 using Framework.Core.Extention;
 using Framework.ECS;
@@ -9,56 +11,49 @@ namespace Examples.Lockstep
     public class LockstepManager : Singleton<LockstepManager>
     {
         public LockstepWorld world { get; private set; }
+        public Session session { get; private set; }
+        private readonly Dictionary<ushort, Action<IMessage>> sendMethodMap = new Dictionary<ushort, Action<IMessage>>();
 
         private LockstepManager()
         {
-            
+            sendMethodMap.Add(MessageCode.Lockstep.C_GameLoading, SendLoadingValueHandler);
+            sendMethodMap.Add(MessageCode.Lockstep.C_UnitCmd, SendCommandHandler);
         }
 
         public void Connect(string ip, int port)
         {
-            world = LockstepWorld.Create(GameMode.MultiPlayer);
-            
-            var session = GameEntry.net.ConnectWith(ip, port);
+            session = GameEntry.net.ConnectWith(ip, port);
             session.onConnect += OnConnect;
             session.onDisconnect += OnDisconnect;
-
-            world.session.SetSession(session);
         }
 
         private async void OnConnect()
         {
             var c2s_enterGame = new C2S_EnterGame();
             c2s_enterGame.userId = Player.current.userID;
-            var s2c_enterGame = await world.session.Call(c2s_enterGame) as S2C_EnterGame;
+            var s2c_enterGame = await Call(c2s_enterGame) as S2C_EnterGame;
             if (s2c_enterGame.IsSuccess())
             {
-                Enter(s2c_enterGame.gameData);
-                GameEntry.procedure.Change<LockstepProcedure>();
+                Enter(s2c_enterGame.gameData, GameMode.MultiPlayer);
             }
             else
             {
-                Dispose();
+                CloseSession();
             }
         }
 
         private void OnDisconnect()
         {
-            
+            session.onConnect -= OnConnect;
+            session.onDisconnect -= OnDisconnect;
+
+            session = null;
         }
 
-        public void Create(GameData gameData, GameMode gameMode)
+        public void Enter(GameData gameData, GameMode gameMode)
         {
-            world = LockstepWorld.Create(gameMode);
-            Enter(gameData);
-            
+            world = new LockstepWorld(gameData, gameMode);
             GameEntry.procedure.Change<LockstepProcedure>();
-        }
-
-        private void Enter(GameData gameData)
-        {
-            LockstepTicker.Instance.SetDeltaTime(gameData.deltaTime);
-            world.Enter(gameData);
         }
 
         public void Init()
@@ -66,6 +61,7 @@ namespace Examples.Lockstep
             LockstepTicker.Instance.Init();
             //MoverMoveManager.Instance.Init();
 
+            LockstepTicker.Instance.SetDeltaTime(world.deltaTime);
             world.Init();
         }
 
@@ -99,6 +95,10 @@ namespace Examples.Lockstep
         public void Start()
         {
             world.Start();
+            if (world.isSinglePlayer)
+            {
+                SimulatorServer.Instance.Init();
+            }
         }
 
         public void Step(FrameCmd cmd)
@@ -111,48 +111,74 @@ namespace Examples.Lockstep
             world.Tick();
         }
 
-        public void SendLoadingValue(float value)
+        private void SendLoadingValueHandler(IMessage message)
+        {
+            var c_gameLoading = (C_GameLoading) message;
+            world.SetGameLoading(new PlayerLoadingData(Player.current.userID, c_gameLoading.value));
+        }
+
+        private static void SendCommandHandler(IMessage message)
+        {
+            var c_unitCmd = (C_UnitCmd) message;
+            SimulatorServer.Instance.OnUnitCmd(c_unitCmd.frame, c_unitCmd.cmds);
+        }
+        
+        public void Send(IMessage message)
         {
             if (world.isMultiPlayer)
             {
-                var c_gameLoading = new C_GameLoading();
-                c_gameLoading.value = value;
-                world.session.Send(c_gameLoading);
+                if (session != null)
+                {
+                    session.Send(message);
+                }
             }
             else
             {
-                world.SetGameLoading(new PlayerLoadingData(Player.current.userID, value));
+                var code = MessageTypeHelper.GetCode(message.GetType());
+                if (sendMethodMap.TryGetValue(code, out var method))
+                {
+                    method(message);
+                }
             }
         }
 
-        public async void Exit(Action action)
+        public Task<IResponse> Call(IRequest request)
+        {
+            return session.Call(request);
+        }
+
+        public Task Exit()
         {
             if (world.isMultiPlayer)
             {
-                var c2s_exitGame = new C2S_ExitGame();
-                await world.session.Call(c2s_exitGame);
+                var c2s_exitGame = C2S_ExitGame.empty;
+                return Call(c2s_exitGame);
             }
 
-            if (action != null)
+            return Task.CompletedTask;
+        }
+
+        private void CloseSession()
+        {
+            if (session != null)
             {
-                action();
+                session.Close();
+                session = null;
             }
         }
 
         public override void Dispose()
         {
+            CloseSession();
+
             //MoverMoveManager.Instance.Dispose();
             LockstepTicker.Instance.Dispose();
 
             SyncViewManager.RemoveAll();
+            SimulatorServer.TryDispose();
 
             if (world != null)
             {
-                if (world.isMultiPlayer)
-                {
-                    world.session.Close();
-                }
-                
                 ObjectBase.Destroy(world);
                 world = null;
             }

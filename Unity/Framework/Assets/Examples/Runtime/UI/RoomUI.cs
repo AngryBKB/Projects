@@ -14,10 +14,15 @@ namespace Examples
         public Transform playerParent;
         public RoomPlayerItem prefab;
         private readonly List<RoomPlayerItem> items = new List<RoomPlayerItem>();
-
+        private bool isLAN;
+        
         protected override void OnInit()
         {
             closeBtn.AddListenerAsync(Close);
+            if (op.args != null && op.args.Length > 0)
+            {
+                isLAN = (bool) op.args[0];
+            }
             
             UpdateRoom();
 
@@ -66,8 +71,23 @@ namespace Examples
 
         private async UniTaskVoid Close()
         {
-            var c2s_leaveRoom = new C2S_LeaveRoom();
-            await Player.current.session.Call(c2s_leaveRoom);
+            NetworkDiscovery.Instance.Close();
+            if (isLAN)
+            {
+                if (!LockstepServer.Instance.isServer)
+                {
+                    var c2s_quit = new C2S_Quit();
+                    await LockstepServer.Instance.clientSession.Call(c2s_quit);
+                }
+                
+                LockstepServer.Instance.Close();
+            }
+            else
+            {
+                var c2s_leaveRoom = new C2S_LeaveRoom();
+                await Player.current.session.Call(c2s_leaveRoom);
+            }
+
             CloseUI();
         }
     }

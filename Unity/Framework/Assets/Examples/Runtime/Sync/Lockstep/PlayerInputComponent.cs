@@ -1,4 +1,6 @@
-﻿using Framework.Core;
+﻿using System.Collections.Generic;
+using Framework.Core;
+using Framework.Pool;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -6,13 +8,21 @@ namespace Examples.Lockstep
 {
     public class PlayerInputComponent : MonoBehaviour
     {
-        private InputComponent inputComponent;
+        private Unit unit;
         private Joystick joystick;
 
-        private void Start()
+        private LVector2 moveInput = LVector2.zero;
+        private StateInput sprintInput = StateInput.None;
+        private bool spawn;
+        private LVector3 spawnPosition = LVector3.zero;
+
+        private C_UnitCmd c_unitCmd = new C_UnitCmd() {cmds = new UnitCmds() {commands = new List<CommandJson>(10)}};
+
+        private void Awake()
         {
             var unitView = GetComponent<UnitView>();
-            inputComponent = unitView.unit.GetComponent<InputComponent>();
+            unit = unitView.unit;
+            c_unitCmd.cmds.id = unit.id;
 
             if (GameEntry.ui.GetUI((int) UIType.Lockstep, out var ui))
             {
@@ -21,13 +31,18 @@ namespace Examples.Lockstep
             }
         }
 
+        private void OnEnable()
+        {
+            unit.onStep += OnStep;
+        }
+
+        private void OnDisable()
+        {
+            unit.onStep -= OnStep;
+        }
+
         public void Update()
         {
-            if (inputComponent == null)
-            {
-                return;
-            }
-            
             var move = new LVector2(0, 0);
             if (joystick != null)
             {
@@ -55,24 +70,101 @@ namespace Examples.Lockstep
                 move.y -= 1;
             }
             
-            inputComponent.Move(move);
+            Move(move);
 
             if (Input.GetKeyDown(KeyCode.LeftShift))
             {
-                inputComponent.Sprint(StateInput.Enter);
+                Sprint(StateInput.Enter);
             }
             
             if (Input.GetKeyUp(KeyCode.LeftShift))
             {
-                inputComponent.Sprint(StateInput.Leave);
+                Sprint(StateInput.Leave);
             }
 
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 var x = Random.Range(-20000, 20000);
                 var y = Random.Range(-20000, 20000);
-                inputComponent.Spawn(new LVector3(new LFloat(x), 0, new LFloat(y)));
+                Spawn(new LVector3(new LFloat(x), 0, new LFloat(y)));
             }
         }
+        
+        public void Move(LVector2 move)
+        {
+            moveInput.x = LMath.AbsMax(move.x, moveInput.x);
+            moveInput.y = LMath.AbsMax(move.y, moveInput.y);
+        }
+
+        public void Sprint(StateInput sprint)
+        {
+            sprintInput = sprint;
+        }
+        
+        public void Spawn(LVector3 inSpawnPosition)
+        {
+            spawnPosition = inSpawnPosition;
+            spawn = true;
+        }
+        
+        private void OnStep()
+        {
+            SendCommand();
+        }
+        
+        private void SendCommand()
+        {
+            var lockstepWorld = (LockstepWorld) unit.world;
+            if (lockstepWorld.frame < lockstepWorld.serverFrame - 5)
+            {
+                return;
+            }
+
+            var commands = ListPool<CommandJson>.Get();
+            Consume(commands);
+            if (commands.Count > 0)
+            {
+                c_unitCmd.frame = lockstepWorld.serverFrame + 1;
+                c_unitCmd.cmds.commands.AddRange(commands);
+
+                LockstepManager.Instance.Send(c_unitCmd);
+                //LockstepServer.Instance.Send(c_unitCmd);
+                
+                c_unitCmd.cmds.commands.Clear();
+            }
+
+            ListPool<CommandJson>.Release(commands);
+        }
+        
+        public void Consume(List<CommandJson> commands)
+        {
+            if (LVector2.SqrMagnitude(moveInput) > 0)
+            {
+                var moveCommand = new MoveCommand(moveInput);
+                commands.Add(moveCommand.ToJson());
+                moveInput = LVector2.zero;
+            }
+
+            if (sprintInput != StateInput.None)
+            {
+                var sprintCommand = new SprintCommand(sprintInput);
+                commands.Add(sprintCommand.ToJson());
+                sprintInput = StateInput.None;
+            }
+
+            if (spawn)
+            {
+                var spawnCommand = new SpawnCommand(spawnPosition);
+                commands.Add(spawnCommand.ToJson());
+                spawn = false;
+            }
+        }
+    }
+    
+    public enum StateInput
+    {
+        None,
+        Enter,
+        Leave,
     }
 }

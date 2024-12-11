@@ -15,7 +15,7 @@ namespace Examples.Lockstep
                 return id > 0;
             }
         }
-
+        
         public void EnterRoom(RoomData roomData)
         {
             id = roomData.id;
@@ -41,6 +41,8 @@ namespace Examples.Lockstep
 
         public void Clear()
         {
+
+
             id = 0;
             datas.Clear();
         }

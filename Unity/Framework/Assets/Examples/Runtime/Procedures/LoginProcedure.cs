@@ -35,6 +35,7 @@ namespace Examples
                 
                 MessageTypeHelper.Init();
                 Lockstep.CommandTypeHelper.Init();
+                Lockstep.LockstepServerLocalListener.Init();
             }
             else
             {

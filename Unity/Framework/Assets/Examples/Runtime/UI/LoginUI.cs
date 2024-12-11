@@ -69,6 +69,7 @@ namespace Examples
 
         private void Skip()
         {
+            Player.current.InitLocalInfo();
             StartGame().Forget();
         }
 
@@ -84,6 +85,11 @@ namespace Examples
 
         private void OnDisconnect()
         {
+            if (this == null)
+            {
+                return;
+            }
+            
             var sessionComponent = Player.current.session;
             sessionComponent.onConnect -= OnConnect;
             sessionComponent.onDisconnect -= OnDisconnect;

@@ -1,4 +1,5 @@
-﻿using Examples.Lockstep;
+﻿using System;
+using Examples.Lockstep;
 using Framework.Core;
 using UnityEngine;
 
@@ -11,6 +12,8 @@ namespace Examples
         public XButton joinBtn;
 
         private RoomSimpleData data;
+        
+        [NonSerialized]
         public RoomJoinUI ui;
         
         private void Awake()
@@ -25,7 +28,7 @@ namespace Examples
             numTxt.text = StringUtility.Format("{0}/{1}", data.playerNum, data.maxPlayerNum);
         }
 
-        public void Join()
+        private void Join()
         {
             ui.JoinRoom(data.id).Forget();
         }

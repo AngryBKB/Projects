@@ -42,7 +42,15 @@ namespace Framework.Editor
                     var data = received.Data;
                     if (!string.IsNullOrEmpty(data))
                     {
-                        outputBuilder.AppendFormat("{0}\n", data);
+                        if (outputBuilder.Length > 0)
+                        {
+                            outputBuilder.AppendFormat("\n{0}", data);
+
+                        }
+                        else
+                        {
+                            outputBuilder.Append(data);
+                        }
                     }
                 };
 
@@ -52,7 +60,14 @@ namespace Framework.Editor
                     var data = received.Data;
                     if (!string.IsNullOrEmpty(data))
                     {
-                        errorBuilder.AppendFormat("{0}\n", data);
+                        if (errorBuilder.Length > 0)
+                        {
+                            errorBuilder.AppendFormat("\n{0}", data);
+                        }
+                        else
+                        {
+                            errorBuilder.Append(data);
+                        }
                     }
                 };
 

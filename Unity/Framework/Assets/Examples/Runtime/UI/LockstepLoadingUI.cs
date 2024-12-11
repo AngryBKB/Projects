@@ -10,16 +10,31 @@ namespace Examples
         public Transform parent;
         public LockstepLoadingItem prefab;
         private readonly Dictionary<int, LockstepLoadingItem> items = new Dictionary<int, LockstepLoadingItem>();
+        private bool isLAN;
 
         protected override void OnInit()
         {
+            if (op.args != null && op.args.Length > 0)
+            {
+                isLAN = (bool) op.args[0];
+            }
+            
             InitView();
             GameEntry.timer.AddTimer(UpdateView, 0.2f, 0.2f);
         }
 
         private void InitView()
         {
-            var datas = LockstepManager.Instance.world.gamePlayerDatas.Values;
+            Dictionary<int, GamePlayerData>.ValueCollection datas;
+            if (isLAN)
+            {
+                datas = LockstepServer.Instance.world.gamePlayerDatas.Values;
+            }
+            else
+            {
+                datas = LockstepManager.Instance.world.gamePlayerDatas.Values;
+            }
+
             foreach (var data in datas)
             {
                 var item = Instantiate(prefab, parent);
@@ -32,7 +47,16 @@ namespace Examples
         
         public void UpdateView()
         {
-            var datas = LockstepManager.Instance.world.gamePlayerDatas.Values;
+            Dictionary<int, GamePlayerData>.ValueCollection datas;
+            if (isLAN)
+            {
+                datas = LockstepServer.Instance.world.gamePlayerDatas.Values;
+            }
+            else
+            {
+                datas = LockstepManager.Instance.world.gamePlayerDatas.Values;
+            }
+            
             foreach (var data in datas)
             {
                 if (items.TryGetValue(data.id, out var item))

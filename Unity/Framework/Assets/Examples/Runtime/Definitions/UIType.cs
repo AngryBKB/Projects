@@ -21,5 +21,6 @@
         LockstepLoading = 17,
         Lockstep = 18,
         Lobby = 19,
+        RoomLocalJoin = 20,
     }
 }

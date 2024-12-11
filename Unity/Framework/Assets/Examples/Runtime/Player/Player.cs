@@ -1,4 +1,5 @@
-﻿using Framework.ECS;
+﻿using System.Net;
+using Framework.ECS;
 
 namespace Examples
 {
@@ -43,6 +44,17 @@ namespace Examples
             userID = player.id;
             userName = player.name;
             exp = player.exp;
+        }
+
+        public void InitLocalInfo()
+        {
+            var random = new System.Random();
+            userName = Dns.GetHostName() + random.Next(100);
+        }
+
+        public void SetId(int newId)
+        {
+            userID = newId;
         }
 
 #if Server

@@ -50,22 +50,27 @@ namespace Examples
             GameEntry.timer.RemoveTimer(LoadingTimer);
 
             loadingValue = 1;
-            LockstepManager.Instance.SendLoadingValue(loadingValue);
+            SendLoadingValue(loadingValue);
             
             yield return LockstepManager.Instance.TryStart();
         }
 
         private void LoadingTimer()
         {
-            LockstepManager.Instance.SendLoadingValue(loadingValue);
+            SendLoadingValue(loadingValue);
         }
 
-        public static void ExitGame()
+        private static void SendLoadingValue(float value)
         {
-            LockstepManager.Instance.Exit(() =>
-            {
-                GameEntry.procedure.Change<MainProcedure>();
-            });
+            var c_gameLoading = C_GameLoading.empty;
+            c_gameLoading.value = value;
+            LockstepManager.Instance.Send(c_gameLoading);
+        }
+
+        public static async void ExitGame()
+        {
+            await LockstepManager.Instance.Exit();
+            GameEntry.procedure.Change<MainProcedure>();
         }
 
         protected override void OnEscape(params object[] args)

@@ -41,6 +41,21 @@
             public const ushort S_StartGame = 10260;
             public const ushort C_UnitCmd = 10261;
             public const ushort S_StepGame = 10262;
+
+            public const ushort C2S_Login = 10501;
+            public const ushort S2C_Login = 10502;
+            public const ushort S_Login = 10503;
+            public const ushort C2S_Quit = 10504;
+            public const ushort S2C_Quit = 10505;
+            public const ushort S_Quit = 10506;
+            public const ushort S_EnterGameLan = 10507;
+            public const ushort C_GameLoadingLan = 10508;
+            public const ushort S_GameLoadingsLan = 10509;
+            
+            public const ushort S_StartGameLan = 10510;
+            public const ushort C_UnitCmdLan = 10511;
+            public const ushort S_StepGameLan = 10512;
+
         }
 
         public const ushort C2S_EnterLobby = 10301;

@@ -101,7 +101,7 @@ namespace Framework.Editor
 
             var assetsCatalog = new AssetsCatalog
             {
-                version = settings.version,
+                version = settings.GetVersion(),
                 catalogs = assetCatalogs.ToArray()
             };
             

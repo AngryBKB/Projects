@@ -12,6 +12,9 @@ namespace Framework.Editor
     public class AssetSettings : ScriptableObject
     {
         public string version;
+        public VersionControlType versionControlType = VersionControlType.None;
+        [ReadOnly]
+        public string versionControl;
         public Object rootEntry;
         public BuildPipeline buildPipeline = BuildPipeline.Builtin;
         public CompressMethod compressMethod = CompressMethod.LZ4;
@@ -86,6 +89,26 @@ namespace Framework.Editor
 
                 return path;
             }
+        }
+
+        public string GetVersion()
+        {
+            string cVersion = null;
+            if (versionControlType == VersionControlType.Svn)
+            {
+                
+            }
+            else if (versionControlType == VersionControlType.Git)
+            {
+                cVersion = ProcessHelper.Run("Git", "describe --tags --always", Environment.CurrentDirectory, false);
+            }
+
+            if (cVersion != null)
+            {
+                return StringUtility.Format("{0}.{1}", version, cVersion);
+            }
+            
+            return version;
         }
 
         public AssetGroup[] GetGroups()

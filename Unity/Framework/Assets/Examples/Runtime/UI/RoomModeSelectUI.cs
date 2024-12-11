@@ -13,6 +13,8 @@ namespace Examples
         public XButton closeBtn;
         public XButton createRoomBtn;
         public XButton joinRoomBtn;
+        public XButton createLocalRoomBtn;
+        public XButton joinLocalRoomBtn;
         public XButton clientBtn;
         public XButton replayBtn;
         
@@ -21,6 +23,8 @@ namespace Examples
             closeBtn.AddListener(CloseUI);
             createRoomBtn.AddListenerAsync(CreateRoom);
             joinRoomBtn.AddListener(JoinRoom);
+            createLocalRoomBtn.AddListenerAsync(CreateLocalRoom);
+            joinLocalRoomBtn.AddListener(JoinLocalRoom);
             clientBtn.AddListener(ClientMode);
             replayBtn.AddListener(Replay);
             
@@ -37,10 +41,27 @@ namespace Examples
             RoomManager.Instance.EnterRoom(s2c_createRoom.roomData);
             await GameEntry.ui.OpenUI(UIType.Room);
         }
-
+        
         private static void JoinRoom()
         {
             GameEntry.ui.OpenUI(UIType.RoomJoin);
+        }
+
+        private static async UniTaskVoid CreateLocalRoom()
+        {
+            LockstepServer.Instance.StartHost("192.168.3.87", 52222);
+
+            var player = Player.current;
+            var id = LockstepServer.Instance.Login(player.userName);
+            player.SetId(id);
+
+            NetworkDiscovery.Instance.StartServer();
+            await GameEntry.ui.OpenUI(UIType.Room, true);
+        }
+
+        private static void JoinLocalRoom()
+        {
+            GameEntry.ui.OpenUI(UIType.RoomLocalJoin);
         }
 
         private static void ClientMode()
@@ -54,7 +75,7 @@ namespace Examples
             var player = Player.current;
             gameData.playerDatas.Add(new GamePlayerData() {id = player.userID, name = player.userName});
 
-            LockstepManager.Instance.Create(gameData, GameMode.SinglePlayer);
+            LockstepManager.Instance.Enter(gameData, GameMode.SinglePlayer);
         }
 
         private static void Replay()
@@ -63,7 +84,7 @@ namespace Examples
             var json = IOUtility.ReadAllText(path);
             var gameData = JsonConvert.DeserializeObject<GameData>(json);
 
-            LockstepManager.Instance.Create(gameData, GameMode.Replay);
+            LockstepManager.Instance.Enter(gameData, GameMode.Replay);
         }
     }
 }

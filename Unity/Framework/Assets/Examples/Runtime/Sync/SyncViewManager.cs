@@ -65,7 +65,7 @@ namespace Examples
 
         private void Update()
         {
-            if (world.state == WorldState.Game)
+            if (world.state == WorldState.Running)
             {
                 UnitViewManager.Instance.OnUpdate();
             }

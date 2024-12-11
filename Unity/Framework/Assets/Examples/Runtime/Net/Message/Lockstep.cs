@@ -113,6 +113,14 @@ namespace Examples.Lockstep
         public int maxPlayerNum;
     }
 
+    public struct RoomLocalSimpleData
+    {
+        public int id;
+        public int playerNum;
+        public int maxPlayerNum;
+        public int port;
+    }
+
     [Message(MessageCode.Lockstep.S_EnterRoom)]
     public class S_EnterRoom : IMessage
     {
@@ -232,6 +240,8 @@ namespace Examples.Lockstep
             get;
             set;
         }
+        
+        public static readonly C2S_ExitGame empty = new C2S_ExitGame();
     }
 
     [Message(MessageCode.Lockstep.S2C_ExitGame)]
@@ -254,6 +264,8 @@ namespace Examples.Lockstep
     public class C_GameLoading : IMessage
     {
         public float value;
+        
+        public static readonly C_GameLoading empty = new C_GameLoading();
     }
     
     [Message(MessageCode.Lockstep.S_GameLoadings)]

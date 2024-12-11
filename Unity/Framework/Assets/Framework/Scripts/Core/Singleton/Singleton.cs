@@ -29,6 +29,14 @@ namespace Framework.Core
         {
         }
 
+        public static void TryDispose()
+        {
+            if (instance != null)
+            {
+                instance.Dispose();
+            }
+        }
+
         public virtual void Dispose()
         {
             instance = null;
@@ -49,6 +57,14 @@ namespace Framework.Core
                 }
 
                 return instance;
+            }
+        }
+
+        public static void TryDispose()
+        {
+            if (instance != null)
+            {
+                instance.Dispose();
             }
         }
 

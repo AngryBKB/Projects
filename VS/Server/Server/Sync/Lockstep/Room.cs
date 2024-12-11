@@ -68,36 +68,6 @@ namespace Examples.Lockstep
             return true;
         }
 
-        public void CheckState()
-        {
-            if (count == MaxPlayer)
-            {
-                EnterGame();
-            }
-        }
-        
-        public void EnterGame()
-        {
-            if (state != RoomState.Prepare)
-            {
-                return;
-            }
-
-            state = RoomState.Game;
-            networkComponent = AddComponent<RoomNetworkComponent>();
-            world = new LockstepWorld(this);
-            world.SetPlayersFrom(players);
-            world.StartGame();
-
-            var s_EnterGame = new S_EnterGame();
-            s_EnterGame.ip = networkComponent.ip;
-            s_EnterGame.port = networkComponent.port;
-            foreach (var player in players)
-            {
-                player.session.Send(s_EnterGame);
-            }
-        }
-
         public bool RemovePlayer(Player player)
         {
             if (state == RoomState.Game)
@@ -150,6 +120,36 @@ namespace Examples.Lockstep
             }
 
             return datas;
+        }
+
+        public void CheckState()
+        {
+            if (count == MaxPlayer)
+            {
+                EnterGame();
+            }
+        }
+        
+        public void EnterGame()
+        {
+            if (state != RoomState.Prepare)
+            {
+                return;
+            }
+
+            state = RoomState.Game;
+            networkComponent = AddComponent<RoomNetworkComponent>();
+            world = new LockstepWorld(this);
+            world.SetPlayersFrom(players);
+            world.StartGame();
+
+            var s_EnterGame = new S_EnterGame();
+            s_EnterGame.ip = networkComponent.ip;
+            s_EnterGame.port = networkComponent.port;
+            foreach (var player in players)
+            {
+                player.session.Send(s_EnterGame);
+            }
         }
 
         public (string, int) GetIpPort()

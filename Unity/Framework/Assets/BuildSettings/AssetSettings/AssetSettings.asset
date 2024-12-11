@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: AssetSettings
   m_EditorClassIdentifier: 
   version: 0.1.0
+  versionControlType: 2
+  versionControl: 
   rootEntry: {fileID: 102900000, guid: d7171cf2e74ef624cbd660267054318f, type: 3}
   buildPipeline: 1
   compressMethod: 2

@@ -53,20 +53,27 @@ namespace Examples.Lockstep
             }
         }
 
-        public static LockstepWorld Create(GameMode gameMode)
+        public bool isAllLoadingComplete
         {
-            var world = new LockstepWorld(gameMode);
-            return world;
+            get
+            {
+                foreach (var data in gamePlayerDatas.Values)
+                {
+                    if (data.loadingPercent < 1)
+                    {
+                        return false;
+                    }
+                }
+                
+                return true;
+            }
         }
 
-        private LockstepWorld(GameMode gameMode) : base(nameof(LockstepWorld))
+        public LockstepWorld(GameData gameData, GameMode gameMode) : base(nameof(LockstepWorld))
         {
             this.gameMode = gameMode;
             AddWorldComponent<StateSystemManager>();
-        }
-
-        public void Enter(GameData gameData)
-        {
+            
             commandSyncComponent = AddComponent<CommandSyncComponent>();
 
             serverFrame = gameData.frame;
@@ -99,12 +106,7 @@ namespace Examples.Lockstep
         {
             if (state == WorldState.Loading)
             {
-                state = WorldState.Game;
-                if (isSinglePlayer)
-                {
-                    AddComponent<SimulatorServer>();
-                }
-                
+                state = WorldState.Running;
                 events.Dispatch(LockstepEventType.Start);
             }
         }
@@ -139,7 +141,7 @@ namespace Examples.Lockstep
 
         public void Tick()
         {
-            if (state != WorldState.Game || isEnd)
+            if (state != WorldState.Running || isEnd)
             {
                 return;
             }
@@ -207,23 +209,6 @@ namespace Examples.Lockstep
             }
         }
 
-        public void SendCommand(C_UnitCmd cmd)
-        {
-            if (state != WorldState.Game)
-            {
-                return;
-            }
-            
-            if (isMultiPlayer)
-            {
-                session.Send(cmd);
-            }
-            else if (isSinglePlayer)
-            {
-                GetComponent<SimulatorServer>().OnUnitCmd(cmd.frame, cmd.cmds);
-            }
-        }
-        
         public T AddWorldComponent<T>() where T : WorldComponent, new()
         {
             var t = AddComponent<T>();
@@ -237,7 +222,6 @@ namespace Examples.Lockstep
             var unit = new LockstepUnit(unitId, unitName, this);
             if (unitId == Player.current.userID && !isReplay)
             {
-                unit.AddComponent<InputComponent>();
                 unit.SetLocalPlayer();
             }
 
@@ -250,7 +234,7 @@ namespace Examples.Lockstep
 
         public void DestroyUnit(Unit unit)
         {
-            if (state == WorldState.Game)
+            if (state == WorldState.Running)
             {
                 removeUnits.Add(unit);
             }
@@ -269,7 +253,7 @@ namespace Examples.Lockstep
 
         private void AddUnit(Unit unit)
         {
-            if (state == WorldState.Game)
+            if (state == WorldState.Running)
             {
                 addUnits.Add(unit);
             }

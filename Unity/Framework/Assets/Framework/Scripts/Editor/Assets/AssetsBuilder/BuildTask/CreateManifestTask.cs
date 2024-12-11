@@ -13,7 +13,7 @@ namespace Framework.Editor
             var buildTarget = context.buildParameters.buildTarget;
 
             var assetSettings = context.assetSettings;
-            manifest.SetVersion(assetSettings.version);
+            manifest.SetVersion(assetSettings.GetVersion());
             manifest.SetDownloadUrl(assetSettings.GetDownloadUrl(buildTarget));
             manifest.SetLoadPath(assetSettings.GetLoadPath(buildTarget));
             manifest.SetDownloadPath(assetSettings.GetDownloadPath(buildTarget));

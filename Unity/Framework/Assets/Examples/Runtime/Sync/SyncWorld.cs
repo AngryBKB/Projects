@@ -24,7 +24,6 @@ namespace Examples
             }
         }
 
-        public SessionComponent session { get; private set; }
         public readonly GameEvent<Enum> events  = new GameEvent<Enum>();
 
         public SyncWorld() : this(nameof(SyncWorld))
@@ -34,7 +33,7 @@ namespace Examples
 
         public SyncWorld(string name) : base(name)
         {
-            session = AddComponent<SessionComponent>();
+            
         }
 
         public T GetWorldComponent<T>() where T : WorldComponent
@@ -54,6 +53,6 @@ namespace Examples
     public enum WorldState
     {
         Loading,
-        Game,
+        Running,
     }
 }

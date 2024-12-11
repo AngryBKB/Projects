@@ -950,7 +950,6 @@ MonoBehaviour:
   frameRate: 90
   logEnabled: 1
   logType: 3
-  loginServer: 1
 --- !u!4 &1741076264
 Transform:
   m_ObjectHideFlags: 0
