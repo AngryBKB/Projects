@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using Framework.Core;
 using Framework.Logger;
-using Framework.Pool;
 using UnityEngine;
 
 namespace Examples.Lockstep
@@ -21,32 +20,16 @@ namespace Examples.Lockstep
         public void FixedUpdate()
         {
             frame += 1;
-            
             var sendCmd = new FrameCmd
             {
                 frame = frame,
             };
             
-            var count = receivedUnitCmds.Count;
-            if (count > 0)
+            if (receivedUnitCmds.Count > 0)
             {
-                sendCmd.unitCmds = new List<UnitCmds>(count);
-
-                for (var i = 0; i < count; i++)
-                {
-                    var unitCmd = receivedUnitCmds[i];
-                    
-                    var newCmd = new UnitCmds();
-                    newCmd.id = unitCmd.id;
-                    newCmd.commands = new List<CommandJson>(unitCmd.commands);
-                    sendCmd.unitCmds.Add(newCmd);
-
-                    ListPool<CommandJson>.Release(unitCmd.commands);
-                }
-                
-                receivedUnitCmds.Clear();
-                
+                sendCmd.unitCmds = new List<UnitCmds>(receivedUnitCmds);
                 historyCmds.Add(sendCmd);
+                receivedUnitCmds.Clear();
             }
 
             LockstepManager.Instance.Step(sendCmd);
@@ -57,13 +40,13 @@ namespace Examples.Lockstep
             var t = frame + 1;
             if (f == t)
             {
-                AddUnitCmd(cmd);
+                receivedUnitCmds.Add(cmd);
             }
             else if (f < t)
             {
                 if (t - f <= 3)
                 {
-                    AddUnitCmd(cmd);
+                    receivedUnitCmds.Add(cmd);
                     Log.Error("correct cmd: {0}, {1}", f, t);
                 }
                 else
@@ -75,15 +58,6 @@ namespace Examples.Lockstep
             {
                 Log.Error("ignore cmd: {0}, {1}", f, t);
             }
-        }
-
-        private void AddUnitCmd(UnitCmds cmd)
-        {
-            var newCmd = new UnitCmds();
-            newCmd.id = cmd.id;
-            newCmd.commands = ListPool<CommandJson>.Get();
-            newCmd.commands.AddRange(cmd.commands);
-            receivedUnitCmds.Add(newCmd);
         }
     }
 }

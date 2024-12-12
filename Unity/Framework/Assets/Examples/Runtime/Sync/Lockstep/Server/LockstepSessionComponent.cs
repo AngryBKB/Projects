@@ -5,17 +5,17 @@ namespace Examples.Lockstep
 {
     public class LockstepSessionComponent : ComponentBase, IAwakeSystem
     {
-        private Session session;
+        private ISession session;
         
         public void Awake()
         {
-            session = (Session) entity;
+            session = (ISession) entity;
             session.onDispose += OnDispose;
         }
 
         private void OnDispose()
         {
-            var playerId = session.GetComponent<PlayerIDComponent>().playerID;
+            var playerId = entity.GetComponent<PlayerIDComponent>().playerID;
             LockstepServer.Instance.Quit(playerId);
             Dispose();
         }

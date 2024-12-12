@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using Framework.Core;
+using Framework.Logger;
 using Framework.Property;
 using UnityEditor;
 using UnityEngine;
@@ -11,10 +12,8 @@ namespace Framework.Editor
     [CreateAssetMenu(menuName = "Framework/Assets/Settings", fileName = nameof(AssetSettings), order = 2)]
     public class AssetSettings : ScriptableObject
     {
-        public string version;
+        public string version = "1";
         public VersionControlType versionControlType = VersionControlType.None;
-        [ReadOnly]
-        public string versionControl;
         public Object rootEntry;
         public BuildPipeline buildPipeline = BuildPipeline.Builtin;
         public CompressMethod compressMethod = CompressMethod.LZ4;
@@ -26,7 +25,7 @@ namespace Framework.Editor
         public char replaceExtensionChar = '_';
         public bool bundleNamingRemoveRootEntryPath = true;
         public bool assetLoadNameRemoveRootEntryPath = true;
-        public bool canLoadAssetWithoutExtension = false;
+        public bool canLoadAssetWithoutExtension;
         public string shareAssetSuffix = DefaultShareAssetSuffix;
         public string folderAssetSuffix = DefaultFolderAssetSuffix;
         [ShowIf(field = nameof(buildPipeline), value = BuildPipeline.Scriptable)]
@@ -94,13 +93,20 @@ namespace Framework.Editor
         public string GetVersion()
         {
             string cVersion = null;
-            if (versionControlType == VersionControlType.Svn)
+            try
             {
+                if (versionControlType == VersionControlType.Svn)
+                {
                 
+                }
+                else if (versionControlType == VersionControlType.Git)
+                {
+                    cVersion = ProcessHelper.Run("Git", "describe --tags --always", Environment.CurrentDirectory, false);
+                }
             }
-            else if (versionControlType == VersionControlType.Git)
+            catch (Exception e)
             {
-                cVersion = ProcessHelper.Run("Git", "describe --tags --always", Environment.CurrentDirectory, false);
+                Log.Warning(e);
             }
 
             if (cVersion != null)

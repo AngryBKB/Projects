@@ -31,6 +31,11 @@ namespace Examples.Lockstep
         public void OnPlayerLeave(int playerId)
         {
             datas.RemoveAll(data => data.id == playerId);
+            if (datas.Count == 0)
+            {
+                id = 0;
+            }
+            
             Game.events.Dispatch(EventType.OnRoomPlayerLeave);
         }
 
@@ -41,10 +46,14 @@ namespace Examples.Lockstep
 
         public void Clear()
         {
-
-
             id = 0;
             datas.Clear();
+        }
+
+        public override void Dispose()
+        {
+            Clear();
+            base.Dispose();
         }
     }
 }

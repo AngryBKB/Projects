@@ -6,6 +6,6 @@ namespace Examples.Lockstep
     {
         public int id;
         public string name;
-        public Session session;
+        public ISession session;
     }
 }

@@ -3,15 +3,17 @@ using System.Net;
 using Framework.Core;
 using Framework.ECS;
 using Framework.Logger;
+using UnityEngine;
 
 namespace Examples
 {
+    [DefaultExecutionOrder(-1000)]
     public abstract class Server<T> : MonoSingleton<T> where T : MonoSingleton<T>
     {
         private Entity root;
         protected NetworkComponent networkComponent;
         private ServerMode serverMode = ServerMode.None;
-        public Session clientSession { get; private set; }
+        public ISession clientSession { get; private set; }
 
         public IPAddress serverIp { get; private set; }
         public int serverPort { get; private set; }
@@ -55,7 +57,7 @@ namespace Examples
             networkComponent.Accept(new IPEndPoint(serverIp, port));
         }
 
-        public void StartHost(string ip, int port)
+        public void StartHost(string ip, int port, ISession clientSimulateSession = null)
         {
             if (serverMode != ServerMode.None)
             {
@@ -67,6 +69,7 @@ namespace Examples
             serverIp = IPAddress.Parse(ip);
             serverPort = port;
             networkComponent.Accept(new IPEndPoint(serverIp, port));
+            clientSession = clientSimulateSession;
         }
 
         public void StartClient(string ip, int port)
@@ -87,7 +90,7 @@ namespace Examples
             serverPort = port;
             clientSession = networkComponent.Connect(new IPEndPoint(ip, port));
             
-            clientSession.onDispose -= OnClientSessionDispose;
+            clientSession.onDispose += OnClientSessionDispose;
         }
 
         private void OnClientSessionDispose()

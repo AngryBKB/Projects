@@ -11,7 +11,7 @@ namespace Examples.Lockstep
     public class LockstepManager : Singleton<LockstepManager>
     {
         public LockstepWorld world { get; private set; }
-        public Session session { get; private set; }
+        public ISession session { get; private set; }
         private readonly Dictionary<ushort, Action<IMessage>> sendMethodMap = new Dictionary<ushort, Action<IMessage>>();
 
         private LockstepManager()
@@ -60,8 +60,7 @@ namespace Examples.Lockstep
         {
             LockstepTicker.Instance.Init();
             //MoverMoveManager.Instance.Init();
-
-            LockstepTicker.Instance.SetDeltaTime(world.deltaTime);
+            
             world.Init();
         }
 
@@ -95,6 +94,7 @@ namespace Examples.Lockstep
         public void Start()
         {
             world.Start();
+            LockstepTicker.Instance.SetDeltaTime(world.deltaTime);
             if (world.isSinglePlayer)
             {
                 SimulatorServer.Instance.Init();
@@ -120,7 +120,16 @@ namespace Examples.Lockstep
         private static void SendCommandHandler(IMessage message)
         {
             var c_unitCmd = (C_UnitCmd) message;
-            SimulatorServer.Instance.OnUnitCmd(c_unitCmd.frame, c_unitCmd.cmds);
+            var cmds = new UnitCmds();
+            cmds.id = c_unitCmd.cmds.id;
+
+            var commands = c_unitCmd.cmds.commands;
+            if (commands != null && commands.Count > 0)
+            {
+                cmds.commands = new List<CommandJson>(commands);
+            }
+            
+            SimulatorServer.Instance.OnUnitCmd(c_unitCmd.frame, cmds);
         }
         
         public void Send(IMessage message)
@@ -167,15 +176,20 @@ namespace Examples.Lockstep
             }
         }
 
+        public void SetSession(ISession newSession)
+        {
+            session = newSession;
+        }
+
         public override void Dispose()
         {
             CloseSession();
 
-            //MoverMoveManager.Instance.Dispose();
-            LockstepTicker.Instance.Dispose();
+            //MoverMoveManager.TryDispose();
+            LockstepTicker.TryDispose();
+            SimulatorServer.TryDispose();
 
             SyncViewManager.RemoveAll();
-            SimulatorServer.TryDispose();
 
             if (world != null)
             {

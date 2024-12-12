@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using Framework.Core;
+﻿using Framework.Core;
 
 namespace Examples.Lockstep
 {
@@ -45,31 +44,5 @@ namespace Examples.Lockstep
     public class S_EnterGameLan : IMessage
     {
         public GameData gameData;
-    }
-    
-    [Message(MessageCode.Lockstep.C_GameLoadingLan)]
-    public class C_GameLoadingLan : IMessage
-    {
-        public float value;
-        
-        public static readonly C_GameLoadingLan empty = new C_GameLoadingLan();
-    }
-    
-    [Message(MessageCode.Lockstep.S_GameLoadingsLan)]
-    public class S_GameLoadingsLan : IMessage
-    {
-        public List<PlayerLoadingData> datas;
-    }
-    
-    [Message(MessageCode.Lockstep.S_StartGameLan)]
-    public class S_StartGameLan : IMessage
-    {
-        
-    }
-    
-    [Message(MessageCode.Lockstep.S_StepGameLan)]
-    public class S_StepGameLan : IMessage
-    {
-        public FrameCmd cmd;
     }
 }

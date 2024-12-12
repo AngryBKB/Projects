@@ -71,15 +71,11 @@ namespace Examples
 
         private async UniTaskVoid Close()
         {
-            NetworkDiscovery.Instance.Close();
+            NetworkDiscovery.TryDispose();
             if (isLAN)
             {
-                if (!LockstepServer.Instance.isServer)
-                {
-                    var c2s_quit = new C2S_Quit();
-                    await LockstepServer.Instance.clientSession.Call(c2s_quit);
-                }
-                
+                var c2s_quit = new C2S_Quit();
+                await LockstepServer.Instance.clientSession.Call(c2s_quit);
                 LockstepServer.Instance.Close();
             }
             else

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using Framework.Core;
+using Framework.ECS;
 using Framework.Logger;
 using Framework.Pool;
 using Newtonsoft.Json;
@@ -12,18 +13,17 @@ namespace Examples.Lockstep
     public class LockstepServer : Server<LockstepServer>
     {
         private int id = 1;
-        private int maxPlayerCount = 2;
-        public LockstepServerState state { get; private set; }
+        private LockstepServerState state;
+        private long startTime;
         private readonly List<PlayerLan> players = new List<PlayerLan>();
-        public readonly GameEvent<Enum> events = new GameEvent<Enum>();
-
-        private readonly List<UnitCmds> unitCmdss = new List<UnitCmds>();
+        private readonly List<UnitCmds> receivedUnitCmds = new List<UnitCmds>();
         private readonly List<FrameCmd> historyCmds = new List<FrameCmd>();
-        public LockstepWorld world { get; private set; }
 
-        private const float deltaTime = 0.066f;
+        private int frame;
+        private const float DeltaTime = 0.066f;
         private static int PlayerId = 10000;
-        
+        private const int MaxPlayerCount = 2;
+
         public int count
         {
             get
@@ -40,15 +40,14 @@ namespace Examples.Lockstep
             }
         }
 
-        protected override void Awake()
+        private void OnEnable()
         {
-            base.Awake();
-            NetworkDiscovery.Instance.onReceiveBroadcast += Instance.OnReceiveDiscoveryBroadcast;
+            NetworkDiscovery.Instance.onReceiveBroadcast += OnReceiveDiscoveryBroadcast;
         }
 
-        public int Login(string playerName, Session session = null)
+        public int Login(string playerName, ISession session)
         {
-            if (players.Count >= maxPlayerCount || state != LockstepServerState.Room)
+            if (players.Count >= MaxPlayerCount || state != LockstepServerState.Room)
             {
                 return 0;
             }
@@ -72,12 +71,12 @@ namespace Examples.Lockstep
                 }
             }
             
-            AddPlayer(player);
+            players.Add(player);
             player.session = session;
-            if (session != null)
+            if (session is Entity entity)
             {
-                session.AddComponent<PlayerIDComponent>().playerID = PlayerId;
-                session.AddComponent<LockstepSessionComponent>();
+                entity.AddComponent<PlayerIDComponent>().playerID = PlayerId;
+                entity.AddComponent<LockstepSessionComponent>();
             }
 
             PlayerId += 1;
@@ -100,19 +99,11 @@ namespace Examples.Lockstep
                     }
                 }
             }
-            
-            events.Dispatch(LockstepServerEvent.OnRemovePlayer, playerId);
         }
-
-        private void AddPlayer(PlayerLan player)
-        {
-            players.Add(player);
-            events.Dispatch(LockstepServerEvent.OnAddPlayer, player);
-        }
-
+        
         public void CheckState()
         {
-            if (count == maxPlayerCount)
+            if (count == MaxPlayerCount)
             {
                 ServerEnterGame();
             }
@@ -126,26 +117,11 @@ namespace Examples.Lockstep
             }
 
             state = LockstepServerState.Loading;
+            startTime = DateTime.Now.Ticks;
+            Time.fixedDeltaTime = 0.5f;
             
-            var gameData = new GameData();
-            gameData.frame = 0;
-            gameData.deltaTime = deltaTime;
-            gameData.seed = (int)DateTime.Now.Ticks;
-            var datas = new List<GamePlayerData>(count);
-            foreach (var data in players)
-            {
-                var d = new GamePlayerData();
-                d.id = data.id;
-                d.name = data.name;
-                d.loadingPercent = 0;
-                datas.Add(d);
-            }
-
-            gameData.playerDatas = datas;
-            EnterGame(gameData);
-
             var s_enterGameLan = new S_EnterGameLan();
-            s_enterGameLan.gameData = gameData;
+            s_enterGameLan.gameData = GetGameData();
             
             foreach (var player in players)
             {
@@ -154,30 +130,18 @@ namespace Examples.Lockstep
                     player.session.Send(s_enterGameLan);
                 }
             }
-            
-            events.Dispatch(LockstepServerEvent.EnterGame);
         }
 
-        public void ClientEnterGame(GameData gameData)
+        public void EnterGame(GameData gameData)
         {
-            EnterGame(gameData);
-        }
-
-        public void ClientStartGame()
-        {
-            world.Start();
-        }
-        
-        private void EnterGame(GameData gameData)
-        {
-            world = new LockstepWorld(gameData, GameMode.MultiPlayer);
-            Time.fixedDeltaTime = 0.5f;
+            LockstepManager.Instance.Enter(gameData, GameMode.MultiPlayer);
+            LockstepManager.Instance.SetSession(clientSession);
         }
 
         public void SetPlayerLoading(PlayerLoadingData data)
         {
-            world.SetGameLoading(data);
-            if (isServer && world.isAllLoadingComplete)
+            LockstepManager.Instance.world.SetGameLoading(data);
+            if (isServer && state == LockstepServerState.Loading && LockstepManager.Instance.world.isAllLoadingComplete)
             {
                 StartRunning();
             }
@@ -185,38 +149,13 @@ namespace Examples.Lockstep
 
         private void StartRunning()
         {
-            if (state != LockstepServerState.Running)
-            {
-                return;
-            }
-
-            Time.fixedDeltaTime = world.deltaTime;
             state = LockstepServerState.Running;
-            world.Start();
-
-            var s_startGameLan = new S_StartGameLan();
+            var s_startGame = new S_StartGame();
             foreach (var data in players)
             {
                 if (data.session != null)
                 {
-                    data.session.Send(s_startGameLan);
-                }
-            }
-            
-            events.Dispatch(LockstepServerEvent.StartGame);
-        }
-        
-        public void Send(IMessage message)
-        {
-            if (isServer)
-            {
-                events.Dispatch(LockstepServerEvent.OnServerSendMessage, message);
-            }
-            else
-            {
-                if (clientSession != null)
-                {
-                    clientSession.Send(message);
+                    data.session.Send(s_startGame);
                 }
             }
         }
@@ -237,73 +176,63 @@ namespace Examples.Lockstep
         private void TickLoading()
         {
             var datas = ListPool<PlayerLoadingData>.Get();
-            foreach (var playerData in world.gamePlayerDatas.Values)
+            foreach (var playerData in LockstepManager.Instance.world.gamePlayerDatas.Values)
             {
                 datas.Add(new PlayerLoadingData(playerData.id, playerData.loadingPercent));
             }
 
-            var s_gameLoadingsLan = new S_GameLoadingsLan();
-            s_gameLoadingsLan.datas = datas;
+            var s_gameLoadings = new S_GameLoadings();
+            s_gameLoadings.datas = datas;
             foreach (var player in players)
             {
                 if (player.session != null)
                 {
-                    player.session.Send(s_gameLoadingsLan);
+                    player.session.Send(s_gameLoadings);
                 }
             }
 
             ListPool<PlayerLoadingData>.Release(datas);
-            
-            events.Dispatch(LockstepServerEvent.TickLoading);
         }
 
         private void TickGame()
         {
-            var frame = world.frame + 1;
+            frame += 1;
             var sendCmd = new FrameCmd
             {
                 frame = frame,
             };
             
-            if (unitCmdss.Count > 0)
+            if (receivedUnitCmds.Count > 0)
             {
-                sendCmd.unitCmds = new List<UnitCmds>(unitCmdss);
-            }
-
-            if (sendCmd.HasAnyCmd())
-            {
+                sendCmd.unitCmds = new List<UnitCmds>(receivedUnitCmds);
                 historyCmds.Add(sendCmd);
+                receivedUnitCmds.Clear();
             }
 
-            var s_stepGameLan = new S_StepGameLan()
+            var s_stepGame = new S_StepGame()
             {
                 cmd = sendCmd,
             };
-
-            world.Step(sendCmd);
+            
             foreach (var player in players)
             {
                 if (player.session != null)
                 {
-                    player.session.Send(s_stepGameLan);
+                    player.session.Send(s_stepGame);
                 }
             }
-    
-            unitCmdss.Clear();
-            
-            events.Dispatch(LockstepServerEvent.TickGame);
         }
         
         public void OnUnitCmd(int f, UnitCmds unitCmds) {
-            var t = world.frame + 1;
+            var t = frame + 1;
             if (f == t)
             {
-                unitCmdss.Add(unitCmds);
+                receivedUnitCmds.Add(unitCmds);
             }
             else if (f < t)
             {
                 if (t - f <= 3) {
-                    unitCmdss.Add(unitCmds);
+                    receivedUnitCmds.Add(unitCmds);
                     Log.Error("correct cmd: {0}, {1}", f, t);
                 }
                 else
@@ -341,16 +270,44 @@ namespace Examples.Lockstep
             return datas;
         }
 
-        public byte[] OnReceiveDiscoveryBroadcast(NetworkBroadcastData broadcastData)
+        private GameData GetGameData()
+        {
+            var gameData = new GameData();
+            gameData.frame = frame;
+            gameData.deltaTime = DeltaTime;
+            gameData.seed = (int) startTime;
+            var datas = new List<GamePlayerData>(count);
+            foreach (var data in players)
+            {
+                var d = new GamePlayerData();
+                d.id = data.id;
+                d.name = data.name;
+                d.loadingPercent = 0;
+                datas.Add(d);
+            }
+            
+            gameData.playerDatas = datas;
+            return gameData;
+        }
+
+        private byte[] OnReceiveDiscoveryBroadcast(NetworkBroadcastData broadcastData)
         {
             var data = new RoomLocalSimpleData();
             data.id = id;
             data.playerNum = players.Count;
-            data.maxPlayerNum = maxPlayerCount;
+            data.maxPlayerNum = MaxPlayerCount;
             data.port = serverPort;
 
             var json = JsonConvert.SerializeObject(data);
             return Encoding.UTF8.GetBytes(json);
+        }
+        
+        private void OnDisable()
+        {
+            if (NetworkDiscovery.hasInstance)
+            {
+                NetworkDiscovery.Instance.onReceiveBroadcast -= OnReceiveDiscoveryBroadcast;
+            }
         }
     }
     

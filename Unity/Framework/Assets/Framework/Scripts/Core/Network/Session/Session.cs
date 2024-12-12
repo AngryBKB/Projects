@@ -6,7 +6,7 @@ using Framework.Logger;
 
 namespace Framework.Core
 {
-    public class Session : Entity
+    public class Session : Entity, ISession
     {
         protected readonly Dictionary<int, Action<IResponse>> responseActions = new Dictionary<int, Action<IResponse>>();
 

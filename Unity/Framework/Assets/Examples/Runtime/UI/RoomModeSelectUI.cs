@@ -23,7 +23,7 @@ namespace Examples
             closeBtn.AddListener(CloseUI);
             createRoomBtn.AddListenerAsync(CreateRoom);
             joinRoomBtn.AddListener(JoinRoom);
-            createLocalRoomBtn.AddListenerAsync(CreateLocalRoom);
+            createLocalRoomBtn.AddListener(CreateLocalRoom);
             joinLocalRoomBtn.AddListener(JoinLocalRoom);
             clientBtn.AddListener(ClientMode);
             replayBtn.AddListener(Replay);
@@ -47,16 +47,18 @@ namespace Examples
             GameEntry.ui.OpenUI(UIType.RoomJoin);
         }
 
-        private static async UniTaskVoid CreateLocalRoom()
+        private static void CreateLocalRoom()
         {
-            LockstepServer.Instance.StartHost("192.168.3.87", 52222);
+            var session = new LockstepSimulateSession();
+            LockstepServer.Instance.StartHost("192.168.3.87", 52222, session);
 
             var player = Player.current;
-            var id = LockstepServer.Instance.Login(player.userName);
+            var id = LockstepServer.Instance.Login(player.userName, session);
             player.SetId(id);
 
+            RoomManager.Instance.EnterRoom(LockstepServer.Instance.GetRoomData());
             NetworkDiscovery.Instance.StartServer();
-            await GameEntry.ui.OpenUI(UIType.Room, true);
+            GameEntry.ui.OpenUI(UIType.Room, true);
         }
 
         private static void JoinLocalRoom()

@@ -29,7 +29,7 @@ namespace Framework.Core
 
                     if (context.loader.loaderType == AssetLoaderType.AssetDatabase)
                     {
-                        value = type.InvokeMember("version", invokeAttr, null, settings, null);
+                        value = type.InvokeMember("GetVersion", invokeAttr, null, settings, null);
                         context.loader.assetsManifest.SetVersion(value.ToString());
 
                         var buildTarget = UnityEditor.EditorUserBuildSettings.activeBuildTarget;

@@ -128,7 +128,6 @@ namespace Examples.Lockstep
                 c_unitCmd.cmds.commands.AddRange(commands);
 
                 LockstepManager.Instance.Send(c_unitCmd);
-                //LockstepServer.Instance.Send(c_unitCmd);
                 
                 c_unitCmd.cmds.commands.Clear();
             }

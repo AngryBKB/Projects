@@ -44,8 +44,8 @@ namespace Examples
     [MessageHandler(MessageCode.Lockstep.S_Login)]
     [MessageHandler(MessageCode.Lockstep.S_Quit)]
     [MessageHandler(MessageCode.Lockstep.S_EnterGameLan)]
-    [MessageHandler(MessageCode.Lockstep.C_GameLoadingLan)]
-    [MessageHandler(MessageCode.Lockstep.S_GameLoadingsLan)]
+    [MessageHandler(MessageCode.Lockstep.C_GameLoading)]
+    [MessageHandler(MessageCode.Lockstep.C_UnitCmd)]
     public class LockstepLanHandler : IMessageHandler
     {
         public void Run(Session session, ushort code, IMessage message)
@@ -53,43 +53,39 @@ namespace Examples
             switch (code)
             {
                 case MessageCode.Lockstep.S_Login:
-                    S_Login(session, (S_Login) message);
+                    OnLogin(session, (S_Login) message);
                     break;
                 case MessageCode.Lockstep.S_Quit:
-                    S_Quit(session, (S_Quit) message);
+                    OnQuit(session, (S_Quit) message);
                     break;
                 case MessageCode.Lockstep.S_EnterGameLan:
-                    S_EnterGameLan(session, (S_EnterGameLan) message);
+                    OnEnterGame(session, (S_EnterGameLan) message);
                     break;
-                case MessageCode.Lockstep.C_GameLoadingLan:
-                    C_GameLoadingLan(session, (C_GameLoadingLan) message);
+                case MessageCode.Lockstep.C_GameLoading:
+                    OnGameLoading(session, (C_GameLoading) message);
                     break;
-                case MessageCode.Lockstep.S_GameLoadingsLan:
-                    S_GameLoadings(session, (S_GameLoadingsLan) message);
-                    break;
-                case MessageCode.Lockstep.S_StartGameLan:
-                    S_StartGameLan(session, (S_StartGameLan) message);
+                case MessageCode.Lockstep.C_UnitCmd:
+                    OnUnitCmd(session, (C_UnitCmd) message);
                     break;
             }
         }
 
-        private static void S_Login(Session session, S_Login message)
+        private static void OnLogin(Session session, S_Login message)
         {
             RoomManager.Instance.OnPlayerEnter(message.data);
         }
         
-        private static void S_Quit(Session session, S_Quit message)
+        private static void OnQuit(Session session, S_Quit message)
         {
             RoomManager.Instance.OnPlayerLeave(message.playerId);
         }
         
-        private static void S_EnterGameLan(Session session, S_EnterGameLan message)
+        private static void OnEnterGame(Session session, S_EnterGameLan message)
         {
-            LockstepServer.Instance.ClientEnterGame(message.gameData);
-            GameEntry.procedure.Change<LockstepLanProcedure>();
+            LockstepServer.Instance.EnterGame(message.gameData);
         }
 
-        private static void C_GameLoadingLan(Session session, C_GameLoadingLan message)
+        private static void OnGameLoading(Session session, C_GameLoading message)
         {
             var playerId = session.GetComponent<PlayerIDComponent>().playerID;
             LockstepServer.Instance.SetPlayerLoading(new PlayerLoadingData()
@@ -98,15 +94,9 @@ namespace Examples
             });
         }
 
-        private static void S_GameLoadings(Session session, S_GameLoadingsLan message)
+        private static void OnUnitCmd(Session session, C_UnitCmd message)
         {
-            LockstepServer.Instance.world.SetGameLoadings(message.datas);
-        }
-
-        private static void S_StartGameLan(Session session, S_StartGameLan message)
-        {
-            LockstepServer.Instance.ClientStartGame();
-            GameEntry.ui.CloseUI(UIType.LockstepLoading, true);
+            LockstepServer.Instance.OnUnitCmd(message.frame, message.cmds);
         }
     }
 }

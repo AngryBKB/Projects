@@ -39,14 +39,6 @@ namespace Examples
         private Thread listenForBroadcastThread;
         private Thread listenForResponseThread;
 
-        private void Start()
-        {
-            onReceiveBroadcast += (data) =>
-            {
-                return new byte[1] { 2 };
-            };
-        }
-
         private void Update()
         {
             if (time > 0)
@@ -59,7 +51,6 @@ namespace Examples
             }
         }
 
-        [ContextMenu("StartServer")]
         public void StartServer()
         {
             if (listenForBroadcastThread != null)
@@ -69,35 +60,6 @@ namespace Examples
             
             listenForBroadcastThread = new Thread(ListenForBroadcast);
             listenForBroadcastThread.Start();
-        }
-
-        [ContextMenu("FindServer")]
-        public void TestFindServer()
-        {
-            onReceiveResponse = null;
-            onReceiveResponse += datas =>
-            {
-                var sb = new StringBuilder();
-                foreach (var data in datas)
-                {
-                    sb.Clear();
-                    sb.AppendFormat("{0}:{1} bytes:", data.ip, data.port);
-
-                    if (data.bytes != null)
-                    {
-                        foreach (var b in data.bytes)
-                        {
-
-                            sb.AppendFormat("{0},", b);
-                        }
-                    }
-
-                    Log.Error(sb.ToString());
-                }
-            };
-            
-            var bytesToSend = new byte[1] { 1 };
-            FindServer(bytesToSend);
         }
 
         public void FindServer(byte[] bytesToSend = null)

@@ -60,6 +60,14 @@ namespace Framework.Core
             }
         }
 
+        public static bool hasInstance
+        {
+            get
+            {
+                return instance != null;
+            }
+        }
+
         public static void TryDispose()
         {
             if (instance != null)

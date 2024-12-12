@@ -17,7 +17,7 @@ namespace Examples.Lockstep
 
         public void SetSpeed(float speed)
         {
-            speed = Mathf.Clamp(speed, 0, 15);
+            speed = Mathf.Clamp(speed, 0.1f, 15);
             Time.timeScale = speed;
         }
         
@@ -44,9 +44,9 @@ namespace Examples.Lockstep
 
         private void FixedUpdate()
         {
-            // var world = LockstepManager.Instance.world;
-            // var f = world.serverFrame - world.frame - 1;
-            // SetSpeed(1 + f / 0.1f);
+            var world = LockstepManager.Instance.world;
+            var f = world.serverFrame - world.frame - 1;
+            SetSpeed(1 + f * 0.1f);
 
             LockstepManager.Instance.Tick();
         }

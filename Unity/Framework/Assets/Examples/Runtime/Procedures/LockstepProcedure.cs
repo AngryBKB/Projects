@@ -82,7 +82,7 @@ namespace Examples
             yield return FadeIn();
             GameEntry.ui.CloseAllUI(true);
             yield return sceneAsset.UnloadAsync();
-            LockstepManager.Instance.Dispose();
+            LockstepManager.TryDispose();
             yield return base.Leave();
         }
     }
