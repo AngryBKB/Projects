@@ -5,9 +5,9 @@ namespace Examples
 {
     public static class MessageTypeHelper
     {
-        private static readonly Dictionary<Type, ushort> typeCodes = new Dictionary<Type, ushort>();
-        private static readonly Dictionary<ushort, Type> codeTypes = new Dictionary<ushort, Type>();
-        private static readonly Dictionary<ushort, Type> handlerTypes = new Dictionary<ushort, Type>();
+        private static readonly Dictionary<Type, ushort> typeCodes = new Dictionary<Type, ushort>(64);
+        private static readonly Dictionary<ushort, Type> codeTypes = new Dictionary<ushort, Type>(64);
+        private static readonly Dictionary<ushort, Type> handlerTypes = new Dictionary<ushort, Type>(64);
 
         public static void Init()
         {

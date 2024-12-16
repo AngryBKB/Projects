@@ -120,10 +120,10 @@ namespace Examples
 
         private void MoveLinear(float deltaTime)
         {
-            ClacGravity(deltaTime);
-            ClacSpeed(deltaTime);
+            CalcGravity(deltaTime);
+            CalcSpeed(deltaTime);
 
-            var move = ClacMovePosition(deltaTime);
+            var move = CalcMovePosition(deltaTime);
             MovePosition(move);
         }
 
@@ -149,10 +149,10 @@ namespace Examples
 
             rotation = Quaternion.RotateTowards(rotation, lookRotation, angularSpeed * deltaTime);
 
-            ClacGravity(deltaTime);
-            ClacSpeed(deltaTime);
+            CalcGravity(deltaTime);
+            CalcSpeed(deltaTime);
 
-            var move = ClacMovePosition(deltaTime);
+            var move = CalcMovePosition(deltaTime);
             if (Vector3.Dot(rotation * Vector3.forward, direction) >= 0.95f)
             {
                 var moveSqr = Vector3.SqrMagnitude(move);
@@ -182,14 +182,14 @@ namespace Examples
             var homingDirection = Vector3.Normalize(homingPosition - position);
             MoveRotation(homingDirection * deltaTime);
 
-            ClacGravity(deltaTime);
-            ClacSpeed(deltaTime);
+            CalcGravity(deltaTime);
+            CalcSpeed(deltaTime);
 
-            var move = ClacMovePosition(deltaTime);
+            var move = CalcMovePosition(deltaTime);
             MovePosition(move);
         }
 
-        private Vector3 ClacMovePosition(float deltaTime)
+        private Vector3 CalcMovePosition(float deltaTime)
         {
             var direction = rotation * Vector3.forward;
             var velocity = direction * speed;
@@ -204,7 +204,7 @@ namespace Examples
             distanceSqrMoved += Vector3.SqrMagnitude(move);
         }
 
-        private void ClacGravity(float deltaTime)
+        private void CalcGravity(float deltaTime)
         {
             if (projectileData.useGravity)
             {
@@ -224,7 +224,7 @@ namespace Examples
             rotation = Quaternion.LookRotation(direction, up);
         }
 
-        private void ClacSpeed(float deltaTime)
+        private void CalcSpeed(float deltaTime)
         {
             speed += projectileData.acceleration * deltaTime;
             ClampSpeed();

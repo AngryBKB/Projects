@@ -1,6 +1,7 @@
 ﻿using System.IO;
 using Framework.Core;
 using Framework.Logger;
+using Framework.Pool;
 using HybridCLR.Editor;
 using HybridCLR.Editor.Commands;
 using UnityEditor;
@@ -26,8 +27,30 @@ namespace Framework.Editor
             
             CopyAOTAssemblies(context, container, folder);
             CopyHotAssemblies(context, container, folder);
-            
             AssetDatabase.SaveAssetIfDirty(container);
+            
+            var allUsedAssemblies = ListPool<string>.Get();
+            foreach (var assembly in container.aotAssemblies)
+            {
+                allUsedAssemblies.Add(AssetDatabase.GetAssetPath(assembly));
+            }
+
+            foreach (var assembly in container.hotAssemblies)
+            {
+                allUsedAssemblies.Add(AssetDatabase.GetAssetPath(assembly));
+            }
+            
+            var allAssemblies = AssetDatabase.FindAssets("t:textasset", new []{ folder });
+            foreach (var assembly in allAssemblies)
+            {
+                var assemblyPath = AssetDatabase.GUIDToAssetPath(assembly);
+                if (!allUsedAssemblies.Contains(assemblyPath))
+                {
+                    AssetDatabase.DeleteAsset(assemblyPath);
+                }
+            }
+
+            ListPool<string>.Release(allUsedAssemblies);
         }
 
         private static void CopyAOTAssemblies(BuildContext context, AssemblyContainer container, string folder)

@@ -11,7 +11,7 @@ namespace Examples
     public abstract class Server<T> : MonoSingleton<T> where T : MonoSingleton<T>
     {
         private Entity root;
-        protected NetworkComponent networkComponent;
+        private NetworkComponent networkComponent;
         private ServerMode serverMode = ServerMode.None;
         public ISession clientSession { get; private set; }
 

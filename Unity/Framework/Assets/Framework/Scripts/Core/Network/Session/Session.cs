@@ -6,7 +6,10 @@ using Framework.Logger;
 
 namespace Framework.Core
 {
-    public class Session : Entity, ISession
+    public class Session : Entity
+#if UNITY_EDITOR
+        , ISession
+#endif
     {
         protected readonly Dictionary<int, Action<IResponse>> responseActions = new Dictionary<int, Action<IResponse>>();
 
