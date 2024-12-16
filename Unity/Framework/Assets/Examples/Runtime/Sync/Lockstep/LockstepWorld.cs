@@ -6,17 +6,36 @@ namespace Examples.Lockstep
 {
     public class LockstepWorld : SyncWorld
     {
-        public int serverFrame { get; private set; }
-        public LRandom random { get; private set; }
-        public override LFloat time { get; protected set; }
-        public GameMode gameMode { get; private set; }
+        public int serverFrame
+        {
+            get;
+            private set;
+        }
+
+        public LRandom random
+        {
+            get;
+            private set;
+        }
+
+        public override LFloat time
+        {
+            get;
+            protected set;
+        }
+
+        public GameMode gameMode
+        {
+            get;
+            private set;
+        }
 
         private CommandSyncComponent commandSyncComponent;
         public readonly Dictionary<int, GamePlayerData> gamePlayerDatas = new Dictionary<int, GamePlayerData>();
         private readonly FastList<int, Unit> units = new FastList<int, Unit>();
         private readonly List<Unit> addUnits = new List<Unit>();
         private readonly List<Unit> removeUnits = new List<Unit>();
-        
+
         public event Action onStartTick;
         public event Action onBeforeTick;
         public event Action onAfterTick;
@@ -64,7 +83,7 @@ namespace Examples.Lockstep
                         return false;
                     }
                 }
-                
+
                 return true;
             }
         }
@@ -73,7 +92,7 @@ namespace Examples.Lockstep
         {
             this.gameMode = gameMode;
             AddWorldComponent<StateSystemManager>();
-            
+
             commandSyncComponent = AddComponent<CommandSyncComponent>();
 
             serverFrame = gameData.frame;
@@ -110,7 +129,7 @@ namespace Examples.Lockstep
                 events.Dispatch(LockstepEventType.Start);
             }
         }
-        
+
         public void SetGameLoadings(List<PlayerLoadingData> datas)
         {
             foreach (var data in datas)
@@ -127,7 +146,7 @@ namespace Examples.Lockstep
                 gamePlayerDatas[data.userID] = playerData;
             }
         }
-        
+
         public void Step(FrameCmd cmd)
         {
             serverFrame = cmd.frame;
@@ -153,10 +172,10 @@ namespace Examples.Lockstep
                     onStartTick();
                 }
             }
-            
+
             frame += 1;
             time += deltaTime;
-                
+
             if (onBeforeTick != null)
             {
                 onBeforeTick();
@@ -166,18 +185,18 @@ namespace Examples.Lockstep
             {
                 unit.BeforeTick();
             }
-                
+
             commandSyncComponent.Execute(frame);
             foreach (var worldComponent in worldComponents)
             {
                 worldComponent.Tick();
             }
-                
+
             foreach (var unit in units)
             {
                 unit.Tick();
             }
-            
+
             foreach (var unit in units)
             {
                 unit.AfterTick();
@@ -194,7 +213,7 @@ namespace Examples.Lockstep
                 {
                     units.Add(unit.id, unit);
                 }
-                    
+
                 addUnits.Clear();
             }
 
@@ -204,7 +223,7 @@ namespace Examples.Lockstep
                 {
                     DestroyUnitInternal(unit);
                 }
-                    
+
                 removeUnits.Clear();
             }
         }
@@ -213,10 +232,10 @@ namespace Examples.Lockstep
         {
             var t = AddComponent<T>();
             worldComponents.Add(t);
-            
+
             return t;
         }
-        
+
         public Unit CreateUnit(int unitId, string unitName, LVector3 position)
         {
             var unit = new LockstepUnit(unitId, unitName, this);

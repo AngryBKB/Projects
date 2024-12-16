@@ -7,9 +7,8 @@ namespace Examples.Lockstep
     {
         public void Init()
         {
-            
         }
-        
+
         public void SetDeltaTime(float deltaTime)
         {
             Time.fixedDeltaTime = deltaTime;
@@ -20,7 +19,7 @@ namespace Examples.Lockstep
             speed = Mathf.Clamp(speed, 0.1f, 15);
             Time.timeScale = speed;
         }
-        
+
         public void ChangeSpeed()
         {
             var timeScale = Time.timeScale;
@@ -44,9 +43,12 @@ namespace Examples.Lockstep
 
         private void FixedUpdate()
         {
-            var world = LockstepManager.Instance.world;
-            var f = world.serverFrame - world.frame - 1;
-            SetSpeed(1 + f * 0.1f);
+            if (!LockstepManager.Instance.isInChasingFrame)
+            {
+                var world = LockstepManager.Instance.world;
+                var delta = world.serverFrame - world.frame - 1;
+                SetSpeed(1 + delta * 0.1f);
+            }
 
             LockstepManager.Instance.Tick();
         }

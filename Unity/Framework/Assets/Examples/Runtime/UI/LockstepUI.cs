@@ -85,7 +85,12 @@ namespace Examples
 
         protected override void OnClose()
         {
-            StopCoroutine(updateCoroutine);
+            if (updateCoroutine != null)
+            {
+                StopCoroutine(updateCoroutine);
+                updateCoroutine = null;
+            }
+            
             world.onAfterTick -= OnTick;
             world.onAfterTick -= OnTickSlider;
             world = null;

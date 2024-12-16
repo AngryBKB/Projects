@@ -2,6 +2,7 @@
 using Examples.Lockstep;
 using Framework.Core;
 using Framework.Core.Extention;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Examples
@@ -39,6 +40,8 @@ namespace Examples
             while (loadingValue < 1)
             {
                 loadingValue += Random.Range(0.05f, 0.15f);
+                Log.Error("{0}:{1}", nameof(Enter), loadingValue);
+
                 if (loadingValue > 1)
                 {
                     break;
@@ -46,6 +49,8 @@ namespace Examples
                 
                 yield return wait;
             }
+
+            Log.Error("{0}:{1}", nameof(Enter), "end while");
 
             GameEntry.timer.RemoveTimer(LoadingTimer);
 
@@ -57,6 +62,7 @@ namespace Examples
 
         private void LoadingTimer()
         {
+            Log.Error("{0}:{1}", nameof(LoadingTimer), loadingValue);
             SendLoadingValue(loadingValue);
         }
 

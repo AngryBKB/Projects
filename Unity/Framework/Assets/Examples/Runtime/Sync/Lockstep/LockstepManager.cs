@@ -12,6 +12,7 @@ namespace Examples.Lockstep
     {
         public LockstepWorld world { get; private set; }
         public ISession session { get; private set; }
+        public bool isInChasingFrame { get; private set; }
         private readonly Dictionary<ushort, Action<IMessage>> sendMethodMap = new Dictionary<ushort, Action<IMessage>>();
 
         private LockstepManager()
@@ -74,7 +75,8 @@ namespace Examples.Lockstep
                 }
                 
                 Start();
-                
+
+                isInChasingFrame = true;
                 LockstepTicker.Instance.SetSpeed(6);
                 while (world.frame < world.serverFrame)
                 {
@@ -82,6 +84,7 @@ namespace Examples.Lockstep
                 }
             
                 LockstepTicker.Instance.SetSpeed(1);
+                isInChasingFrame = false;
             }
             else
             {

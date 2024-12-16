@@ -20,7 +20,7 @@ namespace Examples.Lockstep
             Dispose();
         }
 
-        public void Dispose()
+        private void Dispose()
         {
             if (session != null)
             {

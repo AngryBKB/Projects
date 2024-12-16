@@ -24,9 +24,18 @@ namespace Framework.Core
                 return instance;
             }
         }
+        
+        public static bool hasInstance
+        {
+            get
+            {
+                return instance != null;
+            }
+        }
 
         public virtual void Awake()
         {
+            
         }
 
         public static void TryDispose()
@@ -89,13 +98,29 @@ namespace Framework.Core
 
     public abstract class MonoSingletonNoCreate<T> : MonoBehaviour where T: MonoSingletonNoCreate<T>
     {
-        public static T Instance { get; private set; }
+        private static T instance;
+
+        public static T Instance
+        {
+            get
+            {
+                return instance;
+            }
+        }
+
+        public static bool hasInstance
+        {
+            get
+            {
+                return instance != null;
+            }
+        }
 
         protected virtual void Awake()
         {
-            if (Instance == null)
+            if (instance == null)
             {
-                Instance = this as T;
+                instance = this as T;
                 Init();
             }
             else
@@ -111,9 +136,9 @@ namespace Framework.Core
 
         protected virtual void OnDestroy()
         {
-            if (Instance != null && Instance == this)
+            if (instance != null && instance == this)
             {
-                Instance = null;
+                instance = null;
             }
         }
     }
