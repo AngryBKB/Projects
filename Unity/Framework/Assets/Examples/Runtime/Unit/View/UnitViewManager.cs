@@ -58,5 +58,11 @@ namespace Examples
                 view.OnUpdate();
             }
         }
+
+        protected override void OnDestroy()
+        {
+            RemoveAll();
+            base.OnDestroy();
+        }
     }
 }

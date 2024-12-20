@@ -478,7 +478,7 @@ Canvas:
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
-  m_VertexColorAlwaysGammaSpace: 0
+  m_VertexColorAlwaysGammaSpace: 1
   m_AdditionalShaderChannelsFlag: 0
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -623,3 +623,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   nameTxt: {fileID: 3219926322835204256}
   percentTxt: {fileID: 5848047690135485165}
+  valueSpeed: 5

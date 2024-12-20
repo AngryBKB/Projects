@@ -68,8 +68,8 @@ namespace Examples
             Vector3 screenPos;
             if (modeType == ModeType.TwoD)
             {
-                var p = viewCam.WorldToScreenPoint(target.position + rawOffset);
-                screenPos = p + finalOffset;
+                var point = viewCam.WorldToScreenPoint(target.position + rawOffset);
+                screenPos = point + finalOffset;
                 screenPos.z = 0;
             }
             else

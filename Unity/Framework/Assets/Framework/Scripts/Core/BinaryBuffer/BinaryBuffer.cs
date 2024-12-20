@@ -9,6 +9,8 @@ namespace Framework.Core
         private int count;
         private int position;
 
+        public static readonly BinaryBuffer defaultBuffer = new BinaryBuffer();
+
         public BinaryBuffer(int capacity = 128)
         {
             count = 0;

@@ -100,6 +100,8 @@ namespace Examples
 
         protected override void OnDestroy()
         {
+            RemoveAll();
+            
             root = null;
             Game.events.Remove(EventType.ScreenResolutionChanged, ScreenResolutionChanged);
             base.OnDestroy();

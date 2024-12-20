@@ -52,12 +52,12 @@ namespace Examples
         
         public static void RemoveAll()
         {
-            if (UnitViewManager.Instance != null)
+            if (UnitViewManager.hasInstance)
             {
                 UnitViewManager.Instance.RemoveAll();
             }
 
-            if (UIFloatManager.Instance != null)
+            if (UIFloatManager.hasInstance)
             {
                 UIFloatManager.Instance.RemoveAll();
             }

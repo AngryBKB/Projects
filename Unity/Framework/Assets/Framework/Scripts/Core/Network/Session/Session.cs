@@ -7,7 +7,7 @@ using Framework.Logger;
 namespace Framework.Core
 {
     public class Session : Entity
-#if UNITY_EDITOR
+#if !Server
         , ISession
 #endif
     {
