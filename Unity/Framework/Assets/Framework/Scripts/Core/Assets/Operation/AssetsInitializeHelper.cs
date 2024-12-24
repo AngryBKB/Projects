@@ -38,20 +38,23 @@ namespace Framework.Core
         {
             webRequest = UnityWebRequest.Get(path);
             yield return webRequest.SendWebRequest();
-            if (webRequest.IsError())
+            if (webRequest.responseCode != 404)
             {
-                Debug.LogWarning(webRequest.error);
-            }
-            else
-            {
-                var data = webRequest.downloadHandler.data;
-                if (data != null)
+                if (webRequest.IsError())
                 {
-                    var hash = HashUtility.CRC32Value(data);
-                    if (hash != assetsManifest.GetAssetsCatalogHash())
+                    Debug.LogWarning(webRequest.error);
+                }
+                else
+                {
+                    var data = webRequest.downloadHandler.data;
+                    if (data != null)
                     {
-                        var buffer = new BinaryBuffer(data);
-                        assetsManifest.UpdateAssetsCatalog(buffer);
+                        var hash = HashUtility.CRC32Value(data);
+                        if (hash != assetsManifest.GetAssetsCatalogHash())
+                        {
+                            var buffer = new BinaryBuffer(data);
+                            assetsManifest.UpdateAssetsCatalog(buffer);
+                        }
                     }
                 }
             }

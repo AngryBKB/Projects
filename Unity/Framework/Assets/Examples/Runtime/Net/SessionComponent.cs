@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Framework.Core;
 using Framework.ECS;
+using Framework.Network;
 
 namespace Examples
 {
@@ -162,8 +163,9 @@ namespace Examples
         private void Dispose()
         {
 #if Server
-            var players = session.parent.GetComponent<PlayersComponent>();
-            players.RemovePlayer(session);
+            var s = session as Session;
+            var players = s.parent.GetComponent<PlayersComponent>();
+            players.RemovePlayer(s);
 #endif
             
             session.onConnect -= OnConnect;

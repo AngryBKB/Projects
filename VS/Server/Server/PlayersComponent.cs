@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Examples.Lockstep;
-using Framework.Core;
+using Framework.Network;
 using Framework.ECS;
 
 namespace Examples

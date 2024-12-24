@@ -1,6 +1,7 @@
 ﻿#if Server
 using Framework.Core;
 using System.Collections.Generic;
+using Framework.Network;
 
 namespace Examples.StateSync
 {

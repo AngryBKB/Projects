@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core", "Core\Core.csproj", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Utils", "Utils\Utils.csproj", "{23C196AB-75D0-4929-91F7-8832009E3207}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network", "Network\Network.csproj", "{D113BDC5-9EC6-49DE-8E96-EEFCDBF2890D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,5 +32,9 @@ Global
 		{23C196AB-75D0-4929-91F7-8832009E3207}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{23C196AB-75D0-4929-91F7-8832009E3207}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{23C196AB-75D0-4929-91F7-8832009E3207}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D113BDC5-9EC6-49DE-8E96-EEFCDBF2890D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D113BDC5-9EC6-49DE-8E96-EEFCDBF2890D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D113BDC5-9EC6-49DE-8E96-EEFCDBF2890D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D113BDC5-9EC6-49DE-8E96-EEFCDBF2890D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

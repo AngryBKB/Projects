@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
-using Framework.Core;
+using Framework.Network;
 using Newtonsoft.Json;
 
 namespace Examples

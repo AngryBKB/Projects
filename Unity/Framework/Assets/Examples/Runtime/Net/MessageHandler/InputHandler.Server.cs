@@ -1,5 +1,5 @@
 ﻿#if Server
-using Framework.Core;
+using Framework.Network;
 
 namespace Examples
 {

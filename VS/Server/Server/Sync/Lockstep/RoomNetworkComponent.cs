@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using Framework.Core;
 using Framework.ECS;
+using Framework.Network;
 
 namespace Examples.Lockstep
 {

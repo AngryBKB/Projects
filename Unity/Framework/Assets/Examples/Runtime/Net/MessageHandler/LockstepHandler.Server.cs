@@ -1,5 +1,6 @@
 ﻿#if Server
 using Framework.Core;
+using Framework.Network;
 using Framework.Pool;
 
 namespace Examples.Lockstep

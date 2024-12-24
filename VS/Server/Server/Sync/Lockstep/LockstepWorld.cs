@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using Framework.Core;
+using Framework.Network;
 using Framework.ECS;
 using Framework.Logger;
 using Framework.Pool;
