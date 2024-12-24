@@ -67,16 +67,24 @@ namespace Framework.Editor
 
         public void End()
         {
-            buildTime = (DateTime.Now.Ticks - startTime);
+            buildTime = DateTime.Now.Ticks - startTime;
         }
 
         public void AddCollectAssetInfo(CollectAssetInfo info)
         {
             var assetPath = info.assetPath;
-            if (collectAssetInfos.TryGetValue(assetPath, out var assetInfo) && assetInfo.Compare(info))
+            if (collectAssetInfos.TryGetValue(assetPath, out var assetInfo))
             {
-                Log.Error("already exist collect asset info {0}", info.assetPath);
-                return;
+                if (assetInfo.isEditor)
+                {
+                    return;
+                }
+
+                if (!info.isEditor && assetInfo.Compare(info))
+                {
+                    Log.Warning("already exist collect asset info {0}", assetPath);
+                    return;
+                }
             }
 
             collectAssetInfos[assetPath] = info;
@@ -225,7 +233,7 @@ namespace Framework.Editor
         {
             var buildTarget = buildParameters.buildTarget;
             var buildTargetGroup = UnityEditor.BuildPipeline.GetBuildTargetGroup(buildTarget);
-            UnityEditor.Build.Pipeline.BundleBuildParameters parameters = new UnityEditor.Build.Pipeline.BundleBuildParameters(buildTarget, buildTargetGroup, buildPipelinePath);
+            var parameters = new UnityEditor.Build.Pipeline.BundleBuildParameters(buildTarget, buildTargetGroup, buildPipelinePath);
            
             var compressMethod = assetSettings.compressMethod;
             switch (compressMethod)

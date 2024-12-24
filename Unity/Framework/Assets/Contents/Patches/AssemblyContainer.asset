@@ -20,6 +20,9 @@ MonoBehaviour:
   - {fileID: 4900000, guid: 62634ca13847a764a82ad832ed8ab460, type: 3}
   - {fileID: 4900000, guid: b9e5acc65973794488d0f884d48ee871, type: 3}
   - {fileID: 4900000, guid: 42c6b20cf59f5604f832c87a2b833cac, type: 3}
+  - {fileID: 4900000, guid: 92ea1f2be82bef44ba2918df308e99bc, type: 3}
+  - {fileID: 4900000, guid: bc14d13114e5f784d8f6c1794359b4be, type: 3}
+  - {fileID: 4900000, guid: a4b24450b6b67e14dbcf13f6489736f8, type: 3}
   - {fileID: 4900000, guid: 2790ec1ae091b204fbeb265502f81700, type: 3}
   - {fileID: 4900000, guid: 7bd05c72644ad0044adce5ad30af5b75, type: 3}
   hotAssemblies:

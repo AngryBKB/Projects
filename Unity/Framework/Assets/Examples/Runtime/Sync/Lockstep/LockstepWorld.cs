@@ -30,7 +30,7 @@ namespace Examples.Lockstep
             private set;
         }
 
-        private CommandSyncComponent commandSyncComponent;
+        private readonly CommandSyncComponent commandSyncComponent;
         public readonly Dictionary<int, GamePlayerData> gamePlayerDatas = new Dictionary<int, GamePlayerData>();
         private readonly FastList<int, Unit> units = new FastList<int, Unit>();
         private readonly List<Unit> addUnits = new List<Unit>();

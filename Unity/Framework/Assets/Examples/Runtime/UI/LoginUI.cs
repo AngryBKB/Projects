@@ -31,7 +31,7 @@ namespace Examples
                     if (state == XConfirmState.Confirm)
                     {
                         GameEntry.assets.DeleteDownloadAssets();
-                        Game.Instance.QuitGame();
+                        Game.TryQuitGame();
                     }
                 });
             });
@@ -39,7 +39,7 @@ namespace Examples
             enterBtn.AddListener(Connect);
             skipBtn.AddListener(Skip);
             
-            versionTxt.text = GameEntry.localization.Get("version", GameEntry.assets.GetVersion(), Application.version);
+            versionTxt.text = GameEntry.localization.Get("version", GameEntry.assets.GetVersion(), SystemHelper.appVersion);
             accountIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Account));
             passwordIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Password));
         }

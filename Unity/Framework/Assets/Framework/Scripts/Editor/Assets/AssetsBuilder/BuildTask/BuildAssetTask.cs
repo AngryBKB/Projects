@@ -66,7 +66,7 @@ namespace Framework.Editor
             var outputPath = context.buildPipelinePath;
             Directory.CreateDirectory(outputPath);
 
-            var content = new BundleBuildContent(context.GetPipelineBuilds());
+            var content = new BundleBuildContent(builds);
             var parameters = context.GetSBPBuildParameters();
             var builtInShaderName = context.assetSettings.GetBuiltInShaderName();
             var builtInResourceName = context.assetSettings.GetBuiltInResourceName();

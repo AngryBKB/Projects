@@ -9,10 +9,9 @@ namespace Framework.Core
     [DisallowMultipleComponent]
     public class UIRoot : MonoBehaviour
     {
-        public const float DesignWidth = 1280;
-        public const float DesignHeight = 720;
+        public const float DesignWidth = 1920;
+        public const float DesignHeight = 1080;
         public const float DesignAspect = DesignWidth / DesignHeight;
-        public const float AdaptAspect = 4f / 3f;
         public const float OrthographicSize = 5;
         public const float FOV = 60;
         
@@ -121,26 +120,24 @@ namespace Framework.Core
                 var scaler = canvas.gameObject.AddComponent<CanvasScaler>();
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = new Vector2(DesignWidth, DesignHeight);
-
-                // var raycaster = canvas.gameObject.AddComponent<GraphicRaycaster>();
-                // raycaster.ignoreReversedGraphics = false;
-
-                // var count2 = uiLayer.subLayers.Count;
-                // for (var j = 0; j < count2; j++)
-                // {
-                //     var subLayer = uiLayer.subLayers[j];
-                //     var panel = new GameObject(subLayer.name) { layer = layer }.AddComponent<RectTransform>();
-                //     panel.SetParent(canvas.transform, false);
-                //     panel.anchorMin = Vector2.zero;
-                //     panel.anchorMax = Vector2.one;
-                //     panel.offsetMin = Vector2.zero;
-                //     panel.offsetMax = Vector2.zero;
-                // }
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+                scaler.matchWidthOrHeight = GetMatchWidthOrHeight();
             }
 
             return root;
         }
-        
+
+        public static float GetMatchWidthOrHeight()
+        {
+            var aspect = SystemHelper.GetScreenAspect();
+            if (aspect >= DesignAspect)
+            {
+                return 1;
+            }
+
+            return 0;
+        }
+
         public static Vector4 GetDefaultOffset()
         {
             //var screenAspect = (float)Screen.width / Screen.height;
@@ -158,7 +155,8 @@ namespace Framework.Core
             // }
 
             var x = Mathf.Max(safeArea.x, Screen.width - safeArea.xMax);
-            var left = x / Screen.width * DesignWidth;
+            var screenSize = SystemHelper.GetScreenSize();
+            var left = x / screenSize.x * GetMatchedScreenSize().x;
             var right = left;//(Screen.width - safeArea.xMax) / Screen.width * UIRoot.DesignWidth;
             var bottom = 0;//Screen.safeArea.y / Screen.height * UIRoot.DesignHeight;
             var top = 0;//(Screen.height - safeArea.yMax) / Screen.height * UIRoot.DesignHeight;
@@ -167,24 +165,25 @@ namespace Framework.Core
             return vec;
         }
 
-        public static Vector2 GetScreenSize()
+        public static Vector2 GetMatchedScreenSize()
         {
-            var size = new Vector2
+            Vector2 size;
+            var matchWidthOrHeight = GetMatchWidthOrHeight();
+            var screenSize = SystemHelper.GetScreenSize();
+            if (matchWidthOrHeight == 0)
             {
-                x = DesignWidth,
-                y = Mathf.Ceil(DesignWidth * ((float)Screen.height / Screen.width))
-            };
-
-            return size;
-        }
-
-        public static Vector2 GetAdaptScreenSize()
-        {
-            var size = new Vector2
+                size = new Vector2
+                {
+                    x = DesignWidth, y = Mathf.Ceil(DesignWidth * screenSize.y / screenSize.x)
+                };
+            }
+            else
             {
-                x = DesignWidth,
-                y = Mathf.Ceil(DesignWidth / AdaptAspect)
-            };
+                size = new Vector2
+                {
+                    x = Mathf.Ceil(DesignHeight * screenSize.x / screenSize.y), y = DesignHeight,
+                };
+            }
 
             return size;
         }

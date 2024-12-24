@@ -60,7 +60,11 @@ namespace Examples
 
             if (uiFloat != null)
             {
-                UIFloatManager.Instance.Remove(uiFloat);
+                if (UIFloatManager.hasInstance)
+                {
+                    UIFloatManager.Instance.Remove(uiFloat);
+                }
+                
                 uiFloat = null;
             }
             

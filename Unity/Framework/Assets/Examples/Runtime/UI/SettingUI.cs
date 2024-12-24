@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Framework.Core;
+using UnityEngine;
 using UnityEngine.UI;
 
 namespace Examples
@@ -12,14 +14,17 @@ namespace Examples
         private XButton musicResetBtn;
         private Slider effectVolSlider;
         private XButton effectResetBtn;
+        private XText resolutionTxt;
 
         #region Language
 
-        private Toggle chineseToogle;
-        private Toggle englishToogle;
-        private Toggle japaneseToogle;
+        private Toggle chineseToggle;
+        private Toggle englishToggle;
+        private Toggle japaneseToggle;
 
         #endregion
+
+        private int resolutionIndex;
 
         protected override void OnInit()
         {
@@ -30,10 +35,10 @@ namespace Examples
             musicResetBtn = transform.Find("grid/music/resetBtn").GetComponent<XButton>();
             effectVolSlider = transform.Find("grid/effect/slider").GetComponent<Slider>();
             effectResetBtn = transform.Find("grid/effect/resetBtn").GetComponent<XButton>();
-            chineseToogle = transform.Find("grid/language/chinese").GetComponent<Toggle>();
-            englishToogle = transform.Find("grid/language/english").GetComponent<Toggle>();
-            japaneseToogle = transform.Find("grid/language/japanese").GetComponent<Toggle>();
-            
+            chineseToggle = transform.Find("grid/language/chinese").GetComponent<Toggle>();
+            englishToggle = transform.Find("grid/language/english").GetComponent<Toggle>();
+            japaneseToggle = transform.Find("grid/language/japanese").GetComponent<Toggle>();
+
             offsetSlider.value = GameEntry.ui.offset.x;
             musicVolSlider.value = GameEntry.sound.GetVolume(1);
             effectVolSlider.value = GameEntry.sound.GetVolume(2);
@@ -76,17 +81,17 @@ namespace Examples
             switch (GameEntry.localization.GetLanguage())
             {
                 case Language.ChineseSimplified:
-                    chineseToogle.isOn = true;
+                    chineseToggle.isOn = true;
                     break;
                 case Language.English:
-                    englishToogle.isOn = true;
+                    englishToggle.isOn = true;
                     break;
                 case Language.Japanese:
-                    japaneseToogle.isOn = true;
+                    japaneseToggle.isOn = true;
                     break;
             }
             
-            chineseToogle.onValueChanged.AddListener(isOn =>
+            chineseToggle.onValueChanged.AddListener(isOn =>
             {
                 if (isOn)
                 {
@@ -94,7 +99,7 @@ namespace Examples
                 }
             });
             
-            englishToogle.onValueChanged.AddListener(isOn =>
+            englishToggle.onValueChanged.AddListener(isOn =>
             {
                 if (isOn)
                 {
@@ -102,15 +107,77 @@ namespace Examples
                 }
             });
             
-            japaneseToogle.onValueChanged.AddListener(isOn =>
+            japaneseToggle.onValueChanged.AddListener(isOn =>
             {
                 if (isOn)
                 {
                     GameEntry.localization.SetLanguage(Language.Japanese);
                 }
             });
+            
+            var resolutionTran = transform.Find("grid/resolution");
+            var resolutionGo = resolutionTran.gameObject;
+            resolutionTxt = resolutionTran.Find("bg/resolutionTxt").GetComponent<XText>();
+
+#if !UNITY_EDITOR
+            if (PlatformService.platform == Platform.Windows)
+#endif
+            {
+                resolutionGo.SetActive(true);
+                var btn = resolutionTran.Find("btnPre").GetComponent<XButton>();
+                btn.AddListener(() =>
+                {
+                    if (SetResolutionTxt(resolutionIndex - 1))
+                    {
+                        GameEntry.settings.SetInt(Settings.Key.Resolution_Index, resolutionIndex);
+
+                        var resolution = Settings.GetResolutionByIndex(resolutionIndex);
+                        SystemHelper.SetScreenResolution((int)resolution.x, (int)resolution.y);
+                    }
+                });
+
+                btn = resolutionTran.Find("btnNext").GetComponent<XButton>();
+                btn.AddListener(() =>
+                {
+                    if (SetResolutionTxt(resolutionIndex + 1))
+                    {
+                        GameEntry.settings.SetInt(Settings.Key.Resolution_Index, resolutionIndex);
+                        
+                        var resolution = Settings.GetResolutionByIndex(resolutionIndex);
+                        SystemHelper.SetScreenResolution((int)resolution.x, (int)resolution.y);
+                    }
+                });
+            }
+#if !UNITY_EDITOR
+            else
+            {
+                resolutionGo.SetActive(false);
+            }
+#endif
+
+            var index = GameEntry.settings.GetInt(Settings.Key.Resolution_Index);
+            SetResolutionTxt(index);
 
             closeBtn.AddListener(CloseUI);
+        }
+
+        private bool SetResolutionTxt(int index)
+        {
+            if (index < 0)
+            {
+                return false;
+            }
+            
+            var resolutions = Settings.GetResolutions();
+            if (index >= resolutions.Count)
+            {
+                return false;
+            }
+
+            resolutionIndex = index;
+            var resolution = resolutions[resolutionIndex];
+            resolutionTxt.text = StringUtility.Format("{0}x{1}", resolution.x, resolution.y);
+            return true;
         }
     }
 }

@@ -71,7 +71,7 @@ namespace Framework.Core
             {
                 if (Application.internetReachability == NetworkReachability.NotReachable)
                 {
-                    confirmAsync.Show(localizations.Get("Tip_NoInternet"), _ => QuitGame(), false);
+                    confirmAsync.Show(localizations.Get("Tip_NoInternet"), QuitGameConfirm, false);
                     yield break;
                 }
 
@@ -81,7 +81,7 @@ namespace Framework.Core
 
                 if (operation.isError)
                 {
-                    confirmAsync.Show(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+                    confirmAsync.Show(localizations.Get("Tip_DownAssetError"), QuitGameConfirm, false);
                     yield break;
                 }
 
@@ -90,7 +90,7 @@ namespace Framework.Core
 
                 if (operation.isError)
                 {
-                    confirmAsync.Show(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+                    confirmAsync.Show(localizations.Get("Tip_DownAssetError"), QuitGameConfirm, false);
                     yield break;
                 }
 
@@ -132,7 +132,7 @@ namespace Framework.Core
 
                     if (operation.isError)
                     {
-                        confirmAsync.Show(localizations.Get("Tip_DownAssetError"), _ => QuitGame(), false);
+                        confirmAsync.Show(localizations.Get("Tip_DownAssetError"), QuitGameConfirm, false);
                         yield break;
                     }
 
@@ -150,7 +150,7 @@ namespace Framework.Core
 
                 if (context.needRestart)
                 {
-                    confirmAsync.Show(localizations.Get("Tip_Restart"), _ => QuitGame(), false);
+                    confirmAsync.Show(localizations.Get("Tip_Restart"), QuitGameConfirm, false);
                     yield break;
                 }
             }
@@ -163,21 +163,22 @@ namespace Framework.Core
             var p = (float)downloadedBytes / downloadBytes;
             slider.value = p;
             percent.text = p.ToString("P0");
-            progress.text = $"({GameUtility.GetDisplaySize(downloadedBytes)}/{GameUtility.GetDisplaySize(downloadBytes)})";
+            progress.text = StringUtility.Format("({0}/{1})", GameUtility.GetDisplaySize(downloadedBytes), GameUtility.GetDisplaySize(downloadBytes));
 
             if (downloadSpeed > -1)
             {
-                speed.text = $"{GameUtility.GetDisplaySize(downloadSpeed, StringUtility.ToString(0))}/s";
+                speed.text = StringUtility.Format("{0}/s", GameUtility.GetDisplaySize(downloadSpeed, StringUtility.ToString(0)));
             }
         }
 
+        private static void QuitGameConfirm(XConfirmState state)
+        {
+            QuitGame();
+        }
+        
         private static void QuitGame()
         {
-            var game = Game.Instance;
-            if (game != null)
-            {
-                game.QuitGame();
-            }
+            Game.TryQuitGame();
         }
 
         protected virtual IEnumerator StartGame()

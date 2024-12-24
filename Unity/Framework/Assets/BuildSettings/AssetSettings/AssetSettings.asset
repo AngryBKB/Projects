@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   version: 0.1.0
   versionControlType: 2
-  versionControl: 
   rootEntry: {fileID: 102900000, guid: d7171cf2e74ef624cbd660267054318f, type: 3}
   buildPipeline: 1
   compressMethod: 2
@@ -25,7 +24,7 @@ MonoBehaviour:
   replaceExtensionChar: 95
   bundleNamingRemoveRootEntryPath: 1
   assetLoadNameRemoveRootEntryPath: 1
-  canLoadAssetWithoutExtension: 1
+  canLoadAssetWithoutExtension: 0
   shareAssetSuffix: _share
   folderAssetSuffix: _d
   builtInShaderName: builtin_shader
@@ -43,6 +42,7 @@ MonoBehaviour:
   - UnityEditor.LightingDataAsset
   - UnityEngine.U2D.SpriteAtlas
   groups:
+  - {fileID: 11400000, guid: 365ef679e1af93a4890ab289bbfc9d5d, type: 2}
   - {fileID: 11400000, guid: 9119564c7b8cb8a46bbbc364cf7f8f3c, type: 2}
   - {fileID: 11400000, guid: 0245a85ff9392e84d96b31c331936edd, type: 2}
   - {fileID: 11400000, guid: 8264ac0bde423be4db4c683beb36244b, type: 2}
@@ -58,5 +58,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 2003faa2fa04eb747bb8fa52571a29d4, type: 2}
   - {fileID: 11400000, guid: 2ee74d32490b4514f830eaef7dbb65b6, type: 2}
   - {fileID: 11400000, guid: 28e6dab1cda14ed40afc63818a031337, type: 2}
-  - {fileID: 11400000, guid: 365ef679e1af93a4890ab289bbfc9d5d, type: 2}
   - {fileID: 11400000, guid: 2344e977fc8a2474b9bd4b8feb5c8377, type: 2}
+  - {fileID: 11400000, guid: 8d3decd61b035dc46bf91176606f404b, type: 2}

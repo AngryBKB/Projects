@@ -23,7 +23,7 @@ namespace Examples
             cachedGameObject.AddComponent<GraphicRaycaster>();
             
             cachedTransform.SetParent(transform);
-            cachedTransform.sizeDelta = UIRoot.GetScreenSize();
+            cachedTransform.sizeDelta = UIRoot.GetMatchedScreenSize();
 
             image = cachedGameObject.AddComponent<XRawImage>();
 

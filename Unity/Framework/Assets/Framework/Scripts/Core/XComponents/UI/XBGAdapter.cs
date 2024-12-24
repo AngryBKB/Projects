@@ -8,13 +8,9 @@ namespace Framework.Core
     [RequireComponent(typeof(RectTransform))]
     public class XBGAdapter : UIBehaviour, ILayoutSelfController
     {
-        [SerializeField]
-        private Vector2 size = UIRoot.GetAdaptScreenSize();
-        
+        private Vector2 size;
         private DrivenRectTransformTracker tracker;
-
         private static readonly Vector2 half = new Vector2(0.5f, 0.5f);
-        
         private RectTransform rect;
 
         private RectTransform rectTransform
@@ -30,7 +26,13 @@ namespace Framework.Core
             }
         }
 
-#if UNITY_EDITOR
+        protected override void Awake()
+        {
+            base.Awake();
+            size = UIRoot.GetMatchedScreenSize();
+        }
+
+        #if UNITY_EDITOR
         protected override void OnValidate()
         {
             SetDirty();

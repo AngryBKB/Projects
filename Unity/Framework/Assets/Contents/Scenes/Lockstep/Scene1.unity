@@ -166,7 +166,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a95b0f8f8d847f98b32978604a7400a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  material: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  material: {fileID: 2100000, guid: d40b1cb5ea1b54e4abf856f11bce3064, type: 2}
   fog: 1
   color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   mode: 1

@@ -13,7 +13,7 @@ namespace Framework.Core
             }
         }
         
-        public static string SystemInfo
+        public static string systemInfo
         {
             get
             {
@@ -25,7 +25,7 @@ namespace Framework.Core
                 builder.AppendFormat("DeviceModel:{0}\n", UnityEngine.SystemInfo.deviceModel);
                 builder.AppendFormat("DeviceName:{0}\n", UnityEngine.SystemInfo.deviceName);
                 builder.AppendFormat("ScreenSize:(x:{0},y:{1})\n", Screen.width, Screen.height);
-                builder.AppendFormat("ScreenAspect:{0}\n", (float)Screen.width / Screen.height);
+                builder.AppendFormat("ScreenAspect:{0}\n", (float) Screen.width / Screen.height);
                 builder.AppendFormat("SafeArea:{0}\n", Screen.safeArea);
                 return builder.ToString();
             }
@@ -70,11 +70,41 @@ namespace Framework.Core
             Log.Error("not support language: {0}", language);
             return "";
         }
+
+        public static Vector2 GetScreenSize()
+        {
+#if UNITY_EDITOR
+            if (Application.isPlaying)
+            {
+                return GetScreenSizeRuntime();
+            }
+
+            var gameViewType = typeof(UnityEditor.Editor).Assembly.GetType("UnityEditor.GameView");
+            var window = UnityEditor.EditorWindow.GetWindow(gameViewType);
+            var methodInfo = gameViewType.GetMethod("GetPlayModeViewSize", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+            var size = methodInfo.Invoke(window, null);
+            return (Vector2) size;
+
+#else
+            return GetScreenSizeRuntime();
+#endif
+        }
+
+        private static Vector2 GetScreenSizeRuntime()
+        {
+            return new Vector2(Screen.width, Screen.height);
+        }
         
-        public static void SetResolution(int width, int height)
+        public static void SetScreenResolution(int width, int height)
         {
             Screen.SetResolution(width, height, false);
             Game.events.Dispatch(EventType.ScreenResolutionChanged);
+        }
+
+        public static float GetScreenAspect()
+        {
+            var size = GetScreenSize();
+            return size.x / size.y;
         }
     }
 }

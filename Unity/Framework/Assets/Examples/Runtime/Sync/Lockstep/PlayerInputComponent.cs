@@ -16,7 +16,7 @@ namespace Examples.Lockstep
         private bool spawn;
         private LVector3 spawnPosition = LVector3.zero;
 
-        private C_UnitCmd c_unitCmd = new C_UnitCmd() {cmds = new UnitCmds() {commands = new List<CommandJson>(10)}};
+        private readonly C_UnitCmd c_unitCmd = new C_UnitCmd() {cmds = new UnitCmds() {commands = new List<CommandJson>(10)}};
 
         private void Awake()
         {

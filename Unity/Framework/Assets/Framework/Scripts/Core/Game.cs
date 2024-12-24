@@ -51,7 +51,7 @@ namespace Framework.Core
         private IEnumerator Start()
         {
             Log.Debug("Game Start");
-            Log.Debug(SystemHelper.SystemInfo);
+            Log.Debug(SystemHelper.systemInfo);
 
             DOTween.Init();
             Application.lowMemory += OnLowMemory;
@@ -68,13 +68,16 @@ namespace Framework.Core
             var downloader = transform.Find("Downloader").GetComponent<Downloader>();
             yield return assets.InitializeAsync();
             
-            // var asset = assets.LoadAsset<ShaderVariantCollection>("Shaders/ShaderVariants.shadervariants");
-            // asset.stayInMemory = true;
-            // asset.Cast<ShaderVariantCollection>().WarmUp();
-            
             GameEntry.assets = assets;
             GameEntry.downloader = downloader;
-            
+
+#if !UNITY_EDITOR
+            var asset = assets.LoadAsset<ShaderVariantCollection>("Shaders/ShaderVariants.shadervariants");
+            asset.stayInMemory = true;
+            asset.Cast<ShaderVariantCollection>().WarmUp();
+#endif
+            TextMeshProHelper.LoadDefaultTMPSettingsInstance();
+
             var uiRoot = UIRoot.CreateUIRoot();
 
             var layer = UIRoot.DesignLayers[0];
@@ -104,7 +107,15 @@ namespace Framework.Core
             Log.filterLogType = logType;
         }
 
-        public void QuitGame()
+        public static void TryQuitGame()
+        {
+            if (hasInstance)
+            {
+                Instance.QuitGame();
+            }
+        }
+
+        private void QuitGame()
         {
             Application.lowMemory -= OnLowMemory;
             

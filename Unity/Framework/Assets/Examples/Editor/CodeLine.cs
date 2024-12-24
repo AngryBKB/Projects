@@ -32,11 +32,10 @@ namespace Examples.Editor
                     line += 1;
                 }
 
-                //Debug.LogError($"{file}:{line}");
                 totalLine += line;
             }
             
-            Debug.LogError($"total:{totalLine}");
+            Debug.LogErrorFormat("total:{0}", totalLine);
         }
     }
 }

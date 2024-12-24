@@ -12,11 +12,13 @@ namespace Framework.Editor
         private string pushFrom;
         private string pushTo;
         private string deletePath;
+        private string installPath;
 
         private const string key_adbPath = "adb_path";
         private const string key_pushFrom = "push_pathFrom";
         private const string key_pushTo = "push_pathTo";
         private const string key_deletePath = "delete_path";
+        private const string key_installPath = "install_path";
 
         [MenuItem("Tools/Android/Android Window", priority = 5)]
         public static void Open()
@@ -46,6 +48,11 @@ namespace Framework.Editor
             if (string.IsNullOrEmpty(deletePath))
             {
                 deletePath = EditorPrefs.GetString(key_deletePath, "");
+            }
+
+            if (string.IsNullOrEmpty(installPath))
+            {
+                installPath = EditorPrefs.GetString(key_installPath, "");
             }
         }
 
@@ -122,6 +129,28 @@ namespace Framework.Editor
                 EditorApplication.delayCall += DeleteFiles;
             }
             
+            GUILayout.Space(20);
+            GUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField(new GUIContent("Install"), GUILayout.Width(80));
+            EditorGUI.BeginChangeCheck();
+            installPath = EditorGUILayout.TextField(installPath);
+            if (EditorGUI.EndChangeCheck())
+            {
+                EditorPrefs.SetString(key_installPath, installPath);
+            }
+            
+            if (GUILayout.Button("Browse", GUILayout.Width(100)))
+            {
+                SelectAPK();
+            }
+            
+            GUILayout.EndHorizontal();
+
+            if (GUILayout.Button("Install APK"))
+            {
+                EditorApplication.delayCall += InstallAPK;
+            }
+            
             GUILayout.EndVertical();
         }
 
@@ -139,7 +168,7 @@ namespace Framework.Editor
 
             var adb = string.Format("\"{0}\"", adbPath);
             var args = string.Format("shell mkdir '{0}'", pushTo);
-            ProcessHelper.Run(adb, args, useShell:false);
+            //ProcessHelper.Run(adb, args, useShell:false);
 
             args = string.Format("push \"{0}\" \"{1}\"", pushFrom, pushTo);
             ProcessHelper.Run(adb, args, useShell:false);
@@ -149,10 +178,33 @@ namespace Framework.Editor
 
         private void DeleteFiles()
         {
+            if (!File.Exists(adbPath))
+            {
+                throw new FileNotFoundException(adbPath);
+            }
+            
             var adb = string.Format("\"{0}\"", adbPath);
             var args = string.Format("shell rm -rf '{0}'", deletePath);
             ProcessHelper.Run(adb, args, useShell:false);
             Log.Debug("Delete Files Finish!");
+        }
+
+        private void InstallAPK()
+        {
+            if (!File.Exists(adbPath))
+            {
+                throw new FileNotFoundException(adbPath);
+            }
+            
+            if (!File.Exists(installPath))
+            {
+                throw new FileNotFoundException(installPath);
+            }
+            
+            var adb = string.Format("\"{0}\"", adbPath);
+            var args = string.Format("install \"{0}\"", installPath);
+            ProcessHelper.Run(adb, args, useShell:false);
+            Log.Debug("Install APK Finish!");
         }
         
         private void SelectAdbFile()
@@ -197,6 +249,28 @@ namespace Framework.Editor
 
             pushFrom = path;
             EditorPrefs.SetString(key_pushFrom, pushFrom);
+        }
+
+        private void SelectAPK()
+        {
+            string path;
+            if (File.Exists(installPath))
+            {
+                path = Path.GetDirectoryName(installPath);
+            }
+            else
+            {
+                path = Environment.CurrentDirectory;
+            }
+
+            path = EditorUtility.OpenFilePanel("Select APK", path, "apk");
+            if (string.IsNullOrEmpty(path))
+            {
+                return;
+            }
+
+            installPath = path;
+            EditorPrefs.SetString(key_installPath, installPath);
         }
     }
 }

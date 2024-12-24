@@ -16,7 +16,7 @@ namespace Examples
             cancelBtn = transform.Find("Btns/CancelBtn").GetComponent<XButton>();
             backToLoginBtn = transform.Find("Btns/RestartBtn").GetComponent<XButton>();
 
-            quitBtn.AddListener(Game.Instance.QuitGame);
+            quitBtn.AddListener(Game.TryQuitGame);
             cancelBtn.AddListener(() => GameEntry.ui.CloseUI(UIType.QuitApp));
             backToLoginBtn.gameObject.SetActive(!GameEntry.procedure.CurrentIs<LoginProcedure>());
             backToLoginBtn.AddListenerAsync(LoginProcedure.ExitTo);

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Text;
+using Framework.Core;
 
 namespace Framework.Editor
 {
@@ -104,7 +105,7 @@ namespace Framework.Editor
 #if UNITY_EDITOR
                 if (returnOutput != null)
                 {
-                    UnityEngine.Debug.Log(returnOutput);
+                    UnityEngine.Debug.Log(StringUtility.Format("Run process:{0} {1}\nresult:{2}", fileName, arguments, returnOutput));
                 }
 #endif
             }
