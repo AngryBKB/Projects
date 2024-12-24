@@ -3,12 +3,11 @@ using Framework.Core;
 
 namespace Examples
 {
-    public class SyncViewManager : MonoSingletonNoCreate<SyncViewManager>
+    public class SyncViewManager : MonoSingleton<SyncViewManager>
     {
         private LockstepWorld world;
-        protected override void Awake()
+        protected override void Init()
         {
-            base.Awake();
             world = LockstepManager.Instance.world;
             world.events.Add(LockstepEventType.SpawnUnit, OnSpawnUnit);
             world.events.Add(LockstepEventType.DestroyUnit, OnDestroyUnit);

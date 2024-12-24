@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Net;
-using Framework.ECS;
+﻿using System.Net;
 using UnityEngine;
 
 namespace Framework.Core
@@ -16,51 +14,33 @@ namespace Framework.Core
         [SerializeField]
         private NetworkProtocol protocol = NetworkProtocol.Tcp;
 
-        private Entity net;
-
-        public override IEnumerator Init()
+        private INetwork network;
+        
+        public void Init(INetwork newNetwork)
         {
-            net = new Entity(nameof(net));
-            yield return base.Init();
+            network = newNetwork;
         }
 
         public void Setup()
         {
-            var network = net.AddComponent<NetworkComponent>();
             network.Setup(protocol);
         }
 
-        public Session Connect()
+        public ISession Connect()
         {
-            var network = net.GetComponent<NetworkComponent>();
-            var session = network.Connect(new IPEndPoint(IPAddress.Parse(ip), port));
-            return session;
+            return network.Connect(new IPEndPoint(IPAddress.Parse(ip), port));
         }
 
-        public Session ConnectWith(string inIp, int inPort)
+        public ISession ConnectWith(string inIp, int inPort)
         {
-            var network = net.GetComponent<NetworkComponent>();
-            var session = network.Connect(new IPEndPoint(IPAddress.Parse(inIp), inPort));
-            return session;
-        }
-
-        public void SetSerializerAndDispatcher(IMessageSerializer serializer, IMessageDispatcher dispatcher)
-        {
-            var network = net.GetComponent<NetworkComponent>();
-            network.serializer = serializer;
-            network.dispatcher = dispatcher;
+            return network.Connect(new IPEndPoint(IPAddress.Parse(inIp), inPort));
         }
 
         public void Close()
         {
-            if (net != null)
+            if (network != null)
             {
-                var network = net.GetComponent<NetworkComponent>();
-                if (network != null)
-                {
-                    network.Close();
-                    ObjectBase.Destroy(network);
-                }
+                network.Close();
             }
         }
 

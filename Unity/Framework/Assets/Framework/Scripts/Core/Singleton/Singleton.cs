@@ -38,6 +38,16 @@ namespace Framework.Core
             
         }
 
+        public static bool SetupInstance()
+        {
+            if (!hasInstance)
+            {
+                return Instance != null;
+            }
+
+            return true;
+        }
+        
         public static void TryDispose()
         {
             if (instance != null)
@@ -52,7 +62,7 @@ namespace Framework.Core
         }
     }
 
-    public abstract class MonoSingleton<T> : MonoBehaviour, IDisposable where T : MonoSingleton<T>
+    public abstract class MonoSingleton<T> : MonoBehaviour, ISingleton, IDisposable where T : MonoSingleton<T>
     {
         private static T instance;
 
@@ -76,6 +86,34 @@ namespace Framework.Core
                 return instance != null;
             }
         }
+        
+        public void Awake()
+        {
+            if (instance == null)
+            {
+                instance = this as T;
+                Init();
+            }
+            else if (instance != this)
+            {
+                Destroy(gameObject);
+            }
+        }
+        
+        protected virtual void Init()
+        {
+            
+        }
+
+        public static bool SetupInstance()
+        {
+            if (!hasInstance)
+            {
+                return Instance != null;
+            }
+
+            return true;
+        }
 
         public static void TryDispose()
         {
@@ -93,53 +131,6 @@ namespace Framework.Core
         protected virtual void OnDestroy()
         {
             instance = null;
-        }
-    }
-
-    public abstract class MonoSingletonNoCreate<T> : MonoBehaviour where T: MonoSingletonNoCreate<T>
-    {
-        private static T instance;
-
-        public static T Instance
-        {
-            get
-            {
-                return instance;
-            }
-        }
-
-        public static bool hasInstance
-        {
-            get
-            {
-                return instance != null;
-            }
-        }
-
-        protected virtual void Awake()
-        {
-            if (instance == null)
-            {
-                instance = this as T;
-                Init();
-            }
-            else
-            {
-                Destroy(gameObject);
-            }
-        }
-
-        protected virtual void Init()
-        {
-            
-        }
-
-        protected virtual void OnDestroy()
-        {
-            if (instance != null && instance == this)
-            {
-                instance = null;
-            }
         }
     }
 }

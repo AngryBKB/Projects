@@ -22,8 +22,8 @@ namespace Framework.Core
                 builder.AppendFormat("Identifier:{0}\n", Application.identifier);
                 builder.AppendFormat("Version:{0}\n", Application.version);
                 builder.AppendFormat("RuntimePlatform:{0}\n", Application.platform);
-                builder.AppendFormat("DeviceModel:{0}\n", UnityEngine.SystemInfo.deviceModel);
-                builder.AppendFormat("DeviceName:{0}\n", UnityEngine.SystemInfo.deviceName);
+                builder.AppendFormat("DeviceModel:{0}\n", SystemInfo.deviceModel);
+                builder.AppendFormat("DeviceName:{0}\n", SystemInfo.deviceName);
                 builder.AppendFormat("ScreenSize:(x:{0},y:{1})\n", Screen.width, Screen.height);
                 builder.AppendFormat("ScreenAspect:{0}\n", (float) Screen.width / Screen.height);
                 builder.AppendFormat("SafeArea:{0}\n", Screen.safeArea);

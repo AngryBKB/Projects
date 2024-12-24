@@ -12,7 +12,7 @@ namespace Examples
         private readonly List<Transform> parents = new List<Transform>();
         private readonly Queue<GameObject> pool = new Queue<GameObject>();
 
-        private void Awake()
+        protected override void Init()
         {
             gameObject.SetActive(false);
             var go = new GameObject("datas");
@@ -32,10 +32,7 @@ namespace Examples
             tran.SetParent(transform);
             tran.localPosition = Vector3.zero;
             parents.Add(tran);
-        }
-
-        public void Init()
-        {
+            
             asset = GameEntry.assets.LoadAsset("Prefabs/MoveShow.prefab");
 
             var parent = parents[2];

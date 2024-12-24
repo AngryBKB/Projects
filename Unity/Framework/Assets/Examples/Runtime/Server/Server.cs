@@ -4,6 +4,7 @@ using Framework.Core;
 using Framework.ECS;
 using Framework.Logger;
 using UnityEngine;
+using Framework.Network;
 
 namespace Examples
 {
@@ -34,7 +35,7 @@ namespace Examples
             }
         }
         
-        protected virtual void Awake()
+        protected override void Init()
         {
             root = new Entity();
             networkComponent = root.AddComponent<NetworkComponent>();

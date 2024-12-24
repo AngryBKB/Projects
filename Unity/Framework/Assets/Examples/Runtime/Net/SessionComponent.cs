@@ -7,7 +7,7 @@ namespace Examples
 {
     public class SessionComponent : ComponentBase
     {
-        public Session session { get; private set; }
+        public ISession session { get; private set; }
 
         public event Action onConnect
         {
@@ -75,7 +75,7 @@ namespace Examples
             }
         }
         
-        public void SetSession(Session inSession)
+        public void SetSession(ISession inSession)
         {
             session = inSession;
             session.onConnect += OnConnect;

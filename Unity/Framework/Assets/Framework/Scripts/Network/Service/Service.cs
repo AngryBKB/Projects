@@ -1,0 +1,146 @@
+﻿using System;
+using System.IO;
+using System.Net;
+using Framework.Logger;
+
+namespace Framework.Network
+{
+    public abstract class Service
+    {
+        public int id { get; protected set; }
+        public readonly StreamPool pool = new StreamPool();
+        public event Action<int> onAccept;
+        public event Action<int> onConnect;
+        public event Action<int> onError; 
+        public event Action<int, MemoryStream> onRead;
+
+        private readonly NetSynchronizer synchronizer;
+
+        protected Service(int id)
+        {
+            this.id = id;
+            synchronizer = new NetSynchronizer(this);
+        }
+        
+        internal virtual void Accept(EndPoint point)
+        {
+            
+        }
+        
+        internal virtual void AcceptAsync()
+        {
+            
+        }
+        
+        internal virtual void OnAcceptComplete()
+        {
+         
+        }
+        
+        internal virtual Channel Connect(EndPoint point)
+        {
+            return null;
+        }
+
+        public virtual void Update()
+        {
+            synchronizer.Update();
+        }
+
+        public void Send(int channelId, byte[] bytes)
+        {
+            if (TryGetChannel(channelId, out var channel))
+            {
+                channel.Send(bytes);
+            }
+        }
+
+        public void Send(int channelId, Stream stream)
+        {
+            if (TryGetChannel(channelId, out var channel))
+            {
+                channel.Send(stream);
+            }
+        }
+
+        public virtual Channel GetChannel(int channelId)
+        {
+            return null;
+        }
+
+        public virtual bool TryGetChannel(int channelId, out Channel channel)
+        {
+            channel = null;
+            return false;
+        }
+        
+        internal virtual void CloseChannel(int channelId, bool immediate)
+        {
+            if (immediate)
+            {
+                OnCloseChannel(channelId);
+            }
+            else
+            {
+                AddNetSync(NetOperation.CloseChannel, channelId);
+            }
+        }
+
+        internal virtual void OnCloseChannel(int channelId)
+        {
+            if (TryGetChannel(channelId, out var channel))
+            {
+                Log.Error("channel close {0} {1}", channelId, channel.remoteEndPoint);
+                RemoveChannel(channelId);
+                channel.Dispose();
+            }
+        }
+
+        internal void OnAccept(int channelId)
+        {
+            if (onAccept != null)
+            {
+                onAccept.Invoke(channelId);
+            }
+        }
+
+        internal void OnConnect(int channelId)
+        {
+            if (onConnect != null)
+            {
+                onConnect.Invoke(channelId);
+            }
+        }
+
+        internal virtual void RemoveChannel(int channelId)
+        {
+            
+        }
+        
+        internal void OnRead(int channelId, MemoryStream stream)
+        {
+            if (onRead != null)
+            {
+                onRead.Invoke(channelId, stream);
+            }
+        }
+
+        internal void OnError(int channelId)
+        {
+            if (onError != null)
+            {
+                onError.Invoke(channelId);
+            }
+        }
+
+        internal void AddNetSync(NetOperation netOperation, int netId = 0)
+        {
+            synchronizer.Add(new NetSyncArgs(netOperation, netId));
+        }
+        
+        public virtual void Dispose()
+        {
+            pool.Dispose();
+        }
+    }
+}

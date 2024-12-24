@@ -126,11 +126,7 @@ namespace Examples.StateSync
 
         public void Exit()
         {
-            if (SyncViewManager.Instance != null)
-            {
-                SyncViewManager.RemoveAll();
-            }
-
+            SyncViewManager.RemoveAll();
             units.Clear();
         }
 

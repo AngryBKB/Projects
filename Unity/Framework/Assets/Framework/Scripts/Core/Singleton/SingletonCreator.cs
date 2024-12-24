@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Framework.Core
@@ -11,17 +12,20 @@ namespace Framework.Core
         {
             var type = typeof(T);
             var constructorInfo = type.GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).FirstOrDefault(ctr => ctr.GetParameters().Length == 0);
+
+            var name = type.FullName;
             if (constructorInfo == null)
             {
-                throw new Exception($"Constructor() not found in {type.FullName}");
+                throw new Exception($"Constructor() not found in {name}");
             }
 
             if (!(constructorInfo.Invoke(null) is T instance))
             {
-                throw new Exception($"Invoke constructor failed: {type.FullName}");
+                throw new Exception($"Invoke constructor failed: {name}");
             }
 
             instance.Awake();
+            Log.Debug("Create Instance:{0}", name);
             return instance;
         }
 
@@ -30,9 +34,12 @@ namespace Framework.Core
             var instance = UnityEngine.Object.FindObjectOfType<T>();
             if (instance == null)
             {
-                var go = new GameObject(typeof(T).Name);
+                var name = typeof(T).Name;
+                var go = new GameObject(name);
                 go.AddComponent<XDontDestroy>();
                 instance = go.AddComponent<T>();
+                
+                Log.Debug("Create Mono Instance:{0}", name);
             }
 
             return instance;

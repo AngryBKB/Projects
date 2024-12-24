@@ -13,7 +13,7 @@ using UnityEditor;
 namespace Framework.Core
 {
     [DisallowMultipleComponent]
-    public sealed class Game : MonoSingletonNoCreate<Game>
+    public sealed class Game : MonoSingleton<Game>
     {
         [SerializeField]
         private string launcherFile = "Launcher/Launcher.prefab";
@@ -36,9 +36,8 @@ namespace Framework.Core
         public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
 
 #if UNITY_EDITOR
-        protected override void Awake()
+        protected override void Init()
         {
-            base.Awake();
             EditorApplication.playModeStateChanged += PlayModeStateChanged;
         }
 

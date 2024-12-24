@@ -95,7 +95,10 @@ namespace Examples
 
         private void OnDestroy()
         {
-            NetworkDiscovery.Instance.onReceiveResponse -= OnGetDatas;
+            if (NetworkDiscovery.hasInstance)
+            {
+                NetworkDiscovery.Instance.onReceiveResponse -= OnGetDatas;
+            }
         }
     }
 }

@@ -5,10 +5,6 @@ namespace Examples.Lockstep
 {
     public class LockstepTicker : MonoSingleton<LockstepTicker>
     {
-        public void Init()
-        {
-        }
-
         public void SetDeltaTime(float deltaTime)
         {
             Time.fixedDeltaTime = deltaTime;

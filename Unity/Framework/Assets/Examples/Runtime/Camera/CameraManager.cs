@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Examples
 {
     [DefaultExecutionOrder(-10)]
-    public class CameraManager : MonoSingletonNoCreate<CameraManager>
+    public class CameraManager : MonoSingleton<CameraManager>
     {
         public CameraHandler main { get; private set; }
 
@@ -13,7 +13,7 @@ namespace Examples
 
         public static void Add(CameraHandler handler)
         {
-            if (Instance != null)
+            if (hasInstance)
             {
                 Instance.AddInternal(handler);
             }
@@ -34,7 +34,7 @@ namespace Examples
 
         public static void Remove(CameraHandler handler)
         {
-            if (Instance != null)
+            if (hasInstance)
             {
                 Instance.RemoveInternal(handler);
             }
@@ -97,7 +97,7 @@ namespace Examples
 
         public static void AddEffect(CameraType type, CameraEffect effect)
         {
-            if (Instance != null)
+            if (hasInstance)
             {
                 Instance.AddEffectInternal(type, effect);
             }
@@ -114,7 +114,7 @@ namespace Examples
 
         public static void RemoveEffect(CameraType type, CameraEffect effect)
         {
-            if (Instance != null)
+            if (hasInstance)
             {
                 Instance.RemoveEffectInternal(type, effect);
             }

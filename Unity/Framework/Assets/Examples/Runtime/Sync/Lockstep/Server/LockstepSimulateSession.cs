@@ -74,6 +74,11 @@ namespace Examples.Lockstep
             throw new NotImplementedException();
         }
 
+        public void ForceUpdate()
+        {
+            throw new NotImplementedException();
+        }
+
         private static IResponse OnExitGame(IRequest request)
         {
             var s2c_exitGame = new S2C_ExitGame();

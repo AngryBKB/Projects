@@ -261,7 +261,7 @@ namespace Examples
 
         private void Update()
         {
-            frame++;
+            frame += 1;
 
             if (Input.GetKeyDown(KeyCode.Q))
             {

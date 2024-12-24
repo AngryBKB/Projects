@@ -1,0 +1,6 @@
+﻿<linker>
+    <assembly fullname="UniTask, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
+    <assembly fullname="UniTask.Linq, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
+    <assembly fullname="UniTask.DOTween, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
+    <assembly fullname="UniTask.TextMeshPro, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
+</linker>

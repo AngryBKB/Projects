@@ -66,9 +66,12 @@ namespace Examples
             var c2s_enterRoom = new C2S_EnterRoom();
             c2s_enterRoom.id = roomId;
             var s2c_enterRoom = await Player.current.session.Call(c2s_enterRoom) as S2C_EnterRoom;
-            RoomManager.Instance.EnterRoom(s2c_enterRoom.roomData);
-            await GameEntry.ui.OpenUI(UIType.Room);
-            Close();
+            if (s2c_enterRoom.IsSuccess())
+            {
+                RoomManager.Instance.EnterRoom(s2c_enterRoom.roomData);
+                await GameEntry.ui.OpenUI(UIType.Room);
+                Close();
+            }
         }
 
         private void Refresh()

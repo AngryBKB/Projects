@@ -1,5 +1,4 @@
-﻿using Cysharp.Threading.Tasks;
-using Examples.Lockstep;
+﻿using Examples.Lockstep;
 using Framework.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -70,7 +69,7 @@ namespace Examples
         private void Skip()
         {
             Player.current.InitLocalInfo();
-            StartGame().Forget();
+            StartGame();
         }
 
         private void OnConnect()
@@ -79,7 +78,7 @@ namespace Examples
             sessionComponent.onConnect -= OnConnect;
             sessionComponent.onDisconnect -= OnDisconnect;
 
-            GameEntry.net.SetSerializerAndDispatcher(new MessageSerializer(), new MessageDispatcher());
+            //GameEntry.net.SetSerializerAndDispatcher(new MessageSerializer(), new MessageDispatcher());
             Login(accountIf.text, passwordIf.text);
         }
 
@@ -128,7 +127,7 @@ namespace Examples
                 }
                 else
                 {
-                    StartGame().Forget();
+                    StartGame();
                 }
             }
             else
@@ -147,9 +146,9 @@ namespace Examples
 #endif
         }
 
-        private static async UniTaskVoid StartGame()
+        private static void StartGame()
         {
-            await GameEntry.procedure.Change<MainProcedure>();
+            GameEntry.procedure.Change<MainProcedure>();
             //CloseSelf();
         }
     }

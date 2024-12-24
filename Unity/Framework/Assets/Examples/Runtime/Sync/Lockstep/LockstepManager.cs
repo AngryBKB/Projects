@@ -59,8 +59,8 @@ namespace Examples.Lockstep
 
         public void Init()
         {
-            LockstepTicker.Instance.Init();
-            //MoverMoveManager.Instance.Init();
+            LockstepTicker.SetupInstance();
+            //MoverMoveManager.SetupInstance();
             
             world.Init();
         }
@@ -100,7 +100,7 @@ namespace Examples.Lockstep
             LockstepTicker.Instance.SetDeltaTime(world.deltaTime);
             if (world.isSinglePlayer)
             {
-                SimulatorServer.Instance.Init();
+                SimulatorServer.SetupInstance();
             }
         }
 

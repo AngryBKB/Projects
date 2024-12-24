@@ -1,4 +1,4 @@
-﻿namespace Framework.ECS
+﻿namespace Framework.Core
 {
     public enum NetworkProtocol
     {

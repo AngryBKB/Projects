@@ -18,7 +18,7 @@ namespace Framework.Core
         private string fileRootPath = "{UnityEngine.Application.persistentDataPath}/Files/Logs";
         
         private readonly Queue<string> queues = new Queue<string>();
-        private readonly StringBuilder builder = new StringBuilder(512);
+        private readonly StringBuilder builder = new StringBuilder(1024);
         private FileStream fileStream;
         private StreamWriter streamWriter;
         private string rootPath;
@@ -48,14 +48,14 @@ namespace Framework.Core
             {
                 Directory.CreateDirectory(rootPath);
             }
+            
+            var path = StringUtility.Format("{0}/log_{1:yyyy_MM_dd_HH_mm_ss}.txt", rootPath, DateTime.Now);
+            fileStream = new FileStream(path, FileMode.Append, FileAccess.Write);
+            streamWriter = new StreamWriter(fileStream);
         }
 
         private void OnEnable()
         {
-            var path = StringUtility.Format("{0}/log_{1:yyyy_MM_dd_HH_mm_ss}.txt", rootPath, DateTime.Now);
-            fileStream = new FileStream(path, FileMode.Append, FileAccess.Write);
-            streamWriter = new StreamWriter(fileStream);
-
             Application.logMessageReceivedThreaded += OnReceivedLog;
         }
 
@@ -83,7 +83,7 @@ namespace Framework.Core
 
             if (writeCount > 0)
             {
-                fileStream.Flush();
+                streamWriter.Flush();
             }
         }
 

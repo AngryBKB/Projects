@@ -1,5 +1,6 @@
 ﻿using Examples.Lockstep;
 using Framework.Core;
+using Framework.Network;
 
 namespace Examples
 {

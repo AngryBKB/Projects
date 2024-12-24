@@ -63,6 +63,11 @@ namespace Framework.Core
             return uiCamera;
         }
 
+        public GameObject GetUICameraGameObject()
+        {
+            return uiCamera.gameObject;
+        }
+
         public EventSystem GetEventSystem()
         {
             return eventSystem;
@@ -105,19 +110,21 @@ namespace Framework.Core
             root.uiLayers.SetParent(root.transform, false);
             
             var layer = LayerMask.NameToLayer("UI");
-            var count1 = DesignLayers.Count;
-            for (var i = 0; i < count1; i++)
+            var count = DesignLayers.Count;
+            for (var i = 0; i < count; i++)
             {
                 var uiLayer = DesignLayers[i];
                 var canvasName = uiLayer.name;
-                var canvas = new GameObject(canvasName) { layer = layer }.AddComponent<Canvas>();
+                go = new GameObject(canvasName) {layer = layer};
+
+                var canvas = go.AddComponent<Canvas>();
                 canvas.SetParent(layers, false);
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = uiCamera;
                 canvas.planeDistance = uiLayer.planeDistance;
                 canvas.sortingOrder = uiLayer.sortingOrder;
 
-                var scaler = canvas.gameObject.AddComponent<CanvasScaler>();
+                var scaler = go.AddComponent<CanvasScaler>();
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
                 scaler.referenceResolution = new Vector2(DesignWidth, DesignHeight);
                 scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
@@ -140,20 +147,7 @@ namespace Framework.Core
 
         public static Vector4 GetDefaultOffset()
         {
-            //var screenAspect = (float)Screen.width / Screen.height;
-            // if (Mathf.Approximately(screenAspect, DesignAspect))
-            // {
-            //     return Vector4.zero;
-            // }
-			
             var safeArea = Screen.safeArea;
-            // if (safeArea.x == 0 && safeArea.y == 0 && 
-            //     Mathf.Approximately(safeArea.width, Screen.width) &&
-            //     Mathf.Approximately(safeArea.height, Screen.height))
-            // {
-            //     return Vector4.zero;
-            // }
-
             var x = Mathf.Max(safeArea.x, Screen.width - safeArea.xMax);
             var screenSize = SystemHelper.GetScreenSize();
             var left = x / screenSize.x * GetMatchedScreenSize().x;

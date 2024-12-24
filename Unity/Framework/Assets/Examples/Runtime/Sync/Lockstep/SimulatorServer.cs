@@ -11,11 +11,7 @@ namespace Examples.Lockstep
         private int frame;
         private readonly List<UnitCmds> receivedUnitCmds = new List<UnitCmds>();
         private readonly List<FrameCmd> historyCmds = new List<FrameCmd>();
-
-        public void Init()
-        {
-            
-        }
+       
 
         public void FixedUpdate()
         {

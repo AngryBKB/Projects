@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Examples
 {
     [DefaultExecutionOrder(-10)]
-    public class UIBGMaskManager : MonoSingletonNoCreate<UIBGMaskManager>
+    public class UIBGMaskManager : MonoSingleton<UIBGMaskManager>
     {
         private UIBGMaskHandler handler;
         private UIBGMask current;
@@ -20,7 +20,7 @@ namespace Examples
 
         public static void Add(UIBGMask mask)
         {
-            if (Instance != null)
+            if (hasInstance)
             {
                 Instance.AddInternal(mask);
             }
@@ -34,7 +34,7 @@ namespace Examples
 
         public static void Remove(UIBGMask mask)
         {
-            if (Instance != null)
+            if (hasInstance)
             {
                 Instance.RemoveInternal(mask);
             }

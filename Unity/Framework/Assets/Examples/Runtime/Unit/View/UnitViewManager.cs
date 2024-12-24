@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Examples
 {
-    public class UnitViewManager : MonoSingletonNoCreate<UnitViewManager>
+    public class UnitViewManager : MonoSingleton<UnitViewManager>
     {
         [SerializeField]
         private UnitView unitViewClass;

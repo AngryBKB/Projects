@@ -1,4 +1,4 @@
-﻿using Framework.Core;
+﻿using Framework.Network;
 using Framework.Logger;
 
 namespace Examples

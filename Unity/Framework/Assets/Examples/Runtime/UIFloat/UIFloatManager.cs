@@ -5,7 +5,7 @@ using EventType = Framework.Core.EventType;
 
 namespace Examples
 {
-    public class UIFloatManager : MonoSingletonNoCreate<UIFloatManager>
+    public class UIFloatManager : MonoSingleton<UIFloatManager>
     {
         [SerializeField]
         private UIFloat UIFloatClass;
@@ -17,9 +17,8 @@ namespace Examples
         private Transform root;
         private Camera cachedCamera;
 
-        protected override void Awake()
+        protected override void Init()
         {
-            base.Awake();
             GameEntry.ui.TryGetGroup(2, out var group);
             root = group.GetTransform();
             cachedCamera = CameraManager.Instance.main.GetCamera();

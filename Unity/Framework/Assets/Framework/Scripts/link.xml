@@ -5,4 +5,5 @@
   <assembly fullname="Framework.Core.Extension, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
   <assembly fullname="Framework.GameplayTag, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
   <assembly fullname="Framework.GameplayAbilities, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
+  <assembly fullname="Framework.Network, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
 </linker>
