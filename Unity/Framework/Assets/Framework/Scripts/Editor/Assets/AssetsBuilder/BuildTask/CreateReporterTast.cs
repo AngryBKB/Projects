@@ -18,7 +18,8 @@ namespace Framework.Editor
                 assetsManifest = context.assetsManifest
             };
 
-            var buffer = new BinaryBuffer(1024); 
+            using var holder = BinaryBufferPool.GetHolder();
+            var buffer = holder.buffer; 
             reporter.OnSerialize(buffer);
 
             var path = PathUtility.Combine(context.buildOutputPath, AssetsReporter.AssetsReporterFile);

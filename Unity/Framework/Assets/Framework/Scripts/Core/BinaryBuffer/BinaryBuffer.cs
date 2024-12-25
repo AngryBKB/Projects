@@ -9,8 +9,6 @@ namespace Framework.Core
         private int count;
         private int position;
 
-        public static readonly BinaryBuffer defaultBuffer = new BinaryBuffer();
-
         public BinaryBuffer(int capacity = 128)
         {
             count = 0;
@@ -84,12 +82,12 @@ namespace Framework.Core
                 return;
             }
 
-            if (buffer.Length < bytes.Length)
+            count = bytes.Length;
+            if (buffer.Length < count)
             {
                 buffer = new byte[count];
             }
-            
-            count = bytes.Length;
+
             Buffer.BlockCopy(bytes, 0, buffer, 0, count * sizeof(byte));
         }
         

@@ -141,9 +141,9 @@ namespace Framework.Editor
             }
 
             var bytes = IOUtility.ReadAllBytes(path);
-            var buffer = new BinaryBuffer(bytes);
+            using var holder = BinaryBufferPool.GetHolder(bytes);
             reporter = new AssetsReporter();
-            reporter.OnDeserialize(buffer);
+            reporter.OnDeserialize(holder.buffer);
 
             summaryView.SetReporter(reporter);
             assetView.SetReporter(reporter);

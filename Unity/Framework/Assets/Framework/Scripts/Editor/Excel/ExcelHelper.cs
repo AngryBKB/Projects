@@ -20,28 +20,28 @@ namespace Framework.Editor
 		{
 			var files = IOUtility.GetFiles(ConfigExcelsPath, "*.xlsx", selector: file => file.AltDirStyle());
 
-			var recorder = new Dictionary<string, BinaryBuffer>();
+			var recorder = new Dictionary<string, BinaryBuffer>(64);
 			foreach (var file in files)
 			{
 				ParseExcel(file, recorder);
 			}
 
-			var configBytesPath = $"{path}{OutputDirectory}";
+			var configBytesPath = PathUtility.Combine(path, OutputDirectory);
 			foreach (var record in recorder)
 			{
-				IOUtility.WriteAllBytes($"{configBytesPath}/{record.Key}.bytes", record.Value);
+				var configPath = StringUtility.Format("{0}/{1}.bytes", configBytesPath, record.Key);
+				IOUtility.WriteAllBytes(configPath, record.Value);
 			}
-
-			//var configRecorderFile = $"{configBytesPath}/{ConfigRecorder}";
-			//WriteConfigRecorder(configRecorderFile, recorder.Keys.ToArray());
-			var buffer = new BinaryBuffer();
+			
+			using var holder = BinaryBufferPool.GetHolder();
+			var buffer = holder.buffer;
 			buffer.Write(recorder.Count);
 			foreach (var record in recorder.Keys)
 			{
 				buffer.Write(record);
 			}
 
-			IOUtility.WriteAllBytes($"{configBytesPath}/{ConfigRecorder}", buffer);
+			IOUtility.WriteAllBytes(PathUtility.Combine(configBytesPath, ConfigRecorder), buffer);
 		}
 
 		private static void ParseExcel(string file, Dictionary<string, BinaryBuffer> recorder)
@@ -84,7 +84,8 @@ namespace Framework.Editor
 					types[j - 2] = worksheet.Cells[1, j].Value.ToString().ToLower();
 				}
 
-				buffer = new BinaryBuffer();
+				using var holder = BinaryBufferPool.GetHolder();
+				buffer = holder.buffer;
 
 				var count = rows - 3;
 				buffer.Write(count);
@@ -333,17 +334,5 @@ namespace Framework.Editor
 		// 		}
 		// 	}
 		// }
-		//
-		//  private static void WriteConfigRecorder(string outputPath, string[] configs)
-		//  {
-		//  	var buffer = new BinaryBuffer();
-		//  	buffer.Write(configs.Length);
-		//  	foreach (var config in configs)
-		//  	{
-		//  		buffer.Write(config);
-		//  	}
-		//
-		//  	IOUtility.WriteAllBytes(outputPath, buffer);
-		//  }
 	}
 }

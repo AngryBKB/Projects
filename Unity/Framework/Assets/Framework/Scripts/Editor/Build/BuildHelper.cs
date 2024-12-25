@@ -18,7 +18,8 @@ namespace Framework.Editor
             var buildPath = settings.GetBuildAssetsPath(buildTarget);
             var bytes = IOUtility.ReadAllBytes(PathUtility.Combine(buildPath, AssetsManifest.AssetsManifestName));
             var assetsManifest = new AssetsManifest();
-            assetsManifest.OnDeserialize(new BinaryBuffer(bytes));
+            using var holder = BinaryBufferPool.GetHolder(bytes);
+            assetsManifest.OnDeserialize(holder.buffer);
             
             var bundleManifests = assetsManifest.GetBundleManifests();
             var count = bundleManifests.Count;
@@ -69,7 +70,8 @@ namespace Framework.Editor
             IOUtility.ClearDirectory(updatesPath);
 
             var bytes = IOUtility.ReadAllBytes(PathUtility.Combine(buildPath, AssetsManifest.AssetsManifestName));
-            var binaryBuffer = new BinaryBuffer(bytes);
+            using var holder = BinaryBufferPool.GetHolder(bytes);
+            var binaryBuffer = holder.buffer;
             var assetsManifest = new AssetsManifest();
             assetsManifest.OnDeserialize(binaryBuffer);
             var sourceFiles = GetCompareAssetBundleFiles(assetsManifest);

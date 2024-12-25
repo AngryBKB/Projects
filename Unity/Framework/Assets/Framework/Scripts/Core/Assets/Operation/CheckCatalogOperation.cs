@@ -77,7 +77,10 @@ namespace Framework.Core
                     var hash = HashUtility.CRC32Value(data);
                     if (hash == checkHash)
                     {
-                        context.assetsCatalog.OnDeserialize(new BinaryBuffer(data));
+                        {
+                            using var holder = BinaryBufferPool.GetHolder(data);
+                            context.assetsCatalog.OnDeserialize(holder.buffer);
+                        }
                         OperationDone();
                         yield break;
                     }
@@ -95,8 +98,10 @@ namespace Framework.Core
 
                 data = webRequest.downloadHandler.data;
                 IOUtility.WriteAllBytes(loadPath, data);
-                var buffer = new BinaryBuffer(data);
-                context.assetsCatalog.OnDeserialize(buffer);
+                {
+                    using var holder = BinaryBufferPool.GetHolder(data);
+                    context.assetsCatalog.OnDeserialize(holder.buffer);
+                }
 
                 OperationDone();
             }

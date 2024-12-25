@@ -19,7 +19,8 @@ namespace Framework.Core
         {
             if (IOUtility.TryReadAllBytes(filePath, out var bytes))
             {
-                var buffer = new BinaryBuffer(bytes);
+                using var holder = BinaryBufferPool.GetHolder(bytes);
+                var buffer = holder.buffer;
                 buffer.Read(out int count);
                 settings = new Dictionary<string, string>(count);
                 for (var i = 0; i < count; i++)
@@ -35,7 +36,8 @@ namespace Framework.Core
 
         public void Save()
         {
-            var buffer = new BinaryBuffer();
+            using var holder = BinaryBufferPool.GetHolder();
+            var buffer = holder.buffer;
             buffer.Write(settings.Count);
             foreach (var setting in settings)
             {

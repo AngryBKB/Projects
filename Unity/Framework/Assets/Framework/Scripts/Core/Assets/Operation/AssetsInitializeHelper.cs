@@ -25,8 +25,8 @@ namespace Framework.Core
                     var hash = HashUtility.CRC32Value(data);
                     if (hash != assetsManifest.GetAssetsManifestHash())
                     {
-                        var buffer = new BinaryBuffer(data);
-                        assetsManifest.OnDeserialize(buffer);
+                        using var holder = BinaryBufferPool.GetHolder(data);
+                        assetsManifest.OnDeserialize(holder.buffer);
                     }
                 }
             }
@@ -52,8 +52,8 @@ namespace Framework.Core
                         var hash = HashUtility.CRC32Value(data);
                         if (hash != assetsManifest.GetAssetsCatalogHash())
                         {
-                            var buffer = new BinaryBuffer(data);
-                            assetsManifest.UpdateAssetsCatalog(buffer);
+                            using var holder = BinaryBufferPool.GetHolder(data);
+                            assetsManifest.UpdateAssetsCatalog(holder.buffer);
                         }
                     }
                 }
