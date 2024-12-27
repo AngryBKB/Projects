@@ -79,11 +79,12 @@ namespace Framework.Core
             }
         }
 
+        private static bool hasInstanceFlag;
         public static bool hasInstance
         {
             get
             {
-                return instance != null;
+                return hasInstanceFlag;
             }
         }
         
@@ -92,6 +93,7 @@ namespace Framework.Core
             if (instance == null)
             {
                 instance = this as T;
+                hasInstanceFlag = true;
                 Init();
             }
             else if (instance != this)
@@ -117,7 +119,7 @@ namespace Framework.Core
 
         public static void TryDispose()
         {
-            if (instance != null)
+            if (hasInstance)
             {
                 instance.Dispose();
             }
@@ -130,7 +132,11 @@ namespace Framework.Core
 
         protected virtual void OnDestroy()
         {
-            instance = null;
+            if (instance == this)
+            {
+                instance = null;
+                hasInstanceFlag = false;
+            }
         }
     }
 }

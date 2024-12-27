@@ -290,7 +290,7 @@ namespace Cysharp.Threading.Tasks
 #else
 		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
 #endif
-        public static void Init()
+        static void Init()
         {
             // capture default(unity) sync-context.
             unitySynchronizationContext = SynchronizationContext.Current;

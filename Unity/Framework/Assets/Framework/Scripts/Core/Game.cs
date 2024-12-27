@@ -98,8 +98,6 @@ namespace Framework.Core
             asset.Release();
             
             yield return GameEntry.Init();
-
-            //DOTween.KillAll();
             
             Application.targetFrameRate = frameRate;
             Log.logEnabled = logEnabled;

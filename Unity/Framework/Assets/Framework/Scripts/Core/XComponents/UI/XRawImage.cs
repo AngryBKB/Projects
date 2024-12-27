@@ -1,4 +1,3 @@
-//using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,18 +10,7 @@ namespace Framework.Core
 
         private XComponentLoadInfo<XRawImage> textureInfo;
         private XComponentLoadInfo<XRawImage> materialInfo;
-
-        // public async UniTask Load(string texturePath, string materialPath, Callback<XRawImage> onLoaded = null)
-        // {
-        //     await (LoadTexture(texturePath), LoadMaterial(materialPath));
-        //     if (IsDestroyed())
-        //     {
-        //         return;
-        //     }
-        //
-        //     onLoaded.SInvoke(this);
-        // }
-
+        
         public Asset LoadTexture(string texturePath, Callback<XRawImage> onLoaded = null, bool isWebAsset = false)
         {
             if (string.IsNullOrEmpty(texturePath))

@@ -46,6 +46,8 @@ namespace Examples
         public XText timeTxt;
         public XTextMeshProUGUI xTextPro;
         public Animation anim;
+
+        public ModelImage modelImage;
         
         [Space]
         public int time = 3400;
@@ -166,6 +168,8 @@ namespace Examples
 
             xTextPro.LoadFont("Fonts/simkai/simkai SDF.asset");
             xTextPro.LoadMaterial("Fonts/simkai/simkai Atlas Material Underlay.mat");
+            
+            modelImage.LoadModel("Prefabs/Model/Cube.prefab");
         }
 
         protected override void OnShow()

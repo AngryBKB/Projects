@@ -28,7 +28,6 @@ namespace Examples
         private void Start()
         {
             RenderSettings.skybox = material;
-            RenderSettings.sun = FindObjectOfType<Light>();
             
             RenderSettings.fog = fog;
             RenderSettings.fogMode = mode;
@@ -41,7 +40,6 @@ namespace Examples
         private void OnDestroy()
         {
             RenderSettings.skybox = null;
-            RenderSettings.sun = null;
             RenderSettings.fog = false;
         }
     }

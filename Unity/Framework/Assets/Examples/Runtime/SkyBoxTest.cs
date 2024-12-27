@@ -46,8 +46,6 @@ namespace Examples
                 };
             }
 
-            RenderSettings.sun = FindObjectOfType<Light>();
-
             RenderSettings.fog = fog;
             RenderSettings.fogMode = mode;
             RenderSettings.fogColor = color;
@@ -65,7 +63,6 @@ namespace Examples
             }
 
             RenderSettings.skybox = null;
-            RenderSettings.sun = null;
             RenderSettings.fog = false;
         }
     }

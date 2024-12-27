@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Reflection;
 using Cysharp.Threading.Tasks;
 using Framework.Core;
 using Framework.GameplayTags;
@@ -11,23 +12,39 @@ namespace Examples
         private IEnumerator Start()
         {
             yield return Game.Instance.StartGame();
-            PlayerLoopHelper.Init();
+            
+            var type = typeof(PlayerLoopHelper);
+            type.InvokeMember("Init", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.InvokeMethod, null, null, null);
+            
             GameEntry.net.Init(new Network());
 
+            ModelRendererPool.SetupInstance();
             UIBGMaskManager.SetupInstance();
             CameraManager.SetupInstance();
+            LightManager.SetupInstance();
+
+            var go = new GameObject(nameof(Light));
+            var cachedLight = go.AddComponent<Light>();
+            cachedLight.type = LightType.Directional;
+            cachedLight.lightmapBakeType = LightmapBakeType.Realtime;
+            cachedLight.shadows = LightShadows.Soft;
+
+            go.AddComponent<LightProxy>();
 
             var mainCamera = GetMainCamera();
             
-            var go = mainCamera.gameObject;
+            go = mainCamera.gameObject;
             go.AddComponent<CameraEffectHandler>();
             go.AddComponent<CameraCaptureHandler>();
-            go.AddComponent<CameraHandler>().SetCameraType(CameraType.Scene);
+            var cameraHandler = go.AddComponent<CameraHandler>();
+            cameraHandler.SetCameraType(CameraType.Scene);
             
             var uiCamera = GameEntry.ui.uiRoot.GetUICameraGameObject();
             uiCamera.AddComponent<CameraEffectHandler>();
             uiCamera.AddComponent<CameraCaptureHandler>();
-            uiCamera.AddComponent<CameraHandler>().SetCameraType(CameraType.UI);
+            
+            cameraHandler = uiCamera.AddComponent<CameraHandler>();
+            cameraHandler.SetCameraType(CameraType.UI);
 
             var asset = GameEntry.assets.LoadAsset<GameplayTagAsset>("ScriptableAssets/GameplayTagAsset.asset");
             GameplayTagsManager.Instance.Init(asset.Cast<GameplayTagAsset>());

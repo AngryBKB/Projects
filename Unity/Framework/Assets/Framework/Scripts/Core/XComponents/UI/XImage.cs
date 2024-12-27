@@ -1,4 +1,3 @@
-//using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,17 +10,6 @@ namespace Framework.Core
 
         private XComponentLoadInfo<XImage> spriteInfo;
         private XComponentLoadInfo<XImage> materialInfo;
-
-        // public async UniTask Load(string spritePath, string spriteName, string materialPath, Callback<XImage> onLoaded = null)
-        // {
-        //     await (LoadSprite(spritePath, spriteName), LoadMaterial(materialPath));
-        //     if (IsDestroyed())
-        //     {
-        //         return;
-        //     }
-        //
-        //     onLoaded.TryInvoke(this);
-        // }
 
         public Asset LoadSprite(string spritePath, string spriteName, Callback<XImage> onLoaded = null, bool isWebAsset = false)
         {

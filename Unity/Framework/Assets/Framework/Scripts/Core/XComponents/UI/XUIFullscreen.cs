@@ -9,7 +9,7 @@ namespace Framework.Core
         private void Awake()
         {
             var rect = (RectTransform) transform;
-            rect.sizeDelta = UIRoot.GetMatchedScreenSize();
+            UIUtility.SetFullScreen(rect);
         }
     }
 }

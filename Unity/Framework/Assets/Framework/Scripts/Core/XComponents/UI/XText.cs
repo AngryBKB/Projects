@@ -1,4 +1,3 @@
-//using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,17 +10,6 @@ namespace Framework.Core
         
         private XComponentLoadInfo<XText> fontInfo;
         private XComponentLoadInfo<XText> materialInfo;
-
-        // public async UniTask Load(string fontPath, string materialPath, Callback<XText> onLoaded = null)
-        // {
-        //     await (LoadFont(fontPath), LoadMaterial(materialPath));
-        //     if (IsDestroyed())
-        //     {
-        //         return;
-        //     }
-        //
-        //     onLoaded.SInvoke(this);
-        // }
 
         public Asset LoadFont(string fontPath, Callback<XText> onLoaded = null)
         {
