@@ -43,7 +43,7 @@ namespace Examples
                 speedBtn.gameObject.SetActive(false);
                 slider.gameObject.SetActive(false);
                 joystick.gameObject.SetActive(true);
-                joystick.SetCamera(GameEntry.ui.uiRoot.GetUICamera());
+                joystick.SetTargetCamera(GameEntry.ui.uiRoot.GetUICamera());
             }
         }
 

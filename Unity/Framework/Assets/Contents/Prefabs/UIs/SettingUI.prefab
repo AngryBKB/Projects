@@ -555,7 +555,7 @@ GameObject:
   - component: {fileID: 1049077254521722227}
   - component: {fileID: 365111443536189874}
   - component: {fileID: 1265293621604923543}
-  - component: {fileID: 3052376513317507038}
+  - component: {fileID: 7276079371598661091}
   m_Layer: 5
   m_Name: blur
   m_TagString: Untagged
@@ -570,18 +570,18 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1954794827849901021}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1377458946737077544}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1920, y: 1080}
-  m_Pivot: {x: 0.5, y: 0.5}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 0}
 --- !u!222 &1049077254521722227
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -641,7 +641,7 @@ MonoBehaviour:
     shader: {fileID: 4800000, guid: 9d69a6f16387400f9df4d0f82703c3db, type: 3}
   uiCaptureMethod: 0
   blur: {fileID: 11400000, guid: f58a23735a057994698dae0c073913dd, type: 2}
---- !u!114 &3052376513317507038
+--- !u!114 &7276079371598661091
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -650,7 +650,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1954794827849901021}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fea2664f5ed845e4864438426bbb6491, type: 3}
+  m_Script: {fileID: 11500000, guid: b593ba8487028af42bd174b0fa4edea1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &2041130115729330001

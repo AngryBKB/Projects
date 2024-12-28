@@ -36,7 +36,6 @@ namespace Framework.Core
             {
                 var name = typeof(T).Name;
                 var go = new GameObject(name);
-                go.AddComponent<XDontDestroy>();
                 instance = go.AddComponent<T>();
                 
                 Log.Debug("Create Mono Instance:{0}", name);

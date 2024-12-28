@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5883173404356029321}
   - component: {fileID: 9041756746443681065}
   - component: {fileID: 4893282161638922362}
-  - component: {fileID: 1656180879469596777}
+  - component: {fileID: 6250473087897207144}
   m_Layer: 5
   m_Name: Mask
   m_TagString: Untagged
@@ -73,7 +73,7 @@ MonoBehaviour:
     y: 0
     width: 1
     height: 1
---- !u!114 &1656180879469596777
+--- !u!114 &6250473087897207144
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -82,10 +82,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1802103115485769136}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 933e3b2ed03e493a96e94f5c2d8a1bcf, type: 3}
+  m_Script: {fileID: 11500000, guid: b593ba8487028af42bd174b0fa4edea1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  size: {x: 1280, y: 960}
 --- !u!1 &1885888509232027370
 GameObject:
   m_ObjectHideFlags: 0

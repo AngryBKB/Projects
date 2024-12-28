@@ -2922,7 +2922,7 @@ GameObject:
   - component: {fileID: 4131250508963425332}
   - component: {fileID: 6785149674045675895}
   - component: {fileID: 8480098951904220316}
-  - component: {fileID: 3412497906219776960}
+  - component: {fileID: 8276352628348958449}
   m_Layer: 5
   m_Name: Mask
   m_TagString: Untagged
@@ -2987,7 +2987,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &3412497906219776960
+--- !u!114 &8276352628348958449
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2996,7 +2996,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 3286892291491123447}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 933e3b2ed03e493a96e94f5c2d8a1bcf, type: 3}
+  m_Script: {fileID: 11500000, guid: b593ba8487028af42bd174b0fa4edea1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!1 &3584278740480609565
@@ -6163,7 +6163,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cameraPosition: {x: 0, y: 0, z: -5}
   cameraRotation: {x: 0, y: 0, z: 0}
-  rotateSpeed: 2
+  rotateSpeed: 15
 --- !u!1 &8607077644380538355
 GameObject:
   m_ObjectHideFlags: 0

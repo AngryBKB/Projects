@@ -6,13 +6,22 @@ namespace Examples
     public class Joystick : MonoBehaviour, IBeginDragHandler, IEndDragHandler, IDragHandler
     {
         [SerializeField]
-        private Camera cachedCamera;
+        private Camera targetCamera;
+        
+        [SerializeField]
+        private AxisOptions axisOptions = AxisOptions.Both;
 
         [SerializeField]
-        private Transform dot;
+        private bool isFixed = true;
+
+        [SerializeField]
+        private Transform handle;
+        
+        [SerializeField, Range(0, 1)]
+        private float deadZone;
 
         [SerializeField, Min(0)]
-        private float maxLength = 50;
+        private float range = 50;
 
         private RectTransform parent;
         private RectTransform cachedTransform;
@@ -20,16 +29,21 @@ namespace Examples
         private Vector2 input;
         private bool isPress;
 
+        [System.Flags]
+        public enum AxisOptions
+        {
+            Horizontal = 1 << 1,
+            Vertical = 1 << 2,
+            Both = Horizontal | Vertical,
+        }
+
         private void Awake()
         {
             cachedTransform = (RectTransform) transform;
             parent = (RectTransform) cachedTransform.parent;
             defaultPosition = cachedTransform.localPosition;
-        }
-
-        public Vector2 GetInput()
-        {
-            return input;
+            
+            targetCamera = FindObjectOfType<Canvas>().worldCamera;
         }
 
         public void OnBeginDrag(PointerEventData eventData)
@@ -38,7 +52,7 @@ namespace Examples
             var screenPosition = eventData.position;
             UpdateInput(screenPosition);
             
-            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screenPosition, cachedCamera, out var position))
+            if (!isFixed && RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screenPosition, targetCamera, out var position))
             {
                 cachedTransform.localPosition = position;
             }
@@ -58,30 +72,48 @@ namespace Examples
 
         private void UpdateInput(Vector2 screenPosition)
         {
-            if (isPress)
+            var position = Vector2.zero;
+            if (isPress && RectTransformUtility.ScreenPointToLocalPointInRectangle(cachedTransform, screenPosition, targetCamera, out position))
             {
-                if (RectTransformUtility.ScreenPointToLocalPointInRectangle(cachedTransform, screenPosition, cachedCamera, out var position))
+                position = Vector3.ClampMagnitude(position, range);
+                if ((axisOptions & AxisOptions.Horizontal) == 0)
                 {
-                    position = Vector3.ClampMagnitude(position, maxLength);
-                    dot.localPosition = position;
-                    input = position / maxLength;
+                    position.x = 0;
                 }
-                else
+                
+                if ((axisOptions & AxisOptions.Vertical) == 0)
                 {
-                    input = Vector2.zero;
-                    dot.localPosition = Vector3.zero;
+                    position.y = 0;
+                }
+                
+                if (position.magnitude < deadZone * range)
+                {
+                    position = Vector2.zero;
                 }
             }
-            else
-            {
-                input = Vector2.zero;
-                dot.localPosition = Vector3.zero;
-            }
+            
+            handle.localPosition = position;
+            input = position / range;
         }
 
-        public void SetCamera(Camera cam)
+        public Vector2 GetInput()
         {
-            cachedCamera = cam;
+            return input;
+        }
+
+        public float GetHorizontal()
+        {
+            return input.x;
+    }
+
+        public float GetVertical()
+        {
+            return input.y;
+        }
+
+        public void SetTargetCamera(Camera cam)
+        {
+            targetCamera = cam;
         }
     }
 }
