@@ -84,8 +84,7 @@ namespace Framework.Editor
 					types[j - 2] = worksheet.Cells[1, j].Value.ToString().ToLower();
 				}
 
-				using var holder = BinaryBufferPool.GetHolder();
-				buffer = holder.buffer;
+				buffer = new BinaryBuffer(1024);
 
 				var count = rows - 3;
 				buffer.Write(count);

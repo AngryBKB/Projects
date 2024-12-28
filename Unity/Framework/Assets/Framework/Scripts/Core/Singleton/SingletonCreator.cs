@@ -8,6 +8,14 @@ namespace Framework.Core
 {
     public static class SingletonCreator
     {
+        private static Transform monoSingletonRoot;
+        
+        public static void Setup()
+        {
+            var go = new GameObject("MonoSingletons");
+            monoSingletonRoot = go.transform;
+        }
+        
         public static T CreateInstance<T>() where T : class, ISingleton
         {
             var type = typeof(T);
@@ -36,6 +44,7 @@ namespace Framework.Core
             {
                 var name = typeof(T).Name;
                 var go = new GameObject(name);
+                go.transform.SetParent(monoSingletonRoot);
                 instance = go.AddComponent<T>();
                 
                 Log.Debug("Create Mono Instance:{0}", name);

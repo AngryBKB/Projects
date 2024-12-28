@@ -18,6 +18,7 @@ namespace Examples
             
             GameEntry.net.Init(new Network());
 
+            SingletonCreator.Setup();
             ModelRendererPool.SetupInstance();
             UIBGMaskManager.SetupInstance();
             CameraManager.SetupInstance();
@@ -26,7 +27,6 @@ namespace Examples
             var go = new GameObject(nameof(Light));
             var cachedLight = go.AddComponent<Light>();
             cachedLight.type = LightType.Directional;
-            cachedLight.lightmapBakeType = LightmapBakeType.Realtime;
             cachedLight.shadows = LightShadows.Soft;
 
             go.AddComponent<LightProxy>();
@@ -70,7 +70,7 @@ namespace Examples
             var mainCamera = Camera.main;
             if (mainCamera == null)
             {
-                var go = new GameObject("Main Camera") {tag = "MainCamera"};
+                var go = new GameObject("Main Camera") { tag = "MainCamera" };
                 mainCamera = go.AddComponent<Camera>();
                 go.AddComponent<AudioListener>();
             }

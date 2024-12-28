@@ -5,10 +5,10 @@ namespace Examples
     public class RotateMovement : MonoBehaviour
     {
         [SerializeField]
-        private Vector3 rotateSpeed;
-
-        [SerializeField]
         private Space space = Space.Self;
+        
+        [SerializeField]
+        private Vector3 rotateSpeed;
         
         private Transform cachedTransform;
 

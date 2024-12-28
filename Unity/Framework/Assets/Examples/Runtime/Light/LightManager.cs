@@ -17,7 +17,6 @@ namespace Examples
             var go = new GameObject(nameof(Light));
             go.transform.SetParent(transform);
             mainLight = go.AddComponent<Light>();
-            mainLight.lightmapBakeType = LightmapBakeType.Realtime;
             mainLight.type = LightType.Directional;
             SetShadowType(LightShadows.Soft);
 
@@ -76,7 +75,7 @@ namespace Examples
                 return;
             }
 
-            var type = cachedLight.lightmapBakeType;
+            var type = cachedLight.bakingOutput.lightmapBakeType;
             if (type == LightmapBakeType.Baked)
             {
                 Log.Warning("not support backed light!");

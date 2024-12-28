@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8310718393926392288}
   - component: {fileID: 6150889374580560854}
   - component: {fileID: 9169762907119524438}
+  - component: {fileID: 7209107539708854265}
   m_Layer: 0
   m_Name: Cube
   m_TagString: Untagged
@@ -61,7 +62,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10303, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: 17362e850c6e493478ced15e3a44965a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -83,3 +84,17 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &7209107539708854265
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 186519622729906305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 547031589d62497b9224ed222e125c08, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  space: 0
+  rotateSpeed: {x: 0, y: 30, z: 0}
