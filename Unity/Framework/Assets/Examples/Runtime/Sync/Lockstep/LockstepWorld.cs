@@ -117,7 +117,9 @@ namespace Examples.Lockstep
         {
             foreach (var playerData in gamePlayerDatas.Values)
             {
-                CreateUnit(playerData.id, playerData.name, LVector3.zero);
+                var x = random.Next(-20000, 20000);
+                var y = random.Next(-20000, 20000);
+                CreateUnit(playerData.id, playerData.name, new LVector3(new LFloat(x), LFloat.zero, new LFloat(y)), LVector3.forward);
             }
         }
 
@@ -236,7 +238,7 @@ namespace Examples.Lockstep
             return t;
         }
 
-        public Unit CreateUnit(int unitId, string unitName, LVector3 position)
+        public Unit CreateUnit(int unitId, string unitName, LVector3 position, LVector3 direction)
         {
             var unit = new LockstepUnit(unitId, unitName, this);
             if (unitId == Player.current.userID && !isReplay)
@@ -245,6 +247,8 @@ namespace Examples.Lockstep
             }
 
             unit.transform.TeleportPosition(position);
+            unit.transform.TeleportDirection(direction);
+            
             AddUnit(unit);
             events.Dispatch(LockstepEventType.SpawnUnit, unit);
 

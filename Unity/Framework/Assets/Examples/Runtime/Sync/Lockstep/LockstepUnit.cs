@@ -69,7 +69,7 @@ namespace Examples.Lockstep
             var w = (LockstepWorld) world;
 
             var unitId = w.random.Next();
-            var unit = w.CreateUnit(unitId, "spawn:" + unitId, spawnCommand.position);
+            var unit = w.CreateUnit(unitId, "spawn:" + unitId, spawnCommand.position, LVector3.forward);
 
             var lifeTimeComponent = unit.AddUnitComponent<UnitLifeTimeComponent>();
             lifeTimeComponent.SetLifeTime(w.random.Next(10, 20));

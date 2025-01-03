@@ -9,11 +9,34 @@ namespace Examples.Lockstep
     public class SimulatorServer : MonoSingleton<SimulatorServer>
     {
         private int frame;
+        private float deltaTime;
+        private float time;
         private readonly List<UnitCmds> receivedUnitCmds = new List<UnitCmds>();
         private readonly List<FrameCmd> historyCmds = new List<FrameCmd>();
-       
+        
+        [SerializeField]
+        private int updateTick = 10;
+        
+        private void Update()
+        {
+            time += Time.unscaledDeltaTime;
+            while (time >= deltaTime)
+            {
+                time -= deltaTime;
+                Step();
+            }
+            
+            if (Input.GetKeyDown(KeyCode.P))
+            {
+                Log.Error("UpdateTick:{0}", updateTick);
+                for (var i = 0; i < updateTick; i++)
+                {
+                    Step();
+                }
+            }
+        }
 
-        public void FixedUpdate()
+        private void Step()
         {
             frame += 1;
             var sendCmd = new FrameCmd
@@ -54,6 +77,11 @@ namespace Examples.Lockstep
             {
                 Log.Error("ignore cmd: {0}, {1}", f, t);
             }
+        }
+
+        public void SetDeltaTime(float dt)
+        {
+            deltaTime = dt;
         }
     }
 }

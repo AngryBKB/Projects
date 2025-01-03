@@ -1,8 +1,10 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using Cysharp.Threading.Tasks;
 using Framework.Core;
 using Framework.GameplayTags;
+using Newtonsoft.Json;
 using UnityEngine;
 
 namespace Examples
@@ -18,6 +20,9 @@ namespace Examples
             
             GameEntry.net.Init(new Network());
 
+            var s = JsonConvert.SerializeObject(new List<int>());
+            JsonConvert.DeserializeObject<List<int>>(s);
+            
             SingletonCreator.Setup();
             ModelRendererPool.SetupInstance();
             UIBGMaskManager.SetupInstance();

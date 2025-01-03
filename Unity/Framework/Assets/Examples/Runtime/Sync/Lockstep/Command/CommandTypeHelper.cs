@@ -3,27 +3,44 @@ using System.Collections.Generic;
 
 namespace Examples.Lockstep
 {
-    public static class CommandTypeHelper
+    public static partial class CommandTypeHelper
     {
-        private static readonly Dictionary<ushort, Type> codeTypes = new Dictionary<ushort, Type>();
-        private static readonly Dictionary<Type, ushort> typeCodes = new Dictionary<Type, ushort>();
+        public static Dictionary<ushort, Type> codeTypes;
+        public static Dictionary<Type, ushort> typeCodes;
         
         public static void Init()
         {
+            GenerateInit();
+        }
+
+        public static void RuntimeInit()
+        {
+            codeTypes = new Dictionary<ushort, Type>();
+            typeCodes = new Dictionary<Type, ushort>();
+            
             var commandAttribute = typeof(CommandAttribute);
+            var commandType = typeof(ICommand);
             var assemblies = AppDomain.CurrentDomain.GetAssemblies();
             foreach (var assembly in assemblies)
             {
                 var types = assembly.GetTypes();
                 foreach (var type in types)
                 {
-                    var attributes = type.GetCustomAttributes(commandAttribute, true);
-                    var count = attributes.Length;
-                    for (var i = 0; i < count; i++)
+                    if (type.IsInterface || type.IsAbstract)
                     {
-                        var attribute = (CommandAttribute) attributes[i];
-                        codeTypes.Add(attribute.code, type);
-                        typeCodes.Add(type, attribute.code);
+                        continue;
+                    }
+                    
+                    if (commandType.IsAssignableFrom(type))
+                    {
+                        var attributes = type.GetCustomAttributes(commandAttribute, true);
+                        var count = attributes.Length;
+                        for (var i = 0; i < count; i++)
+                        {
+                            var attribute = (CommandAttribute) attributes[i];
+                            codeTypes.Add(attribute.code, type);
+                            typeCodes.Add(type, attribute.code);
+                        }
                     }
                 }
             }

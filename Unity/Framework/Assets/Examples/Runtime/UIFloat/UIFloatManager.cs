@@ -21,8 +21,13 @@ namespace Examples
         {
             GameEntry.ui.TryGetGroup(2, out var group);
             root = group.GetTransform();
+            
             cachedCamera = CameraManager.Instance.main.GetCamera();
             Game.events.Add(EventType.ScreenResolutionChanged, ScreenResolutionChanged);
+            
+            // var uiRoot = FindObjectOfType<UIRoot>();
+            // root = uiRoot.transform.Find("UI Layers/Back Layer");
+            // cachedCamera = Camera.main;
         }
         
         protected virtual void Update()

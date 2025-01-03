@@ -1,7 +1,6 @@
 ﻿using System;
 using System.IO;
 using System.Text;
-using Framework.Core;
 using Framework.Logger;
 using Newtonsoft.Json;
 using Framework.Network;
@@ -29,14 +28,14 @@ namespace Examples
 
         public ushort Deserialize(Stream stream, out object value)
         {
-            var _ = stream.Read(cache, 0, CodeSize);
+            _ = stream.Read(cache, 0, CodeSize);
 
             var code = BitConverter.ToUInt16(cache);
             var type = MessageTypeHelper.GetType(code);
 
             var length = (int) (stream.Length - stream.Position);
             var bytes = new byte[length];
-            stream.Read(bytes, 0, length);
+            _ = stream.Read(bytes, 0, length);
 
             var str = Encoding.UTF8.GetString(bytes);
 

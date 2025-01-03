@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Framework.Core;
 using Framework.Core.Extention;
 using Framework.ECS;
+using Framework.Logger;
 
 namespace Examples.Lockstep
 {
@@ -97,15 +98,18 @@ namespace Examples.Lockstep
         public void Start()
         {
             world.Start();
-            LockstepTicker.Instance.SetDeltaTime(world.deltaTime);
+            float deltaTime = world.deltaTime;
+            LockstepTicker.Instance.SetDeltaTime(deltaTime);
             if (world.isSinglePlayer)
             {
                 SimulatorServer.SetupInstance();
+                SimulatorServer.Instance.SetDeltaTime(deltaTime);
             }
         }
 
         public void Step(FrameCmd cmd)
         {
+            Log.Warning("Step:{0}", cmd.frame);
             world.Step(cmd);
         }
 

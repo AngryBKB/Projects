@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Framework.Core;
+using Framework.Logger;
 using Framework.Pool;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -114,8 +115,7 @@ namespace Examples.Lockstep
         
         private void SendCommand()
         {
-            var lockstepWorld = (LockstepWorld) unit.world;
-            if (lockstepWorld.frame < lockstepWorld.serverFrame - 5)
+            if (LockstepManager.Instance.isInChasingFrame)
             {
                 return;
             }
@@ -124,11 +124,13 @@ namespace Examples.Lockstep
             Consume(commands);
             if (commands.Count > 0)
             {
+                var lockstepWorld = (LockstepWorld) unit.world;
                 c_unitCmd.frame = lockstepWorld.serverFrame + 1;
                 c_unitCmd.cmds.commands.AddRange(commands);
 
                 LockstepManager.Instance.Send(c_unitCmd);
                 
+                Log.Warning("sendCommand:{0}", c_unitCmd.frame);
                 c_unitCmd.cmds.commands.Clear();
             }
 

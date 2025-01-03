@@ -31,7 +31,6 @@ RectTransform:
   m_Children:
   - {fileID: 6168003532066696431}
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -53,9 +52,8 @@ MonoBehaviour:
   target: {fileID: 0}
   viewCam: {fileID: 0}
   modeType: 0
-  updateType: 1
-  targetOffset: {x: 0, y: 0, z: 0}
-  screenOffset: {x: 0, y: 30, z: 0}
+  targetOffset: {x: 0, y: 0.5, z: 0}
+  screenOffset: {x: 0, y: 0, z: 0}
 --- !u!1 &6812047164274223700
 GameObject:
   m_ObjectHideFlags: 0
@@ -88,7 +86,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3261371856348133906}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}

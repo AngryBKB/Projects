@@ -11,6 +11,8 @@ namespace Examples
         private Button enterBtn;
         private Button skipBtn;
         private Text versionTxt;
+        private InputField ipIf;
+        private InputField portIf;
         private InputField accountIf;
         private InputField passwordIf;
 
@@ -20,6 +22,8 @@ namespace Examples
             enterBtn = transform.Find("Enter/enterBtn").GetComponent<Button>();
             skipBtn = transform.Find("skipBtn").GetComponent<Button>();
             versionTxt = transform.Find("version").GetComponent<Text>();
+            ipIf = transform.Find<InputField>("account/ipIf");
+            portIf = transform.Find<InputField>("account/portIf");
             accountIf = transform.Find("account/accountIf").GetComponent<InputField>();
             passwordIf = transform.Find("account/passwordIf").GetComponent<InputField>();
 
@@ -39,6 +43,8 @@ namespace Examples
             skipBtn.AddListener(Skip);
             
             versionTxt.text = GameEntry.localization.Get("version", GameEntry.assets.GetVersion(), SystemHelper.appVersion);
+            ipIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_IP));
+            portIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Port));
             accountIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Account));
             passwordIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Password));
         }
@@ -59,7 +65,19 @@ namespace Examples
             
             enterBtn.interactable = false;
             GameEntry.net.Setup();
-            var session = GameEntry.net.Connect();
+
+            var ip = ipIf.text;
+            int.TryParse(portIf.text, out var port);
+
+            ISession session;
+            if (!string.IsNullOrEmpty(ip) && port > 0)
+            {
+                session = GameEntry.net.ConnectWith(ip, port);
+            }
+            else
+            {
+                session = GameEntry.net.Connect();
+            }
             
             session.onConnect += OnConnect;
             session.onDisconnect += OnDisconnect;
@@ -108,6 +126,8 @@ namespace Examples
             {
                 GameEntry.settings.SetString(GetKey(Settings.Key.Player_Account), account);
                 GameEntry.settings.SetString(GetKey(Settings.Key.Player_Password), password);
+                GameEntry.settings.SetString(GetKey(Settings.Key.Player_IP), ipIf.text);
+                GameEntry.settings.SetString(GetKey(Settings.Key.Player_Port), portIf.text);
                 
                 Player.current.Parse(s2c_login);
                 Player.current.GetComponent<PingComponent>().Start();

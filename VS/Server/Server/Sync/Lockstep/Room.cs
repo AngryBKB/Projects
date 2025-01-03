@@ -21,7 +21,7 @@ namespace Examples.Lockstep
             }
         }
         
-        public const int MaxPlayer = 1;
+        public const int MaxPlayer = 4;
         
         public int count
         {
