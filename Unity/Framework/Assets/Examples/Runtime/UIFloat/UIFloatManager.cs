@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using Framework.Core;
 using UnityEngine;
-using EventType = Framework.Core.EventType;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -23,7 +23,7 @@ namespace Examples
             root = group.GetTransform();
             
             cachedCamera = CameraManager.Instance.main.GetCamera();
-            Game.events.Add(EventType.ScreenResolutionChanged, ScreenResolutionChanged);
+            GameApplication.events.Add(GameEventType.ScreenResolutionChanged, ScreenResolutionChanged);
             
             // var uiRoot = FindObjectOfType<UIRoot>();
             // root = uiRoot.transform.Find("UI Layers/Back Layer");
@@ -107,7 +107,7 @@ namespace Examples
             RemoveAll();
             
             root = null;
-            Game.events.Remove(EventType.ScreenResolutionChanged, ScreenResolutionChanged);
+            GameApplication.events.Remove(GameEventType.ScreenResolutionChanged, ScreenResolutionChanged);
             base.OnDestroy();
         }
     }

@@ -6,6 +6,7 @@ using Framework.Core;
 using Framework.Core.Extention;
 using Framework.ECS;
 using Framework.Logger;
+using Framework.Core.Game;
 
 namespace Examples.Lockstep
 {

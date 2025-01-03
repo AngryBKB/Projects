@@ -1,5 +1,6 @@
 using Framework.Core;
 using Framework.Core.Extention;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -16,7 +17,7 @@ namespace Examples
             cancelBtn = transform.Find("Btns/CancelBtn").GetComponent<XButton>();
             backToLoginBtn = transform.Find("Btns/RestartBtn").GetComponent<XButton>();
 
-            quitBtn.AddListener(Game.TryQuitGame);
+            quitBtn.AddListener(GameApplication.TryQuitGame);
             cancelBtn.AddListener(() => GameEntry.ui.CloseUI(UIType.QuitApp));
             backToLoginBtn.gameObject.SetActive(!GameEntry.procedure.CurrentIs<LoginProcedure>());
             backToLoginBtn.AddListenerAsync(LoginProcedure.ExitTo);

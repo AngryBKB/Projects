@@ -1,8 +1,8 @@
 ﻿using System.Collections;
 using Cysharp.Threading.Tasks;
-using Framework.Core;
 using Framework.Core.Extention;
 using UnityEngine;
+using Framework.Core.Game;
 
 namespace Examples
 {

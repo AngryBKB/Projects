@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using Framework.Core;
+using Framework.Core.Game;
 
 namespace Examples.Lockstep
 {

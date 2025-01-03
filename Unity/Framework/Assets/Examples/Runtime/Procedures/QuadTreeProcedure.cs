@@ -4,6 +4,7 @@ using Framework.Core;
 using Framework.Core.Extention;
 using Framework.Pool;
 using UnityEngine;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -20,7 +21,7 @@ namespace Examples
             yield return base.Enter();
             loadedAsset = ListPool<Asset>.Get();
 
-            var asset = GameEntry.assets.LoadAssetAsync<QuadTreeData>("ScriptableAssets/QuadTreeData.asset");
+            var asset = Assets.current.LoadAssetAsync<QuadTreeData>("ScriptableAssets/QuadTreeData.asset");
             yield return asset;
             AddLoadedAsset(asset);
             
@@ -33,7 +34,7 @@ namespace Examples
                 quadTreeSceneManager.Insert(nodeData);
             }
             
-            asset = GameEntry.assets.LoadAssetAsync<GameObject>("Scenes/QuadTree/Player.prefab");
+            asset = Assets.current.LoadAssetAsync<GameObject>("Scenes/QuadTree/Player.prefab");
             yield return asset;
 
             var gameObject = asset.Instantiate();
@@ -41,7 +42,7 @@ namespace Examples
             playerController.onDrawGizmos += OnDrawGizmos;
             AddLoadedAsset(asset);
 
-            sceneAsset = GameEntry.assets.LoadScene("Scenes/QuadTree/Scene1.unity") as SceneAsset;
+            sceneAsset = Assets.current.LoadScene("Scenes/QuadTree/Scene1.unity") as SceneAsset;
             yield return sceneAsset;
 
             yield return GameEntry.ui.OpenUI(UIType.NightForest);

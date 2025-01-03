@@ -1,6 +1,7 @@
 ﻿using System;
 using Framework.Core;
 using UnityEditor;
+using Framework.Core.Extention;
 
 namespace Framework.Editor
 {

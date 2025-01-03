@@ -2,7 +2,7 @@ using System.Collections;
 using Framework.Core;
 using Framework.Core.Extention;
 using Framework.Logger;
-using EventType = Framework.Core.EventType;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -16,8 +16,8 @@ namespace Examples
         public override IEnumerator Enter()
         {
             yield return base.Enter();
-            Game.events.Add(EventType.OnUIOpened, OnUIOpened);
-            Game.events.Add(EventType.OnUIClosed, OnUIClosed);
+            GameApplication.events.Add(EventType.OnUIOpened, OnUIOpened);
+            GameApplication.events.Add(EventType.OnUIClosed, OnUIClosed);
             
             GameEntry.sound.PlaySound(1);
             yield return GameEntry.ui.OpenUI(UIType.Main);
@@ -46,8 +46,8 @@ namespace Examples
         public override IEnumerator Leave()
         {
             yield return FadeIn();
-            Game.events.Remove(EventType.OnUIClosed, OnUIClosed);
-            Game.events.Remove(EventType.OnUIOpened, OnUIOpened);
+            GameApplication.events.Remove(EventType.OnUIClosed, OnUIClosed);
+            GameApplication.events.Remove(EventType.OnUIOpened, OnUIOpened);
             GameEntry.pool.ClearObjectPool();
             GameEntry.pool.ClearClassPool();
 

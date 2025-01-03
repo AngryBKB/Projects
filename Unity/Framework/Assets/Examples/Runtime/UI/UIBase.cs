@@ -1,6 +1,6 @@
-﻿using Framework.Core;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.Events;
+using Framework.Core.Game;
 
 namespace Examples
 {

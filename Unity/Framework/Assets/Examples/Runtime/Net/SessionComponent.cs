@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using Framework.Core;
 using Framework.ECS;
-using Framework.Network;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -90,7 +90,7 @@ namespace Examples
 #if Server
             
 #else
-            Game.events.Dispatch(EventType.OnNetConnect);
+            GameApplication.events.Dispatch(EventType.OnNetConnect);
 #endif
         }
 
@@ -98,14 +98,14 @@ namespace Examples
         {
 #if Server
 #else
-            Game.events.Dispatch(EventType.OnNetDisconnect);
+            GameApplication.events.Dispatch(EventType.OnNetDisconnect);
 #endif
         }
 
         private static void OnResponse(IResponse response)
         {
 #if !Server
-            Game.events.Dispatch(EventType.OnNetResponse, response);
+            GameApplication.events.Dispatch(EventType.OnNetResponse, response);
 #endif
         }
         
@@ -120,7 +120,7 @@ namespace Examples
             
 #if Server
 #else
-            Game.events.Dispatch(EventType.OnNetCall);
+            GameApplication.events.Dispatch(EventType.OnNetCall);
 #endif
         }
 
@@ -144,7 +144,7 @@ namespace Examples
             var response = session.Call(request);
 #if Server
 #else
-            Game.events.Dispatch(EventType.OnNetCall);
+            GameApplication.events.Dispatch(EventType.OnNetCall);
 #endif
 
             return response;

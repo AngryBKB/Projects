@@ -2,8 +2,8 @@
 using Examples.Lockstep;
 using Framework.Core;
 using Framework.Core.Extention;
-using Framework.Logger;
 using UnityEngine;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -22,7 +22,7 @@ namespace Examples
             loadingValue = 0.1f;
             GameEntry.timer.AddTimer(LoadingTimer, 0, 0.25f);
 
-            sceneAsset = GameEntry.assets.LoadScene("Scenes/Lockstep/Scene1.unity") as SceneAsset;
+            sceneAsset = Assets.current.LoadScene("Scenes/Lockstep/Scene1.unity") as SceneAsset;
             while (!sceneAsset.isDone)
             {
                 loadingValue = 0.1f + sceneAsset.progress * 0.5f;

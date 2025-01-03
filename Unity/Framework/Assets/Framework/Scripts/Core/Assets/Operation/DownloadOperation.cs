@@ -174,7 +174,7 @@ namespace Framework.Core
                 {
                     index = i;
                     tryCount += 1;
-                    request = GameEntry.downloader.Download(url, savePath, size, crc);
+                    request = Downloader.current.Download(url, savePath, size, crc);
                     request.SetTimeout(timeout);
                     request.Start();
                 }
@@ -182,7 +182,7 @@ namespace Framework.Core
                 public void Restart()
                 {
                     tryCount += 1;
-                    GameEntry.downloader.Add(request);
+                    Downloader.current.Add(request);
                     request.Restart();
                 }
 

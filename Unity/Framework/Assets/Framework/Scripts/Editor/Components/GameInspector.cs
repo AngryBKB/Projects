@@ -20,8 +20,8 @@ namespace Framework.Editor
         [MenuItem("Tools/Creat Game Root")]
         private static void CreateGameRoot()
         {
-            var gameObject = new GameObject(nameof(Game));
-            var game = gameObject.AddComponent<Game>();
+            var gameObject = new GameObject(nameof(GameApplication));
+            var game = gameObject.AddComponent<GameApplication>();
 
             var transform = game.transform;
             var assets = new GameObject(nameof(Assets)).AddComponent<Assets>();

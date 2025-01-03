@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Framework.Logger;
 using UnityEngine;
 
@@ -8,6 +9,18 @@ namespace Framework.Core
     {
         private readonly List<DownloadRequest> requests = new List<DownloadRequest>();
 
+        public static Downloader current { get; private set; }
+
+        private void Awake()
+        {
+            if (current != null)
+            {
+                throw new Exception("Assets instance is already set!");
+            }
+            
+            current = this;
+        }
+        
         public DownloadRequest Download(string url, string savePath, ulong size = 0, string crc = null)
         {
             var request = FindRequest(url);
@@ -70,7 +83,7 @@ namespace Framework.Core
             return null;
         }
 
-        private void OnDisable()
+        private void OnDestroy()
         {
             Dispose();
         }
@@ -83,6 +96,7 @@ namespace Framework.Core
             }
             
             requests.Clear();
+            current = null;
         }
     }
 }

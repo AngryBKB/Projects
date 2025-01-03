@@ -1,6 +1,6 @@
-using Framework.Core;
 using Framework.Logger;
 using UnityEngine;
+using Framework.Core.Game;
 
 namespace Examples
 {

@@ -5,6 +5,7 @@ using Framework.Core;
 using Framework.Core.Extention;
 using Newtonsoft.Json;
 using UnityEngine;
+using Framework.Core.Game;
 
 namespace Examples
 {

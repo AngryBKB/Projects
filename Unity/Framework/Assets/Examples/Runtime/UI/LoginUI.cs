@@ -2,6 +2,7 @@
 using Framework.Core;
 using UnityEngine;
 using UnityEngine.UI;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -33,8 +34,8 @@ namespace Examples
                 {
                     if (state == XConfirmState.Confirm)
                     {
-                        GameEntry.assets.DeleteDownloadAssets();
-                        Game.TryQuitGame();
+                        Assets.current.DeleteDownloadAssets();
+                        GameApplication.TryQuitGame();
                     }
                 });
             });
@@ -42,7 +43,7 @@ namespace Examples
             enterBtn.AddListener(Connect);
             skipBtn.AddListener(Skip);
             
-            versionTxt.text = GameEntry.localization.Get("version", GameEntry.assets.GetVersion(), SystemHelper.appVersion);
+            versionTxt.text = GameEntry.localization.Get("version", Assets.current.GetVersion(), SystemHelper.appVersion);
             ipIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_IP));
             portIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Port));
             accountIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Account));

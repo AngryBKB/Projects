@@ -1,0 +1,101 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using Framework.Logger;
+
+namespace Framework.Core.Game
+{
+    internal class ConfigContainer : IDisposable
+    {
+        private Type type;
+        private BinaryBuffer buffer;
+        private Dictionary<int, int> idPosMaps;// = new Dictionary<int, int>();
+        private Dictionary<int, Config> configs;// = new Dictionary<int, Config>();
+        
+        public int count
+        {
+            get { return configs.Count; }
+        }
+
+        public ConfigContainer(Type type, BinaryBuffer buffer)
+        {
+            this.type = type;
+            this.buffer = buffer;
+            ParseIDPos();
+        }
+
+        private void ParseIDPos()
+        {
+            buffer.Read(out int configCount);
+            idPosMaps = new Dictionary<int, int>(configCount);
+            configs = new Dictionary<int, Config>();
+            
+            for (var i = 0; i < configCount; i++)
+            {
+                buffer.Read(out int id);
+                buffer.Read(out int pos);
+                if (!idPosMaps.ContainsKey(id))
+                {
+                    idPosMaps.Add(id, pos);
+                }
+                else
+                {
+                    Log.Error("already exist same config({0}) in {1}", id, type);
+                }
+            }
+        }
+
+        public Config GetConfigByID(int id)
+        {
+            if (!configs.TryGetValue(id, out var config))
+            {
+                if (!idPosMaps.TryGetValue(id, out var pos))
+                {
+                    Log.Error("not exist config for {0} in {1}", id, type);
+                    return null;
+                }
+
+                buffer.SetPosition(pos);
+                config = Activator.CreateInstance(type, id, buffer) as Config;
+                if (config != null)
+                {
+                    configs.Add(id, config);
+                }
+                else
+                {
+                    Log.Error("create config({0}) failed!", type);
+                }
+            }
+
+            return config;
+        }
+
+        public Config[] GetConfigs()
+        {
+            foreach (var idPos in idPosMaps.Where(idPos => !configs.ContainsKey(idPos.Key)))
+            {
+                buffer.SetPosition(idPos.Value);
+                if (Activator.CreateInstance(type, idPos.Key, buffer) is Config config)
+                {
+                    configs.Add(idPos.Key, config);
+                }
+                else
+                {
+                    Log.Error("create config({0}) failed!", type);
+                }
+            }
+
+            return configs.Values.ToArray();
+        }
+
+        public void Dispose()
+        {
+            buffer.SetPosition(0);
+
+            type = null;
+            buffer = null;
+            idPosMaps = null;
+            configs = null;
+        }
+    }
+}

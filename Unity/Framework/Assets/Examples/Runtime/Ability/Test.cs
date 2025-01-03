@@ -1,17 +1,12 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
-using Framework.Core;
+using Framework.Core.Game;
 using Framework.ECS;
 using Framework.GameplayAbilities;
 using Framework.GameplayTags;
-using Framework.Logger;
-using Newtonsoft.Json;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Playables;
-using UnityEngine.Animations;
 
 namespace Examples
 {

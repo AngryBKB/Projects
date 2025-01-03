@@ -3,6 +3,7 @@ using DG.Tweening;
 using Framework.Core;
 using Framework.Core.Extention;
 using Framework.Logger;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -12,9 +13,9 @@ namespace Examples
         {
             yield return base.Enter();
             Log.Debug("enter {0}", GetType().FullName);
-            Game.events.Add(EventType.OnEscape, OnEscape);
-            Game.events.Add(EventType.OnNetCall, OnNetCall);
-            Game.events.Add(EventType.OnNetResponse, OnNetResponse);
+            GameApplication.events.Add(EventType.OnEscape, OnEscape);
+            GameApplication.events.Add(EventType.OnNetCall, OnNetCall);
+            GameApplication.events.Add(EventType.OnNetResponse, OnNetResponse);
         }
         
         protected virtual void OnEscape(params object[] args)
@@ -43,9 +44,9 @@ namespace Examples
         {
             Log.Debug("leave {0}", GetType().FullName);
             DOTween.KillAll();
-            Game.events.Remove(EventType.OnEscape, OnEscape);
-            Game.events.Remove(EventType.OnNetCall, OnNetCall);
-            Game.events.Remove(EventType.OnNetResponse, OnNetResponse);
+            GameApplication.events.Remove(EventType.OnEscape, OnEscape);
+            GameApplication.events.Remove(EventType.OnNetCall, OnNetCall);
+            GameApplication.events.Remove(EventType.OnNetResponse, OnNetResponse);
             yield return base.Leave();
         }
 

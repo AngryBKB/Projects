@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using Framework.Core;
+using Framework.Core.Game;
 using Framework.ECS;
 using Framework.Logger;
 using Framework.Pool;

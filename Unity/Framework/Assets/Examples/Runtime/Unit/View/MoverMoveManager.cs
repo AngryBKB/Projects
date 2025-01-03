@@ -33,7 +33,7 @@ namespace Examples
             tran.localPosition = Vector3.zero;
             parents.Add(tran);
             
-            asset = GameEntry.assets.LoadAsset("Prefabs/MoveShow.prefab");
+            asset = Assets.current.LoadAsset("Prefabs/MoveShow.prefab");
 
             var parent = parents[2];
             for (var i = 0; i < 20000; i++)

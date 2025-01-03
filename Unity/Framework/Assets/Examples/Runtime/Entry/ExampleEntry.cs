@@ -6,6 +6,7 @@ using Framework.Core;
 using Framework.GameplayTags;
 using Newtonsoft.Json;
 using UnityEngine;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -13,7 +14,8 @@ namespace Examples
     {
         private IEnumerator Start()
         {
-            yield return Game.Instance.StartGame();
+            yield return GameApplication.Instance.StartGame();
+            yield return GameEntry.Init();
             
             var type = typeof(PlayerLoopHelper);
             type.InvokeMember("Init", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.InvokeMethod, null, null, null);
@@ -51,7 +53,7 @@ namespace Examples
             cameraHandler = uiCamera.AddComponent<CameraHandler>();
             cameraHandler.SetCameraType(CameraType.UI);
 
-            var asset = GameEntry.assets.LoadAsset<GameplayTagAsset>("ScriptableAssets/GameplayTagAsset.asset");
+            var asset = Assets.current.LoadAsset<GameplayTagAsset>("ScriptableAssets/GameplayTagAsset.asset");
             GameplayTagsManager.Instance.Init(asset.Cast<GameplayTagAsset>());
             asset.Release();
             
@@ -67,6 +69,7 @@ namespace Examples
             go.AddComponent<EntitySystemUpdater>();
 
             yield return GameEntry.procedure.Change<InitProcedure>();
+            GameApplication.events.Dispatch(GameEventType.InitFinish);
             Destroy(gameObject);
         }
 

@@ -8,6 +8,7 @@ using UnityEngine;
 using Framework.Core.Extention;
 using Framework.Logger;
 using UnityEngine.Profiling;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -274,7 +275,7 @@ namespace Examples
             
             if (Input.GetKeyDown(KeyCode.U))
             {
-                GameEntry.assets.UnloadUnusedAssets();
+                Assets.current.UnloadUnusedAssets();
             }
 
             //frameTxt.text = StringUtility.ToString(frame);

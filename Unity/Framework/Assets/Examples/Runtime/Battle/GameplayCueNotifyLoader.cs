@@ -15,14 +15,14 @@ namespace Examples
         
         public object LoadGameplayCueNotify(string gameplayCueNotifyPath)
         {
-            var asset = GameEntry.assets.LoadAsset(gameplayCueNotifyPath);
+            var asset = Assets.current.LoadAsset(gameplayCueNotifyPath);
             procedure.AddLoadedAsset(asset);
             return asset.asset;
         }
 
         public void LoadGameplayCueNotifyAsync(string gameplayCueNotifyPath, Action<object> onLoaded)
         {
-            var asset = GameEntry.assets.LoadAssetAsync(gameplayCueNotifyPath);
+            var asset = Assets.current.LoadAssetAsync(gameplayCueNotifyPath);
             procedure.AddLoadedAsset(asset);
 
             asset.OnComplete += _ => onLoaded.Invoke(asset.asset);

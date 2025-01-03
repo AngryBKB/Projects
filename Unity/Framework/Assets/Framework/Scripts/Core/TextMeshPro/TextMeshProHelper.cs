@@ -30,7 +30,7 @@ namespace Framework.Core
 
         private static void LoadDefaultTMPSettingsInstanceRuntime()
         {
-            var asset = GameEntry.assets.LoadAsset<TMP_Settings>(TMP_SettingsPathRuntime);
+            var asset = Assets.current.LoadAsset<TMP_Settings>(TMP_SettingsPathRuntime);
             asset.stayInMemory = true;
             var instance = asset.Cast<TMP_Settings>();
             SetTMPSettingsInstance(instance);

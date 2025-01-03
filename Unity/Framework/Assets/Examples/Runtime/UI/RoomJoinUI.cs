@@ -4,6 +4,7 @@ using Examples.Lockstep;
 using Framework.Core;
 using Framework.Core.Extention;
 using UnityEngine;
+using Framework.Core.Game;
 
 namespace Examples
 {

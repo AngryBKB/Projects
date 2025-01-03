@@ -1,6 +1,6 @@
 ﻿using System.Collections;
-using Framework.Core;
 using Framework.ECS;
+using Framework.Core.Game;
 
 namespace Examples
 {

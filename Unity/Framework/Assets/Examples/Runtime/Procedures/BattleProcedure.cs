@@ -4,6 +4,7 @@ using Framework.Core;
 using Framework.Core.Extention;
 using Framework.GameplayAbilities;
 using Framework.Pool;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -18,18 +19,18 @@ namespace Examples
             
             loadedAsset = ListPool<Asset>.Get();
 
-            var asset = GameEntry.assets.LoadAsset<AbilitySystemGlobals>("ScriptableAssets/AbilitySystemGlobals.asset");
+            var asset = Assets.current.LoadAsset<AbilitySystemGlobals>("ScriptableAssets/AbilitySystemGlobals.asset");
             AddLoadedAsset(asset);
 
             var abilitySystemGlobals = (AbilitySystemGlobals)asset.asset;
             abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoader(this));
             AbilitySystemGlobals.Set(abilitySystemGlobals);
             
-            asset = GameEntry.assets.LoadAsset<RPGSystemGlobals>("ScriptableAssets/RPGSystemGlobals.asset");
+            asset = Assets.current.LoadAsset<RPGSystemGlobals>("ScriptableAssets/RPGSystemGlobals.asset");
             AddLoadedAsset(asset);
             
             //todo
-            sceneAsset = GameEntry.assets.LoadScene("Scenes/Ability/Scene1.unity") as SceneAsset;
+            sceneAsset = Assets.current.LoadScene("Scenes/Ability/Scene1.unity") as SceneAsset;
             yield return sceneAsset;
             
             var rpgSystemGlobals = (RPGSystemGlobals)asset.asset;

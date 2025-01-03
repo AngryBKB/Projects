@@ -4,7 +4,6 @@ using System.Reflection;
 using Framework.Core;
 using HybridCLR;
 using UnityEngine;
-using EventType = Framework.Core.EventType;
 
 namespace Examples
 {
@@ -19,16 +18,12 @@ namespace Examples
         protected override void Awake()
         {
             base.Awake();
-            Game.events.Add(EventType.OnUIOpened, OnUIOpened);
+            GameApplication.events.Add(GameEventType.InitFinish, InitFinish);
         }
 
-        private void OnUIOpened(params object[] args)
+        private void InitFinish(params object[] args)
         {
-            var id = (int)args[0];
-            if (id == 1)
-            {
-                Destroy(gameObject);
-            }
+            Destroy(gameObject);
         }
 
         protected override IEnumerator StartGame()
@@ -37,7 +32,7 @@ namespace Examples
             LoadAssemblies();
 #endif
 
-            var asset = GameEntry.assets.LoadAsset<GameObject>(entry);
+            var asset = Assets.current.LoadAsset<GameObject>(entry);
             yield return asset;
             asset.Instantiate();
             asset.Release();
@@ -45,7 +40,7 @@ namespace Examples
 
         private void LoadAssemblies()
         {
-            var assets = GameEntry.assets.LoadAsset<AssemblyContainer>(patches);
+            var assets = Assets.current.LoadAsset<AssemblyContainer>(patches);
             var container = (AssemblyContainer)assets.asset;
             LoadMetadataForAOTAssemblies(container.aotAssemblies);
             LoadHotAssemblies(container.hotAssemblies);
@@ -85,7 +80,7 @@ namespace Examples
         
         protected override void OnDestroy()
         {
-            Game.events.Remove(EventType.OnUIOpened, OnUIOpened);
+            GameApplication.events.Remove(GameEventType.InitFinish, InitFinish);
             base.OnDestroy();
         }
     }

@@ -1,4 +1,4 @@
-using Framework.Core;
+using Framework.Core.Game;
 using UnityEditor;
 using UnityEditor.AnimatedValues;
 using UnityEditor.UI;

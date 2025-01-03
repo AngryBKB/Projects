@@ -28,7 +28,7 @@ namespace Examples
         {
             if (gameObject == null)
             {
-                asset = GameEntry.assets.LoadAssetAsync<GameObject>(nodeData.assetPath);
+                asset = Assets.current.LoadAssetAsync<GameObject>(nodeData.assetPath);
                 asset.OnComplete += OnAssetLoadComplete;
             }
             else

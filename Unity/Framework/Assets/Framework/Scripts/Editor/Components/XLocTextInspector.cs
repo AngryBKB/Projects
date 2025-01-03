@@ -1,4 +1,4 @@
-using Framework.Core;
+using Framework.Core.Game;
 using UnityEditor;
 using TextEditor = UnityEditor.UI.TextEditor;
 

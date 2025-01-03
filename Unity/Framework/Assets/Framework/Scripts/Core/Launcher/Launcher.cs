@@ -53,12 +53,12 @@ namespace Framework.Core
         private void InitAssets()
         {
             var keeper = gameObject.RequireComponent<AssetsKeeper>();
-            var asset = GameEntry.assets.LoadAsset<TextAsset>("Launcher/Lang.txt");
+            var asset = Assets.current.LoadAsset<TextAsset>("Launcher/Lang.txt");
             localizations.Parse(asset.textAsset.text);
             keeper.Add(asset);
             asset.Release();
                 
-            asset = GameEntry.assets.LoadAsset<Texture>("Launcher/BG.jpg");
+            asset = Assets.current.LoadAsset<Texture>("Launcher/BG.jpg");
             bg.texture = asset.texture;
             bg.color = Color.white;
             keeper.Add(asset);
@@ -67,7 +67,7 @@ namespace Framework.Core
 
         private IEnumerator AssetsCoroutine()
         {
-            if (GameEntry.assets.GetMode() == AssetsMode.Updatable)
+            if (Assets.current.GetMode() == AssetsMode.Updatable)
             {
                 if (Application.internetReachability == NetworkReachability.NotReachable)
                 {
@@ -75,8 +75,8 @@ namespace Framework.Core
                     yield break;
                 }
 
-                var context = GameEntry.assets.CreateAssetOperationContext();
-                var operation = GameEntry.assets.CheckCatalogAsync(context);
+                var context = Assets.current.CreateAssetOperationContext();
+                var operation = Assets.current.CheckCatalogAsync(context);
                 yield return operation;
 
                 if (operation.isError)
@@ -85,7 +85,7 @@ namespace Framework.Core
                     yield break;
                 }
 
-                operation = GameEntry.assets.UpdateCatalogAsync(context);
+                operation = Assets.current.UpdateCatalogAsync(context);
                 yield return operation;
 
                 if (operation.isError)
@@ -108,7 +108,7 @@ namespace Framework.Core
                         }
                     }
 
-                    operation = GameEntry.assets.DownloadAssetAsync(context, maxDownloadCount, maxTryCount);
+                    operation = Assets.current.DownloadAssetAsync(context, maxDownloadCount, maxTryCount);
 
                     download.SetActive(true);
 
@@ -146,7 +146,7 @@ namespace Framework.Core
                     download.SetActive(false);
                 }
 
-                yield return GameEntry.assets.PostDownloadAssetAsync(context);
+                yield return Assets.current.PostDownloadAssetAsync(context);
 
                 if (context.needRestart)
                 {
@@ -178,18 +178,18 @@ namespace Framework.Core
         
         private static void QuitGame()
         {
-            Game.TryQuitGame();
+            GameApplication.TryQuitGame();
         }
 
         protected virtual IEnumerator StartGame()
         {
-            yield return Game.Instance.StartGame();
+            yield return GameApplication.Instance.StartGame();
             Destroy(gameObject);
         }
 
         protected virtual void OnDestroy()
         {
-            GameEntry.assets.UnloadUnusedAssets();
+            Assets.current.UnloadUnusedAssets();
         }
     }
 }

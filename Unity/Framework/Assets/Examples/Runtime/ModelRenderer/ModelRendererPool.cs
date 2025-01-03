@@ -13,7 +13,7 @@ namespace Examples
 
         protected override void Init()
         {
-            asset = GameEntry.assets.LoadAssetAsync<GameObject>("Prefabs/Model/ModelRenderer.prefab");
+            asset = Assets.current.LoadAssetAsync<GameObject>("Prefabs/Model/ModelRenderer.prefab");
             cachedTransform = transform;
         }
 

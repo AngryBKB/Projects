@@ -98,7 +98,7 @@ namespace Framework.Core
         public static void SetScreenResolution(int width, int height)
         {
             Screen.SetResolution(width, height, false);
-            Game.events.Dispatch(EventType.ScreenResolutionChanged);
+            GameApplication.events.Dispatch(GameEventType.ScreenResolutionChanged);
         }
 
         public static float GetScreenAspect()

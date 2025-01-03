@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using Framework.Core;
 using Framework.Core.Extention;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -12,7 +13,7 @@ namespace Examples
         {
             yield return base.Enter();
 
-            sceneAsset = GameEntry.assets.LoadScene("Scenes/Night/Scene1.unity") as SceneAsset;
+            sceneAsset = Assets.current.LoadScene("Scenes/Night/Scene1.unity") as SceneAsset;
             yield return sceneAsset;
             
             yield return GameEntry.ui.OpenUI(UIType.NightForest);

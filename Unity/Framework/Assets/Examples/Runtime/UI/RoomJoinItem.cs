@@ -2,6 +2,7 @@
 using Examples.Lockstep;
 using Framework.Core;
 using UnityEngine;
+using Framework.Core.Game;
 
 namespace Examples
 {

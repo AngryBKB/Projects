@@ -3,6 +3,7 @@ using Framework.Logger;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Video;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -69,7 +70,7 @@ namespace Examples
                 }
             });
             
-            asset = GameEntry.assets.LoadAssetAsync<VideoClip>(op.args[0] as string);
+            asset = Assets.current.LoadAssetAsync<VideoClip>(op.args[0] as string);
             asset.OnComplete += _ =>
             {
                 videoPlayer.clip = asset.videoClip;

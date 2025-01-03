@@ -85,7 +85,7 @@ namespace Examples
             if (current == null)
             {
 #if UNITY_EDITOR
-                if (Game.Instance == null || Game.Instance.isExitingPlayMode)
+                if (GameApplication.Instance == null || GameApplication.Instance.isExitingPlayMode)
                 {
                     return;
                 }

@@ -1,6 +1,6 @@
 ﻿using Examples.Lockstep;
 using UnityEngine;
-using Framework.Core;
+using Framework.Core.Game;
 
 namespace Examples
 {

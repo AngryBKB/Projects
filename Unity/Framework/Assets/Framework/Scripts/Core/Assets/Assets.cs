@@ -17,6 +17,18 @@ namespace Framework.Core
         private AssetLoader loader;
         private OperationRunner operationRunner;
 
+        public static Assets current { get; private set; }
+
+        private void Awake()
+        {
+            if (current != null)
+            {
+                throw new Exception("Assets instance is already set!");
+            }
+            
+            current = this;
+        }
+
         public AssetsMode GetMode()
         {
             return mode;
@@ -250,6 +262,8 @@ namespace Framework.Core
                 loader.Dispose();
                 loader = null;
             }
+
+            current = null;
         }
 
         private void OnDestroy()

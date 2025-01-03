@@ -4,6 +4,7 @@ using Examples.StateSync;
 using Framework.Core;
 using Framework.ECS;
 using Framework.Core.Extention;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -15,7 +16,7 @@ namespace Examples
         {
             yield return base.Enter();
 
-            sceneAsset = GameEntry.assets.LoadScene("Scenes/StateSync/Scene1.unity") as SceneAsset;
+            sceneAsset = Assets.current.LoadScene("Scenes/StateSync/Scene1.unity") as SceneAsset;
             yield return sceneAsset;
 
             yield return GameEntry.ui.OpenUI(UIType.Lobby);

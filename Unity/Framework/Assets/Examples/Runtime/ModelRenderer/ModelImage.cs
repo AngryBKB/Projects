@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -61,7 +62,7 @@ namespace Examples
             UnloadModelAsset();
 
             modelInfo = new XComponentLoadInfo<ModelImage>(path, null, onLoaded);
-            asset = GameEntry.assets.LoadAssetAsync<GameObject>(path);
+            asset = Assets.current.LoadAssetAsync<GameObject>(path);
             asset.OnComplete += OnLoadModelComplete;
             return asset;
         }

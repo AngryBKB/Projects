@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using Framework.Core;
 using Framework.Core.Extention;
+using Framework.Core.Game;
 using UnityEngine;
 
 namespace Examples

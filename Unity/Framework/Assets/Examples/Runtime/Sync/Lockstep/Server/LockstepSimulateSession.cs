@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Framework.Core;
 using Framework.ECS;
 using Framework.Core.Extention;
+using Framework.Core.Game;
 
 namespace Examples.Lockstep
 {

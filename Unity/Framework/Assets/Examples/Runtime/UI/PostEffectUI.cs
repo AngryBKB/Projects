@@ -1,5 +1,6 @@
 ﻿using Framework.Core;
 using UnityEngine.UI;
+using Framework.Core.Game;
 
 namespace Examples
 {

@@ -1,5 +1,5 @@
-﻿using Framework.Core;
-using Framework.Network;
+﻿using Framework.Network;
+using Framework.Core.Game;
 
 namespace Examples
 {

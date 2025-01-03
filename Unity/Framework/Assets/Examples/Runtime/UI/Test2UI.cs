@@ -1,6 +1,7 @@
 ﻿using Framework.Core;
 using Framework.Core.Extention;
 using Framework.Logger;
+using Framework.Core.Game;
 
 namespace Examples
 {

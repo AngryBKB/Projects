@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Framework.ECS;
 using Framework.Logger;
-using Framework.Core;
+using Framework.Core.Game;
 
 namespace Framework.Network
 {

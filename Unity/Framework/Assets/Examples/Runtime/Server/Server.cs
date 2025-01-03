@@ -5,6 +5,7 @@ using Framework.ECS;
 using Framework.Logger;
 using UnityEngine;
 using Framework.Network;
+using Framework.Core.Game;
 
 namespace Examples
 {

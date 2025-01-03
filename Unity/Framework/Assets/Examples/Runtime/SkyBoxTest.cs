@@ -32,7 +32,7 @@ namespace Examples
         {
             if (!string.IsNullOrEmpty(material))
             {
-                asset = GameEntry.assets.LoadAssetAsync<Material>(material);
+                asset = Assets.current.LoadAssetAsync<Material>(material);
                 asset.OnComplete += _ =>
                 {
                     if (this == null)

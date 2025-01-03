@@ -21,7 +21,7 @@ namespace Framework.Core
         {
             if (Input.GetKeyDown(KeyCode.Space))
             {
-                var data = GameEntry.assets.CreateAssetsDebuggerData();
+                var data = Assets.current.CreateAssetsDebuggerData();
             }
         }
 

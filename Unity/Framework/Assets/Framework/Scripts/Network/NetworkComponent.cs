@@ -4,7 +4,7 @@ using System.IO;
 using System.Net;
 using Framework.ECS;
 using Framework.Logger;
-using Framework.Core;
+using Framework.Core.Game;
 
 namespace Framework.Network
 {
