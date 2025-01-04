@@ -23,7 +23,7 @@ namespace Examples
             root = group.GetTransform();
             
             cachedCamera = CameraManager.Instance.main.GetCamera();
-            GameApplication.events.Add(GameEventType.ScreenResolutionChanged, ScreenResolutionChanged);
+            GameApplication.events.Add(ScreenEventType.ScreenResolutionChanged, ScreenResolutionChanged);
             
             // var uiRoot = FindObjectOfType<UIRoot>();
             // root = uiRoot.transform.Find("UI Layers/Back Layer");
@@ -107,7 +107,7 @@ namespace Examples
             RemoveAll();
             
             root = null;
-            GameApplication.events.Remove(GameEventType.ScreenResolutionChanged, ScreenResolutionChanged);
+            GameApplication.events.Remove(ScreenEventType.ScreenResolutionChanged, ScreenResolutionChanged);
             base.OnDestroy();
         }
     }

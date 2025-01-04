@@ -7,7 +7,9 @@ namespace Framework.Core.Game
     {
         event Action onConnect;
         event Action onDisconnect;
+        event Action<IRequest> onRequest;
         event Action<IResponse> onResponse;
+        event Action<IMessage> onMessage; 
         event Action onDispose;
 
         void Call(IRequest request, Action<IResponse> action);

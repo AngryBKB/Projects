@@ -1,4 +1,5 @@
-﻿using Framework.Logger;
+﻿using Examples.Lockstep;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Examples
@@ -9,8 +10,7 @@ namespace Examples
         private bool isTeleportedPositionThisTick;
         private bool isTeleportedRotationThisTick;
         
-        private readonly BufferedLinearInterpolatorVector3 positionInterpolator = new BufferedLinearInterpolatorVector3();
-        private readonly BufferedLinearInterpolatorQuaternion rotationInterpolator = new BufferedLinearInterpolatorQuaternion();
+        private readonly BufferedLinearInterpolatorState stateInterpolator = new BufferedLinearInterpolatorState();
         
         [SerializeField, Min(0)]
         private float interpolationBackTime = 0.1f;
@@ -34,16 +34,22 @@ namespace Examples
             base.OnCreate(u);
             
             var position = unitTransform.position.ToVector3();
-            positionInterpolator.ResetTo(position, 0);
-
             var rotation = Quaternion.LookRotation(unitTransform.direction.ToVector3(), Vector3.up);
-            positionInterpolator.ResetTo(position, 0);
+            stateInterpolator.ResetTo(MoveSyncState.Create(position, rotation), 0);
 
             SetPositionAndRotation(position, rotation);
             unitTransform.onPositionTeleport += OnUnitPositionTeleport;
             unitTransform.onRotationTeleport += OnUniRotationTeleport;
 
             serverSyncRate = 1f / unit.world.deltaTime;
+
+            var world = (LockstepWorld)unit.world;
+            world.onStartTick += OnStartTick;
+        }
+
+        private void OnStartTick()
+        {
+            serverTimeSec = unit.world.time;
         }
 
         private void OnUnitPositionTeleport()
@@ -83,13 +89,11 @@ namespace Examples
         private void AddBuffer()
         {
             var position = unitTransform.position.ToVector3();
+            var rotation = Quaternion.LookRotation(unitTransform.direction.ToVector3(), Vector3.up);
             var time = unit.world.time.ToFloat();
 
-            positionInterpolator.AddBuffer(position, time);
             Log.Error("Add BufferItem:{0}, {1}", position, time);
-            
-            var rotation = Quaternion.LookRotation(unitTransform.direction.ToVector3(), Vector3.up);
-            rotationInterpolator.AddBuffer(rotation, time);
+            stateInterpolator.AddBuffer(MoveSyncState.Create(position, rotation), time);
         }
 
         public override void OnUpdate()
@@ -98,16 +102,14 @@ namespace Examples
             AdjustServerTime(deltaTime);
             
             var lerpTime = serverTime - interpolationBackTime;
-            positionInterpolator.Update(deltaTime, lerpTime, serverTime);
-            rotationInterpolator.Update(deltaTime, lerpTime, serverTime);
 
+            stateInterpolator.Update(deltaTime, lerpTime, serverTime);
             var oldPosition = cachedTransform.position;
             
-            var targetPosition = positionInterpolator.GetInterpolatedValue();
-            var targetRotation = rotationInterpolator.GetInterpolatedValue();
-            SetPositionAndRotation(targetPosition, targetRotation);
+            var state = stateInterpolator.GetInterpolatedValue();
+            SetPositionAndRotation(state.position, state.rotation);
 
-            var speed = Vector3.Distance(oldPosition, targetPosition) / deltaTime;
+            var speed = Vector3.Distance(oldPosition, state.position) / deltaTime;
             Debug.LogWarningFormat("Speed:{0}", speed);
         }
         
@@ -129,7 +131,7 @@ namespace Examples
                 }
                 else
                 {
-                    var deltaDif = deltaTime * 0.01f;
+                    var deltaDif = deltaTime * 0.1f;
                     if (deltaDif >= difAbs)
                     {
                         currentServerTimeOffset = desiredServerTimeOffset;

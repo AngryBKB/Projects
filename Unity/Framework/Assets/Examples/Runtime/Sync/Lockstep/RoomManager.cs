@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using Framework.Core;
-using Framework.Core.Game;
 
 namespace Examples.Lockstep
 {
@@ -26,7 +25,7 @@ namespace Examples.Lockstep
         public void OnPlayerEnter(RoomPlayerData data)
         {
             datas.Add(data);
-            GameApplication.events.Dispatch(EventType.OnRoomPlayerEnter);
+            GameApplication.events.Dispatch(ExampleEventType.OnRoomPlayerEnter);
         }
 
         public void OnPlayerLeave(int playerId)
@@ -37,7 +36,7 @@ namespace Examples.Lockstep
                 id = 0;
             }
             
-            GameApplication.events.Dispatch(EventType.OnRoomPlayerLeave);
+            GameApplication.events.Dispatch(ExampleEventType.OnRoomPlayerLeave);
         }
 
         public List<RoomPlayerData> GetPlayerDatas()

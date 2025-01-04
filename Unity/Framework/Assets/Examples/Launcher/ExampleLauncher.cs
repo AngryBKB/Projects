@@ -14,17 +14,6 @@ namespace Examples
         
         [SerializeField]
         private string entry = "Prefabs/GameEntry.prefab";
-        
-        protected override void Awake()
-        {
-            base.Awake();
-            GameApplication.events.Add(GameEventType.InitFinish, InitFinish);
-        }
-
-        private void InitFinish(params object[] args)
-        {
-            Destroy(gameObject);
-        }
 
         protected override IEnumerator StartGame()
         {
@@ -76,12 +65,6 @@ namespace Examples
                 Assembly.Load(assembly.bytes);
                 Debug.LogFormat("LoadHotAssemblies:{0}", assembly.name);
             }
-        }
-        
-        protected override void OnDestroy()
-        {
-            GameApplication.events.Remove(GameEventType.InitFinish, InitFinish);
-            base.OnDestroy();
         }
     }
 }

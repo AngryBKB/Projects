@@ -20,7 +20,9 @@ namespace Framework.Network
 
         public event Action onConnect;
         public event Action onDisconnect;
+        public event Action<IRequest> onRequest;
         public event Action<IResponse> onResponse;
+        public event Action<IMessage> onMessage; 
         public event Action onDispose; 
 
         public bool isConnect { get; private set; }
@@ -45,16 +47,13 @@ namespace Framework.Network
 
         public virtual Task<IResponse> Call(IRequest request)
         {
-            rpcId += 1;
-            request.rpcId = rpcId;
-            
             var tcs = new TaskCompletionSource<IResponse>();
-            responseActions[rpcId] = response =>
+            Action<IResponse> action = response =>
             {
                 tcs.SetResult(response);
             };
 
-            network.Send(channelId, request);
+            Call(request, action);
             return tcs.Task;
         }
 
@@ -66,6 +65,14 @@ namespace Framework.Network
         public virtual void Reply(IResponse response)
         {
             network.Send(channelId, response);
+        }
+
+        internal void OnRequest(IRequest request)
+        {
+            if (onRequest != null)
+            {
+                onRequest.Invoke(request);
+            }
         }
 
         internal void OnResponse(IResponse response)
@@ -84,6 +91,14 @@ namespace Framework.Network
             if (onResponse != null)
             {
                 onResponse.Invoke(response);
+            }
+        }
+
+        internal void OnMessage(IMessage message)
+        {
+            if (onMessage != null)
+            {
+                onMessage.Invoke(message);
             }
         }
 

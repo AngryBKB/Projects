@@ -187,6 +187,11 @@ namespace Framework.Core
             Destroy(gameObject);
         }
 
+        public virtual void Close()
+        {
+            Destroy(gameObject);
+        }
+        
         protected virtual void OnDestroy()
         {
             Assets.current.UnloadUnusedAssets();

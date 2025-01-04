@@ -13,9 +13,10 @@ namespace Examples
         {
             yield return base.Enter();
             Log.Debug("enter {0}", GetType().FullName);
-            GameApplication.events.Add(EventType.OnEscape, OnEscape);
-            GameApplication.events.Add(EventType.OnNetCall, OnNetCall);
-            GameApplication.events.Add(EventType.OnNetResponse, OnNetResponse);
+            GameApplication.events.Add(UIEventType.OnEscape, OnEscape);
+            GameApplication.events.Add(NetEventType.OnNetCall, OnNetCall);
+            GameApplication.events.Add(NetEventType.OnNetResponse, OnNetResponse);
+            GameApplication.events.Add(NetEventType.OnNetSend, OnNetSend);
         }
         
         protected virtual void OnEscape(params object[] args)
@@ -40,13 +41,19 @@ namespace Examples
             }
         }
 
+        protected virtual void OnNetSend(params object[] args)
+        {
+            
+        }
+        
         public override IEnumerator Leave()
         {
             Log.Debug("leave {0}", GetType().FullName);
             DOTween.KillAll();
-            GameApplication.events.Remove(EventType.OnEscape, OnEscape);
-            GameApplication.events.Remove(EventType.OnNetCall, OnNetCall);
-            GameApplication.events.Remove(EventType.OnNetResponse, OnNetResponse);
+            GameApplication.events.Remove(UIEventType.OnEscape, OnEscape);
+            GameApplication.events.Remove(NetEventType.OnNetCall, OnNetCall);
+            GameApplication.events.Remove(NetEventType.OnNetResponse, OnNetResponse);
+            GameApplication.events.Remove(NetEventType.OnNetSend, OnNetSend);
             yield return base.Leave();
         }
 

@@ -62,8 +62,6 @@ namespace Examples.Lockstep
         public void Init()
         {
             LockstepTicker.SetupInstance();
-            //MoverMoveManager.SetupInstance();
-            
             world.Init();
         }
 
@@ -193,7 +191,6 @@ namespace Examples.Lockstep
         {
             CloseSession();
 
-            //MoverMoveManager.TryDispose();
             LockstepTicker.TryDispose();
             SimulatorServer.TryDispose();
 

@@ -8,12 +8,17 @@ namespace Examples.Lockstep.FSM
         private readonly List<StateSystem> addSystems = new List<StateSystem>();
         private readonly List<StateSystem> removeSystems = new List<StateSystem>();
 
+        private bool isTicking;
+
         public override void Tick()
         {
+            isTicking = true;
             foreach (var system in systems)
             {
                 system.Tick();
             }
+
+            isTicking = false;
 
             if (addSystems.Count > 0)
             {
@@ -43,7 +48,14 @@ namespace Examples.Lockstep.FSM
 
         public void RemoveSystem(StateSystem system)
         {
-            removeSystems.Add(system);
+            if (isTicking)
+            {
+                removeSystems.Add(system);
+            }
+            else
+            {
+                systems.Remove(system);
+            }
         }
     }
 }

@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using Framework.Core.Game;
 using Framework.ECS;
-using Framework.Network;
 using Framework.Core;
 
 namespace Examples
@@ -55,6 +54,28 @@ namespace Examples
             }
         }
         
+        public event Action<IRequest> onRequest
+        {
+            add
+            {
+                if (session == null)
+                {
+                    return;
+                }
+
+                session.onRequest += value;
+            }
+            remove
+            {
+                if (session == null)
+                {
+                    return;
+                }
+
+                session.onRequest -= value;
+            }
+        }
+        
         public event Action<IResponse> onResponse
         {
             add
@@ -77,37 +98,68 @@ namespace Examples
             }
         }
         
+        public event Action<IMessage> onMessage
+        {
+            add
+            {
+                if (session == null)
+                {
+                    return;
+                }
+
+                session.onMessage += value;
+            }
+            remove
+            {
+                if (session == null)
+                {
+                    return;
+                }
+
+                session.onMessage -= value;
+            }
+        }
+        
         public void SetSession(ISession inSession)
         {
             session = inSession;
             session.onConnect += OnConnect;
             session.onDisconnect += OnDisconnect;
+            session.onRequest += OnRequest;
             session.onResponse += OnResponse;
+            session.onMessage += OnMessage;
             session.onDispose += Dispose;
         }
         
         private void OnConnect()
         {
-#if Server
-            
-#else
-            GameApplication.events.Dispatch(EventType.OnNetConnect);
+#if !Server
+            GameApplication.events.Dispatch(NetEventType.OnNetConnect);
 #endif
         }
 
         private void OnDisconnect()
         {
-#if Server
-#else
-            GameApplication.events.Dispatch(EventType.OnNetDisconnect);
+#if !Server
+            GameApplication.events.Dispatch(NetEventType.OnNetDisconnect);
 #endif
+        }
+
+        private static void OnRequest(IRequest request)
+        {
+            
         }
 
         private static void OnResponse(IResponse response)
         {
 #if !Server
-            GameApplication.events.Dispatch(EventType.OnNetResponse, response);
+            GameApplication.events.Dispatch(NetEventType.OnNetResponse, response);
 #endif
+        }
+
+        private static void OnMessage(IMessage message)
+        {
+            
         }
         
         public void Call(IRequest request, Action<IResponse> action)
@@ -119,20 +171,9 @@ namespace Examples
 
             session.Call(request, action);
             
-#if Server
-#else
-            GameApplication.events.Dispatch(EventType.OnNetCall);
+#if !Server
+            GameApplication.events.Dispatch(NetEventType.OnNetCall);
 #endif
-        }
-
-        public void Send(IMessage message)
-        {
-            if (session == null)
-            {
-                return;
-            }
-
-            session.Send(message);
         }
 
         public Task<IResponse> Call(IRequest request)
@@ -143,12 +184,25 @@ namespace Examples
             }
             
             var response = session.Call(request);
-#if Server
-#else
-            GameApplication.events.Dispatch(EventType.OnNetCall);
+#if !Server
+            GameApplication.events.Dispatch(NetEventType.OnNetCall);
 #endif
 
             return response;
+        }
+
+        public void Send(IMessage message)
+        {
+            if (session == null)
+            {
+                return;
+            }
+
+            session.Send(message);
+            
+#if !Server
+            GameApplication.events.Dispatch(NetEventType.OnNetSend);
+#endif
         }
 
         public void Close()
@@ -164,14 +218,16 @@ namespace Examples
         private void Dispose()
         {
 #if Server
-            var s = session as Session;
+            var s = session as Framework.Network.Session;
             var players = s.parent.GetComponent<PlayersComponent>();
             players.RemovePlayer(s);
 #endif
             
             session.onConnect -= OnConnect;
             session.onDisconnect -= OnDisconnect;
+            session.onRequest -= OnRequest;
             session.onResponse -= OnResponse;
+            session.onMessage -= OnMessage;
             session.onDispose -= Dispose;
             
             session = null;

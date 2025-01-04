@@ -44,10 +44,6 @@ namespace Examples.StateSync
                 unit.SetLocalPlayer();
                 localUnit = unit;
             }
-            else
-            {
-                //unit.AddComponent<CommandComponent>();
-            }
 
             return unit;
         }

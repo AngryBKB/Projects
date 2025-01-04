@@ -113,7 +113,7 @@ namespace Framework.Core.Game
                 {
                     openedOps.Add(op);
                     OnUIOpened(op);
-                    GameApplication.events.Dispatch(EventType.OnUIOpened, op.id);
+                    GameApplication.events.Dispatch(UIEventType.OnUIOpened, op.id);
                 }
                 else
                 {
@@ -207,7 +207,7 @@ namespace Framework.Core.Game
             OnUIClosed(op);
             var id = op.id;
             op.Close();
-            GameApplication.events.Dispatch(EventType.OnUIClosed, id);
+            GameApplication.events.Dispatch(UIEventType.OnUIClosed, id);
         }
 
         private void OnUIOpened(UIOperation op)

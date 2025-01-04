@@ -151,7 +151,7 @@ namespace Framework.Core.Game
 				}
 			}
 
-			GameApplication.events.Dispatch(EventType.OnEscape);
+			GameApplication.events.Dispatch(UIEventType.OnEscape);
 		}
 
 		private void OnUIOpened(UIGroup group, UIOperation op)

@@ -40,7 +40,11 @@ namespace Examples
             var operation = GameEntry.procedure.Change<LoginProcedure>();
             operation.OnComplete += _ =>
             {
-                GameApplication.events.Dispatch(GameEventType.InitFinish);
+                var launcher = Object.FindObjectOfType<Launcher>();
+                if (launcher != null)
+                {
+                    launcher.Close();
+                }
             };
         }
     }

@@ -76,6 +76,8 @@ namespace Framework.Network
                 {
                     dispatcher.Request(session, code, request);
                 }
+
+                session.OnRequest(request);
             }
             else if (value is IResponse response)
             {
@@ -92,6 +94,8 @@ namespace Framework.Network
                 {
                     dispatcher.Message(session, code, message);
                 }
+                
+                session.OnMessage(message);
             }
             else
             {

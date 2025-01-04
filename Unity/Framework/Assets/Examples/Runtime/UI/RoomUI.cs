@@ -5,7 +5,6 @@ using Framework.Core;
 using Framework.Core.Extention;
 using UnityEngine;
 using Framework.Core.Game;
-using EventType = Framework.Core.Game.EventType;
 
 namespace Examples
 {
@@ -27,8 +26,8 @@ namespace Examples
             
             UpdateRoom();
 
-            GameApplication.events.Add(EventType.OnRoomPlayerEnter, OnRoomChange);
-            GameApplication.events.Add(EventType.OnRoomPlayerLeave, OnRoomChange);
+            GameApplication.events.Add(ExampleEventType.OnRoomPlayerEnter, OnRoomChange);
+            GameApplication.events.Add(ExampleEventType.OnRoomPlayerLeave, OnRoomChange);
         }
 
         private void OnRoomChange(params object[] args)
@@ -65,8 +64,8 @@ namespace Examples
 
         protected override void OnClose()
         {
-            GameApplication.events.Remove(EventType.OnRoomPlayerEnter, OnRoomChange);
-            GameApplication.events.Remove(EventType.OnRoomPlayerLeave, OnRoomChange);
+            GameApplication.events.Remove(ExampleEventType.OnRoomPlayerEnter, OnRoomChange);
+            GameApplication.events.Remove(ExampleEventType.OnRoomPlayerLeave, OnRoomChange);
             RoomManager.Instance.Clear();
         }
 

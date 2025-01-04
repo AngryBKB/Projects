@@ -1,6 +1,4 @@
-﻿using UnityEngine;
-
-namespace Examples.StateSync
+﻿namespace Examples.StateSync
 {
     public class StateSyncUnitView : UnitView
     {

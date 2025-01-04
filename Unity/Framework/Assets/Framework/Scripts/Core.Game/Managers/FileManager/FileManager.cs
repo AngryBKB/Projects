@@ -37,7 +37,7 @@ namespace Framework.Core.Game
                 var stream = new FileStream($"{rootPath}/{filename}", FileMode.Create);
                 stream.WriteByte((byte)useEncrypt.GetHashCode());
 
-                var json = JsonConvert.SerializeObject(value);//JsonMapper.ToJson(value);
+                var json = JsonConvert.SerializeObject(value);
                 var bytes = Encoding.UTF8.GetBytes(json);
                 if (useEncrypt)
                 {
@@ -77,7 +77,7 @@ namespace Framework.Core.Game
                 }
 
                 var json = Encoding.UTF8.GetString(bytes);
-                return JsonConvert.DeserializeObject<T>(json); //JsonMapper.ToObject<T>(json);
+                return JsonConvert.DeserializeObject<T>(json);
             }
             catch (Exception e)
             {

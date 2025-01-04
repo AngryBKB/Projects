@@ -11,10 +11,9 @@ namespace Examples
         private BufferItem endInterpItem;
 
         private int lifetimeConsumedCount;
-
         private readonly List<BufferItem> bufferItems = new List<BufferItem>(10);
 
-        private struct BufferItem
+        private readonly struct BufferItem
         {
             public readonly T item;
             public readonly float time;
@@ -47,10 +46,10 @@ namespace Examples
                     t = 1;
                 }
 
-                var target = Interpolate(startInterpItem.item, endInterpItem.item, t);
-                currentInterpValue = Interpolate(currentInterpValue, target, deltaTime / 0.1f);
+                var target = Interpolate(in startInterpItem.item, in endInterpItem.item, t);
+                currentInterpValue = Interpolate(in currentInterpValue, in target, deltaTime / 0.1f);
 
-                if (startInterpItem.item is Vector3)
+                if (startInterpItem.item is MoveSyncState)
                 {
                     Log.Error("{0}:{1}, {2}, {3}, {4}, {5}, {6}", "UpdateInterpolate", renderTime, startInterpItem, endInterpItem, currentInterpValue, target, t);
                 }
@@ -63,43 +62,55 @@ namespace Examples
             {
                 return;
             }
-
-            var consumedCount = 0;
-            BufferItem? itemToInterpolateTo = null;
-
-            startInterpItem = endInterpItem;
-            for (var i = bufferItems.Count - 1; i >= 0; i--)
+            
+            var count = bufferItems.Count;
+            if (count == 0)
+            {
+                return;
+            }
+            
+            var i = 0;
+            for (; i < count; i++)
             {
                 var buffer = bufferItems[i];
                 if (buffer.time > renderTime)
                 {
-                    if (!itemToInterpolateTo.HasValue || buffer.time < itemToInterpolateTo.Value.time)
-                    {
-                        itemToInterpolateTo = buffer;
-                    }
-                }
-                else
-                {
-                    bufferItems.RemoveAt(i);
-                    consumedCount += 1;
+                    break;
                 }
             }
 
-            if (itemToInterpolateTo.HasValue)
+            if (i == count)
             {
-                endInterpItem = itemToInterpolateTo.Value;
+                i = count - 1;
             }
 
-            lifetimeConsumedCount += consumedCount;
+            endInterpItem = bufferItems[i];
+
+            if (i > 0)
+            {
+                startInterpItem = bufferItems[i - 1];
+                
+                lifetimeConsumedCount += i;
+                bufferItems.RemoveRange(0, i);
+            }
+            else
+            {
+                startInterpItem = bufferItems[0];
+            }
         }
 
         public void AddBuffer(in T item, float time)
         {
             if (time > endInterpItem.time || lifetimeConsumedCount == 0)
             {
-                var buffItem = new BufferItem(in item, time);
-                bufferItems.Add(buffItem);
+                AddBufferInternal(in item, time);
             }
+        }
+
+        private void AddBufferInternal(in T item, float time)
+        {
+            var buffItem = new BufferItem(in item, time);
+            bufferItems.Add(buffItem);
         }
 
         public T GetInterpolatedValue()
@@ -117,20 +128,22 @@ namespace Examples
         public void ResetTo(T targetValue, float serverTime)
         {
             currentInterpValue = targetValue;
-            startInterpItem = new BufferItem(targetValue, 0);
-            endInterpItem = new BufferItem(targetValue, 0);
+            startInterpItem = new BufferItem(targetValue, serverTime);
+            endInterpItem = new BufferItem(targetValue, serverTime);
 
             bufferItems.Clear();
+            AddBufferInternal(in targetValue, serverTime);
+            
             lifetimeConsumedCount = 1;
             Update(0, serverTime, serverTime);
         }
 
-        protected abstract T Interpolate(T start, T end, float t);
+        protected abstract T Interpolate(in T start, in T end, float t);
     }
 
     public class BufferedLinearInterpolatorVector3 : BufferedLinearInterpolator<Vector3>
     {
-        protected override Vector3 Interpolate(Vector3 start, Vector3 end, float t)
+        protected override Vector3 Interpolate(in Vector3 start, in Vector3 end, float t)
         {
             return Vector3.Lerp(start, end, t);
         }
@@ -138,9 +151,17 @@ namespace Examples
 
     public class BufferedLinearInterpolatorQuaternion : BufferedLinearInterpolator<Quaternion>
     {
-        protected override Quaternion Interpolate(Quaternion start, Quaternion end, float t)
+        protected override Quaternion Interpolate(in Quaternion start, in Quaternion end, float t)
         {
             return Quaternion.Lerp(start, end, t);
+        }
+    }
+
+    public class BufferedLinearInterpolatorState : BufferedLinearInterpolator<MoveSyncState>
+    {
+        protected override MoveSyncState Interpolate(in MoveSyncState start, in MoveSyncState end, float t)
+        {
+            return MoveSyncState.Lerp(in start, in end, t);
         }
     }
 }
