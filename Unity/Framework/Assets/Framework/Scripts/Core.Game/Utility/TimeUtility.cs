@@ -1,6 +1,6 @@
 ﻿using System.Text;
 
-namespace Framework.Core
+namespace Framework.Core.Game
 {
     public static class TimeUtility
     {

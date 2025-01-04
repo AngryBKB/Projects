@@ -69,7 +69,6 @@ namespace Examples
             go.AddComponent<EntitySystemUpdater>();
 
             yield return GameEntry.procedure.Change<InitProcedure>();
-            GameApplication.events.Dispatch(GameEventType.InitFinish);
             Destroy(gameObject);
         }
 

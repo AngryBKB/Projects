@@ -37,7 +37,11 @@ namespace Examples
 
         public override void Start()
         {
-            GameEntry.procedure.Change<LoginProcedure>();
+            var operation = GameEntry.procedure.Change<LoginProcedure>();
+            operation.OnComplete += _ =>
+            {
+                GameApplication.events.Dispatch(GameEventType.InitFinish);
+            };
         }
     }
 }
