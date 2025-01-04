@@ -41,15 +41,9 @@ namespace Examples
                 yield return FadeOut();
             }
 
-            var player = new Player
-            {
-                time =
-                {
-                    timeZone = 8
-                }
-            };
-            
-            Player.current = player;
+
+            Network.current.netTime.timeZone = 8;
+            Player.current = new Player();
         }
 
         public override IEnumerator Leave()

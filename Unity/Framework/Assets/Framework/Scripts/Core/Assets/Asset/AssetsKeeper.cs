@@ -1,11 +1,17 @@
 ﻿using System.Collections.Generic;
+using Framework.Pool;
 using UnityEngine;
 
 namespace Framework.Core
 {
     public class AssetsKeeper : MonoBehaviour
     {
-        private readonly List<Asset> assets = new List<Asset>();
+        private List<Asset> assets;
+
+        private void Awake()
+        {
+            assets = ListPool<Asset>.Get();
+        }
 
         public void Add(Asset asset)
         {
@@ -28,12 +34,15 @@ namespace Framework.Core
                 asset.Release();
             }
             
-            assets.Clear();      
+            assets.Clear();
         }
 
         private void OnDestroy()
         {
             Release();
+            
+            ListPool<Asset>.Release(assets);
+            assets = null;
         }
     }
 }

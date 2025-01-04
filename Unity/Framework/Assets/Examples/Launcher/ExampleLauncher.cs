@@ -13,7 +13,7 @@ namespace Examples
         private string patches = "Patches/AssemblyContainer.asset";
         
         [SerializeField]
-        private string entry = "Prefabs/ExampleEntry.prefab";
+        private string entry = "Prefabs/GameEntry.prefab";
         
         protected override void Awake()
         {
@@ -33,9 +33,9 @@ namespace Examples
 #endif
 
             var asset = Assets.current.LoadAsset<GameObject>(entry);
-            yield return asset;
             asset.Instantiate();
             asset.Release();
+            yield break;
         }
 
         private void LoadAssemblies()

@@ -17,9 +17,6 @@ namespace Framework.Core
     {
         [SerializeField]
         private string launcherFile = "Launcher/Launcher.prefab";
-
-        [SerializeField]
-        private string entryFile = "Prefabs/GameEntry.prefab";
         
         [Range(1, 240)]
         public int frameRate = 60;
@@ -80,9 +77,6 @@ namespace Framework.Core
         public IEnumerator StartGame()
         {
             Log.Debug("Game StartGame");
-            var asset = Assets.current.LoadAsset(entryFile);
-            asset.Instantiate(transform);
-            asset.Release();
             
             Application.targetFrameRate = frameRate;
             Log.logEnabled = logEnabled;

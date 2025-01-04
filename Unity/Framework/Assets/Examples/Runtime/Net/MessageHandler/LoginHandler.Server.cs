@@ -1,6 +1,6 @@
 ﻿#if Server
 using System.Threading.Tasks;
-using Framework.Core;
+using Framework.Core.Game;
 using Framework.Network;
 
 namespace Examples

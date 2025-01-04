@@ -6,6 +6,7 @@ namespace Framework.Core.Game
     {
         void Setup(NetworkProtocol protocol);
         ISession Connect(IPEndPoint point);
+        public void Update(float deltaTime);
         public void Close();
     }
 }

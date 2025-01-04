@@ -6,8 +6,9 @@ namespace Examples
     public class PingComponent : ComponentBase, IAwakeSystem, IUpdateSystem
     {
         private SessionComponent sessionComponent;
+        private NetTime netTime;
 
-        private float interval = 5;
+        private readonly float interval = 5;
         private float time;
         private bool isInPing;
 
@@ -21,6 +22,7 @@ namespace Examples
         {
             time = interval;
             isInPing = false;
+            netTime = Network.current.netTime;
         }
 
         public void Update()
@@ -30,10 +32,10 @@ namespace Examples
                 return;
             }
 
-            time += UnityEngine.Time.deltaTime;
+            time += UnityEngine.Time.unscaledDeltaTime;
             if (time > interval)
             {
-                time = 0;
+                time -= interval;
                 Ping();
             }
         }
@@ -43,14 +45,15 @@ namespace Examples
             isInPing = true;
             var c2s_ping = new C2S_Ping
             {
-                time = Player.current.time.time,
+                clientTime = netTime.clientTime,
+                ping = netTime.ping
             };
 
             sessionComponent.Call(c2s_ping, response =>
             {
                 var s2c_ping = (S2C_Ping) response;
-                Player.current.time.ping = (float) (Player.current.time.time - s2c_ping.clientTime);
-                Player.current.time.time = s2c_ping.serverTime;
+                netTime.ping = (float) (netTime.clientTime - s2c_ping.clientTime);
+                netTime.clientTime = s2c_ping.serverTime;
                 isInPing = false;
             });
             
@@ -58,16 +61,16 @@ namespace Examples
         }
     }
 #else
-    public class PingComponent : ComponentBase, IUpdateSystem
+    public class PingComponent : ComponentBase, IAwakeSystem, IUpdateSystem
     {
         private double lastReceivePing;
         private float maxWaitTime = 20;
         private float time;
         private float ping;
         
-        public void Start()
+        public void Awake()
         {
-            
+            ResetTime();
         }
 
         public void Update()
@@ -75,13 +78,19 @@ namespace Examples
             time += Time.deltaTime;
             if (time - lastReceivePing > maxWaitTime)
             {
-                
+                var player = (Player)entity;
+                player.OnPingTimeout();
             }
         }
 
         public void ReceivePing(float p)
         {
             ping = p;
+            ResetTime();
+        }
+
+        private void ResetTime()
+        {
             lastReceivePing = Time.time;
         }
     }

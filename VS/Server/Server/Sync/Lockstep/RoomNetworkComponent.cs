@@ -1,5 +1,5 @@
 ﻿using System.Net;
-using Framework.Core;
+using Framework.Core.Game;
 using Framework.ECS;
 using Framework.Network;
 

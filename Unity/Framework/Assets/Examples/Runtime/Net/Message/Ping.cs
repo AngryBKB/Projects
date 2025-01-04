@@ -6,7 +6,8 @@ namespace Examples
     public class C2S_Ping : IRequest
     {
         public int rpcId { get; set; }
-        public double time;
+        public double clientTime;
+        public float ping;
     }
     
     [Message(MessageCode.S2C_Ping)]

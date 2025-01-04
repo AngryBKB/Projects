@@ -129,14 +129,14 @@ namespace Examples
                 }
                 else
                 {
-                    var deltaDif = deltaTime * Mathf.Sign(dif) * 0.01f;
-                    if (Mathf.Abs(deltaDif) >= difAbs)
+                    var deltaDif = deltaTime * 0.01f;
+                    if (deltaDif >= difAbs)
                     {
                         currentServerTimeOffset = desiredServerTimeOffset;
                     }
                     else
                     {
-                        currentServerTimeOffset += deltaDif;
+                        currentServerTimeOffset += deltaDif * Mathf.Sign(dif);
                     }
                 }
             }

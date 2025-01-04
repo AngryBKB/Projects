@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Framework.Core.Game
 {
-    public sealed class GameEntry : MonoBehaviour
+    public class GameEntry : MonoBehaviour
     {
         public static PoolManager pool { get; private set; }
         public static ConfigManager config { get; private set; }

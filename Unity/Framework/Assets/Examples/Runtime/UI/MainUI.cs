@@ -230,13 +230,6 @@ namespace Examples
             time -= 1;
             
             Profiler.EndSample();
-
-            var builder = StringUtility.GetSharedStringBuilder();
-            builder.AppendLine(Player.current.time.dateTime.ToString("yyyy/MM/dd HH:mm:ss"));
-            builder.Append((int)(Player.current.time.ping * 1000));
-            builder.Append("ms");
-            
-            timeTxt.text = builder.ToString();
         }
 
         private static void TimerCall2()
@@ -279,6 +272,13 @@ namespace Examples
             }
 
             //frameTxt.text = StringUtility.ToString(frame);
+            
+            var builder = StringUtility.GetSharedStringBuilder();
+            builder.AppendLine(Network.current.netTime.dateTime.ToString("yyyy/MM/dd HH:mm:ss.ff"));
+            builder.Append((int)(Network.current.netTime.ping * 1000));
+            builder.Append("ms");
+            
+            timeTxt.text = builder.ToString();
         }
 
         protected override void OnClose()
@@ -290,7 +290,7 @@ namespace Examples
             }
             
             GameEntry.timer.RemoveTimer(TimerCall1);
-            GameEntry.timer.RemoveTimer(TimerCall2);
+            //GameEntry.timer.RemoveTimer(TimerCall2);
             base.OnClose();
         }
     }

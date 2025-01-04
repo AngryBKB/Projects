@@ -1,5 +1,5 @@
 ﻿#if Server
-using Framework.Core;
+using Framework.Core.Game;
 using System.Collections.Generic;
 using Framework.Network;
 

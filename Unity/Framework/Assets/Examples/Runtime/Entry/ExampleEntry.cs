@@ -7,22 +7,23 @@ using Framework.GameplayTags;
 using Newtonsoft.Json;
 using UnityEngine;
 using Framework.Core.Game;
+using Framework.Pool;
 
 namespace Examples
 {
-    public class ExampleEntry : MonoBehaviour
+    public class ExampleEntry : GameEntry
     {
         private IEnumerator Start()
         {
             yield return GameApplication.Instance.StartGame();
-            yield return GameEntry.Init();
-            
+            yield return Init();
+
             var type = typeof(PlayerLoopHelper);
             type.InvokeMember("Init", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.InvokeMethod, null, null, null);
             
-            GameEntry.net.Init(new Network());
+            net.Init(new Network());
 
-            var s = JsonConvert.SerializeObject(new List<int>());
+            var s = JsonConvert.SerializeObject(ListPool<int>.Get());
             JsonConvert.DeserializeObject<List<int>>(s);
             
             SingletonCreator.Setup();
@@ -46,7 +47,7 @@ namespace Examples
             var cameraHandler = go.AddComponent<CameraHandler>();
             cameraHandler.SetCameraType(CameraType.Scene);
             
-            var uiCamera = GameEntry.ui.uiRoot.GetUICameraGameObject();
+            var uiCamera = ui.uiRoot.GetUICameraGameObject();
             uiCamera.AddComponent<CameraEffectHandler>();
             uiCamera.AddComponent<CameraCaptureHandler>();
             
@@ -68,8 +69,7 @@ namespace Examples
             go = new GameObject(nameof(EntitySystemUpdater));
             go.AddComponent<EntitySystemUpdater>();
 
-            yield return GameEntry.procedure.Change<InitProcedure>();
-            Destroy(gameObject);
+            yield return procedure.Change<InitProcedure>();
         }
 
         private static Camera GetMainCamera()

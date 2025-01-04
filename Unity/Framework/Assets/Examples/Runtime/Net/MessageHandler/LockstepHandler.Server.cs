@@ -1,5 +1,5 @@
 ﻿#if Server
-using Framework.Core;
+using Framework.Core.Game;
 using Framework.Network;
 using Framework.Pool;
 

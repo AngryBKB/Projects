@@ -70,17 +70,15 @@ namespace Examples
                 {
                     continue;
                 }
-
-                line = line.ToLower();
-                if (line == "exit")
+                
+                if (string.Equals(line, "exit", StringComparison.CurrentCultureIgnoreCase))
                 {
                     foreach (var scene in Game.instance.root.GetChilds<Scene>())
                     {
                         var players = scene.GetComponent<PlayersComponent>();
                         players.Foreach(palyer =>
                         {
-                            var session = palyer.GetComponent<SessionComponent>();
-                            session.Close();
+                            palyer.session.Close();
                         });
                     }
                     
@@ -98,8 +96,7 @@ namespace Examples
                     var players = scene.GetComponent<PlayersComponent>();
                     players.Foreach(palyer =>
                     {
-                        var session = palyer.GetComponent<SessionComponent>();
-                        session.Send(s_input);
+                        palyer.session.Send(s_input);
                     });
                 }
 

@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Threading.Tasks;
-using Framework.Core;
-using Framework.ECS;
 using Framework.Core.Game;
+using Framework.ECS;
+using Framework.Network;
+using Framework.Core;
 
 namespace Examples
 {

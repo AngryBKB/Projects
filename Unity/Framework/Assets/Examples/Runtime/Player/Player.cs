@@ -7,7 +7,6 @@ namespace Examples
     {
 #if !Server
         public static Player current;
-        public NetTime time { get; private set; } = new NetTime();
 #endif
 
         public int userID { get; private set; }
@@ -24,18 +23,10 @@ namespace Examples
         {
             session = AddComponent<SessionComponent>();
             AddComponent<PingComponent>();
-            
-#if !Server
-            AddComponent<NetTimeComponent>();
-#endif
         }
 
         public void Parse(S2C_Login login)
         {
-#if !Server
-            time.SetClientNow(login.time);
-#endif
-
             Parse(login.player);
         }
 
@@ -56,13 +47,17 @@ namespace Examples
         {
             userID = newId;
         }
-
+        
 #if Server
+        public void OnPingTimeout()
+        {
+            session.Close();
+        }
+
         public void OnKick()
         {
-            var s = GetComponent<SessionComponent>();
-            s.Send(new S_Kicked());
-            s.Close();
+            session.Send(new S_Kicked());
+            session.Close();
         }
 #endif
     }

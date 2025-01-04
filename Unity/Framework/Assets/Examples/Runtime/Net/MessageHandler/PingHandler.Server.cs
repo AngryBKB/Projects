@@ -1,5 +1,5 @@
 ﻿#if Server
-using Framework.Core;
+using Framework.Core.Game;
 using Framework.Network;
 
 namespace Examples
@@ -13,13 +13,13 @@ namespace Examples
             var s2c_ping = new S2C_Ping
             {
                 rpcId = c2s_ping.rpcId,
-                clientTime = c2s_ping.time,
+                clientTime = c2s_ping.clientTime,
                 serverTime = Time.time
             };
 
             var player = session.GetComponent<PlayerComponent>().player;
             var pingComponent = player.GetComponent<PingComponent>();
-            pingComponent.ReceivePing((float)(s2c_ping.serverTime - c2s_ping.time));
+            pingComponent.ReceivePing(c2s_ping.ping);
             
             session.Reply(s2c_ping);
         }

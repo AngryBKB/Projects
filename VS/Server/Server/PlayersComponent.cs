@@ -15,7 +15,7 @@ namespace Examples
             var player = new Player(session.parent);
             player.Parse(playerData);
             
-            player.GetComponent<SessionComponent>().SetSession(session);
+            player.session.SetSession(session);
             session.AddComponent<PlayerComponent>().player = player;
             
             players.Add(session.channelId, player);

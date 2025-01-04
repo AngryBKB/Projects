@@ -130,6 +130,7 @@ namespace Examples
                 GameEntry.settings.SetString(GetKey(Settings.Key.Player_IP), ipIf.text);
                 GameEntry.settings.SetString(GetKey(Settings.Key.Player_Port), portIf.text);
                 
+                Network.current.netTime.clientTime = s2c_login.time;
                 Player.current.Parse(s2c_login);
                 Player.current.GetComponent<PingComponent>().Start();
                 
