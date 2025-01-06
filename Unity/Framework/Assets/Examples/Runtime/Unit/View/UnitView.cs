@@ -49,7 +49,7 @@ namespace Examples
 
         private void OnAfterTick()
         {
-            
+            mover.OnAfterTick();
         }
 
         public void Dispose()

@@ -30,9 +30,9 @@ namespace Examples
             }
         }
 
-        public void Update(float deltaTime, float renderTime, float serverTime)
+        public void Update(float deltaTime, float renderTime)
         {
-            TryConsumeFromBuffer(renderTime, serverTime);
+            TryConsumeFromBuffer(renderTime);
             if (lifetimeConsumedCount > 0)
             {
                 float t;
@@ -56,7 +56,7 @@ namespace Examples
             }
         }
 
-        private void TryConsumeFromBuffer(float renderTime, float serverTime)
+        private void TryConsumeFromBuffer(float renderTime)
         {
             if (renderTime < endInterpItem.time)
             {
@@ -83,7 +83,7 @@ namespace Examples
             {
                 i = count - 1;
             }
-
+            
             endInterpItem = bufferItems[i];
 
             if (i > 0)
@@ -123,6 +123,8 @@ namespace Examples
             bufferItems.Clear();
             startInterpItem = default;
             endInterpItem = default;
+            currentInterpValue = default;
+            lifetimeConsumedCount = 0;
         }
 
         public void ResetTo(T targetValue, float serverTime)
@@ -135,7 +137,7 @@ namespace Examples
             AddBufferInternal(in targetValue, serverTime);
             
             lifetimeConsumedCount = 1;
-            Update(0, serverTime, serverTime);
+            Update(0, serverTime);
         }
 
         protected abstract T Interpolate(in T start, in T end, float t);

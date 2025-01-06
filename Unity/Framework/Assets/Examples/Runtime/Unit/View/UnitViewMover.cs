@@ -16,7 +16,6 @@ namespace Examples
         public virtual void OnCreate(Unit u)
         {
             unit = u;
-            unit.onAfterTick += OnAfterTick;
             unitTransform = u.transform;
         }
         
@@ -24,8 +23,8 @@ namespace Examples
         {
             
         }
-
-        protected virtual void OnAfterTick()
+        
+        public virtual void OnAfterTick()
         {
             
         }
@@ -37,11 +36,7 @@ namespace Examples
         
         public virtual void Dispose()
         {
-            if (unit != null)
-            {
-                unit.onAfterTick -= OnAfterTick;
-                unit = null;
-            }
+ 
         }
     }
 }

@@ -19,6 +19,7 @@ namespace Framework.Core
         
         private readonly Queue<string> queues = new Queue<string>();
         private readonly StringBuilder builder = new StringBuilder(1024);
+        private string filePath;
         private FileStream fileStream;
         private StreamWriter streamWriter;
         private string rootPath;
@@ -49,13 +50,14 @@ namespace Framework.Core
                 Directory.CreateDirectory(rootPath);
             }
             
-            var path = StringUtility.Format("{0}/log_{1:yyyy_MM_dd_HH_mm_ss}.txt", rootPath, DateTime.Now);
-            fileStream = new FileStream(path, FileMode.Append, FileAccess.Write);
-            streamWriter = new StreamWriter(fileStream);
+            filePath = StringUtility.Format("{0}/log_{1:yyyy_MM_dd_HH_mm_ss}.txt", rootPath, DateTime.Now);
         }
 
         private void OnEnable()
         {
+            fileStream = new FileStream(filePath, FileMode.Append, FileAccess.Write);
+            streamWriter = new StreamWriter(fileStream);
+            
             Application.logMessageReceivedThreaded += OnReceivedLog;
         }
 
@@ -90,6 +92,7 @@ namespace Framework.Core
         private void OnDisable()
         {
             Application.logMessageReceivedThreaded -= OnReceivedLog;
+            Dispose();
         }
 
         private void OnDestroy()
@@ -110,6 +113,8 @@ namespace Framework.Core
                 fileStream.Close();
                 fileStream = null;
             }
+
+            filePath = null;
         }
     }
 }

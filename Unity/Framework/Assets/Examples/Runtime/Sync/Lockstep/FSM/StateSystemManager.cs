@@ -43,7 +43,14 @@ namespace Examples.Lockstep.FSM
 
         public void AddSystem(StateSystem system)
         {
-            addSystems.Add(system);
+            if (isTicking)
+            {
+                addSystems.Add(system);
+            }
+            else
+            {
+                systems.Add(system);
+            }
         }
 
         public void RemoveSystem(StateSystem system)

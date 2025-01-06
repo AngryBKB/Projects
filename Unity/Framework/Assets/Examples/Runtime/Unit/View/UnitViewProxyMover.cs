@@ -50,6 +50,8 @@ namespace Examples
         private void OnStartTick()
         {
             serverTimeSec = unit.world.time;
+            desiredServerTimeOffset = 0;
+            currentServerTimeOffset = 0;
         }
 
         private void OnUnitPositionTeleport()
@@ -62,7 +64,7 @@ namespace Examples
             isTeleportedRotationThisTick = true;
         }
 
-        protected override void OnAfterTick()
+        public override void OnAfterTick()
         {
             base.OnAfterTick();
             OnUnitMove();
@@ -101,9 +103,9 @@ namespace Examples
             var deltaTime = Time.deltaTime;
             AdjustServerTime(deltaTime);
             
-            var lerpTime = serverTime - interpolationBackTime;
+            var renderTime = serverTime - interpolationBackTime;
 
-            stateInterpolator.Update(deltaTime, lerpTime, serverTime);
+            stateInterpolator.Update(deltaTime, renderTime);
             var oldPosition = cachedTransform.position;
             
             var state = stateInterpolator.GetInterpolatedValue();
