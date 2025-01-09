@@ -12,7 +12,7 @@ namespace Examples.Lockstep
         private int frame;
         private float deltaTime;
         private float time;
-        private int inputDelay = 1;
+        private int inputDelay = 0;
         private Dictionary<int, List<UnitCmds>> receivedUnitCmds = new Dictionary<int, List<UnitCmds>>(16);
         private readonly List<FrameCmd> historyCmds = new List<FrameCmd>();
         
@@ -21,6 +21,11 @@ namespace Examples.Lockstep
         
         private void Update()
         {
+            if (deltaTime <= 0)
+            {
+                return;
+            }
+            
             time += Time.unscaledDeltaTime;
             while (time >= deltaTime)
             {
@@ -62,7 +67,7 @@ namespace Examples.Lockstep
         public void OnUnitCmd(int f, UnitCmds cmd)
         {
             var inputFrame = GetInputFrame();
-            if (inputFrame <= 0 || f <= inputFrame)
+            if (f <= inputFrame)
             {
                 Log.Warning("ignore cmd:{0}", f);
                 return;

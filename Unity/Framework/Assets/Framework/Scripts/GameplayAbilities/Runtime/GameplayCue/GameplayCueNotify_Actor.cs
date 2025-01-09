@@ -6,7 +6,6 @@ using UnityEngine;
 namespace Framework.GameplayAbilities
 {
 	[DisallowMultipleComponent]
-
     public class GameplayCueNotify_Actor : MonoBehaviour
     {
 	    public bool isOverride = true;
