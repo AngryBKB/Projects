@@ -80,7 +80,7 @@ namespace Framework.Network
                     copyCount = leftCount;
                 }
                 
-                var _ = stream.Read(lastBuffer, lastIndex, copyCount);
+                _ = stream.Read(lastBuffer, lastIndex, copyCount);
                 
                 lastIndex += copyCount;
                 alreadyCopyCount += copyCount;

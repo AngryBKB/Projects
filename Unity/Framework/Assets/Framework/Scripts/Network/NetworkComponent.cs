@@ -31,7 +31,7 @@ namespace Framework.Network
             service.onAccept += OnAccept;
             service.onConnect += OnConnect;
             service.onRead += OnRead;
-            service.onError += OnError;     
+            service.onError += OnError;
         }
 
         public void Accept(EndPoint point)

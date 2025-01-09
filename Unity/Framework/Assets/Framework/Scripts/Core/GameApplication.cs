@@ -55,7 +55,11 @@ namespace Framework.Core
             yield return Assets.current.InitializeAsync();
 
 #if !UNITY_EDITOR
-            var asset = Assets.current.LoadAsset<ShaderVariantCollection>("Shaders/ShaderVariants.shadervariants");
+            var asset = Assets.current.LoadAsset<ShaderVariantCollection>("Shaders/ShaderVariantCollect.shadervariants");
+            asset.stayInMemory = true;
+            asset.Cast<ShaderVariantCollection>().WarmUp();
+
+            asset = Assets.current.LoadAsset<ShaderVariantCollection>("Shaders/ShaderVariants.shadervariants");
             asset.stayInMemory = true;
             asset.Cast<ShaderVariantCollection>().WarmUp();
 #endif

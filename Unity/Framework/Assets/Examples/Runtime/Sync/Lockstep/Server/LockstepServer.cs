@@ -16,7 +16,8 @@ namespace Examples.Lockstep
         private LockstepServerState state;
         private long startTime;
         private readonly List<PlayerLan> players = new List<PlayerLan>();
-        private readonly List<UnitCmds> receivedUnitCmds = new List<UnitCmds>();
+        private int inputDelay = 1;
+        private readonly Dictionary<int, List<UnitCmds>> receivedUnitCmds = new Dictionary<int, List<UnitCmds>>(16);
         private readonly List<FrameCmd> historyCmds = new List<FrameCmd>();
 
         private int frame;
@@ -202,11 +203,14 @@ namespace Examples.Lockstep
                 frame = frame,
             };
             
-            if (receivedUnitCmds.Count > 0)
+            var inputFrame = GetInputFrame();
+            if (receivedUnitCmds.TryGetValue(inputFrame, out var list))
             {
-                sendCmd.unitCmds = new List<UnitCmds>(receivedUnitCmds);
+                sendCmd.unitCmds = new List<UnitCmds>(list);
                 historyCmds.Add(sendCmd);
-                receivedUnitCmds.Clear();
+
+                receivedUnitCmds.Remove(inputFrame);
+                ListPool<UnitCmds>.Release(list);
             }
 
             var s_stepGame = new S_StepGame()
@@ -223,27 +227,21 @@ namespace Examples.Lockstep
             }
         }
         
-        public void OnUnitCmd(int f, UnitCmds unitCmds) {
-            var t = frame + 1;
-            if (f == t)
+        public void OnUnitCmd(int f, UnitCmds cmd) {
+            var inputFrame = GetInputFrame();
+            if (inputFrame <= 0 || f <= inputFrame)
             {
-                receivedUnitCmds.Add(unitCmds);
+                Log.Warning("ignore cmd:{0}", f);
+                return;
             }
-            else if (f < t)
+            
+            if (!receivedUnitCmds.TryGetValue(f, out var list))
             {
-                if (t - f <= 3) {
-                    receivedUnitCmds.Add(unitCmds);
-                    Log.Error("correct cmd: {0}, {1}", f, t);
-                }
-                else
-                {
-                    Log.Error("ignore cmd: {0}, {1}", f, t);
-                }
+                list = ListPool<UnitCmds>.Get();
+                receivedUnitCmds.Add(f, list);
             }
-            else
-            {
-                Log.Error("ignore cmd: {0}, {1}", f, t);
-            }
+
+            list.Add(cmd);
         }
         
         public RoomData GetRoomData()
@@ -288,6 +286,11 @@ namespace Examples.Lockstep
             
             gameData.playerDatas = datas;
             return gameData;
+        }
+        
+        private int GetInputFrame()
+        {
+            return frame - inputDelay;
         }
 
         private byte[] OnReceiveDiscoveryBroadcast(NetworkBroadcastData broadcastData)

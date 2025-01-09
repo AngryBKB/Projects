@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Framework.Core;
 using Framework.Logger;
+using Framework.Pool;
 using UnityEngine;
 
 namespace Examples.Lockstep
@@ -11,7 +12,8 @@ namespace Examples.Lockstep
         private int frame;
         private float deltaTime;
         private float time;
-        private readonly List<UnitCmds> receivedUnitCmds = new List<UnitCmds>();
+        private int inputDelay = 1;
+        private Dictionary<int, List<UnitCmds>> receivedUnitCmds = new Dictionary<int, List<UnitCmds>>(16);
         private readonly List<FrameCmd> historyCmds = new List<FrameCmd>();
         
         [SerializeField]
@@ -43,12 +45,15 @@ namespace Examples.Lockstep
             {
                 frame = frame,
             };
-            
-            if (receivedUnitCmds.Count > 0)
+
+            var inputFrame = GetInputFrame();
+            if (receivedUnitCmds.TryGetValue(inputFrame, out var list))
             {
-                sendCmd.unitCmds = new List<UnitCmds>(receivedUnitCmds);
+                sendCmd.unitCmds = new List<UnitCmds>(list);
                 historyCmds.Add(sendCmd);
-                receivedUnitCmds.Clear();
+                
+                receivedUnitCmds.Remove(inputFrame);
+                ListPool<UnitCmds>.Release(list);
             }
 
             LockstepManager.Instance.Step(sendCmd);
@@ -56,29 +61,27 @@ namespace Examples.Lockstep
 
         public void OnUnitCmd(int f, UnitCmds cmd)
         {
-            var t = frame + 1;
-            if (f == t)
+            var inputFrame = GetInputFrame();
+            if (inputFrame <= 0 || f <= inputFrame)
             {
-                receivedUnitCmds.Add(cmd);
+                Log.Warning("ignore cmd:{0}", f);
+                return;
             }
-            else if (f < t)
+            
+            if (!receivedUnitCmds.TryGetValue(f, out var list))
             {
-                if (t - f <= 3)
-                {
-                    receivedUnitCmds.Add(cmd);
-                    Log.Error("correct cmd: {0}, {1}", f, t);
-                }
-                else
-                {
-                    Log.Error("ignore cmd: {0}, {1}", f, t);
-                }
+                list = ListPool<UnitCmds>.Get();
+                receivedUnitCmds.Add(f, list);
             }
-            else
-            {
-                Log.Error("ignore cmd: {0}, {1}", f, t);
-            }
+
+            list.Add(cmd);
         }
 
+        private int GetInputFrame()
+        {
+            return frame - inputDelay;
+        }
+        
         public void SetDeltaTime(float dt)
         {
             deltaTime = dt;

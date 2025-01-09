@@ -959,7 +959,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   launcherFile: Launcher/Launcher.prefab
-  entryFile: Prefabs/GameEntry.prefab
   frameRate: 240
   logEnabled: 1
   logType: 3

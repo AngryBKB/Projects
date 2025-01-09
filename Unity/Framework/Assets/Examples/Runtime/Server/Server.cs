@@ -10,7 +10,7 @@ using Framework.Core.Game;
 namespace Examples
 {
     [DefaultExecutionOrder(-1000)]
-    public abstract class Server<T> : MonoSingleton<T> where T : MonoSingleton<T>
+    public abstract class Server<T> : MonoSingleton<T> where T : Server<T>
     {
         private Entity root;
         private NetworkComponent networkComponent;

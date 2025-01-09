@@ -5,7 +5,7 @@ namespace Framework.Network
 {
     public class StreamPool
     {
-        private const int DefaultCapacity = 2048;
+        private const int DefaultCapacity = 20480;
         
         private readonly int maxCapacity;
         private readonly Queue<MemoryStream> streams = new Queue<MemoryStream>();

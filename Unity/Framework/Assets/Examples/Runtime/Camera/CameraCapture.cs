@@ -7,26 +7,21 @@ namespace Examples
     public class CameraCapture : MonoBehaviour
     {
         [SerializeField]
-        protected Capture capture;
+        protected Capture capture = new Capture()
+        {
+            sampleMethod = SampleMethod.ScreenShot,
+            cameraType = CameraType.Scene,
+            sample = 1,
+            left = 0,
+            right = 1,
+            top = 1,
+            down = 0,
+        };
 
         private CaptureOperation captureOperation;
         private static readonly int rectId = Shader.PropertyToID("_Rect");
 
         public event Action<RenderTexture> onCapturedEvent;
-
-        public CameraCapture()
-        {
-            capture = new Capture()
-            {
-                sampleMethod = SampleMethod.ScreenShot,
-                cameraType = CameraType.Scene,
-                sample = 1,
-                left = 0,
-                right = 1,
-                top = 1,
-                down = 0,
-            };
-        }
 
 #if UNITY_EDITOR
         protected virtual void OnValidate()
@@ -141,20 +136,21 @@ namespace Examples
 
             [SerializeField, Range(0.01f, 2)]
             public float sample;
-            
+
             [SerializeField, Range(0, 1)]
             public float left;
-        
+
             [SerializeField, Range(0, 1)]
             public float right;
-        
+
             [SerializeField, Range(0, 1)]
             public float top;
-        
+
             [SerializeField, Range(0, 1)]
             public float down;
 
-            [SerializeField] public Shader shader;
+            [SerializeField]
+            public Shader shader;
 
             private Material material;
 

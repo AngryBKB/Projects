@@ -1,6 +1,5 @@
 using Framework.Core;
 using UnityEditor;
-using UnityEditor.AnimatedValues;
 using UnityEngine;
 
 namespace Framework.Editor
