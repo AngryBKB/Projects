@@ -82,8 +82,7 @@ namespace Framework.GameplayAbilities
         public void AddAttributeSet<T>() where T : AttributeSet, new()
         {
             var attributeSet = new T();
-            attributeSet.RegisterWithOwner(this);
-            attributeSets.Add(attributeSet);
+            AddAttributeSet(attributeSet);
         }
 
         public void AddAttributeSet(AttributeSet attributeSet)
@@ -236,10 +235,10 @@ namespace Framework.GameplayAbilities
             using var locker = new ScopeLocker(this);
             
             activatableAbilities.Add(spec);
-            if (spec.ability.instancingPolicy == GameplayAbilityInstancingPolicy.InstancedPerActor)
-            {
-                CreateNewInstanceOfAbility(spec, spec.ability);
-            }
+            // if (spec.ability.instancingPolicy == GameplayAbilityInstancingPolicy.InstancedPerActor)
+            // {
+            //     CreateNewInstanceOfAbility(spec, spec.ability);
+            // }
             
             OnGiveAbility(spec);
 
@@ -637,6 +636,16 @@ namespace Framework.GameplayAbilities
             }
             
             var spec = FindAbilitySpecFromHandle(handle);
+            if (spec == null)
+            {
+                if (AbilitySystemLog.IsWarningAllowed())
+                {
+                    AbilitySystemLog.Warning("TryActivateAbility called with invalid Handle:{0}", handle);
+                }
+                
+                return false;
+            }
+            
             var ability = spec.ability;
             var instance = spec.GetPrimaryInstance();
 
@@ -723,7 +732,7 @@ namespace Framework.GameplayAbilities
             {
                 if (AbilitySystemLog.IsWarningAllowed())
                 {
-                    AbilitySystemLog.Warning("TryActivateAbility called with invalid Handle");
+                    AbilitySystemLog.Warning("TryActivateAbility called with invalid Handle:{0}", handle);
                 }
                 
                 return false;
@@ -920,6 +929,7 @@ namespace Framework.GameplayAbilities
 
         private void CheckForClearedAbilities()
         {
+            var removeTags = ListPool<GameplayTag>.Get();
             foreach (var kv in gameplayEventTriggeredAbilities)
             {
                 var triggered = kv.Value;
@@ -935,11 +945,18 @@ namespace Framework.GameplayAbilities
                 
                 if (triggered.Count == 0)
                 {
-                    gameplayEventTriggeredAbilities.Remove(kv.Key);
-                    ListPool<GameplayAbilitySpecHandle>.Release(triggered);
+                    removeTags.Add(kv.Key);
                 }
             }
 
+            foreach (var gameplayTag in removeTags)
+            {
+                ListPool<GameplayAbilitySpecHandle>.Release(gameplayEventTriggeredAbilities[gameplayTag]);
+                gameplayEventTriggeredAbilities.Remove(gameplayTag);
+            }
+
+            removeTags.Clear();
+            
             foreach (var kv in ownedTagTriggeredAbilities)
             {
                 var triggered = kv.Value;
@@ -955,12 +972,19 @@ namespace Framework.GameplayAbilities
                 
                 if (triggered.Count == 0)
                 {
-                    gameplayEventTriggeredAbilities.Remove(kv.Key);
-                    ListPool<GameplayAbilitySpecHandle>.Release(triggered);
-
-                    UnregisterGameplayTagEvent(kv.Key, GameplayTagEventType.NewOrRemoved, MonitoredTagChanged);
+                    removeTags.Add(kv.Key);
                 }
             }
+            
+            foreach (var gameplayTag in removeTags)
+            {
+                ListPool<GameplayAbilitySpecHandle>.Release(ownedTagTriggeredAbilities[gameplayTag]);
+                ownedTagTriggeredAbilities.Remove(gameplayTag);
+                
+                UnregisterGameplayTagEvent(gameplayTag, GameplayTagEventType.NewOrRemoved, MonitoredTagChanged);
+            }
+
+            ListPool<GameplayTag>.Release(removeTags);
 
             foreach (var activeEffect in activeGameplayEffects)
             {
@@ -2304,7 +2328,7 @@ namespace Framework.GameplayAbilities
         [MethodImpl((MethodImplOptions)256)]
         public int GetTagCount(GameplayTag gameplayTag)
         {
-            return gameplayTagCountContainer.GetTagCount(gameplayTag);
+            return gameplayTagCountContainer.GetGameplayTagCountInternal(gameplayTag);
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -2379,7 +2403,7 @@ namespace Framework.GameplayAbilities
 
                 foreach (var gameplayTag in gameplayTags)
                 {
-                    if (gameplayTagCountContainer.UpdateTagMapDeferredParentRemoval_Internal(gameplayTag, count, deferredChangeEventCaches))
+                    if (gameplayTagCountContainer.UpdateTagMapDeferredParentTags_Internal(gameplayTag, count, deferredChangeEventCaches))
                     {
                         removedTags.Add(gameplayTag);
                     }

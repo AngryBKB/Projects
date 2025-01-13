@@ -37,11 +37,11 @@ namespace Examples
             parameters.AttemptCalculateCapturedAttributeMagnitude(statics.manaRegenDefinition, in evaluateParameters, out var manaRegen);
 
             var period = parameters.GetOwningSpec().GetPeriod();
-            var healhValue = healthRegen * period;
-            healhValue = Mathf.Min(health + healhValue, maxHealth) - health;
-            if (healhValue > 0)
+            var healthValue = healthRegen * period;
+            healthValue = Mathf.Min(health + healthValue, maxHealth) - health;
+            if (healthValue > 0)
             {
-                var evaluatedData = new GameplayModifierEvaluatedData(statics.health, GameplayModOp.Add, healhValue);
+                var evaluatedData = new GameplayModifierEvaluatedData(statics.health, GameplayModOp.Add, healthValue);
                 outExecutionOutput.AddOutputModifier(in evaluatedData);
             }
 

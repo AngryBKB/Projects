@@ -61,7 +61,7 @@ namespace Framework.Core.Game
         {
             if (reusable.pool != this)
             {
-                Log.Error("{reusable} not belonging to this class pool({0})", name);
+                Log.Error("{0} not belonging to this class pool({1})", reusable, name);
                 return;
             }
 

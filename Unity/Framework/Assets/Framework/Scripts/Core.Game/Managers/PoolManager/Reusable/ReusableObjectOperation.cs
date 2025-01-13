@@ -36,25 +36,29 @@ namespace Framework.Core.Game
                 {
                     isError = true;
                 }
-                else if (asset.gameObject == null)
-                {
-                    isError = true;
-                    Log.Error("asset is not GameObject {0}", asset.name);
-                }
                 else
                 {
-                    var instance = Object.Instantiate(asset.gameObject);
-                    reusable = instance.GetComponent<ReusableObject>();
-                    if (reusable == null)
+                    var prefab = asset.gameObject;
+                    if (prefab == null)
                     {
                         isError = true;
-                        Object.Destroy(instance);
-                        Log.Error("GameObject is not ReusableObject");
+                        Log.Error("asset is not GameObject {0}", asset.name);
                     }
                     else
                     {
-                        reusable.Init(pool);
-                        Spawn();
+                        var instance = Object.Instantiate(prefab);
+                        reusable = instance.GetComponent<ReusableObject>();
+                        if (reusable == null)
+                        {
+                            isError = true;
+                            Object.Destroy(instance);
+                            Log.Error("GameObject is not ReusableObject");
+                        }
+                        else
+                        {
+                            reusable.Init(pool);
+                            Spawn();
+                        }
                     }
                 }
 

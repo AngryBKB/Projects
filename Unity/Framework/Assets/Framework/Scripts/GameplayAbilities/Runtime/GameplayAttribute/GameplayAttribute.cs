@@ -61,7 +61,7 @@ namespace Framework.GameplayAbilities
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public override readonly bool Equals(object obj)
+        public readonly override bool Equals(object obj)
         {
             return obj is GameplayAttribute other && Equals(other);
         }
@@ -84,7 +84,7 @@ namespace Framework.GameplayAbilities
             return !(left == right);
         }
 
-        public override readonly int GetHashCode()
+        public readonly override int GetHashCode()
         {
             var isNull1 = string.IsNullOrEmpty(attributeSetClass);
             var isNull2 = string.IsNullOrEmpty(attribute);
@@ -107,7 +107,7 @@ namespace Framework.GameplayAbilities
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public override readonly string ToString()
+        public readonly override string ToString()
         {
             return GetName();
         }

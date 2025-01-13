@@ -41,6 +41,7 @@ MonoBehaviour:
   typeFilter:
   - UnityEditor.LightingDataAsset
   - UnityEngine.U2D.SpriteAtlas
+  - UnityEditor.ShaderInclude
   groups:
   - {fileID: 11400000, guid: 365ef679e1af93a4890ab289bbfc9d5d, type: 2}
   - {fileID: 11400000, guid: 9119564c7b8cb8a46bbbc364cf7f8f3c, type: 2}

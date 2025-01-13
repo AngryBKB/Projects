@@ -73,7 +73,6 @@ namespace Framework.GameplayAbilities
             return allMatch;
         }
         
-        //[MethodImpl((MethodImplOptions)256)]
         public bool HasAnyMatchingGameplayTags(GameplayTagContainer tagContainer)
         {
             if (tagContainer.Count == 0)
@@ -116,17 +115,29 @@ namespace Framework.GameplayAbilities
             
             return false;
         }
-
-        public int GetTagCount(GameplayTag gameplayTag)
+        
+        private bool UpdateTagMapInternal(GameplayTag tag, int countDelta)
         {
-            gameplayTagCountMap.TryGetValue(gameplayTag, out var count);
-            return count;
-        }
+            if (!UpdateExplicitTags(tag, countDelta))
+            {
+                return false;
+            }
 
-        //[MethodImpl((MethodImplOptions)256)]
+            var deferredChangeEventCaches = ListPool<DeferredChangeEvent>.Get();
+
+            var significantChange = GatherTagChangeDelegates(tag, countDelta, deferredChangeEventCaches);
+            foreach (var deferredChangeEvent in deferredChangeEventCaches)
+            {
+                deferredChangeEvent.Execute();
+            }
+
+            ListPool<DeferredChangeEvent>.Release(deferredChangeEventCaches);
+            return significantChange;
+        }
+        
         public void UpdateTagCount(GameplayTagContainer tags, int countDelta)
         {
-            if (countDelta == 0)
+            if (countDelta == 0 || tags.IsEmpty)
             {
                 return;
             }
@@ -136,10 +147,10 @@ namespace Framework.GameplayAbilities
 
             foreach (var tag in tags)
             {
-                updateAny |= UpdateTagMapDeferredParentRemoval_Internal(tag, countDelta, deferredChangeEventCaches);
+                updateAny |= UpdateTagMapDeferredParentTags_Internal(tag, countDelta, deferredChangeEventCaches);
             }
 
-            if (updateAny && countDelta < 0)
+            if (updateAny)
             {
                 explicityTags.FillParentTags();
             }
@@ -154,6 +165,11 @@ namespace Framework.GameplayAbilities
 
         public void SetTagCount(GameplayTagContainer tags, int count)
         {
+            if (tags.IsEmpty)
+            {
+                return;
+            }
+            
             var updateAny = false;
             var deferredChangeEventCaches = ListPool<DeferredChangeEvent>.Get();
 
@@ -163,8 +179,7 @@ namespace Framework.GameplayAbilities
                 var countDelta = count - existCount;
                 if (countDelta != 0)
                 {
-                    var updated = UpdateTagMapDeferredParentRemoval_Internal(tag, countDelta, deferredChangeEventCaches);
-                    updateAny |= updated && countDelta < 0;
+                    updateAny |= UpdateTagMapDeferredParentTags_Internal(tag, countDelta, deferredChangeEventCaches);
                 }
             }
             
@@ -196,27 +211,8 @@ namespace Framework.GameplayAbilities
 
             GameplayTagContainerPool.Release(tags);
         }
-        
-        private bool UpdateTagMapInternal(GameplayTag tag, int countDelta)
-        {
-            if (!UpdateExplicitTags(tag, countDelta))
-            {
-                return false;
-            }
 
-            var deferredChangeEventCaches = ListPool<DeferredChangeEvent>.Get();
-
-            var significantChange = GatherTagChangeDelegates(tag, countDelta, deferredChangeEventCaches);
-            foreach (var deferredChangeEvent in deferredChangeEventCaches)
-            {
-                deferredChangeEvent.Execute();
-            }
-
-            ListPool<DeferredChangeEvent>.Release(deferredChangeEventCaches);
-            return significantChange;
-        }
-
-        internal bool UpdateTagMapDeferredParentRemoval_Internal(GameplayTag tag, int countDelta, List<DeferredChangeEvent> deferredChangeEvents)
+        internal bool UpdateTagMapDeferredParentTags_Internal(GameplayTag tag, int countDelta, List<DeferredChangeEvent> deferredChangeEvents)
         {
             if (!UpdateExplicitTags(tag, countDelta, true))
             {
@@ -226,14 +222,14 @@ namespace Framework.GameplayAbilities
             return GatherTagChangeDelegates(tag, countDelta, deferredChangeEvents);
         }
 
-        private bool UpdateExplicitTags(GameplayTag tag, int countDelta, bool deferParentTagsOnRemove = false)
+        private bool UpdateExplicitTags(GameplayTag tag, int countDelta, bool deferParentTags = false)
         {
             var isExist = explicityTags.HasTagExact(tag);
             if (!isExist)
             {
                 if (countDelta > 0)
                 {
-                    explicityTags.AddTag(tag);
+                    explicityTags.AddTag(tag, deferParentTags);
                 }
                 else
                 {
@@ -257,17 +253,17 @@ namespace Framework.GameplayAbilities
             }
             else
             {
-                explicityTags.RemoveTag(tag, deferParentTagsOnRemove);
+                explicityTags.RemoveTag(tag, deferParentTags);
                 explicitTagCountMap.Remove(tag);
             }
             
             return true;
         }
-
+        
         [MethodImpl((MethodImplOptions)256)]
-        private int GetGameplayTagCountInternal(GameplayTag tag)
+        internal int GetGameplayTagCountInternal(GameplayTag gameplayTag)
         {
-            gameplayTagCountMap.TryGetValue(tag, out var count);
+            gameplayTagCountMap.TryGetValue(gameplayTag, out var count);
             return count;
         }
 
@@ -439,10 +435,7 @@ namespace Framework.GameplayAbilities
             {
                 foreach (var kv in explicitTagCountMap)
                 {
-                    builder.Append(kv.Key);
-                    builder.Append(':');
-                    builder.Append(kv.Value);
-                    builder.Append("   ");
+                    builder.AppendFormat("{0}:{1}   ", kv.Key, kv.Value);
                 }
             }
         }

@@ -58,13 +58,6 @@ namespace Framework.Core.Game
             var reusable = objectPool.Get(new ReusableObjectParam { parent = parent, args = args });
             return reusable;
         }
-        
-        // public GameObject GetObject(string objectName, Transform parent = null, params object[] args)
-        // {
-        //     var objectPool = RequireObjectPool(objectName, false);
-        //     var reusable = objectPool.Get(parent, args);
-        //     return  reusable.gameObject;
-        // }
 
         public void ReleaseObject(ReusableObjectOperation op)
         {
@@ -73,25 +66,25 @@ namespace Framework.Core.Game
                 return;
             }
 
-            string poolName = op.pool.name;
-            if (!objectPools.ContainsKey(poolName))
+            var poolName = op.pool.name;
+            if (!objectPools.TryGetValue(poolName, out var pool))
             {
                 Log.Warning("[Pool Manager:ReleaseObject] {0} not belonging to any object pool!", poolName);
                 return;
             }
 
-            objectPools[poolName].Release(op);
+            pool.Release(op);
         }
 
         public void ReleaseAllObject(string objectName)
         {
-            if (!objectPools.ContainsKey(objectName))
+            if (!objectPools.TryGetValue(objectName, out var pool))
             {
                 Log.Warning("[Pool Manager:ReleaseAllObject] not exist object pool for {0}", objectName);
                 return;
             }
 
-            objectPools[objectName].ReleaseAll();
+            pool.ReleaseAll();
         }
 
         private ObjectPool RequireObjectPool(string objectName, bool async = true)
@@ -107,8 +100,9 @@ namespace Framework.Core.Game
                 {
                     asset = Assets.current.LoadAsset<GameObject>(objectName);
                 }
-                
-                var parent = new GameObject($"{objectName}s").transform;
+
+                var poolName = string.Format("{0}_pool", objectName);
+                var parent = new GameObject(poolName).transform;
                 parent.SetParent(transform);
                 objectPool = new ObjectPool(asset, objectName, parent);
                 objectPools.Add(objectName, objectPool);
@@ -127,13 +121,13 @@ namespace Framework.Core.Game
 
         public void ClearObjectPool(string objectName)
         {
-            if (!objectPools.ContainsKey(objectName))
+            if (!objectPools.TryGetValue(objectName, out var pool))
             {
                 Log.Warning("[Pool Manager:ClearObjectPool] not exist object pool for {0}", objectName);
                 return;
             }
 
-            objectPools[objectName].ClearPool();
+            pool.ClearPool();
             objectPools.Remove(objectName);
         }
 
@@ -178,13 +172,13 @@ namespace Framework.Core.Game
             }
 
             string poolName = reusable.pool.name;
-            if (!classPools.ContainsKey(poolName))
+            if (!classPools.TryGetValue(poolName, out var pool))
             {
                 Log.Warning("[Pool Manager:ReleaseClass] {0} not belonging to any class pool!", poolName);
                 return;
             }
 
-            classPools[poolName].Release(reusable);
+            pool.Release(reusable);
         }
 
         public void ReleaseAllClass<T>() where T : ReusableClass
@@ -195,13 +189,13 @@ namespace Framework.Core.Game
                 return;
             }
 
-            if (!classPools.ContainsKey(typeName))
+            if (!classPools.TryGetValue(typeName, out var pool))
             {
                 Log.Warning("[Pool Manager:ReleaseAllClass] not exist class pool for {0}", typeName);
                 return;
             }
 
-            classPools[typeName].ReleaseAll();
+            pool.ReleaseAll();
         }
 
         public void ReleaseAllClass()
@@ -220,13 +214,13 @@ namespace Framework.Core.Game
                 return;
             }
 
-            if (!classPools.ContainsKey(typeName))
+            if (!classPools.TryGetValue(typeName, out var pool))
             {
                 Log.Warning("[Pool Manager:ClearClassPool] not exist class pool for {0}", typeName);
                 return;
             }
 
-            classPools[typeName].ClearPool();
+            pool.ClearPool();
             classPools.Remove(typeName);
         }
 

@@ -265,6 +265,16 @@ namespace Examples
             return projectile.GetGravityScale();
         }
         
+        public void SetRadius(float radius)
+        {
+            projectile.SetRadius(radius);
+        }
+
+        public float GetRadius()
+        {
+            return projectile.GetRadius();
+        }
+        
         public void SetMaxTime(float maxTime)
         {
             if (state >= ProjectileState.Init && state < ProjectileState.Destroyed)
@@ -276,6 +286,16 @@ namespace Examples
         public float GetMaxTime()
         {
             return projectile.GetMaxTime();
+        }
+
+        public void SetMaxDistance(float distance)
+        {
+            projectile.SetMaxDistance(distance);
+        }
+
+        public float GetMaxDistance()
+        {
+            return projectile.GetMaxDistance();
         }
 
         private void OnTriggerEnter(Collider other)

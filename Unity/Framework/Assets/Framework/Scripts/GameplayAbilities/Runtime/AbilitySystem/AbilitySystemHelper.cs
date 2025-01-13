@@ -75,7 +75,7 @@ namespace Framework.GameplayAbilities
                 return true;
             }
 
-            var random = UnityEngine.Random.Range(0, 1);
+            var random = UnityEngine.Random.Range(0f, 1f);
             return random <= chance;
         }
         

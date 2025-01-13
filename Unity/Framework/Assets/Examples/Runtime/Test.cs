@@ -1,11 +1,7 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using Framework.Core.Game;
 using Framework.ECS;
 using Framework.GameplayAbilities;
 using Framework.GameplayTags;
-using UnityEditor;
 using UnityEngine;
 
 namespace Examples
@@ -13,14 +9,8 @@ namespace Examples
     [DefaultExecutionOrder(-200)]
     public class Test : MonoBehaviour
     {
-        Entity ae;
-        Entity be;
-
         public LFloat f0 = new LFloat(1100);
         public float f22 = 10.1f;
-
-        public bool enalbeA = true;
-        public bool enalbeC = true;
 
         public GameplayTag gameplayTag;
         
@@ -32,26 +22,19 @@ namespace Examples
 
         public GameplayTagQuery gameplayTagQuery;
 
-        //private GameplayTagCountContainer gameplayTagCountContainer;
+        private GameplayTagCountContainer gameplayTagCountContainer;
+
+        public TestA testA;
         
         public AnimationClip clip;
         public ProjectileMovement projectile;
         public int projectileCount = 10;
 
-        public GameplayModifierInfo1 gameplayModifierInfo1;
-        
-        private void OnValidate()
+        [Serializable]
+        public class TestA
         {
-            if (Application.isPlaying)
-            {
-                if (ae == null || be == null)
-                {
-                    return;
-                }
-
-                ae.SetActive(enalbeA);
-                be.SetParent(null);
-            }
+            public GameplayTag gameplayTag;
+            public GameplayTagContainer gameplayTagContainer;
         }
         
         private void Awake()
@@ -99,105 +82,38 @@ namespace Examples
 
 #if UNITY_EDITOR
             GameplayTagsManager.Instance.Init(GameplayTagAsset.defaultForEditor);
-            
-            var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystemGlobals.asset");
-            abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoaderTest());
-            AbilitySystemGlobals.Set(abilitySystemGlobals);
-            
-            var rpgSystemGlobals = AssetDatabase.LoadAssetAtPath<RPGSystemGlobals>("Assets/Contents/ScriptableAssets/RPGSystemGlobals.asset");
-            RPGSystemGlobals.Set(rpgSystemGlobals);
+            //
+            // var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystemGlobals.asset");
+            // abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoaderTest());
+            // AbilitySystemGlobals.Set(abilitySystemGlobals);
+            //
+            // var rpgSystemGlobals = AssetDatabase.LoadAssetAtPath<RPGSystemGlobals>("Assets/Contents/ScriptableAssets/RPGSystemGlobals.asset");
+            // RPGSystemGlobals.Set(rpgSystemGlobals);
 #endif
 
             //Log.Debug(gameplayTagContainer.HasTag(gameplayTag));
             
             //Log.Debug(gameplayTagContainer.HasTag(GameplayTag.RequestGameplayTag("X.Y")));
 
-            // gameplayTagCountContainer = new GameplayTagCountContainer();
-            // gameplayTagCountContainer.Init();
-            // gameplayTagCountContainer.UpdateTagCount(gameplayTag, 10);
-            // gameplayTagCountContainer.UpdateTagCount(gameplayTag2, 6);
-            // gameplayTagCountContainer.UpdateTagCount(gameplayTagContainer, 5);
+            gameplayTagCountContainer = new GameplayTagCountContainer();
+            gameplayTagCountContainer.Init();
+            gameplayTagCountContainer.UpdateTagCount(gameplayTag, 10);
+            gameplayTagCountContainer.UpdateTagCount(gameplayTag2, 6);
+            gameplayTagCountContainer.UpdateTagCount(gameplayTagContainer, 5);
 
             // var expression = GameplayTagQueryExpression.AnyExprMatch();
             // expression.AddExpr(GameplayTagQueryExpression.AllTagsMatch().AddTag(GameplayTag.RequestGameplayTag("A")));
             // expression.AddExpr(GameplayTagQueryExpression.AllTagsMatch().AddTag(GameplayTag.RequestGameplayTag("Ability")));
             // var query = GameplayTagQuery.BuildQuery(expression);//GameplayTagQuery.MakeQuery_MatchTag(GameplayTag.RequestGameplayTag("A"));
             // var match = gameplayTagContainer.MatchesQuery(query);
-            //Log.Debug(match);
-
-            XCoroutineManager.Instance.StartCoroutine(TestC());
-            
-            // var playableGraph = PlayableGraph.Create();
-            //
-            // playableGraph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
-            //
-            // var playableOutput = AnimationPlayableOutput.Create(playableGraph, "Animation", GetComponent<Animator>());
-            //
-            // // 将剪辑包裹在可播放项中
-            //
-            // var clipPlayable = AnimationClipPlayable.Create(playableGraph, clip);
-            //
-            // // 将可播放项连接到输出
-            //
-            // var mixerPlayable = AnimationMixerPlayable.Create(playableGraph, 2);
-            // playableOutput.SetSourcePlayable(clipPlayable);
-            //
-            // // 播放该图。
-            //
-            // playableGraph.Play();
+            // Log.Debug(match);
 
             //var target = GameObject.Find("Cube (1)").transform;
             //projectile.InitTrackingTarget(target, new Vector3(10, 0, 10), 0, 10, 10, 80, 0);
             //projectile.InitHomingTarget(target, new Vector3(0, 0, 10), 50, 10, 20);
             //projectile.Launch();
 
-            InitProjectiles();
-        }
-        
-        //[StructLayout(LayoutKind.Explicit)]
-        [Serializable]
-        public struct GameplayModifierInfo1
-        {
-            /** The Attribute we modify or the GE we modify modifies. */
-            //[FieldOffset(0)]
-            public GameplayAttribute attribute; //16
-
-            //[FieldOffset(16)]
-            /** The numeric operation of this modifier: Override, Add, Multiply, etc  */
-            public GameplayModOp modifierOp; //4
-        
-            //[FieldOffset(20)]
-            [SerializeField]
-            private GameplayModifierEvaluationChannel modifierEvaluationChannel; //4
-
-            /** Magnitude of the modifier */
-            //public GameplayEffectModifierMagnitude modifierMagnitude;
-
-            //[FieldOffset(24)]
-            public GameplayTagRequirements sourceTags; //48
-
-            //[FieldOffset(136)]
-            public GameplayTagRequirements targetTags; //48
-
-            public GameplayModifierEvaluationChannel GetModifierEvaluationChannel()
-            {
-                if (AbilitySystemGlobals.Get().ShouldAllowGameplayModEvaluationChannels())
-                {
-                    return modifierEvaluationChannel;
-                }
-
-                return GameplayModifierEvaluationChannel.Channel0;
-            }
-        }
-
-        public struct GameplayTagContainer1
-        {
-            //private bool isOrdered;
-
-            private List<GameplayTag> gameplayTags;
-            
-            //internal List<GameplayTag> parentTags;
-   
+            //InitProjectiles();
         }
 
         private void InitProjectiles()
@@ -224,35 +140,6 @@ namespace Examples
                     p2.onHitEvent += p2.Destroy;
                 }
             }
-        }
-
-        private IEnumerator TestC()
-        {
-            Debug.LogError(Time.time);
-            
-            yield return null;
-            
-            yield return TestC2();
-            
-            //Debug.LogError(Time.time);
-
-            yield return new XWaitForSeconds(1);
-            Debug.LogError(Time.time);
-
-        }
-        
-        private IEnumerator TestC2()
-        {
-            yield return new XWaitForSeconds(1);
-            Debug.LogError(Time.time);
-
-            yield return XCoroutineManager.Instance.StartCoroutine(TestC3());
-        }
-        
-        private IEnumerator TestC3()
-        {
-            yield return new XWaitForSeconds(1);
-            Debug.LogError(Time.time);
         }
         
         private void Start()
@@ -287,118 +174,15 @@ namespace Examples
 
         private void Update()
         {
-            EntitySystem.current.Update();
-
-            // if (Input.GetKeyDown(KeyCode.Space))
-            // {
-            //     //gameObject.SetActive(false);
-            //     ObjectBase.Destroy(ae);
-            // }
-
-            // var g = new GameplayTag("X");
-            // if (Input.GetKeyDown(KeyCode.Q))
-            // {
-            //     gameplayTagCountContainer.UpdateTagCount(g, 1);
-            // }
-            //
-            // if (Input.GetKeyDown(KeyCode.W))
-            // {
-            //     gameplayTagCountContainer.SetTagCount(gameplayTagContainer, 2);
-            // }
-            //
-            // if (Input.GetKeyDown(KeyCode.E))
-            // {
-            //     gameplayTagCountContainer.SetTagCount(g, 0);
-            // }
-        }
-
-        private void LateUpdate()
-        {
-            EntitySystem.current.LateUpdate();
-            XCoroutineManager.Instance.Update(Time.deltaTime);
-        }
-
-        private void FixedUpdate()
-        {
-            EntitySystem.current.FixedUpdate();
-        }
-
-        private void OnDestroy()
-        {
-            EntitySystem.current.Destroy();
-        }
-    }
-
-    public class AEntity : Entity
-    {
-        
-    }
-    
-    public class BEntity : Entity
-    {
-        
-    }
-
-    public class AComponent : ComponentBase, IAwakeSystem, IUpdateSystem, ILateUpdateSystem, IFixedUpdateSystem, IDestroySystem, IEnableSystem, IDisableSystem
-    {
-        public void Awake()
-        {
-            //Log.Error("a awake");
-        }
-
-        public void Update()
-        {
-            //Log.Debug(1);
-        }
-
-        public void OnDestroy()
-        {
-            //Log.Error("a destroy");
-        }
-
-        public void OnEnable()
-        {
-            //Log.Error("a enable");
-        }
-
-        public void OnDisable()
-        {
-            //Log.Error("a disable");
-            //Destroy(entity.parent);
-            //entity.SetParent(null);
-        }
-
-        public void LateUpdate()
-        {
+            if (Input.GetKeyDown(KeyCode.Q))
+            {
+                gameplayTagCountContainer.UpdateTagCount(gameplayTag, -10);
+            }
             
-        }
-
-        public void FixedUpdate()
-        {
-            
-        }
-    }
-    
-    public class BComponent : ComponentBase, IAwakeSystem, IDestroySystem, IEnableSystem, IDisableSystem
-    {
-        public void Awake()
-        {
-            //Log.Error("b awake");
-        }
-
-        public void OnDestroy()
-        {
-            //Log.Error("b destroy");
-        }
-
-        public void OnEnable()
-        {
-            //Log.Error("b enable");
-        }
-
-        public void OnDisable()
-        {
-            //Log.Error("b disable");
+            if (Input.GetKeyDown(KeyCode.W))
+            {
+                gameplayTagCountContainer.SetTagCount(gameplayTag2, 0);
+            }
         }
     }
 }

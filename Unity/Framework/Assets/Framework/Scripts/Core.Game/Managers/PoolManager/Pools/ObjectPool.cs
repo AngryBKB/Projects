@@ -34,28 +34,40 @@ namespace Framework.Core.Game
 
         public ReusableObjectOperation Get(ReusableObjectParam param)
         {
-            ReusableObjectOperation keeper;
+            ReusableObjectOperation operation;
             if (inactiveOps.Count > 0)
             {
-                keeper = inactiveOps.Pop();
-                keeper.Init(param);
-                keeper.Spawn();
+                operation = inactiveOps.Pop();
+                operation.Init(param);
+                operation.Spawn();
             }
             else
             {
-                keeper = new ReusableObjectOperation(this);
-                allOps.Add(keeper);
-                keeper.Init(param);
-                keeper.SetAsset(asset);
+                operation = new ReusableObjectOperation(this);
+                allOps.Add(operation);
+                operation.Init(param);
+                operation.SetAsset(asset);
             }
 
-            return keeper;
+            return operation;
         }
 
         public void Release(ReusableObjectOperation op)
         {
             if (op == null)
             {
+                return;
+            }
+            
+            if (op.pool != this)
+            {
+                Log.Error("{0} not belonging to this object pool({1})", op.reusable.name, name);
+                return;
+            }
+
+            if (!op.reusable.inUse)
+            {
+                Log.Warning("{0} already released!", op.reusable.name);
                 return;
             }
 
@@ -67,24 +79,9 @@ namespace Framework.Core.Game
             {
                 op.Unspawn();
             }
-            else
+            else if (ResetReusable(op))
             {
-                if (op.pool != this)
-                {
-                    Log.Error("{0} not belonging to this object pool({1})", op.reusable.name, name);
-                    return;
-                }
-
-                if (!op.reusable.inUse)
-                {
-                    Log.Warning("{0} already released!", op.reusable.name);
-                    return;
-                }
-
-                if (ResetReusable(op))
-                {
-                    allOps.Remove(op);
-                }
+                allOps.Remove(op);
             }
         }
 

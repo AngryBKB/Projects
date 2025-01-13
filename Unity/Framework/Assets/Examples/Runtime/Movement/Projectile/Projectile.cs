@@ -5,7 +5,7 @@ namespace Examples
     public class Projectile
     {
         private ProjectileType projectileType = ProjectileType.None;
-        private ProjectileData projectileData = new ProjectileData() { gravityScale = 1 };
+        private ProjectileData projectileData = new ProjectileData() { gravityScale = 1, radius = 0.25f};
         private float timeActivated;
 
         private float distanceSqrMoved;
@@ -153,18 +153,27 @@ namespace Examples
             CalcSpeed(deltaTime);
 
             var move = CalcMovePosition(deltaTime);
-            if (Vector3.Dot(rotation * Vector3.forward, direction) >= 0.95f)
+            // if (Vector3.Dot(rotation * Vector3.forward, direction) >= 0.95f)
+            // {
+            //     var moveSqr = Vector3.SqrMagnitude(move);
+            //     var distanceSqr = Vector3.SqrMagnitude(target);
+            //     if (moveSqr >= distanceSqr)
+            //     {
+            //         move = Vector3.ClampMagnitude(move, Mathf.Sqrt(distanceSqr));
+            //         isHit = true;
+            //     }
+            // }
+            
+            MovePosition(move);
+            
+            if (projectileData.radius > 0)
             {
-                var moveSqr = Vector3.SqrMagnitude(move);
-                var distanceSqr = Vector3.SqrMagnitude(target);
-                if (moveSqr >= distanceSqr)
+                var distance = Vector3.SqrMagnitude(position + move - trackingPosition);
+                if (distance <= projectileData.radius * projectileData.radius)
                 {
-                    move = Vector3.ClampMagnitude(move, Mathf.Sqrt(distanceSqr));
                     isHit = true;
                 }
             }
-
-            MovePosition(move);
         }
 
         private void MoveHomingTarget(float deltaTime)
@@ -397,6 +406,16 @@ namespace Examples
             return projectileData.gravityScale;
         }
 
+        public void SetRadius(float radius)
+        {
+            projectileData.radius = radius;
+        }
+
+        public float GetRadius()
+        {
+            return projectileData.radius;
+        }
+        
         public void SetMaxTime(float maxTime)
         {
             projectileData.maxTime = maxTime;
@@ -405,6 +424,28 @@ namespace Examples
         public float GetMaxTime()
         {
             return projectileData.maxTime;
+        }
+
+        public void SetMaxDistance(float distance)
+        {
+            if (distance > 0)
+            {
+                projectileData.maxDistanceSqr = distance * distance;
+            }
+            else
+            {
+                projectileData.maxDistanceSqr = 0;
+            }
+        }
+
+        public float GetMaxDistance()
+        {
+            if (projectileData.maxDistanceSqr > 0)
+            {
+                return Mathf.Sqrt(projectileData.maxDistanceSqr);
+            }
+            
+            return 0;
         }
 
         public Vector3 GetPosition()
@@ -438,6 +479,8 @@ namespace Examples
 
         public Vector3 initPosition;
         public Quaternion initRotation;
+
+        public float radius;
 
         public float maxTime;
         public float maxDistanceSqr;

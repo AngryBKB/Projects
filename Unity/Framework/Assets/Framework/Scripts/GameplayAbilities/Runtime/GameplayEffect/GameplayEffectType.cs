@@ -255,7 +255,7 @@ namespace Framework.GameplayAbilities
                 if (!definition.snapshot)
                 {
                     var captureSpec = spec.capturedRelevantAttributes.FindCaptureSpecByDefinition(definition);
-                    if (captureSpec.isValid & captureSpec.ShouldRefreshLinkedAggregator(aggregator))
+                    if (captureSpec.isValid && captureSpec.ShouldRefreshLinkedAggregator(aggregator))
                     {
                         isValid = AttemptCalculateMagnitude(spec, out magnitude);
                         break;

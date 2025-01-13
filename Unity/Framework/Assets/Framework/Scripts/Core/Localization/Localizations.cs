@@ -124,9 +124,14 @@ namespace Framework.Core
             return languages.ContainsKey(key);
         }
 
-        public void Dispose()
+        public void Clear()
         {
             languages.Clear();
+        }
+
+        public void Dispose()
+        {
+            Clear();
         }
     }
 }

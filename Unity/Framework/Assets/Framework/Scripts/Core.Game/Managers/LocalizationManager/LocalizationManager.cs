@@ -104,6 +104,11 @@ namespace Framework.Core.Game
             return localizations.IsExist(key);
         }
 
+        public void Clear()
+        {
+            localizations.Clear();
+        }
+
         public override void Dispose()
         {
             localizations.Dispose();
