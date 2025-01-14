@@ -21,6 +21,7 @@ MonoBehaviour:
   encryptionMethod: 0
   encryptionKey: 32
   assemblyContainer: {fileID: 11400000, guid: d98177a2aed42ed43a6e7593177da53b, type: 2}
+  assemblyHotSettings: {fileID: 11400000, guid: 39ed0870d7191ca4f82058df06b00972, type: 2}
   replaceExtensionChar: 95
   bundleNamingRemoveRootEntryPath: 1
   assetLoadNameRemoveRootEntryPath: 1

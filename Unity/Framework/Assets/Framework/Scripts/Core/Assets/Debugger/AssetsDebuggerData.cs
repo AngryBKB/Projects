@@ -17,7 +17,7 @@ namespace Framework.Core
     {
         public string assetPath;
         public string status;
-        public int RefCount;
+        public int refCount;
         public List<AssetsDebuggerFileData> fileDatas;
     }
 

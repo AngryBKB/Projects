@@ -9,6 +9,7 @@ namespace Framework.Core
     public partial class AssetDatabaseSubAsset : Asset
     {
         private int delayFrame;
+        private static readonly List<Object> objectsCache = new List<Object>(16);
         
         internal AssetDatabaseSubAsset(string name, string key, Type type) : base(name, key, type)
         {
@@ -48,7 +49,10 @@ namespace Framework.Core
         private void LoadInternal()
         {
             var path = $"{rootPath}{name}";
-            var assetList = new List<Object>();
+            
+            var assetList = objectsCache;
+            assetList.Clear();
+            
             var mainAsset = AssetDatabase.LoadMainAssetAtPath(path);
             if (mainAsset != null && type.IsInstanceOfType(mainAsset))
             {

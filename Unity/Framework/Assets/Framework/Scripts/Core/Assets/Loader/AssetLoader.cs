@@ -238,6 +238,7 @@ namespace Framework.Core
         {
             allAssets.Clear();
             loadingAssets.Clear();
+            AssetsMapper.TryDispose();
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

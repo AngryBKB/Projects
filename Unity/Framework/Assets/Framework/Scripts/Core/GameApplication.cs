@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using DG.Tweening;
 using Framework.Property;
 using Framework.Logger;
 using LogType = Framework.Logger.LogType;
@@ -49,7 +48,6 @@ namespace Framework.Core
             Log.Debug("Game Start");
             Log.Debug(SystemHelper.systemInfo);
 
-            DOTween.Init();
             Application.lowMemory += OnLowMemory;
 
             yield return Assets.current.InitializeAsync();

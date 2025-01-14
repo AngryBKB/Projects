@@ -9,4 +9,17 @@ namespace Framework.Core
         public List<TextAsset> aotAssemblies = new List<TextAsset>();
         public List<TextAsset> hotAssemblies = new List<TextAsset>();
     }
+
+    // [Serializable]
+    // public struct AssemblyHotDefinition
+    // {
+    //     public TextAsset asset;
+    //     public AssemblyHotPolicy policy;
+    // }
+    //
+    // public enum AssemblyHotPolicy
+    // {
+    //     Application,
+    //     Hot,
+    // }
 }

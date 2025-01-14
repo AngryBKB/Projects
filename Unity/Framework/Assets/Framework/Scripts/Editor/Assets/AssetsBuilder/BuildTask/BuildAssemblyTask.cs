@@ -19,6 +19,12 @@ namespace Framework.Editor
                 return;
             }
 
+            var hotSettings = context.assetSettings.assemblyHotSettings;
+            if (hotSettings != null)
+            {
+                hotSettings.SetHybridSettingsForBuild();
+            }
+            
             var path = AssetDatabase.GetAssetPath(container);
             var folder = Path.GetDirectoryName(path);
             

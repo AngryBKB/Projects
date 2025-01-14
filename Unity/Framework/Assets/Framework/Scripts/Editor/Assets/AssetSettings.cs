@@ -22,6 +22,7 @@ namespace Framework.Editor
         [ShowIf(field = nameof(encryptionMethod), value = BundleEncryptionMethod.None, method = ShowIfAttribute.CompareMethod.Greate)]
         public byte encryptionKey = 32;
         public AssemblyContainer assemblyContainer;
+        public AssemblyHotSettings assemblyHotSettings;
         public char replaceExtensionChar = '_';
         public bool bundleNamingRemoveRootEntryPath = true;
         public bool assetLoadNameRemoveRootEntryPath = true;
@@ -223,6 +224,14 @@ namespace Framework.Editor
         {
             var fullName = assetType.FullName;
             return !Array.Exists(typeFilter, filter => filter == fullName);
+        }
+
+        public void SetHybridSettingsForBuild()
+        {
+            if (assemblyHotSettings != null)
+            {
+                assemblyHotSettings.SetHybridSettingsForBuild();
+            }
         }
     }
 }

@@ -144,6 +144,7 @@ namespace Framework.Core
             asset = null;
             allAssets = null;
             onComplete = null;
+            AssetsMapper.Instance.RemoveAsset(this);
             base.Dispose();
         }
         
@@ -171,7 +172,7 @@ namespace Framework.Core
                 assetData.status = "Loading";
             }
 
-            assetData.RefCount = refCount;
+            assetData.refCount = refCount;
             return assetData;
         }
 #endif
@@ -272,22 +273,30 @@ namespace Framework.Core
             }
         }
 
+        public T Find<T>(string assetName) where T : Object
+        {
+            AssetsMapper.Instance.FindAsset<T>(this, assetName, out var t);
+            return t;
+        }
+
         public virtual Sprite GetSprite(string spriteName)
         {
-            if (string.IsNullOrEmpty(spriteName) || allAssets == null)
-            {
-                return null;
-            }
-
-            foreach (var a in allAssets)
-            {
-                if (a.name == spriteName && a is Sprite s)
-                {
-                    return s;
-                }
-            }
-
-            return null;
+            // if (string.IsNullOrEmpty(spriteName) || allAssets == null)
+            // {
+            //     return null;
+            // }
+            //
+            // foreach (var a in allAssets)
+            // {
+            //     if (a.name == spriteName && a is Sprite s)
+            //     {
+            //         return s;
+            //     }
+            // }
+            //
+            // return null;
+            AssetsMapper.Instance.FindAsset<Sprite>(this, spriteName, out var s);
+            return s;
         }
     }
 }

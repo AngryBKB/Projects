@@ -382,7 +382,7 @@ namespace Framework.Core
             {
                 if (loadNameMap.TryGetValue(loadName, out var srcLoadName))
                 {
-                    loadName = srcLoadName;
+                    return srcLoadName;
                 }
             }
 
@@ -391,18 +391,20 @@ namespace Framework.Core
         
         public void Dispose()
         {
-            assetManifests = null;
             version = null;
             downloadUrl = null;
             loadPath = null;
             downloadPath = null;
             downloadTempPath = null;
-            loadNameMap = null;
+
             assetsManifestHash = null;
+            assetManifests = null;
             bundleManifests = null;
             updateBundles = null;
             assetsCatalogHash = null;
             assetsCatalog = new AssetsCatalog();
+            
+            loadNameMap = null;
         }
     }
 

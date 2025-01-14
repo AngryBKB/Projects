@@ -87,12 +87,10 @@ namespace Framework.Core
             return PathUtility.Combine(rootPath, asset);
         }
         
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         public override AssetsDebuggerData CreateAssetsDebuggerAssetData()
         {
             return new AssetsDebuggerData();
         }
-#endif
 
         public override void ToString(System.Text.StringBuilder builder)
         {

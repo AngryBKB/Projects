@@ -184,7 +184,7 @@ namespace Framework.Core
         protected virtual IEnumerator StartGame()
         {
             yield return GameApplication.Instance.StartGame();
-            Destroy(gameObject);
+            Close();
         }
 
         public virtual void Close()

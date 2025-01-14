@@ -1,6 +1,7 @@
 ﻿using System;
 using Framework.Core;
 using Framework.Logger;
+using HybridCLR.Editor.Settings;
 using UnityEditor;
 using UnityEngine;
 
@@ -177,6 +178,8 @@ namespace Framework.Editor
 
         private static void GenerateAll()
         {
+            BuildSettings.GetDefault().GetAssetSettings().SetHybridSettingsForBuild();
+            
             BuildHelper.HybridCLRGenerateAll(EditorUserBuildSettings.activeBuildTarget);
             Log.Debug("Generate All Complete!");
         }
