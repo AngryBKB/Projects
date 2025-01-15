@@ -51,6 +51,16 @@
             public const ushort S_EnterGameLan = 10507;
         }
 
+        public static class Network
+        {
+            public const ushort ConnectionRequest = 20001;
+            public const ushort ConnectionResponse = 20002;
+            public const ushort ClientConnectedMessage = 20003;
+            public const ushort ClientDisconnectedMessage = 20004;
+            public const ushort TimeSyncMessage = 20005;
+            public const ushort DisconnectReasonMessage = 20006;
+        }
+
         public const ushort C2S_EnterLobby = 10301;
         public const ushort S2C_EnterLobby = 10302;
         public const ushort S_EnterLobby = 10303;

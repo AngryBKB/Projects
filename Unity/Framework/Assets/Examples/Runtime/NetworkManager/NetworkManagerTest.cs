@@ -1,0 +1,46 @@
+﻿using System;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Examples
+{
+    public class NetworkManagerTest : MonoBehaviour
+    {
+        public Text text;
+
+        private void Awake()
+        {
+            MessageTypeHelper.Init();
+        }
+
+        public void StartServer()
+        {
+            NetworkManager.Instance.StartServer();
+        }
+        
+        public void StartHost()
+        {
+            NetworkManager.Instance.StartHost();
+        }
+
+        public void StartClient()
+        {
+            NetworkManager.Instance.StartClient();
+        }
+
+        public void Shutdown()
+        {
+            NetworkManager.Instance.Shutdown();
+        }
+
+        private void Update()
+        {
+            var serverTime = NetworkManager.Instance.serverTime;
+            text.text = string.Format("{0},  {1:F}", serverTime.tick, serverTime.time);
+            if (Input.GetKeyDown(KeyCode.Space))
+            {
+                NetworkManager.Instance.DisconnectClient(1, "666");
+            }
+        }
+    }
+}

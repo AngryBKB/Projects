@@ -30,12 +30,12 @@ namespace Framework.Network
             isInUpdate = true;
             while (true)
             {
-                if (!syncArgs.TryDequeue(out var a))
+                if (!syncArgs.TryDequeue(out var args))
                 {
                     break;
                 }
 
-                switch (a.operation)
+                switch (args.operation)
                 {
                     case NetOperation.AcceptStart:
                         service.AcceptAsync();
@@ -45,7 +45,7 @@ namespace Framework.Network
                         break;
                     case NetOperation.ConnectStart:
                     {
-                        if (service.TryGetChannel(a.id, out var channel))
+                        if (service.TryGetChannel(args.id, out var channel))
                         {
                             channel.ConnectAsync();
                         }
@@ -53,7 +53,7 @@ namespace Framework.Network
                         break;
                     case NetOperation.ConnectEnd:
                     {
-                        if (service.TryGetChannel(a.id, out var channel))
+                        if (service.TryGetChannel(args.id, out var channel))
                         {
                             channel.OnConnectComplete();
                         }
@@ -61,7 +61,7 @@ namespace Framework.Network
                         break;
                     case NetOperation.SendStart:
                     {
-                        if (service.TryGetChannel(a.id, out var channel))
+                        if (service.TryGetChannel(args.id, out var channel))
                         {
                             channel.SendAsync();
                         }
@@ -69,7 +69,7 @@ namespace Framework.Network
                         break;
                     case NetOperation.SendEnd:
                     {
-                        if (service.TryGetChannel(a.id, out var channel))
+                        if (service.TryGetChannel(args.id, out var channel))
                         {
                             channel.OnSendComplete();
                         }
@@ -77,7 +77,7 @@ namespace Framework.Network
                         break;
                     case NetOperation.ReceiveStart:
                     {
-                        if (service.TryGetChannel(a.id, out var channel))
+                        if (service.TryGetChannel(args.id, out var channel))
                         {
                             channel.ReceiveAsync();
                         }
@@ -85,7 +85,7 @@ namespace Framework.Network
                         break;
                     case NetOperation.ReceiveEnd:
                     {
-                        if (service.TryGetChannel(a.id, out var channel))
+                        if (service.TryGetChannel(args.id, out var channel))
                         {
                             channel.OnReceiveComplete();
                         }
@@ -93,7 +93,7 @@ namespace Framework.Network
                         break;
                     case NetOperation.CloseChannel:
                     {
-                        service.OnCloseChannel(a.id);
+                        service.OnCloseChannel(args.id);
                     }
                         break;
                     default:

@@ -10,41 +10,40 @@ namespace Examples
     {
         public static Network current { get; private set; }
         
-        private readonly Entity entity;
-        private NetworkComponent networkComponent;
+        private NetworkImpl networkImpl;
 
         public NetTime netTime { get; private set; }
 
         public Network() : base(nameof(Network))
         {
             current = this;
-            
-            entity = new Entity(this);
             netTime = new NetTime();
         }
         
         public void Setup(NetworkProtocol protocol)
         {
-            if (networkComponent != null)
+            if (networkImpl != null)
             {
                 throw new Exception("Network already setup!");
             }
+
+            networkImpl = new NetworkImpl();
+            networkImpl.onCreateNewSession += channel => new Session(networkImpl, channel, this);
             
-            networkComponent = entity.AddComponent<NetworkComponent>();
-            networkComponent.Setup(protocol);
+            networkImpl.Setup(protocol);
             
             SetSerializerAndDispatcher(new MessageSerializer(), new MessageDispatcher());
         }
         
         public void SetSerializerAndDispatcher(IMessageSerializer serializer, IMessageDispatcher dispatcher)
         {
-            networkComponent.serializer = serializer;
-            networkComponent.dispatcher = dispatcher;
+            networkImpl.serializer = serializer;
+            networkImpl.dispatcher = dispatcher;
         }
 
         public ISession Connect(IPEndPoint point)
         {
-            var session = networkComponent.Connect(point);
+            var session = networkImpl.Connect(point);
             return session;
         }
 
@@ -55,11 +54,10 @@ namespace Examples
 
         public void Close()
         {
-            if (networkComponent != null)
+            if (networkImpl != null)
             {
-                networkComponent.Close();
-                Destroy(networkComponent);
-                networkComponent = null;
+                networkImpl.Close();
+                networkImpl = null;
             }
         }
     }

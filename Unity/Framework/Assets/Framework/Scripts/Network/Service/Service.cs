@@ -140,6 +140,7 @@ namespace Framework.Network
         
         public virtual void Dispose()
         {
+            Log.Debug("service dispose");
             pool.Dispose();
         }
     }

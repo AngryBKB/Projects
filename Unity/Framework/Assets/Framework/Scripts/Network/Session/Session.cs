@@ -14,7 +14,7 @@ namespace Framework.Network
     {
         protected readonly Dictionary<int, Action<IResponse>> responseActions = new Dictionary<int, Action<IResponse>>();
 
-        protected NetworkComponent network;
+        protected NetworkImpl network;
         public int channelId { get; private set; }
         protected int rpcId;
 
@@ -23,11 +23,13 @@ namespace Framework.Network
         public event Action<IRequest> onRequest;
         public event Action<IResponse> onResponse;
         public event Action<IMessage> onMessage; 
-        public event Action onDispose; 
+        public event Action onDispose;
 
+        private bool isClosed;
+        
         public bool isConnect { get; private set; }
 
-        public Session(NetworkComponent network, int channelId, Entity p) : base(nameof(Session), p)
+        public Session(NetworkImpl network, int channelId, Entity p) : base(nameof(Session), p)
         {
             this.network = network;
             this.channelId = channelId;
@@ -127,7 +129,7 @@ namespace Framework.Network
 
         public void ForceUpdate()
         {
-            network.ForceUpdate();
+            network.Update();
         }
 
         public void Close()
@@ -138,6 +140,12 @@ namespace Framework.Network
 
         public virtual void Dispose()
         {
+            if (isClosed)
+            {
+                return;
+            }
+
+            isClosed = true;
             if (onDispose != null)
             {
                 onDispose.Invoke();
@@ -150,6 +158,11 @@ namespace Framework.Network
             onDisconnect = null;
             onResponse = null;
             onDispose = null;
+        }
+
+        internal void DestroyInternal()
+        {
+            Destroy(this);
         }
     }
 }
