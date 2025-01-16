@@ -56,14 +56,14 @@ namespace Examples
             }
         }
 
-        public void Update(float deltaTime)
+        public void Update()
         {
             if (!networkManager.isServer && !networkManager.localClient.isConnected)
             {
                 return;
             }
             
-            var reset = Advance(deltaTime);
+            var reset = Advance(networkManager.realTimeProvider.unscaledDeltaTime);
             if (reset)
             {
                 networkTickSystem.Reset(serverTime);

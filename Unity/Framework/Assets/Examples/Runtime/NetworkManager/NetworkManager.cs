@@ -8,14 +8,14 @@ using Framework.Core.Game;
 
 namespace Examples
 {
-    [DefaultExecutionOrder(-1000)]
     public class NetworkManager : MonoSingleton<NetworkManager>, INetworkUpdateSystem
     {
         [SerializeField]
-        public NetworkConfig networkConfig = new NetworkConfig() {tickRate = 30, ip = "127.0.0.1", port = 44444 };
+        public NetworkConfig networkConfig = new NetworkConfig() { tickRate = 30, ip = "127.0.0.1", port = 44444 };
         
         public readonly NetworkConnectionManager connectionManager = new NetworkConnectionManager();
         public NetworkTimeSystem networkTimeSystem { get; private set; }
+        public IRealTimeProvider realTimeProvider { get; private set; }
         public bool shuttingDown { get; private set; }
         
         /// <summary>
@@ -36,6 +36,7 @@ namespace Examples
             public int tickRate;
             public string ip;
             public int port;
+            public byte[] connectionData;
         }
 
         public bool isServer
@@ -59,6 +60,14 @@ namespace Examples
             get
             {
                 return connectionManager.localClient.isHost;
+            }
+        }
+
+        public bool serverIsHost
+        {
+            get
+            {
+                return connectionManager.connectedClientIds.Contains(ServerClientId);
             }
         }
 
@@ -123,6 +132,19 @@ namespace Examples
                 return default;
             }
         }
+
+        public NetworkTickSystem networkTickSystem
+        {
+            get
+            {
+                if (networkTimeSystem != null)
+                {
+                    return networkTimeSystem.networkTickSystem;
+                }
+                
+                return null;
+            }
+        }
         
         private enum StartType
         {
@@ -153,7 +175,8 @@ namespace Examples
             {
                 serverShutdownState = ServerShutdownStates.None;
             }
-            
+
+            realTimeProvider = new RealTimeProvider();
             this.RegisterNetworkUpdate(NetworkUpdateStage.EarlyUpdate);
             this.RegisterNetworkUpdate(NetworkUpdateStage.PreUpdate);
             this.RegisterNetworkUpdate(NetworkUpdateStage.PostLateUpdate);
@@ -292,7 +315,7 @@ namespace Examples
                 case NetworkUpdateStage.EarlyUpdate:
                     break;
                 case NetworkUpdateStage.PreUpdate:
-                    networkTimeSystem.Update(Time.unscaledDeltaTime);
+                    networkTimeSystem.Update();
                     break;
                 case NetworkUpdateStage.PostLateUpdate:
                     connectionManager.Update();
@@ -353,6 +376,7 @@ namespace Examples
                         }
 
                         serverShutdownState = ServerShutdownStates.WaitForClientDisconnects;
+                        shutdownTimeout = realTimeProvider.realTimeSinceStartup + 5;
                     }
                     else
                     {
@@ -361,7 +385,7 @@ namespace Examples
                     }
                     break;
                 case ServerShutdownStates.WaitForClientDisconnects:
-                    if (connectionManager.connectedClientIds.Count < minClientCount || shutdownTimeout < Time.realtimeSinceStartup)
+                    if (connectionManager.connectedClientIds.Count < minClientCount || shutdownTimeout < realTimeProvider.realTimeSinceStartup)
                     {
                         serverShutdownState = ServerShutdownStates.InternalShutdown;
                         ProcessServerShutdown();
@@ -378,13 +402,14 @@ namespace Examples
 
         private void ShutdownInternal()
         {
-            connectionManager.connectionData = new ConnectionData(IPAddress.Parse(networkConfig.ip), networkConfig.port);
             this.UnregisterAllNetworkUpdates();
             connectionManager.Shutdown();
+            connectionManager.connectionData = new ConnectionData(IPAddress.Parse(networkConfig.ip), networkConfig.port);
 
             networkTimeSystem.Shutdown();
             networkTimeSystem = null;
-            
+
+            realTimeProvider = null;
             shuttingDown = false;
         }
         

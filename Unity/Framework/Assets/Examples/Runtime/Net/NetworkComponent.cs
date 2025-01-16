@@ -1,8 +1,9 @@
 ﻿using System.Net;
 using Framework.ECS;
 using Framework.Core.Game;
+using Framework.Network;
 
-namespace Framework.Network
+namespace Examples
 {
     public class NetworkComponent : ComponentBase, ILateUpdateSystem, IDestroySystem
     {

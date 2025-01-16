@@ -7,7 +7,7 @@ namespace Examples
     [Message(MessageCode.Network.ConnectionRequest)]
     public class ConnectionRequestMessage : IMessage
     {
-        
+        public byte[] connectionData;
     }
 
     [Message(MessageCode.Network.ConnectionResponse)]

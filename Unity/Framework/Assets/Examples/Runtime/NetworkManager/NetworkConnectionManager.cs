@@ -31,6 +31,8 @@ namespace Examples
             disconnectReason = null;
 
             networkImpl = new NetworkImpl();
+            networkImpl.onCreateNewSession += channel => new Session(networkImpl, channel, null);
+            networkImpl.onSessionDestroy += ObjectBase.Destroy;
             
             networkImpl.Setup(protocol);
             networkImpl.serializer = new MessageSerializer();
@@ -98,6 +100,7 @@ namespace Examples
         private void SendConnectionRequest()
         {
             var message = new ConnectionRequestMessage();
+            message.connectionData = networkManager.networkConfig.connectionData;
             SendMessage(message, NetworkManager.ServerClientId);
         }
 
@@ -346,7 +349,7 @@ namespace Examples
             networkManager = null;
         }
         
-        #if UNITY_EDITOR
+#if UNITY_EDITOR
         public void ToString(System.Text.StringBuilder stringBuilder)
         {
             stringBuilder.AppendFormat("{0}:\n", nameof(NetworkConnectionManager));
@@ -365,7 +368,7 @@ namespace Examples
 
             stringBuilder.Append("\n");
         }
-        #endif
+#endif
     }
 
     public readonly struct ConnectionData

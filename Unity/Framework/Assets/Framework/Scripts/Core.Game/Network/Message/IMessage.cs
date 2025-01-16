@@ -1,5 +1,4 @@
-﻿
-namespace Framework.Core.Game
+﻿namespace Framework.Core.Game
 {
     public interface IMessage
     {

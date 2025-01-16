@@ -100,6 +100,9 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Ping.cs">
         <Link>Net\Message\Ping.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\NetworkComponent.cs">
+        <Link>Net\NetworkComponent.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\PingComponent.cs">
         <Link>Net\PingComponent.cs</Link>
       </Compile>

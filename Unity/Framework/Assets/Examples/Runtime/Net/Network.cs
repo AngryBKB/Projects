@@ -29,6 +29,7 @@ namespace Examples
 
             networkImpl = new NetworkImpl();
             networkImpl.onCreateNewSession += channel => new Session(networkImpl, channel, this);
+            networkImpl.onSessionDestroy += Destroy;
             
             networkImpl.Setup(protocol);
             
@@ -49,6 +50,7 @@ namespace Examples
 
         public void Update(float deltaTime)
         {
+            networkImpl.Update();
             netTime.Update(deltaTime);
         }
 

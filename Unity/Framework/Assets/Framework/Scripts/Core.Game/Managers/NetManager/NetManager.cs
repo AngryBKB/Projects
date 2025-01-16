@@ -36,7 +36,7 @@ namespace Framework.Core.Game
             return network.Connect(new IPEndPoint(IPAddress.Parse(inIp), inPort));
         }
 
-        private void Update()
+        private void LateUpdate()
         {
             if (network != null)
             {

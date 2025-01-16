@@ -44,8 +44,16 @@ namespace Examples
             skipBtn.AddListener(Skip);
             
             versionTxt.text = GameEntry.localization.Get("version", Assets.current.GetVersion(), SystemHelper.appVersion);
-            ipIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_IP));
-            portIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Port));
+            if (GameEntry.settings.HasKey(Settings.Key.Player_IP))
+            {
+                ipIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_IP));
+            }
+
+            if (GameEntry.settings.HasKey(Settings.Key.Player_Port))
+            {
+                portIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Port));
+            }
+            
             accountIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Account));
             passwordIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Password));
         }

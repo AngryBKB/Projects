@@ -1,0 +1,10 @@
+﻿namespace Examples
+{
+    public interface IRealTimeProvider
+    {
+        float realTimeSinceStartup { get; }
+        float unscaledTime { get; }
+        float unscaledDeltaTime { get; }
+        float deltaTime { get; }
+    }
+}

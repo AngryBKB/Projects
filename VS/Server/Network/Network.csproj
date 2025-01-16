@@ -20,11 +20,11 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\NetOperation.cs">
         <Link>NetOperation.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\NetworkComponent.cs">
-        <Link>NetworkComponent.cs</Link>
-      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\NetworkID.cs">
         <Link>NetworkID.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\NetworkImpl.cs">
+        <Link>NetworkImpl.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\PacketParser.cs">
         <Link>PacketParser.cs</Link>
