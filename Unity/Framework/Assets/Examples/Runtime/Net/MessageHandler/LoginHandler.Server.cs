@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Framework.Core.Game;
 using Framework.Network;
+using Framework.ECS;
 
 namespace Examples
 {
@@ -29,7 +30,7 @@ namespace Examples
 
             if (s2c_login.error == 0)
             {
-                var players = session.parent.GetComponent<PlayersComponent>();
+                var players = session.GetEntityParent().GetComponent<PlayersComponent>();
                 var player = players.FindPlayer(s2c_login.player.id);
                 if (player != null)
                 {

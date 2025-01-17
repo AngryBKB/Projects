@@ -1,0 +1,52 @@
+﻿namespace Framework.ECS
+{
+    public interface IEntityOwner
+    {
+        Entity GetEntity();
+        T GetComponent<T>();
+        T AddComponent<T>() where T : ComponentBase, new();
+    }
+    
+    public static class EntityOwnerEx
+    {
+        public static Entity GetEntity(this object obj)
+        {
+            if (obj is IEntityOwner entityOwner)
+            {
+                return entityOwner.GetEntity();
+            }
+            
+            return null;
+        }
+
+        public static Entity GetEntityParent(this object obj)
+        {
+            if (obj is IEntityOwner entityOwner)
+            {
+                return entityOwner.GetEntity().parent;
+            }
+            
+            return null;
+        }
+
+        public static T GetComponent<T>(this object obj)
+        {
+            if (obj is IEntityOwner entityOwner)
+            {
+                return entityOwner.GetComponent<T>();
+            }
+
+            return default;
+        }
+        
+        public static T AddComponent<T>(this object obj) where T : ComponentBase, new()
+        {
+            if (obj is IEntityOwner entityOwner)
+            {
+                return entityOwner.AddComponent<T>();
+            }
+
+            return default;
+        }
+    }
+}

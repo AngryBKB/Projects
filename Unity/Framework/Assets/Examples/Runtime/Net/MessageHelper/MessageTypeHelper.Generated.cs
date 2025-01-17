@@ -21,12 +21,6 @@ namespace Examples
 			typeCodes.Add(typeof(Examples.S_Kicked), 10003);
 			typeCodes.Add(typeof(Examples.C2S_Ping), 10101);
 			typeCodes.Add(typeof(Examples.S2C_Ping), 10102);
-			typeCodes.Add(typeof(Examples.ConnectionRequestMessage), 20001);
-			typeCodes.Add(typeof(Examples.ConnectionResponseMessage), 20002);
-			typeCodes.Add(typeof(Examples.ClientConnectedMessage), 20003);
-			typeCodes.Add(typeof(Examples.ClientDisconnectedMessage), 20004);
-			typeCodes.Add(typeof(Examples.TimeSyncMessage), 20005);
-			typeCodes.Add(typeof(Examples.DisconnectReasonMessage), 20006);
 			typeCodes.Add(typeof(Examples.Lockstep.C2S_EnterRoom), 10205);
 			typeCodes.Add(typeof(Examples.Lockstep.S2C_EnterRoom), 10206);
 			typeCodes.Add(typeof(Examples.Lockstep.C2S_CreateRoom), 10201);
@@ -74,12 +68,6 @@ namespace Examples
 			codeTypes.Add(10003, typeof(Examples.S_Kicked));
 			codeTypes.Add(10101, typeof(Examples.C2S_Ping));
 			codeTypes.Add(10102, typeof(Examples.S2C_Ping));
-			codeTypes.Add(20001, typeof(Examples.ConnectionRequestMessage));
-			codeTypes.Add(20002, typeof(Examples.ConnectionResponseMessage));
-			codeTypes.Add(20003, typeof(Examples.ClientConnectedMessage));
-			codeTypes.Add(20004, typeof(Examples.ClientDisconnectedMessage));
-			codeTypes.Add(20005, typeof(Examples.TimeSyncMessage));
-			codeTypes.Add(20006, typeof(Examples.DisconnectReasonMessage));
 			codeTypes.Add(10205, typeof(Examples.Lockstep.C2S_EnterRoom));
 			codeTypes.Add(10206, typeof(Examples.Lockstep.S2C_EnterRoom));
 			codeTypes.Add(10201, typeof(Examples.Lockstep.C2S_CreateRoom));
@@ -125,12 +113,6 @@ namespace Examples
 			handlerTypes.Add(10256, typeof(Examples.LockstepLanHandler));
 			handlerTypes.Add(10261, typeof(Examples.LockstepLanHandler));
 			handlerTypes.Add(10003, typeof(Examples.LoginHandler));
-			handlerTypes.Add(20001, typeof(Examples.NetworkMessageHandler));
-			handlerTypes.Add(20002, typeof(Examples.NetworkMessageHandler));
-			handlerTypes.Add(20003, typeof(Examples.NetworkMessageHandler));
-			handlerTypes.Add(20004, typeof(Examples.NetworkMessageHandler));
-			handlerTypes.Add(20005, typeof(Examples.NetworkMessageHandler));
-			handlerTypes.Add(20006, typeof(Examples.NetworkMessageHandler));
 			handlerTypes.Add(10221, typeof(Examples.Lockstep.LockstepHandler));
 			handlerTypes.Add(10231, typeof(Examples.Lockstep.LockstepHandler));
 			handlerTypes.Add(10251, typeof(Examples.Lockstep.LockstepHandler));

@@ -1,5 +1,6 @@
 ﻿#if Server
 using Framework.Network;
+using Framework.ECS;
 
 namespace Examples
 {
@@ -12,7 +13,7 @@ namespace Examples
             
             var s_input = new S_Input();
             s_input.input = request.input;
-            var players = session.parent.GetComponent<PlayersComponent>();
+            var players = session.GetEntityParent().GetComponent<PlayersComponent>();
             players.Foreach(player =>
             {
                 player.session.Send(s_input);

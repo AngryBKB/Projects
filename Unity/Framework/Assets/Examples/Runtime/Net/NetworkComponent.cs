@@ -5,37 +5,16 @@ using Framework.Network;
 
 namespace Examples
 {
-    public class NetworkComponent : ComponentBase, ILateUpdateSystem, IDestroySystem
+    public class NetworkComponent : ComponentBase, IAwakeSystem, ILateUpdateSystem, IDestroySystem
     {
-        private readonly NetworkImpl network = new NetworkImpl();
+        private NetworkBase network;
 
-        public IMessageSerializer serializer
+        public virtual void Awake()
         {
-            get
-            {
-                return network.serializer;
-            }
-            set
-            {
-                network.serializer = value;
-            }
-        }
-
-        public IMessageDispatcher dispatcher
-        {
-            get
-            {
-                return network.dispatcher;
-            }
-            set
-            {
-                network.dispatcher = value;
-            }
-        }
-
-        public NetworkComponent()
-        {
-            network.onCreateNewSession += channel => new Session(network, channel, entity);
+            var networkImpl = new ExampleNetworkImpl();
+            networkImpl.entity = entity;
+            
+            network = networkImpl;
         }
 
         public void Setup(NetworkProtocol protocol)
@@ -63,19 +42,14 @@ namespace Examples
             network.Update();
         }
 
-        public void Send(int channelId, IRequest request)
+        public void Send(int channelId, byte[] payload)
         {
-            network.Send(channelId, request);
+            network.Send(channelId, payload);
         }
 
-        public void Send(int channelId, IMessage message)
+        public void Send(int channelId, byte[] payload, int offset, int count)
         {
-            network.Send(channelId, message);
-        }
-        
-        public void Send(int channelId, IResponse response)
-        {
-           network.Send(channelId, response);
+            network.Send(channelId, payload, offset, count);
         }
 
         public void CloseChannel(int channelId, bool immediate = false)

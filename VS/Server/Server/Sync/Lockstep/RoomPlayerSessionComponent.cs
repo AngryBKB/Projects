@@ -9,13 +9,14 @@ namespace Examples.Lockstep
         
         public void Awake()
         {
-            session = (Session) entity;
+            var bridgeComponent = GetComponent<SessionBridgeComponent>();
+            session = bridgeComponent.session;
             session.onDispose += OnDispose;
         }
 
         private void OnDispose()
         {
-            var room = (Room) session.parent;
+            var room = (Room) session.GetEntityParent();
             if (room != null)
             {
                 var playerId = session.GetComponent<PlayerIDComponent>().playerID;

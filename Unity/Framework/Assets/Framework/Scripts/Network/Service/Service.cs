@@ -47,14 +47,14 @@ namespace Framework.Network
             synchronizer.Update();
         }
 
-        public void Send(int channelId, byte[] bytes)
+        public void Send(int channelId, byte[] bytes, int offset, int count)
         {
             if (TryGetChannel(channelId, out var channel))
             {
-                channel.Send(bytes);
+                channel.Send(bytes, offset, count);
             }
         }
-
+        
         public void Send(int channelId, Stream stream)
         {
             if (TryGetChannel(channelId, out var channel))

@@ -1,0 +1,170 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Net;
+using Framework.Core.Game;
+
+namespace Framework.Network
+{
+    public abstract class NetworkBase
+    {
+        private Service service;
+        private readonly Dictionary<int, Session> sessions = new Dictionary<int, Session>();
+
+        private bool isClosed;
+
+        public void Setup(NetworkProtocol protocol)
+        {
+            isClosed = false;
+            switch (protocol)
+            {
+                case NetworkProtocol.Tcp:
+                    service = new TCPService(NetworkID.NextSafe());
+                    break;
+                case NetworkProtocol.Udp:
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+
+            service.onAccept += OnAccept;
+            service.onConnect += OnConnect;
+            service.onRead += OnRead;
+            service.onError += OnError;
+        }
+
+        public void Accept(EndPoint point)
+        {
+            service.Accept(point);
+        }
+
+        private void OnAccept(int channelId)
+        {
+            var session = CreateSession(channelId);
+            session.OnAccept();
+            
+            OnSessionAccept(session);
+        }
+
+        protected virtual void OnSessionAccept(Session session)
+        {
+            
+        }
+
+        public Session Connect(EndPoint point)
+        {
+            var channel = service.Connect(point);
+            return CreateSession(channel.id);
+        }
+
+        private void OnConnect(int channelId)
+        {
+            if (sessions.TryGetValue(channelId, out var session))
+            {
+                session.OnConnect();
+                OnSessionConnect(session);
+            }
+        }
+
+        protected virtual void OnSessionConnect(Session session)
+        {
+            
+        }
+
+        private void OnRead(int channelId, MemoryStream stream)
+        {
+            if (sessions.TryGetValue(channelId, out var session))
+            {
+                var payload = stream.GetBuffer();
+                var count = (int)stream.Length;
+                OnSessionReceive(session, payload, 0, count);
+                session.OnReceive(payload, 0, count);
+            }
+        }
+
+        protected virtual void OnSessionReceive(Session session, byte[] payload, int offset, int count)
+        {
+            
+        }
+
+        private void OnError(int channelId)
+        {
+            if (sessions.TryGetValue(channelId, out var session))
+            {
+                session.OnDisconnect();
+                CloseChannel(channelId, true);
+            }
+        }
+
+        private Session CreateSession(int channelId)
+        {
+            if (!sessions.TryGetValue(channelId, out var session))
+            {
+                session = CreateNewSession(channelId);
+                if (session == null)
+                {
+                    throw new Exception("session is null");
+                }
+                
+                sessions.Add(channelId, session);
+            }
+
+            return session;
+        }
+
+        protected abstract Session CreateNewSession(int channelId);
+
+        public void Update()
+        {
+            service.Update();
+        }
+
+        public void Send(int channelId, byte[] payload)
+        {
+            service.Send(channelId, payload, 0, payload.Length);
+        }
+
+        public void Send(int channelId, byte[] payload, int offset, int count)
+        {
+            service.Send(channelId, payload, offset, count);
+        }
+
+        public void CloseChannel(int channelId, bool immediate = false)
+        {
+            service.CloseChannel(channelId, immediate);
+            if (sessions.TryGetValue(channelId, out var session))
+            {
+                sessions.Remove(channelId);
+                
+                OnSessionDispose(session);
+                session.Dispose();
+            }
+        }
+
+        protected virtual void OnSessionDispose(Session session)
+        {
+            
+        }
+
+        public void Close()
+        {
+            if (isClosed)
+            {
+                return;
+            }
+
+            isClosed = true;
+            foreach (var session in sessions.Values)
+            {
+                session.Dispose();
+            }
+            
+            sessions.Clear();
+
+            if (service != null)
+            {
+                service.Dispose();
+                service = null;
+            }
+        }
+    }
+}

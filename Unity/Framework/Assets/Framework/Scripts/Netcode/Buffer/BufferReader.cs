@@ -1,0 +1,178 @@
+﻿using System;
+using Unity.Collections;
+using Unity.Collections.LowLevel.Unsafe;
+
+namespace Framework.Netcode
+{
+    public struct BufferReader : IDisposable
+    {
+        public unsafe int position
+        {
+            get
+            {
+                return handle->position;
+            }
+        }
+
+        public unsafe int length
+        {
+            get
+            {
+                return handle->length;
+            }
+        }
+
+        public unsafe Allocator allocator
+        {
+            get
+            {
+                return handle->allocator;
+            }
+        }
+
+        private unsafe BufferReaderHandle* handle;
+        
+        private struct BufferReaderHandle
+        {
+            public unsafe byte* buffer;
+            public int position;
+            public int length;
+            public Allocator allocator;
+        }
+
+        public unsafe BufferReader(int size, Allocator allocator)
+        {
+            handle = CreateHandle(size, 0, allocator);
+        }
+        
+        public BufferReader(byte[] bytes) : this(bytes, bytes.Length)
+        {
+            
+        }
+
+        public unsafe BufferReader(byte[] bytes, int size, int offset = 0, Allocator allocator = Allocator.Temp)
+        {
+            handle = CreateHandle(size, offset, allocator);
+            CopyFrom(bytes, size, offset);
+        }
+
+        public unsafe BufferReader(byte* bytes, int size, int offset = 0, Allocator allocator = Allocator.Temp)
+        {
+            handle = CreateHandle(size, offset, allocator);
+            CopyFrom(bytes, size, offset);
+        }
+
+        public unsafe void CopyFrom(byte[] bytes, int size, int offset, int desOffset = 0)
+        {
+            fixed (byte* ptr = bytes)
+            {
+                CopyFrom(ptr, size, offset, desOffset);
+            }
+        }
+
+        public unsafe void CopyFrom(byte* bytes, int size, int offset, int desOffset = 0)
+        {
+            if (size + desOffset > handle->length)
+            {
+                throw new Exception($"CopyFrom size {size} desOffset {desOffset} is larger than buffer size {handle->length}");
+            }
+            
+            UnsafeUtility.MemCpy(handle->buffer + desOffset, bytes + offset, size);
+        }
+
+        private static unsafe BufferReaderHandle* CreateHandle(int size, int offset = 0, Allocator allocator = Allocator.Temp)
+        {
+            var readerHandle = (BufferReaderHandle*)UnsafeUtility.Malloc(sizeof(BufferReaderHandle), UnsafeUtility.AlignOf<BufferReaderHandle>(), allocator);
+            readerHandle->buffer = (byte*)UnsafeUtility.Malloc(size, UnsafeUtility.AlignOf<byte>(), allocator);
+            readerHandle->length = size;
+            readerHandle->position = 0;
+            readerHandle->allocator = allocator;
+            return readerHandle;
+        }
+
+        public unsafe void Seek(int pos)
+        {
+            handle->position = Math.Min(pos, handle->length);
+        }
+        
+        private unsafe void ReadBytes(byte* bytes, int size, int offset = 0)
+        {
+            if (handle->position + size > handle->length)
+            {
+                throw new OverflowException("Reading past the end of the buffer");
+            }
+
+            UnsafeUtility.MemCpy(bytes + offset, handle->buffer + handle->position, size);
+            handle->position += size;
+        }
+
+        public unsafe void Read<T>(out T value) where T : unmanaged
+        {
+            fixed (T* ptr = &value)
+            {
+                ReadBytes((byte*)ptr, sizeof(T));
+            }
+        }
+
+        public unsafe void Read<T>(out NativeArray<T> value, Allocator allocator) where T : unmanaged
+        {
+            Read(out int count);
+            value = new NativeArray<T>(count, allocator);
+            var ptr = (byte*)value.GetUnsafePtr();
+            ReadBytes(ptr, sizeof(T) * count);
+        }
+
+        public unsafe void Read<T>(out T[] value) where T : unmanaged
+        {
+            Read(out int count);
+            value = new T[count];
+            fixed (T* ptr = value)
+            {
+                ReadBytes((byte*)ptr, sizeof(T) * count);
+            }
+        }
+
+        public unsafe void Read(out byte[] value)
+        {
+            Read(out int count);
+            value = new byte[count];
+            fixed (byte* ptr = value)
+            {
+                ReadBytes(ptr, sizeof(byte) * count);
+            }
+        }
+
+        public unsafe void Read(out string value)
+        {
+            Read(out int count);
+            value = string.Empty.PadRight(count);
+            fixed (char* ptr = value)
+            {
+                ReadBytes((byte*)ptr, sizeof(char) * count);
+            }
+        }
+        
+        public unsafe byte[] ToArray()
+        {
+            var bytes = new byte[handle->length];
+            fixed (byte* ptr = bytes)
+            {
+                UnsafeUtility.MemCpy(ptr, handle->buffer, handle->length);
+            }
+
+            return bytes;
+        }
+        
+        public unsafe void Dispose()
+        {
+            if (handle->buffer != null)
+            {
+                UnsafeUtility.Free(handle->buffer, handle->allocator);
+                handle->buffer = null;
+            }
+
+            UnsafeUtility.Free(handle, handle->allocator);
+            handle = null;
+        }
+    }
+}

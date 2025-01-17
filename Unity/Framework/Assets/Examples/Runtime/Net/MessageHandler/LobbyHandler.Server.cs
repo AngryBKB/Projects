@@ -2,6 +2,7 @@
 using Framework.Core.Game;
 using System.Collections.Generic;
 using Framework.Network;
+using Framework.ECS;
 
 namespace Examples.StateSync
 {
@@ -10,10 +11,11 @@ namespace Examples.StateSync
     {
         protected override void Run(Session session, C2S_EnterLobby request)
         {
-            var lobby = session.parent.GetChild<Lobby>();
+            var parent = session.GetEntityParent();
+            var lobby = parent.GetChild<Lobby>();
             if (lobby == null)
             {
-                lobby = new Lobby(session.parent);
+                lobby = new Lobby(parent);
             }
 
             IResponse response;
@@ -64,7 +66,7 @@ namespace Examples.StateSync
         {
             var response = S2C_Response.GetGlobalResponse(request.rpcId);
 
-            var lobby = session.parent.GetChild<Lobby>();
+            var lobby = session.GetEntityParent().GetChild<Lobby>();
             if (lobby != null)
             {
                 var player = session.GetComponent<PlayerComponent>().player;
@@ -104,7 +106,7 @@ namespace Examples.StateSync
     {
         protected override void Run(Session session, C_UnitCommand request)
         {
-            var lobby = session.parent.GetChild<Lobby>();
+            var lobby = session.GetEntityParent().GetChild<Lobby>();
             if (lobby != null)
             {
                 var player = session.GetComponent<PlayerComponent>().player;

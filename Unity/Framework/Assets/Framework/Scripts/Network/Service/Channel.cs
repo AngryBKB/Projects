@@ -55,7 +55,7 @@ namespace Framework.Network
 
         }
 
-        public virtual void Send(byte[] bytes)
+        public virtual void Send(byte[] bytes, int offset, int count)
         {
 
         }

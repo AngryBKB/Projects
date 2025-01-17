@@ -755,7 +755,7 @@ namespace Framework.Core
             }
         }
 
-        #endregion
+        #endregion]
 
         #region int
 

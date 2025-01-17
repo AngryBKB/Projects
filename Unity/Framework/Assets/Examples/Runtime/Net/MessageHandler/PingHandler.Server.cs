@@ -1,6 +1,7 @@
 ﻿#if Server
 using Framework.Core.Game;
 using Framework.Network;
+using Framework.ECS;
 
 namespace Examples
 {

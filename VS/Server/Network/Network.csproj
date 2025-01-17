@@ -8,12 +8,6 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\CircularBuffer.cs">
         <Link>CircularBuffer.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Message\IMessageDispatcher.cs">
-        <Link>Message\IMessageDispatcher.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Message\IMessageSerializer.cs">
-        <Link>Message\IMessageSerializer.cs</Link>
-      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\NetError.cs">
         <Link>NetError.cs</Link>
       </Compile>

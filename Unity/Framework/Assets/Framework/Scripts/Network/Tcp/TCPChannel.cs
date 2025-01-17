@@ -125,11 +125,11 @@ namespace Framework.Network
             service.AddNetSync(NetOperation.SendStart, id);
         }
 
-        public override void Send(byte[] bytes)
+        public override void Send(byte[] bytes, int offset, int count)
         {
-            var bits = parser.Bit(bytes.Length);
+            var bits = parser.Bit(count);
             sendBuffer.Write(bits, 0, bits.Length);
-            sendBuffer.Write(bytes, 0, bytes.Length);
+            sendBuffer.Write(bytes, offset, count);
             service.AddNetSync(NetOperation.SendStart, id);
         }
 

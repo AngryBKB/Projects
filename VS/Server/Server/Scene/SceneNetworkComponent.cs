@@ -6,11 +6,12 @@ namespace Examples
 {
     public class SceneNetworkComponent : NetworkComponent, IAwakeSystem
     {
-        public void Awake()
+        public override void Awake()
         {
+            base.Awake();
             Setup(NetworkProtocol.Tcp);
-            serializer = new MessageSerializer();
-            dispatcher = new MessageDispatcher();
+            // serializer = new MessageSerializer();
+            // dispatcher = new MessageDispatcher();
             
             var scene = (Scene)entity;
             Accept(scene.config.ipEndPoint);

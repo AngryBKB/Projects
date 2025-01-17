@@ -41,8 +41,6 @@ namespace Examples
             root = new Entity();
             networkComponent = root.AddComponent<NetworkComponent>();
             networkComponent.Setup(NetworkProtocol.Tcp);
-            networkComponent.serializer = new MessageSerializer();
-            networkComponent.dispatcher = new MessageDispatcher();
         }
 
         public void StartServer(string ip, int port)
@@ -90,7 +88,7 @@ namespace Examples
             serverMode = ServerMode.Client;
             serverIp = ip;
             serverPort = port;
-            clientSession = networkComponent.Connect(new IPEndPoint(ip, port));
+            //clientSession = networkComponent.Connect(new IPEndPoint(ip, port));
             
             clientSession.onDispose += OnClientSessionDispose;
         }

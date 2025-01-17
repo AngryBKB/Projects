@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Examples.Lockstep;
+using Framework.Core.Game;
 using Framework.Network;
 using Framework.ECS;
 
@@ -12,10 +13,10 @@ namespace Examples
 
         public void AddPlayer(Session session, PlayerData playerData)
         {
-            var player = new Player(session.parent);
+            var player = new Player(session.GetEntityParent());
             player.Parse(playerData);
             
-            player.session.SetSession(session);
+            player.session.SetSession(session as ISession);
             session.AddComponent<PlayerComponent>().player = player;
             
             players.Add(session.channelId, player);
@@ -39,7 +40,7 @@ namespace Examples
             if (players.TryGetValue(session.channelId, out var player))
             {
                 players.Remove(session.channelId);
-                var roomsComponent = session.parent.GetComponent<RoomsComponent>();
+                var roomsComponent = session.GetEntityParent().GetComponent<RoomsComponent>();
                 roomsComponent.OnPlayerLeaveRoom(player);
   
                 Destroy(player);

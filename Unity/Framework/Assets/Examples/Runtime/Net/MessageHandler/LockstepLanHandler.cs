@@ -1,6 +1,7 @@
 ﻿using Examples.Lockstep;
 using Framework.Core.Game;
 using Framework.Network;
+using Framework.ECS;
 
 namespace Examples
 {
@@ -10,7 +11,7 @@ namespace Examples
         public void Run(Session session, ushort code, IRequest request)
         {
             var c2s_loginLan = (C2S_LoginLan)request;
-            var id = LockstepServer.Instance.Login(c2s_loginLan.name, session);
+            var id = LockstepServer.Instance.Login(c2s_loginLan.name, session as ISession);
             
             var s2c_loginLan = new S2C_LoginLan();
             s2c_loginLan.rpcId = request.rpcId;

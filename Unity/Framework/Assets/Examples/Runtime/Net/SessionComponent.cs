@@ -142,6 +142,10 @@ namespace Examples
         {
 #if !Server
             GameApplication.events.Dispatch(NetEventType.OnNetDisconnect);
+#else
+            var s = session as Framework.Network.Session;
+            var players = session.GetEntityParent().GetComponent<PlayersComponent>();
+            players.RemovePlayer(s);
 #endif
         }
 
@@ -217,12 +221,6 @@ namespace Examples
 
         private void Dispose()
         {
-#if Server
-            var s = session as Framework.Network.Session;
-            var players = s.parent.GetComponent<PlayersComponent>();
-            players.RemovePlayer(s);
-#endif
-            
             session.onConnect -= OnConnect;
             session.onDisconnect -= OnDisconnect;
             session.onRequest -= OnRequest;

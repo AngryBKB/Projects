@@ -2,6 +2,7 @@
 using Framework.Core.Game;
 using Framework.Network;
 using Framework.Pool;
+using Framework.ECS;
 
 namespace Examples.Lockstep
 {
@@ -12,7 +13,7 @@ namespace Examples.Lockstep
         {
             IResponse s2c_response;
             var player = session.GetComponent<PlayerComponent>().player;
-            var roomsComponent = session.parent.GetComponent<RoomsComponent>();
+            var roomsComponent = session.GetEntityParent().GetComponent<RoomsComponent>();
             var room = roomsComponent.OnPlayerCreateRoom(player);
             if (room != null)
             {
@@ -48,7 +49,7 @@ namespace Examples.Lockstep
     {
         protected override void Run(Session session, C2S_GetRooms request, S2C_GetRooms response)
         {
-            var roomsComponent = session.parent.GetComponent<RoomsComponent>();
+            var roomsComponent = session.GetEntityParent().GetComponent<RoomsComponent>();
 
             var datas = ListPool<RoomSimpleData>.Get();
             roomsComponent.GetRoomSimpleDatas(datas);
@@ -68,7 +69,7 @@ namespace Examples.Lockstep
             IResponse s2c_response;
             
             var player = session.GetComponent<PlayerComponent>().player;
-            var roomsComponent = session.parent.GetComponent<RoomsComponent>();
+            var roomsComponent = session.GetEntityParent().GetComponent<RoomsComponent>();
             var room = roomsComponent.FindRoomByPlayerId(player.userID);
             if (room != null)
             {
@@ -103,7 +104,7 @@ namespace Examples.Lockstep
         {
             IResponse s2c_response;
             var player = session.GetComponent<PlayerComponent>().player;
-            var roomsComponent = session.parent.GetComponent<RoomsComponent>();
+            var roomsComponent = session.GetEntityParent().GetComponent<RoomsComponent>();
             var room = roomsComponent.OnPlayerEnterRoom(player, request.id);
             if (room != null)
             {
@@ -140,7 +141,7 @@ namespace Examples.Lockstep
         protected override void Run(Session session, C2S_LeaveRoom request, S2C_Response response)
         {
             var player = session.GetComponent<PlayerComponent>().player;
-            var roomsComponent = session.parent.GetComponent<RoomsComponent>();
+            var roomsComponent = session.GetEntityParent().GetComponent<RoomsComponent>();
             if (!roomsComponent.OnPlayerLeaveRoom(player))
             {
                 response.error = NetError.ERR_LEAVEROOM_FAILED;
@@ -157,7 +158,7 @@ namespace Examples.Lockstep
         {
             IResponse s2c_response;
             
-            var room = (Room) session.parent;
+            var room = (Room) session.GetEntityParent();
             if (room != null && room.isInGame && room.PlayerEnterGame(session, request.userId))
             {
                 var s2c_enterGame = new S2C_EnterGame();
@@ -181,7 +182,7 @@ namespace Examples.Lockstep
     {
         protected override void Run(Session session, C2S_ExitGame request, S2C_ExitGame response)
         {
-            var room = (Room) session.parent;
+            var room = (Room) session.GetEntityParent();
             var userId = session.GetComponent<PlayerIDComponent>().playerID;
             room.world.PlayerLeaveGame(userId);
             session.Reply(response);
@@ -193,7 +194,7 @@ namespace Examples.Lockstep
     {
         protected override void Run(Session session, C_GameLoading message)
         {
-            var room = (Room) session.parent;
+            var room = (Room) session.GetEntityParent();
             if (room != null && room.state == RoomState.Game)
             {
                 var playerId = session.GetComponent<PlayerIDComponent>().playerID;
@@ -207,7 +208,7 @@ namespace Examples.Lockstep
     {
         protected override void Run(Session session, C_UnitCmd request)
         {
-            var room = (Room) session.parent;
+            var room = (Room) session.GetEntityParent();
             if (room != null)
             {
                 room.world.OnUnitCmd(request.frame, request.cmds);

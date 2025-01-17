@@ -1,7 +1,6 @@
 ﻿using System.Net;
 using Framework.Core.Game;
 using Framework.ECS;
-using Framework.Network;
 
 namespace Examples.Lockstep
 {
@@ -10,11 +9,10 @@ namespace Examples.Lockstep
         public string ip { get; private set; }
         public int port { get; private set; }
         
-        public void Awake()
+        public override void Awake()
         {
+            base.Awake();
             Setup(NetworkProtocol.Tcp);
-            serializer = new MessageSerializer();
-            dispatcher = new MessageDispatcher();
 
             var scene = (Scene) entity.parent;
             var config = scene.config;

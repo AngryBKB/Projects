@@ -46,6 +46,9 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\LMath\LVector3.Json.cs">
         <Link>LMath\LVector3.Json.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\ExampleSession.cs">
+        <Link>Net\ExampleSession.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\IHandler.cs">
         <Link>Net\MessageHandler\IHandler.cs</Link>
       </Compile>
@@ -79,6 +82,12 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Common.cs">
         <Link>Net\Message\Common.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\IMessageDispatcher.cs">
+        <Link>Net\Message\IMessageDispatcher.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\IMessageSerializer.cs">
+        <Link>Net\Message\IMessageSerializer.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Lobby.cs">
         <Link>Net\Message\Lobby.cs</Link>
       </Compile>
@@ -102,6 +111,9 @@
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\NetworkComponent.cs">
         <Link>Net\NetworkComponent.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\NetworkImpl.cs">
+        <Link>Net\NetworkImpl.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\PingComponent.cs">
         <Link>Net\PingComponent.cs</Link>

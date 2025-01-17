@@ -10,7 +10,7 @@ namespace Examples
     {
         public static Network current { get; private set; }
         
-        private NetworkImpl networkImpl;
+        private NetworkBase network;
 
         public NetTime netTime { get; private set; }
 
@@ -22,44 +22,37 @@ namespace Examples
         
         public void Setup(NetworkProtocol protocol)
         {
-            if (networkImpl != null)
+            if (network != null)
             {
                 throw new Exception("Network already setup!");
             }
 
-            networkImpl = new NetworkImpl();
-            networkImpl.onCreateNewSession += channel => new Session(networkImpl, channel, this);
-            networkImpl.onSessionDestroy += Destroy;
-            
-            networkImpl.Setup(protocol);
-            
-            SetSerializerAndDispatcher(new MessageSerializer(), new MessageDispatcher());
-        }
-        
-        public void SetSerializerAndDispatcher(IMessageSerializer serializer, IMessageDispatcher dispatcher)
-        {
-            networkImpl.serializer = serializer;
-            networkImpl.dispatcher = dispatcher;
+            network = new ExampleNetworkImpl();
+            network.Setup(protocol);
         }
 
         public ISession Connect(IPEndPoint point)
         {
-            var session = networkImpl.Connect(point);
-            return session;
+            var session = network.Connect(point);
+            return session as ISession;
         }
 
         public void Update(float deltaTime)
         {
-            networkImpl.Update();
+            if (network != null)
+            {
+                network.Update();
+            }
+            
             netTime.Update(deltaTime);
         }
 
         public void Close()
         {
-            if (networkImpl != null)
+            if (network != null)
             {
-                networkImpl.Close();
-                networkImpl = null;
+                network.Close();
+                network = null;
             }
         }
     }
