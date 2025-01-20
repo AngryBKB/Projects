@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.Networking;
+using Framework.Cryptography;
 
 namespace Framework.Core
 {

@@ -105,16 +105,29 @@ namespace Framework.Netcode
                 handle->length = pos;
             }
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private unsafe void AddPosition(int add)
+        {
+            handle->position += add;
+            if (handle->position > handle->length)
+            {
+                handle->length = handle->position;
+            }
+        }
         
         internal unsafe void WriteBytes(byte* bytes, int size, int offset = 0)
         {
             CheckRange(size);
             UnsafeUtility.MemCpy(handle->buffer + handle->position, bytes + offset, size);
-            handle->position += size;
-            if (handle->position > handle->length)
-            {
-                handle->length = handle->position;
-            }
+            AddPosition(size);
+        }
+
+        public unsafe void Write(byte value)
+        {
+            CheckRange(1);
+            handle->buffer[handle->position] = value;
+            AddPosition(1);
         }
         
         public unsafe void Write<T>(in T value) where T : unmanaged

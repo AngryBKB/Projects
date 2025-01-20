@@ -1,7 +1,7 @@
 using System;
 using System.Security.Cryptography;
 
-namespace Framework.Core
+namespace Framework.Cryptography
 {
     /// <summary>
     /// Implementation of CRC-32.

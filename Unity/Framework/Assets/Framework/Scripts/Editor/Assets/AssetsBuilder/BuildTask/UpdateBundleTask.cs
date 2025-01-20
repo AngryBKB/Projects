@@ -2,6 +2,7 @@
 using System.IO;
 using System.Linq;
 using Framework.Core;
+using Framework.Cryptography;
 
 namespace Framework.Editor
 {

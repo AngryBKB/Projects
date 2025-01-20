@@ -3,6 +3,7 @@
     public class TimeSyncMessage : INetworkMessage
     {
         public int tick;
+        
         public void Serialize(BufferWriter writer)
         {
             writer.Write(tick);

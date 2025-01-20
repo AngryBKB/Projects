@@ -22,7 +22,7 @@ namespace Framework.Netcode
             writer.Write(a1, 3, 1);
             writer.Write("abc");
             writer.Write(nar);
-            writer.Write(99);
+            writer.Write((byte)99);
 
 
             using var reader = new BufferReader(writer.ToArray());
@@ -31,7 +31,7 @@ namespace Framework.Netcode
             reader.Read(out int[] b);
             reader.Read(out string s);
             reader.Read(out NativeArray<int> nr1);
-            reader.Read(out int c);
+            reader.Read(out byte c);
 
         }
     }

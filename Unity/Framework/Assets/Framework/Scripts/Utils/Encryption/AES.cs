@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Framework.Core
+namespace Framework.Cryptography
 {
     public class AES
     {

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Net;
 using Framework.Network;
 using Framework.Core.Game;
@@ -13,7 +12,7 @@ namespace Framework.Netcode
     public class NetworkConnectionManager
     {
         private NetworkManager networkManager;
-        public NetworkBase network;
+        private NetworkBase network;
         internal readonly NetworkClient localClient = new NetworkClient();
         public string disconnectReason { get; internal set; }
         public bool isListening { get; internal set; }
@@ -82,6 +81,8 @@ namespace Framework.Netcode
             {
                 SendConnectionRequest();
             }
+            
+            networkManager.messageManager.OnClientConnect(clientId);
         }
 
         internal void OnSessionReceive(int channelId, byte[] payload, int offset, int count)
@@ -95,7 +96,7 @@ namespace Framework.Netcode
         private void SendConnectionRequest()
         {
             var message = new ConnectionRequestMessage();
-            message.connectionData = new byte[] { 1, 3, 4, 7, 1 };//networkManager.networkConfig.connectionData;
+            message.connectionData = networkManager.networkConfig.connectionData;
             SendMessage(message, NetworkManager.ServerClientId);
         }
 
@@ -208,8 +209,6 @@ namespace Framework.Netcode
             // {
             //     client.isConnected = true;
             // }
-
-            networkManager.messageManager.OnClientConnect(clientId);
         }
 
         //client side
@@ -223,14 +222,14 @@ namespace Framework.Netcode
             networkManager.timeSystem.SyncTime(networkTime.time);
         }
 
-        internal void HandleClientConnectedMessage(ClientConnectedMessage message)
+        internal void HandleClientConnectedMessage(int clientId)
         {
-            connectedClientIds.Add(message.clientId);
+            connectedClientIds.Add(clientId);
         }
 
-        internal void HandleClientDisconnectedMessage(ClientDisconnectedMessage message)
+        internal void HandleClientDisconnectedMessage(int clientId)
         {
-            connectedClientIds.Remove(message.clientId);
+            connectedClientIds.Remove(clientId);
         }
 
         public void SendMessage<T>(in T message, int clientId) where T : INetworkMessage
@@ -291,7 +290,7 @@ namespace Framework.Netcode
         {
             if (!localClient.isServer)
             {
-                throw new Exception($"Only server can disconnect remote clients. Please use `{nameof(Shutdown)}()` instead.");
+                throw new Exception($"Only server can disconnect remote clients. Please use `{nameof(NetworkManager.Shutdown)}()` instead.");
             }
             
             if (clientId == NetworkManager.ServerClientId)

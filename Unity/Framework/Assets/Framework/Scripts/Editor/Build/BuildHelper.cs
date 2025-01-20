@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Framework.Core;
+using Framework.Cryptography;
 using Framework.Logger;
 using UnityEditor;
 using UnityEditor.SceneManagement;

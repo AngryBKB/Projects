@@ -3,6 +3,7 @@
     public class ClientDisconnectedMessage : INetworkMessage
     {
         public int clientId;
+        
         public void Serialize(BufferWriter writer)
         {
             writer.Write(clientId);
@@ -16,7 +17,7 @@
 
         public void Handle(in NetworkMessageContext context)
         {
-            context.networkManager.connectionManager.HandleClientDisconnectedMessage(this);
+            context.networkManager.connectionManager.HandleClientDisconnectedMessage(clientId);
         }
 
         public void Dispose()

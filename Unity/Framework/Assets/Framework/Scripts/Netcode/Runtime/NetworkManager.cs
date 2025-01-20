@@ -171,7 +171,7 @@ namespace Framework.Netcode
             ShuttingDown,
         };
 
-        internal ServerShutdownStates serverShutdownState;
+        private ServerShutdownStates serverShutdownState;
         private float shutdownTimeout;
         
         private void Awake()
@@ -209,6 +209,7 @@ namespace Framework.Netcode
             var messageSender = new DefaultNetworkMessageSender(connectionManager);
             messageManager = new NetworkMessageManager( messageSender);
             messageManager.Initialize(this);
+            messageManager.OnClientConnect(ServerClientId);
 
             timeSystem = isServer ? NetworkTimeSystem.ServerTimeSystem() : NetworkTimeSystem.ClientTimeSystem();
             timeSystem.Initialize(this);

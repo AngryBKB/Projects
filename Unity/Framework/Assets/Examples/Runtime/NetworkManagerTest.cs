@@ -1,4 +1,5 @@
-﻿using Framework.Netcode;
+﻿using System;
+using Framework.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,12 +8,22 @@ namespace Examples
     public class NetworkManagerTest : MonoBehaviour
     {
         public Text text;
+        
 
         private void Awake()
         {
             MessageTypeHelper.Init();
-        }
 
+            // byte bitField = 0;
+            // ByteUtility.SetBit(ref bitField, 2, true);
+            //
+            // var a = Convert.ToString(bitField, 2);
+            // print(a);
+            //
+            // var c = ByteUtility.GetBit(bitField, 2);
+            // print(c);
+        }
+        
         public void StartServer()
         {
             NetworkManager.Instance.StartServer();

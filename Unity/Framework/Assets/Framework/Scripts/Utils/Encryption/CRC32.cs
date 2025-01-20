@@ -1,7 +1,7 @@
 using System.IO;
 using System.Text;
 
-namespace Framework.Core
+namespace Framework.Cryptography
 {
     public class CRC32
     {

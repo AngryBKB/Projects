@@ -1,9 +1,8 @@
-﻿using Framework.Core;
+﻿using System.Text;
 using UnityEditor;
 using UnityEngine;
-using Framework.Netcode;
 
-namespace Framework.Editor
+namespace Framework.Netcode.Editor
 {
     [CustomEditor(typeof(NetworkManager), true)]
 
@@ -12,6 +11,7 @@ namespace Framework.Editor
         private SerializedProperty tickRateProp;
         private SerializedProperty ipProp;
         private SerializedProperty portProp;
+        private readonly StringBuilder stringBuilder = new StringBuilder();
         
         private GUIStyle m_PreviewLabelStyle;
         protected GUIStyle previewLabelStyle
@@ -95,9 +95,9 @@ namespace Framework.Editor
                 return;
             }
 
-            var builder = StringUtility.GetSharedStringBuilder();
-            networkManager.ToString(builder);
-            GUI.Label(r, builder.ToString(), previewLabelStyle);
+            stringBuilder.Clear();
+            networkManager.ToString(stringBuilder);
+            GUI.Label(r, stringBuilder.ToString(), previewLabelStyle);
         }
 
         public override bool HasPreviewGUI()

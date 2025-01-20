@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 using Unity.Collections;
 using Unity.Collections.LowLevel.Unsafe;
 
@@ -8,6 +9,7 @@ namespace Framework.Netcode
     {
         public unsafe int position
         {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
                 return handle->position;
@@ -16,6 +18,7 @@ namespace Framework.Netcode
 
         public unsafe int length
         {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
                 return handle->length;
@@ -24,6 +27,7 @@ namespace Framework.Netcode
 
         public unsafe Allocator allocator
         {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get
             {
                 return handle->allocator;
@@ -90,20 +94,33 @@ namespace Framework.Netcode
             return readerHandle;
         }
 
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public unsafe void Seek(int pos)
         {
             handle->position = Math.Min(pos, handle->length);
         }
-        
-        private unsafe void ReadBytes(byte* bytes, int size, int offset = 0)
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private unsafe void CheckRange(int size)
         {
             if (handle->position + size > handle->length)
             {
                 throw new OverflowException("Reading past the end of the buffer");
             }
-
+        }
+        
+        private unsafe void ReadBytes(byte* bytes, int size, int offset = 0)
+        {
+            CheckRange(size);
             UnsafeUtility.MemCpy(bytes + offset, handle->buffer + handle->position, size);
             handle->position += size;
+        }
+
+        public unsafe void Read(out byte value)
+        {
+            CheckRange(1);
+            value = handle->buffer[handle->position];
+            handle->position += 1;
         }
 
         public unsafe void Read<T>(out T value) where T : unmanaged
@@ -114,10 +131,10 @@ namespace Framework.Netcode
             }
         }
 
-        public unsafe void Read<T>(out NativeArray<T> value, Allocator allocator) where T : unmanaged
+        public unsafe void Read<T>(out NativeArray<T> value, Allocator arrayAllocator) where T : unmanaged
         {
             Read(out int count);
-            value = new NativeArray<T>(count, allocator);
+            value = new NativeArray<T>(count, arrayAllocator);
             var ptr = (byte*)value.GetUnsafePtr();
             ReadBytes(ptr, sizeof(T) * count);
         }

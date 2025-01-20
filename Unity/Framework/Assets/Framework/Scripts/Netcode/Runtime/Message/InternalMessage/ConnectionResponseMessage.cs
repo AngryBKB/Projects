@@ -7,6 +7,7 @@ namespace Framework.Netcode
         public int clientId;
         public int tick;
         public NativeArray<int> connectedClientIds;
+        
         public void Serialize(BufferWriter writer)
         {
             writer.Write(clientId);

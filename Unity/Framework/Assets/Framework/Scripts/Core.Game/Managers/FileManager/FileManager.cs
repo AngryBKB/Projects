@@ -5,6 +5,7 @@ using System.Text;
 using Framework.Logger;
 using Newtonsoft.Json;
 using UnityEngine;
+using Framework.Cryptography;
 
 namespace Framework.Core.Game
 {

@@ -1,22 +1,23 @@
 ﻿namespace Framework.Netcode
 {
-    public class ClientConnectedMessage : INetworkMessage
+    public class DisconnectReasonMessage : INetworkMessage
     {
-        public int clientId;
+        public string reason;
+        
         public void Serialize(BufferWriter writer)
         {
-            writer.Write(clientId);
+            writer.Write(reason);
         }
 
         public bool Deserialize(BufferReader reader, in NetworkMessageContext context)
         {
-            reader.Read(out clientId);
+            reader.Read(out reader);
             return true;
         }
 
         public void Handle(in NetworkMessageContext context)
         {
-            context.networkManager.connectionManager.HandleClientConnectedMessage(this);
+            context.networkManager.connectionManager.disconnectReason = reason;
         }
 
         public void Dispose()

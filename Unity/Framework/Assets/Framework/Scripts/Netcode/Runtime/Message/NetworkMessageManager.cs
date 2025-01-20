@@ -117,12 +117,7 @@ namespace Framework.Netcode
 
         private unsafe void SendInternal(int clientId, in BufferWriter buffer, Type messageType)
         {
-            if (!sendQueues.TryGetValue(clientId, out var items))
-            {
-                items = new List<SendQueueItem>();
-                sendQueues.Add(clientId, items);
-            }
-
+            var items = sendQueues[clientId];
             var messageHeader = new NetworkMessageHeader();
             messageHeader.messageType = messageTypes[messageType];
 
