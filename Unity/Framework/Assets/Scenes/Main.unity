@@ -1395,6 +1395,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   text: {fileID: 1931358591}
+  prefab: {fileID: 4491058299088022417, guid: 39066a98978e2b94da976459da9692da, type: 3}
 --- !u!1 &1710558026
 GameObject:
   m_ObjectHideFlags: 0
@@ -1951,6 +1952,7 @@ MonoBehaviour:
     ip: 127.0.0.1
     port: 7777
     connectionData: 
+    prefabsList: {fileID: 11400000, guid: 30553132c29a6424a98317a373f24f28, type: 2}
 --- !u!1 &1931358590
 GameObject:
   m_ObjectHideFlags: 0

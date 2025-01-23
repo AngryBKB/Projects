@@ -18,12 +18,12 @@ namespace Framework.Netcode
         public bool isListening { get; internal set; }
 
         public ConnectionData connectionData = ConnectionData.defaultConnectionData;
-        private readonly Dictionary<int, int> channelIdToClientId = new Dictionary<int, int>();
-        internal readonly Dictionary<int, int> clientIdToChannelId = new Dictionary<int, int>();
-        internal readonly Dictionary<int, NetworkClient> networkClients = new Dictionary<int, NetworkClient>();
-        internal readonly List<int> connectedClientIds = new List<int>();
+        private readonly Dictionary<int, uint> channelIdToClientId = new Dictionary<int, uint>();
+        internal readonly Dictionary<uint, int> clientIdToChannelId = new Dictionary<uint, int>();
+        internal readonly Dictionary<uint, NetworkClient> networkClients = new Dictionary<uint, NetworkClient>();
+        internal readonly List<uint> connectedClientIds = new List<uint>();
         
-        private int clientIdGenerator = 1;
+        private uint clientIdGenerator = 1;
         
         public void Initialize(NetworkManager networkManager, NetworkProtocol protocol)
         {
@@ -100,7 +100,7 @@ namespace Framework.Netcode
             SendMessage(message, NetworkManager.ServerClientId);
         }
 
-        private NetworkClient AddClient(int clientId)
+        private NetworkClient AddClient(uint clientId)
         {
             NetworkClient client;
             if (clientId == NetworkManager.ServerClientId)
@@ -164,7 +164,7 @@ namespace Framework.Netcode
         }
 
         //server side
-        private void OnClientDisconnectFromServer(int clientId)
+        private void OnClientDisconnectFromServer(uint clientId)
         {
             if (!localClient.isServer)
             {
@@ -187,7 +187,7 @@ namespace Framework.Netcode
         }
 
         //server side
-        internal void HandleConnectionRequest(int clientId)
+        internal void HandleConnectionRequest(uint clientId)
         {
             var client = AddClient(clientId);
             if (clientId != NetworkManager.ServerClientId)
@@ -197,7 +197,7 @@ namespace Framework.Netcode
                 message.tick = networkManager.tick;
 
                 var count = connectedClientIds.Count;
-                message.connectedClientIds = new NativeArray<int>(count, Allocator.Temp);
+                message.connectedClientIds = new NativeArray<uint>(count, Allocator.Temp);
                 for (var i = 0; i < count; i++)
                 {
                     message.connectedClientIds[i] = connectedClientIds[i];
@@ -222,17 +222,17 @@ namespace Framework.Netcode
             networkManager.timeSystem.SyncTime(networkTime.time);
         }
 
-        internal void HandleClientConnectedMessage(int clientId)
+        internal void HandleClientConnectedMessage(uint clientId)
         {
             connectedClientIds.Add(clientId);
         }
 
-        internal void HandleClientDisconnectedMessage(int clientId)
+        internal void HandleClientDisconnectedMessage(uint clientId)
         {
             connectedClientIds.Remove(clientId);
         }
 
-        public void SendMessage<T>(in T message, int clientId) where T : INetworkMessage
+        public void SendMessage<T>(in T message, uint clientId) where T : INetworkMessage
         {
             // Prevent server sending to itself
             if (localClient.isServer && clientId == NetworkManager.ServerClientId)
@@ -248,11 +248,11 @@ namespace Framework.Netcode
             SendMessageInternal(clientId, message);
         }
 
-        public void SendMessage<T>(in T message, IReadOnlyList<int> clientIds) where T : INetworkMessage
+        public void SendMessage<T>(in T message, IReadOnlyList<uint> clientIds) where T : INetworkMessage
         {
             if (localClient.isServer)
             {
-                var temp = ListPool<int>.Get();
+                var temp = ListPool<uint>.Get();
                 foreach (var clientId in clientIds)
                 {
                     if (clientId == NetworkManager.ServerClientId)
@@ -264,7 +264,7 @@ namespace Framework.Netcode
                 }
                 
                 SendMessageInternal(message, temp);
-                ListPool<int>.Release(temp);
+                ListPool<uint>.Release(temp);
                 return;
             }
             
@@ -276,17 +276,17 @@ namespace Framework.Netcode
             SendMessageInternal(clientIds[0], message);
         }
 
-        private void SendMessageInternal<T>(in T message, IReadOnlyList<int> clientIds) where T : INetworkMessage
+        private void SendMessageInternal<T>(in T message, IReadOnlyList<uint> clientIds) where T : INetworkMessage
         {
             networkManager.messageManager.SendMessage(clientIds, message);
         }
         
-        private void SendMessageInternal<T>(int clientId, in T message) where T : INetworkMessage
+        private void SendMessageInternal<T>(uint clientId, in T message) where T : INetworkMessage
         {
             networkManager.messageManager.SendMessage(clientId, message);
         }
         
-        internal void DisconnectClient(int clientId, string reason = null)
+        internal void DisconnectClient(uint clientId, string reason = null)
         {
             if (!localClient.isServer)
             {
@@ -312,7 +312,7 @@ namespace Framework.Netcode
             DisconnectRemoteClient(clientId);
         }
 
-        private void DisconnectRemoteClient(int clientId)
+        private void DisconnectRemoteClient(uint clientId)
         {
             if (clientIdToChannelId.TryGetValue(clientId, out var channelId))
             {
@@ -325,7 +325,7 @@ namespace Framework.Netcode
             return network;
         }
         
-        public IReadOnlyList<int> GetConnectedClientIds()
+        public IReadOnlyList<uint> GetConnectedClientIds()
         {
             return connectedClientIds;
         }

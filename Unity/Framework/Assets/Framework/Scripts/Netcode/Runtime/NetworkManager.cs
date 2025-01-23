@@ -16,6 +16,7 @@ namespace Framework.Netcode
         public NetworkTimeSystem timeSystem { get; private set; }
         public IRealTimeProvider realTimeProvider { get; private set; }
         public NetworkMessageManager messageManager { get; private set; }
+        public NetworkSpawnManager spawnManager { get; private set; }
         public bool shuttingDown { get; private set; }
         
         private static NetworkManager instance;
@@ -40,14 +41,7 @@ namespace Framework.Netcode
         
         public const int ServerClientId = 0;
         
-        [Serializable]
-        public struct NetworkConfig
-        {
-            public int tickRate;
-            public string ip;
-            public int port;
-            public byte[] connectionData;
-        }
+
 
         public bool isServer
         {
@@ -101,7 +95,7 @@ namespace Framework.Netcode
             }
         }
 
-        public IReadOnlyDictionary<int, NetworkClient> connectedClients
+        public IReadOnlyDictionary<uint, NetworkClient> connectedClients
         {
             get
             {
@@ -114,7 +108,7 @@ namespace Framework.Netcode
             }
         }
 
-        public IReadOnlyList<int> connectedClientsIds
+        public IReadOnlyList<uint> connectedClientIds
         {
             get
             {
@@ -211,6 +205,9 @@ namespace Framework.Netcode
             messageManager.Initialize(this);
             messageManager.OnClientConnect(ServerClientId);
 
+            spawnManager = new NetworkSpawnManager();
+            spawnManager.Initialize(this);
+            
             timeSystem = isServer ? NetworkTimeSystem.ServerTimeSystem() : NetworkTimeSystem.ClientTimeSystem();
             timeSystem.Initialize(this);
         }
@@ -248,6 +245,7 @@ namespace Framework.Netcode
                 isListening = connectionManager.StartServer();
                 if (isListening)
                 {
+                    spawnManager.ServerSpawnSceneObjectsOnStartSweep();
                     onServerStarted?.Invoke();
                 }
             }
@@ -283,6 +281,7 @@ namespace Framework.Netcode
                 if (isListening)
                 {
                     HostServerInitialize();
+                    spawnManager.ServerSpawnSceneObjectsOnStartSweep();
                 }
             }
             catch (Exception e)
@@ -366,7 +365,7 @@ namespace Framework.Netcode
             }
         }
 
-        public void DisconnectClient(int clientId, string reason = null)
+        public void DisconnectClient(uint clientId, string reason = null)
         {
             connectionManager.DisconnectClient(clientId, reason);
         }
@@ -394,9 +393,11 @@ namespace Framework.Netcode
                     {
                         var hostServer = isHost ? "host" : "server";
                         var disconnectReason = $"Disconnected due to {hostServer} shutting down.";
-                        for (var i = connectedClientsIds.Count - 1; i >= 0; i--)
+
+                        var clientIds = connectedClientIds;
+                        for (var i = clientIds.Count - 1; i >= 0; i--)
                         {
-                            var clientId = connectedClientsIds[i];
+                            var clientId = clientIds[i];
                             if (clientId == ServerClientId)
                             {
                                 continue;
@@ -430,7 +431,7 @@ namespace Framework.Netcode
             }
         }
 
-        public bool ClientIsConnected(int clientId)
+        public bool ClientIsConnected(uint clientId)
         {
             if (connectionManager.networkClients.TryGetValue(clientId, out var client))
             {
@@ -473,7 +474,7 @@ namespace Framework.Netcode
             Dispose();
         }
 
-        #if UNITY_EDITOR
+#if UNITY_EDITOR
         public void ToString(System.Text.StringBuilder stringBuilder)
         {
             if (!isServer && !isClient)

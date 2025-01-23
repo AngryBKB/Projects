@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -7,7 +8,7 @@ using UnityEditor.SceneManagement;
 
 namespace Framework.Netcode
 {
-    public class NetworkObject : MonoBehaviour
+    public sealed class NetworkObject : MonoBehaviour
     {
         [SerializeField]
         internal uint globalObjectIdHash;
@@ -15,9 +16,31 @@ namespace Framework.Netcode
         [SerializeField]
         internal uint inScenePlacedSourceGlobalObjectIdHash;
         
+        [SerializeField]
         public bool synchronizeTransform = true;
 
         public uint networkObjectId { get; internal set; }
+        public uint ownerClientId { get; internal set; }
+
+        public NetworkObjectType networkObjectType { get; internal set; } = NetworkObjectType.None;
+
+        public bool IsSceneObject
+        {
+            get
+            {
+                return networkObjectType == NetworkObjectType.PlacedInScene;
+            }
+        }
+
+        public NetworkManager networkManager
+        {
+            get
+            {
+                return NetworkManager.Instance;
+            }
+        }
+
+        public bool isSpawned { get; internal set; }
 
 #if UNITY_EDITOR
         private const string k_GlobalIdTemplate = "GlobalObjectId_V1-{0}-{1}-{2}-{3}";
@@ -177,10 +200,11 @@ namespace Framework.Netcode
 
         internal struct SceneObject
         {
-            public byte bitField;
+            private byte bitField;
             public uint hash;
             public uint networkObjectId;
             public uint ownerClientId;
+            public byte objectType;
             
             public struct TransformData
             {
@@ -209,6 +233,7 @@ namespace Framework.Netcode
                 writer.Write(hash);
                 writer.Write(networkObjectId);
                 writer.Write(ownerClientId);
+                writer.Write(objectType);
 
                 if (hasTransform)
                 {
@@ -222,6 +247,7 @@ namespace Framework.Netcode
                 reader.Read(out hash);
                 reader.Read(out networkObjectId);
                 reader.Read(out ownerClientId);
+                reader.Read(out objectType);
 
                 if (hasTransform)
                 {
@@ -230,10 +256,43 @@ namespace Framework.Netcode
             }
         }
 
+        internal SceneObject GetMessageSceneObject(uint targetClientId)
+        {
+            var sceneObject = new SceneObject();
+            sceneObject.hash = globalObjectIdHash;
+            sceneObject.networkObjectId = networkObjectId;
+            sceneObject.ownerClientId = ownerClientId;
+            sceneObject.objectType = (byte)networkObjectType;
+            sceneObject.hasTransform = synchronizeTransform;
 
+            return sceneObject;
+        }
+        
         public void Spawn()
         {
-            
+            SpawnInternal(NetworkManager.ServerClientId);
+        }
+
+        private void SpawnInternal(uint clientId)
+        {
+            if (!networkManager.isListening)
+            {
+                throw new Exception($"{nameof(NetworkManager)} is not listening, start a server or host before spawning objects");
+            }
+
+            if (!networkManager.isServer)
+            {
+                throw new Exception($"Only server can spawn {nameof(NetworkObject)}s");
+            }
+
+            var spawnManager = networkManager.spawnManager;
+            spawnManager.SpawnNetworkObjectLocally(this, spawnManager.GetNewNetworkObjectId(), networkObjectType, clientId);
+            spawnManager.SendSpawnMessageTo(this, networkManager.connectedClientIds);
+        }
+
+        public void Despawn(bool destroyGameObject = false)
+        {
+            networkManager.spawnManager.DespawnNetworkObject(this, destroyGameObject);
         }
     }
 }

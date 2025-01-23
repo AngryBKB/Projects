@@ -11,6 +11,7 @@ namespace Framework.Netcode.Editor
         private SerializedProperty tickRateProp;
         private SerializedProperty ipProp;
         private SerializedProperty portProp;
+        private SerializedProperty networkPrefabsListProp;
         private readonly StringBuilder stringBuilder = new StringBuilder();
         
         private GUIStyle m_PreviewLabelStyle;
@@ -38,6 +39,7 @@ namespace Framework.Netcode.Editor
             tickRateProp = networkConfigProp.FindPropertyRelative("tickRate");
             ipProp = networkConfigProp.FindPropertyRelative("ip");
             portProp = networkConfigProp.FindPropertyRelative("port");
+            networkPrefabsListProp = networkConfigProp.FindPropertyRelative("prefabsList");
         }
 
         public override void OnInspectorGUI()
@@ -47,6 +49,7 @@ namespace Framework.Netcode.Editor
             EditorGUILayout.PropertyField(tickRateProp);
             EditorGUILayout.PropertyField(ipProp);
             EditorGUILayout.PropertyField(portProp);
+            EditorGUILayout.PropertyField(networkPrefabsListProp);
 
             if (Application.isPlaying)
             {

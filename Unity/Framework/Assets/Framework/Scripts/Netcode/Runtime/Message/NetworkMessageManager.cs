@@ -10,8 +10,8 @@ namespace Framework.Netcode
         private NetworkManager networkManager;
         private INetworkMessageSender messageSender;
 
-        private readonly HashSet<int> disconnectedClientIds = new HashSet<int>();
-        private readonly Dictionary<int, List<SendQueueItem>> sendQueues = new Dictionary<int, List<SendQueueItem>>();
+        private readonly HashSet<uint> disconnectedClientIds = new HashSet<uint>();
+        private readonly Dictionary<uint, List<SendQueueItem>> sendQueues = new Dictionary<uint, List<SendQueueItem>>();
         private readonly List<ReceiveQueueItem> receiveQueues = new List<ReceiveQueueItem>();
 
         private BufferWriter bufferWriterCache;
@@ -25,6 +25,8 @@ namespace Framework.Netcode
             { typeof(ClientDisconnectedMessage), 3 },
             { typeof(TimeSyncMessage), 4 },
             { typeof(DisconnectReasonMessage), 5 },
+            { typeof(CreateObjetMessage), 6 },
+            { typeof(DestroyObjectMessage), 7 },
         };
 
         private readonly List<MessageHandler> messageHandlers = new List<MessageHandler>()
@@ -35,6 +37,8 @@ namespace Framework.Netcode
             MessageHandle<ClientDisconnectedMessage>,
             MessageHandle<TimeSyncMessage>,
             MessageHandle<DisconnectReasonMessage>,
+            MessageHandle<CreateObjetMessage>,
+            MessageHandle<DestroyObjectMessage>,
         };
 
         private delegate void MessageHandler(BufferReader reader, in NetworkMessageContext context, NetworkMessageManager messageManager);
@@ -92,7 +96,7 @@ namespace Framework.Netcode
             receiveQueues.Clear();
         }
 
-        public void SendMessage<T>(IReadOnlyList<int> clientIds, in T message) where T : INetworkMessage
+        public void SendMessage<T>(IReadOnlyList<uint> clientIds, in T message) where T : INetworkMessage
         {
             if (clientIds.Count == 0)
             {
@@ -108,14 +112,14 @@ namespace Framework.Netcode
             }
         }
         
-        public void SendMessage<T>(int clientId, in T message) where T : INetworkMessage
+        public void SendMessage<T>(uint clientId, in T message) where T : INetworkMessage
         {
             var write = GetBufferWriteCache();
             message.Serialize(write);
             SendInternal(clientId, write, typeof(T));
         }
 
-        private unsafe void SendInternal(int clientId, in BufferWriter buffer, Type messageType)
+        private unsafe void SendInternal(uint clientId, in BufferWriter buffer, Type messageType)
         {
             var items = sendQueues[clientId];
             var messageHeader = new NetworkMessageHeader();
@@ -131,7 +135,7 @@ namespace Framework.Netcode
             items.Add(item);
         }
 
-        public void ReceiveMessage(int clientId, byte[] payload, int offset, int count)
+        public void ReceiveMessage(uint clientId, byte[] payload, int offset, int count)
         {
             var headerSize = NetworkMessageHeader.writeSize;
 
@@ -162,7 +166,7 @@ namespace Framework.Netcode
             }
         }
 
-        public void OnClientConnect(int clientId)
+        public void OnClientConnect(uint clientId)
         {
             if (!sendQueues.TryGetValue(clientId, out var items))
             {
@@ -171,12 +175,12 @@ namespace Framework.Netcode
             }
         }
 
-        public void OnClientDisconnect(int clientId)
+        public void OnClientDisconnect(uint clientId)
         {
             disconnectedClientIds.Add(clientId);
         }
 
-        private void CleanupDisconnectedClient(int clientId)
+        private void CleanupDisconnectedClient(uint clientId)
         {
             if (sendQueues.TryGetValue(clientId, out var items))
             {
@@ -238,7 +242,7 @@ namespace Framework.Netcode
     {
         public BufferReader reader;
         public NetworkMessageHeader header;
-        public int senderId;
+        public uint senderId;
 
         public void Dispose()
         {

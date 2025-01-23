@@ -2,6 +2,6 @@
 {
     public interface INetworkMessageSender
     {
-        void Send(int clientId, BufferWriter buffer);
+        void Send(uint clientId, BufferWriter buffer);
     }
 }

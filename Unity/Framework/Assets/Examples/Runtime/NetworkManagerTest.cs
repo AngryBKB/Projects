@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using Framework.Netcode;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Examples
@@ -8,7 +10,9 @@ namespace Examples
     public class NetworkManagerTest : MonoBehaviour
     {
         public Text text;
-        
+        public NetworkObject prefab;
+
+        private List<NetworkObject> networkObjects = new List<NetworkObject>();
 
         private void Awake()
         {
@@ -51,6 +55,21 @@ namespace Examples
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 NetworkManager.Instance.DisconnectClient(1, "666");
+            }
+            else if (Input.GetKeyDown(KeyCode.A))
+            {
+                 var networkObject = Instantiate(prefab);
+                 networkObject.Spawn();
+
+                 networkObjects.Add(networkObject);
+
+            }
+            else if (Input.GetKeyDown(KeyCode.B))
+            {
+                foreach (var networkObject in networkObjects)
+                {
+                    networkObject.Despawn(true);
+                }
             }
         }
     }

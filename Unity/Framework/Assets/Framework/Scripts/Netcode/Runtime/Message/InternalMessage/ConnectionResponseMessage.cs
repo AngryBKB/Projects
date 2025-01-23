@@ -4,9 +4,9 @@ namespace Framework.Netcode
 {
     public class ConnectionResponseMessage : INetworkMessage
     {
-        public int clientId;
+        public uint clientId;
         public int tick;
-        public NativeArray<int> connectedClientIds;
+        public NativeArray<uint> connectedClientIds;
         
         public void Serialize(BufferWriter writer)
         {

@@ -2,7 +2,7 @@
 {
     public class ClientConnectedMessage : INetworkMessage
     {
-        public int clientId;
+        public uint clientId;
         
         public void Serialize(BufferWriter writer)
         {

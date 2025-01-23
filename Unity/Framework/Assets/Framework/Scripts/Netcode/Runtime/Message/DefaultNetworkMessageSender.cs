@@ -15,7 +15,7 @@ namespace Framework.Netcode
             network = connectionManager.GetNetwork();
         }
         
-        public void Send(int clientId, BufferWriter buffer)
+        public void Send(uint clientId, BufferWriter buffer)
         {
             if (connectionManager.clientIdToChannelId.TryGetValue(clientId, out var channelId))
             {

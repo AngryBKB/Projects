@@ -2,7 +2,7 @@
 {
     public class NetworkClient
     {
-        internal int clientId = -1;
+        internal uint clientId;
         internal bool isServer;
         internal bool isClient;
         public bool isConnected { get; internal set; }
@@ -22,13 +22,13 @@
 
             if (!isServer && !isClient)
             {
-                clientId = -1;
+                clientId = 0;
             }
         }
 
         public void Clear()
         {
-            clientId = -1;
+            clientId = 0;
             isServer = false;
             isClient = false;
             isConnected = false;

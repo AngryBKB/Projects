@@ -11,14 +11,14 @@
         /// <summary>
         /// The originator of the message
         /// </summary>
-        public readonly int senderId;
+        public readonly uint senderId;
 
         /// <summary>
         /// The header data that was sent with the message
         /// </summary>
         public readonly NetworkMessageHeader header;
 
-        public NetworkMessageContext(NetworkManager networkManager, int senderId, NetworkMessageHeader header)
+        public NetworkMessageContext(NetworkManager networkManager, uint senderId, NetworkMessageHeader header)
         {
             this.networkManager = networkManager;
             this.senderId = senderId;
