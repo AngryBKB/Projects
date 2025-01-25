@@ -83,7 +83,7 @@ namespace Framework.Netcode
             }
 
             var oldValue = globalObjectIdHash;
-            globalObjectIdHash = globalId.ToString().Hash32();
+            globalObjectIdHash = XXHash.ToUint32(globalId.ToString());
 
             // If the GlobalObjectIdHash value changed, then mark the asset dirty
             if (globalObjectIdHash != oldValue)
