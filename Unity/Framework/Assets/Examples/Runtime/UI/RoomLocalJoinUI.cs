@@ -5,7 +5,6 @@ using Examples.Lockstep;
 using Framework.Core;
 using UnityEngine;
 using Framework.Core.Game;
-using Framework.Netcode;
 
 namespace Examples
 {
@@ -16,7 +15,6 @@ namespace Examples
         public RoomLocalJoinItem prefab;
         public Transform parent;
         
-        private NetworkDiscoveryLockstep networkDiscovery;
         private readonly Dictionary<uint, NetworkResponseData> datas = new Dictionary<uint, NetworkResponseData>();
         private readonly List<RoomLocalJoinItem> items = new List<RoomLocalJoinItem>();
         
@@ -31,8 +29,7 @@ namespace Examples
             closeBtn.AddListener(Close);
             refreshBtn.AddListener(Refresh);
 
-            networkDiscovery = GetComponent<NetworkDiscoveryLockstep>();
-            networkDiscovery.findServerEvent.AddListener(OnFindServer);
+            NetworkDiscoveryLockstep.instance.findServerEvent.AddListener(OnFindServer);
             Refresh();
         }
 
@@ -97,7 +94,7 @@ namespace Examples
 
         private void Refresh()
         {
-            networkDiscovery.StartDiscovery();
+            NetworkDiscoveryLockstep.instance.StartDiscovery();
         }
 
         private void Close()
@@ -107,38 +104,11 @@ namespace Examples
 
         private void OnDestroy()
         {
-            networkDiscovery.findServerEvent.RemoveListener(OnFindServer);
+            if (NetworkDiscoveryLockstep.instance != null)
+            {
+                NetworkDiscoveryLockstep.instance.findServerEvent.RemoveListener(OnFindServer);
+                NetworkDiscoveryLockstep.instance.Shutdown();
+            }
         }
-    }
-
-    public class NetworkDiscoveryLockstep : NetworkDiscoveryBase<NetworkDiscoveryRequest, NetworkDiscoveryResponseLockstep>
-    {
-        [SerializeField]
-        public FindServerEvent<NetworkDiscoveryResponseLockstep> findServerEvent = new FindServerEvent<NetworkDiscoveryResponseLockstep>();
-
-        protected override NetworkDiscoveryResponseLockstep ProcessRequest(IPEndPoint remoteEndPoint, in NetworkDiscoveryRequest request)
-        {
-            var response = new NetworkDiscoveryResponseLockstep();
-            response.serverId = serverId;
-            LockstepServer.Instance.GetRoomLocalSimpleData(ref response.data);
-            
-            return response;
-        }
-
-        protected override NetworkDiscoveryRequest GetRequest()
-        {
-            return new NetworkDiscoveryRequest();
-        }
-
-        protected override void ProcessResponse(IPEndPoint remoteEndPoint, in NetworkDiscoveryResponseLockstep response)
-        {
-            findServerEvent.Invoke(remoteEndPoint, response);
-        }
-    }
-
-    public struct NetworkDiscoveryResponseLockstep : INetworkDiscoveryResponse
-    {
-        public uint serverId;
-        public RoomLocalSimpleData data;
     }
 }

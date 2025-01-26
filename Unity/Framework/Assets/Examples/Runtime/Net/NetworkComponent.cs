@@ -1,6 +1,5 @@
 ﻿using System.Net;
 using Framework.ECS;
-using Framework.Core.Game;
 using Framework.Network;
 
 namespace Examples

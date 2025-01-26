@@ -51,14 +51,14 @@ namespace Examples
         private static void CreateLocalRoom()
         {
             var session = new LockstepSimulateSession();
-            LockstepServer.Instance.StartHost("192.168.3.87", 52222, session);
+            LockstepServer.Instance.StartHost("0.0.0.0", 52222, session);
 
             var player = Player.current;
             var id = LockstepServer.Instance.Login(player.userName, session);
             player.SetId(id);
 
             RoomManager.Instance.EnterRoom(LockstepServer.Instance.GetRoomData());
-            //NetworkDiscovery.Instance.StartServer();
+            NetworkDiscoveryLockstep.instance.StartServer();
             GameEntry.ui.OpenUI(UIType.Room, true);
         }
 

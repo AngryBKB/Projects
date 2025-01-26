@@ -41,11 +41,6 @@ namespace Examples.Lockstep
             }
         }
 
-        private void OnEnable()
-        {
-            //NetworkDiscovery.Instance.onReceiveBroadcast += OnReceiveDiscoveryBroadcast;
-        }
-
         public int Login(string playerName, ISession session)
         {
             if (players.Count >= MaxPlayerCount || state != LockstepServerState.Room)
@@ -74,11 +69,8 @@ namespace Examples.Lockstep
             
             players.Add(player);
             player.session = session;
-            if (session is Entity entity)
-            {
-                entity.AddComponent<PlayerIDComponent>().playerID = PlayerId;
-                entity.AddComponent<LockstepSessionComponent>();
-            }
+            session.AddComponent<PlayerIDComponent>().playerID = PlayerId;
+            session.AddComponent<LockstepSessionComponent>();
 
             PlayerId += 1;
             return player.id;

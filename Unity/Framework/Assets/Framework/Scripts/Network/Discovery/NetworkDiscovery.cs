@@ -3,7 +3,7 @@ using System.Net;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace Framework.Netcode
+namespace Framework.Network
 {
     [Serializable]
     public class FindServerEvent<T> : UnityEvent<IPEndPoint, T> where T : INetworkDiscoveryResponse

@@ -88,7 +88,7 @@ namespace Examples
             serverMode = ServerMode.Client;
             serverIp = ip;
             serverPort = port;
-            //clientSession = networkComponent.Connect(new IPEndPoint(ip, port));
+            clientSession = (ISession)networkComponent.Connect(new IPEndPoint(ip, port));
             
             clientSession.onDispose += OnClientSessionDispose;
         }

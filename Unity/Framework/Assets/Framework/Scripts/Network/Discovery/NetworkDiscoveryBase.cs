@@ -8,7 +8,7 @@ using Framework.Hash;
 using Framework.Serialization;
 using Cache = Framework.Pool.Cache;
 
-namespace Framework.Netcode
+namespace Framework.Network
 {
     public abstract class NetworkDiscoveryBase<TRequest, TResponse> : MonoBehaviour where TRequest : unmanaged, INetworkDiscoveryRequest where TResponse : unmanaged, INetworkDiscoveryResponse
     {

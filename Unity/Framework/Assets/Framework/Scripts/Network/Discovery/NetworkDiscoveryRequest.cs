@@ -1,4 +1,4 @@
-﻿namespace Framework.Netcode
+﻿namespace Framework.Network
 {
     public interface INetworkDiscoveryRequest
     {

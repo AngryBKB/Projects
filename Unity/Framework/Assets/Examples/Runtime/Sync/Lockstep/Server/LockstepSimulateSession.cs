@@ -7,7 +7,7 @@ using Framework.Core.Game;
 
 namespace Examples.Lockstep
 {
-    public class LockstepSimulateSession : Entity, ISession
+    public class LockstepSimulateSession : Entity, ISession, IEntityOwner
     {
 #pragma warning disable CS0067
         public event Action onConnect;
@@ -147,6 +147,11 @@ namespace Examples.Lockstep
             }
             
             LockstepServer.Instance.OnUnitCmd(c_unitCmd.frame, cmds);
+        }
+
+        public Entity GetEntity()
+        {
+            return this;
         }
 
         public void Close()

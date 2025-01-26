@@ -41,6 +41,7 @@ namespace Examples
         public XButton downloadBtn;
         public XButton abilityBtn;
         public XButton quadTreeBtn;
+        public XButton netcodeBtn;
         
         public TypeWriter typeWriter;
         public XText timerTxt;
@@ -138,6 +139,7 @@ namespace Examples
             settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
             playBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Video, "Videos/Dota 2.mp4"));
             battleBtn.AddListener(() => GameEntry.procedure.Change<NightForestProcedure>());
+            netcodeBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Netcode));
             lockstepBtn.AddListener(() =>
             {
                 if (RoomManager.Instance.hasRoom)

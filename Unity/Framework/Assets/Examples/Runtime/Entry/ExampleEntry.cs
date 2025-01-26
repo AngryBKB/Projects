@@ -7,6 +7,7 @@ using Framework.GameplayTags;
 using Newtonsoft.Json;
 using UnityEngine;
 using Framework.Core.Game;
+using Framework.Netcode;
 using Framework.Pool;
 
 namespace Examples
@@ -39,6 +40,12 @@ namespace Examples
 
             go.AddComponent<LightProxy>();
 
+            go = new GameObject(nameof(NetworkManager));
+            var networkManager = go.AddComponent<NetworkManager>();
+            var asset = Assets.current.LoadAsset<NetworkPrefabsList>("ScriptableAssets/NetworkPrefabsList.asset");
+            networkManager.networkConfig.prefabsList = asset.Cast<NetworkPrefabsList>();
+            asset.stayInMemory = true;
+
             var mainCamera = GetMainCamera();
             
             go = mainCamera.gameObject;
@@ -54,7 +61,7 @@ namespace Examples
             cameraHandler = uiCamera.AddComponent<CameraHandler>();
             cameraHandler.SetCameraType(CameraType.UI);
 
-            var asset = Assets.current.LoadAsset<GameplayTagAsset>("ScriptableAssets/GameplayTagAsset.asset");
+            asset = Assets.current.LoadAsset<GameplayTagAsset>("ScriptableAssets/GameplayTagAsset.asset");
             GameplayTagsManager.Instance.Init(asset.Cast<GameplayTagAsset>());
             asset.Release();
             

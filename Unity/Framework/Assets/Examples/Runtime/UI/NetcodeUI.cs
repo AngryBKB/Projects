@@ -1,22 +1,24 @@
 ﻿using System.Collections.Generic;
+using Framework.Core;
 using Framework.Netcode;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Examples
 {
-    public class NetworkManagerTest : MonoBehaviour
+    public class NetcodeUI : UIBase
     {
         public Text text;
         public NetworkObject prefab;
 
         private readonly List<NetworkObject> networkObjects = new List<NetworkObject>();
 
-        private void Awake()
+        protected override void OnInit()
         {
-            MessageTypeHelper.Init();
+            var btn = transform.Find("Close").GetComponent<Button>();
+            btn.AddListener(CloseUI);
         }
-        
+
         public void StartServer()
         {
             NetworkManager.Instance.StartServer();
@@ -36,27 +38,22 @@ namespace Examples
         {
             NetworkManager.Instance.Shutdown();
         }
-
+        
         private void Update()
         {
-            if (NetworkManager.Instance == null)
-            {
-                return;
-            }
-            
             var serverTime = NetworkManager.Instance.serverTime;
             text.text = string.Format("{0},  {1:F}", serverTime.tick, serverTime.time);
+            
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 NetworkManager.Instance.DisconnectClient(1, "666");
             }
             else if (Input.GetKeyDown(KeyCode.A))
             {
-                 var networkObject = Instantiate(prefab);
-                 networkObject.Spawn();
+                var networkObject = Instantiate(prefab);
+                networkObject.Spawn();
 
-                 networkObjects.Add(networkObject);
-
+                networkObjects.Add(networkObject);
             }
             else if (Input.GetKeyDown(KeyCode.B))
             {
@@ -64,6 +61,15 @@ namespace Examples
                 {
                     networkObject.Despawn(true);
                 }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            NetworkManager.Instance.Shutdown();
+            foreach (var networkObject in networkObjects)
+            {
+                Destroy(networkObject);
             }
         }
     }
