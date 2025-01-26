@@ -43,7 +43,7 @@ namespace Examples.Lockstep
 
         private void OnEnable()
         {
-            NetworkDiscovery.Instance.onReceiveBroadcast += OnReceiveDiscoveryBroadcast;
+            //NetworkDiscovery.Instance.onReceiveBroadcast += OnReceiveDiscoveryBroadcast;
         }
 
         public int Login(string playerName, ISession session)
@@ -293,24 +293,20 @@ namespace Examples.Lockstep
             return frame - inputDelay;
         }
 
-        private byte[] OnReceiveDiscoveryBroadcast(NetworkBroadcastData broadcastData)
+        public void GetRoomLocalSimpleData(ref RoomLocalSimpleData data)
         {
-            var data = new RoomLocalSimpleData();
             data.id = id;
             data.playerNum = players.Count;
             data.maxPlayerNum = MaxPlayerCount;
             data.port = serverPort;
-
-            var json = JsonConvert.SerializeObject(data);
-            return Encoding.UTF8.GetBytes(json);
         }
         
         private void OnDisable()
         {
-            if (NetworkDiscovery.hasInstance)
-            {
-                NetworkDiscovery.Instance.onReceiveBroadcast -= OnReceiveDiscoveryBroadcast;
-            }
+            // if (NetworkDiscovery.hasInstance)
+            // {
+            //     NetworkDiscovery.Instance.onReceiveBroadcast -= OnReceiveDiscoveryBroadcast;
+            // }
         }
     }
     

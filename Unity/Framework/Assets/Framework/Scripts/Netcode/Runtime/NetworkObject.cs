@@ -1,5 +1,7 @@
 ﻿using System;
 using UnityEngine;
+using Framework.Hash;
+using Framework.Serialization;
 
 #if UNITY_EDITOR
 using UnityEditor;

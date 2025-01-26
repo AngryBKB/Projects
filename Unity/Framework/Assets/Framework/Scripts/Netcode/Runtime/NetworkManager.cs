@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Net;
 using Framework.Logger;
 using UnityEngine;
-using Framework.Core.Game;
+using Framework.Network;
 
 namespace Framework.Netcode
 {

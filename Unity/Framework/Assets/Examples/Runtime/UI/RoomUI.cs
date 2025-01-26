@@ -71,7 +71,7 @@ namespace Examples
 
         private async UniTaskVoid Close()
         {
-            NetworkDiscovery.TryDispose();
+            //NetworkDiscovery.TryDispose();
             if (isLAN)
             {
                 var c2s_quit = new C2S_Quit();

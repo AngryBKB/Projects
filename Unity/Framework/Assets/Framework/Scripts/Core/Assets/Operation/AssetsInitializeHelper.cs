@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.Networking;
 using Framework.Cryptography;
+using Framework.Hash;
 
 namespace Framework.Core
 {
@@ -23,7 +24,7 @@ namespace Framework.Core
                 var data = webRequest.downloadHandler.data;
                 if (data != null)
                 {
-                    var hash = HashUtility.CRC32Value(data);
+                    var hash = Crc32Utility.Value(data);
                     if (hash != assetsManifest.GetAssetsManifestHash())
                     {
                         using var holder = BinaryBufferPool.GetHolder(data);
@@ -50,7 +51,7 @@ namespace Framework.Core
                     var data = webRequest.downloadHandler.data;
                     if (data != null)
                     {
-                        var hash = HashUtility.CRC32Value(data);
+                        var hash = Crc32Utility.Value(data);
                         if (hash != assetsManifest.GetAssetsCatalogHash())
                         {
                             using var holder = BinaryBufferPool.GetHolder(data);

@@ -8,6 +8,9 @@ namespace Examples
     public class ExampleLauncher : Launcher
     {
         [SerializeField]
+        private string patches = "Patches/AssemblyContainer.asset";
+        
+        [SerializeField]
         private string entry = "Prefabs/GameEntry.prefab";
 
         protected override IEnumerator Start()
@@ -19,7 +22,7 @@ namespace Examples
         protected override IEnumerator StartGame()
         {
 #if !UNITY_EDITOR
-            AssemblyHotHelper.LoadHot();
+            AssemblyHotHelper.LoadHot(patches);
 #endif
 
             var asset = Assets.current.LoadAsset<GameObject>(entry);

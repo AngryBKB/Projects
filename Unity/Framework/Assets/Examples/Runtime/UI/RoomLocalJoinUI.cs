@@ -5,6 +5,7 @@ using Examples.Lockstep;
 using Framework.Core;
 using UnityEngine;
 using Framework.Core.Game;
+using Framework.Netcode;
 
 namespace Examples
 {
@@ -14,38 +15,46 @@ namespace Examples
         public XButton refreshBtn;
         public RoomLocalJoinItem prefab;
         public Transform parent;
-        private List<NetworkResponseData> datas;
+        
+        private NetworkDiscoveryLockstep networkDiscovery;
+        private readonly Dictionary<uint, NetworkResponseData> datas = new Dictionary<uint, NetworkResponseData>();
         private readonly List<RoomLocalJoinItem> items = new List<RoomLocalJoinItem>();
+        
+        public struct NetworkResponseData
+        {
+            public IPEndPoint endpoint;
+            public NetworkDiscoveryResponseLockstep data;
+        }
 
         protected override void OnInit()
         {
             closeBtn.AddListener(Close);
             refreshBtn.AddListener(Refresh);
 
-            NetworkDiscovery.Instance.onReceiveResponse += OnGetDatas;
+            networkDiscovery = GetComponent<NetworkDiscoveryLockstep>();
+            networkDiscovery.findServerEvent.AddListener(OnFindServer);
             Refresh();
         }
 
-        private void OnGetDatas(List<NetworkResponseData> responseDatas)
+        private void OnFindServer(IPEndPoint endPoint, NetworkDiscoveryResponseLockstep response)
         {
-            if (this == null)
+            if (!datas.ContainsKey(response.serverId))
             {
-                return;
+                datas.Add(response.serverId, new NetworkResponseData() {endpoint = endPoint, data = response});
             }
-
-            datas = responseDatas;
+            
             UpdateView();
         }
         
         private void UpdateView()
         {
-            var count = datas != null ? datas.Count : 0;
-            for (var i = 0; i < count; i++)
+            var count = 0;
+            foreach (var data in datas.Values)
             {
                 RoomLocalJoinItem item;
-                if (i < items.Count)
+                if (count < items.Count)
                 {
-                    item = items[i];
+                    item = items[count];
                 }
                 else
                 {
@@ -55,7 +64,9 @@ namespace Examples
                 }
 
                 item.Show();
-                item.Init(datas[i]);
+                item.Init(data);
+
+                count += 1;
             }
 
             for (var i = count; i < items.Count ; i++)
@@ -84,9 +95,9 @@ namespace Examples
             Close();
         }
 
-        private static void Refresh()
+        private void Refresh()
         {
-            NetworkDiscovery.Instance.FindServer();
+            networkDiscovery.StartDiscovery();
         }
 
         private void Close()
@@ -96,10 +107,38 @@ namespace Examples
 
         private void OnDestroy()
         {
-            if (NetworkDiscovery.hasInstance)
-            {
-                NetworkDiscovery.Instance.onReceiveResponse -= OnGetDatas;
-            }
+            networkDiscovery.findServerEvent.RemoveListener(OnFindServer);
         }
+    }
+
+    public class NetworkDiscoveryLockstep : NetworkDiscoveryBase<NetworkDiscoveryRequest, NetworkDiscoveryResponseLockstep>
+    {
+        [SerializeField]
+        public FindServerEvent<NetworkDiscoveryResponseLockstep> findServerEvent = new FindServerEvent<NetworkDiscoveryResponseLockstep>();
+
+        protected override NetworkDiscoveryResponseLockstep ProcessRequest(IPEndPoint remoteEndPoint, in NetworkDiscoveryRequest request)
+        {
+            var response = new NetworkDiscoveryResponseLockstep();
+            response.serverId = serverId;
+            LockstepServer.Instance.GetRoomLocalSimpleData(ref response.data);
+            
+            return response;
+        }
+
+        protected override NetworkDiscoveryRequest GetRequest()
+        {
+            return new NetworkDiscoveryRequest();
+        }
+
+        protected override void ProcessResponse(IPEndPoint remoteEndPoint, in NetworkDiscoveryResponseLockstep response)
+        {
+            findServerEvent.Invoke(remoteEndPoint, response);
+        }
+    }
+
+    public struct NetworkDiscoveryResponseLockstep : INetworkDiscoveryResponse
+    {
+        public uint serverId;
+        public RoomLocalSimpleData data;
     }
 }

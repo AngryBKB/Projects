@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using Framework.Cryptography;
+using Framework.Hash;
 
 namespace Framework.Core
 {
@@ -122,7 +123,7 @@ namespace Framework.Core
         {
             if (hash == null)
             {
-                hash = HashUtility.CRC32Value(buffer.GetBuffer(), 0, buffer.GetCount());
+                hash = Crc32Utility.Value(buffer.GetBuffer(), 0, buffer.GetCount());
             }
 
             assetsCatalogHash = hash;
@@ -218,7 +219,7 @@ namespace Framework.Core
 
         public void OnDeserialize(BinaryBuffer buffer)
         {
-            assetsManifestHash = HashUtility.CRC32Value(buffer.GetBuffer(), 0, buffer.GetCount());
+            assetsManifestHash = Crc32Utility.Value(buffer.GetBuffer(), 0, buffer.GetCount());
             
             buffer.Read(out version);
             buffer.Read(out downloadUrl);

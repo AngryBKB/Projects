@@ -1,4 +1,5 @@
 ﻿using System;
+using Framework.Serialization;
 
 namespace Framework.Netcode
 {

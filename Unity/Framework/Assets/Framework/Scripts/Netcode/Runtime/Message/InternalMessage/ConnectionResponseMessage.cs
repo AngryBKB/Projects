@@ -1,4 +1,5 @@
-﻿using Unity.Collections;
+﻿using Framework.Serialization;
+using Unity.Collections;
 
 namespace Framework.Netcode
 {

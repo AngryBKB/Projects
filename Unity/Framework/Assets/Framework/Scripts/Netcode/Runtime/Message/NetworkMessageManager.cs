@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Unity.Collections;
 using Framework.Pool;
+using Framework.Serialization;
 
 namespace Framework.Netcode
 {

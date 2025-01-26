@@ -1,6 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 
-namespace Framework.Netcode
+namespace Framework.Serialization
 {
     internal static class ByteUtility
     {

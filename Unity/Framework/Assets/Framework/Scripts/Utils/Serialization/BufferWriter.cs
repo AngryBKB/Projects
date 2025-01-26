@@ -1,11 +1,9 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
-using Framework.Logger;
 using Unity.Collections;
 using Unity.Collections.LowLevel.Unsafe;
-using UnityEngine;
 
-namespace Framework.Netcode
+namespace Framework.Serialization
 {
     public struct BufferWriter : IDisposable
     {
@@ -257,10 +255,6 @@ namespace Framework.Netcode
         {
             fixed (byte* ptr = bytes)
             {
-                if (bytes == null || ptr == null || handle->buffer == null)
-                {
-                    Log.Exception(new NullReferenceException());
-                }
                 UnsafeUtility.MemCpy(ptr, handle->buffer, handle->length);
             }
             

@@ -49,6 +49,14 @@ namespace Framework.Core
             Log.Debug(SystemHelper.systemInfo);
 
             Application.lowMemory += OnLowMemory;
+            
+#if UNITY_EDITOR
+            var temp = FindObjectOfType<UIRoot>();
+            if (temp != null)
+            {
+                temp.gameObject.SetActive(false);
+            }
+#endif
 
             yield return Assets.current.InitializeAsync();
 

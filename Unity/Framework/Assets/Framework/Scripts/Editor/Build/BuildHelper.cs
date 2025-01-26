@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using Framework.Core;
 using Framework.Cryptography;
+using Framework.Hash;
 using Framework.Logger;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -45,7 +46,7 @@ namespace Framework.Editor
                 if (toFileInfo.Exists)
                 {
                     var fromFileInfo = new FileInfo(fromPath);
-                    if (toFileInfo.Length == fromFileInfo.Length && HashUtility.CRC32Value(toFileInfo) == HashUtility.CRC32Value(fromFileInfo))
+                    if (toFileInfo.Length == fromFileInfo.Length && Crc32Utility.Value(toFileInfo) == Crc32Utility.Value(fromFileInfo))
                     {
                         continue;
                     }
@@ -91,8 +92,8 @@ namespace Framework.Editor
             {
                 var sourcePtah = PathUtility.Combine(buildPath, file);
                 var sourceFile = new FileInfo(sourcePtah);
-                var sourceHash = HashUtility.CRC32Value(sourceFile);
-                if (Array.Exists(compareFiles, f => f == file) && sourceHash == HashUtility.CRC32Value(new FileInfo(PathUtility.Combine(loadPath, file))))
+                var sourceHash = Crc32Utility.Value(sourceFile);
+                if (Array.Exists(compareFiles, f => f == file) && sourceHash == Crc32Utility.Value(new FileInfo(PathUtility.Combine(loadPath, file))))
                 {
                     continue;
                 }
@@ -111,7 +112,7 @@ namespace Framework.Editor
             assetsCatalog.OnSerialize(binaryBuffer);
             IOUtility.WriteAllBytes(PathUtility.Combine(updatesPath, AssetsCatalog.AssetsCatalogName), binaryBuffer);
 
-            var hash = HashUtility.crc32.Value(binaryBuffer.GetBuffer(), 0, binaryBuffer.GetCount());
+            var hash = Crc32Utility.RawValue(binaryBuffer.GetBuffer(), 0, binaryBuffer.GetCount());
             IOUtility.WriteAllBytes(PathUtility.Combine(updatesPath, AssetsCatalog.AssetsCatalogHashName), hash);
         }
 

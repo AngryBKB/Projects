@@ -1,9 +1,9 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Text;
 
-namespace Framework.Netcode
+namespace Framework.Hash
 {
-    internal static class XXHash
+    public static class XXHash
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static unsafe uint Hash32(byte* input, int length, uint seed = 0)

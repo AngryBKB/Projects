@@ -58,7 +58,7 @@ namespace Examples
             player.SetId(id);
 
             RoomManager.Instance.EnterRoom(LockstepServer.Instance.GetRoomData());
-            NetworkDiscovery.Instance.StartServer();
+            //NetworkDiscovery.Instance.StartServer();
             GameEntry.ui.OpenUI(UIType.Room, true);
         }
 

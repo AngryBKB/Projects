@@ -3,6 +3,7 @@ using Framework.Logger;
 using UnityEngine;
 using UnityEngine.Networking;
 using Framework.Cryptography;
+using Framework.Hash;
 
 namespace Framework.Core
 {
@@ -75,7 +76,7 @@ namespace Framework.Core
                 if (!webRequest.IsError())
                 {
                     data = webRequest.downloadHandler.data;
-                    var hash = HashUtility.CRC32Value(data);
+                    var hash = Crc32Utility.Value(data);
                     if (hash == checkHash)
                     {
                         {

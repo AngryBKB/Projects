@@ -1,4 +1,6 @@
-﻿namespace Framework.Netcode
+﻿using Framework.Serialization;
+
+namespace Framework.Netcode
 {
     public class ConnectionRequestMessage : INetworkMessage
     {

@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using Framework.Cryptography;
+using Framework.Hash;
 using Framework.Logger;
 using UnityEngine.Networking;
 
@@ -84,7 +85,7 @@ namespace Framework.Core
             tempPath = savePath + Temp;
             
             var info = new FileInfo(savePath);
-            if (info.Exists && (string.IsNullOrEmpty(crc) || HashUtility.CRC32Value(info) == crc) && size != 0 && size == (ulong)info.Length)
+            if (info.Exists && (string.IsNullOrEmpty(crc) || Crc32Utility.Value(info) == crc) && size != 0 && size == (ulong)info.Length)
             {
                 downloadedBytes = size;
                 state = DownloadState.Completed;
@@ -176,7 +177,7 @@ namespace Framework.Core
                     isError = true;
                 }
                 
-                isError |= !string.IsNullOrEmpty(crc) && HashUtility.CRC32Value(new FileInfo(tempPath)) != crc;
+                isError |= !string.IsNullOrEmpty(crc) && Crc32Utility.Value(new FileInfo(tempPath)) != crc;
                 if (!isError)
                 {
                     if (File.Exists(savePath))
@@ -249,7 +250,7 @@ namespace Framework.Core
                     }
                     else if (length == size)
                     {
-                        if (string.IsNullOrEmpty(crc) || HashUtility.CRC32Value(info) == crc)
+                        if (string.IsNullOrEmpty(crc) || Crc32Utility.Value(info) == crc)
                         {
                             File.Move(tempPath, savePath);
                             

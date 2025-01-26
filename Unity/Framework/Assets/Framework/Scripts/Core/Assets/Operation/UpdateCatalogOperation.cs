@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using Framework.Cryptography;
+using Framework.Hash;
 
 namespace Framework.Core
 {
@@ -32,7 +33,7 @@ namespace Framework.Core
                     var catalog = catalogs[i];
                     var path = PathUtility.Combine(downloadPath, catalog.name);
                     var fileInfo = new FileInfo(path);
-                    if (fileInfo.Exists && fileInfo.Length == catalog.size && HashUtility.CRC32Value(fileInfo) == catalog.hash)
+                    if (fileInfo.Exists && fileInfo.Length == catalog.size && Crc32Utility.Value(fileInfo) == catalog.hash)
                     {
                         continue;
                     }

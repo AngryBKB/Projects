@@ -1,4 +1,6 @@
-﻿namespace Framework.Netcode
+﻿using Framework.Serialization;
+
+namespace Framework.Netcode
 {
     /// <summary>
     /// This is the header data that's serialized to the network when sending an <see cref="INetworkMessage"/>

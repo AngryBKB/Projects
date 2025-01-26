@@ -18,7 +18,7 @@
         /// </summary>
         public readonly NetworkMessageHeader header;
 
-        public NetworkMessageContext(NetworkManager networkManager, uint senderId, NetworkMessageHeader header)
+        public NetworkMessageContext(NetworkManager networkManager, uint senderId, in NetworkMessageHeader header)
         {
             this.networkManager = networkManager;
             this.senderId = senderId;

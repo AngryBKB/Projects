@@ -3,7 +3,7 @@ using System.Runtime.CompilerServices;
 using Unity.Collections;
 using Unity.Collections.LowLevel.Unsafe;
 
-namespace Framework.Netcode
+namespace Framework.Serialization
 {
     public struct BufferReader : IDisposable
     {

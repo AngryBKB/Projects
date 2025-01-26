@@ -1,11 +1,12 @@
-﻿using Unity.Collections;
+﻿using Framework.Serialization;
+using Unity.Collections;
 using UnityEngine;
 
-namespace Framework.Netcode
+namespace Examples
 {
     public class BufferTest : MonoBehaviour
     {
-        private unsafe void Start()
+        private void Start()
         {
             using var writer = new BufferWriter(10);
             writer.Write(1);
@@ -32,7 +33,6 @@ namespace Framework.Netcode
             reader.Read(out string s);
             reader.Read(out NativeArray<int> nr1);
             reader.Read(out byte c);
-
         }
     }
 }

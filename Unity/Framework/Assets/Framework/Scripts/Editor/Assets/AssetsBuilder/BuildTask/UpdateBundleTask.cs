@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Framework.Core;
 using Framework.Cryptography;
+using Framework.Hash;
 
 namespace Framework.Editor
 {
@@ -29,7 +30,7 @@ namespace Framework.Editor
             var bundlePath = PathUtility.Combine(context.buildPipelinePath, info.bundleName);
             var fileInfo = new FileInfo(bundlePath);
             info.size = (int)fileInfo.Length;
-            info.crc = HashUtility.CRC32Value(fileInfo);
+            info.crc = Crc32Utility.Value(fileInfo);
 
             var assetSettings = context.assetSettings;
             info.encryptionMethod = assetSettings.encryptionMethod;
@@ -44,12 +45,12 @@ namespace Framework.Editor
                     break;
                 case BundleNamingMethod.HashOfBundleName:
                 {
-                    info.UpdateBundleName(HashUtility.MD5Value(info.bundleName));
+                    info.UpdateBundleName(MD5Utility.Value(info.bundleName));
                 }
                     break;
                 case BundleNamingMethod.HashOfBundleFile:
                 {
-                    info.UpdateBundleName(HashUtility.MD5Value(fileInfo));
+                    info.UpdateBundleName(MD5Utility.Value(fileInfo));
                 }
                     break;
                 default:

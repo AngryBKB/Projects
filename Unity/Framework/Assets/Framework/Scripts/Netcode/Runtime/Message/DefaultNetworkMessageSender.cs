@@ -1,4 +1,6 @@
 ﻿using Framework.Network;
+using Framework.Pool;
+using Framework.Serialization;
 
 namespace Framework.Netcode
 {
@@ -6,8 +8,6 @@ namespace Framework.Netcode
     {
         private readonly NetworkBase network;
         private readonly NetworkConnectionManager connectionManager;
-
-        private readonly byte[] bytesCache = new byte[65535];
 
         public DefaultNetworkMessageSender(NetworkConnectionManager connectionManager)
         {
@@ -19,20 +19,9 @@ namespace Framework.Netcode
         {
             if (connectionManager.clientIdToChannelId.TryGetValue(clientId, out var channelId))
             {
-                byte[] bytes;
-                if (buffer.length > bytesCache.Length)
-                {
-                    bytes = buffer.ToArray();
-                }
-                else
-                {
-                    buffer.CopyTo(bytesCache);
-                    bytes = bytesCache;
-                }
-
+                var bytes = Cache.ToArray(buffer);
                 network.Send(channelId, bytes, 0, buffer.length);
             }
-            
         }
     }
 }

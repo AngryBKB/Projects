@@ -1,4 +1,4 @@
-﻿namespace Framework.Core.Game
+﻿namespace Framework.Network
 {
     public enum NetworkProtocol
     {
