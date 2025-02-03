@@ -61,7 +61,7 @@ namespace Framework.Core
             }
             else
             {
-                Log.Warning("Already exist request:{0}", request.GetUrl());
+                Log.WarningFormat("Already exist request:{0}", request.GetUrl());
             }
         }
 

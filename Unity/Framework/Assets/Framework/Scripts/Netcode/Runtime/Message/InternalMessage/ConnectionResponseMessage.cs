@@ -1,37 +1,34 @@
-﻿using Framework.Serialization;
-using Unity.Collections;
+﻿using Framework.Logger;
+using Framework.Serialization;
 
 namespace Framework.Netcode
 {
-    public class ConnectionResponseMessage : INetworkMessage
+    public struct ConnectionResponseMessage : INetworkMessage
     {
-        public uint clientId;
         public int tick;
-        public NativeArray<uint> connectedClientIds;
         
         public void Serialize(BufferWriter writer)
         {
-            writer.Write(clientId);
             writer.Write(tick);
-            writer.Write(connectedClientIds);
         }
 
-        public bool Deserialize(BufferReader reader, in NetworkMessageContext context)
+        public bool Deserialize(NetworkConnection connection, BufferReader reader, in NetworkMessageContext context)
         {
-            reader.Read(out clientId);
             reader.Read(out tick);
-            reader.Read(out connectedClientIds, Allocator.TempJob);
             return true;
         }
 
-        public void Handle(in NetworkMessageContext context)
+        public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
-            context.networkManager.connectionManager.HandleConnectionResponse(this);
+            var networkManager = context.networkManager;
+            var networkTime = new NetworkTime(networkManager.networkConfig.tickRate, tick);
+            networkManager.timeSystem.SyncTime(networkTime.time);
+            Log.Error(nameof(ConnectionResponseMessage));
         }
 
         public void Dispose()
         {
-            connectedClientIds.Dispose();
+            
         }
     }
 }

@@ -16,7 +16,7 @@ namespace Examples
         
         public void OnRPGDeathMessage(GameplayTag gameplayTag, in RPGMessage message)
         {
-            Log.Error("Death:{0} {1}", message.instigator, message.target);
+            Log.ErrorFormat("Death:{0} {1}", message.instigator, message.target);
         }
         
         public void OnRPGSpawnMessage(GameplayTag gameplayTag, in RPGMessage message)

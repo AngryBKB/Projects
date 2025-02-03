@@ -2,7 +2,7 @@
 
 namespace Framework.Netcode
 {
-    public class DisconnectReasonMessage : INetworkMessage
+    public struct DisconnectReasonMessage : INetworkMessage
     {
         public string reason;
         
@@ -11,13 +11,13 @@ namespace Framework.Netcode
             writer.Write(reason);
         }
 
-        public bool Deserialize(BufferReader reader, in NetworkMessageContext context)
+        public bool Deserialize(NetworkConnection connection, BufferReader reader, in NetworkMessageContext context)
         {
             reader.Read(out reader);
             return true;
         }
 
-        public void Handle(in NetworkMessageContext context)
+        public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
             context.networkManager.connectionManager.disconnectReason = reason;
         }

@@ -44,9 +44,9 @@ namespace Framework.Serialization
             public Allocator allocator;
         }
 
-        public unsafe BufferReader(int size, Allocator allocator)
+        public unsafe BufferReader(int size, Allocator allocator = Allocator.Temp)
         {
-            handle = CreateHandle(size, 0, allocator);
+            handle = CreateHandle(size, allocator);
         }
         
         public BufferReader(byte[] bytes) : this(bytes, bytes.Length)
@@ -56,13 +56,13 @@ namespace Framework.Serialization
 
         public unsafe BufferReader(byte[] bytes, int size, int offset = 0, Allocator allocator = Allocator.Temp)
         {
-            handle = CreateHandle(size, offset, allocator);
+            handle = CreateHandle(size, allocator);
             CopyFrom(bytes, size, offset);
         }
 
         public unsafe BufferReader(byte* bytes, int size, int offset = 0, Allocator allocator = Allocator.Temp)
         {
-            handle = CreateHandle(size, offset, allocator);
+            handle = CreateHandle(size, allocator);
             CopyFrom(bytes, size, offset);
         }
 
@@ -84,7 +84,7 @@ namespace Framework.Serialization
             UnsafeUtility.MemCpy(handle->buffer + desOffset, bytes + offset, size);
         }
 
-        private static unsafe BufferReaderHandle* CreateHandle(int size, int offset = 0, Allocator allocator = Allocator.Temp)
+        private static unsafe BufferReaderHandle* CreateHandle(int size, Allocator allocator = Allocator.Temp)
         {
             var readerHandle = (BufferReaderHandle*)UnsafeUtility.Malloc(sizeof(BufferReaderHandle), UnsafeUtility.AlignOf<BufferReaderHandle>(), allocator);
             readerHandle->buffer = (byte*)UnsafeUtility.Malloc(size, UnsafeUtility.AlignOf<byte>(), allocator);
@@ -129,6 +129,12 @@ namespace Framework.Serialization
             {
                 ReadBytes((byte*)ptr, sizeof(T));
             }
+        }
+
+        public unsafe void Read<T>(out ArraySegment<T> value) where T : unmanaged
+        {
+            Read(out T[] array);
+            value = new ArraySegment<T>(array);
         }
 
         public unsafe void Read<T>(out NativeArray<T> value, Allocator arrayAllocator) where T : unmanaged
@@ -182,14 +188,17 @@ namespace Framework.Serialization
         
         public unsafe void Dispose()
         {
-            if (handle->buffer != null)
+            if (handle != null)
             {
-                UnsafeUtility.Free(handle->buffer, handle->allocator);
-                handle->buffer = null;
+                if (handle->buffer != null)
+                {
+                    UnsafeUtility.Free(handle->buffer, handle->allocator);
+                    handle->buffer = null;
+                }
+                
+                UnsafeUtility.Free(handle, handle->allocator);
+                handle = null;
             }
-
-            UnsafeUtility.Free(handle, handle->allocator);
-            handle = null;
         }
     }
 }

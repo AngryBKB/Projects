@@ -17,7 +17,7 @@ namespace Examples
 
         private static void OnFindServer(IPEndPoint point, NetworkDiscoveryResponse response)
         {
-            Log.Debug("OnFindServer:{0}, {1}", point, response);
+            Log.DebugFormat("OnFindServer:{0}, {1}", point, response);
         }
 
         private void Update()

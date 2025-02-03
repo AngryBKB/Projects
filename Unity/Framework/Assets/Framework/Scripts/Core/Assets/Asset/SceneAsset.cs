@@ -43,7 +43,7 @@ namespace Framework.Core
             
             if (mode == LoadSceneMode.Single)
             {
-                Log.Error("Cannot unload main scene. Use {0} method to change the main scene!", nameof(Assets.LoadScene));
+                Log.ErrorFormat("Cannot unload main scene. Use {0} method to change the main scene!", nameof(Assets.LoadScene));
                 return null;
             }
             

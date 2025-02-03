@@ -22,7 +22,7 @@ public class RedDot : MonoBehaviour
     {
         if (!RedDotSystem.Instance.TryFindRedDotNode(redTag, out redDotNode))
         {
-            Log.Error("can not find RedDotNode: {0}", redTag.ToString());
+            Log.ErrorFormat("can not find RedDotNode: {0}", redTag.ToString());
         }
     }
 

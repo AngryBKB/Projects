@@ -51,7 +51,7 @@ namespace Framework.Core.Game
 				var layer = uiLayers.Find(config.Layer);
 				if (layer == null)
 				{
-					Log.Error("not exist layer for {0}", config.ID);
+					Log.ErrorFormat("not exist layer for {0}", config.ID);
 					continue;
 				}
 
@@ -80,13 +80,13 @@ namespace Framework.Core.Game
 			var config = GameEntry.config.Get<UIConfig>(id);
 			if (config == null)
 			{
-				Log.Error("not exist PanelConfig for type({0}) to open", id);
+				Log.ErrorFormat("not exist PanelConfig for type({0}) to open", id);
 				return null;
 			}
 			
 			if (!TryGetGroup(config.GroupId, out var group))
 			{
-				Log.Error("not exist ui group for: {0}", id);
+				Log.ErrorFormat("not exist ui group for: {0}", id);
 				return null;
 			}
 
@@ -113,13 +113,13 @@ namespace Framework.Core.Game
 			var config = GameEntry.config.Get<UIConfig>(id);
 			if (config == null)
 			{
-				Log.Error("not exist PanelConfig for type({0}) to open", id);
+				Log.ErrorFormat("not exist PanelConfig for type({0}) to open", id);
 				return;
 			}
 
 			if (!TryGetGroup(config.GroupId, out var group))
 			{
-				Log.Error("not exist ui group for: {0}", id);
+				Log.ErrorFormat("not exist ui group for: {0}", id);
 				return;
 			}
 			
@@ -246,7 +246,7 @@ namespace Framework.Core.Game
 			}
 			else
 			{
-				Log.Warning("the panel({0}) accept message not opened!", to);
+				Log.WarningFormat("the panel({0}) accept message not opened!", to);
 			}
 		}
 
@@ -256,7 +256,7 @@ namespace Framework.Core.Game
 			var config = GameEntry.config.Get<UIConfig>(id);
 			if (config == null)
 			{
-				Log.Error("not exist PanelConfig for type({0})", id);
+				Log.ErrorFormat("not exist PanelConfig for type({0})", id);
 				return false;
 			}
 
@@ -268,7 +268,7 @@ namespace Framework.Core.Game
 			ui = null;
 			if (!TryGetGroup(config.GroupId, out var group))
 			{
-				Log.Error("not exist ui group for: {0}", config.ID);
+				Log.ErrorFormat("not exist ui group for: {0}", config.ID);
 				return false;
 			}
 
@@ -313,13 +313,13 @@ namespace Framework.Core.Game
 			var config = GameEntry.config.Get<UIConfig>(id);
 			if (config == null)
 			{
-				Log.Error("not exist PanelConfig for type({0})", id);
+				Log.ErrorFormat("not exist PanelConfig for type({0})", id);
 				return false;
 			}
 
 			if (!TryGetGroup(config.GroupId, out var group))
 			{
-				Log.Error("not exist ui group for: {0}", id);
+				Log.ErrorFormat("not exist ui group for: {0}", id);
 				return false;
 			}
 			

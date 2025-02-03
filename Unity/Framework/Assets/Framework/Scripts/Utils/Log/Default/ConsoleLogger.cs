@@ -39,6 +39,13 @@ namespace Framework.Logger
             
             Console.WriteLine("{0}: {1}", logType, message);
         }
+        
+#if UNITY_5_3_OR_NEWER
+        public void Log(LogType logType, object message, UnityEngine.Object context)
+        {
+            throw new NotImplementedException();
+        }
+#endif
 
         [JetBrains.Annotations.StringFormatMethod("format")]
         public void LogFormat(LogType logType, string format, params object[] args)

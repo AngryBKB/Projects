@@ -72,7 +72,7 @@ namespace Framework.Editor
 				
 				if (recorder.TryGetValue(key, out var buffer))
 				{
-					Log.Warning("already exist same sheet({0}) in excels", key);
+					Log.WarningFormat("already exist same sheet({0}) in excels", key);
 					continue;
 				}
 

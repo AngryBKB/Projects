@@ -21,7 +21,7 @@ namespace Framework.Editor
                 }
                 catch (Exception e)
                 {
-                    Log.Error("{0} build failed: {1}", task.GetType(), e);
+                    Log.ErrorFormat("{0} build failed: {1}", task.GetType(), e);
                     break;
                 }
             }

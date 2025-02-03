@@ -108,7 +108,7 @@ namespace Examples.Lockstep
 
         public void Step(FrameCmd cmd)
         {
-            Log.Warning("Step:{0}", cmd.frame);
+            Log.WarningFormat("Step:{0}", cmd.frame);
             world.Step(cmd);
         }
 

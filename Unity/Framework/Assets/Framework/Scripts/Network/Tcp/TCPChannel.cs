@@ -82,7 +82,7 @@ namespace Framework.Network
 
         internal override void ConnectAsync()
         {
-            Log.Debug("start connect {0}", point);
+            Log.DebugFormat("start connect {0}", point);
 
             sendArgs.RemoteEndPoint = point;
             if (socket.ConnectAsync(sendArgs))
@@ -107,7 +107,7 @@ namespace Framework.Network
                 return;
             }
 
-            Log.Debug("connect {0}", sendArgs.RemoteEndPoint);
+            Log.DebugFormat("connect {0}", sendArgs.RemoteEndPoint);
 
             service.OnConnect(id);
 
@@ -309,7 +309,7 @@ namespace Framework.Network
 
         private void Error(int err)
         {
-            Log.Error("channel error {0}", err);
+            Log.ErrorFormat("channel error {0}", err);
             error = err;
             service.OnError(id);
         }

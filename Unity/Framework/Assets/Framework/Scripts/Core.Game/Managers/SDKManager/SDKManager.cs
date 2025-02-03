@@ -31,7 +31,7 @@ namespace Framework.Core.Game
 
                 if (!events.Add(onReceiveASMessage))
                 {
-                    Log.Warning("send message to AS with same callback: {0}", type);
+                    Log.WarningFormat("send message to AS with same callback: {0}", type);
                     return;
                 }
             }
@@ -59,7 +59,7 @@ namespace Framework.Core.Game
             }
             catch (Exception e)
             {
-                Log.Error("error message from AS: {0}   exception: {1}", message, e.Message);
+                Log.ErrorFormat("error message from AS: {0}   exception: {1}", message, e.Message);
             }
         }
 

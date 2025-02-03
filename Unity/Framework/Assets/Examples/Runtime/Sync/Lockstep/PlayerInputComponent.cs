@@ -130,7 +130,7 @@ namespace Examples.Lockstep
 
                 LockstepManager.Instance.Send(c_unitCmd);
                 
-                Log.Warning("sendCommand:{0}", c_unitCmd.frame);
+                Log.WarningFormat("sendCommand:{0}", c_unitCmd.frame);
                 c_unitCmd.cmds.commands.Clear();
             }
 

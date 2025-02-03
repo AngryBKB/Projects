@@ -45,7 +45,7 @@ namespace Framework.Core.Game
                 reusable = constructorInfo.Invoke(null) as ReusableClass;
                 if (reusable == null)
                 {
-                    Log.Error("Create reusable class failed! type:{0}", type);
+                    Log.ErrorFormat("Create reusable class failed! type:{0}", type);
                     return null;
                 }
 
@@ -61,13 +61,13 @@ namespace Framework.Core.Game
         {
             if (reusable.pool != this)
             {
-                Log.Error("{0} not belonging to this class pool({1})", reusable, name);
+                Log.ErrorFormat("{0} not belonging to this class pool({1})", reusable, name);
                 return;
             }
 
             if (!reusable.inUse)
             {
-                Log.Warning("{0} already released!", reusable);
+                Log.WarningFormat("{0} already released!", reusable);
                 return;
             }
 

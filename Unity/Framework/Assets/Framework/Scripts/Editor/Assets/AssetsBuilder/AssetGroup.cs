@@ -43,7 +43,7 @@ namespace Framework.Editor
                 var entry = entries[i];
                 if (entry == null)
                 {
-                    Log.Error("entry is empty: {0} {1}", name, i);
+                    Log.ErrorFormat("entry is empty: {0} {1}", name, i);
                     continue;
                 }
                 

@@ -12,7 +12,7 @@ namespace Examples
         public override IEnumerator Enter()
         {
             yield return base.Enter();
-            Log.Debug("enter {0}", GetType().FullName);
+            Log.DebugFormat("enter {0}", GetType().FullName);
             GameApplication.events.Add(UIEventType.OnEscape, OnEscape);
             GameApplication.events.Add(NetEventType.OnNetCall, OnNetCall);
             GameApplication.events.Add(NetEventType.OnNetResponse, OnNetResponse);
@@ -48,7 +48,7 @@ namespace Examples
         
         public override IEnumerator Leave()
         {
-            Log.Debug("leave {0}", GetType().FullName);
+            Log.DebugFormat("leave {0}", GetType().FullName);
             DOTween.KillAll();
             GameApplication.events.Remove(UIEventType.OnEscape, OnEscape);
             GameApplication.events.Remove(NetEventType.OnNetCall, OnNetCall);

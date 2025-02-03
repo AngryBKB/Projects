@@ -33,14 +33,16 @@ namespace Framework.Logger
         {
             logger.Log(LogType.Log, message);
         }
-
-        public static void Debug(string message)
+        
+#if UNITY_5_3_OR_NEWER
+        public static void Debug(object message, UnityEngine.Object context)
         {
-            logger.Log(LogType.Log, message);
+            logger.Log(LogType.Log, message, context);
         }
+#endif
 
         [StringFormatMethod("format")]
-        public static void Debug(string format, params object[] args)
+        public static void DebugFormat(string format, params object[] args)
         {
             logger.LogFormat(LogType.Log, format, args);
         }
@@ -50,13 +52,15 @@ namespace Framework.Logger
             logger.Log(LogType.Warning, message);
         }
 
-        public static void Warning(string message)
+#if UNITY_5_3_OR_NEWER
+        public static void Warning(object message, UnityEngine.Object context)
         {
-            logger.Log(LogType.Warning, message);
+            logger.Log(LogType.Warning, message, context);
         }
-
+#endif
+        
         [StringFormatMethod("format")]
-        public static void Warning(string format, params object[] args)
+        public static void WarningFormat(string format, params object[] args)
         {
             logger.LogFormat(LogType.Warning, format, args);
         }
@@ -65,14 +69,17 @@ namespace Framework.Logger
         {
             logger.Log(LogType.Error, message);
         }
-
-        public static void Error(string message)
+        
+        
+#if UNITY_5_3_OR_NEWER
+        public static void Error(object message, UnityEngine.Object context)
         {
-            logger.Log(LogType.Error, message);
+            logger.Log(LogType.Error, message, context);
         }
-
+#endif
+        
         [StringFormatMethod("format")]
-        public static void Error(string format, params object[] args)
+        public static void ErrorFormat(string format, params object[] args)
         {
             logger.LogFormat(LogType.Error, format, args);
         }
@@ -81,5 +88,12 @@ namespace Framework.Logger
         {
             logger.Log(LogType.Exception, message);
         }
+        
+#if UNITY_5_3_OR_NEWER
+        public static void Exception(object message, UnityEngine.Object context)
+        {
+            logger.Log(LogType.Exception, message, context);
+        }
+#endif
     }
 }

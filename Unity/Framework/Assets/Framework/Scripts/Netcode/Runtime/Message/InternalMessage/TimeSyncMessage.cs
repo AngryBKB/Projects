@@ -1,8 +1,9 @@
 ﻿using Framework.Serialization;
+using Framework.Logger;
 
 namespace Framework.Netcode
 {
-    public class TimeSyncMessage : INetworkMessage
+    public struct TimeSyncMessage : INetworkMessage
     {
         public int tick;
         
@@ -11,13 +12,18 @@ namespace Framework.Netcode
             writer.Write(tick);
         }
 
-        public bool Deserialize(BufferReader reader, in NetworkMessageContext context)
+        public bool Deserialize(NetworkConnection connection, BufferReader reader, in NetworkMessageContext context)
         {
+            if (context.networkManager.isServer)
+            {
+                return false;
+            }
+            
             reader.Read(out tick);
             return true;
         }
 
-        public void Handle(in NetworkMessageContext context)
+        public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
             var networkManager = context.networkManager;
             var time = new NetworkTime(networkManager.networkConfig.tickRate, tick);

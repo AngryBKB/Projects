@@ -155,7 +155,7 @@ namespace Framework.Core
             var bottom = 0;//Screen.safeArea.y / Screen.height * UIRoot.DesignHeight;
             var top = 0;//(Screen.height - safeArea.yMax) / Screen.height * UIRoot.DesignHeight;
             var vec = new Vector4(left, right, bottom, top);
-            Log.Debug("Default screen adapt: {0}", vec);
+            Log.DebugFormat("Default screen adapt: {0}", vec);
             return vec;
         }
 

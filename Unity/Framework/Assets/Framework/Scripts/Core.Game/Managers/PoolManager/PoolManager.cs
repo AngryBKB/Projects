@@ -69,7 +69,7 @@ namespace Framework.Core.Game
             var poolName = op.pool.name;
             if (!objectPools.TryGetValue(poolName, out var pool))
             {
-                Log.Warning("[Pool Manager:ReleaseObject] {0} not belonging to any object pool!", poolName);
+                Log.WarningFormat("[Pool Manager:ReleaseObject] {0} not belonging to any object pool!", poolName);
                 return;
             }
 
@@ -80,7 +80,7 @@ namespace Framework.Core.Game
         {
             if (!objectPools.TryGetValue(objectName, out var pool))
             {
-                Log.Warning("[Pool Manager:ReleaseAllObject] not exist object pool for {0}", objectName);
+                Log.WarningFormat("[Pool Manager:ReleaseAllObject] not exist object pool for {0}", objectName);
                 return;
             }
 
@@ -123,7 +123,7 @@ namespace Framework.Core.Game
         {
             if (!objectPools.TryGetValue(objectName, out var pool))
             {
-                Log.Warning("[Pool Manager:ClearObjectPool] not exist object pool for {0}", objectName);
+                Log.WarningFormat("[Pool Manager:ClearObjectPool] not exist object pool for {0}", objectName);
                 return;
             }
 
@@ -174,7 +174,7 @@ namespace Framework.Core.Game
             string poolName = reusable.pool.name;
             if (!classPools.TryGetValue(poolName, out var pool))
             {
-                Log.Warning("[Pool Manager:ReleaseClass] {0} not belonging to any class pool!", poolName);
+                Log.WarningFormat("[Pool Manager:ReleaseClass] {0} not belonging to any class pool!", poolName);
                 return;
             }
 
@@ -191,7 +191,7 @@ namespace Framework.Core.Game
 
             if (!classPools.TryGetValue(typeName, out var pool))
             {
-                Log.Warning("[Pool Manager:ReleaseAllClass] not exist class pool for {0}", typeName);
+                Log.WarningFormat("[Pool Manager:ReleaseAllClass] not exist class pool for {0}", typeName);
                 return;
             }
 
@@ -216,7 +216,7 @@ namespace Framework.Core.Game
 
             if (!classPools.TryGetValue(typeName, out var pool))
             {
-                Log.Warning("[Pool Manager:ClearClassPool] not exist class pool for {0}", typeName);
+                Log.WarningFormat("[Pool Manager:ClearClassPool] not exist class pool for {0}", typeName);
                 return;
             }
 

@@ -104,7 +104,7 @@ namespace Framework.Core
         {
             if (!assetsManifest.TryGetValue(path, out AssetManifest assetManifest))
             {
-                Log.Error("not exist asset:{0}", path);
+                Log.ErrorFormat("not exist asset:{0}", path);
                 return CreateEmptyAsset(path, type);
             }
 
@@ -139,7 +139,7 @@ namespace Framework.Core
         {
             if (!assetsManifest.TryGetValue(path, out AssetManifest assetManifest))
             {
-                Log.Error("not exist asset:{0}", path);
+                Log.ErrorFormat("not exist asset:{0}", path);
                 return CreateEmptyAsset(path, type);
             }
 
@@ -174,7 +174,7 @@ namespace Framework.Core
         {
             if (!assetsManifest.TryGetValue(path, out AssetManifest assetManifest))
             {
-                Log.Error("not exist scene:{0}", path);
+                Log.ErrorFormat("not exist scene:{0}", path);
                 return CreateEmptyAsset(path, typeof(Object));
             }
 

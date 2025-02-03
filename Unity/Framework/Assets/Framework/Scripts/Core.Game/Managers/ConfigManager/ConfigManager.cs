@@ -43,7 +43,7 @@ namespace Framework.Core.Game
                 }
                 else
                 {
-                    Log.Warning("already exist same config({0})", configName);
+                    Log.WarningFormat("already exist same config({0})", configName);
                 }
                 
                 a.Release();
@@ -65,13 +65,13 @@ namespace Framework.Core.Game
                 var typeName = type.FullName;
                 if (string.IsNullOrEmpty(typeName))
                 {
-                    Log.Error("not exist config for {0} {1}", type, id);
+                    Log.ErrorFormat("not exist config for {0} {1}", type, id);
                     return null;
                 }
 
                 if (!configBuffers.TryGetValue(typeName, out var buffer))
                 {
-                    Log.Error("not exist config for {0} {1}", typeName, id);
+                    Log.ErrorFormat("not exist config for {0} {1}", typeName, id);
                     return null;
                 }
 
@@ -95,13 +95,13 @@ namespace Framework.Core.Game
                 var fullName = type.FullName;
                 if (string.IsNullOrEmpty(fullName))
                 {
-                    Log.Error("not exist config for {0}", type);
+                    Log.ErrorFormat("not exist config for {0}", type);
                     return null;
                 }
                 
                 if (!configBuffers.TryGetValue(fullName, out var buffer))
                 {
-                    Log.Error("not exist config for {0}", fullName);
+                    Log.ErrorFormat("not exist config for {0}", fullName);
                     return null;
                 }
 

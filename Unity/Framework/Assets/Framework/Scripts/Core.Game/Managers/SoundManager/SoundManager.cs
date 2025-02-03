@@ -47,13 +47,13 @@ namespace Framework.Core.Game
             var config = GameEntry.config.Get<SoundConfig>(id);
             if (config == null)
             {
-                Log.Error("not exist sound config for: {0}", id);
+                Log.ErrorFormat("not exist sound config for: {0}", id);
                 return;
             }
             
             if (!soundGroups.TryGetValue(config.GroupId, out var group))
             {
-                Log.Error("not exist sound group for: {0}", id);
+                Log.ErrorFormat("not exist sound group for: {0}", id);
                 return;
             }
 
@@ -64,7 +64,7 @@ namespace Framework.Core.Game
         {
             if (!soundGroups.TryGetValue(groupId, out var group))
             {
-                Log.Error("not exist sound group for: {0}", groupId);
+                Log.ErrorFormat("not exist sound group for: {0}", groupId);
                 return null;
             }
 
@@ -82,7 +82,7 @@ namespace Framework.Core.Game
         {
             if (!soundGroups.TryGetValue(id, out var group))
             {
-                Log.Error("not exist sound group for: {0}", id);
+                Log.ErrorFormat("not exist sound group for: {0}", id);
                 return 0;
             }
 
@@ -94,7 +94,7 @@ namespace Framework.Core.Game
         {
             if (!soundGroups.TryGetValue(id, out var group))
             {
-                Log.Error("not exist sound group for: {0}", id);
+                Log.ErrorFormat("not exist sound group for: {0}", id);
                 return 0;
             }
 
@@ -105,7 +105,7 @@ namespace Framework.Core.Game
         {
             if (!soundGroups.TryGetValue(id, out var group))
             {
-                Log.Error("not exist sound group for: {0}", id);
+                Log.ErrorFormat("not exist sound group for: {0}", id);
                 return;
             }
             

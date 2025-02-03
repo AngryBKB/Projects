@@ -200,7 +200,7 @@ namespace Framework.Editor
                     }
 
                     File.Delete(entry);
-                    Log.Warning("remove unused file({0})", entry);
+                    Log.WarningFormat("remove unused file({0})", entry);
                 }
                 else
                 {

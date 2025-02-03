@@ -31,12 +31,12 @@ namespace Framework.Core
                     }
                     else
                     {
-                        Log.Warning("already exist same key({0}) in language!", key);
+                        Log.WarningFormat("already exist same key({0}) in language!", key);
                     }
                 }
                 else
                 {
-                    Log.Error("error line({0}) in language!", lang);
+                    Log.ErrorFormat("error line({0}) in language!", lang);
                 }
             }
         }

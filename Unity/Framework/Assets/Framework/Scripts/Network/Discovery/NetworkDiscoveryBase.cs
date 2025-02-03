@@ -53,7 +53,7 @@ namespace Framework.Network
                 }
                 catch (Exception e)
                 {
-                    Log.Error("Error while listening for request: {0}", e.Message);
+                    Log.ErrorFormat("Error while listening for request: {0}", e.Message);
                     if (serverUdpClient == null)
                     {
                         break;
@@ -66,7 +66,7 @@ namespace Framework.Network
         {
             var receiveResult = await serverUdpClient.ReceiveAsync();
             var remoteEndPoint = receiveResult.RemoteEndPoint;
-            Log.Debug("Received request from {0}:{1}", remoteEndPoint.Address, remoteEndPoint.Port);
+            Log.DebugFormat("Received request from {0}:{1}", remoteEndPoint.Address, remoteEndPoint.Port);
             
             using var reader = new BufferReader(receiveResult.Buffer);
             
@@ -90,7 +90,7 @@ namespace Framework.Network
             writer.Write(broadcastVersion);
             writer.Write(response);
 
-            var bytes = Cache.ToArray(writer);
+            Cache.ToArray(writer, out var bytes);
             await serverUdpClient.SendAsync(bytes, writer.length, remoteEndPoint);
         }
 
@@ -123,13 +123,13 @@ namespace Framework.Network
                 writer.Write(broadcastVersion);
                 writer.Write(GetRequest());
                 
-                var bytes = Cache.ToArray(writer);
+                Cache.ToArray(writer, out var bytes);
                 clientUdpClient.SendAsync(bytes, writer.length, broadcastEndPoint);
                 Log.Debug("Broadcast request sent.");
             }
             catch (Exception e)
             {
-                Log.Error("Error while broadcast request: {0}", e.Message);
+                Log.ErrorFormat("Error while broadcast request: {0}", e.Message);
             }
         }
 
@@ -145,7 +145,7 @@ namespace Framework.Network
                 }
                 catch (Exception e)
                 {
-                    Log.Error("Error while listening for UDP response: {0}", e.Message);
+                    Log.ErrorFormat("Error while listening for UDP response: {0}", e.Message);
                     if (clientUdpClient == null)
                     {
                         break;
@@ -158,7 +158,7 @@ namespace Framework.Network
         {
             var receiveResult = await clientUdpClient.ReceiveAsync();
             var remoteEndPoint = receiveResult.RemoteEndPoint;
-            Log.Debug("Received response from {0}:{1}", remoteEndPoint.Address, remoteEndPoint.Port);
+            Log.DebugFormat("Received response from {0}:{1}", remoteEndPoint.Address, remoteEndPoint.Port);
 
             var reader = new BufferReader(receiveResult.Buffer);
             reader.Read(out int key);

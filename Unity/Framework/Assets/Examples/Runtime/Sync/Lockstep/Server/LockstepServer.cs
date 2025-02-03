@@ -223,7 +223,7 @@ namespace Examples.Lockstep
             var inputFrame = GetInputFrame();
             if (inputFrame <= 0 || f <= inputFrame)
             {
-                Log.Warning("ignore cmd:{0}", f);
+                Log.WarningFormat("ignore cmd:{0}", f);
                 return;
             }
             

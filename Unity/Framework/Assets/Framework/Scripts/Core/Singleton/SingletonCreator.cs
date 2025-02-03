@@ -33,7 +33,7 @@ namespace Framework.Core
             }
 
             instance.Awake();
-            Log.Debug("Create Instance:{0}", name);
+            Log.DebugFormat("Create Instance:{0}", name);
             return instance;
         }
 
@@ -47,7 +47,7 @@ namespace Framework.Core
                 go.transform.SetParent(monoSingletonRoot);
                 instance = go.AddComponent<T>();
                 
-                Log.Debug("Create Mono Instance:{0}", name);
+                Log.DebugFormat("Create Mono Instance:{0}", name);
             }
 
             return instance;

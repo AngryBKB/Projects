@@ -35,12 +35,12 @@ namespace Examples
 
         private static void OnUIOpened(object[] args)
         {
-            Log.Debug("{0} UI opened", (UIType) args[0]);
+            Log.DebugFormat("{0} UI opened", (UIType) args[0]);
         }
 
         private static void OnUIClosed(object[] args)
         {
-            Log.Debug("{0} UI closed", (UIType) args[0]);
+            Log.DebugFormat("{0} UI closed", (UIType) args[0]);
         }
 
         public override IEnumerator Leave()

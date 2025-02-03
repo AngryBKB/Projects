@@ -1,263 +1,120 @@
 ﻿using System;
 using System.Collections.Generic;
-using Unity.Collections;
-using Framework.Pool;
+using Framework.Logger;
 using Framework.Serialization;
 
 namespace Framework.Netcode
 {
+    public delegate void MessageHandler(NetworkConnection connection, BufferReader reader, in NetworkMessageContext context, NetworkMessageManager messageManager);
+
     public class NetworkMessageManager
     {
         private NetworkManager networkManager;
-        private INetworkMessageSender messageSender;
 
-        private readonly HashSet<uint> disconnectedClientIds = new HashSet<uint>();
-        private readonly Dictionary<uint, List<SendQueueItem>> sendQueues = new Dictionary<uint, List<SendQueueItem>>();
-        private readonly List<ReceiveQueueItem> receiveQueues = new List<ReceiveQueueItem>();
+        private readonly Dictionary<Type, int> messageTypes = new Dictionary<Type, int>(10);
+        private readonly List<MessageHandler> messageHandlers = new List<MessageHandler>(10);
 
-        private BufferWriter bufferWriterCache;
-        private BufferReader bufferReaderCache;
-        
-        private readonly Dictionary<Type, int> messageTypes = new Dictionary<Type, int>()
-        {
-            { typeof(ConnectionRequestMessage), 0 },
-            { typeof(ConnectionResponseMessage), 1 },
-            { typeof(ClientConnectedMessage), 2 },
-            { typeof(ClientDisconnectedMessage), 3 },
-            { typeof(TimeSyncMessage), 4 },
-            { typeof(DisconnectReasonMessage), 5 },
-            { typeof(CreateObjetMessage), 6 },
-            { typeof(DestroyObjectMessage), 7 },
-        };
-
-        private readonly List<MessageHandler> messageHandlers = new List<MessageHandler>()
-        {
-            MessageHandle<ConnectionRequestMessage>,
-            MessageHandle<ConnectionResponseMessage>,
-            MessageHandle<ClientConnectedMessage>,
-            MessageHandle<ClientDisconnectedMessage>,
-            MessageHandle<TimeSyncMessage>,
-            MessageHandle<DisconnectReasonMessage>,
-            MessageHandle<CreateObjetMessage>,
-            MessageHandle<DestroyObjectMessage>,
-        };
-
-        private delegate void MessageHandler(BufferReader reader, in NetworkMessageContext context, NetworkMessageManager messageManager);
-
-        public NetworkMessageManager(INetworkMessageSender messageSender)
-        {
-            this.messageSender = messageSender;
-        }
+        private Dictionary<int, List<MessageHandler>> customRegisterHandlers = new Dictionary<int, List<MessageHandler>>();
 
         public void Initialize(NetworkManager networkManager)
         {
             this.networkManager = networkManager;
-            bufferWriterCache = new BufferWriter(10240, Allocator.Persistent);
-            bufferReaderCache = new BufferReader(NetworkMessageHeader.writeSize, allocator: Allocator.Persistent);
+            RegisterMessageHandlers();
         }
         
-        public void ProcessSendMessageQueue()
+        private void RegisterMessageHandlers()
         {
-            foreach (var kv in sendQueues)
-            {
-                var clientId = kv.Key;
-                if (disconnectedClientIds.Contains(clientId))
-                {
-                    //Log.Error("Client {0} is not connected, but there are messages in the send queue. Dropping messages.", clientId);
-                    continue;
-                }
-                
-                var items = kv.Value;
-                for (var i = 0; i < items.Count; i++)
-                {
-                    var item = items[i];
-
-                    messageSender.Send(clientId, item.buffer);
-
-                    item.Dispose();
-                }
-                
-                items.Clear();
-            }
-            
-            CleanupDisconnectedClients();
-        }
-
-        public void ProcessReceiveMessageQueue()
-        {
-            foreach (var item in receiveQueues)
-            {
-                var handle = messageHandlers[item.header.messageType];
-                var context = new NetworkMessageContext(networkManager, item.senderId, item.header);
-                
-                handle.Invoke(item.reader, in context, this);
-                item.Dispose();
-            }
-            
-            receiveQueues.Clear();
-        }
-
-        public void SendMessage<T>(IReadOnlyList<uint> clientIds, in T message) where T : INetworkMessage
-        {
-            if (clientIds.Count == 0)
-            {
-                return;
-            }
-
-            var write = GetBufferWriteCache();
-            message.Serialize(write);
-
-            foreach (var clientId in clientIds)
-            {
-                SendInternal(clientId, write, typeof(T));
-            }
+            RegisterMessageHandler<SceneMessage>();
+            RegisterMessageHandler<ReadyMessage>();
+            RegisterMessageHandler<NotReadyMessage>();
+            RegisterMessageHandler<ConnectionResponseMessage>();
+            RegisterMessageHandler<ClientConnectedMessage>();
+            RegisterMessageHandler<ClientDisconnectedMessage>();
+            RegisterMessageHandler<TimeSyncMessage>();
+            RegisterMessageHandler<DisconnectReasonMessage>();
+            RegisterMessageHandler<CreateObjetMessage>();
+            RegisterMessageHandler<DestroyObjectMessage>();
+            RegisterMessageHandler<PingMessage>();
+            RegisterMessageHandler<PongMessage>();
+            RegisterMessageHandler<VariableUpdateMessage>();
         }
         
-        public void SendMessage<T>(uint clientId, in T message) where T : INetworkMessage
+        public void RegisterMessageHandler<T>() where T : INetworkMessage, new()
         {
-            var write = GetBufferWriteCache();
-            message.Serialize(write);
-            SendInternal(clientId, write, typeof(T));
+            var type = typeof(T);
+            if (!messageTypes.ContainsKey(type))
+            {
+                messageTypes.Add(type, messageHandlers.Count);
+                messageHandlers.Add(MessageHandle<T>);
+            }
+            else
+            {
+                Log.WarningFormat("already exist message type:{0}", type.FullName);
+            }
         }
 
-        private unsafe void SendInternal(uint clientId, in BufferWriter buffer, Type messageType)
-        {
-            var items = sendQueues[clientId];
-            var messageHeader = new NetworkMessageHeader();
-            messageHeader.messageType = messageTypes[messageType];
-
-            var messageSize = buffer.length;
-            messageHeader.messageSize = messageSize;
-            
-            var item = new SendQueueItem { buffer = new BufferWriter(NetworkMessageHeader.writeSize + messageSize, Allocator.TempJob) };
-            item.buffer.Write(messageHeader);
-            item.buffer.WriteBytes(buffer.GetUnsafePtr(), messageSize);
-            
-            items.Add(item);
-        }
-
-        public void ReceiveMessage(uint clientId, byte[] payload, int offset, int count)
+        public void ProcessMessage(NetworkConnection connection, ref BufferReader reader)
         {
             var headerSize = NetworkMessageHeader.writeSize;
-
-            var reader = GetBufferReaderCache();
-            reader.CopyFrom(payload, headerSize, offset);
             reader.Read(out NetworkMessageHeader header);
 
-            var messageSize = count - headerSize;
+            var messageSize = reader.length - headerSize;
             if (messageSize != header.messageSize)
             {
                 throw new Exception($"Invalid message size, buffer message size {messageSize}, header message size {header.messageSize}");
             }
             
-            var item = new ReceiveQueueItem();
-            item.senderId = clientId;
-            item.header = header;
-            item.reader = new BufferReader(payload, messageSize, offset + headerSize, Allocator.TempJob);
+            var handle = messageHandlers[header.messageType];
+            var context = new NetworkMessageContext(networkManager, header);
+                
+            handle.Invoke(connection, reader, in context, this);
+        }
+
+        public void Serialize<T>(in T message, ref BufferWriter writer) where T : INetworkMessage
+        {
+            var position = writer.position;
+            var headerSize = NetworkMessageHeader.writeSize;
+            writer.Seek(position + headerSize);
             
-            receiveQueues.Add(item);
+            message.Serialize(writer);
+            var end = writer.position;
+
+            var header = new NetworkMessageHeader();
+            header.messageType = messageTypes[typeof(T)];
+            header.messageSize = end - (position + headerSize);
+
+            writer.Seek(position);
+            writer.Write(header);
+
+            writer.Seek(end);
         }
 
-        private static void MessageHandle<T>(BufferReader reader, in NetworkMessageContext context, NetworkMessageManager messageManager) where T : INetworkMessage, new()
+        private static void MessageHandle<T>(NetworkConnection connection, BufferReader reader, in NetworkMessageContext context, NetworkMessageManager messageManager) where T : INetworkMessage, new()
         {
-            using var message = new T();
-            if (message.Deserialize(reader, in context))
+            var message = new T();
+
+            try
             {
-                message.Handle(in context);
-            }
-        }
-
-        public void OnClientConnect(uint clientId)
-        {
-            if (!sendQueues.TryGetValue(clientId, out var items))
-            {
-                items = ListPool<SendQueueItem>.Get();
-                sendQueues.Add(clientId, items);
-            }
-        }
-
-        public void OnClientDisconnect(uint clientId)
-        {
-            disconnectedClientIds.Add(clientId);
-        }
-
-        private void CleanupDisconnectedClient(uint clientId)
-        {
-            if (sendQueues.TryGetValue(clientId, out var items))
-            {
-                foreach (var item in items)
+                if (message.Deserialize(connection, reader, in context))
                 {
-                    item.Dispose();
+                    message.Handle(connection, in context);
                 }
-
-                ListPool<SendQueueItem>.Release(items);
-                sendQueues.Remove(clientId);
             }
-        }
-
-        private void CleanupDisconnectedClients()
-        {
-            foreach (var clientId in disconnectedClientIds)
+            catch (Exception e)
             {
-                CleanupDisconnectedClient(clientId);
+                Log.Exception(e);
             }
-
-            disconnectedClientIds.Clear();
-        }
-
-        private BufferWriter GetBufferWriteCache()
-        {
-            bufferWriterCache.Truncate(0);
-            return bufferWriterCache;
-        }
-
-        private BufferReader GetBufferReaderCache()
-        {
-            bufferReaderCache.Seek(0);
-            return bufferReaderCache;
+            finally
+            {
+                message.Dispose();
+            }
         }
         
         public void Shutdown()
         {
-            foreach (var clientId in sendQueues.Keys)
-            {
-                OnClientDisconnect(clientId);
-            }
-            
-            CleanupDisconnectedClients();
-
-            foreach (var item in receiveQueues)
-            {
-                item.Dispose();
-            }
-            
-            bufferWriterCache.Dispose();
-            bufferReaderCache.Dispose();
-            receiveQueues.Clear();
+            messageTypes.Clear();
+            messageHandlers.Clear();
             networkManager = null;
-            messageSender = null;
-        }
-    }
-
-    internal struct ReceiveQueueItem
-    {
-        public BufferReader reader;
-        public NetworkMessageHeader header;
-        public uint senderId;
-
-        public void Dispose()
-        {
-            reader.Dispose();
-        }
-    }
-
-    internal struct SendQueueItem
-    {
-        public BufferWriter buffer;
-
-        public void Dispose()
-        {
-            buffer.Dispose();
         }
     }
 }

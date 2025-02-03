@@ -45,7 +45,7 @@ namespace Framework.Network
         
         internal override void AcceptAsync()
         {
-            Log.Debug("start accept {0}", socket.LocalEndPoint);
+            Log.DebugFormat("start accept {0}", socket.LocalEndPoint);
             acceptArgs.AcceptSocket = null;
             if (socket.AcceptAsync(acceptArgs))
             {
@@ -68,7 +68,7 @@ namespace Framework.Network
                 var s = acceptArgs.AcceptSocket;
                 if (s != null)
                 {
-                    Log.Debug("accept {0} {1}", socket.LocalEndPoint, s.RemoteEndPoint);
+                    Log.DebugFormat("accept {0} {1}", socket.LocalEndPoint, s.RemoteEndPoint);
                     var i = NetworkID.NextSafe();
                     var channel = new TCPChannel(i, s, this);
                     channels.Add(i, channel);
@@ -76,12 +76,12 @@ namespace Framework.Network
                 }
                 else
                 {
-                    Log.Error("accept error {0}", NetError.ERR_TCPAcceptError);
+                    Log.ErrorFormat("accept error {0}", NetError.ERR_TCPAcceptError);
                 }
             }
             else
             {
-                Log.Error("accept error {0}", error);
+                Log.ErrorFormat("accept error {0}", error);
             }
 
             AcceptAsync();

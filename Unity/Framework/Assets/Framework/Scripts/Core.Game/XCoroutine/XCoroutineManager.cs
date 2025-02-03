@@ -112,7 +112,7 @@ namespace Framework.Core.Game
 
                 if (pendingRemoves != 0)
                 {
-                    Log.Error("XCoroutineManager has {0} pending removes after a scope lock removal", pendingRemoves);
+                    Log.ErrorFormat("XCoroutineManager has {0} pending removes after a scope lock removal", pendingRemoves);
                     pendingRemoves = 0;
                 }
             }

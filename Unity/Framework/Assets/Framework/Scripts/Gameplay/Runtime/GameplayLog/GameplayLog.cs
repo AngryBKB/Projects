@@ -25,7 +25,7 @@ namespace Framework.Gameplay
         [StringFormatMethod("format")]
         public static void Debug(string format, params object[] args)
         {
-            Log.Debug(format, args);
+            Log.DebugFormat(format, args);
         }
         
         public static bool IsWarningAllowed()
@@ -46,7 +46,7 @@ namespace Framework.Gameplay
         [StringFormatMethod("format")]
         public static void Warning(string format, params object[] args)
         {
-            Log.Warning(format, args);
+            Log.WarningFormat(format, args);
         }
         
         public static bool IsErrorAllowed()
@@ -67,7 +67,7 @@ namespace Framework.Gameplay
         [StringFormatMethod("format")]
         public static void Error(string format, params object[] args)
         {
-            Log.Error(format, args);
+            Log.ErrorFormat(format, args);
         }
 
         public static void Exception(Exception message)

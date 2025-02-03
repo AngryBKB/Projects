@@ -21,7 +21,7 @@ namespace Framework.Core.Game
         {
             if (caches.ContainsKey(key))
             {
-                Log.Warning("cache pool already exist same key({0}), new value({1}) will replace it", key, value);
+                Log.WarningFormat("cache pool already exist same key({0}), new value({1}) will replace it", key, value);
             }
 
             caches[key] = value;

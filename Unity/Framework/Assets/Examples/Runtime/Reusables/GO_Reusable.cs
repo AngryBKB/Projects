@@ -9,7 +9,7 @@ namespace Examples
         protected override void OnSpawn(params object[] args)
         {
             var position = (Vector3) args[0];
-            Log.Debug("spawn go {0}", position);
+            Log.DebugFormat("spawn go {0}", position);
             //transform.SetParent(UIManager.Instance.uiRoot.canvas.transform);
             transform.localScale = Vector3.one;
             transform.localPosition = position;

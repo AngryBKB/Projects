@@ -11,8 +11,10 @@ namespace Framework.Netcode.Editor
         private SerializedProperty tickRateProp;
         private SerializedProperty ipProp;
         private SerializedProperty portProp;
+        private SerializedProperty playerPrefabProp;
+        private SerializedProperty autoCreatePlayerProp;
         private SerializedProperty networkPrefabsListProp;
-        private readonly StringBuilder stringBuilder = new StringBuilder();
+        private readonly StringBuilder stringBuilder = new StringBuilder(1024);
         
         private GUIStyle m_PreviewLabelStyle;
         protected GUIStyle previewLabelStyle
@@ -39,6 +41,8 @@ namespace Framework.Netcode.Editor
             tickRateProp = networkConfigProp.FindPropertyRelative("tickRate");
             ipProp = networkConfigProp.FindPropertyRelative("ip");
             portProp = networkConfigProp.FindPropertyRelative("port");
+            autoCreatePlayerProp = networkConfigProp.FindPropertyRelative("autoCreatePlayer");
+            playerPrefabProp = networkConfigProp.FindPropertyRelative("playerPrefab");
             networkPrefabsListProp = networkConfigProp.FindPropertyRelative("prefabsList");
         }
 
@@ -49,6 +53,10 @@ namespace Framework.Netcode.Editor
             EditorGUILayout.PropertyField(tickRateProp);
             EditorGUILayout.PropertyField(ipProp);
             EditorGUILayout.PropertyField(portProp);
+            
+            EditorGUILayout.Space();
+            EditorGUILayout.PropertyField(autoCreatePlayerProp);
+            EditorGUILayout.PropertyField(playerPrefabProp);
             EditorGUILayout.PropertyField(networkPrefabsListProp);
 
             if (Application.isPlaying)

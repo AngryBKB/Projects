@@ -1,4 +1,5 @@
-﻿using Framework.Serialization;
+﻿using System;
+using Framework.Serialization;
 
 namespace Framework.Pool
 {
@@ -6,15 +7,26 @@ namespace Framework.Pool
     {
         public static readonly byte[] bytes = new byte[ushort.MaxValue];
 
-        public static byte[] ToArray(BufferWriter writer)
+        public static int ToArray(BufferWriter writer, out byte[] array)
         {
-            if (writer.length > bytes.Length)
+            var count = writer.length;
+            if (count > bytes.Length)
             {
-                return writer.ToArray();
+                array = writer.ToArray();
+            }
+            else
+            {
+                writer.CopyTo(bytes);
+                array = bytes;
             }
 
-            writer.CopyTo(bytes);
-            return bytes;
+            return count;
+        }
+
+        public static ArraySegment<byte> ToArray(BufferWriter writer)
+        {
+            var count = ToArray(writer, out var array);
+            return new ArraySegment<byte>(array, 0, count);
         }
     }
 }

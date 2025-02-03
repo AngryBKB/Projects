@@ -36,7 +36,7 @@ namespace Framework.Core
         {
             if (refCount == 0)
             {
-                Log.Error("release ref failed! refCount: {0}!", refCount);
+                Log.ErrorFormat("release ref failed! refCount: {0}!", refCount);
                 return true;
             }
 

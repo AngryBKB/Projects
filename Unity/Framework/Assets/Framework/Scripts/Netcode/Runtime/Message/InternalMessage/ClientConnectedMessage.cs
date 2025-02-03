@@ -2,7 +2,7 @@
 
 namespace Framework.Netcode
 {
-    public class ClientConnectedMessage : INetworkMessage
+    public struct ClientConnectedMessage : INetworkMessage
     {
         public uint clientId;
         
@@ -11,15 +11,15 @@ namespace Framework.Netcode
             writer.Write(clientId);
         }
 
-        public bool Deserialize(BufferReader reader, in NetworkMessageContext context)
+        public bool Deserialize(NetworkConnection connection, BufferReader reader, in NetworkMessageContext context)
         {
             reader.Read(out clientId);
             return true;
         }
 
-        public void Handle(in NetworkMessageContext context)
+        public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
-            context.networkManager.connectionManager.HandleClientConnectedMessage(clientId);
+            
         }
 
         public void Dispose()

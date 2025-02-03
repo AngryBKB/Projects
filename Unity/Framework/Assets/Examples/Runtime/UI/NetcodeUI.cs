@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Framework.Core;
 using Framework.Netcode;
 using UnityEngine;
@@ -11,7 +12,13 @@ namespace Examples
         public Text text;
         public NetworkObject prefab;
 
+        private NetworkManager networkManager;
         private readonly List<NetworkObject> networkObjects = new List<NetworkObject>();
+
+        private void OnEnable()
+        {
+            networkManager = NetworkManager.Instance;
+        }
 
         protected override void OnInit()
         {
@@ -21,37 +28,37 @@ namespace Examples
 
         public void StartServer()
         {
-            NetworkManager.Instance.StartServer();
+            networkManager.StartServer();
         }
         
         public void StartHost()
         {
-            NetworkManager.Instance.StartHost();
+            networkManager.StartHost();
         }
 
         public void StartClient()
         {
-            NetworkManager.Instance.StartClient();
+            networkManager.StartClient();
         }
 
         public void Shutdown()
         {
-            NetworkManager.Instance.Shutdown();
+            networkManager.Shutdown();
         }
         
         private void Update()
         {
-            var serverTime = NetworkManager.Instance.serverTime;
+            var serverTime = networkManager.serverTime;
             text.text = string.Format("{0},  {1:F}", serverTime.tick, serverTime.time);
             
-            if (Input.GetKeyDown(KeyCode.Space))
+            if (Input.GetKeyDown(KeyCode.Space) && networkManager.isServer)
             {
-                NetworkManager.Instance.DisconnectClient(1, "666");
+                //networkManager.DisconnectConnection();
             }
             else if (Input.GetKeyDown(KeyCode.A))
             {
                 var networkObject = Instantiate(prefab);
-                networkObject.Spawn();
+                networkManager.Spawn(networkObject);
 
                 networkObjects.Add(networkObject);
             }
@@ -59,14 +66,14 @@ namespace Examples
             {
                 foreach (var networkObject in networkObjects)
                 {
-                    networkObject.Despawn(true);
+                    networkObject.Despawn();
                 }
             }
         }
 
         private void OnDestroy()
         {
-            NetworkManager.Instance.Shutdown();
+            networkManager.Shutdown();
             foreach (var networkObject in networkObjects)
             {
                 Destroy(networkObject);

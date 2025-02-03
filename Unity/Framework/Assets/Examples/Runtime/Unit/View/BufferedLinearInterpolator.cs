@@ -51,7 +51,7 @@ namespace Examples
 
                 if (startInterpItem.item is MoveSyncState)
                 {
-                    Log.Error("{0}:{1}, {2}, {3}, {4}, {5}, {6}", "UpdateInterpolate", renderTime, startInterpItem, endInterpItem, currentInterpValue, target, t);
+                    Log.ErrorFormat("{0}:{1}, {2}, {3}, {4}, {5}, {6}", "UpdateInterpolate", renderTime, startInterpItem, endInterpItem, currentInterpValue, target, t);
                 }
             }
         }

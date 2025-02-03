@@ -23,7 +23,7 @@ namespace Examples
 
             if (Log.IsLogTypeAllowed(LogType.Error))
             {
-                Log.Error("{0} Activate", nameof(GA_Ability1));
+                Log.ErrorFormat("{0} Activate", nameof(GA_Ability1));
             }
 
             var characters = FindObjectsOfType<RPGCharacter>();

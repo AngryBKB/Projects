@@ -2,29 +2,36 @@
 
 namespace Framework.Netcode
 {
-    public class DestroyObjectMessage : INetworkMessage
+    public struct DestroyObjectMessage : INetworkMessage
     {
         public uint networkObjectId;
-        public bool destroyGameObject;
         
         public void Serialize(BufferWriter writer)
         {
             writer.Write(networkObjectId);
-            writer.Write(destroyGameObject);
         }
 
-        public bool Deserialize(BufferReader reader, in NetworkMessageContext context)
+        public bool Deserialize(NetworkConnection connection, BufferReader reader, in NetworkMessageContext context)
         {
             reader.Read(out networkObjectId);
-            reader.Read(out destroyGameObject);
-            
             return true;
         }
 
-        public void Handle(in NetworkMessageContext context)
+        public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
-            var networkManager = context.networkManager;
-            networkManager.spawnManager.DespawnNetworkObject(networkObjectId, destroyGameObject);
+            var networkClient = context.networkManager.networkClient;
+            if (connection.isLocalConnection)
+            {
+                var playerObject = networkClient.playerObject;
+                if (playerObject != null && playerObject.networkObjectId == networkObjectId)
+                {
+                    networkClient.playerObject = null;
+                }
+            }
+            else
+            {
+                networkClient.DespawnNetworkObject(networkObjectId);
+            }
         }
         
         public void Dispose()

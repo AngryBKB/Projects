@@ -61,13 +61,13 @@ namespace Framework.Core.Game
             
             if (op.pool != this)
             {
-                Log.Error("{0} not belonging to this object pool({1})", op.reusable.name, name);
+                Log.ErrorFormat("{0} not belonging to this object pool({1})", op.reusable.name, name);
                 return;
             }
 
             if (!op.reusable.inUse)
             {
-                Log.Warning("{0} already released!", op.reusable.name);
+                Log.WarningFormat("{0} already released!", op.reusable.name);
                 return;
             }
 

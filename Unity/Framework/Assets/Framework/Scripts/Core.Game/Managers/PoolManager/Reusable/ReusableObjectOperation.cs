@@ -42,7 +42,7 @@ namespace Framework.Core.Game
                     if (prefab == null)
                     {
                         isError = true;
-                        Log.Error("asset is not GameObject {0}", asset.name);
+                        Log.ErrorFormat("asset is not GameObject {0}", asset.name);
                     }
                     else
                     {

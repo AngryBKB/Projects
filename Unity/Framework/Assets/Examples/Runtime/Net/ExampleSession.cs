@@ -122,7 +122,7 @@ namespace Examples
             else
             {
                 var type = value == null ? "null" : value.GetType().FullName;
-                Log.Error("message error {0} {1}", value, type);
+                Log.ErrorFormat("message error {0} {1}", value, type);
             }
         }
 
@@ -144,7 +144,7 @@ namespace Examples
             }
             else
             {
-                Log.Warning("cannot find response callback {0}", id);
+                Log.WarningFormat("cannot find response callback {0}", id);
             }
             
             if (onResponse != null)

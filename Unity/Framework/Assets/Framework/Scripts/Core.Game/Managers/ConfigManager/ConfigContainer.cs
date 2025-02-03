@@ -40,7 +40,7 @@ namespace Framework.Core.Game
                 }
                 else
                 {
-                    Log.Error("already exist same config({0}) in {1}", id, type);
+                    Log.ErrorFormat("already exist same config({0}) in {1}", id, type);
                 }
             }
         }
@@ -51,7 +51,7 @@ namespace Framework.Core.Game
             {
                 if (!idPosMaps.TryGetValue(id, out var pos))
                 {
-                    Log.Error("not exist config for {0} in {1}", id, type);
+                    Log.ErrorFormat("not exist config for {0} in {1}", id, type);
                     return null;
                 }
 
@@ -63,7 +63,7 @@ namespace Framework.Core.Game
                 }
                 else
                 {
-                    Log.Error("create config({0}) failed!", type);
+                    Log.ErrorFormat("create config({0}) failed!", type);
                 }
             }
 
@@ -81,7 +81,7 @@ namespace Framework.Core.Game
                 }
                 else
                 {
-                    Log.Error("create config({0}) failed!", type);
+                    Log.ErrorFormat("create config({0}) failed!", type);
                 }
             }
 

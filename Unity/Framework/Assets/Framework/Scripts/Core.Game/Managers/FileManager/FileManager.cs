@@ -51,7 +51,7 @@ namespace Framework.Core.Game
             }
             catch (Exception e)
             {
-                Log.Error("save file failed! Exception: {0}", e.Message);
+                Log.ErrorFormat("save file failed! Exception: {0}", e.Message);
                 return false;
             }
         }
@@ -82,7 +82,7 @@ namespace Framework.Core.Game
             }
             catch (Exception e)
             {
-                Log.Error("load file failed! Exception: {0}", e.Message);
+                Log.ErrorFormat("load file failed! Exception: {0}", e.Message);
                 return default;
             }
         }

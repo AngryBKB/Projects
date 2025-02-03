@@ -68,7 +68,7 @@ namespace Framework.Core.Game
             }
             else if (asset.audioClip == null)
             {
-                Log.Error("asset is not AudioClip {0}", asset.name);
+                Log.ErrorFormat("asset is not AudioClip {0}", asset.name);
                 Clear();
             }
             else if (source.clip != asset.audioClip)

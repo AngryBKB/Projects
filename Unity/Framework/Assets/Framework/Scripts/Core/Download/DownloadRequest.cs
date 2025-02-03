@@ -309,7 +309,7 @@ namespace Framework.Core
 
         private void DownloadComplete()
         {
-            Log.Error("download \"{0}\" {1}", url, isError ? "failed" : "success");
+            Log.ErrorFormat("download \"{0}\" {1}", url, isError ? "failed" : "success");
             state = DownloadState.Completed;
             DisposeRequest();
             InvokeComplete();

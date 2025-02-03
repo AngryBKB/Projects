@@ -85,7 +85,7 @@ namespace Examples
         private void SyncServerTime(float time)
         {
             desiredServerTimeOffset = time - serverTimeSec;
-            Log.Error("{0}:time:{1}, serverTimeSec:{2}, desiredServerTimeOffset:{3}, currentServerTimeOffset{4}", nameof(SyncServerTime), time, serverTimeSec, desiredServerTimeOffset, currentServerTimeOffset);
+            Log.ErrorFormat("{0}:time:{1}, serverTimeSec:{2}, desiredServerTimeOffset:{3}, currentServerTimeOffset{4}", nameof(SyncServerTime), time, serverTimeSec, desiredServerTimeOffset, currentServerTimeOffset);
         }
 
         private void AddBuffer()
@@ -94,7 +94,7 @@ namespace Examples
             var rotation = Quaternion.LookRotation(unitTransform.direction.ToVector3(), Vector3.up);
             var time = unit.world.time.ToFloat();
 
-            Log.Error("Add BufferItem:{0}, {1}", position, time);
+            Log.ErrorFormat("Add BufferItem:{0}, {1}", position, time);
             stateInterpolator.AddBuffer(MoveSyncState.Create(position, rotation), time);
         }
 
@@ -119,7 +119,7 @@ namespace Examples
         {
             serverTimeSec += deltaTime;
             var dif = desiredServerTimeOffset - currentServerTimeOffset;
-            Log.Error("{0}:{1}", nameof(AdjustServerTime), dif);
+            Log.ErrorFormat("{0}:{1}", nameof(AdjustServerTime), dif);
             var difAbs = Mathf.Abs(dif);
             if (difAbs > 0)
             {
@@ -129,7 +129,7 @@ namespace Examples
                     currentServerTimeOffset = 0;
                     desiredServerTimeOffset = 0;
                     
-                    Log.Error("{0}:{1}", nameof(AdjustServerTime), dif);
+                    Log.ErrorFormat("{0}:{1}", nameof(AdjustServerTime), dif);
                 }
                 else
                 {

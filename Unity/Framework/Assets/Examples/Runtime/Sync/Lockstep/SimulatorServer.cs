@@ -35,7 +35,7 @@ namespace Examples.Lockstep
             
             if (Input.GetKeyDown(KeyCode.P))
             {
-                Log.Error("UpdateTick:{0}", updateTick);
+                Log.ErrorFormat("UpdateTick:{0}", updateTick);
                 for (var i = 0; i < updateTick; i++)
                 {
                     Step();
@@ -69,7 +69,7 @@ namespace Examples.Lockstep
             var inputFrame = GetInputFrame();
             if (f <= inputFrame)
             {
-                Log.Warning("ignore cmd:{0}", f);
+                Log.WarningFormat("ignore cmd:{0}", f);
                 return;
             }
             

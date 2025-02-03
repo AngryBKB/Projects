@@ -47,7 +47,7 @@ namespace Examples
         {
             if (serverMode != ServerMode.None)
             {
-                Log.Error("already start as {0}", serverMode);
+                Log.ErrorFormat("already start as {0}", serverMode);
                 return;
             }
             
@@ -61,7 +61,7 @@ namespace Examples
         {
             if (serverMode != ServerMode.None)
             {
-                Log.Error("already start as {0}", serverMode);
+                Log.ErrorFormat("already start as {0}", serverMode);
                 return;
             }
             
@@ -81,7 +81,7 @@ namespace Examples
         {
             if (serverMode != ServerMode.None)
             {
-                Log.Error("already start as {0}", serverMode);
+                Log.ErrorFormat("already start as {0}", serverMode);
                 return;
             }
             

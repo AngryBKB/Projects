@@ -155,6 +155,16 @@ namespace Framework.Serialization
             }
         }
 
+        public unsafe void Write<T>(ArraySegment<T> value) where T : unmanaged
+        {
+            var count = value.Count;
+            Write(count);
+            fixed (T* ptr = value.Array)
+            {
+                WriteBytes((byte*)ptr, sizeof(T) * count, sizeof(T) * value.Offset);
+            }
+        }
+
         public unsafe void Write<T>(NativeArray<T> value) where T : unmanaged
         {
             var count = value.Length;
@@ -180,20 +190,20 @@ namespace Framework.Serialization
             }
         }
         
-        public unsafe void Write(byte[] bytes)
+        public unsafe void Write(byte[] value)
         {
-            var count = bytes.Length;
+            var count = value.Length;
             Write(count);
-            fixed (byte* ptr = bytes)
+            fixed (byte* ptr = value)
             {
                 WriteBytes(ptr, sizeof(byte) * count);
             }
         }
         
-        public unsafe void Write(byte[] bytes, int size, int offset)
+        public unsafe void Write(byte[] value, int size, int offset)
         {
             Write(size);
-            fixed (byte* ptr = bytes)
+            fixed (byte* ptr = value)
             {
                 WriteBytes(ptr,  sizeof(byte)* size, sizeof(byte) * offset);
             }
@@ -263,14 +273,17 @@ namespace Framework.Serialization
         
         public unsafe void Dispose()
         {
-            if (handle->buffer != null)
+            if (handle != null)
             {
-                UnsafeUtility.Free(handle->buffer, handle->allocator);
-                handle->buffer = null;
+                if (handle->buffer != null)
+                {
+                    UnsafeUtility.Free(handle->buffer, handle->allocator);
+                    handle->buffer = null;
+                }
+                
+                UnsafeUtility.Free(handle, handle->allocator);
+                handle = null;
             }
-
-            UnsafeUtility.Free(handle, handle->allocator);
-            handle = null;
         }
     }
 }

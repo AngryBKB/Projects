@@ -7,9 +7,11 @@ namespace Examples
 {
     public class ExampleLauncher : Launcher
     {
+#pragma warning disable CS0414
         [SerializeField]
         private string patches = "Patches/AssemblyContainer.asset";
-        
+#pragma warning restore CS0414
+
         [SerializeField]
         private string entry = "Prefabs/GameEntry.prefab";
 

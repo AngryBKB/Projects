@@ -54,7 +54,7 @@ namespace Framework.Core.Game
 
             if (rate < 0)
             {
-                Log.Warning("rate({0}) < 0 not allowed", rate);
+                Log.WarningFormat("rate({0}) < 0 not allowed", rate);
                 return;
             }
             

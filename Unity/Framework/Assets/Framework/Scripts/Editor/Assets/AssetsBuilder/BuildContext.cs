@@ -82,7 +82,7 @@ namespace Framework.Editor
 
                 if (!info.isEditor && assetInfo.Compare(info))
                 {
-                    Log.Warning("already exist collect asset info {0}", assetPath);
+                    Log.WarningFormat("already exist collect asset info {0}", assetPath);
                     return;
                 }
             }

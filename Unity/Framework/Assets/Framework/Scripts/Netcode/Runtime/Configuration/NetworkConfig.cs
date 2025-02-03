@@ -1,4 +1,5 @@
 ﻿using System;
+using UnityEngine;
 
 namespace Framework.Netcode
 {
@@ -10,6 +11,8 @@ namespace Framework.Netcode
         public int port;
         public byte[] connectionData;
 
+        public bool autoCreatePlayer;
+        public GameObject playerPrefab;
         public NetworkPrefabsList prefabsList;
     }
 }
