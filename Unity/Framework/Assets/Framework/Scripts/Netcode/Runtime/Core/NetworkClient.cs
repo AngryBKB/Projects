@@ -392,6 +392,13 @@ namespace Framework.Netcode
             networkManager = null;
             spawnManager = null;
         }
+        
+        #if UNITY_EDITOR
+        internal void ToString(System.Text.StringBuilder stringBuilder)
+        {
+            stringBuilder.AppendFormat("ConnectState:{0}, isReady:{1}, playerObject:{2}, rtt:{3}", connectState, isReady, playerObject == null ? "0" : playerObject.networkObjectId, rtt);
+        }
+        #endif
     }
     
     internal enum ConnectState 

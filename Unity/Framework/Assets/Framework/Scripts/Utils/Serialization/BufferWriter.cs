@@ -241,7 +241,6 @@ namespace Framework.Serialization
             }
             
             handle->buffer = temp;
-            
             handle->capacity = newSize;
         }
 

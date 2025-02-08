@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using Framework.Logger;
-using Framework.Serialization;
 using Object = UnityEngine.Object;
 
 namespace Framework.Netcode
@@ -53,7 +52,7 @@ namespace Framework.Netcode
                 var message = new TimeSyncMessage();
                 message.tick = tick;
 
-                networkManager.networkServer.SendToAll(message);
+                SendToAll(message);
             }
         }
 
@@ -61,9 +60,9 @@ namespace Framework.Netcode
         {
             networkConnectionCopy.Clear();
             networkConnectionCopy.AddRange(networkConnections.Values);
-            foreach (var conn in networkConnectionCopy)
+            foreach (var connection in networkConnectionCopy)
             {
-                conn.EarlyUpdate();
+                connection.EarlyUpdate();
             }
         }
 
@@ -71,9 +70,9 @@ namespace Framework.Netcode
         {
             networkConnectionCopy.Clear();
             networkConnectionCopy.AddRange(networkConnections.Values);
-            foreach (var conn in networkConnectionCopy)
+            foreach (var connection in networkConnectionCopy)
             {
-                conn.LateUpdate();
+                connection.LateUpdate();
             }
         }
         
@@ -448,5 +447,16 @@ namespace Framework.Netcode
             spawnManager = null;
             localConnection = null;
         }
+        
+        #if UNITY_EDITOR
+        internal void ToString(System.Text.StringBuilder stringBuilder)
+        {
+            foreach (var connection in networkConnections.Values)
+            {
+                connection.ToString(stringBuilder);
+                stringBuilder.AppendLine();
+            }
+        }
+        #endif
     }
 }

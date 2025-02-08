@@ -57,7 +57,6 @@ namespace Framework.Netcode
             if (networkManager.isServer && networkManager.isClient)
             {
                 GUILayout.Label("<b>Host</b>: Running");
-   
             }
             else if (networkManager.isServer)
             {

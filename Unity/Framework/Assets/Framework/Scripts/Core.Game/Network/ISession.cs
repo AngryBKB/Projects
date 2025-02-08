@@ -19,6 +19,7 @@ namespace Framework.Core.Game
         void Send(IMessage message);
 
         void Reply(IResponse response);
+        
         void ForceUpdate();
 
         void Close();

@@ -8,7 +8,7 @@ namespace Examples.Lockstep
     {
         public static NetworkDiscoveryLockstep instance;
         
-        [SerializeField]
+        [SerializeField, Space]
         public FindServerEvent<NetworkDiscoveryResponseLockstep> findServerEvent = new FindServerEvent<NetworkDiscoveryResponseLockstep>();
 
         private void Awake()

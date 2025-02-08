@@ -900,6 +900,17 @@ namespace Framework.Netcode
                 return;
             }
 
+            if (isServer)
+            {
+                networkServer.ToString(stringBuilder);
+            }
+
+            if (isClient)
+            {
+                stringBuilder.AppendLine();
+                networkClient.ToString(stringBuilder);
+            }
+            
             stringBuilder.AppendLine();
             timeSystem.ToString(stringBuilder);
         }

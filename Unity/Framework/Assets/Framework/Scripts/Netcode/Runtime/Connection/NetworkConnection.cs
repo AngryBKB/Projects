@@ -138,5 +138,12 @@ namespace Framework.Netcode
             sendQueues.Clear();
             receiveQueues.Clear();
         }
+        
+        #if UNITY_EDITOR
+        internal virtual void ToString(System.Text.StringBuilder stringBuilder)
+        {
+            stringBuilder.AppendFormat("channelId:{0}, playerObject:{1}, rtt:{2}", channelId, playerObject == null ? "0" : playerObject.networkObjectId, rtt);
+        }
+        #endif
     }
 }
