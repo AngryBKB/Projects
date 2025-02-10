@@ -35,17 +35,17 @@ namespace Framework.Netcode
             }
         }
 
-        protected override void OnSessionDispose(Session session)
+        protected override Session OnCreateSession(int channelId)
+        {
+            return new NetworkSession(this, channelId);
+        }
+
+        protected override void OnDisposeSession(Session session)
         {
             if (connectionManager != null)
             {
                 connectionManager.OnSessionDisconnect(session.channelId);
             }
-        }
-
-        protected override Session CreateNewSession(int channelId)
-        {
-            return new NetworkSession(this, channelId);
         }
     }
 }

@@ -4,7 +4,7 @@ using Framework.Core.Game;
 
 namespace Examples
 {
-    public static partial class MessageTypeHelper
+    public static class MessageTypeHelper
     {
         public static Dictionary<Type, ushort> typeCodes;
         public static Dictionary<ushort, Type> codeTypes;
@@ -14,18 +14,17 @@ namespace Examples
         {
 #if Server 
             RuntimeInit();
-#else
-            GenerateInit();
 #endif
         }
         
+#if Server 
         public static void RuntimeInit()
         {
             typeCodes = new Dictionary<Type, ushort>(64);
             codeTypes = new Dictionary<ushort, Type>(64);
             handlerTypes = new Dictionary<ushort, Type>(64);
             
-            var messageAttribute = typeof(MessageBaseAttribute);
+            var messageAttributeType = typeof(MessageBaseAttribute);
             var assemblies = AppDomain.CurrentDomain.GetAssemblies();
             var messageType = typeof(IMessage);
             var requestType = typeof(IRequest);
@@ -46,25 +45,26 @@ namespace Examples
                     if (messageType.IsAssignableFrom(type) || requestType.IsAssignableFrom(type) || responseType.IsAssignableFrom(type)
                         || messageHandlerType.IsAssignableFrom(type) || requestHandlerType.IsAssignableFrom(type) || responseHandlerType.IsAssignableFrom(type))
                     {
-                        var attributes = type.GetCustomAttributes(messageAttribute, true);
+                        var attributes = type.GetCustomAttributes(messageAttributeType, true);
                         var count = attributes.Length;
                         for (var i = 0; i < count; i++)
                         {
-                            var attribute = (MessageBaseAttribute)attributes[i];
-                            if (attribute.type == MessageBaseAttribute.Type.Message)
+                            var attribute = attributes[i];
+                            if (attribute is MessageAttribute messageAttribute)
                             {
-                                typeCodes.Add(type, attribute.code);
-                                codeTypes.Add(attribute.code, type);
+                                typeCodes.Add(type, messageAttribute.code);
+                                codeTypes.Add(messageAttribute.code, type);
                             }
-                            else if (attribute.type == MessageBaseAttribute.Type.Handler)
+                            else if (attribute is MessageHandlerAttribute handlerAttribute)
                             {
-                                handlerTypes.Add(attribute.code, type);
+                                handlerTypes.Add(handlerAttribute.code, type);
                             }
                         }
                     }
                 }
             }
         }
+#endif
 
         public static ushort GetCode(Type type)
         {

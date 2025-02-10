@@ -210,16 +210,16 @@ namespace Examples.Lockstep
             {
                 if (t - f <= 3) {
                     frameCmd.unitCmds.Add(unitCmds);
-                    Log.Error("correct cmd: {0}, {1}", f, t);
+                    Log.ErrorFormat("correct cmd: {0}, {1}", f, t);
                 }
                 else
                 {
-                    Log.Error("ignore cmd: {0}, {1}", f, t);
+                    Log.ErrorFormat("ignore cmd: {0}, {1}", f, t);
                 }
             }
             else
             {
-                Log.Error("ignore cmd: {0}, {1}", f, t);
+                Log.ErrorFormat("ignore cmd: {0}, {1}", f, t);
             }
         }
 

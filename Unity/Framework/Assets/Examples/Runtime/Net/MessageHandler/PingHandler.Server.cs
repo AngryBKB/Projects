@@ -5,7 +5,7 @@ using Framework.ECS;
 
 namespace Examples
 {
-    [MessageHandler(MessageCode.C2S_Ping)]
+    [MessageHandler(code = MessageCode.C2S_Ping)]
     public class PingHandler : IRequestHandler
     {
         public void Run(Session session, ushort code, IRequest request)

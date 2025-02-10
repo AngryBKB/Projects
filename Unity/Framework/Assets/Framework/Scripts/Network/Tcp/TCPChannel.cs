@@ -311,7 +311,7 @@ namespace Framework.Network
         {
             Log.ErrorFormat("channel error {0}", err);
             error = err;
-            service.OnError(id);
+            service.OnError(id, err);
         }
 
         internal override void Dispose()

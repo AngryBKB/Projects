@@ -5,7 +5,7 @@ using Framework.ECS;
 
 namespace Examples
 {
-    [MessageHandler(MessageCode.Lockstep.C2S_Login)]
+    [MessageHandler(code = MessageCode.Lockstep.C2S_Login)]
     public class LoginLanHandler : IRequestHandler
     {
         public void Run(Session session, ushort code, IRequest request)
@@ -30,7 +30,7 @@ namespace Examples
         }
     }
 
-    [MessageHandler(MessageCode.Lockstep.C2S_Quit)]
+    [MessageHandler(code = MessageCode.Lockstep.C2S_Quit)]
     public class QuitLanHandler : RequestHandler<C2S_Quit, S2C_Quit>
     {
         protected override void Run(Session session, C2S_Quit request, S2C_Quit response)
@@ -42,11 +42,11 @@ namespace Examples
         }
     }
 
-    [MessageHandler(MessageCode.Lockstep.S_Login)]
-    [MessageHandler(MessageCode.Lockstep.S_Quit)]
-    [MessageHandler(MessageCode.Lockstep.S_EnterGameLan)]
-    [MessageHandler(MessageCode.Lockstep.C_GameLoading)]
-    [MessageHandler(MessageCode.Lockstep.C_UnitCmd)]
+    [MessageHandler(code = MessageCode.Lockstep.S_Login)]
+    [MessageHandler(code = MessageCode.Lockstep.S_Quit)]
+    [MessageHandler(code = MessageCode.Lockstep.S_EnterGameLan)]
+    [MessageHandler(code = MessageCode.Lockstep.C_GameLoading)]
+    [MessageHandler(code = MessageCode.Lockstep.C_UnitCmd)]
     public class LockstepLanHandler : IMessageHandler
     {
         public void Run(Session session, ushort code, IMessage message)

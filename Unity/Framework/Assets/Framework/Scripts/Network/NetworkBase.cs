@@ -10,6 +10,7 @@ namespace Framework.Network
         private Service service;
         private readonly Dictionary<int, Session> sessions = new Dictionary<int, Session>();
 
+        public bool disconnectOnReadError = true;
         private bool isClosed;
 
         public void Setup(NetworkProtocol protocol)
@@ -85,8 +86,13 @@ namespace Framework.Network
             
         }
 
-        private void OnError(int channelId)
+        private void OnError(int channelId, int error)
         {
+            if (error == NetError.ERR_TCPReadError && !disconnectOnReadError)
+            {
+                return;
+            }
+            
             if (sessions.TryGetValue(channelId, out var session))
             {
                 session.OnDisconnect();
@@ -98,7 +104,7 @@ namespace Framework.Network
         {
             if (!sessions.TryGetValue(channelId, out var session))
             {
-                session = CreateNewSession(channelId);
+                session = OnCreateSession(channelId);
                 if (session == null)
                 {
                     throw new Exception("session is null");
@@ -110,7 +116,7 @@ namespace Framework.Network
             return session;
         }
 
-        protected abstract Session CreateNewSession(int channelId);
+        protected abstract Session OnCreateSession(int channelId);
 
         public void Update()
         {
@@ -134,12 +140,12 @@ namespace Framework.Network
             {
                 sessions.Remove(channelId);
                 
-                OnSessionDispose(session);
+                OnDisposeSession(session);
                 session.Dispose();
             }
         }
 
-        protected virtual void OnSessionDispose(Session session)
+        protected virtual void OnDisposeSession(Session session)
         {
             
         }

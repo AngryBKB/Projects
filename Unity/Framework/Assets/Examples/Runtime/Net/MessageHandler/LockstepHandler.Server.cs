@@ -6,7 +6,7 @@ using Framework.ECS;
 
 namespace Examples.Lockstep
 {
-    [MessageHandler(MessageCode.Lockstep.C2S_CreateRoom)]
+    [MessageHandler(code = MessageCode.Lockstep.C2S_CreateRoom)]
     public class CreateRoomHandler : RequestHandler<C2S_CreateRoom>
     {
         protected override void Run(Session session, C2S_CreateRoom request)
@@ -44,7 +44,7 @@ namespace Examples.Lockstep
         }
     }
 
-    [MessageHandler(MessageCode.Lockstep.C2S_GetRooms)]
+    [MessageHandler(code = MessageCode.Lockstep.C2S_GetRooms)]
     public class GetRoomsHandler : RequestHandler<C2S_GetRooms, S2C_GetRooms>
     {
         protected override void Run(Session session, C2S_GetRooms request, S2C_GetRooms response)
@@ -61,7 +61,7 @@ namespace Examples.Lockstep
         }
     }
 
-    [MessageHandler(MessageCode.Lockstep.C2S_GetRoom)]
+    [MessageHandler(code = MessageCode.Lockstep.C2S_GetRoom)]
     public class GetRoomHandler : RequestHandler<C2S_GetRoom>
     {
         protected override void Run(Session session, C2S_GetRoom request)
@@ -97,7 +97,7 @@ namespace Examples.Lockstep
         }
     }
 
-    [MessageHandler(MessageCode.Lockstep.C2S_EnterRoom)]
+    [MessageHandler(code = MessageCode.Lockstep.C2S_EnterRoom)]
     public class EnterRoomHandler : RequestHandler<C2S_EnterRoom>
     {
         protected override void Run(Session session, C2S_EnterRoom request)
@@ -135,7 +135,7 @@ namespace Examples.Lockstep
         }
     }
     
-    [MessageHandler(MessageCode.Lockstep.C2S_LeaveRoom)]
+    [MessageHandler(code = MessageCode.Lockstep.C2S_LeaveRoom)]
     public class LeaveRoomHandler : RequestHandler<C2S_LeaveRoom, S2C_Response>
     {
         protected override void Run(Session session, C2S_LeaveRoom request, S2C_Response response)
@@ -151,7 +151,7 @@ namespace Examples.Lockstep
         }
     }
 
-    [MessageHandler(MessageCode.Lockstep.C2S_EnterGame)]
+    [MessageHandler(code = MessageCode.Lockstep.C2S_EnterGame)]
     public class EnterGameHandler : RequestHandler<C2S_EnterGame>
     {
         protected override void Run(Session session, C2S_EnterGame request)
@@ -177,7 +177,7 @@ namespace Examples.Lockstep
         }
     }
 
-    [MessageHandler(MessageCode.Lockstep.C2S_ExitGame)]
+    [MessageHandler(code = MessageCode.Lockstep.C2S_ExitGame)]
     public class ExitGameHandler : RequestHandler<C2S_ExitGame, S2C_ExitGame>
     {
         protected override void Run(Session session, C2S_ExitGame request, S2C_ExitGame response)
@@ -189,7 +189,7 @@ namespace Examples.Lockstep
         }
     }
 
-    [MessageHandler(MessageCode.Lockstep.C_GameLoading)]
+    [MessageHandler(code = MessageCode.Lockstep.C_GameLoading)]
     public class GameLoadingHandler : MessageHandler<C_GameLoading>
     {
         protected override void Run(Session session, C_GameLoading message)
@@ -203,7 +203,7 @@ namespace Examples.Lockstep
         }
     }
 
-    [MessageHandler(MessageCode.Lockstep.C_UnitCmd)]
+    [MessageHandler(code = MessageCode.Lockstep.C_UnitCmd)]
     public class UnitCmdHandler : MessageHandler<C_UnitCmd>
     {
         protected override void Run(Session session, C_UnitCmd request)

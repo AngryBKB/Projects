@@ -2,7 +2,7 @@
 
 namespace Examples.StateSync
 {
-    [MessageHandler(MessageCode.S_EnterLobby)]
+    [MessageHandler(code = MessageCode.S_EnterLobby)]
     public class EnterLobbyHandler : MessageHandler<S_EnterLobby>
     {
         protected override void Run(Session session, S_EnterLobby message)
@@ -15,7 +15,7 @@ namespace Examples.StateSync
         }
     }
     
-    [MessageHandler(MessageCode.S_LeaveLobby)]
+    [MessageHandler(code = MessageCode.S_LeaveLobby)]
     public class LeaveLobbyHandler : MessageHandler<S_LeaveLobby>
     {
         protected override void Run(Session session, S_LeaveLobby message)
@@ -28,7 +28,7 @@ namespace Examples.StateSync
         }
     }
 
-    [MessageHandler(MessageCode.S_UnitCommand)]
+    [MessageHandler(code = MessageCode.S_UnitCommand)]
     public class UnitCommandHandler : MessageHandler<S_UnitCommand>
     {
         protected override void Run(Session session, S_UnitCommand message)
@@ -41,7 +41,7 @@ namespace Examples.StateSync
         }
     }
 
-    [MessageHandler(MessageCode.S_UnitState)]
+    [MessageHandler(code = MessageCode.S_UnitState)]
     public class UnitStateHandler : MessageHandler<S_UnitState>
     {
         protected override void Run(Session session, S_UnitState message)

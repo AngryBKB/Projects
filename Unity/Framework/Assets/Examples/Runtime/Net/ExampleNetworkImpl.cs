@@ -6,8 +6,13 @@ namespace Examples
     public class ExampleNetworkImpl : NetworkBase
     {
         public Entity entity;
+
+        public ExampleNetworkImpl()
+        {
+            disconnectOnReadError = false;
+        }
         
-        protected override Session CreateNewSession(int channelId)
+        protected override Session OnCreateSession(int channelId)
         {
             return new ExampleSession(this, channelId, entity);
         }

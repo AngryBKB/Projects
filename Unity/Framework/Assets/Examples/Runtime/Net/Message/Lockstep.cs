@@ -3,14 +3,14 @@ using Framework.Core.Game;
 
 namespace Examples.Lockstep
 {
-    [Message(MessageCode.Lockstep.C2S_EnterRoom)]
+    [Message(code = MessageCode.Lockstep.C2S_EnterRoom)]
     public class C2S_EnterRoom : IRequest
     {
         public int rpcId { get; set; }
         public int id;
     }
     
-    [Message(MessageCode.Lockstep.S2C_EnterRoom)]
+    [Message(code = MessageCode.Lockstep.S2C_EnterRoom)]
     public class S2C_EnterRoom : IResponse
     {
         public int rpcId { get; set; }
@@ -30,7 +30,7 @@ namespace Examples.Lockstep
         public string name;
     }
 
-    [Message(MessageCode.Lockstep.C2S_CreateRoom)]
+    [Message(code = MessageCode.Lockstep.C2S_CreateRoom)]
     public class C2S_CreateRoom : IRequest
     {
         public int rpcId
@@ -40,7 +40,7 @@ namespace Examples.Lockstep
         }
     }
 
-    [Message(MessageCode.Lockstep.S2C_CreateRoom)]
+    [Message(code = MessageCode.Lockstep.S2C_CreateRoom)]
     public class S2C_CreateRoom : IResponse
     {
         public int rpcId { get; set; }
@@ -48,7 +48,7 @@ namespace Examples.Lockstep
         public RoomData roomData;
     }
     
-    [Message(MessageCode.Lockstep.C2S_GetRooms)]
+    [Message(code = MessageCode.Lockstep.C2S_GetRooms)]
     public class C2S_GetRooms : IRequest
     {
         public int rpcId
@@ -58,7 +58,7 @@ namespace Examples.Lockstep
         }
     }
 
-    [Message(MessageCode.Lockstep.S2C_GetRooms)]
+    [Message(code = MessageCode.Lockstep.S2C_GetRooms)]
     public class S2C_GetRooms : IResponse
     {
         public int rpcId
@@ -76,7 +76,7 @@ namespace Examples.Lockstep
         public List<RoomSimpleData> datas;
     }
 
-    [Message(MessageCode.Lockstep.C2S_GetRoom)]
+    [Message(code = MessageCode.Lockstep.C2S_GetRoom)]
     public class C2S_GetRoom : IRequest
     {
         public int rpcId
@@ -86,7 +86,7 @@ namespace Examples.Lockstep
         }
     }
 
-    [Message(MessageCode.Lockstep.S2C_GetRoom)]
+    [Message(code = MessageCode.Lockstep.S2C_GetRoom)]
     public class S2C_GetRoom : IResponse
     {
         public int rpcId
@@ -121,19 +121,19 @@ namespace Examples.Lockstep
         public int port;
     }
 
-    [Message(MessageCode.Lockstep.S_EnterRoom)]
+    [Message(code = MessageCode.Lockstep.S_EnterRoom)]
     public class S_EnterRoom : IMessage
     {
         public RoomPlayerData data;
     }
 
-    [Message(MessageCode.Lockstep.C2S_LeaveRoom)]
+    [Message(code = MessageCode.Lockstep.C2S_LeaveRoom)]
     public class C2S_LeaveRoom : IRequest
     {
         public int rpcId { get; set; }
     }
     
-    [Message(MessageCode.Lockstep.S_LeaveRoom)]
+    [Message(code = MessageCode.Lockstep.S_LeaveRoom)]
     public class S_LeaveRoom : IMessage
     {
         public int id;
@@ -151,7 +151,7 @@ namespace Examples.Lockstep
         public string json;
     }
 
-    [Message(MessageCode.Lockstep.C_UnitCmd)]
+    [Message(code = MessageCode.Lockstep.C_UnitCmd)]
     public class C_UnitCmd : IMessage
     {
         public int frame;
@@ -178,14 +178,14 @@ namespace Examples.Lockstep
         }
     }
 
-    [Message(MessageCode.Lockstep.S_EnterGame)]
+    [Message(code = MessageCode.Lockstep.S_EnterGame)]
     public class S_EnterGame : IMessage
     {
         public string ip;
         public int port;
     }
 
-    [Message(MessageCode.Lockstep.C2S_EnterGame)]
+    [Message(code = MessageCode.Lockstep.C2S_EnterGame)]
     public class C2S_EnterGame : IRequest
     {
         public int rpcId
@@ -197,7 +197,7 @@ namespace Examples.Lockstep
         public int userId;
     }
 
-    [Message(MessageCode.Lockstep.S2C_EnterGame)]
+    [Message(code = MessageCode.Lockstep.S2C_EnterGame)]
     public class S2C_EnterGame : IResponse
     {
         public int rpcId
@@ -232,7 +232,7 @@ namespace Examples.Lockstep
         public float loadingPercent;
     }
 
-    [Message(MessageCode.Lockstep.C2S_ExitGame)]
+    [Message(code = MessageCode.Lockstep.C2S_ExitGame)]
     public class C2S_ExitGame : IRequest
     {
         public int rpcId
@@ -244,7 +244,7 @@ namespace Examples.Lockstep
         public static readonly C2S_ExitGame empty = new C2S_ExitGame();
     }
 
-    [Message(MessageCode.Lockstep.S2C_ExitGame)]
+    [Message(code = MessageCode.Lockstep.S2C_ExitGame)]
     public class S2C_ExitGame : IResponse
     {
         public int rpcId
@@ -260,7 +260,7 @@ namespace Examples.Lockstep
         }
     }
 
-    [Message(MessageCode.Lockstep.C_GameLoading)]
+    [Message(code = MessageCode.Lockstep.C_GameLoading)]
     public class C_GameLoading : IMessage
     {
         public float value;
@@ -268,7 +268,7 @@ namespace Examples.Lockstep
         public static readonly C_GameLoading empty = new C_GameLoading();
     }
     
-    [Message(MessageCode.Lockstep.S_GameLoadings)]
+    [Message(code = MessageCode.Lockstep.S_GameLoadings)]
     public class S_GameLoadings : IMessage
     {
         public List<PlayerLoadingData> datas;
@@ -286,13 +286,13 @@ namespace Examples.Lockstep
         }
     }
 
-    [Message(MessageCode.Lockstep.S_StartGame)]
+    [Message(code = MessageCode.Lockstep.S_StartGame)]
     public class S_StartGame : IMessage
     {
         
     }
 
-    [Message(MessageCode.Lockstep.S_StepGame)]
+    [Message(code = MessageCode.Lockstep.S_StepGame)]
     public class S_StepGame : IMessage
     {
         public FrameCmd cmd;

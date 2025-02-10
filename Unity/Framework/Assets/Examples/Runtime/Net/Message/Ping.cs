@@ -2,7 +2,7 @@
 
 namespace Examples
 {
-    [Message(MessageCode.C2S_Ping)]
+    [Message(code = MessageCode.C2S_Ping)]
     public class C2S_Ping : IRequest
     {
         public int rpcId { get; set; }
@@ -10,7 +10,7 @@ namespace Examples
         public float ping;
     }
     
-    [Message(MessageCode.S2C_Ping)]
+    [Message(code = MessageCode.S2C_Ping)]
     public class S2C_Ping : IResponse
     {
         public int rpcId { get; set; }

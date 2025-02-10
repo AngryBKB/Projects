@@ -3,7 +3,7 @@ using Framework.Logger;
 
 namespace Examples
 {
-    [MessageHandler(MessageCode.S_Input)]
+    [MessageHandler(code = MessageCode.S_Input)]
     public class InputHandler : MessageHandler<S_Input>
     {
         protected override void Run(Session session, S_Input message)

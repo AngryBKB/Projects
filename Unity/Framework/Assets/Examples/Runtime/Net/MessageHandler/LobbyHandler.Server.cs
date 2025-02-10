@@ -6,7 +6,7 @@ using Framework.ECS;
 
 namespace Examples.StateSync
 {
-    [MessageHandler(MessageCode.C2S_EnterLobby)]
+    [MessageHandler(code = MessageCode.C2S_EnterLobby)]
     public class EnterLobbyHandler : RequestHandler<C2S_EnterLobby>
     {
         protected override void Run(Session session, C2S_EnterLobby request)
@@ -59,7 +59,7 @@ namespace Examples.StateSync
         }
     }
 
-    [MessageHandler(MessageCode.C2S_LeaveLobby)]
+    [MessageHandler(code = MessageCode.C2S_LeaveLobby)]
     public class LeaveLobbyHandler : RequestHandler<C2S_LeaveLobby>
     {
         protected override void Run(Session session, C2S_LeaveLobby request)
@@ -101,7 +101,7 @@ namespace Examples.StateSync
         }
     }
 
-    [MessageHandler(MessageCode.C_UnitCommand)]
+    [MessageHandler(code = MessageCode.C_UnitCommand)]
     public class UnitCommandHandler : MessageHandler<C_UnitCommand>
     {
         protected override void Run(Session session, C_UnitCommand request)

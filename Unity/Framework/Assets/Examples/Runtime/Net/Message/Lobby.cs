@@ -3,13 +3,13 @@ using Framework.Core.Game;
 
 namespace Examples.StateSync
 {
-    [Message(MessageCode.C2S_EnterLobby)]
+    [Message(code = MessageCode.C2S_EnterLobby)]
     public class C2S_EnterLobby : IRequest
     {
         public int rpcId { get; set; }
     }
 
-    [Message(MessageCode.S2C_EnterLobby)]
+    [Message(code = MessageCode.S2C_EnterLobby)]
     public class S2C_EnterLobby : IResponse
     {
         public int rpcId { get; set; }
@@ -18,19 +18,19 @@ namespace Examples.StateSync
         public List<UnitInfo> units;
     }
 
-    [Message(MessageCode.S_EnterLobby)]
+    [Message(code = MessageCode.S_EnterLobby)]
     public class S_EnterLobby : IMessage
     {
         public UnitInfo unit;
     }
     
-    [Message(MessageCode.C2S_LeaveLobby)]
+    [Message(code = MessageCode.C2S_LeaveLobby)]
     public class C2S_LeaveLobby : IRequest
     {
         public int rpcId { get; set; }
     }
 
-    [Message(MessageCode.S_LeaveLobby)]
+    [Message(code = MessageCode.S_LeaveLobby)]
     public class S_LeaveLobby : IMessage
     {
         public int id;
@@ -42,13 +42,13 @@ namespace Examples.StateSync
         public LVector3 pos;
     }
     
-    [Message(MessageCode.S_UnitState)]
+    [Message(code = MessageCode.S_UnitState)]
     public class S_UnitState : IMessage
     {
         public List<UnitState> states;
     }
     
-    [Message(MessageCode.C_UnitCommand)]
+    [Message(code = MessageCode.C_UnitCommand)]
     public class C_UnitCommand : IMessage
     {
         public ReqCommand command;
@@ -61,7 +61,7 @@ namespace Examples.StateSync
         public bool sprint;
     }
 
-    [Message(MessageCode.S_UnitCommand)]
+    [Message(code = MessageCode.S_UnitCommand)]
     public class S_UnitCommand : IMessage
     {
         public List<AckCommand> commands;

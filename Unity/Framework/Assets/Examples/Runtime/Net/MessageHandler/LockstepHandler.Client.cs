@@ -4,12 +4,12 @@ using Framework.Core.Game;
 
 namespace Examples.Lockstep
 {
-    [MessageHandler(MessageCode.Lockstep.S_EnterRoom)]
-    [MessageHandler(MessageCode.Lockstep.S_LeaveRoom)]
-    [MessageHandler(MessageCode.Lockstep.S_EnterGame)]
-    [MessageHandler(MessageCode.Lockstep.S_GameLoadings)]
-    [MessageHandler(MessageCode.Lockstep.S_StartGame)]
-    [MessageHandler(MessageCode.Lockstep.S_StepGame)]
+    [MessageHandler(code = MessageCode.Lockstep.S_EnterRoom)]
+    [MessageHandler(code = MessageCode.Lockstep.S_LeaveRoom)]
+    [MessageHandler(code = MessageCode.Lockstep.S_EnterGame)]
+    [MessageHandler(code = MessageCode.Lockstep.S_GameLoadings)]
+    [MessageHandler(code = MessageCode.Lockstep.S_StartGame)]
+    [MessageHandler(code = MessageCode.Lockstep.S_StepGame)]
     public class LockstepHandler : IMessageHandler
     {
         public void Run(Session session, ushort code, IMessage message)

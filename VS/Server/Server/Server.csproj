@@ -14,6 +14,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\Core.Game\Core.Game.csproj" />
       <ProjectReference Include="..\ECS\ECS.csproj" />
       <ProjectReference Include="..\Network\Network.csproj" />
     </ItemGroup>
@@ -45,6 +46,9 @@
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\LMath\LVector3.Json.cs">
         <Link>LMath\LVector3.Json.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\ExampleNetworkImpl.cs">
+        <Link>Net\ExampleNetworkImpl.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\ExampleSession.cs">
         <Link>Net\ExampleSession.cs</Link>
@@ -111,9 +115,6 @@
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\NetworkComponent.cs">
         <Link>Net\NetworkComponent.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\NetworkImpl.cs">
-        <Link>Net\NetworkImpl.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\PingComponent.cs">
         <Link>Net\PingComponent.cs</Link>

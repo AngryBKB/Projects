@@ -1,5 +1,5 @@
 ﻿using System.Net;
-using Framework.Core.Game;
+using Framework.Network;
 using Framework.ECS;
 
 namespace Examples.Lockstep

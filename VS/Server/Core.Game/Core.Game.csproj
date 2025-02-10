@@ -14,9 +14,10 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core.Game\Network\Message\IMessage.cs">
         <Link>Network\Message\IMessage.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core.Game\Network\NetworkProtocol.cs">
-        <Link>Network\NetworkProtocol.cs</Link>
-      </Compile>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Network\Network.csproj" />
     </ItemGroup>
 
 </Project>

@@ -2,7 +2,7 @@
 
 namespace Examples
 {
-    [Message(MessageCode.C2S_Login)]
+    [Message(code = MessageCode.C2S_Login)]
     public class C2S_Login : IRequest
     {
         public int rpcId { get; set; }
@@ -16,7 +16,7 @@ namespace Examples
         public int type;
     }
 
-    [Message(MessageCode.S2C_Login)]
+    [Message(code = MessageCode.S2C_Login)]
     public class S2C_Login : IResponse
     {
         public int rpcId { get; set; }
@@ -25,14 +25,14 @@ namespace Examples
         public PlayerData player;
     }
     
-    [Message(MessageCode.Lockstep.C2S_Login)]
+    [Message(code = MessageCode.Lockstep.C2S_Login)]
     public class C2S_LoginLan : IRequest
     {
         public int rpcId { get; set; }
         public string name;
     }
     
-    [Message(MessageCode.Lockstep.S2C_Login)]
+    [Message(code = MessageCode.Lockstep.S2C_Login)]
     public class S2C_LoginLan : IResponse
     {
         public int rpcId { get; set; }
@@ -41,7 +41,7 @@ namespace Examples
         public Lockstep.RoomData roomData;
     }
 
-    [Message(MessageCode.S_Kicked)]
+    [Message(code = MessageCode.S_Kicked)]
     public class S_Kicked : IMessage
     {
         

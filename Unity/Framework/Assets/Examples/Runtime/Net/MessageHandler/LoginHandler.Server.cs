@@ -6,7 +6,7 @@ using Framework.ECS;
 
 namespace Examples
 {
-    [MessageHandler(MessageCode.C2S_Login)]
+    [MessageHandler(code = MessageCode.C2S_Login)]
     public class LoginHandler : IRequestHandler
     {
         public async void Run(Session session, ushort code, IRequest request)

@@ -3,7 +3,7 @@ using Framework.Core.Game;
 
 namespace Examples
 {
-    [MessageHandler(MessageCode.S_Kicked)]
+    [MessageHandler(code = MessageCode.S_Kicked)]
     public class LoginHandler : IMessageHandler
     {
         public void Run(Session session, ushort code, IMessage message)

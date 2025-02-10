@@ -14,11 +14,14 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\NetOperation.cs">
         <Link>NetOperation.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\NetworkBase.cs">
+        <Link>NetworkBase.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\NetworkID.cs">
         <Link>NetworkID.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\NetworkImpl.cs">
-        <Link>NetworkImpl.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\NetworkProtocol.cs">
+        <Link>NetworkProtocol.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\PacketParser.cs">
         <Link>PacketParser.cs</Link>
@@ -50,8 +53,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Core.Game\Core.Game.csproj" />
-      <ProjectReference Include="..\ECS\ECS.csproj" />
       <ProjectReference Include="..\Utils\Utils.csproj" />
     </ItemGroup>
 

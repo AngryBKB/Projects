@@ -11,7 +11,7 @@ namespace Framework.Network
         public readonly StreamPool pool = new StreamPool();
         public event Action<int> onAccept;
         public event Action<int> onConnect;
-        public event Action<int> onError; 
+        public event Action<int, int> onError; 
         public event Action<int, MemoryStream> onRead;
 
         private readonly NetSynchronizer synchronizer;
@@ -125,11 +125,11 @@ namespace Framework.Network
             }
         }
 
-        internal void OnError(int channelId)
+        internal void OnError(int channelId, int error)
         {
             if (onError != null)
             {
-                onError.Invoke(channelId);
+                onError.Invoke(channelId, error);
             }
         }
 

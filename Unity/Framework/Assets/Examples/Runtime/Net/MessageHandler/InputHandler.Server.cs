@@ -4,7 +4,7 @@ using Framework.ECS;
 
 namespace Examples
 {
-    [MessageHandler(MessageCode.C2S_Input)]
+    [MessageHandler(code = MessageCode.C2S_Input)]
     public class InputHandler : RequestHandler<C2S_Input, S2C_Response>
     {
         protected override void Run(Session session, C2S_Input request, S2C_Response response)

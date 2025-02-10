@@ -4,37 +4,18 @@ namespace Examples
 {
     public abstract class MessageBaseAttribute : Attribute
     {
-        public readonly ushort code;
-        public readonly Type type;
-
-        public enum Type
-        {
-            Message,
-            Handler,
-        }
-
-        public MessageBaseAttribute(ushort code, Type type)
-        {
-            this.code = code;
-            this.type = type;
-        }
+        public ushort code;
     }
 
     [AttributeUsage(AttributeTargets.Class)]
     public class MessageAttribute : MessageBaseAttribute
     {
-        public MessageAttribute(ushort code) : base(code, Type.Message)
-        {
-            
-        }
+        
     }
 
     [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
     public class MessageHandlerAttribute : MessageBaseAttribute
     {
-        public MessageHandlerAttribute(ushort code) : base(code, Type.Handler)
-        {
-            
-        }
+        
     }
 }
