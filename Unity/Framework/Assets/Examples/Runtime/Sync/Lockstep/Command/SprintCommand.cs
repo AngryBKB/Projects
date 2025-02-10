@@ -1,6 +1,6 @@
 ﻿namespace Examples.Lockstep
 {
-    [Command(CommandCode.Sprint)]
+    [Command(code = CommandCode.Sprint)]
     public class SprintCommand : ICommand
     {
         public StateInput stateInput

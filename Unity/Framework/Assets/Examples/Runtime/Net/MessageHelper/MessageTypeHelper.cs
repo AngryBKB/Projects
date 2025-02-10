@@ -1,14 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
-using Framework.Core.Game;
 
 namespace Examples
 {
     public static class MessageTypeHelper
     {
-        public static Dictionary<Type, ushort> typeCodes;
-        public static Dictionary<ushort, Type> codeTypes;
-        public static Dictionary<ushort, Type> handlerTypes;
+        //il post will make this `private`
+        internal static Dictionary<Type, ushort> typeCodes;
+        internal static Dictionary<ushort, Type> codeTypes;
+        internal static Dictionary<ushort, Type> handlerTypes;
 
         public static void Init()
         {
@@ -24,11 +24,11 @@ namespace Examples
             codeTypes = new Dictionary<ushort, Type>(64);
             handlerTypes = new Dictionary<ushort, Type>(64);
             
-            var messageAttributeType = typeof(MessageBaseAttribute);
+            var codeAttributeType = typeof(CodeAttribute);
             var assemblies = AppDomain.CurrentDomain.GetAssemblies();
-            var messageType = typeof(IMessage);
-            var requestType = typeof(IRequest);
-            var responseType = typeof(IResponse);
+            var messageType = typeof(Framework.Core.Game.IMessage);
+            var requestType = typeof(Framework.Core.Game.IRequest);
+            var responseType = typeof(Framework.Core.Game.IResponse);
             var messageHandlerType = typeof(IMessageHandler);
             var requestHandlerType = typeof(IRequestHandler);
             var responseHandlerType = typeof(IResponseHandler);
@@ -45,7 +45,7 @@ namespace Examples
                     if (messageType.IsAssignableFrom(type) || requestType.IsAssignableFrom(type) || responseType.IsAssignableFrom(type)
                         || messageHandlerType.IsAssignableFrom(type) || requestHandlerType.IsAssignableFrom(type) || responseHandlerType.IsAssignableFrom(type))
                     {
-                        var attributes = type.GetCustomAttributes(messageAttributeType, true);
+                        var attributes = type.GetCustomAttributes(codeAttributeType, true);
                         var count = attributes.Length;
                         for (var i = 0; i < count; i++)
                         {

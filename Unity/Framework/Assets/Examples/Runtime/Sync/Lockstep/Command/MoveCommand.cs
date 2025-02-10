@@ -1,6 +1,6 @@
 ﻿namespace Examples.Lockstep
 {
-    [Command(CommandCode.Move)]
+    [Command(code = CommandCode.Move)]
     public class MoveCommand : ICommand
     {
         public LVector2 move { get; set; }

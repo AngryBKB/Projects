@@ -2,13 +2,9 @@
 
 namespace Examples.Lockstep
 {
-    public class CommandAttribute : Attribute
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
+    public class CommandAttribute : CodeAttribute
     {
-        public readonly ushort code;
-
-        public CommandAttribute(ushort code)
-        {
-            this.code = code;
-        }
+        
     }
 }

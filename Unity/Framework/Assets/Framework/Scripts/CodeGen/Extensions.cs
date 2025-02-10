@@ -120,6 +120,28 @@ namespace Framework.CodeGen
             return defaultValue;
         }
 
+        public static bool TryGetField<T>(this CustomAttribute attribute, string name, out T value)
+        {
+            foreach (var field in attribute.Fields)
+            {
+                if (field.Name == name)
+                {
+                    try
+                    {
+                        value = (T)field.Argument.Value;
+                        return true;
+                    }
+                    catch
+                    {
+                        // ignored
+                    }
+                }
+            }
+            
+            value = default;
+            return false;
+        }
+
         public static void RemoveRecursiveReferences(this AssemblyDefinition assemblyDefinition)
         {
             var name = assemblyDefinition.Name.Name;
