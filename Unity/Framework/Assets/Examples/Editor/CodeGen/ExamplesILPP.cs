@@ -176,7 +176,7 @@ namespace Examples.CodeGen
                 var attributes = typeDefinition.CustomAttributes;
                 foreach (var attribute in attributes)
                 {
-                    if (!attribute.TryGetField("code", out ushort code))
+                    if (!attribute.TryGetField(nameof(CodeAttribute.code), out ushort code))
                     {
                         continue;
                     }
