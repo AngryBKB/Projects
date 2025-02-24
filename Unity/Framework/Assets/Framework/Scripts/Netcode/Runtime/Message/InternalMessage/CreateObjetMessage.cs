@@ -25,7 +25,7 @@ namespace Framework.Netcode
             var networkClient = networkManager.networkClient;
             if (connection.isLocalConnection)
             {
-                if (networkManager.spawnManager.FindExistNetworkObject(sceneObject.networkObjectId, out var networkObject))
+                if (networkManager.spawnManager.FindSpawnedNetworkObject(sceneObject.networkObjectId, out var networkObject))
                 {
                     networkObject.isClient = true;
                     networkObject.isOwned = sceneObject.isOwned;

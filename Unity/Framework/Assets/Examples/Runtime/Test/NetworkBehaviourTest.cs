@@ -139,7 +139,7 @@ namespace Examples
                 writer.Write(a);
                 writer.Write(arraySegment);
                 writer.Write(nm, no);
-                EndClientRpc(ref writer, 1);
+                EndClientRpc(ref writer, 1, true);
             }
             
             if (rpcStage == 1 && networkManager.isClient)
@@ -197,10 +197,12 @@ namespace Examples
             }
             
             target.rpcStage = 1;
+            target.rpcContext.sendConnection = connection;
             reader.Read(out int a);
             reader.Read(out ArraySegment<ushort> arraySegment);
             reader.Read(nm, out NetworkObject networkObject);
             ((NetworkBehaviourTest)target).Add(a, arraySegment, networkObject);
+            target.rpcContext.Clear();
             target.rpcStage = 0;
         }
         

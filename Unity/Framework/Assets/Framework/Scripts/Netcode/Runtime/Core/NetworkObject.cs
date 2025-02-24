@@ -129,7 +129,7 @@ namespace Framework.Netcode
             for (var i = 0; i < count; i++)
             {
                 var networkBehaviour = childNetworkBehaviours[i];
-                networkBehaviour.networkObject = this;
+                networkBehaviour.owner = this;
                 networkBehaviour.componentIndex = (byte)i;
                 networkBehaviour.Initialize();
 

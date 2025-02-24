@@ -7,51 +7,74 @@ namespace Framework.Netcode
 {
     public abstract class NetworkBehaviour : MonoBehaviour
     {
-        internal NetworkObject networkObject;
+        internal NetworkObject owner;
         internal byte componentIndex;
         internal bool isDirty;
 
+        //il post will make thid `protected`
         internal int rpcStage = 0;
+        
+        //il post will make thid `protected`
+        internal RpcContext rpcContext = new RpcContext();
 
         //il post will make this `protected`
         internal readonly List<NetworkVariableBase> networkVariables = new List<NetworkVariableBase>();
+
+        //il post will make thid `protected`
+        internal struct RpcContext
+        {
+            public NetworkConnection sendConnection;
+
+            public void Clear()
+            {
+                sendConnection = null;
+            }
+        }
+        
+        public NetworkObject networkObject
+        {
+            get
+            {
+                return owner;
+            }
+        }
 
         public NetworkManager networkManager
         {
             get
             {
-                return networkObject.networkManager;
+                return owner.networkManager;
             }
         }
         
         public bool isSpawned
         {
-            get { return networkObject.isSpawned; }
+            get { return owner.isSpawned; }
         }
 
         public bool isServer
         {
-            get { return networkObject.isServer; }
+            get { return owner.isServer; }
         }
 
         public bool isClient
         {
-            get { return networkObject.isClient; }
+            get { return owner.isClient; }
         }
 
         public bool isOwned
         {
-            get { return networkObject.isOwned; }
+            get { return owner.isOwned; }
         }
 
         public bool isPlayerObject
         {
-            get { return networkObject.isPlayerObject; }
+            get { return owner.isPlayerObject; }
         }
 
         public bool isLocalPlayer
         {
-            get { return networkObject.isLocalPlayer; }
+            get { return owner.isLocalPlayer; }
         }
 
 #if UNITY_EDITOR
@@ -242,25 +265,27 @@ namespace Framework.Netcode
         //il post will make this `protected`
         internal BufferWriter StartClientRpc()
         {
-            return new BufferWriter(1024);
+            var writer = BufferPool.GetWriter();
+            return writer.writer;
         }
 
         //il post will make this `protected`
-        internal void EndClientRpc(ref BufferWriter writer, uint methodId)
+        internal void EndClientRpc(ref BufferWriter writer, uint methodId, bool sendToLocal)
         {
             var message = new ClientRpcMessage();
             message.metadata = new RpcMetadata() { networkObjectId = networkObject.networkObjectId, networkBehaviourId = componentIndex, methodId = methodId };
             message.bufferWriter = writer;
-            networkManager.networkServer.SendToObservers(networkObject, in message, sendToLocal:true);
+            networkManager.networkServer.SendToObservers(networkObject, in message, sendToLocal:sendToLocal);
             
             message.Dispose();
-            writer.Dispose();
+            BufferPool.Release(writer);
         }
 
         //il post will make this `protected`
         internal BufferWriter StartServerRpc()
         {
-            return new BufferWriter(1024);
+            var writer = BufferPool.GetWriter();
+            return writer.writer;
         }
 
         //il post will make this `protected`
@@ -269,10 +294,10 @@ namespace Framework.Netcode
             var message = new ServerRpcMessage();
             message.metadata = new RpcMetadata() { networkObjectId = networkObject.networkObjectId, networkBehaviourId = componentIndex, methodId = methodId };
             message.bufferWriter = writer;
-            networkManager.networkServer.SendToObservers(networkObject, in message, sendToLocal:true);
+            networkManager.networkClient.Send(in message);
             
             message.Dispose();
-            writer.Dispose();
+            BufferPool.Release(writer);
         }
         
         //il post will make this `protected`

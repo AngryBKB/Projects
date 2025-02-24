@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using Framework.Logger;
-using Framework.Serialization;
 using UnityEngine;
 using Cache = Framework.Pool.Cache;
 using Object = UnityEngine.Object;
@@ -28,7 +27,7 @@ namespace Framework.Netcode
             prefabManager.Initialize(networkManager);
         }
 
-        public uint GetNewNetworkObjectId()
+        private uint GetNewNetworkObjectId()
         {
             var id = networkObjectIdGenerator;
             networkObjectIdGenerator += 1;
@@ -46,14 +45,9 @@ namespace Framework.Netcode
             return SpawnNetworkObjectInternal(networkObject, networkObjectId);
         }
         
-        public bool FindExistNetworkObject(uint networkId, out NetworkObject networkObject)
+        public bool FindSpawnedNetworkObject(uint networkId, out NetworkObject networkObject)
         {
-            if (spawnedNetworkObjectMap.TryGetValue(networkId, out networkObject))
-            {
-                return true;
-            }
-            
-            return false;
+            return spawnedNetworkObjectMap.TryGetValue(networkId, out networkObject);
         }
 
         public NetworkObject FindSceneNetworkObject(uint sceneId)

@@ -884,6 +884,7 @@ namespace Framework.Netcode
             realTimeProvider = null;
 
             networkManagerMode = NetworkManagerMode.None;
+            BufferPool.Clear();
         }
 
         private void OnDestroy()

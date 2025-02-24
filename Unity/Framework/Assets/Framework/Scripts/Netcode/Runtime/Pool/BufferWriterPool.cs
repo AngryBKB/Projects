@@ -25,6 +25,7 @@ namespace Framework.Netcode
             {
                 var last = count - 1;
                 writer = writers[last];
+                writer.Truncate(0);
                 writers.RemoveAt(last);
             }
             else
@@ -44,6 +45,7 @@ namespace Framework.Netcode
             {
                 var last = count - 1;
                 reader = readers[last];
+                reader.Seek(0);
                 readers.RemoveAt(last);
             }
             else
@@ -54,15 +56,13 @@ namespace Framework.Netcode
             return reader;
         }
 
-        public static void Release(BufferWriter writer)
+        public static void Release(in BufferWriter writer)
         {
-            writer.Truncate(0);
             writers.Add(writer);
         }
 
-        public static void Release(BufferReader reader)
+        public static void Release(in BufferReader reader)
         {
-            reader.Seek(0);
             readers.Add(reader);
         }
         

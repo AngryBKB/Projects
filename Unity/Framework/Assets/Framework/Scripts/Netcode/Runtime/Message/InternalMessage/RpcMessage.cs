@@ -30,7 +30,7 @@ namespace Framework.Netcode
 
         public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
-            RpcMessageHelpers.HandleRpc(context.networkManager, connection, metadata.networkObjectId, metadata.networkBehaviourId, metadata.methodId, bufferReader, RpcType.Client);
+            RpcMessageHelpers.HandleRpc(context.networkManager, connection, metadata, bufferReader, RpcType.Client);
         }
         
         public void Dispose()
@@ -61,7 +61,7 @@ namespace Framework.Netcode
 
         public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
-            RpcMessageHelpers.HandleRpc(context.networkManager, connection, metadata.networkObjectId, metadata.networkBehaviourId, metadata.methodId, bufferReader, RpcType.Server);
+            RpcMessageHelpers.HandleRpc(context.networkManager, connection, metadata, bufferReader, RpcType.Server);
         }
         
         public void Dispose()

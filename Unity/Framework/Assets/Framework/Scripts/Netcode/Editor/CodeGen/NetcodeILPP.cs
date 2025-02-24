@@ -42,10 +42,15 @@ public class NetcodeILPP : ILPostProcessor
     private FieldReference networkBehaivour_rpcStage_FieldReference;
     private MethodReference networkBehaviour_GetNetworkManager_MethodReference;
     private FieldReference networkBehaviour_NetworkObject_FieldReference;
+    private FieldReference networkBehaviour_RpcContext_FieldReference;
     private MethodReference networkBehaviour_StartClientRpc_MethodReference;
     private MethodReference networkBehaviour_EndClientRpc_MethodReference;
     private MethodReference networkBehaviour_StartServerRpc_MethodReference;
     private MethodReference networkBehaviour_EndServerRpc_MethodReference;
+
+    private TypeDefinition networkBehaviour_RpcContext_TypeDefinition;
+    private FieldReference networkBehaviour_RpcContext_SendConnection_FieldReference;
+    private MethodReference networkBehaviour_RpcContext_Clear_MethodReference;
 
     private TypeReference networkObject_TypeReference;
     private MethodReference networkObject_GetOwnerConnection_MethodReference;
@@ -59,7 +64,6 @@ public class NetcodeILPP : ILPostProcessor
     private TypeReference bufferWriter_TypeReference;
     private TypeReference bufferReader_TypeReference;
 
-    private TypeDefinition rpcMessageHelpers_TypeDefinition;
     private MethodReference rpcMessageHelpers_RegisterRpcReceiveHandler_MethodReference;
     private MethodReference rpcMessageHelpers_RpcReceiveHandlerDelegateCtor_MethodReference;
     
@@ -147,7 +151,8 @@ public class NetcodeILPP : ILPostProcessor
         
         foreach (var typeDefinition in netcodeModuleDefinition.GetAllTypes())
         {
-            if (networkManager_TypeReference == null && typeDefinition.Name == nameof(NetworkManager))
+            var name = typeDefinition.Name;
+            if (networkManager_TypeReference == null && name == nameof(NetworkManager))
             {
                 networkManager_TypeReference = moduleDefinition.ImportReference(typeDefinition);
 
@@ -167,7 +172,7 @@ public class NetcodeILPP : ILPostProcessor
                     }
                 }
             }
-            else if (networkObject_TypeReference == null && typeDefinition.Name == nameof(NetworkObject))
+            else if (networkObject_TypeReference == null && name == nameof(NetworkObject))
             {
                 networkObject_TypeReference = moduleDefinition.ImportReference(typeDefinition);
                 
@@ -184,7 +189,7 @@ public class NetcodeILPP : ILPostProcessor
                     }
                 }
             }
-            else if (networkBehaivour_TypeReference == null && typeDefinition.Name == nameof(NetworkBehaviour))
+            else if (networkBehaivour_TypeReference == null && name == nameof(NetworkBehaviour))
             {
                 networkBehaivour_TypeReference = moduleDefinition.ImportReference(typeDefinition);
 
@@ -226,8 +231,11 @@ public class NetcodeILPP : ILPostProcessor
                         case nameof(NetworkBehaviour.rpcStage):
                             networkBehaivour_rpcStage_FieldReference = moduleDefinition.ImportReference(fieldDefinition);
                             break;
-                        case nameof(NetworkBehaviour.networkObject):
+                        case nameof(NetworkBehaviour.owner):
                             networkBehaviour_NetworkObject_FieldReference = moduleDefinition.ImportReference(fieldDefinition);
+                            break;
+                        case nameof(NetworkBehaviour.rpcContext):
+                            networkBehaviour_RpcContext_FieldReference = moduleDefinition.ImportReference(fieldDefinition);
                             break;
                     }
                 }
@@ -242,7 +250,31 @@ public class NetcodeILPP : ILPostProcessor
                     }
                 }
             }
-            else if (networkVariableBase_TypeReference == null && typeDefinition.Name == nameof(NetworkVariableBase))
+            else if (networkBehaviour_RpcContext_TypeDefinition == null && name == nameof(NetworkBehaviour.RpcContext))
+            {
+                networkBehaviour_RpcContext_TypeDefinition = typeDefinition;
+                
+                foreach (var fieldDefinition in typeDefinition.Fields)
+                {
+                    switch (fieldDefinition.Name)
+                    {
+                        case nameof(NetworkBehaviour.RpcContext.sendConnection):
+                            networkBehaviour_RpcContext_SendConnection_FieldReference = moduleDefinition.ImportReference(fieldDefinition);
+                            break;
+                    }
+                }
+
+                foreach (var methodDefinition in typeDefinition.Methods)
+                {
+                    switch (methodDefinition.Name)
+                    {
+                        case nameof(NetworkBehaviour.RpcContext.Clear):
+                            networkBehaviour_RpcContext_Clear_MethodReference = moduleDefinition.ImportReference(methodDefinition);
+                            break;
+                    }
+                }
+            }
+            else if (networkVariableBase_TypeReference == null && name == nameof(NetworkVariableBase))
             {
                 networkVariableBase_TypeReference = moduleDefinition.ImportReference(typeDefinition);
                 networkVariableBase_Initialize_MethodReference = moduleDefinition.ImportReference(typeDefinition.FindMethod(nameof(NetworkVariableBase.Initialize)));
@@ -264,24 +296,23 @@ public class NetcodeILPP : ILPostProcessor
             {
                 unmanagedNetworkVariableSerializer_Ctor_MethodReference = moduleDefinition.ImportReference(typeDefinition.FindCtor());
             }
-            else if (clientRpcAttribute_TypeRefrence == null && typeDefinition.Name == nameof(ClientRpcAttribute))
+            else if (clientRpcAttribute_TypeRefrence == null && name == nameof(ClientRpcAttribute))
             {
                 clientRpcAttribute_TypeRefrence = moduleDefinition.ImportReference(typeDefinition);
             }
-            else if (serverRpcAttribute_TypeRefrence == null && typeDefinition.Name == nameof(ServerRpcAttribute))
+            else if (serverRpcAttribute_TypeRefrence == null && name == nameof(ServerRpcAttribute))
             {
                 serverRpcAttribute_TypeRefrence = moduleDefinition.ImportReference(typeDefinition);
             }
-            else if (networkConnection_TypeReference == null && typeDefinition.Name == nameof(NetworkConnection))
+            else if (networkConnection_TypeReference == null && name == nameof(NetworkConnection))
             {
                 networkConnection_TypeReference = moduleDefinition.ImportReference(typeDefinition);
             }
-            else if (rpcMessageHelpers_TypeDefinition == null && typeDefinition.Name == nameof(RpcMessageHelpers))
+            else if (rpcMessageHelpers_RegisterRpcReceiveHandler_MethodReference == null && name == nameof(RpcMessageHelpers))
             {
-                rpcMessageHelpers_TypeDefinition = typeDefinition;
                 rpcMessageHelpers_RegisterRpcReceiveHandler_MethodReference = moduleDefinition.ImportReference(typeDefinition.FindMethod(nameof(RpcMessageHelpers.RegisterRpcReceiveHandler)));
             }
-            else if (rpcMessageHelpers_RpcReceiveHandlerDelegateCtor_MethodReference == null && typeDefinition.Name == nameof(RpcMessageHelpers.RpcReceiveHandler))
+            else if (rpcMessageHelpers_RpcReceiveHandlerDelegateCtor_MethodReference == null && name == nameof(RpcMessageHelpers.RpcReceiveHandler))
             {
                 rpcMessageHelpers_RpcReceiveHandlerDelegateCtor_MethodReference = moduleDefinition.ImportReference(typeDefinition.FindCtor());
             }
@@ -660,13 +691,18 @@ public class NetcodeILPP : ILPostProcessor
             return;
         }
         
-        methodDefinition = new MethodDefinition(NetworkBehaivour_GetHash_Name, MethodAttributes.Family | MethodAttributes.Virtual | MethodAttributes.HideBySig, networkBehaviour_GetHash_MethodDefinition.ReturnType);
+        methodDefinition = new MethodDefinition(NetworkBehaivour_GetHash_Name, MethodAttributes.Assembly | MethodAttributes.Virtual | MethodAttributes.HideBySig, networkBehaviour_GetHash_MethodDefinition.ReturnType);
         typeDefinition.Methods.Add(methodDefinition);
 
         var ilProcessor = methodDefinition.Body.GetILProcessor();
         ilProcessor.Clear();
         
         var hash = GetReferenceHash(typeDefinition);
+        if (hash == 0)
+        {
+            log.Error("hash is 0!", typeDefinition);
+        }
+        
         ilProcessor.Emit(OpCodes.Ldc_I4, unchecked((int)hash));
         ilProcessor.Emit(OpCodes.Ret);
     }
@@ -825,17 +861,19 @@ public class NetcodeILPP : ILPostProcessor
         handler.Parameters.Add(new ParameterDefinition("reader", ParameterAttributes.None, bufferReader_TypeReference));
         handler.Parameters.Add(new ParameterDefinition("connection", ParameterAttributes.None, networkConnection_TypeReference));
 
-        var networkManagerLocIndex = handler.Body.Variables.Count;
-        handler.Body.Variables.Add(new VariableDefinition(networkManager_TypeReference));
+        var body = handler.Body;
+        
+        var networkManagerLocIndex = body.Variables.Count;
+        body.Variables.Add(new VariableDefinition(networkManager_TypeReference));
 
-        var parametersLocIndex = handler.Body.Variables.Count;
+        var parametersLocIndex = networkManagerLocIndex + 1;
         var parameterCount = methodDefinition.Parameters.Count;
         for (var i = 0; i < parameterCount; i++)
         {
-            handler.Body.Variables.Add(new VariableDefinition(methodDefinition.Parameters[i].ParameterType));
+            body.Variables.Add(new VariableDefinition(methodDefinition.Parameters[i].ParameterType));
         }
 
-        var ilProcessor = handler.Body.GetILProcessor();
+        var ilProcessor = body.GetILProcessor();
         ilProcessor.Clear();
 
         var returnInstruction = ilProcessor.Create(OpCodes.Ret);
@@ -874,6 +912,12 @@ public class NetcodeILPP : ILPostProcessor
         ilProcessor.Emit(OpCodes.Ldarg_0);
         ilProcessor.Emit(OpCodes.Ldc_I4_1);
         ilProcessor.Emit(OpCodes.Stfld, networkBehaivour_rpcStage_FieldReference);
+        
+        // NetworkBehaviour.rpcContext.sendConnection = connection
+        ilProcessor.Emit(OpCodes.Ldarg_0);
+        ilProcessor.Emit(OpCodes.Ldflda, networkBehaviour_RpcContext_FieldReference);
+        ilProcessor.Emit(OpCodes.Ldarg_2);
+        ilProcessor.Emit(OpCodes.Stfld, networkBehaviour_RpcContext_SendConnection_FieldReference);
         
         // NetworkBehaviour.XXXRpc()
         var declaringType = methodDefinition.DeclaringType;
@@ -932,6 +976,11 @@ public class NetcodeILPP : ILPostProcessor
         ilProcessor.Emit(OpCodes.Ldc_I4_0);
         ilProcessor.Emit(OpCodes.Stfld, networkBehaivour_rpcStage_FieldReference);
         
+        // NetworkBehaviour.rpcContext.Clear()
+        ilProcessor.Emit(OpCodes.Ldarg_0);
+        ilProcessor.Emit(OpCodes.Ldflda, networkBehaviour_RpcContext_FieldReference);
+        ilProcessor.Emit(OpCodes.Callvirt, networkBehaviour_RpcContext_Clear_MethodReference);
+        
         ilProcessor.Append(returnInstruction);
         return handler;
     }
@@ -942,10 +991,10 @@ public class NetcodeILPP : ILPostProcessor
 
         var body = methodDefinition.Body;
         var networkManagerLocIndex = body.Variables.Count;
-        methodDefinition.Body.Variables.Add(new VariableDefinition(networkManager_TypeReference));
+        body.Variables.Add(new VariableDefinition(networkManager_TypeReference));
 
-        var bufferWriterLockIndex = body.Variables.Count;
-        methodDefinition.Body.Variables.Add(new VariableDefinition(bufferWriter_TypeReference));
+        var bufferWriterLockIndex = networkManagerLocIndex + 1;
+        body.Variables.Add(new VariableDefinition(bufferWriter_TypeReference));
 
         var ilProcessor = body.GetILProcessor();
 
@@ -1110,6 +1159,9 @@ public class NetcodeILPP : ILPostProcessor
             ilProcessor.Emit(OpCodes.Ldarg_0);
             ilProcessor.Emit(OpCodes.Ldloca, bufferWriterLockIndex);
             ilProcessor.Emit(OpCodes.Ldc_I4, unchecked((int)methodId));
+
+            var sendToLocal = attribute.GetField(nameof(ClientRpcAttribute.sendToLocal), true);
+            ilProcessor.Emit(sendToLocal ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
             ilProcessor.Emit(OpCodes.Call, networkBehaviour_EndClientRpc_MethodReference);
         }
         
@@ -1402,8 +1454,8 @@ public class NetcodeILPP : ILPostProcessor
         networkBehaviour_EndServerRpc_MethodReference.Resolve().IsFamily = true;
         networkBehaviour_StartClientRpc_MethodReference.Resolve().IsFamily = true;
         networkBehaviour_EndClientRpc_MethodReference.Resolve().IsFamily = true;
-        networkBehaviour_GetHash_MethodDefinition.IsFamily = true;
-        rpcMessageHelpers_TypeDefinition.IsPublic = true;
+        networkBehaviour_RpcContext_FieldReference.Resolve().IsFamily = true;
+        networkBehaviour_RpcContext_TypeDefinition.IsNestedFamily = true;
     }
 
     private static uint GetReferenceHash(MemberReference reference)

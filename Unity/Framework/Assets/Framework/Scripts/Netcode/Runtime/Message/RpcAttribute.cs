@@ -11,6 +11,6 @@ namespace Framework.Netcode
     [AttributeUsage(AttributeTargets.Method)]
     public class ClientRpcAttribute : Attribute
     {
-        
+        public bool sendToLocal = true;
     }
 }

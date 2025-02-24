@@ -120,7 +120,7 @@ namespace Framework.Netcode
         internal void SpawnNetworkObject(in SceneObject sceneObject)
         {
             bool isCreate;
-            if (spawnManager.FindExistNetworkObject(sceneObject.networkObjectId, out var networkObject))
+            if (spawnManager.FindSpawnedNetworkObject(sceneObject.networkObjectId, out var networkObject))
             {
                 isCreate = false;
             }
@@ -214,7 +214,7 @@ namespace Framework.Netcode
 
         internal void DespawnNetworkObject(uint networkObjectId)
         {
-            if (spawnManager.FindExistNetworkObject(networkObjectId, out var networkObject))
+            if (spawnManager.FindSpawnedNetworkObject(networkObjectId, out var networkObject))
             {
                 DespawnNetworkObject(networkObject);
             }

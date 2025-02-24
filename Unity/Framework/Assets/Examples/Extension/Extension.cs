@@ -10,7 +10,7 @@ namespace Examples.Extension
             reader.Read(out uint networkObjectId);
             if (networkManager != null)
             {
-                networkManager.spawnManager.FindExistNetworkObject(networkObjectId, out value);
+                networkManager.spawnManager.FindSpawnedNetworkObject(networkObjectId, out value);
             }
             else
             {

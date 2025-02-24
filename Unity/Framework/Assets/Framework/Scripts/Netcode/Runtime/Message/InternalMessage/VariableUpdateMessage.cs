@@ -24,10 +24,11 @@ namespace Framework.Netcode
 
         public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
-            if (context.networkManager.spawnManager.FindExistNetworkObject(networkObjectId, out var networkObject))
+            var networkManager = context.networkManager;
+            if (networkManager.spawnManager.FindSpawnedNetworkObject(networkObjectId, out var networkObject))
             {
                 using var reader = new BufferReader(payload.Array);
-                networkObject.UpdateNetworkVariable(reader, context.networkManager.isServer);
+                networkObject.UpdateNetworkVariable(reader, networkManager.isServer);
             }
             else
             {

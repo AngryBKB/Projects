@@ -4,42 +4,47 @@ using Framework.Serialization;
 
 namespace Framework.Netcode
 {
-    //il post will make this `protected`
     internal static class RpcMessageHelpers
     {
         public delegate void RpcReceiveHandler(NetworkBehaviour target, BufferReader reader, NetworkConnection connection);
 
         private static readonly Dictionary<uint, Dictionary<uint, RpcReceiveHandler>> rpcHandlers = new Dictionary<uint, Dictionary<uint, RpcReceiveHandler>>();
         
-        public static void HandleRpc(NetworkManager networkManager, NetworkConnection connection, uint networkObjectId, byte networkBehaviourId, uint methodId, BufferReader bufferReader, RpcType rpcType)
+        public static void HandleRpc(NetworkManager networkManager, NetworkConnection connection, in RpcMetadata rpcMetadata, BufferReader bufferReader, RpcType rpcType)
         {
-            if (networkManager.spawnManager.FindExistNetworkObject(networkObjectId, out var networkObject))
+            if (networkManager.spawnManager.FindSpawnedNetworkObject(rpcMetadata.networkObjectId, out var networkObject))
             {
-                if (networkObject.TryGetNetworkBehaviour(networkBehaviourId, out var networkBehaviour))
+                if (networkObject.TryGetNetworkBehaviour(rpcMetadata.networkBehaviourId, out var networkBehaviour))
                 {
-                    if (TryGetRpcHandler(networkBehaviour, methodId, out var handler))
+                    if (TryGetRpcHandler(networkBehaviour, rpcMetadata.methodId, out var handler))
                     {
                         handler.Invoke(networkBehaviour, bufferReader, connection);
                     }
                     else
                     {
-                        Log.Error($"can not find Method for {rpcType} rpc, MethodId:{methodId}", networkBehaviour);
+                        Log.Error($"can not find Method for {rpcType} rpc, MethodId:{rpcMetadata.methodId}", networkBehaviour);
                     }
                 }
                 else
                 {
-                    Log.Error($"can not find NetworkBehaviour for {rpcType} rpc, NetworkBehaviourId:{networkBehaviourId}, MethodId:{methodId}", networkObject);
+                    Log.Error($"can not find NetworkBehaviour for {rpcType} rpc, NetworkBehaviourId:{rpcMetadata.networkBehaviourId}, MethodId:{rpcMetadata.methodId}", networkObject);
                 }
             }
             else
             {
-                Log.ErrorFormat("can not find NetworkObject for {0} rpc, NetworkObjectId:{1}, NetworkBehaviourId:{2}, MethodId:{3}", rpcType, networkObjectId, networkBehaviourId, methodId);
+                Log.ErrorFormat("can not find NetworkObject for {0} rpc, NetworkObjectId:{1}, NetworkBehaviourId:{2}, MethodId:{3}", rpcType, rpcMetadata.networkObjectId, rpcMetadata.networkBehaviourId, rpcMetadata.methodId);
             }
         }
 
         public static void RegisterRpcReceiveHandler(NetworkBehaviour networkBehaviour, uint methodId, RpcReceiveHandler handler)
         {
             var hash = networkBehaviour.GetHash();
+            if (hash == 0)
+            {
+                Log.Error("NetworkBehaviour's hash is zero!", networkBehaviour);
+                return;
+            }
+            
             if (!rpcHandlers.TryGetValue(hash, out var handlers))
             {
                 handlers = new Dictionary<uint, RpcReceiveHandler>();
@@ -48,7 +53,7 @@ namespace Framework.Netcode
 
             if (handlers.ContainsKey(methodId))
             {
-                Log.Error($"already exist method:{methodId}", networkBehaviour);
+                //Log.Error($"already exist method:{methodId}", networkBehaviour);
                 return;
             }
 
@@ -58,6 +63,13 @@ namespace Framework.Netcode
         private static bool TryGetRpcHandler(NetworkBehaviour networkBehaviour, uint methodId, out RpcReceiveHandler handler)
         {
             var hash = networkBehaviour.GetHash();
+            if (hash == 0)
+            {
+                Log.Error("NetworkBehaviour's hash is zero!", networkBehaviour);
+                handler = null;
+                return false;
+            }
+            
             if (rpcHandlers.TryGetValue(hash, out var handlers))
             {
                 if (handlers.TryGetValue(methodId, out handler))
