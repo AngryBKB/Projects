@@ -153,7 +153,6 @@ namespace Framework.Netcode
         
         protected virtual void Init()
         {
-            NetworkVariableSerializationTypes.InitializeSerializations();
             connectionManager.connectionData = new ConnectionData(IPAddress.Parse(networkConfig.ip), networkConfig.port);
         }
         

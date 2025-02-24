@@ -205,7 +205,7 @@ namespace Framework.Serialization
             Write(size);
             fixed (byte* ptr = value)
             {
-                WriteBytes(ptr,  sizeof(byte)* size, sizeof(byte) * offset);
+                WriteBytes(ptr, sizeof(byte)* size, sizeof(byte) * offset);
             }
         }
 

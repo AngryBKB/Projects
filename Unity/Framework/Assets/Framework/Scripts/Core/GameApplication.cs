@@ -120,6 +120,7 @@ namespace Framework.Core
             base.OnDestroy();
         }
 #endif
+
         private static void OnLowMemory()
         {
             var assets = Assets.current;

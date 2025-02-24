@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -194,7 +195,14 @@ namespace Framework.Core
         
         protected virtual void OnDestroy()
         {
-            Assets.current.UnloadUnusedAssets();
+            try
+            {
+                Assets.current.UnloadUnusedAssets();
+            }
+            catch
+            {
+                // ignored
+            }
         }
     }
 }

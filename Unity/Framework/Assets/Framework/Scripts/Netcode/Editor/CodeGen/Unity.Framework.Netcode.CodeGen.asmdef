@@ -1,0 +1,25 @@
+{
+    "name": "Unity.Framework.Netcode.CodeGen",
+    "rootNamespace": "",
+    "references": [
+        "GUID:49711222e61a594408f131f387885b64",
+        "GUID:538f42a7090a5b74ebc96e30e79ba6ff",
+        "GUID:f0eba0977927d3b42bd1a54f46692673"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Mono.Cecil.dll",
+        "Mono.Cecil.Mdb.dll",
+        "Mono.Cecil.Pdb.dll",
+        "Mono.Cecil.Rocks.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,7 +1,7 @@
-﻿using Examples;
+﻿using Framework.Netcode;
 using Framework.Serialization;
 
-namespace Framework.Netcode
+namespace Examples
 {
     public struct ClientCreateObjectMessage : INetworkMessage
     {

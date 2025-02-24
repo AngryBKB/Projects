@@ -46,7 +46,7 @@ namespace Framework.Netcode
             return SpawnNetworkObjectInternal(networkObject, networkObjectId);
         }
         
-        internal bool FindExistNetworkObject(uint networkId, out NetworkObject networkObject)
+        public bool FindExistNetworkObject(uint networkId, out NetworkObject networkObject)
         {
             if (spawnedNetworkObjectMap.TryGetValue(networkId, out networkObject))
             {

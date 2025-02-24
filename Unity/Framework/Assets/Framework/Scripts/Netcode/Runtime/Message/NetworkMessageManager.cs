@@ -37,6 +37,8 @@ namespace Framework.Netcode
             RegisterMessageHandler<PingMessage>();
             RegisterMessageHandler<PongMessage>();
             RegisterMessageHandler<VariableUpdateMessage>();
+            RegisterMessageHandler<ClientRpcMessage>();
+            RegisterMessageHandler<ServerRpcMessage>();
         }
         
         public void RegisterMessageHandler<T>() where T : INetworkMessage, new()

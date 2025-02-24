@@ -7,8 +7,10 @@ namespace Examples
     //SmoothSync
     public class UnitViewProxyMover : UnitViewMover
     {
+#pragma warning disable CS0414
         private bool isTeleportedPositionThisTick;
         private bool isTeleportedRotationThisTick;
+#pragma warning restore CS0414
         
         private readonly BufferedLinearInterpolatorState stateInterpolator = new BufferedLinearInterpolatorState();
         

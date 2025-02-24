@@ -114,7 +114,7 @@ namespace Framework.Netcode
             }
         }
 
-        internal Dictionary<int, NetworkConnectionToClient> observers = new Dictionary<int, NetworkConnectionToClient>();
+        internal readonly Dictionary<int, NetworkConnectionToClient> observers = new Dictionary<int, NetworkConnectionToClient>();
         internal readonly List<NetworkBehaviour> networkBehaviours = new List<NetworkBehaviour>();
 
         private void Awake()
@@ -469,6 +469,18 @@ namespace Framework.Netcode
             networkManager.Despawn(this);
         }
 
+        internal bool TryGetNetworkBehaviour(byte index, out NetworkBehaviour networkBehaviour)
+        {
+            if (index < networkBehaviours.Count)
+            {
+                networkBehaviour = networkBehaviours[index];
+                return true;
+            }
+
+            networkBehaviour = null;
+            return false;
+        }
+        
         internal void OnSpawn()
         {
             foreach (var networkBehaviour in networkBehaviours)

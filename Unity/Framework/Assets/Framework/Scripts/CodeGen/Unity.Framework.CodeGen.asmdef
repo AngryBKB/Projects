@@ -1,7 +1,9 @@
 {
     "name": "Unity.Framework.CodeGen",
     "rootNamespace": "",
-    "references": [],
+    "references": [
+        "GUID:538f42a7090a5b74ebc96e30e79ba6ff"
+    ],
     "includePlatforms": [
         "Editor"
     ],

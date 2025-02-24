@@ -7,6 +7,8 @@ using Framework.GameplayTags;
 using Newtonsoft.Json;
 using UnityEngine;
 using Framework.Core.Game;
+using Framework.Initialize;
+using Framework.Logger;
 using Framework.Netcode;
 using Framework.Pool;
 
@@ -90,6 +92,12 @@ namespace Examples
             }
 
             return mainCamera;
+        }
+
+        [ModuleInitialize]
+        private static void InitTest()
+        {
+            Log.Error(1);
         }
     }
 }

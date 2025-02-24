@@ -8,7 +8,7 @@ using Unity.CompilationPipeline.Common.ILPostProcessing;
 
 namespace Framework.CodeGen {
     public class PostAssemblyResolver : IAssemblyResolver {
-        private ICompiledAssembly compiledAssembly;
+        private readonly ICompiledAssembly compiledAssembly;
         private AssemblyDefinition currentAssembly;
         private readonly Dictionary<string, AssemblyDefinition> assemblyCache = new Dictionary<string, AssemblyDefinition>();
         private readonly Dictionary<string, string> fileNameCache = new Dictionary<string, string>();

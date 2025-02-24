@@ -175,6 +175,16 @@ namespace Framework.Serialization
             }
         }
         
+        public unsafe byte* GetUnsafePtr()
+        {
+            return handle->buffer;
+        }
+        
+        public unsafe byte* GetUnsafePtrAtCurrentPosition()
+        {
+            return handle->buffer + handle->position;
+        }
+        
         public unsafe byte[] ToArray()
         {
             var bytes = new byte[handle->length];

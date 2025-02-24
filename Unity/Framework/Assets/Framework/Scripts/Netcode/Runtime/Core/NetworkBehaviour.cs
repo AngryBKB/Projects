@@ -10,7 +10,10 @@ namespace Framework.Netcode
         internal NetworkObject networkObject;
         internal byte componentIndex;
         internal bool isDirty;
-        
+
+        internal int rpcStage = 0;
+
+        //il post will make this `protected`
         internal readonly List<NetworkVariableBase> networkVariables = new List<NetworkVariableBase>();
 
         public NetworkManager networkManager
@@ -73,9 +76,17 @@ namespace Framework.Netcode
         internal void Initialize()
         {
             InitializeVariables();
+            InitializeRpcs();
         }
         
+        //il post will make this `protected`
         internal virtual void InitializeVariables()
+        {
+            
+        }
+
+        //il post will make this `protected`
+        internal virtual void InitializeRpcs()
         {
             
         }
@@ -226,6 +237,48 @@ namespace Framework.Netcode
                 isDirty = false;
                 networkVariable.ResetDirty();
             }
+        }
+
+        //il post will make this `protected`
+        internal BufferWriter StartClientRpc()
+        {
+            return new BufferWriter(1024);
+        }
+
+        //il post will make this `protected`
+        internal void EndClientRpc(ref BufferWriter writer, uint methodId)
+        {
+            var message = new ClientRpcMessage();
+            message.metadata = new RpcMetadata() { networkObjectId = networkObject.networkObjectId, networkBehaviourId = componentIndex, methodId = methodId };
+            message.bufferWriter = writer;
+            networkManager.networkServer.SendToObservers(networkObject, in message, sendToLocal:true);
+            
+            message.Dispose();
+            writer.Dispose();
+        }
+
+        //il post will make this `protected`
+        internal BufferWriter StartServerRpc()
+        {
+            return new BufferWriter(1024);
+        }
+
+        //il post will make this `protected`
+        internal void EndServerRpc(ref BufferWriter writer, uint methodId)
+        {
+            var message = new ServerRpcMessage();
+            message.metadata = new RpcMetadata() { networkObjectId = networkObject.networkObjectId, networkBehaviourId = componentIndex, methodId = methodId };
+            message.bufferWriter = writer;
+            networkManager.networkServer.SendToObservers(networkObject, in message, sendToLocal:true);
+            
+            message.Dispose();
+            writer.Dispose();
+        }
+        
+        //il post will make this `protected`
+        internal virtual uint GetHash()
+        {
+            return 0;
         }
 
         #region Event

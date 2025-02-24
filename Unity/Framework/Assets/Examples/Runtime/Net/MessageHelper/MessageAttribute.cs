@@ -8,13 +8,13 @@ namespace Examples
     }
 
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct)]
-    public class MessageAttribute : CodeAttribute
+    public sealed class MessageAttribute : CodeAttribute
     {
         
     }
 
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, AllowMultiple = true)]
-    public class MessageHandlerAttribute : CodeAttribute
+    public sealed class MessageHandlerAttribute : CodeAttribute
     {
         
     }
