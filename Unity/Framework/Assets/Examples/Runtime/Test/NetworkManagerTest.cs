@@ -35,10 +35,6 @@ namespace Examples
                 
                     networkObjects.Clear();
                 }
-                else if (Input.GetKeyDown(KeyCode.C))
-                {
-                    networkServer.DespawnAllNetworkObjects();
-                }
                 else if (Input.GetKeyDown(KeyCode.D))
                 {
                     LoadScene("New Scene", true);
@@ -77,7 +73,6 @@ namespace Examples
         {
             Log.Debug(nameof(OnStartServer));
             
-            messageManager.RegisterMessageHandler<ClientCreateObjectMessage>();
             var handlerTest = new NetworkPrefabInstanceHandlerTest(prefab);
             prefabHandler.RegisterHandler(prefab, handlerTest);
         }
@@ -102,7 +97,6 @@ namespace Examples
             Log.Debug(nameof(OnStartClient));
             if (!isServer)
             {
-                messageManager.RegisterMessageHandler<ClientCreateObjectMessage>();
                 var handlerTest = new NetworkPrefabInstanceHandlerTest(prefab);
                 prefabHandler.RegisterHandler(prefab, handlerTest);
             }

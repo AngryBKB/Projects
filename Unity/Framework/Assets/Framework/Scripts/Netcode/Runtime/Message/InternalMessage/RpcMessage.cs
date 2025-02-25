@@ -2,18 +2,19 @@
 
 namespace Framework.Netcode
 {
-    public enum RpcType
-    {
-        Server,
-        Client,
-    }
-    
-    public struct ClientRpcMessage : INetworkMessage
+    public struct RpcMessage : INetworkMessage
     {
         public RpcMetadata metadata;
 
         public BufferWriter bufferWriter;
         public BufferReader bufferReader;
+
+        public RpcMessage(in RpcMetadata metadata, in BufferWriter writer)
+        {
+            this.metadata = metadata;
+            bufferWriter = writer;
+            bufferReader = default;
+        }
         
         public unsafe void Serialize(BufferWriter writer)
         {
@@ -30,7 +31,7 @@ namespace Framework.Netcode
 
         public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
-            RpcMessageHelpers.HandleRpc(context.networkManager, connection, metadata, bufferReader, RpcType.Client);
+            RpcMessageHelpers.HandleRpc(context.networkManager, connection, metadata, bufferReader);
         }
         
         public void Dispose()
@@ -39,41 +40,17 @@ namespace Framework.Netcode
         }
     }
     
-    public struct ServerRpcMessage : INetworkMessage
-    {
-        public RpcMetadata metadata;
-
-        public BufferWriter bufferWriter;
-        public BufferReader bufferReader;
-        
-        public unsafe void Serialize(BufferWriter writer)
-        {
-            writer.Write(metadata);
-            writer.WriteBytes(bufferWriter.GetUnsafePtr(), bufferWriter.length);
-        }
-
-        public unsafe bool Deserialize(NetworkConnection connection, BufferReader reader, in NetworkMessageContext context)
-        {
-            reader.Read(out metadata);
-            bufferReader = new BufferReader(reader.GetUnsafePtrAtCurrentPosition(), reader.length - reader.position);
-            return true;
-        }
-
-        public void Handle(NetworkConnection connection, in NetworkMessageContext context)
-        {
-            RpcMessageHelpers.HandleRpc(context.networkManager, connection, metadata, bufferReader, RpcType.Server);
-        }
-        
-        public void Dispose()
-        {
-            bufferReader.Dispose();
-        }
-    }
-
     public struct RpcMetadata
     {
         public uint networkObjectId;
         public byte networkBehaviourId;
         public uint methodId;
+
+        public RpcMetadata(uint networkObjectId, byte networkBehaviourId, uint methodId)
+        {
+            this.networkObjectId = networkObjectId;
+            this.networkBehaviourId = networkBehaviourId;
+            this.methodId = methodId;
+        }
     }
 }

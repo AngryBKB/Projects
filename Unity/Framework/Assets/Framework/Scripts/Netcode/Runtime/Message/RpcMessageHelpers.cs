@@ -10,7 +10,7 @@ namespace Framework.Netcode
 
         private static readonly Dictionary<uint, Dictionary<uint, RpcReceiveHandler>> rpcHandlers = new Dictionary<uint, Dictionary<uint, RpcReceiveHandler>>();
         
-        public static void HandleRpc(NetworkManager networkManager, NetworkConnection connection, in RpcMetadata rpcMetadata, BufferReader bufferReader, RpcType rpcType)
+        public static void HandleRpc(NetworkManager networkManager, NetworkConnection connection, in RpcMetadata rpcMetadata, BufferReader bufferReader)
         {
             if (networkManager.spawnManager.FindSpawnedNetworkObject(rpcMetadata.networkObjectId, out var networkObject))
             {
@@ -22,17 +22,17 @@ namespace Framework.Netcode
                     }
                     else
                     {
-                        Log.Error($"can not find Method for {rpcType} rpc, MethodId:{rpcMetadata.methodId}", networkBehaviour);
+                        Log.Error($"can not find Method for rpc, MethodId:{rpcMetadata.methodId}", networkBehaviour);
                     }
                 }
                 else
                 {
-                    Log.Error($"can not find NetworkBehaviour for {rpcType} rpc, NetworkBehaviourId:{rpcMetadata.networkBehaviourId}, MethodId:{rpcMetadata.methodId}", networkObject);
+                    Log.Error($"can not find NetworkBehaviour for rpc, NetworkBehaviourId:{rpcMetadata.networkBehaviourId}, MethodId:{rpcMetadata.methodId}", networkObject);
                 }
             }
             else
             {
-                Log.ErrorFormat("can not find NetworkObject for {0} rpc, NetworkObjectId:{1}, NetworkBehaviourId:{2}, MethodId:{3}", rpcType, rpcMetadata.networkObjectId, rpcMetadata.networkBehaviourId, rpcMetadata.methodId);
+                Log.ErrorFormat("can not find NetworkObject for rpc, NetworkObjectId:{0}, NetworkBehaviourId:{1}, MethodId:{2}", rpcMetadata.networkObjectId, rpcMetadata.networkBehaviourId, rpcMetadata.methodId);
             }
         }
 
@@ -58,6 +58,18 @@ namespace Framework.Netcode
             }
 
             handlers.Add(methodId, handler);
+        }
+
+        public static bool IsRegistered(NetworkBehaviour networkBehaviour)
+        {
+            var hash = networkBehaviour.GetHash();
+            if (hash == 0)
+            {
+                Log.Error("NetworkBehaviour's hash is zero!", networkBehaviour);
+                return true;
+            }
+
+            return rpcHandlers.ContainsKey(hash);
         }
 
         private static bool TryGetRpcHandler(NetworkBehaviour networkBehaviour, uint methodId, out RpcReceiveHandler handler)

@@ -117,114 +117,16 @@ namespace Examples
             }
         }
 
-        private void InitializeRpcs1111()
-        {
-            base.InitializeRpcs();
-            RpcMessageHelpers.RegisterRpcReceiveHandler(this, 1, __RpcHandler_Add1);
-            RpcMessageHelpers.RegisterRpcReceiveHandler(this, 2, __RpcHandler_Remove2);
-        }
-        
+        [ClientRpc]
         private void Add(int a, ArraySegment<ushort> arraySegment, NetworkObject no)
         {
-            var nm = networkManager;
-            if (nm == null || !nm.isListening)
-            {
-                return;
-            }
-            
-            if (rpcStage == 0 && networkManager.isServer)
-            {
-                //send to client
-                var writer = StartClientRpc();
-                writer.Write(a);
-                writer.Write(arraySegment);
-                writer.Write(nm, no);
-                EndClientRpc(ref writer, 1, true);
-            }
-            
-            if (rpcStage == 1 && networkManager.isClient)
-            {
-                rpcStage = 0;
-                Debug.LogError(111);
-            }
-        }
-
-        [ClientRpc]
-        private void Add1(int a, ArraySegment<ushort> arraySegment, NetworkObject no)
-        {
-            
             Debug.LogError(111);
-        }
-        
-        private void Remove(int a)
-        {
-            var nm = networkManager;
-            if (nm == null || !nm.isListening)
-            {
-                return;
-            }
-
-            if (rpcStage == 0 && networkManager.isClient)
-            {
-                var requireOwnership = true;
-                if (!requireOwnership || networkObject.isOwned)
-                {
-                    // send to server
-                    var writer = StartServerRpc();
-                    EndServerRpc(ref writer, 2);
-                }
-            }
-
-            if (rpcStage == 1 && networkManager.isServer)
-            {
-                rpcStage = 0;
-                Debug.LogError(222);
-            }
         }
 
         [ServerRpc(requireOwnership = true)]
-        private void Remove2(int a)
+        private void Remove(int a)
         {
             Debug.LogError(222);
-        }
-
-        private static void __RpcHandler_Add1(NetworkBehaviour target, BufferReader reader, NetworkConnection connection)
-        {
-            var nm = target.networkManager;
-            if (nm == null || !nm.isListening)
-            {
-                return;
-            }
-            
-            target.rpcStage = 1;
-            target.rpcContext.sendConnection = connection;
-            reader.Read(out int a);
-            reader.Read(out ArraySegment<ushort> arraySegment);
-            reader.Read(nm, out NetworkObject networkObject);
-            ((NetworkBehaviourTest)target).Add(a, arraySegment, networkObject);
-            target.rpcContext.Clear();
-            target.rpcStage = 0;
-        }
-        
-        private static void __RpcHandler_Remove2(NetworkBehaviour target, BufferReader reader, NetworkConnection connection)
-        {
-            var nm = target.networkManager;
-            if (nm == null || !nm.isListening)
-            {
-                return;
-            }
-
-            var b = true;
-            if (b && target.networkObject.ownerConnection != connection)
-            {
-                Debug.LogError("Only the owner can invoke a ServerRpc that requires ownership!", target);
-                return;
-            }
-            
-            target.rpcStage = 1;
-            reader.Read(out int a);
-            ((NetworkBehaviourTest)target).Remove(a);
-            target.rpcStage = 0;
         }
         
         public override void OnStartHost()

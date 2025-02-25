@@ -76,9 +76,8 @@ namespace Examples.CodeGen
             if (moduleDefinition != null)
             {
                 ImportReferences();
-                // ProcessTypes();
-                // //ProcessInitializes();
-                // ProcessAccess();
+                ProcessTypes();
+                ProcessAccess();
             }
             
             return CodeGenHelpers.WriteAssemblyDefinition(assemblyDefinition, log.messages);
@@ -254,7 +253,6 @@ namespace Examples.CodeGen
             messageTypeHelper_HandlerTypes_FieldReference.Resolve().IsPrivate = true;
             commandTypeHelper_TypeCodes_FieldReference.Resolve().IsPrivate = true;
             commandTypeHelper_CodeTypes_FieldReference.Resolve().IsPrivate = true;
-            //exampleEntry_ExecuteRuntimeInitialize_MethodDefinition.IsPrivate = true;
         }
         
         private static void GenerateDictionaryIL(ILProcessor ilProcessor, int count, MethodReference methodReference, FieldReference fieldReference)

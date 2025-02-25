@@ -7,7 +7,7 @@ namespace Framework.Netcode
     /// </summary>
     public struct NetworkMessageHeader
     {
-        public static int writeSize = BufferWriter.GetWriteSize<NetworkMessageHeader>();
+        public static readonly int writeSize = BufferWriter.GetWriteSize<NetworkMessageHeader>();
         
         /// <summary>
         /// The byte representation of the message type. This is automatically assigned to each message by the NetworkMessageManager.

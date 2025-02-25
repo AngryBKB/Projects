@@ -130,7 +130,7 @@ namespace Framework.Netcode
             {
                 var networkBehaviour = childNetworkBehaviours[i];
                 networkBehaviour.owner = this;
-                networkBehaviour.componentIndex = (byte)i;
+                networkBehaviour.behaviourId = (byte)i;
                 networkBehaviour.Initialize();
 
                 networkBehaviours.Add(networkBehaviour);
@@ -298,8 +298,8 @@ namespace Framework.Netcode
             reader.Read(out count);
             for (var i = 0; i < count; i++)
             {
-                reader.Read(out byte componentIndex);
-                var networkBehaviour = networkBehaviours[componentIndex];
+                reader.Read(out byte behaviourId);
+                var networkBehaviour = networkBehaviours[behaviourId];
                 networkBehaviour.SynchronizeNetworkVariableData(reader);
             }
         }
@@ -360,8 +360,8 @@ namespace Framework.Netcode
             reader.Read(out count);
             for (var i = 0; i < count; i++)
             {
-                reader.Read(out byte componentIndex);
-                var networkBehaviour = networkBehaviours[componentIndex];
+                reader.Read(out byte behaviourId);
+                var networkBehaviour = networkBehaviours[behaviourId];
                 networkBehaviour.UpdateNetworkVariable(reader, markDirty);
             }
         }
@@ -469,11 +469,11 @@ namespace Framework.Netcode
             networkManager.Despawn(this);
         }
 
-        internal bool TryGetNetworkBehaviour(byte index, out NetworkBehaviour networkBehaviour)
+        public bool TryGetNetworkBehaviour(byte behaviourId, out NetworkBehaviour networkBehaviour)
         {
-            if (index < networkBehaviours.Count)
+            if (behaviourId < networkBehaviours.Count)
             {
-                networkBehaviour = networkBehaviours[index];
+                networkBehaviour = networkBehaviours[behaviourId];
                 return true;
             }
 

@@ -7,20 +7,21 @@ namespace Framework.Netcode
 {
     public abstract class NetworkBehaviour : MonoBehaviour
     {
+        //il post will make this `public`
         internal NetworkObject owner;
-        internal byte componentIndex;
+        internal byte behaviourId;
         internal bool isDirty;
 
-        //il post will make thid `protected`
+        //il post will make this `protected`
         internal int rpcStage = 0;
         
-        //il post will make thid `protected`
+        //il post will make this `protected`
         internal RpcContext rpcContext = new RpcContext();
 
         //il post will make this `protected`
         internal readonly List<NetworkVariableBase> networkVariables = new List<NetworkVariableBase>();
 
-        //il post will make thid `protected`
+        //il post will make this `protected`
         internal struct RpcContext
         {
             public NetworkConnection sendConnection;
@@ -123,7 +124,7 @@ namespace Framework.Netcode
             }
 
             var position = writer.position;
-            writer.Write(componentIndex);
+            writer.Write(behaviourId);
 
             var writeCount = 0;
             var countPosition = writer.position;
@@ -186,7 +187,7 @@ namespace Framework.Netcode
             }
 
             var position = writer.position;
-            writer.Write(componentIndex);
+            writer.Write(behaviourId);
 
             var writeCount = 0;
             var countPosition = writer.position;
@@ -207,7 +208,7 @@ namespace Framework.Netcode
                         continue;
                     }
 
-                    if (networkObject.ownerConnection == targetConnection && networkVariable.writePermission == NetworkVariableWritePermission.Owner)
+                    if (owner.ownerConnection == targetConnection && networkVariable.writePermission == NetworkVariableWritePermission.Owner)
                     {
                         continue;
                     }
@@ -265,39 +266,79 @@ namespace Framework.Netcode
         //il post will make this `protected`
         internal BufferWriter StartClientRpc()
         {
-            var writer = BufferPool.GetWriter();
-            return writer.writer;
+            return StartRpc();
         }
 
         //il post will make this `protected`
         internal void EndClientRpc(ref BufferWriter writer, uint methodId, bool sendToLocal)
         {
-            var message = new ClientRpcMessage();
-            message.metadata = new RpcMetadata() { networkObjectId = networkObject.networkObjectId, networkBehaviourId = componentIndex, methodId = methodId };
-            message.bufferWriter = writer;
-            networkManager.networkServer.SendToObservers(networkObject, in message, sendToLocal:sendToLocal);
+            using var message = new RpcMessage(new RpcMetadata(owner.networkObjectId, behaviourId, methodId), writer);
+            networkManager.networkServer.SendToObservers(owner, in message, sendToLocal:sendToLocal);
             
-            message.Dispose();
             BufferPool.Release(writer);
         }
 
         //il post will make this `protected`
         internal BufferWriter StartServerRpc()
         {
-            var writer = BufferPool.GetWriter();
-            return writer.writer;
+            return StartRpc();
         }
 
         //il post will make this `protected`
         internal void EndServerRpc(ref BufferWriter writer, uint methodId)
         {
-            var message = new ServerRpcMessage();
-            message.metadata = new RpcMetadata() { networkObjectId = networkObject.networkObjectId, networkBehaviourId = componentIndex, methodId = methodId };
-            message.bufferWriter = writer;
+            if (!networkManager.networkClient.isReady)
+            {
+                return;
+            }
+            
+            using var message = new RpcMessage(new RpcMetadata(owner.networkObjectId, behaviourId, methodId), writer);
             networkManager.networkClient.Send(in message);
             
-            message.Dispose();
             BufferPool.Release(writer);
+        }
+        
+        //il post will make this `protected`
+        internal BufferWriter StartTargetRpc()
+        {
+            return StartRpc();
+        }
+
+        //il post will make this `protected`
+        internal void EndTargetRpc(ref BufferWriter writer, uint methodId, bool sendToLocal)
+        {
+            if (!owner.hasOwnerConnection)
+            {
+                Log.Error($"TargetRpc can't be sent because it was given a null connection. Make sure {name} is owned by a connection, or if you pass a connection manually then make sure it's not null. For example, TargetRpcs can be called on Player/Pet which are owned by a connection. However, they can not be called on Monsters/Npcs which don't have an owner connection.", gameObject);
+                return;
+            }
+            
+            var connection = owner.ownerConnection;
+            if (connection.isLocalConnection && !sendToLocal)
+            {
+                return;
+            }
+
+            if (!connection.isReady)
+            {
+                return;
+            }
+
+            using var message = new RpcMessage(new RpcMetadata(owner.networkObjectId, behaviourId, methodId), writer);
+            connection.Send(in message);
+            
+            BufferPool.Release(writer);
+        }
+
+        private BufferWriter StartRpc()
+        {
+            var writer = BufferPool.GetWriter();
+            return writer.writer;
+        }
+
+        public byte GetBehaviourId()
+        {
+            return behaviourId;
         }
         
         //il post will make this `protected`
