@@ -2,7 +2,7 @@
 
 namespace Framework.Netcode
 {
-    public struct DisconnectReasonMessage : INetworkMessage
+    internal struct DisconnectReasonMessage : INetworkMessage
     {
         public string reason;
         

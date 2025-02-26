@@ -3,7 +3,7 @@ using Framework.Serialization;
 
 namespace Framework.Netcode
 {
-    public struct ConnectionResponseMessage : INetworkMessage
+    internal struct ConnectionResponseMessage : INetworkMessage
     {
         public int tick;
         

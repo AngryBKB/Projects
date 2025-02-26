@@ -2,7 +2,7 @@
 
 namespace Framework.Netcode
 {
-    public struct SceneMessage : INetworkMessage
+    internal struct SceneMessage : INetworkMessage
     {
         public string sceneName;
         public SceneOperation sceneOperation;

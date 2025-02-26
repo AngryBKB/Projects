@@ -47,7 +47,7 @@ namespace Framework.Netcode
             return new NetworkTimeSystem();
         }
 
-        public void Initialize(NetworkManager networkManager)
+        internal void Initialize(NetworkManager networkManager)
         {
             this.networkManager = networkManager;
             tickSystem = new NetworkTickSystem(networkManager.networkConfig.tickRate, 0);

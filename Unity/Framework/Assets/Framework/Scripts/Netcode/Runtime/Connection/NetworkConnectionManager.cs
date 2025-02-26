@@ -16,7 +16,7 @@ namespace Framework.Netcode
         public event Action<int, byte[], int, int> onDataReceived;
         public event Action<int> onDisconnected; 
         
-        public void Initialize(NetworkProtocol protocol)
+        internal void Initialize(NetworkProtocol protocol)
         {
             disconnectReason = null;
 

@@ -52,7 +52,7 @@ namespace Framework.Netcode
             dirtyNetworkObjects.Clear();
         }
 
-        public void Shutdown()
+        internal void Shutdown()
         {
             networkManager.tickSystem.onTick -= OnTick;
             dirtyNetworkObjects.Clear();

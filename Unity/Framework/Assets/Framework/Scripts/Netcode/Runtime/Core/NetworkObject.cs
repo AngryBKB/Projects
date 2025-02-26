@@ -4,7 +4,6 @@ using UnityEngine;
 using Framework.Hash;
 using Framework.Logger;
 using Framework.Serialization;
-using Unity.Collections;
 using Cache = Framework.Pool.Cache;
 
 #if UNITY_EDITOR
@@ -32,7 +31,7 @@ namespace Framework.Netcode
 
         public uint networkObjectId { get; internal set; }
 
-        private NetworkConnectionToClient ownerClient;
+        internal NetworkConnectionToClient ownerClient;
 
         public NetworkConnectionToClient ownerConnection
         {
@@ -44,7 +43,7 @@ namespace Framework.Netcode
                     throw new Exception("ownerConnection is only can be called form server");
                 }
 #endif
-                
+
                 return ownerClient;
             }
             set
@@ -55,12 +54,17 @@ namespace Framework.Netcode
                     throw new Exception("ownerConnection is only can be called form server");
                 }
 #endif
-                
+
+                if (ownerClient == value)
+                {
+                    return;
+                }
+
                 if (ownerClient != null)
                 {
                     ownerClient.RemoveOwnedNetworkObject(this);
                 }
-                
+
                 ownerClient = value;
 
                 if (ownerClient != null)
@@ -115,8 +119,21 @@ namespace Framework.Netcode
         }
 
         internal readonly Dictionary<int, NetworkConnectionToClient> observers = new Dictionary<int, NetworkConnectionToClient>();
+
+        internal bool hasObserver
+        {
+            get
+            {
+                return observers.Count > 0;
+            }
+        }
+        
         internal readonly List<NetworkBehaviour> networkBehaviours = new List<NetworkBehaviour>();
 
+        public delegate bool VisibilityDelegate(NetworkObject networkObject, NetworkConnectionToClient connection);
+
+        public VisibilityDelegate visibilityDelegate = null;
+        
         private void Awake()
         {
             InitializeNetworkBehaviours();
@@ -275,7 +292,8 @@ namespace Framework.Netcode
             for (var i = 0; i < count; i++)
             {
                 var networkBehaviour = networkBehaviours[i];
-                if (networkBehaviour.SynchronizeNetworkVariableData(writer, targetConnection))
+
+                if (networkBehaviour.SynchronizeNetworkBehaviour(writer, targetConnection))
                 {
                     writeCount += 1;
                 }
@@ -300,7 +318,7 @@ namespace Framework.Netcode
             {
                 reader.Read(out byte behaviourId);
                 var networkBehaviour = networkBehaviours[behaviourId];
-                networkBehaviour.SynchronizeNetworkVariableData(reader);
+                networkBehaviour.SynchronizeNetworkBehaviour(reader);
             }
         }
 
@@ -444,6 +462,32 @@ namespace Framework.Netcode
             
             observers.Clear();
         }
+
+        public void AssignClientAuthority(NetworkConnectionToClient connection)
+        {
+            if (!isServer)
+            {
+                throw new Exception("only server can assign authority");
+            }
+
+            if (connection == null)
+            {
+                throw new Exception("connection cannot be null. Use RemoveClientAuthority() instead.");
+            }
+
+            if (ownerClient != null)
+            {
+                if (ownerClient == connection)
+                {
+                    return;
+                }
+                
+                throw new Exception("object already has an owner. Use RemoveClientAuthority() first");
+            }
+
+            ownerConnection = connection;
+            networkManager.networkServer.OnNetworkObjectAuthorityChange(this, connection);
+        }
         
         public void RemoveClientAuthority()
         {
@@ -460,7 +504,9 @@ namespace Framework.Netcode
                     return;
                 }
 
+                var previousOwner = ownerClient;
                 ownerConnection = null;
+                networkManager.networkServer.OnNetworkObjectAuthorityChange(this, previousOwner);
             }
         }
 
@@ -478,6 +524,16 @@ namespace Framework.Netcode
             }
 
             networkBehaviour = null;
+            return false;
+        }
+
+        internal bool CheckVisibility(NetworkConnectionToClient connection)
+        {
+            if (visibilityDelegate == null || visibilityDelegate(this, connection))
+            {
+                return true;
+            }
+
             return false;
         }
         

@@ -1,7 +1,6 @@
 ﻿using System;
 using Framework.Logger;
 using Framework.Serialization;
-using Object = UnityEngine.Object;
 
 namespace Framework.Netcode
 {
@@ -10,7 +9,7 @@ namespace Framework.Netcode
         internal NetworkManager networkManager;
         private NetworkSpawnManager spawnManager;
         private ConnectState connectState = ConnectState.None;
-        private NetworkConnectionToServer connection;
+        internal NetworkConnectionToServer connection;
 
         public bool isLoadingScene { get; private set; }
         public NetworkObject playerObject
@@ -232,10 +231,36 @@ namespace Framework.Netcode
             {
                 playerObject = null;
             }
-                
+            
             networkObject.Clear();
             spawnManager.DespawnNetworkObject(networkObject);
             spawnManager.DestroyNetworkObject(networkObject);
+        }
+
+        internal void ChangeOwner(NetworkObject networkObject, bool isOwned)
+        {
+            networkObject.isOwned = isOwned;
+            networkObject.NotifyAuthority();
+            
+            // var previousIsLocalPlayer = networkObject.isLocalPlayer;
+            // if (previousIsLocalPlayer != isLocalPlayer)
+            // {
+            //     networkObject.isLocalPlayer = isLocalPlayer;
+            //     if (previousIsLocalPlayer)
+            //     {
+            //         networkObject.OnStopLocalPlayer();
+            //         if (networkObject == playerObject)
+            //         {
+            //             playerObject = null;
+            //         }
+            //     }
+            //
+            //     if (isLocalPlayer)
+            //     {
+            //         playerObject = networkObject;
+            //         networkObject.OnStartLocalPlayer();
+            //     }
+            // }
         }
         
         private void RegisterConnectionEvent()

@@ -2,7 +2,7 @@
 
 namespace Framework.Netcode
 {
-    public struct PingMessage : INetworkMessage
+    internal struct PingMessage : INetworkMessage
     {
         public float localTime;
 

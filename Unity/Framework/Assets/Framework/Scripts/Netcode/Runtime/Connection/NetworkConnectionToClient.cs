@@ -4,13 +4,14 @@ namespace Framework.Netcode
 {
     public class NetworkConnectionToClient : NetworkConnection
     {
+        protected NetworkServer networkServer;
         public bool isReady { get; internal set; }
         internal readonly HashSet<NetworkObject> ownedNetworkObjects = new HashSet<NetworkObject>();
         internal readonly HashSet<NetworkObject> observingNetworkObjects = new HashSet<NetworkObject>();
 
         internal NetworkConnectionToClient(NetworkManager networkManager, int channelId) : base(networkManager, channelId)
         {
-            
+            networkServer = networkManager.networkServer;
         }
 
         internal void AddOwnedNetworkObject(NetworkObject obj)
@@ -26,18 +27,17 @@ namespace Framework.Netcode
         internal void DestroyOwnedObjects()
         {
             var networkObjects = new HashSet<NetworkObject>(ownedNetworkObjects);
+
+            if (playerObject != null)
+            {
+                networkServer.RemovePlayerForConnection(this);
+            }
+            
             foreach (var networkObject in networkObjects)
             {
                 if (networkObject != null)
                 {
-                    if (networkObject.isSceneObject)
-                    {
-                        
-                    }
-                    else
-                    {
-                        networkManager.networkServer.DespawnNetworkObject(networkObject);
-                    }
+                    networkServer.DespawnNetworkObject(networkObject);
                 }
             }
             
@@ -47,7 +47,7 @@ namespace Framework.Netcode
         internal void AddToObserving(NetworkObject obj)
         {
             observingNetworkObjects.Add(obj);
-            networkManager.networkServer.ShowNetworkObjectForConnection(obj, this);
+            networkServer.ShowNetworkObjectForConnection(obj, this);
         }
 
         internal void RemoveFromObserving(NetworkObject obj, bool sendMessage = true)
@@ -55,7 +55,7 @@ namespace Framework.Netcode
             observingNetworkObjects.Remove(obj);
             if (sendMessage)
             {
-                networkManager.networkServer.HideNetworkObjectForConnection(obj, this);
+                networkServer.HideNetworkObjectForConnection(obj, this);
             }
         }
 
@@ -71,6 +71,12 @@ namespace Framework.Netcode
             }
             
             observingNetworkObjects.Clear();
+        }
+
+        public void DestroyNetworkObjects()
+        {
+            DestroyOwnedObjects();
+            ClearObserving();
         }
         
         public override void Disconnect()

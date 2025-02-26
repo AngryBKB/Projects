@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Framework.Netcode
@@ -13,6 +14,6 @@ namespace Framework.Netcode
 
         public bool autoCreatePlayer;
         public GameObject playerPrefab;
-        public NetworkPrefabsList prefabsList;
+        public List<NetworkPrefabsList> prefabsLists;
     }
 }

@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using Framework.Logger;
 using Framework.Serialization;
 using Unity.Collections;
 using Cache = Framework.Pool.Cache;

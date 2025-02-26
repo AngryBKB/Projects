@@ -4,7 +4,7 @@ using Framework.Serialization;
 
 namespace Framework.Netcode
 {
-    public struct VariableUpdateMessage : INetworkMessage
+    internal struct VariableUpdateMessage : INetworkMessage
     {
         public uint networkObjectId;
         public ArraySegment<byte> payload;

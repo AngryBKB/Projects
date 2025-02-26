@@ -69,6 +69,7 @@ public class NetcodeILPP : ILPostProcessor
     private TypeReference bufferWriter_TypeReference;
     private TypeReference bufferReader_TypeReference;
 
+    private TypeDefinition rpcMessageHelpers_TypeDefinition;
     private MethodReference rpcMessageHelpers_RegisterRpcReceiveHandler_MethodReference;
     private MethodReference rpcMessageHelpers_RpcReceiveHandlerDelegateCtor_MethodReference;
     private MethodReference rpcMessageHelpers_IsRegistered_MethodReference;
@@ -339,8 +340,9 @@ public class NetcodeILPP : ILPostProcessor
             {
                 networkConnection_TypeReference = moduleDefinition.ImportReference(typeDefinition);
             }
-            else if (rpcMessageHelpers_RegisterRpcReceiveHandler_MethodReference == null && name == nameof(RpcMessageHelpers))
+            else if (rpcMessageHelpers_TypeDefinition == null && name == nameof(RpcMessageHelpers))
             {
+                rpcMessageHelpers_TypeDefinition = typeDefinition;
                 foreach (var methodDefinition in typeDefinition.Methods)
                 {
                     switch (methodDefinition.Name)
@@ -489,16 +491,19 @@ public class NetcodeILPP : ILPostProcessor
     {
         var assemblies = new List<AssemblyDefinition>();
         assemblies.Add(assemblyDefinition);
+
         foreach (var assemblyNameReference in moduleDefinition.AssemblyReferences)
         {
             var assembly = assemblyResolver.Resolve(assemblyNameReference);
-            if (assembly != null)
+            if (assembly != null && assembly.MainModule.AssemblyReferences.Any(name => name.Name == Framework_Netcode_Assembly_Name))
             {
-                if (assembly.MainModule.AssemblyReferences.Any(name => name.Name == Framework_Netcode_Assembly_Name))
-                {
-                    assemblies.Add(assembly);
-                }
+                assemblies.Add(assembly);
             }
+        }
+
+        if (assemblies.Count == 0)
+        {
+            return;
         }
 
         var extensionConstructor_MethodReference = moduleDefinition.ImportReference(typeof(ExtensionAttribute).GetConstructor(new Type[] { }));
@@ -1699,12 +1704,13 @@ public class NetcodeILPP : ILPostProcessor
         networkBehaviour_RpcContext_FieldReference.Resolve().IsFamily = true;
         networkBehaviour_RpcContext_TypeDefinition.IsNestedFamily = true;
         networkBehaviour_Owner_FieldReference.Resolve().IsPublic = true;
+        rpcMessageHelpers_TypeDefinition.IsPublic = true;
     }
 
     private static uint GetReferenceHash(MemberReference reference)
     {
         var str = string.Format("{0}/{1}", reference.Module.Name, reference.FullName);
-        return XXHash.ToUint32(Encoding.UTF8.GetBytes(str));
+        return XXHash.ToUint32(str);
     }
     
     private struct NetworkVariableSerializer

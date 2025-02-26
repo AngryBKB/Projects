@@ -2,7 +2,7 @@
 
 namespace Framework.Netcode
 {
-    public struct NotReadyMessage : INetworkMessage
+    internal struct NotReadyMessage : INetworkMessage
     {
         public void Serialize(BufferWriter writer)
         {

@@ -9,16 +9,19 @@ namespace Framework.Netcode
         
         public void Initialize(NetworkManager networkManager)
         {
-            var prefabList = networkManager.networkConfig.prefabsList;
-            foreach (var prefab in prefabList.prefabs)
+            var prefabLists = networkManager.networkConfig.prefabsLists;
+            foreach (var prefabList in prefabLists)
             {
-                if (!prefab.TryGetComponent(out NetworkObject networkObject))
+                foreach (var prefab in prefabList.prefabs)
                 {
-                    Log.ErrorFormat("Prefab field is not set or is not a {0}", nameof(NetworkObject));
-                    continue;
-                }
+                    if (!prefab.TryGetComponent(out NetworkObject networkObject))
+                    {
+                        Log.ErrorFormat("Prefab field is not set or is not a {0}", nameof(NetworkObject));
+                        continue;
+                    }
                 
-                prefabMap.Add(networkObject.assetId, networkObject);
+                    prefabMap.Add(networkObject.assetId, networkObject);
+                }
             }
         }
 

@@ -9,7 +9,7 @@ namespace Framework.Netcode
         private AsyncOperation asyncOperation;
         internal string networkSceneName = "";
 
-        public void Initialize(NetworkManager networkManager)
+        internal void Initialize(NetworkManager networkManager)
         {
             this.networkManager = networkManager;
             loadHandler = new DefaultNetworkSceneLoadHandler();

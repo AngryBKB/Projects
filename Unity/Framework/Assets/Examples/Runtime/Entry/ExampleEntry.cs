@@ -45,7 +45,7 @@ namespace Examples
             go = new GameObject(nameof(NetworkManager));
             var networkManager = go.AddComponent<NetworkManager>();
             var asset = Assets.current.LoadAsset<NetworkPrefabsList>("ScriptableAssets/NetworkPrefabsList.asset");
-            networkManager.networkConfig.prefabsList = asset.Cast<NetworkPrefabsList>();
+            networkManager.networkConfig.prefabsLists.Add(asset.Cast<NetworkPrefabsList>());
             asset.stayInMemory = true;
 
             var mainCamera = GetMainCamera();

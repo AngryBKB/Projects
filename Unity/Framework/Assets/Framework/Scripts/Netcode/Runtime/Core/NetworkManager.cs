@@ -23,6 +23,7 @@ namespace Framework.Netcode
         public NetworkPrefabHandler prefabHandler { get; private set; }
         public NetworkManagerMode networkManagerMode { get; private set; }
         internal NetworkBehaviourUpdater behaviourUpdater { get; private set; }
+        public CustomMessageManager customMessageManager { get; private set; }
 
         public const int NetworkServerChannelId = 0;
         
@@ -181,6 +182,9 @@ namespace Framework.Netcode
 
             behaviourUpdater = new NetworkBehaviourUpdater();
             behaviourUpdater.Initialize(this);
+
+            customMessageManager = new CustomMessageManager();
+            customMessageManager.Initialize(this);
         }
 
         private bool CanStartAs(NetworkManagerMode mode)
@@ -844,6 +848,12 @@ namespace Framework.Netcode
             
             connectionManager.Shutdown();
             connectionManager.connectionData = new ConnectionData(IPAddress.Parse(networkConfig.ip), networkConfig.port);
+
+            if (customMessageManager != null)
+            {
+                customMessageManager.Shutdown();
+                customMessageManager = null;
+            }
             
             if (messageManager != null)
             {

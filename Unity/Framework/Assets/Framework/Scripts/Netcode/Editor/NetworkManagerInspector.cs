@@ -8,12 +8,6 @@ namespace Framework.Netcode.Editor
 
     public class NetworkManagerInspector : UnityEditor.Editor
     {
-        private SerializedProperty tickRateProp;
-        private SerializedProperty ipProp;
-        private SerializedProperty portProp;
-        private SerializedProperty playerPrefabProp;
-        private SerializedProperty autoCreatePlayerProp;
-        private SerializedProperty networkPrefabsListProp;
         private readonly StringBuilder stringBuilder = new StringBuilder(1024);
         
         private GUIStyle m_PreviewLabelStyle;
@@ -35,30 +29,9 @@ namespace Framework.Netcode.Editor
             }
         }
 
-        private void OnEnable()
-        {
-            var networkConfigProp = serializedObject.FindProperty("networkConfig");
-            tickRateProp = networkConfigProp.FindPropertyRelative("tickRate");
-            ipProp = networkConfigProp.FindPropertyRelative("ip");
-            portProp = networkConfigProp.FindPropertyRelative("port");
-            autoCreatePlayerProp = networkConfigProp.FindPropertyRelative("autoCreatePlayer");
-            playerPrefabProp = networkConfigProp.FindPropertyRelative("playerPrefab");
-            networkPrefabsListProp = networkConfigProp.FindPropertyRelative("prefabsList");
-        }
-
         public override void OnInspectorGUI()
         {
-            serializedObject.Update();
-            
-            EditorGUILayout.PropertyField(tickRateProp);
-            EditorGUILayout.PropertyField(ipProp);
-            EditorGUILayout.PropertyField(portProp);
-            
-            EditorGUILayout.Space();
-            EditorGUILayout.PropertyField(autoCreatePlayerProp);
-            EditorGUILayout.PropertyField(playerPrefabProp);
-            EditorGUILayout.PropertyField(networkPrefabsListProp);
-
+            base.OnInspectorGUI();
             if (Application.isPlaying)
             {
                 EditorGUILayout.Space();
@@ -89,8 +62,6 @@ namespace Framework.Netcode.Editor
                     }
                 }
             }
-
-            serializedObject.ApplyModifiedProperties();
         }
 
         public override void OnPreviewGUI(Rect r, GUIStyle background)

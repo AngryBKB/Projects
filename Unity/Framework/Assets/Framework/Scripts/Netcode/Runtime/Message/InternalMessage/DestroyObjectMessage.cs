@@ -2,7 +2,7 @@
 
 namespace Framework.Netcode
 {
-    public struct DestroyObjectMessage : INetworkMessage
+    internal struct DestroyObjectMessage : INetworkMessage
     {
         public uint networkObjectId;
         

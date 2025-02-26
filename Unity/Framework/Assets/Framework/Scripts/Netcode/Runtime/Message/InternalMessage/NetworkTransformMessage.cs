@@ -1,0 +1,46 @@
+﻿using Framework.Logger;
+using Framework.Serialization;
+
+namespace Framework.Netcode
+{
+    internal struct NetworkTransformMessage : INetworkMessage
+    {
+        public uint networkObjectId;
+        public byte networkBehaviourId;
+        public NetworkTransformState state;
+
+        private NetworkTransform networkTransform;
+        
+        public void Serialize(BufferWriter writer)
+        {
+            writer.Write(networkObjectId);
+            writer.Write(networkBehaviourId);
+            state.Serialize(ref writer);
+        }
+
+        public bool Deserialize(NetworkConnection connection, BufferReader reader, in NetworkMessageContext context)
+        {
+            reader.Read(out networkObjectId);
+            if (!connection.networkManager.spawnManager.FindSpawnedNetworkObject(networkObjectId, out var networkObject))
+            {
+                Log.ErrorFormat("can't find NetworkObject:{0}", networkObjectId);
+                return false;
+            }
+            
+            reader.Read(out networkBehaviourId);
+            networkTransform = networkObject.networkBehaviours[networkBehaviourId] as NetworkTransform;
+            state.Deserialize(ref reader);
+            return true;
+        }
+
+        public void Handle(NetworkConnection connection, in NetworkMessageContext context)
+        {
+            networkTransform.TransformStateUpdate(in state);
+        }
+        
+        public void Dispose()
+        {
+            
+        }
+    }
+}

@@ -4,6 +4,7 @@ using Framework.Serialization;
 
 namespace Framework.Netcode
 {
+    // il post will make this `public`
     internal static class RpcMessageHelpers
     {
         public delegate void RpcReceiveHandler(NetworkBehaviour target, BufferReader reader, NetworkConnection connection);

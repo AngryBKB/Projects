@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Framework.Logger;
 using Framework.Serialization;
 using UnityEngine;
@@ -8,17 +9,25 @@ namespace Framework.Netcode
     public abstract class NetworkBehaviour : MonoBehaviour
     {
         //il post will make this `public`
+        [NonSerialized]
         internal NetworkObject owner;
+        
+        [NonSerialized]
         internal byte behaviourId;
+        
+        [NonSerialized]
         internal bool isDirty;
 
         //il post will make this `protected`
+        [NonSerialized]
         internal int rpcStage = 0;
         
         //il post will make this `protected`
+        [NonSerialized]
         internal RpcContext rpcContext = new RpcContext();
 
         //il post will make this `protected`
+        [NonSerialized]
         internal readonly List<NetworkVariableBase> networkVariables = new List<NetworkVariableBase>();
 
         //il post will make this `protected`
@@ -114,20 +123,37 @@ namespace Framework.Netcode
         {
             
         }
+
+        internal bool SynchronizeNetworkBehaviour(BufferWriter writer, NetworkConnectionToClient targetConnection)
+        {
+            var position = writer.position;
+            writer.Write(behaviourId);
+
+            var startPosition = writer.position;
+            
+            SynchronizeNetworkVariableData(writer, targetConnection);
+            OnSynchronizeNetworkBehaviour(writer);
+
+            if (writer.position == startPosition)
+            {
+                writer.Truncate(position);
+                return false;
+            }
+
+            return true;
+        }
         
-        internal bool SynchronizeNetworkVariableData(BufferWriter writer, NetworkConnectionToClient targetConnection)
+        private void SynchronizeNetworkVariableData(BufferWriter writer, NetworkConnectionToClient targetConnection)
         {
             var count = networkVariables.Count;
             if (count == 0)
             {
-                return false;
+                return;
             }
 
             var position = writer.position;
-            writer.Write(behaviourId);
-
+            
             var writeCount = 0;
-            var countPosition = writer.position;
             writer.Write(writeCount);
             
             for (var i = 0; i < count; i++)
@@ -145,18 +171,28 @@ namespace Framework.Netcode
 
             if (writeCount == 0)
             {
-                writer.Seek(position);
-                return false;
+                writer.Truncate(position);
+                return;
             }
 
-            position = writer.position;
-            writer.Seek(countPosition);
-            writer.Write(writeCount);
+            var endPosition = writer.position;
             writer.Seek(position);
-            return true;
+            writer.Write(writeCount);
+            writer.Seek(endPosition);
+        }
+
+        protected virtual void OnSynchronizeNetworkBehaviour(BufferWriter writer)
+        {
+            
+        }
+
+        internal void SynchronizeNetworkBehaviour(BufferReader reader)
+        {
+            SynchronizeNetworkVariableData(reader);
+            OnSynchronizeNetworkBehaviour(reader);
         }
         
-        internal void SynchronizeNetworkVariableData(BufferReader reader)
+        private void SynchronizeNetworkVariableData(BufferReader reader)
         {
             var count = networkVariables.Count;
             if (count == 0)
@@ -173,6 +209,11 @@ namespace Framework.Netcode
             }
         }
 
+        protected virtual void OnSynchronizeNetworkBehaviour(BufferReader reader)
+        {
+            
+        }
+        
         internal bool UpdateNetworkVariableTo(BufferWriter writer, NetworkConnectionToClient targetConnection = null)
         {
             if (!isDirty)

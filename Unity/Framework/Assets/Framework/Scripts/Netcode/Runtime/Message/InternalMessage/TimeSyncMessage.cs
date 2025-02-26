@@ -1,9 +1,8 @@
 ﻿using Framework.Serialization;
-using Framework.Logger;
 
 namespace Framework.Netcode
 {
-    public struct TimeSyncMessage : INetworkMessage
+    internal struct TimeSyncMessage : INetworkMessage
     {
         public int tick;
         

@@ -2,7 +2,7 @@
 
 namespace Framework.Netcode
 {
-    public struct ClientDisconnectedMessage : INetworkMessage
+    internal struct ClientDisconnectedMessage : INetworkMessage
     {
         public uint clientId;
         

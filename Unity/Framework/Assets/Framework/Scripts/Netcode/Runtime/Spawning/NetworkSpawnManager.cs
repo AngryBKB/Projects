@@ -18,7 +18,7 @@ namespace Framework.Netcode
         
         private uint networkObjectIdGenerator = 1;
 
-        public void Initialize(NetworkManager networkManager)
+        internal void Initialize(NetworkManager networkManager)
         {
             this.networkManager = networkManager;
             prefabHandler = networkManager.prefabHandler;
@@ -157,9 +157,12 @@ namespace Framework.Netcode
 
             using var pooled = BufferPool.GetWriter();
             var writer = pooled.writer;
-            
-            networkObject.SynchronizeNetworkBehaviours(writer, connection);
-            sceneObject.payload = Cache.ToArray(writer);
+
+            if (!connection.isLocalConnection)
+            {
+                networkObject.SynchronizeNetworkBehaviours(writer, connection);
+                sceneObject.payload = Cache.ToArray(writer);
+            }
 
             var message = new CreateObjetMessage();
             message.sceneObject = sceneObject;

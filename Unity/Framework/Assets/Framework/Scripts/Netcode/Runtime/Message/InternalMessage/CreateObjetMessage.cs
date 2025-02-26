@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Framework.Netcode
 {
-    public struct CreateObjetMessage : INetworkMessage
+    internal struct CreateObjetMessage : INetworkMessage
     {
         internal SceneObject sceneObject;
         
@@ -44,7 +44,6 @@ namespace Framework.Netcode
             {
                 networkClient.SpawnNetworkObject(sceneObject);
             }
-            
         }
         
         public void Dispose()

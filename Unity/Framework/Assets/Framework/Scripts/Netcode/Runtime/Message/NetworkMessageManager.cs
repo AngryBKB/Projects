@@ -8,7 +8,7 @@ namespace Framework.Netcode
     {
         private NetworkManager networkManager;
 
-        public void Initialize(NetworkManager networkManager)
+        internal void Initialize(NetworkManager networkManager)
         {
             this.networkManager = networkManager;
         }
@@ -70,7 +70,7 @@ namespace Framework.Netcode
             }
         }
         
-        public void Shutdown()
+        internal void Shutdown()
         {
             networkManager = null;
         }

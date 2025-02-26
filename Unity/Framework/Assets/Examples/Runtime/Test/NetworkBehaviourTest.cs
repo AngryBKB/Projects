@@ -1,9 +1,8 @@
 ﻿using System;
-using Examples.Extension;
 using Framework.Logger;
 using Framework.Netcode;
-using Framework.Serialization;
 using UnityEngine;
+using Examples.Extension;
 using Random = UnityEngine.Random;
 
 namespace Examples
@@ -56,6 +55,11 @@ namespace Examples
 
             // int a = 0;
             // a.Add1(1);
+        }
+
+        private void Test()
+        {
+            Extensions.Write(default, default, (NetworkObject)null);
         }
 
         private void Start()

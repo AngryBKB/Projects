@@ -2,7 +2,7 @@
 
 namespace Framework.Netcode
 {
-    public struct RpcMessage : INetworkMessage
+    internal struct RpcMessage : INetworkMessage
     {
         public RpcMetadata metadata;
 

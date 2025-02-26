@@ -12,4 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: df0dcd8b95da41e199647e4670cbd274, type: 3}
   m_Name: NetworkPrefabsList
   m_EditorClassIdentifier: 
-  prefabs: []
+  prefabs:
+  - {fileID: 7921991742810350540, guid: 613f3dc5388d15742b637d6bc0cfb0a8, type: 3}

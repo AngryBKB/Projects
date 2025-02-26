@@ -137,7 +137,8 @@ namespace Framework.Netcode
             connection.isReady = false;
             networkManager.OnServerDisconnectedEvent(connection);
 
-            DestroyPlayerForConnection(connection);
+            //DestroyNetworkObjectForConnection(connection);
+            connection.DestroyNetworkObjects();
             networkConnections.Remove(connection.channelId);
             connection.Cleanup();
         }
@@ -165,25 +166,71 @@ namespace Framework.Netcode
                 return;
             }
 
+            if (networkObject.ownerClient != null && networkObject.ownerClient != connection)
+            {
+                Log.Error("Cannot add player for connection. New player is already owned by a different connection");
+                return;
+            }
+
             networkObject.isPlayerObject = true;
             connection.playerObject = networkObject;
             
             if (networkObject.isSpawned)
             {
-                networkObject.SetOwnerConnection(connection);
-                spawnManager.SendSpawnMessageTo(networkObject, connection);
+                networkObject.ownerConnection = connection;
+                OnNetworkObjectPlayerChange(networkObject);
             }
             else
             {
                 SpawnNetworkObject(networkObject, connection);
             }
         }
-
-        private void DestroyPlayerForConnection(NetworkConnectionToClient connection)
+        
+        public void RemovePlayerForConnection(NetworkConnectionToClient connection)
         {
-            connection.DestroyOwnedObjects();
-            connection.ClearObserving();
-            //connection.playerObject = null;
+            var networkObject = connection.playerObject;
+            if (networkObject == null)
+            {
+                Log.Error("there is no player for this connection.");
+                return;
+            }
+
+            networkObject.isPlayerObject = false;
+            connection.playerObject = null;
+            
+            OnNetworkObjectPlayerChange(networkObject);
+        }
+
+        public void ReplacePlayerForConnection(NetworkConnectionToClient connection, NetworkObject networkObject)
+        {
+            if (networkObject == null)
+            {
+                Log.Error("replace networkObject is null. Use RemovePlayerForConnection() instead.");
+                return;
+            }
+
+            var playerObject = connection.playerObject;
+            if (playerObject == networkObject)
+            {
+                return;
+            }
+
+            if (networkObject.ownerClient != null && networkObject.ownerClient != connection)
+            {
+                Log.Error("Cannot replace player for connection. New player is already owned by a different connection");
+                return;
+            }
+
+            networkObject.isPlayerObject = true;
+            networkObject.ownerConnection = connection;
+            connection.playerObject = networkObject;
+            if (playerObject != null)
+            {
+                playerObject.isPlayerObject = false;
+                OnNetworkObjectPlayerChange(playerObject);
+            }
+
+            OnNetworkObjectPlayerChange(networkObject);
         }
 
         internal void SpawnNetworkObject(NetworkObject networkObject, NetworkConnectionToClient connection)
@@ -201,7 +248,7 @@ namespace Framework.Netcode
         {
             foreach (var connection in networkConnections.Values)
             {
-                if (connection.isReady)
+                if (connection.isReady && networkObject.CheckVisibility(connection))
                 {
                     networkObject.AddObserver(connection);
                 }
@@ -233,7 +280,10 @@ namespace Framework.Netcode
 
             foreach (var networkObject in spawnManager.spawnedNetworkObjectList)
             {
-                networkObject.AddObserver(connection);
+                if (networkObject.CheckVisibility(connection))
+                {
+                    networkObject.AddObserver(connection);
+                }
             }
         }
 
@@ -287,6 +337,49 @@ namespace Framework.Netcode
                 SpawnNetworkObject(networkObject, null);
             }
         }
+
+        internal void OnNetworkObjectPlayerChange(NetworkObject networkObject)
+        {
+            if (!networkObject.isSpawned || networkObject.serverOnly || !networkObject.hasObserver)
+            {
+                return;
+            }
+
+            var message = new ChangeObjectPlayerMessage();
+            message.networkObjectId = networkObject.networkObjectId;
+            message.isPlayerObject = networkObject.isPlayerObject;
+            
+            foreach (var connection in networkObject.observers.Values)
+            {
+                if (!connection.isReady)
+                {
+                    continue;
+                }
+
+                message.isOwned = networkObject.ownerConnection == connection;
+                message.isLocalPlayer = connection.playerObject == networkObject;
+                connection.Send(message);
+            }
+        }
+
+        internal void OnNetworkObjectAuthorityChange(NetworkObject networkObject, NetworkConnectionToClient connection)
+        {
+            if (!networkObject.isSpawned || networkObject.serverOnly)
+            {
+                return;
+            }
+
+            if (!connection.observingNetworkObjects.Contains(networkObject))
+            {
+                return;
+            }
+
+            var message = new ChangeObjectOwnerMessage();
+            message.networkObjectId = networkObject.networkObjectId;
+            message.isOwned = networkObject.ownerConnection == connection;
+
+            connection.Send(message);
+        }
         
         private void RegisterConnectionEvent()
         {
@@ -335,6 +428,10 @@ namespace Framework.Netcode
 
         public void SendToAll<T>(in T message, bool onlyReady = true, bool sendToLocal = false) where T : INetworkMessage
         {
+            using var pooled = BufferPool.GetWriter();
+            var writer = pooled.writer;
+            networkManager.messageManager.Serialize(message, ref writer);
+
             foreach (var connection in networkConnections.Values)
             {
                 if (onlyReady && !connection.isReady)
@@ -347,7 +444,7 @@ namespace Framework.Netcode
                     continue;
                 }
                 
-                connection.Send(message);
+                connection.Send(in writer);
             }
         }
 
@@ -363,7 +460,8 @@ namespace Framework.Netcode
         {
             foreach (var connection in networkConnections.Values)
             {
-                DestroyPlayerForConnection(connection);
+                //DestroyNetworkObjectForConnection(connection);
+                connection.DestroyNetworkObjects();
             }
         }
         

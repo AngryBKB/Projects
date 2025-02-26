@@ -39,7 +39,7 @@ namespace Framework.Netcode
         public override void Disconnect()
         {
             isReady = false;
-            networkManager.networkServer.OnConnectionDisconnected(channelId);
+            networkServer.OnConnectionDisconnected(channelId);
         }
     }
 }

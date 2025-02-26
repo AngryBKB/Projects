@@ -265,7 +265,8 @@ MonoBehaviour:
     connectionData: 
     autoCreatePlayer: 1
     playerPrefab: {fileID: 2547909393144111367, guid: 9c120633d8f24fc4092a1508225f9b3c, type: 3}
-    prefabsList: {fileID: 11400000, guid: 9d0a7bfc825baaf4d8cebe83f433d708, type: 2}
+    prefabsLists:
+    - {fileID: 11400000, guid: 30553132c29a6424a98317a373f24f28, type: 2}
 --- !u!4 &838973167
 Transform:
   m_ObjectHideFlags: 0
