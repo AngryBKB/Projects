@@ -68,7 +68,7 @@ namespace Examples
             transform.position += input * (speed * Time.deltaTime);
         }
 
-        public override void OnStartLocalPlayer()
+        protected override void OnStartLocalPlayer()
         {
             base.OnStartLocalPlayer();
             networkManager.customMessageManager.RegisterNamedMessageHandler(MessageName, MessageNameHandler);
@@ -76,7 +76,7 @@ namespace Examples
             Log.Debug(nameof(OnStartLocalPlayer), this);
         }
 
-        public override void OnStopLocalPlayer()
+        protected override void OnStopLocalPlayer()
         {
             base.OnStopLocalPlayer();
             networkManager.customMessageManager.UnregisterNamedMessageHandler(MessageName);
@@ -150,12 +150,12 @@ namespace Examples
             return 11;
         }
 
-        public override void OnStartAuthority()
+        protected override void OnStartAuthority()
         {
             Log.Debug(nameof(OnStartAuthority), this);
         }
 
-        public override void OnStopAuthority()
+        protected override void OnStopAuthority()
         {
             Log.Debug(nameof(OnStopAuthority), this);
         }

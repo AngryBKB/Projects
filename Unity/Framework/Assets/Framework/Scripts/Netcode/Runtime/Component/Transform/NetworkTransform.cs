@@ -54,13 +54,13 @@ namespace Framework.Netcode
             cachedTransform = transform;
         }
 
-        public override void OnSpawn()
+        protected internal override void OnSpawn()
         {
             cachedNetworkManager = networkManager;
             cachedTickSystem = cachedNetworkManager.tickSystem;
         }
 
-        public override void OnDespawn()
+        protected internal override void OnDespawn()
         {
             UnregisterTick();
             canCommit = false;
@@ -68,22 +68,22 @@ namespace Framework.Netcode
             cachedNetworkManager = null;
         }
 
-        public override void OnStartServer()
+        protected internal override void OnStartServer()
         {
             CheckCanCommit();
         }
 
-        public override void OnStopServer()
+        protected internal override void OnStopServer()
         {
             CheckCanCommit();
         }
 
-        public override void OnStartAuthority()
+        protected internal override void OnStartAuthority()
         {
             CheckCanCommit();
         }
 
-        public override void OnStopAuthority()
+        protected internal override void OnStopAuthority()
         {
             CheckCanCommit();
         }

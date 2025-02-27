@@ -133,64 +133,64 @@ namespace Examples
             Debug.LogError(222);
         }
         
-        public override void OnStartHost()
+        protected override void OnStartHost()
         {
             Log.DebugFormat("{0}:{1}", nameof(NetworkBehaviourTest), nameof(OnStartHost));
         }
         
-        public override void OnStopHost()
+        protected override void OnStopHost()
         {
             Log.DebugFormat("{0}:{1}", nameof(NetworkBehaviourTest), nameof(OnStopHost));
         }
         
-        public override void OnStartServer()
+        protected override void OnStartServer()
         {
             Log.DebugFormat("{0}:{1}", nameof(NetworkBehaviourTest), nameof(OnStartServer));
         }
         
-        public override void OnStopServer()
+        protected override void OnStopServer()
         {
             Log.DebugFormat("{0}:{1}", nameof(NetworkBehaviourTest), nameof(OnStopServer));
         }
         
-        public override void OnStartClient()
+        protected override void OnStartClient()
         {
             Log.DebugFormat("{0}:{1}", nameof(NetworkBehaviourTest), nameof(OnStartClient));
         }
         
-        public override void OnStopClient()
+        protected override void OnStopClient()
         {
             Log.DebugFormat("{0}:{1}", nameof(NetworkBehaviourTest), nameof(OnStopClient));
         }
         
-        public override void OnStartLocalPlayer()
+        protected override void OnStartLocalPlayer()
         {
             Log.DebugFormat("{0}:{1}", nameof(NetworkBehaviourTest), nameof(OnStartLocalPlayer));
         }
         
-        public override void OnStopLocalPlayer()
+        protected override void OnStopLocalPlayer()
         {
             Log.DebugFormat("{0}:{1}", nameof(NetworkBehaviourTest), nameof(OnStopLocalPlayer));
         }
 
-        public override void OnSpawn()
+        protected override void OnSpawn()
         {
             Log.DebugFormat("{0}:{1}", nameof(NetworkBehaviourTest), nameof(OnSpawn));
         }
         
-        public override void OnDespawn()
+        protected override void OnDespawn()
         {
             Log.DebugFormat("{0}:{1}", nameof(NetworkBehaviourTest), nameof(OnDespawn));
         }
 
-        public override void OnStartAuthority()
+        protected override void OnStartAuthority()
         {
             Log.DebugFormat("{0}:{1}", nameof(NetworkBehaviourTest), nameof(OnStartAuthority));
             RandomValue(num);
             RandomValue(num2);
         }
 
-        public override void OnStopAuthority()
+        protected override void OnStopAuthority()
         {
             Log.DebugFormat("{0}:{1}", nameof(NetworkBehaviourTest), nameof(OnStopAuthority));
         }

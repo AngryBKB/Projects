@@ -19,15 +19,12 @@ namespace Framework.Netcode
         internal bool isDirty;
 
         //il post will make this `protected`
-        [NonSerialized]
         internal int rpcStage = 0;
         
         //il post will make this `protected`
-        [NonSerialized]
         internal RpcContext rpcContext = new RpcContext();
 
-        //il post will make this `protected`
-        [NonSerialized]
+        //il post will make this `private`
         internal readonly List<NetworkVariableBase> networkVariables = new List<NetworkVariableBase>();
 
         //il post will make this `protected`
@@ -295,11 +292,11 @@ namespace Framework.Netcode
             }
         }
 
-        internal void ResetNetworkVariablesDirty()
+        internal void ResetNetworkBehaviourDirty()
         {
+            isDirty = false;
             foreach (var networkVariable in networkVariables)
             {
-                isDirty = false;
                 networkVariable.ResetDirty();
             }
         }
@@ -382,60 +379,58 @@ namespace Framework.Netcode
             return behaviourId;
         }
         
-        //il post will make this `protected`
-        internal virtual uint GetHash()
+        public virtual uint GetHash()
         {
             return 0;
         }
 
         #region Event
 
-        public virtual void OnSpawn()
+        protected internal virtual void OnSpawn()
         {
         }
 
-        public virtual void OnDespawn()
+        protected internal virtual void OnDespawn()
         {
         }
 
-        public virtual void OnStartHost()
+        protected internal virtual void OnStartHost()
         {
         }
 
-        public virtual void OnStopHost()
+        protected internal virtual void OnStopHost()
         {
         }
 
-        public virtual void OnStartServer()
+        protected internal virtual void OnStartServer()
         {
         }
 
-        public virtual void OnStopServer()
+        protected internal virtual void OnStopServer()
         {
         }
 
-        public virtual void OnStartClient()
+        protected internal virtual void OnStartClient()
         {
         }
 
-        public virtual void OnStopClient()
+        protected internal virtual void OnStopClient()
         {
         }
 
-        public virtual void OnStartLocalPlayer()
+        protected internal virtual void OnStartLocalPlayer()
         {
         }
 
-        public virtual void OnStopLocalPlayer()
+        protected internal virtual void OnStopLocalPlayer()
         {
         }
 
-        public virtual void OnStartAuthority()
+        protected internal virtual void OnStartAuthority()
         {
         }
 
-
-        public virtual void OnStopAuthority()
+        protected internal virtual void OnStopAuthority()
         {
         }
 

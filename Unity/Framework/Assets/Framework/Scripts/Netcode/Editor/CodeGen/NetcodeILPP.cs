@@ -771,7 +771,7 @@ public class NetcodeILPP : ILPostProcessor
             return;
         }
         
-        methodDefinition = new MethodDefinition(NetworkBehaivour_GetHash_Name, MethodAttributes.Assembly | MethodAttributes.Virtual | MethodAttributes.HideBySig, networkBehaviour_GetHash_MethodDefinition.ReturnType);
+        methodDefinition = new MethodDefinition(NetworkBehaivour_GetHash_Name, MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.HideBySig, networkBehaviour_GetHash_MethodDefinition.ReturnType);
         typeDefinition.Methods.Add(methodDefinition);
 
         var ilProcessor = methodDefinition.Body.GetILProcessor();
@@ -1867,7 +1867,7 @@ public class NetcodeILPP : ILPostProcessor
         networkBehaviour_InitializeVariables_MethodDefinition.IsFamily = true;
         networkBehaviour_InitializeRpcs_MethodDefinition.IsFamily = true;
         networkBehaivour_rpcStage_FieldReference.Resolve().IsFamily = true;
-        networkBehaivour_networkVariables_FieldReference.Resolve().IsFamily = true;
+        networkBehaivour_networkVariables_FieldReference.Resolve().IsPrivate = true;
         networkBehaviour_StartServerRpc_MethodReference.Resolve().IsFamily = true;
         networkBehaviour_EndServerRpc_MethodReference.Resolve().IsFamily = true;
         networkBehaviour_StartClientRpc_MethodReference.Resolve().IsFamily = true;

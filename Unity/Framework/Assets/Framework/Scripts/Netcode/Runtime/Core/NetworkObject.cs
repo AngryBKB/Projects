@@ -292,7 +292,6 @@ namespace Framework.Netcode
             for (var i = 0; i < count; i++)
             {
                 var networkBehaviour = networkBehaviours[i];
-
                 if (networkBehaviour.SynchronizeNetworkBehaviour(writer, targetConnection))
                 {
                     writeCount += 1;
@@ -329,6 +328,12 @@ namespace Framework.Netcode
 
         internal void UpdateNetworkVariableToObservers()
         {
+            var count = networkBehaviours.Count;
+            if (count == 0)
+            {
+                return;
+            }
+            
             using var pooled = BufferPool.GetWriter();
             var writer = pooled.writer;
 
@@ -341,30 +346,104 @@ namespace Framework.Netcode
 
                 writer.Truncate(0);
                 
-                var writeCount = 0;
-                writer.Write(writeCount);
-                
-                foreach (var networkBehaviour in networkBehaviours)
-                {
-                    if (networkBehaviour.UpdateNetworkVariableTo(writer, connection))
-                    {
-                        writeCount += 1;
-                    }
-                }
+                // var writeCount = 0;
+                // writer.Write(writeCount);
+                //
+                // for (var i = 0; i < count; i++)
+                // {
+                //     var networkBehaviour = networkBehaviours[i];
+                //     if (networkBehaviour.UpdateNetworkVariableTo(writer, connection))
+                //     {
+                //         writeCount += 1;
+                //     }
+                // }
+                //
+                // if (writeCount == 0)
+                // {
+                //     continue;
+                // }
+                //
+                // writer.Seek(0);
+                // writer.Write(writeCount);
 
-                if (writeCount == 0)
+                if (ApplyNetworkVariableTo(writer, connection))
                 {
-                    continue;
+                    var message = new VariableUpdateMessage();
+                    message.networkObjectId = networkObjectId;
+                    message.payload = Cache.ToArray(writer);
+                    connection.Send(message);
                 }
-                
-                writer.Seek(0);
-                writer.Write(writeCount);
+            }
+        }
 
+        internal void UpdateNetworkVariableToServer()
+        {
+            var count = networkBehaviours.Count;
+            if (count == 0)
+            {
+                return;
+            }
+            
+            using var pooled = BufferPool.GetWriter();
+            var writer = pooled.writer;
+            
+            // var writeCount = 0;
+            // writer.Write(writeCount);
+            //     
+            // for (var i = 0; i < count; i++)
+            // {
+            //     var networkBehaviour = networkBehaviours[i];
+            //     if (networkBehaviour.UpdateNetworkVariableTo(writer))
+            //     {
+            //         writeCount += 1;
+            //     }
+            // }
+            //
+            // if (writeCount == 0)
+            // {
+            //     return;
+            // }
+            //     
+            // writer.Seek(0);
+            // writer.Write(writeCount);
+
+            if (ApplyNetworkVariableTo(writer))
+            {
                 var message = new VariableUpdateMessage();
                 message.networkObjectId = networkObjectId;
                 message.payload = Cache.ToArray(writer);
-                connection.Send(message);
+                networkManager.networkClient.Send(message);
             }
+        }
+
+        private bool ApplyNetworkVariableTo(BufferWriter writer, NetworkConnectionToClient targetConnection = null)
+        {
+            var position = writer.position;
+            
+            var writeCount = 0;
+            writer.Write(writeCount);
+            
+            var count = networkBehaviours.Count;
+            for (var i = 0; i < count; i++)
+            {
+                var networkBehaviour = networkBehaviours[i];
+                if (networkBehaviour.UpdateNetworkVariableTo(writer, targetConnection))
+                {
+                    writeCount += 1;
+                }
+            }
+
+            if (writeCount == 0)
+            {
+                writer.Truncate(position);
+                return false;
+            }
+
+            var endPosition = writer.position;
+            writer.Seek(position);
+            writer.Write(writeCount);
+            writer.Seek(endPosition);
+            return true;
         }
 
         internal void UpdateNetworkVariable(BufferReader reader, bool markDirty)
@@ -384,45 +463,15 @@ namespace Framework.Netcode
             }
         }
 
-        internal void UpdateNetworkVariableToServer()
-        {
-            using var pooled = BufferPool.GetWriter();
-            var writer = pooled.writer;
-                
-            var writeCount = 0;
-            writer.Write(writeCount);
-                
-            foreach (var networkBehaviour in networkBehaviours)
-            {
-                if (networkBehaviour.UpdateNetworkVariableTo(writer))
-                {
-                    writeCount += 1;
-                }
-            }
-
-            if (writeCount == 0)
-            {
-                return;
-            }
-                
-            writer.Seek(0);
-            writer.Write(writeCount);
-
-            var message = new VariableUpdateMessage();
-            message.networkObjectId = networkObjectId;
-            message.payload = Cache.ToArray(writer);
-            networkManager.networkClient.Send(message);
-        }
-
         internal void PostUpdateNetworkVariableToObservers()
         {
             foreach (var networkBehaviour in networkBehaviours)
             {
-                networkBehaviour.ResetNetworkVariablesDirty();
+                networkBehaviour.ResetNetworkBehaviourDirty();
             }
         }
 
-        public void SetOwnerConnection(NetworkConnectionToClient connection)
+        internal void SetOwnerConnection(NetworkConnectionToClient connection)
         {
             if (ownerClient != null && ownerClient != connection)
             {
