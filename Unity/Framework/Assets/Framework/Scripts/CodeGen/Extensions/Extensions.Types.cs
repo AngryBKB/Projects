@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Mono.Cecil;
 
@@ -46,9 +47,23 @@ namespace Framework.CodeGen
             { PrimitiveType.Enum, "System.Enum" }
         };
         
+        public enum AccessLevel
+        {
+            Public,
+            Internal,
+            Protected,
+            Private,
+        }
+        
         public static bool Is(this TypeReference self, string fullName)
         {
             return self.Cast(fullName) != null;
+        }
+
+        public static bool IsSubClassOf(this TypeReference self, string fullName)
+        {
+            var parent = self.Resolve().BaseType;
+            return parent.Cast(fullName) != null;
         }
 
         public static TypeReference Cast(this TypeReference self, string fullName)
@@ -90,6 +105,12 @@ namespace Framework.CodeGen
         public static bool Is(this TypeReference self, TypeReference typeReference)
         {
             return self.Cast(typeReference) != null;
+        }
+
+        public static bool IsSubClassOf(this TypeReference self, TypeReference typeReference)
+        {
+            var parent = self.Resolve().BaseType;
+            return parent.Cast(typeReference) != null;
         }
 
         public static TypeReference Cast(this TypeReference self, TypeReference typeReference)
@@ -396,6 +417,33 @@ namespace Framework.CodeGen
             
             return null;
         }
+
+        public static MethodDefinition FindMethodInParent(this TypeDefinition typeDefinition, string name, out TypeDefinition findTypeDefinition)
+        {
+            var curr = typeDefinition;
+            while (curr != null)
+            {
+                var methodDefinition = curr.Methods.FirstOrDefault(methodDefinition => methodDefinition.Name == name);
+                if (methodDefinition != null)
+                {
+                    findTypeDefinition = curr;
+                    return methodDefinition;
+                }
+
+                var typeReference = curr.BaseType;
+                if (typeReference != null)
+                {
+                    curr = typeReference.Resolve();
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            findTypeDefinition = null;
+            return null;
+        }
         
         public static FieldDefinition FindField(this TypeDefinition typeDefinition, string name)
         {
@@ -407,6 +455,33 @@ namespace Framework.CodeGen
             return null;
         }
 
+        public static FieldDefinition FindFieldInParent(this TypeDefinition typeDefinition, string name, out TypeDefinition findTypeDefinition)
+        {
+            var curr = typeDefinition;
+            while (curr != null)
+            {
+                var fieldDefinition = curr.Fields.FirstOrDefault(fieldDefinition => fieldDefinition.Name == name);
+                if (fieldDefinition != null)
+                {
+                    findTypeDefinition = curr;
+                    return fieldDefinition;
+                }
+
+                var typeReference = curr.BaseType;
+                if (typeReference != null)
+                {
+                    curr = typeReference.Resolve();
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            findTypeDefinition = null;
+            return null;
+        }
+
         public static PropertyDefinition FindProperty(this TypeDefinition typeDefinition, string name)
         {
             if (typeDefinition != null)
@@ -415,6 +490,123 @@ namespace Framework.CodeGen
             }
             
             return null;
+        }
+
+        public static PropertyDefinition FindPropertyInParent(this TypeDefinition typeDefinition, string name, out TypeDefinition findTypeDefinition)
+        {
+            var curr = typeDefinition;
+            while (curr != null)
+            {
+                var propertyDefinition = curr.Properties.FirstOrDefault(propertyDefinition => propertyDefinition.Name == name);
+                if (propertyDefinition != null)
+                {
+                    findTypeDefinition = curr;
+                    return propertyDefinition;
+                }
+
+                var typeReference = curr.BaseType;
+                if (typeReference != null)
+                {
+                    curr = typeReference.Resolve();
+                }
+                else
+                {
+                    break;
+                }
+            }
+
+            findTypeDefinition = null;
+            return null;
+        }
+
+        public static AccessLevel GetAccessLevel(this TypeDefinition self)
+        {
+            var visibility = self.Attributes & TypeAttributes.VisibilityMask;
+            if (self.IsNested)
+            {
+                switch (visibility)
+                {
+                    case TypeAttributes.NestedPublic:
+                        return AccessLevel.Public;
+                    case TypeAttributes.NestedPrivate:
+                        return AccessLevel.Private;
+                    case TypeAttributes.NestedFamily:
+                        return AccessLevel.Protected;
+                    case TypeAttributes.NestedAssembly:
+                        return AccessLevel.Internal;
+                    default:
+                        return AccessLevel.Private;
+                }
+            }
+
+            return visibility == TypeAttributes.Public ? AccessLevel.Public : AccessLevel.Internal;
+        }
+        
+        public static AccessLevel GetAccessLevel(this FieldDefinition self)
+        {
+            var visibility = self.Attributes & FieldAttributes.FieldAccessMask;
+            switch (visibility)
+            {
+                case FieldAttributes.Public:
+                    return AccessLevel.Public;
+                case FieldAttributes.Family:
+                    return AccessLevel.Protected;
+                case FieldAttributes.Assembly:
+                    return AccessLevel.Internal;
+                default:
+                    return AccessLevel.Private;
+            }
+        }
+        
+        public static AccessLevel GetAccessLevel(this MethodDefinition self)
+        {
+            var visibility = self.Attributes & MethodAttributes.MemberAccessMask;
+            switch (visibility)
+            {
+                case MethodAttributes.Public:
+                    return AccessLevel.Public;
+                case MethodAttributes.Family:
+                    return AccessLevel.Protected;
+                case MethodAttributes.Assembly:
+                    return AccessLevel.Internal;
+                default:
+                    return AccessLevel.Private;
+            }
+        }
+
+        public static bool CanAccess(this TypeDefinition self, TypeDefinition typeDefinition)
+        {
+            var accessLevel = typeDefinition.GetAccessLevel();
+            switch (accessLevel)
+            {
+                case AccessLevel.Public:
+                    return true;
+                case AccessLevel.Internal:
+                    return self.Module.Assembly == typeDefinition.Module.Assembly;
+                case AccessLevel.Protected:
+                    return self.Is(typeDefinition);
+                case AccessLevel.Private:
+                    return self == typeDefinition || self.IsNestedWithin(typeDefinition);
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+        }
+        
+        // 判断嵌套关系
+        public static bool IsNestedWithin(this TypeDefinition self, TypeDefinition typeDefinition)
+        {
+            var current = self.DeclaringType;
+            while (current != null)
+            {
+                if (current == typeDefinition)
+                {
+                    return true;
+                }
+                
+                current = current.DeclaringType;
+            }
+            
+            return false;
         }
     }
 }

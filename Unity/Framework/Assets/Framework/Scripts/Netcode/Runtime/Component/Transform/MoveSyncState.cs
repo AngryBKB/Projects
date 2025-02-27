@@ -1,30 +1,33 @@
 ﻿using System;
 using UnityEngine;
 
-namespace Examples
+namespace Framework.Netcode
 {
     public readonly struct MoveSyncState
     {
         public readonly Vector3 position;
         public readonly Quaternion rotation;
+        public readonly Vector3 scale;
 
-        public static MoveSyncState Create(Vector3 position, Quaternion rotation)
+        public static MoveSyncState Create(Vector3 position, Quaternion rotation, Vector3 scale)
         {
-            return new MoveSyncState(position, rotation);
+            return new MoveSyncState(position, rotation, scale);
         }
 
-        public MoveSyncState(Vector3 position, Quaternion rotation)
+        public MoveSyncState(Vector3 position, Quaternion rotation, Vector3 scale)
         {
             this.position = position;
             this.rotation = rotation;
+            this.scale = scale;
         }
 
         public static MoveSyncState Lerp(in MoveSyncState a, in MoveSyncState b, float t)
         {
             var position = Vector3.Lerp(a.position, b.position, t);
             var rotation = Quaternion.Lerp(a.rotation, b.rotation, t);
+            var scale = Vector3.Lerp(a.scale, b.scale, t);
 
-            return new MoveSyncState(position, rotation);
+            return new MoveSyncState(position, rotation, scale);
         }
 
         public override int GetHashCode()

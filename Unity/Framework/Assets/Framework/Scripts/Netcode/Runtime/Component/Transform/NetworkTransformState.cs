@@ -1,93 +1,108 @@
 ﻿using System.Runtime.CompilerServices;
 using Framework.Serialization;
+using UnityEngine;
 
 namespace Framework.Netcode
 {
     internal struct NetworkTransformState
     {
+        public int tick;
+        public bool isTeleportingNextFrame;
         private uint bitField;
-        public float positionX;
-        public float positionY;
-        public float positionZ;
-        
-        private const ushort PositionXBit = 1;
-        private const ushort PositionYBit = 2;
-        private const ushort PositionZBit = 3;
+        public Vector3 position;
+        public Quaternion rotation;
+        public Vector3 scale;
 
-        public bool hasPosition
+        public bool isDirty;
+        private const ushort PositionBit = 1;
+        private const ushort RotationBit = 4;
+        private const ushort ScaleBit = 7;
+
+        public bool hasTransform
         {
             get
             {
-                return hasPositionX || hasPositionY || hasPositionZ;
+                return hasPosition || hasRotation || hasScale;
             }
         }
         
-        public bool hasPositionX
+        public bool hasPosition
         {
-            get { return GetBit(PositionXBit); }
-            set { SetBit(PositionXBit, value); }
+            get { return GetBit(PositionBit); }
+            set { SetBit(PositionBit, value); }
         }
         
-        public bool hasPositionY
+        public bool hasRotation
         {
-            get { return GetBit(PositionYBit); }
-            set { SetBit(PositionYBit, value); }
+            get { return GetBit(RotationBit); }
+            set { SetBit(RotationBit, value); }
         }
         
-        public bool hasPositionZ
+        public bool hasScale
         {
-            get { return GetBit(PositionZBit); }
-            set { SetBit(PositionZBit, value); }
+            get { return GetBit(ScaleBit); }
+            set { SetBit(ScaleBit, value); }
         }
         
         public void Serialize(ref BufferWriter writer)
         {
+            writer.Write(tick);
+            writer.Write(isTeleportingNextFrame);
             writer.Write(bitField);
-            if (hasPositionY)
+            if (hasPosition)
             {
-                writer.Write(positionX);
+                writer.Write(position);
             }
 
-            if (hasPositionY)
+            if (hasRotation)
             {
-                writer.Write(positionY);
+                writer.Write(rotation.eulerAngles);
             }
-
-            if (hasPositionZ)
+            
+            if (hasScale)
             {
-                writer.Write(positionZ);
+                writer.Write(scale);
             }
         }
 
         public void Deserialize(ref BufferReader reader)
         {
+            reader.Read(out tick);
+            reader.Read(out isTeleportingNextFrame);
             reader.Read(out bitField);
-            if (hasPositionX)
+            if (hasPosition)
             {
-                reader.Read(out positionX);
+                reader.Read(out position);
             }
 
-            if (hasPositionY)
+            if (hasRotation)
             {
-                reader.Read(out positionY);
+                reader.Read(out Vector3 eulerAngles);
+                rotation = Quaternion.Euler(eulerAngles);
             }
-
-            if (hasPositionZ)
+            
+            if (hasScale)
             {
-                reader.Read(out positionZ);
+                reader.Read(out scale);
             }
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private bool GetBit(ushort position)
+        private bool GetBit(ushort flag)
         {
-            return ByteUtility.GetBit(bitField, position);
+            return ByteUtility.GetBit(bitField, flag);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void SetBit(ushort position, bool value)
+        private void SetBit(ushort flag, bool value)
         {
-            ByteUtility.SetBit(ref bitField, position, value);
+            ByteUtility.SetBit(ref bitField, flag, value);
+        }
+
+        public void ClearForNextTick()
+        {
+            bitField = 0;
+            isDirty = false;
         }
     }
 }

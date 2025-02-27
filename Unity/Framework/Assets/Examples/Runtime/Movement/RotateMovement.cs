@@ -17,7 +17,7 @@ namespace Examples
             cachedTransform = transform;
         }
 
-        private void Update()
+        protected virtual void Update()
         {
             cachedTransform.Rotate(rotateSpeed * Time.deltaTime, space);
         }

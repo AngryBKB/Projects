@@ -244,3 +244,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b7614bfbb3a4c328816a8db2dbf78a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  syncPositionX: 1
+  syncPositionY: 1
+  syncPositionZ: 1
+  syncRotationX: 1
+  syncRotationY: 1
+  syncRotationZ: 1
+  syncScaleX: 1
+  syncScaleY: 1
+  syncScaleZ: 1
+  positionThreshold: 0.001
+  rotAngleThreshold: 0.01
+  scaleThreshold: 0.01

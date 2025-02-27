@@ -4,7 +4,7 @@ namespace Framework.Netcode
 {
     public class NetworkTickSystem
     {
-        private int tickRate;
+        internal int tickRate;
         public NetworkTime serverTime { get; internal set; }
 
         public event Action onTick;

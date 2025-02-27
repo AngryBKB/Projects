@@ -2,7 +2,7 @@
 using Framework.Logger;
 using UnityEngine;
 
-namespace Examples
+namespace Framework.Netcode
 {
     public abstract class BufferedLinearInterpolator<T> where T : struct
     {
@@ -49,10 +49,10 @@ namespace Examples
                 var target = Interpolate(in startInterpItem.item, in endInterpItem.item, t);
                 currentInterpValue = Interpolate(in currentInterpValue, in target, deltaTime / 0.1f);
 
-                if (startInterpItem.item is MoveSyncState)
-                {
-                    Log.ErrorFormat("{0}:{1}, {2}, {3}, {4}, {5}, {6}", "UpdateInterpolate", renderTime, startInterpItem, endInterpItem, currentInterpValue, target, t);
-                }
+                // if (startInterpItem.item is MoveSyncState)
+                // {
+                //     Log.ErrorFormat("{0}:{1}, {2}, {3}, {4}, {5}, {6}", "UpdateInterpolate", renderTime, startInterpItem, endInterpItem, currentInterpValue, target, t);
+                // }
             }
         }
 

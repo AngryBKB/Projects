@@ -31,21 +31,40 @@ namespace Framework.Netcode
     }
 
     /// <summary>
-    /// Only an active server will run this method. Use NetworkManager.Instance.isServer to check
+    /// Use fieldName/propertyName/methodName in target to get NetworkManger, if not set, Use NetworkManager.Instance.isServer to check
     /// <para>Prints a warning if a client or in-active server tries to execute this method.</para>
     /// </summary>
     [AttributeUsage(AttributeTargets.Method)]
-    public class ServerAttribute : Attribute
+    public abstract class ServerClientAttribute : Attribute
     {
+        public string fieldName;
+        public string propertyName;
+        public string methodName;
         public bool log;
     }
     
     /// <summary>
-    /// Only an active client will run this method. Use NetworkManager.Instance.isClient to check
-    /// <para>Prints a warning if the server or in-active client tries to execute this method.</para>
+    /// Only an active server will run this method.
+    /// </summary>
+    public class ServerAttribute : ServerClientAttribute
+    {
+
+    }
+    
+    /// <summary>
+    /// Only an active client will run this method.
+    /// </summary>
+    public class ClientAttribute : ServerClientAttribute
+    {
+
+    }
+
+    /// <summary>
+    /// Only an owner client will run this method.
+    /// Only active in NetworkBehaviour
     /// </summary>
     [AttributeUsage(AttributeTargets.Method)]
-    public class ClientAttribute : Attribute
+    public class OwnedAttribute : Attribute
     {
         public bool log;
     }

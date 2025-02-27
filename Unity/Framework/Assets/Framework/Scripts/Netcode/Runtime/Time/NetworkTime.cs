@@ -37,9 +37,14 @@
             UpdateCache();
         }
 
-        public void UpdateCache()
+        private void UpdateCache()
         {
             tick = (int)(time / tickInterval);
+        }
+
+        public NetworkTime TimeTicksAgo(int ticks)
+        {
+            return new NetworkTime(tickRate, time - ticks * tickInterval);
         }
     }
 }
