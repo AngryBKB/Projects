@@ -54,7 +54,7 @@ namespace Framework.Netcode
 
             if (handlers.ContainsKey(methodId))
             {
-                //Log.Error($"already exist method:{methodId}", networkBehaviour);
+                Log.Error($"already exist method:{methodId}", networkBehaviour);
                 return;
             }
 

@@ -40,11 +40,11 @@ namespace Framework.Netcode
         }
     }
     
-    public struct RpcMetadata
+    public readonly struct RpcMetadata
     {
-        public uint networkObjectId;
-        public byte networkBehaviourId;
-        public uint methodId;
+        public readonly uint networkObjectId;
+        public readonly byte networkBehaviourId;
+        public readonly uint methodId;
 
         public RpcMetadata(uint networkObjectId, byte networkBehaviourId, uint methodId)
         {

@@ -10,7 +10,14 @@ namespace Framework.CodeGen
             {
                 if (field.Name == name)
                 {
-                    return (T)field.Argument.Value;
+                    try
+                    {
+                        return (T)field.Argument.Value;
+                    }
+                    catch
+                    {
+                        // ignored
+                    }
                 }
             }
 

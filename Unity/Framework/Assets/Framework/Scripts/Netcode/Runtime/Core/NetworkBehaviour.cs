@@ -129,7 +129,7 @@ namespace Framework.Netcode
             var startPosition = writer.position;
             
             SynchronizeNetworkVariableData(writer, targetConnection);
-            OnSynchronizeNetworkBehaviour(writer);
+            OnSynchronizeNetworkBehaviour(writer, targetConnection);
 
             if (writer.position == startPosition)
             {
@@ -178,7 +178,7 @@ namespace Framework.Netcode
             writer.Seek(endPosition);
         }
 
-        protected virtual void OnSynchronizeNetworkBehaviour(BufferWriter writer)
+        protected virtual void OnSynchronizeNetworkBehaviour(BufferWriter writer, NetworkConnectionToClient targetConnection)
         {
             
         }
@@ -259,7 +259,7 @@ namespace Framework.Netcode
 
             if (writeCount == 0)
             {
-                writer.Seek(position);
+                writer.Truncate(position);
                 return false;
             }
             
@@ -308,10 +308,10 @@ namespace Framework.Netcode
         }
 
         //il post will make this `protected`
-        internal void EndClientRpc(ref BufferWriter writer, uint methodId, bool sendToLocal)
+        internal void EndClientRpc(ref BufferWriter writer, uint methodId, bool sendToLocal, bool sendToOwner)
         {
             using var message = new RpcMessage(new RpcMetadata(owner.networkObjectId, behaviourId, methodId), writer);
-            networkManager.networkServer.SendToObservers(owner, in message, sendToLocal:sendToLocal);
+            networkManager.networkServer.SendToObservers(owner, in message, sendToLocal:sendToLocal, sendToOwner:sendToOwner);
             
             BufferPool.Release(writer);
         }

@@ -4,30 +4,41 @@ namespace Framework.Netcode
 {
     /// <summary>
     /// Call this from a client to run this function on the server.
+    /// Only active in NetworkBehaviour
     /// <para>Make sure to validate input etc. It's not possible to call this from a server.</para>
     /// </summary>
     [AttributeUsage(AttributeTargets.Method)]
     public class ServerRpcAttribute : Attribute
     {
-        public bool requireOwnership;
+        public const bool RequireOwnershipDefault = false;
+        
+        public bool requireOwnership = RequireOwnershipDefault;
     }
 
     /// <summary>
     /// The server uses a Remote Procedure Call (RPC) to run this function on clients.
+    /// Only active in NetworkBehaviour
     /// </summary>
     [AttributeUsage(AttributeTargets.Method)]
     public class ClientRpcAttribute : Attribute
     {
-        public bool sendToLocal = true;
+        public const bool SendToLocalDefault = true;
+        public const bool SendToOwnerDefault = true;
+
+        public bool sendToLocal = SendToLocalDefault;
+        public bool sendToOwner = SendToOwnerDefault;
     }
     
     /// <summary>
     /// The server uses a Remote Procedure Call (RPC) to run this function on a specific client.
+    /// Only active in NetworkBehaviour
     /// </summary>
     [AttributeUsage(AttributeTargets.Method)]
     public class TargetRpcAttribute : Attribute
     {
-        public bool sendToLocal = true;
+        public const bool SendToLocalDefault = true;
+        
+        public bool sendToLocal = SendToLocalDefault;
     }
 
     /// <summary>
@@ -37,10 +48,12 @@ namespace Framework.Netcode
     [AttributeUsage(AttributeTargets.Method)]
     public abstract class ServerClientAttribute : Attribute
     {
+        public const bool LogDefault = false;
+        
         public string fieldName;
         public string propertyName;
         public string methodName;
-        public bool log;
+        public bool log = LogDefault;
     }
     
     /// <summary>
@@ -66,6 +79,8 @@ namespace Framework.Netcode
     [AttributeUsage(AttributeTargets.Method)]
     public class OwnedAttribute : Attribute
     {
-        public bool log;
+        public const bool LogDefault = false;
+
+        public bool log = LogDefault;
     }
 }

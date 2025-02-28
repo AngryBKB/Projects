@@ -35,6 +35,12 @@ namespace Framework.Netcode
 
         public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
+            var networkManager = connection.networkManager;
+            if (!networkTransform.IsServerAuthoritative() && networkManager.isServer)
+            {
+                networkManager.networkServer.SendToObservers(networkTransform, this, sendToOwner:false);
+            }
+            
             networkTransform.TransformStateUpdate(in state);
         }
         

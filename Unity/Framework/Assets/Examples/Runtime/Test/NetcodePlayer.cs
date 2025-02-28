@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using Framework.Logger;
 using Framework.Netcode;
 using Framework.Serialization;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace Examples
 {
@@ -15,6 +17,11 @@ namespace Examples
         public NetworkObject prefab;
 
         private NetworkObject networkObject1;
+
+        private void Awake()
+        {
+            networkTransform = GetComponent<NetworkTransform>();
+        }
 
         private void Update()
         {
@@ -43,6 +50,12 @@ namespace Examples
                 {
                     Add1(null);
                     Add2(0);
+                }
+                else if (Input.GetKeyDown(KeyCode.T))
+                {
+                    var x = Random.Range(-10, 10);
+                    var z = Random.Range(-10, 10);
+                    Teleport(new Vector3(x, transform.position.y, z));
                 }
             }
 

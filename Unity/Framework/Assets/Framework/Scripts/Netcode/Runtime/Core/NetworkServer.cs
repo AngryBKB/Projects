@@ -405,7 +405,12 @@ namespace Framework.Netcode
             }
         }
         
-        public void SendToObservers<T>(NetworkObject networkObject, in T message, bool onlyReady = true, bool sendToLocal = false) where T : INetworkMessage
+        public void SendToObservers<T>(NetworkBehaviour networkBehaviour, in T message, bool onlyReady = true, bool sendToLocal = false, bool sendToOwner = true) where T : INetworkMessage
+        {
+            SendToObservers(networkBehaviour.networkObject, in message, onlyReady, sendToLocal, sendToOwner);
+        }
+        
+        public void SendToObservers<T>(NetworkObject networkObject, in T message, bool onlyReady = true, bool sendToLocal = false, bool sendToOwner = true) where T : INetworkMessage
         {
             using var pooled = BufferPool.GetWriter();
             var writer = pooled.writer;
@@ -418,6 +423,11 @@ namespace Framework.Netcode
                 }
 
                 if (!sendToLocal && connection.isLocalConnection)
+                {
+                    continue;
+                }
+
+                if (!sendToOwner && connection == networkObject.ownerClient)
                 {
                     continue;
                 }

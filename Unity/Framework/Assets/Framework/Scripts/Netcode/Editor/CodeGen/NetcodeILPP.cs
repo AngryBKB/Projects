@@ -987,7 +987,7 @@ public class NetcodeILPP : ILPostProcessor
         ilProcessor.Emit(OpCodes.Brfalse, returnInstruction);
 
         var trueInstruction = ilProcessor.Create(OpCodes.Nop);
-        if (attribute.AttributeType.Is(serverRpcAttribute_TypeRefrence) && attribute.TryGetField(nameof(ServerRpcAttribute.requireOwnership), out bool requireOwnership) && requireOwnership)
+        if (attribute.AttributeType.Is(serverRpcAttribute_TypeRefrence) && attribute.GetField(nameof(ServerRpcAttribute.requireOwnership), ServerRpcAttribute.RequireOwnershipDefault))
         {
             // if (target.owner.ownerConnection != connection) return
             ilProcessor.Emit(OpCodes.Ldarg_0);
@@ -1257,9 +1257,27 @@ public class NetcodeILPP : ILPostProcessor
             ilProcessor.Emit(OpCodes.Ldloca, bufferWriterLockIndex);
             ilProcessor.Emit(OpCodes.Ldc_I4, unchecked((int)methodId));
 
-            var sendToLocal = attribute.GetField(isClientRpc ? nameof(ClientRpcAttribute.sendToLocal) : nameof(TargetRpcAttribute.sendToLocal), true);
+            bool sendToLocal;
+            if (isClientRpc)
+            {
+                sendToLocal = attribute.GetField(nameof(ClientRpcAttribute.sendToLocal), ClientRpcAttribute.SendToLocalDefault);
+            }
+            else
+            {
+                sendToLocal = attribute.GetField(nameof(TargetRpcAttribute.sendToLocal), TargetRpcAttribute.SendToLocalDefault);
+            }
+            
             ilProcessor.Emit(sendToLocal ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
-            ilProcessor.Emit(OpCodes.Call, isClientRpc ? networkBehaviour_EndClientRpc_MethodReference : networkBehaviour_EndTargetRpc_MethodReference);
+            if (isClientRpc)
+            {
+                var sendToOwner = attribute.GetField(nameof(ClientRpcAttribute.sendToOwner), ClientRpcAttribute.SendToOwnerDefault);
+                ilProcessor.Emit(sendToOwner ? OpCodes.Ldc_I4_1 : OpCodes.Ldc_I4_0);
+                ilProcessor.Emit(OpCodes.Callvirt, networkBehaviour_EndClientRpc_MethodReference);
+            }
+            else
+            {
+                ilProcessor.Emit(OpCodes.Callvirt, networkBehaviour_EndTargetRpc_MethodReference);
+            }
         }
         
         ilProcessor.Append(falseInstruction);
@@ -1494,7 +1512,7 @@ public class NetcodeILPP : ILPostProcessor
         
         ilProcessor.Append(falseInstruction);
         
-        if (attribute.GetField(nameof(ServerClientAttribute.log), false))
+        if (attribute.GetField(nameof(ServerClientAttribute.log), ServerClientAttribute.LogDefault))
         {
             var type = isServer ? "server" : "client";
             ilProcessor.Emit(OpCodes.Ldstr, $"This method is only available on the {type}! {methodDefinition.FullName}");
@@ -1526,7 +1544,7 @@ public class NetcodeILPP : ILPostProcessor
         ilProcessor.Emit(OpCodes.Callvirt, networkBehaviour_GetIsOwned_MethodReference);
         ilProcessor.Emit(OpCodes.Brtrue, trueInstruction);
 
-        if (attribute.GetField(nameof(OwnedAttribute.log), false))
+        if (attribute.GetField(nameof(OwnedAttribute.log), OwnedAttribute.LogDefault))
         {
             ilProcessor.Emit(OpCodes.Ldstr, $"This method is only available on the owner! {methodDefinition.FullName}");
             ilProcessor.Emit(OpCodes.Ldarg_0);

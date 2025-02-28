@@ -20,8 +20,8 @@ namespace Examples
 
         public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
-            var networkObject = context.networkManager.spawnManager.CreateNetworkObject(assetId);
             var networkManager = context.networkManager;
+            var networkObject = networkManager.spawnManager.CreateNetworkObject(assetId);
             networkManager.Spawn(networkObject, (NetworkConnectionToClient)connection);
 
             var networkManagerTest = (NetworkManagerTest)networkManager;

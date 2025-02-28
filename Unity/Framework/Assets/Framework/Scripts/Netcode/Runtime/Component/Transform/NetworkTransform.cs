@@ -154,7 +154,7 @@ namespace Framework.Netcode
             }
         }
         
-        protected override void OnSynchronizeNetworkBehaviour(BufferWriter writer)
+        protected override void OnSynchronizeNetworkBehaviour(BufferWriter writer, NetworkConnectionToClient targetConnection)
         {
             var state = new NetworkTransformState();
             state.tick = cachedTickSystem.serverTime.tick;
@@ -395,9 +395,9 @@ namespace Framework.Netcode
             localAuthoritativeNetworkState.isTeleportingNextFrame = true;
         }
         
-        protected virtual bool IsServerAuthoritative()
+        public virtual bool IsServerAuthoritative()
         {
-            return true;
+            return false;
         }
     }
 }
