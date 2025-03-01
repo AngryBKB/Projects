@@ -19,7 +19,7 @@ namespace Examples.Netcode.Pong
             rigidbody2d.velocity = Vector2.right * speed;
         }
 
-        float HitFactor(Vector2 ballPos, Vector2 racketPos, float racketHeight)
+        private static float HitFactor(Vector2 ballPos, Vector2 racketPos, float racketHeight)
         {
             // ascii art:
             // ||  1 <- at the top of the racket

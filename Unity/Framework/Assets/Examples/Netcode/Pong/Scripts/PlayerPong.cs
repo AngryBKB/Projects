@@ -21,7 +21,7 @@ namespace Examples.Netcode.Pong
             // don't control other player's rackets
             if (isLocalPlayer)
             {
-                rigidbody2d.velocity = new Vector2(0, Input.GetAxisRaw("Vertical")) * (speed * Time.fixedDeltaTime);
+                rigidbody2d.velocity = new Vector2(0, Input.GetAxis("Vertical") * (speed * Time.fixedDeltaTime));
             }
         }
     }
