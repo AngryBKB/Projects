@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Framework.Logger;
 using Framework.Netcode;
@@ -6,22 +5,16 @@ using Framework.Serialization;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-namespace Examples
+namespace Examples.Netcode.Test
 {
-    public class NetcodePlayer : NetworkBehaviour
+    public class NetcodePlayer : NetworkTransformPlayer
     {
-        private NetworkTransform networkTransform;
         private const string MessageName = "message_name";
         public float speed = 5;
 
         public NetworkObject prefab;
 
         private NetworkObject networkObject1;
-
-        private void Awake()
-        {
-            networkTransform = GetComponent<NetworkTransform>();
-        }
 
         private void Update()
         {
@@ -103,11 +96,6 @@ namespace Examples
             Log.Warning(a, this);
         }
 
-        public void Teleport(Vector3 position)
-        {
-            transform.position = position;
-            networkTransform.Teleport();
-        }
 
         [ClientRpc]
         private void Add(byte[] bytes)
@@ -116,7 +104,7 @@ namespace Examples
         }
 
         [ServerRpc]
-        private void Add1(MyStruct4[] struct4s)
+        private void Add1(int[] struct4s)
         {
             Log.Debug(nameof(Add1), this);
         }
@@ -157,6 +145,14 @@ namespace Examples
         
         [Owned]
         private short TestSer1(out string r)
+        {
+            Debug.LogError(1);
+            r = "11";
+            return 11;
+        }
+        
+        [Owned(onlyLocalPlayer = true)]
+        private short TestSer2(out string r)
         {
             Debug.LogError(1);
             r = "11";

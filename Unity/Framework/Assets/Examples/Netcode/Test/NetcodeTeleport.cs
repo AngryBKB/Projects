@@ -2,7 +2,7 @@
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-namespace Examples
+namespace Examples.Netcode.Test
 {
     public class NetcodeTeleport : NetworkBehaviour
     {

@@ -3,9 +3,9 @@ using DG.Tweening;
 using Framework.Core;
 using UnityEngine;
 
-namespace Examples
+namespace Examples.Launcher
 {
-    public class ExampleLauncher : Launcher
+    public class ExampleLauncher : Framework.Core.Launcher
     {
 #pragma warning disable CS0414
         [SerializeField]

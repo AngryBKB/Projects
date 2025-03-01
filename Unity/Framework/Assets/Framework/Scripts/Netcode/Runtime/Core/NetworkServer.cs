@@ -10,7 +10,7 @@ namespace Framework.Netcode
         internal NetworkManager networkManager;
         private NetworkSpawnManager spawnManager;
         public NetworkConnectionToClient localConnection { get; internal set; }
-        private readonly Dictionary<int, NetworkConnectionToClient> networkConnections = new Dictionary<int, NetworkConnectionToClient>();
+        internal readonly Dictionary<int, NetworkConnectionToClient> networkConnections = new Dictionary<int, NetworkConnectionToClient>();
         private static readonly List<NetworkConnectionToClient> networkConnectionCopy = new List<NetworkConnectionToClient>(128);
 
         internal bool isListening { get; private set; }
@@ -109,6 +109,11 @@ namespace Framework.Netcode
                 return false;
             }
 
+            if (networkConnections.Count >= networkManager.networkConfig.maxPlayer)
+            {
+                return false;
+            }
+            
             return true;
         }
 
@@ -555,8 +560,8 @@ namespace Framework.Netcode
             spawnManager = null;
             localConnection = null;
         }
-        
-        #if UNITY_EDITOR
+
+#if UNITY_EDITOR
         internal void ToString(System.Text.StringBuilder stringBuilder)
         {
             foreach (var connection in networkConnections.Values)
@@ -565,6 +570,6 @@ namespace Framework.Netcode
                 stringBuilder.AppendLine();
             }
         }
-        #endif
+#endif
     }
 }

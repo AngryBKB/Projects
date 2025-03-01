@@ -10,7 +10,7 @@ namespace Framework.Netcode
     public class NetworkManager : MonoBehaviour, INetworkUpdateSystem
     {
         [SerializeField]
-        public NetworkConfig networkConfig = new NetworkConfig() { tickRate = 30, ip = "127.0.0.1", port = 44444, autoCreatePlayer = true };
+        public NetworkConfig networkConfig = new NetworkConfig() { tickRate = 30, ip = "127.0.0.1", port = 44444, autoCreatePlayer = true, maxPlayer = 4};
         
         public readonly NetworkConnectionManager connectionManager = new NetworkConnectionManager();
         public NetworkServer networkServer;
@@ -128,6 +128,19 @@ namespace Framework.Netcode
                 }
                 
                 return null;
+            }
+        }
+
+        public int playerCount
+        {
+            get
+            {
+                if (!isServer)
+                {
+                    throw new Exception("Cannot get player count from client");
+                }
+                
+                return networkServer.networkConnections.Count;
             }
         }
         

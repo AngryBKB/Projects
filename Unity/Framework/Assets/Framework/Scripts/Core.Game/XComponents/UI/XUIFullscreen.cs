@@ -32,7 +32,7 @@ namespace Framework.Core.Game
             size = UIRoot.GetMatchedScreenSize();
         }
 
-        #if UNITY_EDITOR
+#if UNITY_EDITOR
         protected override void OnValidate()
         {
             SetDirty();

@@ -1,9 +1,10 @@
-﻿using Framework.Logger;
+﻿using System;
+using Framework.Logger;
 using Framework.Serialization;
 
 namespace Framework.Netcode
 {
-    public abstract class NetworkVariableBase
+    public abstract class NetworkVariableBase : IDisposable
     {
         protected NetworkBehaviour networkBehaviour;
         public readonly NetworkVariableReadPermission readPermission;
@@ -118,5 +119,10 @@ namespace Framework.Netcode
         internal abstract void WriteDelta(BufferWriter writer);
         internal abstract void Read(BufferReader reader);
         internal abstract void ReadDelta(BufferReader reader);
+
+        public void Dispose()
+        {
+            
+        }
     }
 }

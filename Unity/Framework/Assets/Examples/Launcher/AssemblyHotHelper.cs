@@ -2,8 +2,9 @@
 using System.Reflection;
 using HybridCLR;
 using UnityEngine;
+using Framework.Core;
 
-namespace Framework.Core
+namespace Examples.Launcher
 {
     public static class AssemblyHotHelper
     {

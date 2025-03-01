@@ -26,27 +26,27 @@ namespace Framework.Netcode
 
             foreach (var networkObject in dirtyNetworkObjects)
             {
-                networkObject.PreUpdateNetworkVariableToObservers();
+                networkObject.PreUpdateNetworkVariablesToObservers();
             }
             
             if (networkManager.isServer)
             {
                 foreach (var networkObject in dirtyNetworkObjects)
                 {
-                    networkObject.UpdateNetworkVariableToObservers();
+                    networkObject.UpdateNetworkVariablesToObservers();
                 }
             }
             else
             {
                 foreach (var networkObject in dirtyNetworkObjects)
                 {
-                    networkObject.UpdateNetworkVariableToServer();
+                    networkObject.UpdateNetworkVariablesToServer();
                 }
             }
   
             foreach (var networkObject in dirtyNetworkObjects)
             {
-                networkObject.PostUpdateNetworkVariableToObservers();
+                networkObject.PostUpdateNetworkVariablesToObservers();
             }
             
             dirtyNetworkObjects.Clear();

@@ -9,6 +9,7 @@ namespace Framework.Netcode
         private NetworkManager cachedNetworkManager;
         private NetworkTickSystem cachedTickSystem;
 
+        public bool serverAuthoritative = true;
         public bool syncPosition = true;
         public bool syncRotation = true;
         public bool syncScale = true;
@@ -397,7 +398,7 @@ namespace Framework.Netcode
         
         public virtual bool IsServerAuthoritative()
         {
-            return false;
+            return serverAuthoritative;
         }
     }
 }

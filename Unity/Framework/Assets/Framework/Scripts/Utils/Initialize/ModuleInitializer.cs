@@ -40,7 +40,7 @@ namespace Framework.Initialize
             }
         }
 
-        #if UNITY_EDITOR
+#if UNITY_EDITOR
         [InitializeOnLoadMethod]
         public static void NotifyOnPlayStateChange()
         {
@@ -55,6 +55,6 @@ namespace Framework.Initialize
             }
         }
 
-        #endif
+#endif
     }
 }

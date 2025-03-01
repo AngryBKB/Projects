@@ -13,6 +13,7 @@ namespace Framework.Netcode
         public byte[] connectionData;
 
         public bool autoCreatePlayer;
+        public int maxPlayer;
         public GameObject playerPrefab;
         public List<NetworkPrefabsList> prefabsLists;
     }

@@ -80,7 +80,9 @@ namespace Framework.Netcode
     public class OwnedAttribute : Attribute
     {
         public const bool LogDefault = false;
+        public const bool OnlyLocalPlayerDefault = false;
 
         public bool log = LogDefault;
+        public bool onlyLocalPlayer = OnlyLocalPlayerDefault;
     }
 }

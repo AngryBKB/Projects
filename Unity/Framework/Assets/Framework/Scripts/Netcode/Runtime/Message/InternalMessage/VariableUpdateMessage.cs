@@ -28,7 +28,7 @@ namespace Framework.Netcode
             if (networkManager.spawnManager.FindSpawnedNetworkObject(networkObjectId, out var networkObject))
             {
                 using var reader = new BufferReader(payload.Array);
-                networkObject.UpdateNetworkVariable(reader, networkManager.isServer);
+                networkObject.UpdateNetworkVariables(reader, networkManager.isServer);
             }
             else
             {

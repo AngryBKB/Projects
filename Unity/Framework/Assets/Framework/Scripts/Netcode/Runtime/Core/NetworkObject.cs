@@ -321,12 +321,12 @@ namespace Framework.Netcode
             }
         }
 
-        internal void PreUpdateNetworkVariableToObservers()
+        internal void PreUpdateNetworkVariablesToObservers()
         {
             
         }
 
-        internal void UpdateNetworkVariableToObservers()
+        internal void UpdateNetworkVariablesToObservers()
         {
             var count = networkBehaviours.Count;
             if (count == 0)
@@ -366,7 +366,7 @@ namespace Framework.Netcode
                 // writer.Seek(0);
                 // writer.Write(writeCount);
 
-                if (ApplyNetworkVariableTo(writer, connection))
+                if (ApplyNetworkVariablesTo(writer, connection))
                 {
                     var message = new VariableUpdateMessage();
                     message.networkObjectId = networkObjectId;
@@ -376,7 +376,7 @@ namespace Framework.Netcode
             }
         }
 
-        internal void UpdateNetworkVariableToServer()
+        internal void UpdateNetworkVariablesToServer()
         {
             var count = networkBehaviours.Count;
             if (count == 0)
@@ -407,7 +407,7 @@ namespace Framework.Netcode
             // writer.Seek(0);
             // writer.Write(writeCount);
 
-            if (ApplyNetworkVariableTo(writer))
+            if (ApplyNetworkVariablesTo(writer))
             {
                 var message = new VariableUpdateMessage();
                 message.networkObjectId = networkObjectId;
@@ -416,7 +416,7 @@ namespace Framework.Netcode
             }
         }
 
-        private bool ApplyNetworkVariableTo(BufferWriter writer, NetworkConnectionToClient targetConnection = null)
+        private bool ApplyNetworkVariablesTo(BufferWriter writer, NetworkConnectionToClient targetConnection = null)
         {
             var position = writer.position;
             
@@ -427,7 +427,7 @@ namespace Framework.Netcode
             for (var i = 0; i < count; i++)
             {
                 var networkBehaviour = networkBehaviours[i];
-                if (networkBehaviour.UpdateNetworkVariableTo(writer, targetConnection))
+                if (networkBehaviour.UpdateNetworkVariablesTo(writer, targetConnection))
                 {
                     writeCount += 1;
                 }
@@ -446,7 +446,7 @@ namespace Framework.Netcode
             return true;
         }
 
-        internal void UpdateNetworkVariable(BufferReader reader, bool markDirty)
+        internal void UpdateNetworkVariables(BufferReader reader, bool markDirty)
         {
             var count = networkBehaviours.Count;
             if (count == 0)
@@ -459,11 +459,11 @@ namespace Framework.Netcode
             {
                 reader.Read(out byte behaviourId);
                 var networkBehaviour = networkBehaviours[behaviourId];
-                networkBehaviour.UpdateNetworkVariable(reader, markDirty);
+                networkBehaviour.UpdateNetworkVariables(reader, markDirty);
             }
         }
 
-        internal void PostUpdateNetworkVariableToObservers()
+        internal void PostUpdateNetworkVariablesToObservers()
         {
             foreach (var networkBehaviour in networkBehaviours)
             {
@@ -736,7 +736,7 @@ namespace Framework.Netcode
             }
         }
         
-        private bool hadAuthority = false;
+        private bool hadAuthority;
         internal void NotifyAuthority()
         {
             if (!hadAuthority && isOwned)
@@ -751,7 +751,7 @@ namespace Framework.Netcode
             hadAuthority = isOwned;
         }
 
-        internal void OnStartAuthority()
+        private void OnStartAuthority()
         {
             foreach (var networkBehaviour in networkBehaviours)
             {
@@ -792,8 +792,8 @@ namespace Framework.Netcode
             ownerClient = null;
             observers.Clear();
         }
-        
-        #if UNITY_EDITOR
+
+#if UNITY_EDITOR
         public void ToString(System.Text.StringBuilder stringBuilder)
         {
             stringBuilder.AppendFormat("isSpawned:{0}", isSpawned);
@@ -812,6 +812,6 @@ namespace Framework.Netcode
                 }
             }
         }
-        #endif
+#endif
     }
 }

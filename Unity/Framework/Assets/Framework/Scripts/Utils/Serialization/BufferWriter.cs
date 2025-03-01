@@ -73,6 +73,11 @@ namespace Framework.Serialization
             handle->length = 0;
         }
 
+        public static BufferWriter Create()
+        {
+            return new BufferWriter(1024);
+        }
+
         public unsafe void Seek(int pos)
         {
             handle->position = Math.Min(pos, handle->capacity);

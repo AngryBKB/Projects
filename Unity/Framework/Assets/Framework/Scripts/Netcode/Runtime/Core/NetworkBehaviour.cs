@@ -128,7 +128,7 @@ namespace Framework.Netcode
 
             var startPosition = writer.position;
             
-            SynchronizeNetworkVariableData(writer, targetConnection);
+            SynchronizeNetworkVariables(writer, targetConnection);
             OnSynchronizeNetworkBehaviour(writer, targetConnection);
 
             if (writer.position == startPosition)
@@ -140,7 +140,7 @@ namespace Framework.Netcode
             return true;
         }
         
-        private void SynchronizeNetworkVariableData(BufferWriter writer, NetworkConnectionToClient targetConnection)
+        private void SynchronizeNetworkVariables(BufferWriter writer, NetworkConnectionToClient targetConnection)
         {
             var count = networkVariables.Count;
             if (count == 0)
@@ -185,11 +185,11 @@ namespace Framework.Netcode
 
         internal void SynchronizeNetworkBehaviour(BufferReader reader)
         {
-            SynchronizeNetworkVariableData(reader);
+            SynchronizeNetworkVariables(reader);
             OnSynchronizeNetworkBehaviour(reader);
         }
         
-        private void SynchronizeNetworkVariableData(BufferReader reader)
+        private void SynchronizeNetworkVariables(BufferReader reader)
         {
             var count = networkVariables.Count;
             if (count == 0)
@@ -211,7 +211,7 @@ namespace Framework.Netcode
             
         }
         
-        internal bool UpdateNetworkVariableTo(BufferWriter writer, NetworkConnectionToClient targetConnection = null)
+        internal bool UpdateNetworkVariablesTo(BufferWriter writer, NetworkConnectionToClient targetConnection = null)
         {
             if (!isDirty)
             {
@@ -270,7 +270,7 @@ namespace Framework.Netcode
             return true;
         }
 
-        internal void UpdateNetworkVariable(BufferReader reader, bool markDirty)
+        internal void UpdateNetworkVariables(BufferReader reader, bool markDirty)
         {
             var count = networkVariables.Count;
             if (count == 0)
@@ -435,5 +435,15 @@ namespace Framework.Netcode
         }
 
         #endregion
+
+        private void OnDestroy()
+        {
+            foreach (var variable in networkVariables)
+            {
+                variable.Dispose();
+            }
+            
+            networkVariables.Clear();
+        }
     }
 }

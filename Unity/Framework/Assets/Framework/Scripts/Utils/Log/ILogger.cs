@@ -29,8 +29,8 @@
         /// <param name="context"></param>
         /// <param name="tag"></param>
         void Log(LogType logType, object message);
-        
-        #if UNITY_5_3_OR_NEWER
+
+#if UNITY_5_3_OR_NEWER
         /// <summary>
         ///   <para>Logs message to the Unity Console using default logger.</para>
         /// </summary>
@@ -39,7 +39,7 @@
         /// <param name="context"></param>
         /// <param name="tag"></param>
         void Log(LogType logType, object message, UnityEngine.Object context);
-        #endif
+#endif
 
         /// <summary>
         ///   <para>Logs a formatted message.</para>

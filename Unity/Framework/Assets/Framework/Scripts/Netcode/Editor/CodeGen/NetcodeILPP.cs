@@ -42,6 +42,7 @@ public class NetcodeILPP : ILPostProcessor
     private FieldReference networkBehaivour_rpcStage_FieldReference;
     private MethodReference networkBehaviour_GetNetworkManager_MethodReference;
     private MethodReference networkBehaviour_GetIsOwned_MethodReference;
+    private MethodReference networkBehaviour_GetIsLocalPlayer_MethodReference;
     private FieldReference networkBehaviour_Owner_FieldReference;
     private FieldReference networkBehaviour_RpcContext_FieldReference;
     private MethodReference networkBehaviour_StartClientRpc_MethodReference;
@@ -271,6 +272,9 @@ public class NetcodeILPP : ILPostProcessor
                             break;
                         case nameof(NetworkBehaviour.isOwned):
                             networkBehaviour_GetIsOwned_MethodReference = moduleDefinition.ImportReference(propertyDefinition.GetMethod);
+                            break;
+                        case nameof(NetworkBehaviour.isLocalPlayer):
+                            networkBehaviour_GetIsLocalPlayer_MethodReference = moduleDefinition.ImportReference(propertyDefinition.GetMethod);
                             break;
                     }
                 }
@@ -697,7 +701,7 @@ public class NetcodeILPP : ILPostProcessor
                     methodReference = bufferReader_ReadByteArray_MethodReference;
                 }
 
-                if (type.IsStruct())
+                if (type.IsValueType)
                 {
                     var genericInstanceMethod = new GenericInstanceMethod(bufferReader_ReadUnmanagedArray_MethodReference);
                     genericInstanceMethod.GenericArguments.Add(type);
@@ -803,7 +807,7 @@ public class NetcodeILPP : ILPostProcessor
             {
                 continue;
             }
-            
+
             var methodId = GetReferenceHash(md);
             if (methodId == 0)
             {
@@ -910,6 +914,12 @@ public class NetcodeILPP : ILPostProcessor
                 if (methodDefinition.HasGenericParameters)
                 {
                     log.Error("Rpc method must not be generic!", methodDefinition);
+                    isValid = false;
+                }
+
+                if (methodDefinition.IsGetter || methodDefinition.IsSetter)
+                {
+                    log.Error("Rpc method must not be a property getter or setter!", methodDefinition);
                     isValid = false;
                 }
 
@@ -1539,12 +1549,15 @@ public class NetcodeILPP : ILPostProcessor
         var ilProcessor = body.GetILProcessor();
         ilProcessor.Clear();
 
+        var nopInstruction = ilProcessor.Create(OpCodes.Nop);
+        
         // if (!this.isOwned)
         ilProcessor.Emit(OpCodes.Ldarg_0);
         ilProcessor.Emit(OpCodes.Callvirt, networkBehaviour_GetIsOwned_MethodReference);
-        ilProcessor.Emit(OpCodes.Brtrue, trueInstruction);
+        ilProcessor.Emit(OpCodes.Brtrue, nopInstruction);
 
-        if (attribute.GetField(nameof(OwnedAttribute.log), OwnedAttribute.LogDefault))
+        var needLog = attribute.GetField(nameof(OwnedAttribute.log), OwnedAttribute.LogDefault);
+        if (needLog)
         {
             ilProcessor.Emit(OpCodes.Ldstr, $"This method is only available on the owner! {methodDefinition.FullName}");
             ilProcessor.Emit(OpCodes.Ldarg_0);
@@ -1552,8 +1565,27 @@ public class NetcodeILPP : ILPostProcessor
         }
         
         InjectParametersAndReturnType(methodDefinition);
-        
         ilProcessor.Emit(OpCodes.Br, returnInstruction);
+
+        ilProcessor.Append(nopInstruction);
+        if (attribute.GetField(nameof(OwnedAttribute.onlyLocalPlayer), OwnedAttribute.OnlyLocalPlayerDefault))
+        {
+            // if (!this.isLocalPlayer)
+            ilProcessor.Emit(OpCodes.Ldarg_0);
+            ilProcessor.Emit(OpCodes.Callvirt, networkBehaviour_GetIsLocalPlayer_MethodReference);
+            ilProcessor.Emit(OpCodes.Brtrue, trueInstruction);
+
+            if (needLog)
+            {
+                ilProcessor.Emit(OpCodes.Ldstr, $"This method is only available on the local player! {methodDefinition.FullName}");
+                ilProcessor.Emit(OpCodes.Ldarg_0);
+                ilProcessor.Emit(OpCodes.Call, debug_LogWarning2_MethodReference);
+            }
+
+            InjectParametersAndReturnType(methodDefinition);
+            ilProcessor.Emit(OpCodes.Br, returnInstruction);
+        }
+        
         ilProcessor.AppendRange(oriInstructions);
         body.Optimize();
     }
