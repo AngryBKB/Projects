@@ -128,7 +128,7 @@ namespace Framework.Netcode
             }
         }
         
-        internal readonly List<NetworkBehaviour> networkBehaviours = new List<NetworkBehaviour>();
+        private readonly List<NetworkBehaviour> networkBehaviours = new List<NetworkBehaviour>();
 
         public delegate bool VisibilityDelegate(NetworkObject networkObject, NetworkConnectionToClient connection);
 
@@ -143,6 +143,8 @@ namespace Framework.Netcode
         {
             var childNetworkBehaviours = GetComponentsInChildren<NetworkBehaviour>(true);
             var count = childNetworkBehaviours.Length;
+            networkBehaviours.Capacity = count;
+            
             for (var i = 0; i < count; i++)
             {
                 var networkBehaviour = childNetworkBehaviours[i];
@@ -573,6 +575,19 @@ namespace Framework.Netcode
             }
 
             networkBehaviour = null;
+            return false;
+        }
+
+        public bool TryGetNetworkBehaviour<T>(byte behaviourId, out T t) where T : NetworkBehaviour
+        {
+            if (behaviourId < networkBehaviours.Count)
+            {
+                var networkBehaviour = networkBehaviours[behaviourId];
+                t = networkBehaviour as T;
+                return t != null;
+            }
+
+            t = null;
             return false;
         }
 

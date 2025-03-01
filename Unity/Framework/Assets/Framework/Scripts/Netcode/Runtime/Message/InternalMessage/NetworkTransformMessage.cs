@@ -28,7 +28,11 @@ namespace Framework.Netcode
             }
             
             reader.Read(out networkBehaviourId);
-            networkTransform = networkObject.networkBehaviours[networkBehaviourId] as NetworkTransform;
+            if (!networkObject.TryGetNetworkBehaviour(networkBehaviourId, out networkTransform))
+            {
+                return false;
+            }
+            
             state.Deserialize(ref reader);
             return true;
         }

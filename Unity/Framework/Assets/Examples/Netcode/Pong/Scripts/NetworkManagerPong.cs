@@ -5,6 +5,7 @@ namespace Examples.Netcode.Pong
 {
     public class NetworkManagerPong : NetworkManager
     {
+        [Space]
         public Transform[] positions;
         public NetworkObject ballPrefab;
 

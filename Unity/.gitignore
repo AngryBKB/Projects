@@ -13,6 +13,7 @@ StreamingAssets.*
 [Ll]ogs.meta
 *.sln*
 *.csproj
-HybridCLRData
-HybridCLRGenerate
+*_clone_*
+HybridCLRData/
+HybridCLRGenerate/
 HybridCLRGenerate.meta
