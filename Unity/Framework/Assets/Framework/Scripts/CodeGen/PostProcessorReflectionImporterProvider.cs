@@ -2,13 +2,16 @@
 using System.Reflection;
 using Mono.Cecil;
 
-namespace Framework.CodeGen {
-    internal class PostProcessorReflectionImporterProvider : IReflectionImporterProvider {
-        public IReflectionImporter GetReflectionImporter(ModuleDefinition module) {
+namespace Framework.CodeGen
+{
+    internal class PostProcessorReflectionImporterProvider : IReflectionImporterProvider
+    {
+        public IReflectionImporter GetReflectionImporter(ModuleDefinition module)
+        {
             return new ILPostProcessorReflectionImporter(module);
         }
     }
-    
+
     internal class ILPostProcessorReflectionImporter : DefaultReflectionImporter
     {
         const string SystemPrivateCoreLib = "System.Private.CoreLib";

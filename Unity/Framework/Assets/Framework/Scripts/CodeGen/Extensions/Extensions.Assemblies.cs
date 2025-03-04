@@ -8,15 +8,15 @@ namespace Framework.CodeGen
     {
         private const string UnityEditor_Name = nameof(UnityEditor);
 
-        public static bool IsEditorAssembly(this AssemblyDefinition assemblyDefinition)
-        {
-            if (assemblyDefinition == null)
-            {
-                return false;
-            }
-
-            return assemblyDefinition.MainModule.AssemblyReferences.Any(assemblyReference => assemblyReference.Name.StartsWith(UnityEditor_Name));
-        }
+        // public static bool IsEditorAssembly(this AssemblyDefinition assemblyDefinition)
+        // {
+        //     if (assemblyDefinition == null)
+        //     {
+        //         return false;
+        //     }
+        //
+        //     return assemblyDefinition.MainModule.AssemblyReferences.Any(assemblyReference => assemblyReference.Name.StartsWith(UnityEditor_Name));
+        // }
 
         public static void RemoveRecursiveReferences(this AssemblyDefinition assemblyDefinition)
         {

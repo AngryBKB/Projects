@@ -1,4 +1,5 @@
-﻿using Framework.Initialize;
+﻿using System.Linq;
+using Framework.Initialize;
 using Mono.Cecil;
 using Mono.Cecil.Rocks;
 using UnityEditor;
@@ -31,19 +32,26 @@ namespace Framework.CodeGen
         
         public static void AddRuntimeInitializeOnLoadAttribute(this MethodDefinition methodDefinition, AssemblyDefinition assemblyDefinition, RuntimeInitializeLoadType loadType = RuntimeInitializeLoadType.AfterSceneLoad)
         {
-            var attribute = methodDefinition.AddCustomAttribute<RuntimeInitializeOnLoadMethodAttribute>(assemblyDefinition);
-            if (loadType != RuntimeInitializeLoadType.AfterSceneLoad)
+            var moduleDefinition = assemblyDefinition.MainModule;
+            var typeReference = moduleDefinition.ImportReference(typeof(RuntimeInitializeOnLoadMethodAttribute));
+            var typeDefinition = typeReference.Resolve();
+            var ctor = typeDefinition.GetConstructors().Last();
+            if (ctor == null)
             {
-                attribute.ConstructorArguments.Add(new CustomAttributeArgument(assemblyDefinition.MainModule.ImportReference(typeof(RuntimeInitializeLoadType)), loadType));
+                return;
             }
+
+            var attribute = new CustomAttribute(moduleDefinition.ImportReference(ctor));
+            attribute.ConstructorArguments.Add(new CustomAttributeArgument(assemblyDefinition.MainModule.ImportReference(typeof(RuntimeInitializeLoadType)), loadType));
+            methodDefinition.CustomAttributes.Add(attribute);
         }
 
         public static void AddInitializeOnLoadAttribute(this MethodDefinition methodDefinition, AssemblyDefinition assemblyDefinition)
         {
-            if (!assemblyDefinition.IsEditorAssembly())
-            {
-                return;
-            }
+            // if (!assemblyDefinition.IsEditorAssembly())
+            // {
+            //     return;
+            // }
             
             methodDefinition.AddCustomAttribute<InitializeOnLoadAttribute>(assemblyDefinition);
         }

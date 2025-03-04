@@ -2,6 +2,7 @@
 using System.Reflection;
 using Framework.Logger;
 using UnityEngine;
+
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -54,7 +55,6 @@ namespace Framework.Initialize
                 AppDomain.CurrentDomain.AssemblyLoad -= OnAssemblyLoaded;
             }
         }
-
 #endif
     }
 }

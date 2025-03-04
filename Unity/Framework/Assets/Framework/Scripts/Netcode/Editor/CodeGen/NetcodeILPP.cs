@@ -18,6 +18,7 @@ using ILogger = Framework.CodeGen.ILogger;
 public class NetcodeILPP : ILPostProcessor
 {
     private bool isFrameworkNetcodeAssembly;
+    private bool isDefineEditor;
     private AssemblyDefinition assemblyDefinition;
     private ModuleDefinition moduleDefinition;
     private IAssemblyResolver assemblyResolver;
@@ -139,6 +140,7 @@ public class NetcodeILPP : ILPostProcessor
     public override ILPostProcessResult Process(ICompiledAssembly compiledAssembly)
     {
         isFrameworkNetcodeAssembly = compiledAssembly.Name == Framework_Netcode_Assembly_Name;
+        isDefineEditor = compiledAssembly.Defines.Any(define => define == "UNITY_EDITOR");
         assemblyDefinition = CodeGenHelpers.ReadAssemblyDefinition(compiledAssembly, out assemblyResolver);
         moduleDefinition = assemblyDefinition.MainModule;
         if (moduleDefinition != null)
@@ -1351,9 +1353,26 @@ public class NetcodeILPP : ILPostProcessor
                         break;
                     }
 
-                    if (attributeType.Is(ownedAttribute_TypeDefinition) && !methodDefinition.IsStatic && methodDefinition.DeclaringType.Is(networkBehaivour_TypeReference))
+                    if (attributeType.Is(ownedAttribute_TypeDefinition))
                     {
-                        InjectOwnedBlockIL(methodDefinition, customAttribute);
+                        var isValid = true;
+                        if (!methodDefinition.DeclaringType.Is(networkBehaivour_TypeReference))
+                        {
+                            log.Warning($"{methodDefinition.Name} is not in NetworkBehaviour, OwnedAttribute will not be injected", methodDefinition);
+                            isValid = false;
+                        }
+                        
+                        if (methodDefinition.IsStatic)
+                        {
+                            log.Warning($"{methodDefinition.Name} is static, OwnedAttribute will not be injected", methodDefinition);
+                            isValid = false;
+                        }
+
+                        if (isValid)
+                        {
+                            InjectOwnedBlockIL(methodDefinition, customAttribute);
+                        }
+                        
                         break;
                     }
                 }
@@ -1829,8 +1848,11 @@ public class NetcodeILPP : ILPostProcessor
         initializer_TypeDefinition.Methods.Add(initialize_MethodDefinition);
 
         initialize_MethodDefinition.AddRuntimeInitializeOnLoadAttribute(assemblyDefinition);
-        initialize_MethodDefinition.AddInitializeOnLoadAttribute(assemblyDefinition);
         initialize_MethodDefinition.AddModuleInitializeAttribute(assemblyDefinition);
+        if (isDefineEditor)
+        {
+            initialize_MethodDefinition.AddInitializeOnLoadAttribute(assemblyDefinition);
+        }
 
         var body = initialize_MethodDefinition.Body;
         var ilProcessor = body.GetILProcessor();
