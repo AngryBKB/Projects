@@ -1,12 +1,21 @@
-﻿using Framework.Netcode;
+﻿using System;
+using Framework.Netcode;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace Examples.Netcode.Pong
 {
+    [RequireComponent(typeof(Rigidbody2D))]
     public class BallPong : NetworkBehaviour
     {
-         public float speed = 30;
-        public Rigidbody2D rigidbody2d;
+        public float speed = 30;
+        
+        private Rigidbody2D rigidbody2d;
+
+        private void Awake()
+        {
+            rigidbody2d = GetComponent<Rigidbody2D>();
+        }
 
         protected override void OnStartServer()
         {
@@ -16,7 +25,7 @@ namespace Examples.Netcode.Pong
             rigidbody2d.simulated = true;
 
             // Serve the ball from left player
-            rigidbody2d.velocity = Vector2.right * speed;
+            rigidbody2d.velocity = (Random.Range(0, 100) < 50 ? Vector2.right : Vector2.left) * speed;
         }
 
         private static float HitFactor(Vector2 ballPos, Vector2 racketPos, float racketHeight)

@@ -1,5 +1,6 @@
 ﻿using Framework.Logger;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Framework.Netcode
 {
@@ -9,25 +10,42 @@ namespace Framework.Netcode
         
         public void Initialize(NetworkManager networkManager)
         {
+            InitializePrefabs(networkManager.networkConfig.prefabs);
+            
             var prefabLists = networkManager.networkConfig.prefabsLists;
             foreach (var prefabList in prefabLists)
             {
-                foreach (var prefab in prefabList.prefabs)
+                InitializePrefabs(prefabList.prefabs);
+            }
+        }
+
+        private void InitializePrefabs(List<GameObject> prefabs)
+        {
+            if (prefabs == null)
+            {
+                return;
+            }
+            
+            foreach (var prefab in prefabs)
+            {
+                if (prefab == null || !prefab.TryGetComponent(out NetworkObject networkObject))
                 {
-                    if (!prefab.TryGetComponent(out NetworkObject networkObject))
-                    {
-                        Log.ErrorFormat("Prefab field is not set or is not a {0}", nameof(NetworkObject));
-                        continue;
-                    }
-                
-                    prefabMap.Add(networkObject.assetId, networkObject);
+                    Log.Error("Prefab field is not set or is not a NetworkObject", prefab);
+                    continue;
                 }
+                
+                prefabMap.Add(networkObject.assetId, networkObject);
             }
         }
 
         public bool TryGetPrefab(uint assetId, out NetworkObject prefab)
         {
             return prefabMap.TryGetValue(assetId, out prefab);
+        }
+
+        public void Shutdown()
+        {
+            prefabMap.Clear();
         }
     }
 }

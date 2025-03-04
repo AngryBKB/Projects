@@ -2,7 +2,7 @@
 
 namespace Framework.Serialization
 {
-    internal static class ByteUtility
+    public static class ByteUtility
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static unsafe byte ToByte(bool value)
@@ -49,13 +49,13 @@ namespace Framework.Serialization
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool GetBit(ulong bitField, ushort position)
         {
-            return (bitField & (ulong)(1 << position)) != 0;
+            return (bitField & (ulong)(1L << position)) != 0;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void SetBit(ref ulong bitField, ushort position, bool value)
         {
-            bitField = (bitField & (ulong)~(1 << position)) | ((ulong)ToByte(value) << position);
+            bitField = (bitField & (ulong)~(1L << position)) | ((ulong)ToByte(value) << position);
         }
     }
 }

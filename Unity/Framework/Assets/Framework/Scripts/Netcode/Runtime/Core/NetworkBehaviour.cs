@@ -436,6 +436,12 @@ namespace Framework.Netcode
 
         #endregion
 
+        internal void Clear()
+        {
+            rpcStage = 0;
+            ResetNetworkBehaviourDirty();
+        }
+        
         private void OnDestroy()
         {
             foreach (var variable in networkVariables)

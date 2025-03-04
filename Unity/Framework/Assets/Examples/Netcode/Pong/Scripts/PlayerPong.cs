@@ -2,6 +2,7 @@
 
 namespace Examples.Netcode.Pong
 {
+    [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerPong : NetworkTransformPlayer
     {
         public float speed = 30;

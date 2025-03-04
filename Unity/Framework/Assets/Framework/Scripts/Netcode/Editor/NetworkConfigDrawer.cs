@@ -21,6 +21,7 @@ namespace Framework.Netcode.Editor
             DrawProperty(ref rect, property.FindPropertyRelative("autoCreatePlayer"));
             DrawProperty(ref rect, property.FindPropertyRelative("maxPlayer"));
             DrawProperty(ref rect, property.FindPropertyRelative("playerPrefab"));
+            DrawProperty(ref rect, property.FindPropertyRelative("prefabs"));
             DrawProperty(ref rect, property.FindPropertyRelative("prefabsLists"));
         }
 

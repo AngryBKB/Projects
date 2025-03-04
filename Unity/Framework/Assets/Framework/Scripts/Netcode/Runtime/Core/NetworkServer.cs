@@ -325,8 +325,8 @@ namespace Framework.Netcode
             networkObject.ownerConnection = null;
             
             networkObject.ClearObserver(false);
-            networkObject.Clear();
             spawnManager.DespawnNetworkObject(networkObject);
+            networkObject.Clear();
         }
 
         private void SpawnSceneNetworkObjects()
@@ -527,6 +527,19 @@ namespace Framework.Netcode
                 }
 
                 SpawnSceneNetworkObjects();
+            }
+        }
+
+        public void GetNetworkConnections(List<NetworkConnection> outNetworkConnections)
+        {
+            if (outNetworkConnections == null)
+            {
+                return;
+            }
+
+            foreach (var connection in networkConnections.Values)
+            {
+                outNetworkConnections.Add(connection);
             }
         }
 

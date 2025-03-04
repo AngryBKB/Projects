@@ -108,6 +108,7 @@ namespace Framework.Netcode
 
         internal void Shutdown()
         {
+            tickSystem = null;
             networkManager = null;
         }
         

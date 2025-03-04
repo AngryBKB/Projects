@@ -37,23 +37,19 @@ namespace Framework.Netcode
         {
             get
             {
-#if UNITY_EDITOR
                 if (!isServer)
                 {
                     throw new Exception("ownerConnection is only can be called form server");
                 }
-#endif
 
                 return ownerClient;
             }
             set
             {
-#if UNITY_EDITOR
                 if (!isServer)
                 {
                     throw new Exception("ownerConnection is only can be called form server");
                 }
-#endif
 
                 if (ownerClient == value)
                 {
@@ -78,12 +74,11 @@ namespace Framework.Netcode
         {
             get
             {
-#if UNITY_EDITOR
                 if (!isServer)
                 {
                     throw new Exception("hasOwnerConnection is only can be called form server");
                 }
-#endif
+
                 return ownerClient != null;
             }
         }
@@ -798,6 +793,7 @@ namespace Framework.Netcode
 
         internal void Clear()
         {
+            isSpawned = false;
             isServer = false;
             isClient = false;
             isOwned = false;
@@ -805,7 +801,20 @@ namespace Framework.Netcode
             isPlayerObject = false;
             isLocalPlayer = false;
             ownerClient = null;
+            networkObjectId = 0;
             observers.Clear();
+
+            foreach (var networkBehaviour in networkBehaviours)
+            {
+                try
+                {
+                    networkBehaviour.Clear();
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e, networkBehaviour);
+                }
+            }
         }
 
 #if UNITY_EDITOR

@@ -138,9 +138,9 @@ namespace Framework.Netcode
                 return;
             }
 
+            networkObject.OnDespawn();
             networkObject.networkObjectId = 0;
             networkObject.isSpawned = false;
-            networkObject.OnDespawn();
             spawnedNetworkObjectMap.Remove(networkObjectId);
             spawnedNetworkObjectList.Remove(networkObject);
         }
@@ -260,6 +260,8 @@ namespace Framework.Netcode
 
         internal void Shutdown()
         {
+            prefabManager.Shutdown();
+            
             //Log.Error("{0}:{1}", nameof(NetworkSpawnManager), spawnedNetworkObjectList.Count);
             foreach (var networkObject in spawnedNetworkObjectList)
             {

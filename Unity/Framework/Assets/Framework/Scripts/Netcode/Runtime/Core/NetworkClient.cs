@@ -232,8 +232,9 @@ namespace Framework.Netcode
                 playerObject = null;
             }
             
-            networkObject.Clear();
             spawnManager.DespawnNetworkObject(networkObject);
+            networkObject.Clear();
+            
             spawnManager.DestroyNetworkObject(networkObject);
         }
 

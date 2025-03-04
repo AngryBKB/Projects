@@ -15,6 +15,7 @@ namespace Framework.Netcode
         public bool autoCreatePlayer;
         public int maxPlayer;
         public GameObject playerPrefab;
+        public List<GameObject> prefabs;
         public List<NetworkPrefabsList> prefabsLists;
     }
 }
