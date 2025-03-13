@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Net;
 using Framework.Network;
 
@@ -14,7 +13,7 @@ namespace Framework.Netcode
 
         public event Action<int> onConnected;
         public event Action<int, byte[], int, int> onDataReceived;
-        public event Action<int> onDisconnected; 
+        public event Action<int> onDisconnected;
         
         internal void Initialize(NetworkProtocol protocol)
         {
@@ -99,7 +98,21 @@ namespace Framework.Netcode
         public readonly IPAddress ip;
         public readonly int port;
         
-        public static ConnectionData defaultConnectionData = new ConnectionData(IPAddress.Parse("127.0.0.1"), 44444);
+        public static ConnectionData defaultConnectionData = Parse("127.0.0.1", 44444);
+
+        public static ConnectionData Parse(string ip, int port)
+        {
+            return new ConnectionData(ip, port);
+        }
+
+        public static ConnectionData Parse(IPAddress ip, int port)
+        {
+            return new ConnectionData(ip, port);
+        }
+        
+        public ConnectionData(string ip, int port) : this(IPAddress.Parse(ip), port)
+        {
+        }
 
         public ConnectionData(IPAddress ip, int port)
         {

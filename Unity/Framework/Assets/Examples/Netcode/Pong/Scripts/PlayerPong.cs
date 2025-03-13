@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Framework.Netcode;
+using UnityEngine;
 
 namespace Examples.Netcode.Pong
 {
@@ -24,6 +25,12 @@ namespace Examples.Netcode.Pong
             {
                 rigidbody2d.velocity = new Vector2(0, Input.GetAxis("Vertical") * (speed * Time.fixedDeltaTime));
             }
+        }
+        
+        [TargetRpc]
+        public override void Teleport(Vector3 position)
+        {
+            base.Teleport(position);
         }
     }
 }

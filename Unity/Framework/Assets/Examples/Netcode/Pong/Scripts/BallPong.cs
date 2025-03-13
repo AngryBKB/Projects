@@ -1,5 +1,4 @@
-﻿using System;
-using Framework.Netcode;
+﻿using Framework.Netcode;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -25,7 +24,9 @@ namespace Examples.Netcode.Pong
             rigidbody2d.simulated = true;
 
             // Serve the ball from left player
-            rigidbody2d.velocity = (Random.Range(0, 100) < 50 ? Vector2.right : Vector2.left) * speed;
+            var x = Random.Range(0, 100) < 50 ? -1 : 1;
+            var y = Random.Range(-1f, 1f);
+            rigidbody2d.velocity = new Vector2(x, y).normalized * speed;
         }
 
         private static float HitFactor(Vector2 ballPos, Vector2 racketPos, float racketHeight)

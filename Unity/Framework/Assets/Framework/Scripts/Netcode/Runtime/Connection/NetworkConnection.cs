@@ -9,10 +9,12 @@ namespace Framework.Netcode
     {
         public readonly NetworkManager networkManager;
         public readonly int channelId;
+        public bool isAuthenticated { get; internal set; }
+        public bool isReady { get; internal set; }
         public NetworkObject playerObject { get; internal set; }
 
-        protected readonly List<BufferWriter> sendQueues = new List<BufferWriter>();
-        protected readonly List<BufferReader> receiveQueues = new List<BufferReader>();
+        protected readonly Queue<BufferWriter> sendQueues = new Queue<BufferWriter>();
+        protected readonly Queue<BufferReader> receiveQueues = new Queue<BufferReader>();
         
         private float lastPingTime;
         internal MovingAverage rttMovingAverage = new MovingAverage(50, NetworkTimeSystem.DefaultPingValue);
@@ -53,7 +55,7 @@ namespace Framework.Netcode
             var size = buffer.length;
             var writer = BufferPool.GetWriterInternal();
             writer.WriteBytes(buffer.GetUnsafePtr(), size);
-            sendQueues.Add(writer);
+            sendQueues.Enqueue(writer);
         }
 
         public virtual void EarlyUpdate()
@@ -69,32 +71,31 @@ namespace Framework.Netcode
 
         protected virtual void ProcessReceivedMessageQueue()
         {
-            var count = receiveQueues.Count;
-            for (var i = 0; i < count; i++)
+            while (receiveQueues.Count > 0)
             {
-                var item = receiveQueues[i];
+                var item = receiveQueues.Dequeue();
                 networkManager.messageManager.ProcessMessage(this, ref item);
+                
                 item.Dispose();
             }
-            
-            receiveQueues.Clear();
         }
         
         internal virtual void ProcessSendMessageQueue()
         {
-            foreach (var item in sendQueues)
+            while (sendQueues.Count > 0)
             {
+                var item = sendQueues.Dequeue();
+                
                 Cache.ToArray(item, out var bytes);
                 networkManager.connectionManager.Send(channelId, bytes, 0, item.length);
+                
                 BufferPool.Release(item);
             }
-            
-            sendQueues.Clear();
         }
 
         private void SendPing()
         {
-            if (isLocalConnection)
+            if (isLocalConnection || !isAuthenticated)
             {
                 return;
             }
@@ -106,14 +107,16 @@ namespace Framework.Netcode
                 message.localTime = time;
                 
                 Send(message);
+                
                 lastPingTime = time;
+                message.Dispose();
             }
         }
         
         public void ReceivedMessage(byte[] payload, int offset, int count)
         {
             var reader = new BufferReader(payload, count, offset, Allocator.TempJob);
-            receiveQueues.Add(reader);
+            receiveQueues.Enqueue(reader);
         }
         
         public virtual void Disconnect()
@@ -123,25 +126,25 @@ namespace Framework.Netcode
 
         public virtual void Cleanup()
         {
-            foreach (var item in sendQueues)
+            while (sendQueues.Count > 0)
             {
-                item.Dispose();
+                var item = sendQueues.Dequeue();
+                BufferPool.Release(item);
             }
 
-            foreach (var item in receiveQueues)
+            while (receiveQueues.Count > 0)
             {
+                var item = receiveQueues.Dequeue();
                 item.Dispose();
             }
             
             playerObject = null;
-            sendQueues.Clear();
-            receiveQueues.Clear();
         }
 
 #if UNITY_EDITOR
         internal virtual void ToString(System.Text.StringBuilder stringBuilder)
         {
-            stringBuilder.AppendFormat("channelId:{0}, playerObject:{1}, rtt:{2}", channelId, playerObject == null ? "0" : playerObject.networkObjectId, rtt);
+            stringBuilder.AppendFormat("channelId:{0}, isAuthenticated:{1}, playerObject:{2}, rtt:{3}", channelId, isAuthenticated, playerObject == null ? "0" : playerObject.networkObjectId, rtt);
         }
 #endif
     }

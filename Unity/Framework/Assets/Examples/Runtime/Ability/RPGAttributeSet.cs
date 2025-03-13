@@ -20,16 +20,6 @@ namespace Examples
         private static readonly GameplayAttributeDefinition Speed;
         private static readonly GameplayAttributeDefinition Exp;
         
-        static RPGAttributeSet()
-        {
-            AddGameplayAttributeMap(typeof(RPGAttributeSet));
-        }
-
-        public RPGAttributeSet()
-        {
-            AddGameplayAttributeData(typeof(RPGAttributeSet));
-        }
-
         public override void PreAttributeChange(in GameplayAttribute attribute, ref float newValue)
         {
             base.PreAttributeChange(in attribute, ref newValue);

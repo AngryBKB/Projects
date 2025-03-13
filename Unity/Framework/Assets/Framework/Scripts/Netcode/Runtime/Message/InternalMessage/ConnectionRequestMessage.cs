@@ -2,26 +2,31 @@
 
 namespace Framework.Netcode
 {
-    internal struct ClientDisconnectedMessage : INetworkMessage
+    internal struct ConnectionRequestMessage : INetworkMessage
     {
-        public uint clientId;
-        
         public void Serialize(BufferWriter writer)
         {
-            writer.Write(clientId);
+            
         }
 
         public bool Deserialize(NetworkConnection connection, BufferReader reader, in NetworkMessageContext context)
         {
-            reader.Read(out clientId);
             return true;
         }
 
         public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
+            var networkManager = context.networkManager;
             
+            var message = new ConnectionResponseMessage();
+            message.tick = networkManager.tick;
+                
+            var sceneData = new SceneData(networkManager.sceneManager.networkSceneName, SceneOperation.Single);
+            message.sceneData = sceneData;
+                
+            connection.Send(message);
         }
-
+        
         public void Dispose()
         {
             

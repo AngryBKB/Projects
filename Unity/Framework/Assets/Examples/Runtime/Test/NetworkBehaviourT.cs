@@ -1,5 +1,4 @@
-﻿using System;
-using Framework.Netcode;
+﻿using Framework.Netcode;
 
 namespace Examples
 {
@@ -11,8 +10,6 @@ namespace Examples
     public class NetworkBehaviourT2<T> : NetworkBehaviourT1<MyStruct4> where T : unmanaged
     {
         public NetworkVariable<T> t2 = new NetworkVariable<T>(default);
-        
-   
     }
 
     public class NetworkBehaviourInt : NetworkBehaviourT2<NetworkBehaviourInt.MyStruct3>

@@ -50,7 +50,17 @@ namespace Framework.Netcode
             }
         }
 
-        public bool isReady { get; private set; }
+        public bool isReady
+        {
+            get
+            {
+                return connection.isReady;
+            }
+            set
+            {
+                connection.isReady = value;
+            }
+        }
 
         public bool isListening
         {
@@ -77,6 +87,10 @@ namespace Framework.Netcode
         {
             this.networkManager = networkManager;
             spawnManager = networkManager.spawnManager;
+            if (networkManager.hasAuthenticator)
+            {
+                networkManager.authenticator.onClientAuthenticated.AddListener(OnClientAuthenticated);
+            }
         }
         
         public void Connect()
@@ -237,32 +251,6 @@ namespace Framework.Netcode
             
             spawnManager.DestroyNetworkObject(networkObject);
         }
-
-        internal void ChangeOwner(NetworkObject networkObject, bool isOwned)
-        {
-            networkObject.isOwned = isOwned;
-            networkObject.NotifyAuthority();
-            
-            // var previousIsLocalPlayer = networkObject.isLocalPlayer;
-            // if (previousIsLocalPlayer != isLocalPlayer)
-            // {
-            //     networkObject.isLocalPlayer = isLocalPlayer;
-            //     if (previousIsLocalPlayer)
-            //     {
-            //         networkObject.OnStopLocalPlayer();
-            //         if (networkObject == playerObject)
-            //         {
-            //             playerObject = null;
-            //         }
-            //     }
-            //
-            //     if (isLocalPlayer)
-            //     {
-            //         playerObject = networkObject;
-            //         networkObject.OnStartLocalPlayer();
-            //     }
-            // }
-        }
         
         private void RegisterConnectionEvent()
         {
@@ -284,6 +272,26 @@ namespace Framework.Netcode
 
             connection = conn;
             networkManager.OnClientConnectedEvent();
+
+            if (networkManager.hasAuthenticator)
+            {
+                networkManager.authenticator.ClientAuthenticate();
+            }
+            else
+            {
+                OnClientAuthenticated();
+            }
+        }
+
+        private void OnClientAuthenticated()
+        {
+            connection.isAuthenticated = true;
+            networkManager.OnClientAuthenticatedEvent();
+            
+            var message = new ConnectionRequestMessage();
+            connection.Send(message);
+            
+            message.Dispose();
         }
 
         internal void Ready()
@@ -324,11 +332,10 @@ namespace Framework.Netcode
                 return;
             }
 
+            isReady = false;
             networkManager.OnClientDisconnectedEvent();
             
-            isReady = false;
             connectState = ConnectState.Disconnected;
-
             if (connection != null)
             {
                 connection.Cleanup();
@@ -405,7 +412,7 @@ namespace Framework.Netcode
             spawnManager.ClientDespawnAllNetworkObjects();
         }
         
-        public void Shutdown()
+        internal void Shutdown()
         {
             UnregisterConnectionEvent();
             connectState = ConnectState.None;
@@ -422,7 +429,14 @@ namespace Framework.Netcode
 #if UNITY_EDITOR
         internal void ToString(System.Text.StringBuilder stringBuilder)
         {
-            stringBuilder.AppendFormat("ConnectState:{0}, isReady:{1}, playerObject:{2}, rtt:{3}", connectState, isReady, playerObject == null ? "0" : playerObject.networkObjectId, rtt);
+            if (isConnected)
+            {
+                stringBuilder.AppendFormat("ConnectState:{0}, isAuthenticated:{1}, isReady:{2}, playerObject:{3}, rtt:{4}", connectState, connection.isAuthenticated, isReady, playerObject == null ? "0" : playerObject.networkObjectId, rtt);
+            }
+            else
+            {
+                stringBuilder.AppendFormat("ConnectState:{0}", connectState);
+            }
         }
 #endif
     }

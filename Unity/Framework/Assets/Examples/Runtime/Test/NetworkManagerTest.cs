@@ -15,11 +15,7 @@ namespace Examples
         {
             if (isServer)
             {
-                if (Input.GetKeyDown(KeyCode.Space) && isServer)
-                {
-                    //NetworkManager.Instance.DisconnectClient(1, "666");
-                }
-                else if (Input.GetKeyDown(KeyCode.A))
+                if (Input.GetKeyDown(KeyCode.A))
                 {
                     var networkObject = spawnManager.CreateNetworkObject(2912260908);;
                     Spawn(networkObject, networkServer.localConnection);

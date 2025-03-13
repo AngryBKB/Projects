@@ -29,7 +29,7 @@ namespace Framework.Netcode
         {
             if (hash == 0)
             {
-                throw new Exception($"Message name is invalid");
+                throw new Exception("Message name is invalid");
             }
             
             if (namedMessageHandlers.ContainsKey(hash))

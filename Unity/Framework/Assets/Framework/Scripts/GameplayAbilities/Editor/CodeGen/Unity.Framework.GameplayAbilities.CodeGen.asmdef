@@ -1,0 +1,24 @@
+﻿{
+  "name": "Unity.Framework.GameplayAbilities.CodeGen",
+  "rootNamespace": "",
+  "references": [
+    "GUID:c93625438e900f34ea23153fae59c674",
+    "GUID:f0eba0977927d3b42bd1a54f46692673"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "Mono.Cecil.dll",
+    "Mono.Cecil.Mdb.dll",
+    "Mono.Cecil.Pdb.dll",
+    "Mono.Cecil.Rocks.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

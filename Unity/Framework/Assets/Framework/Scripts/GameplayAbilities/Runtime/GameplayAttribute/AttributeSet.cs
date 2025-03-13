@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 
 namespace Framework.GameplayAbilities
@@ -18,18 +17,13 @@ namespace Framework.GameplayAbilities
         protected readonly Type selfType;
         private readonly Dictionary<string, GameplayAttributeData> gameplayAttributeDatas = new Dictionary<string, GameplayAttributeData>();
 
-        private static readonly Dictionary<string, Type> typeMaps = new Dictionary<string, Type>();
+        // il post will make this `protected`
+        internal static readonly Dictionary<string, Type> typeMaps = new Dictionary<string, Type>();
         private static readonly Dictionary<Type, Dictionary<string, GameplayAttribute>> gameplayAttributeMaps = new Dictionary<Type, Dictionary<string, GameplayAttribute>>();
-        
-        static AttributeSet()
-        {
-            AddGameplayAttributeMap(typeof(AttributeSet));
-        }
 
         public AttributeSet()
         {
             selfType = GetType();
-            AddGameplayAttributeData(typeof(AttributeSet));
         }
         
         [MethodImpl((MethodImplOptions)256)]
@@ -46,46 +40,43 @@ namespace Framework.GameplayAbilities
             return GameplayAttribute.empty;
         }
         
-        protected static void AddGameplayAttributeMap(Type type)
+        // il post will make this `protected`
+        internal static void AddGameplayAttributeMap(Type type, string attribute)
         {
-            typeMaps.Add(type.FullName, type);
-            var fields = type.GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
-            foreach (var field in fields)
+            if (!gameplayAttributeMaps.TryGetValue(type, out var attributes))
             {
-                if (field.FieldType == typeof(GameplayAttributeDefinition))
-                {
-                    if (!gameplayAttributeMaps.TryGetValue(type, out var attributes))
-                    {
-                        attributes = new Dictionary<string, GameplayAttribute>(16);
-                        gameplayAttributeMaps.Add(type, attributes);
-                    }
+                attributes = new Dictionary<string, GameplayAttribute>(16);
+                gameplayAttributeMaps.Add(type, attributes);
+            }
 
-                    var gameplayAttribute = new GameplayAttribute(type.FullName, field.Name);
-                    attributes.Add(gameplayAttribute.GetAttribute(), gameplayAttribute);
+            var fullName = type.FullName;
+            if (attributes.ContainsKey(attribute))
+            {
+                if (AbilitySystemLog.IsErrorAllowed())
+                {
+                    AbilitySystemLog.Error("Already exist attribute. type:{0}, attribute:{1}", fullName, attribute);
                 }
+            }
+            else
+            {
+                var gameplayAttribute = new GameplayAttribute(fullName, attribute);
+                attributes.Add(attribute, gameplayAttribute);
             }
         }
 
-        protected void AddGameplayAttributeData(Type type)
+        // il post will make this `protected`
+        internal void AddGameplayAttributeData(string fullName, string attribute)
         {
-            var fields = type.GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
-            foreach (var field in fields)
+            if (gameplayAttributeDatas.ContainsKey(attribute))
             {
-                if (field.FieldType == typeof(GameplayAttributeDefinition))
+                if (AbilitySystemLog.IsErrorAllowed())
                 {
-                    var attribute = field.Name;
-                    if (gameplayAttributeDatas.ContainsKey(attribute))
-                    {
-                        if (AbilitySystemLog.IsErrorAllowed())
-                        {
-                            AbilitySystemLog.Error("Already exist attribute. type:{0}, attribute:{1}", type.FullName, attribute);
-                        }
-                    }
-                    else
-                    {
-                        gameplayAttributeDatas.Add(attribute, new GameplayAttributeData());
-                    }
+                    AbilitySystemLog.Error("Already exist attribute. type:{0}, attribute:{1}", fullName, attribute);
                 }
+            }
+            else
+            {
+                gameplayAttributeDatas.Add(attribute, new GameplayAttributeData());
             }
         }
 

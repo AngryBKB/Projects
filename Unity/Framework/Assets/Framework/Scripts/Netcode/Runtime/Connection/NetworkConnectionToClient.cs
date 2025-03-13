@@ -5,7 +5,6 @@ namespace Framework.Netcode
     public class NetworkConnectionToClient : NetworkConnection
     {
         protected NetworkServer networkServer;
-        public bool isReady { get; internal set; }
         internal readonly HashSet<NetworkObject> ownedNetworkObjects = new HashSet<NetworkObject>();
         internal readonly HashSet<NetworkObject> observingNetworkObjects = new HashSet<NetworkObject>();
 

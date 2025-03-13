@@ -56,7 +56,7 @@ namespace Framework.Netcode
 
         public void Update()
         {
-            if (!networkManager.isServer && !networkManager.networkClient.isReady)
+            if (!networkManager.isServer && !networkManager.networkClient.isConnected)
             {
                 return;
             }

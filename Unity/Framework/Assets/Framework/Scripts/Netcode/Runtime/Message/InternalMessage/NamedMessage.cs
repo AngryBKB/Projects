@@ -4,10 +4,10 @@ namespace Framework.Netcode
 {
     internal struct NamedMessage : INetworkMessage
     {
-        public uint hash;
-        public BufferReader bufferReader;
+        private uint hash;
+        private BufferReader bufferReader;
 
-        public BufferWriter bufferWriter;
+        private BufferWriter bufferWriter;
 
         public NamedMessage(uint hash, BufferWriter bufferWriter)
         {

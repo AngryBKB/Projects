@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Net;
+using System.Runtime.CompilerServices;
 using Framework.Logger;
 using UnityEngine;
 using Framework.Network;
@@ -16,7 +17,7 @@ namespace Framework.Netcode
         public NetworkServer networkServer;
         public NetworkClient networkClient;
         public NetworkTimeSystem timeSystem { get; private set; }
-        private NetworkSceneManager sceneManager;
+        internal NetworkSceneManager sceneManager;
         public IRealTimeProvider realTimeProvider { get; private set; }
         public NetworkMessageManager messageManager { get; private set; }
         public NetworkSpawnManager spawnManager { get; private set; }
@@ -24,6 +25,26 @@ namespace Framework.Netcode
         public NetworkManagerMode networkManagerMode { get; private set; }
         internal NetworkBehaviourUpdater behaviourUpdater { get; private set; }
         public CustomMessageManager customMessageManager { get; private set; }
+        internal bool hasAuthenticator;
+
+        public NetworkAuthenticator authenticator
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get
+            {
+                return networkConfig.authenticator;
+            }
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            set
+            {
+                if (isListening)
+                {
+                    throw new Exception("Cannot set authenticator while listening");
+                }
+                
+                networkConfig.authenticator = value;
+            }
+        }
 
         public const int NetworkServerChannelId = 0;
         
@@ -49,6 +70,8 @@ namespace Framework.Netcode
         
         public event Action<NetworkConnectionToClient> onServerDisconnectedEvent;
 
+        public event Action<NetworkConnectionToClient> onServerAuthenticatedEvent;
+
         public event Action<NetworkConnectionToClient> onServerCreatePlayer;
 
         public event Action onClientCreatePlayer;
@@ -60,6 +83,8 @@ namespace Framework.Netcode
         public event Action onClientConnectedEvent;
 
         public event Action onClientDisconnectedEvent;
+        
+        public event Action onClientAuthenticatedEvent;
 
         public event Action<string> onServerSceneChangedEvent;
         
@@ -167,16 +192,12 @@ namespace Framework.Netcode
         
         protected virtual void Init()
         {
-            connectionManager.connectionData = new ConnectionData(IPAddress.Parse(networkConfig.ip), networkConfig.port);
+            connectionManager.connectionData = ConnectionData.Parse(networkConfig.ip, networkConfig.port);
         }
         
         private void Initialize()
         {
             realTimeProvider = new RealTimeProvider();
-            this.RegisterNetworkUpdate(NetworkUpdateStage.EarlyUpdate);
-            this.RegisterNetworkUpdate(NetworkUpdateStage.PreUpdate);
-            this.RegisterNetworkUpdate(NetworkUpdateStage.PostLateUpdate);
-
             connectionManager.Initialize(NetworkProtocol.Tcp);
             
             timeSystem = isServer ? NetworkTimeSystem.ServerTimeSystem() : NetworkTimeSystem.ClientTimeSystem();
@@ -198,6 +219,20 @@ namespace Framework.Netcode
 
             customMessageManager = new CustomMessageManager();
             customMessageManager.Initialize(this);
+
+            if (authenticator != null)
+            {
+                hasAuthenticator = true;
+                authenticator.Initialize(this);
+            }
+            else
+            {
+                hasAuthenticator = false;
+            }
+            
+            this.RegisterNetworkUpdate(NetworkUpdateStage.EarlyUpdate);
+            this.RegisterNetworkUpdate(NetworkUpdateStage.PreUpdate);
+            this.RegisterNetworkUpdate(NetworkUpdateStage.PostLateUpdate);
         }
 
         private bool CanStartAs(NetworkManagerMode mode)
@@ -213,7 +248,19 @@ namespace Framework.Netcode
 
         public bool StartServer(string ip, int port)
         {
-            connectionManager.connectionData = new ConnectionData(IPAddress.Parse(ip), port);
+            var connectionData = ConnectionData.Parse(ip, port);
+            return StartServer(connectionData);
+        }
+
+        public bool StartServer(IPAddress ip, int port)
+        {
+            var connectionData = ConnectionData.Parse(ip, port);
+            return StartServer(connectionData);
+        }
+
+        public bool StartServer(in ConnectionData connectionData)
+        {
+            connectionManager.connectionData = connectionData;
             return StartServer();
         }
         
@@ -265,7 +312,19 @@ namespace Framework.Netcode
         
         public bool StartHost(string ip, int port)
         {
-            connectionManager.connectionData = new ConnectionData(IPAddress.Parse(ip), port);
+            var connectionData = ConnectionData.Parse(ip, port);
+            return StartHost(connectionData);
+        }
+        
+        public bool StartHost(IPAddress ip, int port)
+        {
+            var connectionData = ConnectionData.Parse(ip, port);
+            return StartHost(connectionData);
+        }
+        
+        public bool StartHost(in ConnectionData connectionData)
+        {
+            connectionManager.connectionData = connectionData;
             return StartHost();
         }
 
@@ -312,7 +371,19 @@ namespace Framework.Netcode
 
         public bool StartClient(string ip, int port)
         {
-            connectionManager.connectionData = new ConnectionData(IPAddress.Parse(ip), port);
+            var connectionData = ConnectionData.Parse(ip, port);
+            return StartClient(connectionData);
+        }
+        
+        public bool StartClient(IPAddress ip, int port)
+        {
+            var connectionData = ConnectionData.Parse(ip, port);
+            return StartClient(connectionData);
+        }
+        
+        public bool StartClient(in ConnectionData connectionData)
+        {
+            connectionManager.connectionData = connectionData;
             return StartClient();
         }
 
@@ -413,10 +484,20 @@ namespace Framework.Netcode
         {
             SpawnInternal(networkObject, null);
         }
+
+        public void Spawn(NetworkBehaviour networkBehaviour)
+        {
+            SpawnInternal(networkBehaviour.networkObject, null);
+        }
         
         public void Spawn(NetworkObject networkObject, NetworkConnectionToClient spawnConnection)
         {
             SpawnInternal(networkObject, spawnConnection);
+        }
+
+        public void Spawn(NetworkBehaviour networkBehaviour, NetworkConnectionToClient spawnConnection)
+        {
+            SpawnInternal(networkBehaviour.networkObject, spawnConnection);
         }
         
         private void SpawnInternal(NetworkObject networkObject, NetworkConnectionToClient connection)
@@ -520,7 +601,7 @@ namespace Framework.Netcode
 
             if (connection.isLocalConnection)
             {
-                Log.Warning("Disconnecting the local server-host client is not allowed. Use NetworkManager.Shutdown instead.");
+                Log.Warning("Disconnecting the local server-host client is not supported. Use NetworkManager.Shutdown instead.");
                 return;
             }
 
@@ -529,17 +610,17 @@ namespace Framework.Netcode
 
         internal void OnServerConnectedEvent(NetworkConnectionToClient connection)
         {
-            var message = new SceneMessage();
-            message.sceneName = sceneManager.networkSceneName;
-            message.sceneOperation = SceneOperation.Single;
-            connection.Send(message);
-
             InvokeServerConnected(connection);
         }
 
         internal void OnServerDisconnectedEvent(NetworkConnectionToClient connection)
         {
             InvokeServerDisconnected(connection);
+        }
+
+        internal void OnServerAuthenticatedEvent(NetworkConnectionToClient connection)
+        {
+            InvokeServerAuthenticated(connection);
         }
 
         internal void OnClientConnectedEvent()
@@ -565,6 +646,11 @@ namespace Framework.Netcode
             {
                 ShutdownInternal();
             }
+        }
+        
+        internal void OnClientAuthenticatedEvent()
+        {
+            InvokeClientAuthenticated();
         }
         
         public void LoadScene(string sceneName, bool isAdditive = false)
@@ -707,6 +793,21 @@ namespace Framework.Netcode
         {
             
         }
+
+        private void InvokeServerAuthenticated(NetworkConnectionToClient connection)
+        {
+            if (onServerAuthenticatedEvent != null)
+            {
+                onServerAuthenticatedEvent.Invoke(connection);
+            }
+
+            OnServerAuthenticated(connection);
+        }
+
+        protected virtual void OnServerAuthenticated(NetworkConnectionToClient connection)
+        {
+            
+        }
         
         private void InvokeServerCreatePlayer(NetworkConnectionToClient connection)
         {
@@ -798,6 +899,21 @@ namespace Framework.Netcode
             
         }
 
+        private void InvokeClientAuthenticated()
+        {
+            if (onClientAuthenticatedEvent != null)
+            {
+                onClientAuthenticatedEvent.Invoke();
+            }
+
+            OnClientAuthenticated();
+        }
+
+        protected virtual void OnClientAuthenticated()
+        {
+            
+        }
+        
         private void InvokeServerSceneChanged(string sceneName)
         {
 
@@ -858,9 +974,14 @@ namespace Framework.Netcode
         private void ShutdownInternal()
         {
             this.UnregisterAllNetworkUpdates();
+
+            if (hasAuthenticator)
+            {
+                networkConfig.authenticator.Shutdown();
+            }
             
             connectionManager.Shutdown();
-            connectionManager.connectionData = new ConnectionData(IPAddress.Parse(networkConfig.ip), networkConfig.port);
+            connectionManager.connectionData = ConnectionData.Parse(networkConfig.ip, networkConfig.port);
 
             if (customMessageManager != null)
             {
@@ -926,15 +1047,15 @@ namespace Framework.Netcode
             if (isServer)
             {
                 networkServer.ToString(stringBuilder);
+                stringBuilder.AppendLine();
             }
 
             if (isClient)
             {
-                stringBuilder.AppendLine();
                 networkClient.ToString(stringBuilder);
+                stringBuilder.AppendLine();
             }
             
-            stringBuilder.AppendLine();
             timeSystem.ToString(stringBuilder);
         }
 #endif

@@ -85,7 +85,7 @@ namespace Framework.Netcode
         }
 
 #if UNITY_EDITOR
-        private void OnValidate()
+        protected virtual void OnValidate()
         {
             if (Application.isPlaying)
             {

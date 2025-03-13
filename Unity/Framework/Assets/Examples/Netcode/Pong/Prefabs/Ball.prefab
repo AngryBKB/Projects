@@ -191,12 +191,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   serverAuthoritative: 1
   syncPosition: 1
-  syncRotation: 1
-  syncScale: 1
-  interpolate: 1
   positionThreshold: 0.001
+  syncRotation: 1
   rotAngleThreshold: 0.01
+  syncScale: 1
   scaleThreshold: 0.01
+  interpolate: 1
+  interpolateBackTime: 0.1
+  positionLerpSpeed: 0.85
+  rotationLerpSpeed: 0.85
+  scaleLerpSpeed: 0.85
+  drawGizmo: 1
+  maxDrawCount: 60
 --- !u!114 &3855324071949141956
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -210,4 +216,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 30
-  rigidbody2d: {fileID: 5817637805365577533}

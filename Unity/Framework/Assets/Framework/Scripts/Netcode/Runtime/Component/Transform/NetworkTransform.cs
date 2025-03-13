@@ -1,26 +1,53 @@
-﻿using Framework.Serialization;
+﻿using System;
+using System.Collections.Generic;
+using Framework.Serialization;
 using UnityEngine;
 
 namespace Framework.Netcode
 {
+    [DefaultExecutionOrder(100000)]
     public class NetworkTransform : NetworkBehaviour
     {
-        private Transform cachedTransform;
-        private NetworkManager cachedNetworkManager;
-        private NetworkTickSystem cachedTickSystem;
-
-        public bool serverAuthoritative = true;
+        [SerializeField]
+        private bool serverAuthoritative = true;
+        
+        [Space]
         public bool syncPosition = true;
-        public bool syncRotation = true;
-        public bool syncScale = true;
-        public bool interpolate = true;
         
+        [Min(0)]
         public float positionThreshold = PositionThresholdDefault;
-        
+
+        [Space]
+        public bool syncRotation = true;
+
         [Range(0.00001f, 360f)]
         public float rotAngleThreshold = RotAngleThresholdDefault;
 
+        [Space]
+        public bool syncScale = false;
+        
+        [Min(0)]
         public float scaleThreshold = ScaleThresholdDefault;
+        
+        [Space]
+        public bool interpolate = true;
+        
+        [Min(0)]
+        public float interpolateBackTime = 0.05f;
+
+        [Range(0, 1)]
+        public float positionLerpSpeed = 0.85f;
+        
+        [Range(0, 1)]
+        public float rotationLerpSpeed = 0.85f;
+        
+        [Range(0, 1)]
+        public float scaleLerpSpeed = 0.85f;
+
+#if UNITY_EDITOR
+        private readonly List<Vector3> syncedPositions = new List<Vector3>(1024);
+        public bool drawGizmo;
+#endif
         
         /// <summary>
         /// The default position change threshold value.
@@ -40,20 +67,42 @@ namespace Framework.Netcode
         /// </summary>
         public const float ScaleThresholdDefault = 0.01f;
 
-        private bool canCommit;
+        private Transform cachedTransform;
+        private NetworkManager cachedNetworkManager;
+        private NetworkTickSystem cachedTickSystem;
+        
+        private bool canCommitTransform;
         private NetworkTransformState localAuthoritativeNetworkState;
-        private readonly BufferedLinearInterpolatorState stateInterpolator = new BufferedLinearInterpolatorState();
+        private readonly BufferedLinearInterpolatorTransform interpolatorTransform = new BufferedLinearInterpolatorTransform();
         private Vector3 currentPosition = Vector3.zero;
         private Quaternion currentRotation = Quaternion.identity;
         private Vector3 currentScale = Vector3.one;
         private Vector3 targetPosition = Vector3.zero;
         private Quaternion targetRotation = Quaternion.identity;
         private Vector3 targetScale = Vector3.one;
+        private float positionThresholdSqr;
+        private float scaleThresholdSqr;
+
+        private bool canTick;
 
         private void Awake()
         {
             cachedTransform = transform;
+            positionThresholdSqr = positionThreshold * positionThreshold;
+            scaleThresholdSqr = scaleThreshold * scaleThreshold;
         }
+
+#if UNITY_EDITOR
+        protected override void OnValidate()
+        {
+            base.OnValidate();
+            if (Application.isPlaying)
+            {
+                positionThresholdSqr = positionThreshold * positionThreshold;
+                scaleThresholdSqr = scaleThreshold * scaleThreshold;
+            }
+        }
+#endif
 
         protected internal override void OnSpawn()
         {
@@ -64,7 +113,7 @@ namespace Framework.Netcode
         protected internal override void OnDespawn()
         {
             UnregisterTick();
-            canCommit = false;
+            canCommitTransform = false;
             cachedTickSystem = null;
             cachedNetworkManager = null;
         }
@@ -91,12 +140,12 @@ namespace Framework.Netcode
 
         private void CheckCanCommit()
         {
-            var oldCanCommit = canCommit;
-            canCommit = IsServerAuthoritative() ? isServer : isOwned;
+            var oldCanCommitTransform = canCommitTransform;
+            canCommitTransform = IsServerAuthoritative() ? isServer : isOwned;
 
-            if (oldCanCommit != canCommit)
+            if (oldCanCommitTransform != canCommitTransform)
             {
-                if (canCommit)
+                if (canCommitTransform)
                 {
                     RegisterTick();
                 }
@@ -122,18 +171,27 @@ namespace Framework.Netcode
 
         private void OnTick()
         {
-            if (canCommit)
+            canTick = true;
+        }
+
+        private void TryCommitTransform()
+        {
+            if (!canCommitTransform|| !canTick)
             {
-                localAuthoritativeNetworkState.ClearForNextTick();
-                ApplyTransformToNetworkState(ref localAuthoritativeNetworkState);
-                if (!localAuthoritativeNetworkState.isTeleportingNextFrame && !localAuthoritativeNetworkState.isDirty)
-                {
-                    return;
-                }
-                
-                CommitTransformMessage();
-                localAuthoritativeNetworkState.isTeleportingNextFrame = false;
+                return;
             }
+
+            canTick = false;
+            localAuthoritativeNetworkState.ClearForNextTick();
+            ApplyTransformToNetworkState(ref localAuthoritativeNetworkState);
+            if (!localAuthoritativeNetworkState.isTeleportingNextFrame && !localAuthoritativeNetworkState.isDirty)
+            {
+                return;
+            }
+            
+            CommitTransformMessage();
+            localAuthoritativeNetworkState.isTeleportingNextFrame = false;
+            syncedPositions.Add(cachedTransform.position);
         }
 
         private void CommitTransformMessage()
@@ -180,7 +238,7 @@ namespace Framework.Netcode
             if (syncPosition)
             {
                 var position = cachedTransform.position;
-                if (Vector3.SqrMagnitude(position - state.position) >= positionThreshold * positionThreshold)
+                if (Vector3.SqrMagnitude(position - state.position) >= positionThresholdSqr)
                 {
                     state.hasPosition = true;
                     state.isDirty = true;
@@ -202,7 +260,7 @@ namespace Framework.Netcode
             if (syncScale)
             {
                 var scale = cachedTransform.localScale;
-                if (Vector3.SqrMagnitude(scale - state.scale) >= scaleThreshold * scaleThreshold)
+                if (Vector3.SqrMagnitude(scale - state.scale) >= scaleThresholdSqr)
                 {
                     state.hasScale = true;
                     state.isDirty = true;
@@ -223,11 +281,13 @@ namespace Framework.Netcode
             {
                 OnNetworkStateChanged(state);
             }
+
+            syncedPositions.Add(state.position);
         }
 
         private void OnNetworkStateChanged(in NetworkTransformState state)
         {
-            if (!owner.isSpawned || canCommit)
+            if (!owner.isSpawned || canCommitTransform)
             {
                 return;
             }
@@ -258,7 +318,7 @@ namespace Framework.Netcode
                     }
 
                     var time = new NetworkTime(cachedTickSystem.tickRate, state.tick);
-                    stateInterpolator.AddBuffer(MoveSyncState.Create(position, rotation, scale), time.time);
+                    interpolatorTransform.AddBuffer(TransformSnapshot.Create(position, rotation, scale), time.time);
                 }
             }
         }
@@ -300,19 +360,29 @@ namespace Framework.Netcode
             if (interpolate)
             {
                 var time = new NetworkTime(cachedTickSystem.tickRate, state.tick);
-                stateInterpolator.ResetTo(MoveSyncState.Create(currentPosition, currentRotation, currentScale), time.time);
+                interpolatorTransform.ResetTo(TransformSnapshot.Create(currentPosition, currentRotation, currentScale), time.time);
             }
         }
 
         private void Update()
         {
-            if (!isSpawned || canCommit)
+            if (!isSpawned || canCommitTransform)
             {
                 return;
             }
-
+            
             UpdateInterpolation();
             ApplyAuthoritativeState();
+        }
+
+        private void LateUpdate()
+        {
+            if (!isSpawned)
+            {
+                return;
+            }
+            
+            TryCommitTransform();
         }
 
         private void UpdateInterpolation()
@@ -326,7 +396,7 @@ namespace Framework.Netcode
             var ticksAgo = !IsServerAuthoritative() && !isServer ? 2 : 1;
             var renderTime = serverTime.TimeTicksAgo(ticksAgo);
             
-            stateInterpolator.Update(Time.deltaTime, renderTime.time);
+            interpolatorTransform.Update(renderTime.time - interpolateBackTime);
         }
 
         private void ApplyAuthoritativeState()
@@ -338,20 +408,20 @@ namespace Framework.Netcode
             ref var state = ref localAuthoritativeNetworkState;
             if (interpolate)
             {
-                var interpolatedValue = stateInterpolator.GetInterpolatedValue();
+                var interpolatedValue = interpolatorTransform.GetInterpolatedValue();
                 if (state.hasPosition)
                 {
-                    adjustPosition = interpolatedValue.position;
+                    adjustPosition = Vector3.Lerp(adjustPosition, interpolatedValue.position, positionLerpSpeed);
                 }
 
                 if (state.hasRotation)
                 {
-                    adjustRotation = interpolatedValue.rotation;
+                    adjustRotation = Quaternion.Lerp(adjustRotation, interpolatedValue.rotation, rotationLerpSpeed);
                 }
                 
                 if (state.hasScale)
                 {
-                    adjustScale = interpolatedValue.scale;
+                    adjustScale = Vector3.Lerp(adjustScale, interpolatedValue.scale, scaleLerpSpeed);
                 }
             }
             else
@@ -395,10 +465,54 @@ namespace Framework.Netcode
         {
             localAuthoritativeNetworkState.isTeleportingNextFrame = true;
         }
-        
+
         public virtual bool IsServerAuthoritative()
         {
             return serverAuthoritative;
         }
+
+#if UNITY_EDITOR
+        private void OnDrawGizmos()
+        {
+            DrawGizmos();
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            DrawGizmos();
+        }
+
+        private void DrawGizmos()
+        {
+            if (!drawGizmo)
+            {
+                return;
+            }
+            
+            Gizmos.color = Color.red;
+
+            var tickRate = networkManager.serverTime.tickRate;
+            var maxDrawCount = tickRate * (1 + interpolateBackTime);
+            
+            var count = syncedPositions.Count;
+            if (count > 1)
+            {
+                count -= 1;
+                for (var i = 0; i < count; i++)
+                {
+                    var from = syncedPositions[i];
+                    var to = syncedPositions[i + 1];
+                        
+                    Gizmos.DrawLine(from, to);
+                    Gizmos.DrawWireSphere(from, 0.5f);
+                }
+                
+                if (count > maxDrawCount)
+                {
+                    syncedPositions.RemoveAt(0);
+                }
+            }
+        }
+#endif
     }
 }

@@ -25,6 +25,11 @@ namespace Framework.Netcode
             this.networkManager = networkManager;
             spawnManager = networkManager.spawnManager;
             RegisterConnectionEvent();
+            
+            if (networkManager.hasAuthenticator)
+            {
+                networkManager.authenticator.onServerAuthenticated.AddListener(OnServerAuthenticated);
+            }
         }
 
         internal void Listen()
@@ -99,6 +104,11 @@ namespace Framework.Netcode
         {
             networkConnections.Add(connection.channelId, connection);
             networkManager.OnServerConnectedEvent(connection);
+
+            if (!networkManager.hasAuthenticator)
+            {
+                OnServerAuthenticated(connection);
+            }
         }
 
         private bool CheckAllowConnection(int channelId)
@@ -115,6 +125,12 @@ namespace Framework.Netcode
             }
             
             return true;
+        }
+
+        private void OnServerAuthenticated(NetworkConnectionToClient connection)
+        {
+            connection.isAuthenticated = true;
+            networkManager.OnServerAuthenticatedEvent(connection);
         }
 
         internal void OnConnectionDataReceived(int channelId, byte[] payload, int offset, int count)
@@ -499,8 +515,8 @@ namespace Framework.Netcode
             else
             {
                 var message = new SceneMessage();
-                message.sceneName = sceneName;
-                message.sceneOperation = sceneOperation;
+                var sceneData = new SceneData(sceneName, sceneOperation);
+                message.sceneData = sceneData;
                 SendToAll(message, sendToLocal:true);
                 
                 if (sceneOperation == SceneOperation.Single)

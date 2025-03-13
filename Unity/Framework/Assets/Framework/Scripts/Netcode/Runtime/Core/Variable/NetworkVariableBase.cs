@@ -42,7 +42,7 @@ namespace Framework.Netcode
             isDirty = false;
         }
 
-        public bool IsDirty()
+        public virtual bool IsDirty()
         {
             return isDirty;
         }
@@ -120,7 +120,7 @@ namespace Framework.Netcode
         internal abstract void Read(BufferReader reader);
         internal abstract void ReadDelta(BufferReader reader);
 
-        public void Dispose()
+        public virtual void Dispose()
         {
             
         }

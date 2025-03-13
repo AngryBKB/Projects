@@ -8,9 +8,9 @@ namespace Framework.Netcode
     public struct NetworkConfig
     {
         public int tickRate;
+        public NetworkAuthenticator authenticator;
         public string ip;
         public int port;
-        public byte[] connectionData;
 
         public bool autoCreatePlayer;
         public int maxPlayer;

@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using Framework.Logger;
 using UnityEngine;
 
 namespace Framework.Netcode
@@ -30,7 +29,7 @@ namespace Framework.Netcode
             }
         }
 
-        public void Update(float deltaTime, float renderTime)
+        public void Update(float renderTime)
         {
             TryConsumeFromBuffer(renderTime);
             if (lifetimeConsumedCount > 0)
@@ -46,13 +45,7 @@ namespace Framework.Netcode
                     t = 1;
                 }
 
-                var target = Interpolate(in startInterpItem.item, in endInterpItem.item, t);
-                currentInterpValue = Interpolate(in currentInterpValue, in target, deltaTime / 0.1f);
-
-                // if (startInterpItem.item is MoveSyncState)
-                // {
-                //     Log.ErrorFormat("{0}:{1}, {2}, {3}, {4}, {5}, {6}", "UpdateInterpolate", renderTime, startInterpItem, endInterpItem, currentInterpValue, target, t);
-                // }
+                currentInterpValue = Interpolate(in startInterpItem.item, in endInterpItem.item, t);
             }
         }
 
@@ -137,7 +130,7 @@ namespace Framework.Netcode
             AddBufferInternal(in targetValue, serverTime);
             
             lifetimeConsumedCount = 1;
-            Update(0, serverTime);
+            Update(serverTime);
         }
 
         protected abstract T Interpolate(in T start, in T end, float t);
@@ -159,11 +152,11 @@ namespace Framework.Netcode
         }
     }
 
-    public class BufferedLinearInterpolatorState : BufferedLinearInterpolator<MoveSyncState>
+    public class BufferedLinearInterpolatorTransform : BufferedLinearInterpolator<TransformSnapshot>
     {
-        protected override MoveSyncState Interpolate(in MoveSyncState start, in MoveSyncState end, float t)
+        protected override TransformSnapshot Interpolate(in TransformSnapshot start, in TransformSnapshot end, float t)
         {
-            return MoveSyncState.Lerp(in start, in end, t);
+            return TransformSnapshot.Lerp(in start, in end, t);
         }
     }
 }

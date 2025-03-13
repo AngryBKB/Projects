@@ -68,9 +68,9 @@ namespace Framework.Netcode
                 {
                     TryAddLoopSystem(ref currentSystem, NetworkEarlyUpdate.CreateLoopSystem(), typeof(EarlyUpdate.ScriptRunDelayedStartupFrame), LoopSystemPosition.Before);
                 }
-                else if (currentSystem.type == typeof(UnityEngine.PlayerLoop.FixedUpdate))
+                else if (currentSystem.type == typeof(FixedUpdate))
                 {
-                    TryAddLoopSystem(ref currentSystem, NetworkFixedUpdate.CreateLoopSystem(), typeof(UnityEngine.PlayerLoop.FixedUpdate.ScriptRunBehaviourFixedUpdate), LoopSystemPosition.Before);
+                    TryAddLoopSystem(ref currentSystem, NetworkFixedUpdate.CreateLoopSystem(), typeof(FixedUpdate.ScriptRunBehaviourFixedUpdate), LoopSystemPosition.Before);
                 }
                 else if (currentSystem.type == typeof(PreUpdate))
                 {

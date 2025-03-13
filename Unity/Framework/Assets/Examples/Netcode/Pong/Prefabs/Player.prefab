@@ -44,7 +44,7 @@ SpriteRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1576368437072749757}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 0
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
@@ -96,7 +96,7 @@ BoxCollider2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1576368437072749757}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Density: 1
   m_Material: {fileID: 0}
   m_IncludeLayers:
@@ -191,12 +191,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   serverAuthoritative: 0
   syncPosition: 1
-  syncRotation: 1
-  syncScale: 1
-  interpolate: 1
   positionThreshold: 0.001
+  syncRotation: 1
   rotAngleThreshold: 0.01
+  syncScale: 1
   scaleThreshold: 0.01
+  interpolate: 0
+  interpolateBackTime: 0.1
+  positionLerpSpeed: 0.85
+  rotationLerpSpeed: 0.85
+  scaleLerpSpeed: 0.85
+  drawGizmo: 0
+  maxDrawCount: 60
 --- !u!114 &569739942233871735
 MonoBehaviour:
   m_ObjectHideFlags: 0

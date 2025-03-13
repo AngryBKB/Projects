@@ -13,7 +13,7 @@ namespace Examples
         private bool isTeleportedRotationThisTick;
 #pragma warning restore CS0414
         
-        private readonly BufferedLinearInterpolatorState stateInterpolator = new BufferedLinearInterpolatorState();
+        private readonly BufferedLinearInterpolatorTransform interpolatorTransform = new BufferedLinearInterpolatorTransform();
         
         [SerializeField, Min(0)]
         private float interpolationBackTime = 0.1f;
@@ -38,7 +38,7 @@ namespace Examples
             
             var position = unitTransform.position.ToVector3();
             var rotation = Quaternion.LookRotation(unitTransform.direction.ToVector3(), Vector3.up);
-            stateInterpolator.ResetTo(MoveSyncState.Create(position, rotation, Vector3.one), 0);
+            interpolatorTransform.ResetTo(TransformSnapshot.Create(position, rotation, Vector3.one), 0);
 
             SetPositionAndRotation(position, rotation);
             unitTransform.onPositionTeleport += OnUnitPositionTeleport;
@@ -98,7 +98,7 @@ namespace Examples
             var time = unit.world.time.ToFloat();
 
             Log.ErrorFormat("Add BufferItem:{0}, {1}", position, time);
-            stateInterpolator.AddBuffer(MoveSyncState.Create(position, rotation, Vector3.one), time);
+            interpolatorTransform.AddBuffer(TransformSnapshot.Create(position, rotation, Vector3.one), time);
         }
 
         public override void OnUpdate()
@@ -108,10 +108,10 @@ namespace Examples
             
             var renderTime = serverTime - interpolationBackTime;
 
-            stateInterpolator.Update(deltaTime, renderTime);
+            interpolatorTransform.Update(renderTime);
             var oldPosition = cachedTransform.position;
             
-            var state = stateInterpolator.GetInterpolatedValue();
+            var state = interpolatorTransform.GetInterpolatedValue();
             SetPositionAndRotation(state.position, state.rotation);
 
             var speed = Vector3.Distance(oldPosition, state.position) / deltaTime;

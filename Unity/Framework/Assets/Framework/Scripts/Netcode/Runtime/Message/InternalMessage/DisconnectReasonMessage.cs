@@ -1,4 +1,5 @@
-﻿using Framework.Serialization;
+﻿using Framework.Logger;
+using Framework.Serialization;
 
 namespace Framework.Netcode
 {
@@ -13,12 +14,13 @@ namespace Framework.Netcode
 
         public bool Deserialize(NetworkConnection connection, BufferReader reader, in NetworkMessageContext context)
         {
-            reader.Read(out reader);
+            reader.Read(out reason);
             return true;
         }
 
         public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
+            Log.WarningFormat("Disconnect reason: {0}", reason);
             context.networkManager.connectionManager.disconnectReason = reason;
         }
 
