@@ -38,6 +38,8 @@ namespace Framework.Netcode
             {
                 networkManager.connectionManager.StartServer();
                 isListening = true;
+                
+                SpawnSceneNetworkObjects();
             }
             catch (Exception e)
             {
@@ -350,12 +352,19 @@ namespace Framework.Netcode
             var networkObjects = Object.FindObjectsOfType<NetworkObject>(true);
             foreach (var networkObject in networkObjects)
             {
-                if (networkObject.isSpawned || networkObject.sceneId == 0 || !networkObject.gameObject.activeInHierarchy)
+                if (networkObject.isSpawned || !networkObject.isSceneObject)
                 {
                     continue;
                 }
 
-                SpawnNetworkObject(networkObject, null);
+                if (networkObject.gameObject.activeInHierarchy)
+                {
+                    SpawnNetworkObject(networkObject, null);
+                }
+                else
+                {
+                    spawnManager.AddSpawnableSceneNetworkObject(networkObject);
+                }
             }
         }
 

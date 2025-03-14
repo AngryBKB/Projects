@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Framework.Serialization;
 using UnityEngine;
 
@@ -24,7 +23,7 @@ namespace Framework.Netcode
         public float rotAngleThreshold = RotAngleThresholdDefault;
 
         [Space]
-        public bool syncScale = false;
+        public bool syncScale;
         
         [Min(0)]
         public float scaleThreshold = ScaleThresholdDefault;
@@ -176,7 +175,7 @@ namespace Framework.Netcode
 
         private void TryCommitTransform()
         {
-            if (!canCommitTransform|| !canTick)
+            if (!canCommitTransform || !canTick)
             {
                 return;
             }

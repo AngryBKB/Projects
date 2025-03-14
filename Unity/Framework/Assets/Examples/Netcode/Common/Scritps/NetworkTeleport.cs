@@ -2,18 +2,19 @@
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-namespace Examples.Netcode.Test
+namespace Examples.Netcode
 {
-    public class NetcodeTeleport : NetworkBehaviour
+    [RequireComponent(typeof(Collider))]
+    public class NetworkTeleport : NetworkBehaviour
     {
         [Server(propertyName = nameof(networkManager))]
         private void OnTriggerEnter(Collider other)
         {
-            if (other.TryGetComponent(out NetcodePlayer netcodePlayer))
+            if (other.TryGetComponent(out NetworkPlayerControllerPhysics playerController))
             {
                 var x = Random.Range(-10, 10);
                 var z = Random.Range(-10, 10);
-                netcodePlayer.Teleport(new Vector3(x, netcodePlayer.transform.position.y, z));
+                playerController.Teleport(new Vector3(x, playerController.transform.position.y, z));
             }
         }
     }

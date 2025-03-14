@@ -288,6 +288,8 @@ namespace Framework.Netcode
             connection.isAuthenticated = true;
             networkManager.OnClientAuthenticatedEvent();
             
+            PrepareToSpawnSceneObjects();
+            
             var message = new ConnectionRequestMessage();
             connection.Send(message);
             
@@ -391,7 +393,27 @@ namespace Framework.Netcode
                     }
                 }
 
-                spawnManager.PrepareToSpawnSceneObjects();
+                PrepareToSpawnSceneObjects();
+            }
+        }
+        
+        private void PrepareToSpawnSceneObjects()
+        {
+            var networkObjects = UnityEngine.Object.FindObjectsOfType<NetworkObject>();
+            foreach (var networkObject in networkObjects)
+            {
+                if (networkObject.isSpawned || !networkObject.isSceneObject)
+                {
+                    continue;
+                }
+
+                if (networkObject.serverOnly && !networkManager.isServer)
+                {
+                    networkObject.gameObject.SetActive(false);
+                    continue;
+                }
+
+                spawnManager.AddSpawnableSceneNetworkObject(networkObject);
             }
         }
 

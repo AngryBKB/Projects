@@ -15,8 +15,8 @@ namespace Framework.Netcode
 
         public bool isDirty;
         private const ushort PositionBit = 1;
-        private const ushort RotationBit = 4;
-        private const ushort ScaleBit = 7;
+        private const ushort RotationBit = 2;
+        private const ushort ScaleBit = 3;
 
         public bool hasTransform
         {

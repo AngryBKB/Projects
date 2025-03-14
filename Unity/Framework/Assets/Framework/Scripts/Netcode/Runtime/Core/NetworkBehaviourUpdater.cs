@@ -11,7 +11,6 @@ namespace Framework.Netcode
         public void Initialize(NetworkManager networkManager)
         {
             this.networkManager = networkManager;
-            networkManager.tickSystem.onTick += OnTick;
         }
         
         public void MarkDirty(NetworkObject networkObject)
@@ -19,7 +18,12 @@ namespace Framework.Netcode
             pendingNetworkObjects.Add(networkObject);
         }
 
-        private void OnTick()
+        public void RemoveFromDirty(NetworkObject networkObject)
+        {
+            pendingNetworkObjects.Remove(networkObject);
+        }
+
+        internal void Update()
         {
             dirtyNetworkObjects.AddRange(pendingNetworkObjects);
             pendingNetworkObjects.Clear();
@@ -54,7 +58,6 @@ namespace Framework.Netcode
 
         internal void Shutdown()
         {
-            networkManager.tickSystem.onTick -= OnTick;
             dirtyNetworkObjects.Clear();
             pendingNetworkObjects.Clear();
             networkManager = null;

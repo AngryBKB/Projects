@@ -138,6 +138,7 @@ namespace Framework.Netcode
                 return;
             }
 
+            networkManager.behaviourUpdater.RemoveFromDirty(networkObject);
             networkObject.OnDespawn();
             networkObject.networkObjectId = 0;
             networkObject.isSpawned = false;
@@ -211,26 +212,6 @@ namespace Framework.Netcode
             spawnedNetworkObjectMap.Clear();
             spawnedNetworkObjectList.Clear();
         }
-
-        internal void PrepareToSpawnSceneObjects()
-        {
-            var networkObjects = Object.FindObjectsOfType<NetworkObject>();
-            foreach (var networkObject in networkObjects)
-            {
-                if (networkObject.isSpawned || !networkObject.isSceneObject || !networkObject.gameObject.activeInHierarchy)
-                {
-                    continue;
-                }
-
-                if (networkObject.serverOnly)
-                {
-                    networkObject.gameObject.SetActive(false);
-                    continue;
-                }
-
-                AddSpawnableSceneNetworkObject(networkObject);
-            }
-        }
         
         internal void DestroyNetworkObject(NetworkObject networkObject)
         {
@@ -244,7 +225,7 @@ namespace Framework.Netcode
             }
         }
 
-        private void AddSpawnableSceneNetworkObject(NetworkObject networkObject)
+        internal void AddSpawnableSceneNetworkObject(NetworkObject networkObject)
         {
             //Log.Error("add scene object:{0}", networkObject.sceneId);
             var sceneId = networkObject.sceneId;

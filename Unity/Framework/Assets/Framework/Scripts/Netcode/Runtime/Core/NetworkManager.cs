@@ -467,6 +467,8 @@ namespace Framework.Netcode
 
         protected virtual void PostLateUpdate()
         {
+            behaviourUpdater.Update();
+
             if (networkServer != null)
             {
                 networkServer.LateUpdate();
@@ -476,7 +478,7 @@ namespace Framework.Netcode
             {
                 networkClient.LateUpdate();
             }
-                              
+            
             connectionManager.Update();
         }
         
@@ -573,11 +575,17 @@ namespace Framework.Netcode
         protected virtual void ServerCreatePlayerForConnection(NetworkConnectionToClient connection)
         {
             var networkObject = InstantiatePlayer();
+            OnServerCreatePlayerForConnection(connection, networkObject);
             networkServer.AddPlayerForConnection(connection, networkObject);
 
 #if UNITY_EDITOR
             networkObject.name = string.Format("{0}[connId={1}]]", networkObject.name, connection.channelId);
 #endif
+        }
+
+        protected virtual void OnServerCreatePlayerForConnection(NetworkConnectionToClient connection, NetworkObject networkObject)
+        {
+            
         }
 
         internal NetworkObject InstantiatePlayer()

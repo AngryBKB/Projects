@@ -197,7 +197,7 @@ MonoBehaviour:
   syncScale: 1
   scaleThreshold: 0.01
   interpolate: 0
-  interpolateBackTime: 0.1
+  interpolateBackTime: 0.05
   positionLerpSpeed: 0.85
   rotationLerpSpeed: 0.85
   scaleLerpSpeed: 0.85

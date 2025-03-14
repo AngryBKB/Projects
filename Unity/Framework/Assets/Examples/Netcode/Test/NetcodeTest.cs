@@ -7,16 +7,15 @@ using Random = UnityEngine.Random;
 
 namespace Examples.Netcode.Test
 {
-    public class NetcodePlayer : NetworkTransformPlayer
+    public class NetcodeTest : NetworkPlayerController
     {
         private const string MessageName = "message_name";
-        public float speed = 5;
 
         public NetworkObject prefab;
 
         private NetworkObject networkObject1;
 
-        private void Update()
+        protected override void Update()
         {
             if (isLocalPlayer)
             {
@@ -25,7 +24,7 @@ namespace Examples.Netcode.Test
                 if (Input.GetKeyDown(KeyCode.Z))
                 {
                     Add(null);
-                    var writer = new BufferWriter(1024);
+                    using var writer = new BufferWriter(1024);
                     writer.Write(1);
 
                     if (isServer)
@@ -36,8 +35,6 @@ namespace Examples.Netcode.Test
                     {
                         networkManager.customMessageManager.SendNamedMessageToServer(MessageName, writer);
                     }
-
-                    writer.Dispose();
                 }
                 else if (Input.GetKeyDown(KeyCode.X))
                 {
@@ -65,13 +62,6 @@ namespace Examples.Netcode.Test
                     networkManager.networkServer.ReplacePlayerForConnection(networkManager.networkServer.localConnection, networkObject1);
                 }
             }
-        }
-
-        private void Move()
-        {
-            var input = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
-            input = Vector3.ClampMagnitude(input, 1);
-            transform.position += input * (speed * Time.deltaTime);
         }
 
         protected override void OnStartLocalPlayer()

@@ -4,11 +4,12 @@ using Framework.Serialization;
 
 namespace Examples.Netcode
 {
-    public class BasicAuthenticator : NetworkAuthenticator
+    public class NameAuthenticator : NetworkAuthenticator
     {
         public string playerName;
 
         private readonly List<string> playerNames = new List<string>();
+        private readonly Dictionary<NetworkConnectionToClient, string> playerNamesMap = new Dictionary<NetworkConnectionToClient, string>();
         
         public struct AuthRequestMessage : INetworkMessage
         {
@@ -27,7 +28,7 @@ namespace Examples.Netcode
 
             public void Handle(NetworkConnection connection, in NetworkMessageContext context)
             {
-                var authenticator = (BasicAuthenticator)context.networkManager.authenticator;
+                var authenticator = (NameAuthenticator)context.networkManager.authenticator;
                 authenticator.HandleClientAuthenticate((NetworkConnectionToClient)connection, this);
             }
             
@@ -49,13 +50,19 @@ namespace Examples.Netcode
 
             public void Handle(NetworkConnection connection, in NetworkMessageContext context)
             {
-                var authenticator = (BasicAuthenticator)context.networkManager.authenticator;
+                var authenticator = (NameAuthenticator)context.networkManager.authenticator;
                 authenticator.ClientAuthenticated();
             }
             
             public void Dispose()
             {
             }
+        }
+
+        public override void Initialize(NetworkManager networkManager)
+        {
+            base.Initialize(networkManager);
+            networkManager.onServerDisconnectedEvent += OnServerDisconnected;
         }
 
         private void HandleClientAuthenticate(NetworkConnectionToClient connection, in AuthRequestMessage message)
@@ -66,6 +73,7 @@ namespace Examples.Netcode
             }
             else
             {
+                playerNamesMap.Add(connection, message.playerName);
                 playerNames.Add(message.playerName);
                 ServerAuthenticated(connection);
                 
@@ -82,6 +90,15 @@ namespace Examples.Netcode
             networkManager.networkClient.Send(message);
             
             message.Dispose();
+        }
+
+        private void OnServerDisconnected(NetworkConnectionToClient connection)
+        {
+            if (playerNamesMap.TryGetValue(connection, out var temp))
+            {
+                playerNamesMap.Remove(connection);
+                playerNames.Remove(temp);
+            }
         }
 
         public override void Shutdown()

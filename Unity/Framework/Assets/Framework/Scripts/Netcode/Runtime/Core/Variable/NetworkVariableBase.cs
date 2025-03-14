@@ -30,11 +30,7 @@ namespace Framework.Netcode
             }
             
             isDirty = true;
-
-            if (isDirty)
-            {
-                MarkNetworkBehaviourDirty();
-            }
+            MarkNetworkBehaviourDirty();
         }
 
         internal void ResetDirty()
@@ -83,7 +79,7 @@ namespace Framework.Netcode
             }
         }
         
-        private void MarkNetworkBehaviourDirty()
+        protected void MarkNetworkBehaviourDirty()
         {
             if (networkBehaviour == null)
             {
