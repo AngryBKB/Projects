@@ -32,7 +32,7 @@ namespace Framework.Netcode
         public bool interpolate = true;
         
         [Min(0)]
-        public float interpolateBackTime = 0.05f;
+        public float interpolateBackTime = 0.1f;
 
         [Range(0, 1)]
         public float positionLerpSpeed = 0.85f;
@@ -120,6 +120,17 @@ namespace Framework.Netcode
         protected internal override void OnStartServer()
         {
             CheckCanCommit();
+            
+            currentPosition = cachedTransform.position;
+            targetPosition = currentPosition;
+            
+            currentRotation = cachedTransform.rotation;
+            targetRotation = currentRotation;
+            
+            currentScale = cachedTransform.localScale;
+            targetScale = currentScale;
+            
+            ResetToInterpolator(cachedTickSystem.serverTime.tick);
         }
 
         protected internal override void OnStopServer()
@@ -181,6 +192,11 @@ namespace Framework.Netcode
             }
 
             canTick = false;
+            CommitTransform();
+        }
+
+        private void CommitTransform()
+        {
             localAuthoritativeNetworkState.ClearForNextTick();
             ApplyTransformToNetworkState(ref localAuthoritativeNetworkState);
             if (!localAuthoritativeNetworkState.isTeleportingNextFrame && !localAuthoritativeNetworkState.isDirty)
@@ -356,13 +372,20 @@ namespace Framework.Netcode
                 transform.localScale = scale;
             }
 
-            if (interpolate)
-            {
-                var time = new NetworkTime(cachedTickSystem.tickRate, state.tick);
-                interpolatorTransform.ResetTo(TransformSnapshot.Create(currentPosition, currentRotation, currentScale), time.time);
-            }
+            ResetToInterpolator(state.tick);
         }
 
+        private void ResetToInterpolator(int tick)
+        {
+            if (!interpolate)
+            {
+                return;
+            }
+            
+            var time = new NetworkTime(cachedTickSystem.tickRate, tick);
+            interpolatorTransform.ResetTo(TransformSnapshot.Create(currentPosition, currentRotation, currentScale), time.time);
+        }
+        
         private void Update()
         {
             if (!isSpawned || canCommitTransform)
