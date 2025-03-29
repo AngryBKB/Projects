@@ -16,13 +16,15 @@ namespace Framework.GameplayAbilities.Editor
         {
             var list = new List<GameplayAttributeShowInfo>(16);
             var attributeSetType = typeof(AttributeSet);
+            var gameplayAttributeDefinitionType = typeof(GameplayAttributeDefinition);
+            var hideGameplayAttributeAttributeType = typeof(HideGameplayAttributeAttribute);
             var assemblies = AppDomain.CurrentDomain.GetAssemblies();
             foreach (var assembly in assemblies)
             {
                 var types = assembly.GetTypes();
                 foreach (var type in types)
                 {
-                    if (type.IsInterface || (type != attributeSetType && !type.IsSubclassOf(attributeSetType)))
+                    if (type.IsInterface || type != attributeSetType || !type.IsSubclassOf(attributeSetType))
                     {
                         continue;
                     }
@@ -30,7 +32,7 @@ namespace Framework.GameplayAbilities.Editor
                     var fields = type.GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
                     foreach (var field in fields)
                     {
-                        if (field.FieldType != typeof(GameplayAttributeDefinition))
+                        if (field.FieldType != gameplayAttributeDefinitionType)
                         {
                             continue;
                         }
@@ -38,7 +40,7 @@ namespace Framework.GameplayAbilities.Editor
                         var hide = false;
                         foreach (var attribute in field.CustomAttributes)
                         {
-                            if (attribute.GetType() == typeof(HideGameplayAttributeAttribute))
+                            if (attribute.GetType() == hideGameplayAttributeAttributeType)
                             {
                                 hide = true;
                                 break;

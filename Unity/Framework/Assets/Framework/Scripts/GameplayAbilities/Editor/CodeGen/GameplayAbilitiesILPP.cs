@@ -17,6 +17,7 @@ namespace Framework.GameplayAbilities.CodeGen
         private IAssemblyResolver assemblyResolver;
         private ModuleDefinition abilitiesModuleDefinition;
 
+        private TypeReference type_TypeReference;
         private TypeReference attributeSet_TypeReference;
         private FieldReference attributeSet_TypeMaps_FieldReference;
         private MethodReference addGameplayAttributeMap_MethodReference;
@@ -97,9 +98,10 @@ namespace Framework.GameplayAbilities.CodeGen
                     gameplayAttributeDefinition_TypeReference = moduleDefinition.ImportReference(typeDefinition);
                 }
             }
-            
-            var typeTypeDefinition = moduleDefinition.ImportReference(typeof(Type)).Resolve();
-            foreach (var methodDefinition in typeTypeDefinition.Methods)
+
+            type_TypeReference = moduleDefinition.ImportReference(typeof(Type));
+            var type_TypeDefinition = type_TypeReference.Resolve();
+            foreach (var methodDefinition in type_TypeDefinition.Methods)
             {
                 if (methodDefinition.Name == nameof(Type.GetTypeFromHandle))
                 {
@@ -168,12 +170,18 @@ namespace Framework.GameplayAbilities.CodeGen
             ilProcessor.RemoveAt(constructor.Body.Instructions.Count - 1);
 
             var staticIlProcessor = staticConstructor.Body.GetILProcessor();
+            
+            var typeVariableLocIndex = staticIlProcessor.Body.Variables.Count;
+            staticIlProcessor.Body.Variables.Add(new VariableDefinition(type_TypeReference));
 
             var typeReference = moduleDefinition.ImportReference(typeDefinition);
-            staticIlProcessor.Emit(OpCodes.Ldsfld, attributeSet_TypeMaps_FieldReference);
-            staticIlProcessor.Emit(OpCodes.Ldstr, typeDefinition.FullName);
             staticIlProcessor.Emit(OpCodes.Ldtoken, typeReference);
             staticIlProcessor.Emit(OpCodes.Callvirt, type_RuntimeTypeHandle_MethodReference);
+            staticIlProcessor.Emit(OpCodes.Stloc, typeVariableLocIndex);
+            
+            staticIlProcessor.Emit(OpCodes.Ldsfld, attributeSet_TypeMaps_FieldReference);
+            staticIlProcessor.Emit(OpCodes.Ldstr, typeDefinition.FullName);
+            staticIlProcessor.Emit(OpCodes.Ldloc, typeVariableLocIndex);
             staticIlProcessor.Emit(OpCodes.Callvirt, dictionary_TypeMaps_Add_MethodReference);
             
             foreach (var fieldDefinition in typeDefinition.Fields)
@@ -193,8 +201,7 @@ namespace Framework.GameplayAbilities.CodeGen
                 ilProcessor.Emit(OpCodes.Ldstr, fieldDefinition.Name);
                 ilProcessor.Emit(OpCodes.Call, addGameplayAttributeData_MethodReference);
                 
-                staticIlProcessor.Emit(OpCodes.Ldtoken, typeReference);
-                staticIlProcessor.Emit(OpCodes.Callvirt, type_RuntimeTypeHandle_MethodReference);
+                staticIlProcessor.Emit(OpCodes.Ldloc, typeVariableLocIndex);
                 staticIlProcessor.Emit(OpCodes.Ldstr, fieldDefinition.Name);
                 staticIlProcessor.Emit(OpCodes.Call, addGameplayAttributeMap_MethodReference);
             }

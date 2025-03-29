@@ -988,13 +988,13 @@ namespace Framework.GameplayAbilities
         
         public float NormalizeLevel(float level)
         {
-            float Range = maxLevel - minLevel;
-            if (Range <= 0)
+            var range = maxLevel - minLevel;
+            if (range <= 0)
             {
                 return 1;
             }
 
-            return Math.Clamp((level - minLevel) / Range, 0, 1);
+            return Math.Clamp((level - minLevel) / range, 0, 1);
         }
     }
 
