@@ -7,15 +7,12 @@ namespace Framework.GameplayAbilities
     
     public abstract class AbilityTask : GameplayTask
     {
-        private GameplayAbility ability;
-        private AbilitySystemComponent abilitySystemComponent;
-        protected int triggerCount;
-        protected int triggeredCount;
+        protected GameplayAbility ability;
+        protected AbilitySystemComponent abilitySystemComponent;
 
-        protected static T NewAbilityTask<T>(GameplayAbility ability, string name = nameof(AbilityTask), int triggerCount = 1) where T : AbilityTask, new()
+        protected static T NewAbilityTask<T>(GameplayAbility ability, string name = nameof(AbilityTask)) where T : AbilityTask, new()
         {
             var task = NewGameplayTask<T>(name);
-            task.triggerCount = triggerCount;
             task.ability = ability;
             
             return task;
@@ -55,6 +52,12 @@ namespace Framework.GameplayAbilities
         }
         
         [MethodImpl((MethodImplOptions)256)]
+        public GameplayAbility GetAbility()
+        {
+            return ability;
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
         public GameplayAbilitySpecHandle GetAbilitySpecHandle()
         {
             return ability != null ? ability.GetCurrentAbilitySpecHandle() : GameplayAbilitySpecHandle.empty;
@@ -75,29 +78,6 @@ namespace Framework.GameplayAbilities
             return shouldBroadcast;
         }
 
-        protected void AddOnceTriggeredCount()
-        {
-            triggeredCount += 1;
-        }
-
-        protected bool HasTriggerCount()
-        {
-            if (triggerCount <= 0)
-            {
-                return true;
-            }
-
-            return triggeredCount < triggerCount;
-        }
-
-        protected void CheckTriggerEnd()
-        {
-            if (!HasTriggerCount())
-            {
-                EndTask();
-            }
-        }
-
         protected override void OnFinish()
         {
             ability.OnTaskDeactivated(this);
@@ -107,8 +87,7 @@ namespace Framework.GameplayAbilities
         {
             ability = null;
             abilitySystemComponent = null;
-            triggerCount = 0;
-            triggeredCount = 0;
+            base.OnDestroy();
         }
     }
 }

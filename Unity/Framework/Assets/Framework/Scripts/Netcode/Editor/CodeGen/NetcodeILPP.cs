@@ -850,7 +850,7 @@ namespace Framework.Netcode.CodeGen
             if (rpcHandlers.Count > 0)
             {
                 var trueInstruction = ilProcessor.Create(OpCodes.Nop);
-                // if (RpcMessageHelpers.IsRegistered())
+                // if (RpcMessageHelpers.IsRegistered(NetworkBehaviour))
                 ilProcessor.Emit(OpCodes.Ldarg_0);
                 ilProcessor.Emit(OpCodes.Call, rpcMessageHelpers_IsRegistered_MethodReference);
                 ilProcessor.Emit(OpCodes.Brtrue, trueInstruction);
@@ -1119,7 +1119,7 @@ namespace Framework.Netcode.CodeGen
 
             var returnInstruction = oriInstructions[oriInstructions.Count - 1];
 
-            // var networkManager = target.NetworkManager;
+            // var networkManager = target.networkManager;
             ilProcessor.Emit(OpCodes.Ldarg_0);
             ilProcessor.Emit(OpCodes.Callvirt, networkBehaviour_GetNetworkManager_MethodReference);
             ilProcessor.Emit(OpCodes.Stloc, networkManagerLocIndex);

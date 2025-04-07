@@ -1,6 +1,6 @@
 ﻿namespace Framework.GameplayAbilities
 {
-    public class AbilityTask_WaitDelay : AbilityTask
+    public class AbilityTask_WaitDelay : AbilityTask_WithCount
     {
         private float time;
         private float tickedTime;
@@ -9,7 +9,7 @@
         
         public static AbilityTask_WaitDelay WaitDelay(GameplayAbility gameplayAbility, float time, int triggerCount = 1)
         {
-            var task = NewAbilityTask<AbilityTask_WaitDelay>(gameplayAbility, nameof(AbilityTask_WaitDelay), triggerCount);
+            var task = NewAbilityTask_WithCount<AbilityTask_WaitDelay>(gameplayAbility, nameof(AbilityTask_WaitDelay), triggerCount);
             task.tickingTask = true;
             task.time = time;
             return task;

@@ -12,6 +12,7 @@ namespace Framework.GameplayAbilities.CodeGen
 {
     public class GameplayAbilitiesILPP : ILPostProcessor
     {
+        private bool isFrameworkGameplayAbilitiesAssembly;
         private AssemblyDefinition assemblyDefinition;
         private ModuleDefinition moduleDefinition;
         private IAssemblyResolver assemblyResolver;
@@ -46,6 +47,8 @@ namespace Framework.GameplayAbilities.CodeGen
 
         public override ILPostProcessResult Process(ICompiledAssembly compiledAssembly)
         {
+            isFrameworkGameplayAbilitiesAssembly = compiledAssembly.Name == Framework_GameplayAbilities_Assembly_Name;
+
             assemblyDefinition = CodeGenHelpers.ReadAssemblyDefinition(compiledAssembly, out assemblyResolver);
             moduleDefinition = assemblyDefinition.MainModule;
             if (moduleDefinition != null)
@@ -207,12 +210,20 @@ namespace Framework.GameplayAbilities.CodeGen
             }
             
             ilProcessor.Emit(OpCodes.Ret);
+            ilProcessor.Body.Optimize();
+            
             staticIlProcessor.Emit(OpCodes.Ret);
+            staticIlProcessor.Body.Optimize();
         }
         
         private void ProcessAccess()
         {
-            dictionary_TypeMaps_Add_MethodReference.Resolve().IsFamily = true;
+            if (!isFrameworkGameplayAbilitiesAssembly)
+            {
+                return;
+            }
+            
+            attributeSet_TypeMaps_FieldReference.Resolve().IsFamily = true;
             addGameplayAttributeMap_MethodReference.Resolve().IsFamily = true;
             addGameplayAttributeData_MethodReference.Resolve().IsFamily = true;
         }

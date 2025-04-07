@@ -15,33 +15,34 @@ namespace Framework.GameplayAbilities.Editor
             using var _ = new EditorGUI.IndentLevelScope(-EditorGUI.indentLevel);
             EditorGUI.LabelField(position, label);
             
-            var tagPorp = property.FindPropertyRelative("gameplayCueTag");
+            var tagProp = property.FindPropertyRelative("gameplayCueTag");
             
             position.y += 18 + 1;
-            EditorGUI.PropertyField(position, tagPorp);
+            EditorGUI.PropertyField(position, tagProp);
             
-            var notifyPathPorp = property.FindPropertyRelative("gameplayCueNotifyPath");
+            var notifyPathProp = property.FindPropertyRelative("gameplayCueNotifyPath");
 
             position.y += 18 + 1;
             
             GUI.enabled = false;
-            EditorGUI.PropertyField(position, notifyPathPorp);
+            EditorGUI.PropertyField(position, notifyPathProp);
             GUI.enabled = true;
 
+            var objectType = typeof(Object);
             if (property.serializedObject.targetObject is GameplayCueNotifyMaps maps)
             {
-                var path = string.Format("{0}{1}", maps.entryPath, notifyPathPorp.stringValue);
+                var path = string.Format("{0}{1}", maps.entryPath, notifyPathProp.stringValue);
                 var asset = AssetDatabase.LoadMainAssetAtPath(path);
                 
                 position.y += 18 + 1;
 
                 EditorGUI.BeginChangeCheck();
-                asset = EditorGUI.ObjectField(position, new GUIContent("Gameplay Cue Notify"), asset, typeof(Object), false);
+                asset = EditorGUI.ObjectField(position, new GUIContent("Gameplay Cue Notify"), asset, objectType, false);
                 if (EditorGUI.EndChangeCheck())
                 {
                     if (asset == null)
                     {
-                        notifyPathPorp.stringValue = "";
+                        notifyPathProp.stringValue = "";
                     }
                     else
                     {
@@ -51,7 +52,7 @@ namespace Framework.GameplayAbilities.Editor
                             path = path.Substring(maps.entryPath.Length);
                         }
 
-                        notifyPathPorp.stringValue = path;
+                        notifyPathProp.stringValue = path;
                     }
                 }
             }

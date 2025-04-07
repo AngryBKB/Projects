@@ -31,7 +31,8 @@ namespace Framework.GameplayAbilities
 
         private readonly Dictionary<GameplayTag, GameplayEventDelegate> gameplayEventExplicitEvents = new Dictionary<GameplayTag, GameplayEventDelegate>(GameplayTag.comparer);
         private readonly Dictionary<GameplayTagContainer, GameplayEventTagDelegate> gameplayEventTagContainerEvents = new Dictionary<GameplayTagContainer, GameplayEventTagDelegate>(GameplayTagContainer.comparer);
-        
+
+        private readonly List<GameplayAbilityTargetActor> spawnedTargetActors = new List<GameplayAbilityTargetActor>();
         /** Suppress all ability granting through GEs on this component */
         private bool suppressGrantAbility;
         
@@ -181,9 +182,10 @@ namespace Framework.GameplayAbilities
 
         public T GetAttributeSet<T>() where T : AttributeSet
         {
+            var type = typeof(T);
             foreach (var attributeSet in attributeSets)
             {
-                if (attributeSet.IsAttributeSetClass(typeof(T)))
+                if (attributeSet.IsAttributeSetClass(type))
                 {
                     return attributeSet as T;
                 }
@@ -217,6 +219,62 @@ namespace Framework.GameplayAbilities
         public void OnAttributeAggregatorDirty(Aggregator aggregator, in GameplayAttribute attribute, bool fromRecursiveCall)
         {
             activeGameplayEffects.OnAttributeAggregatorDirty(aggregator, attribute, fromRecursiveCall);
+        }
+        
+        public void AddSpawnedTargetActor(GameplayAbilityTargetActor targetActor)
+        {
+            spawnedTargetActors.Add(targetActor);
+        }
+
+        public void RemoveSpawnedTargetActor(GameplayAbilityTargetActor targetActor)
+        {
+            spawnedTargetActors.Remove(targetActor);
+        }
+
+        public virtual void TargetConfirm()
+        {
+            var targetActors = ListPool<GameplayAbilityTargetActor>.Get();
+            targetActors.AddRange(spawnedTargetActors);
+            spawnedTargetActors.Clear();
+
+            foreach (var targetActor in targetActors)
+            {
+                if (targetActor != null)
+                {
+                    if (targetActor.IsConfirmTargetingAllowed())
+                    {
+                        if (!targetActor.destroyOnConfirmation)
+                        {
+                            spawnedTargetActors.Add(targetActor);
+                        }
+                        
+                        targetActor.ConfirmTargeting();
+                    }
+                    else
+                    {
+                        spawnedTargetActors.Add(targetActor);
+                    }
+                }
+            }
+            
+            ListPool<GameplayAbilityTargetActor>.Release(targetActors);
+        }
+
+        public virtual void TargetCancel()
+        {
+            var targetActors = ListPool<GameplayAbilityTargetActor>.Get();
+            targetActors.AddRange(spawnedTargetActors);
+            spawnedTargetActors.Clear();
+            
+            foreach (var targetActor in targetActors)
+            {
+                if (targetActor != null)
+                {
+                    targetActor.CancelTargeting();
+                }
+            }
+            
+            ListPool<GameplayAbilityTargetActor>.Release(targetActors);
         }
 
         public GameplayAbilitySpecHandle GiveAbility(GameplayAbilitySpec spec)

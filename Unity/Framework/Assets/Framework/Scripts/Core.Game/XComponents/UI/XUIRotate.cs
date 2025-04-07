@@ -116,13 +116,13 @@ namespace Framework.Core.Game
                 center = ((RectTransform) transform).rect.center;
             }
 
+            var radians = Mathf.Deg2Rad * degrees;
+            var cos = Mathf.Cos(radians);
+            var sin = Mathf.Sin(radians);
+            
             for (var i = 0; i < count; i++)
             {
                 var vertex = vertices[i];
-                var radians = Mathf.Deg2Rad * degrees;
-                var cos = Mathf.Cos(radians);
-                var sin = Mathf.Sin(radians);
-
                 if (rotateType == UIRotateType.UV)
                 {
                     var uv = vertex.uv0;
@@ -205,14 +205,14 @@ namespace Framework.Core.Game
 
                 center.x = (center.x + center.y) * 0.5f;
                 center.y = (center.z + center.w) * 0.5f;
+                
+                var radians = Mathf.Deg2Rad * degrees;
+                var cos = Mathf.Cos(radians);
+                var sin = Mathf.Sin(radians);
+                
                 for (var j = 0; j < squareCount; j++)
                 {
                     var vertex = vertices[j + i];
-
-                    var radians = Mathf.Deg2Rad * degrees;
-                    var cos = Mathf.Cos(radians);
-                    var sin = Mathf.Sin(radians);
-
                     if (rotateType == UIRotateType.UV)
                     {
                         var uv = vertex.uv0;

@@ -4,7 +4,7 @@ namespace Framework.GameplayAbilities
 {
     public delegate void WaitGameplayEventDelegate(in GameplayEventData payload);
 
-    public class AbilityTask_WaitGameplayEvent : AbilityTask
+    public class AbilityTask_WaitGameplayEvent : AbilityTask_WithCount
     {
         private GameplayTag gameplayTag;
         private bool matchExact;
@@ -13,7 +13,7 @@ namespace Framework.GameplayAbilities
         
         public static AbilityTask_WaitGameplayEvent WaitGameplayEvent(GameplayAbility ability, GameplayTag gameplayTag, bool matchExact, int triggerCount = 1)
         {
-            var task = NewAbilityTask<AbilityTask_WaitGameplayEvent>(ability, nameof(AbilityTask_WaitGameplayEvent), triggerCount);
+            var task = NewAbilityTask_WithCount<AbilityTask_WaitGameplayEvent>(ability, nameof(AbilityTask_WaitGameplayEvent), triggerCount);
             task.gameplayTag = gameplayTag;
             task.matchExact = matchExact;
             return task;
@@ -22,7 +22,6 @@ namespace Framework.GameplayAbilities
         protected override void OnActivate()
         {
             base.OnActivate();
-            var abilitySystemComponent = GetAbilitySystemComponent();
             if (abilitySystemComponent != null)
             {
                 if (matchExact)

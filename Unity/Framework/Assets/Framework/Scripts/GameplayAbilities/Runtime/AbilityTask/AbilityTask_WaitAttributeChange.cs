@@ -2,7 +2,7 @@
 
 namespace Framework.GameplayAbilities
 {
-    public class AbilityTask_WaitAttributeChange : AbilityTask
+    public class AbilityTask_WaitAttributeChange : AbilityTask_WithCount
     {
         private GameplayAttribute attribute;
         private WaitAttributeChangeComparison comparisonType = WaitAttributeChangeComparison.None;
@@ -12,14 +12,14 @@ namespace Framework.GameplayAbilities
         
         public static AbilityTask_WaitAttributeChange WaitAttributeChange(GameplayAbility gameplayAbility, GameplayAttribute attribute, int triggerCount = 1)
         {
-            var task = NewAbilityTask<AbilityTask_WaitAttributeChange>(gameplayAbility, nameof(AbilityTask_WaitAttributeChange), triggerCount);
+            var task = NewAbilityTask_WithCount<AbilityTask_WaitAttributeChange>(gameplayAbility, nameof(AbilityTask_WaitAttributeChange), triggerCount);
             task.attribute = attribute;
             return task;
         }
 
         public static AbilityTask_WaitAttributeChange WaitForAttributeChangeWithComparison(GameplayAbility gameplayAbility, GameplayAttribute attribute, WaitAttributeChangeComparison comparisonType, float comparisonValue, int triggerCount = 1)
         {
-            var task = NewAbilityTask<AbilityTask_WaitAttributeChange>(gameplayAbility, nameof(AbilityTask_WaitAttributeChange), triggerCount);
+            var task = NewAbilityTask_WithCount<AbilityTask_WaitAttributeChange>(gameplayAbility, nameof(AbilityTask_WaitAttributeChange), triggerCount);
             task.attribute = attribute;
             task.comparisonType = comparisonType;
             task.comparisonValue = comparisonValue;
@@ -89,7 +89,6 @@ namespace Framework.GameplayAbilities
         {
             if (attribute.IsValid())
             {
-                var abilitySystemComponent = GetAbilitySystemComponent();
                 if (abilitySystemComponent != null)
                 {
                     abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(attribute, OnGameplayAttributeChanged);
