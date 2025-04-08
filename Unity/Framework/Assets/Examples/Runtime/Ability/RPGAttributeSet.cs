@@ -40,17 +40,9 @@ namespace Examples
             {
                 AdjustAttributeForMaxChange(GetHealthAttribute(), oldValue, newValue);
             }
-            else if (attribute == GetHealthAttribute())
-            {
-                //newValue = Mathf.Clamp(newValue, 0, GetMaxHealth());
-            }
             else if (attribute == GetMaxManaAttribute())
             {
                 AdjustAttributeForMaxChange(GetManaAttribute(), oldValue, newValue);
-            }
-            else if (attribute == GetManaAttribute())
-            {
-                //newValue = Mathf.Clamp(newValue, 0, GetMaxMana());
             }
         }
 
@@ -66,16 +58,6 @@ namespace Examples
                 newValue = Mathf.Clamp(newValue, 0, GetMaxMana());
             }
         }
-
-        // public override void PostGameplayEffectExecute(in GameplayEffectModCallbackData data)
-        // {
-        //     base.PostGameplayEffectExecute(in data);
-        //
-        //     if (data.evaluatedData.attribute == GetHealthAttribute())
-        //     {
-        //         SetHealth(Mathf.Clamp(GetHealth(), 0, GetMaxHealth()));
-        //     }
-        // }
 
         private void AdjustAttributeForMaxChange(in GameplayAttribute affectedAttribute, float oldMaxValue, float newMaxValue)
         {

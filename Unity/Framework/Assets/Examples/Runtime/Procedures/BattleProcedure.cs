@@ -36,7 +36,6 @@ namespace Examples
             var rpgSystemGlobals = (RPGSystemGlobals)asset.asset;
             RPGSystemGlobals.Set(rpgSystemGlobals);
 
-            //BattleManager.Instance.Init(1);
             yield return GameEntry.ui.OpenUI(UIType.Battle);
             yield return FadeOut();
         }
@@ -71,7 +70,6 @@ namespace Examples
             ListPool<Asset>.Release(loadedAsset);
             loadedAsset = null;
 
-            //BattleManager.Instance.Dispose();
             GameEntry.ui.CloseAllUI(true);
             yield return sceneAsset.UnloadAsync();
             yield return base.Leave();

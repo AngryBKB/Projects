@@ -25,7 +25,7 @@ namespace Examples
 
         public void InitFrom(RPGCharacter newCharacter, GameplayAbilitySpec newSpec)
         {
-            UnregisterEvent();
+            UnRegisterEvent();
 
             if (newCharacter == null || newSpec == null)
             {
@@ -48,7 +48,7 @@ namespace Examples
             }
         }
 
-        private void UnregisterEvent()
+        private void UnRegisterEvent()
         {
             if (character == null || abilitySpec == null)
             {
@@ -62,18 +62,10 @@ namespace Examples
             }
         }
 
-        public void OnGameplayEffectTagCountChanged(GameplayTag gameplayTag, int count)
+        private void OnGameplayEffectTagCountChanged(GameplayTag gameplayTag, int count)
         {
-            if (count > 0)
-            {
-                isCooldowning = true;
-                mask.gameObject.SetActive(true);
-            }
-            else
-            {
-                mask.gameObject.SetActive(false);
-                isCooldowning = false;
-            }
+            isCooldowning = count > 0;
+            mask.gameObject.SetActive(isCooldowning);
         }
 
         private void CheckGameplayEffectCooldowning()
@@ -124,7 +116,7 @@ namespace Examples
 
         public void Clear()
         {
-            UnregisterEvent();
+            UnRegisterEvent();
             character = null;
             abilitySpec = null;
         }

@@ -21,7 +21,7 @@ namespace Examples
 
         public void OnCharacterChange(RPGCharacter newCharacter)
         {
-            UnReigsterEvent();
+            UnRegisterEvent();
 
             character = newCharacter;
             RegisterEvent();
@@ -40,7 +40,7 @@ namespace Examples
             abilitySystemComponent.RegisterActiveGameplayEffectRemoved(ActiveGameplayEffectRemoved);
         }
 
-        private void UnReigsterEvent()
+        private void UnRegisterEvent()
         {
             if (character == null)
             {

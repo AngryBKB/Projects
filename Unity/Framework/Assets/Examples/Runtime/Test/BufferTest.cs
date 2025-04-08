@@ -17,7 +17,7 @@ namespace Examples
             a1[3] = 7;
             a1[4] = 6;
 
-            using NativeArray<int> nar = new NativeArray<int>(a1, Allocator.Temp);
+            using var nar = new NativeArray<int>(a1, Allocator.Temp);
             var s1 = new Ray2D[2];
             writer.Write(s1);
             writer.Write(a1, 3, 1);

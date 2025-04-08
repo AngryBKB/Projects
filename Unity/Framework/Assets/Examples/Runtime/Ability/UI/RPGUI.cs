@@ -1,4 +1,5 @@
-﻿using Framework.GameplayAbilities;
+﻿using System;
+using Framework.GameplayAbilities;
 using UnityEngine;
 
 namespace Examples
@@ -23,24 +24,46 @@ namespace Examples
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.RightArrow))
+            if (Input.GetKeyDown(KeyCode.LeftArrow))
             {
-                var characters = FindObjectsByType<RPGCharacter>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-                foreach (var c in characters)
-                {
-                    if (c != character)
-                    {
-                        OnCharacterChange(c);
-                        break;
-                    }
-                }
+                SwitchCharacter(-1);
             }
-
+            else if (Input.GetKeyDown(KeyCode.RightArrow))
+            {
+                SwitchCharacter(1);
+            }
+            
             var deltaTime = Time.deltaTime;
             headUI.OnUpdate(deltaTime);
             effectUIContainer.OnUpdate(deltaTime);
             abilityUIContainer.OnUpdate(deltaTime);
             healthManaUIBar.OnUpdate(deltaTime);
+        }
+
+        private void SwitchCharacter(int dir)
+        {
+            var characters = FindObjectsByType<RPGCharacter>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            var index = Array.IndexOf(characters, character);
+            if (index < 0)
+            {
+                index = 0;
+            }
+            else
+            {
+                var end = characters.Length - 1;
+                
+                index += dir;
+                if (index < 0)
+                {
+                    index = end;
+                }
+                else if (index > end)
+                {
+                    index = 0;
+                }
+            }
+
+            OnCharacterChange(characters[index]);
         }
 
         private void OnCharacterChange(RPGCharacter newCharacter)

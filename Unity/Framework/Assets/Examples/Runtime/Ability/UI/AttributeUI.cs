@@ -30,7 +30,7 @@ namespace Examples
                 return;
             }
 
-            UnReigsterEvent();
+            UnRegisterEvent();
 
             character = newCharacter;
             RegisterEvent();
@@ -85,7 +85,7 @@ namespace Examples
             character.GetAbilitySystemComponent().RegisterGameplayAttributeValueChangedEvent(attribute, OnGameplayAttributeValueChanged);
         }
 
-        private void UnReigsterEvent()
+        private void UnRegisterEvent()
         {
             if (character == null)
             {
@@ -97,7 +97,7 @@ namespace Examples
 
         private void Clear()
         {
-            UnReigsterEvent();
+            UnRegisterEvent();
             character = null;
         }
 

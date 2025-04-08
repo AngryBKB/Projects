@@ -20,7 +20,7 @@ namespace Examples
         private Text text;
 
         [SerializeField]
-        private float slideSpeed;
+        private float slideSpeed = 10;
 
         private RPGCharacter character;
         private float attributeValue;
