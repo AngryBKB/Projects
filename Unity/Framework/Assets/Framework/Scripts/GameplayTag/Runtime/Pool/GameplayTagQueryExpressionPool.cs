@@ -5,6 +5,7 @@ namespace Framework.GameplayTags
     public static class GameplayTagQueryExpressionPool
     {
         private static readonly List<GameplayTagQueryExpression> expressions = new List<GameplayTagQueryExpression>(32);
+        private const int GameplayTagQueryExpressionCapacity = 32;
 
         public static GameplayTagQueryExpression Get()
         {
@@ -19,7 +20,7 @@ namespace Framework.GameplayTags
             }
             else
             {
-                expression = GameplayTagQueryExpression.CreateForPool();
+                expression = CreateGameplayTagQueryExpressionCapacity();
             }
 
             return expression;
@@ -31,13 +32,19 @@ namespace Framework.GameplayTags
             expressions.Add(expression);
         }
         
-        public static void Precache(int count, int capacity)
+        public static void Precache(int count)
         {
             for (var i = 0; i < count; i++)
             {
-                var expression = GameplayTagQueryExpression.CreateForPool();
+                var expression = CreateGameplayTagQueryExpressionCapacity();
                 expressions.Add(expression);
             }
+        }
+
+        private static GameplayTagQueryExpression CreateGameplayTagQueryExpressionCapacity()
+        {
+            var expression = GameplayTagQueryExpression.CreateForPool(GameplayTagQueryExpressionCapacity);
+            return expression;
         }
     }
 }

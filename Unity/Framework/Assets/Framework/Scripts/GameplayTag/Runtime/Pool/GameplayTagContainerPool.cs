@@ -5,6 +5,7 @@ namespace Framework.GameplayTags
     public static class GameplayTagContainerPool
     {
         private static readonly List<GameplayTagContainer> containers = new List<GameplayTagContainer>(32);
+        private const int GameplayTagContainerCapacity = 32;
 
         public static GameplayTagContainer Get()
         {
@@ -19,7 +20,7 @@ namespace Framework.GameplayTags
             }
             else
             {
-                container = GameplayTagContainer.CreateForPool();
+                container = CreateGameplayTagContainer();
             }
 
             return container;
@@ -31,13 +32,19 @@ namespace Framework.GameplayTags
             containers.Add(container);
         }
         
-        public static void Precache(int count, int capacity)
+        public static void Precache(int count)
         {
             for (var i = 0; i < count; i++)
             {
-                var container = GameplayTagContainer.CreateForPool();
+                var container = CreateGameplayTagContainer();
                 containers.Add(container);
             }
+        }
+
+        private static GameplayTagContainer CreateGameplayTagContainer()
+        {
+            var container = GameplayTagContainer.CreateForPool(GameplayTagContainerCapacity);
+            return container;
         }
     }
 }

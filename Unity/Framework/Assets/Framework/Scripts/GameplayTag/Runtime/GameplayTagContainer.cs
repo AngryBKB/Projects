@@ -81,7 +81,7 @@ namespace Framework.GameplayTags
             }
         }
 
-        public static GameplayTagContainer CreateForPool(int capacity = 32)
+        public static GameplayTagContainer CreateForPool(int capacity)
         {
             var container = new GameplayTagContainer();
             container.gameplayTags = new List<GameplayTag>(capacity);

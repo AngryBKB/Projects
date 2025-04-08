@@ -423,7 +423,7 @@ namespace Framework.GameplayTags
             }
         }
 
-        public static GameplayTagQueryExpression CreateForPool(int capacity = 32)
+        public static GameplayTagQueryExpression CreateForPool(int capacity)
         {
             var expression = new GameplayTagQueryExpression();
             expression.exprSet = new List<GameplayTagQueryExpression>(capacity);

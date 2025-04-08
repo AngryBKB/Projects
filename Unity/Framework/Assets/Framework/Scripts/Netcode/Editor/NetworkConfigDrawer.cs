@@ -53,7 +53,6 @@ namespace Framework.Netcode.Editor
         {
             EditorGUI.LabelField(rect, content, style);
             AddHeight(ref rect, 18);
-
         }
 
         private void AddSpace(ref Rect rect)

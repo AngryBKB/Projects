@@ -182,6 +182,17 @@ namespace Framework.GameplayAbilities
         {
             return owner;
         }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public GameplayAbilityActorInfo GetOwningAbilityActorInfo()
+        {
+            if (owner != null)
+            {
+                return owner.GetAbilityActorInfo();
+            }
+
+            return null;
+        }
         
         public float GetAttributeBaseValue(in GameplayAttribute attribute)
         {
