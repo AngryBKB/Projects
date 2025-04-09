@@ -33,7 +33,7 @@ namespace Examples
                 return;
             }
             
-            UnReigsterEvent();
+            UnregisterEvent();
 
             character = newCharacter;
             RegisterEvent();
@@ -54,7 +54,7 @@ namespace Examples
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(maxAttribute, OnGameplayAttributeMaxValueChanged);
         }
 
-        private void UnReigsterEvent()
+        private void UnregisterEvent()
         {
             if (character == null)
             {

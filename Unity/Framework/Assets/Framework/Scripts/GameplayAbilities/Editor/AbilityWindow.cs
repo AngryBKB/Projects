@@ -191,12 +191,14 @@ namespace Framework.GameplayAbilities.Editor
 
         private void OnSelectionChange()
         {
-            abilitySystemComponent = null;
-        
             var selectGo = Selection.activeGameObject;
             if (selectGo != null && !EditorUtility.IsPersistent(selectGo))
             {
-                abilitySystemComponent = selectGo.GetComponent<AbilitySystemComponent>();
+                var target = selectGo.GetComponent<AbilitySystemComponent>();
+                if (target != null)
+                {
+                    abilitySystemComponent = target;
+                }
             }
         
             Repaint();

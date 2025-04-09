@@ -7,13 +7,11 @@ namespace Examples
     public class RPGCharacterAbilitySet
     {
         public RPGGameplayAbilitySet[] giveAbilities;
-        public RPGGameplayAbilitySet[] passiveAbilities;
         public RPGGameplayEffectSet[] effects;
 
-        public void InitializeFor(AbilitySystemComponent target, out GameplayAbilitySpecHandle[] giveAbilityHandles, out GameplayAbilitySpecHandle[] passiveAbilityHandles, out ActiveGameplayEffectHandle[] effectHandles)
+        public void InitializeFor(AbilitySystemComponent target, out GameplayAbilitySpecHandle[] giveAbilityHandles, out ActiveGameplayEffectHandle[] effectHandles)
         {
             InitAbilities(target, giveAbilities, out giveAbilityHandles);
-            InitAbilities(target, passiveAbilities, out passiveAbilityHandles);
             InitEffects(target, effects, out effectHandles);
         }
 

@@ -936,7 +936,6 @@ namespace Framework.GameplayAbilities
         }
     }
     
-
     public class GameplayAbilityTargetData
     {
         private static readonly GameplayAbilityTargetData emptyData = new GameplayAbilityTargetData();
@@ -952,20 +951,21 @@ namespace Framework.GameplayAbilities
 
         public virtual void ApplyGameplayEffect(GameplayEffect gameplayEffect, GameplayEffectContextHandle context, int level, int stacks = 1, List<ActiveGameplayEffectHandle> appliedHandles = null)
         {
-            var actors = GetActors();
-            if (actors == null)
+            if (!HasActor())
             {
                 return;
             }
 
-            var spec = ReferencePool<GameplayEffectSpec>.Get();
+            using var spec = ReferencePool<GameplayEffectSpec>.Get();
             spec.Initialize(gameplayEffect, context, level);
             spec.SetStackCount(stacks);
 
-            ApplyGameplayEffectSpec(actors, spec, appliedHandles);
+            ApplyGameplayEffectSpec(spec, appliedHandles);
+
+            ReferencePool<GameplayEffectSpec>.Release(spec);
         }
 
-        public virtual void ApplyGameplayEffectSpec(GameplayEffectSpec spec, List<ActiveGameplayEffectHandle> appliedHandles = null)
+        protected virtual void ApplyGameplayEffectSpec(GameplayEffectSpec spec, List<ActiveGameplayEffectHandle> appliedHandles = null)
         {
             var actors = GetActors();
             if (actors == null)
@@ -973,28 +973,42 @@ namespace Framework.GameplayAbilities
                 return;
             }
             
-            ApplyGameplayEffectSpec(actors, spec, appliedHandles);
-        }
-
-        protected virtual void ApplyGameplayEffectSpec(List<Actor> actors, GameplayEffectSpec spec, List<ActiveGameplayEffectHandle> appliedHandles = null)
-        {
             foreach (var actor in actors)
             {
-                var target = AbilitySystemHelper.GetAbilitySystemComponentFromActor(actor);
-                if (target)
+                var targetComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(actor);
+                if (targetComponent == null)
                 {
-                    var applySpec = ReferencePool<GameplayEffectSpec>.Get();
-                    applySpec.SetContext(spec.GetContext().Duplicate());
-
-                    var handle = applySpec.GetContext().GetInstigatorAbilitySystemComponent().ApplyGameplayEffectSpecToTarget(spec, target);
-                    if (appliedHandles != null)
-                    {
-                        appliedHandles.Add(handle);
-                    }
+                    continue;
                 }
+                
+                using var applySpec = ReferencePool<GameplayEffectSpec>.Get();
+                var context = spec.GetContext().Duplicate();
+                applySpec.CopyFrom(spec);
+                applySpec.SetContext(context);
+                
+                AddTargetDataToContext(context);
+
+                var handle = context.GetInstigatorAbilitySystemComponent().ApplyGameplayEffectSpecToTarget(applySpec, targetComponent);
+                if (appliedHandles != null)
+                {
+                    appliedHandles.Add(handle);
+                }
+                
+                ReferencePool<GameplayEffectSpec>.Release(spec);
             }
         }
 
+        protected virtual void AddTargetDataToContext(GameplayEffectContextHandle context)
+        {
+            
+        }
+
+        public bool HasActor()
+        {
+            var actors = GetActors();
+            return actors != null && actors.Count > 0;
+        }
+        
         public virtual List<Actor> GetActors()
         {
             return null;
@@ -1025,7 +1039,7 @@ namespace Framework.GameplayAbilities
             return IsValid(index) ? datas[index] : GameplayAbilityTargetData.empty;
         }
         
-        void Append(GameplayAbilityTargetDataHandle other)
+        public void Append(GameplayAbilityTargetDataHandle other)
         {
             if (other.datas != null)
             {

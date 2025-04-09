@@ -35,7 +35,7 @@ namespace Examples
 
         private void InitializeAbilitySystem()
         {
-            abilitySet.InitializeFor(abilitySystemComponent, out abilitySpecHandles, out _, out _);
+            abilitySet.InitializeFor(abilitySystemComponent, out abilitySpecHandles, out _);
             OnAbilitySystemInitialized();
         }
 
@@ -95,6 +95,15 @@ namespace Examples
                 //abilitySystemComponent.CancelAbility(gameplayAbilitySpecHandles[0]);
                 //abilitySystemComponent.ClearAbility(gameplayAbilitySpecHandles[0]);
             //}
+
+            if (Input.GetMouseButtonDown(0))
+            {
+                abilitySystemComponent.TargetConfirm();
+            }
+            else if (Input.GetMouseButtonDown(1))
+            {
+                abilitySystemComponent.TargetCancel();
+            }
         }
 
         public AbilitySystemComponent GetAbilitySystemComponent()

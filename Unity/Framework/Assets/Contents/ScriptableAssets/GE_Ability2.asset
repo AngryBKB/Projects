@@ -84,6 +84,7 @@ MonoBehaviour:
       attributeSetClass: Examples.RPGAttributeSet
       attribute: Speed
     modifierOp: 0
+    modifierEvaluationChannel: 0
     modifierMagnitude:
       magnitudeCalculationType: 1
       scalableMagnitude:
@@ -150,7 +151,6 @@ MonoBehaviour:
       setByCallerMagnitude:
         tag:
           tagName: 
-    modifierEvaluationChannel: 0
     sourceTags:
       requireTags:
         isOrdered: 0

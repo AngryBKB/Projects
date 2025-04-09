@@ -159,15 +159,10 @@ namespace Examples
 
         public override string ToString()
         {
-            return ToString(null, null);
+            return ToString(null);
         }
 
-        public string ToString(string format)
-        {
-            return ToString(format, null);
-        }
-
-        public string ToString(string format, IFormatProvider formatProvider)
+        public string ToString(string format, IFormatProvider formatProvider = null)
         {
             if (format == null)
             {

@@ -11,7 +11,7 @@ namespace Framework.GameplayAbilities
         
         protected GameplayAbility ability;
         
-        public Action onTargetDataReady;
+        public Action<GameplayAbilityTargetDataHandle> onTargetDataReady;
         public Action onCanceled;
 
         public void StartTargeting(GameplayAbility inAbility)

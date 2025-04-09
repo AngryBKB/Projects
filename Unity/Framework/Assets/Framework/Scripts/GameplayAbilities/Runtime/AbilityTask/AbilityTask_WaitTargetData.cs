@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using Object = UnityEngine.Object;
 
 namespace Framework.GameplayAbilities
 {
@@ -7,6 +8,9 @@ namespace Framework.GameplayAbilities
         private GameplayAbilityTargetActor targetActorClass;
         private GameplayAbilityTargetActor targetActor;
         private GameplayTargetingConfirmationType confirmationType;
+
+        private Action<GameplayAbilityTargetDataHandle> onReceived;
+        private Action onCancelled;
         
         public static AbilityTask_WaitTargetData WaitTargetData(GameplayAbility gameplayAbility, GameplayAbilityTargetActor targetActorClass, GameplayTargetingConfirmationType confirmationType)
         {
@@ -63,13 +67,21 @@ namespace Framework.GameplayAbilities
             }
         }
 
-        private void OnTargetDataReadyCallback()
+        private void OnTargetDataReadyCallback(GameplayAbilityTargetDataHandle targetData)
         {
-            
+            if (ShouldBroadcastAbilityTaskEvents() && onReceived != null)
+            {
+                onReceived.Invoke(targetData);
+            }
         }
 
         private void OnTargetDataCancelledCallback()
         {
+            if (ShouldBroadcastAbilityTaskEvents() && onCancelled != null)
+            {
+                onCancelled.Invoke();
+            }
+            
             EndTask();
         }
 

@@ -1623,7 +1623,7 @@ namespace Framework.GameplayAbilities
                             break;
                         }
 
-                        if (stackingType == GameplayEffectStackingType.AggregateBySource && sourceACS == effect.spec.GetContext().GetInstigatorAbilitySystemComponent() == sourceACS)
+                        if (stackingType == GameplayEffectStackingType.AggregateBySource && sourceACS == effect.spec.GetContext().GetInstigatorAbilitySystemComponent())
                         {
                             stackableGe = effect;
                             break;

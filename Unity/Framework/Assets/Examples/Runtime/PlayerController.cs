@@ -6,39 +6,38 @@ namespace Examples
     public class PlayerController : MonoBehaviour
     {
         public float speed = 5f;
+        public float rotateSpeed = 360f;
         
-        private Transform cachedTransform;
+        protected Transform cachedTransform;
+        private Quaternion currentRotation = Quaternion.identity;
+        private Quaternion targetRotation = Quaternion.identity;
         public event Action onDrawGizmos;
 
         private void Awake()
         {
             cachedTransform = transform;
+            currentRotation = cachedTransform.rotation;
         }
 
-        public void Update()
+        protected virtual void Update()
         {
-            var move = Vector2.zero;
-            if (Input.GetKey(KeyCode.A))
+            Move();
+        }
+
+        protected virtual void Move()
+        {
+            var input = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
+            input = Vector3.ClampMagnitude(input, 1);
+            var position = cachedTransform.position + input * (speed * Time.deltaTime);
+
+            if (Vector3.SqrMagnitude(input) > 0)
             {
-                move.x -= 1;
+                targetRotation = Quaternion.LookRotation(input, Vector3.up);
             }
 
-            if (Input.GetKey(KeyCode.D))
-            {
-                move.x += 1;
-            }
+            currentRotation = Quaternion.RotateTowards(currentRotation, targetRotation, rotateSpeed * Time.deltaTime);
 
-            if (Input.GetKey(KeyCode.W))
-            {
-                move.y += 1;
-            }
-
-            if (Input.GetKey(KeyCode.S))
-            {
-                move.y -= 1;
-            }
-
-            cachedTransform.position += (Vector3) move * (speed * Time.deltaTime);
+            cachedTransform.SetPositionAndRotation(position, currentRotation);
         }
 
         public Bounds2D GetBounds()
@@ -48,6 +47,11 @@ namespace Examples
 
         private void OnDrawGizmos()
         {
+            if (!Application.isPlaying)
+            {
+                return;
+            }
+            
             if (onDrawGizmos != null)
             {
                 onDrawGizmos();

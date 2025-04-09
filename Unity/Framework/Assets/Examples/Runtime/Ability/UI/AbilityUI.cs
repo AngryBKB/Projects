@@ -25,7 +25,7 @@ namespace Examples
 
         public void InitFrom(RPGCharacter newCharacter, GameplayAbilitySpec newSpec)
         {
-            UnRegisterEvent();
+            UnregisterEvent();
 
             if (newCharacter == null || newSpec == null)
             {
@@ -48,7 +48,7 @@ namespace Examples
             }
         }
 
-        private void UnRegisterEvent()
+        private void UnregisterEvent()
         {
             if (character == null || abilitySpec == null)
             {
@@ -116,7 +116,7 @@ namespace Examples
 
         public void Clear()
         {
-            UnRegisterEvent();
+            UnregisterEvent();
             character = null;
             abilitySpec = null;
         }

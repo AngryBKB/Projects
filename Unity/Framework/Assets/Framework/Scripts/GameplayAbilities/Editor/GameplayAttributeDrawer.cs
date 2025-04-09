@@ -24,7 +24,7 @@ namespace Framework.GameplayAbilities.Editor
                 var types = assembly.GetTypes();
                 foreach (var type in types)
                 {
-                    if (type.IsInterface || type != attributeSetType || !type.IsSubclassOf(attributeSetType))
+                    if (type.IsInterface || type != attributeSetType && !type.IsSubclassOf(attributeSetType))
                     {
                         continue;
                     }
@@ -106,7 +106,8 @@ namespace Framework.GameplayAbilities.Editor
             var attributeValue = attributeProp.stringValue;
             if (!string.IsNullOrEmpty(attributeSetClassValue) && !string.IsNullOrEmpty(attributeValue))
             {
-                for (var i = 0; i < showInfos.Length; i++)
+                var count = showInfos.Length;
+                for (var i = 0; i < count; i++)
                 {
                     var info = showInfos[i];
                     if (info.attributeSetClass == attributeSetClassValue && info.attribute == attributeValue)

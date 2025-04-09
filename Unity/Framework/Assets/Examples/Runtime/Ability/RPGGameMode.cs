@@ -7,7 +7,7 @@ namespace Examples
     [DefaultExecutionOrder(-100)]
     public class RPGGameMode : MonoBehaviour
     {
-        public void Awake()
+        public void Start()
         {
             var messageSystem = RPGSystemGlobals.Get().GetMessageSystem();
             messageSystem.RegisterListener(RPGGameplayTags.Event_Death, OnRPGDeathMessage, RPGMessageMatch.Exact);
@@ -21,7 +21,7 @@ namespace Examples
         
         public void OnRPGSpawnMessage(GameplayTag gameplayTag, in RPGMessage message)
         {
-            Log.Error("Spawn:{0}", message.target);
+            Log.ErrorFormat("Spawn:{0}", message.target);
         }
 
         private void OnDestroy()

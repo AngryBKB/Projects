@@ -1,8 +1,11 @@
 ﻿using System;
-using Framework.ECS;
 using Framework.GameplayAbilities;
 using Framework.GameplayTags;
 using UnityEngine;
+
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace Examples
 {
@@ -82,13 +85,13 @@ namespace Examples
 
 #if UNITY_EDITOR
             GameplayTagsManager.Instance.Init(GameplayTagAsset.defaultForEditor);
-            //
-            // var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystemGlobals.asset");
-            // abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoaderTest());
-            // AbilitySystemGlobals.Set(abilitySystemGlobals);
-            //
-            // var rpgSystemGlobals = AssetDatabase.LoadAssetAtPath<RPGSystemGlobals>("Assets/Contents/ScriptableAssets/RPGSystemGlobals.asset");
-            // RPGSystemGlobals.Set(rpgSystemGlobals);
+            
+            var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystemGlobals.asset");
+            abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoaderTest());
+            AbilitySystemGlobals.Set(abilitySystemGlobals);
+            
+            var rpgSystemGlobals = AssetDatabase.LoadAssetAtPath<RPGSystemGlobals>("Assets/Contents/ScriptableAssets/RPGSystemGlobals.asset");
+            RPGSystemGlobals.Set(rpgSystemGlobals);
 #endif
 
             //Log.Debug(gameplayTagContainer.HasTag(gameplayTag));
@@ -174,15 +177,15 @@ namespace Examples
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.Q))
-            {
-                gameplayTagCountContainer.UpdateTagCount(gameplayTag, -10);
-            }
-            
-            if (Input.GetKeyDown(KeyCode.W))
-            {
-                gameplayTagCountContainer.SetTagCount(gameplayTag2, 0);
-            }
+            // if (Input.GetKeyDown(KeyCode.Q))
+            // {
+            //     gameplayTagCountContainer.UpdateTagCount(gameplayTag, -10);
+            // }
+            //
+            // if (Input.GetKeyDown(KeyCode.W))
+            // {
+            //     gameplayTagCountContainer.SetTagCount(gameplayTag2, 0);
+            // }
         }
     }
 }
