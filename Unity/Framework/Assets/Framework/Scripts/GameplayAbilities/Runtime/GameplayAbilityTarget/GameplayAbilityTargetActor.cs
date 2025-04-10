@@ -7,51 +7,56 @@ namespace Framework.GameplayAbilities
     public class GameplayAbilityTargetActor : Actor
     {
         [SerializeField]
-        public bool destroyOnConfirmation = false;
+        public bool destroyOnConfirmation;
         
         protected GameplayAbility ability;
         
         public Action<GameplayAbilityTargetDataHandle> onTargetDataReady;
         public Action onCanceled;
 
-        public void StartTargeting(GameplayAbility inAbility)
+        public virtual void StartTargeting(GameplayAbility inAbility)
         {
             ability = inAbility;
         }
 
-        public void ConfirmTargeting()
+        public virtual void ConfirmTargeting()
         {
-            
-        }
-
-        public void CancelTargeting()
-        {
-            
-        }
-
-        public void BindToConfirmCancelInputs()
-        {
-            var actorInfo = ability.GetCurrentActorInfo();
-            var abilitySystemComponent = actorInfo.abilitySystemComponent;
-            if (abilitySystemComponent != null)
+            if (IsConfirmTargetingAllowed())
             {
-                
+                ConfirmTargetingAndContinue();
+                if (destroyOnConfirmation)
+                {
+                    Destroy();
+                }
             }
         }
 
-        public void UnBindToConfirmCancelInputs()
+        public virtual void ConfirmTargetingAndContinue()
         {
-            var actorInfo = ability.GetCurrentActorInfo();
-            var abilitySystemComponent = actorInfo.abilitySystemComponent;
-            if (abilitySystemComponent != null)
+            
+        }
+        
+        public virtual void CancelTargeting()
+        {
+            if (onCanceled != null)
             {
-                
+                onCanceled.Invoke();
             }
+            
+            Destroy();
         }
         
         public virtual bool IsConfirmTargetingAllowed()
         {
             return true;
+        }
+
+        public void Destroy()
+        {
+            if (this != null)
+            {
+                Destroy(gameObject);
+            }
         }
     }
 }

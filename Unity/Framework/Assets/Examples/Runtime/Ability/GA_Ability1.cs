@@ -10,35 +10,63 @@ namespace Examples
     {
         [Space]
         [SerializeField]
+        private GameplayAbilityTargetActor targetActor;
+        
+        [SerializeField]
         private GameplayEffect[] gameplayEffects;
         
         protected override void ActivateAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, in GameplayEventData eventData)
         {
-            //base.ActivateAbility(handle, actorInfo);
-            if (!CommitAbility(handle, actorInfo))
-            {
-                EndAbility(handle, actorInfo);
-                return;
-            }
+            // base.ActivateAbility(handle, actorInfo);
+            // if (!CommitAbility(handle, actorInfo))
+            // {
+            //     EndAbility(handle, actorInfo);
+            //     return;
+            // }
 
             if (Log.IsLogTypeAllowed(LogType.Error))
             {
                 Log.ErrorFormat("{0} Activate", nameof(GA_Ability1));
             }
 
-            var characters = FindObjectsOfType<RPGCharacter>();
-            foreach (var character in characters)
+            var task = AbilityTask_WaitTargetData.WaitTargetData(this, targetActor, GameplayTargetingConfirmationType.Custom);
+            task.onReceived += targetDataHandle =>
             {
-                if (!character.isPlayer)
+                if (!CommitAbility(handle, actorInfo))
                 {
-                    foreach (var gameplayEffect in gameplayEffects)
-                    {
-                        actorInfo.abilitySystemComponent.ApplyGameplayEffectToTarget(gameplayEffect, character.GetAbilitySystemComponent(), GetAbilityLevel(handle, actorInfo), 1);
-                    }
+                    EndAbility(handle, actorInfo);
+                    return;
                 }
-            }
+                
+                var targetData = targetDataHandle.Get(0);
+                var actor = targetData.GetActors()[0];
+                var actorAbilitySystemComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(actor);
+                foreach (var gameplayEffect in gameplayEffects)
+                {
+                    actorInfo.abilitySystemComponent.ApplyGameplayEffectToTarget(gameplayEffect, actorAbilitySystemComponent, GetAbilityLevel(handle, actorInfo));
+                }
+                
+                EndAbility(handle, actorInfo);
+            };
 
-            EndAbility(handle, actorInfo);
+            task.onCancelled += () =>
+            {
+                EndAbility(handle, actorInfo);
+            };
+            
+            // var characters = FindObjectsOfType<RPGCharacter>();
+            // foreach (var character in characters)
+            // {
+            //     if (!character.isPlayer)
+            //     {
+            //         foreach (var gameplayEffect in gameplayEffects)
+            //         {
+            //             actorInfo.abilitySystemComponent.ApplyGameplayEffectToTarget(gameplayEffect, character.GetAbilitySystemComponent(), GetAbilityLevel(handle, actorInfo), 1);
+            //         }
+            //     }
+            // }
+
+            //EndAbility(handle, actorInfo);
 
             // var task = AbilityTask_WaitGameplayEvent.WaitGameplayEvent(this, GameplayTag.RequestGameplayTag("A"), false, true);
             // task.eventReceived += payload =>

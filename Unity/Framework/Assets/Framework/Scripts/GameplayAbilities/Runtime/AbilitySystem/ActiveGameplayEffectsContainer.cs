@@ -1042,21 +1042,16 @@ namespace Framework.GameplayAbilities
                 {
                     if (!gameplayEffect.removalTagRequirements.IsEmpty() && gameplayEffect.removalTagRequirements.RequirementsMet(sourceTags))
                     {
-                        //RemoveActiveGameplayEffectInternal(i, -1, true);
-                        //continue;
                         isMoved = true;
                     }
                     else if (gameplayEffect.hasRemoveGameplayEffectsQuery && gameplayEffect.removeGameplayEffectQuery.Match(spec))
                     {
-                        //RemoveActiveGameplayEffectInternal(i, -1, true);
-                        //continue;
                         isMoved = true;
                     }
                 }
                 
                 if (!isMoved && !query.IsEmpty() && query.Match(activeEffect))
                 {
-                    //RemoveActiveGameplayEffectInternal(i, -1, true);
                     isMoved = true;
                 }
                 

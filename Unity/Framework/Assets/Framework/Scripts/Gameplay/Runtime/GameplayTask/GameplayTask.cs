@@ -5,7 +5,7 @@ namespace Framework.Gameplay
     public abstract class GameplayTask
     {
         protected string name;
-        protected GameplayTaskState state = GameplayTaskState.Uninitialized;
+        internal protected GameplayTaskState state = GameplayTaskState.Uninitialized;
         protected bool tickingTask;
         
         protected static T NewGameplayTask<T>(string name = nameof(GameplayTask)) where T : GameplayTask, new()
@@ -102,7 +102,7 @@ namespace Framework.Gameplay
         {
             OnDestroy();
             name = null;
-            state = GameplayTaskState.Uninitialized;
+            state = GameplayTaskState.Finished;
             tickingTask = false;
         }
 

@@ -73,6 +73,9 @@ namespace Examples
                 onCharacterFinishDeathEvent.Invoke();
             }
 
+            owner.SetAttributeBaseValue(RPGAttributeSet.GetHealthAttribute(), owner.GetAttributeValue(RPGAttributeSet.GetMaxHealthAttribute()));
+            owner.SetAttributeBaseValue(RPGAttributeSet.GetManaAttribute(), owner.GetAttributeValue(RPGAttributeSet.GetMaxManaAttribute()));
+            
             var actor = owner.GetAbilityOwnerActor();
             var message = new RPGMessage(actor, actor);
             RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(RPGGameplayTags.Event_Spawn, in message);

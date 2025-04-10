@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using Framework.Gameplay;
 
 using Framework.GameplayTags;
+using UnityEngine;
 
 namespace Framework.GameplayAbilities
 {
@@ -102,6 +103,21 @@ namespace Framework.GameplayAbilities
             return source;
         }
 
+        public void AddOrigin(Vector3 origin)
+        {
+            
+        }
+
+        public void AddHitResult(RaycastHit hitResult)
+        {
+            
+        }
+
+        public void AddEndPoint(Vector3 endPoint)
+        {
+            
+        }
+        
         public void GetOwnedGameplayTags(ref GameplayTagContainer tagContainer)
         {
             if (instigator is IGameplayTagAssetInterface tagInterface)

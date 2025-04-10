@@ -9,8 +9,8 @@ namespace Framework.GameplayAbilities
         private GameplayAbilityTargetActor targetActor;
         private GameplayTargetingConfirmationType confirmationType;
 
-        private Action<GameplayAbilityTargetDataHandle> onReceived;
-        private Action onCancelled;
+        public Action<GameplayAbilityTargetDataHandle> onReceived;
+        public Action onCancelled;
         
         public static AbilityTask_WaitTargetData WaitTargetData(GameplayAbility gameplayAbility, GameplayAbilityTargetActor targetActorClass, GameplayTargetingConfirmationType confirmationType)
         {
@@ -47,7 +47,7 @@ namespace Framework.GameplayAbilities
                 }
                 else if (confirmationType == GameplayTargetingConfirmationType.UserConfirmed)
                 {
-                    targetActor.BindToConfirmCancelInputs();
+                    
                 }
             }
             else
@@ -73,6 +73,11 @@ namespace Framework.GameplayAbilities
             {
                 onReceived.Invoke(targetData);
             }
+
+            if (confirmationType != GameplayTargetingConfirmationType.CustomMulti)
+            {
+                EndTask();
+            }
         }
 
         private void OnTargetDataCancelledCallback()
@@ -94,7 +99,7 @@ namespace Framework.GameplayAbilities
 
                 if (confirmationType == GameplayTargetingConfirmationType.UserConfirmed)
                 {
-                    targetActor.UnBindToConfirmCancelInputs();
+                    
                 }
                 
                 if (abilitySystemComponent != null)
@@ -102,7 +107,9 @@ namespace Framework.GameplayAbilities
                     abilitySystemComponent.RemoveSpawnedTargetActor(targetActor);
                 }
             }
-            
+
+            onReceived = null;
+            onCancelled = null;
             base.OnFinish();
         }
 

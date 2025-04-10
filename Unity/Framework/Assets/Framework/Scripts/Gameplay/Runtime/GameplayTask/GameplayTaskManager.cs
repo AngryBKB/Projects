@@ -34,6 +34,7 @@ namespace Framework.Gameplay
                 t = new T();
             }
 
+            t.state = GameplayTaskState.Uninitialized;
             t.SetName(taskName);
             if (register)
             {

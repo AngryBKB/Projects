@@ -998,9 +998,73 @@ namespace Framework.GameplayAbilities
             }
         }
 
+        protected ActiveGameplayEffectHandle ApplyGameplayEffectSpecToTarget(Actor target, GameplayEffectSpec spec)
+        {
+            var targetComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(target);
+            if (targetComponent == null)
+            {
+                return ActiveGameplayEffectHandle.empty;
+            }
+                
+            using var applySpec = ReferencePool<GameplayEffectSpec>.Get();
+            var context = spec.GetContext().Duplicate();
+            applySpec.CopyFrom(spec);
+            applySpec.SetContext(context);
+                
+            AddTargetDataToContext(context);
+
+            var handle = context.GetInstigatorAbilitySystemComponent().ApplyGameplayEffectSpecToTarget(applySpec, targetComponent);
+            ReferencePool<GameplayEffectSpec>.Release(spec);
+
+            return handle;
+        }
+        
         protected virtual void AddTargetDataToContext(GameplayEffectContextHandle context)
         {
+            if (HasOrigin())
+            {
+                context.AddOrigin(GetOrigin());
+            }
             
+            if (HasEndPoint())
+            {
+                context.AddEndPoint(GetEndPoint());
+            }
+
+            if (HasHitResult())
+            {
+                context.AddHitResult(GetHitResult());
+            }
+        }
+
+        public virtual bool HasOrigin()
+        {
+            return false;
+        }
+
+        public virtual Vector3 GetOrigin()
+        {
+            return Vector3.zero;
+        }
+
+        public virtual bool HasEndPoint()
+        {
+            return false;
+        }
+
+        public virtual Vector3 GetEndPoint()
+        {
+            return Vector3.zero;
+        }
+
+        public virtual bool HasHitResult()
+        {
+            return false;
+        }
+
+        public virtual RaycastHit GetHitResult()
+        {
+            return new RaycastHit();
         }
 
         public bool HasActor()
@@ -1038,6 +1102,16 @@ namespace Framework.GameplayAbilities
         {
             return IsValid(index) ? datas[index] : GameplayAbilityTargetData.empty;
         }
+
+        public void Add(GameplayAbilityTargetData data)
+        {
+            if (datas == null)
+            {
+                datas = new List<GameplayAbilityTargetData>(1);
+            }
+
+            datas.Add(data);
+        }
         
         public void Append(GameplayAbilityTargetDataHandle other)
         {
@@ -1045,10 +1119,12 @@ namespace Framework.GameplayAbilities
             {
                 if (datas == null)
                 {
-                    datas = new List<GameplayAbilityTargetData>();
+                    datas = new List<GameplayAbilityTargetData>(other.datas);
                 }
-
-                datas.AddRange(other.datas);
+                else
+                {
+                    datas.AddRange(other.datas);
+                }
             }
         }
 

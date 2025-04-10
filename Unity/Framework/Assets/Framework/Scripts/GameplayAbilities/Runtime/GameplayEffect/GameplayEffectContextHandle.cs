@@ -1,6 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using Framework.Gameplay;
 using Framework.GameplayTags;
+using UnityEngine;
 
 namespace Framework.GameplayAbilities
 {
@@ -136,6 +137,30 @@ namespace Framework.GameplayAbilities
             }
 
             return null;
+        }
+
+        public void AddOrigin(Vector3 origin)
+        {
+            if (IsValid())
+            {
+                context.AddOrigin(origin);
+            }
+        }
+
+        public void AddHitResult(RaycastHit hitResult)
+        {
+            if (IsValid())
+            {
+                context.AddHitResult(hitResult);
+            }
+        }
+
+        public void AddEndPoint(Vector3 endPoint)
+        {
+            if (IsValid())
+            {
+                context.AddEndPoint(endPoint);
+            }
         }
 
         [MethodImpl((MethodImplOptions)256)]

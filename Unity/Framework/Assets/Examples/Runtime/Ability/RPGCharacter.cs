@@ -171,6 +171,26 @@ namespace Examples
             return healthComponent;
         }
 
+        public float GetHealth()
+        {
+            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetHealthAttribute());
+        }
+
+        public float GetMaxHealth()
+        {
+            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetMaxHealthAttribute());
+        }
+        
+        public float GetMana()
+        {
+            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetManaAttribute());
+        }
+        
+        public float GetMaxMana()
+        {
+            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetMaxManaAttribute());
+        }
+
         public void RegisterCharacterLevelChangedEvent(CharacterLevelChangedDelegate onCharacterLevelChanged)
         {
             onCharacterLevelChangedEvent += onCharacterLevelChanged;

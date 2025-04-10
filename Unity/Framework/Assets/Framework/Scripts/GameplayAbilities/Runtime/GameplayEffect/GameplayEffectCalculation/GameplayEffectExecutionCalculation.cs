@@ -239,7 +239,10 @@ namespace Framework.GameplayAbilities
 
         public void Dispose()
         {
-            ListPool<GameplayModifierEvaluatedData>.Release(outputModifiers);
+            if (outputModifiers != null)
+            {
+                ListPool<GameplayModifierEvaluatedData>.Release(outputModifiers);
+            }
         }
     }
 }
