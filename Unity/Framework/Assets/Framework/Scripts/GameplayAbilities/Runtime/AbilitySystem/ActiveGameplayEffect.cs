@@ -50,7 +50,7 @@ namespace Framework.GameplayAbilities
             if (isInhibited != shouldBeInhibited)
             {
                 // All OnDirty callbacks must be inhibited until we update this entire GameplayEffect.
-                //using var locker = ScopedAggregatorOnDirtyBatch.Lock();
+                // using var locker = ScopedAggregatorOnDirtyBatch.Lock();
                 isInhibited = shouldBeInhibited;
 
                 if (isInhibited)

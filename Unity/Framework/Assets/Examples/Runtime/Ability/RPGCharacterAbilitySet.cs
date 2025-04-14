@@ -7,11 +7,13 @@ namespace Examples
     public class RPGCharacterAbilitySet
     {
         public RPGGameplayAbilitySet[] giveAbilities;
+        public RPGGameplayAbilitySet[] hideAbilities;
         public RPGGameplayEffectSet[] effects;
 
-        public void InitializeFor(AbilitySystemComponent target, out GameplayAbilitySpecHandle[] giveAbilityHandles, out ActiveGameplayEffectHandle[] effectHandles)
+        public void InitializeFor(AbilitySystemComponent target, out GameplayAbilitySpecHandle[] giveAbilityHandles, out GameplayAbilitySpecHandle[] hideAbilityHandles, out ActiveGameplayEffectHandle[] effectHandles)
         {
             InitAbilities(target, giveAbilities, out giveAbilityHandles);
+            InitAbilities(target, hideAbilities, out hideAbilityHandles);
             InitEffects(target, effects, out effectHandles);
         }
 
@@ -28,11 +30,6 @@ namespace Examples
                     {
                         var ability = abilities[i];
                         var handle = target.GiveAbility(new GameplayAbilitySpec(ability.ability, ability.level, target));
-                        if (ability.autoActive)
-                        {
-                            target.TryActivateAbility(handle);
-                        }
-
                         handles[i] = handle;
                     }
                 }
@@ -63,7 +60,6 @@ namespace Examples
     {
         public GameplayAbility ability;
         public int level;
-        public bool autoActive;
     }
 
     [Serializable]

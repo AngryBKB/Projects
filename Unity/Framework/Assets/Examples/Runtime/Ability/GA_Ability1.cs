@@ -8,7 +8,7 @@ namespace Examples
     [CreateAssetMenu(menuName = "GameplayAbilities/Custom/Abilities/GA_Ability1", fileName = nameof(GA_Ability1))]
     public class GA_Ability1 : RPGGameplayAbility
     {
-        [Space]
+        [Header("Custom")]
         [SerializeField]
         private GameplayAbilityTargetActor targetActor;
         

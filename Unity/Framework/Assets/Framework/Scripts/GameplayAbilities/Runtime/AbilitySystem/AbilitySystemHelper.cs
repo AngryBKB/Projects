@@ -63,6 +63,22 @@ namespace Framework.GameplayAbilities
             return 1;
         }
 
+        public static void SetAbilityLevel(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, int level)
+        {
+            if (actorInfo != null)
+            {
+                var abilitySystemComponent = actorInfo.abilitySystemComponent;
+                if (abilitySystemComponent != null)
+                {
+                    var spec = abilitySystemComponent.FindAbilitySpecFromHandle(handle);
+                    if (spec != null)
+                    {
+                        spec.SetLevel(level);
+                    }
+                }
+            }
+        }
+
         public static bool CanChanceApply(float chance)
         {
             if (chance <= 0)

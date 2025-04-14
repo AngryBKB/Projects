@@ -9,6 +9,9 @@ namespace Examples
     public class AbilityUI : MonoBehaviour
     {
         [SerializeField]
+        private Image image;
+        
+        [SerializeField]
         private Image mask;
 
         [SerializeField]
@@ -37,6 +40,9 @@ namespace Examples
             
             RegisterEvent();
             CheckGameplayEffectCooldowning();
+
+            var ability = (RPGGameplayAbility)abilitySpec.ability;
+            image.sprite = ability.sprite;
         }
 
         private void RegisterEvent()

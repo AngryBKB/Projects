@@ -13,15 +13,15 @@ namespace Examples
             messageSystem.RegisterListener(RPGGameplayTags.Event_Death, OnRPGDeathMessage, RPGMessageMatch.Exact);
             messageSystem.RegisterListener(RPGGameplayTags.Event_Spawn, OnRPGSpawnMessage, RPGMessageMatch.Exact);
         }
-        
-        public void OnRPGDeathMessage(GameplayTag gameplayTag, in RPGMessage message)
+
+        private static void OnRPGDeathMessage(GameplayTag gameplayTag, in RPGMessage message)
         {
-            Log.ErrorFormat("Death:{0} {1}", message.instigator, message.target);
+            Log.Error($"Death:{message.instigator} {message.target}", message.target);
         }
-        
-        public void OnRPGSpawnMessage(GameplayTag gameplayTag, in RPGMessage message)
+
+        private static void OnRPGSpawnMessage(GameplayTag gameplayTag, in RPGMessage message)
         {
-            Log.ErrorFormat("Spawn:{0}", message.target);
+            Log.Error($"Spawn:{message.target}", message.target);
         }
 
         private void OnDestroy()

@@ -450,6 +450,12 @@ namespace Framework.GameplayAbilities
         {
             return gameplayEffect;
         }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public GameplayTagContainer GetGameplayEffectTags()
+        {
+            return gameplayEffect.gameplayEffectTags;
+        }
         
         [MethodImpl((MethodImplOptions)256)]
         public GameplayEffectContextHandle GetContext()

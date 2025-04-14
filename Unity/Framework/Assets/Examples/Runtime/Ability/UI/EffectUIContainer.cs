@@ -54,9 +54,7 @@ namespace Examples
         
         public void ActiveGameplayEffectAdded(ActiveGameplayEffect activeEffect)
         {
-            var spec = activeEffect.spec;
-            var effectTag = RPGGameplayTags.Effect;
-            if (!spec.GetGameplayEffect().gameplayEffectTags.HasTag(effectTag) && !spec.dynamicAssetTags.HasTag(effectTag))
+            if (!CheckCanShowEffect(activeEffect))
             {
                 return;
             }
@@ -84,6 +82,11 @@ namespace Examples
         
         public void ActiveGameplayEffectRemoved(ActiveGameplayEffect activeEffect)
         {
+            if (!CheckCanShowEffect(activeEffect))
+            {
+                return;
+            }
+            
             for (var i = 0; i < effectUIs.Count; i++)
             {
                 var effectUI = effectUIs[i];
@@ -131,6 +134,24 @@ namespace Examples
             {
                 effectUI.OnUpdate(deltaTime);
             }
+        }
+
+        private static bool CheckCanShowEffect(ActiveGameplayEffect activeEffect)
+        {
+            var spec = activeEffect.spec;
+            var effectTag = RPGGameplayTags.Effect;
+            if (!spec.GetGameplayEffectTags().HasTag(effectTag) && !spec.dynamicAssetTags.HasTag(effectTag))
+            {
+                return false;
+            }
+
+            var uiHide = RPGGameplayTags.UI_Hide;
+            if (spec.GetGameplayEffectTags().HasTag(uiHide) || spec.dynamicAssetTags.HasTag(uiHide))
+            {
+                return false;
+            }
+
+            return true;
         }
         
         public RPGCharacter GetCharacter()

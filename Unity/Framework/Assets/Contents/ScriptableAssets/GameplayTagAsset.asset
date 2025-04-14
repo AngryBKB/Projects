@@ -16,6 +16,7 @@ MonoBehaviour:
   - A.B.C
   - A.B.C1
   - Ability.Ability1.Cooldown
+  - Ability.Ability2.Cooldown
   - Ability.Activate.Fail.Blocked
   - Ability.Activate.Fail.Cooldown
   - Ability.Activate.Fail.Cost
@@ -34,3 +35,4 @@ MonoBehaviour:
   - RedDot.A.B
   - RedDot.B
   - Status.Death
+  - UI.Hide

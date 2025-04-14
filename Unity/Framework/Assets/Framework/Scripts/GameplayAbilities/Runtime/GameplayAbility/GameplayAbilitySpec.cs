@@ -14,7 +14,7 @@ namespace Framework.GameplayAbilities
         public bool isPendingRemove;
         public bool removeAfterActivation;
         public GameplayTagContainer dynamicAbilityTags;
-        public List<GameplayAbility> abilityInstances;
+        private List<GameplayAbility> abilityInstances;
 
         private Dictionary<GameplayTag, float> setByCallerTagMagnitudes;
         private ActiveGameplayEffectHandle gameplayEffectHandle;
@@ -153,6 +153,11 @@ namespace Framework.GameplayAbilities
             {
                 setByCallerTagMagnitudes = new Dictionary<GameplayTag, float>(4, GameplayTag.comparer);
             }
+        }
+
+        public void SetLevel(int newLevel)
+        {
+            level = newLevel;
         }
     }
 }

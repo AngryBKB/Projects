@@ -99,7 +99,7 @@ namespace Framework.GameplayAbilities
 
                 if (confirmationType == GameplayTargetingConfirmationType.UserConfirmed)
                 {
-                    
+                     
                 }
                 
                 if (abilitySystemComponent != null)

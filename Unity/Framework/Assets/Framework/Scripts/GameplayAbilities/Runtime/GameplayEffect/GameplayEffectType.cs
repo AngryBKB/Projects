@@ -759,7 +759,27 @@ namespace Framework.GameplayAbilities
         public void AddFrom(GameplayEffectAttributeCaptureSpecContainer other)
         {
             AbilitySystemHelper.CopyList(ref sourceAttributes, other.sourceAttributes, true);
+            CopyAggregators(sourceAttributes, other.sourceAttributes);
+            
             AbilitySystemHelper.CopyList(ref targetAttributes, other.targetAttributes, true);
+            CopyAggregators(targetAttributes, other.targetAttributes);
+        }
+
+        private static void CopyAggregators(List<GameplayEffectAttributeCaptureSpec> source, List<GameplayEffectAttributeCaptureSpec> target)
+        {
+            if (target != null)
+            {
+                var count = target.Count;
+                for (var i = 0; i < count; i++)
+                {
+                    var captureSpec = target[i];
+                    if (captureSpec.backingDefinition.snapshot)
+                    {
+                        var aggregator = captureSpec.GetAggregator();
+                        source[0].SetAggregator(aggregator.TakeSnapshotOf());
+                    }
+                }
+            }
         }
 
         public void AddCaptureDefinition(in GameplayEffectAttributeCaptureDefinition definition)
@@ -797,7 +817,7 @@ namespace Framework.GameplayAbilities
                 return;
             }
             
-            var isSourceAttribute  = captureSource == GameplayEffectAttributeCaptureSource.Source;
+            var isSourceAttribute = captureSource == GameplayEffectAttributeCaptureSource.Source;
             var attributes = isSourceAttribute ? sourceAttributes : targetAttributes;
             if (attributes == null)
             {

@@ -520,6 +520,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af92a4b2f1724afb9bb388dd06771b23, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  image: {fileID: 436264209}
   mask: {fileID: 1280587021}
   text: {fileID: 1960886805}
 --- !u!114 &436264209
@@ -2478,14 +2479,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.5283019, g: 0.5283019, b: 0.5283019, a: 1}
+  m_Color: {r: 0.5283019, g: 0.5283019, b: 0.5283019, a: 0.6}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 21300000, guid: 7c5ae9d7fc67c7146a0ff1e0514b0a08, type: 3}
   m_Type: 3
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3628,7 +3629,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.giveAbilities.Array.size
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.effects.Array.data[0].level
@@ -3636,6 +3637,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.effects.Array.data[1].level
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.passiveAbilities.Array.size
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
@@ -3663,9 +3668,17 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 3539aa82649502d4d89f5a2f3718ceab, type: 2}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.passiveAbilities.Array.data[0].level
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.giveAbilities.Array.data[0].autoActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.passiveAbilities.Array.data[0].ability
+      value: 
+      objectReference: {fileID: 11400000, guid: 3539aa82649502d4d89f5a2f3718ceab, type: 2}
     - target: {fileID: 296428620247174743, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: m_Name
       value: Enemy
@@ -4239,6 +4252,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.passiveAbilities.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.effects.Array.data[0].effect
       value: 
       objectReference: {fileID: 11400000, guid: d217178acfb14b740899e57cdcf6e245, type: 2}
@@ -4268,6 +4285,14 @@ PrefabInstance:
       objectReference: {fileID: 11400000, guid: 661d7ce590f629d44a980ca6fa738fa2, type: 2}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.giveAbilities.Array.data[1].ability
+      value: 
+      objectReference: {fileID: 11400000, guid: 00dfe21f753bd704dbc3bf0a7063c171, type: 2}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.passiveAbilities.Array.data[0].level
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.passiveAbilities.Array.data[0].ability
       value: 
       objectReference: {fileID: 11400000, guid: 3539aa82649502d4d89f5a2f3718ceab, type: 2}
     - target: {fileID: 296428620247174743, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}

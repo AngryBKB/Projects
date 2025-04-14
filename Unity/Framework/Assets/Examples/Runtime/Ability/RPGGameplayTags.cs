@@ -13,6 +13,8 @@ namespace Examples
         public static readonly GameplayTag Effect_Remove_OnSpawn;
         public static readonly GameplayTag Effect_Remove_OnDeath;
 
+        public static readonly GameplayTag UI_Hide;
+        
         public static readonly GameplayTag Status;
         public static readonly GameplayTag Status_Death;
 
@@ -30,7 +32,9 @@ namespace Examples
             
             Effect_Remove_OnSpawn = GameplayTag.RequestGameplayTag("Effect.Remove.OnSpawn");
             Effect_Remove_OnDeath = GameplayTag.RequestGameplayTag("Effect.Remove.OnDeath");
-            
+
+            UI_Hide = GameplayTag.RequestGameplayTag("UI.Hide");
+
             Status = GameplayTag.RequestGameplayTag("Status");
             Status_Death = GameplayTag.RequestGameplayTag("Status.Death");
             

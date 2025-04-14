@@ -1510,19 +1510,15 @@ namespace Framework.GameplayAbilities
 
         public void SetActiveGameplayEffectLevel(ActiveGameplayEffectHandle handle, int level)
         {
-            foreach (var activeEffect in this)
+            var activeEffect = GetActiveGameplayEffect(handle);
+            if (activeEffect != null)
             {
-                if (activeEffect.handle == handle)
+                var spec = activeEffect.spec;
+                if (spec.GetLevel() != level)
                 {
-                    var spec = activeEffect.spec;
-                    if (spec.GetLevel() != level)
-                    {
-                        spec.SetLevel(level);
-                        spec.CalculateModifierMagnitudes();
-                        UpdateAllAggregatorModMagnitudes(activeEffect);
-                    }
-                    
-                    return;
+                    spec.SetLevel(level);
+                    spec.CalculateModifierMagnitudes();
+                    UpdateAllAggregatorModMagnitudes(activeEffect);
                 }
             }
         }

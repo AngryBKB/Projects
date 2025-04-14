@@ -63,7 +63,6 @@ namespace Framework.GameplayAbilities
 
         protected override void OnFinish()
         {
-            var abilitySystemComponent = GetAbilitySystemComponent();
             if (abilitySystemComponent != null)
             {
                 if (matchExact)

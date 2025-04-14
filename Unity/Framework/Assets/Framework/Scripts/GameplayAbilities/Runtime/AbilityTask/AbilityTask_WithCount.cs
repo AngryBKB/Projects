@@ -1,6 +1,6 @@
 ﻿namespace Framework.GameplayAbilities
 {
-    public class AbilityTask_WithCount : AbilityTask
+    public abstract class AbilityTask_WithCount : AbilityTask
     {
         protected int triggerCount;
         protected int triggeredCount;

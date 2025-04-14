@@ -10,13 +10,13 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3c7861ba0a4b4ca4872fe1e94cf5910e, type: 3}
-  m_Name: GE_Ability2
+  m_Name: GE_Ability2_Cooldown
   m_EditorClassIdentifier: 
   durationPolicy: 2
   durationMagnitude:
     magnitudeCalculationType: 0
     scalableMagnitude:
-      value: 2
+      value: 10
       curveTable:
         curveTable: {fileID: 0}
         curveRow: 
@@ -79,96 +79,7 @@ MonoBehaviour:
     setByCallerMagnitude:
       tag:
         tagName: 
-  modifiers:
-  - attribute:
-      attributeSetClass: Examples.RPGAttributeSet
-      attribute: Speed
-    modifierOp: 0
-    modifierEvaluationChannel: 0
-    modifierMagnitude:
-      magnitudeCalculationType: 1
-      scalableMagnitude:
-        value: 0
-        curveTable:
-          curveTable: {fileID: 0}
-          curveRow: 
-          previewLevel: 0
-      attributeBasedMagnitude:
-        backingAttribute:
-          attributeToCapture:
-            attributeSetClass: Examples.RPGAttributeSet
-            attribute: Speed
-          attributeSource: 1
-          snapshot: 0
-        attributeCalculationType: 1
-        finalChannel: 0
-        coefficient:
-          value: -0.4
-          curveTable:
-            curveTable: {fileID: 0}
-            curveRow: 
-            previewLevel: 0
-        preMultiplyAdditiveValue:
-          value: 0
-          curveTable:
-            curveTable: {fileID: 0}
-            curveRow: 
-            previewLevel: 0
-        postMultiplyAdditiveValue:
-          value: 0
-          curveTable:
-            curveTable: {fileID: 0}
-            curveRow: 
-            previewLevel: 0
-        sourceTagFilter:
-          isOrdered: 0
-          gameplayTags: []
-          parentTags: []
-        targetTagFilter:
-          isOrdered: 0
-          gameplayTags: []
-          parentTags: []
-      customCalculationBasedMagnitude:
-        calculationClassMagnitude: {fileID: 0}
-        coefficient:
-          value: 1
-          curveTable:
-            curveTable: {fileID: 0}
-            curveRow: 
-            previewLevel: 0
-        preMultiplyAdditiveValue:
-          value: 0
-          curveTable:
-            curveTable: {fileID: 0}
-            curveRow: 
-            previewLevel: 0
-        postMultiplyAdditiveValue:
-          value: 0
-          curveTable:
-            curveTable: {fileID: 0}
-            curveRow: 
-            previewLevel: 0
-      setByCallerMagnitude:
-        tag:
-          tagName: 
-    sourceTags:
-      requireTags:
-        isOrdered: 0
-        gameplayTags: []
-        parentTags: []
-      ignoreTags:
-        isOrdered: 0
-        gameplayTags: []
-        parentTags: []
-    targetTags:
-      requireTags:
-        isOrdered: 0
-        gameplayTags: []
-        parentTags: []
-      ignoreTags:
-        isOrdered: 0
-        gameplayTags: []
-        parentTags: []
+  modifiers: []
   executions: []
   conditionalGameplayEffects: []
   period:
@@ -177,7 +88,7 @@ MonoBehaviour:
       curveTable: {fileID: 0}
       curveRow: 
       previewLevel: 0
-  executePeriodicEffectOnApplication: 1
+  executePeriodicEffectOnApplication: 0
   periodicInhibitionPolicy: 0
   chanceToApplyToTarget:
     value: 1
@@ -192,20 +103,17 @@ MonoBehaviour:
   prematureExpirationEffectClasses: []
   routineExpirationEffectClasses: []
   gameplayEffectTags:
-    isOrdered: 1
-    gameplayTags:
-    - tagName: Effect.Remove.OnDeath
-    parentTags:
-    - tagName: Effect
-    - tagName: Effect.Remove
-    - tagName: Effect.Remove.OnDeath
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
   ownedTagsContainer:
     isOrdered: 1
     gameplayTags:
-    - tagName: A.B
+    - tagName: Ability.Ability2.Cooldown
     parentTags:
-    - tagName: A
-    - tagName: A.B
+    - tagName: Ability
+    - tagName: Ability.Ability2
+    - tagName: Ability.Ability2.Cooldown
   ongoingTagRequirements:
     requireTags:
       isOrdered: 0
@@ -272,18 +180,9 @@ MonoBehaviour:
   stackLimitCount: 0
   stackDurationRefreshPolicy: 0
   stackPeriodResetPolicy: 0
-  stackExpirationPolicy: 1
-  grantedAbilities:
-  - ability: {fileID: 11400000, guid: 7391a5c5a3bbb894b9e0aceab18e264b, type: 2}
-    levelScalableFloat:
-      value: 0
-      curveTable:
-        curveTable: {fileID: 0}
-        curveRow: 
-        previewLevel: 0
-    activatePolicy: 0
-    removalPolicy: 1
+  stackExpirationPolicy: 0
+  grantedAbilities: []
   gameplayCues: []
   requireModifierSuccessToTriggerCues: 0
   suppressStackingCues: 0
-  uiData: {fileID: 11400000, guid: 91949d4e15b81754fb4583187bc951f9, type: 2}
+  uiData: {fileID: 0}

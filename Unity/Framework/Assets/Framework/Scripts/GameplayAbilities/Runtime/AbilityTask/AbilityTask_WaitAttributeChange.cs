@@ -32,7 +32,6 @@ namespace Framework.GameplayAbilities
             base.OnActivate();
             if (attribute.IsValid())
             {
-                var abilitySystemComponent = GetAbilitySystemComponent();
                 if (abilitySystemComponent != null)
                 {
                     abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(attribute, OnGameplayAttributeChanged);

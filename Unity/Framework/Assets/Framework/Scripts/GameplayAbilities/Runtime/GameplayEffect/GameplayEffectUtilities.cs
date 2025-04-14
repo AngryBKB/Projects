@@ -16,10 +16,9 @@
 
         public static float ComputeStackedModifierMagnitude(float magnitude, int stackCount, GameplayModOp modOp)
         {
-            var bias = GetModifierBiasByModifierOp(modOp);
-
             if (modOp != GameplayModOp.Override)
             {
+                var bias = GetModifierBiasByModifierOp(modOp);
                 magnitude -= bias;
                 magnitude *= stackCount;
                 magnitude += bias;

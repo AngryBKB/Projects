@@ -1443,7 +1443,7 @@ namespace Framework.GameplayAbilities
             }
 
             GameplayEffectSpec appliedSpec;
-            ActiveGameplayEffectHandle myHandle;
+            ActiveGameplayEffectHandle appliedHandle;
             if (spec.gameplayEffect.durationPolicy != GameplayEffectDurationType.Instant)
             {
                 var appliedEffect = activeGameplayEffects.ApplyGameplayEffectSpec(spec, out var foundExistingStackableGE);
@@ -1453,7 +1453,7 @@ namespace Framework.GameplayAbilities
                 }
                 
                 appliedSpec = appliedEffect.spec;
-                myHandle = appliedEffect.handle;
+                appliedHandle = appliedEffect.handle;
                 
                 // if (!suppressGameplayCues && !appliedEffect.isInhibited && (!foundExistingStackableGE || !spec.gameplayEffect.suppressStackingCues))
                 // {
@@ -1470,7 +1470,7 @@ namespace Framework.GameplayAbilities
             }
             else
             {
-                myHandle = ActiveGameplayEffectHandle.empty;
+                appliedHandle = ActiveGameplayEffectHandle.empty;
                 appliedSpec = ReferencePool<GameplayEffectSpec>.Get();
                 appliedSpec.CopyFrom(spec);
                 appliedSpec.CaptureAttributeDataFromTarget(this);
@@ -1491,7 +1491,7 @@ namespace Framework.GameplayAbilities
                 }
             }
             
-            activeGameplayEffects.AttemptRemoveActiveEffectsOnEffectApplication(spec, myHandle);
+            activeGameplayEffects.AttemptRemoveActiveEffectsOnEffectApplication(spec, appliedHandle);
 
             spec.CreateTargetEffectSpecs(ConditionalGameplayEffectCreatePolicy.Application);
             if (spec.HasTargetEffectSpecs())
@@ -1516,11 +1516,11 @@ namespace Framework.GameplayAbilities
             }
             
             var instigatorASC = spec.GetContext().GetInstigatorAbilitySystemComponent();
-            OnGameplayEffectAppliedToSelf(instigatorASC, appliedSpec, myHandle);
+            OnGameplayEffectAppliedToSelf(instigatorASC, appliedSpec, appliedHandle);
 
             if (instigatorASC != null)
             {
-                instigatorASC.OnGameplayEffectAppliedToTarget(this, appliedSpec, myHandle);
+                instigatorASC.OnGameplayEffectAppliedToTarget(this, appliedSpec, appliedHandle);
             }
 
             if (spec.gameplayEffect.durationPolicy == GameplayEffectDurationType.Instant)
@@ -1528,7 +1528,7 @@ namespace Framework.GameplayAbilities
                 ReferencePool<GameplayEffectSpec>.Release(appliedSpec);
             }
             
-            return myHandle;
+            return appliedHandle;
         }
 
         public bool CanApplyAttributeModifies(GameplayEffect gameplayEffect, int level, GameplayEffectContextHandle context)
@@ -2514,7 +2514,7 @@ namespace Framework.GameplayAbilities
             
             return 0;
         }
-
+        
         public Actor GetAbilityOwnerActor()
         {
             return abilityActorInfo.ownerActor;

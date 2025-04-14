@@ -6,6 +6,8 @@ using UnityEngine.UI;
 
 namespace Examples
 {
+    public delegate void AttributeUICustomFormatDelegate(Text text, float value);
+
     public class AttributeUI : MonoBehaviour
     {
         [SerializeField]
@@ -16,8 +18,6 @@ namespace Examples
 
         [SerializeField]
         private AttributeUIFormatPolicy policy;
-
-        public delegate void AttributeUICustomFormatDelegate(Text text, float value);
 
         public event AttributeUICustomFormatDelegate attributeUICustomFormatEvent;
 
@@ -40,7 +40,7 @@ namespace Examples
             OnGameplayAttributeValueChanged(value);
         }
 
-        public void OnGameplayAttributeValueChanged(in GameplayAttributeValueChangedData data)
+        private void OnGameplayAttributeValueChanged(in GameplayAttributeValueChangedData data)
         {
             OnGameplayAttributeValueChanged(data.newValue);
         }

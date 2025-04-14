@@ -35,7 +35,7 @@ namespace Examples
 
         private void InitializeAbilitySystem()
         {
-            abilitySet.InitializeFor(abilitySystemComponent, out abilitySpecHandles, out _);
+            abilitySet.InitializeFor(abilitySystemComponent, out abilitySpecHandles, out _, out _);
             OnAbilitySystemInitialized();
         }
 
@@ -46,8 +46,8 @@ namespace Examples
 
         private void OnEnable()
         {
-            abilitySystemComponent.RegisterGameplayTagEvent(GameplayTag.RequestGameplayTag("Ability"), GameplayTagEventType.NewOrRemoved, NewOrRemoved);
-            abilitySystemComponent.RegisterGameplayTagEvent(GameplayTag.RequestGameplayTag("Ability"), GameplayTagEventType.AnyCountChange, OnAnyChange);
+            abilitySystemComponent.RegisterGameplayTagEvent(RPGGameplayTags.Ability, GameplayTagEventType.NewOrRemoved, NewOrRemoved);
+            abilitySystemComponent.RegisterGameplayTagEvent(RPGGameplayTags.Ability, GameplayTagEventType.AnyCountChange, OnAnyChange);
             abilitySystemComponent.RegisterGenericGameplayTagEvent(GameplayTagEventType.NewOrRemoved, GenericNewOrRemovedEvent);
             abilitySystemComponent.RegisterGenericGameplayTagEvent(GameplayTagEventType.AnyCountChange, GenericAnyChange);
 
@@ -80,14 +80,27 @@ namespace Examples
                 return;
             }
             
-            if (Input.GetKeyDown(KeyCode.Space) && abilitySpecHandles.Length > 0)
+            if (Input.GetKeyDown(KeyCode.Q))
             {
-                abilitySystemComponent.TryActivateAbility(abilitySpecHandles[0]);
-                var data = new GameplayEventData(GameplayTag.RequestGameplayTag("A.B.C"), this, this);
-                //AbilitySystemHelper.SendGameplayEventToActor(this, data);
-                abilitySystemComponent.HandleGameplayEvent(data);
+                TryActivateAbility(0);
             }
-
+            else if (Input.GetKeyDown(KeyCode.W))
+            {
+                TryActivateAbility(1);
+            }
+            else if (Input.GetKeyDown(KeyCode.E))
+            {
+                TryActivateAbility(2);
+            }
+            else if (Input.GetKeyDown(KeyCode.R))
+            {
+                TryActivateAbility(3);
+            }
+            
+            //var data = new GameplayEventData(GameplayTag.RequestGameplayTag("A.B.C"), this, this);
+            //AbilitySystemHelper.SendGameplayEventToActor(this, data);
+            //abilitySystemComponent.HandleGameplayEvent(data);
+            
             //if (Input.GetKeyDown(KeyCode.S))
             //{
                 //var data = new GameplayEventData(GameplayTag.RequestGameplayTag("A.B.C"), this, this, 1);
@@ -104,6 +117,16 @@ namespace Examples
             {
                 abilitySystemComponent.TargetCancel();
             }
+        }
+
+        private void TryActivateAbility(int index)
+        {
+            if (index < 0 || index >= abilitySpecHandles.Length)
+            {
+                return;
+            }
+            
+            abilitySystemComponent.TryActivateAbility(abilitySpecHandles[index]);
         }
 
         public AbilitySystemComponent GetAbilitySystemComponent()

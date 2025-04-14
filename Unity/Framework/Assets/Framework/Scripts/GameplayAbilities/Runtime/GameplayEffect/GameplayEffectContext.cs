@@ -35,14 +35,7 @@ namespace Framework.GameplayAbilities
         {
             instigator = inInstigator;
             effectCauser = inEffectCauser;
-            if (instigator is IAbilitySystemInterface abilitySystemInterface)
-            {
-                instigatorAbilitySystemComponent = abilitySystemInterface.GetAbilitySystemComponent();
-            }
-            else
-            {
-                instigatorAbilitySystemComponent = null;
-            }
+            instigatorAbilitySystemComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(inInstigator);
         }
 
         [MethodImpl((MethodImplOptions)256)]
