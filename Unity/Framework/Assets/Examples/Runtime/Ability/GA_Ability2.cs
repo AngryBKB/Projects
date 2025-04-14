@@ -8,10 +8,13 @@ namespace Examples
     public class GA_Ability2 : RPGGameplayAbility
     {
         [Header("Custom")]
-        public GameplayEffect getMain;
-        public GameplayEffect geStacking;
+        [SerializeField]
+        private GameplayEffect geMain;
+        
+        [SerializeField]
+        private GameplayEffect geStacking;
 
-        private ActiveGameplayEffectHandle getMainHandle;
+        private ActiveGameplayEffectHandle geMainHandle;
         private ActiveGameplayEffectHandle geStackingHandle;
         
         protected override void ActivateAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, in GameplayEventData eventData)
@@ -27,7 +30,7 @@ namespace Examples
             abilitySystemComponent.RegisterPeriodicGameplayEffectExecuteOnSelf(OnPeriodicGameplayEffectExecuteOnSelf);
             abilitySystemComponent.RegisterActiveGameplayEffectRemoved(OnActiveGameplayEffectRemoved);
 
-            getMainHandle = ApplyGameplayEffectToOwner(handle, actorInfo, getMain, GetAbilityLevel(handle, actorInfo));
+            geMainHandle = ApplyGameplayEffectToOwner(handle, actorInfo, geMain, GetAbilityLevel(handle, actorInfo));
         }
 
         protected override void OnEndAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, bool wasCancelled)
@@ -45,20 +48,19 @@ namespace Examples
 
         private void OnPeriodicGameplayEffectExecuteOnSelf(AbilitySystemComponent abilitySystemComponent, GameplayEffectSpec spec, ActiveGameplayEffectHandle handle)
         {
-            if (getMainHandle != handle)
+            if (geMainHandle != handle)
             {
                 return;
             }
             
-            var actorInfo = GetCurrentActorInfo();
-            geStackingHandle = ApplyGameplayEffectToOwner(GetCurrentAbilitySpecHandle(), actorInfo, geStacking, GetAbilityLevel());
+            geStackingHandle = ApplyGameplayEffectToOwner(currentSpecHandle, currentActorInfo, geStacking, spec.GetLevel());
         }
 
         private void OnActiveGameplayEffectRemoved(ActiveGameplayEffect activeEffect)
         {
-            if (activeEffect.handle == getMainHandle)
+            if (activeEffect.handle == geMainHandle)
             {
-                EndAbility(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo());
+                EndAbility(currentSpecHandle, currentActorInfo);
             }
         }
     }

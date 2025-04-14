@@ -7,10 +7,12 @@ namespace Examples
 {
     public delegate void CharacterLevelChangedDelegate(int newLevel, int oldLevel);
     
+    [DefaultExecutionOrder(-1)]
     public class RPGCharacter : Character, IAbilitySystemInterface
     {
-        public bool isPlayer;
         public RPGCharacterAbilitySet abilitySet;
+        public Collider cachedCollider;
+        public GameObject cachedModel;
         
         [GameplayTagFilter(filter = "A.B")]
         public GameplayTagContainer gameplayTagContainer;
@@ -24,6 +26,8 @@ namespace Examples
 
         private void Awake()
         {
+            cachedCollider.enabled = true;
+            
             abilitySystemComponent = GetComponent<AbilitySystemComponent>();
             healthComponent = GetComponent<RPGCharacterHealthComponent>();
             
@@ -42,8 +46,10 @@ namespace Examples
         private void OnAbilitySystemInitialized()
         {
             healthComponent.InitializeWithAbilitySystem(abilitySystemComponent);
+            healthComponent.onCharacterStartDeathEvent += OnDeath;
+            healthComponent.onCharacterFinishDeathEvent += OnSpawn;
         }
-
+        
         private void OnEnable()
         {
             abilitySystemComponent.RegisterGameplayTagEvent(RPGGameplayTags.Ability, GameplayTagEventType.NewOrRemoved, NewOrRemoved);
@@ -74,52 +80,9 @@ namespace Examples
         private void Update()
         {
             abilitySystemComponent.Tick(Time.deltaTime);
-
-            if (!isPlayer)
-            {
-                return;
-            }
-            
-            if (Input.GetKeyDown(KeyCode.Q))
-            {
-                TryActivateAbility(0);
-            }
-            else if (Input.GetKeyDown(KeyCode.W))
-            {
-                TryActivateAbility(1);
-            }
-            else if (Input.GetKeyDown(KeyCode.E))
-            {
-                TryActivateAbility(2);
-            }
-            else if (Input.GetKeyDown(KeyCode.R))
-            {
-                TryActivateAbility(3);
-            }
-            
-            //var data = new GameplayEventData(GameplayTag.RequestGameplayTag("A.B.C"), this, this);
-            //AbilitySystemHelper.SendGameplayEventToActor(this, data);
-            //abilitySystemComponent.HandleGameplayEvent(data);
-            
-            //if (Input.GetKeyDown(KeyCode.S))
-            //{
-                //var data = new GameplayEventData(GameplayTag.RequestGameplayTag("A.B.C"), this, this, 1);
-                //AbilitySystemHelper.SendGameplayEventToActor(this,in data);
-                //abilitySystemComponent.CancelAbility(gameplayAbilitySpecHandles[0]);
-                //abilitySystemComponent.ClearAbility(gameplayAbilitySpecHandles[0]);
-            //}
-
-            if (Input.GetMouseButtonDown(0))
-            {
-                abilitySystemComponent.TargetConfirm();
-            }
-            else if (Input.GetMouseButtonDown(1))
-            {
-                abilitySystemComponent.TargetCancel();
-            }
         }
 
-        private void TryActivateAbility(int index)
+        public void TryActivateAbilityByIndex(int index)
         {
             if (index < 0 || index >= abilitySpecHandles.Length)
             {
@@ -127,6 +90,18 @@ namespace Examples
             }
             
             abilitySystemComponent.TryActivateAbility(abilitySpecHandles[index]);
+        }
+
+        private void OnDeath()
+        {
+            cachedCollider.enabled = false;
+            cachedModel.SetActive(false);
+        }
+
+        private void OnSpawn()
+        {
+            cachedCollider.enabled = true;
+            cachedModel.SetActive(true);
         }
 
         public AbilitySystemComponent GetAbilitySystemComponent()

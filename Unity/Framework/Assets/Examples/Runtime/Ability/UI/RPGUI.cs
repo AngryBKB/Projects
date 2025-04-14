@@ -1,5 +1,4 @@
-﻿using System;
-using Framework.GameplayAbilities;
+﻿using Framework.GameplayAbilities;
 using UnityEngine;
 
 namespace Examples
@@ -18,21 +17,10 @@ namespace Examples
         {
             headUI.showDetailUIEvent += OnShowDetailUI;
             headUI.hideDetailUIEvent += OnHideDetailUI;
-            character = GameObject.Find("Hero").GetComponent<RPGCharacter>();
-            UpdateAllUI();
         }
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.LeftArrow))
-            {
-                SwitchCharacter(-1);
-            }
-            else if (Input.GetKeyDown(KeyCode.RightArrow))
-            {
-                SwitchCharacter(1);
-            }
-            
             var deltaTime = Time.deltaTime;
             headUI.OnUpdate(deltaTime);
             effectUIContainer.OnUpdate(deltaTime);
@@ -40,33 +28,7 @@ namespace Examples
             healthManaUIBar.OnUpdate(deltaTime);
         }
 
-        private void SwitchCharacter(int dir)
-        {
-            var characters = FindObjectsByType<RPGCharacter>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            var index = Array.IndexOf(characters, character);
-            if (index < 0)
-            {
-                index = 0;
-            }
-            else
-            {
-                var end = characters.Length - 1;
-                
-                index += dir;
-                if (index < 0)
-                {
-                    index = end;
-                }
-                else if (index > end)
-                {
-                    index = 0;
-                }
-            }
-
-            OnCharacterChange(characters[index]);
-        }
-
-        private void OnCharacterChange(RPGCharacter newCharacter)
+        public void SetCharacter(RPGCharacter newCharacter)
         {
             if (character == newCharacter)
             {
