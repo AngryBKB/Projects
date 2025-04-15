@@ -3,7 +3,7 @@ using Framework.GameplayTags;
 
 namespace Framework.GameplayAbilities
 {
-    public delegate void GameplayAbilityGenericDelegate(GameplayAbility ability);
+    public delegate void GameplayAbilityGenericDelegate(GameplayAbilitySpecHandle handle, GameplayAbility ability);
 
     public delegate void GameplayAbilityFailedDelegate(GameplayAbility ability, GameplayTagContainer failureReason);
 

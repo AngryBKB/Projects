@@ -83,7 +83,8 @@ MonoBehaviour:
   - attribute:
       attributeSetClass: Examples.RPGAttributeSet
       attribute: MaxHealth
-    modifierOp: 0
+    modifierOp: 3
+    modifierEvaluationChannel: 0
     modifierMagnitude:
       magnitudeCalculationType: 0
       scalableMagnitude:
@@ -150,7 +151,6 @@ MonoBehaviour:
       setByCallerMagnitude:
         tag:
           tagName: 
-    modifierEvaluationChannel: 0
     sourceTags:
       requireTags:
         isOrdered: 0
@@ -172,7 +172,8 @@ MonoBehaviour:
   - attribute:
       attributeSetClass: Examples.RPGAttributeSet
       attribute: HealthRegen
-    modifierOp: 0
+    modifierOp: 3
+    modifierEvaluationChannel: 0
     modifierMagnitude:
       magnitudeCalculationType: 0
       scalableMagnitude:
@@ -239,7 +240,6 @@ MonoBehaviour:
       setByCallerMagnitude:
         tag:
           tagName: 
-    modifierEvaluationChannel: 0
     sourceTags:
       requireTags:
         isOrdered: 0
@@ -261,7 +261,8 @@ MonoBehaviour:
   - attribute:
       attributeSetClass: Examples.RPGAttributeSet
       attribute: MaxMana
-    modifierOp: 0
+    modifierOp: 3
+    modifierEvaluationChannel: 0
     modifierMagnitude:
       magnitudeCalculationType: 0
       scalableMagnitude:
@@ -328,7 +329,6 @@ MonoBehaviour:
       setByCallerMagnitude:
         tag:
           tagName: 
-    modifierEvaluationChannel: 0
     sourceTags:
       requireTags:
         isOrdered: 0
@@ -350,7 +350,8 @@ MonoBehaviour:
   - attribute:
       attributeSetClass: Examples.RPGAttributeSet
       attribute: ManaRegen
-    modifierOp: 0
+    modifierOp: 3
+    modifierEvaluationChannel: 0
     modifierMagnitude:
       magnitudeCalculationType: 0
       scalableMagnitude:
@@ -417,7 +418,6 @@ MonoBehaviour:
       setByCallerMagnitude:
         tag:
           tagName: 
-    modifierEvaluationChannel: 0
     sourceTags:
       requireTags:
         isOrdered: 0
@@ -439,7 +439,8 @@ MonoBehaviour:
   - attribute:
       attributeSetClass: Examples.RPGAttributeSet
       attribute: AttackPower
-    modifierOp: 0
+    modifierOp: 3
+    modifierEvaluationChannel: 0
     modifierMagnitude:
       magnitudeCalculationType: 0
       scalableMagnitude:
@@ -506,7 +507,6 @@ MonoBehaviour:
       setByCallerMagnitude:
         tag:
           tagName: 
-    modifierEvaluationChannel: 0
     sourceTags:
       requireTags:
         isOrdered: 0
@@ -528,7 +528,8 @@ MonoBehaviour:
   - attribute:
       attributeSetClass: Examples.RPGAttributeSet
       attribute: DefensePower
-    modifierOp: 0
+    modifierOp: 3
+    modifierEvaluationChannel: 0
     modifierMagnitude:
       magnitudeCalculationType: 0
       scalableMagnitude:
@@ -595,7 +596,6 @@ MonoBehaviour:
       setByCallerMagnitude:
         tag:
           tagName: 
-    modifierEvaluationChannel: 0
     sourceTags:
       requireTags:
         isOrdered: 0
@@ -617,7 +617,8 @@ MonoBehaviour:
   - attribute:
       attributeSetClass: Examples.RPGAttributeSet
       attribute: Speed
-    modifierOp: 0
+    modifierOp: 3
+    modifierEvaluationChannel: 0
     modifierMagnitude:
       magnitudeCalculationType: 0
       scalableMagnitude:
@@ -684,7 +685,6 @@ MonoBehaviour:
       setByCallerMagnitude:
         tag:
           tagName: 
-    modifierEvaluationChannel: 0
     sourceTags:
       requireTags:
         isOrdered: 0

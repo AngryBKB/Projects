@@ -20,20 +20,12 @@ namespace Framework.GameplayAbilities
             return task;
         }
 
-        public static AbilityTask_WaitTargetData WaitTargetDataUsingActor(GameplayAbility gameplayAbility, GameplayAbilityTargetActor targetActor, GameplayTargetingConfirmationType confirmationType)
-        {
-            var task = NewAbilityTask<AbilityTask_WaitTargetData>(gameplayAbility, nameof(AbilityTask_WaitTargetData));
-            task.targetActor = targetActor;
-            task.confirmationType = confirmationType;
-            return task;
-        }
-
         protected override void OnActivate()
         {
             base.OnActivate();
             if (targetActorClass != null && targetActor == null)
             {
-                targetActor = Object.Instantiate(targetActorClass);
+                targetActor = GameplayAbilityTargetActorPool.GetInstance().Get(targetActorClass);
             }
 
             if (targetActor != null)
@@ -117,7 +109,8 @@ namespace Framework.GameplayAbilities
         {
             if (targetActor != null)
             {
-                Object.Destroy(targetActor);
+                targetActor.Destroy();
+                targetActor = null;
             }
             
             base.OnDestroy();

@@ -257,6 +257,10 @@ namespace Framework.GameplayAbilities
                     {
                         baseValue /= magnitude;
                     }
+                    else if (AbilitySystemLog.IsWarningAllowed())
+                    {
+                        AbilitySystemLog.Warning("Division summation was 0.0f.");
+                    }
                     break;
                 case GameplayModOp.Override:
                     baseValue = magnitude;

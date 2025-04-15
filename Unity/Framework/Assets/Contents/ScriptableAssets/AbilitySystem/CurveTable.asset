@@ -46,6 +46,6 @@ MonoBehaviour:
     - 3
   - name: Speed
     columns:
-    - 400
-    - 450
-    - 500
+    - 3
+    - 3.5
+    - 4

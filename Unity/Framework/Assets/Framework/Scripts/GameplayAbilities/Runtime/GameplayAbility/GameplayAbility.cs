@@ -101,7 +101,7 @@ namespace Framework.GameplayAbilities
 
             if (onGameplayAbilityCancelledEvent != null)
             {
-                onGameplayAbilityCancelledEvent.Invoke(this);
+                onGameplayAbilityCancelledEvent.Invoke(handle, this);
             }
 
             EndAbility(handle, actorInfo, true);
@@ -468,7 +468,7 @@ namespace Framework.GameplayAbilities
 
             if (onGameplayAbilityEndedEvent != null)
             {
-                onGameplayAbilityEndedEvent.Invoke(this);
+                onGameplayAbilityEndedEvent.Invoke(handle, this);
             }
 
             if (onGameplayAbilityEndedWithDataEvent != null)

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Framework.GameplayAbilities
 {
-    public class GameplayAbilityTargetActor : Actor
+    public abstract class GameplayAbilityTargetActor : Actor
     {
         [SerializeField]
         public bool destroyOnConfirmation;
@@ -13,6 +13,8 @@ namespace Framework.GameplayAbilities
         
         public Action<GameplayAbilityTargetDataHandle> onTargetDataReady;
         public Action onCanceled;
+
+        internal GameplayAbilityTargetActorPoolState poolState = GameplayAbilityTargetActorPoolState.None;
 
         public virtual void StartTargeting(GameplayAbility inAbility)
         {
@@ -55,8 +57,27 @@ namespace Framework.GameplayAbilities
         {
             if (this != null)
             {
-                Destroy(gameObject);
+                if (poolState == GameplayAbilityTargetActorPoolState.Using)
+                {
+                    GameplayAbilityTargetActorPool.GetInstance().Release(this);
+                }
+                else
+                {
+                    Destroy(gameObject);
+                }
             }
+        }
+
+        public void Clear()
+        {
+            ability = null;
+            onTargetDataReady = null;
+            onCanceled = null;
+        }
+
+        protected internal virtual uint GetCode()
+        {
+            return 0;
         }
     }
 }

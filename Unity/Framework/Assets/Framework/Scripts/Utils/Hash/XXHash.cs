@@ -5,7 +5,6 @@ namespace Framework.Hash
 {
     public static class XXHash
     {
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static unsafe uint Hash32(byte* input, int length, uint seed = 0)
         {
             unchecked
@@ -86,7 +85,6 @@ namespace Framework.Hash
             }
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static unsafe ulong Hash64(byte* input, int length, uint seed = 0)
         {
             unchecked

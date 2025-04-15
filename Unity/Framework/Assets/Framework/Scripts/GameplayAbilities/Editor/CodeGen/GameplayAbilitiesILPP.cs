@@ -6,6 +6,7 @@ using Mono.Cecil;
 using Mono.Cecil.Cil;
 using Mono.Cecil.Rocks;
 using System.Collections.Generic;
+using Framework.Hash;
 using Unity.CompilationPipeline.Common.ILPostProcessing;
 
 namespace Framework.GameplayAbilities.CodeGen
@@ -25,6 +26,8 @@ namespace Framework.GameplayAbilities.CodeGen
         private MethodReference addGameplayAttributeData_MethodReference;
 
         private TypeReference gameplayAttributeDefinition_TypeReference;
+
+        private TypeReference gameplayAbilityTargetActor_TypeReference;
         
         private MethodReference type_RuntimeTypeHandle_MethodReference;
 
@@ -58,6 +61,7 @@ namespace Framework.GameplayAbilities.CodeGen
                 {
                     ImportReferences();
                     ProcessAttributeSets();
+                    ProcessGameplayAbilityTargetActors();
                     ProcessAccess();
                 }
             }
@@ -99,6 +103,10 @@ namespace Framework.GameplayAbilities.CodeGen
                 else if (gameplayAttributeDefinition_TypeReference == null && name == nameof(GameplayAttributeDefinition))
                 {
                     gameplayAttributeDefinition_TypeReference = moduleDefinition.ImportReference(typeDefinition);
+                }
+                else if (gameplayAbilityTargetActor_TypeReference == null && name == nameof(GameplayAbilityTargetActor))
+                {
+                    gameplayAbilityTargetActor_TypeReference = moduleDefinition.ImportReference(typeDefinition);
                 }
             }
 
@@ -215,6 +223,39 @@ namespace Framework.GameplayAbilities.CodeGen
             staticIlProcessor.Emit(OpCodes.Ret);
             staticIlProcessor.Body.Optimize();
         }
+
+        private void ProcessGameplayAbilityTargetActors()
+        {
+            foreach (var typeDefinition in moduleDefinition.GetAllTypes())
+            {
+                if (typeDefinition.Is(gameplayAbilityTargetActor_TypeReference))
+                {
+                    ProcessGameplayAbilityTargetActor(typeDefinition);
+                }
+            }
+        }
+
+        private void ProcessGameplayAbilityTargetActor(TypeDefinition typeDefinition)
+        {
+            var methodDefinition = typeDefinition.FindMethod(nameof(GameplayAbilityTargetActor.GetCode));
+            if (methodDefinition == null)
+            {
+                methodDefinition = new MethodDefinition(nameof(GameplayAbilityTargetActor.GetCode), MethodAttributes.Family | MethodAttributes.Virtual | MethodAttributes.HideBySig, moduleDefinition.TypeSystem.UInt32);
+                typeDefinition.Methods.Add(methodDefinition);
+            }
+            
+            var ilProcessor = methodDefinition.Body.GetILProcessor();
+            ilProcessor.Clear();
+
+            var hash = GetReferenceHash(typeDefinition);
+            if (hash == 0)
+            {
+                log.Error("hash is 0!", typeDefinition);
+            }
+
+            ilProcessor.Emit(OpCodes.Ldc_I4, unchecked((int)hash));
+            ilProcessor.Emit(OpCodes.Ret);
+        }
         
         private void ProcessAccess()
         {
@@ -226,6 +267,12 @@ namespace Framework.GameplayAbilities.CodeGen
             attributeSet_TypeMaps_FieldReference.Resolve().IsFamily = true;
             addGameplayAttributeMap_MethodReference.Resolve().IsFamily = true;
             addGameplayAttributeData_MethodReference.Resolve().IsFamily = true;
+        }
+        
+        private static uint GetReferenceHash(MemberReference reference)
+        {
+            var str = string.Format("{0}/{1}", reference.Module.Name, reference.FullName);
+            return XXHash.ToUint32(str);
         }
     }
 }

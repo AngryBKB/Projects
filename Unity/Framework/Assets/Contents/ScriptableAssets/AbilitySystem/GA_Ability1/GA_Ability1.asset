@@ -58,11 +58,13 @@ MonoBehaviour:
     isOrdered: 0
     gameplayTags: []
     parentTags: []
-  retriggerInstancedAbility: 1
+  retriggerInstancedAbility: 0
   instancingPolicy: 1
   abilityTriggers: []
   costGameplayEffect: {fileID: 11400000, guid: 6a11da91590e14c4b88d7c7f6e48c9fa, type: 2}
   cooldownGameplayEffect: {fileID: 11400000, guid: b4bb724cb53450a4b88c258f3ea2ccea, type: 2}
+  activationPolicy: 0
+  abilityName: 
   description: 
   sprite: {fileID: 21300000, guid: 8557c3d1b0449944fbdde7337d285a6b, type: 3}
   targetActor: {fileID: 4749307979224325809, guid: b2cd76007c4d1eb4d8eea871913369a2, type: 3}

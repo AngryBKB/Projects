@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 296428620247174741}
   - component: {fileID: 296428620247174740}
   - component: {fileID: 3420971718708099111}
-  - component: {fileID: 6924298981725299390}
   - component: {fileID: 2785855898577458366}
   m_Layer: 0
   m_Name: Hero
@@ -87,20 +86,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e41aae2833bd4bdc98e3f20eee269bd7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &6924298981725299390
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 296428620247174743}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6350c218c953466989524b0c27f74517, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  speed: 5
-  rotateSpeed: 360
 --- !u!136 &2785855898577458366
 CapsuleCollider:
   m_ObjectHideFlags: 0

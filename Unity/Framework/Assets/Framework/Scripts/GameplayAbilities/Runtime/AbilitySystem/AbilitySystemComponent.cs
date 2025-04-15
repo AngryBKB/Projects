@@ -1899,7 +1899,7 @@ namespace Framework.GameplayAbilities
         {
             if (onGameplayAbilityActivatedEvent != null)
             {
-                onGameplayAbilityActivatedEvent.Invoke(ability);
+                onGameplayAbilityActivatedEvent.Invoke(handle, ability);
             }
         }
 
@@ -1908,7 +1908,7 @@ namespace Framework.GameplayAbilities
         {
             if (onGameplayAbilityCommittedEvent != null)
             {
-                onGameplayAbilityCommittedEvent.Invoke(ability);
+                onGameplayAbilityCommittedEvent.Invoke(handle, ability);
             }
         }
 
@@ -1928,7 +1928,7 @@ namespace Framework.GameplayAbilities
 
             if (onGameplayAbilityEndedEvent != null)
             {
-                onGameplayAbilityEndedEvent.Invoke(ability);
+                onGameplayAbilityEndedEvent.Invoke(handle, ability);
             }
 
             if (onGameplayAbilityEndedWithDataEvent != null)

@@ -23,7 +23,7 @@ namespace Examples
         {
             GetCapturedAttributeMagnitude(spec, statics.expDefinition, AggregatorEvaluateParameters.empty, out var exp);
             var lv = RPGSystemGlobals.Get().ExpToLevel(exp);
-            return 10 + lv * 5;
+            return 4 + lv * 2;
         }
         
         public struct Statics

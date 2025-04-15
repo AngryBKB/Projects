@@ -1,6 +1,7 @@
 ﻿using Framework.GameplayAbilities;
 using Framework.GameplayTags;
 using Framework.Gameplay;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Examples
@@ -21,11 +22,16 @@ namespace Examples
         private GameplayAbilitySpecHandle[] abilitySpecHandles;
         private AbilitySystemComponent abilitySystemComponent;
         private RPGCharacterHealthComponent healthComponent;
+        private Transform cachedTransform;
+        private Quaternion targetRotation = Quaternion.identity;
 
+        private GameplayAbilitySpecHandle currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
+        
         public event CharacterLevelChangedDelegate onCharacterLevelChangedEvent;
 
         private void Awake()
         {
+            cachedTransform = transform;
             cachedCollider.enabled = true;
             
             abilitySystemComponent = GetComponent<AbilitySystemComponent>();
@@ -82,14 +88,44 @@ namespace Examples
             abilitySystemComponent.Tick(Time.deltaTime);
         }
 
+        public void Move(Vector3 input)
+        {
+            var speed = GetSpeed();
+            var position = cachedTransform.position + input * (speed * Time.deltaTime);
+
+            if (Vector3.SqrMagnitude(input) > 0)
+            {
+                targetRotation = Quaternion.LookRotation(input, Vector3.up);
+            }
+
+            var currentRotation = Quaternion.RotateTowards(cachedTransform.rotation, targetRotation, 360f * Time.deltaTime);
+
+            cachedTransform.SetPositionAndRotation(position, currentRotation);
+        }
+        
         public void TryActivateAbilityByIndex(int index)
         {
             if (index < 0 || index >= abilitySpecHandles.Length)
             {
                 return;
             }
+
+            var handle = abilitySpecHandles[index];
+            if (currentActivateAbilityHandle != GameplayAbilitySpecHandle.empty)
+            {
+                if (handle == currentActivateAbilityHandle)
+                {
+                    return;
+                }
+                
+                abilitySystemComponent.CancelAbility(currentActivateAbilityHandle);
+                currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
+            }
             
-            abilitySystemComponent.TryActivateAbility(abilitySpecHandles[index]);
+            if (abilitySystemComponent.TryActivateAbility(handle))
+            {
+                currentActivateAbilityHandle = handle;
+            }
         }
 
         private void OnDeath()
@@ -189,6 +225,11 @@ namespace Examples
             return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetMaxManaAttribute());
         }
 
+        public float GetSpeed()
+        {
+            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetSpeedAttribute());
+        }
+
         public void RegisterCharacterLevelChangedEvent(CharacterLevelChangedDelegate onCharacterLevelChanged)
         {
             onCharacterLevelChangedEvent += onCharacterLevelChanged;
@@ -201,101 +242,111 @@ namespace Examples
         
         private void OnAnyChange(GameplayTag t, int count)
         {
-            //Log.Debug("{0}:{1}...{2}", name + nameof(OnAnyChange), t, count);
+            Log.DebugFormat("{0}_{1}:{2}...{3}", name, nameof(OnAnyChange), t, count);
         }
 
         private void NewOrRemoved(GameplayTag t, int count)
         {
-            //Log.Debug("{0}:{1}...{2}", name + nameof(NewOrRemoved), t, count);
+            Log.DebugFormat("{0}_{1}:{2}...{3}", name, nameof(NewOrRemoved), t, count);
         }
 
         private void GenericNewOrRemovedEvent(GameplayTag t, int count)
         {
-            //Log.Debug("{0}:{1}...{2}", name + nameof(GenericNewOrRemovedEvent), t, count);
+            Log.DebugFormat("{0}_{1}:{2}...{3}", name, nameof(GenericNewOrRemovedEvent), t, count);
         }
 
         private void GenericAnyChange(GameplayTag t, int count)
         {
-            //Log.Debug("{0}:{1}...{2}", name + nameof(GenericAnyChange), t, count);
+            Log.DebugFormat("{0}_{1}:{2}...{3}", name, nameof(GenericAnyChange), t, count);
         }
 
-        private void OnGameplayAbilityEndedEvent(GameplayAbility ability)
+        private void OnGameplayAbilityEndedEvent(GameplayAbilitySpecHandle handle, GameplayAbility ability)
         {
-            //Log.Debug("{0}:{1}", ability.name, name + nameof(OnGameplayAbilityEndedEvent));
+            Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityEndedEvent), ability.name);
         }
 
         private void OnGameplayAbilityEndedWithDataEvent(AbilityEndedData data)
         {
-            //Log.Debug("{0}:{1} {2}", data.ability.name, name + nameof(OnGameplayAbilityEndedWithDataEvent), data.wasCancelled);
+            if (data.wasCancelled && currentActivateAbilityHandle == data.handle)
+            {
+                currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
+            }
+            
+            Log.DebugFormat("{0}_{1}:{2} {3}", name, nameof(OnGameplayAbilityEndedWithDataEvent), data.ability.name, data.wasCancelled);
         }
 
-        private void OnGameplayAbilityCommittedEvent(GameplayAbility ability)
+        private void OnGameplayAbilityCommittedEvent(GameplayAbilitySpecHandle handle, GameplayAbility ability)
         {
-            //Log.Debug("{0}:{1}", ability.name, name + nameof(OnGameplayAbilityCommittedEvent));
+            if (currentActivateAbilityHandle == handle)
+            {
+                currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
+            }
+            
+            Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityCommittedEvent), ability.name);
         }
 
-        private void OnGameplayAbilityActivatedEvent(GameplayAbility ability)
+        private void OnGameplayAbilityActivatedEvent(GameplayAbilitySpecHandle handle, GameplayAbility ability)
         {
-            //Log.Debug("{0}:{1}", ability.name, name + nameof(OnGameplayAbilityActivatedEvent));
+            Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityActivatedEvent), ability.name);
         }
 
         private void OnGameplayAbilityFailedEvent(GameplayAbility ability, GameplayTagContainer failuerReason)
         {
-            // Log.Debug("{0}:{1} {2}", ability.name, name + nameof(OnGameplayAbilityFailedEvent), failuerReason.Count);
-            // foreach (var gt in failuerReason)
-            // {
-            //     Log.Debug(gt);
-            // }
+            Log.DebugFormat("{0}_{1}:{2} {3}", name, nameof(OnGameplayAbilityFailedEvent), ability.name, failuerReason.Count);
+            foreach (var gt in failuerReason)
+            {
+                Log.Debug(gt);
+            }
         }
 
         private void OnGameplayEventExplicityEvent(in GameplayEventData data)
         {
-            //Log.Debug("{0}:{1}", name + nameof(OnGameplayEventExplicityEvent), data.eventTag.ToString());
+            Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayEventExplicityEvent), data.eventTag.ToString());
         }
 
         private void OnGameplayEventTagContainerEvent(in GameplayEventData data)
         {
-            //Log.Debug("{0}:{1}, {2}", name + nameof(OnGameplayEventTagContainerEvent), gt, data.eventTag.ToString());
+            Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayEventTagContainerEvent), data.eventTag.ToString());
         }
         
         private void OnGameplayAttributeValueChanged(in GameplayAttributeValueChangedData data)
         {
-            //Log.Error("{0}:{1}  {2}  {3}", name + nameof(OnGameplayAttributeValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
+            Log.DebugFormat("{0}_{1}:{2}  {3}  {4}", name, nameof(OnGameplayAttributeValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
         }
 
         private void OnAnyGameplayAttributeValueChanged(in GameplayAttribute attribute, in GameplayAttributeValueChangedData data)
         {
-            //Log.Error("{0}:{1}  {2}  {3}", name + nameof(OnAnyGameplayAttributeValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
+            Log.DebugFormat("{0}_{1}:{2}  {3}  {4}", name, nameof(OnAnyGameplayAttributeValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
         }
 
         private void OnGameplayEffectImmunityBlock(GameplayEffectSpec spec, ActiveGameplayEffect immunityEffect)
         {
-            //Log.Debug("{0}:{1} {2}", name + nameof(OnGameplayEffectImmunityBlock), spec.GetGameplayEffect().name, immunityEffect.spec.GetGameplayEffect().name);
+            Log.DebugFormat("{0}_{1}:{2} {3}", name, nameof(OnGameplayEffectImmunityBlock), spec.GetGameplayEffect().name, immunityEffect.spec.GetGameplayEffect().name);
         }
 
         private void OnActiveGameplayEffectAdded(ActiveGameplayEffect activeEffect)
         {
-            //Log.Debug("{0}:{1}", name + nameof(OnActiveGameplayEffectAdded), activeEffect.spec.GetGameplayEffect().name);
+            Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnActiveGameplayEffectAdded), activeEffect.spec.GetGameplayEffect().name);
         }
         
         private void OnActiveGameplayEffectRemoved(ActiveGameplayEffect activeEffect)
         {
-            //Log.Debug("{0}:{1}", name + nameof(OnActiveGameplayEffectRemoved), activeEffect.spec.GetGameplayEffect().name);
+            Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnActiveGameplayEffectRemoved), activeEffect.spec.GetGameplayEffect().name);
         }
         
         private void OnActiveGameplayEffectStackCountChanged(ActiveGameplayEffect activeEffect, int newCount, int previousCount)
         {
-            //Log.Debug("{0}:{1} {2} {3}", name + nameof(OnActiveGameplayEffectStackCountChanged), activeEffect.spec.GetGameplayEffect().name, newCount, previousCount);
+            Log.DebugFormat("{0}_{1}:{2} {3} {4}", name, nameof(OnActiveGameplayEffectStackCountChanged), activeEffect.spec.GetGameplayEffect().name, newCount, previousCount);
         }
 
         private void OnActiveGameplayEffectTimeChanged(ActiveGameplayEffect activeEffect, float duration, float leftDuration)
         {
-            //Log.Debug("{0}:{1} {2} {3}", name + nameof(OnActiveGameplayEffectTimeChanged), activeEffect.spec.GetGameplayEffect().name, duration, leftDuration);
+            Log.DebugFormat("{0}_{1}:{2} {3} {4}", name, nameof(OnActiveGameplayEffectTimeChanged), activeEffect.spec.GetGameplayEffect().name, duration, leftDuration);
         }
 
         public void OnActiveGameplayEffectInhibitionChanged(ActiveGameplayEffect activeEffect, bool isInhibited)
         {
-            //Log.Debug("{0}:{1} {2}", name + nameof(OnActiveGameplayEffectInhibitionChanged), activeEffect.spec.GetGameplayEffect().name, isInhibited);
+            Log.DebugFormat("{0}_{1}:{2} {3}", name, nameof(OnActiveGameplayEffectInhibitionChanged), activeEffect.spec.GetGameplayEffect().name, isInhibited);
         }
     }
 }

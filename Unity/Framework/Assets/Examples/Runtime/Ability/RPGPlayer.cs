@@ -10,21 +10,30 @@ namespace Examples
         [SerializeField]
         private RPGUI rpgUI;
         
+        [SerializeField]
         private RPGCharacter character;
+        
         private AbilitySystemComponent abilitySystemComponent;
 
         private readonly List<KeyCode> activateKeyCodes = new List<KeyCode>(4)
         {
-            KeyCode.Q,
-            KeyCode.W,
-            KeyCode.E,
-            KeyCode.R
+            KeyCode.Alpha1,
+            KeyCode.Alpha2,
+            KeyCode.Alpha3,
+            KeyCode.Alpha4
         };
 
-        private void Awake()
+        private void Start()
         {
-            var newCharacter = GameObject.Find("Hero").GetComponent<RPGCharacter>();
-            SetCharacter(newCharacter);
+            if (character == null)
+            {
+                var newCharacter = FindObjectOfType<RPGCharacter>();
+                SetCharacter(newCharacter);
+            }
+            else
+            {
+                OnCharacterChange();
+            }
         }
 
         private void Update()
@@ -34,7 +43,6 @@ namespace Examples
             {
                 if (Input.GetKeyDown(activateKeyCodes[i]))
                 {
-                    abilitySystemComponent.TargetCancel();
                     character.TryActivateAbilityByIndex(i);
                     break;
                 }
@@ -49,14 +57,23 @@ namespace Examples
                 abilitySystemComponent.TargetCancel();
             }
             
-            if (Input.GetKeyDown(KeyCode.LeftArrow))
+            if (Input.GetKeyDown(KeyCode.Q))
             {
                 SwitchCharacter(-1);
             }
-            else if (Input.GetKeyDown(KeyCode.RightArrow))
+            else if (Input.GetKeyDown(KeyCode.E))
             {
                 SwitchCharacter(1);
             }
+            
+            Move();
+        }
+
+        private void Move()
+        {
+            var input = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
+            input = Vector3.ClampMagnitude(input, 1);
+            character.Move(input);
         }
         
         private void SwitchCharacter(int dir)
@@ -92,10 +109,19 @@ namespace Examples
                 return;
             }
 
+            SetCharacterInternal(newCharacter);
+        }
+
+        private void SetCharacterInternal(RPGCharacter newCharacter)
+        {
             character = newCharacter;
+            OnCharacterChange();
+        }
+
+        private void OnCharacterChange()
+        {
             abilitySystemComponent = character.GetAbilitySystemComponent();
-            
-            rpgUI.SetCharacter(newCharacter);
+            rpgUI.SetCharacter(character);
         }
     }
 }
