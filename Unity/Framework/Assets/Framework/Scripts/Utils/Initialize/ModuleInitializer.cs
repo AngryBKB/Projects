@@ -11,6 +11,9 @@ namespace Framework.Initialize
 {
     internal static class ModuleInitializer
     {
+        public const string AssemblyModuleInitializerClassName = "AssemblyModuleInitializer";
+        public const string AssemblyModuleInitializerMethodName = "Initialize";
+        
         [RuntimeInitializeOnLoadMethod]
         private static void Init()
         {
@@ -27,16 +30,13 @@ namespace Framework.Initialize
         
         private static void ExecuteAttributeInitializers(Assembly assembly)
         {
-            var types = assembly.GetTypes();
-            foreach (var type in types)
+            var type = assembly.GetType(AssemblyModuleInitializerClassName);
+            if (type != null)
             {
-                var methodInfos = type.GetMethods(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
-                foreach (var methodInfo in methodInfos)
+                var methodInfo = type.GetMethod(AssemblyModuleInitializerMethodName, BindingFlags.Static | BindingFlags.NonPublic);
+                if (methodInfo != null)
                 {
-                    if (methodInfo.GetCustomAttribute<ModuleInitializeAttribute>() != null)
-                    {
-                        methodInfo.Invoke(null, null);
-                    }
+                    methodInfo.Invoke(null, null);
                 }
             }
         }

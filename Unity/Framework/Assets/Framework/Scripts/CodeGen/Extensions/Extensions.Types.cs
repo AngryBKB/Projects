@@ -519,6 +519,16 @@ namespace Framework.CodeGen
             return null;
         }
 
+        public static CustomAttribute FindCustomAttribute(this TypeDefinition typeDefinition, string name)
+        {
+            if (typeDefinition != null && typeDefinition.HasCustomAttributes)
+            {
+                return typeDefinition.CustomAttributes.FirstOrDefault(customAttribute => customAttribute.AttributeType.Name == name);
+            }
+
+            return null;
+        }
+        
         public static AccessLevel GetAccessLevel(this TypeDefinition self)
         {
             var visibility = self.Attributes & TypeAttributes.VisibilityMask;

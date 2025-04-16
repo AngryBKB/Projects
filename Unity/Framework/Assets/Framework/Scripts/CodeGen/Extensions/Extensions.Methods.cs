@@ -9,6 +9,16 @@ namespace Framework.CodeGen
 {
     public static partial class Extensions
     {
+        public static CustomAttribute FindCustomAttribute(this MethodDefinition methodDefinition, string name)
+        {
+            if (methodDefinition != null && methodDefinition.HasCustomAttributes)
+            {
+                return methodDefinition.CustomAttributes.FirstOrDefault(customAttribute => customAttribute.AttributeType.Name == name);
+            }
+
+            return null;
+        }
+        
         public static MethodReference MakeGenericMethod(this MethodReference methodReference, params TypeReference[] arguments)
         {
             var reference = new MethodReference(methodReference.Name, methodReference.ReturnType);

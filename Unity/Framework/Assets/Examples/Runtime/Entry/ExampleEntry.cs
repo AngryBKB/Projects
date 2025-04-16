@@ -26,8 +26,14 @@ namespace Examples
             
             net.Init(new Network());
 
-            var s = JsonConvert.SerializeObject(ListPool<int>.Get());
-            JsonConvert.DeserializeObject<List<int>>(s);
+            var l = ListPool<int>.Get();
+            l.Add(1);
+            
+            var s = JsonConvert.SerializeObject(l);
+            ListPool<int>.Release(l);
+
+            l = JsonConvert.DeserializeObject<List<int>>(s);
+            ListPool<int>.Release(l);
             
             SingletonCreator.Setup();
             ModelRendererPool.SetupInstance();
