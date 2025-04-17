@@ -14,8 +14,8 @@ namespace Examples
         [SerializeField]
         private GameplayEffect geStacking;
 
-        private ActiveGameplayEffectHandle geMainHandle;
-        private ActiveGameplayEffectHandle geStackingHandle;
+        private ActiveGameplayEffectHandle geMainHandle = ActiveGameplayEffectHandle.empty;
+        private ActiveGameplayEffectHandle geStackingHandle = ActiveGameplayEffectHandle.empty;
         
         protected override void ActivateAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, in GameplayEventData eventData)
         {
@@ -62,6 +62,13 @@ namespace Examples
             {
                 EndAbility(currentSpecHandle, currentActorInfo);
             }
+        }
+
+        protected override void Clear()
+        {
+            geMainHandle = ActiveGameplayEffectHandle.empty;
+            geStackingHandle = ActiveGameplayEffectHandle.empty;
+            base.Clear();
         }
     }
 }

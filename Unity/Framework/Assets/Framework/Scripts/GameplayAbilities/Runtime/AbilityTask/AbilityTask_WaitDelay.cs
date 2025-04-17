@@ -34,10 +34,11 @@
                 {
                     onReceived.Invoke(triggeredCount);
                 }
-            }
 
+                CheckTriggerEnd();
+            }
+            
             tickedTime -= time;
-            CheckTriggerEnd();
         }
 
         protected override void OnFinish()

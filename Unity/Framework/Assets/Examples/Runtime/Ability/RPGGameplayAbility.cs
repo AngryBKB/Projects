@@ -21,5 +21,11 @@ namespace Examples
                 actorInfo.abilitySystemComponent.TryActivateAbility(spec.handle);
             }
         }
+
+        protected override void OnDestroyFromInstance()
+        {
+            base.OnDestroyFromInstance();
+            Clear();
+        }
     }
 }

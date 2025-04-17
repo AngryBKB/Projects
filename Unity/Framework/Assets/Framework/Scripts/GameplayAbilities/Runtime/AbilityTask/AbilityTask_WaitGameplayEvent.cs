@@ -56,9 +56,9 @@ namespace Framework.GameplayAbilities
                 {
                     onReceived.Invoke(in eventData);
                 }
-            }
 
-            CheckTriggerEnd();
+                CheckTriggerEnd();
+            }
         }
 
         protected override void OnFinish()

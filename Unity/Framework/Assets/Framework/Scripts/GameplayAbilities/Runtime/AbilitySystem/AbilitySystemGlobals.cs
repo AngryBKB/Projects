@@ -60,6 +60,38 @@ namespace Framework.GameplayAbilities
             globalCachedSpec = new GameplayEffectSpec();
         }
 
+        internal GameplayAbility CreateGameplayAbilityInstance(GameplayAbility gameplayAbility)
+        {
+            if (gameplayAbility != null)
+            {
+                var newInstance = OnCreateGameplayAbilityInstance(gameplayAbility);
+                newInstance.OnCreateFromInstance();
+                
+                return newInstance;
+            }
+
+            return null;
+        }
+
+        protected virtual GameplayAbility OnCreateGameplayAbilityInstance(GameplayAbility gameplayAbility)
+        {
+            return Instantiate(gameplayAbility);
+        }
+        
+        internal void DestroyGameplayAbilityInstance(GameplayAbility gameplayAbility)
+        {
+            if (gameplayAbility != null && gameplayAbility.IsInstance)
+            {
+                gameplayAbility.OnDestroyFromInstance();
+                OnDestroyGameplayAbilityInstance(gameplayAbility);
+            }
+        }
+
+        protected virtual void OnDestroyGameplayAbilityInstance(GameplayAbility gameplayAbility)
+        {
+            Destroy(gameplayAbility);
+        }
+        
         [MethodImpl((MethodImplOptions)256)]
         public GameplayCueManager GetGameplayCueManager()
         {

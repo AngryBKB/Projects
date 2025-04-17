@@ -1096,7 +1096,7 @@ namespace Framework.GameplayAbilities
                     }
                 }
             }
-
+            
             if (spec.ability.instancingPolicy == GameplayAbilityInstancingPolicy.NonInstanced)
             {
                 if (spec.IsActive())
@@ -1105,6 +1105,8 @@ namespace Framework.GameplayAbilities
                     {
                         AbilitySystemLog.Warning("Remove non instanced ability {0} while spec is active", spec.ability.name);
                     }
+                    
+                    spec.ability.EndAbility(spec.handle, abilityActorInfo);
                 }
 
                 spec.ability.OnRemoveAbility(abilityActorInfo, spec);
@@ -1116,15 +1118,11 @@ namespace Framework.GameplayAbilities
                 {
                     if (primaryInstance.IsActive())
                     {
-                        primaryInstance.SetMarkPendingKillOnAbilityEnd(true);
                         primaryInstance.EndAbilityInstance();
                     }
-                    else
-                    {
-                        primaryInstance.Dispose();
-                    }
-
+                    
                     primaryInstance.OnRemoveAbility(abilityActorInfo, spec);
+                    AbilitySystemGlobals.Get().DestroyGameplayAbilityInstance(primaryInstance);
                 }
 
                 spec.ClearAbilityInstances();
@@ -1149,7 +1147,7 @@ namespace Framework.GameplayAbilities
                         }
                         else
                         {
-                            instance.Dispose();
+                            AbilitySystemGlobals.Get().DestroyGameplayAbilityInstance(instance);
                         }
                     }
 
@@ -1789,7 +1787,7 @@ namespace Framework.GameplayAbilities
         
         private static GameplayAbility CreateNewInstanceOfAbility(GameplayAbilitySpec spec, GameplayAbility ability)
         {
-            var instance = GameplayAbility.CreateInstance(ability);
+            var instance = AbilitySystemGlobals.Get().CreateGameplayAbilityInstance(ability);
             spec.AddAbilityInstance(instance);
 
             return instance;
@@ -1943,10 +1941,10 @@ namespace Framework.GameplayAbilities
                 onGameplayAbilityEndedWithDataEvent.Invoke(data);
             }
 
-            if ((ability.instancingPolicy == GameplayAbilityInstancingPolicy.InstancedPerExecution || ability.IsMarkPendingKillOnAbilityEnd()) && ability.IsInstance)
+            if (ability.instancingPolicy == GameplayAbilityInstancingPolicy.InstancedPerExecution && ability.IsInstance)
             {
                 spec.RemoveAbilityInstance(ability);
-                ability.Dispose();
+                AbilitySystemGlobals.Get().DestroyGameplayAbilityInstance(ability);
             }
 
             if (spec.removeAfterActivation && !spec.IsActive())

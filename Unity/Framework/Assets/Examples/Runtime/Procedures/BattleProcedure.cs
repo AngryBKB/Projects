@@ -19,7 +19,7 @@ namespace Examples
             
             loadedAsset = ListPool<Asset>.Get();
 
-            var asset = Assets.current.LoadAsset<AbilitySystemGlobals>("ScriptableAssets/AbilitySystem/AbilitySystemGlobals.asset");
+            var asset = Assets.current.LoadAsset<AbilitySystemGlobals>("ScriptableAssets/AbilitySystem/RPGAbilitySystemGlobals.asset");
             AddLoadedAsset(asset);
 
             var abilitySystemGlobals = (AbilitySystemGlobals)asset.asset;

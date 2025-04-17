@@ -55,15 +55,14 @@ namespace Framework.GameplayAbilities
         [Space, Header("Cooldowns"), Tooltip("This GameplayEffect represents the cooldown. It will be applied when the ability is committed and the ability cannot be used again until it is expired.")]
         public GameplayEffect cooldownGameplayEffect;
 
-        private bool isInstance;
-        private bool isActive;
-        private bool isAbilityEnding;
-        private bool isCancelable;
-        private bool isBlockingOtherAbilities;
-        private bool isMarkPendingKillOnAbilityEnd;
+        protected bool isInstance;
+        protected bool isActive;
+        protected bool isAbilityEnding;
+        protected bool isCancelable;
+        protected bool isBlockingOtherAbilities;
         protected GameplayAbilityActorInfo currentActorInfo;
         protected GameplayAbilitySpecHandle currentSpecHandle;
-        private List<AbilityTask> activeTasks;
+        protected List<AbilityTask> activeTasks;
 
         public event GameplayAbilityGenericDelegate onGameplayAbilityEndedEvent;
         public event GameplayAbilityEndedWithDataDelegate onGameplayAbilityEndedWithDataEvent;
@@ -316,11 +315,9 @@ namespace Framework.GameplayAbilities
             
         }
 
-        public static GameplayAbility CreateInstance(GameplayAbility ability)
+        protected internal virtual void OnCreateFromInstance()
         {
-            var instance = Instantiate(ability);
-            instance.isInstance = true;
-            return instance;
+            isInstance = true;
         }
 
         public bool CanActivateAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, GameplayTagContainer? sourceTags, GameplayTagContainer? targetTags, ref GameplayTagContainer? relevantTags)
@@ -796,18 +793,6 @@ namespace Framework.GameplayAbilities
             }
         }
 
-        [MethodImpl((MethodImplOptions)256)]
-        public void SetMarkPendingKillOnAbilityEnd(bool markPendingKillOnAbilityEnd)
-        {
-            isMarkPendingKillOnAbilityEnd = markPendingKillOnAbilityEnd; 
-        }
-
-        [MethodImpl((MethodImplOptions)256)]
-        public bool IsMarkPendingKillOnAbilityEnd()
-        {
-            return isMarkPendingKillOnAbilityEnd;
-        }
-
         public Actor GetOwningActorFromActorInfo()
         {
             if (!isInstance)
@@ -933,12 +918,30 @@ namespace Framework.GameplayAbilities
             AbilitySystemHelper.SetAbilityLevel(handle, actorInfo, level);
         }
 
-        public void Dispose()
+        protected internal virtual void OnDestroyFromInstance()
         {
-            if (this != null)
+            
+        }
+
+        protected virtual void Clear()
+        {
+            isInstance = false;
+            isActive = false;
+            isAbilityEnding = false;
+            isCancelable = false;
+            isBlockingOtherAbilities = false;
+            currentActorInfo = null;
+            currentSpecHandle = GameplayAbilitySpecHandle.empty;
+
+            if (activeTasks != null)
             {
-                Destroy(this);
+                ListPool<AbilityTask>.Release(activeTasks);
+                activeTasks = null;
             }
+
+            onGameplayAbilityEndedEvent = null;
+            onGameplayAbilityEndedWithDataEvent = null;
+            onGameplayAbilityCancelledEvent = null;
         }
     }
 }

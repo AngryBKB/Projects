@@ -86,7 +86,7 @@ namespace Examples
 #if UNITY_EDITOR
             GameplayTagsManager.Instance.Init(GameplayTagAsset.defaultForEditor);
             
-            var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystem/AbilitySystemGlobals.asset");
+            var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystem/RPGAbilitySystemGlobals.asset");
             abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoaderTest());
             AbilitySystemGlobals.Set(abilitySystemGlobals);
             

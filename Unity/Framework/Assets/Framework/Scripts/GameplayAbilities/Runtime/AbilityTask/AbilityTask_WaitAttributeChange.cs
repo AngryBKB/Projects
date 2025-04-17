@@ -78,9 +78,9 @@ namespace Framework.GameplayAbilities
                     {
                         onReceived.Invoke(triggeredCount);
                     }
-                }
 
-                CheckTriggerEnd();
+                    CheckTriggerEnd();
+                }
             }
         }
 
