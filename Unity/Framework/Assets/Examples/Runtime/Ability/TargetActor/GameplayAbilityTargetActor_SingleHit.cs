@@ -21,14 +21,11 @@ namespace Examples.TargetActor
             if (hitCount > 0)
             {
                 var hit = hits[0];
-                if (hit.collider.gameObject.TryGetComponent(out Actor actor))
-                {
-                    var data = new GameplayAbilityTargetData_SingleHit();
-                    data.AddHitResult(hit);
+                var data = new GameplayAbilityTargetData_SingleHit();
+                data.AddHitResult(hit);
                     
-                    var handle = new GameplayAbilityTargetDataHandle(data);
-                    onTargetDataReady?.Invoke(handle);
-                }
+                var handle = new GameplayAbilityTargetDataHandle(data);
+                onTargetDataReady?.Invoke(handle);
             }
         }
     }

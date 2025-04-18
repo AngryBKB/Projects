@@ -14,7 +14,6 @@ namespace Platformer.Example.Test
 
         private void Start()
         {
-            AnimancerEvent..parameter
             playerInput.onControlsChanged += input =>
             {
             };

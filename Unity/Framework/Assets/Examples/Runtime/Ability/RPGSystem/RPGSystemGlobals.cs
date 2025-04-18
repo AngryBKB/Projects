@@ -1,4 +1,6 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using Framework.GameplayTags;
 using UnityEngine;
 
 namespace Examples
@@ -8,7 +10,13 @@ namespace Examples
     {
         [SerializeField]
         private RPGCharacterExpTable expTable;
-        
+
+        [SerializeField]
+        private GameplayTagContainer blockMoveTags = new GameplayTagContainer();
+
+        [SerializeField]
+        private GameplayTagContainer blockRotateTags = new GameplayTagContainer();
+
         private static RPGSystemGlobals instance;
         private RPGMessageSystem messageSystem;
 
@@ -42,6 +50,18 @@ namespace Examples
         public void GetExpUpgradeInfo(float exp, out float nowExp, out float maxExp)
         {
             expTable.GetExpUpgradeInfo(exp, out nowExp, out maxExp);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public GameplayTagContainer GetBlockMoveTags()
+        {
+            return blockMoveTags;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public GameplayTagContainer GetBlockRotateTags()
+        {
+            return blockRotateTags;
         }
         
         public virtual void Dispose()

@@ -17,6 +17,9 @@ namespace Examples
         
         public static readonly GameplayTag Status;
         public static readonly GameplayTag Status_Death;
+        public static readonly GameplayTag Status_Stunted;
+        public static readonly GameplayTag Status_Silenced;
+        public static readonly GameplayTag Status_Rooted;
 
         public static readonly GameplayTag Event_Death;
         public static readonly GameplayTag Event_Spawn;
@@ -37,6 +40,9 @@ namespace Examples
 
             Status = GameplayTag.RequestGameplayTag("Status");
             Status_Death = GameplayTag.RequestGameplayTag("Status.Death");
+            Status_Stunted = GameplayTag.RequestGameplayTag("Status.Stunted");
+            Status_Silenced = GameplayTag.RequestGameplayTag("Status.Silenced");
+            Status_Rooted = GameplayTag.RequestGameplayTag("Status.Rooted");
             
             Event_Death = GameplayTag.RequestGameplayTag("Event.Death");
             Event_Spawn = GameplayTag.RequestGameplayTag("Event.Spawn");

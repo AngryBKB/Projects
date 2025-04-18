@@ -32,14 +32,20 @@ namespace Examples
             var task = AbilityTask_WaitTargetData.WaitTargetData(this, targetActor, GameplayTargetingConfirmationType.Custom);
             task.onReceived += targetDataHandle =>
             {
+                var targetData = targetDataHandle.Get(0);
+                var actors = targetData.GetActors();
+                if (actors == null || actors.Count == 0)
+                {
+                    return;
+                }
+                
                 if (!CommitAbility(handle, actorInfo))
                 {
                     EndAbility(handle, actorInfo);
                     return;
                 }
                 
-                var targetData = targetDataHandle.Get(0);
-                var actor = targetData.GetActors()[0];
+                var actor = actors[0];
                 var actorAbilitySystemComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(actor);
                 foreach (var gameplayEffect in gameplayEffects)
                 {

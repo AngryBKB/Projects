@@ -1,18 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
+using Framework.Gameplay;
 using Framework.GameplayAbilities;
 using UnityEngine;
 
 namespace Examples
 {
-    public class RPGPlayer : MonoBehaviour
+    public class RPGPlayerController : PlayerController
     {
         [SerializeField]
         private RPGUI rpgUI;
-        
-        [SerializeField]
+
         private RPGCharacter character;
-        
         private AbilitySystemComponent abilitySystemComponent;
 
         private readonly List<KeyCode> activateKeyCodes = new List<KeyCode>(4)
@@ -23,17 +22,19 @@ namespace Examples
             KeyCode.Alpha4
         };
 
-        private void Start()
+        protected override void Start()
         {
-            if (character == null)
-            {
-                var newCharacter = FindObjectOfType<RPGCharacter>();
-                SetCharacter(newCharacter);
-            }
-            else
-            {
-                OnCharacterChange();
-            }
+            base.Start();
+            
+            var newCharacter = FindObjectOfType<RPGCharacter>();
+            Possess(newCharacter);
+        }
+
+        public override void Possess(Pawn inPawn)
+        {
+            base.Possess(inPawn);
+            character = (RPGCharacter)inPawn;
+            OnCharacterChange();
         }
 
         private void Update()
@@ -73,7 +74,7 @@ namespace Examples
         {
             var input = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
             input = Vector3.ClampMagnitude(input, 1);
-            character.Move(input);
+            character.AddMovementInput(input);
         }
         
         private void SwitchCharacter(int dir)
@@ -99,23 +100,7 @@ namespace Examples
                 }
             }
 
-            SetCharacter(characters[index]);
-        }
-
-        public void SetCharacter(RPGCharacter newCharacter)
-        {
-            if (character == newCharacter)
-            {
-                return;
-            }
-
-            SetCharacterInternal(newCharacter);
-        }
-
-        private void SetCharacterInternal(RPGCharacter newCharacter)
-        {
-            character = newCharacter;
-            OnCharacterChange();
+            Possess(characters[index]);
         }
 
         private void OnCharacterChange()

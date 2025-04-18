@@ -35,4 +35,7 @@ MonoBehaviour:
   - RedDot.A.B
   - RedDot.B
   - Status.Death
+  - Status.Rooted
+  - Status.Silenced
+  - Status.Stunted
   - UI.Hide

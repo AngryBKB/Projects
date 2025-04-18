@@ -2,7 +2,7 @@
 
 namespace Examples
 {
-    public class QuadTreePlayerController : PlayerController
+    public class QuadTreePlayerMovement : PlayerMovement
     {
         protected override void Move()
         {

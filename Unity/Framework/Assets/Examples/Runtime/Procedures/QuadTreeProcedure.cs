@@ -13,7 +13,7 @@ namespace Examples
         private SceneAsset sceneAsset;
         private List<Asset> loadedAsset;
 
-        private PlayerController playerController;
+        private PlayerMovement playerMovement;
         private QuadTreeSceneManager quadTreeSceneManager;
         
         public override IEnumerator Enter()
@@ -38,8 +38,8 @@ namespace Examples
             yield return asset;
 
             var gameObject = asset.Instantiate();
-            playerController = gameObject.GetComponent<PlayerController>();
-            playerController.onDrawGizmos += OnDrawGizmos;
+            playerMovement = gameObject.GetComponent<PlayerMovement>();
+            playerMovement.onDrawGizmos += OnDrawGizmos;
             AddLoadedAsset(asset);
 
             sceneAsset = Assets.current.LoadScene("Scenes/QuadTree/Scene1.unity") as SceneAsset;
@@ -59,7 +59,7 @@ namespace Examples
             base.Update();
             if (quadTreeSceneManager != null)
             {
-                quadTreeSceneManager.Query(playerController.GetBounds());
+                quadTreeSceneManager.Query(playerMovement.GetBounds());
                 quadTreeSceneManager.Update();
             }
         }

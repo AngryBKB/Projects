@@ -8,7 +8,7 @@ namespace Examples
 {
     public delegate void CharacterLevelChangedDelegate(int newLevel, int oldLevel);
     
-    [DefaultExecutionOrder(-1)]
+    [DefaultExecutionOrder(1)]
     public class RPGCharacter : Character, IAbilitySystemInterface
     {
         public RPGCharacterAbilitySet abilitySet;
@@ -22,8 +22,7 @@ namespace Examples
         private GameplayAbilitySpecHandle[] abilitySpecHandles;
         private AbilitySystemComponent abilitySystemComponent;
         private RPGCharacterHealthComponent healthComponent;
-        private Transform cachedTransform;
-        private Quaternion targetRotation = Quaternion.identity;
+        private RPGCharacterMovement rpgCharacterMovement;
 
         private GameplayAbilitySpecHandle currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
         
@@ -31,8 +30,8 @@ namespace Examples
 
         private void Awake()
         {
-            cachedTransform = transform;
             cachedCollider.enabled = true;
+            rpgCharacterMovement = GetComponent<RPGCharacterMovement>();
             
             abilitySystemComponent = GetComponent<AbilitySystemComponent>();
             healthComponent = GetComponent<RPGCharacterHealthComponent>();
@@ -54,6 +53,9 @@ namespace Examples
             healthComponent.InitializeWithAbilitySystem(abilitySystemComponent);
             healthComponent.onCharacterStartDeathEvent += OnDeath;
             healthComponent.onCharacterFinishDeathEvent += OnSpawn;
+
+            OnBlockedMoveTagChange(GameplayTag.Empty, 0);
+            OnBlockedRotateTagChange(GameplayTag.Empty, 0);
         }
         
         private void OnEnable()
@@ -72,7 +74,9 @@ namespace Examples
             abilitySystemComponent.RegisterGameplayEventExplicityEvent(GameplayTag.RequestGameplayTag("A.B"), OnGameplayEventExplicityEvent);
             abilitySystemComponent.RegisterGameplayEventTagContainerEvent(gameplayTagContainer, OnGameplayEventTagContainerEvent);
 
-            abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetHealthAttribute(), OnGameplayAttributeValueChanged);
+            abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetHealthAttribute(), OnGameplayAttributeHealthValueChanged);
+            abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetSpeedAttribute(), OnGameplayAttributeSpeedValueChanged);
+            abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetRotateSpeedAttribute(), OnGameplayAttributeRotateSpeedValueChanged);
             abilitySystemComponent.RegisterAnyGameplayAttributeValueChangedEvent(OnAnyGameplayAttributeValueChanged);
             abilitySystemComponent.RegisterGameplayEffectImmunityBlock(OnGameplayEffectImmunityBlock);
         
@@ -81,6 +85,18 @@ namespace Examples
             abilitySystemComponent.RegisterActiveGameplayEffectStackCountChanged(OnActiveGameplayEffectStackCountChanged);
             abilitySystemComponent.RegisterActiveGameplayEffectTimeChanged(OnActiveGameplayEffectTimeChanged);
             abilitySystemComponent.RegisterActiveGameplayEffectInhibitionChanged(OnActiveGameplayEffectInhibitionChanged);
+
+            var blockMoveTags = RPGSystemGlobals.Get().GetBlockMoveTags();
+            foreach (var blockMoveTag in blockMoveTags)
+            {
+                abilitySystemComponent.RegisterGameplayTagEvent(blockMoveTag, GameplayTagEventType.NewOrRemoved, OnBlockedMoveTagChange);
+            }
+            
+            var blockRotateTags = RPGSystemGlobals.Get().GetBlockRotateTags();
+            foreach (var blockRotateTag in blockRotateTags)
+            {
+                abilitySystemComponent.RegisterGameplayTagEvent(blockRotateTag, GameplayTagEventType.NewOrRemoved, OnBlockedRotateTagChange);
+            }
         }
 
         private void Update()
@@ -88,21 +104,11 @@ namespace Examples
             abilitySystemComponent.Tick(Time.deltaTime);
         }
 
-        public void Move(Vector3 input)
+        private void LateUpdate()
         {
-            var speed = GetSpeed();
-            var position = cachedTransform.position + input * (speed * Time.deltaTime);
-
-            if (Vector3.SqrMagnitude(input) > 0)
-            {
-                targetRotation = Quaternion.LookRotation(input, Vector3.up);
-            }
-
-            var currentRotation = Quaternion.RotateTowards(cachedTransform.rotation, targetRotation, 360f * Time.deltaTime);
-
-            cachedTransform.SetPositionAndRotation(position, currentRotation);
+            rpgCharacterMovement.Move(Time.deltaTime);
         }
-        
+
         public void TryActivateAbilityByIndex(int index)
         {
             if (index < 0 || index >= abilitySpecHandles.Length)
@@ -118,7 +124,7 @@ namespace Examples
                     return;
                 }
                 
-                abilitySystemComponent.CancelAbility(currentActivateAbilityHandle);
+                abilitySystemComponent.TargetCancel();
                 currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
             }
             
@@ -126,6 +132,17 @@ namespace Examples
             {
                 currentActivateAbilityHandle = handle;
             }
+        }
+
+        public override void UnPossessed()
+        {
+            if (currentActivateAbilityHandle != GameplayAbilitySpecHandle.empty)
+            {
+                abilitySystemComponent.TargetCancel();
+                currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
+            }
+            
+            base.UnPossessed();
         }
 
         private void OnDeath()
@@ -145,6 +162,11 @@ namespace Examples
             return abilitySystemComponent;
         }
 
+        public override Movement GetMovement()
+        {
+            return rpgCharacterMovement;
+        }
+
         private void OnDisable()
         {
             abilitySystemComponent.UnregisterGameplayTagEvent(GameplayTag.RequestGameplayTag("Ability"), GameplayTagEventType.NewOrRemoved, NewOrRemoved);
@@ -161,7 +183,9 @@ namespace Examples
             abilitySystemComponent.UnregisterGameplayEventExplicityEvent(GameplayTag.RequestGameplayTag("A.B"), OnGameplayEventExplicityEvent);
             abilitySystemComponent.UnregisterGameplayEventTagContainerEvent(gameplayTagContainer, OnGameplayEventTagContainerEvent);
             
-            abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetHealthAttribute(), OnGameplayAttributeValueChanged);
+            abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetHealthAttribute(), OnGameplayAttributeHealthValueChanged);
+            abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetSpeedAttribute(), OnGameplayAttributeSpeedValueChanged);
+            abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetRotateSpeedAttribute(), OnGameplayAttributeRotateSpeedValueChanged);
             abilitySystemComponent.UnregisterAnyGameplayAttributeValueChangedEvent(OnAnyGameplayAttributeValueChanged);
             abilitySystemComponent.UnregisterGameplayEffectImmunityBlock(OnGameplayEffectImmunityBlock);
             
@@ -170,6 +194,18 @@ namespace Examples
             abilitySystemComponent.UnregisterActiveGameplayEffectStackCountChanged(OnActiveGameplayEffectStackCountChanged);
             abilitySystemComponent.UnregisterActiveGameplayEffectTimeChanged(OnActiveGameplayEffectTimeChanged);
             abilitySystemComponent.UnregisterActiveGameplayEffectInhibitionChanged(OnActiveGameplayEffectInhibitionChanged);
+            
+            var blockedMoveTags = RPGSystemGlobals.Get().GetBlockMoveTags();
+            foreach (var blockedMoveTag in blockedMoveTags)
+            {
+                abilitySystemComponent.UnregisterGameplayTagEvent(blockedMoveTag, GameplayTagEventType.NewOrRemoved, OnBlockedMoveTagChange);
+            }
+            
+            var blockedRotateTags = RPGSystemGlobals.Get().GetBlockRotateTags();
+            foreach (var blockedRotateTag in blockedRotateTags)
+            {
+                abilitySystemComponent.UnregisterGameplayTagEvent(blockedRotateTag, GameplayTagEventType.NewOrRemoved, OnBlockedRotateTagChange);
+            }
         }
 
         public int GetLevel()
@@ -230,6 +266,11 @@ namespace Examples
             return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetSpeedAttribute());
         }
 
+        public float GetRotateSpeed()
+        {
+            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetRotateSpeedAttribute());
+        }
+
         public void RegisterCharacterLevelChangedEvent(CharacterLevelChangedDelegate onCharacterLevelChanged)
         {
             onCharacterLevelChangedEvent += onCharacterLevelChanged;
@@ -250,6 +291,32 @@ namespace Examples
             Log.DebugFormat("{0}_{1}:{2}...{3}", name, nameof(NewOrRemoved), t, count);
         }
 
+        private void OnBlockedMoveTagChange(GameplayTag _, int count)
+        {
+            var isBlocked = count > 0 || abilitySystemComponent.HasAnyMatchingGameplayTags(RPGSystemGlobals.Get().GetBlockMoveTags());
+            if (isBlocked)
+            {
+                OnSpeedChanged(0);
+            }
+            else
+            {
+                OnSpeedChanged(GetSpeed());
+            }
+        }
+        
+        private void OnBlockedRotateTagChange(GameplayTag _, int count)
+        {
+            var isBlocked = count > 0 || abilitySystemComponent.HasAnyMatchingGameplayTags(RPGSystemGlobals.Get().GetBlockRotateTags());
+            if (isBlocked)
+            {
+                OnRotateSpeedChanged(0);
+            }
+            else
+            {
+                OnRotateSpeedChanged(GetRotateSpeed());
+            }
+        }
+
         private void GenericNewOrRemovedEvent(GameplayTag t, int count)
         {
             Log.DebugFormat("{0}_{1}:{2}...{3}", name, nameof(GenericNewOrRemovedEvent), t, count);
@@ -262,12 +329,17 @@ namespace Examples
 
         private void OnGameplayAbilityEndedEvent(GameplayAbilitySpecHandle handle, GameplayAbility ability)
         {
+            if (currentActivateAbilityHandle == handle)
+            {
+                currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
+            }
+            
             Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityEndedEvent), ability.name);
         }
 
         private void OnGameplayAbilityEndedWithDataEvent(AbilityEndedData data)
         {
-            if (data.wasCancelled && currentActivateAbilityHandle == data.handle)
+            if (currentActivateAbilityHandle == data.handle)
             {
                 currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
             }
@@ -309,9 +381,31 @@ namespace Examples
             Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayEventTagContainerEvent), data.eventTag.ToString());
         }
         
-        private void OnGameplayAttributeValueChanged(in GameplayAttributeValueChangedData data)
+        private void OnGameplayAttributeHealthValueChanged(in GameplayAttributeValueChangedData data)
         {
-            Log.DebugFormat("{0}_{1}:{2}  {3}  {4}", name, nameof(OnGameplayAttributeValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
+            Log.DebugFormat("{0}_{1}:{2}  {3}  {4}", name, nameof(OnGameplayAttributeHealthValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
+        }
+
+        private void OnGameplayAttributeSpeedValueChanged(in GameplayAttributeValueChangedData data)
+        {
+            OnSpeedChanged(data.newValue);
+            Log.DebugFormat("{0}_{1}:{2}  {3}  {4}", name, nameof(OnGameplayAttributeSpeedValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
+        }
+
+        private void OnSpeedChanged(float value)
+        {
+            rpgCharacterMovement.SetMoveSpeed(value);
+        }
+
+        private void OnGameplayAttributeRotateSpeedValueChanged(in GameplayAttributeValueChangedData data)
+        {
+            OnRotateSpeedChanged(data.newValue);
+            Log.DebugFormat("{0}_{1}:{2}  {3}  {4}", name, nameof(OnGameplayAttributeRotateSpeedValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
+        }
+
+        private void OnRotateSpeedChanged(float value)
+        {
+            rpgCharacterMovement.SetRotateSpeed(value);
         }
 
         private void OnAnyGameplayAttributeValueChanged(in GameplayAttribute attribute, in GameplayAttributeValueChangedData data)

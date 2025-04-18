@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Examples
 {
-    public class PlayerController : MonoBehaviour
+    public class PlayerMovement : MonoBehaviour
     {
         public float speed = 5f;
         public float rotateSpeed = 360f;

@@ -5,7 +5,7 @@ namespace Framework.Gameplay
     public abstract class GameplayTask
     {
         protected string name;
-        internal protected GameplayTaskState state = GameplayTaskState.Uninitialized;
+        protected internal GameplayTaskState state = GameplayTaskState.Uninitialized;
         protected bool tickingTask;
         
         protected static T NewGameplayTask<T>(string name = nameof(GameplayTask)) where T : GameplayTask, new()

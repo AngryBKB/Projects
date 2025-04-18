@@ -1,4 +1,5 @@
 ﻿using Framework.GameplayAbilities;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Examples
@@ -19,6 +20,7 @@ namespace Examples
         
         protected override void ActivateAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, in GameplayEventData eventData)
         {
+            Log.ErrorFormat("{0}:{1}", nameof(GA_Ability2), GetInstanceID());
             //base.ActivateAbility(handle, actorInfo, in eventData);
             if (!CommitAbility(handle, actorInfo))
             {

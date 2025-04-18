@@ -60,6 +60,6 @@ MonoBehaviour:
   activationPolicy: 0
   abilityName: 
   description: 
-  sprite: {fileID: 0}
-  getMain: {fileID: 11400000, guid: 7032116c7027cec4fb158d8548374a26, type: 2}
+  sprite: {fileID: 21300000, guid: 27e07bca5b8b1db409997a15434a9c63, type: 3}
+  geMain: {fileID: 11400000, guid: 7032116c7027cec4fb158d8548374a26, type: 2}
   geStacking: {fileID: 11400000, guid: 4b648ad1340b89946abcec7d39dd44d0, type: 2}

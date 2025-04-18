@@ -29,5 +29,12 @@ namespace Framework.Mathematics
         {
             return vector2.normalized;
         }
+        
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static bool IsNotZero(float value)
+        {
+            const double min = 9.999999747378752E-06;
+            return value <= -min || value >= min;
+        }
     }
 }

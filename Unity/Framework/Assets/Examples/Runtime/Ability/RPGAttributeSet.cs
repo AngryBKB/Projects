@@ -18,6 +18,7 @@ namespace Examples
         private static readonly GameplayAttributeDefinition DefensePower;
 
         private static readonly GameplayAttributeDefinition Speed;
+        private static readonly GameplayAttributeDefinition RotateSpeed;
         private static readonly GameplayAttributeDefinition Exp;
         
         public override void PreAttributeChange(in GameplayAttribute attribute, ref float newValue)
@@ -121,6 +122,12 @@ namespace Examples
         public static GameplayAttribute GetSpeedAttribute()
         {
             return GetAttribute(typeof(RPGAttributeSet), nameof(Speed));
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public static GameplayAttribute GetRotateSpeedAttribute()
+        {
+            return GetAttribute(typeof(RPGAttributeSet), nameof(RotateSpeed));
         }
         
         [MethodImpl((MethodImplOptions)256)]
@@ -235,6 +242,18 @@ namespace Examples
         public void SetSpeed(float value)
         {
             SetAttributeValue(GetSpeedAttribute(), value);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetRotateSpeed()
+        {
+            return GetAttributeValue(GetRotateSpeedAttribute());
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetRotateSpeed(float value)
+        {
+            SetAttributeValue(GetRotateSpeedAttribute(), value);
         }
         
         [MethodImpl((MethodImplOptions)256)]

@@ -83,7 +83,7 @@ MonoBehaviour:
   executions: []
   conditionalGameplayEffects: []
   period:
-    value: 1
+    value: 0.2
     curveTable:
       curveTable: {fileID: 0}
       curveRow: 
