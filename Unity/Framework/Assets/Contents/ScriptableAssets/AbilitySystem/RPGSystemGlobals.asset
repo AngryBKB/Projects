@@ -13,3 +13,19 @@ MonoBehaviour:
   m_Name: RPGSystemGlobals
   m_EditorClassIdentifier: Examples.Runtime:Examples:RPGSystemGlobals
   expTable: {fileID: 11400000, guid: 2c0f114ff9ee94e419c4567d96293f55, type: 2}
+  blockMoveTags:
+    isOrdered: 1
+    gameplayTags:
+    - tagName: Status.Rooted
+    - tagName: Status.Stunted
+    parentTags:
+    - tagName: Status
+    - tagName: Status.Rooted
+    - tagName: Status.Stunted
+  blockRotateTags:
+    isOrdered: 1
+    gameplayTags:
+    - tagName: Status.Stunted
+    parentTags:
+    - tagName: Status
+    - tagName: Status.Stunted
