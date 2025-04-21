@@ -31,10 +31,10 @@ namespace Examples
             manaRegen.OnCharacterChange(newCharacter);
         }
 
-        private static void OnAttributeUICustomFormat(Text text, float value)
+        private static string OnAttributeUICustomFormat(float value)
         {
             var sign = value < 0 ? "-" : "+";
-            text.text = StringUtility.Format("{0}{1:F2}/s", sign, value);
+            return StringUtility.Format("{0}{1:F2}/s", sign, value);
         }
 
         private void OnDestroy()

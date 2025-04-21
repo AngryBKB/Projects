@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Examples
 {
-    public delegate void AttributeUICustomFormatDelegate(Text text, float value);
+    public delegate string AttributeUICustomFormatDelegate(float value);
 
     public class AttributeUI : MonoBehaviour
     {
@@ -14,7 +14,10 @@ namespace Examples
         private GameplayAttribute attribute;
 
         [SerializeField]
-        private Text text;
+        private Text nameText;
+        
+        [SerializeField]
+        private Text numText;
 
         [SerializeField]
         private AttributeUIFormatPolicy policy;
@@ -22,6 +25,15 @@ namespace Examples
         public event AttributeUICustomFormatDelegate attributeUICustomFormatEvent;
 
         private RPGCharacter character;
+
+        private void Start()
+        {
+            if (nameText != null && attribute.IsValid())
+            {
+                var attributeUI = RPGSystemGlobals.Get().GetAttributeUI(attribute);
+                nameText.text = string.Format("{0}:", attributeUI.name);
+            }
+        }
 
         public void OnCharacterChange(RPGCharacter newCharacter)
         {
@@ -47,32 +59,41 @@ namespace Examples
 
         private void OnGameplayAttributeValueChanged(float value)
         {
+            var valueStr = "";
             switch (policy)
             {
                 case AttributeUIFormatPolicy.Float1:
-                    text.text = value.ToString("F1");
+                    valueStr = value.ToString("F1");
                     break;
                 case AttributeUIFormatPolicy.Float2:
-                    text.text = value.ToString("F2");
+                    valueStr = value.ToString("F2");
                     break;
-                case AttributeUIFormatPolicy.Float3:
-                    text.text = value.ToString("F3");
+                case AttributeUIFormatPolicy.Percent0:
+                    valueStr = value.ToString("P0");
+                    break;
+                case AttributeUIFormatPolicy.Percent1:
+                    valueStr = value.ToString("P1");
+                    break;
+                case AttributeUIFormatPolicy.Percent2:
+                    valueStr = value.ToString("P2");
                     break;
                 case AttributeUIFormatPolicy.CeilToInt:
-                    text.text = StringUtility.ToString(Mathf.CeilToInt(value));
+                    valueStr = StringUtility.ToString(Mathf.CeilToInt(value));
                     break;
                 case AttributeUIFormatPolicy.FloorToInt:
-                    text.text = StringUtility.ToString(Mathf.FloorToInt(value));
+                    valueStr = StringUtility.ToString(Mathf.FloorToInt(value));
                     break;
                 case AttributeUIFormatPolicy.Custom:
                     if (attributeUICustomFormatEvent != null)
                     {
-                        attributeUICustomFormatEvent.Invoke(text, value);
+                        valueStr = attributeUICustomFormatEvent.Invoke(value);
                     }
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
+
+            numText.text = valueStr;
         }
 
         private void RegisterEvent()
@@ -113,7 +134,9 @@ namespace Examples
         FloorToInt,
         Float1,
         Float2,
-        Float3,
+        Percent0,
+        Percent1,
+        Percent2,
         Custom,
     }
 }

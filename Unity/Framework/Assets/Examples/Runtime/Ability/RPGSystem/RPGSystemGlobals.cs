@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
+using Framework.GameplayAbilities;
 using Framework.GameplayTags;
 using UnityEngine;
 
@@ -12,10 +12,13 @@ namespace Examples
         private RPGCharacterExpTable expTable;
 
         [SerializeField]
+        private RPGAttributeUITable attributeUITable;
+
+        [SerializeField]
         private GameplayTagContainer blockMoveTags = new GameplayTagContainer();
 
         [SerializeField]
-        private GameplayTagContainer blockRotateTags = new GameplayTagContainer();
+        private GameplayTagContainer blockTurnTags = new GameplayTagContainer();
 
         private static RPGSystemGlobals instance;
         private RPGMessageSystem messageSystem;
@@ -46,6 +49,11 @@ namespace Examples
         {
             return expTable.ExpToLevel(exp, initLevel);
         }
+        
+        public RPGAttributeUI GetAttributeUI(in GameplayAttribute attribute)
+        {
+            return attributeUITable.GetAttributeUI(attribute);
+        }
 
         public void GetExpUpgradeInfo(float exp, out float nowExp, out float maxExp)
         {
@@ -59,9 +67,9 @@ namespace Examples
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public GameplayTagContainer GetBlockRotateTags()
+        public GameplayTagContainer GetBlockTurnTags()
         {
-            return blockRotateTags;
+            return blockTurnTags;
         }
         
         public virtual void Dispose()

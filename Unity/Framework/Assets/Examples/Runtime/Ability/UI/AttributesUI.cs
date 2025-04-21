@@ -4,7 +4,9 @@ namespace Examples
 {
     public class AttributesUI : MonoBehaviour
     {
-        public AttributeUI speedAttribute;
+        public AttributeUI attackPowerAttribute;
+        public AttributeUI defensePowerAttribute;
+        public AttributeUI movementSpeedAttribute;
 
         public void Show(RPGCharacter character)
         {
@@ -19,7 +21,9 @@ namespace Examples
                 return;
             }
 
-            speedAttribute.OnCharacterChange(newCharacter);
+            attackPowerAttribute.OnCharacterChange(newCharacter);
+            defensePowerAttribute.OnCharacterChange(newCharacter);
+            movementSpeedAttribute.OnCharacterChange(newCharacter);
         }
 
         public void Hide()

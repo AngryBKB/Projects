@@ -55,7 +55,7 @@ namespace Examples
             healthComponent.onCharacterFinishDeathEvent += OnSpawn;
 
             OnBlockedMoveTagChange(GameplayTag.Empty, 0);
-            OnBlockedRotateTagChange(GameplayTag.Empty, 0);
+            OnBlockedTurnTagChange(GameplayTag.Empty, 0);
         }
         
         private void OnEnable()
@@ -75,8 +75,8 @@ namespace Examples
             abilitySystemComponent.RegisterGameplayEventTagContainerEvent(gameplayTagContainer, OnGameplayEventTagContainerEvent);
 
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetHealthAttribute(), OnGameplayAttributeHealthValueChanged);
-            abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetSpeedAttribute(), OnGameplayAttributeSpeedValueChanged);
-            abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetRotateSpeedAttribute(), OnGameplayAttributeRotateSpeedValueChanged);
+            abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetMovementSpeedAttribute(), OnGameplayAttributeMovementSpeedValueChanged);
+            abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetTurnRateAttribute(), OnGameplayAttributeTurnRateValueChanged);
             abilitySystemComponent.RegisterAnyGameplayAttributeValueChangedEvent(OnAnyGameplayAttributeValueChanged);
             abilitySystemComponent.RegisterGameplayEffectImmunityBlock(OnGameplayEffectImmunityBlock);
         
@@ -92,10 +92,10 @@ namespace Examples
                 abilitySystemComponent.RegisterGameplayTagEvent(blockMoveTag, GameplayTagEventType.NewOrRemoved, OnBlockedMoveTagChange);
             }
             
-            var blockRotateTags = RPGSystemGlobals.Get().GetBlockRotateTags();
-            foreach (var blockRotateTag in blockRotateTags)
+            var blockTurnTags = RPGSystemGlobals.Get().GetBlockTurnTags();
+            foreach (var blockTurnTag in blockTurnTags)
             {
-                abilitySystemComponent.RegisterGameplayTagEvent(blockRotateTag, GameplayTagEventType.NewOrRemoved, OnBlockedRotateTagChange);
+                abilitySystemComponent.RegisterGameplayTagEvent(blockTurnTag, GameplayTagEventType.NewOrRemoved, OnBlockedTurnTagChange);
             }
         }
 
@@ -184,8 +184,8 @@ namespace Examples
             abilitySystemComponent.UnregisterGameplayEventTagContainerEvent(gameplayTagContainer, OnGameplayEventTagContainerEvent);
             
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetHealthAttribute(), OnGameplayAttributeHealthValueChanged);
-            abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetSpeedAttribute(), OnGameplayAttributeSpeedValueChanged);
-            abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetRotateSpeedAttribute(), OnGameplayAttributeRotateSpeedValueChanged);
+            abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetMovementSpeedAttribute(), OnGameplayAttributeMovementSpeedValueChanged);
+            abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetTurnRateAttribute(), OnGameplayAttributeTurnRateValueChanged);
             abilitySystemComponent.UnregisterAnyGameplayAttributeValueChangedEvent(OnAnyGameplayAttributeValueChanged);
             abilitySystemComponent.UnregisterGameplayEffectImmunityBlock(OnGameplayEffectImmunityBlock);
             
@@ -201,10 +201,10 @@ namespace Examples
                 abilitySystemComponent.UnregisterGameplayTagEvent(blockedMoveTag, GameplayTagEventType.NewOrRemoved, OnBlockedMoveTagChange);
             }
             
-            var blockedRotateTags = RPGSystemGlobals.Get().GetBlockRotateTags();
-            foreach (var blockedRotateTag in blockedRotateTags)
+            var blockedTurnTags = RPGSystemGlobals.Get().GetBlockTurnTags();
+            foreach (var blockedTurnTag in blockedTurnTags)
             {
-                abilitySystemComponent.UnregisterGameplayTagEvent(blockedRotateTag, GameplayTagEventType.NewOrRemoved, OnBlockedRotateTagChange);
+                abilitySystemComponent.UnregisterGameplayTagEvent(blockedTurnTag, GameplayTagEventType.NewOrRemoved, OnBlockedTurnTagChange);
             }
         }
 
@@ -261,14 +261,14 @@ namespace Examples
             return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetMaxManaAttribute());
         }
 
-        public float GetSpeed()
+        public float GetMovementSpeed()
         {
-            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetSpeedAttribute());
+            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetMovementSpeedAttribute());
         }
 
-        public float GetRotateSpeed()
+        public float GetTurnRate()
         {
-            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetRotateSpeedAttribute());
+            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetTurnRateAttribute());
         }
 
         public void RegisterCharacterLevelChangedEvent(CharacterLevelChangedDelegate onCharacterLevelChanged)
@@ -296,24 +296,24 @@ namespace Examples
             var isBlocked = count > 0 || abilitySystemComponent.HasAnyMatchingGameplayTags(RPGSystemGlobals.Get().GetBlockMoveTags());
             if (isBlocked)
             {
-                OnSpeedChanged(0);
+                OnMovementSpeedChanged(0);
             }
             else
             {
-                OnSpeedChanged(GetSpeed());
+                OnMovementSpeedChanged(GetMovementSpeed());
             }
         }
         
-        private void OnBlockedRotateTagChange(GameplayTag _, int count)
+        private void OnBlockedTurnTagChange(GameplayTag _, int count)
         {
-            var isBlocked = count > 0 || abilitySystemComponent.HasAnyMatchingGameplayTags(RPGSystemGlobals.Get().GetBlockRotateTags());
+            var isBlocked = count > 0 || abilitySystemComponent.HasAnyMatchingGameplayTags(RPGSystemGlobals.Get().GetBlockTurnTags());
             if (isBlocked)
             {
-                OnRotateSpeedChanged(0);
+                OnTurnRateChanged(0);
             }
             else
             {
-                OnRotateSpeedChanged(GetRotateSpeed());
+                OnTurnRateChanged(GetTurnRate());
             }
         }
 
@@ -386,26 +386,26 @@ namespace Examples
             Log.DebugFormat("{0}_{1}:{2}  {3}  {4}", name, nameof(OnGameplayAttributeHealthValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
         }
 
-        private void OnGameplayAttributeSpeedValueChanged(in GameplayAttributeValueChangedData data)
+        private void OnGameplayAttributeMovementSpeedValueChanged(in GameplayAttributeValueChangedData data)
         {
-            OnSpeedChanged(data.newValue);
-            Log.DebugFormat("{0}_{1}:{2}  {3}  {4}", name, nameof(OnGameplayAttributeSpeedValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
+            OnMovementSpeedChanged(data.newValue);
+            Log.DebugFormat("{0}_{1}:{2}  {3}  {4}", name, nameof(OnGameplayAttributeMovementSpeedValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
         }
 
-        private void OnSpeedChanged(float value)
+        private void OnMovementSpeedChanged(float value)
         {
-            rpgCharacterMovement.SetMoveSpeed(value);
+            rpgCharacterMovement.SetMovementSpeed(value);
         }
 
-        private void OnGameplayAttributeRotateSpeedValueChanged(in GameplayAttributeValueChangedData data)
+        private void OnGameplayAttributeTurnRateValueChanged(in GameplayAttributeValueChangedData data)
         {
-            OnRotateSpeedChanged(data.newValue);
-            Log.DebugFormat("{0}_{1}:{2}  {3}  {4}", name, nameof(OnGameplayAttributeRotateSpeedValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
+            OnTurnRateChanged(data.newValue);
+            Log.DebugFormat("{0}_{1}:{2}  {3}  {4}", name, nameof(OnGameplayAttributeTurnRateValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
         }
 
-        private void OnRotateSpeedChanged(float value)
+        private void OnTurnRateChanged(float value)
         {
-            rpgCharacterMovement.SetRotateSpeed(value);
+            rpgCharacterMovement.SetTurnRate(value);
         }
 
         private void OnAnyGameplayAttributeValueChanged(in GameplayAttribute attribute, in GameplayAttributeValueChangedData data)

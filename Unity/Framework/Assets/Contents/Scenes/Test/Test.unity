@@ -2938,7 +2938,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   attribute:
     attributeSetClass: Examples.RPGAttributeSet
-    attribute: Speed
+    attribute: MovementSpeed
   text: {fileID: 804924784}
   policy: 1
 --- !u!1 &1430763372

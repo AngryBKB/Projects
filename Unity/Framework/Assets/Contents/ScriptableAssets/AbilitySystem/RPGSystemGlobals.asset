@@ -22,7 +22,7 @@ MonoBehaviour:
     - tagName: Status
     - tagName: Status.Rooted
     - tagName: Status.Stunted
-  blockRotateTags:
+  blockTurnTags:
     isOrdered: 1
     gameplayTags:
     - tagName: Status.Stunted

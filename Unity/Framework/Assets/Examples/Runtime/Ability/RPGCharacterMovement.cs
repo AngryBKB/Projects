@@ -5,8 +5,8 @@ namespace Examples
 {
     public class RPGCharacterMovement : PawnMovement
     {
-        private float moveSpeed;
-        private float rotateSpeed;
+        private float movementSpeed;
+        private float turnRate;
         private Transform cachedTransform;
         
         private Quaternion targetRotation = Quaternion.identity;
@@ -24,7 +24,7 @@ namespace Examples
             var input = GetPendingInputVector();
             
             var currPosition = cachedTransform.position;
-            velocity = input * moveSpeed;
+            velocity = input * movementSpeed;
             
             var position = currPosition + velocity * deltaTime;
             
@@ -33,30 +33,30 @@ namespace Examples
                 targetRotation = Quaternion.LookRotation(input, Vector3.up);
             }
             
-            var currentRotation = Quaternion.RotateTowards(cachedTransform.rotation, targetRotation, rotateSpeed * deltaTime);
+            var currentRotation = Quaternion.RotateTowards(cachedTransform.rotation, targetRotation, turnRate * deltaTime);
             cachedTransform.SetPositionAndRotation(position, currentRotation);
 
             ConsumeInputVector();
         }
 
-        public float GetMoveSpeed()
+        public float GetMovementSpeed()
         {
-            return moveSpeed;
+            return movementSpeed;
         }
 
-        public void SetMoveSpeed(float inMoveSpeed)
+        public void SetMovementSpeed(float inMovementSpeed)
         {
-            moveSpeed = inMoveSpeed;
+            movementSpeed = inMovementSpeed;
         }
 
-        public float GetRotateSpeed()
+        public float GetTurnRate()
         {
-            return rotateSpeed;
+            return turnRate;
         }
 
-        public void SetRotateSpeed(float inRotateSpeed)
+        public void SetTurnRate(float inTurnRate)
         {
-            rotateSpeed = inRotateSpeed;
+            turnRate = inTurnRate;
         }
     }
 }

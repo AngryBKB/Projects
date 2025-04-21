@@ -17,8 +17,8 @@ namespace Examples
         private static readonly GameplayAttributeDefinition AttackPower;
         private static readonly GameplayAttributeDefinition DefensePower;
 
-        private static readonly GameplayAttributeDefinition Speed;
-        private static readonly GameplayAttributeDefinition RotateSpeed;
+        private static readonly GameplayAttributeDefinition MovementSpeed;
+        private static readonly GameplayAttributeDefinition TurnRate;
         private static readonly GameplayAttributeDefinition Exp;
         
         public override void PreAttributeChange(in GameplayAttribute attribute, ref float newValue)
@@ -119,15 +119,15 @@ namespace Examples
         }
         
         [MethodImpl((MethodImplOptions)256)]
-        public static GameplayAttribute GetSpeedAttribute()
+        public static GameplayAttribute GetMovementSpeedAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(Speed));
+            return GetAttribute(typeof(RPGAttributeSet), nameof(MovementSpeed));
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public static GameplayAttribute GetRotateSpeedAttribute()
+        public static GameplayAttribute GetTurnRateAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(RotateSpeed));
+            return GetAttribute(typeof(RPGAttributeSet), nameof(TurnRate));
         }
         
         [MethodImpl((MethodImplOptions)256)]
@@ -233,27 +233,27 @@ namespace Examples
         }
         
         [MethodImpl((MethodImplOptions)256)]
-        public float GetSpeed()
+        public float GetMovementSpeed()
         {
-            return GetAttributeValue(GetSpeedAttribute());
+            return GetAttributeValue(GetMovementSpeedAttribute());
         }
         
         [MethodImpl((MethodImplOptions)256)]
-        public void SetSpeed(float value)
+        public void SetMovementSpeed(float value)
         {
-            SetAttributeValue(GetSpeedAttribute(), value);
+            SetAttributeValue(GetMovementSpeedAttribute(), value);
         }
         
         [MethodImpl((MethodImplOptions)256)]
-        public float GetRotateSpeed()
+        public float GetTurnRate()
         {
-            return GetAttributeValue(GetRotateSpeedAttribute());
+            return GetAttributeValue(GetTurnRateAttribute());
         }
         
         [MethodImpl((MethodImplOptions)256)]
-        public void SetRotateSpeed(float value)
+        public void SetTurnRate(float value)
         {
-            SetAttributeValue(GetRotateSpeedAttribute(), value);
+            SetAttributeValue(GetTurnRateAttribute(), value);
         }
         
         [MethodImpl((MethodImplOptions)256)]
