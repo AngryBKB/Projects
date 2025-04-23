@@ -13,16 +13,22 @@ namespace Examples
         public static readonly GameplayTag Effect_Remove_OnSpawn;
         public static readonly GameplayTag Effect_Remove_OnDeath;
 
-        public static readonly GameplayTag UI_Hide;
-        
         public static readonly GameplayTag Status;
         public static readonly GameplayTag Status_Death;
         public static readonly GameplayTag Status_Stunted;
         public static readonly GameplayTag Status_Silenced;
         public static readonly GameplayTag Status_Rooted;
+        
+        public static readonly GameplayTag Damage_Physical;
+        public static readonly GameplayTag Damage_Magical;
+        public static readonly GameplayTag Damage_Pure;
 
         public static readonly GameplayTag Event_Death;
         public static readonly GameplayTag Event_Spawn;
+        public static readonly GameplayTag Event_Damage;
+        public static readonly GameplayTag Event_Damage_Taken;
+        
+        public static readonly GameplayTag UI_Hide;
 
         static RPGGameplayTags()
         {
@@ -36,16 +42,22 @@ namespace Examples
             Effect_Remove_OnSpawn = GameplayTag.RequestGameplayTag("Effect.Remove.OnSpawn");
             Effect_Remove_OnDeath = GameplayTag.RequestGameplayTag("Effect.Remove.OnDeath");
 
-            UI_Hide = GameplayTag.RequestGameplayTag("UI.Hide");
-
             Status = GameplayTag.RequestGameplayTag("Status");
             Status_Death = GameplayTag.RequestGameplayTag("Status.Death");
             Status_Stunted = GameplayTag.RequestGameplayTag("Status.Stunted");
             Status_Silenced = GameplayTag.RequestGameplayTag("Status.Silenced");
             Status_Rooted = GameplayTag.RequestGameplayTag("Status.Rooted");
             
+            Damage_Physical = GameplayTag.RequestGameplayTag("Damage.Physical");
+            Damage_Magical = GameplayTag.RequestGameplayTag("Damage.Magical");
+            Damage_Pure = GameplayTag.RequestGameplayTag("Damage.Pure");
+            
             Event_Death = GameplayTag.RequestGameplayTag("Event.Death");
             Event_Spawn = GameplayTag.RequestGameplayTag("Event.Spawn");
+            Event_Damage = GameplayTag.RequestGameplayTag("Event.Damage");
+            Event_Damage_Taken = GameplayTag.RequestGameplayTag("Event.Damage.Taken");
+
+            UI_Hide = GameplayTag.RequestGameplayTag("UI.Hide");
         }
     }
 }

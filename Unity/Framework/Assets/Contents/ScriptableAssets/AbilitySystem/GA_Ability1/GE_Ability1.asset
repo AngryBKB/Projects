@@ -87,13 +87,7 @@ MonoBehaviour:
       gameplayTags: []
       parentTags: []
     conditionalGameplayEffect: []
-  conditionalGameplayEffects:
-  - gameplayEffect: {fileID: 11400000, guid: b2e6a910bb3d30041a921568386ea7d7, type: 2}
-    createPolicy: 0
-    requireSourceTags:
-      isOrdered: 0
-      gameplayTags: []
-      parentTags: []
+  conditionalGameplayEffects: []
   period:
     value: 0.5
     curveTable:
@@ -117,6 +111,7 @@ MonoBehaviour:
   gameplayEffectTags:
     isOrdered: 1
     gameplayTags:
+    - tagName: Effect
     - tagName: Effect.Remove.OnDeath
     parentTags:
     - tagName: Effect

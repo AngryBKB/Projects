@@ -12,17 +12,32 @@ namespace Examples
         [SerializeField]
         private Image mask;
 
+        [SerializeField]
+        private Text stackText;
+
         private ActiveGameplayEffect activeEffect;
         private ActiveGameplayEffectTimeInfo timeInfo = new ActiveGameplayEffectTimeInfo();
         private bool showFill;
 
         public void InitFrom(ActiveGameplayEffect effect)
         {
+            gameObject.SetActive(true);
+
             activeEffect = effect;
 
             var gameplayEffect = activeEffect.spec.GetGameplayEffect();
             showFill = gameplayEffect.durationPolicy == GameplayEffectDurationType.HasDuration;
             activeEffect.GetActiveGameplayEffectTimeInfo(ref timeInfo);
+            if (timeInfo.durationRemaining < 0)
+            {
+                timeInfo.durationRemaining = timeInfo.duration;
+            }
+
+            if (timeInfo.periodRemaining < 0)
+            {
+                timeInfo.periodRemaining = timeInfo.period;
+            }
+            
             if (showFill && timeInfo.duration > 0)
             {
                 mask.gameObject.SetActive(true);
@@ -42,6 +57,11 @@ namespace Examples
             {
                 image.sprite = null;
             }
+
+            if (stackText != null)
+            {
+                stackText.text = effect.spec.GetStackCount().ToString();
+            }
         }
 
         public void OnUpdate(float deltaTime)
@@ -56,6 +76,7 @@ namespace Examples
         public void Clear()
         {
             activeEffect = null;
+            gameObject.SetActive(false);
         }
 
         public ActiveGameplayEffect GetActiveEffect()

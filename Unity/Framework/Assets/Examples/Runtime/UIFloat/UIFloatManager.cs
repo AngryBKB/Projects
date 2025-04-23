@@ -5,6 +5,7 @@ using Framework.Core.Game;
 
 namespace Examples
 {
+    [DefaultExecutionOrder(10)]
     public class UIFloatManager : MonoSingleton<UIFloatManager>
     {
         [SerializeField]
@@ -13,14 +14,19 @@ namespace Examples
         [SerializeField]
         private UpdateType updateType = UpdateType.LateUpdate;
 
-        private readonly List<UIFloat> uiFloats = new List<UIFloat>();
+        [SerializeField]
         private Transform root;
+
+        private readonly List<UIFloat> uiFloats = new List<UIFloat>();
         private Camera cachedCamera;
 
         protected override void Init()
         {
-            GameEntry.ui.TryGetGroup(2, out var group);
-            root = group.GetTransform();
+            if (root == null)
+            {
+                GameEntry.ui.TryGetGroup(2, out var group);
+                root = group.GetTransform();
+            }
             
             cachedCamera = CameraManager.Instance.main.GetCamera();
             GameApplication.events.Add(ScreenEventType.ScreenResolutionChanged, ScreenResolutionChanged);

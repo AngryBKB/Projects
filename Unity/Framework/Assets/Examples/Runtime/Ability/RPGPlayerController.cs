@@ -108,5 +108,10 @@ namespace Examples
             abilitySystemComponent = character.GetAbilitySystemComponent();
             rpgUI.SetCharacter(character);
         }
+
+        public override Camera GetCamera()
+        {
+            return CameraManager.Instance.main.GetCamera();
+        }
     }
 }

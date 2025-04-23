@@ -1,4 +1,5 @@
-﻿namespace Framework.Gameplay
+﻿
+namespace Framework.Gameplay
 {
     public class PlayerController : Controller
     {

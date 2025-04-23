@@ -4,14 +4,14 @@ namespace Examples
 {
     public class AttributesUI : MonoBehaviour
     {
-        public AttributeUI attackPowerAttribute;
-        public AttributeUI defensePowerAttribute;
+        public AttributeUI attackDamageAttribute;
+        public AttributeUI armorAttribute;
         public AttributeUI movementSpeedAttribute;
 
         public void Show(RPGCharacter character)
         {
             gameObject.SetActive(true);
-            OnCharacterChange(character);
+            OnCharacterChangeInternal(character);
         }
 
         public void OnCharacterChange(RPGCharacter newCharacter)
@@ -21,14 +21,20 @@ namespace Examples
                 return;
             }
 
-            attackPowerAttribute.OnCharacterChange(newCharacter);
-            defensePowerAttribute.OnCharacterChange(newCharacter);
+            OnCharacterChangeInternal(newCharacter);
+        }
+
+        private void OnCharacterChangeInternal(RPGCharacter newCharacter)
+        {
+            attackDamageAttribute.OnCharacterChange(newCharacter);
+            armorAttribute.OnCharacterChange(newCharacter);
             movementSpeedAttribute.OnCharacterChange(newCharacter);
         }
 
         public void Hide()
         {
             gameObject.SetActive(false);
+            OnCharacterChangeInternal(null);
         }
     }
 }

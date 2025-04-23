@@ -22,12 +22,16 @@ MonoBehaviour:
   - Ability.Activate.Fail.Cost
   - Ability.Activate.Fail.Miss
   - Ability.Death.Cooldown
+  - Damage.Physical
+  - Damage.Magical
+  - Damage.Pure
   - Effect.Ability
   - Effect.Ability1
   - Effect.Remove.OnDeath
   - Effect.Remove.OnSpawn
   - Event.Death
   - Event.Spawn
+  - Event.Damage.Taken
   - GameplayCue.Actor
   - GameplayCue.Static
   - GameplayCue.Test.Test1

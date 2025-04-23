@@ -13,7 +13,7 @@ namespace Examples
         {
             if (useGameplayAbilityPool)
             {
-                return RPGGameplayAbilityPool.GetInstance().Get(gameplayAbility);
+                return RPGGameplayAbilityPool.Instance.Get(gameplayAbility);
             }
 
             return base.OnCreateGameplayAbilityInstance(gameplayAbility);
@@ -23,7 +23,7 @@ namespace Examples
         {
             if (useGameplayAbilityPool)
             {
-                RPGGameplayAbilityPool.GetInstance().Release(gameplayAbility);
+                RPGGameplayAbilityPool.Instance.Release(gameplayAbility);
                 return;
             }
 

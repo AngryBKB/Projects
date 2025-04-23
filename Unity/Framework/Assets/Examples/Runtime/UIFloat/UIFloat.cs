@@ -1,6 +1,7 @@
 ﻿using Framework.Core.Game;
 using Framework.Logger;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Examples
 {
@@ -11,10 +12,21 @@ namespace Examples
         public ModeType modeType = ModeType.TwoD;
 
         public Vector3 targetOffset = Vector3.zero;
-        public Vector3 screenOffset = Vector3.zero;
+        public Vector2 screenOffset = Vector3.zero;
 
         private Vector3 rawOffset = Vector3.zero;
-        private Vector3 finalOffset = Vector3.zero;
+
+        private RectTransform cachedTransform;
+        private Vector2 canvasResolution;
+
+        private void Awake()
+        {
+            cachedTransform = (RectTransform)transform;
+            var canvas = GetComponentInParent<Canvas>();
+            canvas = canvas.rootCanvas;
+            var canvasScaler = canvas.GetComponent<CanvasScaler>();
+            canvasResolution = canvasScaler.referenceResolution;
+        }
 
         public void Setup()
         {
@@ -24,6 +36,7 @@ namespace Examples
         public void SetTarget(Transform t)
         {
             target = t;
+            CalculateOffset();
         }
 
         public void SetTargetOffset(Vector3 offset)
@@ -32,7 +45,7 @@ namespace Examples
             CalculateOffset();
         }
 
-        public void SetScreenOffset(Vector3 offset)
+        public void SetScreenOffset(Vector2 offset)
         {
             screenOffset = offset;
             CalculateOffset();
@@ -51,34 +64,44 @@ namespace Examples
                 var meshFilter = target.GetComponent<MeshFilter>();
                 if (meshFilter != null && meshFilter.sharedMesh != null)
                 {
-                    rawOffset += new Vector3(0, meshFilter.sharedMesh.bounds.size.y * target.localScale.y / 2f, 0);
+                    rawOffset.y += meshFilter.sharedMesh.bounds.size.y * target.localScale.y / 2f;
                 }
             }
-
-            finalOffset = screenOffset - new Vector3(Screen.width / 2f, Screen.height / 2f, 0);
         }
 
-        public void OnUpdate()
+        public virtual void OnUpdate()
         {
             if (target == null)
             {
                 return;
             }
 
-            Vector3 screenPos;
+            Vector2 uiPos;
             if (modeType == ModeType.TwoD)
             {
-                var point = viewCam.WorldToScreenPoint(target.position + rawOffset);
-                screenPos = point + finalOffset;
-                screenPos.z = 0;
+                var screenPos = viewCam.WorldToScreenPoint(target.position + rawOffset);
+                uiPos = ScreenToUIPos(screenPos);
             }
             else
             {
                 Log.Error("Not Implemented");
-                screenPos = Vector3.zero;
+                uiPos = Vector2.zero;
             }
 
-            transform.localPosition = screenPos;
+            cachedTransform.anchoredPosition = uiPos;
+        }
+
+        private Vector2 ScreenToUIPos(Vector2 screenPos)
+        {
+            var width = Screen.width;
+            var height = Screen.height;
+            
+            screenPos -= new Vector2(width / 2f, height / 2f);
+            screenPos.x *= canvasResolution.x / width;
+            screenPos.y *= canvasResolution.y / height;
+            screenPos += screenOffset;
+            
+            return screenPos;
         }
     }
 }

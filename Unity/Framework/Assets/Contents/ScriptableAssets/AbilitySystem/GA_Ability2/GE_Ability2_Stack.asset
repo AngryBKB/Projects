@@ -82,7 +82,7 @@ MonoBehaviour:
   modifiers:
   - attribute:
       attributeSetClass: Examples.RPGAttributeSet
-      attribute: AttackPower
+      attribute: AttackDamage
     modifierOp: 0
     modifierEvaluationChannel: 0
     modifierMagnitude:

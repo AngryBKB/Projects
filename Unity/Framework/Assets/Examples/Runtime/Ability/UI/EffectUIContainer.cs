@@ -11,7 +11,7 @@ namespace Examples
         public EffectUI effectUIPref;
 
         private RPGCharacter character;
-        private readonly List<EffectUI> effectUIs = new List<EffectUI>(8);
+        private readonly Dictionary<ActiveGameplayEffectHandle, EffectUI> effectUIs = new Dictionary<ActiveGameplayEffectHandle, EffectUI>(8, ActiveGameplayEffectHandle.comparer);
         private readonly List<EffectUI> cachedEffectUIs = new List<EffectUI>(8);
 
         private void Awake()
@@ -38,6 +38,7 @@ namespace Examples
             var abilitySystemComponent = character.GetAbilitySystemComponent();
             abilitySystemComponent.RegisterActiveGameplayEffectAdded(ActiveGameplayEffectAdded);
             abilitySystemComponent.RegisterActiveGameplayEffectRemoved(ActiveGameplayEffectRemoved);
+            abilitySystemComponent.RegisterActiveGameplayEffectStackCountChanged(ActiveGameplayEffectStackCountChanged);
         }
 
         private void UnregisterEvent()
@@ -50,6 +51,7 @@ namespace Examples
             var abilitySystemComponent = character.GetAbilitySystemComponent();
             abilitySystemComponent.UnregisterActiveGameplayEffectAdded(ActiveGameplayEffectAdded);
             abilitySystemComponent.UnregisterActiveGameplayEffectRemoved(ActiveGameplayEffectRemoved);
+            abilitySystemComponent.UnregisterActiveGameplayEffectStackCountChanged(ActiveGameplayEffectStackCountChanged);
         }
         
         public void ActiveGameplayEffectAdded(ActiveGameplayEffect activeEffect)
@@ -59,25 +61,32 @@ namespace Examples
                 return;
             }
             
-            EffectUI effectUI;
-            var cachedCount = cachedEffectUIs.Count;  
-            if (cachedCount > 0)
+            var handle = activeEffect.handle;
+            if (!effectUIs.TryGetValue(handle, out var effectUI))
             {
-                var last = cachedCount - 1;
-                effectUI = cachedEffectUIs[last];
-                effectUI.transform.SetAsLastSibling();
+                var cachedCount = cachedEffectUIs.Count;  
+                if (cachedCount > 0)
+                {
+                    var last = cachedCount - 1;
+                    effectUI = cachedEffectUIs[last];
+                    effectUI.transform.SetAsLastSibling();
                 
-                cachedEffectUIs.RemoveAt(last);
-            }
-            else
-            {
-                effectUI = Instantiate(effectUIPref, effectUIParent, false);
+                    cachedEffectUIs.RemoveAt(last);
+                }
+                else
+                {
+                    effectUI = Instantiate(effectUIPref, effectUIParent, false);
+                }
+
+                effectUIs.Add(handle, effectUI);
             }
             
-            effectUI.gameObject.SetActive(true);
             effectUI.InitFrom(activeEffect);
-            
-            effectUIs.Add(effectUI);
+        }
+
+        private void ActiveGameplayEffectStackCountChanged(ActiveGameplayEffect activeEffect, int newCount, int previousCount)
+        {
+            ActiveGameplayEffectAdded(activeEffect);
         }
         
         public void ActiveGameplayEffectRemoved(ActiveGameplayEffect activeEffect)
@@ -86,30 +95,25 @@ namespace Examples
             {
                 return;
             }
-            
-            for (var i = 0; i < effectUIs.Count; i++)
+
+            var handle = activeEffect.handle;
+            if (effectUIs.TryGetValue(handle, out var effectUI))
             {
-                var effectUI = effectUIs[i];
-                if (effectUI.GetActiveEffect() == activeEffect)
-                {
-                    effectUI.Clear();
-                    effectUI.gameObject.SetActive(false);
-                    effectUIs.RemoveAt(i);
-                    cachedEffectUIs.Add(effectUI);
-                    break;
-                }
+                effectUIs.Remove(handle);
+
+                effectUI.Clear();
+                cachedEffectUIs.Add(effectUI);
             }
         }
 
         private void CheckActiveGameplayEffect()
         {
-            foreach (var activeEffectUI in effectUIs)
+            foreach (var effectUI in effectUIs.Values)
             {
-                activeEffectUI.Clear();
-                activeEffectUI.gameObject.SetActive(false);
+                effectUI.Clear();
+                cachedEffectUIs.Add(effectUI);
             }
             
-            cachedEffectUIs.AddRange(effectUIs);
             effectUIs.Clear();
             
             if (character == null)
@@ -130,7 +134,7 @@ namespace Examples
 
         public void OnUpdate(float deltaTime)
         {
-            foreach (var effectUI in effectUIs)
+            foreach (var effectUI in effectUIs.Values)
             {
                 effectUI.OnUpdate(deltaTime);
             }

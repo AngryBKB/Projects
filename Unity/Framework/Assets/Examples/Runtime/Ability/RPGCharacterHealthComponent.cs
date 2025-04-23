@@ -42,7 +42,7 @@ namespace Examples
             var payload = new GameplayEventData(eventTag, context.GetInstigator(), owner.GetAbilityOwnerActor(), modData.evaluatedData.magnitude);
             owner.HandleGameplayEvent(in payload);
 
-            var message = new RPGMessage(context.GetInstigatorAbilitySystemComponent(), owner.GetAbilityOwnerActor());
+            var message = new RPGMessage(context.GetEffectCauser(), owner.GetAbilityOwnerActor());
             RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, in message);
         }
 
@@ -76,8 +76,7 @@ namespace Examples
             owner.SetAttributeBaseValue(RPGAttributeSet.GetHealthAttribute(), owner.GetAttributeValue(RPGAttributeSet.GetMaxHealthAttribute()));
             owner.SetAttributeBaseValue(RPGAttributeSet.GetManaAttribute(), owner.GetAttributeValue(RPGAttributeSet.GetMaxManaAttribute()));
             
-            var actor = owner.GetAbilityOwnerActor();
-            var message = new RPGMessage(actor, actor);
+            var message = new RPGMessage(owner.GetAbilityAvatarActor(), owner.GetAbilityOwnerActor());
             RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(RPGGameplayTags.Event_Spawn, in message);
         }
 

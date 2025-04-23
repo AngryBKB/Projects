@@ -6,16 +6,13 @@ namespace Examples.TargetActor
 {
     public class GameplayAbilityTargetActor_SingleHit : GameplayAbilityTargetActor
     {
-        private Camera cachedCamera;
         private readonly RaycastHit[] hits = new RaycastHit[1];
         
-        private void Awake()
-        {
-            cachedCamera = FindObjectOfType<Camera>();
-        }
-
         public override void ConfirmTargetingAndContinue()
         {
+            var avatar = (Pawn)ability.GetAvatarActorFromActorInfo();
+            var cachedCamera = avatar.GetController().GetCamera();
+            
             var ray = cachedCamera.ScreenPointToRay(Input.mousePosition);
             var hitCount = Physics.RaycastNonAlloc(ray, hits, 1000);
             if (hitCount > 0)

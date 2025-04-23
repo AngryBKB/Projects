@@ -16,9 +16,7 @@ namespace Examples
         protected override void OnEnable()
         {
             base.OnEnable();
-            AddAttributeCaptureDefinition(statics.attackPowerDefinition);
-            AddAttributeCaptureDefinition(statics.defensePowerDefinition);
-            //AddAttributeCaptureDefinition(rpgDamageStatics.healthDefinition);
+            AddAttributeCaptureDefinition(statics.attackDamageDefinition);
         }
 
         public override void Execute(in GameplayEffectCustomExecutionParameters parameters, out GameplayEffectCustomExecutionOutput outExecutionOutput)
@@ -26,6 +24,7 @@ namespace Examples
             outExecutionOutput = new GameplayEffectCustomExecutionOutput();
             
             var spec = parameters.GetOwningSpec();
+            spec.dynamicAssetTags.AddTag(RPGGameplayTags.Damage_Physical);
 
             // Gather the tags from the source and target as that can affect which buffs should be used
             var sourceTags = spec.capturedSourceTags.GetAggregatedTags();
@@ -33,37 +32,24 @@ namespace Examples
 
             var evaluationParameters = new AggregatorEvaluateParameters(sourceTags, targetTags);
             
-            parameters.AttemptCalculateCapturedAttributeMagnitude(statics.defensePowerDefinition, evaluationParameters, out var defensePower);
-            // if (defensePower == 0.0f)
-            // {
-            //     defensePower = 1.0f;
-            // }
+            parameters.AttemptCalculateCapturedAttributeMagnitude(statics.attackDamageDefinition, evaluationParameters, out var attackDamage);
 
-            parameters.AttemptCalculateCapturedAttributeMagnitude(statics.attackPowerDefinition, evaluationParameters, out var attackPower);
-            //parameters.AttemptCalculateCapturedAttributeMagnitude(rpgDamageStatics.healthDefinition, evaluationParameters, out var health);
-
-            var defense = 20 / (20 + defensePower);
-            var damageDone = attackPower * defense;
-            if (damageDone > 0)
+            if (attackDamage > 0)
             {
-                var evaluatedData = new GameplayModifierEvaluatedData(RPGAttributeSet.GetHealthAttribute(), GameplayModOp.Add, -damageDone);
+                var evaluatedData = new GameplayModifierEvaluatedData(RPGAttributeSet.GetDamageAttribute(), GameplayModOp.Add, attackDamage);
                 outExecutionOutput.AddOutputModifier(in evaluatedData);
             }
         }
 
         public struct Statics
         {
-            public GameplayEffectAttributeCaptureDefinition attackPowerDefinition;
-            public GameplayEffectAttributeCaptureDefinition defensePowerDefinition;
+            public GameplayEffectAttributeCaptureDefinition attackDamageDefinition;
 
             public static Statics Create()
             {
                 var statics = new Statics();
-                var attackPower = RPGAttributeSet.GetAttackPowerAttribute();
-                statics.attackPowerDefinition = new GameplayEffectAttributeCaptureDefinition(attackPower, GameplayEffectAttributeCaptureSource.Source, false);
-
-                var defensePower = RPGAttributeSet.GetDefensePowerAttribute();
-                statics.defensePowerDefinition = new GameplayEffectAttributeCaptureDefinition(defensePower, GameplayEffectAttributeCaptureSource.Target, false);
+                var attackDamage = RPGAttributeSet.GetAttackDamageAttribute();
+                statics.attackDamageDefinition = new GameplayEffectAttributeCaptureDefinition(attackDamage, GameplayEffectAttributeCaptureSource.Source, false);
 
                 return statics;
             }

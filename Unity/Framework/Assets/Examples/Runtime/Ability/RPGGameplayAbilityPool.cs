@@ -6,18 +6,13 @@ namespace Examples
 {
     public class RPGGameplayAbilityPool
     {
-        private static readonly RPGGameplayAbilityPool instance = new RPGGameplayAbilityPool();
+        public static readonly RPGGameplayAbilityPool Instance = new RPGGameplayAbilityPool();
         
         private readonly Dictionary<Type, List<GameplayAbility>> gameplayAbilities = new Dictionary<Type, List<GameplayAbility>>();
 
         private RPGGameplayAbilityPool()
         {
             
-        }
-        
-        public static RPGGameplayAbilityPool GetInstance()
-        {
-            return instance;
         }
 
         public GameplayAbility Get(GameplayAbility gameplayAbility)

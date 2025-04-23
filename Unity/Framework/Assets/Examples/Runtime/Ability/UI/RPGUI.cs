@@ -15,6 +15,7 @@ namespace Examples
 
         private void Start()
         {
+            attributesUI.Hide();
             headUI.showDetailUIEvent += OnShowDetailUI;
             headUI.hideDetailUIEvent += OnHideDetailUI;
         }

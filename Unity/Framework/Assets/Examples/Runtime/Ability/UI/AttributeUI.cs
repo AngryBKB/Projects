@@ -47,9 +47,12 @@ namespace Examples
             character = newCharacter;
             RegisterEvent();
 
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
-            var value = abilitySystemComponent.GetAttributeValue(attribute);
-            OnGameplayAttributeValueChanged(value);
+            if (character != null)
+            {
+                var abilitySystemComponent = character.GetAbilitySystemComponent();
+                var value = abilitySystemComponent.GetAttributeValue(attribute);
+                OnGameplayAttributeValueChanged(value);
+            }
         }
 
         private void OnGameplayAttributeValueChanged(in GameplayAttributeValueChangedData data)

@@ -591,6 +591,20 @@ namespace Framework.GameplayAbilities
             }
         }
 
+        public void GetAllAssetTags(ref GameplayTagContainer container)
+        {
+            if (container == GameplayTagContainer.Empty)
+            {
+                container = new GameplayTagContainer();
+            }
+            
+            container.AddTags(dynamicAssetTags);
+            if (gameplayEffect != null)
+            {
+                container.AddTags(gameplayEffect.gameplayEffectTags);
+            }
+        }
+
         public void Dispose()
         {
             gameplayEffect = null;

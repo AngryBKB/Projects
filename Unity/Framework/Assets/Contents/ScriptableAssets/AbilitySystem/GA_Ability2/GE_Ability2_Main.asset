@@ -105,6 +105,7 @@ MonoBehaviour:
   gameplayEffectTags:
     isOrdered: 1
     gameplayTags:
+    - tagName: Effect
     - tagName: Effect.Remove.OnDeath
     parentTags:
     - tagName: Effect

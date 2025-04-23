@@ -7,8 +7,7 @@ using UnityEngine;
 namespace Examples
 {
     public delegate void CharacterLevelChangedDelegate(int newLevel, int oldLevel);
-    
-    [DefaultExecutionOrder(1)]
+
     public class RPGCharacter : Character, IAbilitySystemInterface
     {
         public RPGCharacterAbilitySet abilitySet;

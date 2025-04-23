@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using Framework.Gameplay;
 
 namespace Framework.GameplayAbilities
 {
@@ -191,6 +192,16 @@ namespace Framework.GameplayAbilities
                 return owner.GetAbilityActorInfo();
             }
 
+            return null;
+        }
+
+        public Actor GetOwningActor()
+        {
+            if (owner != null)
+            {
+                return owner.GetAbilityActorInfo().ownerActor;
+            }
+            
             return null;
         }
         

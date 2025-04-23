@@ -1,5 +1,7 @@
 ﻿using System.Runtime.CompilerServices;
 using Framework.GameplayAbilities;
+using Framework.GameplayTags;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Examples
@@ -14,24 +16,21 @@ namespace Examples
         private static readonly GameplayAttributeDefinition Mana;
         private static readonly GameplayAttributeDefinition ManaRegen;
 
-        private static readonly GameplayAttributeDefinition AttackPower;
-        private static readonly GameplayAttributeDefinition DefensePower;
+        private static readonly GameplayAttributeDefinition AttackDamage;
+        private static readonly GameplayAttributeDefinition Armor;
+        private static readonly GameplayAttributeDefinition MagicResistance;
 
         private static readonly GameplayAttributeDefinition MovementSpeed;
         private static readonly GameplayAttributeDefinition TurnRate;
         private static readonly GameplayAttributeDefinition Exp;
+
+        private static readonly GameplayAttributeDefinition Damage;
+        private static readonly GameplayAttributeDefinition Healing;
         
         public override void PreAttributeChange(in GameplayAttribute attribute, ref float newValue)
         {
             base.PreAttributeChange(in attribute, ref newValue);
-            if (attribute == GetHealthAttribute())
-            {
-                newValue = Mathf.Clamp(newValue, 0, GetMaxHealth());
-            }
-            else if (attribute == GetManaAttribute())
-            {
-                newValue = Mathf.Clamp(newValue, 0, GetMaxMana());
-            }
+            ClampAttribute(attribute, ref newValue);
         }
 
         public override void PostAttributeChange(in GameplayAttribute attribute, float oldValue, float newValue)
@@ -50,14 +49,7 @@ namespace Examples
         public override void PreAttributeBaseChange(in GameplayAttribute attribute, ref float newValue)
         {
             base.PreAttributeBaseChange(in attribute, ref newValue);
-            if (attribute == GetHealthAttribute())
-            {
-                newValue = Mathf.Clamp(newValue, 0, GetMaxHealth());
-            }
-            else if (attribute == GetManaAttribute())
-            {
-                newValue = Mathf.Clamp(newValue, 0, GetMaxMana());
-            }
+            ClampAttribute(attribute, ref newValue);
         }
 
         private void AdjustAttributeForMaxChange(in GameplayAttribute affectedAttribute, float oldMaxValue, float newMaxValue)
@@ -67,6 +59,103 @@ namespace Examples
                 var currentValue = GetAttributeValue(in affectedAttribute);
                 currentValue = oldMaxValue > 0 ? currentValue * newMaxValue / oldMaxValue : newMaxValue;
                 owner.SetAttributeBaseValue(in affectedAttribute, currentValue);
+            }
+        }
+
+        private void ClampAttribute(in GameplayAttribute attribute, ref float newValue)
+        {
+            if (attribute == GetHealthAttribute())
+            {
+                newValue = Mathf.Clamp(newValue, 0, GetMaxHealth());
+            }
+            else if (attribute == GetMaxHealthAttribute())
+            {
+                newValue = Mathf.Max(newValue, 1);
+            }
+            else if (attribute == GetManaAttribute())
+            {
+                newValue = Mathf.Clamp(newValue, 0, GetMaxMana());
+            }
+            else if (attribute == GetMaxManaAttribute())
+            {
+                newValue = Mathf.Max(newValue, 1);
+            }
+        }
+
+        public override void PostGameplayEffectExecute(in GameplayEffectModCallbackData data)
+        {
+            var attribute = data.evaluatedData.attribute;
+            if (attribute == GetDamageAttribute())
+            {
+                var context = data.spec.GetContext();
+                var effectCauser = context.GetEffectCauser();
+                var owingActor = GetOwningActor();
+                
+                var originalDamage = GetDamage();
+                if (originalDamage > 0)
+                {
+                    var eventTag = RPGGameplayTags.Event_Damage;
+                    var payload = new GameplayEventData(eventTag, effectCauser, owingActor, originalDamage);
+                    owner.HandleGameplayEvent(payload);
+
+                    context.GetInstigatorAbilitySystemComponent().HandleGameplayEvent(payload);
+                    
+                    var message = new RPGMessage(effectCauser, owingActor, originalDamage, 0);
+                    RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
+                }
+                
+                if (originalDamage > 0)
+                {
+                    var container = GameplayTagContainerPool.Get();
+                    data.spec.GetAllAssetTags(ref container);
+
+                    var damageDone = 0f;
+                    if (container.HasTag(RPGGameplayTags.Damage_Physical))
+                    {
+                        var armor = GetArmor();
+                        var defense = 0.06f * armor / (1 + 0.06f * Mathf.Abs(armor));
+                        damageDone = originalDamage * (1 - defense);
+                        
+                        Log.WarningFormat("Physical Damage: originalDamage:{0}, armor:{1}, defense:{2}, damageDone:{3}", originalDamage, armor, defense, damageDone);
+                    }
+                    else if (container.HasTag(RPGGameplayTags.Damage_Magical))
+                    {
+                        var magicResistance = GetMagicResistance();
+                        
+                        var defense = 1 - magicResistance;
+                        damageDone = originalDamage * defense;
+                        
+                        Log.WarningFormat("Magical Damage: originalDamage:{0}, magicResistance:{1}, defense:{2}, damageDone:{3}", originalDamage, magicResistance, defense, damageDone);
+                    }
+                    else if (container.HasTag(RPGGameplayTags.Damage_Pure))
+                    {
+                        damageDone = originalDamage;
+                        Log.WarningFormat("Pure Damage: originalDamage:{0}, damageDone:{1}", originalDamage, damageDone);
+                    }
+
+                    if (damageDone > 0)
+                    {
+                        SetHealth(GetHealth() - damageDone);
+                        
+                        var eventTag = RPGGameplayTags.Event_Damage_Taken;
+                        var payload = new GameplayEventData(eventTag, effectCauser, owingActor, originalDamage, damageDone);
+                        owner.HandleGameplayEvent(payload);
+
+                        context.GetInstigatorAbilitySystemComponent().HandleGameplayEvent(payload);
+                    
+                        var message = new RPGMessage(effectCauser, owingActor, originalDamage, damageDone);
+                        RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
+                    }
+
+                    GameplayTagContainerPool.Release(container);
+                }
+                
+                SetDamage(0);
+            }
+            else if (attribute == GetHealingAttribute())
+            {
+                SetHealth(GetHealth() + GetHealing());
+                SetHealing(0);
             }
         }
 
@@ -107,15 +196,21 @@ namespace Examples
         }
         
         [MethodImpl((MethodImplOptions)256)]
-        public static GameplayAttribute GetAttackPowerAttribute()
+        public static GameplayAttribute GetAttackDamageAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(AttackPower));
+            return GetAttribute(typeof(RPGAttributeSet), nameof(AttackDamage));
         }
         
         [MethodImpl((MethodImplOptions)256)]
-        public static GameplayAttribute GetDefensePowerAttribute()
+        public static GameplayAttribute GetArmorAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(DefensePower));
+            return GetAttribute(typeof(RPGAttributeSet), nameof(Armor));
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public static GameplayAttribute GetMagicResistanceAttribute()
+        {
+            return GetAttribute(typeof(RPGAttributeSet), nameof(MagicResistance));
         }
         
         [MethodImpl((MethodImplOptions)256)]
@@ -134,6 +229,18 @@ namespace Examples
         public static GameplayAttribute GetExpAttribute()
         {
             return GetAttribute(typeof(RPGAttributeSet), nameof(Exp));
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public static GameplayAttribute GetDamageAttribute()
+        {
+            return GetAttribute(typeof(RPGAttributeSet), nameof(Damage));
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public static GameplayAttribute GetHealingAttribute()
+        {
+            return GetAttribute(typeof(RPGAttributeSet), nameof(Healing));
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -209,27 +316,39 @@ namespace Examples
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public float GetAttackPower()
+        public float GetAttackDamage()
         {
-            return GetAttributeValue(GetAttackPowerAttribute());
+            return GetAttributeValue(GetAttackDamageAttribute());
         }
         
         [MethodImpl((MethodImplOptions)256)]
-        public void SetAttackPower(float value)
+        public void SetAttackDamage(float value)
         {
-            SetAttributeValue(GetAttackPowerAttribute(), value);
+            SetAttributeValue(GetAttackDamageAttribute(), value);
         }
         
         [MethodImpl((MethodImplOptions)256)]
-        public float GetDefensePower()
+        public float GetArmor()
         {
-            return GetAttributeValue(GetDefensePowerAttribute());
+            return GetAttributeValue(GetArmorAttribute());
         }
         
         [MethodImpl((MethodImplOptions)256)]
-        public void SetDefensePower(float value)
+        public void SetArmor(float value)
         {
-            SetAttributeValue(GetDefensePowerAttribute(), value);
+            SetAttributeValue(GetArmorAttribute(), value);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetMagicResistance()
+        {
+            return GetAttributeValue(GetMagicResistanceAttribute());
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetMagicResistance(float value)
+        {
+            SetAttributeValue(GetMagicResistanceAttribute(), value);
         }
         
         [MethodImpl((MethodImplOptions)256)]
@@ -266,6 +385,30 @@ namespace Examples
         public void SetExp(float value)
         {
             SetAttributeValue(GetExpAttribute(), value);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetDamage()
+        {
+            return GetAttributeValue(GetDamageAttribute());
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetDamage(float value)
+        {
+            SetAttributeValue(GetDamageAttribute(), value);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetHealing()
+        {
+            return GetAttributeValue(GetHealingAttribute());
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetHealing(float value)
+        {
+            SetAttributeValue(GetHealingAttribute(), value);
         }
     }
 }
