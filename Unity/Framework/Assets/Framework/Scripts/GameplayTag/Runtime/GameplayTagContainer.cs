@@ -565,6 +565,39 @@ namespace Framework.GameplayTags
 
             return true;
         }
+        
+        /// <summary>
+        /// Returns a filtered version of this container, returns all tags that match against any of the gameplayTag, expanding parents
+        /// </summary>
+        /// <param name="gameplayTag">The gameplayTag to filter against</param>
+        /// <returns>A GameplayTagContainer containing the filtered tags</returns>
+        public readonly GameplayTagContainer Filter(in GameplayTag gameplayTag)
+        {
+            var resultContainer = new GameplayTagContainer();
+            Filter(gameplayTag, ref resultContainer);
+
+            return resultContainer;
+        }
+
+        /// <summary>
+        /// Returns a filtered version of this container, returns all tags that match against any of the gameplayTag, expanding parents
+        /// </summary>
+        /// <param name="gameplayTag">The gameplayTag to filter against</param>
+        /// <param name="resultContainer"></param>
+        /// <returns>A GameplayTagContainer containing the filtered tags</returns>
+        public readonly void Filter(in GameplayTag gameplayTag, ref GameplayTagContainer resultContainer)
+        {
+            if (!IsEmpty)
+            {
+                foreach (var tag in gameplayTags)
+                {
+                    if (tag.MatchesTag(gameplayTag))
+                    {
+                        resultContainer.AddTagFast(tag);
+                    }
+                }   
+            }
+        }
 
         /// <summary>
         /// Returns a filtered version of this container, returns all tags that match against any of the tags in OtherContainer, expanding parents
@@ -574,6 +607,19 @@ namespace Framework.GameplayTags
         public readonly GameplayTagContainer Filter(in GameplayTagContainer otherContainer)
         {
             var resultContainer = new GameplayTagContainer();
+            Filter(otherContainer, ref resultContainer);
+
+            return resultContainer;
+        }
+
+        /// <summary>
+        /// Returns a filtered version of this container, returns all tags that match against any of the tags in OtherContainer, expanding parents
+        /// </summary>
+        /// <param name="otherContainer">The Container to filter against</param>
+        /// <param name="resultContainer"></param>
+        /// <returns>A GameplayTagContainer containing the filtered tags</returns>
+        public readonly void Filter(in GameplayTagContainer otherContainer, ref GameplayTagContainer resultContainer)
+        {
             if (!IsEmpty)
             {
                 foreach (var tag in gameplayTags)
@@ -584,8 +630,6 @@ namespace Framework.GameplayTags
                     }
                 }   
             }
-
-            return resultContainer;
         }
 
         /// <summary>

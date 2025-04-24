@@ -21,7 +21,7 @@ namespace Examples
                 }
             }
             
-            return new RPGAttributeUI();
+            return RPGAttributeUI.empty;
         }
     }
 
@@ -31,5 +31,7 @@ namespace Examples
         public GameplayAttribute attribute;
         public string name;
         public string desc;
+
+        public static readonly RPGAttributeUI empty = new RPGAttributeUI();
     }
 }

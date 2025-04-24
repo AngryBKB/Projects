@@ -5,6 +5,9 @@ namespace Examples
 {
     public class RPGCharacterMovement : PawnMovement
     {
+        [SerializeField]
+        private MotionComponent motionComponent;
+        
         private float movementSpeed;
         private float turnRate;
         private Transform cachedTransform;
@@ -19,24 +22,36 @@ namespace Examples
 
         public override void Move(float deltaTime)
         {
-            prevVelocity = velocity;
-
-            var input = GetPendingInputVector();
-            
-            var currPosition = cachedTransform.position;
-            velocity = input * movementSpeed;
-            
-            var position = currPosition + velocity * deltaTime;
-            
-            if (Vector3.SqrMagnitude(input) > 0)
+            if (motionComponent.HasMotion())
             {
-                targetRotation = Quaternion.LookRotation(input, Vector3.up);
+                motionComponent.Tick(deltaTime);
             }
+            else
+            {
+                prevVelocity = velocity;
+
+                var input = GetPendingInputVector();
             
-            var currentRotation = Quaternion.RotateTowards(cachedTransform.rotation, targetRotation, turnRate * deltaTime);
-            cachedTransform.SetPositionAndRotation(position, currentRotation);
+                var currPosition = cachedTransform.position;
+                velocity = input * movementSpeed;
+            
+                var position = currPosition + velocity * deltaTime;
+            
+                if (Vector3.SqrMagnitude(input) > 0)
+                {
+                    targetRotation = Quaternion.LookRotation(input, Vector3.up);
+                }
+            
+                var currentRotation = Quaternion.RotateTowards(cachedTransform.rotation, targetRotation, turnRate * deltaTime);
+                cachedTransform.SetPositionAndRotation(position, currentRotation);
+            }
 
             ConsumeInputVector();
+        }
+
+        public void PlayMotion(MotionClip motionClip)
+        {
+            motionComponent.PlayMotion(motionClip);
         }
 
         public float GetMovementSpeed()

@@ -2,7 +2,7 @@ using System;
 
 namespace Framework.Core.Game
 {
-    public class MinHeap<TValue, TKey> : Heap<TValue> where TKey : IComparable<TKey>
+    public class MinHeap<TKey, TValue> : Heap<TValue> where TKey : IComparable<TKey>
     {
         public MinHeap(Func<TValue, TKey> keySelector, int capacity = 8) : base(capacity)
         {

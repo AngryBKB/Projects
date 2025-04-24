@@ -6,7 +6,7 @@ namespace Framework.Core.Game
     public class Timer
     {
         private readonly HashSet<int> timerIds = new HashSet<int>();
-        private readonly MinHeap<TimerInfo, float> timerInfos = new MinHeap<TimerInfo, float>(timer => timer.nextTime);
+        private readonly MinHeap<float, TimerInfo> timerInfos = new MinHeap<float, TimerInfo>(timer => timer.nextTime);
         
         public void Update(float time)
         {
@@ -81,7 +81,7 @@ namespace Framework.Core.Game
         }
 
 #if UNITY_EDITOR
-        internal MinHeap<TimerInfo, float> GetInfos()
+        internal MinHeap<float, TimerInfo> GetInfos()
         {
             return timerInfos;
         }

@@ -44,10 +44,5 @@ namespace Framework.Gameplay
         {
             return null;
         }
-        
-        protected virtual void OnDestroy()
-        {
-            
-        }
     }
 }
