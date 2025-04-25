@@ -35,8 +35,8 @@ namespace Examples
             abilitySystemComponent = GetComponent<AbilitySystemComponent>();
             healthComponent = GetComponent<RPGCharacterHealthComponent>();
             
-            abilitySystemComponent.AddAttributeSet(new RPGAttributeSet());
             abilitySystemComponent.InitAbilityActorInfo(this, this);
+            abilitySystemComponent.AddAttributeSet(new RPGAttributeSet());
             
             InitializeAbilitySystem();
         }
@@ -53,8 +53,8 @@ namespace Examples
             healthComponent.onCharacterStartDeathEvent += OnDeath;
             healthComponent.onCharacterFinishDeathEvent += OnSpawn;
 
-            OnBlockedMoveTagChange(GameplayTag.Empty, 0);
-            OnBlockedTurnTagChange(GameplayTag.Empty, 0);
+            rpgCharacterMovement.SetMovementSpeed(GetMovementSpeed());
+            rpgCharacterMovement.SetTurnRate(GetTurnRate());
         }
         
         private void OnEnable()
@@ -293,27 +293,16 @@ namespace Examples
         private void OnBlockedMoveTagChange(GameplayTag _, int count)
         {
             var isBlocked = count > 0 || abilitySystemComponent.HasAnyMatchingGameplayTags(RPGSystemGlobals.Get().GetBlockMoveTags());
-            if (isBlocked)
-            {
-                OnMovementSpeedChanged(0);
-            }
-            else
-            {
-                OnMovementSpeedChanged(GetMovementSpeed());
-            }
+            rpgCharacterMovement.SetBlockMovement(isBlocked);
+            Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnBlockedMoveTagChange), isBlocked);
         }
         
         private void OnBlockedTurnTagChange(GameplayTag _, int count)
         {
             var isBlocked = count > 0 || abilitySystemComponent.HasAnyMatchingGameplayTags(RPGSystemGlobals.Get().GetBlockTurnTags());
-            if (isBlocked)
-            {
-                OnTurnRateChanged(0);
-            }
-            else
-            {
-                OnTurnRateChanged(GetTurnRate());
-            }
+            rpgCharacterMovement.SetBlockTurn(isBlocked);
+            
+            Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnBlockedTurnTagChange), isBlocked);
         }
 
         private void GenericNewOrRemovedEvent(GameplayTag t, int count)

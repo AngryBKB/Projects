@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ab751f38ed8466a9af89ff4271f581b, type: 3}
+  m_Name: RPGStatusUITable
+  m_EditorClassIdentifier: 
+  statusUIs:
+  - gameplayTag:
+      tagName: Status.Death
+    name: "\u6B7B\u4EA1"
+    desc: 
+    sort: 0
+  - gameplayTag:
+      tagName: Status.Rooted
+    name: "\u7F20\u7ED5"
+    desc: 
+    sort: 10
+  - gameplayTag:
+      tagName: Status.Silenced
+    name: "\u7F20\u7ED5"
+    desc: 
+    sort: 15
+  - gameplayTag:
+      tagName: Status.Stunted
+    name: "\u7729\u6655"
+    desc: 
+    sort: 20

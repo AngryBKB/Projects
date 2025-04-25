@@ -123,7 +123,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9530a3dd10947d99dbd3aa77e2be331, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  motionComponent: {fileID: -6483621774915739371}
+  motionSystemComponent: {fileID: -6483621774915739371}
 --- !u!114 &-6483621774915739371
 MonoBehaviour:
   m_ObjectHideFlags: 0

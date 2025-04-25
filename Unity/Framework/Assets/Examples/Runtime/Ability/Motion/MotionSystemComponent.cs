@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Examples
 {
     [RequireComponent(typeof(Movement))]
-    public class MotionComponent : MonoBehaviour
+    public class MotionSystemComponent : MonoBehaviour
     {
         private readonly MotionActorInfo motionActorInfo = new MotionActorInfo();
         private MotionClip currentMotionClip;

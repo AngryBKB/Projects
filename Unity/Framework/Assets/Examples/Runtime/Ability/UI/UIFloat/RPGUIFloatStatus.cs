@@ -42,8 +42,13 @@ namespace Examples
             UpdateView();
         }
         
-        public void OnGameplayTag(GameplayTag gameplayTag, int count)
+        public void OnGameplayTagChange(GameplayTag gameplayTag, int count)
         {
+            if (!gameplayTag.MatchesTag(RPGGameplayTags.Status))
+            {
+                return;
+            }
+            
             if (count == 0)
             {
                 statusTags.Remove(gameplayTag);

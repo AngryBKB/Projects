@@ -6,10 +6,12 @@ namespace Examples
     public class RPGCharacterMovement : PawnMovement
     {
         [SerializeField]
-        private MotionComponent motionComponent;
+        private MotionSystemComponent motionSystemComponent;
         
         private float movementSpeed;
         private float turnRate;
+        private bool blockedMovement;
+        private bool blockedTurn;
         private Transform cachedTransform;
         
         private Quaternion targetRotation = Quaternion.identity;
@@ -22,9 +24,9 @@ namespace Examples
 
         public override void Move(float deltaTime)
         {
-            if (motionComponent.HasMotion())
+            if (motionSystemComponent.HasMotion())
             {
-                motionComponent.Tick(deltaTime);
+                motionSystemComponent.Tick(deltaTime);
             }
             else
             {
@@ -33,17 +35,38 @@ namespace Examples
                 var input = GetPendingInputVector();
             
                 var currPosition = cachedTransform.position;
-                velocity = input * movementSpeed;
-            
-                var position = currPosition + velocity * deltaTime;
-            
-                if (Vector3.SqrMagnitude(input) > 0)
+
+                Vector3 position;
+                if (blockedMovement)
                 {
-                    targetRotation = Quaternion.LookRotation(input, Vector3.up);
+                    velocity = Vector3.zero;
+                    position = currPosition;
+                }
+                else
+                {
+                    velocity = input * movementSpeed;
+                    position = currPosition + velocity * deltaTime;
+                }
+
+                var currRotation = cachedTransform.rotation;
+
+                Quaternion rotation;
+                if (blockedTurn)
+                {
+                    rotation = currRotation;
+                    targetRotation = currRotation;
+                }
+                else
+                {
+                    if (Vector3.SqrMagnitude(input) > 0)
+                    {
+                        targetRotation = Quaternion.LookRotation(input, Vector3.up);
+                    }
+
+                    rotation = Quaternion.RotateTowards(currRotation, targetRotation, turnRate * deltaTime);
                 }
             
-                var currentRotation = Quaternion.RotateTowards(cachedTransform.rotation, targetRotation, turnRate * deltaTime);
-                cachedTransform.SetPositionAndRotation(position, currentRotation);
+                cachedTransform.SetPositionAndRotation(position, rotation);
             }
 
             ConsumeInputVector();
@@ -51,7 +74,7 @@ namespace Examples
 
         public void PlayMotion(MotionClip motionClip)
         {
-            motionComponent.PlayMotion(motionClip);
+            motionSystemComponent.PlayMotion(motionClip);
         }
 
         public float GetMovementSpeed()
@@ -72,6 +95,16 @@ namespace Examples
         public void SetTurnRate(float inTurnRate)
         {
             turnRate = inTurnRate;
+        }
+
+        public void SetBlockMovement(bool isBlocked)
+        {
+            blockedMovement = isBlocked;
+        }
+
+        public void SetBlockTurn(bool isBlocked)
+        {
+            blockedTurn = isBlocked;
         }
     }
 }

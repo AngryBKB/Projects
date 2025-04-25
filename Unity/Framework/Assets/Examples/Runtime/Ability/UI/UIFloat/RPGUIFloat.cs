@@ -40,7 +40,7 @@ namespace Examples
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetHealthAttribute(), rpgUIFloatHealth.OnGameplayAttributeHealthValueChanged);
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetMaxHealthAttribute(), rpgUIFloatHealth.OnGameplayAttributeMaxHealthValueChanged);
             
-            abilitySystemComponent.RegisterGameplayTagEvent(RPGGameplayTags.Status, GameplayTagEventType.NewOrRemoved, rpgUIFloatStatus.OnGameplayTag);
+            abilitySystemComponent.RegisterGenericGameplayTagEvent(GameplayTagEventType.NewOrRemoved, rpgUIFloatStatus.OnGameplayTagChange);
         }
         
         private void UnRegisterEvent()
@@ -54,7 +54,7 @@ namespace Examples
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetHealthAttribute(), rpgUIFloatHealth.OnGameplayAttributeHealthValueChanged);
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetMaxHealthAttribute(), rpgUIFloatHealth.OnGameplayAttributeMaxHealthValueChanged);
             
-            abilitySystemComponent.UnregisterGameplayTagEvent(RPGGameplayTags.Status, GameplayTagEventType.NewOrRemoved, rpgUIFloatStatus.OnGameplayTag);
+            abilitySystemComponent.RegisterGenericGameplayTagEvent(GameplayTagEventType.NewOrRemoved, rpgUIFloatStatus.OnGameplayTagChange);
         }
 
         public override void OnUpdate()

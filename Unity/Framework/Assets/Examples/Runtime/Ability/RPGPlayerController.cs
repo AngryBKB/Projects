@@ -79,7 +79,7 @@ namespace Examples
         
         private void SwitchCharacter(int dir)
         {
-            var characters = FindObjectsByType<RPGCharacter>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            var characters = FindObjectsByType<RPGCharacter>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID);
             var index = Array.IndexOf(characters, character);
             if (index < 0)
             {

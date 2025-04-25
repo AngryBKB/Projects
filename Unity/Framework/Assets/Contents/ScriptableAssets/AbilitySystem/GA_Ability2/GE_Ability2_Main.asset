@@ -16,7 +16,7 @@ MonoBehaviour:
   durationMagnitude:
     magnitudeCalculationType: 0
     scalableMagnitude:
-      value: 5
+      value: 20
       curveTable:
         curveTable: {fileID: 0}
         curveRow: 
@@ -112,9 +112,12 @@ MonoBehaviour:
     - tagName: Effect.Remove
     - tagName: Effect.Remove.OnDeath
   ownedTagsContainer:
-    isOrdered: 0
-    gameplayTags: []
-    parentTags: []
+    isOrdered: 1
+    gameplayTags:
+    - tagName: Status.Stunted
+    parentTags:
+    - tagName: Status
+    - tagName: Status.Stunted
   ongoingTagRequirements:
     requireTags:
       isOrdered: 0
