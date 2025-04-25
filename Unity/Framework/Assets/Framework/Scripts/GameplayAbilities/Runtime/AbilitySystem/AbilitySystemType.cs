@@ -178,7 +178,7 @@ namespace Framework.GameplayAbilities
 
         public readonly object optionalObject;
 
-        public static readonly GameplayEventData emptyData = new GameplayEventData();
+        private static readonly GameplayEventData emptyData = new GameplayEventData();
 
         public static GameplayEventData empty
         {

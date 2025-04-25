@@ -148,14 +148,14 @@ namespace Examples
 
     public readonly struct RPGMessage
     {
-        public readonly object instigator;
+        public readonly Actor instigator;
         public readonly Actor target;
         public readonly ValueType optionalValue;
         public readonly ValueType optionalValue2;
         public readonly object optional;
         public readonly object optional2;
         
-        public RPGMessage(object instigator, Actor target)
+        public RPGMessage(Actor instigator, Actor target)
         {
             this.instigator = instigator;
             this.target = target;
@@ -165,7 +165,7 @@ namespace Examples
             optional2 = null;
         }
 
-        public RPGMessage(object instigator, Actor target, ValueType optionalValue, ValueType optionalValue2, object optional = null, object optional2 = null)
+        public RPGMessage(Actor instigator, Actor target, ValueType optionalValue, ValueType optionalValue2, object optional = null, object optional2 = null)
         {
             this.instigator = instigator;
             this.target = target;

@@ -19,13 +19,8 @@ namespace Framework.Core.Game
                 return list.Count;
             }
         }
-        
-        public SortedList(ValueToSortDelegate valueToSort, SortFuncDelegate sortFunc) : this(valueToSort, sortFunc, 0)
-        {
-            
-        }
 
-        public SortedList(ValueToSortDelegate valueToSort, SortFuncDelegate sortFunc, int capacity)
+        public SortedList(ValueToSortDelegate valueToSort, SortFuncDelegate sortFunc, int capacity = 0)
         {
             this.valueToSort = valueToSort;
             this.sortFunc = sortFunc;
@@ -36,7 +31,7 @@ namespace Framework.Core.Game
         {
             get
             {
-                return this.list[index];
+                return list[index];
             }
         }
 

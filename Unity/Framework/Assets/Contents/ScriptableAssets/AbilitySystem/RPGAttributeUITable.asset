@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0669d583fa574146884f21189c7c2c46, type: 3}
   m_Name: RPGAttributeUITable
   m_EditorClassIdentifier: 
-  attributeUis:
+  attributeUIs:
   - attribute:
       attributeSetClass: Examples.RPGAttributeSet
       attribute: AttackDamage

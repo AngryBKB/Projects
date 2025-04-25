@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Framework.GameplayTags;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Examples
@@ -11,17 +12,28 @@ namespace Examples
         [SerializeField]
         private List<RPGStatusUI> statusUIs = new List<RPGStatusUI>();
         
-        public RPGStatusUI GetStatusUI(in GameplayTag gameplayTag)
+        [NonSerialized]
+        private Dictionary<GameplayTag, RPGStatusUI> statusUIDict;
+
+        private void OnEnable()
         {
+            statusUIDict = new Dictionary<GameplayTag, RPGStatusUI>(statusUIs.Count, GameplayTag.comparer);
             foreach (var statusUI in statusUIs)
             {
-                if (statusUI.gameplayTag == gameplayTag)
+                if (statusUIDict.ContainsKey(statusUI.gameplayTag))
                 {
-                    return statusUI;
+                    Log.WarningFormat("statusUI already exist, gameplayTag:{0}", statusUI.gameplayTag);
+                    continue;
                 }
+                
+                statusUIDict.Add(statusUI.gameplayTag, statusUI);
             }
-            
-            return RPGStatusUI.empty;
+        }
+
+        public RPGStatusUI GetStatusUI(in GameplayTag gameplayTag)
+        {
+            statusUIDict.TryGetValue(gameplayTag, out var statusUI);
+            return statusUI;
         }
     }
 

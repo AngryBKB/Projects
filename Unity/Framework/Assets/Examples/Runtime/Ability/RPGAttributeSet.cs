@@ -92,6 +92,8 @@ namespace Examples
                 var owingActor = GetOwningActor();
                 
                 var originalDamage = GetDamage();
+                SetDamage(0);
+                
                 if (originalDamage > 0)
                 {
                     var eventTag = RPGGameplayTags.Event_Damage;
@@ -122,10 +124,9 @@ namespace Examples
                     {
                         var magicResistance = GetMagicResistance();
                         
-                        var defense = 1 - magicResistance;
-                        damageDone = originalDamage * defense;
+                        damageDone = originalDamage * (1 - magicResistance);
                         
-                        Log.WarningFormat("Magical Damage: originalDamage:{0}, magicResistance:{1}, defense:{2}, damageDone:{3}", originalDamage, magicResistance, defense, damageDone);
+                        Log.WarningFormat("Magical Damage: originalDamage:{0}, magicResistance:{1}, damageDone:{2}", originalDamage, magicResistance, damageDone);
                     }
                     else if (container.HasTag(RPGGameplayTags.Damage_Pure))
                     {
@@ -149,13 +150,13 @@ namespace Examples
 
                     GameplayTagContainerPool.Release(container);
                 }
-                
-                SetDamage(0);
             }
             else if (attribute == GetHealingAttribute())
             {
-                SetHealth(GetHealth() + GetHealing());
+                var healing = GetHealing();
                 SetHealing(0);
+                
+                SetHealth(GetHealth() + healing);
             }
         }
 
