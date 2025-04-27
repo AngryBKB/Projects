@@ -68,16 +68,17 @@ namespace Framework.GameplayAbilities
             }
         }
 
-        public void Clear()
+        public virtual void Clear()
         {
             ability = null;
             onTargetDataReady = null;
             onCanceled = null;
         }
 
+        // il post will generate return value
         protected internal virtual uint GetCode()
         {
-            return 0;
+            throw new NotImplementedException();
         }
     }
 }

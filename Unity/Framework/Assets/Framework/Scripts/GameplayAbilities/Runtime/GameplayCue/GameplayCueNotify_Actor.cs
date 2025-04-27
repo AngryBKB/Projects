@@ -158,5 +158,11 @@ namespace Framework.GameplayAbilities
             
             gameObject.SetActive(false);
         }
+
+        // il post will generate return value
+        protected internal virtual uint GetCode()
+        {
+	        throw new NotImplementedException();
+        }
     }
 }

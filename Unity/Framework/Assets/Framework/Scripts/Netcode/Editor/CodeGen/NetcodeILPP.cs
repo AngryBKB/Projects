@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using Framework.CodeGen;
-using Framework.Hash;
 using Framework.Serialization;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
@@ -792,7 +791,7 @@ namespace Framework.Netcode.CodeGen
             var ilProcessor = methodDefinition.Body.GetILProcessor();
             ilProcessor.Clear();
 
-            var hash = GetReferenceHash(typeDefinition);
+            var hash = typeDefinition.GetReferenceHash();
             if (hash == 0)
             {
                 log.Error("hash is 0!", typeDefinition);
@@ -819,7 +818,7 @@ namespace Framework.Netcode.CodeGen
                     continue;
                 }
 
-                var methodId = GetReferenceHash(md);
+                var methodId = md.GetReferenceHash();
                 if (methodId == 0)
                 {
                     continue;
@@ -1979,11 +1978,11 @@ namespace Framework.Netcode.CodeGen
             rpcMessageHelpers_TypeDefinition.IsPublic = true;
         }
 
-        private static uint GetReferenceHash(MemberReference reference)
-        {
-            var str = string.Format("{0}/{1}", reference.Module.Name, reference.FullName);
-            return XXHash.ToUint32(str);
-        }
+        // private static uint GetReferenceHash(MemberReference reference)
+        // {
+        //     var str = string.Format("{0}/{1}", reference.Module.Name, reference.FullName);
+        //     return XXHash.ToUint32(str);
+        // }
 
         private struct NetworkVariableSerializer
         {

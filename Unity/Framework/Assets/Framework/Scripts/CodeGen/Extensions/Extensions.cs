@@ -1,4 +1,5 @@
-﻿using Mono.Cecil;
+﻿using Framework.Hash;
+using Mono.Cecil;
 
 namespace Framework.CodeGen
 {
@@ -46,6 +47,12 @@ namespace Framework.CodeGen
             
             value = default;
             return false;
+        }
+        
+        public static uint GetReferenceHash(this MemberReference reference)
+        {
+            var str = string.Format("{0}/{1}", reference.Module.Name, reference.FullName);
+            return XXHash.ToUint32(str);
         }
     }
 }

@@ -20,7 +20,7 @@ namespace Framework.GameplayAbilities
         private readonly List<GameplayCueNotifyData> gameplayCueNotifies = new List<GameplayCueNotifyData>(32);
         private readonly Dictionary<GameplayTag, int> gameplayCueDataMap = new Dictionary<GameplayTag, int>(32, GameplayTag.comparer);
         private readonly Dictionary<GameplayCueNotifyActorKey, GameplayCueNotify_Actor> notifyActorMap = new Dictionary<GameplayCueNotifyActorKey, GameplayCueNotify_Actor>(32, GameplayCueNotifyActorKey.compare);
-        private readonly Dictionary<Type, List<GameplayCueNotify_Actor>> notifyActorCache = new Dictionary<Type, List<GameplayCueNotify_Actor>>();
+        private readonly Dictionary<uint, List<GameplayCueNotify_Actor>> notifyActorCache = new Dictionary<uint, List<GameplayCueNotify_Actor>>();
 
         private IGameplayCueNotifyLoader gameplayCueNotifyLoader;
 
@@ -234,9 +234,9 @@ namespace Framework.GameplayAbilities
             var key = new GameplayCueNotifyActorKey(target, notifyClass, notifyClass.uniqueInstancePerInstigator ? parameters.GetInstigator() : null, notifyClass.uniqueInstancePerSourceObject ? parameters.GetSource() : null);
             if (!notifyActorMap.TryGetValue(key, out var spawnedCue))
             {
-                var type = notifyClass.GetType();
+                var code = notifyClass.GetCode();
                 var found = false;
-                if (notifyActorCache.TryGetValue(type, out var notifyActors))
+                if (notifyActorCache.TryGetValue(code, out var notifyActors))
                 {
                     var count = notifyActors.Count;
                     for (var i = 0; i < count; i++)
@@ -254,7 +254,7 @@ namespace Framework.GameplayAbilities
                     if (notifyActors.Count == 0)
                     {
                         ListPool<GameplayCueNotify_Actor>.Release(notifyActors);
-                        notifyActorCache.Remove(type);
+                        notifyActorCache.Remove(code);
                     }
                 }
                 
@@ -284,11 +284,11 @@ namespace Framework.GameplayAbilities
 
             notifyActorMap.Remove(key);
 
-            var type = actor.GetType();
-            if (!notifyActorCache.TryGetValue(type, out var notifyActors))
+            var code = actor.GetCode();
+            if (!notifyActorCache.TryGetValue(code, out var notifyActors))
             {
                 notifyActors = ListPool<GameplayCueNotify_Actor>.Get();
-                notifyActorCache.Add(type, notifyActors);
+                notifyActorCache.Add(code, notifyActors);
             }
 
             if (!actor.IsPendingRemove())
