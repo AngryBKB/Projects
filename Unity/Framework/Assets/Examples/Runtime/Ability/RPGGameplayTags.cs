@@ -30,6 +30,8 @@ namespace Examples
         
         public static readonly GameplayTag UI_Hide;
 
+        public static readonly GameplayTag GameplayCue;
+
         static RPGGameplayTags()
         {
             Ability = GameplayTag.RequestGameplayTag("Ability");
@@ -58,6 +60,8 @@ namespace Examples
             Event_Damage_Taken = GameplayTag.RequestGameplayTag("Event.Damage.Taken");
 
             UI_Hide = GameplayTag.RequestGameplayTag("UI.Hide");
+            
+            GameplayCue = GameplayTag.RequestGameplayTag("GameplayCue");
         }
     }
 }

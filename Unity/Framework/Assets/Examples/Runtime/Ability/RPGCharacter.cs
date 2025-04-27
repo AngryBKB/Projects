@@ -230,6 +230,11 @@ namespace Examples
             return true;
         }
 
+        public Transform GetAuraAttachment()
+        {
+            return transform;
+        }
+
         public GameplayAbilitySpecHandle[] GetAbilityHandles()
         {
             return abilitySpecHandles;

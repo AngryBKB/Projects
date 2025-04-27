@@ -66,7 +66,8 @@ namespace Framework.GameplayAbilities
             gameplayCueDataMap.Clear();
             gameplayCueDataMap.Add(gameplayCueBaseTag, -1);
 
-            for (var i = 0; i < gameplayCueNotifies.Count; i++)
+            var count = gameplayCueNotifies.Count;
+            for (var i = 0; i < count; i++)
             {
                 gameplayCueDataMap.Add(gameplayCueNotifies[i].gameplayCueTag, i);
             }
@@ -74,6 +75,7 @@ namespace Framework.GameplayAbilities
             var tags = GameplayTagContainerPool.Get();
             gameplayCueBaseTag.GetGameplayTagChilds(ref tags);
             tags.Sort();
+            
             foreach (var tag in tags)
             {
                 if (gameplayCueDataMap.ContainsKey(tag))
@@ -95,7 +97,7 @@ namespace Framework.GameplayAbilities
 
             GameplayTagContainerPool.Release(tags);
 
-            for (var i = 0; i < gameplayCueNotifies.Count; i++)
+            for (var i = 0; i < count; i++)
             {
                 var data = gameplayCueNotifies[i];
                 var parentTag = data.gameplayCueTag.RequestDirectParent();
@@ -131,7 +133,7 @@ namespace Framework.GameplayAbilities
             HandleGameplayCueInternal(target, index, type, in parameters);
         }
 
-        public void HandleGameplayCueInternal(Actor target, int index, GameplayCueEvent type, in GameplayCueParameters parameters)
+        private void HandleGameplayCueInternal(Actor target, int index, GameplayCueEvent type, in GameplayCueParameters parameters)
         {
             if (index < 0 || index >= gameplayCueNotifies.Count)
             {

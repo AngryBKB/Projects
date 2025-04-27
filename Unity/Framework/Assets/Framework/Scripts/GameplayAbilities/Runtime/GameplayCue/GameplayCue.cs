@@ -20,13 +20,13 @@ namespace Framework.GameplayAbilities
         public readonly Actor instigator;
         public readonly object source;
 
-        private static readonly GameplayCueNotifyActorKey emptykey = new GameplayCueNotifyActorKey();
+        private static readonly GameplayCueNotifyActorKey emptyKey = new GameplayCueNotifyActorKey();
 
         public static GameplayCueNotifyActorKey empty
         {
             get
             {
-                return emptykey;
+                return emptyKey;
             }
         }
         
@@ -90,7 +90,7 @@ namespace Framework.GameplayAbilities
         }
     }
 
-    /** Indicates what type of action happend to a specific gameplay cue tag. Sometimes you will get multiple events at once */
+    /** Indicates what type of action happened to a specific gameplay cue tag. Sometimes you will get multiple events at once */
     public enum GameplayCueEvent
     {
         /** Called when GameplayCue is activated */

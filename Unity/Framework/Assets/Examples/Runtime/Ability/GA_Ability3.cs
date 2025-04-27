@@ -35,5 +35,11 @@ namespace Examples
 
             ApplyGameplayEffectToOwner(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), specHandle);
         }
+
+        protected override void Clear()
+        {
+            specHandle = GameplayEffectSpecHandle.empty;
+            base.Clear();
+        }
     }
 }

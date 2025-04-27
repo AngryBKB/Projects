@@ -6,7 +6,6 @@ using UnityEngine;
 namespace Framework.GameplayAbilities
 {
     [CreateAssetMenu(menuName = "GameplayAbilities/GameplayCue/GameplayCueNotifyMaps", fileName = nameof(GameplayCueNotifyMaps))]
-
     public class GameplayCueNotifyMaps : ScriptableObject
     {
         public string entryPath = "Assets/Contents/";

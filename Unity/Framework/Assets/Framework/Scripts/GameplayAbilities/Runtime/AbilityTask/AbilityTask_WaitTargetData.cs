@@ -1,5 +1,4 @@
 ﻿using System;
-using Object = UnityEngine.Object;
 
 namespace Framework.GameplayAbilities
 {
@@ -23,7 +22,7 @@ namespace Framework.GameplayAbilities
         protected override void OnActivate()
         {
             base.OnActivate();
-            if (targetActorClass != null && targetActor == null)
+            if (targetActorClass != null)
             {
                 targetActor = GameplayAbilityTargetActorPool.GetInstance().Get(targetActorClass);
             }
