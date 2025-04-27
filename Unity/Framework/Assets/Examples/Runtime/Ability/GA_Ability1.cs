@@ -29,7 +29,7 @@ namespace Examples
                 Log.ErrorFormat("{0} Activate", nameof(GA_Ability1));
             }
 
-            var task = AbilityTask_WaitTargetData.WaitTargetData(this, targetActor, GameplayTargetingConfirmationType.Custom);
+            var task = WaitTargetData(handle, actorInfo, this, targetActor, GameplayTargetingConfirmationType.Custom);
             task.onReceived += targetDataHandle =>
             {
                 var targetData = targetDataHandle.Get(0);
@@ -89,7 +89,7 @@ namespace Examples
                 Log.ErrorFormat("{0} End", nameof(GA_Ability1));
             }
             
-            //base.OnEndAbility(handle, actorInfo, wasCancelled);
+            base.OnEndAbility(handle, actorInfo, wasCancelled);
         }
     }
 }

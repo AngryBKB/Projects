@@ -307,10 +307,6 @@ namespace Framework.GameplayAbilities.CodeGen
             addGameplayAttributeData_MethodReference.Resolve().IsFamily = true;
         }
         
-        // private static uint GetReferenceHash(MemberReference reference)
-        // {
-        //     var str = string.Format("{0}/{1}", reference.Module.Name, reference.FullName);
-        //     return XXHash.ToUint32(str);
-        // }
+
     }
 }

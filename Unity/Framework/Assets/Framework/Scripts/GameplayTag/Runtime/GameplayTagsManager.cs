@@ -6,7 +6,7 @@ namespace Framework.GameplayTags
     public class GameplayTagsManager
     {
         public static readonly GameplayTagsManager Instance = new GameplayTagsManager();
-        private readonly Dictionary<string, GameplayTagNode> TagNodeMaps = new Dictionary<string, GameplayTagNode>(16);
+        private readonly Dictionary<string, GameplayTagNode> tagNodeMaps = new Dictionary<string, GameplayTagNode>(16);
 
         private GameplayTagsManager()
         {
@@ -25,7 +25,7 @@ namespace Framework.GameplayTags
                 return;
             }
             
-            TagNodeMaps.Clear();
+            tagNodeMaps.Clear();
             var tags = new List<string>(16);
             asset.GetTags(tags);
             int depth = 0;
@@ -52,7 +52,7 @@ namespace Framework.GameplayTags
                     var gameplayTag = new GameplayTag(t);
                     parentTags.Add(gameplayTag);
 
-                    if (TagNodeMaps.TryGetValue(t, out var existNode))
+                    if (tagNodeMaps.TryGetValue(t, out var existNode))
                     {
                         lastNode = existNode;
                     }
@@ -66,7 +66,7 @@ namespace Framework.GameplayTags
                             lastNode.childs.Add(tagNode);
                         }
                         
-                        TagNodeMaps.Add(gameplayTag.TagName, tagNode);
+                        tagNodeMaps.Add(gameplayTag.TagName, tagNode);
                         lastNode = tagNode;
                     }
                 }
@@ -75,7 +75,7 @@ namespace Framework.GameplayTags
 
         public GameplayTag RequestGameplayTag(string tagName, bool errorIfNotFound = true)
         {
-            if (TagNodeMaps.TryGetValue(tagName, out var tagNode))
+            if (tagNodeMaps.TryGetValue(tagName, out var tagNode))
             {
                 return tagNode.tag;
             }
@@ -90,7 +90,7 @@ namespace Framework.GameplayTags
         
         public bool TryRequestGameplayTag(string tagName, out GameplayTag gameplayTag, bool errorIfNotFound = true)
         {
-            if (TagNodeMaps.TryGetValue(tagName, out var tagNode))
+            if (tagNodeMaps.TryGetValue(tagName, out var tagNode))
             {
                 gameplayTag = tagNode.tag;
                 return true;
@@ -107,12 +107,12 @@ namespace Framework.GameplayTags
 
         public bool CheckIsValid(in GameplayTag gameplayTag)
         {
-            return gameplayTag.IsValid && TagNodeMaps.ContainsKey(gameplayTag.TagName);
+            return gameplayTag.IsValid && tagNodeMaps.ContainsKey(gameplayTag.TagName);
         }
 
         public bool CheckIsValid(string tagName)
         {
-            return !string.IsNullOrEmpty(tagName) && TagNodeMaps.ContainsKey(tagName);
+            return !string.IsNullOrEmpty(tagName) && tagNodeMaps.ContainsKey(tagName);
         }
 
         public bool CheckIsValid(GameplayTagContainer container)
@@ -130,7 +130,7 @@ namespace Framework.GameplayTags
 
         public GameplayTagContainer GetSingleTagContainer(in GameplayTag tag)
         {
-            if (tag.IsValid && TagNodeMaps.TryGetValue(tag.TagName, out var tagNode))
+            if (tag.IsValid && tagNodeMaps.TryGetValue(tag.TagName, out var tagNode))
             {
                 return tagNode.singleContainer;
             }
@@ -142,7 +142,7 @@ namespace Framework.GameplayTags
         {
             if (tag.IsValid)
             {
-                if (TagNodeMaps.TryGetValue(tag.TagName, out var node))
+                if (tagNodeMaps.TryGetValue(tag.TagName, out var node))
                 {
                     return node;
                 }
@@ -151,7 +151,7 @@ namespace Framework.GameplayTags
             return null;
         }
 
-        public void AddChildrenTags(ref GameplayTagContainer tags, GameplayTagNode node, bool recurve = true)
+        public static void AddChildrenTags(ref GameplayTagContainer tags, GameplayTagNode node, bool recurve = true)
         {
             foreach (var child in node.childs)
             {
@@ -166,13 +166,13 @@ namespace Framework.GameplayTags
         public int GameplayTagsMatchDepth(in GameplayTag left, in GameplayTag right)
         {
             var leftDepth = -1;
-            if (left.IsValid && TagNodeMaps.TryGetValue(left.TagName, out var node))
+            if (left.IsValid && tagNodeMaps.TryGetValue(left.TagName, out var node))
             {
                 leftDepth = node.depth;
             }
 
             var rightDepth = -1;
-            if (right.IsValid && TagNodeMaps.TryGetValue(right.TagName, out node))
+            if (right.IsValid && tagNodeMaps.TryGetValue(right.TagName, out node))
             {
                 rightDepth = node.depth;
             }

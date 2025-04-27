@@ -8,7 +8,7 @@ namespace Framework.GameplayAbilities
     {
         [SerializeField]
         public bool destroyOnConfirmation;
-        
+
         protected GameplayAbility ability;
         
         public Action<GameplayAbilityTargetDataHandle> onTargetDataReady;
@@ -21,9 +21,9 @@ namespace Framework.GameplayAbilities
             ability = inAbility;
         }
 
-        public virtual void ConfirmTargeting()
+        public virtual void ConfirmTargeting(bool checkAllowed = true)
         {
-            if (IsConfirmTargetingAllowed())
+            if (!checkAllowed || IsConfirmTargetingAllowed())
             {
                 ConfirmTargetingAndContinue();
                 if (destroyOnConfirmation)

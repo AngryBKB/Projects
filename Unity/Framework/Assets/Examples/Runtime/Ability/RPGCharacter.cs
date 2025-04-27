@@ -19,7 +19,7 @@ namespace Examples
 
         private int level = 1;
         private GameplayAbilitySpecHandle[] abilitySpecHandles;
-        private AbilitySystemComponent abilitySystemComponent;
+        private RPGAbilitySystemComponent abilitySystemComponent;
         private RPGCharacterHealthComponent healthComponent;
         private RPGCharacterMovement rpgCharacterMovement;
 
@@ -32,7 +32,7 @@ namespace Examples
             cachedCollider.enabled = true;
             rpgCharacterMovement = GetComponent<RPGCharacterMovement>();
             
-            abilitySystemComponent = GetComponent<AbilitySystemComponent>();
+            abilitySystemComponent = GetComponent<RPGAbilitySystemComponent>();
             healthComponent = GetComponent<RPGCharacterHealthComponent>();
             
             abilitySystemComponent.InitAbilityActorInfo(this, this);
@@ -84,6 +84,9 @@ namespace Examples
             abilitySystemComponent.RegisterActiveGameplayEffectStackCountChanged(OnActiveGameplayEffectStackCountChanged);
             abilitySystemComponent.RegisterActiveGameplayEffectTimeChanged(OnActiveGameplayEffectTimeChanged);
             abilitySystemComponent.RegisterActiveGameplayEffectInhibitionChanged(OnActiveGameplayEffectInhibitionChanged);
+            
+            abilitySystemComponent.RegisterGameplayAbilityTargetingStart(OnGameplayAbilityTargetingStart);
+            abilitySystemComponent.RegisterGameplayAbilityTargetingEnd(OnGameplayAbilityTargetingEnd);
 
             var blockMoveTags = RPGSystemGlobals.Get().GetBlockMoveTags();
             foreach (var blockMoveTag in blockMoveTags)
@@ -126,21 +129,14 @@ namespace Examples
                 abilitySystemComponent.TargetCancel();
                 currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
             }
-            
-            if (abilitySystemComponent.TryActivateAbility(handle))
-            {
-                currentActivateAbilityHandle = handle;
-            }
+
+            abilitySystemComponent.TryActivateAbility(handle);
         }
 
         public override void UnPossessed()
         {
-            if (currentActivateAbilityHandle != GameplayAbilitySpecHandle.empty)
-            {
-                abilitySystemComponent.TargetCancel();
-                currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
-            }
-            
+            abilitySystemComponent.TargetCancel();
+            currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
             base.UnPossessed();
         }
 
@@ -322,31 +318,16 @@ namespace Examples
 
         private void OnGameplayAbilityEndedEvent(GameplayAbilitySpecHandle handle, GameplayAbility ability)
         {
-            if (currentActivateAbilityHandle == handle)
-            {
-                currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
-            }
-            
             Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityEndedEvent), ability.name);
         }
 
         private void OnGameplayAbilityEndedWithDataEvent(AbilityEndedData data)
         {
-            if (currentActivateAbilityHandle == data.handle)
-            {
-                currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
-            }
-            
             Log.DebugFormat("{0}_{1}:{2} {3}", name, nameof(OnGameplayAbilityEndedWithDataEvent), data.ability.name, data.wasCancelled);
         }
 
         private void OnGameplayAbilityCommittedEvent(GameplayAbilitySpecHandle handle, GameplayAbility ability)
         {
-            if (currentActivateAbilityHandle == handle)
-            {
-                currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
-            }
-            
             Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityCommittedEvent), ability.name);
         }
 
@@ -431,9 +412,21 @@ namespace Examples
             Log.DebugFormat("{0}_{1}:{2} {3} {4}", name, nameof(OnActiveGameplayEffectTimeChanged), activeEffect.spec.GetGameplayEffect().name, duration, leftDuration);
         }
 
-        public void OnActiveGameplayEffectInhibitionChanged(ActiveGameplayEffect activeEffect, bool isInhibited)
+        private void OnActiveGameplayEffectInhibitionChanged(ActiveGameplayEffect activeEffect, bool isInhibited)
         {
             Log.DebugFormat("{0}_{1}:{2} {3}", name, nameof(OnActiveGameplayEffectInhibitionChanged), activeEffect.spec.GetGameplayEffect().name, isInhibited);
+        }
+
+        private void OnGameplayAbilityTargetingStart(GameplayAbilitySpecHandle handle)
+        {
+            currentActivateAbilityHandle = handle;
+            Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityTargetingStart), handle);
+        }
+        
+        private void OnGameplayAbilityTargetingEnd(GameplayAbilitySpecHandle handle)
+        {
+            currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
+            Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityTargetingEnd), handle);
         }
     }
 }

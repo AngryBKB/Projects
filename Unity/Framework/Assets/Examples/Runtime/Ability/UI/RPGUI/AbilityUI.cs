@@ -1,6 +1,7 @@
 ﻿using Framework.Core;
 using Framework.GameplayAbilities;
 using Framework.GameplayTags;
+using Framework.Logger;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,6 +18,9 @@ namespace Examples
         [SerializeField]
         private Text text;
 
+        [SerializeField]
+        private GameObject targetingGo;
+
         private RPGCharacter character;
         private GameplayAbilitySpec abilitySpec;
         private bool isCooldowning;
@@ -26,32 +30,42 @@ namespace Examples
             mask.gameObject.SetActive(false);
         }
 
-        public void InitFrom(RPGCharacter newCharacter, GameplayAbilitySpec newSpec)
+        public void InitFrom(RPGCharacter newCharacter, GameplayAbilitySpecHandle newHandle)
         {
             UnregisterEvent();
 
-            if (newCharacter == null || newSpec == null)
+            if (newCharacter == null || newHandle == GameplayAbilitySpecHandle.empty)
             {
                 return;
             }
 
             character = newCharacter;
-            abilitySpec = newSpec;
+            abilitySpec = character.GetAbilitySystemComponent().FindAbilitySpecFromHandle(newHandle);
             
             RegisterEvent();
-            CheckGameplayEffectCooldowning();
+            CheckGameplayAbilityCooldowning();
 
             var ability = (RPGGameplayAbility)abilitySpec.ability;
             image.sprite = ability.sprite;
+
+            if (targetingGo != null)
+            {
+                targetingGo.SetActive(false);
+            }
         }
 
         private void RegisterEvent()
         {
+            var abilitySystemComponent = (RPGAbilitySystemComponent)character.GetAbilitySystemComponent();
+
             var gameplayTag = abilitySpec.ability.GetCooldownTags().First;
             if (gameplayTag.IsValid)
             {
-                character.GetAbilitySystemComponent().RegisterGameplayTagEvent(gameplayTag, GameplayTagEventType.NewOrRemoved, OnGameplayEffectTagCountChanged);
+                abilitySystemComponent.RegisterGameplayTagEvent(gameplayTag, GameplayTagEventType.NewOrRemoved, OnGameplayEffectTagCountChanged);
             }
+            
+            abilitySystemComponent.RegisterGameplayAbilityTargetingStart(OnGameplayAbilityTargetingStart);
+            abilitySystemComponent.RegisterGameplayAbilityTargetingEnd(OnGameplayAbilityTargetingEnd);
         }
 
         private void UnregisterEvent()
@@ -60,12 +74,16 @@ namespace Examples
             {
                 return;
             }
-            
+
+            var abilitySystemComponent = (RPGAbilitySystemComponent)character.GetAbilitySystemComponent();
             var gameplayTag = abilitySpec.ability.GetCooldownTags().First;
             if (gameplayTag.IsValid)
             {
-                character.GetAbilitySystemComponent().UnregisterGameplayTagEvent(gameplayTag, GameplayTagEventType.NewOrRemoved, OnGameplayEffectTagCountChanged);
+                abilitySystemComponent.UnregisterGameplayTagEvent(gameplayTag, GameplayTagEventType.NewOrRemoved, OnGameplayEffectTagCountChanged);
             }
+            
+            abilitySystemComponent.UnregisterGameplayAbilityTargetingStart(OnGameplayAbilityTargetingStart);
+            abilitySystemComponent.UnregisterGameplayAbilityTargetingEnd(OnGameplayAbilityTargetingEnd);
         }
 
         private void OnGameplayEffectTagCountChanged(GameplayTag gameplayTag, int count)
@@ -74,7 +92,33 @@ namespace Examples
             mask.gameObject.SetActive(isCooldowning);
         }
 
-        private void CheckGameplayEffectCooldowning()
+        private void OnGameplayAbilityTargetingStart(GameplayAbilitySpecHandle handle)
+        {
+            if (abilitySpec.handle == handle)
+            {
+                if (targetingGo != null)
+                {
+                    targetingGo.SetActive(true);
+                }
+                
+                Log.ErrorFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityTargetingStart), handle);
+            }
+        }
+        
+        private void OnGameplayAbilityTargetingEnd(GameplayAbilitySpecHandle handle)
+        {
+            if (abilitySpec.handle == handle)
+            {
+                if (targetingGo != null)
+                {
+                    targetingGo.SetActive(false);
+                }
+                
+                Log.ErrorFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityTargetingEnd), handle);
+            }
+        }
+
+        private void CheckGameplayAbilityCooldowning()
         {
             isCooldowning = false;
             var gameplayTag = abilitySpec.ability.GetCooldownTags().First;
@@ -117,7 +161,7 @@ namespace Examples
 
         public bool IsShowing()
         {
-            return abilitySpec != null;
+            return abilitySpec != null && abilitySpec.handle.isValid;
         }
 
         public void Clear()

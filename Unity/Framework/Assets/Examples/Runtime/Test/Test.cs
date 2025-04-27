@@ -69,7 +69,7 @@ namespace Examples
             //var str = JsonConvert.SerializeObject(v2);
             //Log.Debug(str);
 
-            //var v4 =  JsonConvert.DeserializeObject<LVector3>(str);
+            //var v4 = JsonConvert.DeserializeObject<LVector3>(str);
             //Log.Debug(v4);
 
             //var r = new LRandom((int)DateTime.Now.Ticks);

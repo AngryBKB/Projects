@@ -62,7 +62,7 @@ namespace Framework.GameplayAbilities
         /** Called on server whenever a periodic GE executes on target */
         private event GameplayEffectAppliedDelegate onPeriodicGameplayEffectExecuteOnTargetEvent;
 
-        private AbilitySystemComponent()
+        protected AbilitySystemComponent()
         {
             gameplayTagCountContainer.Init();
             blockAbilityTags.Init();
@@ -239,21 +239,22 @@ namespace Framework.GameplayAbilities
 
             foreach (var targetActor in targetActors)
             {
-                if (targetActor != null)
+                if (targetActor == null)
                 {
-                    if (targetActor.IsConfirmTargetingAllowed())
-                    {
-                        if (!targetActor.destroyOnConfirmation)
-                        {
-                            spawnedTargetActors.Add(targetActor);
-                        }
-                        
-                        targetActor.ConfirmTargeting();
-                    }
-                    else
+                    continue;
+                }
+                
+                if (targetActor.IsConfirmTargetingAllowed())
+                {
+                    targetActor.ConfirmTargeting(false);
+                    if (!targetActor.destroyOnConfirmation)
                     {
                         spawnedTargetActors.Add(targetActor);
                     }
+                }
+                else
+                {
+                    spawnedTargetActors.Add(targetActor);
                 }
             }
             
@@ -874,6 +875,11 @@ namespace Framework.GameplayAbilities
         
         public void CancelAbility(GameplayAbilitySpec spec, GameplayAbility ignore = null)
         {
+            if (!spec.IsActive())
+            {
+                return;
+            }
+            
             if (spec.ability.instancingPolicy == GameplayAbilityInstancingPolicy.NonInstanced)
             {
                 spec.ability.CancelAbility(spec.handle, abilityActorInfo);
@@ -2176,7 +2182,7 @@ namespace Framework.GameplayAbilities
         {
             onPeriodicGameplayEffectExecuteOnTargetEvent -= onPeriodicGameplayEffectExecuteOnTarget;
         }
-        
+
         [MethodImpl((MethodImplOptions)256)]
         public void RegisterGameplayEventTagContainerEvent(GameplayTagContainer tags, GameplayEventTagDelegate onGameplayEventTag)
         {

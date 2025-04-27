@@ -62,7 +62,7 @@ namespace Examples
             }
             
             appliedEffectHandles.Clear();
-            //base.OnEndAbility(handle, actorInfo, wasCancelled);
+            base.OnEndAbility(handle, actorInfo, wasCancelled);
         }
 
         protected override void Clear()

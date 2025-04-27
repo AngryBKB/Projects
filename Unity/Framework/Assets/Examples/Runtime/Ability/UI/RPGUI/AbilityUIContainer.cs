@@ -39,8 +39,7 @@ namespace Examples
                 }
 
                 abilityUI.gameObject.SetActive(true);
-                var spec = character.GetAbilitySystemComponent().FindAbilitySpecFromHandle(handle);
-                abilityUI.InitFrom(character, spec);
+                abilityUI.InitFrom(character, handle);
             }
 
             //ListPool<GameplayAbilitySpec>.Release(abilities);

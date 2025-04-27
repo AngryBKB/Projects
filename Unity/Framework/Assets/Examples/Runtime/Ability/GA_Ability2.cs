@@ -43,7 +43,7 @@ namespace Examples
                 abilitySystemComponent.RemoveActiveGameplayEffect(geStackingHandle);
             }
             
-            //base.OnEndAbility(handle, actorInfo, wasCancelled);
+            base.OnEndAbility(handle, actorInfo, wasCancelled);
         }
 
         private void OnPeriodicGameplayEffectExecuteOnSelf(AbilitySystemComponent abilitySystemComponent, GameplayEffectSpec spec, ActiveGameplayEffectHandle handle)

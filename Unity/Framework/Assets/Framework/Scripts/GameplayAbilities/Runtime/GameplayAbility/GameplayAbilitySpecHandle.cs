@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Framework.Gameplay;
 
 namespace Framework.GameplayAbilities
@@ -73,6 +74,21 @@ namespace Framework.GameplayAbilities
         public override string ToString()
         {
             return handle.ToString();
+        }
+        
+                
+        public static readonly Comparer comparer = new Comparer();
+        public class Comparer : IEqualityComparer<GameplayAbilitySpecHandle>
+        {
+            public bool Equals(GameplayAbilitySpecHandle x, GameplayAbilitySpecHandle y)
+            {
+                return x.Equals(y);
+            }
+
+            public int GetHashCode(GameplayAbilitySpecHandle gameplayTag)
+            {
+                return gameplayTag.GetHashCode();
+            }
         }
     }
 }

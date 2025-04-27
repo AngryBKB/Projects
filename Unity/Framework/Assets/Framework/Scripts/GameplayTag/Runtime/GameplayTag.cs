@@ -99,7 +99,7 @@ namespace Framework.GameplayTags
             if (node != null)
             {
                 tags.AddTag(node.tag);
-                GameplayTagsManager.Instance.AddChildrenTags(ref tags, node, recurve);
+                GameplayTagsManager.AddChildrenTags(ref tags, node, recurve);
             }
             else
             {
