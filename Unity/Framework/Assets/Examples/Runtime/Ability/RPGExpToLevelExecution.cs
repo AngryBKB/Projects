@@ -17,14 +17,20 @@ namespace Examples
             output.MarkGameplayCuesHandledManually();
             output.MarkStackCountHandledManually();
         }
-        
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            AddAttributeCaptureDefinition(statics.expDefinition);
+        }
+
         public override void Execute(in GameplayEffectCustomExecutionParameters parameters, out GameplayEffectCustomExecutionOutput outExecutionOutput)
         {
             outExecutionOutput = output;
             if (parameters.AttemptCalculateCapturedAttributeMagnitude(in statics.expDefinition, AggregatorEvaluateParameters.empty, out var exp))
             {
                 var target = parameters.GetTargetAbilitySystemComponent();
-                if (target.GetAbilityOwnerActor().TryGetComponent(out RPGCharacter character))
+                if (target.GetAbilityOwnerActor() is RPGCharacter character)
                 {
                     var level = RPGSystemGlobals.Get().ExpToLevel(exp);
                     if (character.TrySetLevel(level))

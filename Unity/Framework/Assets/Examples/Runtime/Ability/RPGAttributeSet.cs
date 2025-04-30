@@ -20,6 +20,8 @@ namespace Examples
         private static readonly GameplayAttributeDefinition Armor;
         private static readonly GameplayAttributeDefinition MagicResistance;
 
+        private static readonly GameplayAttributeDefinition DamageIncrease;
+
         private static readonly GameplayAttributeDefinition MovementSpeed;
         private static readonly GameplayAttributeDefinition TurnRate;
         private static readonly GameplayAttributeDefinition Exp;
@@ -94,25 +96,26 @@ namespace Examples
                 var originalDamage = GetDamage();
                 SetDamage(0);
                 
-                if (originalDamage > 0)
-                {
-                    var eventTag = RPGGameplayTags.Event_Damage;
-                    var payload = new GameplayEventData(eventTag, effectCauser, owingActor, originalDamage);
-                    owner.HandleGameplayEvent(payload);
-
-                    context.GetInstigatorAbilitySystemComponent().HandleGameplayEvent(payload);
-                    
-                    var message = new RPGMessage(effectCauser, owingActor, originalDamage, 0);
-                    RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
-                }
+                var instigatorAbilitySystemComponent = context.GetInstigatorAbilitySystemComponent();
+                var damageIncrease = instigatorAbilitySystemComponent.GetAttributeValue(GetDamageIncreaseAttribute());
+                originalDamage *= damageIncrease;
                 
                 if (originalDamage > 0)
                 {
-                    var container = GameplayTagContainerPool.Get();
-                    data.spec.GetAllAssetTags(ref container);
+                    {
+                        var eventTag = RPGGameplayTags.Event_Damage;
+                        var payload = new GameplayEventData(eventTag, effectCauser, owingActor, originalDamage);
+                        owner.HandleGameplayEvent(payload);
+
+                        context.GetInstigatorAbilitySystemComponent().HandleGameplayEvent(payload);
+                    
+                        var message = new RPGMessage(effectCauser, owingActor, originalDamage, 0);
+                        RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
+                    }
 
                     var damageDone = 0f;
-                    if (container.HasTag(RPGGameplayTags.Damage_Physical))
+                    var damageTag = RPGGameUtils.FindDamageTag(data.spec);
+                    if (damageTag == RPGGameplayTags.Damage_Physical)
                     {
                         var armor = GetArmor();
                         var defense = 0.06f * armor / (1 + 0.06f * Mathf.Abs(armor));
@@ -120,7 +123,7 @@ namespace Examples
                         
                         Log.WarningFormat("Physical Damage: originalDamage:{0}, armor:{1}, defense:{2}, damageDone:{3}", originalDamage, armor, defense, damageDone);
                     }
-                    else if (container.HasTag(RPGGameplayTags.Damage_Magical))
+                    else if (damageTag == RPGGameplayTags.Damage_Magical)
                     {
                         var magicResistance = GetMagicResistance();
                         
@@ -128,10 +131,14 @@ namespace Examples
                         
                         Log.WarningFormat("Magical Damage: originalDamage:{0}, magicResistance:{1}, damageDone:{2}", originalDamage, magicResistance, damageDone);
                     }
-                    else if (container.HasTag(RPGGameplayTags.Damage_Pure))
+                    else if (damageTag == RPGGameplayTags.Damage_Pure)
                     {
                         damageDone = originalDamage;
                         Log.WarningFormat("Pure Damage: originalDamage:{0}, damageDone:{1}", originalDamage, damageDone);
+                    }
+                    else
+                    {
+                        Log.WarningFormat("Unknown Damage Tag: {0}", damageTag);
                     }
 
                     if (damageDone > 0)
@@ -147,8 +154,6 @@ namespace Examples
                         var message = new RPGMessage(effectCauser, owingActor, originalDamage, damageDone);
                         RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
                     }
-
-                    GameplayTagContainerPool.Release(container);
                 }
             }
             else if (attribute == GetHealingAttribute())
@@ -212,6 +217,12 @@ namespace Examples
         public static GameplayAttribute GetMagicResistanceAttribute()
         {
             return GetAttribute(typeof(RPGAttributeSet), nameof(MagicResistance));
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public static GameplayAttribute GetDamageIncreaseAttribute()
+        {
+            return GetAttribute(typeof(RPGAttributeSet), nameof(DamageIncrease));
         }
         
         [MethodImpl((MethodImplOptions)256)]
@@ -350,6 +361,18 @@ namespace Examples
         public void SetMagicResistance(float value)
         {
             SetAttributeValue(GetMagicResistanceAttribute(), value);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetDamageIncrease()
+        {
+            return GetAttributeValue(GetDamageIncreaseAttribute());
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetDamageIncrease(float value)
+        {
+            SetAttributeValue(GetDamageIncreaseAttribute(), value);
         }
         
         [MethodImpl((MethodImplOptions)256)]

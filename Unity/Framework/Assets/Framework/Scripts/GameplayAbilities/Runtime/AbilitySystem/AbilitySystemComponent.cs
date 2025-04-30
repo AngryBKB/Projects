@@ -11,10 +11,10 @@ namespace Framework.GameplayAbilities
 {
     public class AbilitySystemComponent : MonoBehaviour, IEnumerable<GameplayAbilitySpec>, IScopeLockable
     {
-        private readonly List<GameplayAbilitySpec> activatableAbilities = new List<GameplayAbilitySpec>();
-        private readonly ActiveGameplayEffectsContainer activeGameplayEffects = new ActiveGameplayEffectsContainer();
-        private readonly List<AttributeSet> attributeSets = new List<AttributeSet>(4);
-        private GameplayAbilityActorInfo abilityActorInfo;
+        protected readonly List<GameplayAbilitySpec> activatableAbilities = new List<GameplayAbilitySpec>();
+        protected readonly ActiveGameplayEffectsContainer activeGameplayEffects = new ActiveGameplayEffectsContainer();
+        protected readonly List<AttributeSet> attributeSets = new List<AttributeSet>(4);
+        protected GameplayAbilityActorInfo abilityActorInfo;
 
         private GameplayTagCountContainer gameplayTagCountContainer = new GameplayTagCountContainer();
         private GameplayTagCountContainer blockAbilityTags = new GameplayTagCountContainer();
@@ -1875,6 +1875,18 @@ namespace Framework.GameplayAbilities
         public void SetActiveGameplayEffectLevel(ActiveGameplayEffectHandle handle, int level)
         {
             activeGameplayEffects.SetActiveGameplayEffectLevel(handle, level);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public bool AttemptCalculateAttributeMagnitude(in GameplayAttribute attribute, in AggregatorEvaluateParameters parameters, out float value)
+        {
+            return activeGameplayEffects.AttemptCalculateAttributeMagnitude(attribute, parameters, out value);
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public bool AttemptCalculateAttributeMagnitudeWithBase(in GameplayAttribute attribute, in AggregatorEvaluateParameters parameters, float baseValue, out float value)
+        {
+            return activeGameplayEffects.AttemptCalculateAttributeMagnitudeWithBase(attribute, parameters, baseValue, out value);
         }
 
         [MethodImpl((MethodImplOptions)256)]

@@ -1164,6 +1164,32 @@ namespace Framework.GameplayAbilities
                 aggregator.RemoveAggregatorMod(handle);
             }
         }
+        
+        public bool AttemptCalculateAttributeMagnitude(in GameplayAttribute attribute, in AggregatorEvaluateParameters parameters, out float value)
+        {
+            var aggregator = FindOrCreateAttributeAggregator(attribute);
+            if (aggregator != null)
+            {
+                value = aggregator.Evaluate(in parameters);
+                return true;
+            }
+
+            value = 0;
+            return false;
+        }
+
+        public bool AttemptCalculateAttributeMagnitudeWithBase(in GameplayAttribute attribute, in AggregatorEvaluateParameters parameters, float baseValue, out float value)
+        {
+            var aggregator = FindOrCreateAttributeAggregator(attribute);
+            if (aggregator != null)
+            {
+                value = aggregator.EvaluateWithBase(baseValue, in parameters);
+                return true;
+            }
+
+            value = 0;
+            return false;
+        }
 
         private void ClearAllAttributeAggregators()
         {

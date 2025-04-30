@@ -10,11 +10,11 @@ namespace Examples.TargetActor
         
         public override void ConfirmTargetingAndContinue()
         {
-            var avatar = (Pawn)ability.GetAvatarActorFromActorInfo();
-            var cachedCamera = avatar.GetController().GetCamera();
+            var pawn = (Pawn)ability.GetAvatarActorFromActorInfo();
+            var cachedCamera = pawn.GetController().GetCamera();
             
             var ray = cachedCamera.ScreenPointToRay(Input.mousePosition);
-            var hitCount = Physics.RaycastNonAlloc(ray, hits, 1000);
+            var hitCount = Physics.RaycastNonAlloc(ray, hits, 5000);
             if (hitCount > 0)
             {
                 var hit = hits[0];

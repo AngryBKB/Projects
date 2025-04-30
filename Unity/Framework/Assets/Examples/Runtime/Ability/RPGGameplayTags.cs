@@ -19,6 +19,7 @@ namespace Examples
         public static readonly GameplayTag Status_Silenced;
         public static readonly GameplayTag Status_Rooted;
         
+        public static readonly GameplayTag Damage;
         public static readonly GameplayTag Damage_Physical;
         public static readonly GameplayTag Damage_Magical;
         public static readonly GameplayTag Damage_Pure;
@@ -50,6 +51,7 @@ namespace Examples
             Status_Silenced = GameplayTag.RequestGameplayTag("Status.Silenced");
             Status_Rooted = GameplayTag.RequestGameplayTag("Status.Rooted");
             
+            Damage = GameplayTag.RequestGameplayTag("Damage");
             Damage_Physical = GameplayTag.RequestGameplayTag("Damage.Physical");
             Damage_Magical = GameplayTag.RequestGameplayTag("Damage.Magical");
             Damage_Pure = GameplayTag.RequestGameplayTag("Damage.Pure");

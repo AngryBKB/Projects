@@ -35,7 +35,10 @@ namespace Examples
                 if (abilitySystemComponent != null && !appliedEffectHandles.ContainsKey(abilitySystemComponent))
                 {
                     var activeHandle = ApplyGameplayEffectToTarget(handle, actorInfo, abilitySystemComponent, gameplayEffect, GetAbilityLevel(handle, actorInfo));
-                    appliedEffectHandles.Add(abilitySystemComponent, activeHandle);
+                    if (activeHandle.isValid)
+                    {
+                        appliedEffectHandles.Add(abilitySystemComponent, activeHandle);
+                    }
                 }
             };
             
