@@ -1735,18 +1735,18 @@ namespace Framework.GameplayAbilities
         }
         
         [MethodImpl((MethodImplOptions)256)]
-        public void ExecutePeriodicEffect(ActiveGameplayEffectHandle handle)
+        internal void ExecutePeriodicEffect(ActiveGameplayEffectHandle handle)
         {
             activeGameplayEffects.ExecutePeriodicGameplayEffect(handle);
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public void CheckDurationExpired(ActiveGameplayEffectHandle handle)
+        internal void CheckDurationExpired(ActiveGameplayEffectHandle handle)
         {
             activeGameplayEffects.CheckDurationExpired(handle);
         }
         
-        public virtual void HandleChangeAbilityCanBeCanceled(GameplayTagContainer abilityTags, GameplayAbility ability, bool canBecanceled)
+        protected internal virtual void HandleChangeAbilityCanBeCanceled(GameplayTagContainer abilityTags, GameplayAbility ability, bool canBecanceled)
         {
         }
 

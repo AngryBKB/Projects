@@ -150,29 +150,20 @@ namespace Examples
     {
         public readonly Actor instigator;
         public readonly Actor target;
-        public readonly ValueType optionalValue;
-        public readonly ValueType optionalValue2;
         public readonly object optional;
-        public readonly object optional2;
         
         public RPGMessage(Actor instigator, Actor target)
         {
             this.instigator = instigator;
             this.target = target;
-            optionalValue = default;
-            optionalValue2 = default;
             optional = null;
-            optional2 = null;
         }
 
-        public RPGMessage(Actor instigator, Actor target, ValueType optionalValue, ValueType optionalValue2, object optional = null, object optional2 = null)
+        public RPGMessage(Actor instigator, Actor target, object optional = null)
         {
             this.instigator = instigator;
             this.target = target;
-            this.optionalValue = optionalValue;
-            this.optionalValue2 = optionalValue2;
             this.optional = optional;
-            this.optional2 = optional2;
         }
     }
     

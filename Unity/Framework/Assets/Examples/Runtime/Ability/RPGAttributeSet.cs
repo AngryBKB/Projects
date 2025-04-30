@@ -104,12 +104,14 @@ namespace Examples
                 {
                     {
                         var eventTag = RPGGameplayTags.Event_Damage;
-                        var payload = new GameplayEventData(eventTag, effectCauser, owingActor, originalDamage);
+                        var damageData = new RPGDamageData(originalDamage);
+
+                        var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageData);
                         owner.HandleGameplayEvent(payload);
 
                         context.GetInstigatorAbilitySystemComponent().HandleGameplayEvent(payload);
-                    
-                        var message = new RPGMessage(effectCauser, owingActor, originalDamage, 0);
+
+                        var message = new RPGMessage(effectCauser, owingActor, damageData);
                         RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
                     }
 
@@ -146,12 +148,14 @@ namespace Examples
                         SetHealth(GetHealth() - damageDone);
                         
                         var eventTag = RPGGameplayTags.Event_Damage_Taken;
-                        var payload = new GameplayEventData(eventTag, effectCauser, owingActor, originalDamage, damageDone);
+                        var damageData = new RPGDamageData(originalDamage, damageDone);
+                        
+                        var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageData);
                         owner.HandleGameplayEvent(payload);
 
                         context.GetInstigatorAbilitySystemComponent().HandleGameplayEvent(payload);
                     
-                        var message = new RPGMessage(effectCauser, owingActor, originalDamage, damageDone);
+                        var message = new RPGMessage(effectCauser, owingActor, damageData);
                         RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
                     }
                 }
