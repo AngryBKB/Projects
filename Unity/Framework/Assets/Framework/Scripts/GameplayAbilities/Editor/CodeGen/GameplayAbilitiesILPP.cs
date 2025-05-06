@@ -7,6 +7,7 @@ using Mono.Cecil.Cil;
 using Mono.Cecil.Rocks;
 using System.Collections.Generic;
 using Unity.CompilationPipeline.Common.ILPostProcessing;
+using UnityEngine.Pool;
 
 namespace Framework.GameplayAbilities.CodeGen
 {
@@ -24,6 +25,7 @@ namespace Framework.GameplayAbilities.CodeGen
         private MethodReference addGameplayAttributeMap_MethodReference;
         private MethodReference addGameplayAttributeData_MethodReference;
 
+        private MethodReference gameplayAttribute_Constructor_TypeReference;
         private TypeReference gameplayAttributeDefinition_TypeReference;
 
         private TypeReference gameplayAbilityTargetActor_TypeReference;
@@ -113,6 +115,30 @@ namespace Framework.GameplayAbilities.CodeGen
                 {
                     gameplayCueNotify_Actor_TypeReference = moduleDefinition.ImportReference(typeDefinition);
                 }
+                else if (name == nameof(GameplayAttribute))
+                {
+                    var methodDefinition = typeDefinition.GetConstructors().FirstOrDefault(md =>
+                    {
+                        if (md.Parameters.Count != 2)
+                        {
+                            return false;
+                        }
+
+                        if (md.Parameters[0].ParameterType.Resolve() != moduleDefinition.TypeSystem.String.Resolve())
+                        {
+                            return false;
+                        }
+
+                        if (md.Parameters[1].ParameterType.Resolve() != moduleDefinition.TypeSystem.String.Resolve())
+                        {
+                            return false;
+                        }
+                        
+                        return true;
+                    });
+
+                    gameplayAttribute_Constructor_TypeReference = moduleDefinition.ImportReference(methodDefinition);
+                }
             }
 
             type_TypeReference = moduleDefinition.ImportReference(typeof(Type));
@@ -200,6 +226,8 @@ namespace Framework.GameplayAbilities.CodeGen
             staticIlProcessor.Emit(OpCodes.Ldloc, typeVariableLocIndex);
             staticIlProcessor.Emit(OpCodes.Callvirt, dictionary_TypeMaps_Add_MethodReference);
             
+            var cachedAttributeNames = ListPool<string>.Get();
+
             foreach (var fieldDefinition in typeDefinition.Fields)
             {
                 if (!fieldDefinition.FieldType.Is(gameplayAttributeDefinition_TypeReference))
@@ -211,17 +239,53 @@ namespace Framework.GameplayAbilities.CodeGen
                 {
                     log.Error($"GameplayAttributeDefinition field({fieldDefinition.Name}) must be static", typeDefinition);
                 }
-                
+
                 ilProcessor.Emit(OpCodes.Ldarg_0);
+                
                 ilProcessor.Emit(OpCodes.Ldstr, typeDefinition.FullName);
                 ilProcessor.Emit(OpCodes.Ldstr, fieldDefinition.Name);
+                ilProcessor.Emit(OpCodes.Newobj, gameplayAttribute_Constructor_TypeReference);
+                
                 ilProcessor.Emit(OpCodes.Call, addGameplayAttributeData_MethodReference);
                 
                 staticIlProcessor.Emit(OpCodes.Ldloc, typeVariableLocIndex);
                 staticIlProcessor.Emit(OpCodes.Ldstr, fieldDefinition.Name);
                 staticIlProcessor.Emit(OpCodes.Call, addGameplayAttributeMap_MethodReference);
+
+                cachedAttributeNames.Add(fieldDefinition.Name);
+            }
+
+            var parent = typeDefinition.BaseType;
+            while (parent != null && parent.Is(attributeSet_TypeReference))
+            {
+                var parentTypeDefinition = parent.Resolve();
+                if (parentTypeDefinition != null)
+                {
+                    foreach (var fieldDefinition in parentTypeDefinition.Fields)
+                    {
+                        if (!fieldDefinition.FieldType.Is(gameplayAttributeDefinition_TypeReference))
+                        {
+                            continue;
+                        }
+                        
+                        if (cachedAttributeNames.Contains(fieldDefinition.Name))
+                        {
+                            log.Error($"GameplayAttributeDefinition field({fieldDefinition.Name}) is already defined in parent({parentTypeDefinition.FullName})", typeDefinition);
+                            goto A;
+                        }
+                    }
+                    
+                    parent = parentTypeDefinition.BaseType;
+                }
+                else
+                {
+                    break;
+                }
             }
             
+            A:
+            ListPool<string>.Release(cachedAttributeNames);
+
             ilProcessor.Emit(OpCodes.Ret);
             ilProcessor.Body.Optimize();
             

@@ -138,7 +138,7 @@ namespace Framework.GameplayAbilities
         
         public bool IsEmpty()
         {
-            return customMatch == null && owningTagQuery.IsEmpty && effectTagQuery.IsEmpty && sourceTagQuery.IsEmpty;
+            return owningTagQuery.IsEmpty && effectTagQuery.IsEmpty && sourceTagQuery.IsEmpty && customMatch == null;
         }
     }
 }

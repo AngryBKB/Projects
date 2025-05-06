@@ -1,6 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
 using Framework.GameplayAbilities;
-using Framework.GameplayTags;
 using Framework.Logger;
 using UnityEngine;
 
@@ -31,13 +30,13 @@ namespace Examples
         
         public override void PreAttributeChange(in GameplayAttribute attribute, ref float newValue)
         {
-            base.PreAttributeChange(in attribute, ref newValue);
+            //base.PreAttributeChange(in attribute, ref newValue);
             ClampAttribute(attribute, ref newValue);
         }
 
         public override void PostAttributeChange(in GameplayAttribute attribute, float oldValue, float newValue)
         {
-            base.PostAttributeChange(in attribute, oldValue, newValue);
+            //base.PostAttributeChange(in attribute, oldValue, newValue);
             if (attribute == GetMaxHealthAttribute())
             {
                 AdjustAttributeForMaxChange(GetHealthAttribute(), oldValue, newValue);
@@ -50,7 +49,7 @@ namespace Examples
 
         public override void PreAttributeBaseChange(in GameplayAttribute attribute, ref float newValue)
         {
-            base.PreAttributeBaseChange(in attribute, ref newValue);
+            //base.PreAttributeBaseChange(in attribute, ref newValue);
             ClampAttribute(attribute, ref newValue);
         }
 
@@ -86,6 +85,7 @@ namespace Examples
 
         public override void PostGameplayEffectExecute(in GameplayEffectModCallbackData data)
         {
+            //base.PostGameplayEffectExecute(data);
             var attribute = data.evaluatedData.attribute;
             if (attribute == GetDamageAttribute())
             {
@@ -425,7 +425,7 @@ namespace Examples
         public void SetDamage(float value)
         {
             SetAttributeValue(GetDamageAttribute(), value);
-        }
+        } 
         
         [MethodImpl((MethodImplOptions)256)]
         public float GetHealing()

@@ -165,7 +165,7 @@ namespace Framework.GameplayAbilities
         
         public AttributeSet GetAttributeSet(in GameplayAttribute attribute)
         {
-            if (attribute != GameplayAttribute.empty)
+            if (attribute.IsValid())
             {
                 var attributeSetClass = attribute.GetAttributeSetClass();
                 foreach (var attributeSet in attributeSets)
