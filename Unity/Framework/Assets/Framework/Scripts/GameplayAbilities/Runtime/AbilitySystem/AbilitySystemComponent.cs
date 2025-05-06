@@ -354,11 +354,11 @@ namespace Framework.GameplayAbilities
             GameplayAbility ability;
             if (specAbility.instancingPolicy == GameplayAbilityInstancingPolicy.InstancedPerActor)
             {
-                ability = spec.GetPrimaryInstance();
-                if (ability == null)
-                {
+                //ability = spec.GetPrimaryInstance();
+                //if (ability == null)
+                //{
                     ability = CreateNewInstanceOfAbility(spec, specAbility);
-                }
+                //}
             }
             else
             {

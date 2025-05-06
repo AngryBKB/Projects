@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Framework.GameplayAbilities
 {
     [Serializable]
-    public struct GameplayAttribute
+    public struct GameplayAttribute : IEquatable<GameplayAttribute>
     {
         [SerializeField]
         private string attributeSetClass;

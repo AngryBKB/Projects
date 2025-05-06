@@ -1,10 +1,11 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Framework.Gameplay;
 
 namespace Framework.GameplayAbilities
 {
-    public readonly struct GameplayAbilitySpecHandle
+    public readonly struct GameplayAbilitySpecHandle : IEquatable<GameplayAbilitySpecHandle>
     {
         public readonly int handle;
 

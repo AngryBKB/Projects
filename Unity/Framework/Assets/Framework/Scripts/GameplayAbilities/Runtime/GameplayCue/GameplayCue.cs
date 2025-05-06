@@ -13,7 +13,7 @@ namespace Framework.GameplayAbilities
         public int parentIndex;
     }
     
-    public readonly struct GameplayCueNotifyActorKey
+    public readonly struct GameplayCueNotifyActorKey : IEquatable<GameplayCueNotifyActorKey>
     {
         public readonly Actor target;
         public readonly GameplayCueNotify_Actor notifyClass;

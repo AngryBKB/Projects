@@ -400,7 +400,7 @@ namespace Framework.GameplayAbilities
     }
 
     [Serializable]
-    public struct GameplayEffectAttributeCaptureDefinition
+    public struct GameplayEffectAttributeCaptureDefinition : IEquatable<GameplayEffectAttributeCaptureDefinition>
     {
         public GameplayAttribute attributeToCapture;
         public GameplayEffectAttributeCaptureSource attributeSource;
