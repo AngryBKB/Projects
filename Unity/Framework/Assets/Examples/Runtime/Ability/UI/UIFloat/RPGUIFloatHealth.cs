@@ -6,11 +6,11 @@ namespace Examples
 {
     public class RPGUIFloatHealth : MonoBehaviour
     {
-        [SerializeField]
+        [SerializeField, Min(0)]
         private float ghostSpeed = 3;
 
-        [SerializeField]
-        private float threshold;
+        [SerializeField, Min(0)]
+        private float threshold = 0.02f;
         
         [SerializeField]
         private Slider slider;
@@ -25,12 +25,7 @@ namespace Examples
         private float targetValue;
         private float deltaValue;
 
-        public void InitCharacter(RPGCharacter character)
-        {
-            CheckHealthValue(character);
-        }
-        
-        private void CheckHealthValue(RPGCharacter character)
+        public void Init(RPGCharacter character)
         {
             Clear();
             if (character != null)
@@ -69,6 +64,10 @@ namespace Examples
             else
             {
                 deltaValue = targetValue - currentValue;
+                if (deltaValue > 0)
+                {
+                    deltaValue = Mathf.Max(deltaValue, threshold);
+                }
             }
         }
 

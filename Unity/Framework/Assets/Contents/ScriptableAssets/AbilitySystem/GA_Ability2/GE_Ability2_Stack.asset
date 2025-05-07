@@ -171,13 +171,13 @@ MonoBehaviour:
         parentTags: []
   - attribute:
       attributeSetClass: Examples.RPGAttributeSet
-      attribute: MovementSpeed
-    modifierOp: 1
+      attribute: MaxPhysicalShield
+    modifierOp: 0
     modifierEvaluationChannel: 0
     modifierMagnitude:
       magnitudeCalculationType: 0
       scalableMagnitude:
-        value: 1.1
+        value: 20
         curveTable:
           curveTable: {fileID: 0}
           curveRow: 

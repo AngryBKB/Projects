@@ -6,16 +6,26 @@ namespace Examples
 {
     public static class RPGGameUtils
     {
-        public static GameplayTag FindDamageTag(GameplayEffectSpec abilitySpec)
+        public static GameplayTag FindDamageTag(GameplayEffectSpec spec)
         {
-            var tags = abilitySpec.dynamicAssetTags;
-            if (FindDamageTag(tags, out var damageTag))
+            return FindTargetTag(spec, RPGGameplayTags.Damage);
+        }
+
+        public static GameplayTag FindShieldTag(GameplayEffectSpec spec)
+        {
+            return FindTargetTag(spec, RPGGameplayTags.Effect_Shield);
+        }
+        
+        private static GameplayTag FindTargetTag(GameplayEffectSpec spec, GameplayTag targetTag)
+        {
+            var tags = spec.dynamicAssetTags;
+            if (FindTargetTag(tags, targetTag, out var damageTag))
             {
                 return damageTag;
             }
 
-            tags = abilitySpec.GetGameplayEffectTags();
-            if (FindDamageTag(tags, out damageTag))
+            tags = spec.GetGameplayEffectTags();
+            if (FindTargetTag(tags, targetTag, out damageTag))
             {
                 return damageTag;
             }
@@ -23,28 +33,28 @@ namespace Examples
             return GameplayTag.Empty;
         }
 
-        private static bool FindDamageTag(GameplayTagContainer tags, out GameplayTag damageTag)
+        private static bool FindTargetTag(GameplayTagContainer tagContainer, GameplayTag targetTag, out GameplayTag resultTag)
         {
-            if (!tags.IsEmpty)
+            if (!tagContainer.IsEmpty)
             {
-                using var damageTags = GameplayTagContainerPool.Get();
+                using var tags = GameplayTagContainerPool.Get();
 
-                var tempTags = damageTags;
-                tags.Filter(RPGGameplayTags.Damage, ref tempTags);
+                var tempTags = tags;
+                tagContainer.Filter(targetTag, ref tempTags);
 
-                if (!damageTags.IsEmpty)
+                if (!tags.IsEmpty)
                 {
-                    if (damageTags.Count > 1)
+                    if (tags.Count > 1)
                     {
-                        Log.WarningFormat("Multiple damage tags found in ability spec. {0}", damageTags.ToString());
+                        Log.WarningFormat("Multiple target tags found. {0}", tags.ToString());
                     }
                     
-                    damageTag = damageTags.First;
+                    resultTag = tags.First;
                     return true;
                 }
             }
 
-            damageTag = GameplayTag.Empty;
+            resultTag = GameplayTag.Empty;
             return false;
         }
     }

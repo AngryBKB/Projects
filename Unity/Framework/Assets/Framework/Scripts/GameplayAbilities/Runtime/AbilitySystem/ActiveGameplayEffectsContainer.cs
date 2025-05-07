@@ -876,6 +876,11 @@ namespace Framework.GameplayAbilities
                 for (var i = 0; i < spec.gameplayEffect.grantedAbilities.Length; i++)
                 {
                     var def = spec.gameplayEffect.grantedAbilities[i];
+                    if (def.assignedHandle.isValid)
+                    {
+                        continue;
+                    }
+                    
                     var level = (int)def.levelScalableFloat.GetValueAtLevel(spec.GetLevel());
 
                     var abilitySpec = new GameplayAbilitySpec(def.ability, level, source);
@@ -883,6 +888,8 @@ namespace Framework.GameplayAbilities
                     abilitySpec.MergeSetByCallerMagnitudes(spec.GetSetByCallerTagMagnitudes());
                     owner.GiveAbility(abilitySpec);
                     def.assignedHandle = abilitySpec.handle;
+                    def.source = source;
+                    AbilitySystemHelper.CopyDict(ref def.setByCallerTagMagnitudes, spec.GetSetByCallerTagMagnitudes(), GameplayTag.comparer);
                     spec.AddGrantedAbility(def);
 
                     if (def.activatePolicy == GameplayEffectGrantedAbilityActivatePolicy.ActivateOnGive)
@@ -1277,6 +1284,32 @@ namespace Framework.GameplayAbilities
             foreach (var activeEffect in this)
             {
                 if (activeEffect.handle == handle)
+                {
+                    return activeEffect;
+                }
+            }
+
+            return null;
+        }
+        
+        public ActiveGameplayEffect GetActiveGameplayEffect(GameplayEffect gameplayEffect)
+        {
+            foreach (var activeEffect in this)
+            {
+                if (activeEffect.spec.gameplayEffect == gameplayEffect)
+                {
+                    return activeEffect;
+                }
+            }
+
+            return null;
+        }
+        
+        public ActiveGameplayEffect GetActiveGameplayEffectWithInstigator(GameplayEffect gameplayEffect, AbilitySystemComponent instigator)
+        {
+            foreach (var activeEffect in this)
+            {
+                if (activeEffect.spec.gameplayEffect == gameplayEffect && activeEffect.spec.GetContext().GetInstigatorAbilitySystemComponent() == instigator)
                 {
                     return activeEffect;
                 }

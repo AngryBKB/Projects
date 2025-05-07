@@ -48,17 +48,15 @@ namespace Examples
 
         private void OnPeriodicGameplayEffectExecuteOnSelf(AbilitySystemComponent abilitySystemComponent, GameplayEffectSpec spec, ActiveGameplayEffectHandle handle)
         {
-            if (geMainHandle != handle)
+            if (geMainHandle == handle || spec.GetGameplayEffect() == geMain && spec.GetContext().GetAbility() == this)
             {
-                return;
+                geStackingHandle = ApplyGameplayEffectToOwner(currentSpecHandle, currentActorInfo, geStacking, spec.GetLevel());
             }
-            
-            geStackingHandle = ApplyGameplayEffectToOwner(currentSpecHandle, currentActorInfo, geStacking, spec.GetLevel());
         }
 
         private void OnActiveGameplayEffectRemoved(ActiveGameplayEffect activeEffect)
         {
-            if (activeEffect.handle == geMainHandle)
+            if (activeEffect.handle == geMainHandle || activeEffect.spec.GetGameplayEffect() == geMain && activeEffect.spec.GetContext().GetAbility() == this)
             {
                 EndAbility(currentSpecHandle, currentActorInfo);
             }

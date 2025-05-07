@@ -987,13 +987,13 @@ namespace Framework.GameplayAbilities
 
         /** What granted this spec, not replicated or settable in editor */
         [NonSerialized]
-        public Actor source;
+        public object source;
 
         /** SetByCaller Magnitudes that were passed in to this ability by a GE (GE's that grant abilities) */
         [NonSerialized]
         public Dictionary<GameplayTag, float> setByCallerTagMagnitudes;
 
-        /** This handle can be set if the SpecDef is used to create a real FGameplaybilitySpec */
+        /** This handle can be set if the SpecDef is used to create a real FGameplayAbilitySpec */
         [NonSerialized]
         public GameplayAbilitySpecHandle assignedHandle;
     }

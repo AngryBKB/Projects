@@ -10,6 +10,7 @@ namespace Examples
         public AbilityUIContainer abilityUIContainer;
         public HealthManaUIBar healthManaUIBar;
         public AttributesUI attributesUI;
+        public ShieldsUI shieldsUI;
         
         private RPGCharacter character;
 
@@ -47,6 +48,7 @@ namespace Examples
             healthManaUIBar.OnCharacterChange(character);
             effectUIContainer.OnCharacterChange(character);
             attributesUI.OnCharacterChange(character);
+            shieldsUI.OnCharacterChange(character);
         }
 
         private void OnShowDetailUI()

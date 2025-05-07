@@ -11,6 +11,9 @@ namespace Examples
         [SerializeField]
         private RPGUIFloatStatus rpgUIFloatStatus;
 
+        [SerializeField]
+        private ShieldsUI shieldsUI;
+
         private RPGCharacter character;
 
         public void InitCharacter(RPGCharacter newCharacter)
@@ -25,8 +28,9 @@ namespace Examples
             character = newCharacter;
             RegisterEvent();
 
-            rpgUIFloatHealth.InitCharacter(character);
-            rpgUIFloatStatus.InitCharacter(character);
+            rpgUIFloatHealth.Init(character);
+            rpgUIFloatStatus.Init(character);
+            shieldsUI.OnCharacterChange(character);
         }
 
         private void RegisterEvent()
@@ -54,7 +58,7 @@ namespace Examples
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetHealthAttribute(), rpgUIFloatHealth.OnGameplayAttributeHealthValueChanged);
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetMaxHealthAttribute(), rpgUIFloatHealth.OnGameplayAttributeMaxHealthValueChanged);
             
-            abilitySystemComponent.RegisterGenericGameplayTagEvent(GameplayTagEventType.NewOrRemoved, rpgUIFloatStatus.OnGameplayTagChange);
+            abilitySystemComponent.UnregisterGenericGameplayTagEvent(GameplayTagEventType.NewOrRemoved, rpgUIFloatStatus.OnGameplayTagChange);
         }
 
         public override void OnUpdate()

@@ -16,7 +16,7 @@ MonoBehaviour:
   durationMagnitude:
     magnitudeCalculationType: 0
     scalableMagnitude:
-      value: 20
+      value: 5
       curveTable:
         curveTable: {fileID: 0}
         curveRow: 
@@ -83,12 +83,12 @@ MonoBehaviour:
   executions: []
   conditionalGameplayEffects: []
   period:
-    value: 0.2
+    value: 0.5
     curveTable:
       curveTable: {fileID: 0}
       curveRow: 
       previewLevel: 0
-  executePeriodicEffectOnApplication: 0
+  executePeriodicEffectOnApplication: 1
   periodicInhibitionPolicy: 0
   chanceToApplyToTarget:
     value: 1

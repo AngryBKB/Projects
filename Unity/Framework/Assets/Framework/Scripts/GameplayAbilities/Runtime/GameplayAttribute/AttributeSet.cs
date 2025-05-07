@@ -20,7 +20,7 @@ namespace Framework.GameplayAbilities
 
         // il post will make this `protected`
         internal static readonly Dictionary<string, Type> typeMaps = new Dictionary<string, Type>();
-        private static readonly Dictionary<Type, Dictionary<string, GameplayAttribute>> gameplayAttributeMaps = new Dictionary<Type, Dictionary<string, GameplayAttribute>>();
+        private static readonly Dictionary<string, Dictionary<string, GameplayAttribute>> gameplayAttributeMaps = new Dictionary<string, Dictionary<string, GameplayAttribute>>();
 
         public AttributeSet()
         {
@@ -28,9 +28,9 @@ namespace Framework.GameplayAbilities
         }
         
         [MethodImpl((MethodImplOptions)256)]
-        protected static GameplayAttribute GetAttribute(Type type, string name)
+        protected static GameplayAttribute GetAttribute(string className, string name)
         {
-            if (gameplayAttributeMaps.TryGetValue(type, out var attributes))
+            if (gameplayAttributeMaps.TryGetValue(className, out var attributes))
             {
                 if (attributes.TryGetValue(name, out var attribute))
                 {
@@ -42,16 +42,17 @@ namespace Framework.GameplayAbilities
         }
         
         // il post will make this `protected`
-        internal static void AddGameplayAttributeMap(Type type, string attribute)
+        internal static void AddGameplayAttributeMap(GameplayAttribute attribute)
         {
-            if (!gameplayAttributeMaps.TryGetValue(type, out var attributes))
+            var className = attribute.GetAttributeSetClass();
+            if (!gameplayAttributeMaps.TryGetValue(className, out var attributes))
             {
                 attributes = new Dictionary<string, GameplayAttribute>(16);
-                gameplayAttributeMaps.Add(type, attributes);
+                gameplayAttributeMaps.Add(className, attributes);
             }
 
-            var fullName = type.FullName;
-            if (attributes.ContainsKey(attribute))
+            var name = attribute.GetAttribute();
+            if (attributes.ContainsKey(name))
             {
                 if (AbilitySystemLog.IsErrorAllowed())
                 {
@@ -60,8 +61,7 @@ namespace Framework.GameplayAbilities
             }
             else
             {
-                var gameplayAttribute = new GameplayAttribute(fullName, attribute);
-                attributes.Add(attribute, gameplayAttribute);
+                attributes.Add(name, attribute);
             }
         }
 

@@ -10,8 +10,13 @@ namespace Examples
         
         public static readonly GameplayTag Effect;
         public static readonly GameplayTag Effect_Ability;
+        
         public static readonly GameplayTag Effect_Remove_OnSpawn;
         public static readonly GameplayTag Effect_Remove_OnDeath;
+        
+        public static readonly GameplayTag Effect_Shield;
+        public static readonly GameplayTag Effect_Shield_Physical;
+        public static readonly GameplayTag Effect_Shield_Magical;
 
         public static readonly GameplayTag Status;
         public static readonly GameplayTag Status_Death;
@@ -44,7 +49,11 @@ namespace Examples
             
             Effect_Remove_OnSpawn = GameplayTag.RequestGameplayTag("Effect.Remove.OnSpawn");
             Effect_Remove_OnDeath = GameplayTag.RequestGameplayTag("Effect.Remove.OnDeath");
-
+            
+            Effect_Shield = GameplayTag.RequestGameplayTag("Effect.Shield");
+            Effect_Shield_Physical = GameplayTag.RequestGameplayTag("Effect.Shield.Physical");
+            Effect_Shield_Magical = GameplayTag.RequestGameplayTag("Effect.Shield.Magical");
+            
             Status = GameplayTag.RequestGameplayTag("Status");
             Status_Death = GameplayTag.RequestGameplayTag("Status.Death");
             Status_Stunted = GameplayTag.RequestGameplayTag("Status.Stunted");

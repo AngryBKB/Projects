@@ -213,20 +213,16 @@ namespace Framework.GameplayAbilities.CodeGen
 
             var staticIlProcessor = staticConstructor.Body.GetILProcessor();
             
-            var typeVariableLocIndex = staticIlProcessor.Body.Variables.Count;
-            staticIlProcessor.Body.Variables.Add(new VariableDefinition(type_TypeReference));
-
+            staticIlProcessor.Emit(OpCodes.Ldsfld, attributeSet_TypeMaps_FieldReference);
+            staticIlProcessor.Emit(OpCodes.Ldstr, typeDefinition.FullName);
+            
             var typeReference = moduleDefinition.ImportReference(typeDefinition);
             staticIlProcessor.Emit(OpCodes.Ldtoken, typeReference);
             staticIlProcessor.Emit(OpCodes.Callvirt, type_RuntimeTypeHandle_MethodReference);
-            staticIlProcessor.Emit(OpCodes.Stloc, typeVariableLocIndex);
             
-            staticIlProcessor.Emit(OpCodes.Ldsfld, attributeSet_TypeMaps_FieldReference);
-            staticIlProcessor.Emit(OpCodes.Ldstr, typeDefinition.FullName);
-            staticIlProcessor.Emit(OpCodes.Ldloc, typeVariableLocIndex);
             staticIlProcessor.Emit(OpCodes.Callvirt, dictionary_TypeMaps_Add_MethodReference);
             
-            var cachedAttributeNames = ListPool<string>.Get();
+            //var cachedAttributeNames = ListPool<string>.Get();
 
             foreach (var fieldDefinition in typeDefinition.Fields)
             {
@@ -248,43 +244,44 @@ namespace Framework.GameplayAbilities.CodeGen
                 
                 ilProcessor.Emit(OpCodes.Call, addGameplayAttributeData_MethodReference);
                 
-                staticIlProcessor.Emit(OpCodes.Ldloc, typeVariableLocIndex);
+                staticIlProcessor.Emit(OpCodes.Ldstr, typeDefinition.FullName);
                 staticIlProcessor.Emit(OpCodes.Ldstr, fieldDefinition.Name);
+                staticIlProcessor.Emit(OpCodes.Newobj, gameplayAttribute_Constructor_TypeReference);
                 staticIlProcessor.Emit(OpCodes.Call, addGameplayAttributeMap_MethodReference);
 
-                cachedAttributeNames.Add(fieldDefinition.Name);
+                //cachedAttributeNames.Add(fieldDefinition.Name);
             }
 
-            var parent = typeDefinition.BaseType;
-            while (parent != null && parent.Is(attributeSet_TypeReference))
-            {
-                var parentTypeDefinition = parent.Resolve();
-                if (parentTypeDefinition != null)
-                {
-                    foreach (var fieldDefinition in parentTypeDefinition.Fields)
-                    {
-                        if (!fieldDefinition.FieldType.Is(gameplayAttributeDefinition_TypeReference))
-                        {
-                            continue;
-                        }
-                        
-                        if (cachedAttributeNames.Contains(fieldDefinition.Name))
-                        {
-                            log.Error($"GameplayAttributeDefinition field({fieldDefinition.Name}) is already defined in parent({parentTypeDefinition.FullName})", typeDefinition);
-                            goto A;
-                        }
-                    }
-                    
-                    parent = parentTypeDefinition.BaseType;
-                }
-                else
-                {
-                    break;
-                }
-            }
-            
-            A:
-            ListPool<string>.Release(cachedAttributeNames);
+            // var parent = typeDefinition.BaseType;
+            // while (parent != null && parent.Is(attributeSet_TypeReference))
+            // {
+            //     var parentTypeDefinition = parent.Resolve();
+            //     if (parentTypeDefinition != null)
+            //     {
+            //         foreach (var fieldDefinition in parentTypeDefinition.Fields)
+            //         {
+            //             if (!fieldDefinition.FieldType.Is(gameplayAttributeDefinition_TypeReference))
+            //             {
+            //                 continue;
+            //             }
+            //             
+            //             if (cachedAttributeNames.Contains(fieldDefinition.Name))
+            //             {
+            //                 log.Error($"GameplayAttributeDefinition field({fieldDefinition.Name}) is already defined in parent({parentTypeDefinition.FullName})", typeDefinition);
+            //                 goto A;
+            //             }
+            //         }
+            //         
+            //         parent = parentTypeDefinition.BaseType;
+            //     }
+            //     else
+            //     {
+            //         break;
+            //     }
+            // }
+            //
+            // A:
+            // ListPool<string>.Release(cachedAttributeNames);
 
             ilProcessor.Emit(OpCodes.Ret);
             ilProcessor.Body.Optimize();
@@ -370,7 +367,5 @@ namespace Framework.GameplayAbilities.CodeGen
             addGameplayAttributeMap_MethodReference.Resolve().IsFamily = true;
             addGameplayAttributeData_MethodReference.Resolve().IsFamily = true;
         }
-        
-
     }
 }

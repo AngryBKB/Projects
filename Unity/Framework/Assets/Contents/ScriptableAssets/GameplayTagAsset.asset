@@ -26,9 +26,10 @@ MonoBehaviour:
   - Damage.Magical
   - Damage.Pure
   - Effect.Ability
-  - Effect.Ability1
   - Effect.Remove.OnDeath
   - Effect.Remove.OnSpawn
+  - Effect.Shield.Magical
+  - Effect.Shield.Physical
   - Event.Death
   - Event.Spawn
   - Event.Damage.Taken

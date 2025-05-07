@@ -261,6 +261,26 @@ namespace Examples
             return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetMaxManaAttribute());
         }
 
+        public float GetPhysicalShield()
+        {
+            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetPhysicalShieldAttribute());
+        }
+        
+        public float GetMaxPhysicalShield()
+        {
+            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetMaxPhysicalShieldAttribute());
+        }
+        
+        public float GetMagicalShield()
+        {
+            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetMagicalShieldAttribute());
+        }
+        
+        public float GetMaxMagicalShield()
+        {
+            return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetMaxMagicalShieldAttribute());
+        }
+
         public float GetMovementSpeed()
         {
             return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetMovementSpeedAttribute());

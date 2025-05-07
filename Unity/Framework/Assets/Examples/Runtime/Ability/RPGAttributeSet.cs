@@ -24,9 +24,17 @@ namespace Examples
         private static readonly GameplayAttributeDefinition MovementSpeed;
         private static readonly GameplayAttributeDefinition TurnRate;
         private static readonly GameplayAttributeDefinition Exp;
+        
+        private static readonly GameplayAttributeDefinition MaxPhysicalShield;
+        private static readonly GameplayAttributeDefinition PhysicalShield;
+        
+        private static readonly GameplayAttributeDefinition MaxMagicalShield;
+        private static readonly GameplayAttributeDefinition MagicalShield;
 
         private static readonly GameplayAttributeDefinition Damage;
         private static readonly GameplayAttributeDefinition Healing;
+
+        private static readonly string fullName = typeof(RPGAttributeSet).FullName;
         
         public override void PreAttributeChange(in GameplayAttribute attribute, ref float newValue)
         {
@@ -44,6 +52,36 @@ namespace Examples
             else if (attribute == GetMaxManaAttribute())
             {
                 AdjustAttributeForMaxChange(GetManaAttribute(), oldValue, newValue);
+            }
+            else if (attribute == GetMaxPhysicalShieldAttribute())
+            {
+                if (newValue > oldValue)
+                {
+                    var delta = newValue - oldValue;
+                    SetPhysicalShield(GetPhysicalShield() + delta);
+                }
+                else if (newValue < oldValue)
+                {
+                    if (GetPhysicalShield() > newValue)
+                    {
+                        SetPhysicalShield(newValue);
+                    }
+                }
+            }
+            else if (attribute == GetMaxMagicalShieldAttribute())
+            {
+                if (newValue > oldValue)
+                {
+                    var delta = newValue - oldValue;
+                    SetMagicalShield(GetMagicalShield() + delta);
+                }
+                else if (newValue < oldValue)
+                {
+                    if (GetMagicalShield() > newValue)
+                    {
+                        SetMagicalShield(newValue);
+                    }
+                }
             }
         }
 
@@ -81,6 +119,22 @@ namespace Examples
             {
                 newValue = Mathf.Max(newValue, 1);
             }
+            else if (attribute == GetPhysicalShieldAttribute())
+            {
+                newValue = Mathf.Clamp(newValue, 0, GetMaxPhysicalShield());
+            }
+            else if (attribute == GetMaxPhysicalShieldAttribute())
+            {
+                newValue = Mathf.Max(newValue, 0);
+            }
+            else if (attribute == GetMagicalShieldAttribute())
+            {
+                newValue = Mathf.Clamp(newValue, 0, GetMaxMagicalShield());
+            }
+            else if (attribute == GetMaxMagicalShieldAttribute())
+            {
+                newValue = Mathf.Max(newValue, 0);
+            }
         }
 
         public override void PostGameplayEffectExecute(in GameplayEffectModCallbackData data)
@@ -102,36 +156,39 @@ namespace Examples
                 
                 if (originalDamage > 0)
                 {
-                    {
-                        var eventTag = RPGGameplayTags.Event_Damage;
-                        var damageData = new RPGDamageData(originalDamage);
-
-                        var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageData);
-                        owner.HandleGameplayEvent(payload);
-
-                        context.GetInstigatorAbilitySystemComponent().HandleGameplayEvent(payload);
-
-                        var message = new RPGMessage(effectCauser, owingActor, damageData);
-                        RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
-                    }
-
-                    var damageDone = 0f;
                     var damageTag = RPGGameUtils.FindDamageTag(data.spec);
+                    
+                    float damageDone;
+                    var shieldDone = 0f;
+                    
                     if (damageTag == RPGGameplayTags.Damage_Physical)
                     {
                         var armor = GetArmor();
                         var defense = 0.06f * armor / (1 + 0.06f * Mathf.Abs(armor));
                         damageDone = originalDamage * (1 - defense);
                         
-                        Log.WarningFormat("Physical Damage: originalDamage:{0}, armor:{1}, defense:{2}, damageDone:{3}", originalDamage, armor, defense, damageDone);
+                        var shieldValue = GetPhysicalShield();
+                        if (shieldValue > 0)
+                        {
+                            shieldDone = Mathf.Min(shieldValue, damageDone);
+                            damageDone -= shieldDone;
+                        }
+                        
+                        Log.WarningFormat("Physical Damage: originalDamage:{0}, armor:{1}, defense:{2}, damageDone:{3}, shieldDone:{4}", originalDamage, armor, defense, damageDone, shieldDone);
                     }
                     else if (damageTag == RPGGameplayTags.Damage_Magical)
                     {
                         var magicResistance = GetMagicResistance();
-                        
                         damageDone = originalDamage * (1 - magicResistance);
                         
-                        Log.WarningFormat("Magical Damage: originalDamage:{0}, magicResistance:{1}, damageDone:{2}", originalDamage, magicResistance, damageDone);
+                        var shieldValue = GetMagicalShield();
+                        if (shieldValue > 0)
+                        {
+                            shieldDone = Mathf.Min(shieldValue, damageDone);
+                            damageDone -= shieldDone;
+                        }
+                        
+                        Log.WarningFormat("Magical Damage: originalDamage:{0}, magicResistance:{1}, damageDone:{2}, shieldDone:{3}", originalDamage, magicResistance, damageDone, shieldDone);
                     }
                     else if (damageTag == RPGGameplayTags.Damage_Pure)
                     {
@@ -141,22 +198,53 @@ namespace Examples
                     else
                     {
                         Log.WarningFormat("Unknown Damage Tag: {0}", damageTag);
+                        return;
                     }
-
-                    if (damageDone > 0)
-                    {
-                        SetHealth(GetHealth() - damageDone);
-                        
-                        var eventTag = RPGGameplayTags.Event_Damage_Taken;
-                        var damageData = new RPGDamageData(originalDamage, damageDone);
-                        
-                        var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageData);
-                        owner.HandleGameplayEvent(payload);
-
-                        context.GetInstigatorAbilitySystemComponent().HandleGameplayEvent(payload);
                     
-                        var message = new RPGMessage(effectCauser, owingActor, damageData);
-                        RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
+                    if (damageDone > 0 || shieldDone > 0)
+                    {
+                        var damageData = new RPGDamageData(damageTag, originalDamage, damageDone, shieldDone);
+
+                        {
+                            var eventTag = RPGGameplayTags.Event_Damage;
+
+                            var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageData);
+                            owner.HandleGameplayEvent(payload);
+
+                            context.GetInstigatorAbilitySystemComponent().HandleGameplayEvent(payload);
+
+                            var message = new RPGMessage(effectCauser, owingActor, damageData);
+                            RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
+                        }
+                        
+                        if (shieldDone > 0)
+                        {
+                            if (damageTag == RPGGameplayTags.Damage_Physical)
+                            {
+                                SetPhysicalShield(GetPhysicalShield() - shieldDone);
+                            }
+                            else if (damageTag == RPGGameplayTags.Damage_Magical)
+                            {
+                                SetMagicalShield(GetMagicalShield() - shieldDone);
+                            }
+                        }
+                        
+                        if (damageDone > 0)
+                        {
+                            SetHealth(GetHealth() - damageDone);
+                        }
+
+                        {
+                            var eventTag = RPGGameplayTags.Event_Damage_Taken;
+                        
+                            var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageData);
+                            owner.HandleGameplayEvent(payload);
+
+                            context.GetInstigatorAbilitySystemComponent().HandleGameplayEvent(payload);
+                    
+                            var message = new RPGMessage(effectCauser, owingActor, damageData);
+                            RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
+                        }
                     }
                 }
             }
@@ -172,91 +260,115 @@ namespace Examples
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetMaxHealthAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(MaxHealth));
+            return GetAttribute(fullName, nameof(MaxHealth));
         }
         
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetHealthAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(Health));
+            return GetAttribute(fullName, nameof(Health));
         }
                 
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetHealthRegenAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(HealthRegen));
+            return GetAttribute(fullName, nameof(HealthRegen));
         }
         
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetMaxManaAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(MaxMana));
+            return GetAttribute(fullName, nameof(MaxMana));
         }
         
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetManaAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(Mana));
+            return GetAttribute(fullName, nameof(Mana));
         }
         
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetManaRegenAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(ManaRegen));
+            return GetAttribute(fullName, nameof(ManaRegen));
         }
         
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetAttackDamageAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(AttackDamage));
+            return GetAttribute(fullName, nameof(AttackDamage));
         }
         
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetArmorAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(Armor));
+            return GetAttribute(fullName, nameof(Armor));
         }
         
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetMagicResistanceAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(MagicResistance));
+            return GetAttribute(fullName, nameof(MagicResistance));
         }
         
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetDamageIncreaseAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(DamageIncrease));
+            return GetAttribute(fullName, nameof(DamageIncrease));
         }
         
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetMovementSpeedAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(MovementSpeed));
+            return GetAttribute(fullName, nameof(MovementSpeed));
         }
 
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetTurnRateAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(TurnRate));
+            return GetAttribute(fullName, nameof(TurnRate));
         }
         
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetExpAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(Exp));
+            return GetAttribute(fullName, nameof(Exp));
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public static GameplayAttribute GetMaxPhysicalShieldAttribute()
+        {
+            return GetAttribute(fullName, nameof(MaxPhysicalShield));
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public static GameplayAttribute GetPhysicalShieldAttribute()
+        {
+            return GetAttribute(fullName, nameof(PhysicalShield));
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public static GameplayAttribute GetMaxMagicalShieldAttribute()
+        {
+            return GetAttribute(fullName, nameof(MaxMagicalShield));
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public static GameplayAttribute GetMagicalShieldAttribute()
+        {
+            return GetAttribute(fullName, nameof(MagicalShield));
         }
         
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetDamageAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(Damage));
+            return GetAttribute(fullName, nameof(Damage));
         }
         
         [MethodImpl((MethodImplOptions)256)]
         public static GameplayAttribute GetHealingAttribute()
         {
-            return GetAttribute(typeof(RPGAttributeSet), nameof(Healing));
+            return GetAttribute(fullName, nameof(Healing));
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -413,6 +525,54 @@ namespace Examples
         public void SetExp(float value)
         {
             SetAttributeValue(GetExpAttribute(), value);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetMaxPhysicalShield()
+        {
+            return GetAttributeValue(GetMaxPhysicalShieldAttribute());
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetMaxPhysicalShield(float value)
+        {
+            SetAttributeValue(GetMaxPhysicalShieldAttribute(), value);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetPhysicalShield()
+        {
+            return GetAttributeValue(GetPhysicalShieldAttribute());
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetPhysicalShield(float value)
+        {
+            SetAttributeValue(GetPhysicalShieldAttribute(), value);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetMaxMagicalShield()
+        {
+            return GetAttributeValue(GetMaxMagicalShieldAttribute());
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetMaxMagicalShield(float value)
+        {
+            SetAttributeValue(GetMaxMagicalShieldAttribute(), value);
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public float GetMagicalShield()
+        {
+            return GetAttributeValue(GetMagicalShieldAttribute());
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetMagicalShield(float value)
+        {
+            SetAttributeValue(GetMagicalShieldAttribute(), value);
         }
         
         [MethodImpl((MethodImplOptions)256)]

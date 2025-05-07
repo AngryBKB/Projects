@@ -12,12 +12,7 @@ namespace Examples
 
         private readonly SortedList<GameplayTag> statusTags = new SortedList<GameplayTag>(GetGameplayTagSort, (value1, value2) => value1 >= value2);
 
-        public void InitCharacter(RPGCharacter character)
-        {
-            CheckStatus(character);
-        }
-        
-        private void CheckStatus(RPGCharacter character)
+        public void Init(RPGCharacter character)
         {
             Clear();
             if (character != null)
