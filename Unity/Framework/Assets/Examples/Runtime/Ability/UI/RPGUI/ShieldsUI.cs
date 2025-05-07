@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 namespace Examples
 {
@@ -64,6 +65,11 @@ namespace Examples
             
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetMagicalShieldAttribute(), magicalShield.OnGameplayAttributeShieldValueChanged);
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetMaxMagicalShieldAttribute(), magicalShield.OnGameplayAttributeMaxShieldValueChanged);
+        }
+
+        private void OnDestroy()
+        {
+            UnregisterEvent();
         }
     }
 }

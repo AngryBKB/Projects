@@ -1872,6 +1872,26 @@ namespace Framework.GameplayAbilities
         }
         
         [MethodImpl((MethodImplOptions)256)]
+        public void UpdateGameplayAbilitySetByCallerMagnitude(GameplayAbilitySpecHandle handle, GameplayTag setByCallerTag, float value)
+        {
+            var spec = FindAbilitySpecFromHandle(handle);
+            if (spec != null)
+            {
+                spec.SetSetByCallerTagMagnitude(setByCallerTag, value);
+            }
+        }
+
+        [MethodImpl((MethodImplOptions)256)]
+        public void UpdateGameplayAbilitySetByCallerMagnitude(GameplayAbilitySpecHandle handle, Dictionary<GameplayTag, float> newSetByCallerValues)
+        {
+            var spec = FindAbilitySpecFromHandle(handle);
+            if (spec != null)
+            {
+                spec.MergeSetByCallerMagnitudes(newSetByCallerValues);
+            }
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
         public void SetActiveGameplayEffectLevel(ActiveGameplayEffectHandle handle, int level)
         {
             activeGameplayEffects.SetActiveGameplayEffectLevel(handle, level);

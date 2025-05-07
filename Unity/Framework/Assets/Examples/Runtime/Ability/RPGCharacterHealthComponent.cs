@@ -1,4 +1,5 @@
-﻿using Framework.GameplayAbilities;
+﻿using Framework.Gameplay;
+using Framework.GameplayAbilities;
 using UnityEngine;
 
 namespace Examples
@@ -36,17 +37,14 @@ namespace Examples
 
         private void HandleOutOfHealth(in GameplayEffectModCallbackData modData)
         {
-            var eventTag = RPGGameplayTags.Event_Death;
+            var eventTag = RPGGameplayTags.Event_Health_Out;
 
             var context = modData.spec.GetContext();
             var payload = new GameplayEventData(eventTag, context.GetInstigator(), owner.GetAbilityOwnerActor(), modData.evaluatedData.magnitude);
             owner.HandleGameplayEvent(in payload);
-
-            var message = new RPGMessage(context.GetEffectCauser(), owner.GetAbilityOwnerActor());
-            RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, in message);
         }
 
-        public void StartDeath()
+        public void StartDeath(Actor instigator)
         {
             if (state == RPGCharacterHealthState.Death)
             {
@@ -58,6 +56,10 @@ namespace Examples
             {
                 onCharacterStartDeathEvent.Invoke();
             }
+
+            var eventTag = RPGGameplayTags.Event_Death;
+            var message = new RPGMessage(instigator, owner.GetAbilityOwnerActor());
+            RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, in message);
         }
 
         public void FinishDeath()

@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42bead414f1a483fb85bbd95ea95c2a2, type: 3}
+  m_Name: GA_Reincarnation
+  m_EditorClassIdentifier: 
+  abilityTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  cancelAbilitiesWithTag:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  blockAbilitiesWithTag:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  activationOwnedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  activationRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  activationBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  sourceRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  sourceBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  targetRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  targetBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  retriggerInstancedAbility: 1
+  instancingPolicy: 2
+  abilityTriggers:
+  - triggerTag:
+      tagName: Event.PreDeath
+    triggerSource: 0
+  costGameplayEffect: {fileID: 11400000, guid: 74cc5c3ae3020714db7edaea0979521d, type: 2}
+  cooldownGameplayEffect: {fileID: 11400000, guid: c91dd9d1eccb9b149a5ed288606f764b, type: 2}
+  activationPolicy: 0
+  abilityName: 
+  description: 
+  sprite: {fileID: 0}
+  effect: {fileID: 11400000, guid: 646eb79925f530143a3a372567cb0c73, type: 2}

@@ -18,7 +18,8 @@ namespace Examples
 
         private static void OnRPGDeathMessage(GameplayTag gameplayTag, in RPGMessage message)
         {
-            Log.Error($"Death:{message.instigator} {message.target}", message.target);
+            var character = (RPGCharacter)message.target;
+            Log.Error($"Death:{message.instigator} {message.target} reincarnate:{character.IsReincarnate()}", message.target);
         }
 
         private static void OnRPGSpawnMessage(GameplayTag gameplayTag, in RPGMessage message)

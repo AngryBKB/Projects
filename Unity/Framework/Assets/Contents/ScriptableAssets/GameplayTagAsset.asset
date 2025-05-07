@@ -22,17 +22,20 @@ MonoBehaviour:
   - Ability.Activate.Fail.Cost
   - Ability.Activate.Fail.Miss
   - Ability.Death.Cooldown
-  - Damage.Physical
+  - Ability.Reincarnation.Cooldown
   - Damage.Magical
+  - Damage.Physical
   - Damage.Pure
   - Effect.Ability
   - Effect.Remove.OnDeath
   - Effect.Remove.OnSpawn
   - Effect.Shield.Magical
   - Effect.Shield.Physical
-  - Event.Death
-  - Event.Spawn
   - Event.Damage.Taken
+  - Event.Death
+  - Event.Health.Out
+  - Event.PreDeath
+  - Event.Spawn
   - GameplayCue.Actor
   - GameplayCue.Static
   - GameplayCue.Test.Test1
@@ -40,6 +43,7 @@ MonoBehaviour:
   - RedDot.A.B
   - RedDot.B
   - Status.Death
+  - Status.Reincarnate
   - Status.Rooted
   - Status.Silenced
   - Status.Stunted

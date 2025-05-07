@@ -215,6 +215,12 @@ namespace Framework.GameplayAbilities
             return GameplayTagContainer.Empty;
         }
         
+        public bool CheckCost(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        {
+            GameplayTagContainer? relevantTags = null;
+            return CheckCost(handle, actorInfo, ref relevantTags);
+        }
+        
         public bool CheckCost(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, ref GameplayTagContainer? relevantTags)
         {
             if (costGameplayEffect != null)

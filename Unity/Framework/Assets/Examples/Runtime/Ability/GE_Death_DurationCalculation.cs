@@ -21,6 +21,12 @@ namespace Examples
         
         public override float CalculateBaseMagnitude(GameplayEffectSpec spec)
         {
+            var time = spec.GetSetByCallerTagMagnitude(RPGGameplayTags.Status_Death);
+            if (time > 0)
+            {
+                return time;
+            }
+            
             GetCapturedAttributeMagnitude(spec, statics.expDefinition, AggregatorEvaluateParameters.empty, out var exp);
             var lv = RPGSystemGlobals.Get().ExpToLevel(exp);
             return 4 + lv * 2;

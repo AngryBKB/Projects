@@ -62,7 +62,7 @@ MonoBehaviour:
   instancingPolicy: 1
   abilityTriggers:
   - triggerTag:
-      tagName: Event.Death
+      tagName: Event.Health.Out
     triggerSource: 0
   costGameplayEffect: {fileID: 0}
   cooldownGameplayEffect: {fileID: 11400000, guid: dde007dedd46f8847bbd34e3cc3d525c, type: 2}

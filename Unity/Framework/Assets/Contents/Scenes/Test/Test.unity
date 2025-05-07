@@ -5725,7 +5725,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.giveAbilities.Array.size
-      value: 2
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.hideAbilities.Array.size
@@ -5768,6 +5768,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.giveAbilities.Array.data[2].level
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.giveAbilities.Array.data[0].ability
       value: 
       objectReference: {fileID: 11400000, guid: 661d7ce590f629d44a980ca6fa738fa2, type: 2}
@@ -5775,6 +5779,10 @@ PrefabInstance:
       propertyPath: abilitySet.giveAbilities.Array.data[1].ability
       value: 
       objectReference: {fileID: 11400000, guid: 00dfe21f753bd704dbc3bf0a7063c171, type: 2}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.giveAbilities.Array.data[2].ability
+      value: 
+      objectReference: {fileID: 11400000, guid: 2a12437ee2bf08242a47c502312ddff4, type: 2}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.hideAbilities.Array.data[0].ability
       value: 

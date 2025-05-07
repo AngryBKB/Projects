@@ -291,6 +291,11 @@ namespace Examples
             return abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetTurnRateAttribute());
         }
 
+        public bool IsReincarnate()
+        {
+            return abilitySystemComponent.HasMatchingGameplayTag(RPGGameplayTags.Status_Reincarnate);
+        }
+
         public void RegisterCharacterLevelChangedEvent(CharacterLevelChangedDelegate onCharacterLevelChanged)
         {
             onCharacterLevelChangedEvent += onCharacterLevelChanged;
