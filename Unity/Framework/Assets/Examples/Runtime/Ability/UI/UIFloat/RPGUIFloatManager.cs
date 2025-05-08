@@ -13,8 +13,8 @@ namespace Examples
         protected override void Init()
         {
             var messageSystem = RPGSystemGlobals.Get().GetMessageSystem();
-            messageSystem.RegisterListener(RPGGameplayTags.Event_Spawn, OnCharacterSpawn, RPGMessageMatch.Exact);
-            messageSystem.RegisterListener(RPGGameplayTags.Event_Death, OnCharacterDead, RPGMessageMatch.Exact);
+            messageSystem.RegisterListener(RPGGameplayTags.Event_Spawn_Post, OnCharacterSpawn, RPGMessageMatch.Exact);
+            messageSystem.RegisterListener(RPGGameplayTags.Event_Death_Post, OnCharacterDead, RPGMessageMatch.Exact);
         }
 
         private void Start()
@@ -68,8 +68,8 @@ namespace Examples
             try
             {
                 var messageSystem = RPGSystemGlobals.Get().GetMessageSystem();
-                messageSystem.UnregisterListener(RPGGameplayTags.Event_Spawn, OnCharacterSpawn, RPGMessageMatch.Exact);
-                messageSystem.UnregisterListener(RPGGameplayTags.Event_Death, OnCharacterDead, RPGMessageMatch.Exact);
+                messageSystem.UnregisterListener(RPGGameplayTags.Event_Spawn_Post, OnCharacterSpawn, RPGMessageMatch.Exact);
+                messageSystem.UnregisterListener(RPGGameplayTags.Event_Death_Post, OnCharacterDead, RPGMessageMatch.Exact);
             }
             catch (Exception e)
             {

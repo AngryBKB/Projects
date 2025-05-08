@@ -1,5 +1,6 @@
 ﻿using Framework.Gameplay;
 using Framework.GameplayAbilities;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Examples
@@ -37,14 +38,35 @@ namespace Examples
 
         private void HandleOutOfHealth(in GameplayEffectModCallbackData modData)
         {
+            var instigator = modData.spec.GetContext().GetInstigator();
+            var target = owner.GetAbilityOwnerActor();
+            
             var eventTag = RPGGameplayTags.Event_Health_Out;
-
-            var context = modData.spec.GetContext();
-            var payload = new GameplayEventData(eventTag, context.GetInstigator(), owner.GetAbilityOwnerActor(), modData.evaluatedData.magnitude);
+            var payload = new GameplayEventData(eventTag, instigator, target, modData.evaluatedData.magnitude);
             owner.HandleGameplayEvent(in payload);
+            
+            var message = new RPGMessage(instigator, target);
+            RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, in message);
         }
 
-        public void StartDeath(Actor instigator)
+        public void PreDeath(Actor instigator)
+        {
+            if (state != RPGCharacterHealthState.Alive)
+            {
+                Log.Warning("Character already in death state!", gameObject);
+            }
+
+            var target = owner.GetAbilityOwnerActor();
+            var eventTag = RPGGameplayTags.Event_Death_Pre;
+            
+            var payload = new GameplayEventData(eventTag, instigator, target);
+            owner.HandleGameplayEvent(in payload);
+            
+            var message = new RPGMessage(instigator, target);
+            RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, in message);
+        }
+        
+        public void PostDeath(Actor instigator)
         {
             if (state == RPGCharacterHealthState.Death)
             {
@@ -52,14 +74,19 @@ namespace Examples
             }
         
             state = RPGCharacterHealthState.Death;
+            var target = owner.GetAbilityOwnerActor();
+            var eventTag = RPGGameplayTags.Event_Death_Post;
+
+            var payload = new GameplayEventData(eventTag, instigator, target);
+            owner.HandleGameplayEvent(in payload);
+            
+            var message = new RPGMessage(instigator, target);
+            RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, in message);
+            
             if (onCharacterStartDeathEvent != null)
             {
                 onCharacterStartDeathEvent.Invoke();
             }
-
-            var eventTag = RPGGameplayTags.Event_Death;
-            var message = new RPGMessage(instigator, owner.GetAbilityOwnerActor());
-            RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, in message);
         }
 
         public void FinishDeath()
@@ -69,17 +96,31 @@ namespace Examples
                 return;
             }
 
+            var instigator = owner.GetAbilityOwnerActor();
+            
+            var eventTag = RPGGameplayTags.Event_Spawn_Pre;
+            var payload = new GameplayEventData(eventTag, instigator, instigator);
+            owner.HandleGameplayEvent(in payload);
+                
+            var message = new RPGMessage(instigator, instigator);
+            RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, in message);
+            
             state = RPGCharacterHealthState.Alive;
-            if (onCharacterFinishDeathEvent != null)
-            {
-                onCharacterFinishDeathEvent.Invoke();
-            }
 
             owner.SetAttributeBaseValue(RPGAttributeSet.GetHealthAttribute(), owner.GetAttributeValue(RPGAttributeSet.GetMaxHealthAttribute()));
             owner.SetAttributeBaseValue(RPGAttributeSet.GetManaAttribute(), owner.GetAttributeValue(RPGAttributeSet.GetMaxManaAttribute()));
             
-            var message = new RPGMessage(owner.GetAbilityAvatarActor(), owner.GetAbilityOwnerActor());
-            RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(RPGGameplayTags.Event_Spawn, in message);
+            eventTag = RPGGameplayTags.Event_Spawn_Post;
+            payload = new GameplayEventData(eventTag, instigator, instigator);
+            owner.HandleGameplayEvent(in payload);
+                
+            message = new RPGMessage(instigator, instigator);
+            RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, in message);
+            
+            if (onCharacterFinishDeathEvent != null)
+            {
+                onCharacterFinishDeathEvent.Invoke();
+            }
         }
 
         public RPGCharacterHealthState GetState()

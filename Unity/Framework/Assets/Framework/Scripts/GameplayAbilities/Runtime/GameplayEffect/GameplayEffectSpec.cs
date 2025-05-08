@@ -205,12 +205,6 @@ namespace Framework.GameplayAbilities
             return capturedRelevantAttributes.HasValidCapturedAttributes(definitions);
         }
         
-        [MethodImpl((MethodImplOptions)256)]
-        public float CalculateModifiedDuration()
-        {
-            return duration;
-        }
-        
         private void InitialModifiers()
         {
             var count = gameplayEffect.modifiers.Length;

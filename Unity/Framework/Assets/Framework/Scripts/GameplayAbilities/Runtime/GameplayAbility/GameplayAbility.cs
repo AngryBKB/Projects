@@ -205,7 +205,7 @@ namespace Framework.GameplayAbilities
             return true;
         }
 
-        public GameplayTagContainer GetCooldownTags()
+        public virtual GameplayTagContainer GetCooldownTags()
         {
             if (cooldownGameplayEffect != null)
             {
@@ -252,7 +252,7 @@ namespace Framework.GameplayAbilities
             ApplyCost(handle, actorInfo);
         }
 
-        protected ActiveGameplayEffectHandle ApplyCooldown(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
+        protected virtual ActiveGameplayEffectHandle ApplyCooldown(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
         {
             if (cooldownGameplayEffect != null)
             {

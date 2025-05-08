@@ -28,7 +28,7 @@ namespace Framework.GameplayTags
             tagNodeMaps.Clear();
             var tags = new List<string>(16);
             asset.GetTags(tags);
-            int depth = 0;
+            var depth = 0;
             
             var parentTags = new List<GameplayTag>(16);
             foreach (var tag in tags)
@@ -38,7 +38,7 @@ namespace Framework.GameplayTags
                 var t = "";
                 var ts = tag.Split('.');
                 var count = ts.Length;
-                for (int i = 0; i < count; i++)
+                for (var i = 0; i < count; i++)
                 {
                     if (i == 0)
                     {

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
+using Framework.Gameplay;
 using Framework.GameplayTags;
 using Framework.Pool;
 
@@ -50,7 +51,7 @@ namespace Framework.GameplayAbilities
             if (isInhibited != shouldBeInhibited)
             {
                 // All OnDirty callbacks must be inhibited until we update this entire GameplayEffect.
-                // using var locker = ScopedAggregatorOnDirtyBatch.Lock();
+                using var locker = new ScopeLocker(owningContainer);
                 isInhibited = shouldBeInhibited;
 
                 if (isInhibited)
@@ -62,9 +63,12 @@ namespace Framework.GameplayAbilities
                 {
                     owningContainer.AddActiveGameplayEffectGrantedTagsAndModifiers(this, checkInhibitionPeriod, invokeGameplayCueEvents);
                 }
-                
-                events.OnInhibitionChanged(this, isInhibited);
-                owningContainer.GetOwner().NotifyActiveGameplayEffectInhibitedChange(this, isInhibited);
+
+                if (!isPendingRemove)
+                {
+                    events.OnInhibitionChanged(this, isInhibited);
+                    owningContainer.GetOwner().NotifyActiveGameplayEffectInhibitedChange(this, isInhibited);
+                }
             }
         }
 

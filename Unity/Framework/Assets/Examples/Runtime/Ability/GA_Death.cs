@@ -1,5 +1,4 @@
-﻿using Framework.Gameplay;
-using Framework.GameplayAbilities;
+﻿using Framework.GameplayAbilities;
 using Framework.GameplayTags;
 using UnityEngine;
 
@@ -13,12 +12,13 @@ namespace Examples
             // base.ActivateAbility(handle, actorInfo, in eventData);
             if (!CheckCooldown(handle, actorInfo))
             {
-                EndAbility(handle, actorInfo);
+                EndAbility(handle, actorInfo, true);
                 return;
             }
-            
-            var payload = new GameplayEventData(RPGGameplayTags.Event_PreDeath, eventData.instigator, actorInfo.avatarActor);
-            actorInfo.abilitySystemComponent.HandleGameplayEvent(in payload);
+
+            var character = (RPGCharacter)actorInfo.avatarActor;
+            var healthComponent = character.GetHealthComponent();
+            healthComponent.PreDeath(eventData.instigator);
             
             ApplyCooldown(handle, actorInfo);
             SetCanBeCanceled(false);
@@ -26,21 +26,25 @@ namespace Examples
             var abilitySystemComponent = actorInfo.abilitySystemComponent;
             abilitySystemComponent.RegisterGameplayTagEvent(RPGGameplayTags.Ability_Death_Cooldown, GameplayTagEventType.NewOrRemoved, OnGameplayEffectTagCountChanged);
 
-            abilitySystemComponent.CancelAbilities(GameplayTagContainer.Empty, GameplayTagContainer.Empty, this);
+            // abilitySystemComponent.CancelAbilities(GameplayTagContainer.Empty, GameplayTagContainer.Empty, this);
             RemoveEffect(actorInfo, RPGGameplayTags.Effect_Remove_OnDeath);
             
-            StartDeath(actorInfo, eventData.instigator);
+            healthComponent.PostDeath(eventData.instigator);
         }
         
         protected override void OnEndAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, bool wasCancelled)
         {
-            actorInfo.abilitySystemComponent.UpdateGameplayAbilitySetByCallerMagnitude(handle, RPGGameplayTags.Status_Death, 0);
-            RemoveEffect(actorInfo, RPGGameplayTags.Effect_Remove_OnSpawn);
-            FinishDeath(actorInfo);
+            if (!wasCancelled)
+            {
+                actorInfo.abilitySystemComponent.UpdateGameplayAbilitySetByCallerMagnitude(handle, RPGGameplayTags.Status_Death, 0);
+                RemoveEffect(actorInfo, RPGGameplayTags.Effect_Remove_OnSpawn);
+                FinishDeath(actorInfo);
+            }
+            
             //base.OnEndAbility(handle, actorInfo, wasCancelled);
         }
 
-        public static void RemoveEffect(GameplayAbilityActorInfo actorInfo, GameplayTag gameplayTag)
+        private static void RemoveEffect(GameplayAbilityActorInfo actorInfo, GameplayTag gameplayTag)
         {
             var expression = GameplayTagQueryExpressionPool.Get();
             expression.AnyTagsMatch();
@@ -56,19 +60,13 @@ namespace Examples
 
             GameplayTagQueryPool.Release(tagQuery);
         }
-        
-        public void OnGameplayEffectTagCountChanged(GameplayTag tag, int count)
+
+        private void OnGameplayEffectTagCountChanged(GameplayTag tag, int count)
         {
             if (count <= 0)
             {
                 EndAbility(currentSpecHandle, currentActorInfo);
             }
-        }
-
-        private static void StartDeath(GameplayAbilityActorInfo actorInfo, Actor instigator)
-        {
-            var rpgCharacter = (RPGCharacter)actorInfo.avatarActor;
-            rpgCharacter.GetHealthComponent().StartDeath(instigator);
         }
 
         private static void FinishDeath(GameplayAbilityActorInfo actorInfo)

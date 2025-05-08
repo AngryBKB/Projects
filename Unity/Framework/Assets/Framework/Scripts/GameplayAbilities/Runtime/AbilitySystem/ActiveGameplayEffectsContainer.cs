@@ -279,15 +279,17 @@ namespace Framework.GameplayAbilities
             //     appliedEffectSpec.SetDuration(duration);
             // }
             
-            var durationBaseValue = appliedEffectSpec.GetDuration();
-            if (durationBaseValue > 0)
+            if (setDuration)
             {
-                var finalDuration = appliedEffectSpec.CalculateModifiedDuration();
-
-                appliedEffectSpec.SetDuration(finalDuration);
-                if (setDuration)
+                appliedActiveEffect.ResetDuration();
+            }
+            
+            if (setPeriod && appliedEffectSpec.GetPeriod() > GameplayEffect.NO_PERIOD)
+            {
+                appliedActiveEffect.ResetPeriod();
+                if (appliedEffectSpec.gameplayEffect.executePeriodicEffectOnApplication)
                 {
-                    appliedActiveEffect.ResetDuration();
+                    owner.ExecutePeriodicEffect(appliedActiveEffect.handle);
                 }
             }
 
@@ -310,15 +312,6 @@ namespace Framework.GameplayAbilities
                 {
                     owner.InvokeGameplayCueEvent(appliedEffectSpec, GameplayCueEvent.OnActive);
                     owner.InvokeGameplayCueEvent(appliedEffectSpec, GameplayCueEvent.WhileActive);
-                }
-            }
-            
-            if (setPeriod && appliedEffectSpec.GetPeriod() > GameplayEffect.NO_PERIOD)
-            {
-                appliedActiveEffect.ResetPeriod();
-                if (appliedEffectSpec.gameplayEffect.executePeriodicEffectOnApplication)
-                {
-                    owner.ExecutePeriodicEffect(appliedActiveEffect.handle);
                 }
             }
             
@@ -835,9 +828,10 @@ namespace Framework.GameplayAbilities
             if (spec.GetPeriod() <= GameplayEffect.NO_PERIOD)
             {
                 var num = spec.NumModifiers();
+                var count = spec.gameplayEffect.modifiers.Length;
                 for (var i = 0; i < num; i++)
                 {
-                    if (i >= spec.gameplayEffect.modifiers.Length)
+                    if (i >= count)
                     {
                         if (AbilitySystemLog.IsErrorAllowed())
                         {

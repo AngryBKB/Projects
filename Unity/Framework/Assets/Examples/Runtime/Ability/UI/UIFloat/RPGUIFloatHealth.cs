@@ -68,6 +68,11 @@ namespace Examples
                 {
                     deltaValue = Mathf.Max(deltaValue, threshold);
                 }
+                else
+                {
+                    currentValue = targetValue;
+                    ghostSlider.value = currentValue;
+                }
             }
         }
 
