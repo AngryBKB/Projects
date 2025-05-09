@@ -15,7 +15,7 @@ namespace Examples
         private RPGAttributeUITable attributeUITable;
 
         [SerializeField]
-        private RPGStatusUITable statusUITable;
+        private RPGGameplayTagUITable gameplayTagUITable;
 
         [SerializeField]
         private GameplayTagContainer blockMoveTags = new GameplayTagContainer();
@@ -58,9 +58,15 @@ namespace Examples
             return attributeUITable.GetAttributeUI(attribute);
         }
         
-        public RPGStatusUI GetStatusUI(in GameplayTag gameplayTag)
+        public RPGGameplayTagUI GetGameplayTagUI(in GameplayTag gameplayTag)
         {
-            return statusUITable.GetStatusUI(gameplayTag);
+            gameplayTagUITable.GetGameplayTagUI(gameplayTag, out var gameplayTagUI);
+            return gameplayTagUI;
+        }
+        
+        public bool GetGameplayTagUI(in GameplayTag gameplayTag, out RPGGameplayTagUI gameplayTagUI)
+        {
+            return gameplayTagUITable.GetGameplayTagUI(gameplayTag, out gameplayTagUI);
         }
 
         public void GetExpUpgradeInfo(float exp, out float nowExp, out float maxExp)

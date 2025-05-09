@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Examples.Runtime:Examples:RPGSystemGlobals
   expTable: {fileID: 11400000, guid: 2c0f114ff9ee94e419c4567d96293f55, type: 2}
   attributeUITable: {fileID: 11400000, guid: 7e2bccec774200340aa6f7f4807c739b, type: 2}
-  statusUITable: {fileID: 11400000, guid: 6e0ee13a66cc88048b2253426d83dab9, type: 2}
+  gameplayTagUITable: {fileID: 11400000, guid: 6e0ee13a66cc88048b2253426d83dab9, type: 2}
   blockMoveTags:
     isOrdered: 1
     gameplayTags:

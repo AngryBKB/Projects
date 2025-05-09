@@ -61,8 +61,8 @@ namespace Examples
             if (statusTags.Count > 0)
             {
                 var gameplayTag = statusTags[0];
-                var statusUI = RPGSystemGlobals.Get().GetStatusUI(gameplayTag);
-                text.text = statusUI.name;
+                var gameplayTagUI = RPGSystemGlobals.Get().GetGameplayTagUI(gameplayTag);
+                text.text = gameplayTagUI.name;
             }
             else
             {
@@ -72,8 +72,8 @@ namespace Examples
 
         private static int GetGameplayTagSort(GameplayTag gameplayTag)
         {
-            var statusUI = RPGSystemGlobals.Get().GetStatusUI(gameplayTag);
-            return statusUI.sort;
+            var gameplayTagUI = RPGSystemGlobals.Get().GetGameplayTagUI(gameplayTag);
+            return gameplayTagUI.sort;
         }
 
         private void Clear()

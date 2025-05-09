@@ -151,12 +151,12 @@ namespace Examples
 
         public void OnAbilityClicked()
         {
-            if (isCooldowning)
-            {
-                return;
-            }
+            // if (isCooldowning)
+            // {
+            //     return;
+            // }
 
-            character.GetAbilitySystemComponent().TryActivateAbility(abilitySpec.handle);
+            character.TryActivateAbility(abilitySpec.handle);
         }
 
         public bool IsShowing()

@@ -195,7 +195,7 @@ namespace Examples
                     damageDone -= shieldDone;
                 }
 
-                Log.WarningFormat("Physical Damage: originalDamage:{0}, armor:{1}, defense:{2}, damageDone:{3}, shieldDone:{4}", originalDamage, armor, defense, damageDone, shieldDone);
+                Log.DebugFormat("Physical Damage: originalDamage:{0}, armor:{1}, defense:{2}, damageDone:{3}, shieldDone:{4}", originalDamage, armor, defense, damageDone, shieldDone);
             }
             else if (damageTag == RPGGameplayTags.Damage_Magical)
             {
@@ -209,12 +209,12 @@ namespace Examples
                     damageDone -= shieldDone;
                 }
 
-                Log.WarningFormat("Magical Damage: originalDamage:{0}, magicResistance:{1}, damageDone:{2}, shieldDone:{3}", originalDamage, magicResistance, damageDone, shieldDone);
+                Log.DebugFormat("Magical Damage: originalDamage:{0}, magicResistance:{1}, damageDone:{2}, shieldDone:{3}", originalDamage, magicResistance, damageDone, shieldDone);
             }
             else if (damageTag == RPGGameplayTags.Damage_Pure)
             {
                 damageDone = originalDamage;
-                Log.WarningFormat("Pure Damage: originalDamage:{0}, damageDone:{1}", originalDamage, damageDone);
+                Log.DebugFormat("Pure Damage: originalDamage:{0}, damageDone:{1}", originalDamage, damageDone);
             }
             else
             {

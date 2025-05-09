@@ -93,7 +93,6 @@ namespace Examples
 
             uiFloats.Remove(uiFloat);
             Destroy(uiFloat.gameObject);
-            Debug.LogError($"{nameof(UIFloat)} removed");
         }
 
         public void RemoveAll()

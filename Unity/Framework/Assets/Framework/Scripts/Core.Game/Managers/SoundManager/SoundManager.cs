@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using DG.Tweening;
 using Framework.Logger;
 using UnityEngine;
 using UnityEngine.Audio;
@@ -12,6 +13,7 @@ namespace Framework.Core.Game
         private string audioMixerPath;
 
         private AudioMixer audioMixer;
+        private bool isPaused;
         private Dictionary<int, SoundGroup> soundGroups;// = new Dictionary<int, SoundGroup>();
 
         public override IEnumerator Init()
@@ -58,6 +60,12 @@ namespace Framework.Core.Game
             }
 
             group.PlaySound(config);
+        }
+
+        public void PlaySound(string assetPath)
+        {
+            var group = soundGroups[1];
+            group.PlaySound(assetPath);
         }
 
         public SoundAgent GetAgent(int groupId, int priority = 0)
@@ -117,6 +125,36 @@ namespace Framework.Core.Game
             percent = Mathf.Clamp(percent, float.Epsilon, 1);
             var db = 10 * Mathf.Log10(percent);
             audioMixer.SetFloat($"{group.GetConfig().Name}-Volume", db);
+        }
+
+        public void Pause()
+        {
+            if (isPaused)
+            {
+                Log.Warning("SoundManager is already paused");
+                return;
+            }
+
+            isPaused = true;
+            foreach (var group in soundGroups.Values)
+            {
+                group.Pause();
+            }
+        }
+
+        public void UnPause()
+        {
+            if (!isPaused)
+            {
+                Log.Warning("SoundManager is not paused");
+                return;
+            }
+
+            isPaused = false;
+            foreach (var group in soundGroups.Values)
+            {
+                group.UnPause();
+            }
         }
 
         public override void Dispose()

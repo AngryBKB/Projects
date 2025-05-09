@@ -35,6 +35,15 @@ namespace Framework.Core.Game
             }
         }
 
+        public void PlaySound(string assetPath)
+        {
+            var agent = RequireAgent(0);
+            if (agent != null)
+            {
+                agent.PlaySound(assetPath, config.Volume);
+            }
+        }
+
         public SoundAgent RequireAgent(int priority)
         {
             SoundAgent agent = null;
@@ -65,6 +74,22 @@ namespace Framework.Core.Game
             }
             
             return agent;
+        }
+
+        public void Pause()
+        {
+            foreach (var agent in soundAgents)
+            {
+                agent.Pause();
+            }
+        }
+
+        public void UnPause()
+        {
+            foreach (var agent in soundAgents)
+            {
+                agent.UnPause();
+            }
         }
 
 #if UNITY_EDITOR

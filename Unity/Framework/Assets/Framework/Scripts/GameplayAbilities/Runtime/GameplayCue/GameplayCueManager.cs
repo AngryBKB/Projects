@@ -278,7 +278,7 @@ namespace Framework.GameplayAbilities
             ref var key = ref actor.key;
             if (!notifyActorMap.ContainsKey(key))
             {
-                Destroy(actor);
+                Destroy(actor.gameObject);
                 return;
             }
 

@@ -84,11 +84,6 @@ namespace Examples
 
         protected override void OnEndAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, bool wasCancelled)
         {
-            if (Log.IsLogTypeAllowed(LogType.Error))
-            {
-                Log.ErrorFormat("{0} End", nameof(GA_Ability1));
-            }
-            
             base.OnEndAbility(handle, actorInfo, wasCancelled);
         }
     }

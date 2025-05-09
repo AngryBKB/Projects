@@ -117,8 +117,13 @@ namespace Examples
             {
                 return;
             }
-
+            
             var handle = abilitySpecHandles[index];
+            TryActivateAbility(handle);
+        }
+
+        public void TryActivateAbility(GameplayAbilitySpecHandle handle)
+        {
             if (currentActivateAbilityHandle != GameplayAbilitySpecHandle.empty)
             {
                 if (handle == currentActivateAbilityHandle)
@@ -129,7 +134,7 @@ namespace Examples
                 abilitySystemComponent.TargetCancel();
                 currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
             }
-
+            
             abilitySystemComponent.TryActivateAbility(handle);
         }
 
@@ -346,7 +351,7 @@ namespace Examples
             Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityEndedEvent), ability.name);
         }
 
-        private void OnGameplayAbilityEndedWithDataEvent(AbilityEndedData data)
+        private void OnGameplayAbilityEndedWithDataEvent(in AbilityEndedData data)
         {
             Log.DebugFormat("{0}_{1}:{2} {3}", name, nameof(OnGameplayAbilityEndedWithDataEvent), data.ability.name, data.wasCancelled);
         }
@@ -363,11 +368,8 @@ namespace Examples
 
         private void OnGameplayAbilityFailedEvent(GameplayAbility ability, GameplayTagContainer failuerReason)
         {
-            Log.DebugFormat("{0}_{1}:{2} {3}", name, nameof(OnGameplayAbilityFailedEvent), ability.name, failuerReason.Count);
-            foreach (var gt in failuerReason)
-            {
-                Log.Debug(gt);
-            }
+            Log.DebugFormat("{0}_{1}:{2} {3}", name, nameof(OnGameplayAbilityFailedEvent), ability.name, failuerReason);
+            RPGTipsView.Instance.ShowTip(failuerReason);
         }
 
         private void OnGameplayEventExplicityEvent(in GameplayEventData data)

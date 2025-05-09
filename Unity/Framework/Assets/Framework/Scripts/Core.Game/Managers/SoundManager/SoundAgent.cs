@@ -1,4 +1,5 @@
-﻿using Framework.Logger;
+﻿using System;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Framework.Core.Game
@@ -8,6 +9,7 @@ namespace Framework.Core.Game
         Idle,
         LoadingAsset,
         Playing,
+        Paused,
     }
 
     public class SoundAgent : MonoBehaviour
@@ -43,18 +45,27 @@ namespace Framework.Core.Game
         public void PlaySound(SoundConfig config)
         {
             state = SoundAgentState.Idle;
-            
-            if (asset != null)
-            {
-                asset.Release();
-                asset = null;
-            }
+
+            ReleaseAsset();
             
             source.volume = config.Volume;
             source.priority = config.Priority;
             source.spatialBlend = config.SpatialBlend;
 
             asset = Assets.current.LoadAssetAsync<AudioClip>(config.Asset);
+            state = SoundAgentState.LoadingAsset;
+            asset.OnComplete += OnAssetLoaded;
+        }
+
+        public void PlaySound(string assetPath, float volume)
+        {
+            state = SoundAgentState.Idle;
+
+            ReleaseAsset();
+            
+            source.volume = volume;
+
+            asset = Assets.current.LoadAssetAsync<AudioClip>(assetPath);
             state = SoundAgentState.LoadingAsset;
             asset.OnComplete += OnAssetLoaded;
         }
@@ -66,15 +77,41 @@ namespace Framework.Core.Game
             {
                 Clear();
             }
-            else if (asset.audioClip == null)
+            else
             {
-                Log.ErrorFormat("asset is not AudioClip {0}", asset.name);
-                Clear();
+                var audioClip = asset.audioClip;
+                if (audioClip == null)
+                {
+                    Log.ErrorFormat("asset is not AudioClip {0}", asset.name);
+                    Clear();
+                }
+                else if (source.clip != audioClip)
+                {
+                    source.clip = audioClip;
+                    source.Play();
+                }
             }
-            else if (source.clip != asset.audioClip)
+        }
+
+        public void Pause()
+        {
+            if (state == SoundAgentState.Playing)
             {
-                source.clip = asset.audioClip;
-                source.Play();
+                source.Pause();
+                state = SoundAgentState.Paused;
+            }
+            else if (state == SoundAgentState.LoadingAsset)
+            {
+                throw new NotImplementedException();
+            }
+        }
+
+        public void UnPause()
+        {
+            if (state == SoundAgentState.Paused)
+            {
+                source.UnPause();
+                state = SoundAgentState.Playing;
             }
         }
 
@@ -107,17 +144,22 @@ namespace Framework.Core.Game
         {
             source.Stop();
             source.clip = null;
-                
-            if (asset != null)
-            {
-                asset.Release();
-                asset.OnComplete -= OnAssetLoaded;
-                asset = null;   
-            }
+
+            ReleaseAsset();
 
             state = SoundAgentState.Idle;
         }
 
+        private void ReleaseAsset()
+        {
+            if (asset != null)
+            {
+                asset.Release();
+                asset.OnComplete -= OnAssetLoaded;
+                asset = null;
+            }
+        }
+        
         private void OnDestroy()
         {
             Clear();

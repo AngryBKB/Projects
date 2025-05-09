@@ -19,18 +19,18 @@ namespace Examples
         {
             var data = (RPGHealthOutData)message.optional;
             var character = (RPGCharacter)message.target;
-            Log.Error($"Death:{gameplayTag} MessageInstigator:{message.instigator}, DeathInstigator:{data.modData.spec.GetContext().GetInstigator()}, Target:{message.target} Reincarnate:{character.IsReincarnate()}", message.target);
+            Log.Debug($"Death:{gameplayTag} MessageInstigator:{message.instigator}, DeathInstigator:{data.modData.spec.GetContext().GetInstigator()}, Target:{message.target} Reincarnate:{character.IsReincarnate()}", message.target);
         }
 
         private static void OnRPGSpawnMessage(GameplayTag gameplayTag, in RPGMessage message)
         {
-            Log.Error($"Spawn:{gameplayTag} {message.target}", message.target);
+            Log.Debug($"Spawn:{gameplayTag} {message.target}", message.target);
         }
 
         private static void OnRPGDamageMessage(GameplayTag gameplayTag, in RPGMessage message)
         {
             var damageData = (RPGDamageData)message.optional;
-            Log.Error($"Damage:{gameplayTag} instigator:{message.instigator} target:{message.target}, damageData:{damageData}", message.target);
+            Log.Debug($"Damage:{gameplayTag} instigator:{message.instigator} target:{message.target}, damageData:{damageData}", message.target);
         }
 
         private void OnDestroy()

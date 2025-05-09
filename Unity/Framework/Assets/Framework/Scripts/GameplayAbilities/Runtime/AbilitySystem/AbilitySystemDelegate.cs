@@ -7,7 +7,7 @@ namespace Framework.GameplayAbilities
 
     public delegate void GameplayAbilityFailedDelegate(GameplayAbility ability, GameplayTagContainer failureReason);
 
-    public delegate void GameplayAbilityEndedWithDataDelegate(AbilityEndedData data);
+    public delegate void GameplayAbilityEndedWithDataDelegate(in AbilityEndedData data);
 
     public delegate void GameplayEffectTagCountChangedDelegate(GameplayTag tag, int count);
 
