@@ -21,6 +21,7 @@ MonoBehaviour:
   - Ability.Activate.Fail.Cooldown
   - Ability.Activate.Fail.Cost
   - Ability.Activate.Fail.Miss
+  - Ability.Common.Cooldown
   - Ability.Death.Cooldown
   - Ability.Reincarnation.Cooldown
   - Damage.Magical
@@ -32,10 +33,12 @@ MonoBehaviour:
   - Effect.Shield.Magical
   - Effect.Shield.Physical
   - Event.Damage.Taken
-  - Event.Death
+  - Event.Death.Post
+  - Event.Death.Pre
   - Event.Health.Out
   - Event.PreDeath
-  - Event.Spawn
+  - Event.Spawn.Post
+  - Event.Spawn.Pre
   - GameplayCue.Actor
   - GameplayCue.Static
   - GameplayCue.Test.Test1

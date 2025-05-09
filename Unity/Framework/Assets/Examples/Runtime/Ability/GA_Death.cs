@@ -12,34 +12,34 @@ namespace Examples
             // base.ActivateAbility(handle, actorInfo, in eventData);
             if (!CheckCooldown(handle, actorInfo))
             {
-                EndAbility(handle, actorInfo, true);
+                EndAbility(handle, actorInfo);
                 return;
             }
 
+            var abilitySystemComponent = actorInfo.abilitySystemComponent;
+            abilitySystemComponent.UpdateGameplayAbilitySetByCallerMagnitude(handle, RPGGameplayTags.Status_Death, 0);
+            
             var character = (RPGCharacter)actorInfo.avatarActor;
             var healthComponent = character.GetHealthComponent();
-            healthComponent.PreDeath(eventData.instigator);
+
+            var healthOutData = (RPGHealthOutData)eventData.optionalObject;
+            healthComponent.PreDeath(eventData.instigator, healthOutData);
             
             ApplyCooldown(handle, actorInfo);
-            SetCanBeCanceled(false);
+            //SetCanBeCanceled(false);
             
-            var abilitySystemComponent = actorInfo.abilitySystemComponent;
             abilitySystemComponent.RegisterGameplayTagEvent(RPGGameplayTags.Ability_Death_Cooldown, GameplayTagEventType.NewOrRemoved, OnGameplayEffectTagCountChanged);
 
             // abilitySystemComponent.CancelAbilities(GameplayTagContainer.Empty, GameplayTagContainer.Empty, this);
             RemoveEffect(actorInfo, RPGGameplayTags.Effect_Remove_OnDeath);
             
-            healthComponent.PostDeath(eventData.instigator);
+            healthComponent.PostDeath(eventData.instigator, healthOutData);
         }
         
         protected override void OnEndAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, bool wasCancelled)
         {
-            if (!wasCancelled)
-            {
-                actorInfo.abilitySystemComponent.UpdateGameplayAbilitySetByCallerMagnitude(handle, RPGGameplayTags.Status_Death, 0);
-                RemoveEffect(actorInfo, RPGGameplayTags.Effect_Remove_OnSpawn);
-                FinishDeath(actorInfo);
-            }
+            RemoveEffect(actorInfo, RPGGameplayTags.Effect_Remove_OnSpawn);
+            FinishDeath(actorInfo);
             
             //base.OnEndAbility(handle, actorInfo, wasCancelled);
         }

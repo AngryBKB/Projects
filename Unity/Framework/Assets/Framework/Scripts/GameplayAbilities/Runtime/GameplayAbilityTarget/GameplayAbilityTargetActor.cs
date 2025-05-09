@@ -57,13 +57,19 @@ namespace Framework.GameplayAbilities
         {
             if (this != null)
             {
-                if (poolState == GameplayAbilityTargetActorPoolState.Using)
+                switch (poolState)
                 {
-                    GameplayAbilityTargetActorPool.GetInstance().Release(this);
-                }
-                else
-                {
-                    Destroy(gameObject);
+                    case GameplayAbilityTargetActorPoolState.None:
+                        Destroy(gameObject);
+                        break;
+                    case GameplayAbilityTargetActorPoolState.Pooled:
+                        // ignore
+                        break;
+                    case GameplayAbilityTargetActorPoolState.Using:
+                        GameplayAbilityTargetActorPool.GetInstance().Release(this);
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException();
                 }
             }
         }

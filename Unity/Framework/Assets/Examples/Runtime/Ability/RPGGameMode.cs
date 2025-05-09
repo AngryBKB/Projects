@@ -17,8 +17,9 @@ namespace Examples
 
         private static void OnRPGDeathMessage(GameplayTag gameplayTag, in RPGMessage message)
         {
+            var data = (RPGHealthOutData)message.optional;
             var character = (RPGCharacter)message.target;
-            Log.Error($"Death:{gameplayTag} {message.instigator} {message.target} reincarnate:{character.IsReincarnate()}", message.target);
+            Log.Error($"Death:{gameplayTag} MessageInstigator:{message.instigator}, DeathInstigator:{data.modData.spec.GetContext().GetInstigator()}, Target:{message.target} Reincarnate:{character.IsReincarnate()}", message.target);
         }
 
         private static void OnRPGSpawnMessage(GameplayTag gameplayTag, in RPGMessage message)
@@ -29,13 +30,7 @@ namespace Examples
         private static void OnRPGDamageMessage(GameplayTag gameplayTag, in RPGMessage message)
         {
             var damageData = (RPGDamageData)message.optional;
-            Log.Error($"Damage:{gameplayTag} {message.instigator} {message.target}, damageData:{damageData}", message.target);
-        }
-
-        private static void OnRPGDamageTakenMessage(GameplayTag gameplayTag, in RPGMessage message)
-        {
-            var damageData = (RPGDamageData)message.optional;
-            Log.Error($"DamageTaken:{message.instigator} {message.target}, damageData:{damageData}", message.target);
+            Log.Error($"Damage:{gameplayTag} instigator:{message.instigator} target:{message.target}, damageData:{damageData}", message.target);
         }
 
         private void OnDestroy()

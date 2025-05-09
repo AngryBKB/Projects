@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Framework.Core;
 using Framework.GameplayTags;
 using Framework.Logger;
+using UnityEngine;
 
 namespace Examples
 {
@@ -48,7 +49,7 @@ namespace Examples
 
         private void OnCharacterDead(GameplayTag gameplayTag, in RPGMessage message)
         {
-            var character = (RPGCharacter)message.instigator;
+            var character = (RPGCharacter)message.target;
             OnCharacterDead(character);
         }
 

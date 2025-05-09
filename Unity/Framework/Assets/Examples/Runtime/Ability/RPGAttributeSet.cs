@@ -143,110 +143,7 @@ namespace Examples
             var attribute = data.evaluatedData.attribute;
             if (attribute == GetDamageAttribute())
             {
-                var context = data.spec.GetContext();
-                var effectCauser = context.GetEffectCauser();
-                var owingActor = GetOwningActor();
-                
-                var originalDamage = GetDamage();
-                SetDamage(0);
-                
-                var instigatorAbilitySystemComponent = context.GetInstigatorAbilitySystemComponent();
-                var damageIncrease = instigatorAbilitySystemComponent.GetAttributeValue(GetDamageIncreaseAttribute());
-                originalDamage *= damageIncrease;
-                
-                if (originalDamage > 0)
-                {
-                    var damageTag = RPGGameUtils.FindDamageTag(data.spec);
-                    
-                    float damageDone;
-                    var shieldDone = 0f;
-                    
-                    if (damageTag == RPGGameplayTags.Damage_Physical)
-                    {
-                        var armor = GetArmor();
-                        var defense = 0.06f * armor / (1 + 0.06f * Mathf.Abs(armor));
-                        damageDone = originalDamage * (1 - defense);
-                        
-                        var shieldValue = GetPhysicalShield();
-                        if (shieldValue > 0)
-                        {
-                            shieldDone = Mathf.Min(shieldValue, damageDone);
-                            damageDone -= shieldDone;
-                        }
-                        
-                        Log.WarningFormat("Physical Damage: originalDamage:{0}, armor:{1}, defense:{2}, damageDone:{3}, shieldDone:{4}", originalDamage, armor, defense, damageDone, shieldDone);
-                    }
-                    else if (damageTag == RPGGameplayTags.Damage_Magical)
-                    {
-                        var magicResistance = GetMagicResistance();
-                        damageDone = originalDamage * (1 - magicResistance);
-                        
-                        var shieldValue = GetMagicalShield();
-                        if (shieldValue > 0)
-                        {
-                            shieldDone = Mathf.Min(shieldValue, damageDone);
-                            damageDone -= shieldDone;
-                        }
-                        
-                        Log.WarningFormat("Magical Damage: originalDamage:{0}, magicResistance:{1}, damageDone:{2}, shieldDone:{3}", originalDamage, magicResistance, damageDone, shieldDone);
-                    }
-                    else if (damageTag == RPGGameplayTags.Damage_Pure)
-                    {
-                        damageDone = originalDamage;
-                        Log.WarningFormat("Pure Damage: originalDamage:{0}, damageDone:{1}", originalDamage, damageDone);
-                    }
-                    else
-                    {
-                        Log.WarningFormat("Unknown Damage Tag: {0}", damageTag);
-                        return;
-                    }
-                    
-                    if (damageDone > 0 || shieldDone > 0)
-                    {
-                        var damageData = new RPGDamageData(damageTag, originalDamage, damageDone, shieldDone);
-
-                        {
-                            var eventTag = RPGGameplayTags.Event_Damage;
-
-                            var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageData);
-                            owner.HandleGameplayEvent(payload);
-
-                            context.GetInstigatorAbilitySystemComponent().HandleGameplayEvent(payload);
-
-                            var message = new RPGMessage(effectCauser, owingActor, damageData);
-                            RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
-                        }
-                        
-                        if (shieldDone > 0)
-                        {
-                            if (damageTag == RPGGameplayTags.Damage_Physical)
-                            {
-                                SetPhysicalShield(GetPhysicalShield() - shieldDone);
-                            }
-                            else if (damageTag == RPGGameplayTags.Damage_Magical)
-                            {
-                                SetMagicalShield(GetMagicalShield() - shieldDone);
-                            }
-                        }
-                        
-                        if (damageDone > 0)
-                        {
-                            SetHealth(GetHealth() - damageDone);
-                        }
-
-                        {
-                            var eventTag = RPGGameplayTags.Event_Damage_Taken;
-                        
-                            var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageData);
-                            owner.HandleGameplayEvent(payload);
-
-                            context.GetInstigatorAbilitySystemComponent().HandleGameplayEvent(payload);
-                    
-                            var message = new RPGMessage(effectCauser, owingActor, damageData);
-                            RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
-                        }
-                    }
-                }
+                HandleDamage(data);
             }
             else if (attribute == GetHealingAttribute())
             {
@@ -254,6 +151,139 @@ namespace Examples
                 SetHealing(0);
                 
                 SetHealth(GetHealth() + healing);
+            }
+        }
+
+        private void HandleDamage(in GameplayEffectModCallbackData data)
+        {
+            var originalDamage = GetDamage();
+            if (originalDamage <= 0)
+            {
+                return;
+            }
+
+            SetDamage(0);
+            var health = GetHealth();
+            if (health <= 0)
+            {
+                Log.Debug("Health is already 0!", owner);
+                return;
+            }
+
+            var context = data.spec.GetContext();
+            var effectCauser = context.GetEffectCauser();
+
+            var instigatorAbilitySystemComponent = context.GetInstigatorAbilitySystemComponent();
+            var damageIncrease = instigatorAbilitySystemComponent.GetAttributeValue(GetDamageIncreaseAttribute());
+            originalDamage *= damageIncrease;
+
+            var damageTag = RPGGameUtils.FindDamageTag(data.spec);
+
+            float damageDone;
+            var shieldDone = 0f;
+
+            if (damageTag == RPGGameplayTags.Damage_Physical)
+            {
+                var armor = GetArmor();
+                var defense = 0.06f * armor / (1 + 0.06f * Mathf.Abs(armor));
+                damageDone = originalDamage * (1 - defense);
+
+                var shieldValue = GetPhysicalShield();
+                if (shieldValue > 0)
+                {
+                    shieldDone = Mathf.Min(shieldValue, damageDone);
+                    damageDone -= shieldDone;
+                }
+
+                Log.WarningFormat("Physical Damage: originalDamage:{0}, armor:{1}, defense:{2}, damageDone:{3}, shieldDone:{4}", originalDamage, armor, defense, damageDone, shieldDone);
+            }
+            else if (damageTag == RPGGameplayTags.Damage_Magical)
+            {
+                var magicResistance = GetMagicResistance();
+                damageDone = originalDamage * (1 - magicResistance);
+
+                var shieldValue = GetMagicalShield();
+                if (shieldValue > 0)
+                {
+                    shieldDone = Mathf.Min(shieldValue, damageDone);
+                    damageDone -= shieldDone;
+                }
+
+                Log.WarningFormat("Magical Damage: originalDamage:{0}, magicResistance:{1}, damageDone:{2}, shieldDone:{3}", originalDamage, magicResistance, damageDone, shieldDone);
+            }
+            else if (damageTag == RPGGameplayTags.Damage_Pure)
+            {
+                damageDone = originalDamage;
+                Log.WarningFormat("Pure Damage: originalDamage:{0}, damageDone:{1}", originalDamage, damageDone);
+            }
+            else
+            {
+                Log.WarningFormat("Unknown Damage Tag: {0}", damageTag);
+                return;
+            }
+
+            if (damageDone > 0 || shieldDone > 0)
+            {
+                var owingActor = GetOwningActor();
+                var instigator = context.GetInstigatorAbilitySystemComponent();
+                var damageData = new RPGDamageData(damageTag, originalDamage, damageDone, shieldDone);
+                var damageDataTarget = new RPGDamageData(damageTag, originalDamage, damageDone, shieldDone, RPGDamageTo.Target);
+
+                {
+                    var eventTag = RPGGameplayTags.Event_Damage;
+
+                    var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageData);
+                    owner.HandleGameplayEvent(payload);
+
+                    payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageDataTarget);
+                    instigator.HandleGameplayEvent(payload);
+
+                    var message = new RPGMessage(effectCauser, owingActor, damageData);
+                    RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
+                }
+
+                if (shieldDone > 0)
+                {
+                    if (damageTag == RPGGameplayTags.Damage_Physical)
+                    {
+                        SetPhysicalShield(GetPhysicalShield() - shieldDone);
+                    }
+                    else if (damageTag == RPGGameplayTags.Damage_Magical)
+                    {
+                        SetMagicalShield(GetMagicalShield() - shieldDone);
+                    }
+                }
+
+                if (damageDone > 0)
+                {
+                    health -= damageDone;
+                    SetHealth(health);
+                }
+
+                {
+                    var eventTag = RPGGameplayTags.Event_Damage_Taken;
+
+                    var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageData);
+                    owner.HandleGameplayEvent(payload);
+
+                    payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageDataTarget);
+                    instigator.HandleGameplayEvent(payload);
+
+                    var message = new RPGMessage(effectCauser, owingActor, damageData);
+                    RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
+                }
+
+                if (health <= 0)
+                {
+                    var eventTag = RPGGameplayTags.Event_Health_Out;
+
+                    var healthOutData = new RPGHealthOutData(data);
+                    var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, healthOutData);
+                    owner.HandleGameplayEvent(payload);
+
+                    var message = new RPGMessage(effectCauser, owingActor, healthOutData);
+                    RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
+                }
             }
         }
 

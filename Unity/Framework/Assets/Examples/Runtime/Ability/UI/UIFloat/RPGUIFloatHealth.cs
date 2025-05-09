@@ -8,9 +8,6 @@ namespace Examples
     {
         [SerializeField, Min(0)]
         private float ghostSpeed = 3;
-
-        [SerializeField, Min(0)]
-        private float threshold = 0.02f;
         
         [SerializeField]
         private Slider slider;
@@ -23,7 +20,6 @@ namespace Examples
 
         private float currentValue;
         private float targetValue;
-        private float deltaValue;
 
         public void Init(RPGCharacter character)
         {
@@ -57,22 +53,7 @@ namespace Examples
             if (isDirect)
             {
                 currentValue = targetValue;
-                
-                deltaValue = 0;
                 ghostSlider.value = targetValue;
-            }
-            else
-            {
-                deltaValue = targetValue - currentValue;
-                if (deltaValue > 0)
-                {
-                    deltaValue = Mathf.Max(deltaValue, threshold);
-                }
-                else
-                {
-                    currentValue = targetValue;
-                    ghostSlider.value = currentValue;
-                }
             }
         }
 
@@ -80,9 +61,9 @@ namespace Examples
         {
             if (!Mathf.Approximately(currentValue, targetValue))
             {
-                var changeValue = deltaValue * deltaTime * ghostSpeed;
                 var maxValue = targetValue - currentValue;
-                if (Mathf.Abs(changeValue) > Mathf.Abs(maxValue))
+                var changeValue = Mathf.Sign(maxValue) * deltaTime * ghostSpeed;
+                if (Mathf.Abs(changeValue) >= Mathf.Abs(maxValue))
                 {
                     currentValue = targetValue;
                 }
@@ -101,7 +82,6 @@ namespace Examples
             maxHealth = 1;
             currentValue = 0;
             targetValue = 0;
-            deltaValue = 0;
         }
     }
 }

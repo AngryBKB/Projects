@@ -28,12 +28,11 @@ namespace Examples
 
         private void OnReceived(in GameplayEventData payload)
         {
-            if (payload.instigator == GetAvatarActorFromActorInfo())
+            var damageData = (RPGDamageData)payload.optionalObject;
+            if (damageData.damageTo == RPGDamageTo.Self)
             {
-                return;
+                ApplyGameplayEffectToOwner(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), specHandle);
             }
-
-            ApplyGameplayEffectToOwner(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), specHandle);
         }
 
         protected override void Clear()

@@ -14,7 +14,7 @@ namespace Examples
 
         public void RegisterListener(GameplayTag gameplayTag, RPGMessageDelegate onRPGMessage, RPGMessageMatch match = RPGMessageMatch.Partial)
         {
-            if (onRPGMessage == null)
+            if (!gameplayTag.IsValid || onRPGMessage == null)
             {
                 return;
             }
@@ -36,7 +36,7 @@ namespace Examples
 
         public void UnregisterListener(GameplayTag gameplayTag, RPGMessageDelegate onRPGMessage, RPGMessageMatch match = RPGMessageMatch.Partial)
         {
-            if (onRPGMessage == null)
+            if (!gameplayTag.IsValid || onRPGMessage == null)
             {
                 return;
             }
@@ -58,17 +58,17 @@ namespace Examples
 
         public void BroadcastMessage(GameplayTag gameplayTag, in RPGMessage message)
         {
-            if (!registerListeners.TryGetValue(gameplayTag, out var temp))
-            {
-                return;
-            }
-
-            var listeners = ListPool<RPGMessageListener>.Get();
-            listeners.AddRange(temp);
-            
             var initialTag = true;
             for (var tag = gameplayTag; tag.IsValid; tag = tag.RequestDirectParent())
             {
+                if (!registerListeners.TryGetValue(tag, out var temp))
+                {
+                    continue;
+                }
+                
+                var listeners = ListPool<RPGMessageListener>.Get();
+                listeners.AddRange(temp);
+                
                 foreach (var listener in listeners)
                 {
                     if (initialTag || listener.match == RPGMessageMatch.Partial)
@@ -77,10 +77,10 @@ namespace Examples
                     }
                 }
                 
+                ListPool<RPGMessageListener>.Release(listeners);
+                
                 initialTag = false;
             }
-
-            ListPool<RPGMessageListener>.Release(listeners);
         }
 
         public void Dispose()
@@ -95,7 +95,7 @@ namespace Examples
         }
     }
 
-    public readonly struct RPGMessageListener
+    public readonly struct RPGMessageListener : IEquatable<RPGMessageListener>
     {
         public readonly RPGMessageDelegate onRPGMessage;
         public readonly RPGMessageMatch match;

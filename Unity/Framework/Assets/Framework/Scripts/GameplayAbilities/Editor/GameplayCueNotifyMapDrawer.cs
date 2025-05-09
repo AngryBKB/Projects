@@ -12,7 +12,6 @@ namespace Framework.GameplayAbilities.Editor
         {
             position.height = 18;
 
-            using var _ = new EditorGUI.IndentLevelScope(-EditorGUI.indentLevel);
             EditorGUI.LabelField(position, label);
             
             var tagProp = property.FindPropertyRelative("gameplayCueTag");
@@ -28,16 +27,17 @@ namespace Framework.GameplayAbilities.Editor
             EditorGUI.PropertyField(position, notifyPathProp);
             GUI.enabled = true;
 
-            var objectType = typeof(Object);
             if (property.serializedObject.targetObject is GameplayCueNotifyMaps maps)
             {
-                var path = string.Format("{0}{1}", maps.entryPath, notifyPathProp.stringValue);
+                var entryPath = maps.entryPath;
+                var path = string.Format("{0}{1}", entryPath, notifyPathProp.stringValue);
                 var asset = AssetDatabase.LoadMainAssetAtPath(path);
                 
                 position.y += 18 + 1;
 
                 EditorGUI.BeginChangeCheck();
-                asset = EditorGUI.ObjectField(position, new GUIContent("Gameplay Cue Notify"), asset, objectType, false);
+                
+                asset = EditorGUI.ObjectField(position, new GUIContent("Gameplay Cue Notify"), asset, typeof(Object), false);
                 if (EditorGUI.EndChangeCheck())
                 {
                     if (asset == null)
@@ -47,9 +47,9 @@ namespace Framework.GameplayAbilities.Editor
                     else
                     {
                         path = AssetDatabase.GetAssetPath(asset);
-                        if (!string.IsNullOrEmpty(maps.entryPath) && path.StartsWith(maps.entryPath, StringComparison.CurrentCulture))
+                        if (!string.IsNullOrEmpty(entryPath) && path.StartsWith(entryPath, StringComparison.CurrentCulture))
                         {
-                            path = path.Substring(maps.entryPath.Length);
+                            path = path.Substring(entryPath.Length);
                         }
 
                         notifyPathProp.stringValue = path;
@@ -60,7 +60,7 @@ namespace Framework.GameplayAbilities.Editor
 
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
         {
-            return EditorGUI.GetPropertyHeight(property, true) + 18;
+            return 75;
         }
     }
 }
