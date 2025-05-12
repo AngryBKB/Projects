@@ -40,7 +40,15 @@ namespace Framework.GameplayTags.Editor
             else
             {
                 using var _ = new EditorGUI.IndentLevelScope(-EditorGUI.indentLevel);
-                foldout = EditorGUI.Foldout(new Rect(position.x, position.y, position.width * 0.5f, 18), foldout, "", !foldout, EditorStyles.foldout);
+
+                var r = position;
+                if (!EditorGUIUtility.hierarchyMode)
+                {
+                    var num = EditorStyles.foldout.padding.left - EditorStyles.label.padding.left;
+                    r.xMin -= num;
+                }
+                
+                foldout = EditorGUI.Foldout(new Rect(r.x, r.y, r.width * 0.5f, 18), foldout, "", !foldout, EditorStyles.foldout);
                 if (foldout)
                 {
                     var rect = position;

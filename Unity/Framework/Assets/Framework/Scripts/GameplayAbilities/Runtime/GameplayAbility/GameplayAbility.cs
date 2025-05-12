@@ -536,7 +536,7 @@ namespace Framework.GameplayAbilities
 
         private bool IsEndAbilityValid(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
         {
-            if ((isActive == false || isAbilityEnding) && instancingPolicy != GameplayAbilityInstancingPolicy.NonInstanced)
+            if (instancingPolicy != GameplayAbilityInstancingPolicy.NonInstanced && (isActive == false || isAbilityEnding))
             {
                 if (AbilitySystemLog.IsDebugAllowed())
                 {

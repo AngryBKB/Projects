@@ -38,6 +38,17 @@ namespace Examples
         {
             public GameplayTag gameplayTag;
             public GameplayTagContainer gameplayTagContainer;
+            public GameplayAttribute gameplayAttribute;
+
+            public TestB testB;
+        }
+        
+        [Serializable]
+        public class TestB
+        {
+            public GameplayTag gameplayTag;
+            public GameplayTagContainer gameplayTagContainer;
+            public GameplayAttribute gameplayAttribute;
         }
         
         private void Awake()
@@ -128,7 +139,7 @@ namespace Examples
             {
                 var p1 = Instantiate(projectile);
                 var rotation1 = Quaternion.Euler(0, 0 + (i * per), 0);
-                p1.InitTrackingTarget(target, rotation1 * v, 0, 0, 10, 360, 0);
+                p1.InitTrackingTarget(target, rotation1 * v, 0, 0, 10, 360);
                 //p1.InitHomingTarget(target, rotation1 * v, 50, 10, 20);
                 p1.Launch();
                 p1.onHitEvent += p1.Destroy;
@@ -136,56 +147,13 @@ namespace Examples
                 if (i > 0)
                 {
                     var p2 = Instantiate(projectile);
-                    var rotation2 = Quaternion.Euler(0, 360 - (i * per), 0);
-                    p2.InitTrackingTarget(target, rotation2 * v, 0, 0, 10, 360, 0);
+                    var rotation2 = Quaternion.Euler(0, 360 - i * per, 0);
+                    p2.InitTrackingTarget(target, rotation2 * v, 0, 0, 10, 360);
                     //p2.InitHomingTarget(target, rotation2 * v, 50, 10, 20);
                     p2.Launch();
                     p2.onHitEvent += p2.Destroy;
                 }
             }
-        }
-        
-        private void Start()
-        {
-            // gameplayTagCountContainer.RegisterGameplayTagEvent(GameplayTag.RequestGameplayTag("X"), GameplayTagEventType.NewOrRemoved, NewOrRemoved);
-            // gameplayTagCountContainer.RegisterGameplayTagEvent(GameplayTag.RequestGameplayTag("X"), GameplayTagEventType.AnyCountChange, OnAnyChange);
-            // gameplayTagCountContainer.RegisterGenericGameplayEvent(GenericNewOrRemovedEvent, GameplayTagEventType.NewOrRemoved);
-            // gameplayTagCountContainer.RegisterGenericGameplayEvent(GenericAnyChange, GameplayTagEventType.AnyCountChange);
-        }
-
-        private void OnDisable()
-        {
-            // gameplayTagCountContainer.UnregisterGameplayTagEvent(GameplayTag.RequestGameplayTag("X"), GameplayTagEventType.NewOrRemoved, NewOrRemoved);
-            // gameplayTagCountContainer.UnregisterGameplayTagEvent(GameplayTag.RequestGameplayTag("X"), GameplayTagEventType.AnyCountChange, OnAnyChange);
-            // gameplayTagCountContainer.UnregisterGenericGameplayEvent(GenericNewOrRemovedEvent, GameplayTagEventType.NewOrRemoved);
-            // gameplayTagCountContainer.UnregisterGenericGameplayEvent(GenericAnyChange, GameplayTagEventType.AnyCountChange);
-            
-            // hero.GetAbilitySystemComponent().UnregisterGameplayTagEvent(GameplayTag.RequestGameplayTag("Ability"), GameplayTagEventType.NewOrRemoved, NewOrRemoved);
-            // hero.GetAbilitySystemComponent().UnregisterGameplayTagEvent(GameplayTag.RequestGameplayTag("Ability"), GameplayTagEventType.AnyCountChange, OnAnyChange);
-            // hero.GetAbilitySystemComponent().UnregisterGenericGameplayTagEvent(GameplayTagEventType.NewOrRemoved, GenericNewOrRemovedEvent);
-            // hero.GetAbilitySystemComponent().UnregisterGenericGameplayTagEvent(GameplayTagEventType.AnyCountChange, GenericAnyChange);
-            //
-            // hero.GetAbilitySystemComponent().UnregisterGameplayAbilityEndedEvent(OnGameplayAbilityEndedEvent);
-            // hero.GetAbilitySystemComponent().UnregisterGameplayAbilityEndedWithDataEvent(OnGameplayAbilityEndedWithDataEvent);
-            // hero.GetAbilitySystemComponent().UnregisterGameplayAbilityCommitedEvent(OnGameplayAbilityCommitedEvent);
-            // hero.GetAbilitySystemComponent().UnregisterGameplayAbilityActivatedEvent(OnGameplayAbilityActivatedEvent);
-            // hero.GetAbilitySystemComponent().UnregisterGameplayAbilityFailedEvent(OnGameplayAbilityFailedEvent);
-            //
-            // hero.GetAbilitySystemComponent().UnregisterGameplayEventExplicityEvent(GameplayTag.RequestGameplayTag("A.B"), OnGameplayEventExplicityEvent);
-            // hero.GetAbilitySystemComponent().UnregisterGameplayEventTagContainerEvent(gameplayTagContainer, OnGameplayEventTagContainerEvent);
-        }
-
-        private void Update()
-        {
-            // if (Input.GetKeyDown(KeyCode.Q))
-            // {
-            //     gameplayTagCountContainer.UpdateTagCount(gameplayTag, -10);
-            // }
-            //
-            // if (Input.GetKeyDown(KeyCode.W))
-            // {
-            //     gameplayTagCountContainer.SetTagCount(gameplayTag2, 0);
-            // }
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using Framework.GameplayTags;
+using Framework.Pool;
 using UnityEngine;
 
 namespace Framework.GameplayAbilities
@@ -109,6 +110,17 @@ namespace Framework.GameplayAbilities
         {
             return new GameplayEffectContext();
         }
+        
+        // public virtual GameplayEffectSpec AllocGameplayEffectSpec()
+        // {
+        //     //return new GameplayEffectSpec();
+        //     return null;
+        // }
+        //
+        // public virtual void DeallocateGameplayEffectSpec(GameplayEffectSpec spec)
+        // {
+        //     //ReferencePool<GameplayEffectSpec>.Release(spec);
+        // }
         
         [MethodImpl((MethodImplOptions)256)]
         public virtual GameplayEffectContext GetGlobalCachedGameplayEffectContext()

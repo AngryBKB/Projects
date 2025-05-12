@@ -22,7 +22,7 @@ namespace Examples
             {
                 if (attributeUIDict.ContainsKey(attributeUI.attribute))
                 {
-                    Log.WarningFormat("attributeUI already exist, attribute:{0}", attributeUI.attribute);
+                    Log.WarningFormat("AttributeUI already exist, attribute:{0}", attributeUI.attribute);
                     continue;
                 }
                 

@@ -18,6 +18,7 @@ namespace Examples
         protected override void Init()
         {
             waitForSeconds = new WaitForSeconds(showTime);
+            tipGo.SetActive(false);
         }
 
         public void ShowTip(GameplayTagContainer gameplayTagContainer)

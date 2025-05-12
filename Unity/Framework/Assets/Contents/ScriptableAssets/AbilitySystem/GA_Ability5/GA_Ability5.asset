@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee6504f471524142b0ce86da6c7b9c4d, type: 3}
+  m_Name: GA_Ability5
+  m_EditorClassIdentifier: 
+  abilityTags:
+    isOrdered: 1
+    gameplayTags:
+    - tagName: Ability.Ability5
+    parentTags:
+    - tagName: Ability
+    - tagName: Ability.Ability5
+  cancelAbilitiesWithTag:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  blockAbilitiesWithTag:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  activationOwnedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  activationRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  activationBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  sourceRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  sourceBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  targetRequiredTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  targetBlockedTags:
+    isOrdered: 0
+    gameplayTags: []
+    parentTags: []
+  retriggerInstancedAbility: 1
+  instancingPolicy: 1
+  abilityTriggers: []
+  costGameplayEffect: {fileID: 0}
+  cooldownGameplayEffect: {fileID: 0}
+  activationPolicy: 1
+  abilityName: 
+  description: 
+  sprite: {fileID: 0}
+  gameplayEffect: {fileID: 11400000, guid: 580564060a30f604791200c0338e1b93, type: 2}
+  testA:
+    gameplayTag:
+      tagName: A.B.C
+    gameplayTagContainer:
+      isOrdered: 1
+      gameplayTags:
+      - tagName: A.B.C
+      - tagName: A.B.C1
+      parentTags:
+      - tagName: A
+      - tagName: A.B
+      - tagName: A.B.C1
+      - tagName: A.B.C
+    gameplayAttribute:
+      attributeSetClass: 
+      attribute: 
+    testB:
+      gameplayTag:
+        tagName: 
+      gameplayTagContainer:
+        isOrdered: 0
+        gameplayTags: []
+        parentTags: []
+      gameplayAttribute:
+        attributeSetClass: 
+        attribute: 

@@ -17,6 +17,7 @@ MonoBehaviour:
   - A.B.C1
   - Ability.Ability1.Cooldown
   - Ability.Ability2.Cooldown
+  - Ability.Ability5
   - Ability.Activate.Fail.Blocked
   - Ability.Activate.Fail.Cooldown
   - Ability.Activate.Fail.Cost

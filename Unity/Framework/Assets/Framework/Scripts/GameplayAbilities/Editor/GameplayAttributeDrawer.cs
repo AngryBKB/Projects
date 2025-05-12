@@ -40,7 +40,7 @@ namespace Framework.GameplayAbilities.Editor
                         var hide = false;
                         foreach (var attribute in field.CustomAttributes)
                         {
-                            if (attribute.GetType() == hideGameplayAttributeAttributeType)
+                            if (attribute.AttributeType == hideGameplayAttributeAttributeType)
                             {
                                 hide = true;
                                 break;
@@ -58,7 +58,8 @@ namespace Framework.GameplayAbilities.Editor
                         info.UseSimpleName();
                         var useIdentifierName = false;
 
-                        for (var i = 0; i < list.Count; i++)
+                        var count = list.Count;
+                        for (var i = 0; i < count; i++)
                         {
                             var l = list[i];
                             if (string.Equals(l.showName, info.showName, StringComparison.CurrentCulture))
@@ -79,7 +80,16 @@ namespace Framework.GameplayAbilities.Editor
                 }
             }
 
-            list.Sort((a, b) => string.Compare(a.attributeSetClass, b.attributeSetClass, StringComparison.CurrentCulture));
+            list.Sort((a, b) =>
+            {
+                var result = string.Compare(a.attributeSetClass, b.attributeSetClass, StringComparison.CurrentCulture);
+                if (result != 0)
+                {
+                    return result;
+                }
+
+                return string.Compare(a.attribute, b.attribute, StringComparison.CurrentCulture);
+            });
 
             showInfos = new GameplayAttributeShowInfo[list.Count + 1];
             showInfos[0] = new GameplayAttributeShowInfo() {showName = "None"};

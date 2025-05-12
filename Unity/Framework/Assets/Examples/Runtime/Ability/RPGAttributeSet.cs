@@ -26,9 +26,13 @@ namespace Examples
         private static readonly GameplayAttributeDefinition Exp;
         
         private static readonly GameplayAttributeDefinition MaxPhysicalShield;
+        
+        [HideGameplayAttribute]
         private static readonly GameplayAttributeDefinition PhysicalShield;
         
         private static readonly GameplayAttributeDefinition MaxMagicalShield;
+        
+        [HideGameplayAttribute]
         private static readonly GameplayAttributeDefinition MagicalShield;
 
         private static readonly GameplayAttributeDefinition Damage;
@@ -163,10 +167,11 @@ namespace Examples
             }
 
             SetDamage(0);
-            var health = GetHealth();
-            if (health <= 0)
+
+            GetAttributeMinValue(GetHealthAttribute(), out var minHealth);
+            if (GetHealth() < minHealth)
             {
-                Log.Debug("Health is already 0!", owner);
+                Log.Debug($"Health is already less than {minHealth}!", owner);
                 return;
             }
 
@@ -254,11 +259,14 @@ namespace Examples
                     }
                 }
 
+                var health = GetHealth();
                 if (damageDone > 0)
                 {
                     health -= damageDone;
                     SetHealth(health);
                 }
+
+                var isHealthOut = health < minHealth;
 
                 {
                     var eventTag = RPGGameplayTags.Event_Damage_Taken;
@@ -273,7 +281,7 @@ namespace Examples
                     RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
                 }
 
-                if (health <= 0)
+                if (isHealthOut && GetHealth() < minHealth)
                 {
                     var eventTag = RPGGameplayTags.Event_Health_Out;
 
@@ -285,6 +293,26 @@ namespace Examples
                     RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
                 }
             }
+        }
+
+        public static bool GetAttributeMinValue(in GameplayAttribute gameplayAttribute, out float value)
+        {
+            if (gameplayAttribute == GetHealthAttribute())
+            {
+                value = 1;
+                return true;
+            }
+
+            if (gameplayAttribute == GetManaAttribute())
+            {
+                value = 0;
+                return true;
+            }
+
+            Log.WarningFormat("Unknown Attribute: {0}", gameplayAttribute);
+            
+            value = 0;
+            return false;
         }
 
         [MethodImpl((MethodImplOptions)256)]

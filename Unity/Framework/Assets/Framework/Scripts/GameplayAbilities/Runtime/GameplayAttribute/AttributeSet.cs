@@ -95,10 +95,7 @@ namespace Framework.GameplayAbilities
         {
             if (typeMaps.TryGetValue(attributeSetClass, out var type))
             {
-                if (IsAttributeSetClass(type))
-                {
-                    return true;
-                }
+                return IsAttributeSetClass(type);
             }
 
             return false;

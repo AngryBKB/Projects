@@ -101,7 +101,7 @@ namespace Examples
                     targetingGo.SetActive(true);
                 }
                 
-                Log.ErrorFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityTargetingStart), handle);
+                Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityTargetingStart), handle);
             }
         }
         
@@ -114,7 +114,7 @@ namespace Examples
                     targetingGo.SetActive(false);
                 }
                 
-                Log.ErrorFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityTargetingEnd), handle);
+                Log.DebugFormat("{0}_{1}:{2}", name, nameof(OnGameplayAbilityTargetingEnd), handle);
             }
         }
 
@@ -156,6 +156,12 @@ namespace Examples
             //     return;
             // }
 
+            var ability = (RPGGameplayAbility)abilitySpec.ability;
+            if (ability.activationPolicy == RPGAbilityActivationPolicy.OnSpawn)
+            {
+                return;
+            }
+            
             character.TryActivateAbility(abilitySpec.handle);
         }
 

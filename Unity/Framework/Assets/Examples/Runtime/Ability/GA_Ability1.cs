@@ -24,11 +24,6 @@ namespace Examples
             //     return;
             // }
 
-            if (Log.IsLogTypeAllowed(LogType.Error))
-            {
-                Log.ErrorFormat("{0} Activate", nameof(GA_Ability1));
-            }
-
             var task = WaitTargetData(handle, actorInfo, this, targetActor, GameplayTargetingConfirmationType.Custom);
             task.onReceived += targetDataHandle =>
             {
@@ -80,11 +75,6 @@ namespace Examples
             //     Log.Error(payload.eventTag);
             //     EndAbility(handle, actorInfo, true);
             // };
-        }
-
-        protected override void OnEndAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, bool wasCancelled)
-        {
-            base.OnEndAbility(handle, actorInfo, wasCancelled);
         }
     }
 }

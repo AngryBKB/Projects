@@ -41,6 +41,11 @@
             tickedTime -= time;
         }
 
+        public void ResetTime()
+        {
+            tickedTime = 0;
+        }
+
         protected override void OnFinish()
         {
             time = 0;

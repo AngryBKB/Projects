@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Framework.Gameplay;
 using Framework.GameplayAbilities;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace Examples
 {
@@ -51,7 +52,10 @@ namespace Examples
             
             if (Input.GetMouseButtonDown(0))
             {
-                abilitySystemComponent.TargetConfirm();
+                if (!EventSystem.current.IsPointerOverGameObject())
+                {
+                    abilitySystemComponent.TargetConfirm();
+                }
             }
             else if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.S))
             {

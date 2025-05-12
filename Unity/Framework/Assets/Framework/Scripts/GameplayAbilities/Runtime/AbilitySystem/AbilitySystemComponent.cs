@@ -1933,6 +1933,11 @@ namespace Framework.GameplayAbilities
         [MethodImpl((MethodImplOptions)256)]
         internal void NotifyAbilityActivated(GameplayAbilitySpecHandle handle, GameplayAbility ability)
         {
+            if (AbilitySystemLog.IsDebugAllowed())
+            {
+                AbilitySystemLog.Debug("Ability activate: {0}", ability.name);
+            }
+            
             if (onGameplayAbilityActivatedEvent != null)
             {
                 onGameplayAbilityActivatedEvent.Invoke(handle, ability);
@@ -1992,7 +1997,7 @@ namespace Framework.GameplayAbilities
 
             if (AbilitySystemLog.IsDebugAllowed())
             {
-                AbilitySystemLog.Debug("ability {0} end", spec.ability.name);
+                AbilitySystemLog.Debug("Ability end: {0}", spec.ability.name);
             }
         }
 
