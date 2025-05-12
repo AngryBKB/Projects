@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Framework.Gameplay;
+using Framework.GameplayAbilities;
 using Framework.GameplayTags;
 using Framework.Pool;
 
@@ -150,7 +151,7 @@ namespace Examples
     {
         public readonly Actor instigator;
         public readonly Actor target;
-        public readonly object optional;
+        public readonly GameplayCustomData optional;
         
         public RPGMessage(Actor instigator, Actor target)
         {
@@ -159,7 +160,7 @@ namespace Examples
             optional = null;
         }
 
-        public RPGMessage(Actor instigator, Actor target, object optional = null)
+        public RPGMessage(Actor instigator, Actor target, GameplayCustomData optional = null)
         {
             this.instigator = instigator;
             this.target = target;

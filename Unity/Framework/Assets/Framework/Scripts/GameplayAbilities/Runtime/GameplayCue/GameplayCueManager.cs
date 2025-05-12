@@ -239,19 +239,16 @@ namespace Framework.GameplayAbilities
                 if (notifyActorCache.TryGetValue(code, out var notifyActors))
                 {
                     var count = notifyActors.Count;
-                    for (var i = 0; i < count; i++)
+                    if (count > 0)
                     {
-                        var notifyActor = notifyActors[i];
-                        if (!notifyActor.IsPendingRemove())
-                        {
-                            spawnedCue = notifyActor;
-                            found = true;
-                            notifyActors.RemoveAtSwap(i);
-                            break;
-                        }
+                        var last = count - 1;
+                        spawnedCue = notifyActors[last];
+                        found = true;
+
+                        notifyActors.RemoveAt(last);
                     }
 
-                    if (notifyActors.Count == 0)
+                    if (count == 1)
                     {
                         ListPool<GameplayCueNotify_Actor>.Release(notifyActors);
                         notifyActorCache.Remove(code);
@@ -291,11 +288,7 @@ namespace Framework.GameplayAbilities
                 notifyActorCache.Add(code, notifyActors);
             }
 
-            if (!actor.IsPendingRemove())
-            {
-                actor.Clear();
-            }
-            
+            actor.Clear();
             notifyActors.Add(actor);
         }
     }

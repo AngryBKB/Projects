@@ -176,7 +176,7 @@ namespace Framework.GameplayAbilities
 
         public readonly float eventMagnitude;
 
-        public readonly object optionalObject;
+        public readonly IGameplayCustomData optionalObject;
 
         private static readonly GameplayEventData emptyData = new GameplayEventData();
 
@@ -189,7 +189,7 @@ namespace Framework.GameplayAbilities
             }
         }
         
-        public GameplayEventData(GameplayTag eventTag, Actor instigator, Actor target, float eventMagnitude = 0, object optionalObject = null) : this(eventTag, instigator, target, GameplayTagContainer.Empty, GameplayTagContainer.Empty, eventMagnitude, optionalObject)
+        public GameplayEventData(GameplayTag eventTag, Actor instigator, Actor target, float eventMagnitude = 0, IGameplayCustomData optionalObject = null) : this(eventTag, instigator, target, GameplayTagContainer.Empty, GameplayTagContainer.Empty, eventMagnitude, optionalObject)
         {
 
         }
@@ -199,7 +199,7 @@ namespace Framework.GameplayAbilities
             
         }
 
-        public GameplayEventData(GameplayTag eventTag, Actor instigator, Actor target, GameplayTagContainer instigatorTags, GameplayTagContainer targetTags, float eventMagnitude = 0, object optionalObject = null)
+        public GameplayEventData(GameplayTag eventTag, Actor instigator, Actor target, GameplayTagContainer instigatorTags, GameplayTagContainer targetTags, float eventMagnitude = 0, IGameplayCustomData optionalObject = null)
         {
             this.eventTag = eventTag;
             this.instigator = instigator;

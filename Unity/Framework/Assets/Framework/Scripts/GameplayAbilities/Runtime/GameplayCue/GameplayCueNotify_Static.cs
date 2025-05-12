@@ -8,7 +8,7 @@ namespace Framework.GameplayAbilities
     [CreateAssetMenu(menuName = "GameplayAbilities/GameplayCue/GameplayCueNotify_Static", fileName = nameof(GameplayCueNotify_Static))]
     public class GameplayCueNotify_Static : ScriptableObject
     {
-        /** Does this Cue override other cues, or is it called in addition to them? E.g., If this is Damage.Physical.Slash, we wont call Damage.Physical afer we run this cue. */
+        /** Does this Cue override other cues, or is it called in addition to them? E.g., If this is Damage.Physical.Slash, we wont call Damage.Physical after we run this cue. */
         [SerializeField]
         public bool isOverride = true;
         

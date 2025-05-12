@@ -231,9 +231,12 @@ namespace Examples
             {
                 var owingActor = GetOwningActor();
                 var instigator = context.GetInstigatorAbilitySystemComponent();
-                var damageData = new RPGDamageData(damageTag, originalDamage, damageDone, shieldDone);
-                var damageDataTarget = new RPGDamageData(damageTag, originalDamage, damageDone, shieldDone, RPGDamageTo.Target);
+                using var damageData = GameplayCustomDataPool.Get<RPGDamageData>();
+                damageData.Setup(damageTag, originalDamage, damageDone, shieldDone);
 
+                using var damageDataTarget = GameplayCustomDataPool.Get<RPGDamageData>();
+                damageDataTarget.Setup(damageTag, originalDamage, damageDone, shieldDone, RPGDamageTo.Target);
+                
                 {
                     var eventTag = RPGGameplayTags.Event_Damage;
 
@@ -285,7 +288,9 @@ namespace Examples
                 {
                     var eventTag = RPGGameplayTags.Event_Health_Out;
 
-                    var healthOutData = new RPGHealthOutData(data);
+                    using var healthOutData = GameplayCustomDataPool.Get<RPGHealthOutData>();
+                    healthOutData.modData = data;
+                    
                     var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, healthOutData);
                     owner.HandleGameplayEvent(payload);
 

@@ -14,6 +14,7 @@ namespace Framework.GameplayAbilities
 	    public bool autoDestroyOnRemove = true;
 
 	    /** If bAutoDestroyOnRemove is true, the actor will stay alive for this many seconds before being auto destroyed. */
+	    [Min(0)]
 	    public float autoDestroyDelay;
 	    
         /**
@@ -92,8 +93,10 @@ namespace Framework.GameplayAbilities
 			            {
 				            autoDestroyTimer = autoDestroyDelay;
 			            }
-
-			            GameplayCueFinished();
+			            else
+			            {
+				            Finished();
+			            }
 		            }
 		            break;
 	            default:
@@ -108,7 +111,7 @@ namespace Framework.GameplayAbilities
 		        autoDestroyTimer -= Time.deltaTime;
 		        if (autoDestroyTimer <= 0)
 		        {
-			        Clear();
+			        Finished();
 		        }
 	        }
         }
@@ -138,7 +141,7 @@ namespace Framework.GameplayAbilities
 	        return hasHandledOnRemoveEvent && autoDestroyTimer > 0;
         }
 
-        public virtual void GameplayCueFinished()
+        public virtual void Finished()
         {
 	        if (hasHandledWhileActiveEvent && !hasHandledOnRemoveEvent)
 	        {

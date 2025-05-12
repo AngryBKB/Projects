@@ -3,26 +3,35 @@ using Framework.GameplayTags;
 
 namespace Examples
 {
-    public class RPGDamageData
+    public class RPGDamageData : GameplayCustomData
     {
-        public readonly GameplayTag damageTag;
-        public readonly float originalDamage;
-        public readonly float damageDone;
-        public readonly float shieldDone;
-        public readonly RPGDamageTo damageTo;
+        public GameplayTag damageTag;
+        public float originalDamage;
+        public float damageDone;
+        public float shieldDone;
+        public RPGDamageTo damageTo;
         
-        public RPGDamageData(GameplayTag damageTag = default, float originalDamage = 0, float damageDone = 0, float shieldDone = 0, RPGDamageTo damageTo = RPGDamageTo.Self)
+        public void Setup(GameplayTag inDamageTag = default, float inOriginalDamage = 0, float inDamageDone = 0, float inShieldDone = 0, RPGDamageTo inDamageTo = RPGDamageTo.Self)
         {
-            this.damageTag = damageTag;
-            this.originalDamage = originalDamage;
-            this.damageDone = damageDone;
-            this.shieldDone = shieldDone;
-            this.damageTo = damageTo;
+            damageTag = inDamageTag;
+            originalDamage = inOriginalDamage;
+            damageDone = inDamageDone;
+            shieldDone = inShieldDone;
+            damageTo = inDamageTo;
         }
 
+        public override void Clear()
+        {
+            damageTag = GameplayTag.Empty;
+            originalDamage = 0;
+            damageDone = 0;
+            shieldDone = 0;
+            damageTo = RPGDamageTo.Self;
+        }
+        
         public override string ToString()
         {
-            return string.Format("damageTag:{0}, originalDamage:{1}, damageDone:{2}, shieldDone:{3})", damageTag, originalDamage, damageDone, shieldDone);
+            return string.Format("damageTag:{0}, originalDamage:{1}, damageDone:{2}, shieldDone:{3}, damageTo:{4}", damageTag, originalDamage, damageDone, shieldDone, damageTo);
         }
     }
 
@@ -32,13 +41,13 @@ namespace Examples
         Target,
     }
     
-    public class RPGHealthOutData
+    public class RPGHealthOutData : GameplayCustomData
     {
-        public readonly GameplayEffectModCallbackData modData;
-        
-        public RPGHealthOutData(GameplayEffectModCallbackData modData)
+        public GameplayEffectModCallbackData modData;
+
+        public override void Clear()
         {
-            this.modData = modData;
+            modData = new GameplayEffectModCallbackData();
         }
     }
 }
