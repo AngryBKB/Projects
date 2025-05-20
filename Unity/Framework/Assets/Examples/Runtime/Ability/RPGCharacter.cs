@@ -8,8 +8,9 @@ namespace Examples
 {
     public delegate void CharacterLevelChangedDelegate(int newLevel, int oldLevel);
 
-    public class RPGCharacter : Character, IAbilitySystemInterface
+    public class RPGCharacter : Character, IAbilitySystemInterface, IGenericTeamInterface
     {
+        public GenericTeamId teamId;
         public RPGCharacterAbilitySet abilitySet;
         public Collider cachedCollider;
         public GameObject cachedModel;
@@ -206,6 +207,16 @@ namespace Examples
             {
                 abilitySystemComponent.UnregisterGameplayTagEvent(blockedTurnTag, GameplayTagEventType.NewOrRemoved, OnBlockedTurnTagChange);
             }
+        }
+
+        public void SetGenericTeamId(GenericTeamId newTeamId)
+        {
+            teamId = newTeamId;
+        }
+
+        public GenericTeamId GetGenericTeamId()
+        {
+            return teamId;
         }
 
         public int GetLevel()

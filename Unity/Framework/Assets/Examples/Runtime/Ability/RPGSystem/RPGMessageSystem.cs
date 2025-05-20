@@ -151,7 +151,7 @@ namespace Examples
     {
         public readonly Actor instigator;
         public readonly Actor target;
-        public readonly GameplayCustomData optional;
+        public readonly IGameplayCustomData optional;
         
         public RPGMessage(Actor instigator, Actor target)
         {
@@ -160,7 +160,7 @@ namespace Examples
             optional = null;
         }
 
-        public RPGMessage(Actor instigator, Actor target, GameplayCustomData optional = null)
+        public RPGMessage(Actor instigator, Actor target, IGameplayCustomData optional = null)
         {
             this.instigator = instigator;
             this.target = target;

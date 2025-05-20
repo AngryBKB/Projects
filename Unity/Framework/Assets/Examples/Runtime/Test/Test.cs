@@ -94,6 +94,7 @@ namespace Examples
             //var lf1 = JsonConvert.DeserializeObject<LFloat>(s1);
             //Log.Debug(lf1.GetRaw());
 
+            GenericTeamUtils.SetupDefaultSolver();
 #if UNITY_EDITOR
             GameplayTagsManager.Instance.Init(GameplayTagAsset.defaultForEditor);
             

@@ -29,7 +29,7 @@ namespace Examples
         private void OnReceived(in GameplayEventData payload)
         {
             var damageData = (RPGDamageData)payload.optionalObject;
-            if (damageData.damageTo == RPGDamageTo.Self)
+            if (damageData.damageTo == RPGDamageTo.Self && damageData.damageDone > 0)
             {
                 ApplyGameplayEffectToOwner(GetCurrentAbilitySpecHandle(), GetCurrentActorInfo(), specHandle);
             }

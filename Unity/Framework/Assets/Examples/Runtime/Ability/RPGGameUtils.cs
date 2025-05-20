@@ -1,4 +1,6 @@
-﻿using Framework.GameplayAbilities;
+﻿using System.Collections.Generic;
+using Framework.Gameplay;
+using Framework.GameplayAbilities;
 using Framework.GameplayTags;
 using Framework.Logger;
 
@@ -56,6 +58,17 @@ namespace Examples
 
             resultTag = GameplayTag.Empty;
             return false;
+        }
+
+        public static void FilterTeamAttitude(Actor self, List<Actor> others, TeamAttitude attitude, List<Actor> results)
+        {
+            foreach (var other in others)
+            {
+                if (GenericTeamUtils.GetTeamAttitudeTowards(self, other) == attitude)
+                {
+                    results.Add(other);
+                }
+            }
         }
     }
 }

@@ -1,7 +1,5 @@
 ﻿using Framework.GameplayAbilities;
-using Framework.Logger;
 using UnityEngine;
-using LogType = Framework.Logger.LogType;
 
 namespace Examples
 {

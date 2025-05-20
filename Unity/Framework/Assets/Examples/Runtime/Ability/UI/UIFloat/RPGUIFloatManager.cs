@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Framework.Core;
 using Framework.GameplayTags;
 using Framework.Logger;
-using UnityEngine;
 
 namespace Examples
 {

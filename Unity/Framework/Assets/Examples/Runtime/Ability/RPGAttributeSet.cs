@@ -179,8 +179,18 @@ namespace Examples
             var effectCauser = context.GetEffectCauser();
 
             var instigatorAbilitySystemComponent = context.GetInstigatorAbilitySystemComponent();
-            var damageIncrease = instigatorAbilitySystemComponent.GetAttributeValue(GetDamageIncreaseAttribute());
-            originalDamage *= damageIncrease;
+            bool hasInstigatorAbilitySystemComponent;
+            if (instigatorAbilitySystemComponent != null)
+            {
+                var damageIncrease = instigatorAbilitySystemComponent.GetAttributeValue(GetDamageIncreaseAttribute());
+                originalDamage *= damageIncrease;
+
+                hasInstigatorAbilitySystemComponent = true;
+            }
+            else
+            {
+                hasInstigatorAbilitySystemComponent = false;
+            }
 
             var damageTag = RPGGameUtils.FindDamageTag(data.spec);
 
@@ -230,7 +240,7 @@ namespace Examples
             if (damageDone > 0 || shieldDone > 0)
             {
                 var owingActor = GetOwningActor();
-                var instigator = context.GetInstigatorAbilitySystemComponent();
+
                 using var damageData = GameplayCustomDataPool.Get<RPGDamageData>();
                 damageData.Setup(damageTag, originalDamage, damageDone, shieldDone);
 
@@ -243,8 +253,11 @@ namespace Examples
                     var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageData);
                     owner.HandleGameplayEvent(payload);
 
-                    payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageDataTarget);
-                    instigator.HandleGameplayEvent(payload);
+                    if (hasInstigatorAbilitySystemComponent)
+                    {
+                        payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageDataTarget);
+                        instigatorAbilitySystemComponent.HandleGameplayEvent(payload);
+                    }
 
                     var message = new RPGMessage(effectCauser, owingActor, damageData);
                     RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
@@ -277,8 +290,11 @@ namespace Examples
                     var payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageData);
                     owner.HandleGameplayEvent(payload);
 
-                    payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageDataTarget);
-                    instigator.HandleGameplayEvent(payload);
+                    if (hasInstigatorAbilitySystemComponent)
+                    {
+                        payload = new GameplayEventData(eventTag, effectCauser, owingActor, 0, damageDataTarget);
+                        instigatorAbilitySystemComponent.HandleGameplayEvent(payload);
+                    }
 
                     var message = new RPGMessage(effectCauser, owingActor, damageData);
                     RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, message);
