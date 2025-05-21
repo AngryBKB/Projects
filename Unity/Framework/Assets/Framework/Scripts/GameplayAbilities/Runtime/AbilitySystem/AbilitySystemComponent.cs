@@ -1464,18 +1464,14 @@ namespace Framework.GameplayAbilities
                 appliedSpec = appliedEffect.spec;
                 appliedHandle = appliedEffect.handle;
                 
-                // if (!suppressGameplayCues && !appliedEffect.isInhibited && (!foundExistingStackableGE || !spec.gameplayEffect.suppressStackingCues))
-                // {
-                //     if (appliedSpec.GetStackCount() > spec.GetStackCount())
-                //     {
-                //     
-                //     }
-                //     else
-                //     {
-                //         InvokeGameplayCueEvent(appliedSpec, GameplayCueEvent.OnActive);
-                //         InvokeGameplayCueEvent(appliedSpec, GameplayCueEvent.WhileActive);
-                //     }
-                // }
+                if (!suppressGameplayCues && !spec.gameplayEffect.suppressStackingCues && !appliedEffect.isInhibited && foundExistingStackableGE)
+                {
+                    if (appliedSpec.GetStackCount() > spec.GetStackCount())
+                    {
+                        InvokeGameplayCueEvent(appliedSpec, GameplayCueEvent.OnActive);
+                        InvokeGameplayCueEvent(appliedSpec, GameplayCueEvent.WhileActive);
+                    }
+                }
             }
             else
             {

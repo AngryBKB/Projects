@@ -309,19 +309,6 @@ namespace Framework.GameplayAbilities
                 OnActiveGameplayEffectAddedInternal(appliedActiveEffect);
             }
             
-            if (!owner.ShouldSuppressGameplayCues() && !appliedActiveEffect.isInhibited && (!foundExistingStackableGE || !spec.gameplayEffect.suppressStackingCues))
-            {
-                if (appliedEffectSpec.GetStackCount() > spec.GetStackCount())
-                {
-                    
-                }
-                else
-                {
-                    owner.InvokeGameplayCueEvent(appliedEffectSpec, GameplayCueEvent.OnActive);
-                    owner.InvokeGameplayCueEvent(appliedEffectSpec, GameplayCueEvent.WhileActive);
-                }
-            }
-            
             return appliedActiveEffect;
         }
         

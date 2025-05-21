@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System;
+using System.Runtime.CompilerServices;
 using Framework.Gameplay;
 
 namespace Framework.GameplayAbilities
@@ -12,6 +13,11 @@ namespace Framework.GameplayAbilities
 
         protected static T NewAbilityTask<T>(GameplayAbility ability, string name = nameof(AbilityTask)) where T : AbilityTask, new()
         {
+            if (!ability.IsInstance)
+            {
+                throw new InvalidOperationException("AbilityTask can only be created from an instance of GameplayAbility");
+            }
+            
             var task = NewGameplayTask<T>(name);
             task.ability = ability;
             
