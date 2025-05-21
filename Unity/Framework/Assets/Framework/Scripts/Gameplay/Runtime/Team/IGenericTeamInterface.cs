@@ -16,8 +16,7 @@ namespace Examples
         /** Retrieved owner attitude toward given Other object */
         TeamAttitude GetTeamAttitudeTowards(Actor other)
         {
-            var otherTeam = (IGenericTeamInterface)other;
-            return otherTeam != null ? GenericTeamUtils.GetTeamAttitudeTowards(GetGenericTeamId(), otherTeam.GetGenericTeamId()) : TeamAttitude.Neutral;
+            return GenericTeamUtils.GetTeamAttitudeTowards(this, other);
         }
     }
 }

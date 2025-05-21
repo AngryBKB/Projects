@@ -1,6 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
 using Framework.GameplayTags;
-using Framework.Pool;
 using UnityEngine;
 
 namespace Framework.GameplayAbilities
