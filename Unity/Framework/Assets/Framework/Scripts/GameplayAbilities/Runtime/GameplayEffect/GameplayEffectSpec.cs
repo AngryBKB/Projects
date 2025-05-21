@@ -416,7 +416,18 @@ namespace Framework.GameplayAbilities
         {
             return grantedAbilitySpecs != null ? grantedAbilitySpecs.Count : 0;
         }
-
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public GameplayAbilitySpecDef GetGrantedAbility(int i)
+        {
+            if (grantedAbilitySpecs == null || i >= grantedAbilitySpecs.Count)
+            {
+                return GameplayAbilitySpecDef.empty;
+            }
+            
+            return grantedAbilitySpecs[i];
+        }
+        
         [MethodImpl((MethodImplOptions)256)]
         public GameplayAbilitySpecDef GetGrantedAbilityUnsafe(int i)
         {

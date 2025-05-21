@@ -996,6 +996,8 @@ namespace Framework.GameplayAbilities
         /** This handle can be set if the SpecDef is used to create a real FGameplayAbilitySpec */
         [NonSerialized]
         public GameplayAbilitySpecHandle assignedHandle;
+
+        public static readonly GameplayAbilitySpecDef empty = new GameplayAbilitySpecDef();
     }
 
     [Serializable]

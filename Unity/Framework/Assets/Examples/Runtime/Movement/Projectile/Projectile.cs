@@ -9,8 +9,6 @@ namespace Examples
         private float timeActivated;
 
         private float distanceSqrMoved;
-
-        //private Vector3 prevVelocity;
         private bool isHit;
         private float speed;
         private float angularSpeed;
@@ -93,8 +91,6 @@ namespace Examples
 
         public void OnUpdate(float deltaTime)
         {
-            //var direction = rotation * Vector3.forward;
-            //prevVelocity = direction * speed;
             isHit = false;
 
             timeActivated += deltaTime;
@@ -281,7 +277,7 @@ namespace Examples
             return false;
         }
 
-        public bool CheckIsHit()
+        public bool IsHit()
         {
             return isHit;
         }

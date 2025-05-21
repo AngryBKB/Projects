@@ -199,7 +199,7 @@ namespace Framework.GameplayAbilities
                 {
                     if (AbilitySystemLog.IsErrorAllowed())
                     {
-                        AbilitySystemLog.Error("While adding a stack of the gameplay effect: {0}, the old stack and the new application had different dynamic asset tags, which is currently not resolved properly!", spec.gameplayEffect.name );
+                        AbilitySystemLog.Error("While adding a stack of the gameplay effect: {0}, the old stack and the new application had different dynamic asset tags, which is currently not resolved properly!", spec.gameplayEffect.name);
                     }
                 }
 
@@ -489,6 +489,8 @@ namespace Framework.GameplayAbilities
             }
             
             ListPool<GameplayEffectSpecHandle>.Release(conditionalEffectSpecs);
+            
+            spec.gameplayEffect.OnExecuted(this, spec);
         }
 
         private bool ExecuteModInternal(GameplayEffectSpec spec, in GameplayModifierEvaluatedData evalData)
@@ -763,6 +765,7 @@ namespace Framework.GameplayAbilities
             AddActiveEffectTagDependencies(gameplayEffect.removalTagRequirements.ignoreTags, activeEffect.handle);
             AddActiveEffectTagDependencies(gameplayEffect.removalTagRequirements.requireTags, activeEffect.handle);
 
+            gameplayEffect.OnAddedToActiveContainer(this, activeEffect);
             activeEffect.isInhibited = true;
 
             var ownerTags = owner.GetOwnedGameplayTags();
@@ -864,31 +867,37 @@ namespace Framework.GameplayAbilities
                 }
             }
 
-            if (!owner.ShouldSuppressGrantAbility() && !spec.HasGrantedAbilities() && spec.gameplayEffect.grantedAbilities.Length > 0)
+            if (!owner.ShouldSuppressGrantAbility())
             {
-                var source = spec.GetContext().GetSource();
-                for (var i = 0; i < spec.gameplayEffect.grantedAbilities.Length; i++)
+                var count = spec.gameplayEffect.grantedAbilities.Length;
+                if (count > 0)
                 {
-                    var def = spec.gameplayEffect.grantedAbilities[i];
-                    if (def.assignedHandle.isValid)
+                    var source = spec.GetContext().GetSource();
+                    for (var i = 0; i < count; i++)
                     {
-                        continue;
-                    }
-                    
-                    var level = (int)def.levelScalableFloat.GetValueAtLevel(spec.GetLevel());
+                        var appliedDef = spec.GetGrantedAbility(i);
+                        if (appliedDef.assignedHandle.isValid)
+                        {
+                            continue;
+                        }
+                        
+                        var def = spec.gameplayEffect.grantedAbilities[i];
+                        var level = (int)def.levelScalableFloat.GetValueAtLevel(spec.GetLevel());
 
-                    var abilitySpec = new GameplayAbilitySpec(def.ability, level, source);
-                    abilitySpec.SetGameplayEffectHandle(activeEffect.handle);
-                    abilitySpec.MergeSetByCallerMagnitudes(spec.GetSetByCallerTagMagnitudes());
-                    owner.GiveAbility(abilitySpec);
-                    def.assignedHandle = abilitySpec.handle;
-                    def.source = source;
-                    AbilitySystemHelper.CopyDict(ref def.setByCallerTagMagnitudes, spec.GetSetByCallerTagMagnitudes(), GameplayTag.comparer);
-                    spec.AddGrantedAbility(def);
+                        var abilitySpec = new GameplayAbilitySpec(def.ability, level, source);
+                        abilitySpec.SetGameplayEffectHandle(activeEffect.handle);
+                        abilitySpec.MergeSetByCallerMagnitudes(spec.GetSetByCallerTagMagnitudes());
+                        owner.GiveAbility(abilitySpec);
+                        
+                        def.assignedHandle = abilitySpec.handle;
+                        def.source = source;
+                        AbilitySystemHelper.CopyDict(ref def.setByCallerTagMagnitudes, spec.GetSetByCallerTagMagnitudes(), GameplayTag.comparer);
+                        spec.AddGrantedAbility(def);
 
-                    if (def.activatePolicy == GameplayEffectGrantedAbilityActivatePolicy.ActivateOnGive)
-                    {
-                        owner.TryActivateAbility(abilitySpec.handle);
+                        if (def.activatePolicy == GameplayEffectGrantedAbilityActivatePolicy.ActivateOnGive)
+                        {
+                            owner.TryActivateAbility(abilitySpec.handle);
+                        }
                     }
                 }
             }
@@ -921,6 +930,7 @@ namespace Framework.GameplayAbilities
                 }
             }
 
+            activeEffect.spec.gameplayEffect.OnRemovedFromActiveContainer(this, activeEffect);
             activeEffect.events.OnEffectRemoved(removalInfo);
             owner.NotifyActiveGameplayEffectRemoved(activeEffect);
         }

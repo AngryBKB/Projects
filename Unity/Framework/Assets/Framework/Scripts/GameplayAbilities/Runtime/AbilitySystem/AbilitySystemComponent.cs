@@ -1446,6 +1446,11 @@ namespace Framework.GameplayAbilities
                 }
             }
 
+            if (spec.gameplayEffect.CanApply(activeGameplayEffects, spec))
+            {
+                return ActiveGameplayEffectHandle.empty;
+            }
+            
             GameplayEffectSpec appliedSpec;
             ActiveGameplayEffectHandle appliedHandle;
             if (spec.gameplayEffect.durationPolicy != GameplayEffectDurationType.Instant)
@@ -1518,6 +1523,8 @@ namespace Framework.GameplayAbilities
                     }
                 }
             }
+            
+            spec.gameplayEffect.OnApplied(activeGameplayEffects, appliedSpec);
             
             var instigatorASC = spec.GetContext().GetInstigatorAbilitySystemComponent();
             OnGameplayEffectAppliedToSelf(instigatorASC, appliedSpec, appliedHandle);

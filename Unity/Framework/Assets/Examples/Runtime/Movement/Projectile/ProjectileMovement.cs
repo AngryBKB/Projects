@@ -83,7 +83,7 @@ namespace Examples
                     }
                 }
 
-                if (projectile.CheckIsHit())
+                if (projectile.IsHit())
                 {
                     if (onHitEvent != null)
                     {
@@ -109,11 +109,11 @@ namespace Examples
             }
         }
 
-        public void SetInitPosition(Vector3 positon)
+        public void SetInitPosition(Vector3 position)
         {
             if (state == ProjectileState.Init)
             {
-                projectile.SetInitPosition(positon);
+                projectile.SetInitPosition(position);
             }
         }
         
