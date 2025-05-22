@@ -47,5 +47,15 @@ namespace Framework.Gameplay
         {
             return !(left == right);
         }
+        
+        public static implicit operator GenericTeamId(uint teamId)
+        {
+            return new GenericTeamId(teamId);
+        }
+        
+        public static implicit operator uint(GenericTeamId genericTeamId)
+        {
+            return genericTeamId.teamId;
+        }
     }
 }

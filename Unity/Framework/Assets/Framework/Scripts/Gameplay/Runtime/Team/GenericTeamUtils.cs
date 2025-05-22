@@ -33,6 +33,12 @@ namespace Framework.Gameplay
             return otherTeam != null ? GetTeamAttitudeTowards(self.GetGenericTeamId(), otherTeam.GetGenericTeamId()) : TeamAttitude.Neutral;
         }
         
+        public static TeamAttitude GetTeamAttitudeTowards(GenericTeamId self, Actor right)
+        {
+            var otherTeam = (IGenericTeamInterface)right;
+            return otherTeam != null ? GetTeamAttitudeTowards(self, otherTeam.GetGenericTeamId()) : TeamAttitude.Neutral;
+        }
+        
         public static TeamAttitude GetTeamAttitudeTowards(Actor left, Actor right)
         {
             var team = (IGenericTeamInterface)left;

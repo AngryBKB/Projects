@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Framework.Gameplay;
 using Framework.GameplayAbilities;
 using Framework.Logger;
 
@@ -6,7 +7,7 @@ namespace Examples
 {
     public delegate void GameplayAbilityTargetingDelegate(GameplayAbilitySpecHandle handle);
 
-    public class RPGAbilitySystemComponent : AbilitySystemComponent
+    public class RPGAbilitySystemComponent : AbilitySystemComponent, IGenericTeamInterface
     {
         private readonly HashSet<GameplayAbilitySpecHandle> targetingHandles = new HashSet<GameplayAbilitySpecHandle>(GameplayAbilitySpecHandle.comparer);
         private event GameplayAbilityTargetingDelegate onGameplayAbilityTargetingStartEvent;
@@ -64,6 +65,11 @@ namespace Examples
         public void UnregisterGameplayAbilityTargetingEnd(GameplayAbilityTargetingDelegate onGameplayAbilityTargetingEnd)
         {
             onGameplayAbilityTargetingEndEvent -= onGameplayAbilityTargetingEnd;
+        }
+
+        public GenericTeamId GetGenericTeamId()
+        {
+            return ((IGenericTeamInterface)abilityActorInfo.ownerActor).GetGenericTeamId();
         }
     }
 }

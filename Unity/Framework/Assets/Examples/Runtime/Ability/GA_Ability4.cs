@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Framework.Gameplay;
 using Framework.GameplayAbilities;
 using UnityEngine;
 
@@ -12,7 +13,10 @@ namespace Examples
         private RPGGameplayAbilityAuraActor auraActor;
 
         [SerializeField]
-        private GameplayEffect gameplayEffect;
+        private GameplayEffect friendlyGameplayEffect;
+        
+        [SerializeField]
+        private GameplayEffect otherGameplayEffect;
 
         private readonly Dictionary<AbilitySystemComponent, ActiveGameplayEffectHandle> appliedEffectHandles = new Dictionary<AbilitySystemComponent, ActiveGameplayEffectHandle>();
         
@@ -26,14 +30,12 @@ namespace Examples
             
             task.onActorEnter += actor =>
             {
-                if (actor == character)
-                {
-                    return;
-                }
-                
-                var abilitySystemComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(actor);
+                var abilitySystemComponent = (RPGAbilitySystemComponent)AbilitySystemHelper.GetAbilitySystemComponentFromActor(actor);
                 if (abilitySystemComponent != null && !appliedEffectHandles.ContainsKey(abilitySystemComponent))
                 {
+                    var attitude = GenericTeamUtils.GetTeamAttitudeTowards(abilitySystemComponent, actor);
+                    var gameplayEffect = attitude == TeamAttitude.Friendly ? friendlyGameplayEffect : otherGameplayEffect;
+     
                     var activeHandle = ApplyGameplayEffectToTarget(handle, actorInfo, abilitySystemComponent, gameplayEffect, GetAbilityLevel(handle, actorInfo));
                     if (activeHandle.isValid)
                     {
@@ -44,11 +46,6 @@ namespace Examples
             
             task.onActorExit += actor =>
             {
-                if (actor == character)
-                {
-                    return;
-                }
-                
                 var abilitySystemComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(actor);
                 if (abilitySystemComponent != null && appliedEffectHandles.TryGetValue(abilitySystemComponent, out var activeHandle))
                 {

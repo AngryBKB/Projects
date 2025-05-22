@@ -3,6 +3,7 @@ using Framework.Gameplay;
 using Framework.GameplayAbilities;
 using Framework.GameplayTags;
 using Framework.Logger;
+using UnityEngine;
 
 namespace Examples
 {
@@ -67,6 +68,20 @@ namespace Examples
                 if (GenericTeamUtils.GetTeamAttitudeTowards(self, other) == attitude)
                 {
                     results.Add(other);
+                }
+            }
+        }
+
+        private static readonly Collider[] result = new Collider[32];
+        public static void FindActorInRadius(Vector3 position, float radius, List<Actor> actors)
+        {
+            var count = Physics.OverlapCapsuleNonAlloc(position - Vector3.down, position + Vector3.up, radius, result);
+            for (var i = 0; i < count; i++)
+            {
+                var collider = result[i];
+                if (collider.gameObject.TryGetComponent(out Actor actor))
+                {
+                    actors.Add(actor);
                 }
             }
         }
