@@ -104,7 +104,7 @@ namespace Framework.GameplayAbilities
         [Tooltip("Data for the UI representation of this effect. This should include things like text, icons, etc. Not available in server-only builds.")]
         public GameplayEffectUIData uiData;
         
-        [Tooltip("/** These Gameplay Effect Components define how this Gameplay Effect behaves when applied */")]
+        [Tooltip("These Gameplay Effect Components define how this Gameplay Effect behaves when applied")]
         public GameplayEffectComponent[] gameplayEffectComponents;
         
         public bool hasGrantedApplicationImmunityQuery { get; private set; }
@@ -125,11 +125,14 @@ namespace Framework.GameplayAbilities
 
         public T FindGameplayEffectComponent<T>() where T : GameplayEffectComponent
         {
-	        foreach (var gameplayEffectComponent in gameplayEffectComponents)
+	        if (hasGameplayEffectComponents)
 	        {
-		        if (gameplayEffectComponent is T t)
+		        foreach (var gameplayEffectComponent in gameplayEffectComponents)
 		        {
-			        return t;
+			        if (gameplayEffectComponent is T t)
+			        {
+				        return t;
+			        }
 		        }
 	        }
 
@@ -144,7 +147,6 @@ namespace Framework.GameplayAbilities
 		        {
 			        if (gameplayEffectComponent != null && !gameplayEffectComponent.CanGameplayEffectApply(activeGameplayEffects, spec))
 			        {
-			        
 				        if (AbilitySystemLog.IsDebugAllowed())
 				        {
 					        AbilitySystemLog.Debug("{0} could not apply. Blocked by {1}", spec.gameplayEffect.name, gameplayEffectComponent.name);
@@ -176,7 +178,6 @@ namespace Framework.GameplayAbilities
 			        AbilitySystemLog.Debug("Added: {0}, ShouldBeActive:{1}", activeEffect.spec.gameplayEffect.name, shouldBeActive);
 		        }
 	        }
-
 	        
 	        return shouldBeActive;
         }

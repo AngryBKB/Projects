@@ -40,6 +40,7 @@ namespace Framework.GameplayAbilities.Editor
         private SerializedProperty requireModifierSuccessToTriggerCuesProp;
         private SerializedProperty suppressStackingCuesProp;
         private SerializedProperty uiDataProp;
+        private SerializedProperty gameplayEffectComponentsProp;
 
         private void OnEnable()
         {
@@ -77,6 +78,7 @@ namespace Framework.GameplayAbilities.Editor
             requireModifierSuccessToTriggerCuesProp = serializedObject.FindProperty("requireModifierSuccessToTriggerCues");
             suppressStackingCuesProp = serializedObject.FindProperty("suppressStackingCues");
             uiDataProp = serializedObject.FindProperty("uiData");
+            gameplayEffectComponentsProp = serializedObject.FindProperty("gameplayEffectComponents");
         }
 
         public override void OnInspectorGUI()
@@ -142,6 +144,9 @@ namespace Framework.GameplayAbilities.Editor
             
             Header("Granted Abilities");
             EditorGUILayout.PropertyField(grantedAbilitiesProp);
+
+            Header("Components");
+            EditorGUILayout.PropertyField(gameplayEffectComponentsProp);
             
             Header("Display");
             EditorGUILayout.PropertyField(gameplayCuesProp);

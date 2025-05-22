@@ -55,9 +55,16 @@ namespace Framework.GameplayAbilities
         public void Tick(float deltaTime)
         {
             using var locker = new ScopeLocker(this);
-            for (var i = 0; i < gameplayEffects.Count; i++)
+
+            var count = gameplayEffects.Count;
+            for (var i = 0; i < count; i++)
             {
                 var effect = gameplayEffects[i];
+                if (effect.isPendingRemove)
+                {
+                    continue;
+                }
+                
                 effect.Tick(deltaTime, out var periodExecute, out var durationExecute);
                 if (periodExecute)
                 {
