@@ -1,7 +1,7 @@
 ﻿using UnityEditor;
 using UnityEngine;
 
-namespace Examples.Editor.Ability
+namespace Framework.Gameplay.Editor
 {
     [CustomPropertyDrawer(typeof(GenericTeamId))]
     public class GenericTeamIdDrawer : PropertyDrawer

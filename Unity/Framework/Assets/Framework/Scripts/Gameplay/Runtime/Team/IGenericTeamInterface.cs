@@ -1,6 +1,5 @@
-﻿using Framework.Gameplay;
-
-namespace Examples
+﻿
+namespace Framework.Gameplay
 {
     public interface IGenericTeamInterface
     {

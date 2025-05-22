@@ -1,7 +1,7 @@
 ﻿using System;
 using UnityEngine;
 
-namespace Examples
+namespace Framework.Gameplay
 {
     [Serializable]
     public struct GenericTeamId : IEquatable<GenericTeamId>

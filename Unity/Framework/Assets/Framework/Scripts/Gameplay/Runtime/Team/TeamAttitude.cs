@@ -1,4 +1,4 @@
-﻿namespace Examples
+﻿namespace Framework.Gameplay
 {
     public enum TeamAttitude
     {
