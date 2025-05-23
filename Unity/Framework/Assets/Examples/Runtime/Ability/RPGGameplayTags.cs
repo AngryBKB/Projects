@@ -48,6 +48,7 @@ namespace Examples
         public static readonly GameplayTag UI_Hide;
 
         public static readonly GameplayTag GameplayCue;
+        public static readonly GameplayTag GameplayCue_LevelUp;
 
         static RPGGameplayTags()
         {
@@ -95,6 +96,7 @@ namespace Examples
             UI_Hide = GameplayTag.RequestGameplayTag("UI.Hide");
             
             GameplayCue = GameplayTag.RequestGameplayTag("GameplayCue");
+            GameplayCue_LevelUp = GameplayTag.RequestGameplayTag("GameplayCue.LevelUp");
         }
     }
 }

@@ -42,6 +42,7 @@ MonoBehaviour:
   - Event.Spawn.Pre
   - GameplayCue.Actor
   - GameplayCue.Static
+  - GameplayCue.LevelUp
   - GameplayCue.Test.Test1
   - RedDot.A.A1
   - RedDot.A.B

@@ -49,6 +49,11 @@ namespace Examples
             return 0;
         }
 
+        public int GetMaxLevel()
+        {
+            return exps.Length;
+        }
+        
         public void GetExpUpgradeInfo(float exp, out float nowExp, out float maxExp)
         {
             nowExp = 0;

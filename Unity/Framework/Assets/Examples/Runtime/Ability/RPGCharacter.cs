@@ -237,6 +237,11 @@ namespace Examples
             var oldLevel = level;
             level = newLevel;
 
+            var parameters = new GameplayCueParameters();
+            parameters.rawMagnitude = level;
+            parameters.normalizedMagnitude = (float)level / RPGSystemGlobals.Get().GetMaxLevel();
+            AbilitySystemGlobals.Get().GetGameplayCueManager().HandleGameplayCue(this, RPGGameplayTags.GameplayCue_LevelUp, GameplayCueEvent.Executed, in parameters);
+
             if (onCharacterLevelChangedEvent != null)
             {
                 onCharacterLevelChangedEvent.Invoke(level, oldLevel);

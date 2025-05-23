@@ -56,6 +56,11 @@ namespace Examples
         {
             return expTable.ExpToLevel(exp, initLevel);
         }
+
+        public int GetMaxLevel()
+        {
+            return expTable.GetMaxLevel();
+        }
         
         public RPGAttributeUI GetAttributeUI(in GameplayAttribute attribute)
         {
