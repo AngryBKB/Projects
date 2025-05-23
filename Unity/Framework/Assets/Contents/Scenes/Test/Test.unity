@@ -5552,7 +5552,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: teamId.teamId
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.effects.Array.size
@@ -5575,6 +5575,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.effects.Array.data[2].level
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.passiveAbilities.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -5592,6 +5596,14 @@ PrefabInstance:
       objectReference: {fileID: 11400000, guid: f6a0abf559516474eae32a46287bfa2f, type: 2}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.effects.Array.data[1].stacks
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.effects.Array.data[2].effect
+      value: 
+      objectReference: {fileID: 11400000, guid: f6a0abf559516474eae32a46287bfa2f, type: 2}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.effects.Array.data[2].stacks
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
@@ -6791,7 +6803,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: teamId.teamId
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.effects.Array.size
@@ -6811,6 +6823,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.effects.Array.data[1].level
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.effects.Array.data[2].level
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
@@ -6834,6 +6850,14 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.effects.Array.data[2].effect
+      value: 
+      objectReference: {fileID: 11400000, guid: f6a0abf559516474eae32a46287bfa2f, type: 2}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.effects.Array.data[2].stacks
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.giveAbilities.Array.data[0].level
       value: 1
       objectReference: {fileID: 0}
@@ -6843,6 +6867,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
       propertyPath: abilitySet.giveAbilities.Array.data[2].level
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}
+      propertyPath: abilitySet.hideAbilities.Array.data[0].level
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 296428620247174741, guid: 0866a3c7dececd64b86fcd976f04b7bd, type: 3}

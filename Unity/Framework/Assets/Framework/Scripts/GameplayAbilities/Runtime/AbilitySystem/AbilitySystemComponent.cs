@@ -1446,7 +1446,7 @@ namespace Framework.GameplayAbilities
                 }
             }
 
-            if (spec.gameplayEffect.CanApply(activeGameplayEffects, spec))
+            if (!spec.gameplayEffect.CanApply(activeGameplayEffects, spec))
             {
                 return ActiveGameplayEffectHandle.empty;
             }

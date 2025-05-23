@@ -46,6 +46,7 @@ MonoBehaviour:
   - RedDot.A.A1
   - RedDot.A.B
   - RedDot.B
+  - SetByCaller.Exp
   - Status.Death
   - Status.Reincarnate
   - Status.Rooted

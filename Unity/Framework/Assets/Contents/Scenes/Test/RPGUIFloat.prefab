@@ -178,8 +178,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   ghostSpeed: 1
-  threshold: 0.05
   slider: {fileID: 2188023453724863694}
+  image: {fileID: 2830160612722037821}
   ghostSlider: {fileID: 5523864216266044185}
 --- !u!222 &1637897400719159010
 CanvasRenderer:

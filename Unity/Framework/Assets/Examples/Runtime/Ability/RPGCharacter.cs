@@ -18,7 +18,7 @@ namespace Examples
         [GameplayTagFilter(filter = "A.B")]
         public GameplayTagContainer gameplayTagContainer;
 
-        private int level = 1;
+        private int level;
         private GameplayAbilitySpecHandle[] abilitySpecHandles;
         private RPGAbilitySystemComponent abilitySystemComponent;
         private RPGCharacterHealthComponent healthComponent;
@@ -56,6 +56,7 @@ namespace Examples
 
             rpgCharacterMovement.SetMovementSpeed(GetMovementSpeed());
             rpgCharacterMovement.SetTurnRate(GetTurnRate());
+            OnExpChanged(abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetExpAttribute()));
         }
         
         private void OnEnable()
@@ -77,6 +78,7 @@ namespace Examples
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetHealthAttribute(), OnGameplayAttributeHealthValueChanged);
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetMovementSpeedAttribute(), OnGameplayAttributeMovementSpeedValueChanged);
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetTurnRateAttribute(), OnGameplayAttributeTurnRateValueChanged);
+            abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetExpAttribute(), OnGameplayAttributeExpValueChanged);
             abilitySystemComponent.RegisterAnyGameplayAttributeValueChangedEvent(OnAnyGameplayAttributeValueChanged);
             abilitySystemComponent.RegisterGameplayEffectImmunityBlock(OnGameplayEffectImmunityBlock);
         
@@ -187,6 +189,7 @@ namespace Examples
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetHealthAttribute(), OnGameplayAttributeHealthValueChanged);
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetMovementSpeedAttribute(), OnGameplayAttributeMovementSpeedValueChanged);
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetTurnRateAttribute(), OnGameplayAttributeTurnRateValueChanged);
+            abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetExpAttribute(), OnGameplayAttributeExpValueChanged);
             abilitySystemComponent.UnregisterAnyGameplayAttributeValueChangedEvent(OnAnyGameplayAttributeValueChanged);
             abilitySystemComponent.UnregisterGameplayEffectImmunityBlock(OnGameplayEffectImmunityBlock);
             
@@ -224,7 +227,7 @@ namespace Examples
             return level;
         }
 
-        public bool TrySetLevel(int newLevel)
+        private bool TrySetLevel(int newLevel)
         {
             if (level == newLevel)
             {
@@ -418,6 +421,18 @@ namespace Examples
         private void OnTurnRateChanged(float value)
         {
             rpgCharacterMovement.SetTurnRate(value);
+        }
+
+        private void OnGameplayAttributeExpValueChanged(in GameplayAttributeValueChangedData data)
+        {
+            OnExpChanged(data.newValue);
+            Log.DebugFormat("{0}_{1}:{2}  {3}  {4}", name, nameof(OnGameplayAttributeExpValueChanged), data.attribute.GetName(), data.oldValue, data.newValue);
+        }
+
+        private void OnExpChanged(float value)
+        {
+            var newLevel = RPGSystemGlobals.Get().ExpToLevel(value);
+            TrySetLevel(newLevel);
         }
 
         private void OnAnyGameplayAttributeValueChanged(in GameplayAttribute attribute, in GameplayAttributeValueChangedData data)

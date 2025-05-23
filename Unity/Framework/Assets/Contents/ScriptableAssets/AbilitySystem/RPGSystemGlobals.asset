@@ -31,3 +31,6 @@ MonoBehaviour:
     parentTags:
     - tagName: Status
     - tagName: Status.Stunted
+  teamColor:
+  - {r: 0.12300229, g: 1, b: 0, a: 1}
+  - {r: 1, g: 0, b: 0.22067499, a: 1}
