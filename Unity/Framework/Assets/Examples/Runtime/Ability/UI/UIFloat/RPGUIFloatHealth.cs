@@ -13,6 +13,9 @@ namespace Examples
         private Slider slider;
 
         [SerializeField]
+        private Image image;
+
+        [SerializeField]
         private Slider ghostSlider;
         
         private float health;
@@ -28,6 +31,9 @@ namespace Examples
             {
                 health = character.GetHealth();
                 maxHealth = character.GetMaxHealth();
+
+                var color = RPGSystemGlobals.Get().GetTeamColor(character.GetGenericTeamId());
+                image.color = color;
             }
 
             OnHealthChange(true);

@@ -45,6 +45,13 @@ namespace Framework.GameplayAbilities
             return actor.GetComponent<AbilitySystemComponent>();
         }
         
+        [MethodImpl((MethodImplOptions)256)]
+        public static T GetAbilitySystemComponentFromActor<T>(Actor actor) where T : AbilitySystemComponent
+        {
+            var abilitySystemComponent = GetAbilitySystemComponentFromActor(actor);
+            return (T)abilitySystemComponent;
+        }
+        
         public static int GetAbilityLevel(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo)
         {
             if (actorInfo != null)

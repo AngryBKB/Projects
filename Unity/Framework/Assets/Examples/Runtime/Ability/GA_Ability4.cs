@@ -30,7 +30,7 @@ namespace Examples
             
             task.onActorEnter += actor =>
             {
-                var abilitySystemComponent = (RPGAbilitySystemComponent)AbilitySystemHelper.GetAbilitySystemComponentFromActor(actor);
+                var abilitySystemComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor<RPGAbilitySystemComponent>(actor);
                 if (abilitySystemComponent != null && !appliedEffectHandles.ContainsKey(abilitySystemComponent))
                 {
                     var attitude = GenericTeamUtils.GetTeamAttitudeTowards(abilitySystemComponent, actor);

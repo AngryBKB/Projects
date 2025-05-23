@@ -10,12 +10,10 @@ namespace Examples
         [SerializeField]
         private GameplayEffect gameplayEffect;
 
-        [SerializeField]
-        private Test.TestA testA;
-        
         private ActiveGameplayEffectHandle activeGameplayEffectHandle;
-        
-        public GA_Ability5(){
+
+        public GA_Ability5()
+        {
             activationPolicy = RPGAbilityActivationPolicy.OnSpawn;
         }
 

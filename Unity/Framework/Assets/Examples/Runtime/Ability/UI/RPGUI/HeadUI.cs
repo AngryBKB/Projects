@@ -93,7 +93,7 @@ namespace Examples
 
         private void OnGameplayExpAttributeValueChanged(float exp)
         {
-            RPGSystemGlobals.Get().GetExpUpgradeInfo(exp, out float nowExp, out float maxExp);
+            RPGSystemGlobals.Get().GetExpUpgradeInfo(exp, out var nowExp, out var maxExp);
             OnGameplayExpAttributeValueChanged(nowExp, maxExp);
         }
 

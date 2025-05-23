@@ -1,4 +1,5 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Framework.GameplayAbilities;
 using Framework.GameplayTags;
 using UnityEngine;
@@ -22,6 +23,9 @@ namespace Examples
 
         [SerializeField]
         private GameplayTagContainer blockTurnTags = new GameplayTagContainer();
+
+        [SerializeField]
+        private List<Color> teamColor;
 
         private static RPGSystemGlobals instance;
         private RPGMessageSystem messageSystem;
@@ -84,6 +88,11 @@ namespace Examples
         public GameplayTagContainer GetBlockTurnTags()
         {
             return blockTurnTags;
+        }
+        
+        public Color GetTeamColor(uint teamID)
+        {
+            return teamColor[(int)teamID];
         }
         
         public virtual void Dispose()

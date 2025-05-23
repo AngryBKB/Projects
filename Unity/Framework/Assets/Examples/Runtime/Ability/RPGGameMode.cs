@@ -1,4 +1,5 @@
-﻿using Framework.GameplayTags;
+﻿using Framework.GameplayAbilities;
+using Framework.GameplayTags;
 using Framework.Logger;
 using UnityEngine;
 
@@ -7,19 +8,48 @@ namespace Examples
     [DefaultExecutionOrder(-100)]
     public class RPGGameMode : MonoBehaviour
     {
-        public void Start()
+        private GameplayEffect expGameplayEffect;
+        
+        private void Start()
         {
+            expGameplayEffect = ScriptableObject.CreateInstance<GameplayEffect>();
+            expGameplayEffect.durationPolicy = GameplayEffectDurationType.Instant;
+
+            var modifier = new GameplayModifierInfo();
+            modifier.attribute = RPGAttributeSet.GetExpAttribute();
+            modifier.modifierOp = GameplayModOp.Add;
+            modifier.modifierEvaluationChannel = GameplayModifierEvaluationChannel.Channel0;
+            
+            modifier.modifierMagnitude = new GameplayEffectModifierMagnitude();
+            modifier.modifierMagnitude.setByCallerMagnitude = new SetByCallerFloat() { tag = RPGGameplayTags.SetByCaller_Exp };
+            
+            expGameplayEffect.modifiers = new GameplayModifierInfo[1] { modifier };
+
             var messageSystem = RPGSystemGlobals.Get().GetMessageSystem();
             messageSystem.RegisterListener(RPGGameplayTags.Event_Death, OnRPGDeathMessage);
             messageSystem.RegisterListener(RPGGameplayTags.Event_Spawn, OnRPGSpawnMessage);
             messageSystem.RegisterListener(RPGGameplayTags.Event_Damage, OnRPGDamageMessage);
         }
 
-        private static void OnRPGDeathMessage(GameplayTag gameplayTag, in RPGMessage message)
+        private void OnRPGDeathMessage(GameplayTag gameplayTag, in RPGMessage message)
         {
             var data = (RPGHealthOutData)message.optional;
             var character = (RPGCharacter)message.target;
-            Log.Debug($"Death:{gameplayTag} MessageInstigator:{message.instigator}, DeathInstigator:{data.modData.spec.GetContext().GetInstigator()}, Target:{message.target} Reincarnate:{character.IsReincarnate()}", message.target);
+            var damageInstigator = data.modData.spec.GetContext().GetInstigator();
+            Log.Debug($"Death:{gameplayTag} MessageInstigator:{message.instigator}, DamageInstigator:{damageInstigator}, Target:{message.target} Reincarnate:{character.IsReincarnate()}", message.target);
+            
+            if (gameplayTag == RPGGameplayTags.Event_Death_Post && !character.IsReincarnate())
+            {
+                var abilitySystemComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(damageInstigator);
+                if (abilitySystemComponent != null)
+                {
+                    var spec = abilitySystemComponent.MakeOutgoingSpec(expGameplayEffect, 1);
+
+                    var exp = Random.Range(1, 6);
+                    spec.SetSetByCallerTagMagnitude(RPGGameplayTags.SetByCaller_Exp, exp);
+                    abilitySystemComponent.ApplyGameplayEffectSpecToSelf(spec.Get());
+                }
+            }
         }
 
         private static void OnRPGSpawnMessage(GameplayTag gameplayTag, in RPGMessage message)

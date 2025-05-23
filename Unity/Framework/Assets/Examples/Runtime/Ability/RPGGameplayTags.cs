@@ -40,6 +40,8 @@ namespace Examples
         public static readonly GameplayTag Event_Spawn_Post;
         public static readonly GameplayTag Event_Damage;
         public static readonly GameplayTag Event_Damage_Taken;
+        
+        public static readonly GameplayTag SetByCaller_Exp;
 
         public static readonly GameplayTag Immunity;
         
@@ -85,6 +87,8 @@ namespace Examples
             Event_Spawn_Post = GameplayTag.RequestGameplayTag("Event.Spawn.Post");
             Event_Damage = GameplayTag.RequestGameplayTag("Event.Damage");
             Event_Damage_Taken = GameplayTag.RequestGameplayTag("Event.Damage.Taken");
+            
+            SetByCaller_Exp = GameplayTag.RequestGameplayTag("SetByCaller.Exp");
             
             //Immunity = GameplayTag.RequestGameplayTag("Immunity");
 

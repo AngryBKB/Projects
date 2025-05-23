@@ -159,19 +159,19 @@ namespace Framework.GameplayAbilities
     public class GameplayEffectModifierMagnitude
     {
         [SerializeField]
-        private GameplayEffectMagnitudeCalculation magnitudeCalculationType = GameplayEffectMagnitudeCalculation.ScalableFloat;
+        public GameplayEffectMagnitudeCalculation magnitudeCalculationType = GameplayEffectMagnitudeCalculation.ScalableFloat;
 
         [SerializeField]
-        private ScalableFloat scalableMagnitude = new ScalableFloat();
+        public ScalableFloat scalableMagnitude = new ScalableFloat();
 
         [SerializeField]
-        private AttributeBasedFloat attributeBasedMagnitude = new AttributeBasedFloat() { coefficient = new ScalableFloat(1) };
+        public AttributeBasedFloat attributeBasedMagnitude = new AttributeBasedFloat() { coefficient = new ScalableFloat(1) };
 
         [SerializeField]
-        private CustomCalculationBasedFloat customCalculationBasedMagnitude = new CustomCalculationBasedFloat() { coefficient = new ScalableFloat(1) };
+        public CustomCalculationBasedFloat customCalculationBasedMagnitude = new CustomCalculationBasedFloat() { coefficient = new ScalableFloat(1) };
 
         [SerializeField]
-        private SetByCallerFloat setByCallerMagnitude = new SetByCallerFloat();
+        public SetByCallerFloat setByCallerMagnitude = new SetByCallerFloat();
 
         public bool AttemptCalculateMagnitude(GameplayEffectSpec spec, out float calculatedMagnitude, bool warnIfSetByCallerFail = true, float defaultSetByCaller = 0)
         {
@@ -319,8 +319,7 @@ namespace Framework.GameplayAbilities
         /** The numeric operation of this modifier: Override, Add, Multiply, etc  */
         public GameplayModOp modifierOp;
         
-        [SerializeField]
-        private GameplayModifierEvaluationChannel modifierEvaluationChannel;
+        public GameplayModifierEvaluationChannel modifierEvaluationChannel;
 
         /** Magnitude of the modifier */
         public GameplayEffectModifierMagnitude modifierMagnitude;

@@ -1,4 +1,5 @@
 ﻿using System.Runtime.CompilerServices;
+using Framework.GameplayTags;
 
 namespace Framework.GameplayAbilities
 {
@@ -33,6 +34,15 @@ namespace Framework.GameplayAbilities
         public bool IsValid()
         {
             return spec != null;
+        }
+        
+        [MethodImpl((MethodImplOptions)256)]
+        public void SetSetByCallerTagMagnitude(GameplayTag gameplayTag, float magnitude)
+        {
+            if (IsValid())
+            {
+                spec.SetSetByCallerTagMagnitude(gameplayTag, magnitude);
+            }
         }
 
         [MethodImpl((MethodImplOptions)256)]
