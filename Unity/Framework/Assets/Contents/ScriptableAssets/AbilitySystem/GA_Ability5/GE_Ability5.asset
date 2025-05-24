@@ -154,12 +154,8 @@ MonoBehaviour:
     sourceTags:
       requireTags:
         isOrdered: 1
-        gameplayTags:
-        - tagName: A.B.C1
-        parentTags:
-        - tagName: A
-        - tagName: A.B
-        - tagName: A.B.C1
+        gameplayTags: []
+        parentTags: []
       ignoreTags:
         isOrdered: 0
         gameplayTags: []
@@ -210,12 +206,8 @@ MonoBehaviour:
   ongoingTagRequirements:
     requireTags:
       isOrdered: 1
-      gameplayTags:
-      - tagName: A.B.C1
-      parentTags:
-      - tagName: A
-      - tagName: A.B
-      - tagName: A.B.C1
+      gameplayTags: []
+      parentTags: []
     ignoreTags:
       isOrdered: 0
       gameplayTags: []
@@ -283,3 +275,4 @@ MonoBehaviour:
   requireModifierSuccessToTriggerCues: 0
   suppressStackingCues: 0
   uiData: {fileID: 0}
+  gameplayEffectComponents: []

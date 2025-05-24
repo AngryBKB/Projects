@@ -5,21 +5,88 @@ using UnityEngine;
 
 namespace Examples
 {
-    [RequireComponent(typeof(Collider))]
     public class RPGEffectActor : Actor, IAbilitySystemInterface
     {
+        public RPGEffectActorExecutingPolicy policy = RPGEffectActorExecutingPolicy.Trigger;
+        public RPGEffectActorTriggerPolicy triggerPolicy = RPGEffectActorTriggerPolicy.ApplyGameplayEffectOnEnter | RPGEffectActorTriggerPolicy.RemoveGameplayEffectOnLeave;
+        public float radius = 1;
+        public float interval = 1;
         public RPGGameplayEffectSet[] gameplayEffects;
+
+        private float tick;
+        private readonly Collider[] results = new Collider[32];
         
+        public enum RPGEffectActorExecutingPolicy
+        {
+            Trigger,
+            Overlap,
+        }
+
+        [System.Flags]
+        public enum RPGEffectActorTriggerPolicy
+        {
+            ApplyGameplayEffectOnEnter = 1 << 0,
+            ApplyGameplayEffectOnStay = 1 << 2,
+            ApplyGameplayEffectOnLeave = 1 << 3,
+            RemoveGameplayEffectOnLeave = 1 << 4,
+        }
+
+        private void Update()
+        {
+            if (policy != RPGEffectActorExecutingPolicy.Overlap)
+            {
+                return;
+            }
+
+            tick += Time.deltaTime;
+            if (tick >= interval)
+            {
+                tick -= interval;
+                
+                var count = Physics.OverlapSphereNonAlloc(transform.position, radius, results);
+                for (var i = 0; i < count; i++)
+                {
+                    if (results[i].TryGetComponent(out Actor actor))
+                    {
+                        OnActorOverlap(actor);
+                    }
+                }
+            }
+        }
+
         private void OnTriggerEnter(Collider other)
         {
+            if (policy != RPGEffectActorExecutingPolicy.Trigger)
+            {
+                return;
+            }
+            
             if (other.gameObject.TryGetComponent(out Actor actor))
             {
                 OnActorEnter(actor);
             }
         }
 
+        private void OnTriggerStay(Collider other)
+        {
+            if (policy != RPGEffectActorExecutingPolicy.Trigger)
+            {
+                return;
+            }
+            
+            if (other.gameObject.TryGetComponent(out Actor actor))
+            {
+                OnActorStay(actor);
+            }
+        }
+
         private void OnTriggerExit(Collider other)
         {
+            if (policy != RPGEffectActorExecutingPolicy.Trigger)
+            {
+                return;
+            }
+            
             if (other.gameObject.TryGetComponent(out Actor actor))
             {
                 OnActorLeave(actor);
@@ -28,8 +95,45 @@ namespace Examples
 
         protected virtual void OnActorEnter(Actor actor)
         {
-            Log.Warning($"actor enter:{actor}", actor);
-            
+            Log.Debug($"actor enter:{actor}", actor);
+            if ((triggerPolicy & RPGEffectActorTriggerPolicy.ApplyGameplayEffectOnEnter) != 0)
+            {
+                ApplyGameplayEffectToActor(actor);
+            }
+        }
+
+        protected virtual void OnActorStay(Actor actor)
+        {
+            Log.Debug($"actor stay:{actor}", actor);
+            if ((triggerPolicy & RPGEffectActorTriggerPolicy.ApplyGameplayEffectOnStay) != 0)
+            {
+                ApplyGameplayEffectToActor(actor);
+            }
+        }
+        
+        protected virtual void OnActorLeave(Actor actor)
+        {
+            Log.Debug($"actor leave:{actor}", actor);
+
+            if ((triggerPolicy & RPGEffectActorTriggerPolicy.RemoveGameplayEffectOnLeave) != 0)
+            {
+                RemoveGameplayEffectFromActor(actor);
+            }
+
+            if ((triggerPolicy & RPGEffectActorTriggerPolicy.ApplyGameplayEffectOnLeave) != 0)
+            {
+                ApplyGameplayEffectToActor(actor);
+            }
+        }
+
+        protected virtual void OnActorOverlap(Actor actor)
+        {
+            Log.Debug($"actor overlap:{actor}", actor);
+            ApplyGameplayEffectToActor(actor);
+        }
+
+        private void ApplyGameplayEffectToActor(Actor actor)
+        {
             var abilitySystemComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(actor);
             if (abilitySystemComponent == null)
             {
@@ -47,10 +151,8 @@ namespace Examples
             }
         }
 
-        protected virtual void OnActorLeave(Actor actor)
+        private void RemoveGameplayEffectFromActor(Actor actor)
         {
-            Log.Warning($"actor leave:{actor}", actor);
-            
             var abilitySystemComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(actor);
             if (abilitySystemComponent == null)
             {
@@ -59,13 +161,13 @@ namespace Examples
             
             foreach (var gameplayEffect in gameplayEffects)
             {
-                abilitySystemComponent.RemoveActiveGameplayEffects(gameplayEffect.effect);
+                abilitySystemComponent.RemoveActiveGameplayEffects(gameplayEffect.effect, this);
             }
         }
 
-        public AbilitySystemComponent GetAbilitySystemComponent()
-        {
-            return null;
-        }
+        // public AbilitySystemComponent GetAbilitySystemComponent()
+        // {
+        //     return null;
+        // }
     }
 }

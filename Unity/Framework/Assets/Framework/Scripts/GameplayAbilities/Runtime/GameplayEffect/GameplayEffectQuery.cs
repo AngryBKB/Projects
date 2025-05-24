@@ -71,23 +71,21 @@ namespace Framework.GameplayAbilities
                 }
             }
 
+            if (customMatchDelegate != null)
+            {
+                if (!customMatchDelegate(spec))
+                {
+                    return false;
+                }
+            }
+
             if (!owningTagQuery.IsEmpty)
             {
                 using var tags = GameplayTagContainerPool.Get();
-                if (!spec.gameplayEffect.gameplayEffectTags.IsEmpty)
-                {
-                    tags.AddTags(spec.gameplayEffect.gameplayEffectTags);
-                }
-
-                if (!spec.gameplayEffect.ownedTagsContainer.IsEmpty)
-                {
-                    tags.AddTags(spec.gameplayEffect.ownedTagsContainer);
-                }
-
-                if (!spec.dynamicGrantedTags.IsEmpty)
-                {
-                    tags.AddTags(spec.dynamicGrantedTags);
-                }
+                tags.AddTags(spec.gameplayEffect.gameplayEffectTags);
+                tags.AddTags(spec.dynamicAssetTags);
+                tags.AddTags(spec.gameplayEffect.ownedTagsContainer);
+                tags.AddTags(spec.dynamicGrantedTags);
 
                 if (!owningTagQuery.Matches(tags))
                 {
@@ -98,15 +96,8 @@ namespace Framework.GameplayAbilities
             if (!effectTagQuery.IsEmpty)
             {
                 using var tags = GameplayTagContainerPool.Get();
-                if (!spec.gameplayEffect.gameplayEffectTags.IsEmpty)
-                {
-                    tags.AddTags(spec.gameplayEffect.gameplayEffectTags);
-                }
-
-                if (!spec.dynamicAssetTags.IsEmpty)
-                {
-                    tags.AddTags(spec.dynamicAssetTags);
-                }
+                tags.AddTags(spec.gameplayEffect.gameplayEffectTags);
+                tags.AddTags(spec.dynamicAssetTags);
                 
                 if (!effectTagQuery.Matches(tags))
                 {
@@ -139,6 +130,78 @@ namespace Framework.GameplayAbilities
         public bool IsEmpty()
         {
             return owningTagQuery.IsEmpty && effectTagQuery.IsEmpty && sourceTagQuery.IsEmpty && customMatch == null;
+        }
+
+        /** Creates an effect query that will match if there are any common tags between the given tags and an ActiveGameplayEffect's owning tags */
+        public static GameplayEffectQuery MakeQuery_MatchAnyOwningTags(GameplayTagContainer tags)
+        {
+            var query = new GameplayEffectQuery { owningTagQuery = GameplayTagQuery.MakeQuery_MatchAnyTags(tags) };
+
+            return query;
+        }
+
+        /** Creates an effect query that will match if all of the given tags are in the ActiveGameplayEffect's owning tags */
+        public static GameplayEffectQuery MakeQuery_MatchAllOwningTags(GameplayTagContainer tags)
+        {
+            var query = new GameplayEffectQuery { owningTagQuery = GameplayTagQuery.MakeQuery_MatchAllTags(tags) };
+
+            return query;
+        }
+
+        /** Creates an effect query that will match if there are no common tags between the given tags and an ActiveGameplayEffect's owning tags */
+        public static GameplayEffectQuery MakeQuery_MatchNoOwningTags(GameplayTagContainer tags)
+        {
+            var query = new GameplayEffectQuery { owningTagQuery = GameplayTagQuery.MakeQuery_MatchNoTags(tags) };
+
+            return query;
+        }
+
+        /** Creates an effect query that will match if there are any common tags between the given tags and an ActiveGameplayEffect's tags */
+        public static GameplayEffectQuery MakeQuery_MatchAnyEffectTags(GameplayTagContainer tags)
+        {
+            var query = new GameplayEffectQuery { effectTagQuery = GameplayTagQuery.MakeQuery_MatchAnyTags(tags) };
+
+            return query;
+        }
+
+        /** Creates an effect query that will match if all of the given tags are in the ActiveGameplayEffect's tags */
+        public static GameplayEffectQuery MakeQuery_MatchAllEffectTags(GameplayTagContainer tags)
+        {
+            var query = new GameplayEffectQuery { effectTagQuery = GameplayTagQuery.MakeQuery_MatchAllTags(tags) };
+
+            return query;
+        }
+
+        /** Creates an effect query that will match if there are no common tags between the given tags and an ActiveGameplayEffect's tags */
+        public static GameplayEffectQuery MakeQuery_MatchNoEffectTags(GameplayTagContainer tags)
+        {
+            var query = new GameplayEffectQuery { effectTagQuery = GameplayTagQuery.MakeQuery_MatchNoTags(tags) };
+
+            return query;
+        }
+
+        /** Creates an effect query that will match if there are any common tags between the given tags and an ActiveGameplayEffect's source spec tags */
+        public static GameplayEffectQuery MakeQuery_MatchAnySourceSpecTags(GameplayTagContainer tags)
+        {
+            var query = new GameplayEffectQuery { sourceTagQuery = GameplayTagQuery.MakeQuery_MatchAnyTags(tags) };
+
+            return query;
+        }
+
+        /** Creates an effect query that will match if all of the given tags are in the ActiveGameplayEffect's source spec tags */
+        public static GameplayEffectQuery MakeQuery_MatchAllSourceSpecTags(GameplayTagContainer tags)
+        {
+            var query = new GameplayEffectQuery { sourceTagQuery = GameplayTagQuery.MakeQuery_MatchAllTags(tags) };
+
+            return query;
+        }
+
+        /** Creates an effect query that will match if there are no common tags between the given tags and an ActiveGameplayEffect's source spec tags */
+        public static GameplayEffectQuery MakeQuery_MatchNoSourceSpecTags(GameplayTagContainer tags)
+        {
+            var query = new GameplayEffectQuery { sourceTagQuery = GameplayTagQuery.MakeQuery_MatchNoTags(tags) };
+
+            return query;
         }
     }
 }

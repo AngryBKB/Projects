@@ -610,6 +610,34 @@ namespace Framework.GameplayAbilities
             }
         }
 
+        public GameplayTagContainer GetAllAssetTags()
+        {
+            var container = new GameplayTagContainer();
+            GetAllAssetTags(ref container);
+            return container;
+        }
+
+        public void GetAllGrantedTags(ref GameplayTagContainer container)
+        {
+            if (container == GameplayTagContainer.Empty)
+            {
+                container = new GameplayTagContainer();
+            }
+            
+            container.AddTags(dynamicGrantedTags);
+            if (gameplayEffect != null)
+            {
+                container.AddTags(gameplayEffect.ownedTagsContainer);
+            }
+        }
+        
+        public GameplayTagContainer GetAllGrantedTags()
+        {
+            var container = new GameplayTagContainer();
+            GetAllGrantedTags(ref container);
+            return container;
+        }
+
         public void Dispose()
         {
             gameplayEffect = null;

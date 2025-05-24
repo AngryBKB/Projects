@@ -2,6 +2,9 @@
 {
     public interface IAbilitySystemInterface
     {
-        AbilitySystemComponent GetAbilitySystemComponent();
+        AbilitySystemComponent GetAbilitySystemComponent()
+        {
+            return null;
+        }
     }
 }

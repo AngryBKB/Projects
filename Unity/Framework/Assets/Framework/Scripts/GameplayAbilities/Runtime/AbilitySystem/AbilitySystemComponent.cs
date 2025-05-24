@@ -1612,7 +1612,33 @@ namespace Framework.GameplayAbilities
             return activeGameplayEffects.RemoveActiveGameplayEffect(handle, stacksToRemove);
         }
 
-        public int RemoveActiveGameplayEffects(GameplayEffect gameplayEffect, AbilitySystemComponent instigator = null, int stacksToRemove = -1)
+        public int RemoveActiveGameplayEffects(GameplayEffect gameplayEffect, Actor instigator, int stacksToRemove = -1)
+        {
+            if (gameplayEffect == null)
+            {
+                return 0;
+            }
+
+            var query = new GameplayEffectQuery();
+            query.customMatchDelegate += spec =>
+            {
+                if (spec.gameplayEffect == gameplayEffect)
+                {
+                    if (instigator != null)
+                    {
+                        return instigator == spec.GetContext().GetInstigator();
+                    }
+                    
+                    return true;
+                }
+                
+                return false;
+            };
+
+            return activeGameplayEffects.RemoveActiveGameplayEffects(query, stacksToRemove);
+        }
+        
+        public int RemoveActiveGameplayEffects(GameplayEffect gameplayEffect, AbilitySystemComponent instigator, int stacksToRemove = -1)
         {
             if (gameplayEffect == null)
             {
