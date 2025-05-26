@@ -171,13 +171,13 @@ MonoBehaviour:
         parentTags: []
   - attribute:
       attributeSetClass: Examples.RPGAttributeSet
-      attribute: MaxPhysicalShield
+      attribute: AttackDamage
     modifierOp: 0
     modifierEvaluationChannel: 0
     modifierMagnitude:
       magnitudeCalculationType: 0
       scalableMagnitude:
-        value: 20
+        value: 2
         curveTable:
           curveTable: {fileID: 0}
           curveRow: 
@@ -367,3 +367,4 @@ MonoBehaviour:
   requireModifierSuccessToTriggerCues: 0
   suppressStackingCues: 0
   uiData: {fileID: 0}
+  gameplayEffectComponents: []

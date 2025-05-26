@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01c2139575ba4ee78e29f0e6aa1aa992, type: 3}
+  m_Name: GA_Ability2_GameplayEffectComponent
+  m_EditorClassIdentifier: 
+  gameplayEffect: {fileID: 11400000, guid: f62749b39f594784287ef21202f6cdd0, type: 2}

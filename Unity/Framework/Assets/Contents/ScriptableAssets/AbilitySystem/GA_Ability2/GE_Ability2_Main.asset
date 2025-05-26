@@ -190,3 +190,5 @@ MonoBehaviour:
   requireModifierSuccessToTriggerCues: 0
   suppressStackingCues: 0
   uiData: {fileID: 0}
+  gameplayEffectComponents:
+  - {fileID: 11400000, guid: 97837422139f0444bb4a5247c945bd18, type: 2}

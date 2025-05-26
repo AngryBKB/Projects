@@ -37,8 +37,8 @@ namespace Examples
                 }
             }
         }
-        
-        public IEnumerator ShowTip(string tip)
+
+        private IEnumerator ShowTip(string tip)
         {
             tipGo.SetActive(true);
             tipText.text = tip;

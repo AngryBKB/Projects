@@ -220,10 +220,6 @@ namespace Framework.GameplayAbilities
                 {
                     setDuration = false;
                 }
-                else
-                {
-                    RestartActiveGameplayEffectDuration(existingStackableActiveEffect);
-                }
 
                 if (existingSpec.gameplayEffect.stackPeriodResetPolicy == GameplayEffectStackingPeriodPolicy.NeverReset)
                 {
@@ -288,7 +284,14 @@ namespace Framework.GameplayAbilities
             
             if (setDuration)
             {
-                appliedActiveEffect.ResetDuration();
+                if (foundExistingStackableGE)
+                {
+                    RestartActiveGameplayEffectDuration(appliedActiveEffect);
+                }
+                else
+                {
+                    appliedActiveEffect.ResetDuration();
+                }
             }
             
             if (setPeriod && appliedEffectSpec.GetPeriod() > GameplayEffect.NO_PERIOD)
@@ -671,13 +674,20 @@ namespace Framework.GameplayAbilities
             }
 
             var expiryEffects = prematureRemoval ? expiringGameplayEffect.prematureExpirationEffectClasses : expiringGameplayEffect.routineExpirationEffectClasses;
-            if (expiryEffects == null || expiryEffects.Length == 0)
+            if (expiryEffects == null)
             {
                 return;
             }
 
-            foreach (var gameplayEffect in expiryEffects)
+            var count = expiryEffects.Length;
+            if (count == 0)
             {
+                return;
+            }
+
+            for (var i = 0; i < count;i ++)
+            {
+                var gameplayEffect = expiryEffects[i];
                 var newSpec = new GameplayEffectSpec();//ReferencePool<GameplayEffectSpec>.Get();
                 newSpec.InitializeFromLinkedSpec(gameplayEffect, spec);
                 owner.ApplyGameplayEffectSpecToSelf(newSpec);
@@ -1876,7 +1886,7 @@ namespace Framework.GameplayAbilities
             }
         }
 
-        internal AbilitySystemComponent GetOwner()
+        public AbilitySystemComponent GetOwner()
         {
             return owner;
         }

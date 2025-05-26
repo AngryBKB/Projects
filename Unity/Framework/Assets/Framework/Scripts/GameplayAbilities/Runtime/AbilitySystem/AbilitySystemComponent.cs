@@ -1424,7 +1424,7 @@ namespace Framework.GameplayAbilities
             {
                 //GetOwnedGameplayTags(ref tags);
                 var ownerTags = GetOwnedGameplayTags();
-                if (!spec.gameplayEffect.applicationTagRequirements.RequirementsMet(ownerTags))
+                if (!spec.gameplayEffect.applicationTagRequirements.IsEmpty() && !spec.gameplayEffect.applicationTagRequirements.RequirementsMet(ownerTags))
                 {
                     return ActiveGameplayEffectHandle.empty;
                 }
