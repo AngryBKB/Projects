@@ -7,9 +7,9 @@ namespace Examples
     [CreateAssetMenu(menuName = "GameplayAbilities/Custom/GameplayEffectComponents/TestGameplayEffectComponent", fileName = nameof(TestGameplayEffectComponent))]
     public class TestGameplayEffectComponent : GameplayEffectComponent
     {
-	    public override void OnLoaded(GameplayEffect owner)
+	    public override void OnEnabledFrom(GameplayEffect owner)
 	    {
-		    Log.DebugFormat("{0}:{1}", nameof(TestGameplayEffectComponent), nameof(OnLoaded));
+		    Log.DebugFormat("{0}:{1}", nameof(TestGameplayEffectComponent), nameof(OnEnabledFrom));
 	    }
 
 	    public override bool CanGameplayEffectApply(ActiveGameplayEffectsContainer activeGameplayEffects, GameplayEffectSpec spec)

@@ -126,7 +126,7 @@ namespace Framework.GameplayAbilities
             {
 	            foreach (var gameplayEffectComponent in gameplayEffectComponents)
 	            {
-		            gameplayEffectComponent.OnLoaded(this);
+		            gameplayEffectComponent.OnEnabledFrom(this);
 	            }
             }
         }

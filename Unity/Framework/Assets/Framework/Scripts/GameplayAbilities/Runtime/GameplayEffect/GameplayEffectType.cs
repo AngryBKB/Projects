@@ -1030,7 +1030,7 @@ namespace Framework.GameplayAbilities
         /** Raw final magnitude of source gameplay effect. Use this is you need to display numbers or for other informational purposes. */
         public float rawMagnitude;
 
-        public object customParameter;
+        public IGameplayCustomData customParameter;
 
         private static readonly GameplayCueParameters emptyParameters = new GameplayCueParameters();
 

@@ -60,15 +60,15 @@ namespace Framework.GameplayAbilities
 
         public override int GetHashCode()
         {
-            var hash = HashCode.Combine(target.GetHashCode(), notifyClass.GetHashCode());
+            var hash = HashCode.Combine(target, notifyClass);
             if (instigator != null)
             {
-                hash = HashCode.Combine(hash, instigator.GetHashCode());
+                hash = HashCode.Combine(hash, instigator);
             }
 
             if (source != null)
             {
-                hash = HashCode.Combine(hash, source.GetHashCode());
+                hash = HashCode.Combine(hash, source);
             }
 
             return hash;

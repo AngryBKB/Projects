@@ -4,7 +4,7 @@ namespace Framework.GameplayAbilities
 {
 	public abstract class GameplayEffectComponent : ScriptableObject
 	{
-		public virtual void OnLoaded(GameplayEffect owner)
+		public virtual void OnEnabledFrom(GameplayEffect owner)
 		{
 			
 		}
