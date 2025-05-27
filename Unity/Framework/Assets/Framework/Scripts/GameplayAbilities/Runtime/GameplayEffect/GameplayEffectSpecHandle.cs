@@ -1,9 +1,10 @@
-﻿using System.Runtime.CompilerServices;
+﻿using System;
+using System.Runtime.CompilerServices;
 using Framework.GameplayTags;
 
 namespace Framework.GameplayAbilities
 {
-    public readonly struct GameplayEffectSpecHandle
+    public readonly struct GameplayEffectSpecHandle : IEquatable<GameplayEffectSpecHandle>
     {
         private readonly GameplayEffectSpec spec;
         

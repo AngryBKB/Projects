@@ -121,6 +121,14 @@ namespace Framework.GameplayAbilities
             hasRemoveGameplayEffectsQuery = !removeGameplayEffectQuery.IsEmpty();
             hasGrantedApplicationImmunityQuery = !grantedApplicationImmunityQuery.IsEmpty();
             hasGameplayEffectComponents = gameplayEffectComponents != null && gameplayEffectComponents.Length > 0;
+
+            if (hasGameplayEffectComponents)
+            {
+	            foreach (var gameplayEffectComponent in gameplayEffectComponents)
+	            {
+		            gameplayEffectComponent.OnLoaded(this);
+	            }
+            }
         }
 
         public T FindGameplayEffectComponent<T>() where T : GameplayEffectComponent

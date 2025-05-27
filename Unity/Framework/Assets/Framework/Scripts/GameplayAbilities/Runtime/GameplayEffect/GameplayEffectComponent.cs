@@ -4,6 +4,11 @@ namespace Framework.GameplayAbilities
 {
 	public abstract class GameplayEffectComponent : ScriptableObject
 	{
+		public virtual void OnLoaded(GameplayEffect owner)
+		{
+			
+		}
+		
 		/**
 		 * Can the GameplayEffectSpec apply to the passed-in ASC?  All Components of the GE must return true, or a single one can return false to prohibit the application.
 		 * Note: Application and Inhibition are two separate things.  If a GE can apply, we then either Add it (if it has duration/prediction) or Execute it (if it's instant).

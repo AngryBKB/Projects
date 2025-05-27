@@ -7,7 +7,7 @@ namespace Framework.GameplayAbilities
 {
     public readonly struct GameplayAbilitySpecHandle : IEquatable<GameplayAbilitySpecHandle>
     {
-        public readonly int handle;
+        private readonly int handle;
 
         public bool isValid
         {

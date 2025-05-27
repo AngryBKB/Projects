@@ -153,7 +153,6 @@ namespace Framework.GameplayAbilities.Editor
             EditorGUILayout.PropertyField(requireModifierSuccessToTriggerCuesProp);
             EditorGUILayout.PropertyField(suppressStackingCuesProp);
             EditorGUILayout.PropertyField(uiDataProp);
-
             
             serializedObject.ApplyModifiedProperties();
         }

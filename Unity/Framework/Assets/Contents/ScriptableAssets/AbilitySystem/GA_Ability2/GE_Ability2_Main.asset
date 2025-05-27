@@ -113,11 +113,8 @@ MonoBehaviour:
     - tagName: Effect.Remove.OnDeath
   ownedTagsContainer:
     isOrdered: 1
-    gameplayTags:
-    - tagName: Status.Stunted
-    parentTags:
-    - tagName: Status
-    - tagName: Status.Stunted
+    gameplayTags: []
+    parentTags: []
   ongoingTagRequirements:
     requireTags:
       isOrdered: 0
