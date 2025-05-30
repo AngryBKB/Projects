@@ -1,4 +1,5 @@
-﻿using Framework.GameplayAbilities;
+﻿using System.Collections.Generic;
+using Framework.GameplayAbilities;
 using UnityEngine;
 
 namespace Examples
@@ -14,17 +15,17 @@ namespace Examples
             statics = Statics.Create();
         }
         
-        protected override void OnEnable()
+        public override void GetAttributeCaptureDefinitions(List<GameplayEffectAttributeCaptureDefinition> outCaptureDefinitions)
         {
-            base.OnEnable();
-            AddAttributeCaptureDefinition(statics.healthDefinition);
-            AddAttributeCaptureDefinition(statics.maxHealthDefinition);
-            AddAttributeCaptureDefinition(statics.healthRegenDefinition);
-            AddAttributeCaptureDefinition(statics.manaDefinition);
-            AddAttributeCaptureDefinition(statics.maxManaDefinition);
-            AddAttributeCaptureDefinition(statics.manaRegenDefinition);
+            base.GetAttributeCaptureDefinitions(outCaptureDefinitions);
+            outCaptureDefinitions.Add(statics.healthDefinition);
+            outCaptureDefinitions.Add(statics.maxHealthDefinition);
+            outCaptureDefinitions.Add(statics.healthRegenDefinition);
+            outCaptureDefinitions.Add(statics.manaDefinition);
+            outCaptureDefinitions.Add(statics.maxManaDefinition);
+            outCaptureDefinitions.Add(statics.manaRegenDefinition);
         }
-        
+
         public override void Execute(in GameplayEffectCustomExecutionParameters parameters, out GameplayEffectCustomExecutionOutput outExecutionOutput)
         {
             outExecutionOutput = new GameplayEffectCustomExecutionOutput();

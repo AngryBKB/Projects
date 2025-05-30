@@ -15,11 +15,38 @@ namespace Framework.GameplayAbilities
         private readonly AbilitySystemComponent targetAbilitySystemComponent;
         private readonly GameplayTagContainer passedInTags;
         
-        public GameplayEffectCustomExecutionParameters(GameplayEffectSpec spec, AbilitySystemComponent targetAbilitySystemComponent, GameplayTagContainer passedInTags)
+        private readonly Dictionary<GameplayEffectAttributeCaptureDefinition, Aggregator> scopedModifierAggregators;
+
+        
+        public GameplayEffectCustomExecutionParameters(GameplayEffectSpec spec, AbilitySystemComponent targetAbilitySystemComponent, GameplayTagContainer passedInTags, GameplayEffectExecutionScopedModifierInfo[] scopedModifiers)
         {
             this.spec = spec;
             this.targetAbilitySystemComponent = targetAbilitySystemComponent;
             this.passedInTags = passedInTags;
+            scopedModifierAggregators = null;
+
+            if (scopedModifiers != null && scopedModifiers.Length > 0)
+            {
+                scopedModifierAggregators = new Dictionary<GameplayEffectAttributeCaptureDefinition, Aggregator>(GameplayEffectAttributeCaptureDefinition.comparer);
+                
+                var activeHandle = ActiveGameplayEffectHandle.GenerateNew();
+                foreach (var scopedModifier in scopedModifiers)
+                {
+                    if (!scopedModifierAggregators.TryGetValue(scopedModifier.capturedAttribute, out var scopedAggregator))
+                    {
+                        var captureSpec = spec.capturedRelevantAttributes.FindCaptureSpecByDefinition(scopedModifier.capturedAttribute);
+                        if (captureSpec.isValid && captureSpec.AttemptGetAttributeAggregatorSnapshot(out scopedAggregator))
+                        {
+                            scopedModifierAggregators.Add(scopedModifier.capturedAttribute, scopedAggregator);
+                        }
+                    }
+                    
+                    if (scopedAggregator != null && scopedModifier.modifierMagnitude.AttemptCalculateMagnitude(spec, out var modeValue))
+                    {
+                        scopedAggregator.AddAggregatorMod(modeValue, scopedModifier.modifierOp, scopedModifier.modifierChannel, scopedModifier.sourceTags, scopedModifier.targetTags, activeHandle);
+                    }
+                }
+            }
         }
 
         /**
@@ -34,6 +61,12 @@ namespace Framework.GameplayAbilities
 	    */
         public bool AttemptCalculateCapturedAttributeMagnitude(in GameplayEffectAttributeCaptureDefinition captureDefinition, in AggregatorEvaluateParameters parameters, out float magnitude)
         {
+            if (scopedModifierAggregators != null && scopedModifierAggregators.TryGetValue(captureDefinition, out var scopedAggregator))
+            {
+                magnitude = scopedAggregator.Evaluate(in parameters);
+                return true;
+            }
+            
             var captureSpec = spec.capturedRelevantAttributes.FindCaptureSpecByDefinition(in captureDefinition);
             if (captureSpec.isValid)
             {
@@ -46,6 +79,12 @@ namespace Framework.GameplayAbilities
 
         public bool AttemptCalculateCapturedAttributeMagnitudeWithBase(in GameplayEffectAttributeCaptureDefinition captureDefinition, in AggregatorEvaluateParameters parameters, float baseValue, out float magnitude)
         {
+            if (scopedModifierAggregators != null && scopedModifierAggregators.TryGetValue(captureDefinition, out var scopedAggregator))
+            {
+                magnitude = scopedAggregator.EvaluateWithBase(baseValue, in parameters);
+                return true;
+            }
+            
             var captureSpec = spec.capturedRelevantAttributes.FindCaptureSpecByDefinition(in captureDefinition);
             if (captureSpec.isValid)
             {
@@ -58,6 +97,12 @@ namespace Framework.GameplayAbilities
 
         public bool AttemptCalculateCapturedAttributeBaseValue(in GameplayEffectAttributeCaptureDefinition captureDefinition, out float magnitude)
         {
+            if (scopedModifierAggregators != null && scopedModifierAggregators.TryGetValue(captureDefinition, out var scopedAggregator))
+            {
+                magnitude = scopedAggregator.GetBaseValue();
+                return true;
+            }
+            
             var captureSpec = spec.capturedRelevantAttributes.FindCaptureSpecByDefinition(in captureDefinition);
             if (captureSpec.isValid)
             {
@@ -70,6 +115,12 @@ namespace Framework.GameplayAbilities
 
         public bool AttemptCalculateCapturedAttributeBonusMagnitude(in GameplayEffectAttributeCaptureDefinition captureDefinition, in AggregatorEvaluateParameters parameters, out float magnitude)
         {
+            if (scopedModifierAggregators != null && scopedModifierAggregators.TryGetValue(captureDefinition, out var scopedAggregator))
+            {
+                magnitude = scopedAggregator.EvaluateBonus(in parameters);
+                return true;
+            }
+            
             var captureSpec = spec.capturedRelevantAttributes.FindCaptureSpecByDefinition(in captureDefinition);
             if (captureSpec.isValid)
             {
@@ -82,6 +133,12 @@ namespace Framework.GameplayAbilities
 
         public bool AttemptGetCapturedAttributeAggregatorSnapshot(in GameplayEffectAttributeCaptureDefinition captureDefinition, out Aggregator aggregator)
         {
+            if (scopedModifierAggregators != null && scopedModifierAggregators.TryGetValue(captureDefinition, out var scopedAggregator))
+            {
+                aggregator = scopedAggregator.TakeSnapshotOf();
+                return true;
+            }
+            
             var captureSpec = spec.capturedRelevantAttributes.FindCaptureSpecByDefinition(in captureDefinition);
             if (captureSpec.isValid)
             {
@@ -94,6 +151,12 @@ namespace Framework.GameplayAbilities
         
         public bool AttemptCapturedAttributeAggregatorSnapshot(in GameplayEffectAttributeCaptureDefinition captureDefinition, ref Aggregator aggregator)
         {
+            if (scopedModifierAggregators != null && scopedModifierAggregators.TryGetValue(captureDefinition, out var scopedAggregator))
+            {
+                scopedAggregator.TakeSnapshotOf(aggregator);
+                return true;
+            }
+            
             var captureSpec = spec.capturedRelevantAttributes.FindCaptureSpecByDefinition(in captureDefinition);
             if (captureSpec.isValid)
             {
@@ -113,6 +176,11 @@ namespace Framework.GameplayAbilities
 	    */
         public bool AttemptGatherAttributeMods(in GameplayEffectAttributeCaptureDefinition captureDefinition, in AggregatorEvaluateParameters parameters, ref Dictionary<GameplayModifierEvaluationChannel, Dictionary<GameplayModOp, List<AggregatorMod>>> outModMap)
         {
+            if (scopedModifierAggregators != null && scopedModifierAggregators.TryGetValue(captureDefinition, out var scopedAggregator))
+            {
+                scopedAggregator.GetAllAggregatorMods(ref outModMap);
+            }
+            
             var captureSpec = spec.capturedRelevantAttributes.FindCaptureSpecByDefinition(in captureDefinition);
             if (captureSpec.isValid)
             {

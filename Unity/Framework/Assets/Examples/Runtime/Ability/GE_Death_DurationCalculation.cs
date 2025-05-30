@@ -1,4 +1,5 @@
-﻿using Framework.GameplayAbilities;
+﻿using System.Collections.Generic;
+using Framework.GameplayAbilities;
 using UnityEngine;
 
 namespace Examples
@@ -13,10 +14,10 @@ namespace Examples
             statics = Statics.Create();
         }
         
-        protected override void OnEnable()
+        public override void GetAttributeCaptureDefinitions(List<GameplayEffectAttributeCaptureDefinition> outCaptureDefinitions)
         {
-            base.OnEnable();
-            AddAttributeCaptureDefinition(statics.expDefinition);
+            base.GetAttributeCaptureDefinitions(outCaptureDefinitions);
+            outCaptureDefinitions.Add(statics.expDefinition);
         }
         
         public override float CalculateBaseMagnitude(GameplayEffectSpec spec)

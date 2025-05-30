@@ -86,6 +86,7 @@ MonoBehaviour:
       isOrdered: 0
       gameplayTags: []
       parentTags: []
+    calculationModifiers: []
     conditionalGameplayEffect: []
   conditionalGameplayEffects: []
   period:
@@ -191,3 +192,4 @@ MonoBehaviour:
   requireModifierSuccessToTriggerCues: 0
   suppressStackingCues: 0
   uiData: {fileID: 0}
+  gameplayEffectComponents: []

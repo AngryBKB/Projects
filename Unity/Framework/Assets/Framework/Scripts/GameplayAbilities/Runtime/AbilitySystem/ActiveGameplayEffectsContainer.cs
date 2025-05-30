@@ -417,7 +417,7 @@ namespace Framework.GameplayAbilities
                 var runConditionalEffects = true; // Default to true if there is no CalculationClass specified.
                 if (execution.calculationClass != null)
                 {
-                    var executionParams = new GameplayEffectCustomExecutionParameters(spec, owner, execution.passedInTags);
+                    var executionParams = new GameplayEffectCustomExecutionParameters(spec, owner, execution.passedInTags, execution.calculationModifiers);
                     execution.calculationClass.Execute(in executionParams, out var executionOutput);
 
                     runConditionalEffects = executionOutput.ShouldTriggerConditionalGameplayEffects();

@@ -38,10 +38,13 @@ namespace Framework.GameplayAbilities
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public static ActiveGameplayEffectHandle GenerateNew(AbilitySystemComponent abilitySystemComponent)
+        public static ActiveGameplayEffectHandle GenerateNew(AbilitySystemComponent abilitySystemComponent = null)
         {
             var handle = new ActiveGameplayEffectHandle(HandleGenerator.GenerateNew());
-            map.Add(handle.handle, abilitySystemComponent);
+            if (abilitySystemComponent != null)
+            {
+                map.Add(handle.handle, abilitySystemComponent);
+            }
 
             return handle;
         }

@@ -349,6 +349,9 @@ namespace Framework.GameplayAbilities
         public GameplayEffectExecutionCalculation calculationClass;
 
         public GameplayTagContainer passedInTags;
+        
+        [NonSerialized]
+        public GameplayEffectExecutionScopedModifierInfo[] calculationModifiers;
 
         public ConditionalGameplayEffect[] conditionalGameplayEffect;
         
@@ -358,7 +361,31 @@ namespace Framework.GameplayAbilities
             {
                 calculationClass.GetAttributeCaptureDefinitions(outCaptureDefinitions);
             }
+
+            if (calculationModifiers != null)
+            {
+                foreach (var modifierInfo in calculationModifiers)
+                {
+                    modifierInfo.modifierMagnitude.GetAttributeCaptureDefinitions(outCaptureDefinitions);
+                }
+            }
         }
+    }
+
+    [Serializable]
+    public struct GameplayEffectExecutionScopedModifierInfo
+    {
+        public GameplayEffectAttributeCaptureDefinition capturedAttribute;
+
+        public GameplayModOp modifierOp;
+        
+        public GameplayEffectModifierMagnitude modifierMagnitude;
+
+        public GameplayModifierEvaluationChannel modifierChannel;
+
+        public GameplayTagRequirements sourceTags;
+
+        public GameplayTagRequirements targetTags;
     }
 
     public enum ConditionalGameplayEffectCreatePolicy
