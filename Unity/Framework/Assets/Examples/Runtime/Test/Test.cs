@@ -131,31 +131,5 @@ namespace Examples
 
             //InitProjectiles();
         }
-
-        private void InitProjectiles()
-        {
-            var target = GameObject.Find("Cube (1)").transform;
-            var v = new Vector3(0, 0, 60);
-            var per = 90f / projectileCount;
-            for (var i = 0; i < projectileCount; i++)
-            {
-                var p1 = Instantiate(projectile);
-                var rotation1 = Quaternion.Euler(0, 0 + (i * per), 0);
-                p1.InitTrackingTarget(target, rotation1 * v, 0, 0, 10, 360);
-                //p1.InitHomingTarget(target, rotation1 * v, 50, 10, 20);
-                p1.Launch();
-                p1.onHitEvent += p1.Destroy;
-
-                if (i > 0)
-                {
-                    var p2 = Instantiate(projectile);
-                    var rotation2 = Quaternion.Euler(0, 360 - i * per, 0);
-                    p2.InitTrackingTarget(target, rotation2 * v, 0, 0, 10, 360);
-                    //p2.InitHomingTarget(target, rotation2 * v, 50, 10, 20);
-                    p2.Launch();
-                    p2.onHitEvent += p2.Destroy;
-                }
-            }
-        }
     }
 }

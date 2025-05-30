@@ -1,11 +1,11 @@
 ﻿using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Examples
 {
     public class ProjectileMovement : MonoBehaviour
     {
         private ProjectileState state = ProjectileState.None;
+        private float destroyingTime;
         private Projectile projectile;
 
         public event OnReachedMaxTimeDelegate onReachedMaxTimeEvent;
@@ -56,8 +56,11 @@ namespace Examples
 
         public void Launch()
         {
-            projectile.Launch();
-            state = ProjectileState.Running;
+            if (state == ProjectileState.Init)
+            {
+                projectile.Launch();
+                state = ProjectileState.Running;
+            }
         }
 
         public void Update()
@@ -89,6 +92,14 @@ namespace Examples
                     {
                         onHitEvent.Invoke();
                     }
+                }
+            }
+            else if (state == ProjectileState.Destroying)
+            {
+                destroyingTime -= Time.deltaTime;
+                if (destroyingTime <= 0)
+                {
+                    DestroyInternal();
                 }
             }
         }
@@ -331,13 +342,26 @@ namespace Examples
         
         public void Destroy(float delay)
         {
-            if (state == ProjectileState.Destroyed)
+            if (state >= ProjectileState.Destroying)
             {
                 return;
             }
-            
+
+            if (delay > 0)
+            {
+                state = ProjectileState.Destroying;
+                destroyingTime = delay;
+            }
+            else
+            {
+                DestroyInternal();
+            }
+        }
+
+        private void DestroyInternal()
+        {
             state = ProjectileState.Destroyed;
-            Object.Destroy(gameObject, delay);
+            Destroy(gameObject);
         }
     }
 
@@ -347,6 +371,7 @@ namespace Examples
         Init,
         Running,
         Paused,
+        Destroying,
         Destroyed,
     }
 }

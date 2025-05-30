@@ -2,7 +2,7 @@
 
 namespace Examples
 {
-    public class NetcodeRotateMovement : RotateMovement
+    public class NetworkRotateMovement : RotateMovement
     {
         [Server]
         protected override void Update()

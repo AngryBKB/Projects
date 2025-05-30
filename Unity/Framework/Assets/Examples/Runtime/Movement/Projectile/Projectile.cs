@@ -69,21 +69,19 @@ namespace Examples
 
         public void Launch()
         {
-            Init();
-        }
-
-        private void Init()
-        {
             position = projectileData.initPosition;
-            rotation = projectileData.initRotation;
 
             var initVelocity = projectileData.initVelocity;
             speed = Vector3.Magnitude(initVelocity);
 
             if (speed > 0)
             {
-                var direction = Vector3.Normalize(projectileData.initVelocity);
+                var direction = Vector3.Normalize(initVelocity);
                 rotation = Quaternion.LookRotation(direction);
+            }
+            else
+            {
+                rotation = projectileData.initRotation;
             }
 
             angularSpeed = projectileData.initAngular;

@@ -2,9 +2,9 @@
 using Framework.Netcode;
 using UnityEngine;
 
-namespace Examples.Netcode
+namespace Examples
 {
-    public class PingPongMovement : MonoBehaviour
+    public class NetworkPingPongMovement : MonoBehaviour
     {
         public float speed = 1;
         public float scale = 2;
