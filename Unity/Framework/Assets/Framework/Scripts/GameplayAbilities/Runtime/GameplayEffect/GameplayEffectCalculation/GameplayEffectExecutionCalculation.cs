@@ -14,9 +14,7 @@ namespace Framework.GameplayAbilities
         private readonly GameplayEffectSpec spec;
         private readonly AbilitySystemComponent targetAbilitySystemComponent;
         private readonly GameplayTagContainer passedInTags;
-        
         private readonly Dictionary<GameplayEffectAttributeCaptureDefinition, Aggregator> scopedModifierAggregators;
-
         
         public GameplayEffectCustomExecutionParameters(GameplayEffectSpec spec, AbilitySystemComponent targetAbilitySystemComponent, GameplayTagContainer passedInTags, GameplayEffectExecutionScopedModifierInfo[] scopedModifiers)
         {
@@ -44,6 +42,13 @@ namespace Framework.GameplayAbilities
                     if (scopedAggregator != null && scopedModifier.modifierMagnitude.AttemptCalculateMagnitude(spec, out var modeValue))
                     {
                         scopedAggregator.AddAggregatorMod(modeValue, scopedModifier.modifierOp, scopedModifier.modifierChannel, scopedModifier.sourceTags, scopedModifier.targetTags, activeHandle);
+                    }
+                    else
+                    {
+                        if (AbilitySystemLog.IsWarningAllowed())
+                        {
+                            AbilitySystemLog.Warning("Attempted to apply a scoped modifier from {0}'s {1} magnitude calculation that could not be properly calculated. Some attributes necessary for the calculation were missing.", spec.gameplayEffect.name, scopedModifier.capturedAttribute);
+                        }
                     }
                 }
             }
@@ -310,6 +315,7 @@ namespace Framework.GameplayAbilities
             if (outputModifiers != null)
             {
                 ListPool<GameplayModifierEvaluatedData>.Release(outputModifiers);
+                outputModifiers = null;
             }
         }
     }

@@ -337,15 +337,18 @@ namespace Framework.GameplayAbilities
 
         public bool GetModifiedAttribute(in GameplayAttribute attribute, out float magnitude)
         {
-            var num = NumModifiedAttributes();
-            if (num > 0)
+            if (attribute.IsValid())
             {
-                for (var i = 0; i < num; i++)
+                var num = NumModifiedAttributes();
+                if (num > 0)
                 {
-                    if (modifiedAttributes[i].attribute == attribute)
+                    for (var i = 0; i < num; i++)
                     {
-                        magnitude = modifiedAttributes[i].totalMagnitude;
-                        return true;
+                        if (modifiedAttributes[i].attribute == attribute)
+                        {
+                            magnitude = modifiedAttributes[i].totalMagnitude;
+                            return true;
+                        }
                     }
                 }
             }

@@ -94,13 +94,12 @@ namespace Examples
         private void OnGameplayExpAttributeValueChanged(float exp)
         {
             RPGSystemGlobals.Get().GetExpUpgradeInfo(exp, out var nowExp, out var maxExp);
-            OnGameplayExpAttributeValueChanged(nowExp, maxExp);
+            OnGameplayExpAttributeValueChanged(Mathf.FloorToInt(nowExp), Mathf.CeilToInt(maxExp));
         }
 
-        private void OnGameplayExpAttributeValueChanged(float nowExp, float maxExp)
+        private void OnGameplayExpAttributeValueChanged(int nowExp, int maxExp)
         {
-            expSlider.maxValue = maxExp;
-            expSlider.value = nowExp;
+            expSlider.value = (float)nowExp / maxExp;
             expTxt.text = StringUtility.Format("{0}/{1}", nowExp, maxExp);
         }
 

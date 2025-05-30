@@ -1667,8 +1667,13 @@ namespace Framework.GameplayAbilities
 
         public void InvokeGameplayCueEvent(GameplayEffectSpec spec, GameplayCueEvent type)
         {
+            if (suppressGameplayCues)
+            {
+                return;
+            }
+            
             var avatar = abilityActorInfo.avatarActor;
-            if (avatar == null || suppressGameplayCues)
+            if (avatar == null)
             {
                 return;
             }
@@ -1678,16 +1683,9 @@ namespace Framework.GameplayAbilities
             parameters.spec = spec;
             foreach (var gameplayCue in spec.gameplayEffect.gameplayCues)
             {
-                if (gameplayCue.magnitudeAttribute.IsValid())
+                if (spec.GetModifiedAttribute(gameplayCue.magnitudeAttribute, out var magnitude))
                 {
-                    if (spec.GetModifiedAttribute(gameplayCue.magnitudeAttribute, out var magnitude))
-                    {
-                        parameters.rawMagnitude = magnitude;
-                    }
-                    else
-                    {
-                        parameters.rawMagnitude = 0;
-                    }
+                    parameters.rawMagnitude = magnitude;
                 }
                 else
                 {

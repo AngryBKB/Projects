@@ -19,6 +19,12 @@ namespace Examples
         private RPGGameplayTagUITable gameplayTagUITable;
 
         [SerializeField]
+        private GameplayTagContainer blockAbilityActiveTags;
+
+        [SerializeField]
+        private GameplayTagContainer requireAbilityActiveTags;
+
+        [SerializeField]
         private GameplayTagContainer blockMoveTags = new GameplayTagContainer();
 
         [SerializeField]
@@ -98,6 +104,30 @@ namespace Examples
         public Color GetTeamColor(uint teamID)
         {
             return teamColor[(int)teamID];
+        }
+
+        public bool DoesAbilitySatisfyTagRequirements(AbilitySystemComponent abilitySystemComponent, ref GameplayTagContainer? relevantTags)
+        {
+            var ownerTags = abilitySystemComponent.GetOwnedGameplayTags();
+            foreach (var gameplayTag in blockAbilityActiveTags)
+            {
+                if (ownerTags.HasTag(gameplayTag))
+                {
+                    relevantTags.Add(gameplayTag);
+                    return false;
+                }
+            }
+
+            foreach (var gameplayTag in requireAbilityActiveTags)
+            {
+                if (!ownerTags.HasTag(gameplayTag))
+                {
+                    relevantTags.Add(gameplayTag);
+                    return false;
+                }
+            }
+            
+            return true;
         }
         
         public virtual void Dispose()

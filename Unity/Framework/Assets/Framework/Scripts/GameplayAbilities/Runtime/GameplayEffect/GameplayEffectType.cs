@@ -350,7 +350,6 @@ namespace Framework.GameplayAbilities
 
         public GameplayTagContainer passedInTags;
         
-        [NonSerialized]
         public GameplayEffectExecutionScopedModifierInfo[] calculationModifiers;
 
         public ConditionalGameplayEffect[] conditionalGameplayEffect;

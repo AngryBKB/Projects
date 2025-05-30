@@ -1,4 +1,5 @@
 ﻿using Framework.GameplayAbilities;
+using Framework.GameplayTags;
 using UnityEngine;
 
 namespace Examples
@@ -21,7 +22,18 @@ namespace Examples
                 actorInfo.abilitySystemComponent.TryActivateAbility(spec.handle);
             }
         }
-        
+
+        public override bool DoesAbilitySatisfyTagRequirements(AbilitySystemComponent abilitySystemComponent, GameplayTagContainer? sourceTags, GameplayTagContainer? targetTags, ref GameplayTagContainer? relevantTags)
+        {
+            var isSatisfy = base.DoesAbilitySatisfyTagRequirements(abilitySystemComponent, sourceTags, targetTags, ref relevantTags);
+            if (isSatisfy)
+            {
+                isSatisfy = RPGSystemGlobals.Get().DoesAbilitySatisfyTagRequirements(abilitySystemComponent, ref relevantTags);
+            }
+
+            return isSatisfy;
+        }
+
         protected static AbilityTask_WaitTargetData WaitTargetData(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, RPGGameplayAbility gameplayAbility, GameplayAbilityTargetActor targetActorClass, GameplayTargetingConfirmationType confirmationType)
         {
             var abilitySystemComponent = (RPGAbilitySystemComponent)actorInfo.abilitySystemComponent;
