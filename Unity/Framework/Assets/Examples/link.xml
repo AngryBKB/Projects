@@ -1,5 +1,6 @@
 <linker>
   <assembly fullname="Examples.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
   <assembly fullname="Examples.Launcher, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
+  <assembly fullname="Examples.Netcode, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
   <assembly fullname="Examples.Extension, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
 </linker>
