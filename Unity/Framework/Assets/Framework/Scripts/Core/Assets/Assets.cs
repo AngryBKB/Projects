@@ -117,6 +117,11 @@ namespace Framework.Core
             return operation;
         }
 
+        public bool HasAsset(string path)
+        {
+            return loader.HasAsset(path);
+        }
+        
         public Asset LoadAsset(string path)
         {
             return loader.LoadAsset(path, typeof(Object), false);

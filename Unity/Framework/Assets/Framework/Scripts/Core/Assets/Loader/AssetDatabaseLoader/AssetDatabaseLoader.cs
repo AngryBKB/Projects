@@ -1,5 +1,6 @@
 ﻿#if UNITY_EDITOR
 using System;
+using System.IO;
 
 namespace Framework.Core
 {
@@ -12,6 +13,16 @@ namespace Framework.Core
         
         public AssetDatabaseLoader(AssetsMode mode) : base(mode)
         {
+        }
+
+        public override bool HasAsset(string path)
+        {
+            if (Path.HasExtension(path))
+            {
+                return File.Exists(string.Format("{0}{1}", rootPath, path));
+            }
+
+            return base.HasAsset(path);
         }
 
         public override Asset LoadAsset(string path, Type type, bool async)

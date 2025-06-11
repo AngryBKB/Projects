@@ -99,7 +99,12 @@ namespace Framework.Core
 
             return true;
         }
-        
+
+        public override bool HasAsset(string path)
+        {
+            return assetsManifest.TryGetValue(path, out AssetManifest _);
+        }
+
         public override Asset LoadAsset(string path, Type type, bool async)
         {
             if (!assetsManifest.TryGetValue(path, out AssetManifest assetManifest))

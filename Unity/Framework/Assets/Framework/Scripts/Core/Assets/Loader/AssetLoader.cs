@@ -50,6 +50,11 @@ namespace Framework.Core
         {
             return true;
         }
+
+        public virtual bool HasAsset(string path)
+        {
+            return true;
+        }
         
         public virtual Asset LoadAsset(string path, Type type, bool async)
         {
