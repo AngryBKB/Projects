@@ -161,7 +161,7 @@ namespace Framework.Core.Game
             ScrollToInternal();
 
             var contentWidth = contentSize.x;
-            var startRenderPosX = -content.localPosition.x;
+            var startRenderPosX = -content.anchoredPosition.x;
             if (startRenderPosX < 0)
             {
                 startRenderPosX = 0;
@@ -176,7 +176,7 @@ namespace Framework.Core.Game
             }
 
             var contentHeight = contentSize.y;
-            var startRenderPosY = content.localPosition.y;
+            var startRenderPosY = content.anchoredPosition.y;
             if (startRenderPosY < 0)
             {
                 startRenderPosY = 0;
@@ -278,7 +278,7 @@ namespace Framework.Core.Game
                 var isCreate = RequireItem(startIndex, out var item);
                 if (isCreate)
                 {
-                    item.tran.localPosition = startPos;
+                    item.tran.anchoredPosition = startPos;
                     if (itemUpdateFunc != null)
                     {
                         itemUpdateFunc(startIndex, item.tran);
@@ -287,8 +287,7 @@ namespace Framework.Core.Game
 
                 if (isCreate || isCellSizeChange)
                 {
-                    item.tran.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, cellSize.x);
-                    item.tran.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, cellSize.y);
+                    item.SetSize(cellSize);
                 }
                 
                 startIndex += 1;

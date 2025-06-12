@@ -1,8 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
 using UnityEngine;
 using Framework.Pool;
 using UnityEngine.UI;
+using System.Collections.Generic;
 
 namespace Framework.Core.Game
 {
@@ -31,7 +31,9 @@ namespace Framework.Core.Game
         private int firstIndex;
         private int lastIndex;
         private bool isDirty;
+        private bool isDeleteItems;
         private Action<int, Transform> itemUpdateFunc;
+        private Action<int, Transform> itemRemoveFunc;
         
         public enum LayoutType
         {
@@ -46,12 +48,19 @@ namespace Framework.Core.Game
             public int version;
             public GameObject go;
             public RectTransform tran;
+
+            public void SetSize(Vector2 cellSize)
+            {
+                tran.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, cellSize.x);
+                tran.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, cellSize.y);
+            }
         }
         
         private void Awake()
         {
             scrollRect = GetComponent<ScrollRect>();
             content = scrollRect.content;
+            content.pivot = Vector2.up;
             
             viewport = scrollRect.viewport;
             if (viewport == null)
@@ -86,22 +95,30 @@ namespace Framework.Core.Game
             MarkDirty();
         }
 
-        public void StartInit(int count, Action<int, Transform> updateFunc)
+        public void SetFunc(Action<int, Transform> updateFunc, Action<int, Transform> removeFunc = null)
         {
             itemUpdateFunc = updateFunc;
-            RefreshCount(count);
+            itemRemoveFunc = removeFunc;
         }
 
-        public void StartInit(int count, Action<int, Transform> updateFunc, int scrollTo)
+        public void Init(int count, int scrollTo = -1)
         {
-            scrollToIndex = scrollTo;
-            StartInit(count, updateFunc);
+            if (scrollTo >= 0)
+            {
+                scrollToIndex = scrollTo;
+            }
+            else
+            {
+                scrollToIndex = null;
+            }
+            
+            RefreshCount(count);
         }
 
         public void RefreshCount(int count)
         {
             itemCount = count;
-            MarkDirty(true, true);
+            MarkDirty(true);
         }
 
         public void Refresh()
@@ -184,7 +201,7 @@ namespace Framework.Core.Game
                     }
                 }
 
-                content.localPosition = position;
+                content.anchoredPosition = position;
                 scrollToPosition = null;
             }
         }
@@ -193,25 +210,26 @@ namespace Framework.Core.Game
         {
             if (isDirty)
             {
-                isDirty = false;
                 RefreshScroll();
             }
         }
 
         public void ForceUpdate()
         {
-            isDirty = false;
             RefreshScroll();
         }
 
         private void RefreshScroll()
         {
+            isDirty = false;
+            
             version += 1;
             if (version >= int.MaxValue)
             {
                 version = 1;
             }
 
+            DeleteAllItems();
             viewportSize = viewport.rect.size;
             switch (layoutType)
             {
@@ -229,6 +247,24 @@ namespace Framework.Core.Game
             }
         }
 
+        private void DeleteAllItems()
+        {
+            if (!isDeleteItems)
+            {
+                return;
+            }
+
+            RecycleAllItems();
+
+            foreach (var item in cachedItems)
+            {
+                Destroy(item.go);
+            }
+
+            cachedItems.Clear();
+            isDeleteItems = false;
+        }
+        
         private void RecycleItems()
         {
             var list = ListPool<ScrollListItem>.Get();
@@ -250,13 +286,17 @@ namespace Framework.Core.Game
         
         private void RecycleAllItems()
         {
-            foreach (var item in items.Values)
-            {
-                item.go.SetActive(false);
-                cachedItems.Add(item);
-            }
+            var list = ListPool<ScrollListItem>.Get();
+            list.AddRange(items.Values);
             
             items.Clear();
+
+            foreach (var item in list)
+            {
+                RecycleItem(item);
+            }
+            
+            ListPool<ScrollListItem>.Release(list);
         }
 
         private void ClearAllItemVersion()
@@ -277,6 +317,11 @@ namespace Framework.Core.Game
 
         private void RecycleItem(ScrollListItem item)
         {
+            if (itemRemoveFunc != null)
+            {
+                itemRemoveFunc(item.index, item.tran);
+            }
+            
             items.Remove(item.index);
             item.go.SetActive(false);
             cachedItems.Add(item);
@@ -315,7 +360,7 @@ namespace Framework.Core.Game
 
             if (isCreate)
             {
-                item.go.name = index.ToString();
+                item.go.name = StringUtility.ToString(index);
             }
 
             item.version = version;
@@ -324,11 +369,12 @@ namespace Framework.Core.Game
 
         private ScrollListItem CreateItem()
         {
-            var go = Instantiate(itemPrefab, Vector3.zero, Quaternion.identity, content);
+            var go = Instantiate(itemPrefab, content);
             var rect = go.GetComponent<RectTransform>();
             rect.anchorMin = Vector2.up;
             rect.anchorMax = Vector2.up;
             rect.pivot = Vector2.up;
+            rect.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
 
             var item = new ScrollListItem { go = go, tran = rect };
             return item;
@@ -354,10 +400,32 @@ namespace Framework.Core.Game
             MarkDirty(true);
         }
 
+        public void SetItemPrefab(GameObject prefab)
+        {
+            if (itemPrefab == prefab)
+            {
+                return;
+            }
+            
+            itemPrefab = prefab;
+            isDeleteItems = true;
+            MarkDirty(true);
+        }
+
+        public LayoutType GetLayoutType()
+        {
+            return layoutType;
+        }
+        
         public void SetLayoutType(LayoutType type)
         {
+            if (type == layoutType)
+            {
+                return;
+            }
+            
             layoutType = type;
-            MarkDirty(true, true);
+            MarkDirty(true);
         }
 
         public void ClearScrollTo()
@@ -366,6 +434,16 @@ namespace Framework.Core.Game
             scrollToPosition = null;
         }
 
+        public ScrollRect GetScrollRect()
+        {
+            return scrollRect;
+        }
+        
+        public RectTransform GetContent()
+        {
+            return content;
+        }
+        
         public int GetFirstIndex()
         {
             return firstIndex;

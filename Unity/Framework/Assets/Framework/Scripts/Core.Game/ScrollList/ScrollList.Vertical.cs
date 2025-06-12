@@ -77,7 +77,7 @@ namespace Framework.Core.Game
             
             ScrollToInternal();
             
-            var startRenderPos = content.localPosition.y;
+            var startRenderPos = content.anchoredPosition.y;
             if (startRenderPos < 0)
             {
                 startRenderPos = 0;
@@ -122,19 +122,18 @@ namespace Framework.Core.Game
             while (startIndex < itemCount)
             {
                 var isCreate = RequireItem(startIndex, out var item);
+                if (isCreate || isCellSizeChange)
+                {
+                    item.SetSize(cellSize);
+                }
+                
                 if (isCreate)
                 {
-                    item.tran.localPosition = new Vector3(0, startPos, 0);
+                    item.tran.anchoredPosition = new Vector3(0, startPos, 0);
                     if (itemUpdateFunc != null)
                     {
                         itemUpdateFunc(startIndex, item.tran);
                     }
-                }
-
-                if (isCreate || isCellSizeChange)
-                {
-                    item.tran.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, cellSize.x);
-                    item.tran.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, cellSize.y);
                 }
                 
                 startPos -= verticalLayoutSettings.cellSize + verticalLayoutSettings.spacing;
