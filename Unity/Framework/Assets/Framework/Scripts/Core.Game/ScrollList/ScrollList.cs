@@ -453,5 +453,16 @@ namespace Framework.Core.Game
         {
             return lastIndex;
         }
+
+        private bool CheckCellSize(Vector2 newCellSize)
+        {
+            if (cellSize != newCellSize)
+            {
+                cellSize = newCellSize;
+                return true;
+            }
+
+            return false;
+        }
     }
 }

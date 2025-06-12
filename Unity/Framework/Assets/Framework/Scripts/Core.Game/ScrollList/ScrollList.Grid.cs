@@ -193,7 +193,7 @@ namespace Framework.Core.Game
             }
 
             var startIndex = 0;
-            var startPos = new Vector3(gridLayoutSettings.paddingLeft, -gridLayoutSettings.paddingTop);
+            var startPos = new Vector2(gridLayoutSettings.paddingLeft, -gridLayoutSettings.paddingTop);
 
             if (gridAxis == GridAxis.Horizontal)
             {
@@ -259,13 +259,7 @@ namespace Framework.Core.Game
                 startIndex += index * verticalCount;
             }
 
-            var newCellSize = gridLayoutSettings.cellSize;
-            var isCellSizeChange = false;
-            if (cellSize != newCellSize)
-            {
-                isCellSizeChange = true;
-                cellSize = newCellSize;
-            }
+            var isCellSizeChange = CheckCellSize(gridLayoutSettings.cellSize);
 
             var maxPositionX = startRenderPosX + viewportSize.x;
             var maxPositionY = startRenderPosY - viewportSize.y;
@@ -276,6 +270,11 @@ namespace Framework.Core.Game
             while (startIndex < itemCount)
             {
                 var isCreate = RequireItem(startIndex, out var item);
+                if (isCreate || isCellSizeChange)
+                {
+                    item.SetSize(cellSize);
+                }
+                
                 if (isCreate)
                 {
                     item.tran.anchoredPosition = startPos;
@@ -283,11 +282,6 @@ namespace Framework.Core.Game
                     {
                         itemUpdateFunc(startIndex, item.tran);
                     }
-                }
-
-                if (isCreate || isCellSizeChange)
-                {
-                    item.SetSize(cellSize);
                 }
                 
                 startIndex += 1;
@@ -304,7 +298,7 @@ namespace Framework.Core.Game
 
                         originStarIndex += horizontalCount;
                         startIndex = originStarIndex;
-                        startPos = new Vector3(originStartPos.x, endPos);
+                        startPos = new Vector2(originStartPos.x, endPos);
                     }
                     else
                     {
@@ -324,7 +318,7 @@ namespace Framework.Core.Game
 
                         originStarIndex += verticalCount;
                         startIndex = originStarIndex;
-                        startPos = new Vector3(endPos, originStartPos.y);
+                        startPos = new Vector2(endPos, originStartPos.y);
                     }
                     else
                     {

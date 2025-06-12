@@ -110,12 +110,7 @@ namespace Framework.Core.Game
             var startPos = verticalLayoutSettings.GetStartAt(startIndex);
 
             var newCellSize = new Vector2(viewportSize.x, verticalLayoutSettings.cellSize);
-            var isCellSizeChange = false;
-            if (cellSize != newCellSize)
-            {
-                isCellSizeChange = true;
-                cellSize = newCellSize;
-            }
+            var isCellSizeChange = CheckCellSize(newCellSize);
 
             firstIndex = startIndex;
             var maxPosition = startRenderPos - viewportSize.y;
@@ -129,7 +124,7 @@ namespace Framework.Core.Game
                 
                 if (isCreate)
                 {
-                    item.tran.anchoredPosition = new Vector3(0, startPos, 0);
+                    item.tran.anchoredPosition = new Vector2(0, startPos);
                     if (itemUpdateFunc != null)
                     {
                         itemUpdateFunc(startIndex, item.tran);

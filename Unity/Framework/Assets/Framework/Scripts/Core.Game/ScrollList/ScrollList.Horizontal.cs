@@ -108,30 +108,25 @@ namespace Framework.Core.Game
             var startPos = horizontalLayoutSettings.GetStartAt(startIndex);
 
             var newCellSize = new Vector2(horizontalLayoutSettings.cellSize, viewportSize.y);
-            var isCellSizeChange = false;
-            if (cellSize != newCellSize)
-            {
-                isCellSizeChange = true;
-                cellSize = newCellSize;
-            }
+            var isCellSizeChange = CheckCellSize(newCellSize);
 
             firstIndex = startIndex;
             var maxPosition = startRenderPos + viewportSize.x;
             while (startIndex < itemCount)
             {
                 var isCreate = RequireItem(startIndex, out var item);
+                if (isCreate || isCellSizeChange)
+                {
+                    item.SetSize(cellSize);
+                }
+                
                 if (isCreate)
                 {
-                    item.tran.anchoredPosition = new Vector3(startPos, 0, 0);
+                    item.tran.anchoredPosition = new Vector2(startPos, 0);
                     if (itemUpdateFunc != null)
                     {
                         itemUpdateFunc(startIndex, item.tran);
                     }
-                }
-
-                if (isCreate || isCellSizeChange)
-                {
-                    item.SetSize(cellSize);
                 }
                 
                 startPos += horizontalLayoutSettings.cellSize + horizontalLayoutSettings.spacing;
