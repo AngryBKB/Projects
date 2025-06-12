@@ -21,6 +21,7 @@ namespace Framework.Core.Game
         private readonly List<ScrollListItem> cachedItems = new List<ScrollListItem>(16);
         private ScrollRect scrollRect;
         private RectTransform content;
+        private RectTransform viewport;
         private Vector2 viewportSize;
         private Vector2 cellSize;
         private int version;
@@ -51,6 +52,12 @@ namespace Framework.Core.Game
         {
             scrollRect = GetComponent<ScrollRect>();
             content = scrollRect.content;
+            
+            viewport = scrollRect.viewport;
+            if (viewport == null)
+            {
+                viewport = (RectTransform)transform;
+            }
         }
         
 #if UNITY_EDITOR
@@ -186,15 +193,15 @@ namespace Framework.Core.Game
         {
             if (isDirty)
             {
-                RefreshScroll();
                 isDirty = false;
+                RefreshScroll();
             }
         }
 
         public void ForceUpdate()
         {
-            RefreshScroll();
             isDirty = false;
+            RefreshScroll();
         }
 
         private void RefreshScroll()
@@ -204,8 +211,8 @@ namespace Framework.Core.Game
             {
                 version = 1;
             }
-            
-            viewportSize = scrollRect.viewport.rect.size;
+
+            viewportSize = viewport.rect.size;
             switch (layoutType)
             {
                 case LayoutType.Horizontal:

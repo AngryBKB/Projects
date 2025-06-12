@@ -203,10 +203,13 @@ namespace Framework.Netcode
             {
                 return;
             }
-            
+
             CommitTransformMessage();
             localAuthoritativeNetworkState.isTeleportingNextFrame = false;
+
+#if UNITY_EDITOR
             syncedPositions.Add(cachedTransform.position);
+#endif
         }
 
         private void CommitTransformMessage()
@@ -297,7 +300,9 @@ namespace Framework.Netcode
                 OnNetworkStateChanged(state);
             }
 
+#if UNITY_EDITOR
             syncedPositions.Add(state.position);
+#endif
         }
 
         private void OnNetworkStateChanged(in NetworkTransformState state)
