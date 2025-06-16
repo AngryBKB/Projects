@@ -1,5 +1,6 @@
 ﻿using Framework.Core;
 using Framework.Core.Game;
+using Framework.Logger;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,7 +12,9 @@ namespace Examples
         public GameObject prefab1;
         public GameObject prefab2;
 
+        [SerializeField]
         private int count = 50;
+        
         private void Start()
         {
             scrollList.SetFunc((i, tran) =>
@@ -23,6 +26,9 @@ namespace Examples
                 //     count += 50;
                 //     scrollList.RefreshCount(count);
                 // }
+            }, (i, tran) =>
+            {
+                Log.DebugFormat("remove:{0}", i);
             });
             
             scrollList.Init(count, 0);

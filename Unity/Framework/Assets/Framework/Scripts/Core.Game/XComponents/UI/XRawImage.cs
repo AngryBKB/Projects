@@ -18,7 +18,7 @@ namespace Framework.Core.Game
                 UnloadTexture();
                 return null;
             }
-
+ 
             UnloadTextureAsset();
             
             textureInfo = new XComponentLoadInfo<XRawImage>(texturePath, null, onLoaded);

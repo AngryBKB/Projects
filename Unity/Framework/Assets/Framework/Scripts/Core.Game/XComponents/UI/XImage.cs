@@ -26,6 +26,7 @@ namespace Framework.Core.Game
             imgAsset.OnComplete += OnLoadSpriteComplete;
             return imgAsset;
         }
+        
         public Asset LoadSprite(string spritePath, Callback<XImage> onLoaded = null, bool isWebAsset = false)
         {
             if (string.IsNullOrEmpty(spritePath))

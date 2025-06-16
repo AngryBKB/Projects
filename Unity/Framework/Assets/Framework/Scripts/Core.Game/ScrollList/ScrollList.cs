@@ -428,6 +428,11 @@ namespace Framework.Core.Game
             MarkDirty(true);
         }
 
+        public void StopMovement()
+        {
+            scrollRect.StopMovement();
+        }
+
         public void ClearScrollTo()
         {
             scrollToIndex = null;
