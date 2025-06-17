@@ -59,7 +59,7 @@ namespace Framework.Core
 
         internal static Asset Empty(string name, Type type)
         {
-            var asset = new Asset(name, type) {isDone = true, isError = true};
+            var asset = new Asset(name, type) { isDone = true, isError = true };
             asset.Retain();
             return asset;
         }
