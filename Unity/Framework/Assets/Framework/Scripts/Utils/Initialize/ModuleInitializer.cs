@@ -14,7 +14,7 @@ namespace Framework.Initialize
         public const string AssemblyModuleInitializerClassName = "AssemblyModuleInitializer";
         public const string AssemblyModuleInitializerMethodName = "Initialize";
         
-        [RuntimeInitializeOnLoadMethod]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         private static void Init()
         {
             AppDomain.CurrentDomain.AssemblyLoad += OnAssemblyLoaded;

@@ -11,8 +11,15 @@ namespace Framework.Netcode
     public class NetworkManager : MonoBehaviour, INetworkUpdateSystem
     {
         [SerializeField]
-        public NetworkConfig networkConfig = new NetworkConfig() { tickRate = 30, ip = "127.0.0.1", port = 44444, autoCreatePlayer = true, maxPlayer = 4};
-        
+        public NetworkConfig networkConfig = new NetworkConfig()
+        {
+            tickRate = 30,
+            ip = "127.0.0.1",
+            port = 44444,
+            autoCreatePlayer = true,
+            maxPlayer = 4
+        };
+
         public readonly NetworkConnectionManager connectionManager = new NetworkConnectionManager();
         public NetworkServer networkServer;
         public NetworkClient networkClient;
