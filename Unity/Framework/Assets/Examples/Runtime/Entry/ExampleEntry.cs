@@ -48,11 +48,11 @@ namespace Examples
 
             go.AddComponent<LightProxy>();
 
-            go = new GameObject(nameof(NetworkManager));
-            var networkManager = go.AddComponent<NetworkManager>();
-            var asset = Assets.current.LoadAsset<NetworkPrefabsList>("ScriptableAssets/NetworkPrefabsList.asset");
-            networkManager.networkConfig.prefabsLists.Add(asset.Cast<NetworkPrefabsList>());
-            asset.stayInMemory = true;
+            // go = new GameObject(nameof(NetworkManager));
+            // var networkManager = go.AddComponent<NetworkManager>();
+            // var asset = Assets.current.LoadAsset<NetworkPrefabsList>("ScriptableAssets/NetworkPrefabsList.asset");
+            // networkManager.networkConfig.prefabsLists.Add(asset.Cast<NetworkPrefabsList>());
+            // asset.stayInMemory = true;
 
             var mainCamera = GetMainCamera();
             
@@ -69,7 +69,7 @@ namespace Examples
             cameraHandler = uiCamera.AddComponent<CameraHandler>();
             cameraHandler.SetCameraType(CameraType.UI);
 
-            asset = Assets.current.LoadAsset<GameplayTagAsset>("ScriptableAssets/GameplayTagAsset.asset");
+            var asset = Assets.current.LoadAsset<GameplayTagAsset>("ScriptableAssets/GameplayTagAsset.asset");
             GameplayTagsManager.Instance.Init(asset.Cast<GameplayTagAsset>());
             asset.Release();
             

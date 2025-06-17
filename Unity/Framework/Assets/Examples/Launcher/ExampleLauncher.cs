@@ -24,7 +24,7 @@ namespace Examples.Launcher
         protected override IEnumerator StartGame()
         {
 #if !UNITY_EDITOR
-            AssemblyHotHelper.LoadHot(patches);
+            AssemblyLoader.Load(patches);
 #endif
 
             var asset = Assets.current.LoadAsset<GameObject>(entry);

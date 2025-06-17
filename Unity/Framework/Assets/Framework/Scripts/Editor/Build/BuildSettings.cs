@@ -81,7 +81,7 @@ namespace Framework.Editor
             };
             
             var buildOptions = BuildOptions.None;
-            bool development = EditorUserBuildSettings.development;
+            var development = EditorUserBuildSettings.development;
             if (development)
             {
                 buildOptions |= BuildOptions.Development;
@@ -101,7 +101,7 @@ namespace Framework.Editor
                 }
             }
             
-            if (EditorUserBuildSettings.connectProfiler && buildTarget == BuildTarget.WSAPlayer)
+            if (EditorUserBuildSettings.connectProfiler)
             {
                 buildOptions |= BuildOptions.ConnectWithProfiler;
             }

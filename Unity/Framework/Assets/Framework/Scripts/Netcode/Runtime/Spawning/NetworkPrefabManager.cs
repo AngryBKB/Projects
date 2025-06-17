@@ -13,9 +13,12 @@ namespace Framework.Netcode
             InitializePrefabs(networkManager.networkConfig.prefabs);
             
             var prefabLists = networkManager.networkConfig.prefabsLists;
-            foreach (var prefabList in prefabLists)
+            if (prefabLists != null)
             {
-                InitializePrefabs(prefabList.prefabs);
+                foreach (var prefabList in prefabLists)
+                {
+                    InitializePrefabs(prefabList.prefabs);
+                }
             }
         }
 

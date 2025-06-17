@@ -4,7 +4,7 @@ namespace Framework.Netcode
 {
     public class NetworkSceneManager
     {
-        internal NetworkManager networkManager;
+        private NetworkManager networkManager;
         private INetworkSceneLoadHandler loadHandler;
         private AsyncOperation asyncOperation;
         internal string networkSceneName = "";

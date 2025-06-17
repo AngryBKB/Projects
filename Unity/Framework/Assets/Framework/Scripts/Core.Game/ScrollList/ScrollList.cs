@@ -353,14 +353,10 @@ namespace Framework.Core.Game
 
                 item.index = index;
                 item.go.SetActive(true);
-            
+                item.go.name = StringUtility.ToString(index);
+                
                 items.Add(index, item);
                 isCreate = true;
-            }
-
-            if (isCreate)
-            {
-                item.go.name = StringUtility.ToString(index);
             }
 
             item.version = version;

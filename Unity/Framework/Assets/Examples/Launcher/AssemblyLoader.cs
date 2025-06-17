@@ -6,9 +6,9 @@ using Framework.Core;
 
 namespace Examples.Launcher
 {
-    public static class AssemblyHotHelper
+    public static class AssemblyLoader
     {
-        public static void LoadHot(string path)
+        public static void Load(string path)
         {
             var asset = Assets.current.LoadAsset<AssemblyContainer>(path);
             var container = asset.Cast<AssemblyContainer>();
@@ -22,7 +22,7 @@ namespace Examples.Launcher
         /// 为aot assembly加载原始metadata， 这个代码放aot或者热更新都行。
         /// 一旦加载后，如果AOT泛型函数对应native实现不存在，则自动替换为解释模式执行
         /// </summary>
-        public static void LoadMetadataForAOTAssemblies(List<TextAsset> assemblies)
+        private static void LoadMetadataForAOTAssemblies(List<TextAsset> assemblies)
         {
             Debug.LogError("Start LoadMetadataForAOTAssemblies");
             
@@ -36,8 +36,8 @@ namespace Examples.Launcher
                 Debug.LogFormat("LoadMetadataForAOTAssembly:{0}, mode:{1}, ret:{2}", assembly.name, mode, err);
             }
         }
-        
-        public static void LoadHotAssemblies(List<TextAsset> hotDefinitions)
+
+        private static void LoadHotAssemblies(List<TextAsset> hotDefinitions)
         {
             Debug.LogError("Start LoadHotAssemblies");
             
