@@ -86,6 +86,9 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Common.cs">
         <Link>Net\Message\Common.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Data.Unit.cs">
+        <Link>Net\Message\Data.Unit.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\IMessageDispatcher.cs">
         <Link>Net\Message\IMessageDispatcher.cs</Link>
       </Compile>

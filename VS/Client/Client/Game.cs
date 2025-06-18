@@ -1,6 +1,6 @@
 ﻿using System.Net;
-using Framework.Core;
 using Framework.ECS;
+using Framework.Network;
 
 namespace Examples
 {
@@ -17,8 +17,6 @@ namespace Examples
             net = new Entity(nameof(net));
             var network = net.AddComponent<NetworkComponent>();
             network.Setup(NetworkProtocol.Tcp);
-            network.serializer = new MessageSerializer();
-            network.dispatcher = new MessageDispatcher();
         }
         
         public Session Connect(EndPoint point)

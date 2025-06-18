@@ -5,16 +5,26 @@
         <TargetFramework>net5.0</TargetFramework>
     </PropertyGroup>
 
-    <ItemGroup>
-      <ProjectReference Include="..\..\Server\Core\Core.csproj" />
-    </ItemGroup>
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+      <DefineConstants>TRACE;VS_Client</DefineConstants>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+      <DefineConstants>TRACE;VS_Client</DefineConstants>
+    </PropertyGroup>
 
     <ItemGroup>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\ExampleNetworkImpl.cs">
+        <Link>Net\ExampleNetworkImpl.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\ExampleSession.cs">
+        <Link>Net\ExampleSession.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\IHandler.cs">
         <Link>Net\MessageHandler\IHandler.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\InputHandler.cs">
-        <Link>Net\MessageHandler\InputHandler.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\InputHandler.Client.cs">
+        <Link>Net\MessageHandler\InputHandler.Client.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageAttribute.cs">
         <Link>Net\MessageHelper\MessageAttribute.cs</Link>
@@ -28,8 +38,17 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageTypeHelper.cs">
         <Link>Net\MessageHelper\MessageTypeHelper.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Common.cs">
+        <Link>Net\Message\Common.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Data.cs">
         <Link>Net\Message\Data.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\IMessageDispatcher.cs">
+        <Link>Net\Message\IMessageDispatcher.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\IMessageSerializer.cs">
+        <Link>Net\Message\IMessageSerializer.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Input.cs">
         <Link>Net\Message\Input.cs</Link>
@@ -40,16 +59,19 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\MessageCode.cs">
         <Link>Net\Message\MessageCode.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\OK.cs">
-        <Link>Net\Message\OK.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Ping.cs">
-        <Link>Net\Message\Ping.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\NetworkComponent.cs">
+        <Link>Net\NetworkComponent.cs</Link>
       </Compile>
     </ItemGroup>
 
     <ItemGroup>
       <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\Server\Core.Game\Core.Game.csproj" />
+      <ProjectReference Include="..\..\Server\ECS\ECS.csproj" />
+      <ProjectReference Include="..\..\Server\Network\Network.csproj" />
     </ItemGroup>
 
 </Project>

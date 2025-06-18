@@ -1,7 +1,8 @@
 ﻿using System;
 using System.Net;
 using System.Threading;
-using Framework.Core;
+using Framework.Logger;
+using Framework.Network;
 
 namespace Examples
 {
@@ -15,7 +16,7 @@ namespace Examples
             var thread = new Thread(Run);
             thread.Start();
 
-            session = Game.instance.Connect(new IPEndPoint(IPAddress.Parse("192.168.24.65"), 7788));
+            session = Game.instance.Connect(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 7788));
             session.onConnect += OnConnect;
 
             while (true)

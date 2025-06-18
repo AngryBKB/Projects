@@ -12,12 +12,12 @@ namespace Examples
 
         public static void Init()
         {
-#if Server 
+#if Server || VS_Client
             RuntimeInit();
 #endif
         }
         
-#if Server 
+#if Server || VS_Client
         public static void RuntimeInit()
         {
             typeCodes = new Dictionary<Type, ushort>(64);
