@@ -15,7 +15,6 @@ namespace Framework.Core.Game
         public static ProcedureManager procedure { get; private set; }
         public static SettingsManager settings { get; private set; }
         public static FileManager file { get; private set; }
-        public static Downloader downloader { get; internal set; }
         public static NetManager net { get; private set; }
 
         private void Awake()

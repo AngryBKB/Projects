@@ -101,7 +101,7 @@ namespace Examples
         }
 
         [ModuleInitialize]
-        private static void InitTest()
+        public static void InitTest()
         {
             Log.Error(1);
         }

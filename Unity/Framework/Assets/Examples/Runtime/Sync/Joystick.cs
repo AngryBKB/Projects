@@ -41,7 +41,7 @@ namespace Examples
         {
             cachedTransform = (RectTransform) transform;
             parent = (RectTransform) cachedTransform.parent;
-            defaultPosition = cachedTransform.localPosition;
+            defaultPosition = cachedTransform.anchoredPosition;
             
             targetCamera = FindObjectOfType<Canvas>().worldCamera;
         }
@@ -54,7 +54,7 @@ namespace Examples
             
             if (!isFixed && RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screenPosition, targetCamera, out var position))
             {
-                cachedTransform.localPosition = position;
+                cachedTransform.anchoredPosition = position;
             }
         }
 
@@ -62,7 +62,7 @@ namespace Examples
         {
             isPress = false;
             UpdateInput(eventData.position);
-            cachedTransform.localPosition = defaultPosition;
+            cachedTransform.anchoredPosition = defaultPosition;
         }
 
         public void OnDrag(PointerEventData eventData)
@@ -80,18 +80,18 @@ namespace Examples
                 {
                     position.x = 0;
                 }
-                
+
                 if ((axisOptions & AxisOptions.Vertical) == 0)
                 {
                     position.y = 0;
                 }
-                
+
                 if (position.magnitude < deadZone * range)
                 {
                     position = Vector2.zero;
                 }
             }
-            
+
             handle.localPosition = position;
             input = position / range;
         }
@@ -104,7 +104,7 @@ namespace Examples
         public float GetHorizontal()
         {
             return input.x;
-    }
+        }
 
         public float GetVertical()
         {

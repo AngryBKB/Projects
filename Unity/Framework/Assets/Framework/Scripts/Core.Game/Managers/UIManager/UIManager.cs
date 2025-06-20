@@ -80,7 +80,7 @@ namespace Framework.Core.Game
 			var config = GameEntry.config.Get<UIConfig>(id);
 			if (config == null)
 			{
-				Log.ErrorFormat("not exist PanelConfig for type({0}) to open", id);
+				Log.ErrorFormat("not exist PanelConfig, id:{0}", id);
 				return null;
 			}
 			
@@ -240,9 +240,9 @@ namespace Framework.Core.Game
 
 		public void SendMessage(int to, object arg, int from = 0)
 		{
-			if (GetUI(to, out var panel))
+			if (GetUI(to, out var ui))
 			{
-				panel.AcceptMessage(from, arg);
+				ui.AcceptMessage(from, arg);
 			}
 			else
 			{
@@ -326,11 +326,11 @@ namespace Framework.Core.Game
 			return group.IsExistUI(id);
 		}
 
-		public bool IsOpeningWindow()
+		public bool IsOpeningUI()
 		{
 			foreach (var group in groups)
 			{
-				if (group.IsOpeningWindow())
+				if (group.IsOpeningUI())
 				{
 					return true;
 				}

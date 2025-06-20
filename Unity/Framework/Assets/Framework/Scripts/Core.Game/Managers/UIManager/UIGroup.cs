@@ -280,7 +280,7 @@ namespace Framework.Core.Game
             return false;
         }
         
-        public bool IsOpeningWindow()
+        public bool IsOpeningUI()
         {
             return openingOps.Count > 0;
         }

@@ -15,8 +15,8 @@ namespace Framework.Core.Game
             buffer.Read(out Asset);
             buffer.Read(out GroupId);
             //buffer.Read(out Layer);
-            buffer.Read(out int s);
-            Style = (UIStyle) s;
+            buffer.Read(out int style);
+            Style = (UIStyle) style;
             
             buffer.Read(out Closable);
         }

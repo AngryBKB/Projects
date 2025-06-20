@@ -35,8 +35,8 @@ namespace Framework.Core
             var instance = asset.Cast<TMP_Settings>();
             SetTMPSettingsInstance(instance);
         }
-        
-        public static void SetTMPSettingsInstance(TMP_Settings instance)
+
+        private static void SetTMPSettingsInstance(TMP_Settings instance)
         {
             var type = typeof(TMP_Settings);
             var fieldInfo = type.GetField("s_Instance", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);

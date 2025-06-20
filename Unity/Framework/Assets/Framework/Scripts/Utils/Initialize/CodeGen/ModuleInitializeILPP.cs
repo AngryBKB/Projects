@@ -25,7 +25,7 @@ namespace Framework.ModuleInitialize.CodeGen
 
         private readonly ILogger log = new ILPostProcessorLogger();
         
-        private List<MethodReference> moduleInitializeMethods = new List<MethodReference>();
+        private readonly List<MethodReference> moduleInitializeMethods = new List<MethodReference>();
 
         public override ILPostProcessor GetInstance()
         {
@@ -91,6 +91,12 @@ namespace Framework.ModuleInitialize.CodeGen
                         continue;
                     }
 
+                    if (!methodDefinition.IsPublic)
+                    {
+                        log.Error($"Method {methodDefinition.Name} of type {typeDefinition.Name} is marked with {nameof(ModuleInitializeAttribute)} but is not public!", methodDefinition);
+                        continue;
+                    }
+                    
                     if (methodDefinition.HasParameters)
                     {
                         log.Error($"Method {methodDefinition.Name} of type {typeDefinition.Name} is marked with {nameof(ModuleInitializeAttribute)} but has parameters!", methodDefinition);
@@ -128,7 +134,7 @@ namespace Framework.ModuleInitialize.CodeGen
                 return;
             }
             
-            var initializer_TypeDefinition = new TypeDefinition("__ILPost_Generate", ModuleInitializer.AssemblyModuleInitializerClassName, TypeAttributes.AnsiClass | TypeAttributes.NotPublic | TypeAttributes.Sealed | TypeAttributes.Abstract | TypeAttributes.BeforeFieldInit, moduleDefinition.TypeSystem.Object);
+            var initializer_TypeDefinition = new TypeDefinition(ModuleInitializer.AssemblyModuleInitializerNamespace, ModuleInitializer.AssemblyModuleInitializerClassName, TypeAttributes.AnsiClass | TypeAttributes.NotPublic | TypeAttributes.Sealed | TypeAttributes.Abstract | TypeAttributes.BeforeFieldInit, moduleDefinition.TypeSystem.Object);
             moduleDefinition.Types.Add(initializer_TypeDefinition);
             
             var initialize_MethodDefinition = new MethodDefinition(ModuleInitializer.AssemblyModuleInitializerMethodName, MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig, moduleDefinition.TypeSystem.Void);

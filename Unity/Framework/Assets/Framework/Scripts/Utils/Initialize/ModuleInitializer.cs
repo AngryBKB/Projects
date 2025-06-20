@@ -9,28 +9,43 @@ using UnityEditor;
 
 namespace Framework.Initialize
 {
-    internal static class ModuleInitializer
+    public static class ModuleInitializer
     {
+        public const string AssemblyModuleInitializerNamespace = "__ILPost_Generate";
         public const string AssemblyModuleInitializerClassName = "AssemblyModuleInitializer";
         public const string AssemblyModuleInitializerMethodName = "Initialize";
         
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         private static void Init()
         {
+            Log.DebugFormat("ModuleInitializer Init");
             AppDomain.CurrentDomain.AssemblyLoad += OnAssemblyLoaded;
         }
         
         private static void OnAssemblyLoaded(object sender, AssemblyLoadEventArgs args)
         {
-            var loadedAssembly = args.LoadedAssembly;
-            Log.DebugFormat("Assembly Loaded: {0}", loadedAssembly.FullName);
-            
-            ExecuteAttributeInitializers(loadedAssembly);
+            OnAssemblyLoaded(args.LoadedAssembly);
+        }
+
+        public static void OnAssemblyLoaded(Assembly assembly)
+        {
+            Log.DebugFormat("Assembly Loaded: {0}", assembly.FullName);
+            ExecuteAttributeInitializers(assembly);
         }
         
         private static void ExecuteAttributeInitializers(Assembly assembly)
         {
-            var type = assembly.GetType(AssemblyModuleInitializerClassName);
+            string fullName;
+            if (string.IsNullOrEmpty(AssemblyModuleInitializerNamespace))
+            {
+                fullName = AssemblyModuleInitializerClassName;
+            }
+            else
+            {
+                fullName = string.Format("{0}.{1}", AssemblyModuleInitializerNamespace, AssemblyModuleInitializerClassName);
+            }
+            
+            var type = assembly.GetType(fullName);
             if (type != null)
             {
                 var methodInfo = type.GetMethod(AssemblyModuleInitializerMethodName, BindingFlags.Static | BindingFlags.NonPublic);

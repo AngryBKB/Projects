@@ -3,6 +3,7 @@ using System.Reflection;
 using HybridCLR;
 using UnityEngine;
 using Framework.Core;
+using Framework.Initialize;
 
 namespace Examples.Launcher
 {
@@ -43,8 +44,10 @@ namespace Examples.Launcher
             
             foreach (var definition in hotDefinitions)
             {
-                Assembly.Load(definition.bytes);
+                var assembly = Assembly.Load(definition.bytes);
                 Debug.LogFormat("LoadHotAssemblies:{0}", definition.name);
+
+                ModuleInitializer.OnAssemblyLoaded(assembly);
             }
         }
     }
