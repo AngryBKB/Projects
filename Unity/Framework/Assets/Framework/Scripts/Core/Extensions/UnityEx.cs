@@ -7,13 +7,9 @@ namespace Framework.Core
 {
     public static class UnityEx
     {
-        #region Unity API
-
         public static void Identity<T>(this T self) where T : Component
         {
             var transform = self.transform;
-            //transform.position = Vector3.zero;
-            //transform.rotation = Quaternion.identity;
             transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             transform.localScale = Vector3.one;
         }
@@ -21,8 +17,6 @@ namespace Framework.Core
         public static void LocalIdentity<T>(this T self) where T : Component
         {
             var transform = self.transform;
-            // transform.localPosition = Vector3.zero;
-            // transform.localRotation = Quaternion.identity;
             transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             transform.localScale = Vector3.one;
         }
@@ -41,7 +35,7 @@ namespace Framework.Core
         {
             self.transform.localPosition = new Vector3(x, y, z);
         }
-        
+
         public static void SetLocalPosition(this GameObject self, Vector3 position)
         {
             self.transform.localPosition = position;
@@ -95,8 +89,7 @@ namespace Framework.Core
 
         public static T RequireComponent<T>(this GameObject self) where T : Component
         {
-            var component = self.GetComponent<T>();
-            if (component == null)
+            if (!self.TryGetComponent(out T component))
             {
                 component = self.AddComponent<T>();
             }
@@ -122,7 +115,5 @@ namespace Framework.Core
             return self.isNetworkError || self.isHttpError;
 #endif
         }
-
-        #endregion
     }
 }
