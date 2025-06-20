@@ -57,12 +57,28 @@ namespace Framework.Core
             return Array.Empty<string>();
         }
 
+        public string[] GetPatchAotAssemblies()
+        {
+            if (patchAOTAssemblies != null)
+            {
+                var count = patchAOTAssemblies.Length;
+                if (count > 0)
+                {
+                    var assets = new string[count];
+                    Array.Copy(patchAOTAssemblies, assets, count);
+                    return assets;
+                }
+            }
+            
+            return Array.Empty<string>();
+        }
+
         public void SetHybridSettingsForBuild()
         {
             var hybridCLRSettings = HybridCLRSettings.Instance;
             hybridCLRSettings.hotUpdateAssemblyDefinitions = GetAllHotAssemblyDefinitions();
             hybridCLRSettings.hotUpdateAssemblies = GetAllHotAssemblyDlls();
-            hybridCLRSettings.patchAOTAssemblies = patchAOTAssemblies;
+            hybridCLRSettings.patchAOTAssemblies = GetPatchAotAssemblies();
             HybridCLRSettings.Save();
         }
     }
