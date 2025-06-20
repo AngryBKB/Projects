@@ -20,8 +20,8 @@ namespace Framework.Editor
             var buildPath = settings.GetBuildAssetsPath(buildTarget);
             var bytes = IOUtility.ReadAllBytes(PathUtility.Combine(buildPath, AssetsManifest.AssetsManifestName));
             var assetsManifest = new AssetsManifest();
-            using var holder = BinaryBufferPool.GetHolder(bytes);
-            assetsManifest.OnDeserialize(holder.buffer);
+            using var buffer = BinaryBufferPool.Get(bytes);
+            assetsManifest.OnDeserialize(buffer);
             
             var bundleManifests = assetsManifest.GetBundleManifests();
             var count = bundleManifests.Count;
@@ -72,8 +72,7 @@ namespace Framework.Editor
             IOUtility.ClearDirectory(updatesPath);
 
             var bytes = IOUtility.ReadAllBytes(PathUtility.Combine(buildPath, AssetsManifest.AssetsManifestName));
-            using var holder = BinaryBufferPool.GetHolder(bytes);
-            var binaryBuffer = holder.buffer;
+            using var binaryBuffer = BinaryBufferPool.Get(bytes);
             var assetsManifest = new AssetsManifest();
             assetsManifest.OnDeserialize(binaryBuffer);
             var sourceFiles = GetCompareAssetBundleFiles(assetsManifest);
@@ -85,8 +84,6 @@ namespace Framework.Editor
             assetsManifestCompare.OnDeserialize(binaryBuffer);
             var compareFiles = GetCompareAssetBundleFiles(assetsManifest);
             
-            binaryBuffer.Reset();
-
             var assetCatalogs = new List<AssetCatalog>(8);
             foreach (var file in sourceFiles)
             {
@@ -109,6 +106,7 @@ namespace Framework.Editor
                 catalogs = assetCatalogs.ToArray()
             };
             
+            binaryBuffer.Clear();
             assetsCatalog.OnSerialize(binaryBuffer);
             IOUtility.WriteAllBytes(PathUtility.Combine(updatesPath, AssetsCatalog.AssetsCatalogName), binaryBuffer);
 

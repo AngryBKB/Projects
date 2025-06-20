@@ -17,8 +17,7 @@ namespace Framework.Core.Game
             var asset = Assets.current.LoadAssetAsync<TextAsset>("ConfigBytes/ConfigRecorder.bytes");
             yield return asset;
 
-            using var recorderHolder = BinaryBufferPool.GetHolder(asset.textAsset.bytes);
-            var recorder = recorderHolder.buffer;
+            using var recorder = BinaryBufferPool.Get(asset.textAsset.bytes);
             recorder.Read(out int count);
             
             var assets = new Asset[count];

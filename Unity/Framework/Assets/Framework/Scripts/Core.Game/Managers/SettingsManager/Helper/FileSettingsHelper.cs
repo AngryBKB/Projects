@@ -19,8 +19,7 @@ namespace Framework.Core.Game
         {
             if (IOUtility.TryReadAllBytes(filePath, out var bytes))
             {
-                using var holder = BinaryBufferPool.GetHolder(bytes);
-                var buffer = holder.buffer;
+                using var buffer = BinaryBufferPool.Get(bytes);
                 buffer.Read(out int count);
                 settings = new Dictionary<string, string>(count);
                 for (var i = 0; i < count; i++)
@@ -38,8 +37,7 @@ namespace Framework.Core.Game
 
         public void Save()
         {
-            using var holder = BinaryBufferPool.GetHolder();
-            var buffer = holder.buffer;
+            using var buffer = BinaryBufferPool.Get();
             buffer.Write(settings.Count);
             foreach (var setting in settings)
             {

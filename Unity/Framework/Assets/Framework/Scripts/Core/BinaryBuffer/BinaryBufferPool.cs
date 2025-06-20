@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Framework.Core
 {
-    public class BinaryBufferPool
+    public static class BinaryBufferPool
     {
         private static readonly List<BinaryBuffer> buffers = new List<BinaryBuffer>(64);
         private const int DefaultBufferCapacity = 10240;
@@ -20,7 +20,7 @@ namespace Framework.Core
             }
             else
             {
-                buffer = new BinaryBuffer(capacity);
+                buffer = new BinaryBufferPooled(capacity);
             }
 
             return buffer;
@@ -44,19 +44,9 @@ namespace Framework.Core
             return buffer;
         }
 
-        public static BinaryBufferHolder GetHolder(int capacity = DefaultBufferCapacity)
-        {
-            return new BinaryBufferHolder(Get(capacity));
-        }
-        
-        public static BinaryBufferHolder GetHolder(byte[] bytes)
-        {
-            return new BinaryBufferHolder(Get(bytes));
-        }
-
         public static void Release(BinaryBuffer buffer)
         {
-            buffer.Reset();
+            buffer.Clear();
             buffers.Add(buffer);
         }
     }

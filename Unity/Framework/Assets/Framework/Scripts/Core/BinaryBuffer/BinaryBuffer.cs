@@ -3,7 +3,7 @@ using System.Text;
 
 namespace Framework.Core
 {
-    public class BinaryBuffer
+    public class BinaryBuffer : IDisposable
     {
         private byte[] buffer;
         private int count;
@@ -78,7 +78,6 @@ namespace Framework.Core
             if (bytes == null)
             {
                 count = 0;
-                Clear();
                 return;
             }
 
@@ -90,17 +89,12 @@ namespace Framework.Core
 
             Buffer.BlockCopy(bytes, 0, buffer, 0, count * sizeof(byte));
         }
-        
-        private void Clear()
-        {
-            Array.Clear(buffer, 0, buffer.Length);
-        }
 
-        public void Reset()
+        public void Clear()
         {
             count = 0;
             position = 0;
-            Clear();
+            Array.Clear(buffer, 0, buffer.Length);
         }
 
         #region bool
@@ -1550,6 +1544,11 @@ namespace Framework.Core
             var temp = buffer;
             buffer = new byte[Math.Max(buffer.Length * 2, position + size)];
             Buffer.BlockCopy(temp, 0, buffer, 0, count * sizeof(byte));
+        }
+
+        public virtual void Dispose()
+        {
+            Clear();
         }
     }
 }

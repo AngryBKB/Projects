@@ -34,8 +34,7 @@ namespace Framework.Editor
 				IOUtility.WriteAllBytes(configPath, record.Value);
 			}
 			
-			using var holder = BinaryBufferPool.GetHolder();
-			var buffer = holder.buffer;
+			using var buffer = BinaryBufferPool.Get();
 			buffer.Write(recorder.Count);
 			foreach (var record in recorder.Keys)
 			{

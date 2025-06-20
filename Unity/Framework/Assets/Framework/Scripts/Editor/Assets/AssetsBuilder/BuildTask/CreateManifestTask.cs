@@ -129,8 +129,7 @@ namespace Framework.Editor
 
             manifest.SetAssetManifests(assetManifests);
 
-            using var holder = BinaryBufferPool.GetHolder();
-            var buffer = holder.buffer;
+            using var buffer = BinaryBufferPool.Get();
             manifest.OnSerialize(buffer);
             IOUtility.WriteAllBytes(PathUtility.Combine(context.buildOutputPath, AssetsManifest.AssetsManifestName), buffer);
 

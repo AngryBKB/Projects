@@ -80,8 +80,8 @@ namespace Framework.Core
                     if (hash == checkHash)
                     {
                         {
-                            using var holder = BinaryBufferPool.GetHolder(data);
-                            context.assetsCatalog.OnDeserialize(holder.buffer);
+                            using var buffer = BinaryBufferPool.Get(data);
+                            context.assetsCatalog.OnDeserialize(buffer);
                         }
                         OperationDone();
                         yield break;
@@ -101,8 +101,8 @@ namespace Framework.Core
                 data = webRequest.downloadHandler.data;
                 IOUtility.WriteAllBytes(loadPath, data);
                 {
-                    using var holder = BinaryBufferPool.GetHolder(data);
-                    context.assetsCatalog.OnDeserialize(holder.buffer);
+                    using var buffer = BinaryBufferPool.Get(data);
+                    context.assetsCatalog.OnDeserialize(buffer);
                 }
 
                 OperationDone();
