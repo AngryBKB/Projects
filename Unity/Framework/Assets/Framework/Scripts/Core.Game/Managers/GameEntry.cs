@@ -32,7 +32,7 @@ namespace Framework.Core.Game
             net = transform.Find("Net").GetComponent<NetManager>();
         }
 
-        public static IEnumerator Init()
+        protected virtual IEnumerator Start()
         {
             Log.Debug("GameEntry Init");
             yield return config.Init();

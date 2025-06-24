@@ -15,10 +15,9 @@ namespace Examples
 {
     public class ExampleEntry : GameEntry
     {
-        private IEnumerator Start()
+        protected override IEnumerator Start()
         {
-            yield return GameApplication.Instance.StartGame();
-            yield return Init();
+            yield return base.Start();
 
             var type = typeof(PlayerLoopHelper);
             type.InvokeMember("Init", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.InvokeMethod, null, null, null);

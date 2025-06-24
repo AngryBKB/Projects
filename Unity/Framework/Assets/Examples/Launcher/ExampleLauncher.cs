@@ -12,9 +12,6 @@ namespace Examples.Launcher
         private string patches = "Patches/AssemblyContainer.asset";
 #pragma warning restore CS0414
 
-        [SerializeField]
-        private string entry = "Prefabs/GameEntry.prefab";
-
         protected override IEnumerator Start()
         {
             DOTween.Init();
@@ -27,10 +24,7 @@ namespace Examples.Launcher
             AssemblyLoader.Load(patches);
 #endif
 
-            var asset = Assets.current.LoadAsset<GameObject>(entry);
-            asset.Instantiate();
-            asset.Release();
-            yield break;
+            yield return GameApplication.Instance.StartGame();
         }
     }
 }

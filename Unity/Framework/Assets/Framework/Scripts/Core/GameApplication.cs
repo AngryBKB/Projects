@@ -17,6 +17,9 @@ namespace Framework.Core
         [SerializeField]
         private string launcherFile = "Launcher/Launcher.prefab";
         
+        [SerializeField]
+        private string entry = "Prefabs/GameEntry.prefab";
+        
         [Range(1, 240)]
         public int frameRate = 60;
         public bool logEnabled = true;
@@ -91,6 +94,10 @@ namespace Framework.Core
             Application.targetFrameRate = frameRate;
             Log.logEnabled = logEnabled;
             Log.filterLogType = logType;
+            
+            var asset = Assets.current.LoadAsset<GameObject>(entry);
+            asset.Instantiate();
+            asset.Release();
             yield break;
         }
 
