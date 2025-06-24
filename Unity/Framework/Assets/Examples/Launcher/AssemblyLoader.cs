@@ -25,7 +25,7 @@ namespace Examples.Launcher
         /// </summary>
         private static void LoadMetadataForAOTAssemblies(List<TextAsset> assemblies)
         {
-            Debug.LogError("Start LoadMetadataForAOTAssemblies");
+            Debug.LogFormat("Start LoadMetadataForAOTAssemblies");
             
             // 注意，补充元数据是给AOT dll补充元数据，而不是给热更新dll补充元数据。
             // 热更新dll不缺元数据，不需要补充，如果调用LoadMetadataForAOTAssembly会返回错误
@@ -40,7 +40,7 @@ namespace Examples.Launcher
 
         private static void LoadHotAssemblies(List<TextAsset> hotDefinitions)
         {
-            Debug.LogError("Start LoadHotAssemblies");
+            Debug.LogFormat("Start LoadHotAssemblies");
             
             foreach (var definition in hotDefinitions)
             {
