@@ -19,10 +19,10 @@ namespace Framework.Editor
                 return;
             }
 
-            var hotSettings = context.assetSettings.assemblyHotSettings;
-            if (hotSettings != null)
+            var assemblySettings = context.assetSettings.assemblySettings;
+            if (assemblySettings != null)
             {
-                hotSettings.SetHybridSettingsForBuild();
+                assemblySettings.SetHybridSettingsForBuild();
             }
             
             var path = AssetDatabase.GetAssetPath(container);

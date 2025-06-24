@@ -22,7 +22,7 @@ namespace Framework.Editor
         [ShowIf(field = nameof(encryptionMethod), value = BundleEncryptionMethod.None, method = ShowIfAttribute.CompareMethod.Greate)]
         public byte encryptionKey = 32;
         public AssemblyContainer assemblyContainer;
-        public AssemblyHotSettings assemblyHotSettings;
+        public AssemblySettings assemblySettings;
         public char replaceExtensionChar = '_';
         public bool bundleNamingRemoveRootEntryPath = true;
         public bool assetLoadNameRemoveRootEntryPath = true;
@@ -228,9 +228,9 @@ namespace Framework.Editor
 
         public void SetHybridSettingsForBuild()
         {
-            if (assemblyHotSettings != null)
+            if (assemblySettings != null)
             {
-                assemblyHotSettings.SetHybridSettingsForBuild();
+                assemblySettings.SetHybridSettingsForBuild();
             }
         }
     }

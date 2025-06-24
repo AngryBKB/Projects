@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Framework.Core
 {
-    [CreateAssetMenu(menuName = "Framework/Assets/Assembly/Container", fileName = nameof(AssemblyContainer), order = 5)]
+    [CreateAssetMenu(menuName = "Framework/Assets/Assembly/AssemblyContainer", fileName = nameof(AssemblyContainer), order = 5)]
     public class AssemblyContainer : ScriptableObject
     {
         public List<TextAsset> aotAssemblies = new List<TextAsset>();
@@ -11,13 +11,13 @@ namespace Framework.Core
     }
 
     // [Serializable]
-    // public struct AssemblyHotDefinition
+    // public struct AssemblyDefinition
     // {
     //     public TextAsset asset;
-    //     public AssemblyHotPolicy policy;
+    //     public AssemblyLoadPolicy policy;
     // }
     //
-    // public enum AssemblyHotPolicy
+    // public enum AssemblyLoadPolicy
     // {
     //     Application,
     //     Hot,

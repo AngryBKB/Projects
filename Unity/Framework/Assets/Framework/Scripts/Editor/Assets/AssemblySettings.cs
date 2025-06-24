@@ -5,29 +5,29 @@ using UnityEngine;
 
 namespace Framework.Core
 {
-    [CreateAssetMenu(menuName = "Framework/Assets/Assembly/HotSettings", fileName = nameof(AssemblyHotSettings), order = 6)]
-    public class AssemblyHotSettings : ScriptableObject
+    [CreateAssetMenu(menuName = "Framework/Assets/Assembly/AssemblySettings", fileName = nameof(AssemblySettings), order = 6)]
+    public class AssemblySettings : ScriptableObject
     {
-        [Header("热更新Assembly Definitions")]
-        public AssemblyAssetHotDefinition[] assetHotDefinitions;
-
-        [Header("热更新dlls")]
-        public AssemblyDllHotDefinition[] dllHotDefinitions;
-        
         [Header("补充元数据AOT dlls")]
         public string[] patchAOTAssemblies;
+        
+        [Header("热更新Assembly Definitions")]
+        public AssemblyAssetDefinition[] assemblyDefinitions;
 
-        public AssemblyDefinitionAsset[] GetAllHotAssemblyDefinitions()
+        [Header("热更新dlls")]
+        public AssemblyPathDefinition[] assemblies;
+
+        public AssemblyDefinitionAsset[] GetAssemblyDefinitions()
         {
-            if (assetHotDefinitions != null)
+            if (assemblyDefinitions != null)
             {
-                var count = assetHotDefinitions.Length;
+                var count = assemblyDefinitions.Length;
                 if (count > 0)
                 {
                     var assets = new AssemblyDefinitionAsset[count];
                     for (var i = 0; i < count; i++)
                     {
-                        assets[i] = assetHotDefinitions[i].asset;
+                        assets[i] = assemblyDefinitions[i].asset;
                     }
 
                     return assets;
@@ -37,17 +37,17 @@ namespace Framework.Core
             return Array.Empty<AssemblyDefinitionAsset>();
         }
 
-        public string[] GetAllHotAssemblyDlls()
+        public string[] GetAssemblies()
         {
-            if (dllHotDefinitions != null)
+            if (assemblies != null)
             {
-                var count = dllHotDefinitions.Length;
+                var count = assemblies.Length;
                 if (count > 0)
                 {
                     var assets = new string[count];
                     for (var i = 0; i < count; i++)
                     {
-                        assets[i] = dllHotDefinitions[i].path;
+                        assets[i] = assemblies[i].path;
                     }
 
                     return assets;
@@ -57,7 +57,7 @@ namespace Framework.Core
             return Array.Empty<string>();
         }
 
-        public string[] GetPatchAotAssemblies()
+        public string[] GetPatchAOTAssemblies()
         {
             if (patchAOTAssemblies != null)
             {
@@ -76,24 +76,24 @@ namespace Framework.Core
         public void SetHybridSettingsForBuild()
         {
             var hybridCLRSettings = HybridCLRSettings.Instance;
-            hybridCLRSettings.hotUpdateAssemblyDefinitions = GetAllHotAssemblyDefinitions();
-            hybridCLRSettings.hotUpdateAssemblies = GetAllHotAssemblyDlls();
-            hybridCLRSettings.patchAOTAssemblies = GetPatchAotAssemblies();
+            hybridCLRSettings.patchAOTAssemblies = GetPatchAOTAssemblies();
+            hybridCLRSettings.hotUpdateAssemblyDefinitions = GetAssemblyDefinitions();
+            hybridCLRSettings.hotUpdateAssemblies = GetAssemblies();
             HybridCLRSettings.Save();
         }
     }
 
     [Serializable]
-    public struct AssemblyAssetHotDefinition
+    public struct AssemblyAssetDefinition
     {
         public AssemblyDefinitionAsset asset;
-        //public AssemblyHotPolicy policy;
+        //public AssemblyLoadPolicy policy;
     }
 
     [Serializable]
-    public struct AssemblyDllHotDefinition
+    public struct AssemblyPathDefinition
     {
         public string path;
-        //public AssemblyHotPolicy policy;
+        //public AssemblyLoadPolicy policy;
     }
 }

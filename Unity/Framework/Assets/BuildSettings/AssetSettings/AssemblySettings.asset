@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a129f2648434768909877c84fa4a004, type: 3}
-  m_Name: AssemblyHotSettings
+  m_Name: AssemblySettings
   m_EditorClassIdentifier: 
-  assetHotDefinitions:
+  assemblyDefinitions:
   - asset: {fileID: 5897886265953266890, guid: f51ebe6a0ceec4240a699833d6309b23, type: 3}
   - asset: {fileID: 5897886265953266890, guid: 029c1c1b674aaae47a6841a0b89ad80e, type: 3}
   - asset: {fileID: 5897886265953266890, guid: 5c01796d064528144a599661eaab93a6, type: 3}
@@ -28,7 +28,7 @@ MonoBehaviour:
   - asset: {fileID: 5897886265953266890, guid: 1555ecf03f37ded4d97432b6aea8bc07, type: 3}
   - asset: {fileID: 5897886265953266890, guid: 21114b4f6947e7b4d9cc48f1f3f2949f, type: 3}
   - asset: {fileID: 5897886265953266890, guid: 0bce2d8379adf2440b7b1fdbec2b72fe, type: 3}
-  dllHotDefinitions: []
+  assemblies: []
   patchAOTAssemblies:
   - mscorlib
   - System
