@@ -139,7 +139,7 @@ namespace Examples
             settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
             playBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Video, "Videos/Dota 2.mp4"));
             battleBtn.AddListener(() => GameEntry.procedure.Change<NightForestProcedure>());
-            netcodeBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Netcode));
+            netcodeBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.NetcodeSelect));
             lockstepBtn.AddListener(() =>
             {
                 if (RoomManager.Instance.hasRoom)

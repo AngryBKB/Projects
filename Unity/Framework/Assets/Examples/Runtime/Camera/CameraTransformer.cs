@@ -11,13 +11,19 @@ namespace Examples
         {
             handler = CameraManager.Instance.main;
             cachedTransform = transform;
+
+#if UNITY_EDITOR
+            if (handler == null)
+            {
+                enabled = false;
+            }
+#endif
         }
 
         private void LateUpdate()
         {
             var t = handler.transform;
-            t.position = cachedTransform.position;
-            t.rotation = cachedTransform.rotation;
+            t.SetPositionAndRotation(cachedTransform.position, cachedTransform.rotation);
         }
     }
 }

@@ -44,6 +44,7 @@ MonoBehaviour:
   - Framework.Utils
   - Framework.Core
   - Unity.TextMeshPro
+  - Newtonsoft.Json
   outputLinkFile: HybridCLRGenerate/link.xml
   outputAOTGenericReferenceFile: HybridCLRGenerate/AOTGenericReferences.cs
   maxGenericReferenceIteration: 10

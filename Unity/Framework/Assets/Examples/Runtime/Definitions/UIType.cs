@@ -22,6 +22,6 @@
         Lockstep = 18,
         Lobby = 19,
         RoomLocalJoin = 20,
-        Netcode = 21,
+        NetcodeSelect = 21,
     }
 }
