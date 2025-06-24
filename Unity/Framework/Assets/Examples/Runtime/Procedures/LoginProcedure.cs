@@ -41,7 +41,6 @@ namespace Examples
                 yield return FadeOut();
             }
 
-
             Network.current.netTime.timeZone = 8;
             Player.current = new Player();
         }
