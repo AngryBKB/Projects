@@ -5,7 +5,7 @@ using ImageEditor = UnityEditor.UI.ImageEditor;
 namespace Examples.Editor
 {
     [CustomEditor(typeof(XImageCollider))]
-    public class XImageColliderInspector : ImageEditor
+    public class XImageColliderEditor : ImageEditor
     {
         private SerializedProperty colliderProp;
         private GUIContent label;
@@ -13,8 +13,8 @@ namespace Examples.Editor
         protected override void OnEnable()
         {
             base.OnEnable();
-            colliderProp = serializedObject.FindProperty("collider2D");
-            label = new GUIContent("Collider2D");
+            colliderProp = serializedObject.FindProperty("cachedCollider");
+            label = new GUIContent("Collider");
         }
         
         public override void OnInspectorGUI()
@@ -24,7 +24,6 @@ namespace Examples.Editor
             EditorGUILayout.PropertyField(colliderProp, label);
 
             serializedObject.ApplyModifiedProperties();
-            EditorGUILayout.Space();
 
             base.OnInspectorGUI();
         }

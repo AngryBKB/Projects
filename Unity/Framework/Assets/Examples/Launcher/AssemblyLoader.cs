@@ -4,6 +4,7 @@ using HybridCLR;
 using UnityEngine;
 using Framework.Core;
 using Framework.Initialize;
+using Framework.Logger;
 
 namespace Examples.Launcher
 {
@@ -25,7 +26,7 @@ namespace Examples.Launcher
         /// </summary>
         private static void LoadMetadataForAOTAssemblies(List<TextAsset> assemblies)
         {
-            Debug.Log("Start LoadMetadataForAOTAssemblies");
+            Log.Debug("Start LoadMetadataForAOTAssemblies");
             
             // 注意，补充元数据是给AOT dll补充元数据，而不是给热更新dll补充元数据。
             // 热更新dll不缺元数据，不需要补充，如果调用LoadMetadataForAOTAssembly会返回错误
@@ -34,20 +35,20 @@ namespace Examples.Launcher
             {
                 // 加载assembly对应的dll，会自动为它hook。一旦aot泛型函数的native函数不存在，用解释器版本代码
                 var err = RuntimeApi.LoadMetadataForAOTAssembly(assembly.bytes, mode);
-                Debug.LogFormat("LoadMetadataForAOTAssembly:{0}, mode:{1}, ret:{2}", assembly.name, mode, err);
+                Log.DebugFormat("LoadMetadataForAOTAssembly:{0}, mode:{1}, ret:{2}", assembly.name, mode, err);
             }
         }
 
-        private static void LoadHotAssemblies(List<TextAsset> hotDefinitions)
+        private static void LoadHotAssemblies(List<TextAsset> assemblies)
         {
-            Debug.Log("Start LoadHotAssemblies");
+            Log.Debug("Start LoadHotAssemblies");
             
-            foreach (var definition in hotDefinitions)
+            foreach (var assembly in assemblies)
             {
-                var assembly = Assembly.Load(definition.bytes);
-                Debug.LogFormat("LoadHotAssemblies:{0}", definition.name);
+                var loadedAssembly = Assembly.Load(assembly.bytes);
+                Log.DebugFormat("LoadHotAssemblies:{0}", assembly.name);
 
-                ModuleInitializer.OnAssemblyLoaded(assembly);
+                ModuleInitializer.OnAssemblyLoaded(loadedAssembly);
             }
         }
     }
