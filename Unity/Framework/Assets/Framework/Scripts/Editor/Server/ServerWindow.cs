@@ -1,5 +1,4 @@
 ﻿using System;
-using System.IO;
 using Framework.Core;
 using UnityEditor;
 using UnityEngine;
@@ -8,7 +7,7 @@ namespace Framework.Editor
 {
     public class ServerWindow : EditorWindow
     {
-        private const string path = "../../VS/Server/Server/bin/Debug/net5.0/Server.exe";
+        private const string Path = "../../VS/Server/Server/bin/Debug/net5.0/Server.exe";
 
         private string ip = default_ip;
         private int port = 7788;
@@ -74,8 +73,8 @@ namespace Framework.Editor
 
         private void StartServer()
         {
-            var file = PathUtility.Combine(Environment.CurrentDirectory, path);
-            var directory = Path.GetDirectoryName(file);
+            var file = PathUtility.Combine(Environment.CurrentDirectory, Path);
+            var directory = System.IO.Path.GetDirectoryName(file);
             ProcessHelper.Run(file, $"-i {ip} -p {port}", directory, waitForExit:false);
         }
     }

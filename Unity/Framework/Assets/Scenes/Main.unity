@@ -1201,6 +1201,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   launcherFile: Launcher/Launcher.prefab
+  entry: Prefabs/ExampleEntry.prefab
   frameRate: 240
   logEnabled: 1
   logType: 3
@@ -1455,7 +1456,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1916468445
 RectTransform:
   m_ObjectHideFlags: 0

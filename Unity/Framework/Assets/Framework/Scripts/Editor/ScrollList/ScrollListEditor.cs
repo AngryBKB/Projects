@@ -5,7 +5,7 @@ using UnityEditor;
 namespace Framework.Editor
 {
     [CustomEditor(typeof(ScrollList))]
-    public class ScrollListInspector : UnityEditor.Editor
+    public class ScrollListEditor : UnityEditor.Editor
     {
         private SerializedProperty itemPrefabProp;
         private SerializedProperty layoutTypeProp;
