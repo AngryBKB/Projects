@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Framework.Netcode.Editor
 {
     [CustomEditor(typeof(NetworkObject))]
-    public class NetworkObjectInspector : UnityEditor.Editor
+    public class NetworkObjectEditor : UnityEditor.Editor
     {
         private SerializedProperty serverOnlyProp;
         private SerializedProperty globalObjectIdHashProp;

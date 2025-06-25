@@ -6,7 +6,7 @@ namespace Framework.Netcode.Editor
 {
     [CustomEditor(typeof(NetworkManager), true)]
 
-    public class NetworkManagerInspector : UnityEditor.Editor
+    public class NetworkManagerEditor : UnityEditor.Editor
     {
         private readonly StringBuilder stringBuilder = new StringBuilder(1024);
         

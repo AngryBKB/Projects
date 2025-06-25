@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Framework.Editor
 {
     [CustomEditor(typeof(Assets), true)]
-    public class AssetsInspector : UnityEditor.Editor
+    public class AssetsEditor : UnityEditor.Editor
     {
         private GUIStyle m_PreviewLabelStyle;
         protected GUIStyle previewLabelStyle

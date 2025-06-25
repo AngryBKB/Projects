@@ -68,8 +68,8 @@ namespace Examples
 
             var rect = rectTransform;
             var rectSize = rect.rect.size;
-            var offset = (Vector3)(rect.pivot * rectSize);
-            var zeroPos = (Vector3)rectSize / 2 - offset;
+            var offset = rect.pivot * rectSize;
+            var zeroPos = (Vector3)(rectSize / 2 - offset);
             vh.AddVert(zeroPos, color, new Vector4(0.5f, 0.5f, 0, 0));
 
             var positions = ListPool<Vector3>.Get();
@@ -81,7 +81,7 @@ namespace Examples
                 var rad = i * perRad + rotationRad;
                 var point = new Vector3(Mathf.Cos(rad), Mathf.Sin(rad), 0) * (distances[i] * size) + zeroPos;
 
-                var uv = (point + offset) / rectSize;
+                var uv = ((Vector2)point + offset) / rectSize;
                 vh.AddVert(point, color, uv);
             }
 

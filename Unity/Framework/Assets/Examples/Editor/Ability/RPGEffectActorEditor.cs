@@ -3,7 +3,7 @@
 namespace Examples.Editor
 {
     [CustomEditor(typeof(RPGEffectActor))]
-    public class RPGEffectActorInspector : UnityEditor.Editor
+    public class RPGEffectActorEditor : UnityEditor.Editor
     {
         private SerializedProperty policyProp;
         private SerializedProperty triggerPolicyProp;
