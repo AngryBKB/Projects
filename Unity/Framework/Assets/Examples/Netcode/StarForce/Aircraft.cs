@@ -1,4 +1,5 @@
-﻿using Framework.Netcode;
+﻿using System;
+using Framework.Netcode;
 using UnityEngine;
 
 namespace Examples.Netcode.StarForce
@@ -16,14 +17,19 @@ namespace Examples.Netcode.StarForce
 
         [SerializeField]
         private float hp = 1;
+        
+        [SerializeField]
+        private GameObject destroyParticle;
 
         private float currHp;
-
         private float launchTimer;
+
+        public event Action onDestoryEvent;
 
         protected override void OnSpawn()
         {
             currHp = hp;
+            onDestoryEvent = null;
         }
 
         private void Update()
@@ -59,6 +65,23 @@ namespace Examples.Netcode.StarForce
         public void HitDamage(float damage)
         {
             currHp -= damage;
+            if (currHp <= 0)
+            {
+                if (onDestoryEvent != null)
+                {
+                    onDestoryEvent.Invoke();
+                }
+                
+                networkObject.Despawn();
+            }
+        }
+        
+        private void OnDisable()
+        {
+            if (destroyParticle != null)
+            {
+                Instantiate(destroyParticle, transform.position, Quaternion.identity);
+            }
         }
     }
 }

@@ -40,7 +40,7 @@ namespace Examples.Netcode.StarForce
             rotateSphere = Random.insideUnitSphere.normalized;
         }
 
-        [Server(propertyName = "networkManager")]
+        [Server(propertyName = nameof(networkManager))]
         private void Update()
         {
             transform.Translate(Vector3.down * (speed * Time.deltaTime), Space.World);

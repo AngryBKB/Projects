@@ -16,14 +16,10 @@ namespace Examples.Netcode.StarForce
             networkManager.onServerCreatePlayer += OnServerCreatePlayer;
         }
 
-        private void OnServerCreatePlayer(NetworkConnectionToClient connection)
+        private static void OnServerCreatePlayer(NetworkConnectionToClient connection)
         {
             var player = connection.playerObject.GetComponent<Player>();
-            var aircraft = Instantiate(player.aircraft);
-            aircraft.transform.position = new Vector3(0, 1, 0);
-            networkManager.Spawn(aircraft, connection);
-
-            player.SetControlledAircraft(aircraft);
+            player.SpawnAircraft();
         }
     }
 }
