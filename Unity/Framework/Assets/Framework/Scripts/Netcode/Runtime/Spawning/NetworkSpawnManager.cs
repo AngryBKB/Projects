@@ -69,6 +69,11 @@ namespace Framework.Netcode
             return networkObject;
         }
 
+        public NetworkObject CreateNetworkObject(NetworkObject networkObject)
+        {
+            return CreateNetworkObject(networkObject.assetId);
+        }
+        
         public NetworkObject CreateNetworkObject(uint assetId)
         {
             NetworkObject networkObject;

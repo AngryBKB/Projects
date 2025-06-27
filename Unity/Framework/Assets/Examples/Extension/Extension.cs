@@ -28,6 +28,7 @@ namespace Examples.Extension
         {
             var networkObject = value.networkObject;
             writer.Write(networkObject.networkObjectId);
+            
             writer.Write(value.GetBehaviourId());
         }
         

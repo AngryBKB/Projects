@@ -65,6 +65,7 @@ namespace Framework.Netcode
             }
         }
 
+        public event Action onInitializeEvent;
         public event Action onStartHostEvent;
 
         public event Action onStopHostEvent;
@@ -240,6 +241,8 @@ namespace Framework.Netcode
             this.RegisterNetworkUpdate(NetworkUpdateStage.EarlyUpdate);
             this.RegisterNetworkUpdate(NetworkUpdateStage.PreUpdate);
             this.RegisterNetworkUpdate(NetworkUpdateStage.PostLateUpdate);
+
+            InvokeOnInitialize();
         }
 
         private bool CanStartAs(NetworkManagerMode mode)
@@ -720,7 +723,23 @@ namespace Framework.Netcode
                 }
             }
         }
+
 #region Event
+
+        private void InvokeOnInitialize()
+        {
+            if (onInitializeEvent != null)
+            {
+                onInitializeEvent.Invoke();
+            }
+            
+            OnInitialize();
+        }
+        
+        protected virtual void OnInitialize()
+        {
+            
+        }
 
         private void InvokeStartHost()
         {
