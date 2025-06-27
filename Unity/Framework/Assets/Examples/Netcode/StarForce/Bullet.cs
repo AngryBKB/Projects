@@ -10,13 +10,18 @@ namespace Examples.Netcode.StarForce
         
         public void Hit()
         {
-            networkObject.Despawn();
+            Despawn();
         }
         
         [Server(propertyName = nameof(networkManager))]
         public void Update()
         {
             transform.position += Vector3.up * (speed * Time.deltaTime);
+
+            if (transform.position.y >= 14)
+            {
+                Despawn();
+            }
         }
     }
 }

@@ -1,5 +1,4 @@
-﻿using System;
-using Framework.Netcode;
+﻿using Framework.Netcode;
 using Framework.Serialization;
 using UnityEngine;
 using Examples.Extension;

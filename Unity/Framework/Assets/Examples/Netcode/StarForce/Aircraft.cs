@@ -7,10 +7,10 @@ namespace Examples.Netcode.StarForce
     public class Aircraft : NetworkBehaviour
     {
         [SerializeField]
-        private Transform launchPoint;
+        private NetworkObject bullet;
         
         [SerializeField]
-        private NetworkObject bullet;
+        private Transform launchPoint;
 
         [SerializeField]
         private float launchInternal = 0.3f;

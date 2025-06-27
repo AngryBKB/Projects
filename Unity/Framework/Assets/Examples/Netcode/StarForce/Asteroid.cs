@@ -43,8 +43,9 @@ namespace Examples.Netcode.StarForce
         [Server(propertyName = nameof(networkManager))]
         private void Update()
         {
-            transform.Translate(Vector3.down * (speed * Time.deltaTime), Space.World);
-            transform.Rotate(rotateSphere * (angularSpeed * Time.deltaTime), Space.Self);
+            var deltaTime = Time.deltaTime;
+            transform.Translate(Vector3.down * (speed * deltaTime), Space.World);
+            transform.Rotate(rotateSphere * (angularSpeed * deltaTime), Space.Self);
 
             if (transform.position.y <= -2)
             {

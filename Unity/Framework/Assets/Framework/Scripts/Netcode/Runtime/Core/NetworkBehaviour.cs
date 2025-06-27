@@ -374,6 +374,11 @@ namespace Framework.Netcode
             return writer.writer;
         }
 
+        public void Despawn()
+        {
+            owner.Despawn();
+        }
+        
         public byte GetBehaviourId()
         {
             return behaviourId;
