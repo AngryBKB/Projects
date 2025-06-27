@@ -66,6 +66,9 @@ namespace Framework.Netcode
         }
 
         public event Action onInitializeEvent;
+
+        public event Action onShutdownEvent;
+        
         public event Action onStartHostEvent;
 
         public event Action onStopHostEvent;
@@ -741,6 +744,21 @@ namespace Framework.Netcode
             
         }
 
+        private void InvokeShutdownEvent()
+        {
+            if (onShutdownEvent != null)
+            {
+                onShutdownEvent.Invoke();
+            }
+            
+            OnShutdown();
+        }
+        
+        protected virtual void OnShutdown()
+        {
+            
+        }
+
         private void InvokeStartHost()
         {
             if (onStartHostEvent != null)
@@ -1007,6 +1025,7 @@ namespace Framework.Netcode
         
         private void ShutdownInternal()
         {
+            InvokeShutdownEvent();
             this.UnregisterAllNetworkUpdates();
 
             if (hasAuthenticator)
