@@ -587,11 +587,25 @@ namespace Framework.Netcode.CodeGen
                             var buffer = parameters[0].ParameterType;
                             if (buffer.Is(bufferWriter_TypeReference))
                             {
-                                bufferWriterExtendMethods.Add(methodDefinition);
+                                if (methodDefinition.HasGenericParameters)
+                                {
+                                    bufferWriterExtendMethods.Add(methodDefinition);
+                                }
+                                else
+                                {
+                                    bufferWriterExtendMethods.Insert(0, methodDefinition);
+                                }
                             }
                             else if (buffer.Is(bufferReader_TypeReference) && parameters[2].ParameterType.IsByReference)
                             {
-                                bufferReaderExtendMethods.Add(methodDefinition);
+                                if (methodDefinition.HasGenericParameters)
+                                {
+                                    bufferReaderExtendMethods.Add(methodDefinition);
+                                }
+                                else
+                                {
+                                    bufferReaderExtendMethods.Insert(0, methodDefinition);
+                                }
                             }
                         }
                     }
@@ -618,10 +632,39 @@ namespace Framework.Netcode.CodeGen
                     parameterType = ((ByReferenceType)parameterType).ElementType;
                 }
 
-                if (parameterType.Resolve() == typeDefinition && parameterType.IsArray == typeDefinition.IsArray)
+                if (parameterType.IsArray == typeDefinition.IsArray)
                 {
-                    methodReference = moduleDefinition.ImportReference(methodDefinition);
-                    break;
+                    if (methodDefinition.HasGenericParameters)
+                    {
+                        var genericParameter = methodDefinition.GenericParameters[0];
+                        if (genericParameter.HasConstraints)
+                        {
+                            var constraint = genericParameter.Constraints[0];
+                            var constraintType = constraint.ConstraintType;
+                            
+                            var type = typeReference;
+                            if (typeDefinition.IsArray)
+                            {
+                                type = ((ArrayType)typeReference).ElementType;
+                            }
+                            
+                            if (type.Is(constraintType))
+                            {
+                                var genericInstanceMethod = new GenericInstanceMethod(bufferWriter_WriteUnmanagedArray_MethodReference);
+                                genericInstanceMethod.GenericArguments.Add(type);
+
+                                methodReference = genericInstanceMethod;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (parameterType.Resolve() == typeDefinition)
+                        {
+                            methodReference = moduleDefinition.ImportReference(methodDefinition);
+                            break;
+                        }
+                    }
                 }
             }
 

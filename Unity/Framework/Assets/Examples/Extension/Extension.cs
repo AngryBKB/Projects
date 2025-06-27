@@ -52,6 +52,14 @@ namespace Examples.Extension
                 value = null;
             }
         }
+
+        public static void Write<T>(this BufferWriter writer, NetworkManager networkManager, T value) where T : NetworkBehaviour
+        {
+            var networkObject = value.networkObject;
+            writer.Write(networkObject.networkObjectId);
+            
+            writer.Write(value.GetBehaviourId());
+        }
         
         public static void Write(this BufferWriter writer, NetworkManager networkManager, GameObject value)
         {
