@@ -76,8 +76,7 @@ namespace Framework.Netcode
         
         public NetworkObject CreateNetworkObject(uint assetId)
         {
-            NetworkObject networkObject;
-            if (prefabHandler.HandleInstantiate(assetId, Vector3.zero, Quaternion.identity, out networkObject))
+            if (prefabHandler.HandleInstantiate(assetId, Vector3.zero, Quaternion.identity, out var networkObject))
             {
                 
             }

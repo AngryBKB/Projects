@@ -31,9 +31,9 @@ namespace Examples.Netcode.StarForce
             SetControlledAircraft(aircraft);
         }
         
-        private void SetControlledAircraft(NetworkBehaviour inAircraft)
+        private void SetControlledAircraft(Aircraft inAircraft)
         {
-            controlledAircraft = inAircraft as Aircraft;
+            controlledAircraft = inAircraft;
             if (controlledAircraft != null)
             {
                 isAlive = true;
@@ -51,7 +51,7 @@ namespace Examples.Netcode.StarForce
         private void SetControlledAircraftRpc(NetworkBehaviour inAircraft)
         {
             isAlive = true;
-            controlledAircraft = inAircraft as Aircraft;
+            controlledAircraft = (Aircraft)inAircraft;
         }
         
         private void Update()

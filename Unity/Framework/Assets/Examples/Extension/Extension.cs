@@ -14,7 +14,7 @@ namespace Examples.Extension
         public static void Read(this BufferReader reader, NetworkManager networkManager, out NetworkObject value)
         {
             reader.Read(out uint networkObjectId);
-            if (networkObjectId > 0 && networkManager != null)
+            if (networkManager != null)
             {
                 networkManager.spawnManager.FindSpawnedNetworkObject(networkObjectId, out value);
             }
@@ -36,7 +36,7 @@ namespace Examples.Extension
         {
             reader.Read(out uint networkObjectId);
             reader.Read(out byte behaviourId);
-            if (networkObjectId > 0 && networkManager != null)
+            if (networkManager != null)
             {
                 if (networkManager.spawnManager.FindSpawnedNetworkObject(networkObjectId, out var networkObject))
                 {
@@ -51,14 +51,6 @@ namespace Examples.Extension
             {
                 value = null;
             }
-        }
-
-        public static void Write<T>(this BufferWriter writer, NetworkManager networkManager, T value) where T : NetworkBehaviour
-        {
-            var networkObject = value.networkObject;
-            writer.Write(networkObject.networkObjectId);
-            
-            writer.Write(value.GetBehaviourId());
         }
         
         public static void Write(this BufferWriter writer, NetworkManager networkManager, GameObject value)

@@ -587,25 +587,11 @@ namespace Framework.Netcode.CodeGen
                             var buffer = parameters[0].ParameterType;
                             if (buffer.Is(bufferWriter_TypeReference))
                             {
-                                if (methodDefinition.HasGenericParameters)
-                                {
-                                    bufferWriterExtendMethods.Add(methodDefinition);
-                                }
-                                else
-                                {
-                                    bufferWriterExtendMethods.Insert(0, methodDefinition);
-                                }
+                                bufferWriterExtendMethods.Add(methodDefinition);
                             }
                             else if (buffer.Is(bufferReader_TypeReference) && parameters[2].ParameterType.IsByReference)
                             {
-                                if (methodDefinition.HasGenericParameters)
-                                {
-                                    bufferReaderExtendMethods.Add(methodDefinition);
-                                }
-                                else
-                                {
-                                    bufferReaderExtendMethods.Insert(0, methodDefinition);
-                                }
+                                bufferReaderExtendMethods.Add(methodDefinition);
                             }
                         }
                     }
@@ -632,38 +618,17 @@ namespace Framework.Netcode.CodeGen
                     parameterType = ((ByReferenceType)parameterType).ElementType;
                 }
 
-                if (parameterType.IsArray == typeDefinition.IsArray)
+                if (parameterType.IsArray == typeReference.IsArray)
                 {
-                    if (methodDefinition.HasGenericParameters)
+                    if (parameterType.IsArray)
                     {
-                        var genericParameter = methodDefinition.GenericParameters[0];
-                        if (genericParameter.HasConstraints)
-                        {
-                            var constraint = genericParameter.Constraints[0];
-                            var constraintType = constraint.ConstraintType;
-                            
-                            var type = typeReference;
-                            if (typeDefinition.IsArray)
-                            {
-                                type = ((ArrayType)typeReference).ElementType;
-                            }
-                            
-                            if (type.Is(constraintType))
-                            {
-                                var genericInstanceMethod = new GenericInstanceMethod(bufferWriter_WriteUnmanagedArray_MethodReference);
-                                genericInstanceMethod.GenericArguments.Add(type);
-
-                                methodReference = genericInstanceMethod;
-                            }
-                        }
+                        parameterType = ((ArrayType)parameterType).ElementType;
                     }
-                    else
+
+                    if (parameterType.Resolve() == typeDefinition)
                     {
-                        if (parameterType.Resolve() == typeDefinition)
-                        {
-                            methodReference = moduleDefinition.ImportReference(methodDefinition);
-                            break;
-                        }
+                        methodReference = moduleDefinition.ImportReference(methodDefinition);
+                        break;
                     }
                 }
             }
@@ -728,7 +693,7 @@ namespace Framework.Netcode.CodeGen
         {
             var typeDefinition = typeReference.Resolve();
 
-            var fullname = typeDefinition.FullName;
+            var fullname = string.Format("{0},{1}", typeReference.FullName, typeDefinition.Module.Assembly.FullName);
             if (generatedBufferReadMethods.TryGetValue(fullname, out var methodReference))
             {
                 return methodReference;
@@ -736,11 +701,20 @@ namespace Framework.Netcode.CodeGen
 
             foreach (var methodDefinition in bufferReaderExtendMethods)
             {
-                var parameter = (ByReferenceType)methodDefinition.Parameters[2].ParameterType;
-                if (parameter.ElementType.Resolve() == typeDefinition && parameter.IsArray == typeDefinition.IsArray)
+                var parameter = methodDefinition.Parameters[2];
+                var parameterType = ((ByReferenceType)parameter.ParameterType).ElementType;
+                if (parameterType.IsArray == typeReference.IsArray)
                 {
-                    methodReference = moduleDefinition.ImportReference(methodDefinition);
-                    break;
+                    if (parameterType.IsArray)
+                    {
+                        parameterType = ((ArrayType)parameterType).ElementType;
+                    }
+                    
+                    if (parameterType.Resolve() == typeDefinition)
+                    {
+                        methodReference = moduleDefinition.ImportReference(methodDefinition);
+                        break;
+                    }
                 }
             }
 
@@ -1222,7 +1196,7 @@ namespace Framework.Netcode.CodeGen
                     var writeMethod = GetBufferWriteMethod(parameterType);
                     if (writeMethod == null)
                     {
-                        log.Error("read method is null", parameterType);
+                        log.Error("write method is null", parameterType);
                         continue;
                     }
 
@@ -1283,7 +1257,7 @@ namespace Framework.Netcode.CodeGen
                     var writeMethod = GetBufferWriteMethod(parameterType);
                     if (writeMethod == null)
                     {
-                        log.Error("read method is null", parameterType);
+                        log.Error("write method is null", parameterType);
                         continue;
                     }
 
