@@ -19,6 +19,11 @@ namespace Framework.Core
         {
             if (Path.HasExtension(path))
             {
+                if (File.Exists(path))
+                {
+                    return true;
+                }
+                
                 return File.Exists(string.Format("{0}{1}", rootPath, path));
             }
 

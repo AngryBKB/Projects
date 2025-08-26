@@ -27,6 +27,7 @@ namespace Framework.Editor
         public bool bundleNamingRemoveRootEntryPath = true;
         public bool assetLoadNameRemoveRootEntryPath = true;
         public bool canLoadAssetWithoutExtension;
+        public bool canLoadAssetWithAssetPath;
         public string shareAssetSuffix = DefaultShareAssetSuffix;
         public string folderAssetSuffix = DefaultFolderAssetSuffix;
         [ShowIf(field = nameof(buildPipeline), value = BuildPipeline.Scriptable)]

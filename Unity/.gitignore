@@ -17,3 +17,5 @@ StreamingAssets.*
 HybridCLRData/
 HybridCLRGenerate/
 HybridCLRGenerate.meta
+Test/
+Test.meta

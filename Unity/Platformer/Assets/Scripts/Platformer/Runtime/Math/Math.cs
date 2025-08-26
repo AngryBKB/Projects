@@ -28,7 +28,7 @@ namespace Platformer
         public static Vector3 ProjectPointOnPlane(Vector3 point, Vector3 planeOrigin, Vector3 planeNormal)
         {
             var toPoint = point - planeOrigin;
-            var toPointProjected = Vector3.Project(toPoint, Vector3.Normalize(planeNormal));
+            var toPointProjected = Vector3.Project(toPoint, planeNormal);
 
             return point - toPointProjected;
         }
@@ -93,7 +93,7 @@ namespace Platformer
             new WX() { w = 0.2369268850561891f, x = 0.9061798459386640f },
         };
 
-        public static void CatmullRom(float t, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, out Vector3 position, out Vector3 tagent)
+        public static void CatmullRom(float t, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, out Vector3 position, out Vector3 tangent)
         {
             var a =  p1;
             var b = (p2 - p0) * 0.5f;
@@ -103,7 +103,7 @@ namespace Platformer
             var ttt = tt * t;
 
             position = a + b * t + c * tt + d * ttt;
-            tagent = b + c * (2 * t) + d * (3 * tt);
+            tangent = b + c * (2 * t) + d * (3 * tt);
         }
 
         public static void CatmullRom(float t, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, out Vector3 length)

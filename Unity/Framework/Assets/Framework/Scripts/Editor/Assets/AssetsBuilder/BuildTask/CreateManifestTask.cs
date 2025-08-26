@@ -141,14 +141,24 @@ namespace Framework.Editor
         {
             if (context.assetSettings.canLoadAssetWithoutExtension)
             {
-                var loadName = assetInfo.loadName;
                 var loadNameWithoutExtension = context.ProcessLoadName(assetInfo.assetPath, true);
-                if (!string.Equals(loadName, loadNameWithoutExtension, StringComparison.Ordinal))
+                AddLoadName(manifest, assetInfo, loadNameWithoutExtension);
+            }
+
+            if (context.assetSettings.canLoadAssetWithAssetPath)
+            {
+                AddLoadName(manifest, assetInfo, assetInfo.assetPath);
+            }
+        }
+
+        private static void AddLoadName(AssetsManifest manifest, BuildAssetInfo assetInfo, string otherLoadName)
+        {
+            var loadName = assetInfo.loadName;
+            if (!string.Equals(loadName, otherLoadName, StringComparison.Ordinal))
+            {
+                if (!manifest.AddLoadName(otherLoadName, loadName, out var errorName))
                 {
-                    if (!manifest.AddLoadName(loadNameWithoutExtension, loadName, out var errorName))
-                    {
-                        throw new Exception($"exist same load name({loadNameWithoutExtension}): {loadName} {errorName}");
-                    }
+                    throw new Exception($"exist same load name({otherLoadName}): {loadName} {errorName}");
                 }
             }
         }
