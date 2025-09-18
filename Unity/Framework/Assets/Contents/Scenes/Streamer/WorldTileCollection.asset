@@ -1,0 +1,156 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb391c2c1134400d813cbf89fbe44b61, type: 3}
+  m_Name: WorldTileCollection
+  m_EditorClassIdentifier: 
+  tileName: t1
+  tilePath: Assets\Content/Scenes/Streamer/Output_Tiles/t1_Tiles
+  splitSize: {x: 256, y: 0, z: 256}
+  tileRange: {x: 1, y: 0, z: 1}
+  worldTiles:
+  - position: {x: -4, y: 0, z: -1}
+    asset: Tile_x-4_y0_z-1.prefab
+  - position: {x: 0, y: 0, z: 3}
+    asset: Tile_x0_y0_z3.prefab
+  - position: {x: 2, y: 0, z: 1}
+    asset: Tile_x2_y0_z1.prefab
+  - position: {x: -1, y: 0, z: 2}
+    asset: Tile_x-1_y0_z2.prefab
+  - position: {x: 3, y: 0, z: 3}
+    asset: Tile_x3_y0_z3.prefab
+  - position: {x: -4, y: 0, z: 1}
+    asset: Tile_x-4_y0_z1.prefab
+  - position: {x: -2, y: 0, z: -1}
+    asset: Tile_x-2_y0_z-1.prefab
+  - position: {x: 3, y: 0, z: -3}
+    asset: Tile_x3_y0_z-3.prefab
+  - position: {x: -2, y: 0, z: 1}
+    asset: Tile_x-2_y0_z1.prefab
+  - position: {x: 2, y: 0, z: 0}
+    asset: Tile_x2_y0_z0.prefab
+  - position: {x: 0, y: 0, z: -3}
+    asset: Tile_x0_y0_z-3.prefab
+  - position: {x: 1, y: 0, z: -1}
+    asset: Tile_x1_y0_z-1.prefab
+  - position: {x: 2, y: 0, z: 2}
+    asset: Tile_x2_y0_z2.prefab
+  - position: {x: 0, y: 0, z: -2}
+    asset: Tile_x0_y0_z-2.prefab
+  - position: {x: -4, y: 0, z: 2}
+    asset: Tile_x-4_y0_z2.prefab
+  - position: {x: -2, y: 0, z: -2}
+    asset: Tile_x-2_y0_z-2.prefab
+  - position: {x: -1, y: 0, z: 0}
+    asset: Tile_x-1_y0_z0.prefab
+  - position: {x: -3, y: 0, z: -1}
+    asset: Tile_x-3_y0_z-1.prefab
+  - position: {x: 0, y: 0, z: 2}
+    asset: Tile_x0_y0_z2.prefab
+  - position: {x: 3, y: 0, z: 0}
+    asset: Tile_x3_y0_z0.prefab
+  - position: {x: 3, y: 0, z: 1}
+    asset: Tile_x3_y0_z1.prefab
+  - position: {x: -2, y: 0, z: -4}
+    asset: Tile_x-2_y0_z-4.prefab
+  - position: {x: -3, y: 0, z: 3}
+    asset: Tile_x-3_y0_z3.prefab
+  - position: {x: -2, y: 0, z: 0}
+    asset: Tile_x-2_y0_z0.prefab
+  - position: {x: -4, y: 0, z: -3}
+    asset: Tile_x-4_y0_z-3.prefab
+  - position: {x: -4, y: 0, z: 0}
+    asset: Tile_x-4_y0_z0.prefab
+  - position: {x: -1, y: 0, z: -2}
+    asset: Tile_x-1_y0_z-2.prefab
+  - position: {x: 2, y: 0, z: -4}
+    asset: Tile_x2_y0_z-4.prefab
+  - position: {x: 0, y: 0, z: -4}
+    asset: Tile_x0_y0_z-4.prefab
+  - position: {x: 0, y: 0, z: 0}
+    asset: Tile_x0_y0_z0.prefab
+  - position: {x: -4, y: 0, z: 3}
+    asset: Tile_x-4_y0_z3.prefab
+  - position: {x: 1, y: 0, z: -2}
+    asset: Tile_x1_y0_z-2.prefab
+  - position: {x: 2, y: 0, z: -3}
+    asset: Tile_x2_y0_z-3.prefab
+  - position: {x: 3, y: 0, z: 2}
+    asset: Tile_x3_y0_z2.prefab
+  - position: {x: -3, y: 0, z: -4}
+    asset: Tile_x-3_y0_z-4.prefab
+  - position: {x: 2, y: 0, z: -1}
+    asset: Tile_x2_y0_z-1.prefab
+  - position: {x: 2, y: 0, z: 3}
+    asset: Tile_x2_y0_z3.prefab
+  - position: {x: -1, y: 0, z: -4}
+    asset: Tile_x-1_y0_z-4.prefab
+  - position: {x: 1, y: 0, z: -4}
+    asset: Tile_x1_y0_z-4.prefab
+  - position: {x: -4, y: 0, z: -2}
+    asset: Tile_x-4_y0_z-2.prefab
+  - position: {x: -3, y: 0, z: 1}
+    asset: Tile_x-3_y0_z1.prefab
+  - position: {x: 1, y: 0, z: 2}
+    asset: Tile_x1_y0_z2.prefab
+  - position: {x: 0, y: 0, z: 1}
+    asset: Tile_x0_y0_z1.prefab
+  - position: {x: 1, y: 0, z: 3}
+    asset: Tile_x1_y0_z3.prefab
+  - position: {x: 1, y: 0, z: 1}
+    asset: Tile_x1_y0_z1.prefab
+  - position: {x: -1, y: 0, z: -3}
+    asset: Tile_x-1_y0_z-3.prefab
+  - position: {x: -2, y: 0, z: 3}
+    asset: Tile_x-2_y0_z3.prefab
+  - position: {x: -3, y: 0, z: -3}
+    asset: Tile_x-3_y0_z-3.prefab
+  - position: {x: 1, y: 0, z: -3}
+    asset: Tile_x1_y0_z-3.prefab
+  - position: {x: -1, y: 0, z: 3}
+    asset: Tile_x-1_y0_z3.prefab
+  - position: {x: -1, y: 0, z: 1}
+    asset: Tile_x-1_y0_z1.prefab
+  - position: {x: -4, y: 0, z: -4}
+    asset: Tile_x-4_y0_z-4.prefab
+  - position: {x: 3, y: 0, z: -2}
+    asset: Tile_x3_y0_z-2.prefab
+  - position: {x: -2, y: 0, z: -3}
+    asset: Tile_x-2_y0_z-3.prefab
+  - position: {x: -1, y: 0, z: -1}
+    asset: Tile_x-1_y0_z-1.prefab
+  - position: {x: -3, y: 0, z: 0}
+    asset: Tile_x-3_y0_z0.prefab
+  - position: {x: 3, y: 0, z: -4}
+    asset: Tile_x3_y0_z-4.prefab
+  - position: {x: 2, y: 0, z: -2}
+    asset: Tile_x2_y0_z-2.prefab
+  - position: {x: -3, y: 0, z: -2}
+    asset: Tile_x-3_y0_z-2.prefab
+  - position: {x: 3, y: 0, z: -1}
+    asset: Tile_x3_y0_z-1.prefab
+  - position: {x: -2, y: 0, z: 2}
+    asset: Tile_x-2_y0_z2.prefab
+  - position: {x: 0, y: 0, z: -1}
+    asset: Tile_x0_y0_z-1.prefab
+  - position: {x: 1, y: 0, z: 0}
+    asset: Tile_x1_y0_z0.prefab
+  - position: {x: -3, y: 0, z: 2}
+    asset: Tile_x-3_y0_z2.prefab
+  minPosition: {x: -4, y: 0, z: -4}
+  maxPosition: {x: 3, y: 0, z: 3}
+  splitGameObjectParents:
+  - Environment/Background
+  splitGameObjects: []
+  drawGizmo: 0
+  gizmoColor: {r: 1, g: 1, b: 1, a: 1}
+  gizmoSize: {x: 5, y: 0, z: 5}
+  gizmoOffset: {x: 0, y: 0, z: 0}

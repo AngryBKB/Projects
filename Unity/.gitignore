@@ -16,6 +16,6 @@ StreamingAssets.*
 *_clone_*
 HybridCLRData/
 HybridCLRGenerate/
-HybridCLRGenerate.meta
-Test/
-Test.meta
+HybridCLRGenerate.*
+Output_Tiles/
+Output_Tiles.*
