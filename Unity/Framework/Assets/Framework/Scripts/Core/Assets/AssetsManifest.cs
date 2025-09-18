@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Framework.Cryptography;
 using Framework.Hash;
 
 namespace Framework.Core

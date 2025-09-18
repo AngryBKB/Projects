@@ -39,7 +39,7 @@ namespace Examples
 
         public Vector3 ToPositionWorld(Vector3Int positionInt)
         {
-            return (Vector3)(splitSize * positionInt) + GetSplitHalfSize();
+            return splitSize * positionInt + GetSplitHalfSize();
         }
 
         public string GetAssetPath(string asset)

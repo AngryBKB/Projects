@@ -6,7 +6,7 @@ namespace Examples.TargetActor
 {
     public class GameplayAbilityTargetActor_SingleHit : GameplayAbilityTargetActor
     {
-        private readonly RaycastHit[] hits = new RaycastHit[1];
+        private static readonly RaycastHit[] hits = new RaycastHit[1];
         
         public override void ConfirmTargetingAndContinue()
         {

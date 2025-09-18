@@ -1,7 +1,6 @@
 ﻿using System;
 using Framework.Core;
 using Framework.Logger;
-using HybridCLR.Editor.Settings;
 using UnityEditor;
 using UnityEngine;
 

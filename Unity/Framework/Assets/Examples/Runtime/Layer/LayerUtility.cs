@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Framework.Pool;
+using UnityEngine;
 
 namespace Examples
 {
@@ -6,17 +7,22 @@ namespace Examples
     {
         public static void SetLayer(GameObject gameObject, int layer, bool includeChild = false)
         {
-            gameObject.layer = layer;
-
             if (includeChild)
             {
-                var transform = gameObject.transform;
-                var count = transform.childCount;
+                var transforms = ListPool<Transform>.Get();
+                gameObject.GetComponentsInChildren(true, transforms);
+                var count = transforms.Count;
                 for (var i = 0; i < count; i++)
                 {
-                    var child = transform.GetChild(i);
-                    SetLayer(child.gameObject, layer, true);
+                    var transform = transforms[i];
+                    transform.gameObject.layer = layer;
                 }
+
+                ListPool<Transform>.Release(transforms);
+            }
+            else
+            {
+                gameObject.layer = layer;
             }
         }
 

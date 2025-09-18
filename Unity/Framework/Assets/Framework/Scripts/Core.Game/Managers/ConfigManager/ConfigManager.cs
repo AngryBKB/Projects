@@ -13,7 +13,7 @@ namespace Framework.Core.Game
 
         public override IEnumerator Init()
         {
-            //yield return base.Entry();
+            //yield return base.Init();
             var asset = Assets.current.LoadAssetAsync<TextAsset>("ConfigBytes/ConfigRecorder.bytes");
             yield return asset;
 
@@ -123,8 +123,26 @@ namespace Framework.Core.Game
 
         public override void Dispose()
         {
-            configBuffers = null;
-            configContainers = null;
+            if (configContainers != null)
+            {
+                foreach (var container in configContainers.Values)
+                {
+                    container.Dispose();
+                }
+                
+                configContainers = null;
+            }
+            
+            if (configBuffers != null)
+            {
+                foreach (var buffer in configBuffers.Values)
+                {
+                    buffer.Dispose();
+                }
+
+                configBuffers = null;
+            }
+            
             base.Dispose();
         }
 
