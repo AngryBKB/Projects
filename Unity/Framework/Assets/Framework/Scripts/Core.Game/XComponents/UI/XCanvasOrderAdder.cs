@@ -7,7 +7,7 @@ namespace Framework.Core.Game
     public class XCanvasOrderAdder : MonoBehaviour
     {
         [SerializeField]
-        private int addOrder = 0;
+        private int addOrder;
 
         private Canvas canvas;
 

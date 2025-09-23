@@ -52,8 +52,8 @@ namespace Framework.Core.Game
             source.priority = config.Priority;
             source.spatialBlend = config.SpatialBlend;
 
-            asset = Assets.current.LoadAssetAsync<AudioClip>(config.Asset);
             state = SoundAgentState.LoadingAsset;
+            asset = Assets.current.LoadAssetAsync<AudioClip>(config.Asset);
             asset.OnComplete += OnAssetLoaded;
         }
 
@@ -65,14 +65,13 @@ namespace Framework.Core.Game
             
             source.volume = volume;
 
-            asset = Assets.current.LoadAssetAsync<AudioClip>(assetPath);
             state = SoundAgentState.LoadingAsset;
+            asset = Assets.current.LoadAssetAsync<AudioClip>(assetPath);
             asset.OnComplete += OnAssetLoaded;
         }
 
         private void OnAssetLoaded(Asset _)
         {
-            state = SoundAgentState.Playing;
             if (asset.isError)
             {
                 Clear();
@@ -85,10 +84,11 @@ namespace Framework.Core.Game
                     Log.ErrorFormat("asset is not AudioClip {0}", asset.name);
                     Clear();
                 }
-                else if (source.clip != audioClip)
+                else //if (source.clip != audioClip)
                 {
                     source.clip = audioClip;
                     source.Play();
+                    state = SoundAgentState.Playing;
                 }
             }
         }
@@ -154,8 +154,8 @@ namespace Framework.Core.Game
         {
             if (asset != null)
             {
-                asset.Release();
                 asset.OnComplete -= OnAssetLoaded;
+                asset.Release();
                 asset = null;
             }
         }

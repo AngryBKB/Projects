@@ -22,7 +22,7 @@ namespace Framework.Core.Game
             var assets = Assets.current.LoadAssetAsync<AudioMixer>(audioMixerPath);
             yield return assets;
             
-            audioMixer = assets.asset as AudioMixer;
+            audioMixer = (AudioMixer)assets.asset;
 
             var configs = GameEntry.config.GetAll<SoundGroupConfig>();
             soundGroups = new Dictionary<int, SoundGroup>(configs.Length);
