@@ -17,12 +17,16 @@ namespace Framework.Core.Game
         [SerializeField]
         private LayoutType layoutType = LayoutType.Horizontal;
 
+        [SerializeField]
+        private bool setItemNameWithIndex = true;
+
         private readonly Dictionary<int, ScrollListItem> items = new Dictionary<int, ScrollListItem>(16);
         private readonly List<ScrollListItem> cachedItems = new List<ScrollListItem>(16);
         private ScrollRect scrollRect;
         private RectTransform content;
         private RectTransform viewport;
         private Vector2 viewportSize;
+        private Vector2 contentSize;
         private Vector2 cellSize;
         private int version;
         private int itemCount;
@@ -30,16 +34,42 @@ namespace Framework.Core.Game
         private Vector2? scrollToPosition;
         private int firstIndex;
         private int lastIndex;
-        private bool isDirty;
+        private DirtType dirtType = DirtType.None;
         private bool isDeleteItems;
-        private Action<int, Transform> itemUpdateFunc;
-        private Action<int, Transform> itemRemoveFunc;
+        public event Action<int, Transform> onItemUpdate;
+        public event Action<int, Transform> onItemRemove;
+        public event Action onUpdateFinish;
+        
+        private bool isDirty
+        {
+            get
+            {
+                return dirtType != DirtType.None;
+            }
+        }
+
+        private bool isDirtyCount
+        {
+            get
+            {
+                return (dirtType & DirtType.Setting) != 0;
+            }
+        }
         
         public enum LayoutType
         {
             Horizontal,
             Vertical,
             Grid,
+        }
+
+        [Flags]
+        public enum DirtType
+        {
+            None = 0,
+            Position = 1,
+            Setting = 2,
+            All = Position | Setting,
         }
         
         private class ScrollListItem
@@ -74,7 +104,7 @@ namespace Framework.Core.Game
         {
             if (Application.isPlaying)
             {
-                MarkDirty(true);
+                MarkDirty(DirtType.All, true);
             }
         }
 #endif
@@ -82,7 +112,7 @@ namespace Framework.Core.Game
         private void OnEnable()
         {
             scrollRect.onValueChanged.AddListener(OnScrollRectValueChanged);
-            MarkDirty(true);
+            MarkDirty(DirtType.All, true);
         }
 
         private void OnDisable()
@@ -95,10 +125,11 @@ namespace Framework.Core.Game
             MarkDirty();
         }
 
-        public void SetFunc(Action<int, Transform> updateFunc, Action<int, Transform> removeFunc = null)
+        public void SetFunc(Action<int, Transform> itemUpdateFunc, Action<int, Transform> itemRemoveFunc= null, Action updateFinishFunc = null)
         {
-            itemUpdateFunc = updateFunc;
-            itemRemoveFunc = removeFunc;
+            onItemUpdate = itemUpdateFunc;
+            onItemRemove = itemRemoveFunc;
+            onUpdateFinish = updateFinishFunc;
         }
 
         public void Init(int count, int scrollTo = -1)
@@ -118,7 +149,7 @@ namespace Framework.Core.Game
         public void RefreshCount(int count)
         {
             itemCount = count;
-            MarkDirty(true);
+            MarkDirty(DirtType.All, true);
         }
 
         public void Refresh()
@@ -129,13 +160,13 @@ namespace Framework.Core.Game
         public void ScrollTo(int index)
         {
             scrollToIndex = index;
-            MarkDirty(true, true);
+            MarkDirty(DirtType.Position, true, true);
         }
 
         public void ScrollTo(Vector2 position)
         {
             scrollToPosition = position;
-            MarkDirty(true, true);
+            MarkDirty(DirtType.Position, true, true);
         }
 
         private void ScrollToInternal()
@@ -221,8 +252,6 @@ namespace Framework.Core.Game
 
         private void RefreshScroll()
         {
-            isDirty = false;
-            
             version += 1;
             if (version >= int.MaxValue)
             {
@@ -245,6 +274,13 @@ namespace Framework.Core.Game
                 default:
                     throw new ArgumentOutOfRangeException();
             }
+
+            if (onUpdateFinish != null)
+            {
+                onUpdateFinish();
+            }
+            
+            dirtType = DirtType.None;
         }
 
         private void DeleteAllItems()
@@ -317,9 +353,9 @@ namespace Framework.Core.Game
 
         private void RecycleItem(ScrollListItem item)
         {
-            if (itemRemoveFunc != null)
+            if (onItemRemove != null)
             {
-                itemRemoveFunc(item.index, item.tran);
+                onItemRemove(item.index, item.tran);
             }
             
             items.Remove(item.index);
@@ -353,7 +389,11 @@ namespace Framework.Core.Game
 
                 item.index = index;
                 item.go.SetActive(true);
-                item.go.name = StringUtility.ToString(index);
+
+                if (setItemNameWithIndex)
+                {
+                    item.go.name = StringUtility.ToString(index);
+                }
                 
                 items.Add(index, item);
                 isCreate = true;
@@ -376,7 +416,7 @@ namespace Framework.Core.Game
             return item;
         }
 
-        private void MarkDirty(bool clear = false, bool stop = false)
+        private void MarkDirty(DirtType type = DirtType.Position, bool clear = false, bool stop = false)
         {
             if (clear)
             {
@@ -387,13 +427,13 @@ namespace Framework.Core.Game
             {
                 scrollRect.StopMovement();
             }
-            
-            isDirty = true;
+
+            dirtType |= type;
         }
         
         private void OnRectTransformDimensionsChange()
         {
-            MarkDirty(true);
+            MarkDirty(DirtType.All, true);
         }
 
         public void SetItemPrefab(GameObject prefab)
@@ -405,7 +445,7 @@ namespace Framework.Core.Game
             
             itemPrefab = prefab;
             isDeleteItems = true;
-            MarkDirty(true);
+            MarkDirty(DirtType.Position, true);
         }
 
         public LayoutType GetLayoutType()
@@ -421,7 +461,7 @@ namespace Framework.Core.Game
             }
             
             layoutType = type;
-            MarkDirty(true);
+            MarkDirty(DirtType.All, true);
         }
 
         public void StopMovement()

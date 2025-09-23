@@ -147,16 +147,18 @@ namespace Framework.Core.Game
             }
 
             scrollToPosition = -gridLayoutSettings.GetStartAt(horizontalIndex, verticalIndex);
-            ScrollToPositionInternal();
         }
 
         private void RefreshGrid()
         {
-            CalcCount();
+            if (isDirtyCount)
+            {
+                CalcCount();
             
-            var contentSize = gridLayoutSettings.GetSize(horizontalCount, verticalCount);
-            content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, contentSize.x);
-            content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, contentSize.y);
+                contentSize = gridLayoutSettings.GetSize(horizontalCount, verticalCount);
+                content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, contentSize.x);
+                content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, contentSize.y);
+            }
             
             ScrollToInternal();
 
@@ -278,9 +280,9 @@ namespace Framework.Core.Game
                 if (isCreate)
                 {
                     item.tran.anchoredPosition = startPos;
-                    if (itemUpdateFunc != null)
+                    if (onItemUpdate != null)
                     {
-                        itemUpdateFunc(startIndex, item.tran);
+                        onItemUpdate(startIndex, item.tran);
                     }
                 }
                 
@@ -452,7 +454,7 @@ namespace Framework.Core.Game
             }
             
             gridLayoutSettings = layoutSettings;
-            MarkDirty(true);
+            MarkDirty(DirtType.Setting, true);
         }
 
         public GridAxis GetGridAxis()
@@ -468,7 +470,7 @@ namespace Framework.Core.Game
             }
             
             gridAxis = axis;
-            MarkDirty(true);
+            MarkDirty(DirtType.Setting, true);
         }
 
         public GridConstraint GetGridConstraint()
@@ -484,7 +486,7 @@ namespace Framework.Core.Game
             }
             
             gridConstraint = constraint;
-            MarkDirty(true);
+            MarkDirty(DirtType.Setting, true);
         }
 
         public int GetGridConstraintCount()
@@ -500,7 +502,7 @@ namespace Framework.Core.Game
             }
             
             gridConstraintCount = constraintCount;
-            MarkDirty(true);
+            MarkDirty(DirtType.Setting, true);
         }
     }
 }

@@ -15,6 +15,7 @@ namespace Framework.Editor
         private SerializedProperty gridAxisProp;
         private SerializedProperty gridConstraintProp;
         private SerializedProperty gridConstraintCountProp;
+        private SerializedProperty setItemNameWithIndexProp;
         
         private void OnEnable()
         {
@@ -26,6 +27,7 @@ namespace Framework.Editor
             gridAxisProp = serializedObject.FindProperty("gridAxis");
             gridConstraintProp = serializedObject.FindProperty("gridConstraint");
             gridConstraintCountProp = serializedObject.FindProperty("gridConstraintCount");
+            setItemNameWithIndexProp = serializedObject.FindProperty("setItemNameWithIndex");
         }
 
         public override void OnInspectorGUI()
@@ -58,6 +60,8 @@ namespace Framework.Editor
                 default:
                     throw new ArgumentOutOfRangeException();
             }
+            
+            EditorGUILayout.PropertyField(setItemNameWithIndexProp);
         
             serializedObject.ApplyModifiedProperties();
         }

@@ -67,13 +67,16 @@ namespace Framework.Core.Game
         private void ScrollHorizontalTo(int index)
         {
             scrollToPosition = new Vector2(-horizontalLayoutSettings.GetStartAt(index), 0);
-            ScrollToPositionInternal();
         }
         
         private void RefreshHorizontal()
         {
-            var contentWidth = horizontalLayoutSettings.GetSize(itemCount);
-            content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, contentWidth);
+            if (isDirtyCount)
+            {
+                contentSize.x = horizontalLayoutSettings.GetSize(itemCount);
+                content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, contentSize.x);
+                content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, viewportSize.y);
+            }
             
             ScrollToInternal();
             
@@ -84,7 +87,7 @@ namespace Framework.Core.Game
             }
             else
             {
-                var maxEndPos = contentWidth - viewportSize.x;
+                var maxEndPos = contentSize.x - viewportSize.x;
                 if (startRenderPos > maxEndPos)
                 {
                     startRenderPos = maxEndPos;
@@ -123,9 +126,9 @@ namespace Framework.Core.Game
                 if (isCreate)
                 {
                     item.tran.anchoredPosition = new Vector2(startPos, 0);
-                    if (itemUpdateFunc != null)
+                    if (onItemUpdate != null)
                     {
-                        itemUpdateFunc(startIndex, item.tran);
+                        onItemUpdate(startIndex, item.tran);
                     }
                 }
                 
@@ -176,7 +179,7 @@ namespace Framework.Core.Game
             }
             
             horizontalLayoutSettings = layoutSettings;
-            MarkDirty(true);
+            MarkDirty(DirtType.Setting, true);
         }
     }
 }

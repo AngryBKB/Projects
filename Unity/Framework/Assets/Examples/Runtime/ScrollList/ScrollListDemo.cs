@@ -38,7 +38,9 @@ namespace Examples
         {
             if (Input.GetKeyDown(KeyCode.Q))
             {
-                scrollList.ScrollTo(3);
+                //scrollList.ScrollTo(3);
+                scrollList.RefreshCount(20);
+                scrollList.ScrollTo(scrollList.GetContent().anchoredPosition);
             }
             else if (Input.GetKeyDown(KeyCode.W))
             {
