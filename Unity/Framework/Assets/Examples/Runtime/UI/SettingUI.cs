@@ -57,24 +57,24 @@ namespace Examples
             
             musicVolSlider.onValueChanged.AddListener(value =>
             {
-                GameEntry.sound.SetVolume(1, value);
-                GameEntry.settings.SetFloat(string.Format(Settings.Key.SoundVolume, 1), value);
+                GameEntry.sound.SetVolume((int)SoundGroupType.Music, value);
+                GameEntry.settings.SetFloat(string.Format(Settings.Key.SoundVolume, SoundGroupType.Music), value);
             });
             
             musicResetBtn.AddListener(() =>
             {
-                musicVolSlider.value = GameEntry.sound.GetDefaultVolume(1);;
+                musicVolSlider.value = GameEntry.sound.GetDefaultVolume((int)SoundGroupType.Music);;
             });
             
             effectVolSlider.onValueChanged.AddListener(value =>
             {
-                GameEntry.sound.SetVolume(2, value);
-                GameEntry.settings.SetFloat(string.Format(Settings.Key.SoundVolume, 2), value);
+                GameEntry.sound.SetVolume((int)SoundGroupType.Effect, value);
+                GameEntry.settings.SetFloat(string.Format(Settings.Key.SoundVolume, SoundGroupType.Effect), value);
             });
             
             effectResetBtn.AddListener(() =>
             {
-                effectVolSlider.value = GameEntry.sound.GetDefaultVolume(2);;
+                effectVolSlider.value = GameEntry.sound.GetDefaultVolume((int)SoundGroupType.Effect);;
             });
 
             switch (GameEntry.localization.GetLanguage())

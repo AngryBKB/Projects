@@ -117,6 +117,7 @@ namespace Framework.Core.Game
 
             firstIndex = startIndex;
             var maxPosition = startRenderPos - viewportSize.y;
+            var unitSize = verticalLayoutSettings.cellSize + verticalLayoutSettings.spacing;
             while (startIndex < itemCount)
             {
                 var isCreate = RequireItem(startIndex, out var item);
@@ -134,7 +135,7 @@ namespace Framework.Core.Game
                     }
                 }
                 
-                startPos -= verticalLayoutSettings.cellSize + verticalLayoutSettings.spacing;
+                startPos -= unitSize;
                 if (startPos <= maxPosition)
                 {
                     break;

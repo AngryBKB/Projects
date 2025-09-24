@@ -23,7 +23,6 @@ namespace Framework.Core.Game
         public void SetMixerGroup(AudioMixerGroup inMixerGroup)
         {
             mixerGroup = inMixerGroup;
-           //mixerGroup.audioMixer.SetFloat($"{config.Name}-Volume", config.Volume);
         }
 
         public void PlaySound(SoundConfig soundConfig)
@@ -67,7 +66,7 @@ namespace Framework.Core.Game
                 var source = go.AddComponent<AudioSource>();
                 source.outputAudioMixerGroup = mixerGroup;
                 source.loop = config.Loop;
-                source.playOnAwake = config.PlayOnAwake;
+                source.playOnAwake = false;
                 agent = go.AddComponent<SoundAgent>();
                 agent.SetParent(transform);
                 soundAgents.Add(agent);

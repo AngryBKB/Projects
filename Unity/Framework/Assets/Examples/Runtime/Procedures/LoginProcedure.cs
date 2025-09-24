@@ -25,7 +25,7 @@ namespace Examples
                 var groups = GameEntry.config.GetAll<SoundGroupConfig>();
                 foreach (var group in groups)
                 {
-                    var key = string.Format(Settings.Key.SoundVolume, group.ID);
+                    var key = string.Format(Settings.Key.SoundVolume, (SoundGroupType)group.ID);
                     if (GameEntry.settings.HasKey(key))
                     {
                         var volume = GameEntry.settings.GetFloat(key);

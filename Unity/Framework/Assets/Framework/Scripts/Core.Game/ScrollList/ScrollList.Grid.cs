@@ -75,7 +75,6 @@ namespace Framework.Core.Game
                 return size;
             }
             
-            
             public override bool Equals(object obj)
             {
                 return obj is GridLayoutSettings other && Equals(other);
@@ -269,6 +268,7 @@ namespace Framework.Core.Game
             firstIndex = startIndex;
             var originStartPos = startPos;
             var originStarIndex = startIndex;
+            var unitSize = new Vector2(gridLayoutSettings.cellSize.x + gridLayoutSettings.spacing.x, gridLayoutSettings.cellSize.y + gridLayoutSettings.spacing.y);
             while (startIndex < itemCount)
             {
                 var isCreate = RequireItem(startIndex, out var item);
@@ -289,10 +289,10 @@ namespace Framework.Core.Game
                 startIndex += 1;
                 if (gridAxis == GridAxis.Horizontal)
                 {
-                    var endPos = startPos.x + gridLayoutSettings.cellSize.x + gridLayoutSettings.spacing.x;
+                    var endPos = startPos.x + unitSize.x;
                     if (endPos >= maxPositionX || startIndex % horizontalCount == 0)
                     {
-                        endPos = startPos.y - gridLayoutSettings.cellSize.y - gridLayoutSettings.spacing.y;
+                        endPos = startPos.y - unitSize.y;
                         if (endPos <= maxPositionY)
                         {
                             break;
@@ -309,10 +309,10 @@ namespace Framework.Core.Game
                 }
                 else if (gridAxis == GridAxis.Vertical)
                 {
-                    var endPos = startPos.y - gridLayoutSettings.cellSize.y - gridLayoutSettings.spacing.y;
+                    var endPos = startPos.y - unitSize.y;
                     if (endPos <= maxPositionY || startIndex % verticalCount == 0)
                     {
-                        endPos = startPos.x + gridLayoutSettings.cellSize.x + gridLayoutSettings.spacing.x;
+                        endPos = startPos.x + unitSize.x;
                         if (endPos >= maxPositionX)
                         {
                             break;
