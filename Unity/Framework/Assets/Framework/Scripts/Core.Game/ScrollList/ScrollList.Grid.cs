@@ -161,7 +161,6 @@ namespace Framework.Core.Game
             
             ScrollToInternal();
 
-            var contentWidth = contentSize.x;
             var startRenderPosX = -content.anchoredPosition.x;
             if (startRenderPosX < 0)
             {
@@ -169,14 +168,13 @@ namespace Framework.Core.Game
             }
             else
             {
-                var maxEndPos = contentWidth - viewportSize.x;
+                var maxEndPos = contentSize.x - viewportSize.x;
                 if (startRenderPosX > maxEndPos)
                 {
                     startRenderPosX = maxEndPos;
                 }
             }
 
-            var contentHeight = contentSize.y;
             var startRenderPosY = content.anchoredPosition.y;
             if (startRenderPosY < 0)
             {
@@ -184,78 +182,40 @@ namespace Framework.Core.Game
             }
             else
             {
-                var maxEndPos = contentHeight - viewportSize.y;
+                var maxEndPos = contentSize.y - viewportSize.y;
                 if (startRenderPosY > maxEndPos)
                 {
                     startRenderPosY = maxEndPos;
                 }
-                
-                startRenderPosY = -startRenderPosY;
             }
 
             var startIndex = 0;
             var startPos = new Vector2(gridLayoutSettings.paddingLeft, -gridLayoutSettings.paddingTop);
 
+            var unitSize = new Vector2(gridLayoutSettings.cellSize.x + gridLayoutSettings.spacing.x, gridLayoutSettings.cellSize.y + gridLayoutSettings.spacing.y);
             if (gridAxis == GridAxis.Horizontal)
             {
-                // for (; startIndex < itemCount; startIndex++)
-                // {
-                //     var endPos = startPos.x + gridLayoutSettings.cellSize.x;
-                //     if (endPos >= startRenderPosX)
-                //     {
-                //         break;
-                //     }
-                //
-                //     startPos.x = endPos + gridLayoutSettings.spacing.x;
-                // }
+                startIndex = Mathf.FloorToInt((startRenderPosX - gridLayoutSettings.paddingLeft + gridLayoutSettings.spacing.x) / unitSize.x);
+                startIndex = Math.Max(startIndex, 0);
 
-                startIndex = FindGridHorizontalFirstIndex(startRenderPosX);
                 startPos.x = gridLayoutSettings.GetStartHorizontalAt(startIndex);
-
-                // int o = startIndex;
-                // for (; startIndex < itemCount; startIndex += horizontalCount)
-                // {
-                //     var endPos = startPos.y - gridLayoutSettings.cellSize.y;
-                //     if (endPos <= startRenderPosY)
-                //     {
-                //         break;
-                //     }
-                //     
-                //     startPos.y = endPos - gridLayoutSettings.spacing.y;
-                // }
                 
-                var index = FindGridVerticalFirstIndex(startRenderPosY);
+                var index = Mathf.FloorToInt((startRenderPosY - gridLayoutSettings.paddingTop + gridLayoutSettings.spacing.y) / unitSize.y);
+                index = Math.Max(index, 0);
+                
                 startPos.y = gridLayoutSettings.GetStartVerticalAt(index);
                 startIndex += index * horizontalCount;
             }
             else if (gridAxis == GridAxis.Vertical)
             {
-                // for (; startIndex < itemCount; startIndex++)
-                // {
-                //     var endPos = startPos.y - gridLayoutSettings.cellSize.y;
-                //     if (endPos <= startRenderPosY)
-                //     {
-                //         break;
-                //     }
-                //
-                //     startPos.y = endPos - gridLayoutSettings.spacing.y;
-                // }
-                
-                startIndex = FindGridVerticalFirstIndex(startRenderPosY);
+                startIndex = Mathf.FloorToInt((startRenderPosY - gridLayoutSettings.paddingTop + gridLayoutSettings.spacing.y) / unitSize.y);
+                startIndex = Math.Max(startIndex, 0);
+
                 startPos.y = gridLayoutSettings.GetStartVerticalAt(startIndex);
+                
+                var index = Mathf.FloorToInt((startRenderPosX - gridLayoutSettings.paddingLeft + gridLayoutSettings.spacing.x) / unitSize.x);
+                index = Math.Max(index, 0);
 
-                // for (; startIndex < itemCount; startIndex += verticalCount)
-                // {
-                //     var endPos = startPos.x + gridLayoutSettings.cellSize.x;
-                //     if (endPos >= startRenderPosX)
-                //     {
-                //         break;
-                //     }
-                //     
-                //     startPos.x = endPos + gridLayoutSettings.spacing.y;
-                // }
-
-                var index = FindGridHorizontalFirstIndex(startRenderPosX);
                 startPos.x = gridLayoutSettings.GetStartHorizontalAt(index);
                 startIndex += index * verticalCount;
             }
@@ -263,12 +223,11 @@ namespace Framework.Core.Game
             var isCellSizeChange = CheckCellSize(gridLayoutSettings.cellSize);
 
             var maxPositionX = startRenderPosX + viewportSize.x;
-            var maxPositionY = startRenderPosY - viewportSize.y;
+            var maxPositionY = -startRenderPosY - viewportSize.y;
 
             firstIndex = startIndex;
             var originStartPos = startPos;
             var originStarIndex = startIndex;
-            var unitSize = new Vector2(gridLayoutSettings.cellSize.x + gridLayoutSettings.spacing.x, gridLayoutSettings.cellSize.y + gridLayoutSettings.spacing.y);
             while (startIndex < itemCount)
             {
                 var isCreate = RequireItem(startIndex, out var item);
@@ -335,38 +294,64 @@ namespace Framework.Core.Game
 
         private void CalcCount()
         {
+            horizontalCount = 0;
+            verticalCount = 0;
+            
             if (gridConstraint == GridConstraint.Flexible)
             {
                 if (gridAxis == GridAxis.Horizontal)
                 {
                     var size = viewportSize.x - gridLayoutSettings.paddingLeft - gridLayoutSettings.paddingRight;
-                    var count = (int)(size / (gridLayoutSettings.cellSize.x + gridLayoutSettings.spacing.x));
-
-                    var count1 = count + 1;
-                    if (count1 * gridLayoutSettings.cellSize.x + count * gridLayoutSettings.spacing.x <= size)
+                    if (size > 0)
                     {
-                        count = count1;
+                        var count = Mathf.FloorToInt((size + gridLayoutSettings.spacing.x) / (gridLayoutSettings.cellSize.x + gridLayoutSettings.spacing.x));
+                        if (count > 0)
+                        {
+                            horizontalCount = count;
+                            verticalCount = itemCount / horizontalCount;
+                            if (itemCount % horizontalCount != 0)
+                            {
+                                verticalCount += 1;
+                            }
+                        }
                     }
-
-                    horizontalCount = count;
+                }
+                else if (gridAxis == GridAxis.Vertical)
+                {
+                    var size = viewportSize.y - gridLayoutSettings.paddingTop - gridLayoutSettings.paddingBottom;
+                    if (size > 0)
+                    {
+                        var count = Mathf.FloorToInt((size + gridLayoutSettings.spacing.y) / (gridLayoutSettings.cellSize.y + gridLayoutSettings.spacing.y));
+                        if (count > 0)
+                        {
+                            verticalCount = count;
+                            horizontalCount = itemCount / verticalCount;
+                            if (itemCount % verticalCount != 0)
+                            {
+                                horizontalCount += 1;
+                            }
+                        }
+                    }
+                }
+            }
+            else if (gridConstraint == GridConstraint.FixedColumnCount)
+            {
+                if (gridConstraintCount > 0)
+                {
+                    horizontalCount = gridConstraintCount;
                     verticalCount = itemCount / horizontalCount;
                     if (itemCount % horizontalCount != 0)
                     {
                         verticalCount += 1;
                     }
                 }
-                else if (gridAxis == GridAxis.Vertical)
+
+            }
+            else if (gridConstraint == GridConstraint.FixedRowCount)
+            {
+                if (gridConstraintCount > 0)
                 {
-                    var size = viewportSize.y - gridLayoutSettings.paddingTop - gridLayoutSettings.paddingBottom;
-                    var count = (int)(size / (gridLayoutSettings.cellSize.y + gridLayoutSettings.spacing.y));
-
-                    var count1 = count + 1;
-                    if (count1 * gridLayoutSettings.cellSize.y + count * gridLayoutSettings.spacing.y <= size)
-                    {
-                        count = count1;
-                    }
-
-                    verticalCount = count;
+                    verticalCount = gridConstraintCount;
                     horizontalCount = itemCount / verticalCount;
                     if (itemCount % verticalCount != 0)
                     {
@@ -374,28 +359,9 @@ namespace Framework.Core.Game
                     }
                 }
             }
-            else if (gridConstraint == GridConstraint.FixedColumnCount)
-            {
-                horizontalCount = gridConstraintCount;
-                verticalCount = itemCount / horizontalCount;
-                if (itemCount % horizontalCount != 0)
-                {
-                    verticalCount += 1;
-                }
-            }
-            else if (gridConstraint == GridConstraint.FixedRowCount)
-            {
-                verticalCount = gridConstraintCount;
-                horizontalCount = itemCount / verticalCount;
-                if (itemCount % verticalCount != 0)
-                {
-                    horizontalCount += 1;
-                }
-            }
             else
             {
-                horizontalCount = 0;
-                verticalCount = 0;
+                throw new ArgumentOutOfRangeException();
             }
         }
         

@@ -93,21 +93,11 @@ namespace Framework.Core.Game
                     startRenderPos = maxEndPos;
                 }
             }
-
-            // var startIndex = 0;
-            // var startPos = horizontalLayoutSettings.paddingLeft;
-            // for (; startIndex < itemCount; startIndex++)
-            // {
-            //     var endPos = startPos + horizontalLayoutSettings.cellSize;
-            //     if (endPos >= startRenderPos)
-            //     {
-            //         break;
-            //     }
-            //
-            //     startPos = endPos + horizontalLayoutSettings.spacing;
-            // }
-
-            var startIndex = FindHorizontalFirstIndex(startRenderPos);
+            
+            var unitSize = horizontalLayoutSettings.cellSize + horizontalLayoutSettings.spacing;
+            var startIndex = Mathf.FloorToInt((startRenderPos - horizontalLayoutSettings.paddingLeft + horizontalLayoutSettings.spacing) / unitSize);
+            startIndex = Math.Max(startIndex, 0);
+            
             var startPos = horizontalLayoutSettings.GetStartAt(startIndex);
 
             var newCellSize = new Vector2(horizontalLayoutSettings.cellSize, viewportSize.y);
@@ -115,7 +105,6 @@ namespace Framework.Core.Game
 
             firstIndex = startIndex;
             var maxPosition = startRenderPos + viewportSize.x;
-            var unitSize = horizontalLayoutSettings.cellSize + horizontalLayoutSettings.spacing;
             while (startIndex < itemCount)
             {
                 var isCreate = RequireItem(startIndex, out var item);
@@ -146,26 +135,26 @@ namespace Framework.Core.Game
             RecycleItems();
         }
 
-        private int FindHorizontalFirstIndex(float pos)
-        {
-            var l = 0;
-            var r = itemCount - 1;
-            while (l < r)
-            {
-                var m = (l + r) / 2;
-                var mPos = horizontalLayoutSettings.GetStartAt(m) + horizontalLayoutSettings.cellSize;
-                if (mPos >= pos)
-                {
-                    r = m;
-                }
-                else
-                {
-                    l = m + 1;
-                }
-            }
-            
-            return r;
-        }
+        // private int FindHorizontalFirstIndex(float pos)
+        // {
+        //     var l = 0;
+        //     var r = itemCount - 1;
+        //     while (l < r)
+        //     {
+        //         var m = (l + r) / 2;
+        //         var mPos = horizontalLayoutSettings.GetStartAt(m) + horizontalLayoutSettings.cellSize;
+        //         if (mPos >= pos)
+        //         {
+        //             r = m;
+        //         }
+        //         else
+        //         {
+        //             l = m + 1;
+        //         }
+        //     }
+        //     
+        //     return r;
+        // }
 
         public HorizontalLayoutSettings GetHorizontalLayoutSettings()
         {

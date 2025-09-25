@@ -31,7 +31,7 @@ namespace Examples
                 Log.DebugFormat("remove:{0}", i);
             });
             
-            scrollList.Init(count, 0);
+            scrollList.Init(count, 2);
         }
 
         private void Update()

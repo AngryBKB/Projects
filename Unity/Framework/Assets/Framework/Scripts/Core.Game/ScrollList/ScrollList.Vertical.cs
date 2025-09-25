@@ -92,32 +92,19 @@ namespace Framework.Core.Game
                 {
                     startRenderPos = maxEndPos;
                 }
-                
-                startRenderPos = -startRenderPos;
             }
             
-            // var startIndex = 0;
-            // var startPos = -verticalLayoutSettings.paddingTop;
-            // for (; startIndex < itemCount; startIndex++)
-            // {
-            //     var endPos = startPos - verticalLayoutSettings.cellSize;
-            //     if (endPos <= startRenderPos)
-            //     {
-            //         break;
-            //     }
-            //
-            //     startPos = endPos - verticalLayoutSettings.spacing;
-            // }
+            var unitSize = verticalLayoutSettings.cellSize + verticalLayoutSettings.spacing;
+            var startIndex = Mathf.FloorToInt((startRenderPos - verticalLayoutSettings.paddingTop + verticalLayoutSettings.spacing) / unitSize);
+            startIndex = Math.Max(startIndex, 0);
 
-            var startIndex = FindVerticalFirstIndex(startRenderPos);
             var startPos = verticalLayoutSettings.GetStartAt(startIndex);
 
             var newCellSize = new Vector2(viewportSize.x, verticalLayoutSettings.cellSize);
             var isCellSizeChange = CheckCellSize(newCellSize);
 
             firstIndex = startIndex;
-            var maxPosition = startRenderPos - viewportSize.y;
-            var unitSize = verticalLayoutSettings.cellSize + verticalLayoutSettings.spacing;
+            var maxPosition = -startRenderPos - viewportSize.y;
             while (startIndex < itemCount)
             {
                 var isCreate = RequireItem(startIndex, out var item);
@@ -148,26 +135,26 @@ namespace Framework.Core.Game
             RecycleItems();
         }
         
-        private int FindVerticalFirstIndex(float pos)
-        {
-            var l = 0;
-            var r = itemCount - 1;
-            while (l < r)
-            {
-                var m = (l + r) / 2;
-                var mPos = verticalLayoutSettings.GetStartAt(m) - verticalLayoutSettings.cellSize;
-                if (mPos <= pos)
-                {
-                    r = m;
-                }
-                else
-                {
-                    l = m + 1;
-                }
-            }
-            
-            return r;
-        }
+        // private int FindVerticalFirstIndex(float pos)
+        // {
+        //     var l = 0;
+        //     var r = itemCount - 1;
+        //     while (l < r)
+        //     {
+        //         var m = (l + r) / 2;
+        //         var mPos = verticalLayoutSettings.GetStartAt(m) - verticalLayoutSettings.cellSize;
+        //         if (mPos <= pos)
+        //         {
+        //             r = m;
+        //         }
+        //         else
+        //         {
+        //             l = m + 1;
+        //         }
+        //     }
+        //     
+        //     return r;
+        // }
         
         public VerticalLayoutSettings GetVerticalLayoutSettings()
         {
