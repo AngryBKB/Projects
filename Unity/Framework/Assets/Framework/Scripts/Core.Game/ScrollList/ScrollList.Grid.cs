@@ -190,7 +190,7 @@ namespace Framework.Core.Game
             }
 
             var startIndex = 0;
-            var startPos = new Vector2(gridLayoutSettings.paddingLeft, -gridLayoutSettings.paddingTop);
+            var startPos = Vector2.zero;
 
             var unitSize = new Vector2(gridLayoutSettings.cellSize.x + gridLayoutSettings.spacing.x, gridLayoutSettings.cellSize.y + gridLayoutSettings.spacing.y);
             if (gridAxis == GridAxis.Horizontal)

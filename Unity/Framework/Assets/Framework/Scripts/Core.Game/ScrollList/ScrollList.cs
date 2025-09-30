@@ -211,7 +211,7 @@ namespace Framework.Core.Game
                 else
                 {
                     var viewportSizeX = viewportSize.x;
-                    var endPos = content.rect.width + position.x;
+                    var endPos = contentSize.x + position.x;
                     if (endPos < viewportSizeX)
                     {
                         position.x += Math.Min(viewportSizeX - endPos, -position.x);
@@ -225,7 +225,7 @@ namespace Framework.Core.Game
                 else
                 {
                     var viewportSizeY = viewportSize.y;
-                    var endPos = content.rect.height - position.y;
+                    var endPos = contentSize.y - position.y;
                     if (endPos < viewportSizeY)
                     {
                         position.y -= Math.Min(viewportSizeY - endPos, position.y);
