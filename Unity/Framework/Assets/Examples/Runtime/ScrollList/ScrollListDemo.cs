@@ -17,7 +17,7 @@ namespace Examples
         
         private void Start()
         {
-            scrollList.SetFunc((i, tran) =>
+            scrollList.SetEvents((i, tran) =>
             {
                 tran.Find("text").GetComponent<Text>().text = StringUtility.ToString(i);
 

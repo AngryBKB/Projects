@@ -125,7 +125,7 @@ namespace Framework.Core.Game
             MarkDirty();
         }
 
-        public void SetFunc(Action<int, Transform> itemUpdateFunc, Action<int, Transform> itemRemoveFunc= null, Action updateFinishFunc = null)
+        public void SetEvents(Action<int, Transform> itemUpdateFunc, Action<int, Transform> itemRemoveFunc= null, Action updateFinishFunc = null)
         {
             onItemUpdate = itemUpdateFunc;
             onItemRemove = itemRemoveFunc;

@@ -135,27 +135,6 @@ namespace Framework.Core.Game
             RecycleItems();
         }
         
-        // private int FindVerticalFirstIndex(float pos)
-        // {
-        //     var l = 0;
-        //     var r = itemCount - 1;
-        //     while (l < r)
-        //     {
-        //         var m = (l + r) / 2;
-        //         var mPos = verticalLayoutSettings.GetStartAt(m) - verticalLayoutSettings.cellSize;
-        //         if (mPos <= pos)
-        //         {
-        //             r = m;
-        //         }
-        //         else
-        //         {
-        //             l = m + 1;
-        //         }
-        //     }
-        //     
-        //     return r;
-        // }
-        
         public VerticalLayoutSettings GetVerticalLayoutSettings()
         {
             return verticalLayoutSettings;

@@ -365,48 +365,6 @@ namespace Framework.Core.Game
             }
         }
         
-        private int FindGridHorizontalFirstIndex(float pos)
-        {
-            var l = 0;
-            var r = horizontalCount - 1;
-            while (l < r)
-            {
-                var m = (l + r) / 2;
-                var mPos = gridLayoutSettings.GetStartHorizontalAt(m) + gridLayoutSettings.cellSize.x;
-                if (mPos >= pos)
-                {
-                    r = m;
-                }
-                else
-                {
-                    l = m + 1;
-                }
-            }
-            
-            return r;
-        }
-        
-        private int FindGridVerticalFirstIndex(float pos)
-        {
-            var l = 0;
-            var r = verticalCount - 1;
-            while (l < r)
-            {
-                var m = (l + r) / 2;
-                var mPos = gridLayoutSettings.GetStartVerticalAt(m) - gridLayoutSettings.cellSize.y;
-                if (mPos <= pos)
-                {
-                    r = m;
-                }
-                else
-                {
-                    l = m + 1;
-                }
-            }
-            
-            return r;
-        }
-        
         public GridLayoutSettings GetGridLayoutSettings()
         {
             return gridLayoutSettings;
