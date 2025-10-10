@@ -5,7 +5,7 @@
         public T value;
         public bool hasValue;
 
-        public void Set(T v)
+        public void Set(in T v)
         {
             value = v;
             hasValue = true;

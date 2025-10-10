@@ -16,8 +16,10 @@ namespace Platformer.Example
             pathPiping.GetPathSystem().Evaluate(index, 1, out totalLength);
         }
 
-        public void Update(float distance)
+        public void Update(float distance) 
         {
+            var pathSystem = pathPiping.GetPathSystem();
+            
             length += distance;
             var t = length / totalLength;
             if (t > 1)
@@ -27,15 +29,15 @@ namespace Platformer.Example
                 
                 if (!pathPiping.IsReacheEnd(index))
                 {
-                    index %= pathPiping.GetPathSystem().GetCount();
+                    index %= pathSystem.GetCount();
                 }
                 
-                pathPiping.GetPathSystem().Evaluate(index, 1, out totalLength);
+                pathSystem.Evaluate(index, 1, out totalLength);
                 
                 t = length / totalLength;
             }
 
-            pathPiping.GetPathSystem().Evaluate(index, t, out point, Space.World);
+            pathSystem.Evaluate(index, t, out point, Space.World);
         }
     }
 }

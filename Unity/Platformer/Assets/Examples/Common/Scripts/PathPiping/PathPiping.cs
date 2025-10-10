@@ -34,11 +34,11 @@ namespace Platformer.Example
             for (var i = 0; i < 50; i++)
             {
                 pathSystem.Evaluate(index, a, out var la);
-                pathSystem.Evaluate2(index, a, out var la_);
-                a -= (la - s) / la_;
+                pathSystem.Evaluate2(index, a, out var la2);
+                a -= (la - s) / la2;
             }
             
-            pathSystem.Evaluate(index, a, out float sss);
+            pathSystem.Evaluate(index, a, out var sss);
             //Debug.LogError(a + " " + sss);
         }
 

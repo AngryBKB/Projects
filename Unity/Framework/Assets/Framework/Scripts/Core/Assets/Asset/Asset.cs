@@ -144,7 +144,12 @@ namespace Framework.Core
             asset = null;
             allAssets = null;
             onComplete = null;
-            AssetsMapper.Instance.RemoveAsset(this);
+            
+            if (AssetsMapper.hasInstance)
+            {
+                AssetsMapper.Instance.RemoveAsset(this);
+            }
+            
             base.Dispose();
         }
         
