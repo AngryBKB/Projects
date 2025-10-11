@@ -15,6 +15,7 @@ namespace Framework.Core.Game
             public float paddingBottom;
             public float cellSize;
             public float spacing;
+            public bool keepCenter;
             
             public float GetStartAt(int index)
             {
@@ -76,6 +77,18 @@ namespace Framework.Core.Game
                 contentSize.y = verticalLayoutSettings.GetSize(itemCount);
                 content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, viewportSize.x);
                 content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, contentSize.y);
+                
+                if (verticalLayoutSettings.keepCenter)
+                {
+                    if (contentSize.y < viewportSize.y)
+                    {
+                        verticalLayoutSettings.paddingTop = (viewportSize.y - contentSize.y) / 2;
+                    }
+                    else
+                    {
+                        verticalLayoutSettings.paddingTop = 0;
+                    }
+                }
             }
             
             ScrollToInternal();

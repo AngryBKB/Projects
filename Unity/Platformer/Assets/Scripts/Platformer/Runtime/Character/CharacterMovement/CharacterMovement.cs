@@ -272,15 +272,14 @@ namespace Platformer
             capsuleCollider = GetComponent<CapsuleCollider>();
             cachedTransform = GetComponent<Transform>();
             cachedRigidbody = GetComponent<Rigidbody>();
-            
-            slopLimitZ = Mathf.Cos(slopLimit * Mathf.Deg2Rad);
+
+            CalcSlopLimitZ();
         }
 
         private void OnEnable()
         {
-            InitialCollider(characterRadius, characterHeight);
-            InitialRigidbody();
-            CalcCapsuleInfos();
+            SetupCollider(characterRadius, characterHeight);
+            SetupRigidbody();
         }
 
         protected override void Start()
@@ -291,33 +290,43 @@ namespace Platformer
 #if UNITY_EDITOR
         protected virtual void OnValidate()
         {
-            slopLimitZ = Mathf.Cos(slopLimit * Mathf.Deg2Rad);
+            CalcSlopLimitZ();
             characterHeight = Mathf.Max(characterHeight, characterRadius * 2);
             crouchedHeight = Mathf.Max(crouchedHeight, characterRadius * 2);
             maxLedgeDistance = Mathf.Clamp(maxLedgeDistance, 0, characterRadius);
             mass = Mathf.Max(mass, 0.01f);
             
             capsuleCollider = GetComponent<CapsuleCollider>();
-            InitialCollider(characterRadius, characterHeight);
+            SetupCollider(characterRadius, characterHeight);
 
             cachedRigidbody = GetComponent<Rigidbody>();
-            InitialRigidbody();
+            SetupRigidbody();
         }
 #endif
 
-        private void InitialCollider(float radius, float height)
+        private void SetupCollider(float radius, float height)
         {
-            capsuleCollider.radius = radius;
-            capsuleCollider.height = height;
-            capsuleCollider.center = new Vector3(0, height * 0.5f, 0);
-            capsuleCollider.direction = 1;
+            var halfHeight = height * 0.5f;
+            capsuleCenter = new Vector3(0, halfHeight, 0);
+            capsuleRadius = radius;
+            capsuleHeight = height;
             
+            capsuleBottom = new Vector3(capsuleCenter.x, capsuleCenter.y - halfHeight, capsuleCenter.z);
+            capsuleBottomHemi = new Vector3(capsuleBottom.x, capsuleBottom.y + capsuleRadius, capsuleBottom.z);
+            capsuleTop = new Vector3(capsuleCenter.x, capsuleCenter.y + halfHeight, capsuleCenter.z);
+            capsuleTopHemi = new Vector3(capsuleTop.x, capsuleTop.y - capsuleRadius, capsuleTop.z);
+            
+            capsuleCollider.radius = capsuleRadius;
+            capsuleCollider.height = capsuleHeight;
+            capsuleCollider.center = capsuleCenter;
+            capsuleCollider.direction = 1;
+
 #if UNITY_EDITOR
             capsuleCollider.hideFlags |= HideFlags.NotEditable;
 #endif
         }
         
-        private void InitialRigidbody()
+        private void SetupRigidbody()
         {
             //cachedRigidbody.mass = mass;
             cachedRigidbody.drag = 0;
@@ -330,19 +339,6 @@ namespace Platformer
 #if UNITY_EDITOR
             cachedRigidbody.hideFlags |= HideFlags.NotEditable;
 #endif
-        }
-
-        private void CalcCapsuleInfos()
-        {
-            capsuleCenter = capsuleCollider.center;
-            capsuleRadius = capsuleCollider.radius;
-            capsuleHeight = capsuleCollider.height;
-
-            var halfHeight = capsuleHeight * 0.5f;
-            capsuleBottom = new Vector3(capsuleCenter.x, capsuleCenter.y - halfHeight, capsuleCenter.z);
-            capsuleBottomHemi = new Vector3(capsuleBottom.x, capsuleBottom.y + capsuleRadius, capsuleBottom.z);
-            capsuleTop = new Vector3(capsuleCenter.x, capsuleCenter.y + halfHeight, capsuleCenter.z);
-            capsuleTopHemi = new Vector3(capsuleTop.x, capsuleTop.y - capsuleRadius, capsuleTop.z);
         }
 
         public override void Move(float deltaTime)
@@ -1333,24 +1329,24 @@ namespace Platformer
         
         public virtual Vector3 GetDesiredVelocity(float maxSpeed = 1)
         {
-            var inputVector = pawn.GetPendingMovementInputVector();
-            switch (movementSpace)
+            var inputVector = GetInputMovementVector();
+            var inputVectorMag = Vector3.SqrMagnitude(inputVector);
+            if (Math.IsZero(inputVectorMag))
             {
-                case MovementSpace.Input:
-
-                    break;
-                case MovementSpace.Controller:
-                    inputVector = inputVector.RelativeTo(GetControllerRotation(), characterUp);
-                    break;
-                default:
-                    Debug.LogError($"not implemented MovementSpace {movementSpace}");
-                    break;
+                return Vector3.zero;
             }
-            
-            return Vector3.Normalize(inputVector) * (maxSpeed * Mathf.Clamp01(Vector3.Magnitude(inputVector)));
+
+            inputVectorMag = Mathf.Sqrt(inputVectorMag);
+            return inputVector * (maxSpeed * Mathf.Clamp01(inputVectorMag) / inputVectorMag);
         }
 
         public virtual Vector3 GetInputMovementDirection()
+        {
+            var inputVector = GetInputMovementVector();
+            return Vector3.Normalize(inputVector);
+        }
+
+        private Vector3 GetInputMovementVector()
         {
             var inputVector = pawn.GetPendingMovementInputVector();
             switch (movementSpace)
@@ -1366,7 +1362,7 @@ namespace Platformer
                     break;
             }
 
-            return Vector3.Normalize(inputVector);
+            return inputVector;
         }
         
         private Vector3 SlideAlongSurface(ref int iteration, Vector3 inputSlide, Vector3 slide, Vector3 normal, bool stable, ref Vector3 prevNormal)
@@ -1936,8 +1932,7 @@ namespace Platformer
             }
 
             isCrouching = true;
-            InitialCollider(characterRadius, crouchedHeight);
-            CalcCapsuleInfos();
+            SetupCollider(characterRadius, crouchedHeight);
             //OnCrouchStateChanged?.Invoke(true, capsuleHeight);
             onCrouchStateChanged?.Invoke(true, capsuleHeight);
         }
@@ -1970,8 +1965,7 @@ namespace Platformer
             }
 
             isCrouching = false;
-            InitialCollider(characterRadius, characterHeight);
-            CalcCapsuleInfos();
+            SetupCollider(characterRadius, characterHeight);
             //OnCrouchStateChanged?.Invoke(false, capsuleHeight);
             onCrouchStateChanged?.Invoke(false, capsuleHeight);
             return true;
@@ -2081,6 +2075,11 @@ namespace Platformer
             pendingForces = Vector3.zero;
             pendingImpulses = Vector3.zero;
             pendingVelocity.Clear();
+        }
+
+        private void CalcSlopLimitZ()
+        {
+            slopLimitZ = Mathf.Cos(slopLimit * Mathf.Deg2Rad);
         }
 
         private Vector3 ConstrainDirectionToPlane(Vector3 direction)
@@ -2318,23 +2317,20 @@ namespace Platformer
         {
             characterRadius = Mathf.Max(radius, 0);
             characterHeight = Mathf.Max(height, radius * 2);
-            InitialCollider(characterRadius, characterHeight);
-            CalcCapsuleInfos();
+            SetupCollider(characterRadius, characterHeight);
         }
 
         public void SetCharacterRaidus(float radius)
         {
             characterRadius = Mathf.Max(radius, 0);
             characterHeight = Mathf.Max(characterHeight, radius * 2);
-            InitialCollider(characterRadius, characterHeight);
-            CalcCapsuleInfos();
+            SetupCollider(characterRadius, characterHeight);
         }
 
         public void SetCharacterHeight(float height)
         {
             characterHeight = Mathf.Max(height, characterRadius * 2);
-            InitialCollider(characterRadius, characterHeight);
-            CalcCapsuleInfos();
+            SetupCollider(characterRadius, characterHeight);
         }
 
         public bool GetUseGravity()
@@ -2406,7 +2402,7 @@ namespace Platformer
         public void SetSlopLimit(float value)
         {
             slopLimit = Mathf.Clamp(value, 1, 89);
-            slopLimitZ = Mathf.Cos(slopLimit * Mathf.Deg2Rad);
+            CalcSlopLimitZ();
         }
 
         public float GetGroundFriction()
