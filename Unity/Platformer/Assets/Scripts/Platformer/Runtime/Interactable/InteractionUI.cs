@@ -37,7 +37,7 @@ namespace Platformer
             }
 
             floatingUI.OnShow();
-            floatingUI.SetTaret(transform);
+            floatingUI.SetTarget(transform);
             floatingUI.SetCamera(c);
         }
 

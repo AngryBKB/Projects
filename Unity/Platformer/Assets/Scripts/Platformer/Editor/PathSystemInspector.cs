@@ -19,7 +19,7 @@ namespace Platformer.Editor
 
                 var element = elements[i];
                 var point = transform.TransformPoint(element.position);
-                point = Handles.FreeMoveHandle(point, Quaternion.identity, 0.2f, Vector3.zero, Handles.CircleHandleCap);
+                point = Handles.FreeMoveHandle(point, 0.2f, Vector3.zero, Handles.CircleHandleCap);
                 Handles.Label(point + new Vector3(0.3f, -0.3f, 0), i.ToString());
     
                 if (EditorGUI.EndChangeCheck())

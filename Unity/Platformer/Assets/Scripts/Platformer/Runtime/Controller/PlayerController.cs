@@ -108,6 +108,16 @@ namespace Platformer
             return playerInput;
         }
 
+        public void EnableInput()
+        {
+            playerInput.Enable();
+        }
+
+        public void DisableInput()
+        {
+            playerInput.Disable();
+        }
+
         protected override void OnDestroy()
         {
             var gameMode = GameMode.Get();

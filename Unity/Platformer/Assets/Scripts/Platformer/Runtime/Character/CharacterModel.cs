@@ -5,9 +5,6 @@ namespace Platformer
     public class CharacterModel : MonoBehaviour
     {
         [SerializeField]
-        private CharacterAnimator characterAnimator;
-
-        [SerializeField]
         private CharacterRootMotion characterRootMotion;
 
         [SerializeField]
@@ -22,19 +19,10 @@ namespace Platformer
             InitOwner();
         }
 
-        private void OnCharacterMove(float deltaTime)
-        {
-            if (characterAnimator != null)
-            {
-                characterAnimator.OnCharacterMove(deltaTime);
-            }
-        }
-
         private void InitOwner()
         {
             if (character != null)
             {
-                character.onMoveEvent.AddListener(OnCharacterMove);
                 character.GetCharacterMovement().SetCharacterRootMotion(characterRootMotion);
             }
         }
@@ -43,7 +31,6 @@ namespace Platformer
         {
             if (character != null)
             {
-                character.onMoveEvent.RemoveListener(OnCharacterMove);
                 character.GetCharacterMovement().SetCharacterRootMotion(null);
             }
         }

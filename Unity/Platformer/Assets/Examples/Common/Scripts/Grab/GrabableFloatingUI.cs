@@ -24,7 +24,7 @@ namespace Platformer.Example
         public override void OnHide()
         {
             StopAllCoroutines();
-            StartCoroutine(FadeCoroutine(1, 0, 0.2f, () => base.OnHide()));
+            StartCoroutine(FadeCoroutine(1, 0, 0.2f, base.OnHide));
         }
 
         private IEnumerator FadeCoroutine(float from, float to, float duration, Action action = null)

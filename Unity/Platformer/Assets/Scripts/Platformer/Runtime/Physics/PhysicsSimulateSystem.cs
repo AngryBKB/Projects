@@ -35,11 +35,7 @@ namespace Platformer
                 return;
             }
             
-            if (instance == null)
-            {
-                instance = FindObjectOfType<PhysicsSimulateSystem>();
-            }
-    
+            instance = FindObjectOfType<PhysicsSimulateSystem>();
             if (instance == null)
             {
                 var system = new GameObject(nameof(PhysicsSimulateSystem))

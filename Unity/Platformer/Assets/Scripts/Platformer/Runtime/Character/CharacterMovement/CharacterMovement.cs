@@ -683,7 +683,7 @@ namespace Platformer
                 return 0;
             }
 
-            var topPosition = cachedTransform.position + characterUp * capsuleHeight;
+            var topPosition = updatedPosition + characterUp * capsuleHeight;
             if (waterInfo.collider.Raycast(new Ray(topPosition, characterDown), out var hit, capsuleHeight))
             {
                 return 1 - hit.distance / capsuleHeight;
@@ -2320,7 +2320,7 @@ namespace Platformer
             SetupCollider(characterRadius, characterHeight);
         }
 
-        public void SetCharacterRaidus(float radius)
+        public void SetCharacterRadius(float radius)
         {
             characterRadius = Mathf.Max(radius, 0);
             characterHeight = Mathf.Max(characterHeight, radius * 2);

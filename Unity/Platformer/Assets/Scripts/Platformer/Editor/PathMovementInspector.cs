@@ -38,7 +38,7 @@ namespace Platformer.Editor
                 EditorGUI.BeginChangeCheck();
     
                 var startPoint = offset + elements[i].position;
-                var point = Handles.FreeMoveHandle(startPoint, Quaternion.identity, 0.2f, Vector3.zero, Handles.CircleHandleCap);
+                var fmh_41_64_638959719651750342 = Quaternion.identity; var point = Handles.FreeMoveHandle(startPoint, 0.2f, Vector3.zero, Handles.CircleHandleCap);
                 Handles.Label(startPoint + new Vector3(0.3f, -0.3f, 0), i.ToString());
     
                 if (EditorGUI.EndChangeCheck())

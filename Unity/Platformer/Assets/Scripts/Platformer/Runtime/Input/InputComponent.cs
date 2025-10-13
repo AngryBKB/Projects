@@ -134,6 +134,16 @@ namespace Platformer
             }
         }
 
+        public void Enable()
+        {
+            actionAsset.Enable();
+        }
+
+        public void Disable()
+        {
+            actionAsset.Disable();
+        }
+
         public void EnableMap(string actionMap)
         {
             var map = actionAsset.FindActionMap(actionMap);

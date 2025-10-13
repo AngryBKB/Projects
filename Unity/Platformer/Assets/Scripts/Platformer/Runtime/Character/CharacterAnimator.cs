@@ -25,6 +25,8 @@ namespace Platformer
 
         protected virtual void Awake()
         {
+            character.onMoveEvent.AddListener(OnCharacterMove);
+
             var movement = character.GetCharacterMovement();
             movement.onMovementModeChanged.AddListener(OnMovementModeChange);
             movement.onCrouchStateChanged.AddListener(OnCrouchStateChange);
@@ -61,6 +63,8 @@ namespace Platformer
         {
             if (character != null)
             {
+                character.onMoveEvent.RemoveListener(OnCharacterMove);
+
                 var movement = character.GetCharacterMovement();
                 if (movement != null)
                 {

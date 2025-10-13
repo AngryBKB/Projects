@@ -183,7 +183,7 @@ namespace Platformer.Example
             return enableUpdateRate;
         }
 
-        public void SetEnableUpdataRate(bool value)
+        public void SetEnableUpdateRate(bool value)
         {
             enableUpdateRate = value;
         }

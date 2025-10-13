@@ -45,7 +45,7 @@ namespace Platformer
                 return;
             }
             
-            Vector3 position = cameraCache.WorldToScreenPoint(target.position + offset) + (screenOffset - new Vector3(Screen.width / 2f, Screen.height / 2f, 0));
+            var position = cameraCache.WorldToScreenPoint(target.position + offset) + (screenOffset - new Vector3(Screen.width / 2f, Screen.height / 2f, 0));
             transform.localPosition = position;
         }
 
@@ -64,7 +64,7 @@ namespace Platformer
             return target;
         }
 
-        public void SetTaret(Transform value)
+        public void SetTarget(Transform value)
         {
             target = value;
         }
