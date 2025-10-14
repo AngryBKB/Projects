@@ -100,19 +100,17 @@ namespace Platformer.Example.ThirdPerson
         {
             if (interactable is Climbable climbable)
             {
-                ((ThirdPersonCharacterMovement)characterMovement).StartClimb(climbable);
+                ((ThirdPersonCharacterMovement)characterMovement).DoClimb(climbable);
             }
-            else if (interactable is Grabable)
+            else if (interactable is Grabable grabable)
             {
-                characterMovement.SetUseGravity(false);
-                characterMovement.StopMovement();
-                characterMovement.SetPlatform(interactable.platform);
+                ((ThirdPersonCharacterMovement)characterMovement).DoGrab(grabable);
             }
             else if (interactable is PathPiping pathPiping)
             {
-                ((ThirdPersonCharacterMovement)characterMovement).StartPathPiping(pathPiping);
+                ((ThirdPersonCharacterMovement)characterMovement).DoPathPiping(pathPiping);
             }
-
+            
             currInteractable = interactable;
         }
 
@@ -122,19 +120,18 @@ namespace Platformer.Example.ThirdPerson
             // {
             //     return;
             // }
-
-            if (interactable is Climbable)
+            
+            if (interactable is Climbable climbable)
             {
-                ((ThirdPersonCharacterMovement)characterMovement).EndClimb();
+                ((ThirdPersonCharacterMovement)characterMovement).ExitClimb();
             }
-            else if (interactable is Grabable)
+            else if (interactable is Grabable grabable)
             {
-                characterMovement.SetUseGravity(true);
-                characterMovement.SetPlatform(null);
+                ((ThirdPersonCharacterMovement)characterMovement).ExitGrab();
             }
-            else if (interactable is PathPiping)
+            else if (interactable is PathPiping pathPiping)
             {
-                ((ThirdPersonCharacterMovement)characterMovement).EndPathPiping();
+                ((ThirdPersonCharacterMovement)characterMovement).ExitPathPiping();
             }
 
             currInteractable = null;
@@ -191,18 +188,18 @@ namespace Platformer.Example.ThirdPerson
             if (Mathf.Approximately(targetScale, 1))
             {
                 targetScale = 0.1f;
-                var raduis = characterMovement.GetCharacterRadius() * targetScale;
+                var radius = characterMovement.GetCharacterRadius() * targetScale;
                 var height = characterMovement.GetCharacterHeight() * targetScale;
-                characterMovement.SetCharacterRadiusAndHeight(raduis, height);
+                characterMovement.SetCharacterRadiusAndHeight(radius, height);
 
                 var scale = characterModel.transform.localScale * targetScale;
                 ModelScale(scale);
             }
             else
             {
-                var raduis = characterMovement.GetCharacterRadius() / targetScale;
+                var radius = characterMovement.GetCharacterRadius() / targetScale;
                 var height = characterMovement.GetCharacterHeight() / targetScale;
-                characterMovement.SetCharacterRadiusAndHeight(raduis, height);
+                characterMovement.SetCharacterRadiusAndHeight(radius, height);
                 var scale = characterModel.transform.localScale / targetScale;
                 ModelScale(scale);
                 

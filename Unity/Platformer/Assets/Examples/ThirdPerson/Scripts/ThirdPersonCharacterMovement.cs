@@ -1,199 +1,101 @@
-﻿using UnityEngine;
-
-namespace Platformer.Example.ThirdPerson
+﻿namespace Platformer.Example.ThirdPerson
 {
-    public class ThirdPersonCharacterMovement : CharacterMovement
+    public partial class ThirdPersonCharacterMovement : CharacterMovement
     {
-        private ClimbInfo climbInfo;
-        private PathPipingInfo pathPipingInfo;
-
-        public void StartClimb(Climbable climbable)
+        private IThirdPersonCharacterCustomMovementState customMovementState;
+        
+        public void DoClimb(Climbable climbable)
         {
-            climbInfo = new ClimbInfo
-            {
-                climbable = climbable,
-                state = ClimbState.Grabbing,
-                startPosition = cachedTransform.position,
-                startRotation = cachedTransform.rotation
-            };
+            customMovementState = new ThirdPersonCharacterCustomMovementStateClimb(this, climbable);
+            customMovementState.Enter();
+        }
 
-            climbInfo.endPosition = climbable.FindClosestPointOnPath(climbInfo.startPosition, out climbInfo.overstep);
-            climbInfo.endRotation = climbInfo.GetRotation();
-            
-            var colliders = climbable.GetComponentsInChildren<Collider>();
-            foreach (var c in colliders)
+        public void ExitClimb()
+        {
+            if (movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.Climb)
             {
-                if (c.isTrigger)
-                {
-                    continue;
-                }
-                
-                AddIgnoreCollider(c);
+                ExitMovementState();
             }
-
-            maxCustomSpeed = climbable.GetMaxSpeed();
-            SetPlatform(climbable.platform);
-            SetMovementMode(MovementMode.Custom, (int)CustomMovementMode.Climb);
         }
 
-        public void EndClimb()
+        public void DoGrab(Grabable grabable)
         {
-            var colliders = climbInfo.climbable.GetComponentsInChildren<Collider>();
-            foreach (var c in colliders)
+            customMovementState = new ThirdPersonCharacterCustomMovementStateGrab(this, grabable);
+            customMovementState.Enter();
+        }
+
+        public void ExitGrab()
+        {
+            if (movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.Grab)
             {
-                if (c.isTrigger)
-                {
-                    continue;
-                }
-                
-                RemoveIgnoreCollider(c);
+                ExitMovementState();
             }
-            
-            SetPlatform(null);
-            SetMovementMode(MovementMode.Falling);
         }
 
-        public void StartPathPiping(PathPiping pathPiping)
+        public void DoPathPiping(PathPiping pathPiping)
         {
-            pathPipingInfo = new PathPipingInfo()
+            customMovementState = new ThirdPersonCharacterCustomMovementStatePathPiping(this, pathPiping);
+            customMovementState.Enter();
+        }
+
+        public void ExitPathPiping()
+        {
+            if (movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.PathPiping)
             {
-                pathPiping = pathPiping,
-                index = 0
-            };
-            
-            pathPipingInfo.Init();
-            resolveOverlaps = false;
-            SetPlatform(pathPiping.platform);
-            SetMaxCustomSpeed(pathPiping.GetMaxSpeed());
-            SetMovementMode(MovementMode.Custom, (int)CustomMovementMode.PathPiping);
+                ExitMovementState();
+            }
         }
 
-        public void EndPathPiping()
+        public void DoDash(float impulse, float time = 0.75f)
         {
-            resolveOverlaps = true;
-            SetPlatform(null);
-            SetMovementMode(MovementMode.Falling);
+            customMovementState = new ThirdPersonCharacterCustomMovementStateDash(this, impulse, time);
+            customMovementState.Enter();
+        }
+        
+        public void ExitDash()
+        {
+            if (movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.Dash)
+            {
+                ExitMovementState();
+            }
+        }
+
+        private void ExitMovementState()
+        {
+            if (customMovementState != null)
+            {
+                customMovementState.Exit();
+                customMovementState = null;
+            }
+        }
+        
+        private void SetCustomMovementMode(CustomMovementMode mode)
+        {
+            SetMovementMode(MovementMode.Custom, (int)mode);
         }
         
         protected override void CustomMovement(float deltaTime)
         {
             base.CustomMovement(deltaTime);
-            if (customMovementMode == (int)CustomMovementMode.Climb)
+            if (customMovementState != null)
             {
-                Climbing(deltaTime);
-            }
-            else if (customMovementMode == (int)CustomMovementMode.PathPiping)
-            {
-                PathPiping(deltaTime);
-            }
-        }
-
-        private void Climbing(float deltaTime)
-        {
-            Vector3 newVelocity = Vector3.zero;
-            switch (climbInfo.state)
-            {
-                case ClimbState.Grabbing:
-                case ClimbState.Releasing:
-                    climbInfo.time += deltaTime;
-                    if (climbInfo.time < ClimbInfo.totalTime)
-                    {
-                        var position = Vector3.SlerpUnclamped(climbInfo.startPosition, climbInfo.endPosition, climbInfo.time / ClimbInfo.totalTime);
-                        newVelocity = (position - updatedPosition) / deltaTime;
-                    }
-                    else
-                    {
-                        climbInfo.time = 0;
-                        if (climbInfo.state == ClimbState.Grabbing)
-                        {
-                            climbInfo.state = ClimbState.Grabed;
-                        }
-                        else if (climbInfo.state == ClimbState.Releasing)
-                        {
-                            EndClimb();
-                        }
-                    }
-
-                    break;
-                case ClimbState.Grabed:
-                    climbInfo.Update(updatedPosition);
-                    if (Mathf.Abs(climbInfo.overstep) < 0.05f)
-                    {
-                        var z = pawn.GetPendingMovementInputVector().z;
-                        newVelocity = climbInfo.climbable.GetDirection() * (z * maxCustomSpeed);
-                    }
-                    else
-                    {
-                        climbInfo.state = ClimbState.Releasing;
-                        climbInfo.startPosition = updatedPosition;
-                        climbInfo.startRotation = updatedRotation;
-                        if (climbInfo.overstep > 0)
-                        {
-                            var top = climbInfo.climbable.GetTop();
-                            climbInfo.endPosition = top.position;
-                            climbInfo.endRotation = top.rotation;
-                        }
-                        else
-                        {
-                            var bottom = climbInfo.climbable.GetBottom();
-                            climbInfo.endPosition = bottom.position;
-                            climbInfo.endRotation = bottom.rotation;
-                        }
-                    }
-                    
-                    break;
-            }
-
-            velocity = newVelocity;
-            PerformMovement(ref velocity, deltaTime);
-        }
-
-        private void PathPiping(float deltaTime)
-        {
-            pathPipingInfo.Update(deltaTime * maxCustomSpeed);
-            velocity = (pathPipingInfo.point.position - updatedPosition) / deltaTime;
-            updatedPosition = pathPipingInfo.point.position;
-            //PerformMovement(ref newVelocity, deltaTime);
-
-            if (pathPipingInfo.pathPiping.IsReacheEnd(pathPipingInfo.index))
-            {
-                ((IInteractor)pawn).CancelInteract(pathPipingInfo.pathPiping);
+                customMovementState.CustomMovement(deltaTime);
             }
         }
 
         protected override void UpdateRotation(float deltaTime)
         {
-            if (IsClimbing())
+            if (movementMode == MovementMode.Custom)
             {
-                switch (climbInfo.state)
+                if (customMovementState != null)
                 {
-                    case ClimbState.Grabbing:
-                    case ClimbState.Releasing:
-                        updatedRotation = Quaternion.SlerpUnclamped(climbInfo.startRotation, climbInfo.endRotation, climbInfo.time / ClimbInfo.totalTime);
-                        break;
-                    case ClimbState.Grabed:
-                        updatedRotation = climbInfo.GetRotation();
-                        break;
-                }
-            }
-            else if (movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.PathPiping)
-            {
-                var forward = pathPipingInfo.point.forward;
-                forward = Vector3.ProjectOnPlane(forward, characterUp);
-                if (forward != Vector3.zero)
-                {
-                    updatedRotation = Quaternion.LookRotation(forward, characterUp);
+                    customMovementState.UpdateRotation(deltaTime);
                 }
             }
             else
             {
                 base.UpdateRotation(deltaTime);
             }
-        }
-
-        public bool IsClimbing()
-        {
-            return movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.Climb;
         }
     }
 }

@@ -13,10 +13,10 @@ namespace Platformer
         private void Awake()
         {
             controller = GetComponent<AIController>();
-            StartStree(asset);
+            StartTree(asset);
         }
 
-        public void StartStree(BehaviorTreeAsset a)
+        public void StartTree(BehaviorTreeAsset a)
         {
             ExternalBehavior = a;
         }

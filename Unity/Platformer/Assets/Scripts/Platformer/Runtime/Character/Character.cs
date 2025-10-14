@@ -260,21 +260,7 @@ namespace Platformer
 
         public void Launch(Vector3 launchVelocity, bool overrideVerticalVelocity = false, bool overrideLateralVelocity = false, bool forceNoGround = true)
         {
-            if (!overrideVerticalVelocity)
-            {
-                launchVelocity += Vector3.Project(characterMovement.GetVelocity(), characterMovement.GetCharacterUp());
-            }
-            
-            if (!overrideLateralVelocity)
-            {
-                launchVelocity += Vector3.ProjectOnPlane(characterMovement.GetVelocity(), characterMovement.GetCharacterUp());
-            }
-
-            characterMovement.SetVelocity(launchVelocity);
-            if (forceNoGround)
-            {
-                characterMovement.ForceNoGround();
-            }
+            characterMovement.Launch(launchVelocity, overrideVerticalVelocity, overrideLateralVelocity, forceNoGround);
         }
 
         private bool DoJump()

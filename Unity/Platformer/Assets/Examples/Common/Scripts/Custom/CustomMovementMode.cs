@@ -4,6 +4,8 @@
     {
         None,
         Climb,
+        Grab,
         PathPiping,
+        Dash,
     }
 }

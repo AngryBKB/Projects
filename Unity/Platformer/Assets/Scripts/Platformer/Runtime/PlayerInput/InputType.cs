@@ -8,6 +8,7 @@
         TurnRate,
         Jump,
         Sprint,
+        Dash,
         Crouch,
         Zoom,
         Interact,

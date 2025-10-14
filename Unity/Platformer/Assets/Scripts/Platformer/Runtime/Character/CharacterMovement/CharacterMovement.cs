@@ -2213,6 +2213,25 @@ namespace Platformer
             pendingVelocity.Set(value);
         }
         
+        public void Launch(Vector3 launchVelocity, bool overrideVerticalVelocity = false, bool overrideLateralVelocity = false, bool forceNoGround = true)
+        {
+            if (!overrideVerticalVelocity)
+            {
+                launchVelocity += Vector3.Project(velocity, characterUp);
+            }
+            
+            if (!overrideLateralVelocity)
+            {
+                launchVelocity += Vector3.ProjectOnPlane(velocity, characterUp);
+            }
+
+            velocity = launchVelocity;
+            if (forceNoGround)
+            {
+                ForceNoGround();
+            }
+        }
+        
         public override void RequestMove(Vector3 moveVelocity)
         {
             if (groundInfo.isStableGround)
@@ -2928,6 +2947,11 @@ namespace Platformer
         public Vector3 GetCharacterUp()
         {
             return characterUp;
+        }
+
+        public Vector3 GetCharacterForward()
+        {
+            return cachedTransform.forward;
         }
 
         public GroundInfo GetGroundInfo()

@@ -78,6 +78,7 @@ namespace Platformer.Example.ThirdPerson
             playerInput.BindAction("Character", "Jump", JumpAction);
             playerInput.BindAction("Character", "Crouch", CrouchAction);
             playerInput.BindAction("Character", "Sprint", SprintAction);
+            playerInput.BindAction("Character", "Dash", DashAction);
             playerInput.BindAction("Character", "Interact", InteractAction);
             playerInput.BindAction("Character", "Zoom", InputEvent.Performed, ZoomAction);
             playerInput.BindAction("Character", "Menu", InputEvent.Pressed, MenuAction);
@@ -274,6 +275,12 @@ namespace Platformer.Example.ThirdPerson
             InteractAction(InputType.Sprint, context);
         }
 
+        private void DashAction(InputAction.CallbackContext context)
+        {
+            ((ThirdPersonCharacterMovement)character.GetCharacterMovement()).DoDash(20);
+            InteractAction(InputType.Dash, context);
+        }
+
         private void InteractAction(InputAction.CallbackContext context)
         {
             InteractAction(InputType.Interact, context);
@@ -315,6 +322,7 @@ namespace Platformer.Example.ThirdPerson
             playerInput.RemoveAction("Character", "Jump", JumpAction);
             playerInput.RemoveAction("Character", "Crouch", CrouchAction);
             playerInput.RemoveAction("Character", "Sprint", SprintAction);
+            playerInput.RemoveAction("Character", "Dash", DashAction);
             playerInput.RemoveAction("Character", "Interact", InteractAction);
             playerInput.RemoveAction("Character", "Zoom", InputEvent.Performed, ZoomAction);
             playerInput.RemoveAction("Character", "Menu", InputEvent.Pressed, MenuAction);
