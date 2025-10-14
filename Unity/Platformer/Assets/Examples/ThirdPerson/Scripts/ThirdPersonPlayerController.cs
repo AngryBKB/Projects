@@ -6,24 +6,20 @@ namespace Platformer.Example.ThirdPerson
 {
     public class ThirdPersonPlayerController : PlayerController
     {
-        [Header("Characters")]
-        [SerializeField]
+        [Header("Characters")] [SerializeField]
         private Character[] characters;
 
-        [Header("Test")]
-        [SerializeField]
-        private bool overrideInput;
-    
-        [SerializeField]
-        private Vector2 overrideInputValue;
+        [Header("Test")] [SerializeField] private bool overrideInput;
+
+        [SerializeField] private Vector2 overrideInputValue;
 
         private readonly List<Character> possesedCharacters = new List<Character>();
         protected ThirdPersonCharacter character;
         private InputAction movementAction;
-		private InputAction turnAction;
+        private InputAction turnAction;
         private InputAction turnRateAction;
         private ThirdPersonUI ui;
-        
+
         protected override void Awake()
         {
             base.Awake();
@@ -82,11 +78,11 @@ namespace Platformer.Example.ThirdPerson
             playerInput.BindAction("Character", "Interact", InteractAction);
             playerInput.BindAction("Character", "Zoom", InputEvent.Performed, ZoomAction);
             playerInput.BindAction("Character", "Menu", InputEvent.Pressed, MenuAction);
-            
+
             playerInput.EnableMap("Character");
             playerInput.DisableMap("Menu");
         }
-        
+
         private void OnCameraBlendStart(ICamera outCamera, ICamera inCamera)
         {
             var prevGameCamera = cameraBase;
@@ -96,9 +92,8 @@ namespace Platformer.Example.ThirdPerson
 
         protected virtual void OnCameraChange(CameraBase prevCameraBase)
         {
-            
         }
-    
+
         protected override void Update()
         {
             base.Update();
@@ -109,17 +104,17 @@ namespace Platformer.Example.ThirdPerson
             {
                 character.SwitchScaleTest();
             }
-            
+
             if (Keyboard.current.digit1Key.wasPressedThisFrame)
             {
                 SwitchCharacter(0);
             }
-            
+
             if (Keyboard.current.digit2Key.wasPressedThisFrame)
             {
                 SwitchCharacter(1);
             }
-            
+
             if (Keyboard.current.digit3Key.wasPressedThisFrame)
             {
                 SwitchCharacter(2);
@@ -136,12 +131,12 @@ namespace Platformer.Example.ThirdPerson
                     c.SetPositionAndRotationImmediate(pawn.GetPosition(), pawn.GetRotation());
                     pawn.SetActive(false);
                 }
-                
+
                 c.SetActive(true);
                 Possess(c);
             }
         }
-        
+
         public Character GetCharacter(int index)
         {
             if (index >= 0)
@@ -160,7 +155,7 @@ namespace Platformer.Example.ThirdPerson
 
             return null;
         }
-        
+
         protected override void OnPauseEvent(bool pause)
         {
             base.OnPauseEvent(pause);
@@ -180,17 +175,17 @@ namespace Platformer.Example.ThirdPerson
             {
                 return;
             }
-            
+
 #if UNITY_STANDALONE_WIN
             var value = turnAction.ReadValue<Vector2>();
             if (Math.IsNotZero(value.x))
             {
                 cameraTarget.AddYaw(value.x * Time.unscaledDeltaTime);
             }
-    
+
             if (Math.IsNotZero(value.y))
             {
-               cameraTarget.AddPitch(value.y * Time.unscaledDeltaTime);
+                cameraTarget.AddPitch(value.y * Time.unscaledDeltaTime);
             }
 #endif
 
@@ -205,11 +200,11 @@ namespace Platformer.Example.ThirdPerson
                 cameraTarget.AddPitchRate(value.y * Time.unscaledDeltaTime);
             }
         }
-        
+
         private void UpdateMovementInput()
         {
             var inputValue = movementAction.ReadValue<Vector2>();
-            
+
             if (overrideInput)
             {
                 inputValue = overrideInputValue;
@@ -243,7 +238,7 @@ namespace Platformer.Example.ThirdPerson
             {
                 character.StopJumping();
             }
-            
+
             InteractAction(InputType.Jump, context);
         }
 
@@ -257,7 +252,7 @@ namespace Platformer.Example.ThirdPerson
             {
                 character.UnCrouch();
             }
-            
+
             InteractAction(InputType.Crouch, context);
         }
 
@@ -271,7 +266,7 @@ namespace Platformer.Example.ThirdPerson
             {
                 character.StopSprint();
             }
-            
+
             InteractAction(InputType.Sprint, context);
         }
 
@@ -300,11 +295,7 @@ namespace Platformer.Example.ThirdPerson
 
         private void InteractAction(InputType type, InputAction.CallbackContext context)
         {
-            var inputContext = new InputContext()
-            {
-                type = type,
-                context = context
-            };
+            var inputContext = new InputContext() { type = type, context = context };
 
             ((IInteractor)character).Action(ref inputContext);
         }
@@ -315,7 +306,7 @@ namespace Platformer.Example.ThirdPerson
             {
                 brain.onCameraBlendStartEvent -= OnCameraBlendStart;
             }
-            
+
             playerInput.RemoveAction("Character", "Movement", MovementAction);
             playerInput.RemoveAction("Character", "Turn", TurnAction);
             playerInput.RemoveAction("Character", "TurnRate", TurnRateAction);

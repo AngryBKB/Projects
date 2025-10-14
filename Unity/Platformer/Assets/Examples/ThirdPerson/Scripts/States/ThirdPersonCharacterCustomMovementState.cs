@@ -1,4 +1,5 @@
-﻿namespace Platformer.Example.ThirdPerson {
+﻿namespace Platformer.Example.ThirdPerson
+{
     public partial class ThirdPersonCharacterMovement
     {
         public abstract class ThirdPersonCharacterCustomMovementState : IThirdPersonCharacterCustomMovementState
@@ -12,7 +13,6 @@
 
             public virtual void Enter()
             {
-                
             }
 
             public virtual void UpdateRotation(float deltaTime)

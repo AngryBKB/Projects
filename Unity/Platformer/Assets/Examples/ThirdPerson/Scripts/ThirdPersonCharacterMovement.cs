@@ -3,7 +3,7 @@
     public partial class ThirdPersonCharacterMovement : CharacterMovement
     {
         private IThirdPersonCharacterCustomMovementState customMovementState;
-        
+
         public void DoClimb(Climbable climbable)
         {
             customMovementState = new ThirdPersonCharacterCustomMovementStateClimb(this, climbable);
@@ -51,7 +51,7 @@
             customMovementState = new ThirdPersonCharacterCustomMovementStateDash(this, impulse, time);
             customMovementState.Enter();
         }
-        
+
         public void ExitDash()
         {
             if (movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.Dash)
@@ -68,12 +68,12 @@
                 customMovementState = null;
             }
         }
-        
+
         private void SetCustomMovementMode(CustomMovementMode mode)
         {
             SetMovementMode(MovementMode.Custom, (int)mode);
         }
-        
+
         protected override void CustomMovement(float deltaTime)
         {
             base.CustomMovement(deltaTime);

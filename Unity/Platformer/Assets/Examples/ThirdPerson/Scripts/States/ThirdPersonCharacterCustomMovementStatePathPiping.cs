@@ -1,21 +1,18 @@
 ﻿using UnityEngine;
 
-namespace Platformer.Example.ThirdPerson {
-    public partial class ThirdPersonCharacterMovement 
+namespace Platformer.Example.ThirdPerson
+{
+    public partial class ThirdPersonCharacterMovement
     {
-        public class ThirdPersonCharacterCustomMovementStatePathPiping : ThirdPersonCharacterCustomMovementState 
+        public class ThirdPersonCharacterCustomMovementStatePathPiping : ThirdPersonCharacterCustomMovementState
         {
             private PathPipingInfo pathPipingInfo;
 
             public ThirdPersonCharacterCustomMovementStatePathPiping(ThirdPersonCharacterMovement movement, PathPiping pathPiping) : base(movement)
             {
-                pathPipingInfo = new PathPipingInfo()
-                {
-                    pathPiping = pathPiping,
-                    index = 0
-                };
+                pathPipingInfo = new PathPipingInfo() { pathPiping = pathPiping, index = 0 };
             }
-            
+
             public override void Enter()
             {
                 pathPipingInfo.Init();
@@ -48,7 +45,8 @@ namespace Platformer.Example.ThirdPerson {
                 }
             }
 
-            public override void Exit() {
+            public override void Exit()
+            {
                 characterMovement.resolveOverlaps = true;
                 characterMovement.SetPlatform(null);
                 characterMovement.SetMovementMode(MovementMode.Falling);

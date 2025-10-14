@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 
-namespace Platformer.Example.ThirdPerson {
+namespace Platformer.Example.ThirdPerson
+{
     public partial class ThirdPersonCharacterMovement
     {
         public class ThirdPersonCharacterCustomMovementStateClimb : ThirdPersonCharacterCustomMovementState
@@ -26,7 +27,7 @@ namespace Platformer.Example.ThirdPerson {
 
                     characterMovement.AddIgnoreCollider(c);
                 }
-                
+
                 characterMovement.SetMaxCustomSpeed(climbInfo.climbable.GetMaxSpeed());
                 characterMovement.SetPlatform(climbInfo.climbable.platform);
                 characterMovement.SetCustomMovementMode(CustomMovementMode.Climb);
@@ -49,7 +50,8 @@ namespace Platformer.Example.ThirdPerson {
             public override void CustomMovement(float deltaTime)
             {
                 Vector3 newVelocity = Vector3.zero;
-                switch (climbInfo.state) {
+                switch (climbInfo.state)
+                {
                     case ClimbState.Grabbing:
                     case ClimbState.Releasing:
                         climbInfo.time += deltaTime;

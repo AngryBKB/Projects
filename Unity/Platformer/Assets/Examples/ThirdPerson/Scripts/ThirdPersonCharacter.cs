@@ -6,18 +6,17 @@ namespace Platformer.Example.ThirdPerson
 {
     public class ThirdPersonCharacter : Character, IInteractor, ICollector
     {
-        [Header("Test Settings")]
-        [SerializeField]
+        [Header("Test Settings")] [SerializeField]
         private float sprintSpeed = 12;
 
         private readonly List<IInteractable> interactables = new List<IInteractable>();
         private Gravity gravity;
-    
+
         private float savedMaxWalkSpeed;
         private Coroutine modelScaleCoroutine;
 
         private IInteractable currInteractable;
-    
+
         protected override void Start()
         {
             base.Start();
@@ -33,13 +32,13 @@ namespace Platformer.Example.ThirdPerson
                 characterMovement.SetGravity(value);
             }
         }
-    
+
         public void Sprint()
         {
             savedMaxWalkSpeed = characterMovement.GetMaxWalkSpeed();
             characterMovement.SetMaxWalkSpeed(sprintSpeed);
         }
-    
+
         public void StopSprint()
         {
             characterMovement.SetMaxWalkSpeed(savedMaxWalkSpeed);
@@ -54,7 +53,7 @@ namespace Platformer.Example.ThirdPerson
             }
         }
 
-        #region IInteractor
+#region IInteractor
 
         public void Action(ref InputContext context)
         {
@@ -67,7 +66,7 @@ namespace Platformer.Example.ThirdPerson
                     i -= 1;
                     continue;
                 }
-                
+
                 if (!interactable.enabled || !interactable.CanInteract(this, in context))
                 {
                     continue;
@@ -110,7 +109,7 @@ namespace Platformer.Example.ThirdPerson
             {
                 ((ThirdPersonCharacterMovement)characterMovement).DoPathPiping(pathPiping);
             }
-            
+
             currInteractable = interactable;
         }
 
@@ -120,7 +119,7 @@ namespace Platformer.Example.ThirdPerson
             // {
             //     return;
             // }
-            
+
             if (interactable is Climbable climbable)
             {
                 ((ThirdPersonCharacterMovement)characterMovement).ExitClimb();
@@ -153,7 +152,7 @@ namespace Platformer.Example.ThirdPerson
                     i -= 1;
                     continue;
                 }
-                
+
                 if (!interactable.enabled)
                 {
                     continue;
@@ -172,19 +171,21 @@ namespace Platformer.Example.ThirdPerson
             {
                 return controller.GetCamera();
             }
-            
+
             return null;
         }
-        #endregion
+
+#endregion
 
         private float targetScale = 1;
+
         public void SwitchScaleTest()
         {
             if (modelScaleCoroutine != null)
             {
                 return;
             }
-            
+
             if (Mathf.Approximately(targetScale, 1))
             {
                 targetScale = 0.1f;
@@ -202,11 +203,11 @@ namespace Platformer.Example.ThirdPerson
                 characterMovement.SetCharacterRadiusAndHeight(radius, height);
                 var scale = characterModel.transform.localScale / targetScale;
                 ModelScale(scale);
-                
+
                 targetScale = 1f;
             }
         }
-    
+
         protected override void OnCrouchStateChange(bool isCrouching, float height)
         {
             base.OnCrouchStateChange(isCrouching, height);
@@ -229,7 +230,7 @@ namespace Platformer.Example.ThirdPerson
             {
                 StopCoroutine(modelScaleCoroutine);
             }
-            
+
             modelScaleCoroutine = StartCoroutine(ModelScaleCoroutine(target, time));
         }
 
@@ -251,7 +252,7 @@ namespace Platformer.Example.ThirdPerson
             cachedTransform.localScale = target;
             modelScaleCoroutine = null;
         }
-    
+
         public override Vector3 GetGravity()
         {
             return gravity.GetGravity(characterMovement.GetPosition());

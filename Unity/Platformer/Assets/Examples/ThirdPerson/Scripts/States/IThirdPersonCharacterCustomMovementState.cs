@@ -1,4 +1,5 @@
-﻿namespace Platformer.Example.ThirdPerson {
+﻿namespace Platformer.Example.ThirdPerson
+{
     public partial class ThirdPersonCharacterMovement
     {
         public interface IThirdPersonCharacterCustomMovementState

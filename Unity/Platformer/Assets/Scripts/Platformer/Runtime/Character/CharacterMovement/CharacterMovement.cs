@@ -240,30 +240,6 @@ namespace Platformer
 
         #endregion
 
-        // #region Events
-        //
-        // public delegate void OnCollidedDelegate(in CollisionResult result);
-        //
-        // public event OnCollidedDelegate OnCollided;
-        //
-        // public delegate void OnFindGroundDelegate(in GroundInfo info);
-        //
-        // public event OnFindGroundDelegate OnFindGround;
-        //
-        // public delegate void OnPlatformChangedDelegate(Rigidbody prevPlatform);
-        //
-        // public event OnPlatformChangedDelegate OnPlatformChanged;
-        //
-        // public delegate void OnMovementModeChangedDelegate(MovementMode prevMovementMode, int prevCustomMovementMode);
-        //
-        // public event OnMovementModeChangedDelegate OnMovementModeChanged;
-        //
-        // public delegate void OnCrouchStateChangedDelegate(bool isCrouching, float height);
-        //
-        // public event OnCrouchStateChangedDelegate OnCrouchStateChanged;
-        //
-        // #endregion
-
         #region Functions
 
         protected override void Awake()
@@ -1890,14 +1866,6 @@ namespace Platformer
 
         private void InvokeEvents()
         {
-            // if (OnCollided != null)
-            // {
-            //     for (var i = 0; i < collisionResultCount; i++)
-            //     {
-            //         OnCollided.Invoke(in collisionResultCache[i]);
-            //     }
-            // }
-
             if (onCollided != null)
             {
                 for (var i = 0; i < collisionResultCount; i++)
@@ -1908,7 +1876,6 @@ namespace Platformer
 
             if (groundInfo.isOnGround)
             {
-                //OnFindGround?.Invoke(in groundInfo);
                 onFindGround?.Invoke(groundInfo);
             }
 
@@ -1919,7 +1886,6 @@ namespace Platformer
         {
             if (prevPlatformInfo.rigidbody != platformInfo.rigidbody)
             {
-                //OnPlatformChanged?.Invoke(prevPlatformInfo.rigidbody);
                 onPlatformChanged?.Invoke(prevPlatformInfo.rigidbody);
             }
         }
@@ -1933,7 +1899,6 @@ namespace Platformer
 
             isCrouching = true;
             SetupCollider(characterRadius, crouchedHeight);
-            //OnCrouchStateChanged?.Invoke(true, capsuleHeight);
             onCrouchStateChanged?.Invoke(true, capsuleHeight);
         }
 
@@ -1966,7 +1931,6 @@ namespace Platformer
 
             isCrouching = false;
             SetupCollider(characterRadius, characterHeight);
-            //OnCrouchStateChanged?.Invoke(false, capsuleHeight);
             onCrouchStateChanged?.Invoke(false, capsuleHeight);
             return true;
         }
@@ -2032,7 +1996,6 @@ namespace Platformer
                 groundInfo.Clear();
             }
 
-            //OnMovementModeChanged?.Invoke(prevMovementMode, prevCustomMovementMode);
             onMovementModeChanged?.Invoke(prevMovementMode, prevCustomMovementMode);
         }
 
@@ -2163,13 +2126,11 @@ namespace Platformer
 
         public override void SetPosition(Vector3 value)
         {
-             //SetPosition(value, false); 
              pendingPosition.Set(value);
         }
         
         public void SetPositionImmediate(Vector3 value)
         {
-            //SetPosition(value, false); 
             cachedRigidbody.position = value;
             cachedTransform.position = value;
         }
@@ -2181,13 +2142,11 @@ namespace Platformer
 
         public override void SetRotation(Quaternion value)
         {
-            //SetRotation(value, true);
             pendingRotation.Set(value);
         }
         
         public void SetRotationImmediate(Quaternion value)
         {
-            //SetRotation(value, true);
             cachedRigidbody.rotation = value;
             cachedTransform.rotation = value;
         }
