@@ -34,6 +34,7 @@ namespace Platformer.Example.ThirdPerson
         {
             base.Start();
             ui = GameMode.Get().GetUISystem().CreateUI<ThirdPersonUI>(this, nameof(ThirdPersonUI));
+            ui.Hide();
         }
 
         public override void Possess(Pawn inPawn)
@@ -64,23 +65,25 @@ namespace Platformer.Example.ThirdPerson
         protected override void SetupInputComponent()
         {
             base.SetupInputComponent();
-            movementAction = playerInput.FindAction("Character", "Movement");
-            turnAction = playerInput.FindAction("Character", "Turn");
-            turnRateAction = playerInput.FindAction("Character", "TurnRate");
+            playerInput.LoadBindingOverrides();
+            
+            movementAction = playerInput.FindAction(InputActionMapName.Character, InputActionName.Movement);
+            turnAction = playerInput.FindAction(InputActionMapName.Character, InputActionName.Turn);
+            turnRateAction = playerInput.FindAction(InputActionMapName.Character, InputActionName.TurnRate);
 
-            playerInput.BindAction("Character", "Movement", MovementAction);
-            playerInput.BindAction("Character", "Turn", TurnAction);
-            playerInput.BindAction("Character", "TurnRate", TurnRateAction);
-            playerInput.BindAction("Character", "Jump", JumpAction);
-            playerInput.BindAction("Character", "Crouch", CrouchAction);
-            playerInput.BindAction("Character", "Sprint", SprintAction);
-            playerInput.BindAction("Character", "Dash", DashAction);
-            playerInput.BindAction("Character", "Interact", InteractAction);
-            playerInput.BindAction("Character", "Zoom", InputEvent.Performed, ZoomAction);
-            playerInput.BindAction("Character", "Menu", InputEvent.Pressed, MenuAction);
-
-            playerInput.EnableMap("Character");
-            playerInput.DisableMap("Menu");
+            playerInput.BindAction(InputActionMapName.Character, InputActionName.Movement, MovementAction);
+            playerInput.BindAction(InputActionMapName.Character, InputActionName.Turn, TurnAction);
+            playerInput.BindAction(InputActionMapName.Character, InputActionName.TurnRate, TurnRateAction);
+            playerInput.BindAction(InputActionMapName.Character, InputActionName.Jump, JumpAction);
+            playerInput.BindAction(InputActionMapName.Character, InputActionName.Crouch, CrouchAction);
+            playerInput.BindAction(InputActionMapName.Character, InputActionName.Sprint, SprintAction);
+            playerInput.BindAction(InputActionMapName.Character, InputActionName.Dash, DashAction);
+            playerInput.BindAction(InputActionMapName.Character, InputActionName.Interact, InteractAction);
+            playerInput.BindAction(InputActionMapName.Character, InputActionName.Zoom, InputEvent.Performed, ZoomAction);
+            playerInput.BindAction(InputActionMapName.Character, InputActionName.Menu, InputEvent.Pressed, MenuAction);
+            
+            playerInput.EnableMap(InputActionMapName.Character);
+            playerInput.DisableMap(InputActionMapName.Menu);
         }
 
         private void OnCameraBlendStart(ICamera outCamera, ICamera inCamera)
@@ -161,11 +164,11 @@ namespace Platformer.Example.ThirdPerson
             base.OnPauseEvent(pause);
             if (pause)
             {
-                playerInput.DisableMap("Character");
+                playerInput.DisableMap(InputActionMapName.Character);
             }
             else
             {
-                playerInput.EnableMap("Character");
+                playerInput.EnableMap(InputActionMapName.Character);
             }
         }
 
@@ -289,8 +292,7 @@ namespace Platformer.Example.ThirdPerson
 
         private void MenuAction(InputAction.CallbackContext context)
         {
-            GameMode.Get().Pause();
-            ui.ShowMenu();
+            ui.Show();
         }
 
         private void InteractAction(InputType type, InputAction.CallbackContext context)
@@ -307,16 +309,16 @@ namespace Platformer.Example.ThirdPerson
                 brain.onCameraBlendStartEvent -= OnCameraBlendStart;
             }
 
-            playerInput.RemoveAction("Character", "Movement", MovementAction);
-            playerInput.RemoveAction("Character", "Turn", TurnAction);
-            playerInput.RemoveAction("Character", "TurnRate", TurnRateAction);
-            playerInput.RemoveAction("Character", "Jump", JumpAction);
-            playerInput.RemoveAction("Character", "Crouch", CrouchAction);
-            playerInput.RemoveAction("Character", "Sprint", SprintAction);
-            playerInput.RemoveAction("Character", "Dash", DashAction);
-            playerInput.RemoveAction("Character", "Interact", InteractAction);
-            playerInput.RemoveAction("Character", "Zoom", InputEvent.Performed, ZoomAction);
-            playerInput.RemoveAction("Character", "Menu", InputEvent.Pressed, MenuAction);
+            playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Movement, MovementAction);
+            playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Turn, TurnAction);
+            playerInput.RemoveAction(InputActionMapName.Character, InputActionName.TurnRate, TurnRateAction);
+            playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Jump, JumpAction);
+            playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Crouch, CrouchAction);
+            playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Sprint, SprintAction);
+            playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Dash, DashAction);
+            playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Interact, InteractAction);
+            playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Zoom, InputEvent.Performed, ZoomAction);
+            playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Menu, InputEvent.Pressed, MenuAction);
 
             base.OnDestroy();
         }

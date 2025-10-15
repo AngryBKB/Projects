@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 
@@ -17,7 +18,7 @@ namespace Platformer
 
         [SerializeField]
         private Canvas canvas;
-        
+
         public T CreateUI<T>(Controller controller, string path) where T : UI
         {
             return CreateUI(controller, path) as T;
@@ -50,7 +51,7 @@ namespace Platformer
                 eventSystem.SetSelectedGameObject(go);
             }
         }
-
+        
         public Canvas GetCanvas()
         {
             return canvas;

@@ -60,6 +60,20 @@
             }
         }
 
+        public void DoPlummet()
+        {
+            customMovementState = new ThirdPersonCharacterCustomMovementStatePlummet(this);
+            customMovementState.Enter();
+        }
+        
+        public void ExitPlummet()
+        {
+            if (movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.Plummet)
+            {
+                ExitMovementState();
+            }
+        }
+
         private void ExitMovementState()
         {
             if (customMovementState != null)
@@ -96,6 +110,21 @@
             {
                 base.UpdateRotation(deltaTime);
             }
+        }
+
+        protected override bool NeedCheckGround()
+        {
+            if (forceNoGroundTimer <= 0)
+            {
+                if (movementMode == MovementMode.Custom)
+                {
+                    return customMovementMode == (int)CustomMovementMode.Dash || customMovementMode == (int)CustomMovementMode.Dash;
+                }
+
+                return movementMode is MovementMode.Walking or MovementMode.Falling || movementMode == MovementMode.Swimming;
+            }
+            
+            return false;
         }
     }
 }

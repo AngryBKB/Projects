@@ -2,9 +2,9 @@
 {
     public class UI : GameBehaviour
     {
-        protected virtual void Start()
-        {
-            
-        }
+        // protected virtual void Start()
+        // {
+        //     
+        // }
     }
 }

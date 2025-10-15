@@ -1344,7 +1344,7 @@ namespace Platformer
         private Vector3 SlideAlongSurface(ref int iteration, Vector3 inputSlide, Vector3 slide, Vector3 normal, bool stable, ref Vector3 prevNormal)
         {
             normal = ComputeObstructionNormal(normal, stable);
-            if (stable && CheckGround())
+            if (stable && NeedCheckGround())
             {
                 slide = ComputeSlideVector(slide, normal, true);
             }
@@ -1389,7 +1389,7 @@ namespace Platformer
 
         private Vector3 ComputeObstructionNormal(Vector3 normal, bool stable)
         {
-            if (groundInfo.isStableGround && CheckGround() && !stable)
+            if (groundInfo.isStableGround && NeedCheckGround() && !stable)
             {
                 var obstructionNormal = Vector3.Normalize(Vector3.Cross(Vector3.Cross(groundInfo.normal, normal), characterUp));
                 if (Math.IsZero(obstructionNormal))
@@ -1515,7 +1515,7 @@ namespace Platformer
 
         private void FindGround(ref Vector3 position, Quaternion rotation, out GroundInfo outInfo)
         {
-            if (!CheckGround())
+            if (!NeedCheckGround())
             {
                 outInfo = new GroundInfo();
                 return;
@@ -1951,7 +1951,7 @@ namespace Platformer
             forceNoGroundTimer = noGroundTime;
         }
 
-        protected bool CheckGround()
+        protected virtual bool NeedCheckGround()
         {
             return forceNoGroundTimer <= 0 && (movementMode == MovementMode.Walking || movementMode == MovementMode.Falling || movementMode == MovementMode.Swimming);
         }

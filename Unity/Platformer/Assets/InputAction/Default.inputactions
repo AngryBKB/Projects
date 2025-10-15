@@ -321,8 +321,30 @@
                 },
                 {
                     "name": "",
+                    "id": "0252481e-5223-4cf2-8148-b577b701a1cd",
+                    "path": "<Gamepad>/buttonWest",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Interact",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "4e971779-f924-4dd2-add2-df3f329e91c4",
                     "path": "<Keyboard>/escape",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Menu",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f28a24e4-5cb7-4a63-9ae6-be567f4ef875",
+                    "path": "<Gamepad>/menu",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

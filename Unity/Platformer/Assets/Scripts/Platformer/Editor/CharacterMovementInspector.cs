@@ -32,7 +32,7 @@ namespace Platformer.Editor
             EditorGUILayout.LabelField("Is Stable Ground", groundHitInfo.isStableGround.ToString());
             EditorGUILayout.ObjectField("Ground Collider", groundHitInfo.collider, typeof(Collider), false);
 
-            var slopAngle = groundHitInfo.isOnGround ? Vector3.Angle(groundHitInfo.normal, movement.transform.up) : 0;
+            var slopAngle = groundHitInfo.isOnGround ? Vector3.Angle(groundHitInfo.normal, movement.GetCharacterUp()) : 0;
             EditorGUILayout.LabelField("Slop Angle", slopAngle.ToString(CultureInfo.InvariantCulture));
 
             EditorGUILayout.LabelField("Submergence", movement.GetWaterInfo().submergence.ToString(CultureInfo.InvariantCulture));

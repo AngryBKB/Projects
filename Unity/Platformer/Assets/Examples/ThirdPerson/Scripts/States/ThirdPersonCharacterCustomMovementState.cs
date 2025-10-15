@@ -4,7 +4,7 @@
     {
         public abstract class ThirdPersonCharacterCustomMovementState : IThirdPersonCharacterCustomMovementState
         {
-            protected ThirdPersonCharacterMovement characterMovement;
+            protected readonly ThirdPersonCharacterMovement characterMovement;
 
             public ThirdPersonCharacterCustomMovementState(ThirdPersonCharacterMovement movement)
             {

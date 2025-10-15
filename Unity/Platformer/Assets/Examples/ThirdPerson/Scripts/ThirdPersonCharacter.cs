@@ -120,15 +120,15 @@ namespace Platformer.Example.ThirdPerson
             //     return;
             // }
 
-            if (interactable is Climbable climbable)
+            if (interactable is Climbable)
             {
                 ((ThirdPersonCharacterMovement)characterMovement).ExitClimb();
             }
-            else if (interactable is Grabable grabable)
+            else if (interactable is Grabable)
             {
                 ((ThirdPersonCharacterMovement)characterMovement).ExitGrab();
             }
-            else if (interactable is PathPiping pathPiping)
+            else if (interactable is PathPiping)
             {
                 ((ThirdPersonCharacterMovement)characterMovement).ExitPathPiping();
             }

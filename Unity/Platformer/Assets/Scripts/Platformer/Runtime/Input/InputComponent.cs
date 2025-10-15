@@ -7,7 +7,7 @@ namespace Platformer
     public class InputComponent : MonoBehaviour
     {
         [SerializeField]
-        private InputActionAsset actionAsset;
+        protected InputActionAsset actionAsset;
 
         public InputAction FindAction(string actionMap, string actionName)
         {
@@ -132,6 +132,19 @@ namespace Platformer
                 default:
                     throw new ArgumentOutOfRangeException(nameof(inputEvent), inputEvent, null);
             }
+        }
+
+        public void LoadBindingOverridesFromJson(string json)
+        {
+            if (!string.IsNullOrEmpty(json))
+            {
+                actionAsset.LoadBindingOverridesFromJson(json);
+            }
+        }
+        
+        public string SaveBindingOverridesAsJson()
+        {
+            return actionAsset.SaveBindingOverridesAsJson();
         }
 
         public void Enable()

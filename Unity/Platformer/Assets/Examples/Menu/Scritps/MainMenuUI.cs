@@ -10,9 +10,8 @@ namespace Platformer.Example.Menu
         [SerializeField]
         public GameObject levelGo;
         
-        protected override void Start()
+        private void Start()
         {
-            base.Start();
             ShowMenu();
         }
 

@@ -7,5 +7,6 @@
         Grab,
         PathPiping,
         Dash,
+        Plummet,
     }
 }
