@@ -8,11 +8,27 @@ namespace Platformer.Example.ThirdPerson
         {
             private ClimbInfo climbInfo;
 
-            public ThirdPersonCharacterCustomMovementStateClimb(ThirdPersonCharacterMovement movement, Climbable climbable) : base(movement)
+            public ThirdPersonCharacterCustomMovementStateClimb(ThirdPersonCharacterMovement movement) : base(movement)
             {
+
+            }
+
+            public override bool HasInteractable()
+            {
+                return true;
+            }
+
+            public override void SetInteractable(IInteractable interactable)
+            {
+                var climbable = (Climbable)interactable;
                 climbInfo = new ClimbInfo { climbable = climbable, state = ClimbState.Grabbing, startPosition = characterMovement.GetPosition(), startRotation = characterMovement.GetRotation() };
                 climbInfo.endPosition = climbable.FindClosestPointOnPath(climbInfo.startPosition, out climbInfo.overstep);
                 climbInfo.endRotation = climbInfo.GetRotation();
+            }
+
+            public override void ClearInteractable()
+            {
+                ((IInteractor)characterMovement.pawn).CancelInteract(climbInfo.climbable);
             }
 
             public override void Enter()

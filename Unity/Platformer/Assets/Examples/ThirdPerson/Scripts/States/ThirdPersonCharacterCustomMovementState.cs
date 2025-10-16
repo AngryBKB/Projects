@@ -19,6 +19,21 @@
             public virtual void Enter()
             {
             }
+            
+            public virtual bool HasInteractable()
+            {
+                return false;
+            }
+            
+            public virtual void SetInteractable(IInteractable interactable)
+            {
+                
+            }
+
+            public virtual void ClearInteractable()
+            {
+                
+            }
 
             public virtual void UpdateRotation(float deltaTime)
             {

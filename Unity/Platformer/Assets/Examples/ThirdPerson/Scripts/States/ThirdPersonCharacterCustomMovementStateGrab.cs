@@ -6,9 +6,24 @@
         {
             private Grabable grabable;
 
-            public ThirdPersonCharacterCustomMovementStateGrab(ThirdPersonCharacterMovement movement, Grabable grabable) : base(movement)
+            public ThirdPersonCharacterCustomMovementStateGrab(ThirdPersonCharacterMovement movement) : base(movement)
             {
-                this.grabable = grabable;
+                
+            }
+
+            public override bool HasInteractable()
+            {
+                return true;
+            }
+            
+            public override void SetInteractable(IInteractable interactable)
+            {
+                grabable = (Grabable)interactable;
+            }
+            
+            public override void ClearInteractable()
+            {
+                ((IInteractor)characterMovement.pawn).CancelInteract(grabable);
             }
 
             public override void Enter()

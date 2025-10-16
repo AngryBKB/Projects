@@ -6,7 +6,8 @@
 
         public void DoClimb(Climbable climbable)
         {
-            var state = new ThirdPersonCharacterCustomMovementStateClimb(this, climbable);
+            var state = new ThirdPersonCharacterCustomMovementStateClimb(this);
+            state.SetInteractable(climbable);
             if (state.CanEnter())
             {
                 state.Enter();
@@ -24,7 +25,8 @@
 
         public void DoGrab(Grabable grabable)
         {
-            var state = new ThirdPersonCharacterCustomMovementStateGrab(this, grabable);
+            var state = new ThirdPersonCharacterCustomMovementStateGrab(this);
+            state.SetInteractable(grabable);
             if (state.CanEnter())
             {
                 state.Enter();
@@ -42,7 +44,8 @@
 
         public void DoPathPiping(PathPiping pathPiping)
         {
-            var state = new ThirdPersonCharacterCustomMovementStatePathPiping(this, pathPiping);
+            var state = new ThirdPersonCharacterCustomMovementStatePathPiping(this);
+            state.SetInteractable(pathPiping);
             if (state.CanEnter())
             {
                 state.Enter();
@@ -154,6 +157,10 @@
             if (movementMode == MovementMode.Custom && customMovementState != null)
             {
                 ExitMovementState(false);
+                if (customMovementState.HasInteractable())
+                {
+                    customMovementState.ClearInteractable();
+                }
             }
             
             base.OnPreMovementModeChange(newMovementMode, newCustomMovementMode);

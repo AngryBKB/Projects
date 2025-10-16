@@ -8,9 +8,24 @@ namespace Platformer.Example.ThirdPerson
         {
             private PathPipingInfo pathPipingInfo;
 
-            public ThirdPersonCharacterCustomMovementStatePathPiping(ThirdPersonCharacterMovement movement, PathPiping pathPiping) : base(movement)
+            public ThirdPersonCharacterCustomMovementStatePathPiping(ThirdPersonCharacterMovement movement) : base(movement)
             {
-                pathPipingInfo = new PathPipingInfo() { pathPiping = pathPiping, index = 0 };
+                
+            }
+
+            public override bool HasInteractable()
+            {
+                return true;
+            }
+
+            public override void SetInteractable(IInteractable interactable)
+            {
+                pathPipingInfo = new PathPipingInfo() { pathPiping = (PathPiping)interactable, index = 0 };
+            }
+            
+            public override void ClearInteractable()
+            {
+                ((IInteractor)characterMovement.pawn).CancelInteract(pathPipingInfo.pathPiping);
             }
 
             public override void Enter()

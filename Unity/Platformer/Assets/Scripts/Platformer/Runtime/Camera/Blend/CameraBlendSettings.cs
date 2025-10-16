@@ -14,8 +14,8 @@ namespace Platformer
 
         public CameraBlendDefinition FindCameraBlendDefinition(ICamera from, ICamera to)
         {
-            string fromName = from == null ? AnyCamera : from.GetName();
-            string toName = to == null ? AnyCamera : to.GetName();
+            var fromName = from == null ? AnyCamera : from.GetName();
+            var toName = to == null ? AnyCamera : to.GetName();
             foreach (var setting in settings)
             {
                 if ((setting.from == fromName || setting.from == AnyCamera) && (setting.to == toName || setting.to == AnyCamera))
