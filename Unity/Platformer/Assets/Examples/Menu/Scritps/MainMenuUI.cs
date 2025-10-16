@@ -12,6 +12,7 @@ namespace Platformer.Example.Menu
         
         private void Start()
         {
+            RuntimeDeactive.valid = true;
             ShowMenu();
         }
 
