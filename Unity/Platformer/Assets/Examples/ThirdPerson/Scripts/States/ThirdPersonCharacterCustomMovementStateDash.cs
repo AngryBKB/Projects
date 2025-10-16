@@ -40,11 +40,15 @@ namespace Platformer.Example.ThirdPerson
                 }
             }
 
-            public override void Exit()
+            public override void Exit(bool resetMovementState)
             {
                 characterMovement.useGravity = true;
                 characterMovement.SetVelocity(Vector3.zero);
-                characterMovement.SetMovementMode(MovementMode.Falling);
+                
+                if (resetMovementState)
+                {
+                    characterMovement.SetMovementMode(MovementMode.Falling);
+                }
             }
         }
     }

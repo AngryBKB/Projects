@@ -45,11 +45,15 @@ namespace Platformer.Example.ThirdPerson
                 }
             }
 
-            public override void Exit()
+            public override void Exit(bool resetMovementState)
             {
                 characterMovement.resolveOverlaps = true;
                 characterMovement.SetPlatform(null);
-                characterMovement.SetMovementMode(MovementMode.Falling);
+
+                if (resetMovementState)
+                {
+                    characterMovement.SetMovementMode(MovementMode.Falling);
+                }
             }
         }
     }

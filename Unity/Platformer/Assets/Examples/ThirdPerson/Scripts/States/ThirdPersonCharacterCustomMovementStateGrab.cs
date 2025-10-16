@@ -27,11 +27,15 @@
             {
             }
 
-            public override void Exit()
+            public override void Exit(bool resetMovementState)
             {
                 characterMovement.SetUseGravity(true);
                 characterMovement.SetPlatform(null);
-                characterMovement.SetMovementMode(MovementMode.Falling);
+
+                if (resetMovementState)
+                {
+                    characterMovement.SetMovementMode(MovementMode.Falling);
+                }
             }
         }
     }

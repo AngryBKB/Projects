@@ -107,7 +107,7 @@ namespace Platformer.Example.ThirdPerson
                 characterMovement.PerformMovement(ref characterMovement.velocity, deltaTime);
             }
 
-            public override void Exit()
+            public override void Exit(bool resetMovementState)
             {
                 var colliders = climbInfo.climbable.GetComponentsInChildren<Collider>();
                 foreach (var c in colliders)
@@ -121,7 +121,11 @@ namespace Platformer.Example.ThirdPerson
                 }
 
                 characterMovement.SetPlatform(null);
-                characterMovement.SetMovementMode(MovementMode.Falling);
+
+                if (resetMovementState)
+                {
+                    characterMovement.SetMovementMode(MovementMode.Falling);
+                }
             }
         }
     }

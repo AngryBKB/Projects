@@ -53,6 +53,22 @@ namespace Platformer.Example.ThirdPerson
             }
         }
 
+        public override bool CanJump()
+        {
+            if (base.CanJump())
+            {
+                return true;
+            }
+
+            if (characterMovement.GetMovementMode() == MovementMode.Custom)
+            {
+                var customMovementMode = characterMovement.GetCustomMovementMode();
+                return customMovementMode == (int)CustomMovementMode.Climb;
+            }
+            
+            return false;
+        }
+
 #region IInteractor
 
         public void Action(ref InputContext context)

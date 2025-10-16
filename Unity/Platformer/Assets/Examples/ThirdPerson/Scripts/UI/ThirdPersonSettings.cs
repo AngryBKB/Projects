@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
 
@@ -12,6 +13,8 @@ namespace Platformer.Example.ThirdPerson
         
         private InputControlSchemeIndex controlScheme;
         private PlayerInputComponent playerInput;
+
+        private readonly List<ActionRebindUI> rebindUis = new List<ActionRebindUI>();
 
         private void Start()
         {
@@ -27,10 +30,9 @@ namespace Platformer.Example.ThirdPerson
 
         private void CreateInputActions()
         {
-            for (var i = content.childCount - 1; i >= 0; i--)
+            foreach (var ui in rebindUis)
             {
-                var child = content.GetChild(i);
-                Destroy(child.gameObject);
+                Destroy(ui.gameObject);
             }
             
             CreateAction(InputActionName.Jump);
@@ -53,10 +55,25 @@ namespace Platformer.Example.ThirdPerson
             var actionUI = Instantiate(prefab, content);
             actionUI.gameObject.SetActive(true);
             actionUI.Init(actionName, action, bindingIndex);
+
+            rebindUis.Add(actionUI);
         }
 
         private void BackAction(InputAction.CallbackContext context)
         {
+            Back();
+        }
+
+        public void Back()
+        {
+            foreach (var rebindUi in rebindUis)
+            {
+                if (rebindUi.CancelRebinding())
+                {
+                    return;
+                }
+            }
+            
             Close();
         }
 

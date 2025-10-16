@@ -53,7 +53,7 @@ namespace Platformer.Example.ThirdPerson
             GameMode.Get().UnPause();
         }
 
-        public void Settings()
+        public void OpenSettings()
         {
             var settings = GameMode.Get().GetUISystem().CreateUI<ThirdPersonSettings>(owner, nameof(ThirdPersonSettings));
             settings.onClosed.AddListener(() =>

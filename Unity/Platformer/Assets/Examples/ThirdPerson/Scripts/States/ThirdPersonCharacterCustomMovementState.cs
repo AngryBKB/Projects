@@ -11,6 +11,11 @@
                 characterMovement = movement;
             }
 
+            public virtual bool CanEnter()
+            {
+                return true;
+            }
+
             public virtual void Enter()
             {
             }
@@ -23,7 +28,7 @@
             {
             }
 
-            public virtual void Exit()
+            public virtual void Exit(bool resetMovementState)
             {
             }
         }

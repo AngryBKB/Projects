@@ -265,7 +265,7 @@ namespace Platformer
 
         private bool DoJump()
         {
-            if (characterMovement.IsCrouching() && (!canJumpOnCrouching || !characterMovement.UnCrouch()))
+            if (!CanJump())
             {
                 return false;
             }
@@ -323,7 +323,7 @@ namespace Platformer
             return true;
         }
 
-        public bool CanJump()
+        public virtual bool CanJump()
         {
             if (characterMovement.IsCrouching() && (!canJumpOnCrouching || !characterMovement.CheckUnCrouch()))
             {

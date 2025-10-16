@@ -6,8 +6,12 @@
 
         public void DoClimb(Climbable climbable)
         {
-            customMovementState = new ThirdPersonCharacterCustomMovementStateClimb(this, climbable);
-            customMovementState.Enter();
+            var state = new ThirdPersonCharacterCustomMovementStateClimb(this, climbable);
+            if (state.CanEnter())
+            {
+                state.Enter();
+                customMovementState = state;
+            }
         }
 
         public void ExitClimb()
@@ -20,8 +24,12 @@
 
         public void DoGrab(Grabable grabable)
         {
-            customMovementState = new ThirdPersonCharacterCustomMovementStateGrab(this, grabable);
-            customMovementState.Enter();
+            var state = new ThirdPersonCharacterCustomMovementStateGrab(this, grabable);
+            if (state.CanEnter())
+            {
+                state.Enter();
+                customMovementState = state;
+            }
         }
 
         public void ExitGrab()
@@ -34,8 +42,12 @@
 
         public void DoPathPiping(PathPiping pathPiping)
         {
-            customMovementState = new ThirdPersonCharacterCustomMovementStatePathPiping(this, pathPiping);
-            customMovementState.Enter();
+            var state = new ThirdPersonCharacterCustomMovementStatePathPiping(this, pathPiping);
+            if (state.CanEnter())
+            {
+                state.Enter();
+                customMovementState = state;
+            }
         }
 
         public void ExitPathPiping()
@@ -48,8 +60,12 @@
 
         public void DoDash(float impulse, float time = 0.75f)
         {
-            customMovementState = new ThirdPersonCharacterCustomMovementStateDash(this, impulse, time);
-            customMovementState.Enter();
+            var state = new ThirdPersonCharacterCustomMovementStateDash(this, impulse, time);
+            if (state.CanEnter())
+            {
+                state.Enter();
+                customMovementState = state;
+            }
         }
 
         public void ExitDash()
@@ -62,8 +78,12 @@
 
         public void DoPlummet()
         {
-            customMovementState = new ThirdPersonCharacterCustomMovementStatePlummet(this);
-            customMovementState.Enter();
+            var state = new ThirdPersonCharacterCustomMovementStatePlummet(this);
+            if (state.CanEnter())
+            {
+                state.Enter();
+                customMovementState = state;
+            }
         }
         
         public void ExitPlummet()
@@ -74,12 +94,14 @@
             }
         }
 
-        private void ExitMovementState()
+        private void ExitMovementState(bool resetMovementState = true)
         {
             if (customMovementState != null)
             {
-                customMovementState.Exit();
+                var state = customMovementState;
                 customMovementState = null;
+                
+                state.Exit(resetMovementState);
             }
         }
 
@@ -118,13 +140,23 @@
             {
                 if (movementMode == MovementMode.Custom)
                 {
-                    return customMovementMode == (int)CustomMovementMode.Dash || customMovementMode == (int)CustomMovementMode.Dash;
+                    return customMovementMode == (int)CustomMovementMode.Dash || customMovementMode == (int)CustomMovementMode.Plummet;
                 }
 
                 return movementMode is MovementMode.Walking or MovementMode.Falling || movementMode == MovementMode.Swimming;
             }
             
             return false;
+        }
+
+        protected override void OnPreMovementModeChange(MovementMode newMovementMode, int newCustomMovementMode)
+        {
+            if (movementMode == MovementMode.Custom && customMovementState != null)
+            {
+                ExitMovementState(false);
+            }
+            
+            base.OnPreMovementModeChange(newMovementMode, newCustomMovementMode);
         }
     }
 }

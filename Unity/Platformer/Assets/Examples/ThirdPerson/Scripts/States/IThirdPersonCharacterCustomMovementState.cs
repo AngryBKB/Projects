@@ -4,10 +4,11 @@
     {
         public interface IThirdPersonCharacterCustomMovementState
         {
+            bool CanEnter();
             void Enter();
             void UpdateRotation(float deltaTime);
             void CustomMovement(float deltaTime);
-            void Exit();
+            void Exit(bool resetMovementState);
         }
     }
 }

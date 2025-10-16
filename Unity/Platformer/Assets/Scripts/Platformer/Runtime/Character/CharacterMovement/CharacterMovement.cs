@@ -1981,6 +1981,8 @@ namespace Platformer
                 return;
             }
 
+            OnPreMovementModeChange(movementMode, customMovementMode);
+            
             var prevMovementMode = movementMode;
             var prevCustomMovementMode = customMovementMode;
             movementMode = newMovementMode;
@@ -1989,9 +1991,14 @@ namespace Platformer
             OnMovementModeChange(prevMovementMode, prevCustomMovementMode);
         }
 
+        protected virtual void OnPreMovementModeChange(MovementMode newMovementMode, int newCustomMovementMode)
+        {
+            
+        }
+
         protected virtual void OnMovementModeChange(MovementMode prevMovementMode, int prevCustomMovementMode)
         {
-            if (movementMode == MovementMode.Falling || movementMode == MovementMode.Flying)
+            if (!NeedCheckGround())
             {
                 groundInfo.Clear();
             }
