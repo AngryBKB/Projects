@@ -1,110 +1,153 @@
-﻿namespace Platformer.Example.ThirdPerson
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Platformer.Example.ThirdPerson
 {
     public partial class ThirdPersonCharacterMovement : CharacterMovement
     {
+        [Header("Grasp Edge Settings")]
+        [SerializeField]
+        protected bool checkGraspEdge = false;
+        
+        [SerializeField, Min(0)]
+        protected float graspEdgeSweepDistance = 0.2f;
+
+        [SerializeField, Min(0)]
+        protected float graspEdgeRaycastDistance = 0.2f;
+
+        [SerializeField, Min(0)]
+        protected float graspEdgeSpeed = 2;
+        
+        [Header("Dash Settings")]
+        [SerializeField, Min(0)]
+        protected float dashImpulse = 20;
+
+        [SerializeField, Min(0)]
+        protected float dashTime = 0.75f;
+        
+        [Header("Plummet Settings")]
+        [SerializeField, Min(0)]
+        protected float plummetSpeed = 10;
+
+        [SerializeField, Min(0)]
+        protected float plummetTime = 1;
+        
         private IThirdPersonCharacterCustomMovementState customMovementState;
 
-        public void DoClimb(Climbable climbable)
+        private readonly Dictionary<Type, IThirdPersonCharacterCustomMovementState> customMovementStates = new Dictionary<Type, IThirdPersonCharacterCustomMovementState>();
+
+        protected override void Awake()
         {
-            var state = new ThirdPersonCharacterCustomMovementStateClimb(this);
-            state.SetInteractable(climbable);
-            if (state.CanEnter())
+            base.Awake();
+            customMovementStates.Add(typeof(Climbable), new ThirdPersonCharacterCustomMovementStateClimb(this));
+            customMovementStates.Add(typeof(Grabable), new ThirdPersonCharacterCustomMovementStateGrab(this));
+            customMovementStates.Add(typeof(PathPiping), new ThirdPersonCharacterCustomMovementStatePathPiping(this));
+        }
+
+        protected override void FallingMovement(float deltaTime)
+        {
+            base.FallingMovement(deltaTime);
+            CheckGraspEdge();
+        }
+
+        private void CheckGraspEdge()
+        {
+            if (!checkGraspEdge)
             {
-                state.Enter();
-                customMovementState = state;
+                return;
+            }
+            
+            var forward = updatedRotation * Vector3.forward;
+            var isHit = CollisionSweep(updatedPosition, updatedRotation, forward, graspEdgeSweepDistance, out var sweepHit);
+            if (!isHit || CheckIsCharacter(sweepHit.collider))
+            { 
+                return;
+            }
+            
+            var topPoint = updatedPosition + updatedRotation * capsuleTop + forward * sweepHit.distance;
+            isHit = CollisionRaycast(topPoint, characterDown, graspEdgeRaycastDistance, out var raycastHit);
+            if (!isHit)
+            {
+                return;
+            }
+
+            updatedPosition += forward * (sweepHit.distance - ContactOffset * 2);
+            updatedPosition += characterUp * (graspEdgeRaycastDistance - raycastHit.distance + ContactOffset * 2);
+
+            DoGraspEdge();
+        }
+
+        public void CheckCurrentInteractableEnterCustomMovementMode()
+        {
+            var interactable = ((IInteractor)pawn).GetCurrentInteractable();
+            if (interactable != null && customMovementStates.TryGetValue(interactable.GetType(), out var state))
+            {
+                DoCustomMovementModeState(state);
             }
         }
 
-        public void ExitClimb()
+        public void CheckCurrentInteractableExitCustomMovementMode()
         {
-            if (movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.Climb)
+            var interactable = ((IInteractor)pawn).GetCurrentInteractable();
+            if (interactable != null && customMovementStates.TryGetValue(interactable.GetType(), out var state) && state == customMovementState)
             {
-                ExitMovementState();
-            }
-        }
-
-        public void DoGrab(Grabable grabable)
-        {
-            var state = new ThirdPersonCharacterCustomMovementStateGrab(this);
-            state.SetInteractable(grabable);
-            if (state.CanEnter())
-            {
-                state.Enter();
-                customMovementState = state;
-            }
-        }
-
-        public void ExitGrab()
-        {
-            if (movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.Grab)
-            {
-                ExitMovementState();
-            }
-        }
-
-        public void DoPathPiping(PathPiping pathPiping)
-        {
-            var state = new ThirdPersonCharacterCustomMovementStatePathPiping(this);
-            state.SetInteractable(pathPiping);
-            if (state.CanEnter())
-            {
-                state.Enter();
-                customMovementState = state;
-            }
-        }
-
-        public void ExitPathPiping()
-        {
-            if (movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.PathPiping)
-            {
-                ExitMovementState();
-            }
-        }
-
-        public void DoDash(float impulse, float time = 0.75f)
-        {
-            var state = new ThirdPersonCharacterCustomMovementStateDash(this, impulse, time);
-            if (state.CanEnter())
-            {
-                state.Enter();
-                customMovementState = state;
-            }
-        }
-
-        public void ExitDash()
-        {
-            if (movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.Dash)
-            {
-                ExitMovementState();
-            }
-        }
-
-        public void DoPlummet()
-        {
-            var state = new ThirdPersonCharacterCustomMovementStatePlummet(this);
-            if (state.CanEnter())
-            {
-                state.Enter();
-                customMovementState = state;
+                ExitCurrentMovementState();
             }
         }
         
-        public void ExitPlummet()
+        public void DoDash(float impulse, float time)
         {
-            if (movementMode == MovementMode.Custom && customMovementMode == (int)CustomMovementMode.Plummet)
+            var state = new ThirdPersonCharacterCustomMovementStateDash(this, impulse, time);
+            DoCustomMovementModeState(state);
+        }
+
+        public void DoDash()
+        {
+            DoDash(dashImpulse, dashTime);
+        }
+        
+        public void DoPlummet(float speed, float time)
+        {
+            var state = new ThirdPersonCharacterCustomMovementStatePlummet(this, speed, time);
+            DoCustomMovementModeState(state);
+        }
+        
+        public void DoPlummet()
+        {
+            DoPlummet(plummetSpeed, plummetTime);
+        }
+
+        private void DoGraspEdge()
+        {
+            var state = new ThirdPersonCharacterCustomMovementStateGraspEdge(this);
+            DoCustomMovementModeState(state);
+        }
+
+        private void DoCustomMovementModeState(IThirdPersonCharacterCustomMovementState state)
+        {
+            if (state.CanEnter())
             {
-                ExitMovementState();
+                ExitCurrentMovementState(false);
+                
+                state.Enter();
+                customMovementState = state;
             }
         }
 
-        private void ExitMovementState(bool resetMovementState = true)
+        private void ExitCurrentMovementState(bool resetMovementMode = true, bool cancelCurrentInteract = false)
         {
             if (customMovementState != null)
             {
                 var state = customMovementState;
                 customMovementState = null;
                 
-                state.Exit(resetMovementState);
+                state.Exit(resetMovementMode);
+
+                if (cancelCurrentInteract)
+                {
+                    ((IInteractor)pawn).CancelCurrentInteract();
+                }
             }
         }
 
@@ -154,13 +197,9 @@
 
         protected override void OnPreMovementModeChange(MovementMode newMovementMode, int newCustomMovementMode)
         {
-            if (movementMode == MovementMode.Custom && customMovementState != null)
+            if (movementMode == MovementMode.Custom)
             {
-                ExitMovementState(false);
-                if (customMovementState.HasInteractable())
-                {
-                    customMovementState.ClearInteractable();
-                }
+                ExitCurrentMovementState(false, true);
             }
             
             base.OnPreMovementModeChange(newMovementMode, newCustomMovementMode);

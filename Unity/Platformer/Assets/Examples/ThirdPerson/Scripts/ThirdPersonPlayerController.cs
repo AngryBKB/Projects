@@ -78,6 +78,7 @@ namespace Platformer.Example.ThirdPerson
             playerInput.BindAction(InputActionMapName.Character, InputActionName.Crouch, CrouchAction);
             playerInput.BindAction(InputActionMapName.Character, InputActionName.Sprint, SprintAction);
             playerInput.BindAction(InputActionMapName.Character, InputActionName.Dash, DashAction);
+            playerInput.BindAction(InputActionMapName.Character, InputActionName.Plummet, PlummetAction);
             playerInput.BindAction(InputActionMapName.Character, InputActionName.Interact, InteractAction);
             playerInput.BindAction(InputActionMapName.Character, InputActionName.Zoom, InputEvent.Performed, ZoomAction);
             playerInput.BindAction(InputActionMapName.Character, InputActionName.Menu, InputEvent.Pressed, MenuAction);
@@ -275,7 +276,13 @@ namespace Platformer.Example.ThirdPerson
 
         private void DashAction(InputAction.CallbackContext context)
         {
-            ((ThirdPersonCharacterMovement)character.GetCharacterMovement()).DoDash(20);
+            ((ThirdPersonCharacterMovement)character.GetCharacterMovement()).DoDash();
+            InteractAction(InputType.Dash, context);
+        }
+
+        private void PlummetAction(InputAction.CallbackContext context)
+        {
+            ((ThirdPersonCharacterMovement)character.GetCharacterMovement()).DoPlummet();
             InteractAction(InputType.Dash, context);
         }
 
@@ -316,6 +323,7 @@ namespace Platformer.Example.ThirdPerson
             playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Crouch, CrouchAction);
             playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Sprint, SprintAction);
             playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Dash, DashAction);
+            playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Plummet, PlummetAction);
             playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Interact, InteractAction);
             playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Zoom, InputEvent.Performed, ZoomAction);
             playerInput.RemoveAction(InputActionMapName.Character, InputActionName.Menu, InputEvent.Pressed, MenuAction);

@@ -13,23 +13,10 @@ namespace Platformer.Example.ThirdPerson
                 
             }
 
-            public override bool HasInteractable()
-            {
-                return true;
-            }
-
-            public override void SetInteractable(IInteractable interactable)
-            {
-                pathPipingInfo = new PathPipingInfo() { pathPiping = (PathPiping)interactable, index = 0 };
-            }
-            
-            public override void ClearInteractable()
-            {
-                ((IInteractor)characterMovement.pawn).CancelInteract(pathPipingInfo.pathPiping);
-            }
-
             public override void Enter()
             {
+                pathPipingInfo = new PathPipingInfo() { pathPiping = (PathPiping)((IInteractor)characterMovement.pawn).GetCurrentInteractable(), index = 0 };
+
                 pathPipingInfo.Init();
                 characterMovement.resolveOverlaps = false;
                 characterMovement.SetPlatform(pathPipingInfo.pathPiping.platform);
@@ -56,16 +43,16 @@ namespace Platformer.Example.ThirdPerson
 
                 if (pathPipingInfo.pathPiping.IsReacheEnd(pathPipingInfo.index))
                 {
-                    ((IInteractor)characterMovement.pawn).CancelInteract(pathPipingInfo.pathPiping);
+                    characterMovement.ExitCurrentMovementState(cancelCurrentInteract:true);
                 }
             }
 
-            public override void Exit(bool resetMovementState)
+            public override void Exit(bool resetMovementMode)
             {
                 characterMovement.resolveOverlaps = true;
                 characterMovement.SetPlatform(null);
 
-                if (resetMovementState)
+                if (resetMovementMode)
                 {
                     characterMovement.SetMovementMode(MovementMode.Falling);
                 }

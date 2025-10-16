@@ -6,13 +6,30 @@ namespace Platformer.Example.ThirdPerson
     {
         public class ThirdPersonCharacterCustomMovementStateDash : ThirdPersonCharacterCustomMovementState
         {
-            private float impulse;
+            private readonly float impulse;
             private float time;
 
             public ThirdPersonCharacterCustomMovementStateDash(ThirdPersonCharacterMovement movement, float impulse, float time) : base(movement)
             {
                 this.impulse = impulse;
                 this.time = time;
+            }
+
+            public override bool CanEnter()
+            {
+                var movementMode = characterMovement.movementMode;
+                if (movementMode == MovementMode.Walking || movementMode == MovementMode.Swimming || movementMode == MovementMode.Flying)
+                {
+                    return true;
+                }
+
+                if (movementMode == MovementMode.Custom)
+                {
+                    var customMovementMode = characterMovement.GetCustomMovementMode();
+                    return customMovementMode == (int)CustomMovementMode.Plummet;
+                }
+                
+                return false;
             }
 
             public override void Enter()
@@ -36,16 +53,16 @@ namespace Platformer.Example.ThirdPerson
                 time -= deltaTime;
                 if (time <= 0)
                 {
-                    characterMovement.ExitDash();
+                    characterMovement.ExitCurrentMovementState();
                 }
             }
 
-            public override void Exit(bool resetMovementState)
+            public override void Exit(bool resetMovementMode)
             {
                 characterMovement.useGravity = true;
                 characterMovement.SetVelocity(Vector3.zero);
                 
-                if (resetMovementState)
+                if (resetMovementMode)
                 {
                     characterMovement.SetMovementMode(MovementMode.Falling);
                 }

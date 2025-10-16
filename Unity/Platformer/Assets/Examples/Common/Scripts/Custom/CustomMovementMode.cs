@@ -8,5 +8,6 @@
         PathPiping,
         Dash,
         Plummet,
+        GraspEdge,
     }
 }

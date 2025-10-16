@@ -113,20 +113,8 @@ namespace Platformer.Example.ThirdPerson
 
         public void OnInteract(IInteractable interactable, params object[] args)
         {
-            if (interactable is Climbable climbable)
-            {
-                ((ThirdPersonCharacterMovement)characterMovement).DoClimb(climbable);
-            }
-            else if (interactable is Grabable grabable)
-            {
-                ((ThirdPersonCharacterMovement)characterMovement).DoGrab(grabable);
-            }
-            else if (interactable is PathPiping pathPiping)
-            {
-                ((ThirdPersonCharacterMovement)characterMovement).DoPathPiping(pathPiping);
-            }
-
             currInteractable = interactable;
+            ((ThirdPersonCharacterMovement)characterMovement).CheckCurrentInteractableEnterCustomMovementMode();
         }
 
         public void CancelInteract(IInteractable interactable)
@@ -136,20 +124,21 @@ namespace Platformer.Example.ThirdPerson
             //     return;
             // }
 
-            if (interactable is Climbable)
-            {
-                ((ThirdPersonCharacterMovement)characterMovement).ExitClimb();
-            }
-            else if (interactable is Grabable)
-            {
-                ((ThirdPersonCharacterMovement)characterMovement).ExitGrab();
-            }
-            else if (interactable is PathPiping)
-            {
-                ((ThirdPersonCharacterMovement)characterMovement).ExitPathPiping();
-            }
-
+            ((ThirdPersonCharacterMovement)characterMovement).CheckCurrentInteractableExitCustomMovementMode();
             currInteractable = null;
+        }
+
+        public void CancelCurrentInteract()
+        {
+            if (currInteractable != null)
+            {
+                CancelInteract(currInteractable);
+            }
+        }
+
+        public IInteractable GetCurrentInteractable()
+        {
+            return currInteractable;
         }
 
         public bool HasInteractable(IInteractable interactable)

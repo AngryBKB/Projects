@@ -13,26 +13,13 @@ namespace Platformer.Example.ThirdPerson
 
             }
 
-            public override bool HasInteractable()
+            public override void Enter()
             {
-                return true;
-            }
-
-            public override void SetInteractable(IInteractable interactable)
-            {
-                var climbable = (Climbable)interactable;
+                var climbable = (Climbable)((IInteractor)characterMovement.pawn).GetCurrentInteractable();
                 climbInfo = new ClimbInfo { climbable = climbable, state = ClimbState.Grabbing, startPosition = characterMovement.GetPosition(), startRotation = characterMovement.GetRotation() };
                 climbInfo.endPosition = climbable.FindClosestPointOnPath(climbInfo.startPosition, out climbInfo.overstep);
                 climbInfo.endRotation = climbInfo.GetRotation();
-            }
-
-            public override void ClearInteractable()
-            {
-                ((IInteractor)characterMovement.pawn).CancelInteract(climbInfo.climbable);
-            }
-
-            public override void Enter()
-            {
+                
                 var colliders = climbInfo.climbable.GetComponentsInChildren<Collider>();
                 foreach (var c in colliders)
                 {
@@ -85,7 +72,7 @@ namespace Platformer.Example.ThirdPerson
                             }
                             else if (climbInfo.state == ClimbState.Releasing)
                             {
-                                ((IInteractor)characterMovement.pawn).CancelInteract(climbInfo.climbable);
+                                characterMovement.ExitCurrentMovementState(cancelCurrentInteract:true);
                             }
                         }
 
@@ -94,8 +81,8 @@ namespace Platformer.Example.ThirdPerson
                         climbInfo.Update(characterMovement.updatedPosition);
                         if (Mathf.Abs(climbInfo.overstep) < 0.05f)
                         {
-                            var z = characterMovement.pawn.GetPendingMovementInputVector().z;
-                            newVelocity = climbInfo.climbable.GetDirection() * (z * characterMovement.maxCustomSpeed);
+                            var inputZ = characterMovement.pawn.GetPendingMovementInputVector().z;
+                            newVelocity = climbInfo.climbable.GetDirection() * (inputZ * characterMovement.maxCustomSpeed);
                         }
                         else
                         {
@@ -123,7 +110,7 @@ namespace Platformer.Example.ThirdPerson
                 characterMovement.PerformMovement(ref characterMovement.velocity, deltaTime);
             }
 
-            public override void Exit(bool resetMovementState)
+            public override void Exit(bool resetMovementMode)
             {
                 var colliders = climbInfo.climbable.GetComponentsInChildren<Collider>();
                 foreach (var c in colliders)
@@ -138,7 +125,7 @@ namespace Platformer.Example.ThirdPerson
 
                 characterMovement.SetPlatform(null);
 
-                if (resetMovementState)
+                if (resetMovementMode)
                 {
                     characterMovement.SetMovementMode(MovementMode.Falling);
                 }

@@ -187,6 +187,30 @@ namespace Platformer
         {
             return Vector3.SqrMagnitude(value) >= 9.999999747378752E-06;
         }
+
+        public static float ClampMagnitude(float value, float maxValue)
+        {
+            if (maxValue > 0)
+            {
+                if (value >= 0)
+                {
+                    if (value > maxValue)
+                    {
+                        value = maxValue;
+                    }
+                }
+                else if (-value > maxValue)
+                {
+                    value = -maxValue;
+                }
+            }
+            else
+            {
+                value = 0;
+            }
+            
+            return value;
+        }
     }
 }
 

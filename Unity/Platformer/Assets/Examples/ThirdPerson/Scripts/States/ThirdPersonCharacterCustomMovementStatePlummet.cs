@@ -6,17 +6,30 @@ namespace Platformer.Example.ThirdPerson
     {
         public class ThirdPersonCharacterCustomMovementStatePlummet : ThirdPersonCharacterCustomMovementState
         {
-            private float speed = 10;
-            private float time = 1;
+            private readonly float speed;
+            private float time;
             
-            public ThirdPersonCharacterCustomMovementStatePlummet(ThirdPersonCharacterMovement movement) : base(movement)
+            public ThirdPersonCharacterCustomMovementStatePlummet(ThirdPersonCharacterMovement movement, float speed, float time) : base(movement)
             {
+                this.speed = speed;
+                this.time = time;
             }
 
             public override bool CanEnter()
             {
                 var movementMode = characterMovement.GetMovementMode();
-                return movementMode == MovementMode.Falling || movementMode == MovementMode.Swimming;
+                if (movementMode == MovementMode.Falling || movementMode == MovementMode.Swimming)
+                {
+                    return true;
+                }
+                
+                if (movementMode == MovementMode.Custom)
+                {
+                    var customMovementMode = characterMovement.GetCustomMovementMode();
+                    return customMovementMode == (int)CustomMovementMode.Dash;
+                }
+
+                return false;
             }
 
             public override void Enter()
@@ -26,26 +39,25 @@ namespace Platformer.Example.ThirdPerson
 
             public override void CustomMovement(float deltaTime)
             {
-                characterMovement.velocity = Vector3.Normalize(characterMovement.GetGravity()) * speed;
+                characterMovement.velocity = Vector3.Normalize(characterMovement.gravity) * speed;
                 characterMovement.PerformMovement(ref characterMovement.velocity, deltaTime);
                 if (characterMovement.IsOnStableGround())
                 {
-                    characterMovement.ExitPlummet();
+                    characterMovement.ExitCurrentMovementState();
                 }
-
-                if (characterMovement.IsInWater())
+                else if (characterMovement.IsInWater())
                 {
                     time -= deltaTime;
                     if (time <= 0)
                     {
-                        characterMovement.ExitPlummet();
+                        characterMovement.ExitCurrentMovementState();
                     }
                 }
             }
 
-            public override void Exit(bool resetMovementState)
+            public override void Exit(bool resetMovementMode)
             {
-                if (resetMovementState)
+                if (resetMovementMode)
                 {
                     if (characterMovement.IsInWater())
                     {

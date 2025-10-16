@@ -15,6 +15,7 @@
         public const string Crouch = "Crouch";
         public const string Sprint = "Sprint";
         public const string Dash = "Dash";
+        public const string Plummet = "Plummet";
         public const string Interact = "Interact";
         public const string Zoom = "Zoom";
         public const string Menu = "Menu";

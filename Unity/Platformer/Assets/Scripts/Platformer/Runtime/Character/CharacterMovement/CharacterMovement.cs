@@ -589,7 +589,7 @@ namespace Platformer
             }
         }
 
-        private void PerformMovement(float deltaTime)
+        protected virtual void PerformMovement(float deltaTime)
         {
             switch (movementMode)
             {
@@ -620,7 +620,7 @@ namespace Platformer
             GroundMovement(groundFriction, maxAcceleration, walkingDeceleration, maxSpeed, deltaTime, false);
         }
 
-        private void FallingMovement(float deltaTime)
+        protected virtual void FallingMovement(float deltaTime)
         {
             var lateralVelocity = CalcAirLateralVelocity(fallingLateralFriction, maxAcceleration * airControl, fallingDeceleration, maxWalkSpeed, deltaTime, false);
             var verticalVelocity = CalcAirVerticalVelocity(fallingFriction, maxFallSpeed, CheckEnableGravity() ? 1 : 0, deltaTime, true);
@@ -1133,7 +1133,7 @@ namespace Platformer
             return true;
         }
 
-        private static Vector3 CalcVelocity(Vector3 velocity, Vector3 desiredVelocity, float maxSpeed, float friction, float acceleration, float deceleration, float deltaTime, bool applyFluid, bool hasPendingRequestVelocity, Vector3 pendingRequestVelocity)
+        protected static Vector3 CalcVelocity(Vector3 velocity, Vector3 desiredVelocity, float maxSpeed, float friction, float acceleration, float deceleration, float deltaTime, bool applyFluid, bool hasPendingRequestVelocity, Vector3 pendingRequestVelocity)
         {
             if (hasPendingRequestVelocity)
             {
@@ -1599,7 +1599,7 @@ namespace Platformer
             return num;
         }
 
-        private bool CollisionSweep(Vector3 position, Quaternion rotation, Vector3 direction, float distance, out RaycastHit hit)
+        protected bool CollisionSweep(Vector3 position, Quaternion rotation, Vector3 direction, float distance, out RaycastHit hit)
         {
             var point1 = position + rotation * capsuleBottomHemi - direction * BackstepDistance;
             var point2 = position + rotation * capsuleTopHemi - direction * BackstepDistance;
@@ -1626,7 +1626,7 @@ namespace Platformer
             return true;
         }
 
-        private bool CollisionRaycast(Vector3 position, Vector3 direction, float distance, out RaycastHit hit)
+        protected bool CollisionRaycast(Vector3 position, Vector3 direction, float distance, out RaycastHit hit)
         {
             var point = position - direction * BackstepDistance;
             var num = Physics.RaycastNonAlloc(point, direction, raycastHitCache, distance + BackstepDistance, platformLayer.value, QueryTriggerInteraction.Ignore);
@@ -1804,7 +1804,7 @@ namespace Platformer
             return OnewayPlatformArc.CheckLandingArc(direction, characterUp, arcZ);
         }
 
-        private bool CheckIsCharacter(Component component)
+        protected bool CheckIsCharacter(Component component)
         {
             return characterLayer.Contains(component.gameObject.layer);
         }

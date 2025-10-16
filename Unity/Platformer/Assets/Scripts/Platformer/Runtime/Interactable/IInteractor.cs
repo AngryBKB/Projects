@@ -10,6 +10,8 @@ namespace Platformer
         bool IsInteractWith(IInteractable interactable);
         void OnInteract(IInteractable interactable, params object[] args);
         void CancelInteract(IInteractable interactable);
+        void CancelCurrentInteract();
+        IInteractable GetCurrentInteractable();
         bool HasInteractable(IInteractable interactable);
         Camera GetCamera();
     }

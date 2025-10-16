@@ -11,43 +11,22 @@
                 
             }
 
-            public override bool HasInteractable()
-            {
-                return true;
-            }
-            
-            public override void SetInteractable(IInteractable interactable)
-            {
-                grabable = (Grabable)interactable;
-            }
-            
-            public override void ClearInteractable()
-            {
-                ((IInteractor)characterMovement.pawn).CancelInteract(grabable);
-            }
-
             public override void Enter()
             {
+                grabable = (Grabable)((IInteractor)characterMovement.pawn).GetCurrentInteractable();
+
                 characterMovement.SetUseGravity(false);
                 characterMovement.StopMovement();
                 characterMovement.SetPlatform(grabable.platform);
                 characterMovement.SetCustomMovementMode(CustomMovementMode.Grab);
             }
 
-            public override void UpdateRotation(float deltaTime)
-            {
-            }
-
-            public override void CustomMovement(float deltaTime)
-            {
-            }
-
-            public override void Exit(bool resetMovementState)
+            public override void Exit(bool resetMovementMode)
             {
                 characterMovement.SetUseGravity(true);
                 characterMovement.SetPlatform(null);
 
-                if (resetMovementState)
+                if (resetMovementMode)
                 {
                     characterMovement.SetMovementMode(MovementMode.Falling);
                 }
