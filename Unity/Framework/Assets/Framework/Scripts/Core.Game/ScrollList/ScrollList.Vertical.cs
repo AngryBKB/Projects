@@ -30,7 +30,12 @@ namespace Framework.Core.Game
             
             public float GetSize(int count)
             {
-                var size = paddingTop + count * cellSize + paddingBottom;
+                return GetItemSize(count) + paddingTop + paddingBottom;
+            }
+
+            public float GetItemSize(int count)
+            {
+                var size = count * cellSize ;
                 if (count > 1)
                 {
                     size += (count - 1) * spacing;
@@ -74,21 +79,24 @@ namespace Framework.Core.Game
         {
             if (isDirtyCount)
             {
-                contentSize.y = verticalLayoutSettings.GetSize(itemCount);
-                content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, viewportSize.x);
-                content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, contentSize.y);
-                
                 if (verticalLayoutSettings.keepCenter)
                 {
-                    if (contentSize.y < viewportSize.y)
+                    var y = verticalLayoutSettings.GetItemSize(itemCount);
+                    if (y < viewportSize.y)
                     {
-                        verticalLayoutSettings.paddingTop = (viewportSize.y - contentSize.y) / 2;
+                        verticalLayoutSettings.paddingTop = (viewportSize.y - y) / 2;
                     }
                     else
                     {
                         verticalLayoutSettings.paddingTop = 0;
                     }
+
+                    verticalLayoutSettings.paddingBottom = 0;
                 }
+                
+                contentSize.y = verticalLayoutSettings.GetSize(itemCount);
+                content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, viewportSize.x);
+                content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, contentSize.y);
             }
             
             ScrollToInternal();
@@ -98,14 +106,14 @@ namespace Framework.Core.Game
             {
                 startRenderPos = 0;
             }
-            else
-            {
-                var maxEndPos = contentSize.y - viewportSize.y;
-                if (startRenderPos > maxEndPos)
-                {
-                    startRenderPos = maxEndPos;
-                }
-            }
+            // else
+            // {
+            //     var maxEndPos = contentSize.y - viewportSize.y;
+            //     if (startRenderPos > maxEndPos)
+            //     {
+            //         startRenderPos = maxEndPos;
+            //     }
+            // }
             
             var unitSize = verticalLayoutSettings.cellSize + verticalLayoutSettings.spacing;
             var startIndex = Mathf.FloorToInt((startRenderPos - verticalLayoutSettings.paddingTop + verticalLayoutSettings.spacing) / unitSize);

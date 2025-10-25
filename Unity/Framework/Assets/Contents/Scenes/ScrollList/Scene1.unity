@@ -184,19 +184,23 @@ MonoBehaviour:
     paddingBottom: 7.96
     cellSize: {x: 151.08, y: 176.3}
     spacing: {x: 23.7, y: 12.24}
+    keepCenterHorizontal: 1
+    keepCenterVertical: 1
   gridAxis: 0
   gridConstraint: 1
   gridConstraintCount: 100
   horizontalLayoutSettings:
-    paddingLeft: 38.6
+    paddingLeft: 22.09
     paddingRight: 44.61
     cellSize: 150.74
     spacing: 12.5
+    keepCenter: 1
   verticalLayoutSettings:
     paddingTop: 46.06
     paddingBottom: 26.41
     cellSize: 150.76
     spacing: 10.21
+    keepCenter: 1
 --- !u!114 &72145547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -692,6 +696,7 @@ MonoBehaviour:
   prefab1: {fileID: 644946365}
   prefab2: {fileID: 1460855419}
   count: 10000
+  jump: 5000
 --- !u!4 &1235897350
 Transform:
   m_ObjectHideFlags: 0

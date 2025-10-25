@@ -15,6 +15,9 @@ namespace Examples
         [SerializeField]
         private int count = 50;
         
+        [SerializeField]
+        private int jump;
+        
         private void Start()
         {
             scrollList.SetEvents((i, tran) =>
@@ -31,7 +34,7 @@ namespace Examples
                 Log.DebugFormat("remove:{0}", i);
             });
             
-            scrollList.Init(count, 2);
+            scrollList.Init(count, jump);
         }
 
         private void Update()

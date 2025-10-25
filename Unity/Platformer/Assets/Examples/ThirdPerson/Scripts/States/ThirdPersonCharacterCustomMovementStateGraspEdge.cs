@@ -16,10 +16,52 @@ namespace Platformer.Example.ThirdPerson
                 characterMovement.SetMaxCustomSpeed(characterMovement.graspEdgeSpeed);
             }
 
+            public override void UpdateRotation(float deltaTime)
+            {
+                
+            }
+
             public override void CustomMovement(float deltaTime)
             {
                 var desiredVelocity = GetDesiredVelocity();
-                characterMovement.velocity = CalcVelocity(characterMovement.velocity, desiredVelocity, characterMovement.maxCustomSpeed, 0, characterMovement.maxAcceleration, characterMovement.walkingDeceleration, deltaTime, false, characterMovement.pendingRequestVelocity.hasValue, characterMovement.pendingRequestVelocity.value);
+                var performVelocity = CalcVelocity(characterMovement.velocity, desiredVelocity, characterMovement.maxCustomSpeed, 0, characterMovement.maxAcceleration, characterMovement.walkingDeceleration, deltaTime, false, characterMovement.pendingRequestVelocity.hasValue, characterMovement.pendingRequestVelocity.value);
+                
+                var remainingDistance = Vector3.Magnitude(performVelocity) * deltaTime;
+                
+                var iteration = 0;
+                const float collisionOffset = ContactOffset * 2;
+                while (iteration < MaxCollisionsIteration && remainingDistance > 0)
+                {
+                    var distanceSqr = Vector3.SqrMagnitude(performVelocity);
+                    if (Math.IsZero(distanceSqr))
+                    {
+                        break;
+                    }
+
+                    var direction = performVelocity / Mathf.Sqrt(distanceSqr);
+                    var isHit = characterMovement.CollisionSweep(characterMovement.updatedPosition, characterMovement.updatedRotation, direction, remainingDistance, out var hit);
+                    if (!isHit)
+                    {
+                        break;
+                    }
+                    
+                    var movementDistance = Mathf.Max(0, hit.distance - collisionOffset);
+                    if (movementDistance > 0)
+                    {
+                        var movementPosition = direction * movementDistance;
+                        characterMovement.updatedPosition += movementPosition;
+                        remainingDistance -= movementDistance;
+                    }
+
+                    iteration += 1;
+                }
+
+                characterMovement.velocity = performVelocity;
+                
+                if (remainingDistance > 0)
+                {
+                    characterMovement.updatedPosition += Vector3.Normalize(performVelocity) * remainingDistance;
+                }
             }
             
             private Vector3 GetDesiredVelocity(float maxSpeed = 1)
