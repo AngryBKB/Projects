@@ -35,7 +35,7 @@ namespace Framework.Core.Game
 
             public float GetItemSize(int count)
             {
-                var size = count * cellSize ;
+                var size = count * cellSize;
                 if (count > 1)
                 {
                     size += (count - 1) * spacing;
@@ -51,7 +51,7 @@ namespace Framework.Core.Game
 
             public override int GetHashCode()
             {
-                return HashCode.Combine(paddingTop, paddingBottom, cellSize, spacing);
+                return HashCode.Combine(paddingTop, paddingBottom, cellSize, spacing, keepCenter);
             }
 
             public bool Equals(VerticalLayoutSettings other)
@@ -169,7 +169,7 @@ namespace Framework.Core.Game
             }
             
             verticalLayoutSettings = layoutSettings;
-            MarkDirty(DirtType.Setting, true);
+            MarkDirty(DirtyType.Setting, true);
         }
     }
 }

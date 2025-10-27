@@ -51,7 +51,7 @@ namespace Framework.Core.Game
 
             public override int GetHashCode()
             {
-                return HashCode.Combine(paddingLeft, paddingRight, cellSize, spacing);
+                return HashCode.Combine(paddingLeft, paddingRight, cellSize, spacing, keepCenter);
             }
 
             public bool Equals(HorizontalLayoutSettings other)
@@ -169,7 +169,7 @@ namespace Framework.Core.Game
             }
             
             horizontalLayoutSettings = layoutSettings;
-            MarkDirty(DirtType.Setting, true);
+            MarkDirty(DirtyType.Setting, true);
         }
     }
 }

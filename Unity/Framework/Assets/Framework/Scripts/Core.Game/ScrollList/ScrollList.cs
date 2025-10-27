@@ -34,7 +34,7 @@ namespace Framework.Core.Game
         private Vector2? scrollToPosition;
         private int firstIndex;
         private int lastIndex;
-        private DirtType dirtType = DirtType.None;
+        private DirtyType dirtType = DirtyType.None;
         private bool isDeleteItems;
         public event Action<int, Transform> onItemUpdate;
         public event Action<int, Transform> onItemRemove;
@@ -44,7 +44,7 @@ namespace Framework.Core.Game
         {
             get
             {
-                return dirtType != DirtType.None;
+                return dirtType != DirtyType.None;
             }
         }
 
@@ -52,7 +52,7 @@ namespace Framework.Core.Game
         {
             get
             {
-                return (dirtType & DirtType.Setting) != 0;
+                return (dirtType & DirtyType.Setting) != 0;
             }
         }
         
@@ -64,7 +64,7 @@ namespace Framework.Core.Game
         }
 
         [Flags]
-        public enum DirtType
+        public enum DirtyType
         {
             None = 0,
             Position = 1,
@@ -104,7 +104,7 @@ namespace Framework.Core.Game
         {
             if (Application.isPlaying)
             {
-                MarkDirty(DirtType.All, true);
+                MarkDirty(DirtyType.All, true);
             }
         }
 #endif
@@ -112,7 +112,7 @@ namespace Framework.Core.Game
         private void OnEnable()
         {
             scrollRect.onValueChanged.AddListener(OnScrollRectValueChanged);
-            MarkDirty(DirtType.All, true);
+            MarkDirty(DirtyType.All, true);
         }
 
         private void OnDisable()
@@ -149,7 +149,7 @@ namespace Framework.Core.Game
         public void RefreshCount(int count)
         {
             itemCount = count;
-            MarkDirty(DirtType.All, true);
+            MarkDirty(DirtyType.All, true);
         }
 
         public void Refresh()
@@ -160,13 +160,13 @@ namespace Framework.Core.Game
         public void ScrollTo(int index)
         {
             scrollToIndex = index;
-            MarkDirty(DirtType.Position, true, true);
+            MarkDirty(DirtyType.Position, true, true);
         }
 
         public void ScrollTo(Vector2 position)
         {
             scrollToPosition = position;
-            MarkDirty(DirtType.Position, true, true);
+            MarkDirty(DirtyType.Position, true, true);
         }
 
         private void ScrollToInternal()
@@ -280,7 +280,7 @@ namespace Framework.Core.Game
                 onUpdateFinish();
             }
             
-            dirtType = DirtType.None;
+            dirtType = DirtyType.None;
         }
 
         private void DeleteAllItems()
@@ -416,7 +416,7 @@ namespace Framework.Core.Game
             return item;
         }
 
-        private void MarkDirty(DirtType type = DirtType.Position, bool clear = false, bool stop = false)
+        private void MarkDirty(DirtyType type = DirtyType.Position, bool clear = false, bool stop = false)
         {
             if (clear)
             {
@@ -433,7 +433,7 @@ namespace Framework.Core.Game
         
         private void OnRectTransformDimensionsChange()
         {
-            MarkDirty(DirtType.All, true);
+            MarkDirty(DirtyType.All, true);
         }
 
         public void SetItemPrefab(GameObject prefab)
@@ -445,7 +445,7 @@ namespace Framework.Core.Game
             
             itemPrefab = prefab;
             isDeleteItems = true;
-            MarkDirty(DirtType.Position, true);
+            MarkDirty(DirtyType.Position, true);
         }
 
         public LayoutType GetLayoutType()
@@ -461,7 +461,7 @@ namespace Framework.Core.Game
             }
             
             layoutType = type;
-            MarkDirty(DirtType.All, true);
+            MarkDirty(DirtyType.All, true);
         }
 
         public void StopMovement()

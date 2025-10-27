@@ -93,7 +93,7 @@ namespace Framework.Core.Game
 
             public override int GetHashCode()
             {
-                return HashCode.Combine(paddingLeft, paddingRight, cellSize, spacing);
+                return HashCode.Combine(paddingLeft, paddingRight, paddingTop, paddingBottom, cellSize, spacing, keepCenterHorizontal, keepCenterVertical);
             }
 
             public bool Equals(GridLayoutSettings other)
@@ -412,7 +412,7 @@ namespace Framework.Core.Game
             }
             
             gridLayoutSettings = layoutSettings;
-            MarkDirty(DirtType.Setting, true);
+            MarkDirty(DirtyType.Setting, true);
         }
 
         public GridAxis GetGridAxis()
@@ -428,7 +428,7 @@ namespace Framework.Core.Game
             }
             
             gridAxis = axis;
-            MarkDirty(DirtType.Setting, true);
+            MarkDirty(DirtyType.Setting, true);
         }
 
         public GridConstraint GetGridConstraint()
@@ -444,7 +444,7 @@ namespace Framework.Core.Game
             }
             
             gridConstraint = constraint;
-            MarkDirty(DirtType.Setting, true);
+            MarkDirty(DirtyType.Setting, true);
         }
 
         public int GetGridConstraintCount()
@@ -460,7 +460,7 @@ namespace Framework.Core.Game
             }
             
             gridConstraintCount = constraintCount;
-            MarkDirty(DirtType.Setting, true);
+            MarkDirty(DirtyType.Setting, true);
         }
     }
 }
