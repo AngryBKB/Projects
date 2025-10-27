@@ -34,7 +34,7 @@ namespace Framework.Core.Game
         private Vector2? scrollToPosition;
         private int firstIndex;
         private int lastIndex;
-        private DirtyType dirtType = DirtyType.None;
+        private DirtyType dirtyType = DirtyType.None;
         private bool isDeleteItems;
         public event Action<int, Transform> onItemUpdate;
         public event Action<int, Transform> onItemRemove;
@@ -44,7 +44,7 @@ namespace Framework.Core.Game
         {
             get
             {
-                return dirtType != DirtyType.None;
+                return dirtyType != DirtyType.None;
             }
         }
 
@@ -52,7 +52,7 @@ namespace Framework.Core.Game
         {
             get
             {
-                return (dirtType & DirtyType.Setting) != 0;
+                return (dirtyType & DirtyType.Setting) != 0;
             }
         }
         
@@ -280,7 +280,7 @@ namespace Framework.Core.Game
                 onUpdateFinish();
             }
             
-            dirtType = DirtyType.None;
+            dirtyType = DirtyType.None;
         }
 
         private void DeleteAllItems()
@@ -428,7 +428,7 @@ namespace Framework.Core.Game
                 scrollRect.StopMovement();
             }
 
-            dirtType |= type;
+            dirtyType |= type;
         }
         
         private void OnRectTransformDimensionsChange()
