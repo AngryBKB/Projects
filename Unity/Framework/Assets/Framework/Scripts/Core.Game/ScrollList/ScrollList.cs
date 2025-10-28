@@ -79,10 +79,12 @@ namespace Framework.Core.Game
             public GameObject go;
             public RectTransform tran;
 
-            public void SetSize(Vector2 cellSize)
+            public void SetSizeAndPosition(in Vector2 cellSize, in Vector2 position)
             {
-                tran.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, cellSize.x);
-                tran.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, cellSize.y);
+                tran.sizeDelta = cellSize;
+                
+                var pivot = tran.pivot;
+                tran.anchoredPosition = new Vector2(position.x + cellSize.x * pivot.x, position.y - cellSize.y * (1 - pivot.y));
             }
         }
         
@@ -409,7 +411,7 @@ namespace Framework.Core.Game
             var rect = go.GetComponent<RectTransform>();
             rect.anchorMin = Vector2.up;
             rect.anchorMax = Vector2.up;
-            rect.pivot = Vector2.up;
+            //rect.pivot = Vector2.up;
             rect.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
 
             var item = new ScrollListItem { go = go, tran = rect };
@@ -495,7 +497,7 @@ namespace Framework.Core.Game
             return lastIndex;
         }
 
-        private bool CheckCellSize(Vector2 newCellSize)
+        private bool CheckCellSize(in Vector2 newCellSize)
         {
             if (cellSize != newCellSize)
             {

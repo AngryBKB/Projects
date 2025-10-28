@@ -276,12 +276,11 @@ namespace Framework.Core.Game
                 var isCreate = RequireItem(startIndex, out var item);
                 if (isCreate || isCellSizeChange)
                 {
-                    item.SetSize(cellSize);
+                    item.SetSizeAndPosition(cellSize, startPos);
                 }
                 
                 if (isCreate)
                 {
-                    item.tran.anchoredPosition = startPos;
                     if (onItemUpdate != null)
                     {
                         onItemUpdate(startIndex, item.tran);
