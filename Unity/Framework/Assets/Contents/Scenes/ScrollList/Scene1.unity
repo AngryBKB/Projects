@@ -696,7 +696,7 @@ MonoBehaviour:
   prefab1: {fileID: 644946365}
   prefab2: {fileID: 1460855419}
   count: 10000
-  jump: 5000
+  jump: 0
 --- !u!4 &1235897350
 Transform:
   m_ObjectHideFlags: 0
