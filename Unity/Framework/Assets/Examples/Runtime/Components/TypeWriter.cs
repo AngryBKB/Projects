@@ -31,7 +31,7 @@ namespace Examples
             
             if (playOnAwake)
             {
-                PlayInternal(targetText.text);
+                Play(targetText.text);
             }
         }
         
@@ -43,6 +43,11 @@ namespace Examples
 
         public override void ModifyMesh(VertexHelper vh)
         {
+            if (!IsActive())
+            {
+                return;
+            }
+
             var vertCount = vh.currentVertCount;
             var index = (int)typingIndex * 4;
             for (var i = 0; i < vertCount; i++)
@@ -68,7 +73,7 @@ namespace Examples
                 if (index > vertCount)
                 {
                     typingIndex = 0;
-                }   
+                }
             }
         }
 
