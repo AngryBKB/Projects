@@ -63,7 +63,7 @@ namespace Examples
         {
             if (auraActor != null)
             {
-                Object.Destroy(auraActor);
+                Object.Destroy(auraActor.gameObject);
                 auraActor = null;
             }
             
