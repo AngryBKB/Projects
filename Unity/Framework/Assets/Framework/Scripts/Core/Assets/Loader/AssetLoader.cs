@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Framework.Pool;
 using UnityEngine;
 
 namespace Framework.Core
@@ -91,13 +92,13 @@ namespace Framework.Core
 
         protected void AddToLoadingAsset(Asset asset)
         {
-            foreach (var a in loadingAssets)
-            {
-                if (a.key == asset.key)
-                {
-                    return;
-                }
-            }
+            // foreach (var a in loadingAssets)
+            // {
+            //     if (a.key == asset.key)
+            //     {
+            //         return;
+            //     }
+            // }
 
             loadingAssets.Add(asset);
         }
@@ -195,12 +196,29 @@ namespace Framework.Core
         {
             foreach (var allAsset in allAssets.Values)
             {
-                var assets = allAsset.Values.Where(asset => !asset.inUse).ToArray();
-                foreach (var asset in assets)
+                var unusedAssets = ListPool<Asset>.Get();
+                foreach (var asset in allAsset.Values)
+                {
+                    if (!asset.inUse)
+                    {
+                        unusedAssets.Add(asset);
+                    }
+                }
+
+                var loadingAssetCount = loadingAssets.Count;
+                foreach (var asset in unusedAssets)
                 {
                     allAsset.Remove(asset.key);
+                    if (loadingAssetCount > 0)
+                    {
+                        var removeCount = loadingAssets.RemoveAll(a => a.key == asset.key);
+                        loadingAssetCount -= removeCount;
+                    }
+                    
                     asset.Dispose();
                 }
+
+                ListPool<Asset>.Release(unusedAssets);
             }
         }
 

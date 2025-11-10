@@ -200,10 +200,6 @@ namespace Framework.Core
                 AddToLoadingAsset(asset);
                 asset.Load(true);
             }
-            else if (!asset.isDone)
-            {
-                AddToLoadingAsset(asset);
-            }
 
             asset.Retain();
             return asset;

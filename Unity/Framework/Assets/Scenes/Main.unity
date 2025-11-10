@@ -1493,6 +1493,7 @@ MonoBehaviour:
   prefab1: {fileID: 1478190506}
   prefab2: {fileID: 1760531686}
   count: 50
+  jump: 0
 --- !u!114 &1916468447
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1515,6 +1516,8 @@ MonoBehaviour:
     paddingBottom: 0
     cellSize: {x: 100, y: 100}
     spacing: {x: 5, y: 5}
+    keepCenterHorizontal: 0
+    keepCenterVertical: 0
   gridAxis: 0
   gridConstraint: 0
   gridConstraintCount: 2
@@ -1523,11 +1526,13 @@ MonoBehaviour:
     paddingRight: 0
     cellSize: 100
     spacing: 5
+    keepCenter: 0
   verticalLayoutSettings:
     paddingTop: 0
     paddingBottom: 0
     cellSize: 100
     spacing: 5
+    keepCenter: 0
 --- !u!114 &1916468448
 MonoBehaviour:
   m_ObjectHideFlags: 0
