@@ -24,6 +24,7 @@ namespace Framework.Core.Game
             fontInfo = new XComponentLoadInfo<XText>(fontPath, null, onLoaded);
             fntAsset = Assets.current.LoadAssetAsync<Font>(fontPath);
             fntAsset.OnComplete += OnLoadFontComplete;
+            AssetReferenceHolder.Instance.AddReference(this, fntAsset);
             return fntAsset;
         }
 
@@ -47,6 +48,7 @@ namespace Framework.Core.Game
         {
             if (fntAsset != null)
             {
+                AssetReferenceHolder.Instance.RemoveReference(this, fntAsset);
                 fntAsset.OnComplete -= OnLoadFontComplete;
                 fntAsset.Release();
                 fntAsset = null;
@@ -66,6 +68,7 @@ namespace Framework.Core.Game
             materialInfo = new XComponentLoadInfo<XText>(materialPath, null, onLoaded);
             matAsset = Assets.current.LoadAssetAsync<Material>(materialPath);
             matAsset.OnComplete += OnLoadMaterialComplete;
+            AssetReferenceHolder.Instance.AddReference(this, matAsset);
             return matAsset;
         }
 
@@ -89,6 +92,7 @@ namespace Framework.Core.Game
         {
             if (matAsset != null)
             {
+                AssetReferenceHolder.Instance.RemoveReference(this, matAsset);
                 matAsset.OnComplete -= OnLoadMaterialComplete;
                 matAsset.Release();
                 matAsset = null;

@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections;
 using Framework.Logger;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
@@ -51,7 +53,10 @@ namespace Examples
             yield return new WaitForSeconds(Random.Range(0.2f, 0.5f));
             
             var collection = streamer.collection;
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(collection.GetAssetPath(worldTile.asset));
+            GameObject prefab = null;
+            #if UNITY_EDITOR
+            prefab = AssetDatabase.LoadAssetAtPath<GameObject>(collection.GetAssetPath(worldTile.asset));
+            #endif
             
             name = prefab.name;
             root = Object.Instantiate(prefab);

@@ -24,6 +24,7 @@ namespace Framework.Core.Game
             spriteInfo = new XComponentLoadInfo<XImage>(spritePath, spriteName, onLoaded);
             imgAsset = isWebAsset ? Assets.current.LoadWeb(spritePath, typeof(Sprite)) : Assets.current.LoadAssetWithSubAssetsAsync<Sprite>(spritePath);
             imgAsset.OnComplete += OnLoadSpriteComplete;
+            AssetReferenceHolder.Instance.AddReference(this, imgAsset);
             return imgAsset;
         }
         
@@ -71,6 +72,7 @@ namespace Framework.Core.Game
         {
             if (imgAsset != null)
             {
+                AssetReferenceHolder.Instance.RemoveReference(this, imgAsset);
                 imgAsset.OnComplete -= OnLoadSpriteComplete;
                 imgAsset.Release();
                 imgAsset = null;
@@ -90,6 +92,7 @@ namespace Framework.Core.Game
             materialInfo = new XComponentLoadInfo<XImage>(materialPath, null, onLoaded);
             matAsset = Assets.current.LoadAssetAsync<Material>(materialPath);
             matAsset.OnComplete += OnLoadMaterialComplete;
+            AssetReferenceHolder.Instance.AddReference(this, matAsset);
             return matAsset;
         }
 
@@ -113,6 +116,7 @@ namespace Framework.Core.Game
         {
             if (matAsset != null)
             {
+                AssetReferenceHolder.Instance.RemoveReference(this, matAsset);
                 matAsset.OnComplete -= OnLoadMaterialComplete;
                 matAsset.Release();
                 matAsset = null;

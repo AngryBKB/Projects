@@ -24,6 +24,7 @@ namespace Framework.Core.Game
             textureInfo = new XComponentLoadInfo<XRawImage>(texturePath, null, onLoaded);
             texAsset = isWebAsset ? Assets.current.LoadWeb<Texture>(texturePath) : Assets.current.LoadAssetAsync<Texture>(texturePath);
             texAsset.OnComplete += OnLoadTextureComplete;
+            AssetReferenceHolder.Instance.AddReference(this, texAsset);
             return texAsset;
         }
 
@@ -47,6 +48,7 @@ namespace Framework.Core.Game
         {
             if (texAsset != null)
             {
+                AssetReferenceHolder.Instance.RemoveReference(this, texAsset);
                 texAsset.OnComplete -= OnLoadTextureComplete;
                 texAsset.Release();
                 texAsset = null;
@@ -66,6 +68,7 @@ namespace Framework.Core.Game
             materialInfo = new XComponentLoadInfo<XRawImage>(materialPath, null, onLoaded);
             matAsset = Assets.current.LoadAssetAsync<Material>(materialPath);
             matAsset.OnComplete += OnLoadMaterialComplete;
+            AssetReferenceHolder.Instance.AddReference(this, matAsset);
             return matAsset;
         }
 
@@ -89,6 +92,7 @@ namespace Framework.Core.Game
         {
             if (matAsset != null)
             {
+                AssetReferenceHolder.Instance.RemoveReference(this, matAsset);
                 matAsset.OnComplete -= OnLoadMaterialComplete;
                 matAsset.Release();
                 matAsset = null;

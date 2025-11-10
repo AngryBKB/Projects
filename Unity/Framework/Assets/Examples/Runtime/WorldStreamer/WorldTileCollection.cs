@@ -86,13 +86,14 @@ namespace Examples
             return Mathf.FloorToInt(div);
         }
 
+#if UNITY_EDITOR
         public void DrawGizmo()
         {
             if (!drawGizmo)
             {
                 return;
             }
-                
+
             Handles.color = gizmoColor;
             var x = gizmoSize.x;
             var y = gizmoSize.y;
@@ -110,6 +111,7 @@ namespace Examples
                 }
             }
         }
+#endif
     }
 
     [Serializable]

@@ -190,6 +190,7 @@ namespace Examples
             }
         }
 
+#if UNITY_EDITOR
         private void OnDrawGizmos()
         {
             DrawGizmos();
@@ -210,5 +211,6 @@ namespace Examples
                 }
             }
         }
+#endif
     }
 }
