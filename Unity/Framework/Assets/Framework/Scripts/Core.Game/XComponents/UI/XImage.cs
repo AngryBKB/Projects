@@ -41,6 +41,7 @@ namespace Framework.Core.Game
             spriteInfo = new XComponentLoadInfo<XImage>(spritePath, null, onLoaded);
             imgAsset = isWebAsset ? Assets.current.LoadWeb<Sprite>(spritePath) : Assets.current.LoadAssetAsync<Sprite>(spritePath);
             imgAsset.OnComplete += OnLoadSpriteComplete;
+            AssetReferenceHolder.Instance.AddReference(this, imgAsset);
             return imgAsset;
         }
 
@@ -76,6 +77,7 @@ namespace Framework.Core.Game
                 {
                     AssetReferenceHolder.Instance.RemoveReference(this, imgAsset);
                 }
+                
                 imgAsset.OnComplete -= OnLoadSpriteComplete;
                 imgAsset.Release();
                 imgAsset = null;

@@ -1,5 +1,4 @@
 ﻿using System.IO;
-using Framework.Cryptography;
 using Framework.Hash;
 using Framework.Logger;
 using UnityEngine.Networking;
