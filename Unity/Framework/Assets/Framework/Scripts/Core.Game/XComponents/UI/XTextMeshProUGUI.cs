@@ -59,7 +59,11 @@ namespace Framework.Core.Game
         {
             if (fntAsset != null)
             {
-                AssetReferenceHolder.Instance.RemoveReference(this, fntAsset);
+                if (AssetReferenceHolder.hasInstance)
+                {
+                    AssetReferenceHolder.Instance.RemoveReference(this, fntAsset);
+                }
+                
                 fntAsset.OnComplete -= OnLoadFontComplete;
                 fntAsset.Release();
                 fntAsset = null;
@@ -107,7 +111,11 @@ namespace Framework.Core.Game
         {
             if (matAsset != null)
             {
-                AssetReferenceHolder.Instance.RemoveReference(this, matAsset);
+                if (AssetReferenceHolder.hasInstance)
+                {
+                    AssetReferenceHolder.Instance.RemoveReference(this, matAsset);
+                }
+                
                 matAsset.OnComplete -= OnLoadMaterialComplete;
                 matAsset.Release();
                 matAsset = null;

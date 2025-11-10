@@ -48,7 +48,11 @@ namespace Framework.Core.Game
         {
             if (texAsset != null)
             {
-                AssetReferenceHolder.Instance.RemoveReference(this, texAsset);
+                if (AssetReferenceHolder.hasInstance)
+                {
+                    AssetReferenceHolder.Instance.RemoveReference(this, texAsset);
+                }
+                
                 texAsset.OnComplete -= OnLoadTextureComplete;
                 texAsset.Release();
                 texAsset = null;
@@ -92,7 +96,11 @@ namespace Framework.Core.Game
         {
             if (matAsset != null)
             {
-                AssetReferenceHolder.Instance.RemoveReference(this, matAsset);
+                if (AssetReferenceHolder.hasInstance)
+                {
+                    AssetReferenceHolder.Instance.RemoveReference(this, matAsset);
+                }
+                
                 matAsset.OnComplete -= OnLoadMaterialComplete;
                 matAsset.Release();
                 matAsset = null;

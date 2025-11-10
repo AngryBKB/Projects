@@ -15,10 +15,10 @@ namespace Framework.Core.Game
         private UIFlipType flipType = UIFlipType.UV;
 
         [SerializeField]
-        private bool horizontal = false;
+        private bool horizontal;
 
         [SerializeField]
-        private bool vertical = false;
+        private bool vertical;
 
         public enum UIFlipType
         {
