@@ -284,6 +284,11 @@ namespace Framework.Core
 #endif
 
 #if UNITY_EDITOR
+        public AssetLoaderType GetLoaderType()
+        {
+            return loaderType;
+        }
+        
         public void ToString(System.Text.StringBuilder builder)
         {
             if (loader != null)

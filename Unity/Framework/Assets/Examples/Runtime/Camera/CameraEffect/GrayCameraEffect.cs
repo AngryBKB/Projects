@@ -46,7 +46,7 @@ namespace Examples
             }
             else
             {
-                mat.SetVector(rgbId, new Vector4(r, g, b, 0));
+                mat.SetColor(rgbId, new Color(r, g, b, 0));
                 Graphics.Blit(src, dest, mat);
             }
         }

@@ -525,7 +525,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mode: 0
-  loaderType: 0
+  loaderType: 1
 --- !u!1 &635992802
 GameObject:
   m_ObjectHideFlags: 0

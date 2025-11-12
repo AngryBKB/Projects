@@ -33,7 +33,6 @@ namespace Examples
                 var height = (int)(Screen.height * capture.sample);
                 captureOperation.SetWidthAndHeight(width, height);
             }
-            
         }
 #endif
 
@@ -173,6 +172,12 @@ namespace Examples
             {
                 if (shader != null)
                 {
+#if UNITY_EDITOR
+                    if (Assets.current.GetLoaderType() == AssetLoaderType.AssetBundle)
+                    {
+                        shader = Shader.Find(shader.name);
+                    }
+#endif
                     if (material == null || material.shader != shader)
                     {
                         material = new Material(shader);
