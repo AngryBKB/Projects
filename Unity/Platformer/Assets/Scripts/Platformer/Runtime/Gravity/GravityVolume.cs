@@ -7,17 +7,17 @@ namespace Platformer
         [SerializeField]
         protected float strength = 9.81f;
     
-        public virtual Vector3 GetGravity(Vector3 position)
+        public virtual Vector3 GetGravity(Vector3 position, Quaternion rotation)
         {
             return Vector3.zero;
         }
     
-        public virtual float GetGravityStrength(Vector3 position)
+        public virtual float GetGravityStrength(Vector3 position, Quaternion rotation)
         {
             return strength;
         }
     
-        public virtual Vector3 GetGravityDirection(Vector3 position)
+        public virtual Vector3 GetGravityDirection(Vector3 position, Quaternion rotation)
         {
             return Vector3.zero;
         }

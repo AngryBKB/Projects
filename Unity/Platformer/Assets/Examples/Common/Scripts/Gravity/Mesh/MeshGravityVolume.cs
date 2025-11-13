@@ -14,28 +14,27 @@ namespace Platformer.Example
             cachedCollider = GetComponent<Collider>();
         }
 
-        public override Vector3 GetGravity(Vector3 position)
+        public override Vector3 GetGravity(Vector3 position, Quaternion rotation)
         {
-            return GetGravityDirection(position) * strength;
+            return GetGravityDirection(position, rotation) * strength;
         }
 
-        public override Vector3 GetGravityDirection(Vector3 position)
+        public override Vector3 GetGravityDirection(Vector3 position, Quaternion rotation)
         {
-            var path = cachedTransform.position - position;
-            var direction = Vector3.Normalize(path);
-
+            var direction = rotation * Vector3.down;
             var ray = new Ray
             {
                 origin = position - direction,
                 direction = direction
             };
-            
-            if (cachedCollider.Raycast(ray, out var hit, Vector3.Magnitude(path) + 1))
+
+            if (cachedCollider.Raycast(ray, out var hit, 100))
             {
                 return -hit.normal;
             }
 
-            return Vector3.zero;
+            direction = cachedTransform.position - position;
+            return Vector3.Normalize(direction);
         }
     }
 }

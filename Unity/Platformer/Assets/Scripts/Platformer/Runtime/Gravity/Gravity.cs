@@ -10,7 +10,7 @@ namespace Platformer
         
         private readonly List<GravityVolume> gravityVolumes = new List<GravityVolume>();
     
-        public virtual Vector3 GetGravity(Vector3 position)
+        public virtual Vector3 GetGravity(Vector3 position, Quaternion rotation)
         {
             if (gravityVolumes.Count == 0)
             {
@@ -20,7 +20,7 @@ namespace Platformer
             var gravity = Vector3.zero;
             foreach (var volume in gravityVolumes)
             {
-                gravity += volume.GetGravity(position);
+                gravity += volume.GetGravity(position, rotation);
             }
             
             return gravity;

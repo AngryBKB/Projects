@@ -10,10 +10,11 @@ namespace Platformer.Editor
             var gravity = (Gravity)target;
             var gravityVolumes = gravity.GetGravityVolumes();
             var position = gravity.transform.position;
+            var rotation = gravity.transform.rotation;
             EditorGUILayout.LabelField("Gravity Volumes:");
             foreach (var volume in gravityVolumes)
             {
-                EditorGUILayout.LabelField(volume.name, volume.GetGravity(position).ToString());
+                EditorGUILayout.LabelField(volume.name, volume.GetGravity(position, rotation).ToString());
             }
         }
     }

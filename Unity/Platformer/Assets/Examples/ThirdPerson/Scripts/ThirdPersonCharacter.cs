@@ -28,7 +28,7 @@ namespace Platformer.Example.ThirdPerson
             base.Move(deltaTime);
             if (gravity != null)
             {
-                var value = gravity.GetGravity(characterMovement.GetPosition());
+                var value = gravity.GetGravity(characterMovement.GetPosition(), characterMovement.GetRotation());
                 characterMovement.SetGravity(value);
             }
         }
@@ -260,12 +260,12 @@ namespace Platformer.Example.ThirdPerson
 
         public override Vector3 GetGravity()
         {
-            return gravity.GetGravity(characterMovement.GetPosition());
+            return gravity.GetGravity(characterMovement.GetPosition(), characterMovement.GetRotation());
         }
 
-        public virtual Vector3 GetGravity(Vector3 position)
+        public virtual Vector3 GetGravity(Vector3 position, Quaternion rotation)
         {
-            return gravity.GetGravity(position);
+            return gravity.GetGravity(position, rotation);
         }
     }
 }
