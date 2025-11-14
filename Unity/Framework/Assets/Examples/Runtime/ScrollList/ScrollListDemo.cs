@@ -1,4 +1,6 @@
-﻿using Framework.Core;
+﻿using System.Collections;
+using System.Collections.Generic;
+using Framework.Core;
 using Framework.Core.Game;
 using Framework.Logger;
 using UnityEngine;
@@ -17,6 +19,9 @@ namespace Examples
         
         [SerializeField]
         private int jump;
+
+        private List<UIOperation> loadingUI = new List<UIOperation>();
+        private OpenUIPipeline openUIPipeline = new OpenUIPipeline();
         
         private void Start()
         {
@@ -35,6 +40,8 @@ namespace Examples
             });
             
             scrollList.Init(count, jump);
+
+            StartCoroutine(LoadUI());
         }
 
         private void Update()
@@ -111,6 +118,94 @@ namespace Examples
 
                 scrollList.SetLayoutType(ScrollList.LayoutType.Grid);
             }
+
+            if (Input.GetKeyDown(KeyCode.J))
+            {
+                loadingUI.Add(new UIOperation(null));
+            }
+        }
+
+        private IEnumerator LoadUI()
+        {
+            while (true)
+            {
+                if (loadingUI.Count > 0)
+                {
+                    Debug.LogErrorFormat("loadingUI start:{0}", Time.frameCount);
+                    var ui = loadingUI[loadingUI.Count - 1];
+                    yield return openUIPipeline.Start(ui);
+                    Debug.LogErrorFormat("loadingUI end:{0}", Time.frameCount);
+                    
+                    loadingUI.RemoveAt(loadingUI.Count - 1);
+                }
+                
+                if (!enabled)
+                {
+                    yield break;
+                }
+                
+                yield return null;
+            }
+        }
+
+        private class OpenUIPipeline
+        {
+            private List<UIPipeline> pipelines = new List<UIPipeline>();
+
+            public OpenUIPipeline()
+            {
+                pipelines.Add(new OpenUIPipeline_Prepar());
+                pipelines.Add(new OpenUIPipeline_LoadAsset());
+                pipelines.Add(new OpenUIPipeline_Finish());
+            }
+            
+            public IEnumerator Start(UIOperation operation)
+            {
+                foreach (var pipeline in pipelines)
+                {
+                    var result = pipeline.Start(operation);
+                    while (!pipeline.isDone)
+                    {
+                        yield return result;
+                    }
+                }
+            }
+        }
+
+        private abstract class UIPipeline
+        {
+            public bool isDone = false;
+            public virtual IEnumerator Start(UIOperation operation)
+            {
+                Log.ErrorFormat("{0} pipeline run", GetType().FullName);
+                isDone = true;
+                yield break;
+            }
+        }
+        
+        private class OpenUIPipeline_Prepar : UIPipeline
+        {
+
+        }
+        
+        private class OpenUIPipeline_LoadAsset : UIPipeline
+        {
+            // public override IEnumerator Start(UIOperation operation)
+            // {
+            //     Log.Error("111111111");
+            //     yield return null;
+            //     
+            //     Log.Error("222222222");
+            //     yield return null;
+            //     
+            //     Log.Error("333333");
+            //     isDone = true;
+            // }
+        }
+        
+        private class OpenUIPipeline_Finish : UIPipeline
+        {
+            
         }
     }
 }
