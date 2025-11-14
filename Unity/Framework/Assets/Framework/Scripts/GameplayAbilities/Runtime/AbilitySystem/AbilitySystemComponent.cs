@@ -13,7 +13,7 @@ namespace Framework.GameplayAbilities
     {
         protected readonly List<GameplayAbilitySpec> activatableAbilities = new List<GameplayAbilitySpec>();
         protected readonly ActiveGameplayEffectsContainer activeGameplayEffects = new ActiveGameplayEffectsContainer();
-        protected readonly List<AttributeSet> attributeSets = new List<AttributeSet>(4);
+        protected readonly List<AttributeSet> attributeSets = new List<AttributeSet>();
         protected GameplayAbilityActorInfo abilityActorInfo;
 
         private GameplayTagCountContainer gameplayTagCountContainer = new GameplayTagCountContainer();
@@ -153,7 +153,7 @@ namespace Framework.GameplayAbilities
                 {
                     if (AbilitySystemLog.IsWarningAllowed())
                     {
-                        AbilitySystemLog.Warning("Failed to calculate Attribute {0}. On: {1}", attribute.GetName(), name);
+                        AbilitySystemLog.Warning("Failed to calculate Attribute {0}", attribute.GetName());
                     }
                 }
 

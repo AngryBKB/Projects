@@ -26,8 +26,8 @@ namespace Examples
             task.onReceived += targetDataHandle =>
             {
                 var targetData = targetDataHandle.Get(0);
-                var actors = targetData.GetActors();
-                if (actors == null || actors.Count == 0)
+                var actor = targetData.GetActor(0);
+                if (actor == null)
                 {
                     return;
                 }
@@ -38,7 +38,6 @@ namespace Examples
                     return;
                 }
                 
-                var actor = actors[0];
                 var actorAbilitySystemComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(actor);
                 foreach (var gameplayEffect in gameplayEffects)
                 {

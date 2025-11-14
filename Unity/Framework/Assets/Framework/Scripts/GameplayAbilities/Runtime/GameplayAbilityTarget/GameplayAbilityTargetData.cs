@@ -147,6 +147,17 @@ namespace Framework.GameplayAbilities
         {
             return null;
         }
+
+        public virtual Actor GetActor(int index)
+        {
+            var actors = GetActors();
+            if (actors != null && actors.Count > index)
+            {
+                return actors[index];
+            }
+
+            return null;
+        }
     }
     
     public struct GameplayAbilityTargetDataHandle

@@ -9,7 +9,7 @@ namespace Examples.TargetActor
     {
         private bool hasHitResult;
         private RaycastHit raycastHit;
-        private readonly List<Actor> actors = new List<Actor>();
+        private Actor actor;
         
         public void AddHitResult(RaycastHit inRaycastHit)
         {
@@ -21,10 +21,7 @@ namespace Examples.TargetActor
             hasHitResult = true;
             raycastHit = inRaycastHit;
 
-            if (raycastHit.collider.TryGetComponent(out Actor actor))
-            {
-                actors.Add(actor);
-            }
+            actor = raycastHit.collider.GetComponent<Actor>();
         }
 
         public override bool HasHitResult()
@@ -39,7 +36,17 @@ namespace Examples.TargetActor
 
         public override List<Actor> GetActors()
         {
-            return actors;
+            return new List<Actor>() { actor };
+        }
+
+        public override Actor GetActor(int index)
+        {
+            if (index == 0)
+            {
+                return actor;
+            }
+
+            return null;
         }
     }
 }

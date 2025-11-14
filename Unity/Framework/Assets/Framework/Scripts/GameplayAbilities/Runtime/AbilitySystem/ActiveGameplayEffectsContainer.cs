@@ -328,6 +328,11 @@ namespace Framework.GameplayAbilities
                         return true;
                     }
                 }
+                
+                if (AbilitySystemLog.IsErrorAllowed())
+                {
+                    AbilitySystemLog.Error("Application Immunity was triggered for Applied GE: {0}. But no GE was found in the Active GameplayEffects list with matching tags: {1}", spec.gameplayEffect.name, aggregatedTags.ToString());
+                }
             }
 
             foreach (var queryEffect in applicationImmunityQueryEffects)
