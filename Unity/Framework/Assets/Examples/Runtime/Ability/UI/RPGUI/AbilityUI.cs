@@ -120,11 +120,14 @@ namespace Examples
 
         private void CheckGameplayAbilityCooldowning()
         {
-            isCooldowning = false;
             var gameplayTag = abilitySpec.ability.GetCooldownTags().First;
             if (gameplayTag.IsValid)
             {
                 isCooldowning = character.GetAbilitySystemComponent().GetTagCount(gameplayTag) > 0;
+            }
+            else
+            {
+                isCooldowning = false;
             }
 
             mask.gameObject.SetActive(isCooldowning);

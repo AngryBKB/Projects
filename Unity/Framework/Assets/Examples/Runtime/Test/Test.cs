@@ -2,6 +2,8 @@
 using Framework.Gameplay;
 using Framework.GameplayAbilities;
 using Framework.GameplayTags;
+using Framework.Logger;
+using Framework.Pool;
 using UnityEngine;
 
 #if UNITY_EDITOR
@@ -131,5 +133,17 @@ namespace Examples
 
             //InitProjectiles();
         }
+
+        private void Update()
+        {
+            if (Time.time >= 1)
+            {
+                
+            }
+        }
+
+
+        
+
     }
 }

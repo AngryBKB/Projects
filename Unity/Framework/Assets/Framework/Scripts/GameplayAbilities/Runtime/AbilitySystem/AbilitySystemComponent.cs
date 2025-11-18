@@ -2505,55 +2505,43 @@ namespace Framework.GameplayAbilities
             }
         }
         
-        internal void UpdateTagMap(GameplayTagContainer gameplayTags, int count)
+        internal void UpdateTagMap(GameplayTagContainer gameplayTags, int countDelta)
         {
             if (gameplayTags.IsEmpty)
             {
                 return;
             }
             
-            if (count > 0)
+            var changedTags = ListPool<GameplayTag>.Get();
+            var deferredChangeEventCaches = ListPool<GameplayTagCountContainer.DeferredChangeEvent>.Get();
+
+            foreach (var gameplayTag in gameplayTags)
             {
-                foreach (var gameplayTag in gameplayTags)
+                if (gameplayTagCountContainer.UpdateTagMapDeferredParentTags_Internal(gameplayTag, countDelta, deferredChangeEventCaches))
                 {
-                    if (gameplayTagCountContainer.UpdateTagCount(gameplayTag, count))
-                    {
-                        OnTagUpdate(gameplayTag, true);
-                    }
+                    changedTags.Add(gameplayTag);
                 }
             }
-            else if (count < 0)
+
+            if (changedTags.Count > 0)
             {
-                var removedTags = ListPool<GameplayTag>.Get();
-                var deferredChangeEventCaches = ListPool<GameplayTagCountContainer.DeferredChangeEvent>.Get();
-
-                foreach (var gameplayTag in gameplayTags)
-                {
-                    if (gameplayTagCountContainer.UpdateTagMapDeferredParentTags_Internal(gameplayTag, count, deferredChangeEventCaches))
-                    {
-                        removedTags.Add(gameplayTag);
-                    }
-                }
-
-                if (removedTags.Count > 0)
-                {
-                    gameplayTagCountContainer.FillParentTags();
-                }
+                gameplayTagCountContainer.FillParentTags();
+            }
             
-                foreach (var deferredChangeEvent in deferredChangeEventCaches)
-                {
-                    deferredChangeEvent.Execute();
-                }
-
-                ListPool<GameplayTagCountContainer.DeferredChangeEvent>.Release(deferredChangeEventCaches);
-
-                foreach (var gameplayTag in removedTags)
-                {
-                    OnTagUpdate(gameplayTag, false);
-                }
-                
-                ListPool<GameplayTag>.Release(removedTags);
+            foreach (var deferredChangeEvent in deferredChangeEventCaches)
+            {
+                deferredChangeEvent.Execute();
             }
+
+            ListPool<GameplayTagCountContainer.DeferredChangeEvent>.Release(deferredChangeEventCaches);
+
+            var exist = countDelta > 0;
+            foreach (var gameplayTag in changedTags)
+            {
+                OnTagUpdate(gameplayTag, exist);
+            }
+                
+            ListPool<GameplayTag>.Release(changedTags);
         }
         
         protected virtual void OnTagUpdate(GameplayTag gameplayTag, bool exist)

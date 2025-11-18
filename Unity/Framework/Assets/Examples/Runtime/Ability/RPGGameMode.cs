@@ -3,6 +3,11 @@ using Framework.GameplayTags;
 using Framework.Logger;
 using UnityEngine;
 
+#if UNITY_EDITOR
+using Framework.Core;
+using UnityEditor;
+#endif
+
 namespace Examples
 {
     [DefaultExecutionOrder(-100)]
@@ -12,6 +17,20 @@ namespace Examples
         
         private void Start()
         {
+#if UNITY_EDITOR
+            if (!GameApplication.hasInstance)
+            {
+                GameplayTagsManager.Instance.Init(GameplayTagAsset.defaultForEditor);
+
+                var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystem/RPGAbilitySystemGlobals.asset");
+                abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoaderTest());
+                AbilitySystemGlobals.Set(abilitySystemGlobals);
+
+                var rpgSystemGlobals = AssetDatabase.LoadAssetAtPath<RPGSystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystem/RPGSystemGlobals.asset");
+                RPGSystemGlobals.Set(rpgSystemGlobals);
+            }
+#endif
+            
             expGameplayEffect = ScriptableObject.CreateInstance<GameplayEffect>();
             expGameplayEffect.durationPolicy = GameplayEffectDurationType.Instant;
 

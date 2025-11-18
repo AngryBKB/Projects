@@ -44,6 +44,7 @@ namespace Framework.GameplayAbilities
             explicitTagCountMap = new Dictionary<GameplayTag, int>(GameplayTag.comparer);
             gameplayTagEventMap = new Dictionary<GameplayTag, DelegateInfo>(GameplayTag.comparer);
             explicityTags = new GameplayTagContainer();
+            onTagChangeEvent = new DelegateInfo();
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -152,7 +153,7 @@ namespace Framework.GameplayAbilities
 
             if (updateAny)
             {
-                explicityTags.FillParentTags();
+                FillParentTags();
             }
             
             foreach (var deferredChangeEvent in deferredChangeEventCaches)
@@ -185,7 +186,7 @@ namespace Framework.GameplayAbilities
             
             if (updateAny)
             {
-                explicityTags.FillParentTags();
+                FillParentTags();
             }
             
             foreach (var deferredChangeEvent in deferredChangeEventCaches)
@@ -405,7 +406,7 @@ namespace Framework.GameplayAbilities
             tagContainer.AddTags(explicityTags);
         }
 
-        public void FillParentTags()
+        internal void FillParentTags()
         {
             explicityTags.FillParentTags();
         }
@@ -416,6 +417,7 @@ namespace Framework.GameplayAbilities
             explicitTagCountMap.Clear();
             gameplayTagEventMap.Clear();
             explicityTags.Clear();
+            onTagChangeEvent = new DelegateInfo();
         }
 
         public override string ToString()
