@@ -6,6 +6,8 @@ namespace Examples
     {
         public static readonly GameplayTag Ability;
         public static readonly GameplayTag Ability_Common_Cooldown;
+        public static readonly GameplayTag Ability_Attack;
+        public static readonly GameplayTag Ability_Attack_Cooldown;
         public static readonly GameplayTag Ability_Death;
         public static readonly GameplayTag Ability_Death_Cooldown;
         
@@ -32,6 +34,9 @@ namespace Examples
         public static readonly GameplayTag Damage_Pure;
 
         public static readonly GameplayTag Event_Health_Out;
+        public static readonly GameplayTag Event_Attack_Pre;
+        public static readonly GameplayTag Event_Attack_Landed;
+        public static readonly GameplayTag Event_Attack_Post;
         public static readonly GameplayTag Event_Death;
         public static readonly GameplayTag Event_Death_Pre;
         public static readonly GameplayTag Event_Death_Post;
@@ -53,6 +58,8 @@ namespace Examples
         static RPGGameplayTags()
         {
             Ability = GameplayTag.RequestGameplayTag("Ability");
+            Ability_Common_Cooldown = GameplayTag.RequestGameplayTag("Ability.Common.Cooldown");
+            Ability_Attack = GameplayTag.RequestGameplayTag("Ability.Attack");
             Ability_Common_Cooldown = GameplayTag.RequestGameplayTag("Ability.Common.Cooldown");
             Ability_Death = GameplayTag.RequestGameplayTag("Ability.Death");
             Ability_Death_Cooldown = GameplayTag.RequestGameplayTag("Ability.Death.Cooldown");
@@ -80,6 +87,9 @@ namespace Examples
             Damage_Pure = GameplayTag.RequestGameplayTag("Damage.Pure");
             
             Event_Health_Out = GameplayTag.RequestGameplayTag("Event.Health.Out");
+            Event_Attack_Pre = GameplayTag.RequestGameplayTag("Event.Attack.Pre");
+            Event_Attack_Landed = GameplayTag.RequestGameplayTag("Event.Attack.Landed");
+            Event_Attack_Post = GameplayTag.RequestGameplayTag("Event.Attack.Post");
             Event_Death = GameplayTag.RequestGameplayTag("Event.Death");
             Event_Death_Pre = GameplayTag.RequestGameplayTag("Event.Death.Pre");
             Event_Death_Post = GameplayTag.RequestGameplayTag("Event.Death.Post");

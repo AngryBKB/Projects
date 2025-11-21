@@ -130,8 +130,6 @@ namespace Examples
             //projectile.InitTrackingTarget(target, new Vector3(10, 0, 10), 0, 10, 10, 80, 0);
             //projectile.InitHomingTarget(target, new Vector3(0, 0, 10), 50, 10, 20);
             //projectile.Launch();
-
-            //InitProjectiles();
         }
 
         private void Update()
@@ -141,9 +139,5 @@ namespace Examples
                 
             }
         }
-
-
-        
-
     }
 }

@@ -14,7 +14,7 @@ namespace Examples
         public RPGGameplayEffectSet[] gameplayEffects;
 
         private float tick;
-        private readonly Collider[] results = new Collider[32];
+        private static readonly Collider[] results = new Collider[32];
         
         public enum RPGEffectActorExecutingPolicy
         {
@@ -26,9 +26,9 @@ namespace Examples
         public enum RPGEffectActorTriggerPolicy
         {
             ApplyGameplayEffectOnEnter = 1 << 0,
-            ApplyGameplayEffectOnStay = 1 << 2,
-            ApplyGameplayEffectOnLeave = 1 << 3,
-            RemoveGameplayEffectOnLeave = 1 << 4,
+            ApplyGameplayEffectOnStay = 1 << 1,
+            ApplyGameplayEffectOnLeave = 1 << 2,
+            RemoveGameplayEffectOnLeave = 1 << 3,
         }
 
         private void Update()
@@ -161,7 +161,7 @@ namespace Examples
             
             foreach (var gameplayEffect in gameplayEffects)
             {
-                abilitySystemComponent.RemoveActiveGameplayEffects(gameplayEffect.effect, this);
+                abilitySystemComponent.RemoveActiveGameplayEffects(gameplayEffect.effect, this, gameplayEffect.stacks);
             }
         }
 
