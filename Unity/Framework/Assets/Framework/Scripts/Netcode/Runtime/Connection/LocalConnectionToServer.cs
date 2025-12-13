@@ -30,7 +30,8 @@ namespace Framework.Netcode
             {
                 Cache.ToArray(item, out var bytes);
                 networkManager.networkServer.OnConnectionDataReceived(channelId, bytes, 0, item.length);
-                item.Dispose();
+                
+                BufferPool.Release(item);
             }
             
             sendQueues.Clear();

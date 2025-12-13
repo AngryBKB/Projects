@@ -43,7 +43,7 @@ namespace Framework.Netcode
 
         public void Send<T>(in T message) where T : INetworkMessage
         {
-            var pooled = BufferPool.GetWriter();
+            using var pooled = BufferPool.GetWriter();
             var writer = pooled.writer;
             
             networkManager.messageManager.Serialize(message, ref writer);
@@ -76,7 +76,7 @@ namespace Framework.Netcode
                 var item = receiveQueues.Dequeue();
                 networkManager.messageManager.ProcessMessage(this, ref item);
                 
-                item.Dispose();
+                BufferPool.Release(item);
             }
         }
         
@@ -115,7 +115,8 @@ namespace Framework.Netcode
         
         public void ReceivedMessage(byte[] payload, int offset, int count)
         {
-            var reader = new BufferReader(payload, count, offset, Allocator.TempJob);
+            var reader = BufferPool.GetReaderInternal(count);
+            reader.CopyFrom(payload, count, offset);
             receiveQueues.Enqueue(reader);
         }
         
@@ -135,7 +136,7 @@ namespace Framework.Netcode
             while (receiveQueues.Count > 0)
             {
                 var item = receiveQueues.Dequeue();
-                item.Dispose();
+                BufferPool.Release(item);
             }
             
             playerObject = null;

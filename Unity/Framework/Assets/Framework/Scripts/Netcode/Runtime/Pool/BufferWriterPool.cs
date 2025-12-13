@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Framework.Serialization;
 using Unity.Collections;
 
@@ -6,7 +7,7 @@ namespace Framework.Netcode
 {
     public static class BufferPool
     {
-        private const int DefaultCapacity = 1024;
+        private const int DefaultCapacity = 4096;
         private static readonly List<BufferWriter> writers = new List<BufferWriter>();
         private static readonly List<BufferReader> readers = new List<BufferReader>();
         
@@ -16,12 +17,12 @@ namespace Framework.Netcode
             return new BufferWriterPooled(writer);
         }
 
-        public static BufferWriter GetWriterInternal()
+        public static BufferWriter GetWriterInternal(int capacity = 0)
         {
             BufferWriter writer;
             
             var count = writers.Count;
-            if (count > 0)
+            if (capacity < DefaultCapacity && count > 0)
             {
                 var last = count - 1;
                 writer = writers[last];
@@ -30,18 +31,18 @@ namespace Framework.Netcode
             }
             else
             {
-                writer = new BufferWriter(DefaultCapacity, Allocator.Persistent);
+                writer = new BufferWriter(Math.Max(capacity, DefaultCapacity), Allocator.Persistent);
             }
 
             return writer;
         }
         
-        public static BufferReader GetReader()
+        public static BufferReader GetReaderInternal(int capacity = 0)
         {
             BufferReader reader;
             
             var count = readers.Count;
-            if (count > 0)
+            if (capacity < DefaultCapacity && count > 0)
             {
                 var last = count - 1;
                 reader = readers[last];
@@ -50,7 +51,7 @@ namespace Framework.Netcode
             }
             else
             {
-                reader = new BufferReader(DefaultCapacity, Allocator.Persistent);
+                reader = new BufferReader(Math.Max(capacity, DefaultCapacity), Allocator.Persistent);
             }
 
             return reader;

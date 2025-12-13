@@ -22,14 +22,6 @@ namespace Framework.Netcode
         private const float DefaultHardResetThresholdSec = 0.2f;
         private const float DefaultAdjustmentRatio = 0.01f;
         
-        public float serverTime
-        {
-            get
-            {
-                return serverTimeSec + currentServerTimeOffset;
-            }
-        }
-
         public NetworkTimeSystem(float serverBufferSec = DefaultServerBufferSec, float hardResetThresholdSec = DefaultHardResetThresholdSec, float adjustmentRatio = DefaultAdjustmentRatio)
         {
             this.serverBufferSec = serverBufferSec;
@@ -61,6 +53,7 @@ namespace Framework.Netcode
                 return;
             }
             
+            var serverTime = serverTimeSec + currentServerTimeOffset;
             var reset = Advance(networkManager.realTimeProvider.unscaledDeltaTime);
             if (reset)
             {

@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Text;
+using UnityEngine;
 
 namespace Framework.Netcode
 {
@@ -12,6 +13,10 @@ namespace Framework.Netcode
         private float offsetY;
         
         private NetworkManager networkManager;
+
+        private readonly StringBuilder stringBuilder = new StringBuilder(1024);
+        private GUIStyle buttonStyle;
+        private GUIStyle labelStyle;
         
         private void Awake()
         {
@@ -20,7 +25,17 @@ namespace Framework.Netcode
 
         private void OnGUI()
         {
-            GUILayout.BeginArea(new Rect(10 + offsetX, 40 + offsetY, 200, 10000));
+            if (buttonStyle == null)
+            {
+                buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = 24 };
+            }
+
+            if (labelStyle == null)
+            {
+                labelStyle = new GUIStyle(GUI.skin.label) { fontSize = 24 };
+            }
+            
+            GUILayout.BeginArea(new Rect(10 + offsetX, 40 + offsetY, 300, 540));
 
             if (!networkManager.isServer && !networkManager.isClient)
             {
@@ -36,17 +51,17 @@ namespace Framework.Netcode
 
         private void StartButtons()
         {
-            if (GUILayout.Button("Host"))
+            if (GUILayout.Button("Host", buttonStyle))
             {
                 networkManager.StartHost();
             }
 
-            if (GUILayout.Button("Client"))
+            if (GUILayout.Button("Client", buttonStyle))
             {
                 networkManager.StartClient();
             }
 
-            if (GUILayout.Button("Server"))
+            if (GUILayout.Button("Server", buttonStyle))
             {
                 networkManager.StartServer();
             }
@@ -54,22 +69,29 @@ namespace Framework.Netcode
 
         private void StatusLabels()
         {
-            if (networkManager.isServer && networkManager.isClient)
+            stringBuilder.Clear();
+
+            var time = networkManager.serverTime.time;
+            if (networkManager.isServer)
             {
-                GUILayout.Label("<b>Host</b>: Running");
-            }
-            else if (networkManager.isServer)
-            {
-                GUILayout.Label("<b>Server</b>: Running");
+                if (networkManager.isClient)
+                {
+                    stringBuilder.AppendFormat("<b>Host</b>: Running, time:{0:F}s", time);
+                }
+                else
+                {
+                    stringBuilder.AppendFormat("<b>Server</b>: Running, time:{0:F}s", time);
+                }
             }
             else
             {
                 var rtt = networkManager.networkClient.rtt;
-                var label = string.Format("<b>Client</b>: Running, rtt:{0:F1}ms", rtt * 1000);
-                GUILayout.Label(label);
+                stringBuilder.AppendFormat("<b>Client</b>: Running, time:{0:F}s, rtt:{1:F1}ms", time, rtt * 1000);
             }
             
-            if (GUILayout.Button("Shutdown"))
+            GUILayout.Label(stringBuilder.ToString(), labelStyle);
+
+            if (GUILayout.Button("Shutdown", buttonStyle))
             {
                 networkManager.Shutdown();
             }

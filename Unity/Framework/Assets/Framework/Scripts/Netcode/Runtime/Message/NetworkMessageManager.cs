@@ -18,7 +18,7 @@ namespace Framework.Netcode
             reader.Read(out NetworkMessageHeader header);
 
             var messageSize = reader.length - NetworkMessageHeader.writeSize;
-            if (messageSize != header.messageSize)
+            if (messageSize < header.messageSize)
             {
                 throw new Exception($"Invalid message size, buffer message size {messageSize}, header message size {header.messageSize}");
             }
