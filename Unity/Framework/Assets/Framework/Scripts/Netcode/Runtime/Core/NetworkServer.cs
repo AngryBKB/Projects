@@ -54,12 +54,14 @@ namespace Framework.Netcode
         private void OnTick()
         {
             var tick = networkManager.tick;
-            if (tick % 30 == 0)
+            if (tick % networkManager.timeSystem.timeSyncFrequencyTicks == 0)
             {
                 var message = new TimeSyncMessage();
                 message.tick = tick;
 
                 SendToAll(message);
+                
+                message.Dispose();
             }
         }
 

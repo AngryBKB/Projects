@@ -13,7 +13,7 @@ namespace Framework.Netcode
         private float serverBufferSec;
         private float hardResetThresholdSec;
         private float adjustmentRatio;
-        private int timeSyncFrequencyTicks;
+        internal int timeSyncFrequencyTicks;
         
         private const float TimeSyncFrequency = 1f;
         public const float PingInterval = 2;

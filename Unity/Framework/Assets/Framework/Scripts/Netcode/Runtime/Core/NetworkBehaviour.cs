@@ -24,7 +24,7 @@ namespace Framework.Netcode
         //il post will make this `protected`
         internal RpcContext rpcContext = new RpcContext();
 
-        //il post will make this `private`
+        //il post will make this `protected`
         internal readonly List<NetworkVariableBase> networkVariables = new List<NetworkVariableBase>();
 
         //il post will make this `protected`

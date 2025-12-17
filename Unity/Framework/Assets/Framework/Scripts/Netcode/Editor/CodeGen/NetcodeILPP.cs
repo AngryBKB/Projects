@@ -1698,7 +1698,7 @@ namespace Framework.Netcode.CodeGen
             var beginInstruction = ilProcessor.Create(OpCodes.Nop);
             ilProcessor.Append(beginInstruction);
 
-            var variableCount = 0;
+            //var variableCount = 0;
             foreach (var fieldDefinition in typeDefinition.Fields)
             {
                 var fieldType = fieldDefinition.FieldType;
@@ -1755,16 +1755,16 @@ namespace Framework.Netcode.CodeGen
                 ilProcessor.Emit(OpCodes.Callvirt, list_NetworkVariableBase_Add_MethodReference);
                 ilProcessor.Append(trueInstruction);
 
-                variableCount += 1;
+                //variableCount += 1;
             }
 
-            if (variableCount > 0)
-            {
-                ilProcessor.InsertBefore(beginInstruction, ilProcessor.Create(OpCodes.Ldarg_0));
-                ilProcessor.InsertBefore(beginInstruction, ilProcessor.Create(OpCodes.Ldfld, networkBehaivour_NetworkVariables_FieldReference));
-                ilProcessor.InsertBefore(beginInstruction, ilProcessor.Create(OpCodes.Ldc_I4, variableCount));
-                ilProcessor.InsertBefore(beginInstruction, ilProcessor.Create(OpCodes.Callvirt, list_NetworkVariableBase_SetCapacity_MethodReference));
-            }
+            // if (variableCount > 0)
+            // {
+            //     ilProcessor.InsertBefore(beginInstruction, ilProcessor.Create(OpCodes.Ldarg_0));
+            //     ilProcessor.InsertBefore(beginInstruction, ilProcessor.Create(OpCodes.Ldfld, networkBehaivour_NetworkVariables_FieldReference));
+            //     ilProcessor.InsertBefore(beginInstruction, ilProcessor.Create(OpCodes.Ldc_I4, variableCount));
+            //     ilProcessor.InsertBefore(beginInstruction, ilProcessor.Create(OpCodes.Callvirt, list_NetworkVariableBase_SetCapacity_MethodReference));
+            // }
 
             // base.InitializeVariables();
             var baseTypeReference = typeDefinition.BaseType;
@@ -1982,7 +1982,7 @@ namespace Framework.Netcode.CodeGen
             networkBehaviour_InitializeVariables_MethodDefinition.IsFamily = true;
             networkBehaviour_InitializeRpcs_MethodDefinition.IsFamily = true;
             networkBehaivour_RpcStage_FieldReference.Resolve().IsFamily = true;
-            networkBehaivour_NetworkVariables_FieldReference.Resolve().IsPrivate = true;
+            networkBehaivour_NetworkVariables_FieldReference.Resolve().IsFamily = true;
             networkBehaviour_StartServerRpc_MethodReference.Resolve().IsFamily = true;
             networkBehaviour_EndServerRpc_MethodReference.Resolve().IsFamily = true;
             networkBehaviour_StartClientRpc_MethodReference.Resolve().IsFamily = true;
