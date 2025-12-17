@@ -19,6 +19,14 @@ namespace Framework.Netcode
                 return 0;
             }
         }
+        
+        public override float rttDeviation
+        {
+            get
+            {
+                return 0;
+            }
+        }
 
         internal LocalConnectionToClient(NetworkManager networkManager, int channelId) : base(networkManager, channelId)
         {

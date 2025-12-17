@@ -19,15 +19,7 @@ namespace Framework.Netcode
 
         public void Handle(NetworkConnection connection, in NetworkMessageContext context)
         {
-            var rtt = context.networkManager.serverTime.time - localTime;
-            if (rtt > 0)
-            {
-                connection.rttMovingAverage.AddValue(rtt);
-
-#if UNITY_EDITOR || NETCODE_DUEBG
-                NetworkDebug.SetValue("RTT", string.Format("{0:F1}ms", connection.rtt * 1000));
-#endif
-            }
+            connection.UpdateRtt(localTime);
         }
         
         public void Dispose()

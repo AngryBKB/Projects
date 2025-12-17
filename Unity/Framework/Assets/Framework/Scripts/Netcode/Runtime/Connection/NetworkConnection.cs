@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Framework.Serialization;
-using Unity.Collections;
 using Cache = Framework.Pool.Cache;
 
 namespace Framework.Netcode
@@ -17,13 +17,22 @@ namespace Framework.Netcode
         protected readonly Queue<BufferReader> receiveQueues = new Queue<BufferReader>();
         
         private float lastPingTime;
-        internal MovingAverage rttMovingAverage = new MovingAverage(50, NetworkTimeSystem.DefaultPingValue);
+        private MovingAverage rttMovingAverage = new MovingAverage(15, NetworkTimeSystem.DefaultPingValue);
+        private MovingAverage rttDeviationMovingAverage = new MovingAverage(7, NetworkTimeSystem.DefaultPingValue);
 
         public virtual float rtt
         {
             get
             {
                 return rttMovingAverage.value;
+            }
+        }
+        
+        public virtual float rttDeviation
+        {
+            get
+            {
+                return rttDeviationMovingAverage.value;
             }
         }
         
@@ -73,10 +82,10 @@ namespace Framework.Netcode
         {
             while (receiveQueues.Count > 0)
             {
-                var item = receiveQueues.Dequeue();
-                networkManager.messageManager.ProcessMessage(this, ref item);
+                var reader = receiveQueues.Dequeue();
+                networkManager.messageManager.ProcessMessage(this, ref reader);
                 
-                BufferPool.Release(item);
+                BufferPool.Release(reader);
             }
         }
         
@@ -84,12 +93,12 @@ namespace Framework.Netcode
         {
             while (sendQueues.Count > 0)
             {
-                var item = sendQueues.Dequeue();
+                var writer = sendQueues.Dequeue();
                 
-                Cache.ToArray(item, out var bytes);
-                networkManager.connectionManager.Send(channelId, bytes, 0, item.length);
+                Cache.ToArray(writer, out var bytes);
+                networkManager.connectionManager.Send(channelId, bytes, 0, writer.length);
                 
-                BufferPool.Release(item);
+                BufferPool.Release(writer);
             }
         }
 
@@ -123,6 +132,26 @@ namespace Framework.Netcode
         public virtual void Disconnect()
         {
             networkManager.connectionManager.DisconnectChannel(channelId);
+        }
+
+        internal void UpdateRtt(float time)
+        {
+            var lastRtt = networkManager.serverTime.time - time;
+            if (lastRtt <= 0)
+            {
+                return;
+            }
+            
+            rttMovingAverage.AddValue(lastRtt);
+            rttDeviationMovingAverage.AddValue(Math.Abs(rttMovingAverage.value - lastRtt));
+            
+#if UNITY_EDITOR || NETCODE_DUEBG
+            if (!networkManager.isServer && networkManager.isClient)
+            {
+                NetworkDebug.SetValue("RTT", string.Format("{0:F1}ms", rttMovingAverage.value * 1000));
+                NetworkDebug.SetValue("RTT Deviation", string.Format("{0:F1}ms", rttDeviationMovingAverage.value * 1000));
+            }
+#endif
         }
 
         public virtual void Cleanup()
