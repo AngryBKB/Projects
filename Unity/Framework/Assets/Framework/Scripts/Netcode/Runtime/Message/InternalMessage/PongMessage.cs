@@ -23,6 +23,10 @@ namespace Framework.Netcode
             if (rtt > 0)
             {
                 connection.rttMovingAverage.AddValue(rtt);
+
+#if UNITY_EDITOR || NETCODE_DUEBG
+                NetworkDebug.SetValue("RTT", string.Format("{0:F1}ms", connection.rtt * 1000));
+#endif
             }
         }
         

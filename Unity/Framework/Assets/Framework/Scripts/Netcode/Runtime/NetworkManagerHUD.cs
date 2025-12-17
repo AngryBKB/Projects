@@ -69,32 +69,16 @@ namespace Framework.Netcode
 
         private void StatusLabels()
         {
-            stringBuilder.Clear();
-
-            var time = networkManager.serverTime.time;
-            if (networkManager.isServer)
-            {
-                if (networkManager.isClient)
-                {
-                    stringBuilder.AppendFormat("<b>Host</b>: Running, time:{0:F}s", time);
-                }
-                else
-                {
-                    stringBuilder.AppendFormat("<b>Server</b>: Running, time:{0:F}s", time);
-                }
-            }
-            else
-            {
-                var rtt = networkManager.networkClient.rtt;
-                stringBuilder.AppendFormat("<b>Client</b>: Running, time:{0:F}s, rtt:{1:F1}ms", time, rtt * 1000);
-            }
-            
-            GUILayout.Label(stringBuilder.ToString(), labelStyle);
-
             if (GUILayout.Button("Shutdown", buttonStyle))
             {
                 networkManager.Shutdown();
             }
+
+#if UNITY_EDITOR || NETCODE_DUEBG
+            stringBuilder.Clear();
+            NetworkDebug.ToString(stringBuilder);
+            GUILayout.Label(stringBuilder.ToString(), labelStyle);
+#endif
         }
     }
 }

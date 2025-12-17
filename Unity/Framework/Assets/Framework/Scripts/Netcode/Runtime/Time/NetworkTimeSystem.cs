@@ -53,14 +53,19 @@ namespace Framework.Netcode
                 return;
             }
             
-            var serverTime = serverTimeSec + currentServerTimeOffset;
+            var time = serverTimeSec + currentServerTimeOffset;
             var reset = Advance(networkManager.realTimeProvider.unscaledDeltaTime);
             if (reset)
             {
-                tickSystem.Reset(serverTime);
+                tickSystem.Reset(time);
             }
             
-            tickSystem.Update(serverTime);
+            tickSystem.Update(time);
+            
+#if UNITY_EDITOR || NETCODE_DUEBG
+            NetworkDebug.SetValue("Tick", tickSystem.serverTime.tick);
+            NetworkDebug.SetValue("Time", string.Format("{0:F}", tickSystem.serverTime.time));
+#endif
         }
 
         private bool Advance(float deltaTime)

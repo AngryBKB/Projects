@@ -1,4 +1,5 @@
-﻿using Framework.Netcode;
+﻿using System.Text;
+using Framework.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -14,6 +15,7 @@ namespace Examples.Netcode
         public Button shutdownBtn;
         public Text labelTxt;
 
+        private readonly StringBuilder stringBuilder = new StringBuilder(1024);
         private bool isRunning;
         
         private void Start()
@@ -49,20 +51,11 @@ namespace Examples.Netcode
         {
             if (isRunning)
             {
-                if (networkManager.networkManagerMode == NetworkManager.NetworkManagerMode.Host)
-                {
-                    labelTxt.text = "<b>Host</b>: Running";
-                }
-                else if (networkManager.networkManagerMode == NetworkManager.NetworkManagerMode.Server)
-                {
-                    labelTxt.text = "<b>Server</b>: Running";
-                }
-                else
-                {
-                    var rtt = networkManager.networkClient.rtt;
-                    var label = string.Format("<b>Client</b>: Running, rtt:{0:F1}ms", rtt * 1000);
-                    labelTxt.text = label;
-                }
+#if UNITY_EDITOR || NETCODE_DUEBG
+                stringBuilder.Clear();
+                NetworkDebug.ToString(stringBuilder);
+                labelTxt.text = stringBuilder.ToString();
+#endif
             }
         }
 

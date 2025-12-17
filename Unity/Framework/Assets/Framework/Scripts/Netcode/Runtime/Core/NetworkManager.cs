@@ -246,6 +246,10 @@ namespace Framework.Netcode
             this.RegisterNetworkUpdate(NetworkUpdateStage.PostLateUpdate);
 
             InvokeOnInitialize();
+
+#if UNITY_EDITOR || NETCODE_DUEBG
+            NetworkDebug.ClearValues();
+#endif
         }
 
         private bool CanStartAs(NetworkManagerMode mode)
@@ -288,6 +292,12 @@ namespace Framework.Netcode
             Initialize();
             SetupServer();
 
+#if UNITY_EDITOR || NETCODE_DUEBG
+            if (isListening)
+            {
+                NetworkDebug.SetValue("Mode", networkManagerMode);
+            }
+#endif
             return isListening;
         }
 
@@ -356,10 +366,17 @@ namespace Framework.Netcode
             {
                 InvokeStartHost();
                 
-                InvokeStartClient();
                 SetupClientHost();
+                InvokeStartClient();
             }
 
+#if UNITY_EDITOR || NETCODE_DUEBG
+            if (isListening)
+            {
+                NetworkDebug.SetValue("Mode", networkManagerMode);
+            }
+#endif
+            
             return isListening;
         }
 
@@ -410,6 +427,13 @@ namespace Framework.Netcode
             networkManagerMode = NetworkManagerMode.Client;
             Initialize();
             SetupClient();
+            
+#if UNITY_EDITOR || NETCODE_DUEBG
+            if (isListening)
+            {
+                NetworkDebug.SetValue("Mode", networkManagerMode);
+            }
+#endif
             
             return isListening;
         }
