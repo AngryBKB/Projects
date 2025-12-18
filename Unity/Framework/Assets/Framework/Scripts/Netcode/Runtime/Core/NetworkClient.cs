@@ -168,12 +168,9 @@ namespace Framework.Netcode
 
                 var isLocalPlayer = sceneObject.isLocalPlayer;
                 networkObject.isLocalPlayer = isLocalPlayer;
-                if (sceneObject.hasTransform)
+                if (sceneObject.hasTransformData)
                 {
-                    var tran = networkObject.transform;
-                    tran.position = sceneObject.transform.position;
-                    tran.rotation = sceneObject.transform.rotation;
-                    tran.localScale = sceneObject.transform.scale;
+                    sceneObject.transformData.SetTo(networkObject.transform);
                 }
                 
                 if (isLocalPlayer)

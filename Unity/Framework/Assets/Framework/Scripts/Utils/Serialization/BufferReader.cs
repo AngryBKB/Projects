@@ -35,6 +35,14 @@ namespace Framework.Serialization
         }
 
         private unsafe BufferReaderHandle* handle;
+
+        public unsafe bool isValid
+        {
+            get
+            {
+                return handle != null;
+            }
+        }
         
         private struct BufferReaderHandle
         {

@@ -25,7 +25,11 @@ namespace Framework.Netcode
         public unsafe bool Deserialize(NetworkConnection connection, BufferReader reader, in NetworkMessageContext context)
         {
             reader.Read(out metadata);
-            bufferReader = new BufferReader(reader.GetUnsafePtrAtCurrentPosition(), reader.length - reader.position);
+
+            var size = reader.length - reader.position;
+            bufferReader = BufferPool.GetReaderInternal(size);
+            bufferReader.CopyFrom(reader.GetUnsafePtrAtCurrentPosition(), size, 0);
+            
             return true;
         }
 
@@ -36,7 +40,7 @@ namespace Framework.Netcode
         
         public void Dispose()
         {
-            bufferReader.Dispose();
+            BufferPool.Release(bufferReader);
         }
     }
     

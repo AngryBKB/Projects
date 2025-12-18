@@ -68,11 +68,25 @@ namespace Framework.Netcode
             public Vector3 position;
             public Quaternion rotation;
             public Vector3 scale;
+
+            public void SetFrom(Transform transform)
+            {
+                position = transform.position;
+                rotation = transform.rotation;
+                scale = transform.localScale;
+            }
+            
+            public readonly void SetTo(Transform transform)
+            {
+                transform.position = position;
+                transform.rotation = rotation;
+                transform.localScale = scale;
+            }
         }
 
-        public TransformData transform;
+        public TransformData transformData;
 
-        public bool hasTransform
+        public bool hasTransformData
         {
             get { return ByteUtility.GetBit(bitField, 0); }
             set { ByteUtility.SetBit(ref bitField, 0, value); }
@@ -89,9 +103,9 @@ namespace Framework.Netcode
             writer.Write(isOwned);
             writer.Write(payload);
 
-            if (hasTransform)
+            if (hasTransformData)
             {
-                writer.Write(transform);
+                writer.Write(transformData);
             }
         }
 
@@ -106,9 +120,9 @@ namespace Framework.Netcode
             reader.Read(out isOwned);
             reader.Read(out payload);
 
-            if (hasTransform)
+            if (hasTransformData)
             {
-                reader.Read(out transform);
+                reader.Read(out transformData);
             }
         }
     }

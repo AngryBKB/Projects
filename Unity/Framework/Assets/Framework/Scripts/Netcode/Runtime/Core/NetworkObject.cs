@@ -204,13 +204,13 @@ namespace Framework.Netcode
 
         private static bool IsSceneObjectWithPrefabParent(GameObject gameObject, out GameObject prefab)
         {
-            prefab = null;
             if (PrefabUtility.IsPartOfPrefabInstance(gameObject))
             {
                 prefab = PrefabUtility.GetCorrespondingObjectFromSource(gameObject);
                 return prefab != null;
             }
             
+            prefab = null;
             return false;
         }
 
@@ -259,17 +259,13 @@ namespace Framework.Netcode
             sceneObject.isPlayerObject = isPlayerObject;
             sceneObject.isLocalPlayer = targetConnection.playerObject == this;
             sceneObject.isOwned = ownerClient == targetConnection;
-            sceneObject.hasTransform = synchronizeTransform;
-            if (sceneObject.hasTransform)
+            sceneObject.hasTransformData = synchronizeTransform;
+            if (sceneObject.hasTransformData)
             {
-                var data = new SceneObject.TransformData();
-
-                var tran = transform;
-                data.position = tran.position;
-                data.rotation = tran.rotation;
-                data.scale = tran.localScale;
-
-                sceneObject.transform = data;
+                var transformData = new SceneObject.TransformData();
+                transformData.SetFrom(transform);
+                
+                sceneObject.transformData = transformData;
             }
         }
 

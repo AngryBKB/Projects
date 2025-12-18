@@ -40,15 +40,13 @@ namespace Framework.Netcode
                 isListening = true;
                 
                 SpawnSceneNetworkObjects();
+                networkManager.tickSystem.onTick += OnTick;
             }
             catch (Exception e)
             {
                 Log.Exception(e);
                 isListening = false;
-                return;
             }
-
-            networkManager.tickSystem.onTick += OnTick;
         }
         
         private void OnTick()

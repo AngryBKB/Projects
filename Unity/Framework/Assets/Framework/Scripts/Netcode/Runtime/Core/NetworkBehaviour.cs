@@ -352,12 +352,12 @@ namespace Framework.Netcode
             }
             
             var connection = owner.ownerConnection;
-            if (connection.isLocalConnection && !sendToLocal)
+            if (!connection.isReady)
             {
                 return;
             }
-
-            if (!connection.isReady)
+            
+            if (connection.isLocalConnection && !sendToLocal)
             {
                 return;
             }
@@ -370,8 +370,8 @@ namespace Framework.Netcode
 
         private BufferWriter StartRpc()
         {
-            var writer = BufferPool.GetWriter();
-            return writer.writer;
+            var writer = BufferPool.GetWriterInternal();
+            return writer;
         }
 
         public void Despawn()

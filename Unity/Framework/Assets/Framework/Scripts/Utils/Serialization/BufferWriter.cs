@@ -45,6 +45,14 @@ namespace Framework.Serialization
             }
         }
 
+        public unsafe bool isValid
+        {
+            get
+            {
+                return handle != null;
+            }
+        }
+
         private struct BufferWriterHandle
         {
             public unsafe byte* buffer;
@@ -238,10 +246,10 @@ namespace Framework.Serialization
 
             var newSize = Math.Max(handle->capacity * 2, handle->position + size);
             var temp = (byte*)UnsafeUtility.Malloc(newSize, UnsafeUtility.AlignOf<byte>(), handle->allocator);
-            UnsafeUtility.MemCpy(temp, handle->buffer, handle->length);
 
             if (handle->buffer != null)
             {
+                UnsafeUtility.MemCpy(temp, handle->buffer, handle->length);
                 UnsafeUtility.Free(handle->buffer, handle->allocator);
             }
             
@@ -267,6 +275,16 @@ namespace Framework.Serialization
 
         public unsafe int CopyTo(byte[] bytes)
         {
+            if (bytes == null)
+            {
+                throw new ArgumentNullException(nameof(bytes));
+            }
+            
+            if (bytes.Length < handle->length)
+            {
+                throw new ArgumentException("buffer is too small");
+            }
+            
             fixed (byte* ptr = bytes)
             {
                 UnsafeUtility.MemCpy(ptr, handle->buffer, handle->length);

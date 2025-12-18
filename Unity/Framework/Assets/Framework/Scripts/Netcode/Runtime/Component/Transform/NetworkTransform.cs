@@ -511,7 +511,7 @@ namespace Framework.Netcode
 
         private void DrawGizmos()
         {
-            if (!drawGizmo)
+            if (!Application.isPlaying || !drawGizmo || networkManager == null)
             {
                 return;
             }

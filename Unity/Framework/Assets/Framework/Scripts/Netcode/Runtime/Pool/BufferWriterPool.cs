@@ -59,12 +59,18 @@ namespace Framework.Netcode
 
         public static void Release(in BufferWriter writer)
         {
-            writers.Add(writer);
+            if (writer.isValid)
+            {
+                writers.Add(writer);
+            }
         }
 
         public static void Release(in BufferReader reader)
         {
-            readers.Add(reader);
+            if (reader.isValid)
+            {
+                readers.Add(reader);
+            }
         }
         
         public static void Clear()
