@@ -286,7 +286,7 @@ namespace Framework.Network
                 try
                 {
                     var stream = service.pool.Get();
-                    bool success = parser.Read(stream);
+                    var success = parser.Read(stream);
                     if (success)
                     {
                         service.OnRead(id, stream);

@@ -35,7 +35,7 @@ namespace Framework.Network
                             return false;
                         }
 
-                        var _ = buffer.Read(cache, 0, HeadSize);
+                        _ = buffer.Read(cache, 0, HeadSize);
                         headSize = BitConverter.ToInt32(cache, 0);
                         state = PacketState.Body;
                     }
@@ -47,7 +47,7 @@ namespace Framework.Network
                             return false;
                         }
 
-                        var _ = buffer.Read(stream, headSize);
+                        _ = buffer.Read(stream, headSize);
                         stream.Seek(0, SeekOrigin.Begin);
                         state = PacketState.Head;
                         return true;

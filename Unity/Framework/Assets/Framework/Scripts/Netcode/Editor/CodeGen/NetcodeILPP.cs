@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using Framework.CodeGen;
+using Framework.ModuleInitialize.CodeGen;
 using Framework.Serialization;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
@@ -99,7 +100,7 @@ namespace Framework.Netcode.CodeGen
         private MethodReference debug_LogError2_MethodReference;
 
         private const string Framework_Netcode_Assembly_Name = "Framework.Netcode";
-        private const string Framework_Netcode_Module_Name = "Framework.Netcode.dll";
+        private const string Framework_Netcode_Module_Name = Framework_Netcode_Assembly_Name + ".dll";
 
         private MethodReference bufferWriter_WriteByte_MethodReference;
         private MethodReference bufferWriter_WriteUnmanaged_MethodReference;
@@ -1866,14 +1867,14 @@ namespace Framework.Netcode.CodeGen
                 return;
             }
 
-            var initializer_TypeDefinition = new TypeDefinition("__ILPost_Generate", "Initializer", TypeAttributes.AnsiClass | TypeAttributes.NotPublic | TypeAttributes.Sealed | TypeAttributes.Abstract | TypeAttributes.BeforeFieldInit, moduleDefinition.TypeSystem.Object);
+            var initializer_TypeDefinition = new TypeDefinition("__ILPost_Generate", "NetCodeInitializer", TypeAttributes.AnsiClass | TypeAttributes.NotPublic | TypeAttributes.Sealed | TypeAttributes.Abstract | TypeAttributes.BeforeFieldInit, moduleDefinition.TypeSystem.Object);
             moduleDefinition.Types.Add(initializer_TypeDefinition);
 
-            var initialize_MethodDefinition = new MethodDefinition("Initialize", MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig, moduleDefinition.TypeSystem.Void);
+            var initialize_MethodDefinition = new MethodDefinition("Initialize", MethodAttributes.Public | MethodAttributes.Static | MethodAttributes.HideBySig, moduleDefinition.TypeSystem.Void);
             initializer_TypeDefinition.Methods.Add(initialize_MethodDefinition);
 
             initialize_MethodDefinition.AddRuntimeInitializeOnLoadAttribute(assemblyDefinition);
-            initialize_MethodDefinition.AddModuleInitializeAttribute(assemblyDefinition);
+            //initialize_MethodDefinition.AddModuleInitializeAttribute(assemblyDefinition);
             if (isDefineEditor)
             {
                 initialize_MethodDefinition.AddInitializeOnLoadAttribute(assemblyDefinition);
@@ -1921,6 +1922,8 @@ namespace Framework.Netcode.CodeGen
 
             ilProcessor.Emit(OpCodes.Ret);
             body.Optimize();
+            
+            ModuleInitializeILPP.AddModuleInitializes(moduleDefinition, new List<MethodReference> { moduleDefinition.ImportReference(initialize_MethodDefinition) });
         }
 
         private void CollectNetworkMessageSerializations(ISet<NetworkVariableSerializer> networkVariableSerializers)

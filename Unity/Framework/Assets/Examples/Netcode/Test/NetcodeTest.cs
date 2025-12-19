@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Framework.Initialize;
 using Framework.Logger;
 using Framework.Netcode;
 using Framework.Serialization;
@@ -148,7 +149,7 @@ namespace Examples.Netcode.Test
             r = "11";
             return 11;
         }
-
+        
         protected override void OnStartAuthority()
         {
             Log.Debug(nameof(OnStartAuthority), this);
@@ -157,6 +158,12 @@ namespace Examples.Netcode.Test
         protected override void OnStopAuthority()
         {
             Log.Debug(nameof(OnStopAuthority), this);
+        }
+        
+        [ModuleInitialize]
+        public static void TestModuleInitialize()
+        {
+            
         }
     }
 }

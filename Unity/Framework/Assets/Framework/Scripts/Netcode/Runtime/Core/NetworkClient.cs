@@ -82,6 +82,19 @@ namespace Framework.Netcode
                 return 0;
             }
         }
+
+        public float rttDeviation
+        {
+            get
+            {
+                if (isConnected)
+                {
+                    return connection.rttDeviation;
+                }
+
+                return 0;
+            }
+        }
         
         internal void Initialize(NetworkManager networkManager)
         {

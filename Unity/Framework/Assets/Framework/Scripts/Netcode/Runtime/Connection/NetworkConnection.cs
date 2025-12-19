@@ -174,7 +174,7 @@ namespace Framework.Netcode
 #if UNITY_EDITOR
         internal virtual void ToString(System.Text.StringBuilder stringBuilder)
         {
-            stringBuilder.AppendFormat("channelId:{0}, isAuthenticated:{1}, playerObject:{2}, rtt:{3}", channelId, isAuthenticated, playerObject == null ? "0" : playerObject.networkObjectId, rtt);
+            stringBuilder.AppendFormat("channelId:{0}, isAuthenticated:{1}, playerObject:{2}, rtt:{3}, rttDeviation:{4}", channelId, isAuthenticated, playerObject == null ? "0" : playerObject.networkObjectId, rtt, rttDeviation);
         }
 #endif
     }

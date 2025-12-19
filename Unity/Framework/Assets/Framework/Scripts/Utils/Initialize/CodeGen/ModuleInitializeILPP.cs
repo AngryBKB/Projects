@@ -21,7 +21,7 @@ namespace Framework.ModuleInitialize.CodeGen
         private TypeReference moduleInitializeAttribute_TypeReference;
         
         private const string Framework_Utils_Assembly_Name = "Framework.Utils";
-        private const string Framework_Utils_Module_Name = "Framework.Utils.dll";
+        private const string Framework_Utils_Module_Name = Framework_Utils_Assembly_Name + ".dll";
 
         private readonly ILogger log = new ILPostProcessorLogger();
         
@@ -128,30 +128,79 @@ namespace Framework.ModuleInitialize.CodeGen
 
         private void ProcessModuleInitializes()
         {
+            AddModuleInitializes(moduleDefinition, moduleInitializeMethods);
+        }
+
+        public static void AddModuleInitializes(ModuleDefinition moduleDefinition, List<MethodReference> moduleInitializeMethods)
+        {
+            if (moduleInitializeMethods == null)
+            {
+                return;
+            }
+            
             var count = moduleInitializeMethods.Count;
             if (count == 0)
             {
                 return;
             }
             
-            var initializer_TypeDefinition = new TypeDefinition(ModuleInitializer.AssemblyModuleInitializerNamespace, ModuleInitializer.AssemblyModuleInitializerClassName, TypeAttributes.AnsiClass | TypeAttributes.NotPublic | TypeAttributes.Sealed | TypeAttributes.Abstract | TypeAttributes.BeforeFieldInit, moduleDefinition.TypeSystem.Object);
-            moduleDefinition.Types.Add(initializer_TypeDefinition);
-            
-            var initialize_MethodDefinition = new MethodDefinition(ModuleInitializer.AssemblyModuleInitializerMethodName, MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig, moduleDefinition.TypeSystem.Void);
-            initializer_TypeDefinition.Methods.Add(initialize_MethodDefinition);
+            var (_, initialize_MethodDefinition) = CreateType(moduleDefinition);
 
             var body = initialize_MethodDefinition.Body;
+            var retInstruction = body.Instructions[body.Instructions.Count - 1];
+            
             var ilProcessor = body.GetILProcessor();
-            ilProcessor.Clear();
+            //ilProcessor.Clear();
 
             for (var i = 0; i < count; i++)
             {
                 var methodReference = moduleInitializeMethods[i];
-                ilProcessor.Emit(OpCodes.Call, methodReference);
+                var instruction = ilProcessor.Create(OpCodes.Call, methodReference);
+                ilProcessor.InsertBefore(retInstruction, instruction);
             }
 
-            ilProcessor.Emit(OpCodes.Ret);
+            //ilProcessor.Emit(OpCodes.Ret);
             //body.Optimize();
+        }
+
+        public static (TypeDefinition, MethodDefinition) CreateType(ModuleDefinition moduleDefinition)
+        {
+            TypeDefinition initializer_TypeDefinition = null;
+            MethodDefinition initialize_MethodDefinition = null;
+            foreach (var typeDefinition in moduleDefinition.GetAllTypes())
+            {
+                if (typeDefinition.Name == ModuleInitializer.AssemblyModuleInitializerClassName)
+                {
+                    initializer_TypeDefinition = typeDefinition;
+                    foreach (var methodDefinition in typeDefinition.Methods)
+                    {
+                        if (methodDefinition.Name == ModuleInitializer.AssemblyModuleInitializerMethodName)
+                        {
+                            initialize_MethodDefinition = methodDefinition;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (initializer_TypeDefinition == null)
+            {
+                initializer_TypeDefinition = new TypeDefinition(ModuleInitializer.AssemblyModuleInitializerNamespace, ModuleInitializer.AssemblyModuleInitializerClassName, TypeAttributes.AnsiClass | TypeAttributes.NotPublic | TypeAttributes.Sealed | TypeAttributes.Abstract | TypeAttributes.BeforeFieldInit, moduleDefinition.TypeSystem.Object);
+                moduleDefinition.Types.Add(initializer_TypeDefinition);
+            }
+
+            if (initialize_MethodDefinition == null)
+            {
+                initialize_MethodDefinition = new MethodDefinition(ModuleInitializer.AssemblyModuleInitializerMethodName, MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig, moduleDefinition.TypeSystem.Void);
+                var body = initialize_MethodDefinition.Body;
+                var ilProcessor = body.GetILProcessor();
+                ilProcessor.Clear();
+                ilProcessor.Emit(OpCodes.Ret);
+                
+                initializer_TypeDefinition.Methods.Add(initialize_MethodDefinition);
+            }
+            
+            return (initializer_TypeDefinition, initialize_MethodDefinition);
         }
     }
 }
