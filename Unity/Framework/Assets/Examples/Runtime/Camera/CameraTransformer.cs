@@ -9,13 +9,12 @@ namespace Examples
         
         private void Awake()
         {
+            cachedTransform = transform;
+
             if (CameraManager.hasInstance)
             {
                 handler = CameraManager.Instance.main;
-                cachedTransform = transform;
-            }
-            else
-            {
+                
                 enabled = false;
                 if (gameObject.TryGetComponent(out AudioListener audioListener))
                 {
@@ -26,6 +25,13 @@ namespace Examples
 
         private void LateUpdate()
         {
+#if UNITY_EDITOR
+            if (handler == null)
+            {
+                return;
+            }
+#endif
+
             var t = handler.transform;
             t.SetPositionAndRotation(cachedTransform.position, cachedTransform.rotation);
         }

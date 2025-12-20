@@ -63,6 +63,7 @@ namespace Framework.Core
 
         private void OnReceivedLog(string log, string stack, LogType type)
         {
+            builder.AppendFormat("[{0:HH:mm:ss}]", DateTime.Now);
             builder.AppendFormat("{0}:{1}\n{2}\n\n", type, log, stack);
             queues.Enqueue(builder.ToString());
             builder.Clear();

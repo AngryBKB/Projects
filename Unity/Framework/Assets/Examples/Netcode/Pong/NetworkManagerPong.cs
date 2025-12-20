@@ -37,6 +37,8 @@ namespace Examples.Netcode.Pong
 
         protected override void OnServerCreatePlayer(NetworkConnectionToClient connection)
         {
+            Log.Debug(nameof(OnServerCreatePlayer));
+
             var player = connection.playerObject;
 
             var index = 0;
@@ -71,6 +73,8 @@ namespace Examples.Netcode.Pong
         
         private void StartGame()
         {
+            Log.Debug(nameof(StartGame));
+
             ball = Instantiate(ballPrefab);
             Spawn(ball);
         }
