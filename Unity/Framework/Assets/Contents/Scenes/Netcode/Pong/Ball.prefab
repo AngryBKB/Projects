@@ -148,7 +148,7 @@ Rigidbody2D:
   m_UseAutoMass: 0
   m_Mass: 0.0001
   m_LinearDrag: 0
-  m_AngularDrag: 0.05
+  m_AngularDrag: 0
   m_GravityScale: 0
   m_Material: {fileID: 6200000, guid: e0b868e59b2481840824446b3cf7027e, type: 2}
   m_IncludeLayers:
@@ -202,7 +202,6 @@ MonoBehaviour:
   rotationLerpSpeed: 0.85
   scaleLerpSpeed: 0.85
   drawGizmo: 1
-  maxDrawCount: 60
 --- !u!114 &3855324071949141956
 MonoBehaviour:
   m_ObjectHideFlags: 0

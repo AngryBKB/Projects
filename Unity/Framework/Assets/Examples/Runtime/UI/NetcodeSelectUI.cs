@@ -6,6 +6,12 @@ namespace Examples
 {
     public class NetcodeSelectUI : UIBase
     {
+        protected override void OnInit()
+        {
+            var btn = transform.Find("Close").GetComponent<Button>();
+            btn.AddListener(CloseUI);
+        }
+        
         public void OpenBasic()
         {
             Open("Scenes/Netcode/Basic/Scene.unity");
@@ -16,17 +22,20 @@ namespace Examples
             Open("Scenes/Netcode/Pong/Scene.unity");
         }
 
+        public void OpenCounter()
+        {
+            Open("Scenes/Netcode/Counter/Scene.unity");
+        }
+
+        public void OpenStarForce()
+        {
+            Open("Scenes/Netcode/StarForce/Scene.unity");
+        }
+
         private static void Open(string scene)
         {
-            var procedure = new NetcodeProcedure();
-            GameEntry.procedure.SaveData(procedure, new NetcodeProcedureData() { scene = scene });
+            GameEntry.procedure.SaveData<NetcodeProcedure>(new NetcodeProcedureData() { scene = scene });
             GameEntry.procedure.Change<NetcodeProcedure>();
-        }
-        
-        protected override void OnInit()
-        {
-            var btn = transform.Find("Close").GetComponent<Button>();
-            btn.AddListener(CloseUI);
         }
     }
 }

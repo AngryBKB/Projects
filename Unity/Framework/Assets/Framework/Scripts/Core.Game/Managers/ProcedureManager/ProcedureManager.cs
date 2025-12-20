@@ -91,16 +91,32 @@ namespace Framework.Core.Game
                 return;
             }
 
+            SaveData(procedure.GetType(), data);
+        }
+
+        public void SaveData<T>(ProcedureData data) where T : Procedure
+        {
+            var type = typeof(T);
+            SaveData(type, data);
+        }
+
+        public void SaveData(Type type, ProcedureData data)
+        {
+            if (type == null)
+            {
+                return;
+            }
+            
             if (data == null)
             {
-                datas.Remove(procedure.GetType());
+                datas.Remove(type);
             }
             else
             {
-                datas[procedure.GetType()] = data;
+                datas[type] = data;
             }
         }
-
+        
         public ProcedureData GetData(Procedure procedure)
         {
             if (procedure == null)

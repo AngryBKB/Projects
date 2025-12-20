@@ -2,6 +2,7 @@
 using Framework.Core;
 using Framework.Core.Game;
 using Framework.Core.Extention;
+using Framework.Netcode;
 
 namespace Examples
 {
@@ -29,6 +30,11 @@ namespace Examples
         {
             yield return FadeIn();
             GameEntry.ui.CloseAllUI(true);
+            if (NetworkManager.Instance != null)
+            {
+                NetworkManager.Instance.Shutdown();
+            }
+            
             yield return sceneAsset.UnloadAsync();
             yield return base.Leave();
         }

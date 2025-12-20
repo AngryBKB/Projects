@@ -9,15 +9,19 @@ namespace Examples
         
         private void Awake()
         {
-            handler = CameraManager.Instance.main;
-            cachedTransform = transform;
-
-#if UNITY_EDITOR
-            if (handler == null)
+            if (CameraManager.hasInstance)
+            {
+                handler = CameraManager.Instance.main;
+                cachedTransform = transform;
+            }
+            else
             {
                 enabled = false;
+                if (gameObject.TryGetComponent(out AudioListener audioListener))
+                {
+                    audioListener.enabled = false;
+                }
             }
-#endif
         }
 
         private void LateUpdate()

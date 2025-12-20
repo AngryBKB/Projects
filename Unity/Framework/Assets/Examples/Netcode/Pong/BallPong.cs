@@ -22,11 +22,29 @@ namespace Examples.Netcode.Pong
 
             // only simulate ball physics on server
             rigidbody2d.simulated = true;
+            if (gameObject.TryGetComponent(out Collider2D col))
+            {
+                col.enabled = true;
+            }
 
             // Serve the ball from left player
             var x = Random.Range(0, 100) < 50 ? -1 : 1;
             var y = Random.Range(-1f, 1f);
             rigidbody2d.velocity = new Vector2(x, y).normalized * speed;
+        }
+
+        protected override void OnStartClient()
+        {
+            base.OnStartClient();
+
+            if (!isServer)
+            {
+                rigidbody2d.simulated = false;
+                if (gameObject.TryGetComponent(out Collider2D col))
+                {
+                    col.enabled = false;
+                }
+            }
         }
 
         private static float HitFactor(Vector2 ballPos, Vector2 racketPos, float racketHeight)

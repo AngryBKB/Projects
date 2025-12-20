@@ -55,12 +55,13 @@ namespace Examples.Netcode.StarForce
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.gameObject.TryGetComponent(out Aircraft aircraft))
+            var go = other.gameObject;
+            if (go.TryGetComponent(out Aircraft aircraft))
             {
                 aircraft.HitDamage(attack);
                 HitDamage(1);
             }
-            else if (other.gameObject.TryGetComponent(out Bullet bullet))
+            else if (go.TryGetComponent(out Bullet bullet))
             {
                 bullet.Hit();
                 HitDamage(bullet.attack);
