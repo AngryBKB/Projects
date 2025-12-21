@@ -1,17 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
+using Framework.Initialize;
 using UnityEngine;
 using UnityEngine.LowLevel;
 using UnityEngine.PlayerLoop;
 
 namespace Framework.Netcode
 {
-    public static class NetworkUpdateLoop
+    internal static class NetworkUpdateLoop
     {
         private static readonly Dictionary<NetworkUpdateStage, List<INetworkUpdateSystem>> updateSystems = new Dictionary<NetworkUpdateStage, List<INetworkUpdateSystem>>();
         
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Initialize()
+        [ModuleInitialize]
+        public static void Initialize()
         {
             UnregisterLoopSystems();
             RegisterLoopSystems();

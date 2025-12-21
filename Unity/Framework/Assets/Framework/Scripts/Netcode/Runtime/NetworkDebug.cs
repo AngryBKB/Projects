@@ -25,6 +25,8 @@ namespace Framework.Netcode
             {
                 stringBuilder.AppendFormat("{0}: {1}\n", key, value);
             }
+            
+            stringBuilder.Remove(stringBuilder.Length - 1, 1);
         }
     }
 }

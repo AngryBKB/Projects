@@ -525,7 +525,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mode: 0
-  loaderType: 1
+  loaderType: 0
 --- !u!1 &635992802
 GameObject:
   m_ObjectHideFlags: 0
@@ -1702,7 +1702,7 @@ GameObject:
   - component: {fileID: 2094425576}
   - component: {fileID: 2094425575}
   m_Layer: 0
-  m_Name: GameObject
+  m_Name: NetworkDiscoveryLockstep
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
