@@ -21,6 +21,11 @@ namespace Framework.Netcode
 
         public static void ToString(StringBuilder stringBuilder)
         {
+            if (debugValues.Count == 0)
+            {
+                return;
+            }
+            
             foreach (var (key, value) in debugValues)
             {
                 stringBuilder.AppendFormat("{0}: {1}\n", key, value);

@@ -4,7 +4,7 @@
 
 - **platformer**：包含一个角色控制器，支持移动、跳跃、游泳、飞行、自定义重力、平台跟随、单向平台等功能。
 - **framework**：游戏框架模块，包含资源打包、资源加载、网络系统、UI系统、音频系统、配置表系统、本地化等功能。
-- **Netcode**：网络同步框架，类似于Netcode for GameObject，包含一个基本的帧同步示例。
+- **Netcode**：网络同步框架，类似于Netcode for GameObject，包含几个简单的演示示例。
 - **GameplayTag**：UE4中的GameplayTag在Unity中的实现版本。
 - **能力(技能)系统**：UE4中的GameplayAbilities在Unity中的实现版本（不包含网络部分），包含一个简单的技能演示示例。
 

@@ -26,7 +26,7 @@ RenderSettings:
   m_AmbientIntensity: 1
   m_AmbientMode: 0
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_SkyboxMaterial: {fileID: 0}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -265,7 +265,7 @@ MonoBehaviour:
     port: 44444
     autoCreatePlayer: 1
     maxPlayer: 4
-    playerPrefab: {fileID: 2547909393144111367, guid: 8aff03a4d1e94534199121773c1cfbb5, type: 3}
+    playerPrefab: {fileID: 7921991742810350540, guid: 613f3dc5388d15742b637d6bc0cfb0a8, type: 3}
     prefabs: []
     prefabsLists:
     - {fileID: 11400000, guid: 30553132c29a6424a98317a373f24f28, type: 2}

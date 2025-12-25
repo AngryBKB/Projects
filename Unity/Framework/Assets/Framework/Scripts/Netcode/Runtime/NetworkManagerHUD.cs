@@ -56,14 +56,14 @@ namespace Framework.Netcode
                 networkManager.StartHost();
             }
 
-            if (GUILayout.Button("Client", buttonStyle))
-            {
-                networkManager.StartClient();
-            }
-
             if (GUILayout.Button("Server", buttonStyle))
             {
                 networkManager.StartServer();
+            }
+
+            if (GUILayout.Button("Client", buttonStyle))
+            {
+                networkManager.StartClient();
             }
         }
 
