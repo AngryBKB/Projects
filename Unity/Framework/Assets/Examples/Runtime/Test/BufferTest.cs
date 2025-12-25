@@ -31,7 +31,7 @@ namespace Examples
             reader.Read(out s1);
             reader.Read(out int[] b);
             reader.Read(out string s);
-            reader.Read(out NativeArray<int> nr1);
+            reader.Read(out NativeArray<int> nr1, Allocator.Temp);
             reader.Read(out byte c);
         }
     }

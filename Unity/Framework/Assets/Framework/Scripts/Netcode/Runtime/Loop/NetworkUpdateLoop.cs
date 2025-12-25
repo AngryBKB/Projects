@@ -15,7 +15,7 @@ namespace Framework.Netcode
         [ModuleInitialize]
         public static void Initialize()
         {
-            UnregisterLoopSystems();
+            //UnregisterLoopSystems();
             RegisterLoopSystems();
         }
         

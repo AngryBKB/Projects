@@ -9,7 +9,7 @@ namespace Examples
     {
         public NetworkObject prefab;
 
-        public List<NetworkObject> networkObjects = new List<NetworkObject>();
+        public readonly List<NetworkObject> networkObjects = new List<NetworkObject>();
 
         private void Update()
         {
@@ -54,7 +54,14 @@ namespace Examples
                 }
             }
         }
-        
+
+        protected override void OnInitialize()
+        {
+            Log.Debug(nameof(OnInitialize));
+            var handlerTest = new NetworkPrefabInstanceHandlerTest(prefab);
+            prefabHandler.RegisterHandler(prefab, handlerTest);
+        }
+
         protected override void OnStartHost()
         {
             Log.Debug(nameof(OnStartHost));
@@ -69,8 +76,7 @@ namespace Examples
         {
             Log.Debug(nameof(OnStartServer));
             
-            var handlerTest = new NetworkPrefabInstanceHandlerTest(prefab);
-            prefabHandler.RegisterHandler(prefab, handlerTest);
+
         }
 
         protected override void OnStopServer()
@@ -91,11 +97,6 @@ namespace Examples
         protected override void OnStartClient()
         {
             Log.Debug(nameof(OnStartClient));
-            if (!isServer)
-            {
-                var handlerTest = new NetworkPrefabInstanceHandlerTest(prefab);
-                prefabHandler.RegisterHandler(prefab, handlerTest);
-            }
         }
         
         protected override void OnStopClient()

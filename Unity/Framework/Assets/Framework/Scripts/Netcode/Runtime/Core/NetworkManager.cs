@@ -147,7 +147,7 @@ namespace Framework.Netcode
             {
                 if (timeSystem != null)
                 {
-                    return timeSystem.tickSystem.serverTime;
+                    return timeSystem.serverTime;
                 }
                 
                 return default;
@@ -193,15 +193,16 @@ namespace Framework.Netcode
             if (instance == null)
             {
                 instance = this;
-                Init();
+                OnAwake();
             }
             else if (instance != this)
             {
+                Log.WarningFormat("NetworkManager already exists, destroying {0}", gameObject.name);
                 Destroy(gameObject);
             }
         }
         
-        protected virtual void Init()
+        protected virtual void OnAwake()
         {
             connectionManager.connectionData = ConnectionData.Parse(networkConfig.ip, networkConfig.port);
         }
@@ -246,10 +247,6 @@ namespace Framework.Netcode
             this.RegisterNetworkUpdate(NetworkUpdateStage.PostLateUpdate);
 
             InvokeOnInitialize();
-
-#if UNITY_EDITOR || NETCODE_DUEBG
-            NetworkDebug.ClearValues();
-#endif
         }
 
         private bool CanStartAs(NetworkManagerMode mode)
@@ -292,7 +289,7 @@ namespace Framework.Netcode
             Initialize();
             SetupServer();
 
-#if UNITY_EDITOR || NETCODE_DUEBG
+#if UNITY_EDITOR || NETCODE_DEBUG
             if (isListening)
             {
                 NetworkDebug.SetValue("Mode", networkManagerMode);
@@ -370,7 +367,7 @@ namespace Framework.Netcode
                 InvokeStartClient();
             }
 
-#if UNITY_EDITOR || NETCODE_DUEBG
+#if UNITY_EDITOR || NETCODE_DEBUG
             if (isListening)
             {
                 NetworkDebug.SetValue("Mode", networkManagerMode);
@@ -428,7 +425,7 @@ namespace Framework.Netcode
             Initialize();
             SetupClient();
             
-#if UNITY_EDITOR || NETCODE_DUEBG
+#if UNITY_EDITOR || NETCODE_DEBUG
             if (isListening)
             {
                 NetworkDebug.SetValue("Mode", networkManagerMode);
@@ -1106,6 +1103,10 @@ namespace Framework.Netcode
 
             networkManagerMode = NetworkManagerMode.None;
             BufferPool.Clear();
+            
+#if UNITY_EDITOR || NETCODE_DEBUG
+            NetworkDebug.ClearValues();
+#endif
         }
 
         private void OnDestroy()

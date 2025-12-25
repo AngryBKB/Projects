@@ -145,7 +145,7 @@ namespace Framework.Netcode
             rttMovingAverage.AddValue(lastRtt);
             rttDeviationMovingAverage.AddValue(Math.Abs(rttMovingAverage.value - lastRtt));
             
-#if UNITY_EDITOR || NETCODE_DUEBG
+#if UNITY_EDITOR || NETCODE_DEBUG
             if (!networkManager.isServer && networkManager.isClient)
             {
                 NetworkDebug.SetValue("RTT", string.Format("{0:F1}ms", rttMovingAverage.value * 1000));

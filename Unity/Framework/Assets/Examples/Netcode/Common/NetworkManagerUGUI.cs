@@ -51,7 +51,7 @@ namespace Examples.Netcode
         {
             if (isRunning)
             {
-#if UNITY_EDITOR || NETCODE_DUEBG
+#if UNITY_EDITOR || NETCODE_DEBUG
                 stringBuilder.Clear();
                 NetworkDebug.ToString(stringBuilder);
                 labelTxt.text = stringBuilder.ToString();

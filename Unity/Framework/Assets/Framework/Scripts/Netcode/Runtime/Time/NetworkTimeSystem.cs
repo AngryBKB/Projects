@@ -7,8 +7,7 @@ namespace Framework.Netcode
         private NetworkManager networkManager;
         public NetworkTickSystem tickSystem { get; private set; }
         private float serverTimeSec;
-        private float desiredServerTimeOffset;
-        private float currentServerTimeOffset;
+        private float serverTimeOffset;
 
         private float serverBufferSec;
         private float hardResetThresholdSec;
@@ -20,7 +19,15 @@ namespace Framework.Netcode
         public const float DefaultPingValue = 0.15f;
         private const float DefaultServerBufferSec = 0.05f;
         private const float DefaultHardResetThresholdSec = 0.2f;
-        private const float DefaultAdjustmentRatio = 0.01f;
+        private const float DefaultAdjustmentRatio = 0.1f;
+
+        public NetworkTime serverTime
+        {
+            get
+            {
+                return tickSystem.serverTime;
+            }
+        }
         
         public NetworkTimeSystem(float serverBufferSec = DefaultServerBufferSec, float hardResetThresholdSec = DefaultHardResetThresholdSec, float adjustmentRatio = DefaultAdjustmentRatio)
         {
@@ -53,16 +60,15 @@ namespace Framework.Netcode
                 return;
             }
             
-            var time = serverTimeSec + currentServerTimeOffset;
             var reset = Advance(networkManager.realTimeProvider.unscaledDeltaTime);
             if (reset)
             {
-                tickSystem.Reset(time);
+                tickSystem.Reset(serverTimeSec);
             }
             
-            tickSystem.Update(time);
+            tickSystem.Update(serverTimeSec);
             
-#if UNITY_EDITOR || NETCODE_DUEBG
+#if UNITY_EDITOR || NETCODE_DEBUG
             NetworkDebug.SetValue("Tick", tickSystem.serverTime.tick);
             NetworkDebug.SetValue("Time", string.Format("{0:F}", tickSystem.serverTime.time));
 #endif
@@ -72,36 +78,40 @@ namespace Framework.Netcode
         {
             serverTimeSec += deltaTime;
             
-            var dif = desiredServerTimeOffset - currentServerTimeOffset;
-            var difAbs = Math.Abs(dif);
-            if (difAbs > 0)
+            var offsetAbs = Math.Abs(serverTimeOffset);
+            if (offsetAbs > 0)
             {
-                if (difAbs > hardResetThresholdSec)
+                if (offsetAbs > hardResetThresholdSec)
                 {
-                    serverTimeSec += desiredServerTimeOffset;
-                    desiredServerTimeOffset = 0;
-                    currentServerTimeOffset = 0;
+                    AdvanceOffset(serverTimeOffset);
                     return true;
                 }
 
                 var deltaDif = deltaTime * adjustmentRatio;
-                if (deltaDif >= difAbs)
+                if (deltaDif >= offsetAbs)
                 {
-                    currentServerTimeOffset = desiredServerTimeOffset;
+                    AdvanceOffset(serverTimeOffset);
                 }
                 else
                 {
-                    currentServerTimeOffset += deltaDif * Math.Sign(dif);
+                    var deltaOffset = deltaDif * Math.Sign(serverTimeOffset);
+                    AdvanceOffset(deltaOffset);
                 }
             }
 
             return false;
         }
 
+        private void AdvanceOffset(float timeOffset)
+        {
+            serverTimeSec += timeOffset;
+            serverTimeOffset -= timeOffset;
+        }
+
         public void SyncTime(float time)
         {
             var dif = time - serverTimeSec;
-            desiredServerTimeOffset = dif - serverBufferSec;
+            serverTimeOffset = dif - serverBufferSec;
         }
 
         internal void Shutdown()
@@ -115,7 +125,7 @@ namespace Framework.Netcode
         public void ToString(System.Text.StringBuilder stringBuilder)
         {
             stringBuilder.AppendFormat("{0}:\n", nameof(NetworkTimeSystem));
-            stringBuilder.AppendFormat("serverTimeSec: {0:F} currentServerTimeOffset:{1:F} desiredServerTimeOffset:{2:F}", serverTimeSec, currentServerTimeOffset, desiredServerTimeOffset);
+            stringBuilder.AppendFormat("serverTimeSec: {0:F} serverTimeOffset:{1:F}", serverTimeSec, serverTimeOffset);
             
             stringBuilder.AppendFormat("\n{0}:\n", nameof(NetworkTickSystem));
             stringBuilder.AppendFormat("tick:{0}", tickSystem.serverTime.tick);

@@ -1,4 +1,4 @@
-﻿#if UNITY_EDITOR || NETCODE_DUEBG
+﻿#if UNITY_EDITOR || NETCODE_DEBUG
 
 using System.Collections.Generic;
 using System.Text;

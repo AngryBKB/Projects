@@ -74,7 +74,7 @@ namespace Framework.Netcode
                 networkManager.Shutdown();
             }
 
-#if UNITY_EDITOR || NETCODE_DUEBG
+#if UNITY_EDITOR || NETCODE_DEBUG
             stringBuilder.Clear();
             NetworkDebug.ToString(stringBuilder);
             GUILayout.Label(stringBuilder.ToString(), labelStyle);

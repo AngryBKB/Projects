@@ -19,7 +19,7 @@ namespace Framework.Netcode
         internal bool isDirty;
 
         //il post will make this `protected`
-        internal int rpcStage = 0;
+        internal int rpcStage;
         
         //il post will make this `protected`
         internal RpcContext rpcContext = new RpcContext();

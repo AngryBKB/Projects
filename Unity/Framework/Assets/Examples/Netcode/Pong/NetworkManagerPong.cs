@@ -19,9 +19,9 @@ namespace Examples.Netcode.Pong
         private byte positionBit;
         private readonly Dictionary<NetworkConnection, int> usedPositions = new Dictionary<NetworkConnection, int>();
 
-        protected override void Init()
+        protected override void OnAwake()
         {
-            base.Init();
+            base.OnAwake();
             Application.targetFrameRate = frameRate;
         }
 
