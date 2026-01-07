@@ -6,6 +6,7 @@ namespace Examples.Lockstep
     public class LockstepSessionComponent : ComponentBase, IAwakeSystem
     {
         private ISession session;
+        private PlayerIDComponent playerIDComponent;
         
         public void Awake()
         {
@@ -14,14 +15,14 @@ namespace Examples.Lockstep
             {
                 session = (ISession) entity.GetComponent<SessionBridgeComponent>().session;
             }
-            
-            session.onDisconnect += OnDisconnect;
+
+            playerIDComponent = session.GetComponent<PlayerIDComponent>();
+            session.onDispose += OnDispose;
         }
 
-        private void OnDisconnect()
+        private void OnDispose()
         {
-            var playerId = session.GetComponent<PlayerIDComponent>().playerID;
-            LockstepServer.Instance.Quit(playerId);
+            LockstepServer.Instance.Quit(playerIDComponent.playerID);
             Dispose();
         }
 
@@ -29,7 +30,7 @@ namespace Examples.Lockstep
         {
             if (session != null)
             {
-                session.onDisconnect -= OnDisconnect;
+                session.onDispose -= OnDispose;
                 session = null;
             }
         }

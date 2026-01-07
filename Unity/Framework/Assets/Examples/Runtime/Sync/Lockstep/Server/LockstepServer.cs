@@ -78,8 +78,8 @@ namespace Examples.Lockstep
         
         public void Quit(int playerId)
         {
-            players.RemoveAll(player => player.id == playerId);
-            if (hasPlayer)
+            var removedCount = players.RemoveAll(player => player.id == playerId);
+            if (removedCount > 0 && hasPlayer)
             {
                 var s_quit = new S_Quit();
                 s_quit.playerId = playerId;

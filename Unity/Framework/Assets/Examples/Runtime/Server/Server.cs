@@ -99,7 +99,12 @@ namespace Examples
             serverMode = ServerMode.None;
         }
 
-        private void Close()
+        protected virtual void FixedUpdate()
+        {
+            
+        }
+
+        public override void Dispose()
         {
             if (clientSession != null)
             {
@@ -111,16 +116,6 @@ namespace Examples
             {
                 networkComponent.Close();
             }
-        }
-
-        protected virtual void FixedUpdate()
-        {
-            
-        }
-
-        public override void Dispose()
-        {
-            Close();
             
             if (root != null)
             {

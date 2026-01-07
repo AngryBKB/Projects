@@ -120,11 +120,6 @@ namespace Framework.Network
 
         public void Update()
         {
-            if (isClosed)
-            {
-                return;
-            }
-            
             service.Update();
         }
 
