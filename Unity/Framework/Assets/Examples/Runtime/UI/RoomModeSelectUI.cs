@@ -6,6 +6,7 @@ using Framework.Core.Extention;
 using Newtonsoft.Json;
 using UnityEngine;
 using Framework.Core.Game;
+using Framework.Logger;
 
 namespace Examples
 {
@@ -38,6 +39,12 @@ namespace Examples
         
         private static async UniTaskVoid CreateRoom()
         {
+            if (Player.current.session.isEmpty)
+            {
+                Log.Error("Server not connected!");
+                return;
+            }
+            
             var s2c_createRoom = await Player.current.session.Call(new C2S_CreateRoom()) as S2C_CreateRoom;
             RoomManager.Instance.EnterRoom(s2c_createRoom.roomData);
             await GameEntry.ui.OpenUI(UIType.Room);
@@ -45,6 +52,12 @@ namespace Examples
         
         private static void JoinRoom()
         {
+            if (Player.current.session.isEmpty)
+            {
+                Log.Error("Server not connected!");
+                return;
+            }
+            
             GameEntry.ui.OpenUI(UIType.RoomJoin);
         }
 
@@ -72,11 +85,11 @@ namespace Examples
             var gameData = new GameData();
             gameData.frame = 0;
             gameData.deltaTime = new LFloat(66);
-            gameData.seed = (int) Time.realtimeSinceStartup;
+            gameData.seed = (int)Time.realtimeSinceStartup;
             gameData.playerDatas = new List<GamePlayerData>();
 
             var player = Player.current;
-            gameData.playerDatas.Add(new GamePlayerData() {id = player.userID, name = player.userName});
+            gameData.playerDatas.Add(new GamePlayerData() { id = player.userID, name = player.userName });
 
             LockstepManager.Instance.Enter(gameData, GameMode.SinglePlayer);
         }
@@ -85,8 +98,13 @@ namespace Examples
         {
             const string path = @"E:\Projects\Projects\VS\Server\Server\bin\Debug\net5.0\Files\Lockstep\2024_11_21_12_52_34.json";
             var json = IOUtility.ReadAllText(path);
+            if (json == null)
+            {
+                Log.ErrorFormat("not exist test file:{0}", path);
+                return;
+            }
+            
             var gameData = JsonConvert.DeserializeObject<GameData>(json);
-
             LockstepManager.Instance.Enter(gameData, GameMode.Replay);
         }
     }

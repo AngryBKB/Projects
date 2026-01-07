@@ -282,17 +282,16 @@ namespace Framework.Network
                 {
                     return;
                 }
-                
+
+                var stream = service.pool.Get();
+
                 try
                 {
-                    var stream = service.pool.Get();
                     var success = parser.Read(stream);
                     if (success)
                     {
                         service.OnRead(id, stream);
                     }
-                    
-                    service.pool.Release(stream);
 
                     if (!success)
                     {
@@ -303,6 +302,10 @@ namespace Framework.Network
                 {
                     Log.Exception(e);
                     Error(NetError.ERR_TCPReadError);
+                }
+                finally
+                {
+                    service.pool.Release(stream);
                 }
             }
         }

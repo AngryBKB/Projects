@@ -23,7 +23,7 @@ namespace Framework.Network
                     break;
                 case NetworkProtocol.Udp:
                 default:
-                    throw new ArgumentOutOfRangeException();
+                    throw new NotImplementedException(protocol.ToString());
             }
 
             service.onAccept += OnAccept;

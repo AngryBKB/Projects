@@ -10,6 +10,14 @@ namespace Examples
     {
         public ISession session { get; private set; }
 
+        public bool isEmpty
+        {
+            get
+            {
+                return session == null;
+            }
+        }
+
         public event Action onConnect
         {
             add

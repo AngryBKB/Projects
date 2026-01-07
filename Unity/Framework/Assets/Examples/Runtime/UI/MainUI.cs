@@ -151,7 +151,18 @@ namespace Examples
                     GameEntry.ui.OpenUI(UIType.RoomModeSelect);
                 }
             });
-            stateSyncBtn.AddListener(() => LobbyProcedure.EnterLobby().Forget());
+            
+            stateSyncBtn.AddListener(() =>
+            {
+                if (Player.current.session.isEmpty)
+                {
+                    Log.Error("Server not connected!");
+                    return;
+                }
+                
+                LobbyProcedure.EnterLobby().Forget();
+            });
+            
             downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
             abilityBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());
             quadTreeBtn.AddListener(() => GameEntry.procedure.Change<QuadTreeProcedure>());
