@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading.Tasks;
@@ -27,6 +28,7 @@ namespace Framework.Network
         protected uint serverId;
         private UdpClient serverUdpClient;
         private UdpClient clientUdpClient;
+        private Coroutine broadcastCoroutine;
         
         public void StartServer()
         {
@@ -96,7 +98,7 @@ namespace Framework.Network
 
         protected abstract TResponse ProcessRequest(IPEndPoint remoteEndPoint, in TRequest request);
         
-        public void StartDiscovery()
+        public void StartDiscovery(float maxTime = 0)
         {
             if (clientUdpClient != null)
             {
@@ -108,29 +110,38 @@ namespace Framework.Network
             clientUdpClient.MulticastLoopback = false;
             
             _ = ListenForResponse();
-            InvokeRepeating(nameof(BroadcastRequest), 0, broadcastInterval);
+            broadcastCoroutine = StartCoroutine(BroadcastRequest(maxTime));
         }
 
-        private void BroadcastRequest()
+        private IEnumerator BroadcastRequest(float maxTime)
         {
-            try
+            var time = 0f;
+            var waitTime = new WaitForSeconds(broadcastInterval);
+            while (maxTime <= 0 || time < maxTime)
             {
-                var broadcastEndPoint = new IPEndPoint(IPAddress.Broadcast, broadcastPort);
+                try
+                {
+                    var broadcastEndPoint = new IPEndPoint(IPAddress.Broadcast, broadcastPort);
                 
-                using var writer = new BufferWriter(1024);
+                    using var writer = new BufferWriter(1024);
+                    writer.Write(broadcastKey);
+                    writer.Write(broadcastVersion);
+                    writer.Write(GetRequest());
+                
+                    Cache.ToArray(writer, out var bytes);
+                    clientUdpClient.SendAsync(bytes, writer.length, broadcastEndPoint);
+                    Log.Debug("Broadcast request sent.");
+                }
+                catch (Exception e)
+                {
+                    Log.ErrorFormat("Error while broadcast request: {0}", e.Message);
+                }
 
-                writer.Write(broadcastKey);
-                writer.Write(broadcastVersion);
-                writer.Write(GetRequest());
-                
-                Cache.ToArray(writer, out var bytes);
-                clientUdpClient.SendAsync(bytes, writer.length, broadcastEndPoint);
-                Log.Debug("Broadcast request sent.");
+                yield return waitTime;
+                time += broadcastInterval;
             }
-            catch (Exception e)
-            {
-                Log.ErrorFormat("Error while broadcast request: {0}", e.Message);
-            }
+
+            broadcastCoroutine = null;
         }
 
         protected abstract TRequest GetRequest();
@@ -207,6 +218,11 @@ namespace Framework.Network
                 }
                 
                 clientUdpClient = null;
+            }
+
+            if (broadcastCoroutine != null)
+            {
+                StopCoroutine(broadcastCoroutine);
             }
             
             CancelInvoke();

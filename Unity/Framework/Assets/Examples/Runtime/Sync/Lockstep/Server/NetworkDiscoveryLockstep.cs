@@ -39,6 +39,7 @@ namespace Examples.Lockstep
         {
             if (instance != null)
             {
+                instance.findServerEvent = null;
                 instance.Shutdown();
             }
         }

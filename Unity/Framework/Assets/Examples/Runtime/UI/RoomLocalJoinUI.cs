@@ -94,7 +94,18 @@ namespace Examples
 
         private void Refresh()
         {
-            NetworkDiscoveryLockstep.instance.StartDiscovery();
+            datas.Clear();
+            UpdateView();
+            
+            refreshBtn.interactable = false;
+            NetworkDiscoveryLockstep.instance.StartDiscovery(5);
+            InvokeRepeating(nameof(OnEndRefresh), 5, 0);
+        }
+
+        private void OnEndRefresh()
+        {
+            refreshBtn.interactable = true;
+            CancelInvoke(nameof(OnEndRefresh));
         }
 
         private void Close()
@@ -104,11 +115,7 @@ namespace Examples
 
         private void OnDestroy()
         {
-            if (NetworkDiscoveryLockstep.instance != null)
-            {
-                NetworkDiscoveryLockstep.instance.findServerEvent.RemoveListener(OnFindServer);
-                NetworkDiscoveryLockstep.instance.Shutdown();
-            }
+            NetworkDiscoveryLockstep.TryShutdown();
         }
     }
 }

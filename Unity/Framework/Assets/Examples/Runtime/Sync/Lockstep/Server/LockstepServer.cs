@@ -292,14 +292,6 @@ namespace Examples.Lockstep
             data.maxPlayerNum = MaxPlayerCount;
             data.port = serverPort;
         }
-        
-        private void OnDisable()
-        {
-            // if (NetworkDiscovery.hasInstance)
-            // {
-            //     NetworkDiscovery.Instance.onReceiveBroadcast -= OnReceiveDiscoveryBroadcast;
-            // }
-        }
     }
     
     public enum LockstepServerState
