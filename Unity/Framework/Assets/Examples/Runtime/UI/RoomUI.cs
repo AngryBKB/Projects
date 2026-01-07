@@ -76,7 +76,7 @@ namespace Examples
             {
                 var c2s_quit = new C2S_Quit();
                 await LockstepServer.Instance.clientSession.Call(c2s_quit);
-                LockstepServer.Instance.Close();
+                LockstepServer.Instance.Dispose();
             }
             else
             {

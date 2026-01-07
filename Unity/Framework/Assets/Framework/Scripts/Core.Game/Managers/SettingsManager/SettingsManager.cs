@@ -61,6 +61,11 @@ namespace Framework.Core.Game
             return settings.GetInt(key, defaultValue);
         }
 
+        public bool TryGetInt(string key, out int value)
+        {
+            return settings.TryGetInt(key, out value);
+        }
+
         public void SetFloat(string key, float value)
         {
             settings.SetFloat(key, value);
@@ -73,6 +78,11 @@ namespace Framework.Core.Game
         public float GetFloat(string key, float defaultValue = 0)
         {
             return settings.GetFloat(key, defaultValue);
+        }
+        
+        public bool TryGetFloat(string key, out float value)
+        {
+            return settings.TryGetFloat(key, out value);
         }
 
         public void SetString(string key, string value)
@@ -89,6 +99,11 @@ namespace Framework.Core.Game
             return settings.GetString(key, defaultValue);
         }
 
+        public bool TryGetString(string key, out string value)
+        {
+            return settings.TryGetString(key, out value);
+        }
+        
         public void SetObject(string key, object value)
         {
             settings.SetObject(key, value);
@@ -101,6 +116,11 @@ namespace Framework.Core.Game
         public object GetObject(string key, Type type, object defaultValue = null)
         {
             return settings.GetObject(key, type, defaultValue);
+        }
+        
+        public bool TryGetObject(string key, Type type, out object value)
+        {
+            return settings.TryGetObject(key, type, out value);
         }
         
         public bool HasKey(string key)

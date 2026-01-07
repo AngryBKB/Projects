@@ -47,7 +47,7 @@ namespace Examples
                 var offset = GameEntry.ui.offset;
                 offset.x = offset.y = value;
                 GameEntry.ui.offset = offset;
-                GameEntry.settings.SetFloat(Settings.Key.ScreenHorizontalOffset, value);
+                GameEntry.settings.SetFloat(Keys.ScreenHorizontalOffset, value);
             });
             
             offsetResetBtn.AddListener(() =>
@@ -58,7 +58,7 @@ namespace Examples
             musicVolSlider.onValueChanged.AddListener(value =>
             {
                 GameEntry.sound.SetVolume((int)SoundGroupType.Music, value);
-                GameEntry.settings.SetFloat(string.Format(Settings.Key.SoundVolume, SoundGroupType.Music), value);
+                GameEntry.settings.SetFloat(string.Format(Keys.SoundVolume, SoundGroupType.Music), value);
             });
             
             musicResetBtn.AddListener(() =>
@@ -69,7 +69,7 @@ namespace Examples
             effectVolSlider.onValueChanged.AddListener(value =>
             {
                 GameEntry.sound.SetVolume((int)SoundGroupType.Effect, value);
-                GameEntry.settings.SetFloat(string.Format(Settings.Key.SoundVolume, SoundGroupType.Effect), value);
+                GameEntry.settings.SetFloat(string.Format(Keys.SoundVolume, SoundGroupType.Effect), value);
             });
             
             effectResetBtn.AddListener(() =>
@@ -128,7 +128,7 @@ namespace Examples
                 {
                     if (SetResolutionTxt(resolutionIndex - 1))
                     {
-                        GameEntry.settings.SetInt(Settings.Key.Resolution_Index, resolutionIndex);
+                        GameEntry.settings.SetInt(Keys.Resolution_Index, resolutionIndex);
 
                         var resolution = Settings.GetResolutionByIndex(resolutionIndex);
                         SystemHelper.SetScreenResolution((int)resolution.x, (int)resolution.y);
@@ -140,7 +140,7 @@ namespace Examples
                 {
                     if (SetResolutionTxt(resolutionIndex + 1))
                     {
-                        GameEntry.settings.SetInt(Settings.Key.Resolution_Index, resolutionIndex);
+                        GameEntry.settings.SetInt(Keys.Resolution_Index, resolutionIndex);
                         
                         var resolution = Settings.GetResolutionByIndex(resolutionIndex);
                         SystemHelper.SetScreenResolution((int)resolution.x, (int)resolution.y);
@@ -154,7 +154,7 @@ namespace Examples
             }
 #endif
 
-            var index = GameEntry.settings.GetInt(Settings.Key.Resolution_Index);
+            var index = GameEntry.settings.GetInt(Keys.Resolution_Index);
             SetResolutionTxt(index);
 
             closeBtn.AddListener(CloseUI);

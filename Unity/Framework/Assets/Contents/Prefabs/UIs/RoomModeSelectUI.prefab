@@ -684,7 +684,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u521B\u5EFA\u623F\u95F4"
+  m_Text: "\u521B\u5EFA\u623F\u95F4(\u5C40\u57DF\u7F51)"
 --- !u!1 &4731286679715008927
 GameObject:
   m_ObjectHideFlags: 0
@@ -1009,7 +1009,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u52A0\u5165\u623F\u95F4"
+  m_Text: "\u52A0\u5165\u623F\u95F4(\u5C40\u57DF\u7F51)"
 --- !u!1 &6071296923641877698
 GameObject:
   m_ObjectHideFlags: 0

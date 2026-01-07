@@ -24,6 +24,7 @@ namespace Examples.Lockstep
         public LockstepSimulateSession()
         {
             requestHandlers.Add(MessageCode.Lockstep.C2S_ExitGame, OnExitGame);
+            requestHandlers.Add(MessageCode.Lockstep.C2S_Quit, OnQuit);
             
             messageHandlers.Add(MessageCode.Lockstep.S_Login, OnLogin);
             messageHandlers.Add(MessageCode.Lockstep.S_Quit, OnQuit);
@@ -99,6 +100,14 @@ namespace Examples.Lockstep
         {
             var s_quit = (S_Quit) message;
             RoomManager.Instance.OnPlayerLeave(s_quit.playerId);
+        }
+        
+        private static IResponse OnQuit(IRequest request)
+        {
+            var s2c_quit = new S2C_Quit();
+            s2c_quit.rpcId = request.rpcId;
+
+            return s2c_quit;
         }
 
         private static void OnEnterGame(IMessage message)

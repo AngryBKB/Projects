@@ -39,6 +39,7 @@ namespace Examples
             LockstepServer.Instance.Quit(id);
 
             session.Reply(response);
+            session.Close();
         }
     }
 

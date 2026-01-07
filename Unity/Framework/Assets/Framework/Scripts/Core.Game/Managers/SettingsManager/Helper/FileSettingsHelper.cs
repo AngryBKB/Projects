@@ -65,6 +65,18 @@ namespace Framework.Core.Game
 
             return defaultValue;
         }
+        
+        public bool TryGetInt(string key, out int value)
+        {
+            if (HasKey(key))
+            {
+                value = GetInt(key);
+                return true;
+            }
+
+            value = 0;
+            return false;
+        }
 
         public void SetFloat(string key, float value)
         {
@@ -83,6 +95,18 @@ namespace Framework.Core.Game
 
             return defaultValue;
         }
+        
+        public bool TryGetFloat(string key, out float value)
+        {
+            if (HasKey(key))
+            {
+                value = GetFloat(key);
+                return true;
+            }
+
+            value = 0;
+            return false;
+        }
 
         public void SetString(string key, string value)
         {
@@ -97,6 +121,18 @@ namespace Framework.Core.Game
             }
 
             return defaultValue;
+        }
+        
+        public bool TryGetString(string key, out string value)
+        {
+            if (HasKey(key))
+            {
+                value = GetString(key);
+                return true;
+            }
+
+            value = null;
+            return false;
         }
 
         public void SetObject(string key, object value)
@@ -117,6 +153,18 @@ namespace Framework.Core.Game
             }
 
             return defaultValue;
+        }
+        
+        public bool TryGetObject(string key, Type type, out object value)
+        {
+            if (HasKey(key))
+            {
+                value = GetObject(key, type);
+                return true;
+            }
+
+            value = null;
+            return false;
         }
 
         public bool HasKey(string key)

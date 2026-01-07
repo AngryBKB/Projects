@@ -44,18 +44,18 @@ namespace Examples
             skipBtn.AddListener(Skip);
             
             versionTxt.text = GameEntry.localization.Get("version", Assets.current.GetVersion(), SystemHelper.appVersion);
-            if (GameEntry.settings.HasKey(Settings.Key.Player_IP))
+            if (GameEntry.settings.TryGetString(Keys.Player_IP.WithApplicationPath(), out var ip))
             {
-                ipIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_IP));
+                ipIf.text = ip;
             }
 
-            if (GameEntry.settings.HasKey(Settings.Key.Player_Port))
+            if (GameEntry.settings.TryGetString(Keys.Player_Port.WithApplicationPath(), out var port))
             {
-                portIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Port));
+                portIf.text = port;
             }
             
-            accountIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Account));
-            passwordIf.text = GameEntry.settings.GetString(GetKey(Settings.Key.Player_Password));
+            accountIf.text = GameEntry.settings.GetString(Keys.Player_Account.WithApplicationPath());
+            passwordIf.text = GameEntry.settings.GetString(Keys.Player_Password.WithApplicationPath());
         }
 
         private void Connect()
@@ -133,10 +133,10 @@ namespace Examples
             var s2c_login = await sessionComponent.Call(c2s_login) as S2C_Login;
             if (s2c_login.IsSuccess())
             {
-                GameEntry.settings.SetString(GetKey(Settings.Key.Player_Account), account);
-                GameEntry.settings.SetString(GetKey(Settings.Key.Player_Password), password);
-                GameEntry.settings.SetString(GetKey(Settings.Key.Player_IP), ipIf.text);
-                GameEntry.settings.SetString(GetKey(Settings.Key.Player_Port), portIf.text);
+                GameEntry.settings.SetString(Keys.Player_Account.WithApplicationPath(), account);
+                GameEntry.settings.SetString(Keys.Player_Password.WithApplicationPath(), password);
+                GameEntry.settings.SetString(Keys.Player_IP.WithApplicationPath(), ipIf.text);
+                GameEntry.settings.SetString(Keys.Player_Port.WithApplicationPath(), portIf.text);
                 
                 Network.current.netTime.clientTime = s2c_login.time;
                 Player.current.Parse(s2c_login);
@@ -165,15 +165,6 @@ namespace Examples
                 sessionComponent.Close();
                 enterBtn.interactable = true;
             }
-        }
-
-        private static string GetKey(string key)
-        {
-#if UNITY_EDITOR
-            return Application.dataPath + key;
-#else
-            return key;
-#endif
         }
 
         private static void StartGame()

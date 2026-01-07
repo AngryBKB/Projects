@@ -99,7 +99,7 @@ namespace Examples
             serverMode = ServerMode.None;
         }
 
-        public virtual void Close()
+        private void Close()
         {
             if (clientSession != null)
             {

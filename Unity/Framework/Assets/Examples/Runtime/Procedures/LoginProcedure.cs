@@ -16,19 +16,17 @@ namespace Examples
             if (GameEntry.procedure.last is InitProcedure)
             {
                 GameEntry.sound.PlaySound(1);
-                if (GameEntry.settings.HasKey(Settings.Key.ScreenHorizontalOffset))
+                if (GameEntry.settings.TryGetFloat(Keys.ScreenHorizontalOffset, out var value))
                 {
-                    var value = GameEntry.settings.GetFloat(Settings.Key.ScreenHorizontalOffset);
                     GameEntry.ui.offset = new Vector4(value, value, 0, 0);
                 }
                 
                 var groups = GameEntry.config.GetAll<SoundGroupConfig>();
                 foreach (var group in groups)
                 {
-                    var key = string.Format(Settings.Key.SoundVolume, (SoundGroupType)group.ID);
-                    if (GameEntry.settings.HasKey(key))
+                    var key = string.Format(Keys.SoundVolume, (SoundGroupType)group.ID);
+                    if (GameEntry.settings.TryGetFloat(key, out var volume))
                     {
-                        var volume = GameEntry.settings.GetFloat(key);
                         GameEntry.sound.SetVolume(group.ID, volume);
                     }
                 }

@@ -120,6 +120,11 @@ namespace Framework.Network
 
         public void Update()
         {
+            if (isClosed)
+            {
+                return;
+            }
+            
             service.Update();
         }
 
@@ -142,6 +147,15 @@ namespace Framework.Network
                 
                 OnDisposeSession(session);
                 session.Dispose();
+            }
+        }
+
+        public void CloseAllChannels(bool immediate = false)
+        {
+            var list = new List<int>(sessions.Keys);
+            foreach (var l in list)
+            {
+                CloseChannel(l, immediate);
             }
         }
 

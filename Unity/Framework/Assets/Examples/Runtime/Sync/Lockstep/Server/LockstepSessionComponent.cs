@@ -15,10 +15,10 @@ namespace Examples.Lockstep
                 session = (ISession) entity.GetComponent<SessionBridgeComponent>().session;
             }
             
-            session.onDispose += OnDispose;
+            session.onDisconnect += OnDisconnect;
         }
 
-        private void OnDispose()
+        private void OnDisconnect()
         {
             var playerId = session.GetComponent<PlayerIDComponent>().playerID;
             LockstepServer.Instance.Quit(playerId);
@@ -29,7 +29,7 @@ namespace Examples.Lockstep
         {
             if (session != null)
             {
-                session.onDispose -= OnDispose;
+                session.onDisconnect -= OnDisconnect;
                 session = null;
             }
         }

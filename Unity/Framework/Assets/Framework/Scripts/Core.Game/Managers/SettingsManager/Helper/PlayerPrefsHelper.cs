@@ -32,6 +32,18 @@ namespace Framework.Core.Game
             return PlayerPrefs.GetInt(key, defaultValue);
         }
 
+        public bool TryGetInt(string key, out int value)
+        {
+            if (HasKey(key))
+            {
+                value = GetInt(key);
+                return true;
+            }
+
+            value = 0;
+            return false;
+        }
+
         public void SetFloat(string key, float value)
         {
             PlayerPrefs.SetFloat(key, value);
@@ -40,6 +52,18 @@ namespace Framework.Core.Game
         public float GetFloat(string key, float defaultValue = 0)
         {
             return PlayerPrefs.GetFloat(key, defaultValue);
+        }
+        
+        public bool TryGetFloat(string key, out float value)
+        {
+            if (HasKey(key))
+            {
+                value = GetFloat(key);
+                return true;
+            }
+
+            value = 0;
+            return false;
         }
 
         public void SetString(string key, string value)
@@ -50,6 +74,18 @@ namespace Framework.Core.Game
         public string GetString(string key, string defaultValue = "")
         {
             return PlayerPrefs.GetString(key, defaultValue);
+        }
+        
+        public bool TryGetString(string key, out string value)
+        {
+            if (HasKey(key))
+            {
+                value = GetString(key);
+                return true;
+            }
+
+            value = null;
+            return false;
         }
 
         public void SetObject(string key, object value)
@@ -62,6 +98,11 @@ namespace Framework.Core.Game
             throw new NotSupportedException("GetObject() is not supported.");
         }
 
+        public bool TryGetObject(string key, Type type, out object value)
+        {
+            throw new NotSupportedException("TryGetObject() is not supported.");
+        }
+        
         public bool HasKey(string key)
         {
             return PlayerPrefs.HasKey(key);
