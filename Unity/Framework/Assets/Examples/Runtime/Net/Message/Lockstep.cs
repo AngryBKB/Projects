@@ -21,6 +21,7 @@ namespace Examples.Lockstep
     public struct RoomData
     {
         public int id;
+        public int homeowner;
         public List<RoomPlayerData> playerDatas;
     }
 
@@ -139,6 +140,12 @@ namespace Examples.Lockstep
         public int id;
     }
 
+    [Message(code = MessageCode.Lockstep.S_SetHomeowner)]
+    public class S_SetHomeowner : IMessage
+    {
+        public int id;
+    }
+
     public struct UnitCmds
     {
         public int id;
@@ -178,6 +185,16 @@ namespace Examples.Lockstep
         }
     }
 
+    [Message(code = MessageCode.Lockstep.C2S_StartGame)]
+    public class C2S_StartGame : IRequest
+    {
+        public int rpcId
+        {
+            get;
+            set;
+        }
+    }
+    
     [Message(code = MessageCode.Lockstep.S_EnterGame)]
     public class S_EnterGame : IMessage
     {

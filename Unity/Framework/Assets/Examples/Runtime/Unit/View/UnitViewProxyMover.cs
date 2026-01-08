@@ -88,7 +88,7 @@ namespace Examples
         private void SyncServerTime(float time)
         {
             desiredServerTimeOffset = time - serverTimeSec;
-            Log.ErrorFormat("{0}:time:{1}, serverTimeSec:{2}, desiredServerTimeOffset:{3}, currentServerTimeOffset{4}", nameof(SyncServerTime), time, serverTimeSec, desiredServerTimeOffset, currentServerTimeOffset);
+            //Log.ErrorFormat("{0}:time:{1}, serverTimeSec:{2}, desiredServerTimeOffset:{3}, currentServerTimeOffset{4}", nameof(SyncServerTime), time, serverTimeSec, desiredServerTimeOffset, currentServerTimeOffset);
         }
 
         private void AddBuffer()
@@ -97,7 +97,7 @@ namespace Examples
             var rotation = Quaternion.LookRotation(unitTransform.direction.ToVector3(), Vector3.up);
             var time = unit.world.time.ToFloat();
 
-            Log.ErrorFormat("Add BufferItem:{0}, {1}", position, time);
+            //Log.ErrorFormat("Add BufferItem:{0}, {1}", position, time);
             interpolatorTransform.AddBuffer(TransformSnapshot.Create(position, rotation, Vector3.one), time);
         }
 
@@ -114,15 +114,15 @@ namespace Examples
             var state = interpolatorTransform.GetInterpolatedValue();
             SetPositionAndRotation(state.position, state.rotation);
 
-            var speed = Vector3.Distance(oldPosition, state.position) / deltaTime;
-            Debug.LogWarningFormat("Speed:{0}", speed);
+            //var speed = Vector3.Distance(oldPosition, state.position) / deltaTime;
+            //Debug.LogWarningFormat("Speed:{0}", speed);
         }
         
         private void AdjustServerTime(float deltaTime)
         {
             serverTimeSec += deltaTime;
             var dif = desiredServerTimeOffset - currentServerTimeOffset;
-            Log.ErrorFormat("{0}:{1}", nameof(AdjustServerTime), dif);
+            //Log.ErrorFormat("{0}:{1}", nameof(AdjustServerTime), dif);
             var difAbs = Mathf.Abs(dif);
             if (difAbs > 0)
             {

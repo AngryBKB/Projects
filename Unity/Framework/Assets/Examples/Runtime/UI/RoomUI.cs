@@ -10,6 +10,7 @@ namespace Examples
 {
     public class RoomUI : UIBase
     {
+        public XButton startBtn;
         public XButton closeBtn;
         public Transform playerParent;
         public RoomPlayerItem prefab;
@@ -19,6 +20,7 @@ namespace Examples
         protected override void OnInit()
         {
             closeBtn.AddListenerAsync(Close);
+            startBtn.AddListener(StartGame);
             if (op.args != null && op.args.Length > 0)
             {
                 isLAN = (bool) op.args[0];
@@ -28,9 +30,15 @@ namespace Examples
 
             GameApplication.events.Add(ExampleEventType.OnRoomPlayerEnter, OnRoomChange);
             GameApplication.events.Add(ExampleEventType.OnRoomPlayerLeave, OnRoomChange);
+            GameApplication.events.Add(ExampleEventType.OnSetHomeowner, OnSetHomeowner);
         }
 
         private void OnRoomChange(params object[] args)
+        {
+            UpdateRoom();
+        }
+
+        private void OnSetHomeowner(params object[] args)
         {
             UpdateRoom();
         }
@@ -62,10 +70,24 @@ namespace Examples
             }
         }
 
+        private void StartGame()
+        {
+            if (isLAN)
+            {
+                LockstepServer.Instance.ServerEnterGame();
+            }
+            else
+            {
+                var c2s_startGame = new C2S_StartGame();
+                Player.current.session.Call(c2s_startGame);
+            }
+        }
+
         protected override void OnClose()
         {
             GameApplication.events.Remove(ExampleEventType.OnRoomPlayerEnter, OnRoomChange);
             GameApplication.events.Remove(ExampleEventType.OnRoomPlayerLeave, OnRoomChange);
+            GameApplication.events.Remove(ExampleEventType.OnSetHomeowner, OnSetHomeowner);
             RoomManager.Instance.Clear();
         }
 
@@ -74,8 +96,8 @@ namespace Examples
             NetworkDiscoveryLockstep.TryShutdown();
             if (isLAN)
             {
-                var c2s_quit = new C2S_Quit();
-                await LockstepServer.Instance.clientSession.Call(c2s_quit);
+                var c2s_leaveRoom = new C2S_LeaveRoom();
+                await LockstepServer.Instance.clientSession.Call(c2s_leaveRoom);
                 LockstepServer.Instance.Dispose();
             }
             else

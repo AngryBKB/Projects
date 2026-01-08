@@ -22,7 +22,7 @@ namespace Examples.Lockstep
 
         private void OnDispose()
         {
-            LockstepServer.Instance.Quit(playerIDComponent.playerID);
+            LockstepServer.Instance.OnLeaveRoom(playerIDComponent.playerID);
             Dispose();
         }
 

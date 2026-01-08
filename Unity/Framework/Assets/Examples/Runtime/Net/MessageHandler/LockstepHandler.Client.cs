@@ -6,6 +6,7 @@ namespace Examples.Lockstep
 {
     [MessageHandler(code = MessageCode.Lockstep.S_EnterRoom)]
     [MessageHandler(code = MessageCode.Lockstep.S_LeaveRoom)]
+    [MessageHandler(code = MessageCode.Lockstep.S_SetHomeowner)]
     [MessageHandler(code = MessageCode.Lockstep.S_EnterGame)]
     [MessageHandler(code = MessageCode.Lockstep.S_GameLoadings)]
     [MessageHandler(code = MessageCode.Lockstep.S_StartGame)]
@@ -21,6 +22,9 @@ namespace Examples.Lockstep
                     break;
                 case MessageCode.Lockstep.S_LeaveRoom:
                     LeaveRoomHandler(session, (S_LeaveRoom) message);
+                    break;
+                case MessageCode.Lockstep.S_SetHomeowner:
+                    SetHomeownerHandler(session, (S_SetHomeowner) message);
                     break;
                 case MessageCode.Lockstep.S_EnterGame:
                     EnterGameHandler(session, (S_EnterGame) message);
@@ -45,6 +49,11 @@ namespace Examples.Lockstep
         private static void LeaveRoomHandler(Session session, S_LeaveRoom message)
         {
             RoomManager.Instance.OnPlayerLeave(message.id);
+        }
+
+        private static void SetHomeownerHandler(Session session, S_SetHomeowner message)
+        {
+            RoomManager.Instance.OnSetHomeowner(message.id);
         }
         
         private static void EnterGameHandler(Session session, S_EnterGame message)

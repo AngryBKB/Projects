@@ -9,10 +9,11 @@ namespace Examples.Lockstep
         private readonly Dictionary<int, Room> rooms = new Dictionary<int, Room>();
         private readonly Dictionary<int, int> playerIdMap = new Dictionary<int, int>();
 
-        public Room CreateRoom()
+        public Room CreateRoom(int homeowner)
         {
             RoomId += 1;
             var room = new Room(RoomId, entity);
+            room.SetHomeowner(homeowner);
             rooms.Add(RoomId, room);
             return room;
         }
@@ -28,7 +29,7 @@ namespace Examples.Lockstep
             var userId = player.userID;
             if (!playerIdMap.ContainsKey(userId))
             {
-                var room = CreateRoom();
+                var room = CreateRoom(userId);
                 room.AddPlayer(player);
                 playerIdMap[userId] = room.id;
                 

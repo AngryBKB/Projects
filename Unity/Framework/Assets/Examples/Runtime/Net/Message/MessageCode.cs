@@ -29,7 +29,9 @@
             public const ushort S_EnterRoom = 10221;
             public const ushort C2S_LeaveRoom = 10222;
             public const ushort S_LeaveRoom = 10231;
+            public const ushort S_SetHomeowner = 10209;
 
+            public const ushort C2S_StartGame = 10241;
             public const ushort S_EnterGame = 10251;
             public const ushort C2S_EnterGame = 10252;
             public const ushort S2C_EnterGame = 10253;
@@ -45,9 +47,6 @@
             public const ushort C2S_Login = 10501;
             public const ushort S2C_Login = 10502;
             public const ushort S_Login = 10503;
-            public const ushort C2S_Quit = 10504;
-            public const ushort S2C_Quit = 10505;
-            public const ushort S_Quit = 10506;
             public const ushort S_EnterGameLan = 10507;
         }
 

@@ -2,6 +2,7 @@
 using Framework.Core.Game;
 using Framework.Network;
 using Framework.ECS;
+using Framework.Logger;
 
 namespace Examples
 {
@@ -29,22 +30,32 @@ namespace Examples
             LockstepServer.Instance.CheckState();
         }
     }
-
-    [MessageHandler(code = MessageCode.Lockstep.C2S_Quit)]
-    public class QuitLanHandler : RequestHandler<C2S_Quit, S2C_Quit>
+    
+    [MessageHandler(code = MessageCode.Lockstep.C2S_LeaveRoom)]
+    public class LeaveRoomLanHandler : RequestHandler<C2S_LeaveRoom, S2C_Response>
     {
-        protected override void Run(Session session, C2S_Quit request, S2C_Quit response)
+        protected override void Run(Session session, C2S_LeaveRoom request, S2C_Response response)
         {
             var id = session.GetComponent<PlayerIDComponent>().playerID;
-            LockstepServer.Instance.Quit(id);
+            LockstepServer.Instance.OnLeaveRoom(id);
 
             session.Reply(response);
             session.Close();
         }
     }
 
+    [MessageHandler(code = MessageCode.Lockstep.C2S_ExitGame)]
+    public class ExitGameLanHandler : RequestHandler<C2S_ExitGame, S2C_ExitGame>
+    {
+        protected override void Run(Session session, C2S_ExitGame request, S2C_ExitGame response)
+        {
+            session.Reply(response);
+            session.Close();
+        }
+    }
+
     [MessageHandler(code = MessageCode.Lockstep.S_Login)]
-    [MessageHandler(code = MessageCode.Lockstep.S_Quit)]
+    [MessageHandler(code = MessageCode.Lockstep.S_LeaveRoom)]
     [MessageHandler(code = MessageCode.Lockstep.S_EnterGameLan)]
     [MessageHandler(code = MessageCode.Lockstep.C_GameLoading)]
     [MessageHandler(code = MessageCode.Lockstep.C_UnitCmd)]
@@ -57,8 +68,8 @@ namespace Examples
                 case MessageCode.Lockstep.S_Login:
                     OnLogin(session, (S_Login) message);
                     break;
-                case MessageCode.Lockstep.S_Quit:
-                    OnQuit(session, (S_Quit) message);
+                case MessageCode.Lockstep.S_LeaveRoom:
+                    OnLeaveRoom(session, (S_LeaveRoom) message);
                     break;
                 case MessageCode.Lockstep.S_EnterGameLan:
                     OnEnterGame(session, (S_EnterGameLan) message);
@@ -77,9 +88,9 @@ namespace Examples
             RoomManager.Instance.OnPlayerEnter(message.data);
         }
         
-        private static void OnQuit(Session session, S_Quit message)
+        private static void OnLeaveRoom(Session session, S_LeaveRoom message)
         {
-            RoomManager.Instance.OnPlayerLeave(message.playerId);
+            RoomManager.Instance.OnPlayerLeave(message.id);
         }
         
         private static void OnEnterGame(Session session, S_EnterGameLan message)

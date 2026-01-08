@@ -156,7 +156,7 @@ namespace Framework.Network
                 }
                 catch (Exception e)
                 {
-                    Log.ErrorFormat("Error while listening for UDP response: {0}", e.Message);
+                    Log.ErrorFormat("Error while listening for UDP response: {0}", e);
                     if (clientUdpClient == null)
                     {
                         break;

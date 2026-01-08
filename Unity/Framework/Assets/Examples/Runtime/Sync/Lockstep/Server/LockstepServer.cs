@@ -23,7 +23,7 @@ namespace Examples.Lockstep
         private int frame;
         private const float DeltaTime = 0.066f;
         private static int PlayerId = 10000;
-        private const int MaxPlayerCount = 3;
+        private const int MaxPlayerCount = 2;
 
         public int count
         {
@@ -57,14 +57,8 @@ namespace Examples.Lockstep
                 var s_login = new S_Login();
                 var data = new RoomPlayerData {id = player.id, name = player.name};
                 s_login.data = data;
-                
-                foreach (var playerLan in players)
-                {
-                    if (playerLan.session != null)
-                    {
-                        playerLan.session.Send(s_login);
-                    }
-                }
+
+                Broadcast(s_login);
             }
             
             players.Add(player);
@@ -76,20 +70,30 @@ namespace Examples.Lockstep
             return player.id;
         }
         
-        public void Quit(int playerId)
+        public void OnLeaveRoom(int playerId)
         {
+            if (state != LockstepServerState.Room)
+            {
+                return;
+            }
+            
             var removedCount = players.RemoveAll(player => player.id == playerId);
             if (removedCount > 0 && hasPlayer)
             {
-                var s_quit = new S_Quit();
-                s_quit.playerId = playerId;
-                
-                foreach (var playerLan in players)
+                var s_leaveRoom = new S_LeaveRoom();
+                s_leaveRoom.id = playerId;
+
+                Broadcast(s_leaveRoom);
+            }
+        }
+
+        public void Broadcast(IMessage message)
+        {
+            foreach (var playerLan in players)
+            {
+                if (playerLan.session != null)
                 {
-                    if (playerLan.session != null)
-                    {
-                        playerLan.session.Send(s_quit);
-                    }
+                    playerLan.session.Send(message);
                 }
             }
         }
@@ -102,7 +106,7 @@ namespace Examples.Lockstep
             }
         }
         
-        private void ServerEnterGame()
+        public void ServerEnterGame()
         {
             if (state != LockstepServerState.Room)
             {
@@ -115,14 +119,7 @@ namespace Examples.Lockstep
             
             var s_enterGameLan = new S_EnterGameLan();
             s_enterGameLan.gameData = GetGameData();
-            
-            foreach (var player in players)
-            {
-                if (player.session != null)
-                {
-                    player.session.Send(s_enterGameLan);
-                }
-            }
+            Broadcast(s_enterGameLan);
         }
 
         public void EnterGame(GameData gameData)
@@ -144,13 +141,7 @@ namespace Examples.Lockstep
         {
             state = LockstepServerState.Running;
             var s_startGame = new S_StartGame();
-            foreach (var data in players)
-            {
-                if (data.session != null)
-                {
-                    data.session.Send(s_startGame);
-                }
-            }
+            Broadcast(s_startGame);
         }
 
         protected override void FixedUpdate()
@@ -176,13 +167,7 @@ namespace Examples.Lockstep
 
             var s_gameLoadings = new S_GameLoadings();
             s_gameLoadings.datas = datas;
-            foreach (var player in players)
-            {
-                if (player.session != null)
-                {
-                    player.session.Send(s_gameLoadings);
-                }
-            }
+            Broadcast(s_gameLoadings);
 
             ListPool<PlayerLoadingData>.Release(datas);
         }
@@ -210,13 +195,7 @@ namespace Examples.Lockstep
                 cmd = sendCmd,
             };
             
-            foreach (var player in players)
-            {
-                if (player.session != null)
-                {
-                    player.session.Send(s_stepGame);
-                }
-            }
+            Broadcast(s_stepGame);
         }
         
         public void OnUnitCmd(int f, UnitCmds cmd) {
@@ -240,6 +219,7 @@ namespace Examples.Lockstep
         {
             var roomData = new RoomData();
             roomData.id = id;
+            roomData.homeowner = clientSession.GetComponent<PlayerIDComponent>().playerID;
             roomData.playerDatas = GetPlayerData();
 
             return roomData;

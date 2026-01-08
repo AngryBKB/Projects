@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Framework.Core.Game;
 using Framework.Network;
 using Framework.ECS;
 
@@ -7,6 +8,7 @@ namespace Examples.Lockstep
     public class Room : Entity
     {
         public readonly int id;
+        private int homeowner;
         public RoomState state { get; private set; }
         private RoomNetworkComponent networkComponent;
         public LockstepWorld world { get; private set; }
@@ -57,15 +59,22 @@ namespace Examples.Lockstep
                 var s_enterRoom = new S_EnterRoom();
                 var data = new RoomPlayerData {id = player.userID, name = player.userName};
                 s_enterRoom.data = data;
-                
-                foreach (var p in players)
-                {
-                    p.session.Send(s_enterRoom);
-                }
+
+                Broadcast(s_enterRoom);
             }
             
             players.Add(player);
             return true;
+        }
+
+        public void SetHomeowner(int owner)
+        {
+            homeowner = owner;
+            if (hasPlayer)
+            {
+                var s_setHomeowner = new S_SetHomeowner { id = homeowner };
+                Broadcast(s_setHomeowner);
+            }
         }
 
         public bool RemovePlayer(Player player)
@@ -79,11 +88,13 @@ namespace Examples.Lockstep
             {
                 if (hasPlayer)
                 {
-                    var s_leaveRoom = new S_LeaveRoom {id = player.userID};
-                    foreach (var p in players)
+                    if (player.userID == homeowner)
                     {
-                        p.session.Send(s_leaveRoom);
+                        SetHomeowner(players[0].userID);
                     }
+
+                    var s_leaveRoom = new S_LeaveRoom { id = player.userID };
+                    Broadcast(s_leaveRoom);
                 }
             }
 
@@ -100,6 +111,15 @@ namespace Examples.Lockstep
             }
 
             return false;
+        }
+
+        public void Broadcast(IMessage message)
+        {
+                            
+            foreach (var p in players)
+            {
+                p.session.Send(message);
+            }
         }
 
         public GameData GetGameData()
@@ -146,10 +166,7 @@ namespace Examples.Lockstep
             var s_EnterGame = new S_EnterGame();
             s_EnterGame.ip = networkComponent.ip;
             s_EnterGame.port = networkComponent.port;
-            foreach (var player in players)
-            {
-                player.session.Send(s_EnterGame);
-            }
+            Broadcast(s_EnterGame);
         }
 
         public (string, int) GetIpPort()
@@ -160,6 +177,12 @@ namespace Examples.Lockstep
             }
             
             return (null, 0);
+        }
+
+        public RoomData GetRoomData()
+        {
+            var roomData = new RoomData() { id = id, homeowner = homeowner, playerDatas = GetPlayerData(), };
+            return roomData;
         }
     }
 

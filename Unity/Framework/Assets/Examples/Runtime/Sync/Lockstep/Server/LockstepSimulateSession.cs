@@ -23,11 +23,11 @@ namespace Examples.Lockstep
 
         public LockstepSimulateSession()
         {
-            requestHandlers.Add(MessageCode.Lockstep.C2S_ExitGame, OnExitGame);
-            requestHandlers.Add(MessageCode.Lockstep.C2S_Quit, OnQuit);
+            requestHandlers.Add( MessageCode.Lockstep.C2S_LeaveRoom, RequestLeaveRoom);
+            requestHandlers.Add(MessageCode.Lockstep.C2S_ExitGame, RequestExitGame);
             
             messageHandlers.Add(MessageCode.Lockstep.S_Login, OnLogin);
-            messageHandlers.Add(MessageCode.Lockstep.S_Quit, OnQuit);
+            messageHandlers.Add(MessageCode.Lockstep.S_LeaveRoom, OnLeaveRoom);
             messageHandlers.Add(MessageCode.Lockstep.S_EnterGameLan, OnEnterGame);
             messageHandlers.Add(MessageCode.Lockstep.C_GameLoading, OnGameLoading);
             messageHandlers.Add(MessageCode.Lockstep.S_GameLoadings, OnGameLoadings);
@@ -82,7 +82,15 @@ namespace Examples.Lockstep
             throw new NotImplementedException();
         }
 
-        private static IResponse OnExitGame(IRequest request)
+        private static IResponse RequestLeaveRoom(IRequest request)
+        {
+            var s2c_leaveRoom = new S2C_Response();
+            s2c_leaveRoom.rpcId = request.rpcId;
+            
+            return s2c_leaveRoom;
+        }
+        
+        private static IResponse RequestExitGame(IRequest request)
         {
             var s2c_exitGame = new S2C_ExitGame();
             s2c_exitGame.rpcId = request.rpcId;
@@ -96,20 +104,12 @@ namespace Examples.Lockstep
             RoomManager.Instance.OnPlayerEnter(s_login.data);
         }
 
-        private static void OnQuit(IMessage message)
+        private static void OnLeaveRoom(IMessage message)
         {
-            var s_quit = (S_Quit) message;
-            RoomManager.Instance.OnPlayerLeave(s_quit.playerId);
+            var s_leaveRoom = (S_LeaveRoom) message;
+            RoomManager.Instance.OnPlayerLeave(s_leaveRoom.id);
         }
         
-        private static IResponse OnQuit(IRequest request)
-        {
-            var s2c_quit = new S2C_Quit();
-            s2c_quit.rpcId = request.rpcId;
-
-            return s2c_quit;
-        }
-
         private static void OnEnterGame(IMessage message)
         {
             var s_enterGameLan = (S_EnterGameLan) message;

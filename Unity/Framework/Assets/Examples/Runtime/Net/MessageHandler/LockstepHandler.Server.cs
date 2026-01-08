@@ -19,11 +19,7 @@ namespace Examples.Lockstep
             {
                 var s2c_CreateRoom = new S2C_CreateRoom()
                 {
-                    roomData = new RoomData()
-                    {
-                        id = room.id,
-                        playerDatas = room.GetPlayerData(),
-                    }
+                    roomData = room.GetRoomData()
                 };
 
                 s2c_response = s2c_CreateRoom;
@@ -77,7 +73,7 @@ namespace Examples.Lockstep
                 roomComponent.room = room;
                 
                 var s2c_getRoom = new S2C_GetRoom();
-                s2c_getRoom.roomData = new RoomData() {id = room.id, playerDatas = room.GetPlayerData()};
+                s2c_getRoom.roomData = room.GetRoomData();
                 if (room.isInGame)
                 {
                     var (ip, port) = room.GetIpPort();
@@ -110,11 +106,7 @@ namespace Examples.Lockstep
             {
                 var s2c_enterRoom = new S2C_EnterRoom
                 {
-                    roomData = new RoomData()
-                    {
-                        id = room.id,
-                        playerDatas = room.GetPlayerData(),
-                    }
+                    roomData = room.GetRoomData(),
                 };
 
                 s2c_response = s2c_enterRoom;
@@ -148,6 +140,18 @@ namespace Examples.Lockstep
             }
             
             session.Reply(response);
+        }
+    }
+    
+    [MessageHandler(code = MessageCode.Lockstep.C2S_StartGame)]
+    public class StartGameHandler : RequestHandler<C2S_StartGame, S2C_Response>
+    {
+        protected override void Run(Session session, C2S_StartGame request, S2C_Response response)
+        {
+            session.Reply(response);
+            
+            var room = (Room) session.GetEntityParent();
+            room.EnterGame();
         }
     }
 

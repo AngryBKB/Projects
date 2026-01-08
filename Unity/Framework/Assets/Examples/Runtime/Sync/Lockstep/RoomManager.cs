@@ -6,7 +6,16 @@ namespace Examples.Lockstep
     public class RoomManager : Singleton<RoomManager>
     {
         private int id;
+        private int homeowner;
         private readonly List<RoomPlayerData> datas = new List<RoomPlayerData>();
+
+        public bool isHomeowner
+        {
+            get
+            {
+                return homeowner == Player.current.userID;
+            }
+        }
 
         public bool hasRoom
         {
@@ -19,6 +28,7 @@ namespace Examples.Lockstep
         public void EnterRoom(RoomData roomData)
         {
             id = roomData.id;
+            homeowner = roomData.homeowner;
             datas.AddRange(roomData.playerDatas);
         }
 
@@ -37,6 +47,12 @@ namespace Examples.Lockstep
             }
             
             GameApplication.events.Dispatch(ExampleEventType.OnRoomPlayerLeave);
+        }
+
+        public void OnSetHomeowner(int newHomeowner)
+        {
+            homeowner = newHomeowner;
+            GameApplication.events.Dispatch(ExampleEventType.OnSetHomeowner);
         }
 
         public List<RoomPlayerData> GetPlayerDatas()
