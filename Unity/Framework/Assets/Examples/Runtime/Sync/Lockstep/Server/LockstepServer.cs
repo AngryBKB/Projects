@@ -47,7 +47,7 @@ namespace Examples.Lockstep
             {
                 return 0;
             }
-            
+
             var player = new PlayerLan();
             player.id = PlayerId;
             player.name = playerName;
@@ -55,12 +55,12 @@ namespace Examples.Lockstep
             if (hasPlayer)
             {
                 var s_login = new S_Login();
-                var data = new RoomPlayerData {id = player.id, name = player.name};
+                var data = new RoomPlayerData { id = player.id, name = player.name };
                 s_login.data = data;
 
                 Broadcast(s_login);
             }
-            
+
             players.Add(player);
             player.session = session;
             session.AddComponent<PlayerIDComponent>().playerID = PlayerId;
@@ -74,16 +74,24 @@ namespace Examples.Lockstep
         {
             if (state != LockstepServerState.Room)
             {
-                return;
-            }
-            
-            var removedCount = players.RemoveAll(player => player.id == playerId);
-            if (removedCount > 0 && hasPlayer)
-            {
-                var s_leaveRoom = new S_LeaveRoom();
-                s_leaveRoom.id = playerId;
+                var removedCount = players.RemoveAll(player => player.id == playerId);
+                if (removedCount > 0 && hasPlayer)
+                {
+                    var s_leaveRoom = new S_LeaveRoom();
+                    s_leaveRoom.id = playerId;
 
-                Broadcast(s_leaveRoom);
+                    Broadcast(s_leaveRoom);
+                }
+            }
+            else
+            {
+                foreach (var playerLan in players)
+                {
+                    if (playerLan.id == playerId)
+                    {
+                        playerLan.session = null;
+                    }
+                }
             }
         }
 

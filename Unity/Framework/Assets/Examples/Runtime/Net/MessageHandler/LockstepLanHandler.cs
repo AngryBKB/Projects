@@ -2,7 +2,6 @@
 using Framework.Core.Game;
 using Framework.Network;
 using Framework.ECS;
-using Framework.Logger;
 
 namespace Examples
 {
@@ -49,6 +48,9 @@ namespace Examples
     {
         protected override void Run(Session session, C2S_ExitGame request, S2C_ExitGame response)
         {
+            var id = session.GetComponent<PlayerIDComponent>().playerID;
+            LockstepServer.Instance.OnLeaveRoom(id);
+            
             session.Reply(response);
             session.Close();
         }
