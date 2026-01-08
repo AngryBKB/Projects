@@ -65,7 +65,7 @@ namespace Examples.Lockstep
                 foreach (var cmd in cmds)
                 {
                     var unit = (LockstepUnit) world.FindUnit(cmd.id);
-                    unit.Execute(cmd.commands);
+                    LockstepUnit.Execute(unit, cmd.commands);
                     cmd.Dispose();
                 }
                 

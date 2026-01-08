@@ -21,8 +21,7 @@ namespace Examples
 
         private static void OnSpawnUnit(params object[] args)
         {
-            var unit = args[0] as Unit;
-            if (unit != null)
+            if (args[0] is Unit unit)
             {
                 CreateView(unit);
             }

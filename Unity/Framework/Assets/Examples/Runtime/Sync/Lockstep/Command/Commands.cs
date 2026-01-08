@@ -6,7 +6,7 @@ namespace Examples.Lockstep
     public class Commands
     {
         public int id;
-        public List<ICommand> commands= new List<ICommand>();
+        public List<ICommand> commands;
 
         public int count
         {

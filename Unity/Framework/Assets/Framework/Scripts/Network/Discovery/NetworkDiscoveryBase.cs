@@ -134,7 +134,7 @@ namespace Framework.Network
                 }
                 catch (Exception e)
                 {
-                    Log.ErrorFormat("Error while broadcast request: {0}", e.Message);
+                    Log.ErrorFormat("Error while broadcast request: {0}", e);
                 }
 
                 yield return waitTime;
