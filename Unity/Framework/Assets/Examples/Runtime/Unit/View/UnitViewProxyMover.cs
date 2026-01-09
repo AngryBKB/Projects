@@ -109,7 +109,7 @@ namespace Examples
             var renderTime = serverTime - interpolationBackTime;
 
             interpolatorTransform.Update(renderTime);
-            var oldPosition = cachedTransform.position;
+            //var oldPosition = cachedTransform.position;
             
             var state = interpolatorTransform.GetInterpolatedValue();
             SetPositionAndRotation(state.position, state.rotation);
