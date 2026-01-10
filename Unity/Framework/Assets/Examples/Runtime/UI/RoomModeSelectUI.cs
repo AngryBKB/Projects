@@ -41,7 +41,7 @@ namespace Examples
         {
             if (Player.current.session.isEmpty)
             {
-                Log.Error("Server not connected!");
+                FloatingTextUI.ShowFloatingText("未连接服务器");
                 return;
             }
             
@@ -54,7 +54,7 @@ namespace Examples
         {
             if (Player.current.session.isEmpty)
             {
-                Log.Error("Server not connected!");
+                FloatingTextUI.ShowFloatingText("未连接服务器");
                 return;
             }
             
