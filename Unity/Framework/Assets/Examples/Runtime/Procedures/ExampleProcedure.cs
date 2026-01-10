@@ -49,7 +49,6 @@ namespace Examples
         public override IEnumerator Leave()
         {
             Log.DebugFormat("leave {0}", GetType().FullName);
-            DOTween.KillAll();
             GameApplication.events.Remove(UIEventType.OnEscape, OnEscape);
             GameApplication.events.Remove(NetEventType.OnNetCall, OnNetCall);
             GameApplication.events.Remove(NetEventType.OnNetResponse, OnNetResponse);

@@ -20,6 +20,10 @@ namespace Examples
             op.locked = true;
             yield return op;
             
+            op = GameEntry.ui.OpenUI(UIType.FloatingText);
+            op.locked = true;
+            yield return op;
+            
             op = GameEntry.ui.OpenUI(UIType.Fading);
             op.locked = true;
             yield return op;

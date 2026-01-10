@@ -77,10 +77,10 @@ namespace Examples.Lockstep
                 var removedCount = players.RemoveAll(player => player.id == playerId);
                 if (removedCount > 0 && hasPlayer)
                 {
-                    var s_leaveRoom = new S_LeaveRoom();
-                    s_leaveRoom.id = playerId;
+                    var s_leaveRoomLan = new S_LeaveRoomLan();
+                    s_leaveRoomLan.id = playerId;
 
-                    Broadcast(s_leaveRoom);
+                    Broadcast(s_leaveRoomLan);
                 }
             }
             else

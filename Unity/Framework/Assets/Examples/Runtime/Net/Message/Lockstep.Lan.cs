@@ -13,4 +13,10 @@ namespace Examples.Lockstep
     {
         public GameData gameData;
     }
+    
+    [Message(code = MessageCode.Lockstep.S_LeaveRoomLan)]
+    public class S_LeaveRoomLan : IMessage
+    {
+        public int id;
+    }
 }
