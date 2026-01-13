@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Reflection;
 using Cysharp.Threading.Tasks;
+using Examples.Lockstep;
 using Framework.Core;
 using Framework.GameplayTags;
 using Newtonsoft.Json;
@@ -38,6 +39,7 @@ namespace Examples
             UIBGMaskManager.SetupInstance();
             CameraManager.SetupInstance();
             LightManager.SetupInstance();
+            NetworkDiscoveryLockstep.SetupInstance();
 
             var go = new GameObject(nameof(Light));
             var cachedLight = go.AddComponent<Light>();

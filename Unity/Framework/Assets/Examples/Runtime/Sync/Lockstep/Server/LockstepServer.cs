@@ -23,7 +23,7 @@ namespace Examples.Lockstep
         private int frame;
         private const float DeltaTime = 0.066f;
         private static int PlayerId = 10000;
-        private const int MaxPlayerCount = 2;
+        private const int MaxPlayerCount = 4;
 
         public int count
         {

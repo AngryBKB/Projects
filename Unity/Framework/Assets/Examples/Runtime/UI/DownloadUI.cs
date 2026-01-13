@@ -58,7 +58,7 @@ namespace Examples
                 var downloadedBytes = request.GetDownloadedBytes();
                 speed.text = $"{GameUtility.GetDisplaySize(downloadedBytes - lastDownloadedBytes, "--")}/s";
                 lastDownloadedBytes = downloadedBytes;
-                time = 1;
+                time += 1;
             }
         }
 
@@ -70,12 +70,22 @@ namespace Examples
                 // http://download.unitychina.cn/download_unity/0a5ca18544bf/TargetSupportInstaller/UnitySetup-WebGL-Support-for-Editor-2021.3.11f1.exe
                 var url = inputField.text;
                 request = Downloader.current.Download(url, PathUtility.Combine(GameEntry.file.rootPath, Path.GetFileName(url)));
+                request.OnComplete += OnDownloadComplete;
+
                 lastDownloadedBytes = request.GetDownloadedBytes();
                 request.Start();
                 
                 startBtn.interactable = false;
                 pauseBtn.interactable = true;
             }
+        }
+
+        private void OnDownloadComplete(Operation _)
+        {
+            ClearRequest();
+            
+            startBtn.interactable = true;
+            pauseBtn.interactable = false;
         }
 
         private void OnPause()
@@ -95,13 +105,18 @@ namespace Examples
             }
         }
 
-        private void OnDestroy()
+        private void ClearRequest()
         {
             if (request != null)
             {
                 request.Dispose();
                 request = null;
             }
+        }
+
+        private void OnDestroy()
+        {
+            ClearRequest();
         }
     }
 }

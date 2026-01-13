@@ -16,6 +16,15 @@ namespace Examples.Lockstep
             instance = this;
         }
 
+        public static void SetupInstance()
+        {
+            if (instance == null)
+            {
+                var go = new GameObject(nameof(NetworkDiscoveryLockstep));
+                go.AddComponent<NetworkDiscoveryLockstep>();
+            }
+        }
+
         protected override NetworkDiscoveryResponseLockstep ProcessRequest(IPEndPoint remoteEndPoint, in NetworkDiscoveryRequest request)
         {
             var response = new NetworkDiscoveryResponseLockstep();
