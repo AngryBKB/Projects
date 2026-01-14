@@ -57,7 +57,6 @@ namespace Examples
     }
 
     [MessageHandler(code = MessageCode.Lockstep.S_Login)]
-    [MessageHandler(code = MessageCode.Lockstep.S_LeaveRoomLan)]
     [MessageHandler(code = MessageCode.Lockstep.S_EnterGameLan)]
     [MessageHandler(code = MessageCode.Lockstep.C_GameLoading)]
     [MessageHandler(code = MessageCode.Lockstep.C_UnitCmd)]
@@ -69,9 +68,6 @@ namespace Examples
             {
                 case MessageCode.Lockstep.S_Login:
                     OnLogin(session, (S_Login) message);
-                    break;
-                case MessageCode.Lockstep.S_LeaveRoomLan:
-                    OnLeaveRoom(session, (S_LeaveRoomLan) message);
                     break;
                 case MessageCode.Lockstep.S_EnterGameLan:
                     OnEnterGame(session, (S_EnterGameLan) message);
@@ -88,11 +84,6 @@ namespace Examples
         private static void OnLogin(Session session, S_Login message)
         {
             RoomManager.Instance.OnPlayerEnter(message.data);
-        }
-        
-        private static void OnLeaveRoom(Session session, S_LeaveRoomLan message)
-        {
-            RoomManager.Instance.OnPlayerLeave(message.id);
         }
         
         private static void OnEnterGame(Session session, S_EnterGameLan message)

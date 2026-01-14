@@ -27,7 +27,7 @@ namespace Examples.Lockstep
             requestHandlers.Add(MessageCode.Lockstep.C2S_ExitGame, RequestExitGame);
             
             messageHandlers.Add(MessageCode.Lockstep.S_Login, OnLogin);
-            messageHandlers.Add(MessageCode.Lockstep.S_LeaveRoomLan, OnLeaveRoom);
+            messageHandlers.Add(MessageCode.Lockstep.S_LeaveRoom, OnLeaveRoom);
             messageHandlers.Add(MessageCode.Lockstep.S_EnterGameLan, OnEnterGame);
             messageHandlers.Add(MessageCode.Lockstep.C_GameLoading, OnGameLoading);
             messageHandlers.Add(MessageCode.Lockstep.S_GameLoadings, OnGameLoadings);
@@ -106,7 +106,7 @@ namespace Examples.Lockstep
 
         private static void OnLeaveRoom(IMessage message)
         {
-            var s_leaveRoom = (S_LeaveRoomLan) message;
+            var s_leaveRoom = (S_LeaveRoom) message;
             RoomManager.Instance.OnPlayerLeave(s_leaveRoom.id);
         }
         

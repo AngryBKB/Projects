@@ -20,6 +20,7 @@ namespace Framework.Core.Game
         [SerializeField]
         private bool setItemNameWithIndex = true;
 
+        public IScrollListProvider provider;
         private readonly Dictionary<int, ScrollListItem> items = new Dictionary<int, ScrollListItem>(16);
         private readonly List<ScrollListItem> cachedItems = new List<ScrollListItem>(16);
         private ScrollRect scrollRect;
@@ -36,9 +37,6 @@ namespace Framework.Core.Game
         private int lastIndex;
         private DirtyType dirtyType = DirtyType.None;
         private bool isDeleteItems;
-        public event Action<int, Transform> onItemUpdate;
-        public event Action<int, Transform> onItemRemove;
-        public event Action onUpdateFinish;
         
         private bool isDirty
         {
@@ -127,30 +125,10 @@ namespace Framework.Core.Game
             MarkDirty();
         }
 
-        public void SetEvents(Action<int, Transform> itemUpdateFunc, Action<int, Transform> itemRemoveFunc= null, Action updateFinishFunc = null)
-        {
-            onItemUpdate = itemUpdateFunc;
-            onItemRemove = itemRemoveFunc;
-            onUpdateFinish = updateFinishFunc;
-        }
-
-        public void Init(int count, int scrollTo = -1)
-        {
-            if (scrollTo >= 0)
-            {
-                scrollToIndex = scrollTo;
-            }
-            else
-            {
-                scrollToIndex = null;
-            }
-            
-            RefreshCount(count);
-        }
-
-        public void RefreshCount(int count)
+        public void RefillItems(int count, int? scrollTo = null)
         {
             itemCount = count;
+            scrollToIndex = scrollTo;
             MarkDirty(DirtyType.All, true);
         }
 
@@ -277,11 +255,7 @@ namespace Framework.Core.Game
                     throw new ArgumentOutOfRangeException();
             }
 
-            if (onUpdateFinish != null)
-            {
-                onUpdateFinish();
-            }
-            
+            InvokeUpdateFinish();
             dirtyType = DirtyType.None;
         }
 
@@ -355,10 +329,7 @@ namespace Framework.Core.Game
 
         private void RecycleItem(ScrollListItem item)
         {
-            if (onItemRemove != null)
-            {
-                onItemRemove(item.index, item.tran);
-            }
+            InvokeItemRemove(item.index, item.tran);
             
             items.Remove(item.index);
             item.go.SetActive(false);
@@ -506,6 +477,30 @@ namespace Framework.Core.Game
             }
 
             return false;
+        }
+
+        private void InvokeItemUpdate(int index, Transform tran)
+        {
+            if (provider != null)
+            {
+                provider.OnItemUpdate(index, tran);
+            }
+        }
+        
+        private void InvokeItemRemove(int index, Transform tran)
+        {
+            if (provider != null)
+            {
+                provider.OnItemRemove(index, tran);
+            }
+        }
+        
+        private void InvokeUpdateFinish()
+        {
+            if (provider != null)
+            {
+                provider.OnUpdateFinish();
+            }
         }
     }
 }

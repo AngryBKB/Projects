@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Examples
 {
-    public class ScrollListDemo : MonoBehaviour
+    public class ScrollListDemo : MonoBehaviour, IScrollListProvider
     {
         public ScrollList scrollList;
         public GameObject prefab1;
@@ -25,21 +25,8 @@ namespace Examples
         
         private void Start()
         {
-            scrollList.SetEvents((i, tran) =>
-            {
-                tran.Find("text").GetComponent<Text>().text = StringUtility.ToString(i);
-
-                // if (count - i < 10)
-                // {
-                //     count += 50;
-                //     scrollList.RefreshCount(count);
-                // }
-            }, (i, tran) =>
-            {
-                Log.DebugFormat("remove:{0}", i);
-            });
-            
-            scrollList.Init(count, jump);
+            scrollList.provider = this;
+            scrollList.RefillItems(count, jump);
 
             StartCoroutine(LoadUI());
         }
@@ -49,7 +36,7 @@ namespace Examples
             if (Input.GetKeyDown(KeyCode.Q))
             {
                 //scrollList.ScrollTo(3);
-                scrollList.RefreshCount(20);
+                scrollList.RefillItems(20);
                 scrollList.ScrollTo(scrollList.GetContent().anchoredPosition);
             }
             else if (Input.GetKeyDown(KeyCode.W))
@@ -206,6 +193,22 @@ namespace Examples
         private class OpenUIPipeline_Finish : UIPipeline
         {
             
+        }
+
+        public void OnItemUpdate(int index, Transform tran)
+        {
+            tran.Find("text").GetComponent<Text>().text = StringUtility.ToString(index);
+
+            // if (count - i < 10)
+            // {
+            //     count += 50;
+            //     scrollList.RefreshCount(count);
+            // }
+        }
+
+        public void OnItemRemove(int index, Transform tran)
+        {
+            Log.DebugFormat("remove:{0}", index);
         }
     }
 }

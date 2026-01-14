@@ -57,7 +57,6 @@
             public const ushort S2C_Login = 10502;
             public const ushort S_Login = 10503;
             public const ushort S_EnterGameLan = 10507;
-            public const ushort S_LeaveRoomLan = 10508;
         }
     }
 }

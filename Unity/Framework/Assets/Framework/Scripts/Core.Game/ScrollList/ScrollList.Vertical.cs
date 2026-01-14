@@ -136,10 +136,7 @@ namespace Framework.Core.Game
                 
                 if (isCreate)
                 {
-                    if (onItemUpdate != null)
-                    {
-                        onItemUpdate(startIndex, item.tran);
-                    }
+                    InvokeItemUpdate(startIndex, item.tran);
                 }
                 
                 startPos -= unitSize;
