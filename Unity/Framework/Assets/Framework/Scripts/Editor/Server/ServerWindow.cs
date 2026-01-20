@@ -1,5 +1,5 @@
 ﻿using System;
-using Framework.Core;
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 
@@ -7,17 +7,18 @@ namespace Framework.Editor
 {
     public class ServerWindow : EditorWindow
     {
-        private const string Path = "../../VS/Server/Server/bin/Debug/net5.0/Server.exe";
+        private string path;
+        private string ip;
+        private int port;
 
-        private string ip = default_ip;
-        private int port = 7788;
-
+        private const string default_path = "E:/Projects/Projects/VS/Server/Server/bin/Debug/net5.0/Server.exe";
         private const string default_ip = "127.0.0.1";
         private const int default_port = 7788;
 
+        private const string key_path = "server_path";
         private const string key_ip = "server_ip";
         private const string key_port = "server_port";
-        
+
         [MenuItem("Tools/Server/ServerWindow", priority = 10)]
         public static void Open()
         {
@@ -30,6 +31,11 @@ namespace Framework.Editor
 
         private void OnFocus()
         {
+            if (string.IsNullOrEmpty(path))
+            {
+                path = EditorPrefs.GetString(key_path, default_path);
+            }
+            
             if (string.IsNullOrEmpty(ip))
             {
                 ip = EditorPrefs.GetString(key_ip, default_ip);
@@ -45,6 +51,23 @@ namespace Framework.Editor
         {
             GUILayout.BeginVertical();
             
+            GUILayout.BeginHorizontal();
+
+            EditorGUILayout.LabelField(new GUIContent("Path"), GUILayout.Width(40));
+            EditorGUI.BeginChangeCheck();
+            path = EditorGUILayout.TextField(path);
+            if (EditorGUI.EndChangeCheck())
+            {
+                EditorPrefs.SetString(key_path, path);
+            }
+            
+            if (GUILayout.Button("Browse", GUILayout.Width(100)))
+            {
+                SelectServerFile();
+            }
+            
+            GUILayout.EndHorizontal();
+
             GUILayout.BeginHorizontal();
             EditorGUI.BeginChangeCheck();
             ip = EditorGUILayout.TextField(new GUIContent("ip"), ip, GUILayout.ExpandWidth(true));
@@ -71,11 +94,37 @@ namespace Framework.Editor
             GUILayout.EndVertical();
         }
 
+        private void SelectServerFile()
+        {
+            string p;
+            if (File.Exists(path))
+            {
+                p = Path.GetDirectoryName(path);
+            }
+            else
+            {
+                p = Environment.CurrentDirectory;
+            }
+            
+            p = EditorUtility.OpenFilePanel("Select server.exe", p, "exe");
+            if (string.IsNullOrEmpty(p))
+            {
+                return;
+            }
+
+            path = p;
+            EditorPrefs.SetString(key_path, path);
+        }
+        
         private void StartServer()
         {
-            var file = PathUtility.Combine(Environment.CurrentDirectory, Path);
-            var directory = System.IO.Path.GetDirectoryName(file);
-            ProcessHelper.Run(file, $"-i {ip} -p {port}", directory, waitForExit:false);
+            if (!File.Exists(path))
+            {
+                throw new FileNotFoundException(path);
+            }
+            
+            var directory = Path.GetDirectoryName(path);
+            ProcessHelper.Run(path, $"-i {ip} -p {port}", directory, waitForExit:false);
         }
     }
 }

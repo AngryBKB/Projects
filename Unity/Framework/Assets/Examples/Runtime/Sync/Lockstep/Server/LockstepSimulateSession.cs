@@ -38,7 +38,7 @@ namespace Examples.Lockstep
         
         public void Call(IRequest request, Action<IResponse> action)
         {
-            var code = CommandTypeHelper.GetCode(request.GetType());
+            var code = MessageTypeHelper.GetCode(request.GetType());
             if (requestHandlers.TryGetValue(code, out var handler))
             {
                 var response = handler(request);
@@ -55,16 +55,14 @@ namespace Examples.Lockstep
 
         public Task<IResponse> Call(IRequest request)
         {
-            var code = MessageTypeHelper.GetCode(request.GetType());
-            if (requestHandlers.TryGetValue(code, out var handler))
+            var tcs = new TaskCompletionSource<IResponse>();
+            Action<IResponse> action = response =>
             {
-                var response = handler(request);
-                var tcs = new TaskCompletionSource<IResponse>();
                 tcs.SetResult(response);
-                return tcs.Task;
-            }
+            };
 
-            throw new NotImplementedException(code.ToString());
+            Call(request, action);
+            return tcs.Task;
         }
 
         public void Send(IMessage message)

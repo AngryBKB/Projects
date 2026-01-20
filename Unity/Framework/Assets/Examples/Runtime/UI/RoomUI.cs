@@ -94,15 +94,16 @@ namespace Examples
         private async UniTaskVoid Close()
         {
             NetworkDiscoveryLockstep.TryShutdown();
+
+            var c2s_leaveRoom = new C2S_LeaveRoom();
+
             if (isLAN)
             {
-                var c2s_leaveRoom = new C2S_LeaveRoom();
                 await LockstepServer.Instance.clientSession.Call(c2s_leaveRoom);
                 LockstepServer.Instance.Dispose();
             }
             else
             {
-                var c2s_leaveRoom = new C2S_LeaveRoom();
                 await Player.current.session.Call(c2s_leaveRoom);
             }
 
