@@ -223,6 +223,7 @@ namespace Framework.Network
             if (broadcastCoroutine != null)
             {
                 StopCoroutine(broadcastCoroutine);
+                broadcastCoroutine = null;
             }
             
             CancelInvoke();
