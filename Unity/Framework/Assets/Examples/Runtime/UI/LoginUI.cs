@@ -143,7 +143,7 @@ namespace Examples
                 Player.current.GetComponent<PingComponent>().Start();
                 
                 var c2s_getRoom = new C2S_GetRoom();
-                var s2c_getRoom = await sessionComponent.session.Call(c2s_getRoom) as S2C_GetRoom;
+                var s2c_getRoom = await sessionComponent.Call(c2s_getRoom) as S2C_GetRoom;
                 if (s2c_getRoom.IsSuccess())
                 {
                     if (!string.IsNullOrEmpty(s2c_getRoom.ip) && s2c_getRoom.port > 0)

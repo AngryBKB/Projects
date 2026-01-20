@@ -48,13 +48,12 @@ namespace Examples
         {
             rpcId += 1;
             request.rpcId = rpcId;
-            
-            Send(request);
-            
             if (action != null)
             {
                 responseActions[rpcId] = action;
             }
+            
+            Send(request);
         }
         
         public virtual Task<IResponse> Call(IRequest request)

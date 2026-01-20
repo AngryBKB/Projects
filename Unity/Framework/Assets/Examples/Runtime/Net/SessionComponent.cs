@@ -184,7 +184,7 @@ namespace Examples
             session.Call(request, action);
             
 #if !Server
-            GameApplication.events.Dispatch(NetEventType.OnNetCall);
+            GameApplication.events.Dispatch(NetEventType.OnNetCall, request);
 #endif
         }
 
@@ -197,7 +197,7 @@ namespace Examples
             
             var response = session.Call(request);
 #if !Server
-            GameApplication.events.Dispatch(NetEventType.OnNetCall);
+            GameApplication.events.Dispatch(NetEventType.OnNetCall, request);
 #endif
 
             return response;

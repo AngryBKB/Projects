@@ -23,5 +23,6 @@
         Lobby = 19,
         RoomLocalJoin = 20,
         NetcodeSelect = 21,
+        NetworkReconnecting = 22,
     }
 }

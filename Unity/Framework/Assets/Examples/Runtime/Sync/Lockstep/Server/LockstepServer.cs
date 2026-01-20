@@ -54,11 +54,11 @@ namespace Examples.Lockstep
 
             if (hasPlayer)
             {
-                var s_login = new S_Login();
+                var s_enterRoom = new S_EnterRoom();
                 var data = new RoomPlayerData { id = player.id, name = player.name };
-                s_login.data = data;
+                s_enterRoom.data = data;
 
-                Broadcast(s_login);
+                Broadcast(s_enterRoom);
             }
 
             players.Add(player);

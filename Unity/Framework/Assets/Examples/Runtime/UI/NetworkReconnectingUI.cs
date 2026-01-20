@@ -1,0 +1,74 @@
+﻿using System.Collections.Generic;
+using Framework.Core;
+using Framework.Core.Game;
+using UnityEngine;
+
+namespace Examples
+{
+    public class NetworkReconnectingUI : UIBase
+    {
+        [SerializeField]
+        private GameObject mask;
+        
+        private int connectingCount;
+
+        private readonly HashSet<int> noReconnectingCode = new HashSet<int>() { MessageCode.C2S_Ping };
+        
+        private void Awake()
+        {
+            GameApplication.events.Add(NetEventType.OnNetCall, OnNetCall);
+            GameApplication.events.Add(NetEventType.OnNetResponse, OnNetResponse);
+            
+            mask.SetActive(false);
+        }
+
+        private void OnNetCall(params object[] args)
+        {
+            var request = (IRequest)args[0];
+            var code = MessageTypeHelper.GetCode(request.GetType());
+            if (!noReconnectingCode.Contains(code))
+            {
+                AddConnectingCount(1);
+            }
+        }
+        
+        private void OnNetResponse(params object[] args)
+        {
+            var response = (IResponse)args[0];
+            var code = MessageTypeHelper.GetCode(response.GetType());
+            if (!noReconnectingCode.Contains(code))
+            {
+                AddConnectingCount(-1);
+            }
+        }
+
+        private void AddConnectingCount(int add)
+        {
+            connectingCount += add;
+            if (connectingCount == 0)
+            {
+                OnConnectingCountZero();
+            }
+            else if (connectingCount == 1)
+            {
+                OnConnectingCountOne();
+            }
+        }
+        
+        private void OnConnectingCountZero()
+        {
+            mask.SetActive(false);
+        }
+        
+        private void OnConnectingCountOne()
+        {
+            mask.SetActive(true);
+        }
+
+        private void OnDestroy()
+        {
+            GameApplication.events.Remove(NetEventType.OnNetCall, OnNetCall);
+            GameApplication.events.Remove(NetEventType.OnNetResponse, OnNetResponse);
+        }
+    }
+}

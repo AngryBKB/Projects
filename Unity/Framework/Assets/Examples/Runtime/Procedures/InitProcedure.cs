@@ -16,18 +16,26 @@ namespace Examples
 
             var initPanel = op.Cast<InitUI>();
 
+            var operations = new OperationContainer();
+            op = GameEntry.ui.OpenUI(UIType.NetworkReconnecting);
+            op.locked = true;
+            operations.Add(op);
+            
             op = GameEntry.ui.OpenUI(UIType.Confirm);
             op.locked = true;
-            yield return op;
+            operations.Add(op);
             
             op = GameEntry.ui.OpenUI(UIType.FloatingText);
             op.locked = true;
-            yield return op;
+            operations.Add(op);
             
             op = GameEntry.ui.OpenUI(UIType.Fading);
             op.locked = true;
-            yield return op;
+            operations.Add(op);
 
+            yield return operations;
+            operations.Dispose();
+            
             var time = 0f;
             while (time <= 1)
             {
