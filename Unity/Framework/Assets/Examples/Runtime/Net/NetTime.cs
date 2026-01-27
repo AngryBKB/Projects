@@ -101,5 +101,15 @@ namespace Examples
                 return dt.AddSeconds(serverTime);
             }
         }
+
+        public DateTime GetDateTime(uint seconds)
+        {
+            return dt.AddSeconds(seconds);
+        }
+        
+        public DateTime GetDateTime(double seconds)
+        {
+            return dt.AddSeconds(seconds);
+        }
     }
 }

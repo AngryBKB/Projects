@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Examples.Lockstep;
 using Framework.Core;
@@ -16,7 +17,14 @@ namespace Examples
         public RoomPlayerItem prefab;
         private readonly List<RoomPlayerItem> items = new List<RoomPlayerItem>();
         private bool isLAN;
-        
+
+        private void Awake()
+        {
+            GameApplication.events.Add(ExampleEventType.OnRoomPlayerEnter, OnRoomChange);
+            GameApplication.events.Add(ExampleEventType.OnRoomPlayerLeave, OnRoomChange);
+            GameApplication.events.Add(ExampleEventType.OnSetHomeowner, OnSetHomeowner);
+        }
+
         protected override void OnInit()
         {
             closeBtn.AddListenerAsync(Close);
@@ -27,10 +35,6 @@ namespace Examples
             }
             
             UpdateRoom();
-
-            GameApplication.events.Add(ExampleEventType.OnRoomPlayerEnter, OnRoomChange);
-            GameApplication.events.Add(ExampleEventType.OnRoomPlayerLeave, OnRoomChange);
-            GameApplication.events.Add(ExampleEventType.OnSetHomeowner, OnSetHomeowner);
         }
 
         private void OnRoomChange(params object[] args)
@@ -85,9 +89,6 @@ namespace Examples
 
         protected override void OnClose()
         {
-            GameApplication.events.Remove(ExampleEventType.OnRoomPlayerEnter, OnRoomChange);
-            GameApplication.events.Remove(ExampleEventType.OnRoomPlayerLeave, OnRoomChange);
-            GameApplication.events.Remove(ExampleEventType.OnSetHomeowner, OnSetHomeowner);
             RoomManager.Instance.Clear();
         }
 
@@ -108,6 +109,13 @@ namespace Examples
             }
 
             CloseUI();
+        }
+
+        private void OnDestroy()
+        {
+            GameApplication.events.Remove(ExampleEventType.OnRoomPlayerEnter, OnRoomChange);
+            GameApplication.events.Remove(ExampleEventType.OnRoomPlayerLeave, OnRoomChange);
+            GameApplication.events.Remove(ExampleEventType.OnSetHomeowner, OnSetHomeowner);
         }
     }
 }

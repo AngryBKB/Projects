@@ -23,6 +23,11 @@
         public const ushort C_UnitCommand = 10306;
         public const ushort S_UnitCommand = 10307;
         public const ushort S_UnitState = 10308;
+
+        public const ushort C2S_GetChatDatas = 10401;
+        public const ushort S2C_GetChatDatas = 10402;
+        public const ushort C2S_SendChat = 10403;
+        public const ushort S_SendChat = 10404;
         
         public static class Lockstep
         {

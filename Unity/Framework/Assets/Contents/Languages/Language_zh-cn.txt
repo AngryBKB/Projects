@@ -8,3 +8,4 @@ Pause=暂停
 Resume=继续
 FixTip=是否确认修复?
 Tips_Kicked=您的账号在其他地方登录，请注意账号安全！
+Chat_Input_Empty=输入内容不能为空

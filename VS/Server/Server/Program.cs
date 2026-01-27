@@ -33,6 +33,7 @@ namespace Examples
             var scene = Scene.Create("Scene1", new SceneConfig() { ip = options.ip, port = options.port });
             scene.SetParent(root);
             scene.AddComponent<PlayersComponent>();
+            scene.AddComponent<ChatComponent>();
             scene.AddComponent<RoomsComponent>();
             
             // scene = Scene.Create("Scene2", new SceneConfig() { ip = options.ip, port = options.port + 1 });

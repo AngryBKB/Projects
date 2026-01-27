@@ -28,7 +28,7 @@ namespace Examples
             {
                 var file = File.Open(AccountsFile, FileMode.Open, FileAccess.Read, FileShare.Read);
                 var bytes = new byte[file.Length];
-                var _ = await file.ReadAsync(bytes.AsMemory(0, bytes.Length));
+                _ = await file.ReadAsync(bytes.AsMemory(0, bytes.Length));
 
                 var str = Encoding.UTF8.GetString(bytes);
                 var accountDatas = JsonConvert.DeserializeObject<List<AccountData>>(str);
@@ -109,7 +109,7 @@ namespace Examples
             {
                 var file = File.Open(AccountsFile, FileMode.Open, FileAccess.Read, FileShare.Read);
                 var bytes = new byte[file.Length];
-                var _ = await file.ReadAsync(bytes.AsMemory(0, bytes.Length));
+                _ = await file.ReadAsync(bytes.AsMemory(0, bytes.Length));
 
                 var str = Encoding.UTF8.GetString(bytes);
                 var accountDatas = JsonConvert.DeserializeObject<List<AccountData>>(str);

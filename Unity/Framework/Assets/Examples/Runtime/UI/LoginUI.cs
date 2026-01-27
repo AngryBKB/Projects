@@ -141,6 +141,8 @@ namespace Examples
                 Network.current.netTime.clientTime = s2c_login.time;
                 Player.current.Parse(s2c_login);
                 Player.current.GetComponent<PingComponent>().Start();
+
+                ChatManager.Instance.TryPullChatDatasFromServer();
                 
                 var c2s_getRoom = new C2S_GetRoom();
                 var s2c_getRoom = await sessionComponent.Call(c2s_getRoom) as S2C_GetRoom;

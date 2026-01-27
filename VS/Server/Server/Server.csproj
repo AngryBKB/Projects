@@ -53,6 +53,9 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\ExampleSession.cs">
         <Link>Net\ExampleSession.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\ChatHandler.Server.cs">
+        <Link>Net\MessageHandler\ChatHandler.Server.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\IHandler.cs">
         <Link>Net\MessageHandler\IHandler.cs</Link>
       </Compile>
@@ -82,6 +85,9 @@
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageTypeHelper.cs">
         <Link>Net\MessageHelper\MessageTypeHelper.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Chat.cs">
+        <Link>Net\Message\Chat.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\Message\Common.cs">
         <Link>Net\Message\Common.cs</Link>

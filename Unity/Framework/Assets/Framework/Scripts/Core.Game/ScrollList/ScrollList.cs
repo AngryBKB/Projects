@@ -79,7 +79,8 @@ namespace Framework.Core.Game
 
             public void SetSizeAndPosition(in Vector2 cellSize, in Vector2 position)
             {
-                tran.sizeDelta = cellSize;
+                tran.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, cellSize.x);
+                tran.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, cellSize.y);
                 
                 var pivot = tran.pivot;
                 tran.anchoredPosition = new Vector2(position.x + cellSize.x * pivot.x, position.y - cellSize.y * (1 - pivot.y));

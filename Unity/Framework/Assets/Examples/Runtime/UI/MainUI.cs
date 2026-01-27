@@ -14,6 +14,7 @@ namespace Examples
 {
     public class MainUI : UIBase
     {
+        private GameObject root;
         private XLocText content;
         public XButton saveBtn;
         public XButton loadBtn;
@@ -42,6 +43,7 @@ namespace Examples
         public XButton abilityBtn;
         public XButton quadTreeBtn;
         public XButton netcodeBtn;
+        public XButton chatBtn;
         
         public TypeWriter typeWriter;
         public XText timerTxt;
@@ -56,12 +58,35 @@ namespace Examples
 
         private CaptureOperation capture;
         public readonly List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
+
+        private void Awake()
+        {
+            GameApplication.events.Add(ExampleEventType.HideMainUI, OnHideMainUI);
+            GameApplication.events.Add(ExampleEventType.ShowMainUI, OnShowMainUI);
+        }
+
+        private void OnHideMainUI(params object[] args)
+        {
+            root.SetActive(false);
+        }
+        
+        private void OnShowMainUI(params object[] args)
+        {
+            root.SetActive(true);
+            
+            if (args != null && (bool)args[0])
+            {
+                PlayOpenAnim();
+            }
+        }
+
         protected override void OnInit()
         {
-            content = transform.Find("LeftPanel/LocText").GetComponent<XLocText>();
+            root = transform.Find("Root").gameObject;
+            content = transform.Find("Root/LeftPanel/LocText").GetComponent<XLocText>();
             rawImage = transform.Find("Image").GetComponent<XRawImage>();
 
-            button0 = transform.Find("LeftPanel/Button").GetComponent<XButton>();
+            button0 = transform.Find("Root/LeftPanel/Button").GetComponent<XButton>();
             button0.AddListenerAsync(async () =>
             {
                 Log.DebugFormat("start frame Button (1) 1: {0}", frame);
@@ -71,7 +96,7 @@ namespace Examples
                 Log.DebugFormat("end frame Button (1) 2: {0} {1}", frame, temp.reusable.name);
             });
 
-            button1 = transform.Find("LeftPanel/Button (1)").GetComponent<XButton>();
+            button1 = transform.Find("Root/LeftPanel/Button (1)").GetComponent<XButton>();
             button1.AddListener(() =>
             {
                 if (ops.Count > 0)
@@ -82,7 +107,7 @@ namespace Examples
                 }
             });
             
-            // button2 = transform.Find("Button (2)").GetComponent<XButton>();
+            // button2 = transform.Find("Root/Button (2)").GetComponent<XButton>();
             // button2.AddListenerAsync(async () =>
             // {
             //     Log.Debug($"start frame Button (2) 1: {frame}");
@@ -91,14 +116,14 @@ namespace Examples
             //     Log.Debug($"end frame Button (2) 2: {frame} {keeper.reusable.name}");
             // });
             
-            button3 = transform.Find("RightPanel/Button (3)").GetComponent<XButton>();
+            button3 = transform.Find("Root/RightPanel/Button (3)").GetComponent<XButton>();
             button3.AddListener(() =>
             {
                 GameEntry.pool.ClearObjectPool("Prefabs/Reusables/Image2.prefab");
                 ops.Clear();
             });
 
-            transform.Find("RightPanel/Button (4)").GetComponent<XButton>().AddListenerAsync(async () =>
+            transform.Find("Root/RightPanel/Button (4)").GetComponent<XButton>().AddListenerAsync(async () =>
             {
                 num++;
                 switch (num)
@@ -130,7 +155,7 @@ namespace Examples
                 //await UniTask.NextFrame();
             });
             
-            transform.Find("RightPanel/postEffectBtn").GetComponent<XButton>().AddListener(() => GameEntry.ui.OpenUI(UIType.PostEffect));
+            transform.Find("Root/RightPanel/postEffectBtn").GetComponent<XButton>().AddListener(() => GameEntry.ui.OpenUI(UIType.PostEffect));
 
             //rawImage.LoadTexture("Textures/BackGround/2").Forget();
             GameEntry.timer.AddTimer(TimerCall1, 0, 1);
@@ -163,6 +188,17 @@ namespace Examples
                 LobbyProcedure.EnterLobby().Forget();
             });
             
+            chatBtn.AddListener(() =>
+            {
+                if (Player.current.session.isEmpty)
+                {
+                    FloatingTextUI.ShowFloatingText("未连接服务器");
+                    return;
+                }
+                
+                GameEntry.ui.OpenUI(UIType.Chat);
+            });
+            
             downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
             abilityBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());
             quadTreeBtn.AddListener(() => GameEntry.procedure.Change<QuadTreeProcedure>());
@@ -188,12 +224,17 @@ namespace Examples
 
         protected override void OnShow()
         {
+            PlayOpenAnim();
+        }
+
+        private void PlayOpenAnim()
+        {
             anim.Play("MainOpen");
         }
 
         private void LoadMainSheet()
         {
-            var sheet = transform.Find("LeftPanel/Sheet0");
+            var sheet = transform.Find("Root/LeftPanel/Sheet0");
             var sheet0 = sheet.Find("0/MainSheet0").GetComponent<XImage>();
             sheet0.LoadSprite("Sprites/Main0/MainSheet0.png", "MainSheet0");
             var sheet1 = sheet.Find("1");
@@ -203,7 +244,7 @@ namespace Examples
                 img.LoadSprite("Sprites/Main0/MainSheet1.png", img.name);
             }
             
-            sheet = transform.Find("RightPanel/Sheet1");
+            sheet = transform.Find("Root/RightPanel/Sheet1");
             for (var i = 0; i < sheet.childCount; i++)
             {
                 var img = sheet.GetChild(i).GetComponent<XImage>();
@@ -305,6 +346,12 @@ namespace Examples
             GameEntry.timer.RemoveTimer(TimerCall1);
             //GameEntry.timer.RemoveTimer(TimerCall2);
             base.OnClose();
+        }
+
+        private void OnDestroy()
+        {
+            GameApplication.events.Remove(ExampleEventType.HideMainUI, OnHideMainUI);
+            GameApplication.events.Remove(ExampleEventType.ShowMainUI, OnShowMainUI);
         }
     }
 }
