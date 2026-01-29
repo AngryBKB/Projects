@@ -43,10 +43,7 @@ namespace Examples
                 var s_sendChat = new S_SendChat();
                 s_sendChat.chatData = chatData;
                 var players = GetComponent<PlayersComponent>();
-                players.Foreach(p =>
-                {
-                    p.session.Send(s_sendChat);
-                });
+                players.SendToAll(s_sendChat);
                 
                 SaveFiles();
             }

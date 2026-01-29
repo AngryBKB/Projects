@@ -2,7 +2,6 @@
 using System.Runtime.InteropServices;
 using System.Threading;
 using CommandLine;
-using Examples.Lockstep;
 using Framework.Pool;
 
 namespace Examples
@@ -32,9 +31,6 @@ namespace Examples
             
             var scene = Scene.Create("Scene1", new SceneConfig() { ip = options.ip, port = options.port });
             scene.SetParent(root);
-            scene.AddComponent<PlayersComponent>();
-            scene.AddComponent<ChatComponent>();
-            scene.AddComponent<RoomsComponent>();
             
             // scene = Scene.Create("Scene2", new SceneConfig() { ip = options.ip, port = options.port + 1 });
             // scene.SetParent(root);
@@ -77,10 +73,7 @@ namespace Examples
                     foreach (var scene in Game.instance.root.GetChilds<Scene>())
                     {
                         var players = scene.GetComponent<PlayersComponent>();
-                        players.Foreach(palyer =>
-                        {
-                            palyer.session.Close();
-                        });
+                        players.CloseAll();
                     }
                     
                     //Game.instance.Close();
@@ -95,10 +88,7 @@ namespace Examples
                 foreach (var scene in scenes)
                 {
                     var players = scene.GetComponent<PlayersComponent>();
-                    players.Foreach(palyer =>
-                    {
-                        palyer.session.Send(s_input);
-                    });
+                    players.SendToAll(s_input);
                 }
 
                 ListPool<Scene>.Release(scenes);

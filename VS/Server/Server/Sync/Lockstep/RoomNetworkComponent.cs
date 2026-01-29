@@ -1,10 +1,9 @@
 ﻿using System.Net;
 using Framework.Network;
-using Framework.ECS;
 
 namespace Examples.Lockstep
 {
-    public class RoomNetworkComponent : NetworkComponent, IAwakeSystem
+    public class RoomNetworkComponent : NetworkComponent
     {
         public string ip { get; private set; }
         public int port { get; private set; }

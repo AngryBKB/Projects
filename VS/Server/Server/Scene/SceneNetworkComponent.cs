@@ -1,10 +1,8 @@
-﻿using Framework.Core.Game;
-using Framework.ECS;
-using Framework.Network;
+﻿using Framework.Network;
 
 namespace Examples
 {
-    public class SceneNetworkComponent : NetworkComponent, IAwakeSystem
+    public class SceneNetworkComponent : NetworkComponent
     {
         public override void Awake()
         {

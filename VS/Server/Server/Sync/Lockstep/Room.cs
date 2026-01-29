@@ -115,7 +115,6 @@ namespace Examples.Lockstep
 
         public void Broadcast(IMessage message)
         {
-                            
             foreach (var p in players)
             {
                 p.session.Send(message);

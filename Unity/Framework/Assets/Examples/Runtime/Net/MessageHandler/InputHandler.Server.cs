@@ -14,10 +14,7 @@ namespace Examples
             var s_input = new S_Input();
             s_input.input = request.input;
             var players = session.GetEntityParent().GetComponent<PlayersComponent>();
-            players.Foreach(player =>
-            {
-                player.session.Send(s_input);
-            });
+            players.SendToAll(s_input);
         }
     }
 }

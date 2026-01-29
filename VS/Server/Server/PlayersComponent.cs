@@ -47,6 +47,22 @@ namespace Examples
             }
         }
 
+        public void SendToAll(IMessage message)
+        {
+            foreach (var player in players.Values)
+            {
+                player.session.Send(message);
+            }
+        }
+
+        public void CloseAll()
+        {
+            foreach (var player in players.Values)
+            {
+                player.session.Close();
+            }
+        }
+        
         public void Foreach(Action<Player> action)
         {
             foreach (var player in players.Values)

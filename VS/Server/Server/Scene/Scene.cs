@@ -1,4 +1,5 @@
-﻿using Framework.ECS;
+﻿using Examples.Lockstep;
+using Framework.ECS;
 
 namespace Examples
 {
@@ -18,8 +19,16 @@ namespace Examples
                 config = config
             };
             
-            scene.AddComponent<SceneNetworkComponent>();
+            scene.SetupComponent();
             return scene;
+        }
+
+        private void SetupComponent()
+        {
+            AddComponent<SceneNetworkComponent>();
+            AddComponent<PlayersComponent>();
+            AddComponent<ChatComponent>();
+            AddComponent<RoomsComponent>();
         }
     }
 }
