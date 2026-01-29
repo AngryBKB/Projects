@@ -11,7 +11,7 @@ namespace Examples
 {
     public class ExampleSession : Session, ISession, IEntityOwner
     {
-        private Entity entity = new Entity();
+        private Entity entity;
         private readonly Dictionary<int, Action<IResponse>> responseActions = new Dictionary<int, Action<IResponse>>();
 
         private readonly StreamPool pool = new StreamPool();
@@ -22,9 +22,9 @@ namespace Examples
         public event Action<IResponse> onResponse;
         public event Action<IMessage> onMessage; 
 
-        public ExampleSession(NetworkBase network, int channelId, Entity parent = null) : base(network, channelId)
+        public ExampleSession(NetworkBase network, int channelId, Entity entity) : base(network, channelId)
         {
-            entity.SetParent(parent);
+            this.entity = entity;
             var bridgeComponent = entity.AddComponent<SessionBridgeComponent>();
             bridgeComponent.session = this;
         }

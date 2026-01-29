@@ -12,7 +12,7 @@ namespace Examples
     {
         private readonly List<ChatData> chatDatas = new List<ChatData>();
         private const string ChatsFile = "Files/chats.txt";
-        private int pullCount;
+        private const int PullCount = 10;
         private uint idSafe;
 
         public int count
@@ -74,7 +74,7 @@ namespace Examples
 
             if (index >= 0)
             {
-                var start = Math.Max(index - pullCount, 0);
+                var start = Math.Max(index - PullCount, 0);
                 for (var i = start; i < index; i++)
                 {
                     outDatas.Add(chatDatas[i]);

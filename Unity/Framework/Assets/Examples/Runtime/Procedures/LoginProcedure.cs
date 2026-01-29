@@ -30,9 +30,6 @@ namespace Examples
                         GameEntry.sound.SetVolume(group.ID, volume);
                     }
                 }
-                
-                MessageTypeHelper.Init();
-                Lockstep.CommandTypeHelper.Init();
             }
             else
             {

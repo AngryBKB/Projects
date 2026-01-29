@@ -43,8 +43,8 @@ namespace Examples
             
             session.Reply(s2c_login);
         }
-        
-        public static async Task HandleLogin(C2S_Login c2s_login, S2C_Login s2c_login)
+
+        private static async Task HandleLogin(C2S_Login c2s_login, S2C_Login s2c_login)
         {
             var account = await AccountHelper.GetAccount(c2s_login.account, c2s_login.password);
             if (account != null)
@@ -61,8 +61,8 @@ namespace Examples
                 s2c_login.error = NetError.ERR_Login_AccountInvalid;
             }
         }
-    
-        public static async Task HandleRegister(C2S_Login c2s_login, S2C_Login s2c_login)
+
+        private static async Task HandleRegister(C2S_Login c2s_login, S2C_Login s2c_login)
         {
             var account = await AccountHelper.CreateAccount(c2s_login.account, c2s_login.password);
             if (account != null)

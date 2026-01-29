@@ -14,7 +14,7 @@ namespace Examples
         
         protected override Session OnCreateSession(int channelId)
         {
-            return new ExampleSession(this, channelId, entity);
+            return new ExampleSession(this, channelId, new Entity(entity));
         }
     }
 }

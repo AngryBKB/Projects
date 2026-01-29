@@ -7,7 +7,6 @@ namespace Examples.Editor
     public class XCircleImageEditor : GraphicEditor
     {
         private SerializedProperty textureProp;
-        private SerializedProperty sizeProp;
         private SerializedProperty rotationProp;
         private SerializedProperty distancesProp;
 
@@ -15,7 +14,6 @@ namespace Examples.Editor
         {
             base.OnEnable();
             textureProp = serializedObject.FindProperty("m_Texture");
-            sizeProp = serializedObject.FindProperty("size");
             rotationProp = serializedObject.FindProperty("rotation");
             distancesProp = serializedObject.FindProperty("distances");
         }
@@ -30,7 +28,6 @@ namespace Examples.Editor
 
             EditorGUILayout.Space();
             
-            EditorGUILayout.PropertyField(sizeProp);
             EditorGUILayout.PropertyField(rotationProp);
             EditorGUILayout.PropertyField(distancesProp);
             serializedObject.ApplyModifiedProperties();

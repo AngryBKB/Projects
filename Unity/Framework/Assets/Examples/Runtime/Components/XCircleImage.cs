@@ -9,10 +9,7 @@ namespace Examples
     {
         [SerializeField]
         private Texture m_Texture;
-
-        [SerializeField, Min(0)]
-        private float size = 50;
-
+        
         [SerializeField]
         private float rotation;
         
@@ -66,11 +63,10 @@ namespace Examples
                 return;
             }
 
-            var rect = rectTransform;
-            var rectSize = rect.rect.size;
-            var offset = rect.pivot * rectSize;
-            var zeroPos = (Vector3)(rectSize / 2 - offset);
-            vh.AddVert(zeroPos, color, new Vector4(0.5f, 0.5f, 0, 0));
+            var rect = GetPixelAdjustedRect();
+            var half = Mathf.Min(rect.width, rect.height) * 0.5f;
+            var center = rect.center;
+            vh.AddVert(center, color, new Vector4(0.5f, 0.5f, 0, 0));
 
             var positions = ListPool<Vector3>.Get();
             var perRad = Mathf.PI * 2 / pointCount;
@@ -79,9 +75,10 @@ namespace Examples
             for (var i = 0; i < pointCount; i++)
             {
                 var rad = i * perRad + rotationRad;
-                var point = new Vector3(Mathf.Cos(rad), Mathf.Sin(rad), 0) * (distances[i] * size) + zeroPos;
+                var circle = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+                var point = circle * (distances[i] * half) + center;
 
-                var uv = ((Vector2)point + offset) / rectSize;
+                var uv = new Vector4(circle.x * 0.5f + 0.5f, circle.y * 0.5f + 0.5f, 0, 0);
                 vh.AddVert(point, color, uv);
             }
 

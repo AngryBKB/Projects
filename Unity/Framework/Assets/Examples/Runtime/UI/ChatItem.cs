@@ -17,16 +17,15 @@ namespace Examples
 
         private void Awake()
         {
-            var tran = transform.Find("self");
-            go[0] = tran.gameObject;
+            InitComponent(transform.Find("self"), 0);
+            InitComponent(transform.Find("other"), 1);
+        }
 
-            nameTxt[0] = tran.Find("player/Name").GetComponent<TextMeshProUGUI>();
-            contentTxt[0] = tran.Find("Content").GetComponent<TextMeshProUGUI>();
-
-            tran = transform.Find("other");
-            go[1] = tran.gameObject;
-            nameTxt[1] = tran.Find("player/Name").GetComponent<TextMeshProUGUI>();
-            contentTxt[1] = tran.Find("Content").GetComponent<TextMeshProUGUI>();
+        private void InitComponent(Transform tran, int index)
+        {
+            go[index] = tran.gameObject;
+            nameTxt[index] = tran.Find("player/Name").GetComponent<TextMeshProUGUI>();
+            contentTxt[index] = tran.Find("layout/Content").GetComponent<TextMeshProUGUI>();
         }
 
         public void UpdateItem(ChatData chatData)

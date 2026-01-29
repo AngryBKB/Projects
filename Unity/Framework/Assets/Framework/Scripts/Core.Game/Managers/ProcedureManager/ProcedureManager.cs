@@ -73,9 +73,9 @@ namespace Framework.Core.Game
                     current = operation.target;
                     operation.Complete();
                     operation = null;
-                    GameApplication.events.Dispatch(ProcedureEventType.ProcedureChange, last, current);
-                    
                     current.Start();
+                    
+                    GameApplication.events.Dispatch(ProcedureEventType.ProcedureChange, last, current);
                 }
             }
             else if (current != null)

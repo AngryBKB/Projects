@@ -447,6 +447,7 @@ GameObject:
   - component: {fileID: 3703436695872102224}
   - component: {fileID: 2870906144452118270}
   - component: {fileID: 7129836657316067195}
+  - component: {fileID: 6701641996483271386}
   m_Layer: 5
   m_Name: Root
   m_TagString: Untagged
@@ -474,7 +475,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1050, y: 0}
+  m_SizeDelta: {x: 995, y: 0}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &2870906144452118270
 CanvasRenderer:
@@ -500,6 +501,18 @@ MonoBehaviour:
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+--- !u!225 &6701641996483271386
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4397617220196695663}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &4409401557220636427
 GameObject:
   m_ObjectHideFlags: 0
@@ -547,6 +560,7 @@ GameObject:
   - component: {fileID: 3697207655926499831}
   - component: {fileID: 2940982746389662045}
   - component: {fileID: 1903127730974122781}
+  - component: {fileID: 4906876060558414901}
   m_Layer: 5
   m_Name: ChatUI
   m_TagString: Untagged
@@ -634,6 +648,22 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!111 &4906876060558414901
+Animation:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4533955176572100415}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Animation: {fileID: 7400000, guid: 062c4c5df0c790449a8b444ab8453611, type: 2}
+  m_Animations:
+  - {fileID: 7400000, guid: 062c4c5df0c790449a8b444ab8453611, type: 2}
+  m_WrapMode: 0
+  m_PlayAutomatically: 1
+  m_AnimatePhysics: 0
+  m_CullingType: 0
 --- !u!1 &6459454285512941491
 GameObject:
   m_ObjectHideFlags: 0
@@ -925,8 +955,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: -15}
+  m_SizeDelta: {x: 0, y: -30}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &5416378132145506069
 MonoBehaviour:
