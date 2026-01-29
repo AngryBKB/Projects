@@ -70,14 +70,14 @@ namespace Framework.Core.Game
             }
         }
 
-        private void ScrollHorizontalTo(int index)
+        private void JumpHorizontal(int index)
         {
-            scrollToPosition = new Vector2(-horizontalLayoutSettings.GetStartAt(index), 0);
+            jumpPosition = new Vector2(-horizontalLayoutSettings.GetStartAt(index), 0);
         }
         
         private void RefreshHorizontal()
         {
-            if (isDirtyCount)
+            if (isRefillDirty)
             {
                 if (horizontalLayoutSettings.keepCenter)
                 {
@@ -96,10 +96,14 @@ namespace Framework.Core.Game
 
                 contentSize.x = horizontalLayoutSettings.GetSize(itemCount);
                 content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, contentSize.x);
+            }
+            
+            if ((dirtyType & DirtyType.Dimensions) != 0)
+            {
                 content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, viewportSize.y);
             }
             
-            ScrollToInternal();
+            JumpInternal();
             
             var startRenderPos = -content.anchoredPosition.x;
             if (startRenderPos < 0)
@@ -165,7 +169,7 @@ namespace Framework.Core.Game
             }
             
             horizontalLayoutSettings = layoutSettings;
-            MarkDirty(DirtyType.Setting, true);
+            MarkDirty(DirtyType.Refill, true);
         }
     }
 }

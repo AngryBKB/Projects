@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Pool;
+using Framework.Pool;
 
 namespace Framework.Core.Game
 {
@@ -27,7 +27,7 @@ namespace Framework.Core.Game
         private RectTransform content;
         private RectTransform viewport;
         private Vector2 viewportSize;
-        private int totalCount;
+        private int itemCount;
         private int firstIndex;
         private int lastIndex;
         private int version;
@@ -45,13 +45,43 @@ namespace Framework.Core.Game
         }
 
         [Flags]
-        public enum DirtyType
+        private enum DirtyType
         {
             None = 0,
             Refill = 1 << 0,
             Scroll = 1 << 1,
             Dimensions = 1 << 2,
             All = Refill | Scroll | Dimensions,
+        }
+
+        private class ScrollListItem
+        {
+            public int index;
+            public int version;
+            public GameObject go;
+            public RectTransform tran;
+            public float size;
+
+            public bool isValid
+            {
+                get
+                {
+                    return version >= 0;
+                }
+            }
+
+            public void SetPosition(RectTransform.Axis axis, float sizeAxis, Vector2 position)
+            {
+                var pivot = tran.pivot;
+                if (axis == RectTransform.Axis.Horizontal)
+                {
+                    tran.anchoredPosition = new Vector2(position.x + sizeAxis * pivot.x, position.y - size * (1 - pivot.y));
+                }
+                else if (axis == RectTransform.Axis.Vertical)
+                {
+                    tran.anchoredPosition = new Vector2(position.x + size * pivot.x, position.y - sizeAxis * (1 - pivot.y));
+                }
+            }
         }
 
         private void Awake()
@@ -93,10 +123,15 @@ namespace Framework.Core.Game
             MarkDirty(DirtyType.Scroll);
         }
 
+        public void RefreshItems()
+        {
+            MarkDirty(DirtyType.Scroll);
+        }
+        
         public void RefillItems(int count)
         {
-            totalCount = count;
-            MarkDirty(DirtyType.Refill);
+            itemCount = count;
+            MarkDirty(DirtyType.Refill, true);
         }
 
         public void RefillItems(int count, int index)
@@ -114,20 +149,25 @@ namespace Framework.Core.Game
         public void JumpTo(int index)
         {
             jumpIndex = index;
-            MarkDirty(DirtyType.Refill);
+            MarkDirty(DirtyType.Refill, true);
         }
 
         public void JumpTo(Vector2 position)
         {
             jumpPosition = position;
-            MarkDirty(DirtyType.Refill);
+            MarkDirty(DirtyType.Refill, true);
         }
 
         public void JumpTo(int index, Vector2 position)
         {
             jumpIndex = index;
             jumpPosition = position;
-            MarkDirty(DirtyType.Refill);
+            MarkDirty(DirtyType.Refill, true);
+        }
+
+        public void ForceUpdate()
+        {
+            RefreshScroll();
         }
 
         private void LateUpdate()
@@ -156,11 +196,11 @@ namespace Framework.Core.Game
             if ((dirtyType & DirtyType.Refill) != 0)
             {
                 ClearAllItemVersion();
-                JumpToInternal();
+                JumpInternal();
             }
 
             var contentPosition = content.anchoredPosition.y;
-            if (contentPosition > 0 && lastIndex < totalCount)
+            if (contentPosition > 0 && lastIndex < itemCount)
             {
                 while (firstIndex < lastIndex)
                 {
@@ -189,9 +229,9 @@ namespace Framework.Core.Game
             var sizeFilled = 0f;
             var sizeToFill = viewportSize.y;
             var sizeToEnd = sizeToFill + contentPosition + movePosition;
-            while ((sizeFilled < sizeToFill || sizeToEnd > 0) && lastIndex < totalCount)
+            while ((sizeFilled < sizeToFill || sizeToEnd > 0) && lastIndex < itemCount)
             {
-                var isCreate = NewItemAtEnd(out var item);
+                NewItemAtEnd(out var item);
 
                 var filled = 0f;
                 if (sizeFilled > 0)
@@ -206,7 +246,7 @@ namespace Framework.Core.Game
 
             while ((sizeFilled < sizeToFill || contentPosition + movePosition < 0) && firstIndex > 0)
             {
-                var isCreate = NewItemAtStart(out var item);
+                NewItemAtStart(out var item);
                 var sizeWithSpacing = item.size + spacing;
                 sizeFilled += sizeWithSpacing;
                 movePosition += sizeWithSpacing;
@@ -363,7 +403,7 @@ namespace Framework.Core.Game
         {
             if (stop)
             {
-                scrollRect.StopMovement();
+                StopMovement();
             }
 
             dirtyType |= type;
@@ -401,14 +441,14 @@ namespace Framework.Core.Game
             }
         }
 
-        private void JumpToInternal()
+        private void JumpInternal()
         {
             if (jumpIndex != null)
             {
                 firstIndex = jumpIndex.Value;
-                if (firstIndex >= totalCount)
+                if (firstIndex >= itemCount)
                 {
-                    firstIndex = totalCount - 1;
+                    firstIndex = itemCount - 1;
                 }
 
                 if (firstIndex < 0)
@@ -427,9 +467,14 @@ namespace Framework.Core.Game
             }
         }
 
+        public void StopMovement()
+        {
+            scrollRect.StopMovement();
+        }
+        
         public int GetCount()
         {
-            return totalCount;
+            return itemCount;
         }
 
         public int GetFirstIndex()
@@ -517,36 +562,6 @@ namespace Framework.Core.Game
             tran = null;
             contentOffset = Vector2.zero;
             return -1;
-        }
-
-        private class ScrollListItem
-        {
-            public int index;
-            public int version;
-            public GameObject go;
-            public RectTransform tran;
-            public float size;
-
-            public bool isValid
-            {
-                get
-                {
-                    return version >= 0;
-                }
-            }
-
-            public void SetPosition(RectTransform.Axis axis, float sizeAxis, Vector2 position)
-            {
-                var pivot = tran.pivot;
-                if (axis == RectTransform.Axis.Horizontal)
-                {
-                    tran.anchoredPosition = new Vector2(position.x + sizeAxis * pivot.x, position.y - size * (1 - pivot.y));
-                }
-                else if (axis == RectTransform.Axis.Vertical)
-                {
-                    tran.anchoredPosition = new Vector2(position.x + size * pivot.x, position.y - sizeAxis * (1 - pivot.y));
-                }
-            }
         }
     }
 }

@@ -37,22 +37,22 @@ namespace Examples
             {
                 //scrollList.ScrollTo(3);
                 scrollList.RefillItems(20);
-                scrollList.ScrollTo(scrollList.GetContent().anchoredPosition);
+                scrollList.JumpTo(scrollList.GetContent().anchoredPosition);
             }
             else if (Input.GetKeyDown(KeyCode.W))
             {
                 var layoutType = scrollList.GetLayoutType();
                 if (layoutType == ScrollList.LayoutType.Horizontal)
                 {
-                    scrollList.ScrollTo(new Vector2(2134, 0));
+                    scrollList.JumpTo(new Vector2(2134, 0));
                 }
                 else if (layoutType == ScrollList.LayoutType.Vertical)
                 {
-                    scrollList.ScrollTo(new Vector2(0, 2134));
+                    scrollList.JumpTo(new Vector2(0, 2134));
                 }
                 else if (layoutType == ScrollList.LayoutType.Grid)
                 {
-                    scrollList.ScrollTo(new Vector2(2134, 2134));
+                    scrollList.JumpTo(new Vector2(2134, 2134));
                 }
             }
             else if (Input.GetKeyDown(KeyCode.A))
@@ -94,7 +94,7 @@ namespace Examples
             else if (Input.GetKeyDown(KeyCode.P) && scrollList.GetLayoutType() != ScrollList.LayoutType.Grid)
             {
                 var scrollRect = scrollList.GetScrollRect();
-                scrollRect.horizontal = false;
+                scrollRect.horizontal = true;
                 scrollRect.vertical = true;
                 
                 var content = scrollList.GetContent();

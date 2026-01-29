@@ -140,7 +140,7 @@ namespace Framework.Core.Game
             FixedRowCount = 2
         }
         
-        private void ScrollGridTo(int index)
+        private void JumpGrid(int index)
         {
             int horizontalIndex;
             int verticalIndex;
@@ -156,12 +156,12 @@ namespace Framework.Core.Game
                 horizontalIndex = index / verticalCount;
             }
 
-            scrollToPosition = -gridLayoutSettings.GetStartAt(horizontalIndex, verticalIndex);
+            jumpPosition = -gridLayoutSettings.GetStartAt(horizontalIndex, verticalIndex);
         }
 
         private void RefreshGrid()
         {
-            if (isDirtyCount)
+            if (isRefillDirty)
             {
                 CalcCount();
 
@@ -202,7 +202,7 @@ namespace Framework.Core.Game
                 content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, contentSize.y);
             }
             
-            ScrollToInternal();
+            JumpInternal();
 
             var startRenderPosX = -content.anchoredPosition.x;
             if (startRenderPosX < 0)
@@ -408,7 +408,7 @@ namespace Framework.Core.Game
             }
             
             gridLayoutSettings = layoutSettings;
-            MarkDirty(DirtyType.Setting, true);
+            MarkDirty(DirtyType.Refill, true);
         }
 
         public GridAxis GetGridAxis()
@@ -424,7 +424,7 @@ namespace Framework.Core.Game
             }
             
             gridAxis = axis;
-            MarkDirty(DirtyType.Setting, true);
+            MarkDirty(DirtyType.Refill, true);
         }
 
         public GridConstraint GetGridConstraint()
@@ -440,7 +440,7 @@ namespace Framework.Core.Game
             }
             
             gridConstraint = constraint;
-            MarkDirty(DirtyType.Setting, true);
+            MarkDirty(DirtyType.Refill, true);
         }
 
         public int GetGridConstraintCount()
@@ -456,7 +456,7 @@ namespace Framework.Core.Game
             }
             
             gridConstraintCount = constraintCount;
-            MarkDirty(DirtyType.Setting, true);
+            MarkDirty(DirtyType.Refill, true);
         }
     }
 }
