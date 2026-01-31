@@ -281,7 +281,7 @@ namespace Framework.Core.Game
                 
                 if (isCreate)
                 {
-                    InvokeItemUpdate(startIndex, item.tran);
+                    InvokeItemUpdate(item);
                 }
                 
                 startIndex += 1;
@@ -408,7 +408,7 @@ namespace Framework.Core.Game
             }
             
             gridLayoutSettings = layoutSettings;
-            MarkDirty(DirtyType.Refill, true);
+            MarkDirty(ScrollDirtyType.Refill, true);
         }
 
         public GridAxis GetGridAxis()
@@ -424,7 +424,7 @@ namespace Framework.Core.Game
             }
             
             gridAxis = axis;
-            MarkDirty(DirtyType.Refill, true);
+            MarkDirty(ScrollDirtyType.Refill, true);
         }
 
         public GridConstraint GetGridConstraint()
@@ -440,7 +440,7 @@ namespace Framework.Core.Game
             }
             
             gridConstraint = constraint;
-            MarkDirty(DirtyType.Refill, true);
+            MarkDirty(ScrollDirtyType.Refill, true);
         }
 
         public int GetGridConstraintCount()
@@ -456,7 +456,7 @@ namespace Framework.Core.Game
             }
             
             gridConstraintCount = constraintCount;
-            MarkDirty(DirtyType.Refill, true);
+            MarkDirty(ScrollDirtyType.Refill, true);
         }
     }
 }

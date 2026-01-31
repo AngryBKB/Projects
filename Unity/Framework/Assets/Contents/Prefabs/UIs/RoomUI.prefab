@@ -718,19 +718,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   onSortingOrderChangedEvent:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: -3987772905544362247}
-        m_TargetAssemblyTypeName: Examples.UIBGMask, Examples.Runtime
-        m_MethodName: OnCanvasSortingOrderChanged
-        m_Mode: 0
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   startBtn: {fileID: 4884735792303783105}
   closeBtn: {fileID: 6056330344183405029}
   playerParent: {fileID: 1479711666673566531}

@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using Cysharp.Threading.Tasks;
+using Examples.Lockstep;
 using Framework.Core.Extention;
 using UnityEngine;
 using Framework.Core.Game;
@@ -38,6 +39,37 @@ namespace Examples
 
             Network.current.netTime.timeZone = 8;
             Player.current = new Player();
+        }
+
+        public static async void OnLoginSuccess(S2C_Login s2c_login)
+        {
+            Network.current.netTime.clientTime = s2c_login.time;
+            Player.current.Parse(s2c_login);
+            Player.current.GetComponent<PingComponent>().Start();
+
+            ChatManager.Instance.TryPullChatDatasFromServer();
+            var c2s_getRoom = new C2S_GetRoom();
+            var s2c_getRoom = await Player.current.session.Call(c2s_getRoom) as S2C_GetRoom;
+            if (s2c_getRoom.IsSuccess() && !string.IsNullOrEmpty(s2c_getRoom.ip) && s2c_getRoom.port > 0)
+            {
+                RoomManager.Instance.EnterRoom(s2c_getRoom.roomData);
+                LockstepManager.Instance.Connect(s2c_getRoom.ip, s2c_getRoom.port);
+            }
+            else
+            {
+                OpenMainProcedure();
+            }
+        }
+
+        public static void OnLoginLocal()
+        {
+            Player.current.InitLocalInfo();
+            OpenMainProcedure();
+        }
+        
+        private static void OpenMainProcedure()
+        {
+            GameEntry.procedure.Change<MainProcedure>();
         }
 
         public override IEnumerator Leave()

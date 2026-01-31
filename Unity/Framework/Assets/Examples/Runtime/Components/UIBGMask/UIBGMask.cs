@@ -21,8 +21,7 @@ namespace Examples
                 canvas = GetComponent<Canvas>();
             }
 
-            var changeable = GetComponent<ISortingOrderChangeable>();
-            if (changeable != null)
+            if (TryGetComponent(out ISortingOrderChangeable changeable))
             {
                 var changedEvent = changeable.GetSortingOrderChangedEvent();
                 if (changedEvent != null)
@@ -84,7 +83,7 @@ namespace Examples
             }
         }
 
-        public void AddOnListener(UnityAction action)
+        public void AddOnClick(UnityAction action)
         {
             onClicked.AddListener(action);
         }

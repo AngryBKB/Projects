@@ -98,7 +98,7 @@ namespace Framework.Core.Game
                 content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, contentSize.y);
             }
 
-            if ((dirtyType & DirtyType.Dimensions) != 0)
+            if ((dirtyType & ScrollDirtyType.Dimensions) != 0)
             {
                 content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, viewportSize.x);
             }
@@ -140,7 +140,7 @@ namespace Framework.Core.Game
                 
                 if (isCreate)
                 {
-                    InvokeItemUpdate(startIndex, item.tran);
+                    InvokeItemUpdate(item);
                 }
                 
                 startPos -= unitSize;
@@ -169,7 +169,7 @@ namespace Framework.Core.Game
             }
             
             verticalLayoutSettings = layoutSettings;
-            MarkDirty(DirtyType.Refill, true);
+            MarkDirty(ScrollDirtyType.Refill, true);
         }
     }
 }

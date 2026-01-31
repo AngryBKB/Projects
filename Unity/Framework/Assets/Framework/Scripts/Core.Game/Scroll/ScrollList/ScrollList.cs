@@ -35,14 +35,14 @@ namespace Framework.Core.Game
         private Vector2? jumpPosition;
         private int firstIndex;
         private int lastIndex;
-        private DirtyType dirtyType = DirtyType.None;
+        private ScrollDirtyType dirtyType = ScrollDirtyType.None;
         private bool isDeleteItems;
         
         private bool isDirty
         {
             get
             {
-                return dirtyType != DirtyType.None;
+                return dirtyType != ScrollDirtyType.None;
             }
         }
 
@@ -50,7 +50,7 @@ namespace Framework.Core.Game
         {
             get
             {
-                return (dirtyType & DirtyType.Refill) != 0;
+                return (dirtyType & ScrollDirtyType.Refill) != 0;
             }
         }
         
@@ -59,16 +59,6 @@ namespace Framework.Core.Game
             Horizontal,
             Vertical,
             Grid,
-        }
-
-        [Flags]
-        private enum DirtyType
-        {
-            None = 0,
-            Refill = 1 << 0,
-            Scroll = 1 << 1,
-            Dimensions = 1 << 2,
-            All = Refill | Scroll | Dimensions,
         }
         
         private class ScrollListItem
@@ -106,7 +96,7 @@ namespace Framework.Core.Game
         {
             if (Application.isPlaying)
             {
-                MarkDirty(DirtyType.All);
+                MarkDirty(ScrollDirtyType.All);
             }
         }
 #endif
@@ -114,7 +104,7 @@ namespace Framework.Core.Game
         private void OnEnable()
         {
             scrollRect.onValueChanged.AddListener(OnScrollRectValueChanged);
-            MarkDirty(DirtyType.All);
+            MarkDirty(ScrollDirtyType.All);
         }
 
         private void OnDisable()
@@ -124,18 +114,18 @@ namespace Framework.Core.Game
 
         private void OnScrollRectValueChanged(Vector2 _)
         {
-            MarkDirty(DirtyType.Scroll);
+            MarkDirty(ScrollDirtyType.Scroll);
         }
 
         public void RefreshItems()
         {
-            MarkDirty(DirtyType.Scroll);
+            MarkDirty(ScrollDirtyType.Refill);
         }
         
         public void RefillItems(int count)
         {
             itemCount = count;
-            MarkDirty(DirtyType.Refill, true);
+            MarkDirty(ScrollDirtyType.Refill, true);
         }
         
         public void RefillItems(int count, int index)
@@ -153,20 +143,13 @@ namespace Framework.Core.Game
         public void JumpTo(int index)
         {
             jumpIndex = index;
-            MarkDirty(DirtyType.Scroll, true);
+            MarkDirty(ScrollDirtyType.Refill, true);
         }
 
         public void JumpTo(Vector2 position)
         {
             jumpPosition = position;
-            MarkDirty(DirtyType.Scroll, true);
-        }
-        
-        public void JumpTo(int index, Vector2 position)
-        {
-            jumpIndex = index;
-            jumpPosition = position;
-            MarkDirty(DirtyType.Scroll, true);
+            MarkDirty(ScrollDirtyType.Refill, true);
         }
 
         public void ForceUpdate()
@@ -247,7 +230,7 @@ namespace Framework.Core.Game
             if (isDirty)
             {
                 RefreshScroll();
-                dirtyType = DirtyType.None;
+                dirtyType = ScrollDirtyType.None;
             }
         }
 
@@ -354,7 +337,7 @@ namespace Framework.Core.Game
 
         private void RecycleItem(ScrollListItem item)
         {
-            InvokeItemRemove(item.index, item.tran);
+            InvokeItemRemove(item);
             
             items.Remove(item.index);
             item.go.SetActive(false);
@@ -414,7 +397,7 @@ namespace Framework.Core.Game
             return item;
         }
 
-        private void MarkDirty(DirtyType type, bool stop = false)
+        private void MarkDirty(ScrollDirtyType type, bool stop = false)
         {
             if (stop)
             {
@@ -426,7 +409,7 @@ namespace Framework.Core.Game
         
         private void OnRectTransformDimensionsChange()
         {
-            MarkDirty(DirtyType.Dimensions);
+            MarkDirty(ScrollDirtyType.Dimensions);
         }
 
         public void SetItemPrefab(GameObject prefab)
@@ -438,7 +421,7 @@ namespace Framework.Core.Game
             
             itemPrefab = prefab;
             isDeleteItems = true;
-            MarkDirty(DirtyType.Scroll);
+            MarkDirty(ScrollDirtyType.Refill);
         }
 
         public LayoutType GetLayoutType()
@@ -454,7 +437,7 @@ namespace Framework.Core.Game
             }
             
             layoutType = type;
-            MarkDirty(DirtyType.All, true);
+            MarkDirty(ScrollDirtyType.All, true);
         }
 
         public void StopMovement()
@@ -476,6 +459,11 @@ namespace Framework.Core.Game
         public RectTransform GetContent()
         {
             return content;
+        }
+
+        public int GetItemCount()
+        {
+            return itemCount;
         }
         
         public int GetFirstIndex()
@@ -499,19 +487,19 @@ namespace Framework.Core.Game
             return false;
         }
 
-        private void InvokeItemUpdate(int index, Transform tran)
+        private void InvokeItemUpdate(ScrollListItem item)
         {
             if (provider != null)
             {
-                provider.OnItemUpdate(index, tran);
+                provider.OnItemUpdate(item.index, item.tran);
             }
         }
         
-        private void InvokeItemRemove(int index, Transform tran)
+        private void InvokeItemRemove(ScrollListItem item)
         {
             if (provider != null)
             {
-                provider.OnItemRemove(index, tran);
+                provider.OnItemRemove(item.index, item.tran);
             }
         }
         

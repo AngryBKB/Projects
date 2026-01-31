@@ -136,7 +136,7 @@ namespace Examples
             session.onRequest += OnRequest;
             session.onResponse += OnResponse;
             session.onMessage += OnMessage;
-            session.onDispose += Dispose;
+            session.onDispose += OnDispose;
         }
         
         private void OnConnect()
@@ -227,14 +227,14 @@ namespace Examples
             }
         }
 
-        private void Dispose()
+        private void OnDispose()
         {
             session.onConnect -= OnConnect;
             session.onDisconnect -= OnDisconnect;
             session.onRequest -= OnRequest;
             session.onResponse -= OnResponse;
             session.onMessage -= OnMessage;
-            session.onDispose -= Dispose;
+            session.onDispose -= OnDispose;
             
             session = null;
         }

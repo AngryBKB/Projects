@@ -60,7 +60,7 @@ namespace Examples
         public uint time;
         public string content;
         
-#if UNITY_EDITOR
+#if !Server
         public bool IsSelf()
         {
             return userId == Player.current.userID;

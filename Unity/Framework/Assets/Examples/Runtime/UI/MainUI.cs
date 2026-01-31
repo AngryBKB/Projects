@@ -44,6 +44,7 @@ namespace Examples
         public XButton quadTreeBtn;
         public XButton netcodeBtn;
         public XButton chatBtn;
+        public XButton scrollListDemoBtn;
         
         public TypeWriter typeWriter;
         public XText timerTxt;
@@ -199,6 +200,7 @@ namespace Examples
                 GameEntry.ui.OpenUI(UIType.Chat);
             });
             
+            scrollListDemoBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.ScrollListDemo));
             downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
             abilityBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());
             quadTreeBtn.AddListener(() => GameEntry.procedure.Change<QuadTreeProcedure>());

@@ -7,6 +7,7 @@
         public readonly float Volume;
         public readonly int Priority;
         public readonly float SpatialBlend;
+        public readonly bool replay;
 
         public SoundConfig(int id, BinaryBuffer buffer) : base(id)
         {
@@ -15,6 +16,7 @@
             buffer.Read(out Volume);
             buffer.Read(out Priority);
             buffer.Read(out SpatialBlend);
+            buffer.Read(out replay);
         }
     }
 }

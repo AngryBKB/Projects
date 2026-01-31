@@ -44,9 +44,15 @@ namespace Framework.Core.Game
 
         public void PlaySound(SoundConfig config)
         {
-            state = SoundAgentState.Idle;
-
-            ReleaseAsset();
+            if (config.replay)
+            {
+                Clear();
+            }
+            else
+            {
+                ReleaseAsset();
+                state = SoundAgentState.Idle;
+            }
             
             source.volume = config.Volume;
             source.priority = config.Priority;
@@ -57,11 +63,17 @@ namespace Framework.Core.Game
             asset.OnComplete += OnAssetLoaded;
         }
 
-        public void PlaySound(string assetPath, float volume)
+        public void PlaySound(string assetPath, float volume, bool replay)
         {
-            state = SoundAgentState.Idle;
-
-            ReleaseAsset();
+            if (replay)
+            {
+                Clear();
+            }
+            else
+            {
+                ReleaseAsset();
+                state = SoundAgentState.Idle;
+            }
             
             source.volume = volume;
 
@@ -84,10 +96,14 @@ namespace Framework.Core.Game
                     Log.ErrorFormat("asset is not AudioClip {0}", asset.name);
                     Clear();
                 }
-                else //if (source.clip != audioClip)
+                else
                 {
-                    source.clip = audioClip;
-                    source.Play();
+                    if (source.clip != audioClip)
+                    {
+                        source.clip = audioClip;
+                        source.Play();
+                    }
+
                     state = SoundAgentState.Playing;
                 }
             }
@@ -146,7 +162,6 @@ namespace Framework.Core.Game
             source.clip = null;
 
             ReleaseAsset();
-
             state = SoundAgentState.Idle;
         }
 

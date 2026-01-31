@@ -34,12 +34,12 @@ namespace Framework.Core.Game
             }
         }
 
-        public void PlaySound(string assetPath)
+        public void PlaySound(string assetPath, bool replay)
         {
             var agent = RequireAgent(0);
             if (agent != null)
             {
-                agent.PlaySound(assetPath, config.Volume);
+                agent.PlaySound(assetPath, config.Volume, replay);
             }
         }
 

@@ -34,24 +34,14 @@ namespace Framework.Core.Game
         private int? jumpIndex;
         private Vector2? jumpPosition;
 
-        private DirtyType dirtyType = DirtyType.None;
+        private ScrollDirtyType dirtyType = ScrollDirtyType.None;
 
         private bool isDirty
         {
             get
             {
-                return dirtyType != DirtyType.None;
+                return dirtyType != ScrollDirtyType.None;
             }
-        }
-
-        [Flags]
-        private enum DirtyType
-        {
-            None = 0,
-            Refill = 1 << 0,
-            Scroll = 1 << 1,
-            Dimensions = 1 << 2,
-            All = Refill | Scroll | Dimensions,
         }
 
         private class ScrollListItem
@@ -102,7 +92,7 @@ namespace Framework.Core.Game
         {
             if (Application.isPlaying)
             {
-                MarkDirty(DirtyType.All);
+                MarkDirty(ScrollDirtyType.All);
             }
         }
 #endif
@@ -110,7 +100,7 @@ namespace Framework.Core.Game
         private void OnEnable()
         {
             scrollRect.onValueChanged.AddListener(OnScrollRectValueChanged);
-            MarkDirty(DirtyType.All);
+            MarkDirty(ScrollDirtyType.All);
         }
 
         private void OnDisable()
@@ -120,18 +110,18 @@ namespace Framework.Core.Game
 
         private void OnScrollRectValueChanged(Vector2 _)
         {
-            MarkDirty(DirtyType.Scroll);
+            MarkDirty(ScrollDirtyType.Scroll);
         }
 
         public void RefreshItems()
         {
-            MarkDirty(DirtyType.Scroll);
+            MarkDirty(ScrollDirtyType.Refill);
         }
         
         public void RefillItems(int count)
         {
             itemCount = count;
-            MarkDirty(DirtyType.Refill, true);
+            MarkDirty(ScrollDirtyType.Refill, true);
         }
 
         public void RefillItems(int count, int index)
@@ -149,20 +139,20 @@ namespace Framework.Core.Game
         public void JumpTo(int index)
         {
             jumpIndex = index;
-            MarkDirty(DirtyType.Refill, true);
+            MarkDirty(ScrollDirtyType.Refill, true);
         }
 
         public void JumpTo(Vector2 position)
         {
             jumpPosition = position;
-            MarkDirty(DirtyType.Refill, true);
+            MarkDirty(ScrollDirtyType.Refill, true);
         }
 
         public void JumpTo(int index, Vector2 position)
         {
             jumpIndex = index;
             jumpPosition = position;
-            MarkDirty(DirtyType.Refill, true);
+            MarkDirty(ScrollDirtyType.Refill, true);
         }
 
         public void ForceUpdate()
@@ -175,7 +165,7 @@ namespace Framework.Core.Game
             if (isDirty)
             {
                 RefreshScroll();
-                dirtyType = DirtyType.None;
+                dirtyType = ScrollDirtyType.None;
             }
         }
 
@@ -193,7 +183,7 @@ namespace Framework.Core.Game
             var savedFirstIndex = firstIndex;
             var savedLastIndex = lastIndex;
 
-            if ((dirtyType & DirtyType.Refill) != 0)
+            if ((dirtyType & ScrollDirtyType.Refill) != 0)
             {
                 ClearAllItemVersion();
                 JumpInternal();
@@ -252,7 +242,7 @@ namespace Framework.Core.Game
                 movePosition += sizeWithSpacing;
             }
 
-            if ((dirtyType & DirtyType.Refill) != 0)
+            if ((dirtyType & ScrollDirtyType.Refill) != 0)
             {
                 if (sizeToEnd > 0)
                 {
@@ -268,7 +258,7 @@ namespace Framework.Core.Game
             scrollRect.MoveContentPosition(new Vector2(0, movePosition));
             content.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, sizeFilled);
 
-            if ((dirtyType & DirtyType.Refill) != 0 || savedFirstIndex != firstIndex || savedLastIndex != lastIndex)
+            if ((dirtyType & ScrollDirtyType.Refill) != 0 || savedFirstIndex != firstIndex || savedLastIndex != lastIndex)
             {
                 var curPosition = Vector2.zero;
                 for (var i = firstIndex; i < lastIndex; i++)
@@ -281,7 +271,7 @@ namespace Framework.Core.Game
                 }
             }
 
-            if ((dirtyType & DirtyType.Dimensions) != 0)
+            if ((dirtyType & ScrollDirtyType.Dimensions) != 0)
             {
                 content.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, viewportSize.x);
             }
@@ -396,10 +386,10 @@ namespace Framework.Core.Game
 
         private void OnRectTransformDimensionsChange()
         {
-            MarkDirty(DirtyType.Dimensions);
+            MarkDirty(ScrollDirtyType.Dimensions);
         }
 
-        private void MarkDirty(DirtyType type, bool stop = false)
+        private void MarkDirty(ScrollDirtyType type, bool stop = false)
         {
             if (stop)
             {

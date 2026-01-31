@@ -63,12 +63,14 @@ namespace Examples
             var account = accountIf.text;
             if (string.IsNullOrEmpty(account))
             {
+                FloatingTextUI.ShowFloatingText("账户不能为空");
                 return;
             }
 
             var password = passwordIf.text;
             if (string.IsNullOrEmpty(password))
             {
+                FloatingTextUI.ShowFloatingText("密码不能为空");
                 return;
             }
             
@@ -93,10 +95,9 @@ namespace Examples
             Player.current.session.SetSession(session);
         }
 
-        private void Skip()
+        private static void Skip()
         {
-            Player.current.InitLocalInfo();
-            StartGame();
+            LoginProcedure.OnLoginLocal();
         }
 
         private void OnConnect()
@@ -137,42 +138,14 @@ namespace Examples
                 GameEntry.settings.SetString(Keys.Player_Password.WithApplicationPath(), password);
                 GameEntry.settings.SetString(Keys.Player_IP.WithApplicationPath(), ipIf.text);
                 GameEntry.settings.SetString(Keys.Player_Port.WithApplicationPath(), portIf.text);
-                
-                Network.current.netTime.clientTime = s2c_login.time;
-                Player.current.Parse(s2c_login);
-                Player.current.GetComponent<PingComponent>().Start();
 
-                ChatManager.Instance.TryPullChatDatasFromServer();
-                
-                var c2s_getRoom = new C2S_GetRoom();
-                var s2c_getRoom = await sessionComponent.Call(c2s_getRoom) as S2C_GetRoom;
-                if (s2c_getRoom.IsSuccess())
-                {
-                    if (!string.IsNullOrEmpty(s2c_getRoom.ip) && s2c_getRoom.port > 0)
-                    {
-                        LockstepManager.Instance.Connect(s2c_getRoom.ip, s2c_getRoom.port);
-                    }
-                    else
-                    {
-                        RoomManager.Instance.EnterRoom(s2c_getRoom.roomData);
-                    }
-                }
-                else
-                {
-                    StartGame();
-                }
+                LoginProcedure.OnLoginSuccess(s2c_login);
             }
             else
             {
                 sessionComponent.Close();
                 enterBtn.interactable = true;
             }
-        }
-
-        private static void StartGame()
-        {
-            GameEntry.procedure.Change<MainProcedure>();
-            //CloseSelf();
         }
     }
 }

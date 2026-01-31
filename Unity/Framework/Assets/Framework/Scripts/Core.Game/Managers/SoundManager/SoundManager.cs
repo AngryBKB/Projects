@@ -61,10 +61,10 @@ namespace Framework.Core.Game
             group.PlaySound(config);
         }
 
-        public void PlaySound(string assetPath)
+        public void PlaySound(string assetPath, bool replay)
         {
             var group = soundGroups[1];
-            group.PlaySound(assetPath);
+            group.PlaySound(assetPath, replay);
         }
 
         public SoundAgent GetAgent(int groupId, int priority = 0)
