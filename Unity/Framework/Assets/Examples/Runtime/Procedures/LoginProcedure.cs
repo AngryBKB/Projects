@@ -38,13 +38,13 @@ namespace Examples
             }
 
             Network.current.netTime.timeZone = 8;
-            Player.current = new Player();
+            Player.Setup();
         }
 
         public static async void OnLoginSuccess(S2C_Login s2c_login)
         {
             Network.current.netTime.clientTime = s2c_login.time;
-            Player.current.Parse(s2c_login);
+            Player.current.InitFromServer(s2c_login.player);
             Player.current.GetComponent<PingComponent>().Start();
 
             ChatManager.Instance.TryPullChatDatasFromServer();

@@ -4,8 +4,8 @@ namespace Framework.Network
 {
     public static class NetworkID
     {
-        private static int id = 0;
-        private static int idSafe = 0;
+        private static int id;
+        private static int idSafe;
 
         public static int Next()
         {

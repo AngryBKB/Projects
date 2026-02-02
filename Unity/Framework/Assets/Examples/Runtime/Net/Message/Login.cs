@@ -25,6 +25,17 @@ namespace Examples
         public PlayerData player;
     }
 
+    [Message(code = MessageCode.C2S_Rename)]
+    public class C2S_Rename : IRequest
+    {
+        public int rpcId
+        {
+            get;
+            set;
+        }
+
+        public string name;
+    }
 
     [Message(code = MessageCode.S_Kicked)]
     public class S_Kicked : IMessage

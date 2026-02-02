@@ -71,6 +71,7 @@ namespace Framework.Network
                     Log.DebugFormat("accept {0} {1}", socket.LocalEndPoint, s.RemoteEndPoint);
                     var i = NetworkID.NextSafe();
                     var channel = new TCPChannel(i, s, this);
+                    channel.StartTransmission();
                     channels.Add(i, channel);
                     OnAccept(i);
                 }
@@ -91,6 +92,7 @@ namespace Framework.Network
         {
             var i = NetworkID.NextSafe();
             var channel = new TCPChannel(i, point, this);
+            channel.StartConnect();
             channels.Add(i, channel);
 
             return channel;

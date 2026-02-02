@@ -49,20 +49,25 @@ namespace Framework.Network
         {
             this.socket = socket;
             isConnect = true;
-            
-            service.AddNetSync(NetOperation.SendStart, id);
-            service.AddNetSync(NetOperation.ReceiveStart, id);
         }
 
         public TCPChannel(int id, EndPoint endPoint, Service service) : this(id, service)
         {
-            socket = new Socket(endPoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
             point = endPoint;
-            isConnect = false;
+            socket = new Socket(endPoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+        }
 
+        internal void StartConnect()
+        {
             service.AddNetSync(NetOperation.ConnectStart, id);
         }
 
+        internal void StartTransmission()
+        {
+            service.AddNetSync(NetOperation.SendStart, id);
+            service.AddNetSync(NetOperation.ReceiveStart, id);
+        }
+        
         private void OnComplete(object sender, SocketAsyncEventArgs args)
         {
             var operation = args.LastOperation;
@@ -113,8 +118,7 @@ namespace Framework.Network
 
             isConnect = true;
             sendArgs.RemoteEndPoint = null;
-            service.AddNetSync(NetOperation.SendStart, id);
-            service.AddNetSync(NetOperation.ReceiveStart, id);
+            StartTransmission();
         }
 
         public override void Send(Stream stream)

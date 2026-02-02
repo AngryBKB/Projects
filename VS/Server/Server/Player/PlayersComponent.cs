@@ -1,0 +1,139 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Examples.Lockstep;
+using Framework.Core.Game;
+using Framework.Network;
+using Framework.ECS;
+using Framework.Pool;
+
+namespace Examples
+{
+    public class PlayersComponent : ComponentBase, IAwakeSystem
+    {
+        private readonly Dictionary<int, Player> players = new Dictionary<int, Player>();
+        
+        private int playerId;
+        private const string AccountsFile = "Files/accounts.txt";
+        private readonly Dictionary<string, AccountData> accountDatas = new Dictionary<string, AccountData>();
+        
+        public async void Awake()
+        {
+            var datas = await FileHelper.ReadFiles<AccountData>(AccountsFile);
+            if (datas != null)
+            {
+                foreach (var data in datas)
+                {
+                    accountDatas.Add(data.account, data);
+                    if (data.playerData.id > playerId)
+                    {
+                        playerId = data.playerData.id;
+                    }
+                }
+            }
+        }
+        
+        public bool TryFindAccount(string account, out AccountData accountData)
+        {
+            return accountDatas.TryGetValue(account, out accountData);
+        }
+
+        public async Task<AccountData> CreateAccount(string account, string password)
+        {
+            AccountData accountData = null;
+            if (!accountDatas.ContainsKey(account))
+            {
+                accountData = new AccountData();
+                accountData.account = account;
+                accountData.password = password;
+                
+                var playerData = new PlayerData();
+                playerData.id = Interlocked.Add(ref playerId, 1);
+                playerData.name = string.Format("name_{0}", playerData.id);
+
+                accountData.playerData = playerData;
+
+                accountDatas.Add(accountData.account, accountData);
+
+                await WriteFiles();
+            }
+            
+            return accountData;
+        }
+        
+        public void AddPlayer(Session session, PlayerData playerData)
+        {
+            var player = new Player(playerData);
+            player.SetParent(session.GetEntityParent());
+            
+            player.session.SetSession((ISession)session);
+            session.AddComponent<PlayerComponent>().player = player;
+            
+            players.Add(session.channelId, player);
+        }
+
+        public Player FindPlayer(int userId)
+        {
+            foreach (var player in players.Values)
+            {
+                if (player.userID == userId)
+                {
+                    return player;
+                }
+            }
+            
+            return null;
+        }
+
+        public async void PlayerRename(Player player, string newName)
+        {
+            player.playerData.name = newName;
+            await WriteFiles();
+        }
+        
+        public void RemovePlayer(Session session)
+        {
+            if (players.TryGetValue(session.channelId, out var player))
+            {
+                players.Remove(session.channelId);
+                var roomsComponent = session.GetEntityParent().GetComponent<RoomsComponent>();
+                roomsComponent.OnPlayerLeaveRoom(player);
+  
+                Destroy(player);
+            }
+        }
+
+        public void SendToAll(IMessage message)
+        {
+            foreach (var player in players.Values)
+            {
+                player.session.Send(message);
+            }
+        }
+
+        public void CloseAll()
+        {
+            foreach (var player in players.Values)
+            {
+                player.session.Close();
+            }
+        }
+        
+        public void Foreach(Action<Player> action)
+        {
+            foreach (var player in players.Values)
+            {
+                action(player);
+            }
+        }
+
+        private async Task WriteFiles()
+        {
+            var datas = ListPool<AccountData>.Get();
+            datas.AddRange(accountDatas.Values);
+            await FileHelper.WriteFiles(AccountsFile, datas);
+            ListPool<AccountData>.Release(datas);
+        }
+    }
+}

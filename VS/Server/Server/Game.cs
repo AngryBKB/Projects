@@ -35,8 +35,8 @@ namespace Examples
             LateUpdate();
             fixedUpdate.Update();
         }
-        
-        public void Update()
+
+        private static void Update()
         {
             try
             {
@@ -48,7 +48,7 @@ namespace Examples
             }
         }
 
-        public void LateUpdate()
+        private static void LateUpdate()
         {
             try
             {
@@ -60,7 +60,7 @@ namespace Examples
             }
         }
 
-        public void FixedUpdate(float deltaTime)
+        private static void FixedUpdate(float deltaTime)
         {
             Time.fixedDeltaTime = deltaTime;
             

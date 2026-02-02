@@ -244,7 +244,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Padding:
     m_Left: 85
-    m_Right: 65
+    m_Right: 125
     m_Top: 40
     m_Bottom: 0
   m_ChildAlignment: 0
@@ -678,7 +678,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Padding:
-    m_Left: 65
+    m_Left: 125
     m_Right: 85
     m_Top: 40
     m_Bottom: 0
@@ -890,7 +890,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 111111111111
+  m_text: 1111111111111111111111111111111111111111111111111111111
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0662ca7868c79b142aebcfcf865643e3, type: 2}
   m_sharedMaterial: {fileID: -5820726312116740754, guid: 0662ca7868c79b142aebcfcf865643e3, type: 2}

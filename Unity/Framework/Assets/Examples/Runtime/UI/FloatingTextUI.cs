@@ -1,6 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
 using DG.Tweening;
+using Framework.Core.Game;
 
 namespace Examples
 {
@@ -35,6 +36,11 @@ namespace Examples
             {
                 instance.ShowFloatingTextInternal(txt);
             }
+        }
+
+        public static void ShowFloatingTextByKey(string key)
+        {
+            ShowFloatingText(GameEntry.localization.Get(key));
         }
 
         private void ShowFloatingTextInternal(string txt)

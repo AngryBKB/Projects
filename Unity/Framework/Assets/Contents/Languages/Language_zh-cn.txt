@@ -7,5 +7,11 @@ TestText=这是一段<color=#ff0000ff>很长</color>的测试文本
 Pause=暂停
 Resume=继续
 FixTip=是否确认修复?
+Server_not_connect=未连接服务器
+Server_connect_failed=连接服务器失败，请重试
 Tips_Kicked=您的账号在其他地方登录，请注意账号安全！
-Chat_Input_Empty=输入内容不能为空
+Common_Input_Empty=输入内容不能为空
+Account_Input_Empty=账户不能为空
+Password_Input_Empty=密码不能为空
+Player_Rename_Input_Same=输入与当前名字相同
+Player_Rename_Success=改名成功

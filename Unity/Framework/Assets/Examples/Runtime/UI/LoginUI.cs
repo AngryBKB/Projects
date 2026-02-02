@@ -61,14 +61,14 @@ namespace Examples
             var account = accountIf.text;
             if (string.IsNullOrEmpty(account))
             {
-                FloatingTextUI.ShowFloatingText("账户不能为空");
+                FloatingTextUI.ShowFloatingTextByKey("Account_Input_Empty");
                 return;
             }
 
             var password = passwordIf.text;
             if (string.IsNullOrEmpty(password))
             {
-                FloatingTextUI.ShowFloatingText("密码不能为空");
+                FloatingTextUI.ShowFloatingTextByKey("Password_Input_Empty");
                 return;
             }
             
@@ -114,7 +114,7 @@ namespace Examples
             UnbindConnectEvent();
 
             enterBtn.interactable = true;
-            FloatingTextUI.ShowFloatingText("连接服务器失败，请重试");
+            FloatingTextUI.ShowFloatingTextByKey("Server_connect_failed");
         }
 
         private async void Login(string account, string password)

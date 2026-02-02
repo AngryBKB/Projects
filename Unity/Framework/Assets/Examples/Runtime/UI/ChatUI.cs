@@ -93,7 +93,7 @@ namespace Examples
             var content = inputField.text;
             if (string.IsNullOrEmpty(content))
             {
-                FloatingTextUI.ShowFloatingText(GameEntry.localization.Get("Chat_Input_Empty"));
+                FloatingTextUI.ShowFloatingTextByKey("Common_Input_Empty");
                 return;
             }
 

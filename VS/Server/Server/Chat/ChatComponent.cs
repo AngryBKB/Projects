@@ -1,10 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Text;
 using System.Threading;
 using Framework.ECS;
-using Newtonsoft.Json;
 
 namespace Examples
 {
@@ -13,7 +10,7 @@ namespace Examples
         private readonly List<ChatData> chatDatas = new List<ChatData>();
         private const string ChatsFile = "Files/chats.txt";
         private const int PullCount = 10;
-        private uint idSafe;
+        private uint chatUid;
 
         public int count
         {
@@ -23,9 +20,20 @@ namespace Examples
             }
         }
 
-        public void Awake()
+        public async void Awake()
         {
-            ReadFiles();
+            var datas = await FileHelper.ReadFiles<ChatData>(ChatsFile);
+            if (datas != null)
+            {
+                foreach (var data in datas)
+                {
+                    chatDatas.Add(data);
+                    if (data.uid > chatUid)
+                    {
+                        chatUid = data.uid;
+                    }
+                }
+            }
         }
 
         public void ReceiveChat(Player player, string content)
@@ -33,7 +41,7 @@ namespace Examples
             lock (chatDatas)
             {
                 var chatData = new ChatData();
-                chatData.uid = Interlocked.Add(ref idSafe, 1);
+                chatData.uid = Interlocked.Add(ref chatUid, 1);
                 chatData.time = (uint)Time.time;
                 chatData.userId = player.userID;
                 chatData.userName = player.userName;
@@ -44,8 +52,8 @@ namespace Examples
                 s_sendChat.chatData = chatData;
                 var players = GetComponent<PlayersComponent>();
                 players.SendToAll(s_sendChat);
-                
-                SaveFiles();
+
+                _ = FileHelper.WriteFiles(ChatsFile, chatDatas);
             }
         }
         
@@ -77,38 +85,6 @@ namespace Examples
                     outDatas.Add(chatDatas[i]);
                 }
             }
-        }
-
-        private async void ReadFiles()
-        {
-            if (File.Exists(ChatsFile))
-            {
-                var file = File.Open(ChatsFile, FileMode.Open, FileAccess.Read, FileShare.Read);
-                var bytes = new byte[file.Length];
-                _ = await file.ReadAsync(bytes.AsMemory(0, bytes.Length));
-
-                var str = Encoding.UTF8.GetString(bytes);
-                var datas = JsonConvert.DeserializeObject<List<ChatData>>(str);
-                
-                chatDatas.Clear();
-                chatDatas.AddRange(datas);
-
-                if (chatDatas.Count > 0)
-                {
-                    idSafe = chatDatas[chatDatas.Count - 1].uid;
-                }
-                
-                file.Close();
-            }
-        }
-
-        private void SaveFiles()
-        {
-            var str = JsonConvert.SerializeObject(chatDatas);
-            var bytes = Encoding.UTF8.GetBytes(str);
-            var file = File.Open(ChatsFile, FileMode.Create, FileAccess.Write, FileShare.Write);
-            file.Write(bytes);
-            file.Close();
         }
     }
 }

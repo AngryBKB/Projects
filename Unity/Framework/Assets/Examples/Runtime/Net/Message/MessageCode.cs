@@ -14,6 +14,7 @@
 
         public const ushort C2S_Ping = 10101;
         public const ushort S2C_Ping = 10102;
+        public const ushort C2S_Rename = 10103;
 
         public const ushort C2S_EnterLobby = 10301;
         public const ushort S2C_EnterLobby = 10302;

@@ -41,7 +41,7 @@ namespace Examples
         {
             if (Player.current.session.isEmpty)
             {
-                FloatingTextUI.ShowFloatingText("未连接服务器");
+                FloatingTextUI.ShowFloatingTextByKey("Server_not_connect");
                 return;
             }
             
@@ -54,7 +54,7 @@ namespace Examples
         {
             if (Player.current.session.isEmpty)
             {
-                FloatingTextUI.ShowFloatingText("未连接服务器");
+                FloatingTextUI.ShowFloatingTextByKey("Server_not_connect");
                 return;
             }
             

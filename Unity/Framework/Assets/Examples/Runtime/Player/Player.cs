@@ -1,36 +1,18 @@
 ﻿using System.Net;
-using Framework.ECS;
+using UnityEngine;
 
 namespace Examples
 {
-    public class Player : Entity
+    public class Player : PlayerBase
     {
-#if !Server
         public static Player current;
-#endif
 
-        public int userID { get; private set; }
-        public string userName { get; private set; }
-        public int exp { get; private set; }
-        public SessionComponent session { get; private set; }
-
-        public Player() : this(null)
+        public static void Setup()
         {
-            
+            current = new Player();
         }
         
-        public Player(Entity p) : base(nameof(Player), p)
-        {
-            session = AddComponent<SessionComponent>();
-            AddComponent<PingComponent>();
-        }
-
-        public void Parse(S2C_Login login)
-        {
-            Parse(login.player);
-        }
-
-        public void Parse(PlayerData player)
+        public void InitFromServer(PlayerData player)
         {
             userID = player.id;
             userName = player.name;
@@ -39,26 +21,12 @@ namespace Examples
 
         public void InitLocalInfo()
         {
-            var random = new System.Random();
-            userName = Dns.GetHostName() + random.Next(100);
+            userName = Dns.GetHostName() + Random.Range(1, 100);
         }
 
         public void SetId(int newId)
         {
             userID = newId;
         }
-        
-#if Server
-        public void OnPingTimeout()
-        {
-            session.Close();
-        }
-
-        public void OnKick()
-        {
-            session.Send(new S_Kicked());
-            session.Close();
-        }
-#endif
     }
 }
