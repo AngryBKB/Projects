@@ -98,7 +98,7 @@ namespace Framework.Core.Game
 
             public bool Equals(GridLayoutSettings other)
             {
-                return Mathf.Approximately(paddingLeft, other.paddingLeft) && Mathf.Approximately(paddingRight, other.paddingRight) && Mathf.Approximately(paddingTop, other.paddingTop) && Mathf.Approximately(paddingBottom, other.paddingBottom) && cellSize == other.cellSize && spacing == other.spacing;
+                return Mathf.Approximately(paddingLeft, other.paddingLeft) && Mathf.Approximately(paddingRight, other.paddingRight) && Mathf.Approximately(paddingTop, other.paddingTop) && Mathf.Approximately(paddingBottom, other.paddingBottom) && cellSize == other.cellSize && spacing == other.spacing && keepCenterHorizontal == other.keepCenterHorizontal && keepCenterVertical == other.keepCenterVertical;
             }
 
             public static bool operator ==(GridLayoutSettings left, GridLayoutSettings right)

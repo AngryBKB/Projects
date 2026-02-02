@@ -8,7 +8,7 @@ namespace Examples
     public class ChatComponent : ComponentBase, IAwakeSystem
     {
         private readonly List<ChatData> chatDatas = new List<ChatData>();
-        private const string ChatsFile = "Files/chats.txt";
+        private const string ChatsFile = "chats.txt";
         private const int PullCount = 10;
         private uint chatUid;
 

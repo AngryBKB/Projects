@@ -12,7 +12,7 @@ namespace Examples
         
         private int connectingCount;
 
-        private readonly HashSet<int> noReconnectingCode = new HashSet<int>() { MessageCode.C2S_Ping };
+        private readonly HashSet<ushort> noReconnectingCode = new HashSet<ushort>() { MessageCode.C2S_Ping };
         
         private void Awake()
         {

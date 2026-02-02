@@ -56,7 +56,7 @@ namespace Framework.Core.Game
 
             public bool Equals(HorizontalLayoutSettings other)
             {
-                return Mathf.Approximately(paddingLeft, other.paddingLeft) && Mathf.Approximately(paddingRight, other.paddingRight) && Mathf.Approximately(cellSize, other.cellSize) && Mathf.Approximately(spacing, other.spacing);
+                return Mathf.Approximately(paddingLeft, other.paddingLeft) && Mathf.Approximately(paddingRight, other.paddingRight) && Mathf.Approximately(cellSize, other.cellSize) && Mathf.Approximately(spacing, other.spacing) && keepCenter == other.keepCenter;
             }
 
             public static bool operator ==(HorizontalLayoutSettings left, HorizontalLayoutSettings right)

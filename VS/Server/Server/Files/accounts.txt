@@ -1,0 +1,2 @@
+[{"account":"abc","password":"123","playerData":{"id":1,"name":"name_1","exp":0}},
+{"account":"xyz","password":"123","playerData":{"id":1,"name":"name_2","exp":0}}]

@@ -9,8 +9,16 @@ namespace Examples
 {
     public static class FileHelper
     {
-        public static async Task<List<T>> ReadFiles<T>(string path)
+        private const string Directory = "../../../Files";
+
+        public static string GetFilePath(string fileName)
         {
+            return Path.Combine(Directory, fileName);
+        }
+        
+        public static async Task<List<T>> ReadFiles<T>(string fileName)
+        {
+            var path = Path.Combine(Directory, fileName);
             if (File.Exists(path))
             {
                 var file = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -26,8 +34,9 @@ namespace Examples
             return null;
         }
         
-        public static async Task WriteFiles<T>(string path, List<T> datas)
+        public static async Task WriteFiles<T>(string fileName, List<T> datas)
         {
+            var path = Path.Combine(Directory, fileName);
             var str = JsonConvert.SerializeObject(datas);
             var bytes = Encoding.UTF8.GetBytes(str);
             var file = File.Open(path, FileMode.Create, FileAccess.Write, FileShare.Write);

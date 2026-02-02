@@ -15,7 +15,7 @@ namespace Examples
         private readonly Dictionary<int, Player> players = new Dictionary<int, Player>();
         
         private int playerId;
-        private const string AccountsFile = "Files/accounts.txt";
+        private const string AccountsFile = "accounts.txt";
         private readonly Dictionary<string, AccountData> accountDatas = new Dictionary<string, AccountData>();
         
         public async void Awake()
