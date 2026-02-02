@@ -1,6 +1,4 @@
-﻿using Examples.Lockstep;
-using Framework.Core;
-using UnityEngine;
+﻿using Framework.Core;
 using UnityEngine.UI;
 using Framework.Core.Game;
 
@@ -75,7 +73,6 @@ namespace Examples
             }
             
             enterBtn.interactable = false;
-            GameEntry.net.Setup();
 
             var ip = ipIf.text;
             int.TryParse(portIf.text, out var port);
@@ -90,9 +87,8 @@ namespace Examples
                 session = GameEntry.net.Connect();
             }
             
-            session.onConnect += OnConnect;
-            session.onDisconnect += OnDisconnect;
             Player.current.session.SetSession(session);
+            BindConnectEvent();
         }
 
         private static void Skip()
@@ -102,9 +98,7 @@ namespace Examples
 
         private void OnConnect()
         {
-            var sessionComponent = Player.current.session;
-            sessionComponent.onConnect -= OnConnect;
-            sessionComponent.onDisconnect -= OnDisconnect;
+            UnbindConnectEvent();
 
             //GameEntry.net.SetSerializerAndDispatcher(new MessageSerializer(), new MessageDispatcher());
             Login(accountIf.text, passwordIf.text);
@@ -117,11 +111,10 @@ namespace Examples
                 return;
             }
             
-            var sessionComponent = Player.current.session;
-            sessionComponent.onConnect -= OnConnect;
-            sessionComponent.onDisconnect -= OnDisconnect;
+            UnbindConnectEvent();
 
             enterBtn.interactable = true;
+            FloatingTextUI.ShowFloatingText("连接服务器失败，请重试");
         }
 
         private async void Login(string account, string password)
@@ -146,6 +139,25 @@ namespace Examples
                 sessionComponent.Close();
                 enterBtn.interactable = true;
             }
+        }
+
+        private void BindConnectEvent()
+        {
+            var session = Player.current.session;
+            session.onConnect += OnConnect;
+            session.onDisconnect += OnDisconnect;
+        }
+
+        private void UnbindConnectEvent()
+        {
+            var session = Player.current.session;
+            session.onConnect -= OnConnect;
+            session.onDisconnect -= OnDisconnect;
+        }
+
+        private void OnDestroy()
+        {
+            UnbindConnectEvent();
         }
     }
 }

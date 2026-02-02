@@ -20,10 +20,6 @@ namespace Framework.Core.Game
         public void Init(INetwork newNetwork)
         {
             network = newNetwork;
-        }
-
-        public void Setup()
-        {
             network.Setup(protocol);
         }
 

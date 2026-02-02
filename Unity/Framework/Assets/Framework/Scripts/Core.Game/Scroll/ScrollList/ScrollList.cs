@@ -38,14 +38,6 @@ namespace Framework.Core.Game
         private ScrollDirtyType dirtyType = ScrollDirtyType.None;
         private bool isDeleteItems;
         
-        private bool isDirty
-        {
-            get
-            {
-                return dirtyType != ScrollDirtyType.None;
-            }
-        }
-
         private bool isRefillDirty
         {
             get
@@ -151,7 +143,7 @@ namespace Framework.Core.Game
             jumpPosition = position;
             MarkDirty(ScrollDirtyType.Refill, true);
         }
-
+        
         public void ForceUpdate()
         {
             RefreshScroll();
@@ -167,22 +159,7 @@ namespace Framework.Core.Game
         {
             if (jumpIndex.HasValue)
             {
-                var index = jumpIndex.Value;
-                switch (layoutType)
-                {
-                    case LayoutType.Horizontal:
-                        JumpHorizontal(index);
-                        break;
-                    case LayoutType.Vertical:
-                        JumpVertical(index);
-                        break;
-                    case LayoutType.Grid:
-                        JumpGrid(index);
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
-                }
-
+                jumpPosition = GetStartAt(jumpIndex.Value);
                 jumpIndex = null;
             }
         }
@@ -192,42 +169,62 @@ namespace Framework.Core.Game
             if (jumpPosition.HasValue)
             {
                 var position = jumpPosition.Value;
-                if (position.x > 0)
-                {
-                    position.x = 0;
-                }
-                else
-                {
-                    var viewportSizeX = viewportSize.x;
-                    var endPos = contentSize.x + position.x;
-                    if (endPos < viewportSizeX)
-                    {
-                        position.x += Math.Min(viewportSizeX - endPos, -position.x);
-                    }
-                }
-
-                if (position.y < 0)
-                {
-                    position.y = 0;
-                }
-                else
-                {
-                    var viewportSizeY = viewportSize.y;
-                    var endPos = contentSize.y - position.y;
-                    if (endPos < viewportSizeY)
-                    {
-                        position.y -= Math.Min(viewportSizeY - endPos, position.y);
-                    }
-                }
+                ClampPosition(ref position);
 
                 content.anchoredPosition = position;
                 jumpPosition = null;
             }
         }
 
+        public Vector2 GetStartAt(int index)
+        {
+            switch (layoutType)
+            {
+                case LayoutType.Horizontal:
+                    return GetHorizontalStartAt(index);
+                case LayoutType.Vertical:
+                    return GetVerticalStartAt(index);
+                case LayoutType.Grid:
+                    return GetGridStartAt(index);
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+        }
+        
+        private void ClampPosition(ref Vector2 position)
+        {
+            if (position.x > 0)
+            {
+                position.x = 0;
+            }
+            else
+            {
+                var viewportSizeX = viewportSize.x;
+                var endPos = contentSize.x + position.x;
+                if (endPos < viewportSizeX)
+                {
+                    position.x += Math.Min(viewportSizeX - endPos, -position.x);
+                }
+            }
+
+            if (position.y < 0)
+            {
+                position.y = 0;
+            }
+            else
+            {
+                var viewportSizeY = viewportSize.y;
+                var endPos = contentSize.y - position.y;
+                if (endPos < viewportSizeY)
+                {
+                    position.y -= Math.Min(viewportSizeY - endPos, position.y);
+                }
+            }
+        }
+
         private void LateUpdate()
         {
-            if (isDirty)
+            if (dirtyType != ScrollDirtyType.None)
             {
                 RefreshScroll();
                 dirtyType = ScrollDirtyType.None;

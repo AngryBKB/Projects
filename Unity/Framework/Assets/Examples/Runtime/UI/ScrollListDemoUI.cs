@@ -13,6 +13,8 @@ namespace Examples
         public Button clearBtn;
         public Button jumpBtn;
         public Button jumpToEndBtn;
+        public Button scrollBtn;
+        public Button scrollToEndBtn;
         public Button verticalBtn;
         public Button horizontalBtn;
         public Button gridBtn;
@@ -25,13 +27,17 @@ namespace Examples
             clearBtn.AddListener(Clear);
             jumpBtn.AddListener(JumpTo);
             jumpToEndBtn.AddListener(JumpToEnd);
+            // scrollBtn.AddListener(ScrollTo);
+            // scrollToEndBtn.AddListener(ScrollToEnd);
+            scrollBtn.gameObject.SetActive(true);
+            scrollToEndBtn.gameObject.SetActive(true);
             verticalBtn.AddListener(ChangeToVertical);
             horizontalBtn.AddListener(ChangeToHorizontal);
             gridBtn.AddListener(ChangeToGrid);
             closeBtn.AddListener(CloseUI);
 
             scrollList.provider = this;
-            scrollList.RefillItems(10000, 0);
+            scrollList.RefillItems(100, 0);
         }
 
         public void OnItemUpdate(int index, Transform tran)
@@ -72,6 +78,17 @@ namespace Examples
         {
             scrollList.JumpTo(scrollList.GetItemCount() - 1);
         }
+
+        // private void ScrollTo()
+        // {
+        //     var count = GetInputCount();
+        //     scrollList.ScrollTo(count);
+        // }
+        //
+        // private void ScrollToEnd()
+        // {
+        //     scrollList.ScrollTo(scrollList.GetItemCount() - 1);
+        // }
 
         private void ChangeToVertical()
         {
@@ -121,7 +138,7 @@ namespace Examples
             }
             
             var scrollRect = scrollList.GetScrollRect();
-            scrollRect.horizontal = true;
+            scrollRect.horizontal = false;
             scrollRect.vertical = true;
                 
             var content = scrollList.GetContent();

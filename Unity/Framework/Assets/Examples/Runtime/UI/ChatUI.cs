@@ -1,6 +1,4 @@
-﻿using System.Threading.Tasks;
-using Framework.Core;
-using Framework.Core.Extention;
+﻿using Framework.Core;
 using Framework.Core.Game;
 using TMPro;
 using UnityEngine;
@@ -25,12 +23,9 @@ namespace Examples
         {
             scrollList.provider = this;
             closeBtn.AddListener(Close);
-            sendButton.AddListenerAsync(async () =>
-            {
-                await SendChat();
-            });
+            sendButton.AddListener(SendChat);
             
-            RefreshChat();
+            MoveToLast();
             
             GameApplication.events.Dispatch(ExampleEventType.HideMainUI);
         }
@@ -93,7 +88,7 @@ namespace Examples
             return rectTran.rect.size.y;
         }
 
-        private async Task SendChat()
+        private async void SendChat()
         {
             var content = inputField.text;
             if (string.IsNullOrEmpty(content))

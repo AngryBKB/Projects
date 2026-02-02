@@ -140,7 +140,7 @@ namespace Framework.Core.Game
             FixedRowCount = 2
         }
         
-        private void JumpGrid(int index)
+        private Vector2 GetGridStartAt(int index)
         {
             int horizontalIndex;
             int verticalIndex;
@@ -156,7 +156,7 @@ namespace Framework.Core.Game
                 horizontalIndex = index / verticalCount;
             }
 
-            jumpPosition = -gridLayoutSettings.GetStartAt(horizontalIndex, verticalIndex);
+            return -gridLayoutSettings.GetStartAt(horizontalIndex, verticalIndex);
         }
 
         private void RefreshGrid()

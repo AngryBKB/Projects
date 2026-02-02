@@ -44,7 +44,7 @@ namespace Framework.Core.Game
 
         public void PlaySound(SoundConfig config)
         {
-            if (config.replay)
+            if (config.Replay)
             {
                 Clear();
             }

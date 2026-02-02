@@ -70,9 +70,9 @@ namespace Framework.Core.Game
             }
         }
 
-        private void JumpHorizontal(int index)
+        private Vector2 GetHorizontalStartAt(int index)
         {
-            jumpPosition = new Vector2(-horizontalLayoutSettings.GetStartAt(index), 0);
+            return new Vector2(-horizontalLayoutSettings.GetStartAt(index), 0);
         }
         
         private void RefreshHorizontal()
