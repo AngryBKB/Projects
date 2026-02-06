@@ -99,8 +99,6 @@ namespace Examples
         private void OnConnect()
         {
             UnbindConnectEvent();
-
-            //GameEntry.net.SetSerializerAndDispatcher(new MessageSerializer(), new MessageDispatcher());
             Login(accountIf.text, passwordIf.text);
         }
 
@@ -122,7 +120,6 @@ namespace Examples
             var c2s_login = new C2S_Login();
             c2s_login.account = account;
             c2s_login.password = password;
-            //c2s_login.type = 1;
             var sessionComponent = Player.current.session;
             var s2c_login = await sessionComponent.Call(c2s_login) as S2C_Login;
             if (s2c_login.IsSuccess())

@@ -7,9 +7,7 @@
         public const int ERR_TCPReceiveError = 100003;
         public const int ERR_TCPReadError = 100004;
 
-        public const int ERR_Login_TypeInvalid = 200001;
-        public const int ERR_Login_AccountInvalid = 200002;
-        public const int ERR_Login_AccountExist = 200003;
+        public const int ERR_Login_AccountInvalid = 200001;
 
         public const int ERR_ENTERROOM_FAILED = 200010;
         public const int ERR_LEAVEROOM_FAILED = 200011;

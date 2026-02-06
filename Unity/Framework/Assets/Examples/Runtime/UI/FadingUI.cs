@@ -54,10 +54,15 @@ namespace Examples
                 fadeTime = 0;
                 curTime = 0;
                 isDone = true;
-                renderer.SetAlpha((direction + 1f) / 2);
+                
                 if (direction == -1)
                 {
+                    renderer.SetAlpha(0);
                     renderer.gameObject.SetActive(false);
+                }
+                else
+                {
+                    renderer.SetAlpha(1);
                 }
                 
                 InvokeComplete();

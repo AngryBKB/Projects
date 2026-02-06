@@ -39,10 +39,9 @@ namespace Examples
             return accountDatas.TryGetValue(account, out accountData);
         }
 
-        public async Task<AccountData> CreateAccount(string account, string password)
+        public async Task<AccountData> TryFindOrCreateAccount(string account, string password)
         {
-            AccountData accountData = null;
-            if (!accountDatas.ContainsKey(account))
+            if (!accountDatas.TryGetValue(account, out var accountData))
             {
                 accountData = new AccountData();
                 accountData.account = account;

@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Examples
 {
-    public class NetworkReconnectingUI : UIBase
+    public class NetworkListenerUI : UIBase
     {
         [SerializeField]
         private GameObject mask;
@@ -17,6 +17,7 @@ namespace Examples
         private void Awake()
         {
             GameApplication.events.Add(NetEventType.OnNetCall, OnNetCall);
+            GameApplication.events.Add(NetEventType.OnNetSend, OnNetSend);
             GameApplication.events.Add(NetEventType.OnNetResponse, OnNetResponse);
             
             mask.SetActive(false);
@@ -31,10 +32,23 @@ namespace Examples
                 AddConnectingCount(1);
             }
         }
+
+        private void OnNetSend(params object[] args)
+        {
+            
+        }
         
         private void OnNetResponse(params object[] args)
         {
             var response = (IResponse)args[0];
+            var error = response.error;
+            if (error != 0)
+            {
+                var config = GameEntry.config.Get<NetErrorConfig>(error);
+                var str = GameEntry.localization.Get(config.Tip);
+                Confirm.Show(str);
+            }
+            
             var code = MessageTypeHelper.GetCode(response.GetType());
             if (!noReconnectingCode.Contains(code))
             {
@@ -58,16 +72,19 @@ namespace Examples
         private void OnConnectingCountZero()
         {
             mask.SetActive(false);
+            GameEntry.ui.enableEscape = true;
         }
         
         private void OnConnectingCountOne()
         {
             mask.SetActive(true);
+            GameEntry.ui.enableEscape = false;
         }
 
         private void OnDestroy()
         {
             GameApplication.events.Remove(NetEventType.OnNetCall, OnNetCall);
+            GameApplication.events.Remove(NetEventType.OnNetSend, OnNetSend);
             GameApplication.events.Remove(NetEventType.OnNetResponse, OnNetResponse);
         }
     }

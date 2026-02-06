@@ -1,5 +1,4 @@
 using System.Collections;
-using DG.Tweening;
 using Framework.Core;
 using Framework.Core.Extention;
 using Framework.Logger;
@@ -14,45 +13,17 @@ namespace Examples
             yield return base.Enter();
             Log.DebugFormat("enter {0}", GetType().FullName);
             GameApplication.events.Add(UIEventType.OnEscape, OnEscape);
-            GameApplication.events.Add(NetEventType.OnNetCall, OnNetCall);
-            GameApplication.events.Add(NetEventType.OnNetResponse, OnNetResponse);
-            GameApplication.events.Add(NetEventType.OnNetSend, OnNetSend);
         }
         
         protected virtual void OnEscape(params object[] args)
         {
             GameEntry.ui.OpenUI(UIType.QuitApp);
         }
-
-        protected virtual void OnNetCall(params object[] args)
-        {
-            
-        }
-
-        protected virtual void OnNetResponse(params object[] args)
-        {
-            var response = (IResponse)args[0];
-            var error = response.error;
-            if (error != 0)
-            {
-                var config = GameEntry.config.Get<NetErrorConfig>(error);
-                var str = GameEntry.localization.Get(config.Tip);
-                Confirm.Show(str);
-            }
-        }
-
-        protected virtual void OnNetSend(params object[] args)
-        {
-            
-        }
         
         public override IEnumerator Leave()
         {
             Log.DebugFormat("leave {0}", GetType().FullName);
             GameApplication.events.Remove(UIEventType.OnEscape, OnEscape);
-            GameApplication.events.Remove(NetEventType.OnNetCall, OnNetCall);
-            GameApplication.events.Remove(NetEventType.OnNetResponse, OnNetResponse);
-            GameApplication.events.Remove(NetEventType.OnNetSend, OnNetSend);
             yield return base.Leave();
         }
 
