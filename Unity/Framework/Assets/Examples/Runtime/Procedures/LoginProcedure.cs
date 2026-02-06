@@ -38,6 +38,7 @@ namespace Examples
             }
 
             Network.current.netTime.timeZone = 8;
+            GameEntry.net.Setup();
             Player.Setup();
         }
 

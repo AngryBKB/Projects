@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 2590151257798452857}
   - component: {fileID: 1102197731227208711}
   m_Layer: 5
-  m_Name: NetworkReconnectingUI
+  m_Name: NetworkListenerUI
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

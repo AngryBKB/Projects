@@ -12,7 +12,7 @@ namespace Examples
         
         private int connectingCount;
 
-        private readonly HashSet<ushort> noReconnectingCode = new HashSet<ushort>() { MessageCode.C2S_Ping };
+        private readonly HashSet<ushort> noReconnectingCode = new HashSet<ushort>() { MessageCode.C2S_Ping, MessageCode.S2C_Ping };
         
         private void Awake()
         {
@@ -58,12 +58,13 @@ namespace Examples
 
         private void AddConnectingCount(int add)
         {
+            var oldCount = connectingCount;
             connectingCount += add;
-            if (connectingCount == 0)
+            if (oldCount == 1 && connectingCount == 0)
             {
                 OnConnectingCountZero();
             }
-            else if (connectingCount == 1)
+            else if (oldCount == 0 && connectingCount == 1)
             {
                 OnConnectingCountOne();
             }
