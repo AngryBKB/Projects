@@ -41,6 +41,7 @@ namespace Examples
             CameraManager.SetupInstance();
             LightManager.SetupInstance();
             NetworkDiscoveryLockstep.SetupInstance();
+            GameDatabaseContainer.SetupInstance();
 
             var go = new GameObject(nameof(Light));
             var cachedLight = go.AddComponent<Light>();

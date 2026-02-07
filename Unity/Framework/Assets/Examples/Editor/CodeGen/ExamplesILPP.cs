@@ -63,8 +63,8 @@ namespace Examples.CodeGen
         private static string GameDatabase_FullName = typeof(GameDatabase<>).FullName;
         
         private const string GameDatabaseContainer_Name = nameof(GameDatabaseContainer);
-        private const string GameDatabaseContainer_Awake_Name = nameof(GameDatabaseContainer.Awake);
-        private MethodDefinition GameDatabaseContainer_Awake_MethodDefinition;
+        private const string GameDatabaseContainer_SetupInstances_Name = nameof(GameDatabaseContainer.SetupInstances);
+        private MethodDefinition gameDatabaseContainer_SetupInstances_MethodDefinition;
 
         public override ILPostProcessor GetInstance()
         {
@@ -149,13 +149,13 @@ namespace Examples.CodeGen
                         }
                     }
                 }
-                else if (GameDatabaseContainer_Awake_MethodDefinition == null && typeDefinition.Name == GameDatabaseContainer_Name)
+                else if (gameDatabaseContainer_SetupInstances_MethodDefinition == null && typeDefinition.Name == GameDatabaseContainer_Name)
                 {
                     foreach (var methodDefinition in typeDefinition.Methods)
                     {
-                        if (methodDefinition.Name == GameDatabaseContainer_Awake_Name)
+                        if (methodDefinition.Name == GameDatabaseContainer_SetupInstances_Name)
                         {
-                            GameDatabaseContainer_Awake_MethodDefinition = methodDefinition;
+                            gameDatabaseContainer_SetupInstances_MethodDefinition = methodDefinition;
                             break;
                         }
                     }
@@ -278,7 +278,7 @@ namespace Examples.CodeGen
 
         private void ProcessGameDatabase()
         {
-            var body = GameDatabaseContainer_Awake_MethodDefinition.Body;
+            var body = gameDatabaseContainer_SetupInstances_MethodDefinition.Body;
             var ilProcessor = body.GetILProcessor();
             ilProcessor.RemoveAt(body.Instructions.Count - 1);
             
@@ -315,6 +315,7 @@ namespace Examples.CodeGen
             messageTypeHelper_HandlerTypes_FieldReference.Resolve().IsPrivate = true;
             commandTypeHelper_TypeCodes_FieldReference.Resolve().IsPrivate = true;
             commandTypeHelper_CodeTypes_FieldReference.Resolve().IsPrivate = true;
+            gameDatabaseContainer_SetupInstances_MethodDefinition.IsPrivate = true;
         }
         
         private static void GenerateDictionaryIL(ILProcessor ilProcessor, int count, MethodReference methodReference, FieldReference fieldReference)

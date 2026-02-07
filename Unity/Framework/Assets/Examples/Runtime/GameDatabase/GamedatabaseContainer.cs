@@ -8,9 +8,10 @@ namespace Examples
     {
         private readonly List<IGameDatabase> gameDatabases = new List<IGameDatabase>();
 
-        public override void Awake()
+        //il post will make this `private`
+        internal static void SetupInstances()
         {
-
+            
         }
         
         public void Register(IGameDatabase gameDatabase)
@@ -25,12 +26,15 @@ namespace Examples
         
         public async Task OnEnterGame()
         {
-            foreach (var gameDatabase in gameDatabases)
+            SetupInstances();
+
+            var count = gameDatabases.Count;
+            for (var i = 0; i < count; i++)
             {
+                var gameDatabase = gameDatabases[i];
                 gameDatabase.BeforePullData();
             }
             
-            var count = gameDatabases.Count;
             var tasks = new Task[count];
             for (var i = 0; i < count; i++)
             {
@@ -41,27 +45,38 @@ namespace Examples
             
             await Task.WhenAll(tasks);
             
-            foreach (var gameDatabase in gameDatabases)
+            for (var i = 0; i < count; i++)
             {
+                var gameDatabase = gameDatabases[i];
                 gameDatabase.AfterPullData();
             }
         }
 
         public void OnExitGame()
         {
-            foreach (var gameDatabase in gameDatabases)
+            var count = gameDatabases.Count;
+            for (var i = 0; i < count; i++)
             {
+                var gameDatabase = gameDatabases[i];
                 gameDatabase.BeforeClearData();
             }
             
-            foreach (var gameDatabase in gameDatabases)
+            for (var i = 0; i < count; i++)
             {
+                var gameDatabase = gameDatabases[i];
                 gameDatabase.ClearData();
             }
             
-            foreach (var gameDatabase in gameDatabases)
+            for (var i = 0; i < count; i++)
             {
+                var gameDatabase = gameDatabases[i];
                 gameDatabase.AfterClearData();
+            }
+            
+            for (var i = 0; i < count; i++)
+            {
+                var gameDatabase = gameDatabases[i];
+                gameDatabase.Dispose();
             }
         }
     }

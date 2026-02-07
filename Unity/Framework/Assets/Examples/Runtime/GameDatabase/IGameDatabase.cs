@@ -11,5 +11,7 @@ namespace Examples
         void BeforeClearData();
         void ClearData();
         void AfterClearData();
+
+        void Dispose();
     }
 }

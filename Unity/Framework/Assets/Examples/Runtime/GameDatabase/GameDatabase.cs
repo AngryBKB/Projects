@@ -8,9 +8,7 @@ namespace Examples
         public override void Awake()
         {
             base.Awake();
-            
-            //todo
-            //GameDatabaseContainer.Instance.Register(this);
+            GameDatabaseContainer.Instance.Register(this);
         }
 
         public virtual void BeforePullData()
@@ -41,6 +39,12 @@ namespace Examples
         public void AfterClearData()
         {
             
+        }
+
+        public override void Dispose()
+        {
+            GameDatabaseContainer.Instance.Unregister(this);
+            base.Dispose();
         }
     }
 }
