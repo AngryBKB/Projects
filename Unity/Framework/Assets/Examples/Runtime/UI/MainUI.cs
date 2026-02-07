@@ -58,7 +58,7 @@ namespace Examples
         public int time = 3400;
 
         private CaptureOperation capture;
-        public readonly List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
+        private readonly List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
 
         private void Awake()
         {

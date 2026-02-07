@@ -25,6 +25,7 @@
         NetcodeSelect = 21,
         NetworkReconnecting = 22,
         Chat = 23,
-        ScrollListDemo,
+        ScrollListDemo = 24,
+        PlayerRenameUI = 25,
     }
 }
