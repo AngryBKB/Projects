@@ -80,7 +80,7 @@ namespace Framework.Core.Game
 			var config = GameEntry.config.Get<UIConfig>(id);
 			if (config == null)
 			{
-				Log.ErrorFormat("not exist PanelConfig, id:{0}", id);
+				Log.ErrorFormat("not exist UIConfig, id:{0}", id);
 				return null;
 			}
 			
@@ -113,7 +113,7 @@ namespace Framework.Core.Game
 			var config = GameEntry.config.Get<UIConfig>(id);
 			if (config == null)
 			{
-				Log.ErrorFormat("not exist PanelConfig for type({0}) to open", id);
+				Log.ErrorFormat("not exist UIConfig for type({0}) to open", id);
 				return;
 			}
 
@@ -246,7 +246,7 @@ namespace Framework.Core.Game
 			}
 			else
 			{
-				Log.WarningFormat("the panel({0}) accept message not opened!", to);
+				Log.WarningFormat("the ui({0}) accept message not opened!", to);
 			}
 		}
 
@@ -256,7 +256,7 @@ namespace Framework.Core.Game
 			var config = GameEntry.config.Get<UIConfig>(id);
 			if (config == null)
 			{
-				Log.ErrorFormat("not exist PanelConfig for type({0})", id);
+				Log.ErrorFormat("not exist UIConfig for type({0})", id);
 				return false;
 			}
 
@@ -313,7 +313,7 @@ namespace Framework.Core.Game
 			var config = GameEntry.config.Get<UIConfig>(id);
 			if (config == null)
 			{
-				Log.ErrorFormat("not exist PanelConfig for type({0})", id);
+				Log.ErrorFormat("not exist UIConfig for type({0})", id);
 				return false;
 			}
 

@@ -1,12 +1,16 @@
 ﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Framework.Core;
+using Framework.Core.Game;
 
 namespace Examples.Lockstep
 {
-    public class RoomManager : Singleton<RoomManager>
+    public class RoomManager : GameDatabase<RoomManager>
     {
         private int id;
         private int homeowner;
+        private string ip;
+        private int port;
         private readonly List<RoomPlayerData> datas = new List<RoomPlayerData>();
 
         public bool isHomeowner
@@ -23,6 +27,30 @@ namespace Examples.Lockstep
             {
                 return id > 0;
             }
+        }
+
+        public override async Task PullData()
+        {
+            
+            var c2s_getRoom = new C2S_GetRoom();
+            var s2c_getRoom = await Player.current.session.Call(c2s_getRoom) as S2C_GetRoom;
+            if (s2c_getRoom.IsSuccess())
+            {
+                ip = s2c_getRoom.ip;
+                port = s2c_getRoom.port;
+                EnterRoom(s2c_getRoom.roomData);
+            }
+        }
+
+        public bool CheckEnterGame()
+        {
+            if (!string.IsNullOrEmpty(ip) && port > 0)
+            {
+                LockstepManager.Instance.Connect(ip, port);
+                return true;
+            }
+
+            return false;
         }
         
         public void EnterRoom(RoomData roomData)
@@ -63,7 +91,15 @@ namespace Examples.Lockstep
         public void Clear()
         {
             id = 0;
+            homeowner = 0;
+            ip = null;
+            port = 0;
             datas.Clear();
+        }
+        
+        public override void ClearData()
+        {
+            Clear();
         }
 
         public override void Dispose()

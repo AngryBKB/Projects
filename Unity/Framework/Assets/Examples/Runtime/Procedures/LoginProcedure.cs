@@ -48,15 +48,9 @@ namespace Examples
             Player.current.InitFromServer(s2c_login.player);
             Player.current.GetComponent<PingComponent>().Start();
 
-            ChatManager.Instance.TryPullChatDatasFromServer();
-            var c2s_getRoom = new C2S_GetRoom();
-            var s2c_getRoom = await Player.current.session.Call(c2s_getRoom) as S2C_GetRoom;
-            if (s2c_getRoom.IsSuccess() && !string.IsNullOrEmpty(s2c_getRoom.ip) && s2c_getRoom.port > 0)
-            {
-                RoomManager.Instance.EnterRoom(s2c_getRoom.roomData);
-                LockstepManager.Instance.Connect(s2c_getRoom.ip, s2c_getRoom.port);
-            }
-            else
+            await GameDatabaseContainer.Instance.OnEnterGame();
+
+            if (!RoomManager.Instance.CheckEnterGame())
             {
                 OpenMainProcedure();
             }

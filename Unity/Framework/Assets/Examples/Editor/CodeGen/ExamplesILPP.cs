@@ -58,8 +58,17 @@ namespace Examples.CodeGen
 
         private MethodReference type_RuntimeTypeHandle_MethodReference;
 
+        private TypeReference singleton_TypeReference;
+        private MethodReference singleton_SetupInstance_MethodReference; 
+        private static string GameDatabase_FullName = typeof(GameDatabase<>).FullName;
+        
+        private const string GameDatabaseContainer_Name = nameof(GameDatabaseContainer);
+        private const string GameDatabaseContainer_Awake_Name = nameof(GameDatabaseContainer.Awake);
+        private MethodDefinition GameDatabaseContainer_Awake_MethodDefinition;
+
         public override ILPostProcessor GetInstance()
         {
+            
             return this;
         }
 
@@ -77,6 +86,7 @@ namespace Examples.CodeGen
             {
                 ImportReferences();
                 ProcessTypes();
+                ProcessGameDatabase();
                 ProcessAccess();
             }
             
@@ -116,8 +126,7 @@ namespace Examples.CodeGen
                         }
                     }
                 }
-
-                if (commandTypeHelper_Init_MethodDefinition == null && typeDefinition.Name == CommandTypeHelper_Name)
+                else if (commandTypeHelper_Init_MethodDefinition == null && typeDefinition.Name == CommandTypeHelper_Name)
                 {
                     foreach (var methodDefinition in typeDefinition.Methods)
                     {
@@ -140,6 +149,17 @@ namespace Examples.CodeGen
                         }
                     }
                 }
+                else if (GameDatabaseContainer_Awake_MethodDefinition == null && typeDefinition.Name == GameDatabaseContainer_Name)
+                {
+                    foreach (var methodDefinition in typeDefinition.Methods)
+                    {
+                        if (methodDefinition.Name == GameDatabaseContainer_Awake_Name)
+                        {
+                            GameDatabaseContainer_Awake_MethodDefinition = methodDefinition;
+                            break;
+                        }
+                    }
+                }
             }
 
             var typeTypeDefinition = moduleDefinition.ImportReference(typeof(Type)).Resolve();
@@ -148,6 +168,16 @@ namespace Examples.CodeGen
                 if (methodDefinition.Name == nameof(Type.GetTypeFromHandle))
                 {
                     type_RuntimeTypeHandle_MethodReference = moduleDefinition.ImportReference(methodDefinition);
+                    break;
+                }
+            }
+            
+            singleton_TypeReference = moduleDefinition.ImportReference(typeof(Framework.Core.Singleton<>));
+            foreach (var method in singleton_TypeReference.Resolve().Methods)
+            {
+                if (method.Name == "SetupInstance")
+                {
+                    singleton_SetupInstance_MethodReference = moduleDefinition.ImportReference(method);
                     break;
                 }
             }
@@ -246,6 +276,38 @@ namespace Examples.CodeGen
             ilProcessor.Emit(OpCodes.Ret);
         }
 
+        private void ProcessGameDatabase()
+        {
+            var body = GameDatabaseContainer_Awake_MethodDefinition.Body;
+            var ilProcessor = body.GetILProcessor();
+            ilProcessor.RemoveAt(body.Instructions.Count - 1);
+            
+            foreach (var typeDefinition in moduleDefinition.GetAllTypes())
+            {
+                if (!typeDefinition.IsClass || typeDefinition.IsAbstract || typeDefinition.IsInterface || !typeDefinition.Is(GameDatabase_FullName))
+                {
+                    continue;
+                }
+            
+                var typeReference = moduleDefinition.ImportReference(typeDefinition);
+                var singletonInstance = singleton_TypeReference.MakeGenericInstanceType(typeReference);
+                
+                var instantiatedMethod = new MethodReference(singleton_SetupInstance_MethodReference.Name, singleton_SetupInstance_MethodReference.ReturnType, singletonInstance)
+                {
+                    HasThis = singleton_SetupInstance_MethodReference.HasThis,
+                    CallingConvention = singleton_SetupInstance_MethodReference.CallingConvention
+                };
+                
+            
+                ilProcessor.Emit(OpCodes.Call, instantiatedMethod);
+                ilProcessor.Emit(OpCodes.Pop);
+            }
+            
+            ilProcessor.Emit(OpCodes.Ret);
+            
+            body.OptimizeMacros();
+        }
+        
         private void ProcessAccess()
         {
             messageTypeHelper_TypeCodes_FieldReference.Resolve().IsPrivate = true;

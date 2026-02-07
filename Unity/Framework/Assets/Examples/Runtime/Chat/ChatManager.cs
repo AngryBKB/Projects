@@ -1,11 +1,12 @@
 ﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Framework.Core;
 using Framework.Core.Game;
 using UnityEngine;
 
 namespace Examples
 {
-    public class ChatManager : Singleton<ChatManager>
+    public class ChatManager : GameDatabase<ChatManager>
     {
         private int totalCount = -1;
         public readonly List<ChatData> chatDatas = new List<ChatData>();
@@ -19,13 +20,21 @@ namespace Examples
 
         public async void TryPullChatDatasFromServer()
         {
-            if ((pulledTime <= 0 || Time.time - pulledTime >= 5) && TryGetPullChatId(out var pullChatId))
+            if (pulledTime <= 0 || Time.time - pulledTime >= 5)
             {
                 pulledTime = Time.time;
+                await PullData();
+                pulledTime = 0;
+            }
+        }
+
+        public override async Task PullData()
+        {
+            if (TryGetPullChatId(out var pullChatId))
+            {
                 var c2s_getChatDatas = new C2S_GetChatDatas();
                 c2s_getChatDatas.pullChatId = pullChatId;
                 var s2c_getChatDatas = await Player.current.session.Call(c2s_getChatDatas) as S2C_GetChatDatas;
-                pulledTime = 0;
                 if (s2c_getChatDatas.IsSuccess() && s2c_getChatDatas.chatDatas != null)
                 {
                     chatDatas.InsertRange(0, s2c_getChatDatas.chatDatas);
@@ -34,7 +43,7 @@ namespace Examples
                 }
             }
         }
-
+        
         private bool TryGetPullChatId(out uint pullChatId)
         {
             if (totalCount < 0)
@@ -67,6 +76,11 @@ namespace Examples
         
         public ChatData GetChatData(int index) {
             return chatDatas[index];
+        }
+
+        public override void ClearData()
+        {
+            chatDatas.Clear();
         }
     }
 }

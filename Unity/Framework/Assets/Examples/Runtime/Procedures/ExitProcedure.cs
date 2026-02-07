@@ -12,7 +12,11 @@ namespace Examples
             if (Player.current != null)
             {
                 var session = Player.current.GetComponent<SessionComponent>();
-                session.Close();
+                if (!session.isEmpty)
+                {
+                    GameDatabaseContainer.Instance.OnExitGame(); 
+                    session.Close();
+                }
                 
                 ObjectBase.Destroy(Player.current);
                 Player.current = null;
