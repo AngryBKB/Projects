@@ -5,10 +5,16 @@ namespace Examples
 {
     public abstract class GameDatabase<T> : Singleton<T>, IGameDatabase where T : GameDatabase<T>
     {
-        public override void Awake()
+        public new static T Instance
         {
-            base.Awake();
-            GameDatabaseContainer.Instance.Register(this);
+            get
+            {
+                return instance;
+            }
+            internal set
+            {
+                instance = value;
+            }
         }
 
         public virtual void BeforePullData()
@@ -39,12 +45,6 @@ namespace Examples
         public void AfterClearData()
         {
             
-        }
-
-        public override void Dispose()
-        {
-            GameDatabaseContainer.Instance.Unregister(this);
-            base.Dispose();
         }
     }
 }

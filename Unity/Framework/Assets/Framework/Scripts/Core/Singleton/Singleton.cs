@@ -10,7 +10,7 @@ namespace Framework.Core
 
     public abstract class Singleton<T> : ISingleton, IDisposable where T : Singleton<T>
     {
-        private static T instance;
+        protected static T instance;
 
         public static T Instance
         {

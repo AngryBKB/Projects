@@ -57,14 +57,16 @@ namespace Examples.CodeGen
         private MethodReference dictionary_UshortType_Add_MethodReference;
 
         private MethodReference type_RuntimeTypeHandle_MethodReference;
-
-        private TypeReference singleton_TypeReference;
-        private MethodReference singleton_SetupInstance_MethodReference; 
+        
         private static string GameDatabase_FullName = typeof(GameDatabase<>).FullName;
         
         private const string GameDatabaseContainer_Name = nameof(GameDatabaseContainer);
-        private const string GameDatabaseContainer_SetupInstances_Name = nameof(GameDatabaseContainer.SetupInstances);
-        private MethodDefinition gameDatabaseContainer_SetupInstances_MethodDefinition;
+        
+        private const string GameDatabaseContainer_Register_Name = nameof(GameDatabaseContainer.Register);
+        private MethodReference gameDatabaseContainer_Register_MethodReference; 
+
+        private const string GameDatabaseContainer_RegisterInstances_Name = nameof(GameDatabaseContainer.RegisterInstances);
+        private MethodDefinition gameDatabaseContainer_RegisterInstances_MethodDefinition;
 
         public override ILPostProcessor GetInstance()
         {
@@ -149,14 +151,17 @@ namespace Examples.CodeGen
                         }
                     }
                 }
-                else if (gameDatabaseContainer_SetupInstances_MethodDefinition == null && typeDefinition.Name == GameDatabaseContainer_Name)
+                else if (gameDatabaseContainer_RegisterInstances_MethodDefinition == null && typeDefinition.Name == GameDatabaseContainer_Name)
                 {
                     foreach (var methodDefinition in typeDefinition.Methods)
                     {
-                        if (methodDefinition.Name == GameDatabaseContainer_SetupInstances_Name)
+                        if (methodDefinition.Name == GameDatabaseContainer_Register_Name)
                         {
-                            gameDatabaseContainer_SetupInstances_MethodDefinition = methodDefinition;
-                            break;
+                            gameDatabaseContainer_Register_MethodReference = moduleDefinition.ImportReference(methodDefinition);
+                        }
+                        else if (methodDefinition.Name == GameDatabaseContainer_RegisterInstances_Name)
+                        {
+                            gameDatabaseContainer_RegisterInstances_MethodDefinition = methodDefinition;
                         }
                     }
                 }
@@ -168,16 +173,6 @@ namespace Examples.CodeGen
                 if (methodDefinition.Name == nameof(Type.GetTypeFromHandle))
                 {
                     type_RuntimeTypeHandle_MethodReference = moduleDefinition.ImportReference(methodDefinition);
-                    break;
-                }
-            }
-            
-            singleton_TypeReference = moduleDefinition.ImportReference(typeof(Framework.Core.Singleton<>));
-            foreach (var method in singleton_TypeReference.Resolve().Methods)
-            {
-                if (method.Name == "SetupInstance")
-                {
-                    singleton_SetupInstance_MethodReference = moduleDefinition.ImportReference(method);
                     break;
                 }
             }
@@ -278,9 +273,9 @@ namespace Examples.CodeGen
 
         private void ProcessGameDatabase()
         {
-            var body = gameDatabaseContainer_SetupInstances_MethodDefinition.Body;
+            var body = gameDatabaseContainer_RegisterInstances_MethodDefinition.Body;
             var ilProcessor = body.GetILProcessor();
-            ilProcessor.RemoveAt(body.Instructions.Count - 1);
+            ilProcessor.Clear();
             
             foreach (var typeDefinition in moduleDefinition.GetAllTypes())
             {
@@ -288,19 +283,15 @@ namespace Examples.CodeGen
                 {
                     continue;
                 }
-            
+                
                 var typeReference = moduleDefinition.ImportReference(typeDefinition);
-                var singletonInstance = singleton_TypeReference.MakeGenericInstanceType(typeReference);
+
+                var instantiatedMethod = new GenericInstanceMethod(gameDatabaseContainer_Register_MethodReference);
+                instantiatedMethod.GenericArguments.Add(typeReference);
                 
-                var instantiatedMethod = new MethodReference(singleton_SetupInstance_MethodReference.Name, singleton_SetupInstance_MethodReference.ReturnType, singletonInstance)
-                {
-                    HasThis = singleton_SetupInstance_MethodReference.HasThis,
-                    CallingConvention = singleton_SetupInstance_MethodReference.CallingConvention
-                };
-                
-            
-                ilProcessor.Emit(OpCodes.Call, instantiatedMethod);
-                ilProcessor.Emit(OpCodes.Pop);
+                ilProcessor.Emit(OpCodes.Ldarg_0);
+                ilProcessor.Emit(OpCodes.Callvirt, instantiatedMethod);
+                ilProcessor.Emit(OpCodes.Nop);
             }
             
             ilProcessor.Emit(OpCodes.Ret);
@@ -315,7 +306,8 @@ namespace Examples.CodeGen
             messageTypeHelper_HandlerTypes_FieldReference.Resolve().IsPrivate = true;
             commandTypeHelper_TypeCodes_FieldReference.Resolve().IsPrivate = true;
             commandTypeHelper_CodeTypes_FieldReference.Resolve().IsPrivate = true;
-            gameDatabaseContainer_SetupInstances_MethodDefinition.IsPrivate = true;
+            gameDatabaseContainer_Register_MethodReference.Resolve().IsPrivate = true;
+            gameDatabaseContainer_RegisterInstances_MethodDefinition.IsPrivate = true;
         }
         
         private static void GenerateDictionaryIL(ILProcessor ilProcessor, int count, MethodReference methodReference, FieldReference fieldReference)

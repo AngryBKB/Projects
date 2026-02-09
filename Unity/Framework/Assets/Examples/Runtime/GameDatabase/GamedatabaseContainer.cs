@@ -9,24 +9,25 @@ namespace Examples
         private readonly List<IGameDatabase> gameDatabases = new List<IGameDatabase>();
 
         //il post will make this `private`
-        internal static void SetupInstances()
+        internal void RegisterInstances()
         {
             
         }
-        
-        public void Register(IGameDatabase gameDatabase)
-        {
-            gameDatabases.Add(gameDatabase);
-        }
 
-        public void Unregister(IGameDatabase gameDatabase)
+        //il post will make this `private`
+        internal void Register<T>() where T : GameDatabase<T>
         {
-            gameDatabases.Remove(gameDatabase);
+            var t = SingletonCreator.CreateInstance<T>();
+            if (t != null)
+            {
+                gameDatabases.Add(t);
+                GameDatabase<T>.Instance = t;
+            }
         }
         
         public async Task OnEnterGame()
         {
-            SetupInstances();
+            RegisterInstances();
 
             var count = gameDatabases.Count;
             for (var i = 0; i < count; i++)
@@ -78,6 +79,8 @@ namespace Examples
                 var gameDatabase = gameDatabases[i];
                 gameDatabase.Dispose();
             }
+            
+            gameDatabases.Clear();
         }
     }
 }
