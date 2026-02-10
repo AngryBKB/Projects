@@ -2,10 +2,12 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using Framework.Compress;
 using Framework.Core.Game;
 using Framework.ECS;
 using Framework.Logger;
 using Framework.Network;
+using Framework.Pool;
 
 namespace Examples
 {
@@ -81,12 +83,13 @@ namespace Examples
         public override void OnReceive(byte[] payload, int offset, int count)
         {
             var stream = pool.Get();
-            stream.Write(payload, offset, count);
+            GZipCompressor.Decompress(payload, offset, count, stream);
             stream.Seek(0, SeekOrigin.Begin);
+            
             var code = serializer.Deserialize(stream, out var message);
-            DispatchMessage(code, message);
-
             pool.Release(stream);
+
+            DispatchMessage(code, message);
         }
         
         private void DispatchMessage(ushort code, object value)
@@ -164,7 +167,15 @@ namespace Examples
         {
             var stream = pool.Get();
             serializer.Serialize(value, stream);
-            Send(stream.GetBuffer(), 0, (int)stream.Length);
+            stream.Seek(0, SeekOrigin.Begin);
+            
+            var compressStream = pool.Get();
+            GZipCompressor.Compress(stream, compressStream);
+            compressStream.Seek(0, SeekOrigin.Begin);
+            
+            base.Send(compressStream);
+
+            pool.Release(compressStream);
             pool.Release(stream);
         }
 

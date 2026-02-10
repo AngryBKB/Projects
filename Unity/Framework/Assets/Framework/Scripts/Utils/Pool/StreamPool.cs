@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.IO;
 
-namespace Framework.Network
+namespace Framework.Pool
 {
     public class StreamPool
     {

@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using Examples.Lockstep;
 using Framework.ECS;
 using Framework.Core.Game;
 
@@ -16,6 +17,10 @@ namespace Examples
                 {
                     GameDatabaseContainer.Instance.OnExitGame(); 
                     session.Close();
+                }
+                else
+                {
+                    RoomManager.Instance.Dispose();
                 }
                 
                 ObjectBase.Destroy(Player.current);

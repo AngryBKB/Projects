@@ -123,6 +123,11 @@ namespace Framework.Network
             service.Update();
         }
 
+        public void Send(int channelId, MemoryStream stream)
+        {
+            service.Send(channelId, stream);
+        }
+        
         public void Send(int channelId, byte[] payload)
         {
             service.Send(channelId, payload, 0, payload.Length);

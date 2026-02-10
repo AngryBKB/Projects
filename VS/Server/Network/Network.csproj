@@ -35,9 +35,6 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Session\Session.cs">
         <Link>Session\Session.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\StreamPool.cs">
-        <Link>StreamPool.cs</Link>
-      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Synchronizer\NetSyncArgs.cs">
         <Link>Synchronizer\NetSyncArgs.cs</Link>
       </Compile>

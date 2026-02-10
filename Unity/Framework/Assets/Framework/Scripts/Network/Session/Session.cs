@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 
 namespace Framework.Network
 {
@@ -21,6 +22,11 @@ namespace Framework.Network
             this.network = network;
             this.channelId = channelId;
             isConnect = false;
+        }
+
+        public void Send(MemoryStream stream)
+        {
+            network.Send(channelId, stream);
         }
         
         public void Send(byte[] payload)
