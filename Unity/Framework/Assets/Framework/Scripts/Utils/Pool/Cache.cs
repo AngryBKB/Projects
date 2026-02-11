@@ -5,7 +5,7 @@ namespace Framework.Pool
 {
     public static class Cache
     {
-        public static readonly byte[] bytes = new byte[ushort.MaxValue];
+        private static readonly byte[] bytes = new byte[ushort.MaxValue];
 
         public static int ToArray(BufferWriter writer, out byte[] array)
         {

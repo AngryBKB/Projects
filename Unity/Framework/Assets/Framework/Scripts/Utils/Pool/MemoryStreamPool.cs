@@ -3,19 +3,19 @@ using System.IO;
 
 namespace Framework.Pool
 {
-    public class StreamPool
+    public class MemoryStreamPool
     {
         private const int DefaultCapacity = 20480;
         
         private readonly int maxCapacity;
         private readonly Queue<MemoryStream> streams = new Queue<MemoryStream>();
 
-        public StreamPool() : this(DefaultCapacity)
+        public MemoryStreamPool() : this(DefaultCapacity)
         {
             
         }
         
-        public StreamPool(int capacity)
+        public MemoryStreamPool(int capacity)
         {
             if (capacity < 0)
             {
@@ -56,7 +56,7 @@ namespace Framework.Pool
         {
             if (stream.Capacity > maxCapacity)
             {
-                stream.Dispose();
+                stream.Close();
                 return;
             }
             
@@ -70,7 +70,7 @@ namespace Framework.Pool
         {
             foreach (var stream in streams)
             {
-                stream.Dispose();
+                stream.Close();
             }
             
             streams.Clear();

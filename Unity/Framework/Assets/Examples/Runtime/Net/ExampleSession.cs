@@ -16,13 +16,13 @@ namespace Examples
         private Entity entity;
         private readonly Dictionary<int, Action<IResponse>> responseActions = new Dictionary<int, Action<IResponse>>();
 
-        private readonly StreamPool pool = new StreamPool();
+        private readonly MemoryStreamPool pool = new MemoryStreamPool();
         private readonly IMessageSerializer serializer = new MessageSerializer();
         private readonly IMessageDispatcher dispatcher = new MessageDispatcher();
         
         public event Action<IRequest> onRequest;
         public event Action<IResponse> onResponse;
-        public event Action<IMessage> onMessage; 
+        public event Action<IMessage> onMessage;
 
         public ExampleSession(NetworkBase network, int channelId, Entity entity) : base(network, channelId)
         {
@@ -78,6 +78,22 @@ namespace Examples
         public virtual void Reply(IResponse response)
         {
             Send(response);
+        }
+        
+        private void Send(object value)
+        {
+            var stream = pool.Get();
+            serializer.Serialize(value, stream);
+            stream.Seek(0, SeekOrigin.Begin);
+            
+            var compressStream = pool.Get();
+            GZipCompressor.Compress(stream, compressStream);
+            compressStream.Seek(0, SeekOrigin.Begin);
+            
+            base.Send(compressStream);
+
+            pool.Release(compressStream);
+            pool.Release(stream);
         }
 
         public override void OnReceive(byte[] payload, int offset, int count)
@@ -161,22 +177,6 @@ namespace Examples
             {
                 onMessage.Invoke(message);
             }
-        }
-        
-        private void Send(object value)
-        {
-            var stream = pool.Get();
-            serializer.Serialize(value, stream);
-            stream.Seek(0, SeekOrigin.Begin);
-            
-            var compressStream = pool.Get();
-            GZipCompressor.Compress(stream, compressStream);
-            compressStream.Seek(0, SeekOrigin.Begin);
-            
-            base.Send(compressStream);
-
-            pool.Release(compressStream);
-            pool.Release(stream);
         }
 
         public override void Dispose()

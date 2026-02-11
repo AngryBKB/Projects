@@ -6,7 +6,7 @@ namespace Framework.Compress
 {
     public static class GZipCompressor
     {
-        private static readonly StreamPool pool = new StreamPool();
+        private static readonly MemoryStreamPool pool = new MemoryStreamPool();
 
         public static byte[] Compress(byte[] bytes)
         {

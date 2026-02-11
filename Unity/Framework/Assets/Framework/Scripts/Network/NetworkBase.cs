@@ -72,12 +72,10 @@ namespace Framework.Network
 
         private void OnRead(int channelId, MemoryStream stream)
         {
-            if (sessions.TryGetValue(channelId, out var session))
+            if (sessions.TryGetValue(channelId, out var session) && stream.TryGetBuffer(out var buffer))
             {
-                var payload = stream.GetBuffer();
-                var count = (int)stream.Length;
-                OnSessionReceive(session, payload, 0, count);
-                session.OnReceive(payload, 0, count);
+                OnSessionReceive(session, buffer.Array, buffer.Offset, buffer.Count);
+                session.OnReceive(buffer.Array, buffer.Offset, buffer.Count);
             }
         }
 

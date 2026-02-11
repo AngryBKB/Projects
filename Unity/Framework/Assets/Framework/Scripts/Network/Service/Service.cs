@@ -9,7 +9,7 @@ namespace Framework.Network
     public abstract class Service
     {
         public int id { get; protected set; }
-        public readonly StreamPool pool = new StreamPool();
+        public readonly MemoryStreamPool pool = new MemoryStreamPool();
         public event Action<int> onAccept;
         public event Action<int> onConnect;
         public event Action<int, int> onError; 
