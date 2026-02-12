@@ -60,9 +60,7 @@ namespace Framework.Pool
                 return;
             }
             
-            stream.Seek(0, SeekOrigin.Begin);
             stream.SetLength(0);
-
             streams.Enqueue(stream);
         }
 

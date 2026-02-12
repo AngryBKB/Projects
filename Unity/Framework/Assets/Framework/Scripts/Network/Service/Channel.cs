@@ -5,7 +5,7 @@ namespace Framework.Network
 {
     public abstract class Channel
     {
-        public int id { get; protected set; }
+        public int id { get; private set; }
         protected readonly Service service;
         public virtual bool isConnect { get; protected set; }
 
@@ -14,9 +14,9 @@ namespace Framework.Network
             get { return null; }
         }
 
-        protected Channel(int id, Service service)
+        protected Channel(Service service)
         {
-            this.id = id;
+            id = NetworkID.NextSafe();
             this.service = service;
         }
         
@@ -62,7 +62,7 @@ namespace Framework.Network
 
         internal virtual void Dispose()
         {
-            
+            id = 0;
         }
     }
 }

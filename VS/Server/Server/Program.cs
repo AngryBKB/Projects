@@ -2,6 +2,7 @@
 using System.Runtime.InteropServices;
 using System.Threading;
 using CommandLine;
+using Framework.Logger;
 using Framework.Pool;
 
 namespace Examples
@@ -18,6 +19,10 @@ namespace Examples
 
         private static void Main(string[] args)
         {
+            kcp2k.Log.Info = Log.Debug;
+            kcp2k.Log.Warning = Log.Warning;
+            kcp2k.Log.Error = Log.Error;
+            
             timeBeginPeriod(1);
 
             Options options = null;

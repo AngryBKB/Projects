@@ -4,5 +4,6 @@
     {
         Tcp,
         Udp,
+        Kcp,
     }
 }

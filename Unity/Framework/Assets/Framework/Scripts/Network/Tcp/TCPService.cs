@@ -11,10 +11,6 @@ namespace Framework.Network
         private SocketAsyncEventArgs acceptArgs = new SocketAsyncEventArgs();
         private readonly Dictionary<int, TCPChannel> channels = new Dictionary<int, TCPChannel>();
         
-        public TCPService(int id) : base(id)
-        {
-        }
-        
         private void OnCompleted(object sender, SocketAsyncEventArgs args)
         {
             if (socket == null)
@@ -69,11 +65,10 @@ namespace Framework.Network
                 if (s != null)
                 {
                     Log.DebugFormat("accept {0} {1}", socket.LocalEndPoint, s.RemoteEndPoint);
-                    var i = NetworkID.NextSafe();
-                    var channel = new TCPChannel(i, s, this);
+                    var channel = new TCPChannel(s, this);
                     channel.StartTransmission();
-                    channels.Add(i, channel);
-                    OnAccept(i);
+                    channels.Add(channel.id, channel);
+                    OnAccept(channel.id);
                 }
                 else
                 {
@@ -90,10 +85,9 @@ namespace Framework.Network
         
         internal override Channel Connect(EndPoint point)
         {
-            var i = NetworkID.NextSafe();
-            var channel = new TCPChannel(i, point, this);
+            var channel = new TCPChannel(point, this);
             channel.StartConnect();
-            channels.Add(i, channel);
+            channels.Add(channel.id, channel);
 
             return channel;
         }
@@ -118,8 +112,6 @@ namespace Framework.Network
 
         public override void Dispose()
         {
-            id = 0;
-            
             if (socket != null)
             {
                 socket.Close();

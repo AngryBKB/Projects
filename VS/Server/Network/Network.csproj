@@ -8,6 +8,66 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\CircularBuffer.cs">
         <Link>CircularBuffer.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\highlevel\Common.cs">
+        <Link>Kcp\kcp2k\highlevel\Common.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\highlevel\ErrorCode.cs">
+        <Link>Kcp\kcp2k\highlevel\ErrorCode.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\highlevel\Extensions.cs">
+        <Link>Kcp\kcp2k\highlevel\Extensions.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\highlevel\KcpChannel.cs">
+        <Link>Kcp\kcp2k\highlevel\KcpChannel.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\highlevel\KcpClient.cs">
+        <Link>Kcp\kcp2k\highlevel\KcpClient.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\highlevel\KcpConfig.cs">
+        <Link>Kcp\kcp2k\highlevel\KcpConfig.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\highlevel\KcpHeader.cs">
+        <Link>Kcp\kcp2k\highlevel\KcpHeader.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\highlevel\KcpPeer.cs">
+        <Link>Kcp\kcp2k\highlevel\KcpPeer.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\highlevel\KcpServer.cs">
+        <Link>Kcp\kcp2k\highlevel\KcpServer.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\highlevel\KcpServerConnection.cs">
+        <Link>Kcp\kcp2k\highlevel\KcpServerConnection.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\highlevel\KcpState.cs">
+        <Link>Kcp\kcp2k\highlevel\KcpState.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\highlevel\Log.cs">
+        <Link>Kcp\kcp2k\highlevel\Log.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\kcp\AckItem.cs">
+        <Link>Kcp\kcp2k\kcp\AckItem.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\kcp\AssemblyInfo.cs">
+        <Link>Kcp\kcp2k\kcp\AssemblyInfo.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\kcp\Kcp.cs">
+        <Link>Kcp\kcp2k\kcp\Kcp.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\kcp\Pool.cs">
+        <Link>Kcp\kcp2k\kcp\Pool.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\kcp\Segment.cs">
+        <Link>Kcp\kcp2k\kcp\Segment.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\kcp2k\kcp\Utils.cs">
+        <Link>Kcp\kcp2k\kcp\Utils.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\KCPChannel.cs">
+        <Link>Kcp\KCPChannel.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\KCPService.cs">
+        <Link>Kcp\KCPService.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\NetError.cs">
         <Link>NetError.cs</Link>
       </Compile>

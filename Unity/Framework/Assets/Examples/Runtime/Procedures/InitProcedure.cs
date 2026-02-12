@@ -81,7 +81,11 @@ namespace Examples
             //     RedDotKey.MainRedPanelPage1,
             //     RedDotKey.MainRedPanelPage2,
             // };
-                        
+            
+            kcp2k.Log.Info = Log.Debug;
+            kcp2k.Log.Warning = Log.Warning;
+            kcp2k.Log.Error = Log.Error;
+            
             MessageTypeHelper.Init();
             CommandTypeHelper.Init();
             

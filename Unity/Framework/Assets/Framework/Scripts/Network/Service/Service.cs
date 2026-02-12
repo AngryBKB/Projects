@@ -8,7 +8,7 @@ namespace Framework.Network
 {
     public abstract class Service
     {
-        public int id { get; protected set; }
+        public int id { get; private set; }
         public readonly MemoryStreamPool pool = new MemoryStreamPool();
         public event Action<int> onAccept;
         public event Action<int> onConnect;
@@ -17,9 +17,9 @@ namespace Framework.Network
 
         private readonly NetSynchronizer synchronizer;
 
-        protected Service(int id)
+        protected Service()
         {
-            this.id = id;
+            id = NetworkID.NextSafe();
             synchronizer = new NetSynchronizer(this);
         }
         
@@ -142,6 +142,8 @@ namespace Framework.Network
         public virtual void Dispose()
         {
             Log.Debug("service dispose");
+
+            id = 0;
             pool.Dispose();
         }
     }

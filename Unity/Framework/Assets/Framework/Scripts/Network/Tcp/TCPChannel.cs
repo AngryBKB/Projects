@@ -14,7 +14,6 @@ namespace Framework.Network
         private CircularBuffer sendBuffer = new CircularBuffer();
         private CircularBuffer receiveBuffer = new CircularBuffer();
         private PacketParser parser;
-        private EndPoint point;
 
         public sealed override bool isConnect { get; protected set; }
         public int error { get; private set; }
@@ -24,9 +23,9 @@ namespace Framework.Network
         {
             get
             {
-                if (point != null)
+                if (sendArgs.RemoteEndPoint != null)
                 {
-                    return point;
+                    return sendArgs.RemoteEndPoint;
                 }
 
                 if (socket != null)
@@ -38,22 +37,22 @@ namespace Framework.Network
             }
         }
 
-        private TCPChannel(int id, Service service) : base(id, service)
+        private TCPChannel(Service service) : base(service)
         {
             parser = new PacketParser(receiveBuffer);
             sendArgs.Completed += OnComplete;
             receiveArgs.Completed += OnComplete;
         }
 
-        public TCPChannel(int id, Socket socket, Service service) : this(id, service)
+        public TCPChannel(Socket socket, Service service) : this(service)
         {
             this.socket = socket;
             isConnect = true;
         }
 
-        public TCPChannel(int id, EndPoint endPoint, Service service) : this(id, service)
+        public TCPChannel(EndPoint endPoint, Service service) : this(service)
         {
-            point = endPoint;
+            sendArgs.RemoteEndPoint = endPoint;
             socket = new Socket(endPoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
         }
 
@@ -87,9 +86,8 @@ namespace Framework.Network
 
         internal override void ConnectAsync()
         {
-            Log.DebugFormat("start connect {0}", point);
+            Log.DebugFormat("start connect {0}", sendArgs.RemoteEndPoint);
 
-            sendArgs.RemoteEndPoint = point;
             if (socket.ConnectAsync(sendArgs))
             {
                 return;
@@ -213,7 +211,7 @@ namespace Framework.Network
                 return;
             }
 
-            sendBuffer.AddFirstIndex(count);            
+            sendBuffer.AddFirstIndex(count);
         }
 
         internal override void ReceiveAsync()
@@ -323,8 +321,6 @@ namespace Framework.Network
 
         internal override void Dispose()
         {
-            id = 0;
-            
             if (socket != null)
             {
                 try
@@ -360,9 +356,10 @@ namespace Framework.Network
             receiveBuffer = null;
 
             parser = null;
-            point = null;
             
             isConnect = false;
+            
+            base.Dispose();
         }
     }
 }

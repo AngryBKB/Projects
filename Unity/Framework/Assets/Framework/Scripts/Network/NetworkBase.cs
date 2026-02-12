@@ -19,7 +19,10 @@ namespace Framework.Network
             switch (protocol)
             {
                 case NetworkProtocol.Tcp:
-                    service = new TCPService(NetworkID.NextSafe());
+                    service = new TCPService();
+                    break;
+                case NetworkProtocol.Kcp:
+                    service = new KCPService();
                     break;
                 case NetworkProtocol.Udp:
                 default:

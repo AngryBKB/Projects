@@ -64,6 +64,7 @@ namespace Framework.Network
             cache[1] = (byte)((num >> 8) & 0xff);
             cache[2] = (byte)((num >> 16) & 0xff);
             cache[3] = (byte)((num >> 24) & 0xff);
+            
             return cache;
         }
     }

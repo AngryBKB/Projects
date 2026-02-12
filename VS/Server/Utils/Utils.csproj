@@ -35,6 +35,9 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\ListPool.cs">
         <Link>Pool\ListPool.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\MemoryStreamPool.cs">
+        <Link>Pool\MemoryStreamPool.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\ObjectPool.cs">
         <Link>Pool\ObjectPool.cs</Link>
       </Compile>
@@ -43,9 +46,6 @@
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\ReferencePool.cs">
         <Link>Pool\ReferencePool.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\StreamPool.cs">
-        <Link>Pool\StreamPool.cs</Link>
       </Compile>
     </ItemGroup>
 
