@@ -4,7 +4,7 @@ namespace Examples
 {
     public class Options
     {
-        [Option('i', "ip", Required = false, Default = "127.0.0.1")]
+        [Option('i', "ip", Required = false, Default = "0.0.0.0")]
         public string ip { get; set; }
         
         [Option('p', "port", Required = false, Default = 7788)]

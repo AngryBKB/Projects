@@ -7,17 +7,22 @@ namespace Framework.Network
     {
         public int id { get; private set; }
         protected readonly Service service;
-        public virtual bool isConnect { get; protected set; }
+        public bool isConnect { get; protected set; }
 
         public virtual EndPoint remoteEndPoint
         {
             get { return null; }
         }
 
-        protected Channel(Service service)
+        internal Channel(Service service)
         {
             id = NetworkID.NextSafe();
             this.service = service;
+        }
+
+        internal virtual void Tick()
+        {
+            
         }
         
         internal virtual void ConnectAsync()
@@ -60,9 +65,17 @@ namespace Framework.Network
 
         }
 
-        internal virtual void Dispose()
+        internal void Close()
+        {
+            service.OnDisconnect(this);
+            service.RemoveChannelInternal(this);
+            OnClose();
+        }
+        
+        internal virtual void OnClose()
         {
             id = 0;
+            isConnect = false;
         }
     }
 }

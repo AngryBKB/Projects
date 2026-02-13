@@ -40,7 +40,7 @@ namespace kcp2k
         protected readonly Action<ErrorCode, string> OnErrorCallback;
 
         // state
-        bool active = false; // active between when connect() and disconnect() are called
+        protected bool active = false; // active between when connect() and disconnect() are called
         public bool connected;
 
         public KcpClient(Action OnConnected,

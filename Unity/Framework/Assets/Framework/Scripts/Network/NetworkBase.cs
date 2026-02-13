@@ -1,7 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Net;
+using Framework.Logger;
+using System.Collections.Generic;
 
 namespace Framework.Network
 {
@@ -31,10 +32,16 @@ namespace Framework.Network
 
             service.onAccept += OnAccept;
             service.onConnect += OnConnect;
+            service.onDisconnect += OnDisconnect;
             service.onRead += OnRead;
             service.onError += OnError;
         }
 
+        public void Accept(string address, int port)
+        {
+            service.Accept(address, port);
+        }
+        
         public void Accept(EndPoint point)
         {
             service.Accept(point);
@@ -44,7 +51,6 @@ namespace Framework.Network
         {
             var session = CreateSession(channelId);
             session.OnAccept();
-            
             OnSessionAccept(session);
         }
 
@@ -52,7 +58,13 @@ namespace Framework.Network
         {
             
         }
-
+        
+        public Session Connect(string address, int port)
+        {
+            var channel = service.Connect(address, port);
+            return CreateSession(channel.id);
+        }
+        
         public Session Connect(EndPoint point)
         {
             var channel = service.Connect(point);
@@ -73,12 +85,48 @@ namespace Framework.Network
             
         }
 
+        private void OnDisconnect(int channelId)
+        {
+            if (sessions.TryGetValue(channelId, out var session))
+            {
+                session.OnDisconnect();
+                OnSessionDisconnect(session);
+                
+                session.Dispose();
+                OnDisposeSession(session);
+
+                sessions.Remove(channelId);
+            }
+        }
+        
+        protected virtual void OnSessionDisconnect(Session session)
+        {
+            
+        }
+
+        protected virtual void OnDisposeSession(Session session)
+        {
+            
+        }
+
         private void OnRead(int channelId, MemoryStream stream)
         {
-            if (sessions.TryGetValue(channelId, out var session) && stream.TryGetBuffer(out var buffer))
+            try
             {
-                OnSessionReceive(session, buffer.Array, buffer.Offset, buffer.Count);
-                session.OnReceive(buffer.Array, buffer.Offset, buffer.Count);
+                if (sessions.TryGetValue(channelId, out var session) && stream.TryGetBuffer(out var buffer))
+                {
+                    session.OnReceive(buffer.Array, buffer.Offset, buffer.Count);
+                    OnSessionReceive(session, buffer.Array, buffer.Offset, buffer.Count);
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+
+                if (disconnectOnReadError)
+                {
+                    CloseChannel(channelId);
+                }
             }
         }
 
@@ -89,18 +137,14 @@ namespace Framework.Network
 
         private void OnError(int channelId, int error)
         {
-            if (error == NetError.ERR_TCPReadError && !disconnectOnReadError)
-            {
-                return;
-            }
-            
-            if (sessions.TryGetValue(channelId, out var session))
-            {
-                session.OnDisconnect();
-                CloseChannel(channelId, true);
-            }
+
         }
 
+        public bool ChannelIsConnect(int channelId)
+        {
+            return service.CheckIsConnect(channelId);
+        }
+        
         private Session CreateSession(int channelId)
         {
             if (!sessions.TryGetValue(channelId, out var session))
@@ -142,27 +186,11 @@ namespace Framework.Network
         public void CloseChannel(int channelId, bool immediate = false)
         {
             service.CloseChannel(channelId, immediate);
-            if (sessions.TryGetValue(channelId, out var session))
-            {
-                sessions.Remove(channelId);
-                
-                OnDisposeSession(session);
-                session.Dispose();
-            }
         }
 
-        public void CloseAllChannels(bool immediate = false)
+        public void CloseAllChannel(bool immediate = false)
         {
-            var list = new List<int>(sessions.Keys);
-            foreach (var l in list)
-            {
-                CloseChannel(l, immediate);
-            }
-        }
-
-        protected virtual void OnDisposeSession(Session session)
-        {
-            
+            service.CloseAllChannel(immediate);
         }
 
         public void Close()
@@ -173,16 +201,12 @@ namespace Framework.Network
             }
 
             isClosed = true;
-            foreach (var session in sessions.Values)
-            {
-                session.Dispose();
-            }
-            
+            CloseAllChannel(true);
             sessions.Clear();
 
             if (service != null)
             {
-                service.Dispose();
+                service.Close();
                 service = null;
             }
         }

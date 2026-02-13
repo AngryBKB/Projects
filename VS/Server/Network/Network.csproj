@@ -65,6 +65,18 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\KCPChannel.cs">
         <Link>Kcp\KCPChannel.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\KCPClientChannel.cs">
+        <Link>Kcp\KCPClientChannel.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\KcpEx\KCPClient.cs">
+        <Link>Kcp\KcpEx\KCPClient.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\KcpEx\KCPServer.cs">
+        <Link>Kcp\KcpEx\KCPServer.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\KCPServerChannel.cs">
+        <Link>Kcp\KCPServerChannel.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Kcp\KCPService.cs">
         <Link>Kcp\KCPService.cs</Link>
       </Compile>

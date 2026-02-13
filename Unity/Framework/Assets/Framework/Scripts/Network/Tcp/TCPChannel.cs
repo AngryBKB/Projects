@@ -9,14 +9,12 @@ namespace Framework.Network
     public class TCPChannel : Channel
     {
         private Socket socket;
-        private SocketAsyncEventArgs sendArgs = new SocketAsyncEventArgs();
-        private SocketAsyncEventArgs receiveArgs = new SocketAsyncEventArgs();
-        private CircularBuffer sendBuffer = new CircularBuffer();
-        private CircularBuffer receiveBuffer = new CircularBuffer();
+        private SocketAsyncEventArgs sendArgs;
+        private SocketAsyncEventArgs receiveArgs;
+        private CircularBuffer sendBuffer;
+        private CircularBuffer receiveBuffer;
         private PacketParser parser;
-
-        public sealed override bool isConnect { get; protected set; }
-        public int error { get; private set; }
+        
         private bool isSending;
 
         public override EndPoint remoteEndPoint
@@ -37,31 +35,33 @@ namespace Framework.Network
             }
         }
 
-        private TCPChannel(Service service) : base(service)
+        internal TCPChannel(Service service) : base(service)
         {
+            sendArgs = new SocketAsyncEventArgs();
+            receiveArgs = new SocketAsyncEventArgs();
+            sendBuffer = new CircularBuffer();
+            receiveBuffer = new CircularBuffer();
+            
             parser = new PacketParser(receiveBuffer);
             sendArgs.Completed += OnComplete;
             receiveArgs.Completed += OnComplete;
         }
 
-        public TCPChannel(Socket socket, Service service) : this(service)
+        internal void OnAccept(Socket acceptSocket)
         {
-            this.socket = socket;
+            socket = acceptSocket;
             isConnect = true;
+            StartTransmission();
         }
-
-        public TCPChannel(EndPoint endPoint, Service service) : this(service)
+        
+        internal void Connect(EndPoint endPoint)
         {
             sendArgs.RemoteEndPoint = endPoint;
             socket = new Socket(endPoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
-        }
-
-        internal void StartConnect()
-        {
             service.AddNetSync(NetOperation.ConnectStart, id);
         }
 
-        internal void StartTransmission()
+        private void StartTransmission()
         {
             service.AddNetSync(NetOperation.SendStart, id);
             service.AddNetSync(NetOperation.ReceiveStart, id);
@@ -110,13 +110,12 @@ namespace Framework.Network
                 return;
             }
 
-            Log.DebugFormat("connect {0}", sendArgs.RemoteEndPoint);
-
-            service.OnConnect(id);
 
             isConnect = true;
             sendArgs.RemoteEndPoint = null;
             StartTransmission();
+            
+            service.OnConnect(this);
         }
 
         public override void Send(Stream stream)
@@ -160,8 +159,6 @@ namespace Framework.Network
                 {
                     size = count;
                 }
-            
-                //Log.Debug("start send");
 
                 try
                 {
@@ -184,7 +181,6 @@ namespace Framework.Network
 
         internal override void OnSendComplete()
         {
-            //Log.Debug("send complete");
             HandleSend();
             isSending = false;
             service.AddNetSync(NetOperation.SendStart, id);
@@ -216,8 +212,6 @@ namespace Framework.Network
 
         internal override void ReceiveAsync()
         {
-            //Log.Debug("start receive");
-
             while (true)
             {
                 if (socket == null)
@@ -245,8 +239,6 @@ namespace Framework.Network
 
         internal override void OnReceiveComplete()
         {
-            //Log.Debug("receive complete");
-
             HandleReceive();
             service.AddNetSync(NetOperation.ReceiveStart, id);
         }
@@ -312,14 +304,14 @@ namespace Framework.Network
             }
         }
 
-        private void Error(int err)
+        private void Error(int error)
         {
-            Log.ErrorFormat("channel error {0}", err);
-            error = err;
-            service.OnError(id, err);
+            Log.ErrorFormat("channel error {0}", error);
+            service.OnError(id, error);
+            service.CloseChannel(id, false);
         }
 
-        internal override void Dispose()
+        internal override void OnClose()
         {
             if (socket != null)
             {
@@ -357,9 +349,7 @@ namespace Framework.Network
 
             parser = null;
             
-            isConnect = false;
-            
-            base.Dispose();
+            base.OnClose();
         }
     }
 }

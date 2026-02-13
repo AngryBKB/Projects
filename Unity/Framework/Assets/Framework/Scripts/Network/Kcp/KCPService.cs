@@ -1,17 +1,30 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Net;
+using Framework.Pool;
 using kcp2k;
 
 namespace Framework.Network
 {
     public class KCPService : Service
     {
-        internal KcpServer kcpServer;
-        private readonly Dictionary<int, KCPChannel> channels = new Dictionary<int, KCPChannel>();
+        private KCPServer kcpServer;
         private readonly Dictionary<int, int> connectinToChannels = new Dictionary<int, int>();
-        
-        internal override void Accept(EndPoint point)
+
+        public override EndPoint localEndPoint
+        {
+            get
+            {
+                if (kcpServer != null)
+                {
+                    return kcpServer.LocalEndPoint;
+                }
+                
+                return null;
+            }
+        }
+
+        internal override void Accept(EndPoint endPoint)
         {
             if (kcpServer != null)
             {
@@ -19,19 +32,18 @@ namespace Framework.Network
             }
 
             var config = new KcpConfig(false);
-            kcpServer = new KcpServer(OnConnected, OnData, OnDisconnected, OnError, config);
+            kcpServer = new KCPServer(OnConnected, OnData, OnDisconnected, OnError, config);
 
-            var ipEndPoint = (IPEndPoint)point;
-            kcpServer.Start((ushort)ipEndPoint.Port);
+            kcpServer.Start(endPoint);
             
             Logger.Log.DebugFormat("start accept {0}", kcpServer.LocalEndPoint);
         }
         
-        internal override Channel Connect(EndPoint point)
+        public override Channel Connect(EndPoint endPoint)
         {
-            var channel = new KCPChannel(this, 1);
-            channel.StartConnect(point);
-            channels.Add(channel.id, channel);
+            var channel = new KCPClientChannel(this);
+            channel.Connect(endPoint);
+            AddChannelInternal(channel);
 
             return channel;
         }
@@ -43,63 +55,51 @@ namespace Framework.Network
             {
                 kcpServer.Tick();
             }
-            
-            foreach (var channel in channels.Values)
+
+            var allChannels = ListPool<Channel>.Get();
+            allChannels.AddRange(channels.Values);
+            foreach (var channel in allChannels)
             {
                 channel.Tick();
             }
+
+            ListPool<Channel>.Release(allChannels);
         }
 
         private void OnConnected(int connectionId)
         {
-            Logger.Log.DebugFormat("accept {0} {1}", kcpServer.LocalEndPoint, kcpServer.GetClientEndPoint(connectionId));
-            
-            var channel = new KCPChannel(connectionId, this);
-            channels.Add(channel.id, channel);
+            var channel = new KCPServerChannel(kcpServer, this);
+            channel.OnAccept(connectionId);
             connectinToChannels.Add(connectionId, channel.id);
             
-            OnAccept(channel.id);
-        }
-
-        public override Channel GetChannel(int channelId)
-        {
-            channels.TryGetValue(channelId, out var channel);
-            return channel;
+            OnAccept(channel);
         }
         
-        public override bool TryGetChannel(int channelId, out Channel channel)
+        private bool TryGetChannel(int channelId, out KCPChannel kcpChannel)
         {
-            var b = channels.TryGetValue(channelId, out var c);
-            channel = c;
-            return b;
-        }
-        
-        private bool TryGetChannel(int channelId, out KCPChannel channel)
-        {
-            var b = channels.TryGetValue(channelId, out var c);
-            channel = c;
-            return b;
-        }
-        
-        private bool TryGetChannelByConnectionId(int connectionId, out KCPChannel channel)
-        {
-            if (connectinToChannels.TryGetValue(connectionId, out var channelId))
+            if (TryGetChannel(channelId, out Channel channel))
             {
-                return TryGetChannel(channelId, out channel);
+                kcpChannel = (KCPChannel)channel;
+                return true;
             }
             
-            channel = null;
+            kcpChannel = null;
             return false;
         }
         
-        internal override void RemoveChannel(int channelId)
+        private bool TryGetChannelByConnectionId(int connectionId, out KCPChannel kcpChannel)
         {
-            channels.Remove(channelId);
+            if (connectinToChannels.TryGetValue(connectionId, out var channelId))
+            {
+                return TryGetChannel(channelId, out kcpChannel);
+            }
+            
+            kcpChannel = null;
+            return false;
         }
 
         private void OnData(int connectionId, ArraySegment<byte> segment, KcpChannel channel)
         {
-            Logger.Log.DebugFormat("OnData, {0}", segment.Count);
             if (TryGetChannelByConnectionId(connectionId, out var kcpChannel))
             {
                 kcpChannel.OnData(segment, channel);
@@ -122,12 +122,9 @@ namespace Framework.Network
             }
         }
 
-        public override void Dispose()
+        public override void Close()
         {
-            foreach (var channel in channels.Values)
-            {
-                channel.Dispose();
-            }
+            CloseAllChannel(false);
             
             if (kcpServer != null)
             {
@@ -135,7 +132,7 @@ namespace Framework.Network
                 kcpServer = null;
             }
             
-            base.Dispose();
+            base.Close();
         }
     }
 }

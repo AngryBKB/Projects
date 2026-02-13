@@ -31,13 +31,13 @@ namespace Examples
             Update();
             LateUpdate();
         }
-        
-        public void Update()
+
+        private void Update()
         {
             EntitySystem.current.Update();
         }
 
-        public void LateUpdate()
+        private void LateUpdate()
         {
             EntitySystem.current.LateUpdate();
         }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using Framework.Logger;
@@ -12,18 +13,28 @@ namespace Framework.Network
         public readonly MemoryStreamPool pool = new MemoryStreamPool();
         public event Action<int> onAccept;
         public event Action<int> onConnect;
+        public event Action<int> onDisconnect;
         public event Action<int, int> onError; 
         public event Action<int, MemoryStream> onRead;
 
         private readonly NetSynchronizer synchronizer;
 
+        protected readonly Dictionary<int, Channel> channels = new Dictionary<int, Channel>();
+        
+        public virtual EndPoint localEndPoint { get; }
+        
         protected Service()
         {
             id = NetworkID.NextSafe();
             synchronizer = new NetSynchronizer(this);
         }
+
+        internal void Accept(string address, int port)
+        {
+            Accept(new IPEndPoint(IPAddress.Parse(address), port));
+        }
         
-        internal virtual void Accept(EndPoint point)
+        internal virtual void Accept(EndPoint endPoint)
         {
             
         }
@@ -38,7 +49,12 @@ namespace Framework.Network
          
         }
         
-        internal virtual Channel Connect(EndPoint point)
+        public virtual Channel Connect(string address, int port)
+        {
+            return Connect(new IPEndPoint(IPAddress.Parse(address), port));
+        }
+        
+        public virtual Channel Connect(EndPoint endPoint)
         {
             return null;
         }
@@ -64,19 +80,30 @@ namespace Framework.Network
             }
         }
 
+        public bool CheckIsConnect(int channelId)
+        {
+            if (TryGetChannel(channelId, out var channel))
+            {
+                return channel.isConnect;
+            }
+            
+            return false;
+        }
+        
         public virtual Channel GetChannel(int channelId)
         {
-            return null;
+            channels.TryGetValue(channelId, out var channel);
+            return channel;
         }
 
         public virtual bool TryGetChannel(int channelId, out Channel channel)
         {
-            channel = null;
-            return false;
+            return channels.TryGetValue(channelId, out channel);
         }
         
         internal virtual void CloseChannel(int channelId, bool immediate)
         {
+            Log.DebugFormat("Service CloseChannel:{0}", channelId);
             if (immediate)
             {
                 OnCloseChannel(channelId);
@@ -87,35 +114,66 @@ namespace Framework.Network
             }
         }
 
+        public void CloseAllChannel(bool immediate)
+        {
+            var allChannels = ListPool<Channel>.Get();
+            allChannels.AddRange(channels.Values);
+            foreach (var channel in allChannels)
+            {
+                CloseChannel(channel.id, immediate);
+            }
+
+            ListPool<Channel>.Release(allChannels);
+        }
+
         internal virtual void OnCloseChannel(int channelId)
         {
             if (TryGetChannel(channelId, out var channel))
             {
                 Log.ErrorFormat("channel close, id:{0} address:{1}", channelId, channel.remoteEndPoint);
-                RemoveChannel(channelId);
-                channel.Dispose();
+                channel.Close();
             }
         }
 
-        internal void OnAccept(int channelId)
+        internal void OnAccept(Channel channel)
         {
+            Log.DebugFormat("accept {0} {1}", localEndPoint, channel.remoteEndPoint);
+
+            AddChannelInternal(channel);
+            
             if (onAccept != null)
             {
-                onAccept.Invoke(channelId);
+                onAccept.Invoke(channel.id);
             }
         }
 
-        internal void OnConnect(int channelId)
+        internal void OnConnect(Channel channel)
         {
+            Log.DebugFormat("connect {0}", channel.remoteEndPoint);
+            
             if (onConnect != null)
             {
-                onConnect.Invoke(channelId);
+                onConnect.Invoke(channel.id);
+            }
+        }
+        
+        internal void OnDisconnect(Channel channel)
+        {
+            Log.DebugFormat("Service OnDisconnect:{0} {1}", channel.id, channel.remoteEndPoint);
+            if (onDisconnect != null)
+            {
+                onDisconnect.Invoke(channel.id);
             }
         }
 
-        internal virtual void RemoveChannel(int channelId)
+        internal void AddChannelInternal(Channel channel)
         {
-            
+            channels.Add(channel.id, channel);
+        }
+        
+        internal void RemoveChannelInternal(Channel channel)
+        {
+            channels.Remove(channel.id);
         }
         
         internal void OnRead(int channelId, MemoryStream stream)
@@ -139,9 +197,9 @@ namespace Framework.Network
             synchronizer.Add(new NetSyncArgs(netOperation, netId));
         }
         
-        public virtual void Dispose()
+        public virtual void Close()
         {
-            Log.Debug("service dispose");
+            Log.Debug("service close");
 
             id = 0;
             pool.Dispose();

@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Net;
+﻿using System.Net;
 using System.Net.Sockets;
 using Framework.Logger;
 
@@ -8,9 +7,41 @@ namespace Framework.Network
     public class TCPService : Service
     {
         private Socket socket;
-        private SocketAsyncEventArgs acceptArgs = new SocketAsyncEventArgs();
-        private readonly Dictionary<int, TCPChannel> channels = new Dictionary<int, TCPChannel>();
+        private SocketAsyncEventArgs acceptArgs;
+
+        public override EndPoint localEndPoint
+        {
+            get
+            {
+                if (socket != null)
+                {
+                    return socket.LocalEndPoint;
+                }
+                
+                return null;
+            }
+        }
+
+        public TCPService()
+        {
+            acceptArgs = new SocketAsyncEventArgs();
+            acceptArgs.Completed += OnCompleted;
+        }
         
+        internal override void Accept(EndPoint endPoint)
+        {
+            if (socket != null)
+            {
+                return;
+            }
+
+            socket = new Socket(endPoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+            socket.Bind(endPoint);
+            socket.Listen(1000);
+
+            AddNetSync(NetOperation.AcceptStart);
+        }
+
         private void OnCompleted(object sender, SocketAsyncEventArgs args)
         {
             if (socket == null)
@@ -23,20 +54,14 @@ namespace Framework.Network
                 AddNetSync(NetOperation.AcceptEnd);
             }
         }
-
-        internal override void Accept(EndPoint point)
+        
+        public override Channel Connect(EndPoint endPoint)
         {
-            if (socket != null)
-            {
-                return;
-            }
+            var channel = new TCPChannel(this);
+            channel.Connect(endPoint);
+            AddChannelInternal(channel);
 
-            socket = new Socket(point.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
-            socket.Bind(point);
-            socket.Listen(1000);
-
-            acceptArgs.Completed += OnCompleted;
-            AddNetSync(NetOperation.AcceptStart);
+            return channel;
         }
         
         internal override void AcceptAsync()
@@ -61,14 +86,12 @@ namespace Framework.Network
             var error = acceptArgs.SocketError;
             if (error == SocketError.Success)
             {
-                var s = acceptArgs.AcceptSocket;
-                if (s != null)
+                var acceptSocket = acceptArgs.AcceptSocket;
+                if (acceptSocket != null)
                 {
-                    Log.DebugFormat("accept {0} {1}", socket.LocalEndPoint, s.RemoteEndPoint);
-                    var channel = new TCPChannel(s, this);
-                    channel.StartTransmission();
-                    channels.Add(channel.id, channel);
-                    OnAccept(channel.id);
+                    var channel = new TCPChannel(this);
+                    channel.OnAccept(acceptSocket);
+                    OnAccept(channel);
                 }
                 else
                 {
@@ -82,36 +105,11 @@ namespace Framework.Network
 
             AcceptAsync();
         }
-        
-        internal override Channel Connect(EndPoint point)
-        {
-            var channel = new TCPChannel(point, this);
-            channel.StartConnect();
-            channels.Add(channel.id, channel);
 
-            return channel;
-        }
-
-        public override Channel GetChannel(int channelId)
+        public override void Close()
         {
-            channels.TryGetValue(channelId, out var channel);
-            return channel;
-        }
-
-        public override bool TryGetChannel(int channelId, out Channel channel)
-        {
-            var b = channels.TryGetValue(channelId, out var c);
-            channel = c;
-            return b;
-        }
-
-        internal override void RemoveChannel(int channelId)
-        {
-            channels.Remove(channelId);
-        }
-
-        public override void Dispose()
-        {
+            CloseAllChannel(false);
+            
             if (socket != null)
             {
                 socket.Close();
@@ -121,15 +119,8 @@ namespace Framework.Network
             acceptArgs.Completed -= OnCompleted;
             acceptArgs.Dispose();
             acceptArgs = null;
-            
-            foreach (var channel in channels.Values)
-            {
-                channel.Dispose();
-            }
-            
-            channels.Clear();
 
-            base.Dispose();
+            base.Close();
         }
     }
 }

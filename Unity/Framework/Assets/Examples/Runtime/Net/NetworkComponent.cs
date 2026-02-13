@@ -56,9 +56,9 @@ namespace Examples
             network.CloseChannel(channelId, immediate);
         }
 
-        public void CloseAllChannels(bool immediate = false)
+        public void CloseAllChannel(bool immediate = false)
         {
-            network.CloseAllChannels(immediate);
+            network.CloseAllChannel(immediate);
         }
 
         public void Close()

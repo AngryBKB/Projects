@@ -221,9 +221,7 @@ namespace Examples
         {
             if (session != null)
             {
-                //OnDisconnect();
                 session.Close();
-                session = null;
             }
         }
 

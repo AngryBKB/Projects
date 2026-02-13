@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using Framework.Logger;
 
 namespace Framework.Network
 {
@@ -225,6 +226,10 @@ namespace Framework.Network
             {
                 RemoveFirst();
             }
+            else if (firstIndex > chunkSize)
+            {
+                Log.ErrorFormat("firstIndex > chunkSize!!!");
+            }
         }
 
         public void AddLastIndex(int index)
@@ -233,6 +238,10 @@ namespace Framework.Network
             if (lastIndex == chunkSize)
             {
                 AddLast();
+            }
+            else if (lastIndex > chunkSize)
+            {
+                Log.ErrorFormat("lastIndex > chunkSize!!!");
             }
         }
     }

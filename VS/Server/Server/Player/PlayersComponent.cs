@@ -6,6 +6,7 @@ using Examples.Lockstep;
 using Framework.Core.Game;
 using Framework.Network;
 using Framework.ECS;
+using Framework.Logger;
 using Framework.Pool;
 
 namespace Examples
@@ -70,6 +71,8 @@ namespace Examples
             session.AddComponent<PlayerComponent>().player = player;
             
             players.Add(session.channelId, player);
+            
+            Log.DebugFormat("AddPlayer:{0}, {1}", session.channelId, player.userName);
         }
 
         public Player FindPlayer(int userId)
@@ -95,6 +98,8 @@ namespace Examples
         {
             if (players.TryGetValue(session.channelId, out var player))
             {
+                Log.DebugFormat("RemovePlayer:{0}, {1}", session.channelId, player.userName);
+                
                 players.Remove(session.channelId);
                 var roomsComponent = session.GetEntityParent().GetComponent<RoomsComponent>();
                 roomsComponent.OnPlayerLeaveRoom(player);

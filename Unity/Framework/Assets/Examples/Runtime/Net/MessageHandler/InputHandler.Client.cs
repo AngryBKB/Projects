@@ -8,7 +8,7 @@ namespace Examples
     {
         protected override void Run(Session session, S_Input message)
         {
-            Log.Debug(message.input);
+            Log.DebugFormat("{0}:{1}", nameof(InputHandler), message.input);
         }
     }
 }

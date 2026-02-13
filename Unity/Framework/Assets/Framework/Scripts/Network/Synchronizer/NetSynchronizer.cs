@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Concurrent;
+using Framework.Logger;
 
 namespace Framework.Network
 {
@@ -26,10 +27,12 @@ namespace Framework.Network
             {
                 return;
             }
-
+            
             isInUpdate = true;
-            while (true)
+            var count = syncArgs.Count;
+            while (count > 0)
             {
+                count -= 1;
                 if (!syncArgs.TryDequeue(out var args))
                 {
                     break;

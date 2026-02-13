@@ -10,10 +10,10 @@ namespace Examples
     internal class Program
     {
         [DllImport("winmm")]
-        static extern void timeBeginPeriod(int t);
+        private static extern void timeBeginPeriod(int t);
 
         [DllImport("winmm")]
-        static extern void timeEndPeriod(int t);
+        private static extern void timeEndPeriod(int t);
 
         private static bool exit;
 
@@ -84,6 +84,16 @@ namespace Examples
                     //Game.instance.Close();
                     exit = true;
                     break;
+                }
+
+                if (string.Equals(line, "kick", StringComparison.CurrentCultureIgnoreCase))
+                {
+                    foreach (var scene in Game.instance.root.GetChilds<Scene>())
+                    {
+                        var players = scene.GetComponent<PlayersComponent>();
+                        players.CloseAll();
+                    }
+                    continue;
                 }
 
                 var s_input = new S_Input();

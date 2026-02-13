@@ -14,14 +14,40 @@ namespace Framework.Network
         public event Action onDispose;
 
         private bool isClosed;
-        
-        public bool isConnect { get; private set; }
+
+        public bool isConnect
+        {
+            get
+            {
+                return network.ChannelIsConnect(channelId);
+            }
+        }
 
         public Session(NetworkBase network, int channelId)
         {
             this.network = network;
             this.channelId = channelId;
-            isConnect = false;
+        }
+
+        internal virtual void OnAccept()
+        {
+            
+        }
+
+        internal virtual void OnConnect()
+        {
+            if (onConnect != null)
+            {
+                onConnect.Invoke();
+            }
+        }
+
+        internal void OnDisconnect()
+        {
+            if (onDisconnect != null)
+            {
+                onDisconnect.Invoke();
+            }
         }
 
         public void Send(MemoryStream stream)
@@ -41,29 +67,6 @@ namespace Framework.Network
 
         public abstract void OnReceive(byte[] payload, int offset, int count);
 
-        internal virtual void OnAccept()
-        {
-            isConnect = true;
-        }
-
-        internal virtual void OnConnect()
-        {
-            isConnect = true;
-            if (onConnect != null)
-            {
-                onConnect.Invoke();
-            }
-        }
-
-        internal void OnDisconnect()
-        {
-            isConnect = false;
-            if (onDisconnect != null)
-            {
-                onDisconnect.Invoke();
-            }
-        }
-
         public void ForceUpdate()
         {
             network.Update();
@@ -71,7 +74,6 @@ namespace Framework.Network
 
         public void Close()
         {
-            OnDisconnect();
             network.CloseChannel(channelId);
         }
         
@@ -90,7 +92,6 @@ namespace Framework.Network
             
             channelId = 0;
             network = null;
-            isConnect = false;
             onConnect = null;
             onDisconnect = null;
             onDispose = null;

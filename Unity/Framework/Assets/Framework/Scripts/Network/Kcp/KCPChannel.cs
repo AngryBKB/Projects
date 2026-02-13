@@ -1,86 +1,26 @@
 ﻿using System;
 using System.IO;
-using System.Net;
 using kcp2k;
+using Log = Framework.Logger.Log;
 
 namespace Framework.Network
 {
-    public class KCPChannel : Channel
+    public abstract class KCPChannel : Channel
     {
-        private int connectionId;
-        private KcpClient kcpClient;
-        
-        private CircularBuffer sendBuffer = new CircularBuffer();
-        private CircularBuffer receiveBuffer = new CircularBuffer();
+        private CircularBuffer sendBuffer;
+        private CircularBuffer receiveBuffer;
         private PacketParser parser;
 
-        public override bool isConnect
+        internal KCPChannel(Service service) : base(service)
         {
-            get
-            {
-                if (connectionId != 0)
-                {
-                    return true;
-                }
-                
-                if (kcpClient != null)
-                {
-                    return kcpClient.connected;
-                }
-                
-                return false;
-            }
-        }
-
-        public override EndPoint remoteEndPoint
-        {
-            get
-            {
-                if (connectionId != 0)
-                {
-                    var kcpService = (KCPService)service;
-                    return kcpService.kcpServer.GetClientEndPoint(connectionId);
-                }
-                
-                if (kcpClient != null)
-                {
-                    return kcpClient.remoteEndPoint;
-                }
-
-                return null;
-            }
-        }
-
-        private KCPChannel(Service service) : base(service)
-        {
+            sendBuffer = new CircularBuffer();
+            receiveBuffer = new CircularBuffer();
             parser = new PacketParser(receiveBuffer);
         }
-        
-        public KCPChannel(Service service, int a) : this(service)
-        {
-            var config = new KcpConfig(false);
-            kcpClient = new KcpClient(OnConnected, OnData, OnDisconnected, OnError, config);
-        }
 
-        public KCPChannel(int connectionId, Service service) : this(service)
+        internal override void Tick()
         {
-            this.connectionId = connectionId;
-        }
 
-        public void StartConnect(EndPoint endPoint)
-        {
-            Logger.Log.DebugFormat("start connect {0}", endPoint);
-            
-            var ipEndPoint = (IPEndPoint)endPoint;
-            kcpClient.Connect(ipEndPoint.Address.ToString(), (ushort)ipEndPoint.Port);
-        }
-
-        public void Tick()
-        {
-            if (kcpClient != null)
-            {
-                kcpClient.Tick();
-            }
         }
         
         public override void Send(byte[] bytes, int offset, int count)
@@ -89,7 +29,7 @@ namespace Framework.Network
             sendBuffer.Write(bits, 0, bits.Length);
             sendBuffer.Write(bytes, offset, count);
             
-            SendAsync();
+            service.AddNetSync(NetOperation.SendStart, id);
         }
 
         public override void Send(Stream stream)
@@ -97,13 +37,13 @@ namespace Framework.Network
             var bites = parser.Bit((int)(stream.Length - stream.Position));
             sendBuffer.Write(bites, 0, bites.Length);
             sendBuffer.Write(stream);
-
-            SendAsync();
+            
+            service.AddNetSync(NetOperation.SendStart, id);
         }
         
         internal override void SendAsync()
         {
-            while (connectionId != 0 || kcpClient != null)
+            while (isConnect)
             {
                 var count = sendBuffer.length;
                 if (count == 0)
@@ -118,24 +58,17 @@ namespace Framework.Network
                 }
             
                 var segment = new ArraySegment<byte>(sendBuffer.first, sendBuffer.firstIndex, size);
-                if (kcpClient != null)
-                {
-                    kcpClient.Send(segment, KcpChannel.Reliable);
-                }
-                else
-                {
-                    Console.WriteLine("send SendAsync");
-                    ((KCPService)service).kcpServer.Send(connectionId, segment, KcpChannel.Reliable);
-                }
+                SendData(segment);
                 
-                sendBuffer.AddFirstIndex(count);
+                sendBuffer.AddFirstIndex(size);
             }
+            
+            service.AddNetSync(NetOperation.SendStart, id);
         }
 
-        private void OnConnected()
+        protected virtual void SendData(ArraySegment<byte> segment)
         {
-            Logger.Log.DebugFormat("connect {0}", kcpClient.remoteEndPoint);
-            service.OnConnect(id);
+            
         }
 
         internal void OnData(ArraySegment<byte> segment, KcpChannel channel)
@@ -146,8 +79,7 @@ namespace Framework.Network
         
         private void Read()
         {
-            Logger.Log.DebugFormat("read, {0}, {1}", connectionId, kcpClient);
-            while (connectionId != 0 || kcpClient != null)
+            while (isConnect)
             {
                 var stream = service.pool.Get();
 
@@ -156,7 +88,6 @@ namespace Framework.Network
                     var success = parser.Read(stream);
                     if (success)
                     {
-                        Logger.Log.DebugFormat("OnRead");
                         service.OnRead(id, stream);
                     }
 
@@ -167,8 +98,8 @@ namespace Framework.Network
                 }
                 catch (Exception e)
                 {
-                    Logger.Log.Exception(e);
-                    Error(NetError.ERR_TCPReadError);
+                    Log.Exception(e);
+                    Error(NetError.ERR_KCPReadError);
                 }
                 finally
                 {
@@ -179,30 +110,32 @@ namespace Framework.Network
 
         internal void OnDisconnected()
         {
-            
+            service.CloseChannel(id, false);
         }
 
         internal void OnError(ErrorCode error, string reason)
         {
-            Error((int)error);
+            Error((int)error, reason);
         }
         
-        private void Error(int error)
+        private void Error(int error, string reason = "")
         {
-            Logger.Log.ErrorFormat("channel error {0}", error);
+            Log.ErrorFormat("channel error {0} {1}", error, reason);
             service.OnError(id, error);
+            service.CloseChannel(id, false);
         }
-
-        internal override void Dispose()
+        
+        internal override void OnClose()
         {
-            if (kcpClient != null)
-            {
-                kcpClient.Disconnect();
-                kcpClient = null;
-            }
+            sendBuffer.Dispose();
+            sendBuffer = null;
 
-            connectionId = 0;
-            base.Dispose();
+            receiveBuffer.Dispose();
+            receiveBuffer = null;
+
+            parser = null;
+            
+            base.OnClose();
         }
     }
 }
