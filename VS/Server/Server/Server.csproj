@@ -131,8 +131,6 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\SessionComponent.cs">
         <Link>Net\SessionComponent.cs</Link>
       </Compile>
-      <Compile Remove="FixedUpdate\FixedUpdate.cs" />
-      <Compile Remove="Lobby\UnitState.cs" />
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Player\PlayerBase.cs">
         <Link>Player\PlayerBase.cs</Link>
       </Compile>
@@ -150,7 +148,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Account\" />
       <Folder Include="FixedUpdate" />
     </ItemGroup>
 
