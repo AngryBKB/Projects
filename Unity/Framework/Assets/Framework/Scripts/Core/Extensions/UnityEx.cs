@@ -66,6 +66,11 @@ namespace Framework.Core
             self.gameObject.SetActive(false);
         }
 
+        public static void SetActive<T>(this T self, bool active) where T : Component
+        {
+            self.gameObject.SetActive(active);
+        }
+
         public static void SetParent(this GameObject self, Transform parent, bool worldPositionStays = true)
         {
             self.transform.SetParent(parent, worldPositionStays);

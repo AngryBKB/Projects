@@ -88,7 +88,7 @@ namespace Examples
             }
             
             Player.current.session.SetSession(session);
-            BindConnectEvent();
+            BindSessionEvent();
         }
 
         private static void Skip()
@@ -98,7 +98,7 @@ namespace Examples
 
         private void OnConnect()
         {
-            UnbindConnectEvent();
+            UnbindSessionEvent();
             Login(accountIf.text, passwordIf.text);
         }
 
@@ -109,7 +109,8 @@ namespace Examples
                 return;
             }
             
-            UnbindConnectEvent();
+            UnbindSessionEvent();
+            GameEntry.net.Close();
 
             enterBtn.interactable = true;
             FloatingTextUI.ShowFloatingTextByKey("Server_connect_failed");
@@ -138,14 +139,14 @@ namespace Examples
             }
         }
 
-        private void BindConnectEvent()
+        private void BindSessionEvent()
         {
             var session = Player.current.session;
             session.onConnect += OnConnect;
             session.onDisconnect += OnDisconnect;
         }
 
-        private void UnbindConnectEvent()
+        private void UnbindSessionEvent()
         {
             var session = Player.current.session;
             session.onConnect -= OnConnect;
@@ -154,7 +155,7 @@ namespace Examples
 
         private void OnDestroy()
         {
-            UnbindConnectEvent();
+            UnbindSessionEvent();
         }
     }
 }

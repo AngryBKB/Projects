@@ -27,6 +27,8 @@ namespace Framework.Network
         {
             id = NetworkID.NextSafe();
             synchronizer = new NetSynchronizer(this);
+            
+            Log.Debug("service create");
         }
 
         internal void Accept(string address, int port)

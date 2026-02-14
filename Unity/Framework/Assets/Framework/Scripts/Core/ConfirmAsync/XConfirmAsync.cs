@@ -40,19 +40,19 @@ namespace Framework.Core
 
         private void OnCancel()
         {
-            TryComfirm(XConfirmState.Cancel);
+            TryConfirm(XConfirmState.Cancel);
             gameObject.SetActive(false);
         }
 
         private void OnConfirm()
         {
-            TryComfirm(XConfirmState.Confirm);
+            TryConfirm(XConfirmState.Confirm);
             gameObject.SetActive(false);
         }
 
         public void Show(string content, Callback<XConfirmState> callback, bool showCancel = true)
         {
-            TryComfirm(XConfirmState.Cancel);
+            TryConfirm(XConfirmState.Cancel);
             
             gameObject.SetActive(true);
             contentTxt.text = content;
@@ -67,7 +67,7 @@ namespace Framework.Core
 
         public XConfirmOperation ShowAsync(string content, bool showCancel = true)
         {
-            TryComfirm(XConfirmState.Cancel);
+            TryConfirm(XConfirmState.Cancel);
 
             gameObject.SetActive(true);
             contentTxt.text = content;
@@ -81,7 +81,7 @@ namespace Framework.Core
             return confirmOperation;
         }
 
-        private void TryComfirm(XConfirmState state)
+        private void TryConfirm(XConfirmState state)
         {
             if (confirmOperation != null && !confirmOperation.isDone)
             {
@@ -103,7 +103,7 @@ namespace Framework.Core
 
         private void OnDestroy()
         {
-            TryComfirm(XConfirmState.Cancel);
+            TryConfirm(XConfirmState.Cancel);
         }
     }
     

@@ -76,7 +76,7 @@ namespace Examples
             yield return base.Leave();
         }
 
-        public static async UniTaskVoid ExitTo()
+        public static async void ExitTo()
         {
             await GameEntry.procedure.Change<ExitProcedure>();
             await GameEntry.procedure.Change<LoginProcedure>();

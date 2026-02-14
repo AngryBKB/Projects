@@ -33,7 +33,7 @@ namespace Examples
         {
             Confirm.Show(tip, _ =>
             {
-                LoginProcedure.ExitTo().Forget();
+                LoginProcedure.ExitTo();
             }, false);
             
             session.onDisconnect -= OnSessionDisconnect;
