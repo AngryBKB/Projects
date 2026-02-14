@@ -103,7 +103,6 @@ namespace Framework.Network
         
         internal virtual void CloseChannel(int channelId, bool immediate)
         {
-            Log.DebugFormat("Service CloseChannel:{0}", channelId);
             if (immediate)
             {
                 OnCloseChannel(channelId);
