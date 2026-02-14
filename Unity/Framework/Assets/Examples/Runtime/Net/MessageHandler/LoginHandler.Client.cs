@@ -8,11 +8,7 @@ namespace Examples
     {
         public void Run(Session session, ushort code, IMessage message)
         {
-            Confirm.Show(GameEntry.localization.Get("Tips_Kicked"), _ =>
-            {
-                GameEntry.procedure.current.Dispose();
-                LoginProcedure.ExitTo().Forget();
-            }, false);
+            Player.current.OnServerDisconnect(GameEntry.localization.Get("Tips_Kicked"));
         }
     }
 }

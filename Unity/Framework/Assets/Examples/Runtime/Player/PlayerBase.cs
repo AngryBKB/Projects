@@ -7,7 +7,7 @@ namespace Examples
         public virtual int userID { get; protected set; }
         public virtual string userName { get; protected set; }
         public virtual int exp { get; protected set; }
-        public SessionComponent session { get; protected set; }
+        public SessionComponent session { get; }
         
         public PlayerBase() : base(nameof(PlayerBase))
         {

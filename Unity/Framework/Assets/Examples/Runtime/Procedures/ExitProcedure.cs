@@ -13,7 +13,7 @@ namespace Examples
             if (Player.current != null)
             {
                 var session = Player.current.GetComponent<SessionComponent>();
-                if (!session.isEmpty)
+                if (Player.current.mode == ConnectionMode.Online)
                 {
                     GameDatabaseContainer.Instance.OnExitGame(); 
                     session.Close();

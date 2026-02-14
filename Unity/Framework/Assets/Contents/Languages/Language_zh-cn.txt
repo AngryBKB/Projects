@@ -10,6 +10,7 @@ FixTip=是否确认修复?
 Server_not_connect=未连接服务器
 Server_connect_failed=连接服务器失败，请重试
 Tips_Kicked=您的账号在其他地方登录，请注意账号安全！
+Tips_Disconnect=已断开网络链接，请稍后再试
 Common_Input_Empty=输入内容不能为空
 Account_Input_Empty=账户不能为空
 Password_Input_Empty=密码不能为空
