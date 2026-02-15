@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Concurrent;
-using Framework.Logger;
 
 namespace Framework.Network
 {
@@ -105,6 +104,11 @@ namespace Framework.Network
             }
 
             isInUpdate = false;
+        }
+
+        public void Dispose()
+        {
+            syncArgs.Clear();
         }
     }
 }

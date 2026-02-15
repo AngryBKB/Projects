@@ -1,6 +1,7 @@
 ﻿using System;
 using Framework.Logger;
 using Framework.Serialization;
+using UnityEngine;
 
 namespace Framework.Netcode
 {
@@ -54,11 +55,19 @@ namespace Framework.Netcode
         {
             get
             {
-                return connection.isReady;
+                if (isConnected)
+                { 
+                    return connection.isReady;
+                }
+
+                return false;
             }
             set
             {
-                connection.isReady = value;
+                if (isConnected)
+                {
+                    connection.isReady = value;
+                }
             }
         }
 
@@ -452,6 +461,7 @@ namespace Framework.Netcode
             {
                 connection.Cleanup();
                 connection = null;
+                Debug.LogError("Shutdown");
             }
 
             networkManager = null;

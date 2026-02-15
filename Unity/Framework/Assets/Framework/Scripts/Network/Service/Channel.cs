@@ -64,13 +64,6 @@ namespace Framework.Network
         {
 
         }
-
-        internal void Close()
-        {
-            service.OnDisconnect(this);
-            service.RemoveChannelInternal(this);
-            OnClose();
-        }
         
         internal virtual void OnClose()
         {

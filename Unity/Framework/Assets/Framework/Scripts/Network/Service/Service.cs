@@ -10,14 +10,14 @@ namespace Framework.Network
     public abstract class Service
     {
         public int id { get; private set; }
-        public readonly MemoryStreamPool pool = new MemoryStreamPool();
+        public MemoryStreamPool pool;
         public event Action<int> onAccept;
         public event Action<int> onConnect;
         public event Action<int> onDisconnect;
         public event Action<int, int> onError; 
         public event Action<int, MemoryStream> onRead;
 
-        private readonly NetSynchronizer synchronizer;
+        private NetSynchronizer synchronizer;
 
         protected readonly Dictionary<int, Channel> channels = new Dictionary<int, Channel>();
         
@@ -26,6 +26,7 @@ namespace Framework.Network
         protected Service()
         {
             id = NetworkID.NextSafe();
+            pool = new MemoryStreamPool();
             synchronizer = new NetSynchronizer(this);
             
             Log.Debug("service create");
@@ -132,7 +133,9 @@ namespace Framework.Network
             if (TryGetChannel(channelId, out var channel))
             {
                 Log.ErrorFormat("channel close, id:{0} address:{1}", channelId, channel.remoteEndPoint);
-                channel.Close();
+                RemoveChannelInternal(channel); 
+                OnDisconnect(channel);
+                channel.OnClose();
             }
         }
 
@@ -157,8 +160,8 @@ namespace Framework.Network
                 onConnect.Invoke(channel.id);
             }
         }
-        
-        internal void OnDisconnect(Channel channel)
+
+        private void OnDisconnect(Channel channel)
         {
             Log.DebugFormat("Service OnDisconnect:{0} {1}", channel.id, channel.remoteEndPoint);
             if (onDisconnect != null)
@@ -171,8 +174,8 @@ namespace Framework.Network
         {
             channels.Add(channel.id, channel);
         }
-        
-        internal void RemoveChannelInternal(Channel channel)
+
+        private void RemoveChannelInternal(Channel channel)
         {
             channels.Remove(channel.id);
         }
@@ -204,6 +207,17 @@ namespace Framework.Network
 
             id = 0;
             pool.Dispose();
+            pool = null;
+            
+            synchronizer.Dispose();
+            synchronizer = null;
+
+            channels.Clear();
+            onAccept = null;
+            onConnect = null;
+            onDisconnect = null;
+            onError = null;
+            onRead = null;
         }
     }
 }
