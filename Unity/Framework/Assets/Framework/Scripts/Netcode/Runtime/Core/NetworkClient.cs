@@ -461,7 +461,6 @@ namespace Framework.Netcode
             {
                 connection.Cleanup();
                 connection = null;
-                Debug.LogError("Shutdown");
             }
 
             networkManager = null;

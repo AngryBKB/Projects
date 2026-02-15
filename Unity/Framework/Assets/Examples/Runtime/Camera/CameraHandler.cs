@@ -51,6 +51,11 @@ namespace Examples
             return cachedCamera;
         }
 
+        public float GetDepth()
+        {
+            return cachedCamera.depth;
+        }
+
         public void AddEffect(CameraEffect effect)
         {
             if (cameraEffect == null)

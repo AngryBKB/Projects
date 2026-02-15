@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System;
+using System.Text;
 using Framework.Netcode;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -6,6 +7,7 @@ using UnityEngine.UI;
 
 namespace Examples.Netcode
 {
+    [DefaultExecutionOrder(1000)]
     public class NetworkManagerUGUI : MonoBehaviour
     {
         public NetworkManager networkManager;
@@ -20,7 +22,7 @@ namespace Examples.Netcode
         private readonly StringBuilder stringBuilder = new StringBuilder(1024);
         private bool isRunning;
         
-        private void Start()
+        private void Awake()
         {
             if (networkManager == null)
             {
@@ -31,15 +33,7 @@ namespace Examples.Netcode
             startServerBtn.onClick.AddListener(StartServer);
             startClientBtn.onClick.AddListener(StartClient);
             shutdownBtn.onClick.AddListener(ShutdownBtn);
-
-            networkManager.onStartServerEvent += OnStartServer;
-            networkManager.onStopServerEvent += OnStopServer;
-            networkManager.onStartHostEvent += OnStartHost;
-            networkManager.onStopHostEvent += OnStopHost;
-            networkManager.onStartClientEvent += OnStartClient;
-            networkManager.onStopClientEvent += OnStopClient;
-            OnRunningChange();
-
+            
             var eventSystem = FindObjectOfType<EventSystem>();
             if (eventSystem == null)
             {
@@ -47,6 +41,17 @@ namespace Examples.Netcode
                 go.AddComponent<EventSystem>();
                 go.AddComponent<StandaloneInputModule>();
             }
+        }
+
+        private void OnEnable()
+        {
+            networkManager.onStartServerEvent += OnStartServer;
+            networkManager.onStopServerEvent += OnStopServer;
+            networkManager.onStartHostEvent += OnStartHost;
+            networkManager.onStopHostEvent += OnStopHost;
+            networkManager.onStartClientEvent += OnStartClient;
+            networkManager.onStopClientEvent += OnStopClient;
+            OnRunningChange();
         }
 
         private void Update()
@@ -152,6 +157,8 @@ namespace Examples.Netcode
         {
             if (isRunning)
             {
+                ipInputField.gameObject.SetActive(false);
+                portInputField.gameObject.SetActive(false);
                 startHostBtn.gameObject.SetActive(false);
                 startServerBtn.gameObject.SetActive(false);
                 startClientBtn.gameObject.SetActive(false);
@@ -160,6 +167,8 @@ namespace Examples.Netcode
             }
             else
             {
+                ipInputField.gameObject.SetActive(true);
+                portInputField.gameObject.SetActive(true);
                 startHostBtn.gameObject.SetActive(true);
                 startServerBtn.gameObject.SetActive(true);
                 startClientBtn.gameObject.SetActive(true);
@@ -168,7 +177,7 @@ namespace Examples.Netcode
             }
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
             if (networkManager != null)
             {

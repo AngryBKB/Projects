@@ -24,12 +24,12 @@ namespace Examples.Netcode.StarForce
         private float currHp;
         private float launchTimer;
 
-        public event Action onDestoryEvent;
+        public event Action onDestroyEvent;
 
         protected override void OnSpawn()
         {
             currHp = hp;
-            onDestoryEvent = null;
+            onDestroyEvent = null;
         }
 
         private void Update()
@@ -67,9 +67,9 @@ namespace Examples.Netcode.StarForce
             currHp -= damage;
             if (currHp <= 0)
             {
-                if (onDestoryEvent != null)
+                if (onDestroyEvent != null)
                 {
-                    onDestoryEvent.Invoke();
+                    onDestroyEvent.Invoke();
                 }
                 
                 networkObject.Despawn();

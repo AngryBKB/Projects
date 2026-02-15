@@ -305,7 +305,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d289ab30736446498ed30f6b80c4fba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  behaviour: {fileID: 137781916}
+  behaviours:
+  - {fileID: 137781916}
 --- !u!1001 &138372970
 PrefabInstance:
   m_ObjectHideFlags: 0

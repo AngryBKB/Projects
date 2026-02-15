@@ -10,7 +10,7 @@ namespace Framework.Editor
         private readonly ServerBuild serverBuild = new ServerBuild();
         private readonly ServerRun serverRun = new ServerRun();
 
-        [MenuItem("Tools/Server/ServerWindow", priority = 10)]
+        [MenuItem("Tools/Server/Server Window", priority = 10)]
         public static void Open()
         {
             var window = GetWindow<ServerWindow>();

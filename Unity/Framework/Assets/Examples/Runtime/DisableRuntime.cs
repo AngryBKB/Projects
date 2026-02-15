@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Framework.Core;
+using UnityEngine;
 
 namespace Examples
 {
@@ -6,7 +7,10 @@ namespace Examples
     {
         private void Awake()
         {
-            gameObject.SetActive(false);
+            if (GameApplication.hasInstance)
+            {
+                gameObject.SetActive(false);
+            }
         }
     }
 }

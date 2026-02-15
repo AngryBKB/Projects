@@ -45,6 +45,7 @@ GameObject:
   - component: {fileID: 3271768775960990489}
   - component: {fileID: 365831062943613272}
   - component: {fileID: -4808535003675374649}
+  - component: {fileID: 1134130974883593948}
   m_Layer: 0
   m_Name: Aircraft
   m_TagString: Untagged
@@ -96,10 +97,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ee35f9b4f004159994706f0c7741c9d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  launchPoint: {fileID: 3801391611805264103}
   bullet: {fileID: 232122142281770119, guid: 2a15372c070d944419cc95aebf509017, type: 3}
+  launchPoint: {fileID: 3801391611805264103}
   launchInternal: 0.3
   hp: 1
+  destroyParticle: {fileID: 0}
 --- !u!114 &3271768775960990489
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -175,3 +177,24 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1134130974883593948
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4425604861715320104}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}

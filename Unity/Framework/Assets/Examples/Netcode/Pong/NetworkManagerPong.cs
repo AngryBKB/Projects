@@ -46,7 +46,7 @@ namespace Examples.Netcode.Pong
             for (var i = 0; i < count; i++)
             {
                 var flag = (ushort)(1 << i);
-                if (ByteUtility.GetBit(positionBit, flag))
+                if (!ByteUtility.GetBit(positionBit, flag))
                 {
                     ByteUtility.SetBit(ref positionBit, flag, true);
                     usedPositions.Add(connection, i);

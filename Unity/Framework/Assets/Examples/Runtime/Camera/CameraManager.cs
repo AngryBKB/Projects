@@ -19,7 +19,7 @@ namespace Examples
             }
         }
 
-        public void AddInternal(CameraHandler handler)
+        private void AddInternal(CameraHandler handler)
         {
             var type = handler.GetCameraType();
             if (!cameraHandlers.TryGetValue(type, out var handlers))
@@ -52,14 +52,14 @@ namespace Examples
 
         private void UpdateHandlers(CameraType type, List<CameraHandler> handlers)
         {
-            if (handlers.Count > 0)
+            var count = handlers.Count;
+            if (count > 0)
             {
                 var curr = 0;
-                var depth = handlers[curr].GetCamera().depth;
-                var count = handlers.Count;
+                var depth = handlers[curr].GetDepth();
                 for (var i = 1; i < count; i++)
                 {
-                    var temp = handlers[i].GetCamera().depth;
+                    var temp = handlers[i].GetDepth();
                     if (temp > depth)
                     {
                         curr = i;
@@ -76,21 +76,9 @@ namespace Examples
             if (type == CameraType.Scene)
             {
                 main = null;
-                if (cameraHandlers.TryGetValue(CameraType.Scene, out handlers) && handlers.Count > 0)
+                if (count > 0)
                 {
                     main = handlers[0];
-                    var depth = main.GetCamera().depth;
-                    var count = handlers.Count;
-                    for (var i = 1; i < count; i++)
-                    {
-                        var curr = handlers[i];
-                        var temp = curr.GetCamera().depth;
-                        if (temp > depth)
-                        {
-                            main = curr;
-                            depth = temp;
-                        }
-                    }
                 }
             }
         }
@@ -102,8 +90,8 @@ namespace Examples
                 Instance.AddEffectInternal(type, effect);
             }
         }
-        
-        public void AddEffectInternal(CameraType type, CameraEffect effect)
+
+        private void AddEffectInternal(CameraType type, CameraEffect effect)
         {
             if (cameraHandlers.TryGetValue(type, out var handlers) && handlers.Count > 0)
             {
@@ -119,8 +107,8 @@ namespace Examples
                 Instance.RemoveEffectInternal(type, effect);
             }
         }
-        
-        public void RemoveEffectInternal(CameraType type, CameraEffect effect)
+
+        private void RemoveEffectInternal(CameraType type, CameraEffect effect)
         {
             if (cameraHandlers.TryGetValue(type, out var handlers) && handlers.Count > 0)
             {

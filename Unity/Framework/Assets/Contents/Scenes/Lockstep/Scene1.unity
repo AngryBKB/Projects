@@ -359,6 +359,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   UIFloatClass: {fileID: -4929931013889341642, guid: e0fc93c68dbdb0749861c406689aeefc, type: 3}
   updateType: 1
+  root: {fileID: 0}
 --- !u!114 &1332201618
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -482,7 +483,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d289ab30736446498ed30f6b80c4fba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  behaviour: {fileID: 1708806279}
+  behaviours:
+  - {fileID: 1708806279}
 --- !u!114 &1708806283
 MonoBehaviour:
   m_ObjectHideFlags: 0

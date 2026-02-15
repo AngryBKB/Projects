@@ -522,6 +522,7 @@ GameObject:
   - component: {fileID: 998766997}
   - component: {fileID: 998766996}
   - component: {fileID: 998766995}
+  - component: {fileID: 998766998}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -579,6 +580,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &998766998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 998766994}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d289ab30736446498ed30f6b80c4fba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  behaviours:
+  - {fileID: 998766996}
+  - {fileID: 998766995}
 --- !u!1 &1093029315
 GameObject:
   m_ObjectHideFlags: 0
@@ -1140,6 +1156,7 @@ GameObject:
   - component: {fileID: 1850724613}
   - component: {fileID: 1850724612}
   - component: {fileID: 1850724615}
+  - component: {fileID: 1850724617}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1233,6 +1250,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72e9fa1908bb4d1f9d02e8efaa17f7ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1850724617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1850724611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d289ab30736446498ed30f6b80c4fba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  behaviours:
+  - {fileID: 1850724613}
+  - {fileID: 1850724612}
 --- !u!1 &2092440899
 GameObject:
   m_ObjectHideFlags: 0

@@ -61,5 +61,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ccf5a307d474273a5734479d66ea412, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  moveSpeed: 1.5
+  moveSpeed: 5
   aircraft: {fileID: 3131640126405252958, guid: aa790ae8c708985478bca1be11b65288, type: 3}

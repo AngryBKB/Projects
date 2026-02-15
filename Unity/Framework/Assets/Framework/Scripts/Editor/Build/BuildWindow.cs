@@ -2,7 +2,6 @@
 using Framework.Core;
 using Framework.Logger;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace Framework.Editor
@@ -105,19 +104,6 @@ namespace Framework.Editor
                 EditorApplication.delayCall += OpenWebPath;
             }
             
-            EditorGUILayout.Space();
-
-            GUILayout.Label("Scene");
-            if (GUILayout.Button("Open Main Scene(Scenes/Main.unity)"))
-            {
-                EditorApplication.delayCall += () =>  OpenScene("Assets/Scenes/Main.unity");
-            }
-
-            if (GUILayout.Button("Open PackMain Scene(Scenes/PackMain.unity)"))
-            {
-                EditorApplication.delayCall += () => OpenScene("Assets/Scenes/PackMain.unity");
-            }
-            
             GUILayout.EndScrollView();
         }
 
@@ -208,14 +194,6 @@ namespace Framework.Editor
             var settings = BuildSettings.GetDefault();
             var path = settings.GetEditorWebPath(EditorUserBuildSettings.activeBuildTarget);
             Application.OpenURL(PathUtility.Combine(Environment.CurrentDirectory, path));
-        }
-
-        private static void OpenScene(string path)
-        {
-            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-            {
-                EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-            }
         }
     }
 }

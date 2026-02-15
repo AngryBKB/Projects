@@ -14,12 +14,6 @@ namespace Examples
             if (CameraManager.hasInstance)
             {
                 handler = CameraManager.Instance.main;
-                
-                enabled = false;
-                if (gameObject.TryGetComponent(out AudioListener audioListener))
-                {
-                    audioListener.enabled = false;
-                }
             }
         }
 

@@ -89,11 +89,11 @@ namespace Framework.Network
         {
             if (sessions.TryGetValue(channelId, out var session))
             {
-                session.OnDisconnect();
                 OnSessionDisconnect(session);
+                session.OnDisconnect();
                 
-                session.Dispose();
                 OnDisposeSession(session);
+                session.Dispose();
 
                 sessions.Remove(channelId);
             }

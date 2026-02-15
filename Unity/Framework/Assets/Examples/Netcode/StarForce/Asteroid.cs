@@ -53,6 +53,7 @@ namespace Examples.Netcode.StarForce
             }
         }
 
+        [Server(propertyName = nameof(networkManager))]
         private void OnTriggerEnter(Collider other)
         {
             var go = other.gameObject;
