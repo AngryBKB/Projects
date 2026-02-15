@@ -9,6 +9,8 @@ namespace Examples.Netcode
     public class NetworkManagerUGUI : MonoBehaviour
     {
         public NetworkManager networkManager;
+        public InputField ipInputField;
+        public InputField portInputField;
         public Button startHostBtn;
         public Button startServerBtn;
         public Button startClientBtn;
@@ -59,19 +61,50 @@ namespace Examples.Netcode
             }
         }
 
+        private (string, int) GetIPPort()
+        {
+            var ip = ipInputField.text;
+            int.TryParse(portInputField.text, out var port);
+            return (ip, port);
+        }
+
         private void StartHost()
         {
-            networkManager.StartHost();
+            var (ip, port) = GetIPPort();
+            if (!string.IsNullOrEmpty(ip) && port > 0)
+            {
+                networkManager.StartHost(ip, port);
+            }
+            else
+            {
+                networkManager.StartHost();
+            }
         }
         
         private void StartServer()
         {
-            networkManager.StartServer();
+            var (ip, port) = GetIPPort();
+            if (!string.IsNullOrEmpty(ip) && port > 0)
+            {
+                networkManager.StartServer(ip, port);
+            }
+            else
+            {
+                networkManager.StartServer();
+            }
         }
         
         private void StartClient()
         {
-            networkManager.StartClient();
+            var (ip, port) = GetIPPort();
+            if (!string.IsNullOrEmpty(ip) && port > 0)
+            {
+                networkManager.StartClient(ip, port);
+            }
+            else
+            {
+                networkManager.StartClient();
+            }
         }
 
         private void ShutdownBtn()

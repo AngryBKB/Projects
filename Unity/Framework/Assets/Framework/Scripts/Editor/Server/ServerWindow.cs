@@ -7,17 +7,8 @@ namespace Framework.Editor
 {
     public class ServerWindow : EditorWindow
     {
-        private string path;
-        private string ip;
-        private int port;
-
-        private const string default_path = "E:/Projects/Projects/VS/Server/Server/bin/Debug/net5.0/Server.exe";
-        private const string default_ip = "127.0.0.1";
-        private const int default_port = 7788;
-
-        private const string key_path = "server_path";
-        private const string key_ip = "server_ip";
-        private const string key_port = "server_port";
+        private readonly ServerBuild serverBuild = new ServerBuild();
+        private readonly ServerRun serverRun = new ServerRun();
 
         [MenuItem("Tools/Server/ServerWindow", priority = 10)]
         public static void Open()
@@ -31,100 +22,206 @@ namespace Framework.Editor
 
         private void OnFocus()
         {
-            if (string.IsNullOrEmpty(path))
-            {
-                path = EditorPrefs.GetString(key_path, default_path);
-            }
-            
-            if (string.IsNullOrEmpty(ip))
-            {
-                ip = EditorPrefs.GetString(key_ip, default_ip);
-            }
-
-            if (port <= 0)
-            {
-                port = EditorPrefs.GetInt(key_port, default_port);
-            }
+            serverBuild.OnFocus();
+            serverRun.OnFocus();
         }
 
         private void OnGUI()
         {
-            GUILayout.BeginVertical();
-            
-            GUILayout.BeginHorizontal();
-
-            EditorGUILayout.LabelField(new GUIContent("Path"), GUILayout.Width(40));
-            EditorGUI.BeginChangeCheck();
-            path = EditorGUILayout.TextField(path);
-            if (EditorGUI.EndChangeCheck())
-            {
-                EditorPrefs.SetString(key_path, path);
-            }
-            
-            if (GUILayout.Button("Browse", GUILayout.Width(100)))
-            {
-                SelectServerFile();
-            }
-            
-            GUILayout.EndHorizontal();
-
-            GUILayout.BeginHorizontal();
-            EditorGUI.BeginChangeCheck();
-            ip = EditorGUILayout.TextField(new GUIContent("ip"), ip, GUILayout.ExpandWidth(true));
-            if (EditorGUI.EndChangeCheck())
-            {
-                EditorPrefs.SetString(key_ip, ip);
-            }
-            
-            EditorGUI.BeginChangeCheck();
-            port = EditorGUILayout.IntField(new GUIContent("port"), port, GUILayout.ExpandWidth(true));
-            if (EditorGUI.EndChangeCheck())
-            {
-                EditorPrefs.SetInt(key_port, port);
-            }
-            
-            GUILayout.EndHorizontal();
-
-            GUILayout.Space(10);
-            if (GUILayout.Button("Start Server"))
-            {
-                EditorApplication.delayCall += StartServer;
-            }
-            
-            GUILayout.EndVertical();
+            serverBuild.OnGUI();
+            GUILayout.Space(25);
+            serverRun.OnGUI();
         }
 
-        private void SelectServerFile()
+        private class ServerBuild
         {
-            string p;
-            if (File.Exists(path))
+            private string folder;
+            
+            private const string default_folder = "E:/Projects/Projects/VS/Server";
+            private const string key_folder = "server_folder";
+            
+            public void OnFocus()
             {
-                p = Path.GetDirectoryName(path);
-            }
-            else
-            {
-                p = Environment.CurrentDirectory;
+                if (string.IsNullOrEmpty(folder))
+                {
+                    folder = EditorPrefs.GetString(key_folder, default_folder);
+                }
             }
             
-            p = EditorUtility.OpenFilePanel("Select server.exe", p, "exe");
-            if (string.IsNullOrEmpty(p))
+            public void OnGUI()
             {
-                return;
-            }
+                GUILayout.BeginVertical();
+            
+                GUILayout.BeginHorizontal();
 
-            path = p;
-            EditorPrefs.SetString(key_path, path);
+                EditorGUILayout.LabelField(new GUIContent("Folder"), GUILayout.Width(40));
+                EditorGUI.BeginChangeCheck();
+                folder = EditorGUILayout.TextField(folder);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    EditorPrefs.SetString(key_folder, folder);
+                }
+            
+                if (GUILayout.Button("Browse", GUILayout.Width(100)))
+                {
+                    SelectServerFolder();
+                }
+            
+                GUILayout.EndHorizontal();
+
+                GUILayout.Space(10);
+                if (GUILayout.Button("Build Server"))
+                {
+                    EditorApplication.delayCall += BuildServer;
+                }
+            
+                GUILayout.EndVertical();
+            }
+            
+            private void SelectServerFolder()
+            {
+                string f;
+                if (File.Exists(folder))
+                {
+                    f = Path.GetDirectoryName(folder);
+                }
+                else
+                {
+                    f = Environment.CurrentDirectory;
+                }
+            
+                f = EditorUtility.OpenFolderPanel("Select server", f, "Server");
+                if (string.IsNullOrEmpty(f))
+                {
+                    return;
+                }
+
+                folder = f;
+                EditorPrefs.SetString(key_folder, folder);
+            }
+            
+            private void BuildServer()
+            {
+                if (!Directory.Exists(folder))
+                {
+                    throw new FileNotFoundException(folder);
+                }
+            
+                ProcessHelper.Run("dotnet", $"build {folder}", useShell:false, waitForExit:false);
+            }
         }
         
-        private void StartServer()
+        private class ServerRun
         {
-            if (!File.Exists(path))
+            private string path;
+            private string ip;
+            private int port;
+
+            private const string default_path = "E:/Projects/Projects/VS/Server/Server/bin/Debug/net5.0/Server.exe";
+            private const string default_ip = "127.0.0.1";
+            private const int default_port = 7788;
+
+            private const string key_path = "server_path";
+            private const string key_ip = "server_ip";
+            private const string key_port = "server_port";
+            
+            public void OnFocus()
             {
-                throw new FileNotFoundException(path);
+                if (string.IsNullOrEmpty(path))
+                {
+                    path = EditorPrefs.GetString(key_path, default_path);
+                }
+            
+                if (string.IsNullOrEmpty(ip))
+                {
+                    ip = EditorPrefs.GetString(key_ip, default_ip);
+                }
+
+                if (port <= 0)
+                {
+                    port = EditorPrefs.GetInt(key_port, default_port);
+                }
+            }
+
+            public void OnGUI()
+            {
+                GUILayout.BeginVertical();
+            
+                GUILayout.BeginHorizontal();
+
+                EditorGUILayout.LabelField(new GUIContent("Path"), GUILayout.Width(40));
+                EditorGUI.BeginChangeCheck();
+                path = EditorGUILayout.TextField(path);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    EditorPrefs.SetString(key_path, path);
+                }
+            
+                if (GUILayout.Button("Browse", GUILayout.Width(100)))
+                {
+                    SelectServerFile();
+                }
+            
+                GUILayout.EndHorizontal();
+
+                GUILayout.BeginHorizontal();
+                EditorGUI.BeginChangeCheck();
+                ip = EditorGUILayout.TextField(new GUIContent("ip"), ip, GUILayout.ExpandWidth(true));
+                if (EditorGUI.EndChangeCheck())
+                {
+                    EditorPrefs.SetString(key_ip, ip);
+                }
+            
+                EditorGUI.BeginChangeCheck();
+                port = EditorGUILayout.IntField(new GUIContent("port"), port, GUILayout.ExpandWidth(true));
+                if (EditorGUI.EndChangeCheck())
+                {
+                    EditorPrefs.SetInt(key_port, port);
+                }
+            
+                GUILayout.EndHorizontal();
+
+                GUILayout.Space(10);
+                if (GUILayout.Button("Start Server"))
+                {
+                    EditorApplication.delayCall += StartServer;
+                }
+            
+                GUILayout.EndVertical();
             }
             
-            var directory = Path.GetDirectoryName(path);
-            ProcessHelper.Run(path, $"-i {ip} -p {port}", directory, waitForExit:false);
+            private void SelectServerFile()
+            {
+                string p;
+                if (File.Exists(path))
+                {
+                    p = Path.GetDirectoryName(path);
+                }
+                else
+                {
+                    p = Environment.CurrentDirectory;
+                }
+            
+                p = EditorUtility.OpenFilePanel("Select server.exe", p, "exe");
+                if (string.IsNullOrEmpty(p))
+                {
+                    return;
+                }
+
+                path = p;
+                EditorPrefs.SetString(key_path, path);
+            }
+        
+            private void StartServer()
+            {
+                if (!File.Exists(path))
+                {
+                    throw new FileNotFoundException(path);
+                }
+            
+                var directory = Path.GetDirectoryName(path);
+                ProcessHelper.Run(path, $"-i {ip} -p {port}", directory, waitForExit:false);
+            }
         }
     }
 }
