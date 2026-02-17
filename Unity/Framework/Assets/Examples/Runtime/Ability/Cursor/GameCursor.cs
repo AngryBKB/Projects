@@ -28,7 +28,7 @@ namespace Examples.Cursor
                 }
                 else
                 {
-                    Log.ErrorFormat("not exist cursor data for {0}", type);
+                    //Log.ErrorFormat("not exist cursor data for {0}", type);
                 }
             }
         }

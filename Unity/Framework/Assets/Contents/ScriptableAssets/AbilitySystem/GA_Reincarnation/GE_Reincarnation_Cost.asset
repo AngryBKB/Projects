@@ -271,3 +271,4 @@ MonoBehaviour:
   requireModifierSuccessToTriggerCues: 0
   suppressStackingCues: 0
   uiData: {fileID: 0}
+  gameplayEffectComponents: []

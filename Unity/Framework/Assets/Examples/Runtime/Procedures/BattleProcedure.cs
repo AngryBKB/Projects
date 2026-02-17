@@ -16,25 +16,25 @@ namespace Examples
         public override IEnumerator Enter()
         {
             yield return base.Enter();
-            
-            loadedAsset = ListPool<Asset>.Get();
 
+            loadedAsset = ListPool<Asset>.Get();
+            
             var asset = Assets.current.LoadAsset<AbilitySystemGlobals>("ScriptableAssets/AbilitySystem/RPGAbilitySystemGlobals.asset");
             AddLoadedAsset(asset);
 
             var abilitySystemGlobals = (AbilitySystemGlobals)asset.asset;
             abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoader(this));
             AbilitySystemGlobals.Set(abilitySystemGlobals);
-            
+
             asset = Assets.current.LoadAsset<RPGSystemGlobals>("ScriptableAssets/AbilitySystem/RPGSystemGlobals.asset");
             AddLoadedAsset(asset);
             
-            //todo
-            sceneAsset = Assets.current.LoadScene("Scenes/Ability/Scene1.unity") as SceneAsset;
-            yield return sceneAsset;
-            
             var rpgSystemGlobals = (RPGSystemGlobals)asset.asset;
             RPGSystemGlobals.Set(rpgSystemGlobals);
+            
+            //todo
+            sceneAsset = Assets.current.LoadScene("Scenes/Ability/Ability.unity") as SceneAsset;
+            yield return sceneAsset;
 
             yield return GameEntry.ui.OpenUI(UIType.Battle);
             yield return FadeOut();

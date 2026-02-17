@@ -29,8 +29,8 @@ namespace Examples
             jumpToEndBtn.AddListener(JumpToEnd);
             // scrollBtn.AddListener(ScrollTo);
             // scrollToEndBtn.AddListener(ScrollToEnd);
-            scrollBtn.gameObject.SetActive(true);
-            scrollToEndBtn.gameObject.SetActive(true);
+            scrollBtn.gameObject.SetActive(false);
+            scrollToEndBtn.gameObject.SetActive(false);
             verticalBtn.AddListener(ChangeToVertical);
             horizontalBtn.AddListener(ChangeToHorizontal);
             gridBtn.AddListener(ChangeToGrid);

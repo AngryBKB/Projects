@@ -1,4 +1,5 @@
 ﻿using System;
+using Framework.Core;
 using Framework.Gameplay;
 using Framework.GameplayAbilities;
 using Framework.GameplayTags;
@@ -96,6 +97,12 @@ namespace Examples
 
             //var lf1 = JsonConvert.DeserializeObject<LFloat>(s1);
             //Log.Debug(lf1.GetRaw());
+
+            if (GameApplication.hasInstance)
+            {
+                enabled = false;
+                return;
+            }
 
             GenericTeamUtils.SetupDefaultSolver();
 #if UNITY_EDITOR

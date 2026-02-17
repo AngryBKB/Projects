@@ -102,8 +102,6 @@ MonoBehaviour:
   clearStackOnOverflow: 0
   prematureExpirationEffectClasses: []
   routineExpirationEffectClasses: []
-  requireModifierSuccessToTriggerCues: 0
-  suppressStackingCues: 0
   gameplayEffectTags:
     isOrdered: 1
     gameplayTags: []
@@ -184,3 +182,8 @@ MonoBehaviour:
   stackPeriodResetPolicy: 0
   stackExpirationPolicy: 0
   grantedAbilities: []
+  gameplayCues: []
+  requireModifierSuccessToTriggerCues: 0
+  suppressStackingCues: 0
+  uiData: {fileID: 0}
+  gameplayEffectComponents: []

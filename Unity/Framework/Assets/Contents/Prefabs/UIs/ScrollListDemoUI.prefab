@@ -433,8 +433,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 226, y: -72.5}
-  m_SizeDelta: {x: 330, y: -255}
+  m_AnchoredPosition: {x: 226, y: -40}
+  m_SizeDelta: {x: 330, y: -190}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &7731711452594735971
 MonoBehaviour:
@@ -508,7 +508,6 @@ GameObject:
   - component: {fileID: 1327451307704694180}
   - component: {fileID: 7346620054358831152}
   - component: {fileID: 2134938602928973276}
-  - component: {fileID: 5939046334229758305}
   m_Layer: 5
   m_Name: text
   m_TagString: Untagged
@@ -557,7 +556,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -577,21 +576,6 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: 1111
---- !u!114 &5939046334229758305
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1288602669869437934}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_EffectColor: {r: 0, g: 0, b: 0, a: 0.5}
-  m_EffectDistance: {x: 1, y: -1}
-  m_UseGraphicAlpha: 1
 --- !u!1 &1342017393918419480
 GameObject:
   m_ObjectHideFlags: 0
@@ -884,8 +868,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 184.31, y: -72.5}
-  m_SizeDelta: {x: -491.38, y: -255}
+  m_AnchoredPosition: {x: 184.31, y: -40}
+  m_SizeDelta: {x: -491.38, y: -190}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1726072241633691735
 MonoBehaviour:
@@ -931,10 +915,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemPrefab: {fileID: 4916964010763643144}
   layoutType: 1
-  maxScrollSpeed: 1000
-  setItemNameWithIndex: 1
-  scrollVelocity: {x: 0, y: 0}
-  scrollStart: {x: 0, y: 0}
+  setItemNameWithIndex: 0
   gridLayoutSettings:
     paddingLeft: 0
     paddingRight: 0
@@ -2180,7 +2161,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -110, y: -110}
+  m_AnchoredPosition: {x: -75, y: -75}
   m_SizeDelta: {x: 97.245, y: 70.35}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &3927817932162703037
@@ -2327,7 +2308,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -3440,9 +3421,9 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 616370237745204942}
-  - {fileID: 9133041028159422086}
   - {fileID: 5944818088719621972}
   - {fileID: 4834366250564036579}
+  - {fileID: 9133041028159422086}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

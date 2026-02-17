@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Examples.Cursor
@@ -9,6 +10,7 @@ namespace Examples.Cursor
         public List<CursorData> cursorDatas = new List<CursorData>();
     }
     
+    [Serializable]
     public class CursorData
     {
         public CursorType cursorType;
