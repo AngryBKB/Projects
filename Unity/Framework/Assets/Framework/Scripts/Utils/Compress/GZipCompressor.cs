@@ -35,20 +35,16 @@ namespace Framework.Compress
         
         public static void Compress(byte[] bytes, int offset, int count, MemoryStream outStream)
         {
-            using (var gzip = new GZipStream(outStream, CompressionMode.Compress, true))
-            {
-                gzip.Write(bytes, offset, count);
-            }
+            using var gzip = new GZipStream(outStream, CompressionMode.Compress, true);
+            gzip.Write(bytes, offset, count);
         }
         
         public static void Compress(MemoryStream stream, MemoryStream outStream)
         {
             if (stream.TryGetBuffer(out var buffers) && buffers.Array != null)
             {
-                using (var gzip = new GZipStream(outStream, CompressionMode.Compress, true))
-                {
-                    gzip.Write(buffers.Array, buffers.Offset, buffers.Count);
-                }
+                using var gzip = new GZipStream(outStream, CompressionMode.Compress, true);
+                gzip.Write(buffers.Array, buffers.Offset, buffers.Count);
             }
         }
 
@@ -70,10 +66,8 @@ namespace Framework.Compress
         
         public static void Decompress(MemoryStream stream, MemoryStream outStream)
         {
-            using (var gzip = new GZipStream(stream, CompressionMode.Decompress, true))
-            {
-                gzip.CopyTo(outStream);
-            }
+            using var gzip = new GZipStream(stream, CompressionMode.Decompress, true);
+            gzip.CopyTo(outStream);
         }
 
         public static void Dispose()
