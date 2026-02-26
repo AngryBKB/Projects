@@ -44,13 +44,11 @@ namespace Framework.Logger
         {
             logger.Log((UnityEngine.LogType)logType, message);
         }
-
-#if UNITY_5_3_OR_NEWER
+        
         public void Log(LogType logType, object message, UnityEngine.Object context)
         {
             logger.Log((UnityEngine.LogType)logType, message, context);
         }
-#endif
 
         [JetBrains.Annotations.StringFormatMethod("format")]
         public void LogFormat(LogType logType, string format, params object[] args)

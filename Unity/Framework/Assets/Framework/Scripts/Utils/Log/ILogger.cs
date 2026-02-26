@@ -26,8 +26,6 @@
         /// </summary>
         /// <param name="logType"></param>
         /// <param name="message"></param>
-        /// <param name="context"></param>
-        /// <param name="tag"></param>
         void Log(LogType logType, object message);
 
 #if UNITY_5_3_OR_NEWER
@@ -37,7 +35,6 @@
         /// <param name="logType"></param>
         /// <param name="message"></param>
         /// <param name="context"></param>
-        /// <param name="tag"></param>
         void Log(LogType logType, object message, UnityEngine.Object context);
 #endif
 
