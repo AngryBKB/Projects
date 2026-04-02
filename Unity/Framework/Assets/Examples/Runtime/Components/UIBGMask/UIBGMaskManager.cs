@@ -78,7 +78,7 @@ namespace Examples
 
             if (current != null)
             {
-                current.OnDeactive(handler);
+                current.OnDeactive();
             }
 
             current = mask;
@@ -97,7 +97,8 @@ namespace Examples
             else
             {
                 handler.SetActive(true);
-                current.OnActive(handler);
+                current.OnSetup(handler);
+                current.OnActive();
             }
         }
 

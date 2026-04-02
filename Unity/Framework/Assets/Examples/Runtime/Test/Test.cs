@@ -143,11 +143,6 @@ namespace Examples
 
         private void Update()
         {
-            if (Time.time >= 1)
-            {
-                
-            }
-
             if (Input.GetKeyDown(KeyCode.Space))
             {
                 var l = new List<IUIOperate>();
@@ -165,37 +160,53 @@ namespace Examples
 
             for (var i = 0; i < operates.Count; i++)
             {
-                yield return operates[i].Operate();
+                var o = operates[i];
+                o.Operate();
+                while (!o.isDone)
+                {
+                    yield return null;
+                }
             }
+            
             Debug.LogErrorFormat("end:{0}", Time.frameCount);
         }
         
-        public interface IUIOperate
+        public abstract class IUIOperate : Operation
         {
-            IEnumerator Operate();
+            public abstract void Operate();
         }
 
         public class UINet : IUIOperate
         {
-            public IEnumerator Operate()
+            public override void Operate()
             {
-                yield break;
+                isDone = true;
+                Debug.LogErrorFormat("UINet {0}", Time.frameCount);
             }
         }
         
         public class UILoad : IUIOperate
         {
-            public IEnumerator Operate()
+            public override void Operate()
             {
-                yield return null;
+                FindObjectOfType<Test>().StartCoroutine(Done());
+            }
+
+            private IEnumerator Done()
+            {
+                yield return new WaitForSeconds(0.1f);
+                isDone = true;
+                Debug.LogErrorFormat("UILoad {0}", Time.frameCount);
+
             }
         }
         
         public class UIIns : IUIOperate
         {
-            public IEnumerator Operate()
+            public override void Operate()
             {
-                yield return null;
+                isDone = true;
+                Debug.LogErrorFormat("UIIns {0}", Time.frameCount);
             }
         }
     }

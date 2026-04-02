@@ -1,9 +1,11 @@
-﻿using Framework.Core;
+﻿using System;
+using Framework.Core;
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace Examples
 {
+    [DisallowMultipleComponent]
     public abstract class UIBGMask : MonoBehaviour
     {
         [SerializeField]
@@ -14,7 +16,7 @@ namespace Examples
 
         protected UIBGMaskHandler handler;
 
-        private void Awake()
+        protected virtual void Awake()
         {
             if (canvas == null)
             {
@@ -31,15 +33,28 @@ namespace Examples
             }
         }
 
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            if (canvas == null)
+            {
+                canvas = GetComponent<Canvas>();
+            }
+        }
+#endif
+
         private void OnEnable()
         {
             UIBGMaskManager.Add(this);
         }
-        
-        public virtual void OnActive(UIBGMaskHandler inHandler)
+
+        public virtual void OnSetup(UIBGMaskHandler inHandler)
         {
             handler = inHandler;
-            
+        }
+        
+        public virtual void OnActive()
+        {
             var t = handler.cachedTransform;
             var nowParent = t.parent;
             var newParent = transform.parent;
@@ -70,7 +85,7 @@ namespace Examples
             handler.SetSortingOrder(canvas.sortingOrder - 1);
         }
 
-        public virtual void OnDeactive(UIBGMaskHandler inHandler)
+        public virtual void OnDeactive()
         {
             handler = null;
         }
