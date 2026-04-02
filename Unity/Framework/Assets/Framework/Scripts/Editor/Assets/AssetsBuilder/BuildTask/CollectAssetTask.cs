@@ -26,7 +26,16 @@ namespace Framework.Editor
             }
 
             var collectAssetInfos = context.collectAssetInfos;
-            var buildAssetInfos = new Dictionary<string, BuildAssetInfo>(collectAssetInfos.Count * 2);
+            var collectAssetsCount = collectAssetInfos.Count;
+            foreach (var info in collectAssetInfos.Values)
+            {
+                if (info.dependAssets != null)
+                {
+                    collectAssetsCount = info.dependAssets.Length;
+                }
+            }
+            
+            var buildAssetInfos = new Dictionary<string, BuildAssetInfo>(collectAssetsCount);
             foreach (var info in collectAssetInfos.Values)
             {
                 if (info.isEditor)

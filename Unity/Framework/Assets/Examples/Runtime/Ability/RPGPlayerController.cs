@@ -12,7 +12,7 @@ namespace Examples
         [SerializeField]
         private RPGUI rpgUI;
 
-        private RPGCharacter character;
+        private RPGUnit unit;
         private AbilitySystemComponent abilitySystemComponent;
 
         private readonly List<KeyCode> activateKeyCodes = new List<KeyCode>(4)
@@ -27,15 +27,15 @@ namespace Examples
         {
             base.Start();
             
-            var newCharacter = FindObjectOfType<RPGCharacter>();
-            Possess(newCharacter);
+            var newUnit = FindObjectOfType<RPGUnit>();
+            Possess(newUnit);
         }
 
         public override void Possess(Pawn inPawn)
         {
             base.Possess(inPawn);
-            character = (RPGCharacter)inPawn;
-            OnCharacterChange();
+            unit = (RPGUnit)inPawn;
+            OnUnitChange();
         }
 
         private void Update()
@@ -45,7 +45,7 @@ namespace Examples
             {
                 if (Input.GetKeyDown(activateKeyCodes[i]))
                 {
-                    character.TryActivateAbilityByIndex(i);
+                    unit.TryActivateAbilityByIndex(i);
                     break;
                 }
             }
@@ -64,11 +64,11 @@ namespace Examples
             
             if (Input.GetKeyDown(KeyCode.Q))
             {
-                SwitchCharacter(-1);
+                SwitchUnit(-1);
             }
             else if (Input.GetKeyDown(KeyCode.E))
             {
-                SwitchCharacter(1);
+                SwitchUnit(1);
             }
             
             Move();
@@ -78,20 +78,20 @@ namespace Examples
         {
             var input = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
             input = Vector3.ClampMagnitude(input, 1);
-            character.AddMovementInput(input);
+            unit.AddMovementInput(input);
         }
         
-        private void SwitchCharacter(int dir)
+        private void SwitchUnit(int dir)
         {
-            var characters = FindObjectsByType<RPGCharacter>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID);
-            var index = Array.IndexOf(characters, character);
+            var units = FindObjectsByType<RPGUnit>(FindObjectsInactive.Exclude, FindObjectsSortMode.InstanceID);
+            var index = Array.IndexOf(units, unit);
             if (index < 0)
             {
                 index = 0;
             }
             else
             {
-                var end = characters.Length - 1;
+                var end = units.Length - 1;
                 
                 index += dir;
                 if (index < 0)
@@ -104,13 +104,13 @@ namespace Examples
                 }
             }
 
-            Possess(characters[index]);
+            Possess(units[index]);
         }
 
-        private void OnCharacterChange()
+        private void OnUnitChange()
         {
-            abilitySystemComponent = character.GetAbilitySystemComponent();
-            rpgUI.SetCharacter(character);
+            abilitySystemComponent = unit.GetAbilitySystemComponent();
+            rpgUI.SetUnit(unit);
         }
 
         public override Camera GetCamera()

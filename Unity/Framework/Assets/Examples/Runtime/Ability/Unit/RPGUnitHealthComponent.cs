@@ -5,19 +5,19 @@ using UnityEngine;
 
 namespace Examples
 {
-    public delegate void OnCharacterHealthState();
+    public delegate void OnUnitHealthState();
     
-    public class RPGCharacterHealthComponent : MonoBehaviour
+    public class RPGUnitHealthComponent : MonoBehaviour
     {
         private AbilitySystemComponent owner;
-        private RPGCharacterHealthState state = RPGCharacterHealthState.Alive;
+        private RPGUnitHealthState state = RPGUnitHealthState.Alive;
 
-        public event OnCharacterHealthState onCharacterStartDeathEvent;
-        public event OnCharacterHealthState onCharacterFinishDeathEvent;
+        public event OnUnitHealthState onUnitStartDeathEvent;
+        public event OnUnitHealthState onUnitFinishDeathEvent;
 
         public void InitializeWithAbilitySystem(AbilitySystemComponent abilitySystemComponent)
         {
-            state = RPGCharacterHealthState.Alive;
+            state = RPGUnitHealthState.Alive;
             owner = abilitySystemComponent;
             owner.RegisterGameplayEventExplicityEvent(RPGGameplayTags.Event_Health_Out, HandleOutOfHealth);
         }
@@ -29,9 +29,9 @@ namespace Examples
 
         public void PreDeath(Actor instigator, RPGHealthOutData data)
         {
-            if (state != RPGCharacterHealthState.Alive)
+            if (state != RPGUnitHealthState.Alive)
             {
-                Log.Warning("Character already in death state!", this);
+                Log.Warning("Unit already in death state!", this);
             }
 
             var target = owner.GetAbilityOwnerActor();
@@ -46,12 +46,12 @@ namespace Examples
         
         public void PostDeath(Actor instigator, RPGHealthOutData data)
         {
-            if (state == RPGCharacterHealthState.Death)
+            if (state == RPGUnitHealthState.Death)
             {
                 return;
             }
         
-            state = RPGCharacterHealthState.Death;
+            state = RPGUnitHealthState.Death;
             var target = owner.GetAbilityOwnerActor();
             var eventTag = RPGGameplayTags.Event_Death_Post;
 
@@ -61,15 +61,15 @@ namespace Examples
             var message = new RPGMessage(instigator, target, data);
             RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, in message);
             
-            if (onCharacterStartDeathEvent != null)
+            if (onUnitStartDeathEvent != null)
             {
-                onCharacterStartDeathEvent.Invoke();
+                onUnitStartDeathEvent.Invoke();
             }
         }
 
         public void FinishDeath()
         {
-            if (state == RPGCharacterHealthState.Alive)
+            if (state == RPGUnitHealthState.Alive)
             {
                 return;
             }
@@ -83,7 +83,7 @@ namespace Examples
             var message = new RPGMessage(instigator, instigator);
             RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, in message);
             
-            state = RPGCharacterHealthState.Alive;
+            state = RPGUnitHealthState.Alive;
 
             owner.SetAttributeBaseValue(RPGAttributeSet.GetHealthAttribute(), owner.GetAttributeValue(RPGAttributeSet.GetMaxHealthAttribute()));
             owner.SetAttributeBaseValue(RPGAttributeSet.GetManaAttribute(), owner.GetAttributeValue(RPGAttributeSet.GetMaxManaAttribute()));
@@ -95,13 +95,13 @@ namespace Examples
             message = new RPGMessage(instigator, instigator);
             RPGSystemGlobals.Get().GetMessageSystem().BroadcastMessage(eventTag, in message);
             
-            if (onCharacterFinishDeathEvent != null)
+            if (onUnitFinishDeathEvent != null)
             {
-                onCharacterFinishDeathEvent.Invoke();
+                onUnitFinishDeathEvent.Invoke();
             }
         }
 
-        public RPGCharacterHealthState GetState()
+        public RPGUnitHealthState GetState()
         {
             return state;
         }
@@ -115,7 +115,7 @@ namespace Examples
         }
     }
 
-    public enum RPGCharacterHealthState
+    public enum RPGUnitHealthState
     {
         Alive,
         Death,

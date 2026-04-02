@@ -1,9 +1,10 @@
 ﻿namespace Framework.Gameplay
 {
+    [System.Flags]
     public enum TeamAttitude
     {
-        Friendly,
-        Neutral,
-        Hostile,
+        Friendly = 1 << 0,
+        Neutral = 1 << 1,
+        Hostile = 1 << 2,
     }
 }

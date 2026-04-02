@@ -15,11 +15,11 @@ namespace Examples
             abilityUIPref.gameObject.SetActive(false);
         }
 
-        public void OnCharacterChange(RPGCharacter character)
+        public void OnUnitChange(RPGUnit unit)
         {
-            //var abilitySystemComponent = character.GetAbilitySystemComponent();
+            //var abilitySystemComponent = unit.GetAbilitySystemComponent();
 
-            var abilityHandles = character.GetAbilityHandles();
+            var abilityHandles = unit.GetAbilityHandles();
             //var abilities = ListPool<GameplayAbilitySpec>.Get();
             //abilitySystemComponent.FindAllAbilitiesWithTag(abilities, RPGGameplayTags.Instance.Ability, false);
 
@@ -39,7 +39,7 @@ namespace Examples
                 }
 
                 abilityUI.gameObject.SetActive(true);
-                abilityUI.InitFrom(character, handle);
+                abilityUI.InitFrom(unit, handle);
             }
 
             //ListPool<GameplayAbilitySpec>.Release(abilities);

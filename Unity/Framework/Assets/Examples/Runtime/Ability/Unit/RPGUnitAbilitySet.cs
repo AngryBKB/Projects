@@ -4,7 +4,7 @@ using Framework.GameplayAbilities;
 namespace Examples
 {
     [Serializable]
-    public class RPGCharacterAbilitySet
+    public class RPGUnitAbilitySet
     {
         public RPGGameplayAbilitySet[] giveAbilities;
         public RPGGameplayAbilitySet[] hideAbilities;

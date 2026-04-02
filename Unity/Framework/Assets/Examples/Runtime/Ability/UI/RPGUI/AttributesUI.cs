@@ -8,33 +8,33 @@ namespace Examples
         public AttributeUI armorAttribute;
         public AttributeUI movementSpeedAttribute;
 
-        public void Show(RPGCharacter character)
+        public void Show(RPGUnit unit)
         {
             gameObject.SetActive(true);
-            OnCharacterChangeInternal(character);
+            OnUnitChangeInternal(unit);
         }
 
-        public void OnCharacterChange(RPGCharacter newCharacter)
+        public void OnUnitChange(RPGUnit newUnit)
         {
             if (!gameObject.activeInHierarchy)
             {
                 return;
             }
 
-            OnCharacterChangeInternal(newCharacter);
+            OnUnitChangeInternal(newUnit);
         }
 
-        private void OnCharacterChangeInternal(RPGCharacter newCharacter)
+        private void OnUnitChangeInternal(RPGUnit newUnit)
         {
-            attackDamageAttribute.OnCharacterChange(newCharacter);
-            armorAttribute.OnCharacterChange(newCharacter);
-            movementSpeedAttribute.OnCharacterChange(newCharacter);
+            attackDamageAttribute.OnUnitChange(newUnit);
+            armorAttribute.OnUnitChange(newUnit);
+            movementSpeedAttribute.OnUnitChange(newUnit);
         }
 
         public void Hide()
         {
             gameObject.SetActive(false);
-            OnCharacterChangeInternal(null);
+            OnUnitChangeInternal(null);
         }
     }
 }

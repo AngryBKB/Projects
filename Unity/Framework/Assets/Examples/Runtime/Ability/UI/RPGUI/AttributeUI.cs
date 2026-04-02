@@ -24,7 +24,7 @@ namespace Examples
 
         public event AttributeUICustomFormatDelegate attributeUICustomFormatEvent;
 
-        private RPGCharacter character;
+        private RPGUnit unit;
 
         private void Start()
         {
@@ -35,7 +35,7 @@ namespace Examples
             }
         }
 
-        public void OnCharacterChange(RPGCharacter newCharacter)
+        public void OnUnitChange(RPGUnit newUnit)
         {
             if (!attribute.IsValid())
             {
@@ -44,12 +44,12 @@ namespace Examples
 
             UnregisterEvent();
 
-            character = newCharacter;
+            unit = newUnit;
             RegisterEvent();
 
-            if (character != null)
+            if (unit != null)
             {
-                var abilitySystemComponent = character.GetAbilitySystemComponent();
+                var abilitySystemComponent = unit.GetAbilitySystemComponent();
                 var value = abilitySystemComponent.GetAttributeValue(attribute);
                 OnGameplayAttributeValueChanged(value);
             }
@@ -101,28 +101,28 @@ namespace Examples
 
         private void RegisterEvent()
         {
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
 
-            character.GetAbilitySystemComponent().RegisterGameplayAttributeValueChangedEvent(attribute, OnGameplayAttributeValueChanged);
+            unit.GetAbilitySystemComponent().RegisterGameplayAttributeValueChangedEvent(attribute, OnGameplayAttributeValueChanged);
         }
 
         private void UnregisterEvent()
         {
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
 
-            character.GetAbilitySystemComponent().UnregisterGameplayAttributeValueChangedEvent(attribute, OnGameplayAttributeValueChanged);
+            unit.GetAbilitySystemComponent().UnregisterGameplayAttributeValueChangedEvent(attribute, OnGameplayAttributeValueChanged);
         }
 
         private void Clear()
         {
             UnregisterEvent();
-            character = null;
+            unit = null;
         }
 
         private void OnDisable()

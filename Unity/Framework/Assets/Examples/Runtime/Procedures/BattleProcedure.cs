@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using Examples.Cursor;
 using Framework.Core;
 using Framework.Core.Extention;
 using Framework.GameplayAbilities;
@@ -32,10 +33,16 @@ namespace Examples
             var rpgSystemGlobals = (RPGSystemGlobals)asset.asset;
             RPGSystemGlobals.Set(rpgSystemGlobals);
             
+            asset = Assets.current.LoadAsset<CursorDatas>("ScriptableAssets/AbilitySystem/CursorDatas.asset");
+            AddLoadedAsset(asset);
+            GameCursor.Instance.Init((CursorDatas)asset.asset);
+            
             //todo
             sceneAsset = Assets.current.LoadScene("Scenes/Ability/Ability.unity") as SceneAsset;
             yield return sceneAsset;
 
+            GameCursor.Instance.SetCursorType(CursorType.Default, true);
+            
             yield return GameEntry.ui.OpenUI(UIType.Battle);
             yield return FadeOut();
         }
@@ -59,6 +66,7 @@ namespace Examples
         {
             yield return FadeIn();
             
+            GameCursor.Instance.Dispose();
             AbilitySystemGlobals.Get().Dispose();
             RPGSystemGlobals.Get().Dispose();
 

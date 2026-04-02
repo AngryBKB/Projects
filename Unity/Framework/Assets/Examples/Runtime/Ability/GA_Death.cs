@@ -19,8 +19,8 @@ namespace Examples
             var abilitySystemComponent = actorInfo.abilitySystemComponent;
             abilitySystemComponent.UpdateGameplayAbilitySetByCallerMagnitude(handle, RPGGameplayTags.Status_Death, 0);
             
-            var character = (RPGCharacter)actorInfo.avatarActor;
-            var healthComponent = character.GetHealthComponent();
+            var unit = (RPGUnit)actorInfo.avatarActor;
+            var healthComponent = unit.GetHealthComponent();
 
             var healthOutData = (RPGHealthOutData)eventData.optionalObject;
             healthComponent.PreDeath(eventData.instigator, healthOutData);
@@ -71,8 +71,8 @@ namespace Examples
 
         private static void FinishDeath(GameplayAbilityActorInfo actorInfo)
         {
-            var rpgCharacter = (RPGCharacter)actorInfo.avatarActor;
-            rpgCharacter.GetHealthComponent().FinishDeath();
+            var unit = (RPGUnit)actorInfo.avatarActor;
+            unit.GetHealthComponent().FinishDeath();
         }
     }
 }

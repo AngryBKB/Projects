@@ -52,14 +52,14 @@ namespace Examples
                 EndAbility(handle, actorInfo);
             };
             
-            // var characters = FindObjectsOfType<RPGCharacter>();
-            // foreach (var character in characters)
+            // var units = FindObjectsOfType<RPGUnit>();
+            // foreach (var unit in units)
             // {
-            //     if (!character.isPlayer)
+            //     if (!unit.isPlayer)
             //     {
             //         foreach (var gameplayEffect in gameplayEffects)
             //         {
-            //             actorInfo.abilitySystemComponent.ApplyGameplayEffectToTarget(gameplayEffect, character.GetAbilitySystemComponent(), GetAbilityLevel(handle, actorInfo), 1);
+            //             actorInfo.abilitySystemComponent.ApplyGameplayEffectToTarget(gameplayEffect, unit.GetAbilitySystemComponent(), GetAbilityLevel(handle, actorInfo), 1);
             //         }
             //     }
             // }

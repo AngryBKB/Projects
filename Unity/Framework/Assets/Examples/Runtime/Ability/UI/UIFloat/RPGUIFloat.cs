@@ -14,33 +14,33 @@ namespace Examples
         [SerializeField]
         private ShieldsUI shieldsUI;
 
-        private RPGCharacter character;
+        private RPGUnit unit;
 
-        public void InitCharacter(RPGCharacter newCharacter)
+        public void InitUnity(RPGUnit newUnit)
         {
-            if (character == newCharacter)
+            if (unit == newUnit)
             {
                 return;
             }
 
             UnRegisterEvent();
 
-            character = newCharacter;
+            unit = newUnit;
             RegisterEvent();
 
-            rpgUIFloatHealth.Init(character);
-            rpgUIFloatStatus.Init(character);
-            shieldsUI.OnCharacterChange(character);
+            rpgUIFloatHealth.Init(unit);
+            rpgUIFloatStatus.Init(unit);
+            shieldsUI.OnUnitChange(unit);
         }
 
         private void RegisterEvent()
         {
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
 
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var abilitySystemComponent = unit.GetAbilitySystemComponent();
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetHealthAttribute(), rpgUIFloatHealth.OnGameplayAttributeHealthValueChanged);
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetMaxHealthAttribute(), rpgUIFloatHealth.OnGameplayAttributeMaxHealthValueChanged);
             
@@ -49,12 +49,12 @@ namespace Examples
         
         private void UnRegisterEvent()
         {
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
 
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var abilitySystemComponent = unit.GetAbilitySystemComponent();
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetHealthAttribute(), rpgUIFloatHealth.OnGameplayAttributeHealthValueChanged);
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetMaxHealthAttribute(), rpgUIFloatHealth.OnGameplayAttributeMaxHealthValueChanged);
             

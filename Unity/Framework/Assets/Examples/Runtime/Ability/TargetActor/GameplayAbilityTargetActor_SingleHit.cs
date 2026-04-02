@@ -1,5 +1,4 @@
-﻿using Examples.Cursor;
-using Framework.Gameplay;
+﻿using Framework.Gameplay;
 using Framework.GameplayAbilities;
 using UnityEngine;
 
@@ -9,17 +8,20 @@ namespace Examples.TargetActor
     {
         private static readonly RaycastHit[] hits = new RaycastHit[1];
 
+        [SerializeField]
+        private GameTargetAbilityCursor cursor;
+        
         private void Update()
         {
             var pawn = (Pawn)ability.GetAvatarActorFromActorInfo();
             var hitCount = InputPositionRaycast(pawn, hits);
             if (hitCount > 0)
             {
-                GameCursor.Instance.SetCursorType(CursorType.Ability);
+                cursor.ShowValidCursor();
             }
             else
             {
-                GameCursor.Instance.SetCursorType(CursorType.AbilityIllegal);
+                cursor.ShowInvalidCursor();
             }
         }
 

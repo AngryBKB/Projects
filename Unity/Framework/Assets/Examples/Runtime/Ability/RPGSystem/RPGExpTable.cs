@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Examples
 {
-    [CreateAssetMenu(menuName = "RPGSystem/RPGCharacterExpTable", fileName = nameof(RPGCharacterExpTable))]
-    public class RPGCharacterExpTable : ScriptableObject
+    [CreateAssetMenu(menuName = "RPGSystem/RPGExpTable", fileName = nameof(RPGExpTable))]
+    public class RPGExpTable : ScriptableObject
     {
         [SerializeField]
         private float[] exps = Array.Empty<float>();

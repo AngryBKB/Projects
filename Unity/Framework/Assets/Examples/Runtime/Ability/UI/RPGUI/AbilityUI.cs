@@ -21,7 +21,7 @@ namespace Examples
         [SerializeField]
         private GameObject targetingGo;
 
-        private RPGCharacter character;
+        private RPGUnit unit;
         private GameplayAbilitySpec abilitySpec;
         private bool isCooldowning;
 
@@ -30,17 +30,17 @@ namespace Examples
             mask.gameObject.SetActive(false);
         }
 
-        public void InitFrom(RPGCharacter newCharacter, GameplayAbilitySpecHandle newHandle)
+        public void InitFrom(RPGUnit newUnit, GameplayAbilitySpecHandle newHandle)
         {
             UnregisterEvent();
 
-            if (newCharacter == null || newHandle == GameplayAbilitySpecHandle.empty)
+            if (newUnit == null || newHandle == GameplayAbilitySpecHandle.empty)
             {
                 return;
             }
 
-            character = newCharacter;
-            abilitySpec = character.GetAbilitySystemComponent().FindAbilitySpecFromHandle(newHandle);
+            unit = newUnit;
+            abilitySpec = unit.GetAbilitySystemComponent().FindAbilitySpecFromHandle(newHandle);
             
             RegisterEvent();
             CheckGameplayAbilityCooldowning();
@@ -56,7 +56,7 @@ namespace Examples
 
         private void RegisterEvent()
         {
-            var abilitySystemComponent = (RPGAbilitySystemComponent)character.GetAbilitySystemComponent();
+            var abilitySystemComponent = (RPGAbilitySystemComponent)unit.GetAbilitySystemComponent();
 
             var gameplayTag = abilitySpec.ability.GetCooldownTags().First;
             if (gameplayTag.IsValid)
@@ -70,12 +70,12 @@ namespace Examples
 
         private void UnregisterEvent()
         {
-            if (character == null || abilitySpec == null)
+            if (unit == null || abilitySpec == null)
             {
                 return;
             }
 
-            var abilitySystemComponent = (RPGAbilitySystemComponent)character.GetAbilitySystemComponent();
+            var abilitySystemComponent = (RPGAbilitySystemComponent)unit.GetAbilitySystemComponent();
             var gameplayTag = abilitySpec.ability.GetCooldownTags().First;
             if (gameplayTag.IsValid)
             {
@@ -123,7 +123,7 @@ namespace Examples
             var gameplayTag = abilitySpec.ability.GetCooldownTags().First;
             if (gameplayTag.IsValid)
             {
-                isCooldowning = character.GetAbilitySystemComponent().GetTagCount(gameplayTag) > 0;
+                isCooldowning = unit.GetAbilitySystemComponent().GetTagCount(gameplayTag) > 0;
             }
             else
             {
@@ -137,7 +137,7 @@ namespace Examples
         {
             if (isCooldowning)
             {
-                var info = character.GetAbilitySystemComponent().GetActiveGameplayEffectTimeInfo(abilitySpec.ability.cooldownGameplayEffect);
+                var info = unit.GetAbilitySystemComponent().GetActiveGameplayEffectTimeInfo(abilitySpec.ability.cooldownGameplayEffect);
                 mask.fillAmount = info.durationRemaining / info.duration;
 
                 var remaining = info.durationRemaining;
@@ -165,7 +165,7 @@ namespace Examples
                 return;
             }
             
-            character.TryActivateAbility(abilitySpec.handle);
+            unit.TryActivateAbility(abilitySpec.handle);
         }
 
         public bool IsShowing()
@@ -176,7 +176,7 @@ namespace Examples
         public void Clear()
         {
             UnregisterEvent();
-            character = null;
+            unit = null;
             abilitySpec = null;
         }
     }

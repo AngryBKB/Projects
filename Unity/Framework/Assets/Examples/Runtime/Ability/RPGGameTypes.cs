@@ -50,4 +50,23 @@ namespace Examples
             modData = new GameplayEffectModCallbackData();
         }
     }
+
+    [System.Flags]
+    public enum RPGUnitTeam
+    {
+        None = 0,
+        Friendly = 1 << 0,
+        Neutral = 1 << 1,
+        Enemy = 1 << 2,
+    }
+    
+    [System.Flags]
+    public enum RPGUnitType
+    {
+        None = 0,
+        Hero = 1 << 0, //英雄
+        Creep = 1 << 1, //野怪
+        Building = 1 << 2, //建筑
+        All = Hero | Creep | Building,
+    }
 }

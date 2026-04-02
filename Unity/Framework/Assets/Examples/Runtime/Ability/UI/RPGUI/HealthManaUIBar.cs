@@ -22,12 +22,12 @@ namespace Examples
             manaUIBar.OnUpdate(deltaTime);
         }
         
-        public void OnCharacterChange(RPGCharacter newCharacter)
+        public void OnUnitChange(RPGUnit newUnit)
         {
-            hpUIBar.OnCharacterChange(newCharacter);
-            hpRegen.OnCharacterChange(newCharacter);
-            manaUIBar.OnCharacterChange(newCharacter);
-            manaRegen.OnCharacterChange(newCharacter);
+            hpUIBar.OnUnitChange(newUnit);
+            hpRegen.OnUnitChange(newUnit);
+            manaUIBar.OnUnitChange(newUnit);
+            manaRegen.OnUnitChange(newUnit);
         }
 
         private static string OnAttributeUICustomFormat(float value)

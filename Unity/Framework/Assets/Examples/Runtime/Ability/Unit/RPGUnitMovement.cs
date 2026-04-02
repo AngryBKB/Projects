@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Examples
 {
-    public class RPGCharacterMovement : PawnMovement
+    public class RPGUnitMovement : PawnMovement
     {
         [SerializeField]
         private MotionSystemComponent motionSystemComponent;

@@ -166,16 +166,16 @@ namespace Framework.Editor
             var count = filters.Length;
             for (var i = 0; i < count; i++)
             {
-                if (i < count)
-                {
-                    builder.AppendFormat("{0} ", filters[i]);
-                }
-                else
+                if (i == 0)
                 {
                     builder.Append(filters[i]);
                 }
+                else
+                {
+                    builder.AppendFormat(" {0}", filters[i]);
+                }
             }
-                
+            
             return builder.ToString();
         }
         

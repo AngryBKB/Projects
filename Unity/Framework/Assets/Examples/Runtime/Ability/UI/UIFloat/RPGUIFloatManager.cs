@@ -8,58 +8,58 @@ namespace Examples
 {
     public class RPGUIFloatManager : MonoSingleton<RPGUIFloatManager>
     {
-        private readonly Dictionary<RPGCharacter, RPGUIFloat> uiFloats = new Dictionary<RPGCharacter, RPGUIFloat>(4);
+        private readonly Dictionary<RPGUnit, RPGUIFloat> uiFloats = new Dictionary<RPGUnit, RPGUIFloat>(4);
         
         protected override void Init()
         {
             var messageSystem = RPGSystemGlobals.Get().GetMessageSystem();
-            messageSystem.RegisterListener(RPGGameplayTags.Event_Spawn_Post, OnCharacterSpawn, RPGMessageMatch.Exact);
-            messageSystem.RegisterListener(RPGGameplayTags.Event_Death_Post, OnCharacterDead, RPGMessageMatch.Exact);
+            messageSystem.RegisterListener(RPGGameplayTags.Event_Spawn_Post, OnUnitSpawn, RPGMessageMatch.Exact);
+            messageSystem.RegisterListener(RPGGameplayTags.Event_Death_Post, OnUnitDead, RPGMessageMatch.Exact);
         }
 
         private void Start()
         {
-            var characters = FindObjectsOfType<RPGCharacter>();
-            foreach (var character in characters)
+            var units = FindObjectsOfType<RPGUnit>();
+            foreach (var unit in units)
             {
-                OnCharacterSpawn(character);
+                OnUnitSpawn(unit);
             }
         }
 
-        private void OnCharacterSpawn(GameplayTag gameplayTag, in RPGMessage message)
+        private void OnUnitSpawn(GameplayTag gameplayTag, in RPGMessage message)
         {
-            var character = (RPGCharacter)message.instigator;
-            OnCharacterSpawn(character);
+            var unit = (RPGUnit)message.instigator;
+            OnUnitSpawn(unit);
         }
 
-        private void OnCharacterSpawn(RPGCharacter character)
+        private void OnUnitSpawn(RPGUnit unit)
         {
-            if (uiFloats.ContainsKey(character))
+            if (uiFloats.ContainsKey(unit))
             {
                 return;
             }
             
             var uiFloat = (RPGUIFloat)UIFloatManager.Instance.Create();
-            uiFloat.SetTarget(character.transform);
-            uiFloat.InitCharacter(character);
+            uiFloat.SetTarget(unit.transform);
+            uiFloat.InitUnity(unit);
 
-            uiFloats.Add(character, uiFloat);
+            uiFloats.Add(unit, uiFloat);
         }
 
-        private void OnCharacterDead(GameplayTag gameplayTag, in RPGMessage message)
+        private void OnUnitDead(GameplayTag gameplayTag, in RPGMessage message)
         {
-            var character = (RPGCharacter)message.target;
-            OnCharacterDead(character);
+            var unit = (RPGUnit)message.target;
+            OnUnitDead(unit);
         }
 
-        private void OnCharacterDead(RPGCharacter character)
+        private void OnUnitDead(RPGUnit unit)
         {
-            if (!uiFloats.TryGetValue(character, out var uiFloat))
+            if (!uiFloats.TryGetValue(unit, out var uiFloat))
             {
                 return;
             }
 
-            uiFloats.Remove(character);
+            uiFloats.Remove(unit);
             UIFloatManager.Instance.Remove(uiFloat);
         }
 
@@ -68,8 +68,8 @@ namespace Examples
             try
             {
                 var messageSystem = RPGSystemGlobals.Get().GetMessageSystem();
-                messageSystem.UnregisterListener(RPGGameplayTags.Event_Spawn_Post, OnCharacterSpawn, RPGMessageMatch.Exact);
-                messageSystem.UnregisterListener(RPGGameplayTags.Event_Death_Post, OnCharacterDead, RPGMessageMatch.Exact);
+                messageSystem.UnregisterListener(RPGGameplayTags.Event_Spawn_Post, OnUnitSpawn, RPGMessageMatch.Exact);
+                messageSystem.UnregisterListener(RPGGameplayTags.Event_Death_Post, OnUnitDead, RPGMessageMatch.Exact);
             }
             catch (Exception e)
             {

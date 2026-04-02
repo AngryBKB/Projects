@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using Framework.Core;
 using Framework.Gameplay;
 using Framework.GameplayAbilities;
@@ -144,6 +146,56 @@ namespace Examples
             if (Time.time >= 1)
             {
                 
+            }
+
+            if (Input.GetKeyDown(KeyCode.Space))
+            {
+                var l = new List<IUIOperate>();
+                l.Add(new UINet());
+                l.Add(new UILoad());
+                l.Add(new UIIns());
+                
+                StartCoroutine(RunUI(l));
+            }
+        }
+
+        private IEnumerator RunUI(List<IUIOperate> operates)
+        {
+            Debug.LogErrorFormat("start:{0}", Time.frameCount);
+
+            for (var i = 0; i < operates.Count; i++)
+            {
+                yield return operates[i].Operate();
+            }
+            Debug.LogErrorFormat("end:{0}", Time.frameCount);
+        }
+        
+        public interface IUIOperate
+        {
+            IEnumerator Operate();
+        }
+
+        public class UINet : IUIOperate
+        {
+            public IEnumerator Operate()
+            {
+                yield break;
+            }
+        }
+        
+        public class UILoad : IUIOperate
+        {
+            public IEnumerator Operate()
+            {
+                yield return null;
+            }
+        }
+        
+        public class UIIns : IUIOperate
+        {
+            public IEnumerator Operate()
+            {
+                yield return null;
             }
         }
     }

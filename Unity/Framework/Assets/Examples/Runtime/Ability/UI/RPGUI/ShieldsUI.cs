@@ -11,24 +11,24 @@ namespace Examples
         [SerializeField]
         private ShieldUI magicalShield;
         
-        private RPGCharacter character;
+        private RPGUnit unit;
 
-        public void OnCharacterChange(RPGCharacter newCharacter)
+        public void OnUnitChange(RPGUnit newUnit)
         {
-            if (character == newCharacter)
+            if (unit == newUnit)
             {
                 return;
             }
             
             UnregisterEvent();
 
-            character = newCharacter;
+            unit = newUnit;
             RegisterEvent();
 
-            if (character != null)
+            if (unit != null)
             {
-                physicalShield.Init(character.GetPhysicalShield(), character.GetMaxPhysicalShield());
-                magicalShield.Init(character.GetMagicalShield(), character.GetMaxMagicalShield());
+                physicalShield.Init(unit.GetPhysicalShield(), unit.GetMaxPhysicalShield());
+                magicalShield.Init(unit.GetMagicalShield(), unit.GetMaxMagicalShield());
             }
             else
             {
@@ -39,12 +39,12 @@ namespace Examples
         
         private void RegisterEvent()
         {
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
             
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var abilitySystemComponent = unit.GetAbilitySystemComponent();
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetPhysicalShieldAttribute(), physicalShield.OnGameplayAttributeShieldValueChanged);
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetMaxPhysicalShieldAttribute(), physicalShield.OnGameplayAttributeMaxShieldValueChanged);
             
@@ -54,12 +54,12 @@ namespace Examples
 
         private void UnregisterEvent()
         {
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
             
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var abilitySystemComponent = unit.GetAbilitySystemComponent();
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetPhysicalShieldAttribute(), physicalShield.OnGameplayAttributeShieldValueChanged);
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetMaxPhysicalShieldAttribute(), physicalShield.OnGameplayAttributeMaxShieldValueChanged);
             

@@ -5,8 +5,8 @@ namespace Examples.TargetActor
 {
     public class GameTargetAbilityCursor : ScriptableObject
     {
-        public CursorType validCursor;
-        public CursorType invalidCursor;
+        public CursorType validCursor = CursorType.Attack;
+        public CursorType invalidCursor = CursorType.AttackIllegal;
 
         public void ShowValidCursor()
         {

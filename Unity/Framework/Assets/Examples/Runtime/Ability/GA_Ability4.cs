@@ -25,8 +25,8 @@ namespace Examples
             //base.ActivateAbility(handle, actorInfo, in eventData);
             var task = AbilityTask_WaitAuraEvent.WaitAuraEvent(this, auraActor);
 
-            var character = (RPGCharacter)GetAvatarActorFromActorInfo();
-            task.auraActor.SetParent(character.GetAuraAttachment());
+            var unit = (RPGUnit)GetAvatarActorFromActorInfo();
+            task.auraActor.SetParent(unit.GetAuraAttachment());
             
             task.onActorEnter += actor =>
             {

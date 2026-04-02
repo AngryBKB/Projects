@@ -7,7 +7,7 @@ namespace Examples.Cursor
 {
     public class GameCursor : Singleton<GameCursor>
     {
-        private CursorType cursorType;
+        private CursorType cursorType = CursorType.None;
         private readonly Dictionary<CursorType, CursorData> cursorDatas = new Dictionary<CursorType, CursorData>();
 
         public void Init(CursorDatas datas)
@@ -24,13 +24,21 @@ namespace Examples.Cursor
             {
                 if (cursorDatas.TryGetValue(type, out var cursorData))
                 {
-                    UnityEngine.Cursor.SetCursor(cursorData.texture, Vector2.zero, CursorMode.Auto);
+                    cursorType = type;
+                    UnityEngine.Cursor.SetCursor(cursorData.texture, cursorData.hotspot, CursorMode.Auto);
                 }
                 else
                 {
-                    //Log.ErrorFormat("not exist cursor data for {0}", type);
+                    Log.ErrorFormat("not exist cursor data for {0}", type);
                 }
             }
+        }
+
+        public override void Dispose()
+        {
+            SetCursorType(CursorType.None, true);
+            cursorDatas.Clear();
+            base.Dispose();
         }
     }
 }

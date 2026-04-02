@@ -99,7 +99,7 @@ namespace Examples
             var initPanel = op.Cast<InitUI>();
 
             var operations = new OperationContainer();
-            op = GameEntry.ui.OpenUI(UIType.NetworkReconnecting);
+            op = GameEntry.ui.OpenUI(UIType.NetworkListener);
             op.locked = true;
             operations.Add(op);
             

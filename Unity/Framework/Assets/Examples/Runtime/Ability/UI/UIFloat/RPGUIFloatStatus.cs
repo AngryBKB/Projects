@@ -12,12 +12,12 @@ namespace Examples
 
         private readonly SortedList<GameplayTag> statusTags = new SortedList<GameplayTag>(GetGameplayTagSort, (value1, value2) => value1 >= value2);
 
-        public void Init(RPGCharacter character)
+        public void Init(RPGUnit unit)
         {
             Clear();
-            if (character != null)
+            if (unit != null)
             {
-                var abilitySystemComponent = character.GetAbilitySystemComponent();
+                var abilitySystemComponent = unit.GetAbilitySystemComponent();
 
                 var gameplayTagContainer = GameplayTagContainerPool.Get();
                 abilitySystemComponent.GetOwnedGameplayTags(ref gameplayTagContainer);

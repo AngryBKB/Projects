@@ -53,11 +53,11 @@ namespace Examples
         private void OnRPGDeathMessage(GameplayTag gameplayTag, in RPGMessage message)
         {
             var data = (RPGHealthOutData)message.optional;
-            var character = (RPGCharacter)message.target;
+            var unit = (RPGUnit)message.target;
             var damageInstigator = data.modData.spec.GetContext().GetInstigator();
-            Log.Debug($"Death:{gameplayTag} MessageInstigator:{message.instigator}, DamageInstigator:{damageInstigator}, Target:{message.target} Reincarnate:{character.IsReincarnate()}", message.target);
+            Log.Debug($"Death:{gameplayTag} MessageInstigator:{message.instigator}, DamageInstigator:{damageInstigator}, Target:{message.target} Reincarnate:{unit.IsReincarnate()}", message.target);
             
-            if (gameplayTag == RPGGameplayTags.Event_Death_Post && !character.IsReincarnate())
+            if (gameplayTag == RPGGameplayTags.Event_Death_Post && !unit.IsReincarnate())
             {
                 var abilitySystemComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(damageInstigator);
                 if (abilitySystemComponent != null)

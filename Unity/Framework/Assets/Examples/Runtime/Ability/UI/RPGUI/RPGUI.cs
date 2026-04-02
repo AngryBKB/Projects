@@ -12,7 +12,7 @@ namespace Examples
         public AttributesUI attributesUI;
         public ShieldsUI shieldsUI;
         
-        private RPGCharacter character;
+        private RPGUnit unit;
 
         private void Start()
         {
@@ -30,30 +30,30 @@ namespace Examples
             healthManaUIBar.OnUpdate(deltaTime);
         }
 
-        public void SetCharacter(RPGCharacter newCharacter)
+        public void SetUnit(RPGUnit newUnit)
         {
-            if (character == newCharacter)
+            if (unit == newUnit)
             {
                 return;
             }
 
-            character = newCharacter;
+            unit = newUnit;
             UpdateAllUI();
         }
 
         private void UpdateAllUI()
         {
-            headUI.OnCharacterChange(character);
-            abilityUIContainer.OnCharacterChange(character);
-            healthManaUIBar.OnCharacterChange(character);
-            effectUIContainer.OnCharacterChange(character);
-            attributesUI.OnCharacterChange(character);
-            shieldsUI.OnCharacterChange(character);
+            headUI.OnUnitChange(unit);
+            abilityUIContainer.OnUnitChange(unit);
+            healthManaUIBar.OnUnitChange(unit);
+            effectUIContainer.OnUnitChange(unit);
+            attributesUI.OnUnitChange(unit);
+            shieldsUI.OnUnitChange(unit);
         }
 
         private void OnShowDetailUI()
         {
-            attributesUI.Show(character);
+            attributesUI.Show(unit);
         }
 
         private void OnHideDetailUI()
@@ -61,14 +61,14 @@ namespace Examples
             attributesUI.Hide();
         }
         
-        public RPGCharacter GetCharacter()
+        public RPGUnit GetUnit()
         {
-            return character;
+            return unit;
         }
 
         public AbilitySystemComponent GetAbilitySystemComponent()
         {
-            return character.GetAbilitySystemComponent();
+            return unit.GetAbilitySystemComponent();
         }
 
         private void OnDestroy()

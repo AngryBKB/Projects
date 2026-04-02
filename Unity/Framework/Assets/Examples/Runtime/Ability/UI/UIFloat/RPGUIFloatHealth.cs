@@ -24,15 +24,15 @@ namespace Examples
         private float currentValue;
         private float targetValue;
 
-        public void Init(RPGCharacter character)
+        public void Init(RPGUnit unit)
         {
             Clear();
-            if (character != null)
+            if (unit != null)
             {
-                health = character.GetHealth();
-                maxHealth = character.GetMaxHealth();
+                health = unit.GetHealth();
+                maxHealth = unit.GetMaxHealth();
 
-                var color = RPGSystemGlobals.Get().GetTeamColor(character.GetGenericTeamId());
+                var color = RPGSystemGlobals.Get().GetTeamColor(unit.GetGenericTeamId());
                 image.color = color;
             }
 

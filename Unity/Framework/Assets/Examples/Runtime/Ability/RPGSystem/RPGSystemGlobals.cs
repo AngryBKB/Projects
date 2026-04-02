@@ -10,7 +10,7 @@ namespace Examples
     public class RPGSystemGlobals : ScriptableObject
     {
         [SerializeField]
-        private RPGCharacterExpTable expTable;
+        private RPGExpTable expTable;
 
         [SerializeField]
         private RPGAttributeUITable attributeUITable;

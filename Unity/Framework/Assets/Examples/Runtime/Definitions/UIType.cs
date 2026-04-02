@@ -23,7 +23,7 @@
         Lobby = 19,
         RoomLocalJoin = 20,
         NetcodeSelect = 21,
-        NetworkReconnecting = 22,
+        NetworkListener = 22,
         Chat = 23,
         ScrollListDemo = 24,
         PlayerRenameUI = 25,

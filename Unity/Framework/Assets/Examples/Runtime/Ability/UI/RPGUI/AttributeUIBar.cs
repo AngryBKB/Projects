@@ -22,11 +22,11 @@ namespace Examples
         [SerializeField]
         private float slideSpeed = 10;
 
-        private RPGCharacter character;
+        private RPGUnit unit;
         private float attributeValue;
         private float attributeMaxValue;
 
-        public void OnCharacterChange(RPGCharacter newCharacter)
+        public void OnUnitChange(RPGUnit newUnit)
         {
             if (!attribute.IsValid() || !maxAttribute.IsValid())
             {
@@ -35,40 +35,40 @@ namespace Examples
             
             UnregisterEvent();
 
-            character = newCharacter;
+            unit = newUnit;
             RegisterEvent();
             
-            CheckCharacterAll();
+            CheckUnitAll();
             UpdateSlider(-1);
         }
 
         private void RegisterEvent()
         {
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
             
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var abilitySystemComponent = unit.GetAbilitySystemComponent();
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(attribute, OnGameplayAttributeValueChanged);
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(maxAttribute, OnGameplayAttributeMaxValueChanged);
         }
 
         private void UnregisterEvent()
         {
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
             
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var abilitySystemComponent = unit.GetAbilitySystemComponent();
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(maxAttribute, OnGameplayAttributeMaxValueChanged);
             abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(attribute, OnGameplayAttributeValueChanged);
         }
 
-        private void CheckCharacterAll()
+        private void CheckUnitAll()
         {
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var abilitySystemComponent = unit.GetAbilitySystemComponent();
 
             var maxValue = abilitySystemComponent.GetAttributeValue(maxAttribute);
             OnGameplayAttributeMaxValueChanged(maxValue);

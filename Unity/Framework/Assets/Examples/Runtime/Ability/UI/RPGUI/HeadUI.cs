@@ -14,73 +14,73 @@ namespace Examples
         public Text expTxt;
         public Text deathTimeTxt;
         
-        private RPGCharacter character;
+        private RPGUnit unit;
         private ActiveGameplayEffectTimeInfo timeInfo;
 
         public event Action showDetailUIEvent;
         public event Action hideDetailUIEvent; 
 
-        public void OnCharacterChange(RPGCharacter newCharacter)
+        public void OnUnitChange(RPGUnit newUnit)
         {
             UnregisterEvent();
 
-            character = newCharacter;
+            unit = newUnit;
             RegisterEvent();
-            CheckCharacterAll();
+            CheckUnitAll();
         }
 
         private void RegisterEvent()
         {
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
 
-            var healthComponent = character.GetHealthComponent();
-            healthComponent.onCharacterStartDeathEvent += OnCharacterStartDeath;
-            healthComponent.onCharacterFinishDeathEvent += OnCharacterFinishDeath;
+            var healthComponent = unit.GetHealthComponent();
+            healthComponent.onUnitStartDeathEvent += OnUnitStartDeath;
+            healthComponent.onUnitFinishDeathEvent += OnUnitFinishDeath;
             
-            character.RegisterCharacterLevelChangedEvent(OnCharacterLevelChanged);
+            unit.RegisterUnitLevelChangedEvent(OnUnitLevelChanged);
             
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var abilitySystemComponent = unit.GetAbilitySystemComponent();
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetExpAttribute(), OnGameplayExpAttributeValueChanged);
         }
 
         private void UnregisterEvent()
         {
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
 
-            var healthComponent = character.GetHealthComponent();
-            healthComponent.onCharacterStartDeathEvent -= OnCharacterStartDeath;
-            healthComponent.onCharacterFinishDeathEvent -= OnCharacterFinishDeath;
+            var healthComponent = unit.GetHealthComponent();
+            healthComponent.onUnitStartDeathEvent -= OnUnitStartDeath;
+            healthComponent.onUnitFinishDeathEvent -= OnUnitFinishDeath;
             
-            character.UnregisterCharacterLevelChangedEvent(OnCharacterLevelChanged);
+            unit.UnregisterUnitLevelChangedEvent(OnUnitLevelChanged);
             
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var abilitySystemComponent = unit.GetAbilitySystemComponent();
             abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetExpAttribute(), OnGameplayExpAttributeValueChanged);
         }
 
-        private void OnCharacterLevelChanged(int newLevel, int oldLevel)
+        private void OnUnitLevelChanged(int newLevel, int oldLevel)
         {
-            OnCharacterLevelChanged(newLevel);
+            OnUnitLevelChanged(newLevel);
         }
 
-        private void OnCharacterLevelChanged(int level)
+        private void OnUnitLevelChanged(int level)
         {
             lvTxt.text = StringUtility.ToString(level);
         }
 
-        private void OnCharacterStartDeath()
+        private void OnUnitStartDeath()
         {
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var abilitySystemComponent = unit.GetAbilitySystemComponent();
             var handle = abilitySystemComponent.FindActiveGameplayEffectWithTag(RPGGameplayTags.Ability_Death_Cooldown);
             timeInfo = abilitySystemComponent.GetActiveGameplayEffectTimeInfo(handle);
         }
 
-        private void OnCharacterFinishDeath()
+        private void OnUnitFinishDeath()
         {
             timeInfo = ActiveGameplayEffectTimeInfo.empty;
             deathTimeTxt.text = "";
@@ -103,40 +103,40 @@ namespace Examples
             expTxt.text = StringUtility.Format("{0}/{1}", nowExp, maxExp);
         }
 
-        private void CheckCharacterAll()
+        private void CheckUnitAll()
         {
-            OnCharacterFinishDeath();
+            OnUnitFinishDeath();
 
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
             
-            CheckCharacterLevel();
-            CheckCharacterExp();
-            CheckCharacterDeath();
+            CheckUnitLevel();
+            CheckUnitExp();
+            CheckUnitDeath();
         }
 
-        private void CheckCharacterLevel()
+        private void CheckUnitLevel()
         {
-            var level = character.GetLevel();
-            OnCharacterLevelChanged(level);
+            var level = unit.GetLevel();
+            OnUnitLevelChanged(level);
         }
 
-        private void CheckCharacterExp()
+        private void CheckUnitExp()
         {
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var abilitySystemComponent = unit.GetAbilitySystemComponent();
             var exp = abilitySystemComponent.GetAttributeValue(RPGAttributeSet.GetExpAttribute());
             OnGameplayExpAttributeValueChanged(exp);
         }
         
-        private void CheckCharacterDeath()
+        private void CheckUnitDeath()
         {
-            var healthComponent = character.GetHealthComponent();
+            var healthComponent = unit.GetHealthComponent();
             var state = healthComponent.GetState();
-            if (state == RPGCharacterHealthState.Death)
+            if (state == RPGUnitHealthState.Death)
             {
-                OnCharacterStartDeath();
+                OnUnitStartDeath();
             }
         }
 

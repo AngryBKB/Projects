@@ -10,7 +10,7 @@ namespace Examples
         public Transform effectUIParent;
         public EffectUI effectUIPref;
 
-        private RPGCharacter character;
+        private RPGUnit unit;
         private readonly Dictionary<ActiveGameplayEffectHandle, EffectUI> effectUIs = new Dictionary<ActiveGameplayEffectHandle, EffectUI>(8, ActiveGameplayEffectHandle.comparer);
         private readonly List<EffectUI> cachedEffectUIs = new List<EffectUI>(8);
 
@@ -19,23 +19,23 @@ namespace Examples
             effectUIPref.gameObject.SetActive(false);
         }
 
-        public void OnCharacterChange(RPGCharacter newCharacter)
+        public void OnUnitChange(RPGUnit newUnit)
         {
             UnregisterEvent();
 
-            character = newCharacter;
+            unit = newUnit;
             RegisterEvent();
             CheckActiveGameplayEffect();
         }
         
         private void RegisterEvent()
         {
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
             
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var abilitySystemComponent = unit.GetAbilitySystemComponent();
             abilitySystemComponent.RegisterActiveGameplayEffectAdded(ActiveGameplayEffectAdded);
             abilitySystemComponent.RegisterActiveGameplayEffectRemoved(ActiveGameplayEffectRemoved);
             abilitySystemComponent.RegisterActiveGameplayEffectStackCountChanged(ActiveGameplayEffectStackCountChanged);
@@ -43,12 +43,12 @@ namespace Examples
 
         private void UnregisterEvent()
         {
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
             
-            var abilitySystemComponent = character.GetAbilitySystemComponent();
+            var abilitySystemComponent = unit.GetAbilitySystemComponent();
             abilitySystemComponent.UnregisterActiveGameplayEffectAdded(ActiveGameplayEffectAdded);
             abilitySystemComponent.UnregisterActiveGameplayEffectRemoved(ActiveGameplayEffectRemoved);
             abilitySystemComponent.UnregisterActiveGameplayEffectStackCountChanged(ActiveGameplayEffectStackCountChanged);
@@ -116,13 +116,13 @@ namespace Examples
             
             effectUIs.Clear();
             
-            if (character == null)
+            if (unit == null)
             {
                 return;
             }
 
             var activeEffects = ListPool<ActiveGameplayEffect>.Get();
-            character.GetAbilitySystemComponent().FindAllActiveGameplayEffectsWithTag(activeEffects, RPGGameplayTags.Effect, false);
+            unit.GetAbilitySystemComponent().FindAllActiveGameplayEffectsWithTag(activeEffects, RPGGameplayTags.Effect, false);
             
             foreach (var activeEffect in activeEffects)
             {
@@ -158,14 +158,14 @@ namespace Examples
             return true;
         }
         
-        public RPGCharacter GetCharacter()
+        public RPGUnit GetUnit()
         {
-            return character;
+            return unit;
         }
 
         public AbilitySystemComponent GetAbilitySystemComponent()
         {
-            return character.GetAbilitySystemComponent();
+            return unit.GetAbilitySystemComponent();
         }
     }
 }

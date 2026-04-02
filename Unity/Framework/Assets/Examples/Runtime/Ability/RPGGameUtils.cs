@@ -73,15 +73,35 @@ namespace Examples
         }
 
         private static readonly Collider[] result = new Collider[32];
-        public static void FindActorInRadius(Vector3 position, float radius, List<Actor> actors)
+        public static void FindUnitsInRadius(Vector3 position, float radius, List<RPGUnit> units)
         {
-            var count = Physics.OverlapCapsuleNonAlloc(position - Vector3.down, position + Vector3.up, radius, result);
+            var count = Physics.OverlapSphereNonAlloc(position, radius, result, RPGUnit.Mask);
             for (var i = 0; i < count; i++)
             {
                 var collider = result[i];
-                if (collider.gameObject.TryGetComponent(out Actor actor))
+                if (collider.gameObject.TryGetComponent(out RPGUnit unit))
                 {
-                    actors.Add(actor);
+                    units.Add(unit);
+                }
+            }
+        }
+        
+        public static void FindUnitsInRadius(uint team, Vector3 position, float radius, RPGUnitTeam targetTeam, RPGUnitType targetType, List<RPGUnit> units)
+        {
+            FindUnitsInRadius(position, radius, units);
+            for (var i = units.Count; i >= 0; i--)
+            {
+                var unit = units[i];
+                if ((unit.GetUnitType() & targetType) == 0)
+                {
+                    units.RemoveAt(i);
+                    continue;
+                }
+                
+                var attitude = GenericTeamUtils.GetTeamAttitudeTowards(team, unit);
+                if (((int)attitude & (int)targetTeam) == 0)
+                {
+                    units.RemoveAt(i);
                 }
             }
         }

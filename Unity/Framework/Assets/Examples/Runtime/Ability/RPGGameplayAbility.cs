@@ -9,6 +9,10 @@ namespace Examples
         [Header("Activation")]
         public RPGAbilityActivationPolicy activationPolicy = RPGAbilityActivationPolicy.None;
         
+        [Header("Behavior")]
+        public RPGUnitTeam targetTeam = RPGUnitTeam.None;
+        public RPGUnitType targetType = RPGUnitType.None;
+        
         [Header("UI")]
         public string abilityName;
         public string description;

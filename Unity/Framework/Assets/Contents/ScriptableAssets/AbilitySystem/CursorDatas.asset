@@ -15,3 +15,25 @@ MonoBehaviour:
   cursorDatas:
   - cursorType: 0
     texture: {fileID: 0}
+    hotspot: {x: 0, y: 0}
+  - cursorType: 1
+    texture: {fileID: 2800000, guid: a10c7d95a2e6abd4f8fea845e99cc8c0, type: 3}
+    hotspot: {x: 0, y: 0}
+  - cursorType: 2
+    texture: {fileID: 2800000, guid: ffb001d0927c0584990fe1c7acc7593c, type: 3}
+    hotspot: {x: 16, y: 16}
+  - cursorType: 3
+    texture: {fileID: 2800000, guid: 2394ad85725e2324f84a7f5fff4f5405, type: 3}
+    hotspot: {x: 16, y: 16}
+  - cursorType: 4
+    texture: {fileID: 2800000, guid: 78bad0bc1e3a81a468b6457327115257, type: 3}
+    hotspot: {x: 0, y: 0}
+  - cursorType: 5
+    texture: {fileID: 2800000, guid: ffb001d0927c0584990fe1c7acc7593c, type: 3}
+    hotspot: {x: 16, y: 16}
+  - cursorType: 6
+    texture: {fileID: 2800000, guid: 2394ad85725e2324f84a7f5fff4f5405, type: 3}
+    hotspot: {x: 16, y: 16}
+  - cursorType: 7
+    texture: {fileID: 2800000, guid: 78bad0bc1e3a81a468b6457327115257, type: 3}
+    hotspot: {x: 0, y: 0}

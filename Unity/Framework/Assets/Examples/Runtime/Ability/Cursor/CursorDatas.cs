@@ -15,5 +15,6 @@ namespace Examples.Cursor
     {
         public CursorType cursorType;
         public Texture2D texture;
+        public Vector2 hotspot = Vector2.zero;
     }
 }
