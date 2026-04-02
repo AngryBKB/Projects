@@ -26,6 +26,7 @@ MonoBehaviour:
   bundleNamingRemoveRootEntryPath: 1
   assetLoadNameRemoveRootEntryPath: 1
   canLoadAssetWithoutExtension: 0
+  canLoadAssetWithAssetPath: 0
   shareAssetSuffix: _share
   folderAssetSuffix: _d
   builtInShaderName: builtin_shader

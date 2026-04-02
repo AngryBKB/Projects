@@ -38,10 +38,10 @@ namespace Framework.Editor
                     {
                         tempBytes = new byte[tempCount];
                     }
-                    
+
                     Array.Copy(bytes, 0, tempBytes, 0, Math.Min(count, info.encryptionKey));
                     Array.Copy(bytes, 0, tempBytes, info.encryptionKey, count);
-                    IOUtility.WriteAllBytes(bundlePath, tempBytes, count);
+                    IOUtility.WriteAllBytes(bundlePath, tempBytes, tempCount);
                 }
                     break;
                 case BundleEncryptionMethod.FileStream:
