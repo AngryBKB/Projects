@@ -70,7 +70,6 @@ namespace Framework.Logger
             logger.Log(LogType.Error, message);
         }
         
-        
 #if UNITY_5_3_OR_NEWER
         public static void Error(object message, UnityEngine.Object context)
         {

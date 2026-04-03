@@ -73,24 +73,27 @@ namespace Framework.Core.Game
                     }
                     else
                     {
-                        var go = Object.Instantiate(prefab, parent);
-                        go.name = prefab.name;
-
-                        ui = go.GetComponent<UI>();
-                        if (ui == null)
+                        var originalUI = prefab.GetComponent<UI>();
+                        if (originalUI != null)
                         {
-                            Log.ErrorFormat("no ui component on {0}", asset.name);
-                            isError = true;
-                            Object.Destroy(go);
+                            ui = Object.Instantiate(originalUI, parent);
+                            ui.name = prefab.name;
+                            ui.Init(this);
+                            ui.Show();
                         }
                         else
                         {
-                            ui.Init(this);
-                            ui.Show();
+                            Log.ErrorFormat("no ui component on {0}", asset.name);
+                            isError = true;
                         }
                     }
                 }
 
+                if (isError)
+                {
+                    ClearAsset();
+                }
+                
                 InvokeComplete();
             }
             else
@@ -99,7 +102,7 @@ namespace Framework.Core.Game
             }
         }
 
-        internal void ClearAsset()
+        private void ClearAsset()
         {
             if (asset != null)
             {
