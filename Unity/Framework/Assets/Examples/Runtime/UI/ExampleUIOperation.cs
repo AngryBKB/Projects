@@ -1,6 +1,8 @@
 ﻿using Cysharp.Threading.Tasks;
+using Framework.Core;
 using Framework.Core.Game;
 using Framework.Pool;
+using UnityEngine;
 
 namespace Examples
 {
@@ -24,6 +26,7 @@ namespace Examples
             ListPool<UniTask>.Release(tasks);
 
             Instantiate();
+            await InitUITask();
             Complete();
         }
 
@@ -37,6 +40,26 @@ namespace Examples
         protected virtual async UniTask RequireNet()
         {
             await UniTask.CompletedTask;
+        }
+
+        protected virtual async UniTask InitUITask()
+        {
+            if (isError)
+            {
+                return;
+            }
+
+            var canvasGroup = ui.gameObject.RequireComponent<CanvasGroup>();
+            canvasGroup.alpha = 0;
+            
+            InvokeUIInit();
+
+            var uiBase = (UIBase)ui;
+            await uiBase.OnInitAsync();
+            
+            InvokeUIShow();
+            
+            canvasGroup.alpha = 1;
         }
     }
 }

@@ -162,6 +162,11 @@ namespace Examples
             closeBtn.AddListener(CloseUI);
         }
 
+        public override async UniTask OnInitAsync()
+        {
+            await UniTask.DelayFrame(1);
+        }
+
         private bool SetResolutionTxt(int index)
         {
             if (index < 0)
@@ -179,41 +184,6 @@ namespace Examples
             var resolution = resolutions[resolutionIndex];
             resolutionTxt.text = StringUtility.Format("{0}x{1}", resolution.x, resolution.y);
             return true;
-        }
-    }
-    
-    public class SettingsUIOperation : ExampleUIOperation
-    {
-        private CanvasGroup canvasGroup;
-        public SettingsUIOperation(UIConfig config) : base(config)
-        {
-        }
-
-        protected override void Instantiate()
-        {
-            base.Instantiate();
-            if (ui != null)
-            {
-                canvasGroup = ui.gameObject.RequireComponent<CanvasGroup>();
-                canvasGroup.alpha = 0;
-            }
-        }
-
-        protected override async void Complete()
-        {
-            base.Complete();
-
-            await UniTask.DelayFrame(1);
-            if (canvasGroup != null)
-            {
-                canvasGroup.alpha = 1;
-            }
-        }
-
-        [CustomUIOperation(id = (int)UIType.Setting)]
-        public static UIOperation CustomUIOperation(UIConfig config)
-        {
-            return new SettingsUIOperation(config);
         }
     }
 }

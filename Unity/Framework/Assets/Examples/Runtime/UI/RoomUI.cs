@@ -18,7 +18,7 @@ namespace Examples
         private readonly List<RoomPlayerItem> items = new List<RoomPlayerItem>();
         private bool isLAN;
 
-        private void Awake()
+        protected override void OnAwake()
         {
             GameApplication.events.Add(ExampleEventType.OnRoomPlayerEnter, OnRoomChange);
             GameApplication.events.Add(ExampleEventType.OnRoomPlayerLeave, OnRoomChange);

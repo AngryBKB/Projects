@@ -13,7 +13,7 @@ namespace Examples
         private int connectingCount;
         private readonly HashSet<ushort> noReconnectingCode = new HashSet<ushort>() { MessageCode.C2S_Ping, MessageCode.S2C_Ping };
         
-        private void Awake()
+        protected override void OnAwake()
         {
             GameApplication.events.Add(NetEventType.OnNetCall, OnNetCall);
             GameApplication.events.Add(NetEventType.OnNetSend, OnNetSend);

@@ -31,7 +31,7 @@ namespace Framework.Core.Game
 	[DisallowMultipleComponent]
 	public abstract class UI : MonoBehaviour//, IUI
 	{
-		public UIOperation op { get; private set; }
+		public UIOperation op { get; internal set; }
 
 		public int id
 		{
@@ -44,13 +44,20 @@ namespace Framework.Core.Game
 		public Canvas canvas { get; private set; }
 		//private readonly List<KeyValuePair<Enum, OnEvent>> eventRecords = new List<KeyValuePair<Enum, OnEvent>>();
 
-		internal void Init(UIOperation op)
+		private protected void Awake()
 		{
-			this.op = op;
-
 			canvas = gameObject.RequireComponent<Canvas>();
 			canvas.overrideSorting = true;
+			OnAwake();
+		}
+
+		protected virtual void OnAwake()
+		{
 			
+		}
+
+		internal void Init()
+		{
 			//eventRecords.Clear();
 			OnInit();
 		}

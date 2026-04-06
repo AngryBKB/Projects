@@ -92,7 +92,8 @@ namespace Examples
             RedDotSystem.Instance.InitNode(GameplayTag.RequestGameplayTag("RedDot"));
             go = new GameObject(nameof(EntitySystemUpdater));
             go.AddComponent<EntitySystemUpdater>();
-            
+
+            UIManager.defaultCustomCreateUIOperation = config => new ExampleUIOperation(config);
             var op = GameEntry.ui.OpenUI(UIType.Init);
             yield return op;
 

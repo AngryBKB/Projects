@@ -35,7 +35,8 @@ namespace Framework.Core.Game
 				}
 			}
 		}
-		
+
+		public static CustomCreateUIOperationDelegate defaultCustomCreateUIOperation;
 		private static readonly Dictionary<int, CustomCreateUIOperationDelegate> customCreateUIOperationDelegates = new Dictionary<int, CustomCreateUIOperationDelegate>();
 		
 		private void Awake()
@@ -370,6 +371,11 @@ namespace Framework.Core.Game
 			if (customCreateUIOperationDelegates.TryGetValue(config.ID, out var customCreateUIOperationDelegate))
 			{
 				return customCreateUIOperationDelegate.Invoke(config);
+			}
+
+			if (defaultCustomCreateUIOperation != null)
+			{
+				return defaultCustomCreateUIOperation.Invoke(config);
 			}
 			
 			return new UIOperation(config);

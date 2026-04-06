@@ -26,7 +26,7 @@ namespace Framework.Core.Game.CodeGen
         private MethodDefinition initialize_MethodDefinition;
 
         private readonly ILogger log = new ILPostProcessorLogger();
-        private List<CollectCustomUIOperation> collectCustomUIOperations = new List<CollectCustomUIOperation>();
+        private readonly List<CollectCustomUIOperation> collectCustomUIOperations = new List<CollectCustomUIOperation>();
 
         private const string Framework_Core_Game_Assembly_Name = "Framework.Core.Game";
         private const string Framework_Core_Game_Module_Name = Framework_Core_Game_Assembly_Name + ".dll";
@@ -187,8 +187,8 @@ namespace Framework.Core.Game.CodeGen
         
         private struct CollectCustomUIOperation
         {
-            public int id;
-            public MethodDefinition methodDefinition;
+            public readonly int id;
+            public readonly MethodDefinition methodDefinition;
             
             public CollectCustomUIOperation(int id, MethodDefinition methodDefinition)
             {

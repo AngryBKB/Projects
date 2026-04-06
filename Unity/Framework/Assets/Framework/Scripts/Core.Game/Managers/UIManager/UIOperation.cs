@@ -63,6 +63,7 @@ namespace Framework.Core.Game
         {
             CheckAsset();
             Instantiate();
+            InitUI();
             Complete();
         }
 
@@ -74,6 +75,27 @@ namespace Framework.Core.Game
             }
         }
 
+        protected virtual void InitUI()
+        {
+            if (isError)
+            {
+                return;
+            }
+
+            InvokeUIInit();
+            InvokeUIShow();
+        }
+
+        protected void InvokeUIInit()
+        {
+            ui.Init();
+        }
+
+        protected void InvokeUIShow()
+        {
+            ui.Show();
+        }
+        
         protected virtual void Instantiate()
         {
             if (isError)
@@ -94,8 +116,7 @@ namespace Framework.Core.Game
                 {
                     ui = Object.Instantiate(originalUI, parent);
                     ui.name = prefab.name;
-                    ui.Init(this);
-                    ui.Show();
+                    ui.op = this;
                 }
                 else
                 {

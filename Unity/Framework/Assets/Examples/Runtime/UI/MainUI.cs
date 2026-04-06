@@ -60,7 +60,7 @@ namespace Examples
         private CaptureOperation capture;
         private readonly List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
 
-        private void Awake()
+        protected override void OnAwake()
         {
             GameApplication.events.Add(ExampleEventType.HideMainUI, OnHideMainUI);
             GameApplication.events.Add(ExampleEventType.ShowMainUI, OnShowMainUI);
@@ -212,7 +212,6 @@ namespace Examples
             Log.Debug(config);
 
             image0.LoadSprite("Sprites/Login/apple.png");
-            rawImage.LoadTexture("Textures/Background/3.jpg");
 
             typeWriter.Play(GameEntry.localization.Get("TestText"));
 
@@ -222,6 +221,11 @@ namespace Examples
             xTextPro.LoadMaterial("Fonts/simkai/simkai Atlas Material Underlay.mat");
             
             modelImage.LoadModel("Prefabs/Model/Cube.prefab");
+        }
+
+        public override async UniTask OnInitAsync()
+        {
+            await rawImage.LoadTexture("Textures/Background/3.jpg");
         }
 
         protected override void OnShow()
@@ -354,6 +358,25 @@ namespace Examples
         {
             GameApplication.events.Remove(ExampleEventType.HideMainUI, OnHideMainUI);
             GameApplication.events.Remove(ExampleEventType.ShowMainUI, OnShowMainUI);
+        }
+    }
+    
+    public class MainUIOperation : ExampleUIOperation
+    {
+        public MainUIOperation(UIConfig config) : base(config)
+        {
+        }
+
+        protected override void Start()
+        {
+            base.Start();
+            Log.DebugFormat("MainUIOperation Start");
+        }
+
+        [CustomUIOperation(id = (int)UIType.Main)]
+        public static UIOperation CustomUIOperation(UIConfig config)
+        {
+            return new MainUIOperation(config);
         }
     }
 }

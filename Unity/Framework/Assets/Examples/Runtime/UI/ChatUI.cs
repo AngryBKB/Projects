@@ -13,7 +13,7 @@ namespace Examples
         public TMP_InputField inputField;
         public Button sendButton;
 
-        private void Awake()
+        protected override void OnAwake()
         {
             GameApplication.events.Add(ExampleEventType.OnReceiveChat, OnReceiveChat);
             GameApplication.events.Add(ExampleEventType.OnChatPulled, OnChatPulled);

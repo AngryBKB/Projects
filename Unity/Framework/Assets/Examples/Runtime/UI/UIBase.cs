@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Cysharp.Threading.Tasks;
+using UnityEngine;
 using UnityEngine.Events;
 using Framework.Core.Game;
 
@@ -9,6 +10,11 @@ namespace Examples
         [SerializeField]
         protected UnityEvent<int> onSortingOrderChangedEvent;
 
+        public virtual async UniTask OnInitAsync()
+        {
+            await UniTask.CompletedTask;
+        }
+        
         public override void SetSortingOrder(int sortingOrder)
         {
             base.SetSortingOrder(sortingOrder);
