@@ -2,6 +2,7 @@
 using System.IO;
 using System.Linq;
 using Framework.CodeGen;
+using Framework.ModuleInitialize.CodeGen;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 using Mono.Cecil.Rocks;
@@ -173,6 +174,8 @@ namespace Framework.Core.Game.CodeGen
             
             ilProcessor.Emit(OpCodes.Ret);
             body.Optimize();
+            
+            ModuleInitializeILPP.AddModuleInitializes(moduleDefinition, new List<MethodReference> { moduleDefinition.ImportReference(initialize_MethodDefinition) });
         }
         
         private void ProcessAccess()
