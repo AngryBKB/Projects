@@ -29,16 +29,12 @@ namespace Framework.Core.Game
         public UIOperation(UIConfig config)
         {
             this.config = config;
+            state = UIState.Waiting;
         }
 
         public T Cast<T>() where T : UI
         {
             return ui as T;
-        }
-
-        internal void Waiting()
-        {
-            state = UIState.Waiting;
         }
 
         internal void Open()
@@ -49,57 +45,71 @@ namespace Framework.Core.Game
             }
 
             state = UIState.Loading;
-            asset = Assets.current.LoadAssetAsync<GameObject>(config.Asset);
+            Start();
+        }
+
+        protected virtual void Start()
+        {
+            LoadAsset();
             asset.OnComplete += OnLoadComplete;
+        }
+
+        protected void LoadAsset()
+        {
+            asset = Assets.current.LoadAssetAsync<GameObject>(config.Asset);
         }
 
         private void OnLoadComplete(Asset _)
         {
-            if (state == UIState.Loading)
-            {
-                isDone = true;
-                state = UIState.Show;
-                if (asset.isError)
-                {
-                    isError = true;
-                }
-                else
-                {
-                    var prefab = asset.gameObject;
-                    if (prefab == null)
-                    {
-                        Log.ErrorFormat("asset is not GameObject {0}", asset.name);
-                        isError = true;
-                    }
-                    else
-                    {
-                        var originalUI = prefab.GetComponent<UI>();
-                        if (originalUI != null)
-                        {
-                            ui = Object.Instantiate(originalUI, parent);
-                            ui.name = prefab.name;
-                            ui.Init(this);
-                            ui.Show();
-                        }
-                        else
-                        {
-                            Log.ErrorFormat("no ui component on {0}", asset.name);
-                            isError = true;
-                        }
-                    }
-                }
+            CheckAsset();
+            Instantiate();
+            Complete();
+        }
 
-                if (isError)
-                {
-                    ClearAsset();
-                }
-                
-                InvokeComplete();
+        protected void CheckAsset()
+        {
+            if (asset.isError)
+            {
+                isError = true;
+            }
+        }
+
+        protected virtual void Instantiate()
+        {
+            if (isError)
+            {
+                return;
+            }
+            
+            var prefab = asset.gameObject;
+            if (prefab == null)
+            {
+                Log.ErrorFormat("asset is not GameObject {0}", asset.name);
+                isError = true;
             }
             else
             {
-                ClearAsset();
+                var originalUI = prefab.GetComponent<UI>();
+                if (originalUI != null)
+                {
+                    ui = Object.Instantiate(originalUI, parent);
+                    ui.name = prefab.name;
+                    ui.Init(this);
+                    ui.Show();
+                }
+                else
+                {
+                    Log.ErrorFormat("no ui component on {0}", asset.name);
+                    isError = true;
+                }
             }
+        }
+        
+        protected virtual void Complete()
+        {
+            isDone = true;
+            state = UIState.Show;
+            InvokeComplete();
         }
 
         private void ClearAsset()

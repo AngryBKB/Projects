@@ -5,6 +5,8 @@ using UnityEngine;
 
 namespace Framework.Core.Game
 {
+	public delegate UIOperation CustomCreateUIOperationDelegate(UIConfig config);
+
 	public sealed class UIManager : Manager
 	{
 		public UIRoot uiRoot { get; private set; }
@@ -33,7 +35,9 @@ namespace Framework.Core.Game
 				}
 			}
 		}
-
+		
+		private static readonly Dictionary<int, CustomCreateUIOperationDelegate> customCreateUIOperationDelegates = new Dictionary<int, CustomCreateUIOperationDelegate>();
+		
 		private void Awake()
 		{
 			uiRoot = FindObjectOfType<UIRoot>();
@@ -347,6 +351,28 @@ namespace Framework.Core.Game
 		public void SetSelectedGameObject(GameObject selected)
 		{
 			uiRoot.GetEventSystem().SetSelectedGameObject(selected);
+		}
+
+		// il post will make this `public`
+		internal static void RegisterCustomUIOperation(int id, CustomCreateUIOperationDelegate customCreateUIOperation)
+		{
+			if (customCreateUIOperationDelegates.ContainsKey(id))
+			{
+				Log.ErrorFormat("custom create ui operation delegate for id:{0} already exist!", id);
+				return;
+			}
+			
+			customCreateUIOperationDelegates.Add(id, customCreateUIOperation);
+		}
+		
+		internal static UIOperation RequireUIOperation(UIConfig config)
+		{
+			if (customCreateUIOperationDelegates.TryGetValue(config.ID, out var customCreateUIOperationDelegate))
+			{
+				return customCreateUIOperationDelegate.Invoke(config);
+			}
+			
+			return new UIOperation(config);
 		}
 
 		protected override void OnDestroy()

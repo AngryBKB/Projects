@@ -57,13 +57,9 @@ namespace Framework.Core.Game
             var op = FindOperation(uiConfig.ID);
             if (op == null)
             {
-                op = new UIOperation(uiConfig)
-                {
-                    args = args,
-                    parent = rectTransform
-                };
-                
-                op.Waiting();
+                op = UIManager.RequireUIOperation(uiConfig);
+                op.args = args;
+                op.parent = rectTransform;
                 openingOps.Add(op);
             }
             // else
