@@ -31,7 +31,7 @@ namespace Framework.Core.Game
 				m_Offset = value;
 				foreach (var group in groups)
 				{
-					group.SetOffset(m_Offset);
+					group.OnOffsetChange();
 				}
 			}
 		}

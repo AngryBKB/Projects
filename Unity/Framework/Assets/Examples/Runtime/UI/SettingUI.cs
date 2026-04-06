@@ -160,6 +160,9 @@ namespace Examples
             SetResolutionTxt(index);
 
             closeBtn.AddListener(CloseUI);
+
+            var mask = GetComponent<UIBGMask>();
+            mask.AddOnClick(CloseUI);
         }
 
         public override async UniTask OnInitAsync()

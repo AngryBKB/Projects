@@ -1,5 +1,4 @@
-﻿using System;
-using Framework.Core;
+﻿using Framework.Core;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -90,7 +89,7 @@ namespace Examples
             handler = null;
         }
 
-        public void OnClicked()
+        public void InvokeClicked()
         {
             if (onClicked != null)
             {

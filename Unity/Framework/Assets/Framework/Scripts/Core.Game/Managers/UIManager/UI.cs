@@ -142,7 +142,7 @@ namespace Framework.Core.Game
 			
 		}
 
-		public virtual void SetSortingOrder(int sortingOrder)
+		internal void SetSortingOrder(int sortingOrder)
 		{
 			canvas.sortingOrder = sortingOrder;
 			var adders = ListPool<XCanvasOrderAdder>.Get();
@@ -153,6 +153,13 @@ namespace Framework.Core.Game
 			}
 
 			ListPool<XCanvasOrderAdder>.Release(adders);
+
+			OnSortingOrderChange(sortingOrder);
+		}
+
+		protected virtual void OnSortingOrderChange(int sortingOrder)
+		{
+			
 		}
 		
 		public virtual int GetSortingOrder()

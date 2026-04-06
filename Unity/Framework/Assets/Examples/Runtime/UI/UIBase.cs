@@ -8,25 +8,24 @@ namespace Examples
     public abstract class UIBase : UI, ISortingOrderChangeable
     {
         [SerializeField]
-        protected UnityEvent<int> onSortingOrderChangedEvent;
+        protected UnityEvent<int> sortingOrderChangedEvent;
 
         public virtual async UniTask OnInitAsync()
         {
             await UniTask.CompletedTask;
         }
         
-        public override void SetSortingOrder(int sortingOrder)
+        protected override void OnSortingOrderChange(int sortingOrder)
         {
-            base.SetSortingOrder(sortingOrder);
-            if (onSortingOrderChangedEvent != null)
+            if (sortingOrderChangedEvent != null)
             {
-                onSortingOrderChangedEvent.Invoke(sortingOrder);
+                sortingOrderChangedEvent.Invoke(sortingOrder);
             }
         }
 
         public UnityEvent<int> GetSortingOrderChangedEvent()
         {
-            return onSortingOrderChangedEvent;
+            return sortingOrderChangedEvent;
         }
     }
 }

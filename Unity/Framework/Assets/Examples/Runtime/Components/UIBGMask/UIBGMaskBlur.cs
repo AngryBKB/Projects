@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using DG.Tweening;
+using UnityEngine;
 
 namespace Examples
 {
@@ -10,6 +11,9 @@ namespace Examples
 
         [SerializeField]
         private Blur blur;
+
+        [SerializeField]
+        private float fadeTime;
         
         private CameraCapture cameraCapture;
 
@@ -37,11 +41,19 @@ namespace Examples
             blur.Run(texture);
             handler.image.texture = texture;
             handler.image.color = color;
+
+            if (fadeTime > 0)
+            {
+                handler.canvasGroup.alpha = 0;
+                handler.canvasGroup.DOFade(1, fadeTime);
+            }
         }
 
         public override void OnDeactive()
         {
             handler.image.texture = null;
+            handler.image.color = Color.white;
+            handler.canvasGroup.alpha = 1;
             cameraCapture.onCapturedEvent -= OnCaptured;
             base.OnDeactive();
         }

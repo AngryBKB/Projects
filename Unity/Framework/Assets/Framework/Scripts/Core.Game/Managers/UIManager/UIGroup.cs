@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Framework.Logger;
 using UnityEngine;
 
@@ -38,13 +39,19 @@ namespace Framework.Core.Game
             currentSortingOrder = canvasSortingOrder;
         }
 
-        public void SetOffset(Vector4 offset)
+        public void OnOffsetChange()
         {
             foreach (var op in openedOps)
             {
-                var rect = (RectTransform)op.ui.transform;
-                UIUtility.SetUIOffset(rect, offset);
+                SetUIOffset(op);
             }
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private void SetUIOffset(UIOperation op)
+        {
+            var rect = (RectTransform)op.ui.transform;
+            UIUtility.SetUIOffset(rect, uiManager.offset);
         }
 
         public UIGroupConfig GetConfig()
@@ -113,8 +120,8 @@ namespace Framework.Core.Game
                 }
                 else
                 {
-                    Log.ErrorFormat("open panel error: {0}", op.id);
                     op.Close();
+                    Log.ErrorFormat("open panel error: {0}", op.id);
                 }
 
                 openingOps.RemoveAt(0);
@@ -210,9 +217,8 @@ namespace Framework.Core.Game
         {
             currentSortingOrder += 100;
             op.ui.SetSortingOrder(currentSortingOrder);
-            
-            var rect = (RectTransform)op.ui.transform;
-            UIUtility.SetUIOffset(rect, uiManager.offset);
+
+            SetUIOffset(op);
 
             if (onUIOpenedEvent != null)
             {
@@ -292,9 +298,8 @@ namespace Framework.Core.Game
             builder.AppendFormat("{0}:\n", config.Layer);
             
             builder.AppendFormat("Opened Panels({0}):\n", openedOps.Count);
-            for (var i = 0; i < openedOps.Count; i++)
+            foreach (var op in openedOps)
             {
-                var op = openedOps[i];
                 builder.AppendFormat("id:{0}   asset:{1}\n", op.id, op.config.Asset);
             }
 

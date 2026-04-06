@@ -1,4 +1,5 @@
-﻿using Framework.Core;
+﻿using Cysharp.Threading.Tasks;
+using Framework.Core;
 using Framework.Logger;
 using UnityEngine;
 using UnityEngine.UI;
@@ -33,8 +34,6 @@ namespace Examples
             canvasGroup = skipBtn.GetComponent<CanvasGroup>();
 
             renderTexture = RenderTexture.GetTemporary((int)UIRoot.DesignWidth, (int)UIRoot.DesignHeight);
-
-            rawRenderer.color = Color.clear;
             rawRenderer.texture = renderTexture;
             videoPlayer.renderMode = VideoRenderMode.RenderTexture;
             videoPlayer.targetTexture = renderTexture;
@@ -69,13 +68,16 @@ namespace Examples
                     canvasGroup.blocksRaycasts = false;
                 }
             });
-            
+        }
+        
+        public override async UniTask OnInitAsync()
+        {
             asset = Assets.current.LoadAssetAsync<VideoClip>(op.args[0] as string);
-            asset.OnComplete += _ =>
-            {
-                videoPlayer.clip = asset.videoClip;
-                rawRenderer.color = Color.white;
-            };
+            await asset;
+            
+            videoPlayer.clip = asset.videoClip;
+            videoPlayer.Play();
+            await UniTask.Delay(200, true);
         }
 
         private void Update()

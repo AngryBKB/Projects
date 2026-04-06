@@ -85,7 +85,7 @@ namespace Examples
             if (current == null)
             {
 #if UNITY_EDITOR
-                if (GameApplication.Instance == null || GameApplication.Instance.isExitingPlayMode)
+                if (!GameApplication.hasInstance || GameApplication.Instance.isExitingPlayMode)
                 {
                     return;
                 }
@@ -106,7 +106,7 @@ namespace Examples
         {
             if (current != null)
             {
-                current.OnClicked();
+                current.InvokeClicked();
             }
         }
 
