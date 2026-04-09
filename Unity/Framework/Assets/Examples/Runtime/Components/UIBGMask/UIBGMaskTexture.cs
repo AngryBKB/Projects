@@ -2,12 +2,12 @@
 
 namespace Examples
 {
-    public class UIBGMaskImage : UIBGMaskColor
+    public class UIBGMaskTexture : UIBGMaskColor
     {
         [SerializeField]
         protected Texture texture;
 
-        public UIBGMaskImage()
+        public UIBGMaskTexture()
         {
             color = Color.white;
         }

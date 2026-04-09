@@ -15,6 +15,7 @@ namespace Examples
         {
             var go = new GameObject("Mask");
             handler = go.AddComponent<UIBGMaskHandler>();
+            handler.SetParent(transform);
             handler.button.AddListener(OnAction);
         }
 

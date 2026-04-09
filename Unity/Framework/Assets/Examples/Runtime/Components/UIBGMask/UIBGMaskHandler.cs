@@ -19,14 +19,12 @@ namespace Examples
             cachedGameObject = gameObject;
             cachedGameObject.layer = LayerMask.NameToLayer("UI");
             cachedTransform = cachedGameObject.AddComponent<RectTransform>();
+            cachedTransform.sizeDelta = UIRoot.GetMatchedScreenSize();
             
             canvas = cachedGameObject.AddComponent<Canvas>();
             canvas.vertexColorAlwaysGammaSpace = true;
 
             cachedGameObject.AddComponent<GraphicRaycaster>();
-            
-            cachedTransform.SetParent(transform);
-            cachedTransform.sizeDelta = UIRoot.GetMatchedScreenSize();
 
             image = cachedGameObject.AddComponent<XRawImage>();
             canvasGroup = cachedGameObject.AddComponent<CanvasGroup>();

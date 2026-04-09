@@ -2,7 +2,7 @@
 
 namespace Framework.Core.Game
 {
-    [AttributeUsage(AttributeTargets.Method)]
+    [AttributeUsage(AttributeTargets.Class, AllowMultiple = true)]
     public class CustomUIOperationAttribute : Attribute
     {
         public int id;

@@ -1,4 +1,5 @@
 ﻿using Framework.Core;
+using Framework.Property;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -7,6 +8,7 @@ namespace Examples
     [DisallowMultipleComponent]
     public abstract class UIBGMask : MonoBehaviour
     {
+        [ReadOnly]
         [SerializeField]
         private Canvas canvas;
         
@@ -24,11 +26,7 @@ namespace Examples
 
             if (TryGetComponent(out ISortingOrderChangeable changeable))
             {
-                var changedEvent = changeable.GetSortingOrderChangedEvent();
-                if (changedEvent != null)
-                {
-                    changedEvent.AddListener(OnCanvasSortingOrderChanged);
-                }
+                changeable.RegisterEvent(OnCanvasSortingOrderChanged);
             }
         }
 

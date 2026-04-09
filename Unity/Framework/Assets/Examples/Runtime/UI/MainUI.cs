@@ -361,6 +361,7 @@ namespace Examples
         }
     }
     
+    [CustomUIOperation(id = (int)UIType.Main)]
     public class MainUIOperation : ExampleUIOperation
     {
         public MainUIOperation(UIConfig config) : base(config)
@@ -369,14 +370,8 @@ namespace Examples
 
         protected override void Start()
         {
-            base.Start();
             Log.DebugFormat("MainUIOperation Start");
-        }
-
-        [CustomUIOperation(id = (int)UIType.Main)]
-        public static UIOperation CustomUIOperation(UIConfig config)
-        {
-            return new MainUIOperation(config);
+            base.Start();
         }
     }
 }

@@ -23,9 +23,14 @@ namespace Examples
             }
         }
 
-        public UnityEvent<int> GetSortingOrderChangedEvent()
+        public void RegisterEvent(UnityAction<int> callback)
         {
-            return sortingOrderChangedEvent;
+            sortingOrderChangedEvent.AddListener(callback);
+        }
+
+        public void UnregisterEvent(UnityAction<int> callback)
+        {
+            sortingOrderChangedEvent.RemoveListener(callback);
         }
     }
 }

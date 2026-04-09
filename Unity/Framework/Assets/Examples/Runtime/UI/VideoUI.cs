@@ -50,7 +50,7 @@ namespace Examples
                 GameEntry.sound.SetVolume(1, 0);
             }
 
-            skipBtn.AddListener(() => OnPlayEnd(null));
+            skipBtn.AddListener(CloseUI);
             touchBtn.AddListener(() =>
             {
                 if (skipBtnKeepTimer <= 0)
@@ -110,10 +110,10 @@ namespace Examples
         private void ErrorReceived(VideoPlayer player, string message)
         {
             Log.Error(message);
-            OnPlayEnd(player);
+            CloseUI();
         }
 
-        private void OnPlayEnd(VideoPlayer source)
+        private void OnPlayEnd(VideoPlayer player)
         {
             CloseUI();
         }
@@ -138,8 +138,8 @@ namespace Examples
 
             videoPlayer.loopPointReached -= OnPlayEnd;
             videoPlayer.errorReceived -= ErrorReceived;
-            RenderTexture.ReleaseTemporary(renderTexture);
             videoPlayer.targetTexture = null;
+            RenderTexture.ReleaseTemporary(renderTexture);
             renderTexture = null;
         }
     }

@@ -354,8 +354,7 @@ namespace Framework.Core.Game
 			uiRoot.GetEventSystem().SetSelectedGameObject(selected);
 		}
 
-		// il post will make this `public`
-		internal static void RegisterCustomUIOperation(int id, CustomCreateUIOperationDelegate customCreateUIOperation)
+		public static void RegisterCustomUIOperation(int id, CustomCreateUIOperationDelegate customCreateUIOperation)
 		{
 			if (customCreateUIOperationDelegates.ContainsKey(id))
 			{

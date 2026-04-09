@@ -4,6 +4,7 @@ namespace Examples
 {
     public interface ISortingOrderChangeable
     {
-        UnityEvent<int> GetSortingOrderChangedEvent();
+        void RegisterEvent(UnityAction<int> callback);
+        void UnregisterEvent(UnityAction<int> callback);
     }
 }
