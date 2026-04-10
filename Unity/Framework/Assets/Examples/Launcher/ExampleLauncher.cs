@@ -14,7 +14,6 @@ namespace Examples.Launcher
 
         protected override IEnumerator Start()
         {
-            DOTween.Init();
             yield return base.Start();
         }
 
@@ -24,6 +23,7 @@ namespace Examples.Launcher
             AssemblyLoader.Load(patches);
 #endif
 
+            DOTween.Init();
             yield return GameApplication.Instance.StartGame();
         }
     }
