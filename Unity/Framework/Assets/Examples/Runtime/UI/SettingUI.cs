@@ -2,7 +2,6 @@ using Cysharp.Threading.Tasks;
 using Framework.Core;
 using UnityEngine.UI;
 using Framework.Core.Game;
-using UnityEngine;
 
 namespace Examples
 {
