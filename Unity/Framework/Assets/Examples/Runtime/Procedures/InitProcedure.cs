@@ -21,6 +21,12 @@ namespace Examples
         {
             yield return base.Enter();
             
+            UIManager.defaultCustomCreateUIOperation = config => new ExampleUIOperation(config);
+            var op = GameEntry.ui.OpenUI(UIType.Init);
+            yield return op;
+
+            var initPanel = op.Cast<InitUI>();
+            
             var type = typeof(PlayerLoopHelper);
             type.InvokeMember("Init", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.InvokeMethod, null, null, null);
             
@@ -92,12 +98,6 @@ namespace Examples
             RedDotSystem.Instance.InitNode(GameplayTag.RequestGameplayTag("RedDot"));
             go = new GameObject(nameof(EntitySystemUpdater));
             go.AddComponent<EntitySystemUpdater>();
-
-            UIManager.defaultCustomCreateUIOperation = config => new ExampleUIOperation(config);
-            var op = GameEntry.ui.OpenUI(UIType.Init);
-            yield return op;
-
-            var initPanel = op.Cast<InitUI>();
 
             var operations = new OperationContainer();
             op = GameEntry.ui.OpenUI(UIType.NetworkListener);

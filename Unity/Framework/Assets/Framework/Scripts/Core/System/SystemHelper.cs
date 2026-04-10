@@ -1,5 +1,4 @@
 ﻿using Framework.Logger;
-using UnityEditor;
 using UnityEngine;
 
 namespace Framework.Core

@@ -2,11 +2,10 @@
 using System.Reflection;
 using HybridCLR;
 using UnityEngine;
-using Framework.Core;
 using Framework.Initialize;
 using Framework.Logger;
 
-namespace Examples.Launcher
+namespace Framework.Core
 {
     public static class AssemblyLoader
     {

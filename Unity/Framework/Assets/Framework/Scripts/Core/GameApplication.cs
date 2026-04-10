@@ -48,7 +48,7 @@ namespace Framework.Core
         
         private IEnumerator Start()
         {
-            Log.Debug("Game Start");
+            Log.Debug("GameApplication Start");
             Log.Debug(SystemHelper.systemInfo);
 
             Application.lowMemory += OnLowMemory;
@@ -89,7 +89,7 @@ namespace Framework.Core
 
         public IEnumerator StartGame()
         {
-            Log.Debug("Game StartGame");
+            Log.Debug("GameApplication StartGame");
             
             Application.targetFrameRate = frameRate;
             Log.logEnabled = logEnabled;

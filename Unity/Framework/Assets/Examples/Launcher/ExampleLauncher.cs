@@ -12,11 +12,6 @@ namespace Examples.Launcher
         private string patches = "Patches/AssemblyContainer.asset";
 #pragma warning restore CS0414
 
-        protected override IEnumerator Start()
-        {
-            yield return base.Start();
-        }
-
         protected override IEnumerator StartGame()
         {
 #if !UNITY_EDITOR

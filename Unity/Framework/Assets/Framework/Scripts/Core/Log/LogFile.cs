@@ -6,6 +6,7 @@ using System.Collections.Generic;
 
 namespace Framework.Core
 {
+    [DefaultExecutionOrder(-10000)]
     public class LogFile : MonoBehaviour
     {
         [SerializeField]
