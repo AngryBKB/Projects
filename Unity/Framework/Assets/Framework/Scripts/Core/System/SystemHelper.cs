@@ -84,7 +84,6 @@ namespace Framework.Core
             var methodInfo = gameViewType.GetMethod("GetPlayModeViewSize", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
             var size = methodInfo.Invoke(window, null);
             return (Vector2) size;
-
 #else
             return GetScreenSizeRuntime();
 #endif
