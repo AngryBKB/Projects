@@ -59,6 +59,7 @@ namespace Examples
 
         private CaptureOperation capture;
         private readonly List<ReusableObjectOperation> ops = new List<ReusableObjectOperation>();
+        private TimerHandle timerHandle;
 
         protected override void OnAwake()
         {
@@ -159,7 +160,7 @@ namespace Examples
             transform.Find("Root/RightPanel/postEffectBtn").GetComponent<XButton>().AddListener(() => GameEntry.ui.OpenUI(UIType.PostEffect));
 
             //rawImage.LoadTexture("Textures/BackGround/2").Forget();
-            GameEntry.timer.AddTimer(TimerCall1, 0, 1);
+            timerHandle = GameEntry.timer.AddTimer(TimerCall1, 0, 1);
             //GameEntry.timer.AddTimer(TimerCall2, 0.5f, 1);
 
             settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
@@ -349,7 +350,7 @@ namespace Examples
                 capture = null;
             }
             
-            GameEntry.timer.RemoveTimer(TimerCall1);
+            GameEntry.timer.RemoveTimer(timerHandle);
             //GameEntry.timer.RemoveTimer(TimerCall2);
             base.OnClose();
         }

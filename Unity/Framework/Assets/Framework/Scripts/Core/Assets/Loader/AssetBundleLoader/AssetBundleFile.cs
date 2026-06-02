@@ -165,7 +165,7 @@ namespace Framework.Core
         {
             var fileData = new AssetsDebuggerFileData
             {
-                bunldeName = bundleManifest.bundleName,
+                bundleName = bundleManifest.bundleName,
                 loadPath = bundleManifest.loadPath,
                 method = (int)bundleManifest.encryptionMethod,
                 key = bundleManifest.encryptionKey,

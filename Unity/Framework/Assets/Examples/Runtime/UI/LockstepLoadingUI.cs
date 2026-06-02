@@ -11,11 +11,12 @@ namespace Examples
         public Transform parent;
         public LockstepLoadingItem prefab;
         private readonly Dictionary<int, LockstepLoadingItem> items = new Dictionary<int, LockstepLoadingItem>();
+        private TimerHandle updateViewTimer;
 
         protected override void OnInit()
         {
             InitView();
-            GameEntry.timer.AddTimer(UpdateView, 0.2f, 0.2f);
+            updateViewTimer = GameEntry.timer.AddTimer(UpdateView, 0.2f, 0.2f);
         }
 
         private void InitView()
@@ -45,7 +46,7 @@ namespace Examples
 
         protected override void OnClose()
         {
-            GameEntry.timer.RemoveTimer(UpdateView);
+            GameEntry.timer.RemoveTimer(updateViewTimer);
         }
     }
 }

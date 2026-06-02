@@ -24,7 +24,7 @@ namespace Framework.Core
     [Serializable]
     public struct AssetsDebuggerFileData
     {
-        public string bunldeName;
+        public string bundleName;
         public string loadPath;
         public string status;
         public int method;

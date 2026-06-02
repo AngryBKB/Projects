@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Framework.Logger;
 using UnityEngine;
@@ -6,76 +7,116 @@ namespace Framework.Core.Game
 {
     public class TimerManager : Manager
     {
-        private readonly Dictionary<TimerType, Timer> timers = new Dictionary<TimerType, Timer>();
+        private readonly HierarchicalTimerWheel[] timers = new HierarchicalTimerWheel[2];
 
-        private enum TimerType : short
+        private const int TimerScaledType = 0;
+        private const int TimerUnscaledType = 1;
+
+        private class ScaledTimeProvider : ITimeProvider
         {
-            Scaled = 1,
-            Unscaled = 2,
+            public double time
+            {
+                get { return Time.timeAsDouble; }
+            }
+
+            public float deltaTime
+            {
+                get { return Time.deltaTime; }
+            }
         }
-        
+
+        private class UnscaledTimeProvider : ITimeProvider
+        {
+            public double time
+            {
+                get { return Time.unscaledTimeAsDouble; }
+            }
+
+            public float deltaTime
+            {
+                get { return Time.unscaledDeltaTime; }
+            }
+        }
+
         protected void Awake()
         {
-            timers.Add(TimerType.Scaled, new Timer());
-            timers.Add(TimerType.Unscaled, new Timer());
+            var levels = new List<TimerWheelLevel>
+            {
+                new(100, 10),
+                new(60, 1000),
+                new(60, 60000),
+                new(24, 3600000)
+            };
+            
+            timers[TimerScaledType] = new HierarchicalTimerWheel(new ScaledTimeProvider(), levels);
+            timers[TimerUnscaledType] = new HierarchicalTimerWheel(new UnscaledTimeProvider(), levels);
         }
 
-        protected void Update()
+        private void Update()
         {
-            timers[TimerType.Scaled].Update(Time.time);
-            timers[TimerType.Unscaled].Update(Time.unscaledTime);
+            timers[TimerScaledType].Update();
+            timers[TimerUnscaledType].Update();
         }
 
-        public void AddTimer(Callback action, float delay, float rate = 0, bool timeScale = true)
+        public TimerHandle AddTimer(Callback action, float delay, float rate = 0)
+        {
+            var timer = timers[TimerScaledType];
+            return AddTimerInternal(timer, action, delay, rate);
+        }
+        
+        public TimerHandle AddTimerUnscaled(Callback action, float delay, float rate = 0)
+        {
+            var timer = timers[TimerUnscaledType];
+            return AddTimerInternal(timer, action, delay, rate);
+        }
+
+        private static TimerHandle AddTimerInternal(HierarchicalTimerWheel timer, Callback action, float delay, float rate)
         {
             if (action == null)
             {
-                Log.Warning("action not allowed null");
-                return;
+                throw new ArgumentNullException(nameof(action));
             }
 
-            if (rate < 0)
+            if (delay < 0)
             {
-                Log.WarningFormat("rate({0}) < 0 not allowed", rate);
-                return;
+                delay = 0;
+                Log.Warning("Timer delay cannot be negative, setting to 0");
             }
-
-            var timer = timeScale ? timers[TimerType.Scaled] : timers[TimerType.Unscaled];
-            var time = timeScale ? Time.time : Time.unscaledTime;
-
-            timer.AddTimer(action, time, delay, rate);
+            
+            return timer.AddTimerTask(delay, action, rate);
         }
 
-        public bool RemoveTimer(Callback action, bool timeScale = true)
+        public bool RemoveTimer(TimerHandle handle)
         {
-            if (action == null)
-            {
-                return false;
-            }
-
-            var timer = timeScale ? timers[TimerType.Scaled] : timers[TimerType.Unscaled];
-            return timer.Remove(action);
+            var timer = timers[TimerScaledType];
+            return RemoveTimerInternal(timer, handle);
         }
 
-        public bool IsExist(Callback action, bool timeScale = true)
+        public bool RemoveTimerUnscaled(TimerHandle handle)
         {
-            if (action == null)
+            var timer = timers[TimerUnscaledType];
+            return RemoveTimerInternal(timer, handle);
+        }
+        
+        private static bool RemoveTimerInternal(HierarchicalTimerWheel timer, TimerHandle handle)
+        {
+            if (!handle.isValid)
             {
                 return false;
             }
             
-            var timer = timeScale ? timers[TimerType.Scaled] : timers[TimerType.Unscaled];
-            return timer.IsExist(action);
+            return timer.RemoveTimerTask(handle);
         }
 
         public override void Dispose()
         {
-            foreach (var timer in timers.Values)
+            for (var i = 0; i < timers.Length; i++)
             {
-                timer.Dispose();
+                var timer = timers[i];
+                timer.Clear();
+                timers[i] = null;
             }
             
-            timers.Clear();
             base.Dispose();
         }
 
@@ -84,18 +125,18 @@ namespace Framework.Core.Game
         {
             builder.AppendLine("Timer Manager:");
             
-            var timer = timers[TimerType.Scaled];
-            builder.AppendFormat("Timer({0}):\n", timer.GetInfos().GetCount());
-            foreach (var info in timer.GetInfos())
+            var timer = timers[TimerScaledType];
+            builder.AppendFormat("Timer({0}):\n", timer.timerTasks.Count);
+            foreach (var timerTask in timer.timerTasks.Values)
             {
-                info.ToString(builder);
+                timerTask.ToString(builder);
             }
             
-            timer = timers[TimerType.Unscaled];
-            builder.AppendFormat("\nUnscaled({0}):\n", timer.GetInfos().GetCount());
-            foreach (var info in timer.GetInfos())
+            timer = timers[TimerUnscaledType];
+            builder.AppendFormat("\nUnscaled({0}):\n", timer.timerTasks.Count);
+            foreach (var timerTask in timer.timerTasks.Values)
             {
-                info.ToString(builder);
+                timerTask.ToString(builder);
             }
         }
 #endif

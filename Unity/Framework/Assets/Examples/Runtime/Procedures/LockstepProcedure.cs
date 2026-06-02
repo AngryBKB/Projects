@@ -11,6 +11,7 @@ namespace Examples
     {
         private SceneAsset sceneAsset;
         private float loadingValue;
+        private TimerHandle loadingTimerHandle;
 
         public override IEnumerator Enter()
         {
@@ -20,7 +21,7 @@ namespace Examples
             yield return FadeOut();
 
             loadingValue = 0.1f;
-            GameEntry.timer.AddTimer(LoadingTimer, 0, 0.25f);
+            loadingTimerHandle = GameEntry.timer.AddTimer(LoadingTimer, 0, 0.25f);
 
             sceneAsset = Assets.current.LoadScene("Scenes/Lockstep/Scene1.unity") as SceneAsset;
             while (!sceneAsset.isDone)
@@ -48,7 +49,7 @@ namespace Examples
                 yield return wait;
             }
 
-            GameEntry.timer.RemoveTimer(LoadingTimer);
+            GameEntry.timer.RemoveTimer(loadingTimerHandle);
 
             loadingValue = 1;
             SendLoadingValue(loadingValue);
