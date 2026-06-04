@@ -25,11 +25,11 @@ namespace Framework.Core.Game
             slots = new List<TimerTask>[slotCount];
         }
 
-        internal void AddTask(TimerTask task, int delayTime)
+        public void AddTask(TimerTask task, long delayTime)
         {
-            var rounds = delayTime / span;
+            var rounds = (int)(delayTime / span);
             delayTime -= rounds * span;
-            var slotOffset = delayTime / tickInterval;
+            var slotOffset = (int)(delayTime / tickInterval);
             var slotIndex = (currentSlot + slotOffset) % slotCount;
 
             var slot = slots[slotIndex];
@@ -46,7 +46,7 @@ namespace Framework.Core.Game
             task.slotIndex = slotIndex;
         }
 
-        internal void RemoveTask(TimerTask task)
+        public void RemoveTask(TimerTask task)
         {
             var slot = slots[task.slotIndex];
             if (slot != null)
@@ -56,7 +56,7 @@ namespace Framework.Core.Game
             }
         }
         
-        internal void Tick()
+        public void Tick()
         {
             var slotIndex = currentSlot;
             currentSlot = (currentSlot + 1) % slotCount;
@@ -95,7 +95,7 @@ namespace Framework.Core.Game
             }
         }
         
-        internal void Clear()
+        public void Clear()
         {
             for (var i = 0; i < slotCount; i++)
             {

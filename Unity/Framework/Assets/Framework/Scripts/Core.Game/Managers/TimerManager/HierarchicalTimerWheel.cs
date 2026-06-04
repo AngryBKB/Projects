@@ -9,12 +9,12 @@ namespace Framework.Core.Game
         internal readonly Dictionary<TimerHandle, TimerTask> timerTasks = new Dictionary<TimerHandle, TimerTask>(TimerHandle.comparer);
         private readonly ITimeProvider timeProvider;
         private static int generateTaskId;
-        private int lastUpdateTime;
+        private long lastUpdateTime;
         
         public HierarchicalTimerWheel(ITimeProvider timeProvider, List<TimerWheelLevel> timerWheelLevels)
         {
             this.timeProvider = timeProvider;
-            lastUpdateTime = (int)(timeProvider.time * 1000);
+            lastUpdateTime = ToMillisecond(timeProvider.time);
             
             for (var i = 0; i < timerWheelLevels.Count; i++)
             {
@@ -70,7 +70,7 @@ namespace Framework.Core.Game
                 return;
             }
 
-            var delayTime = (int)(task.expireTime * 1000) - lastUpdateTime;
+            var delayTime = ToMillisecond(task.expireTime) - lastUpdateTime;
             if (delayTime <= 0)
             {
                 InvokeTask(task);
@@ -122,7 +122,7 @@ namespace Framework.Core.Game
         
         public void Update()
         {
-            var time = (int)(timeProvider.time * 1000);
+            var time = ToMillisecond(timeProvider.time);
             var timerWheel = timerWheels[0];
             while (time - lastUpdateTime >= timerWheel.tickInterval)
             {
@@ -143,6 +143,11 @@ namespace Framework.Core.Game
             timerWheel.Tick();
         }
 
+        private static long ToMillisecond(double time)
+        {
+            return (long)(time * 1000);
+        }
+        
         public void Clear()
         {
             foreach (var timerWheel in timerWheels)
