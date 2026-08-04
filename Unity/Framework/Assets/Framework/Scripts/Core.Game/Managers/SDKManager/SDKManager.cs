@@ -63,9 +63,14 @@ namespace Framework.Core.Game
             }
         }
 
-        public override void Dispose()
+        protected override void OnCleanUp()
         {
-            javaObject?.Dispose();
+            if (javaObject != null)
+            {
+                javaObject.Dispose();
+                javaObject = null;
+            }
+            
             sdkEvents.Clear();
         }
     }

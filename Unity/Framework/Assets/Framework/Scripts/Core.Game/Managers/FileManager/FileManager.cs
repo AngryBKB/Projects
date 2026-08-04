@@ -116,12 +116,11 @@ namespace Framework.Core.Game
             bytes = aes.Decrypt(bytes);
         }
 
-        public override void Dispose()
+        protected override void OnCleanUp()
         {
             aes = null;
             rootPath = "";
             ops.Clear();
-            base.Dispose();
         }
 
 #if UNITY_EDITOR

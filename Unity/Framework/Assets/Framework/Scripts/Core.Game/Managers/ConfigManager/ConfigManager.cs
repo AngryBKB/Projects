@@ -121,7 +121,7 @@ namespace Framework.Core.Game
             }
         }
 
-        public override void Dispose()
+        protected override void OnCleanUp()
         {
             if (configContainers != null)
             {
@@ -142,8 +142,6 @@ namespace Framework.Core.Game
 
                 configBuffers = null;
             }
-            
-            base.Dispose();
         }
 
 #if UNITY_EDITOR

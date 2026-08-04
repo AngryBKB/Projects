@@ -161,7 +161,7 @@ namespace Framework.Core.Game
             return timer.RemoveTimerTask(handle);
         }
 
-        public override void Dispose()
+        protected override void OnCleanUp()
         {
             RemoveTimerFromPlayerLoop();
             for (var i = 0; i < timers.Length; i++)
@@ -172,7 +172,6 @@ namespace Framework.Core.Game
             }
             
             TimerTaskPool.Clear();
-            base.Dispose();
         }
 
 #if UNITY_EDITOR

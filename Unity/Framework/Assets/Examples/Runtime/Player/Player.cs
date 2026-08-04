@@ -1,5 +1,8 @@
 ﻿using System.Net;
+using Examples.Lockstep;
+using Framework.Core;
 using Framework.Core.Game;
+using Framework.ECS;
 using UnityEngine;
 
 namespace Examples
@@ -12,6 +15,7 @@ namespace Examples
         public static void Setup()
         {
             current = new Player();
+            current.AddComponent<PlayerComponent>();
         }
         
         public void InitFromServer(PlayerData player)
@@ -31,12 +35,18 @@ namespace Examples
         
         public void OnServerDisconnect(string tip)
         {
+            session.onDisconnect -= OnSessionDisconnect;
+
+#if UNITY_EDITOR
+            if (!GameApplication.hasInstance || GameApplication.Instance.isExitingPlayMode)
+            {
+                return;
+            }
+#endif
             Confirm.Show(tip, _ =>
             {
                 LoginProcedure.ExitTo();
             }, false);
-            
-            session.onDisconnect -= OnSessionDisconnect;
         }
 
         public void InitLocalInfo()
@@ -48,6 +58,32 @@ namespace Examples
         public void SetId(int newId)
         {
             userID = newId;
+        }
+
+        public void OnDestroy()
+        {
+            session.onDisconnect -= OnSessionDisconnect;
+            if (mode == ConnectionMode.Online)
+            {
+                GameDatabaseContainer.Instance.OnExitGame(); 
+                session.Close();
+            }
+            else
+            {
+                RoomManager.Instance.Dispose();
+            }
+        }
+    }
+
+    public class PlayerComponent : ComponentBase, IDestroySystem
+    {
+        public void OnDestroy()
+        {
+            var player = (Player)entity;
+            if (player != null)
+            {
+                player.OnDestroy();
+            }
         }
     }
 

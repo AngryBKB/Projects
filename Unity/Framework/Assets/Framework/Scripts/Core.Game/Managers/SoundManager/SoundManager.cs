@@ -156,10 +156,9 @@ namespace Framework.Core.Game
             }
         }
 
-        public override void Dispose()
+        protected override void OnCleanUp()
         {
             soundGroups = null;
-            base.Dispose();
         }
 
 #if UNITY_EDITOR

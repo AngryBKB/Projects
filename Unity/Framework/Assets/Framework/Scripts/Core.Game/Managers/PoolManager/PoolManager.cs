@@ -237,12 +237,11 @@ namespace Framework.Core.Game
         #endregion
 
 
-        public override void Dispose()
+        protected override void OnCleanUp()
         {
             cachePool.Clear();
             objectPools.Clear();
             classPools.Clear();
-            base.Dispose();
         }
 
 #if UNITY_EDITOR

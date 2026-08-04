@@ -53,10 +53,19 @@ namespace Framework.Core.Game
             }
         }
 
-        public override void Dispose()
+        protected override void Dispose()
         {
             Close();
-            base.Dispose();
         }
+        
+#if UNITY_EDITOR
+        public override void ToString(System.Text.StringBuilder builder)
+        {
+            if (network != null)
+            {
+                network.ToString(builder);
+            }
+        }
+#endif
     }
 }

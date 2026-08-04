@@ -49,7 +49,7 @@ namespace Framework.Core.Game
             for (var i = references.Count - 1; i >= 0; i--)
             {
                 var reference = references[i];
-                if (reference.holder ==  holder)
+                if (reference.holder == holder)
                 {
                     references.RemoveAt(i);
                 }

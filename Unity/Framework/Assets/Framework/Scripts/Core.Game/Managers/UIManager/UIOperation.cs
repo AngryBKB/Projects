@@ -69,7 +69,7 @@ namespace Framework.Core.Game
 
         protected void CheckAsset()
         {
-            if (asset.isError)
+            if (asset == null || asset.isError)
             {
                 isError = true;
             }

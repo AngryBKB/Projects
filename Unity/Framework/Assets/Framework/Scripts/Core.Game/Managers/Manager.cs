@@ -10,14 +10,24 @@ namespace Framework.Core.Game
             yield break;
         }
 
-        public virtual void Dispose()
+        protected virtual void OnDisable()
+        {
+            Dispose();
+        }
+
+        protected virtual void Dispose()
         {
             
         }
-
-        protected virtual void OnDestroy()
+        
+        private void OnDestroy()
         {
-            Dispose();
+            OnCleanUp();
+        }
+
+        protected virtual void OnCleanUp()
+        {
+            
         }
 
 #if UNITY_EDITOR

@@ -109,10 +109,9 @@ namespace Framework.Core.Game
             localizations.Clear();
         }
 
-        public override void Dispose()
+        protected override void OnCleanUp()
         {
             localizations.Dispose();
-            base.Dispose();
         }
     }
 }

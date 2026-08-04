@@ -14,11 +14,7 @@ namespace Examples
 
         private Game()
         {
-            var time = (DateTime.UtcNow - Time.dt19700101).TotalSeconds;
-            Time.time = time;
-            Time.lastTime = time;
-            Time.timeSinceStartup = time;
-
+            Time.Init();
             root = new Entity(nameof(root));
 
             fixedUpdate = new FixedUpdate(50);
@@ -27,10 +23,7 @@ namespace Examples
 
         public void Tick()
         {
-            Time.time = (DateTime.UtcNow - Time.dt19700101).TotalSeconds;
-            Time.deltaTime = (float) (Time.time - Time.lastTime);
-            Time.lastTime = Time.time;
-
+            Time.Tick();
             Update();
             LateUpdate();
             fixedUpdate.Update();

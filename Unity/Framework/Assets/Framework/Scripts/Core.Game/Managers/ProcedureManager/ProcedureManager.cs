@@ -133,7 +133,7 @@ namespace Framework.Core.Game
             datas.Clear();
         }
 
-        public override void Dispose()
+        protected override void OnCleanUp()
         {
             if (current != null)
             {
@@ -142,7 +142,6 @@ namespace Framework.Core.Game
             }
 
             operation = null;
-            base.Dispose();
         }
         
 #if UNITY_EDITOR

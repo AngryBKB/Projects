@@ -101,7 +101,7 @@ namespace Framework.Core
             gameObject.SetActive(false);
         }
 
-        private void OnDestroy()
+        private void OnDisable()
         {
             TryConfirm(XConfirmState.Cancel);
         }

@@ -1,5 +1,9 @@
 ﻿using Framework.ECS;
 
+#if !Server
+using UnityEngine;
+#endif
+
 namespace Examples
 {
 #if !Server
@@ -45,15 +49,15 @@ namespace Examples
             isInPing = true;
             var c2s_ping = new C2S_Ping
             {
-                clientTime = netTime.clientTime,
+                clientTime = Time.realtimeSinceStartupAsDouble,
                 ping = netTime.ping
             };
 
             sessionComponent.Call(c2s_ping, response =>
             {
                 var s2c_ping = (S2C_Ping) response;
-                netTime.ping = (float) (netTime.clientTime - s2c_ping.clientTime);
-                netTime.clientTime = s2c_ping.serverTime;
+                netTime.AddRtt((float) (Time.realtimeSinceStartupAsDouble - s2c_ping.clientTime));
+                netTime.SyncTime(s2c_ping.serverTime);
                 isInPing = false;
             });
             

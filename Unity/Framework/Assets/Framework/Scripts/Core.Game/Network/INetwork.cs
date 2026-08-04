@@ -9,5 +9,8 @@ namespace Framework.Core.Game
         ISession Connect(IPEndPoint point);
         public void Update(float deltaTime);
         public void Close();
+#if UNITY_EDITOR
+        public void ToString(System.Text.StringBuilder builder);
+#endif
     }
 }

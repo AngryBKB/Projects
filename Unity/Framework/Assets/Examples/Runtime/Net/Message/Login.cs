@@ -16,6 +16,7 @@ namespace Examples
         public int rpcId { get; set; }
         public int error { get; set; }
         public double time;
+        public long timeZoneFromTicks;
         public PlayerData player;
     }
 

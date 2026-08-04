@@ -11,7 +11,15 @@ namespace Framework.Core.Game
 	{
 		public UIRoot uiRoot { get; private set; }
 		private List<UIGroup> groups;// = new List<UIGroup>();
-		public bool enableEscape { get; set; } = true;
+		private int maskEscapeCount;
+
+		public bool enableEscape
+		{
+			get
+			{
+				return maskEscapeCount == 0;
+			}
+		}
 		
 		private Vector4 m_Offset; //left, right, bottom, top
 
@@ -380,11 +388,20 @@ namespace Framework.Core.Game
 			return new UIOperation(config);
 		}
 
-		protected override void OnDestroy()
+		public void AddMaskEscapeCount(int count = 1)
+		{
+			maskEscapeCount += 1;
+		}
+
+		public void RemoveMaskEscapeCount(int count = 1)
+		{
+			maskEscapeCount -= 1;
+		}
+		
+		protected override void OnCleanUp()
 		{
 			uiRoot = null;
 			groups = null;
-			base.OnDestroy();
 		}
 
 #if UNITY_EDITOR

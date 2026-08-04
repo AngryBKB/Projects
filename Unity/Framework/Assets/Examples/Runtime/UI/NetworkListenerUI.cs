@@ -72,13 +72,13 @@ namespace Examples
         private void OnConnectingCountZero()
         {
             mask.SetActive(false);
-            GameEntry.ui.enableEscape = true;
+            GameEntry.ui.RemoveMaskEscapeCount();
         }
         
         private void OnConnectingCountOne()
         {
             mask.SetActive(true);
-            GameEntry.ui.enableEscape = false;
+            GameEntry.ui.AddMaskEscapeCount();
         }
 
         private void OnDestroy()

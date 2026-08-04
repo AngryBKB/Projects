@@ -146,10 +146,9 @@ namespace Framework.Core.Game
             }
         }
 
-        public override void Dispose()
+        protected override void OnCleanUp()
         {
             settings.Dispose();
-            base.Dispose();
         }
 
 #if UNITY_EDITOR

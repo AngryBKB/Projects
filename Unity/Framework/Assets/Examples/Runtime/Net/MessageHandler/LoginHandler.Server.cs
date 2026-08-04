@@ -28,6 +28,7 @@ namespace Examples
                 }
 
                 s2c_login.time = Time.time;
+                s2c_login.timeZoneFromTicks = Time.timeZone.Ticks;
                 playersComponent.AddPlayer(session, s2c_login.player);
             }
             else

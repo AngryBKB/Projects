@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using Cysharp.Threading.Tasks;
 using Examples.Lockstep;
 using Framework.Core;
@@ -38,14 +39,17 @@ namespace Examples
                 yield return FadeOut();
             }
 
-            Network.current.netTime.timeZone = 8;
+            var now = DateTimeOffset.Now;
+            Network.current.netTime.SyncTime(now.ToUnixTimeMilliseconds() / 1000d);
+            Network.current.netTime.SetTimeZone(now.Offset);
             GameEntry.net.Setup();
             Player.Setup();
         }
 
         public static async void OnLoginSuccess(S2C_Login s2c_login)
         {
-            Network.current.netTime.clientTime = s2c_login.time;
+            Network.current.netTime.SyncTime(s2c_login.time);
+            Network.current.netTime.SetTimeZoneFromTicks(s2c_login.timeZoneFromTicks);
             Player.current.InitFromServer(s2c_login.player);
             Player.current.GetComponent<PingComponent>().Start();
 

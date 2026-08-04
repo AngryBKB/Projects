@@ -34,7 +34,7 @@ namespace Examples
             go[index].SetActive(true);
             go[1 - index].SetActive(false);
             
-            var dateTime = Network.current.netTime.GetDateTime(chatData.time);
+            var dateTime = Network.current.netTime.GetDateTimeOffset(chatData.time);
             nameTxt[index].text = string.Format(nameTimeFormat[index], chatData.userName, dateTime);
             contentTxt[index].text = chatData.content;
         }

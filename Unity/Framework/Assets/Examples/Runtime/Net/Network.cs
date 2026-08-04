@@ -55,5 +55,15 @@ namespace Examples
                 network = null;
             }
         }
+        
+#if UNITY_EDITOR
+        public void ToString(System.Text.StringBuilder builder)
+        {
+            if (netTime != null)
+            {
+                netTime.ToString(builder);
+            }
+        }
+#endif
     }
 }

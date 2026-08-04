@@ -196,9 +196,10 @@ namespace Framework.Core.Game
         {
             if (settings != null)
             {
+                builder.AppendFormat("filePath:{0}\n", filePath);
                 foreach (var setting in settings)
                 {
-                    builder.AppendFormat("{0}   {1}\n", setting.Key, setting.Value);
+                    builder.AppendFormat("key:{0}   value:{1}\n", setting.Key, setting.Value);
                 }
             }
         }

@@ -29,7 +29,7 @@ namespace Examples
 
         protected static IEnumerator FadeIn()
         {
-            GameEntry.ui.enableEscape = false;
+            GameEntry.ui.AddMaskEscapeCount();
             var op = GameEntry.ui.OpenUI(UIType.Fading);
             yield return op;
             if (op.isError)
@@ -52,7 +52,7 @@ namespace Examples
             
             var fading = op.Cast<FadingUI>();
             yield return fading.FadeOut();
-            GameEntry.ui.enableEscape = true;
+            GameEntry.ui.RemoveMaskEscapeCount();
         }
     }
 }

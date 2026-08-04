@@ -195,7 +195,7 @@ namespace Examples.Lockstep
             {
                 var gameData = GetGameData();
                 var json = JsonConvert.SerializeObject(gameData);
-                var fileName = string.Format("Lockstep/{0:yyyy_MM_dd_HH_mm_ss}.json", Time.dt19700101.AddSeconds(startTime + 3600 * 8));
+                var fileName = string.Format("Lockstep/{0:yyyy_MM_dd_HH_mm_ss}.json", Time.GetDateTimeOffset(startTime));
                 var path = FileHelper.GetFilePath(fileName);
                 System.IO.File.WriteAllText(path, json);
             }
