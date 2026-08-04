@@ -59,6 +59,12 @@ namespace Examples
 #if UNITY_EDITOR
         public void ToString(System.Text.StringBuilder builder)
         {
+            if (network != null)
+            {
+                network.ToString(builder);
+                builder.AppendFormat("\n\n");
+            }
+            
             if (netTime != null)
             {
                 netTime.ToString(builder);

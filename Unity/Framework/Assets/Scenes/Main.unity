@@ -1015,7 +1015,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dac4a47778e346b1b7f87bbdafcf32df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxLogFileCount: 10
+  maxLogFileCount: 20
   maxWriteCount: 10
   fileRootPath: '{UnityEngine.Application.persistentDataPath}/Files/Logs'
 --- !u!4 &1806985561

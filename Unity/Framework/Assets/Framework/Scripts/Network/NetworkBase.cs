@@ -210,5 +210,35 @@ namespace Framework.Network
                 service = null;
             }
         }
+
+#if UNITY_EDITOR
+        public void ToString(System.Text.StringBuilder builder)
+        {
+            if (service != null)
+            {
+                builder.AppendFormat("service:{0}\n", service.GetType());
+                builder.AppendFormat("accept:{0}\n", service.localEndPoint);
+            }
+            else
+            {
+                builder.AppendLine("service:null");
+            }
+
+            builder.AppendFormat("\nsessions({0}):\n", sessions.Count);
+            foreach (var session in sessions.Values)
+            {
+                builder.AppendFormat("channelId:{0}   isConnect:{1}", session.channelId, session.isConnect);
+                if (service != null)
+                {
+                    var channel = service.GetChannel(session.channelId);
+                    builder.AppendFormat("   ip:{0}", channel.remoteEndPoint);
+                }
+                else
+                {
+                    builder.AppendFormat("\n");
+                }
+            }
+        }
+#endif
     }
 }

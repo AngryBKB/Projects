@@ -466,6 +466,11 @@ namespace Framework.Core.Game
             return itemCount;
         }
 
+        public ScrollRectEx GetScrollRect()
+        {
+            return scrollRect;
+        }
+        
         public int GetFirstIndex()
         {
             return firstIndex;

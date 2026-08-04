@@ -46,8 +46,10 @@ namespace Examples
             {
                 var firstIndex = scrollList.GetFirstItem(out var tran, out var contentOffset);
                 if (firstIndex >= 0) {
+                    var velocity = scrollList.GetScrollRect().velocity;
                     scrollList.RefillItems(ChatManager.Instance.count);
                     scrollList.JumpTo(firstIndex + insertCount, new Vector2(0, contentOffset.x));
+                    scrollList.GetScrollRect().velocity = velocity;
                     return;
                 }
             }
@@ -76,7 +78,7 @@ namespace Examples
             var chatItem = tran.GetComponent<ChatItem>();
             chatItem.UpdateItem(chatData);
 
-            if (index == 0) {
+            if (index <= 2) {
                 ChatManager.Instance.TryPullChatDatasFromServer();
             }
         }

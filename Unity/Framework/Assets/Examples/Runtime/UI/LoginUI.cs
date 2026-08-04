@@ -110,7 +110,7 @@ namespace Examples
             }
             
             UnbindSessionEvent();
-            GameEntry.net.Close();
+            //GameEntry.net.Close();
 
             enterBtn.interactable = true;
             FloatingTextUI.ShowFloatingTextByKey("Server_connect_failed");
