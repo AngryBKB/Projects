@@ -92,9 +92,9 @@ namespace Framework.Editor
             }
         }
 
-        public string GetVersion()
+        public string GetControlVersion()
         {
-            string cVersion = null;
+            string controlVersion = null;
             try
             {
                 if (versionControlType == VersionControlType.Svn)
@@ -103,7 +103,7 @@ namespace Framework.Editor
                 }
                 else if (versionControlType == VersionControlType.Git)
                 {
-                    cVersion = ProcessHelper.Run("Git", "describe --tags --always", Environment.CurrentDirectory, false);
+                    controlVersion = ProcessHelper.Run("Git", "describe --tags --always", Environment.CurrentDirectory, false);
                 }
             }
             catch (Exception e)
@@ -111,9 +111,15 @@ namespace Framework.Editor
                 Log.Warning(e);
             }
 
-            if (cVersion != null)
+            return controlVersion;
+        }
+        
+        public string GetVersion()
+        {
+            var controlVersion = GetControlVersion();
+            if (controlVersion != null)
             {
-                return StringUtility.Format("{0}.{1}", version, cVersion);
+                return StringUtility.Format("{0}.{1}", version, controlVersion);
             }
             
             return version;

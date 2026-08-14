@@ -118,14 +118,16 @@ namespace Framework.Editor
         {
             var platform = PlatformService.GetPlatformFrom(buildTarget);
             var productName = PlayerSettings.productName;
+            var dateTime = DateTimeOffset.UtcNow.ToString("yyyy_MM_dd_hh_mm_ss");
+            var version = assetSettings.GetVersion();
             switch (platform)
             {
                 case Platform.Windows:
-                    return StringUtility.Format("{0}/{1}/{2}.exe", buildPlayerPath, platform, productName);
+                    return StringUtility.Format("{0}/{1}/{2}_{3}_{4}.exe", buildPlayerPath, platform, productName, dateTime, version);
                 case Platform.Android:
-                    return StringUtility.Format("{0}/{1}/{2}.apk", buildPlayerPath, platform, productName);
+                    return StringUtility.Format("{0}/{1}/{2}_{3}_{4}.apk", buildPlayerPath, platform, productName, dateTime, version);
                 case Platform.iOS:
-                    return StringUtility.Format("{0}/{1}/{2}", buildPlayerPath, platform, productName);
+                    return StringUtility.Format("{0}/{1}/{2}_{3}_{4}.ipa", buildPlayerPath, platform, productName, dateTime, version);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(platform), platform, null);
             }

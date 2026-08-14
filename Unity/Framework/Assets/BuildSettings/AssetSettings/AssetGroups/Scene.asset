@@ -18,5 +18,6 @@ MonoBehaviour:
   customPackMethod: {fileID: 0}
   filters:
   - t:scene
+  - t:prefab
   entries:
   - {fileID: 102900000, guid: b741743f95538c849a1e8eb2f96d6b2f, type: 3}

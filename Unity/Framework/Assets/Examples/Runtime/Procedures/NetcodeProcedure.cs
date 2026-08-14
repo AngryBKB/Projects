@@ -3,8 +3,6 @@ using Framework.Core;
 using Framework.Core.Game;
 using Framework.Core.Extention;
 using Framework.Netcode;
-using UnityEngine;
-using UnityEngine.EventSystems;
 
 namespace Examples
 {

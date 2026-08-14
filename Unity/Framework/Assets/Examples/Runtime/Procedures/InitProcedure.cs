@@ -21,14 +21,15 @@ namespace Examples
         {
             yield return base.Enter();
             
+            var type = typeof(PlayerLoopHelper);
+            type.InvokeMember("Init", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.InvokeMethod, null, null, null);
+            
             UIManager.defaultCustomCreateUIOperation = config => new ExampleUIOperation(config);
+            
             var op = GameEntry.ui.OpenUI(UIType.Init);
             yield return op;
 
             var initPanel = op.Cast<InitUI>();
-            
-            var type = typeof(PlayerLoopHelper);
-            type.InvokeMember("Init", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.InvokeMethod, null, null, null);
             
             GameEntry.net.Init(new Network());
 
