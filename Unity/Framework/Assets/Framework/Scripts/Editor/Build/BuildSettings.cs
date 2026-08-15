@@ -118,7 +118,7 @@ namespace Framework.Editor
         {
             var platform = PlatformService.GetPlatformFrom(buildTarget);
             var productName = PlayerSettings.productName;
-            var dateTime = DateTimeOffset.UtcNow.ToString("yyyy_MM_dd_hh_mm_ss");
+            var dateTime = DateTimeOffset.UtcNow.ToLocalTime().ToString("yyyy_MM_dd_hh_mm_ss");
             var version = assetSettings.GetVersion();
             switch (platform)
             {
