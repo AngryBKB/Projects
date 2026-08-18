@@ -100,11 +100,6 @@ namespace Framework.Editor
                     buildOptions |= BuildOptions.EnableDeepProfilingSupport;
                 }
             }
-            
-            if (EditorUserBuildSettings.connectProfiler)
-            {
-                buildOptions |= BuildOptions.ConnectWithProfiler;
-            }
 
 // #if UNITY_2021_2_OR_NEWER
 //             buildOptions |= BuildOptions.CleanBuildCache;
