@@ -19,14 +19,19 @@ namespace Examples
         [SerializeField]
         protected RPGUnitAbilitySet abilitySet;
         
+        [SerializeField]
+        protected Collider cachedCollider;
+        
+        [SerializeField]
+        protected GameObject cachedModel;
+        
         protected RPGAbilitySystemComponent abilitySystemComponent;
         protected RPGUnitHealthComponent healthComponent;
         protected GameplayAbilitySpecHandle[] abilitySpecHandles;
         private RPGUnitMovement movement;
 
         private int level;
-        protected Collider cachedCollider;
-        protected GameObject cachedModel;
+
         private GameplayAbilitySpecHandle currentActivateAbilityHandle = GameplayAbilitySpecHandle.empty;
 
         public event UnitLevelChangedDelegate onUnitLevelChangedEvent;

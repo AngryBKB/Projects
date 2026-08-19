@@ -3,6 +3,8 @@ using UnityEngine;
 using Framework.Gameplay;
 using UnityEngine.EventSystems;
 using System.Collections.Generic;
+using Framework.Core;
+using Framework.Core.Game;
 using Framework.GameplayAbilities;
 
 namespace Examples
@@ -29,6 +31,17 @@ namespace Examples
             
             var newUnit = FindObjectOfType<RPGUnit>();
             Possess(newUnit);
+
+            if (GameApplication.hasInstance)
+            {
+                var layer = UIRoot.DesignLayers[0];
+                var canvas = rpgUI.GetComponentInParent<Canvas>().rootCanvas;
+
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = GameEntry.ui.uiRoot.GetUICamera();
+                canvas.planeDistance = layer.planeDistance;
+                canvas.sortingOrder = layer.sortingOrder;
+            }
         }
 
         public override void Possess(Pawn inPawn)
@@ -115,7 +128,12 @@ namespace Examples
 
         public override Camera GetCamera()
         {
-            return CameraManager.Instance.main.GetCamera();
+            if (CameraManager.hasInstance)
+            {
+                return CameraManager.Instance.main.GetCamera();
+            }
+
+            return Camera.main;
         }
     }
 }

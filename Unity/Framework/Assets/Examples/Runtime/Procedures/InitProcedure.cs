@@ -20,9 +20,11 @@ namespace Examples
         public override IEnumerator Enter()
         {
             yield return base.Enter();
-            
+
+#if !UNITY_EDITOR
             var type = typeof(PlayerLoopHelper);
             type.InvokeMember("Init", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.InvokeMethod, null, null, null);
+#endif
             
             UIManager.defaultCustomCreateUIOperation = config => new ExampleUIOperation(config);
             

@@ -53,20 +53,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   teamId:
     teamId: 0
+  unitType: 0
   abilitySet:
     giveAbilities: []
     hideAbilities: []
     effects: []
   cachedCollider: {fileID: 2785855898577458366}
   cachedModel: {fileID: 7690339536104646650}
-  gameplayTagContainer:
-    isOrdered: 1
-    gameplayTags:
-    - tagName: A.B.C
-    parentTags:
-    - tagName: A
-    - tagName: A.B
-    - tagName: A.B.C
 --- !u!114 &296428620247174740
 MonoBehaviour:
   m_ObjectHideFlags: 0
