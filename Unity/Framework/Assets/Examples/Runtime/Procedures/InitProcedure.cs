@@ -35,14 +35,16 @@ namespace Examples
             
             GameEntry.net.Init(new Network());
 
+#if UNITY_EDITOR
             var l = ListPool<int>.Get();
             l.Add(1);
-            
+
             var s = JsonConvert.SerializeObject(l);
             ListPool<int>.Release(l);
 
             l = JsonConvert.DeserializeObject<List<int>>(s);
             ListPool<int>.Release(l);
+#endif
             
             SingletonCreator.Setup();
             ModelRendererPool.SetupInstance();
@@ -162,7 +164,7 @@ namespace Examples
         [ModuleInitialize]
         public static void InitTest()
         {
-            Log.Error(1);
+            Log.ErrorFormat("{0}:{1}", nameof(ModuleInitializer), nameof(InitTest));
         }
     }
 }

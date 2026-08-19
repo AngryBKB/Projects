@@ -15,7 +15,10 @@ namespace Examples
 
         private void OnEnable()
         {
-            LightManager.Instance.AddLight(this);
+            if (LightManager.hasInstance)
+            {
+                LightManager.Instance.AddLight(this);
+            }
         }
 
         private void OnDisable()
