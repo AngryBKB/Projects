@@ -63,8 +63,9 @@
 `GameEntry` 启动时会依次初始化：配置 → 设置 → 音频 → UI → 流程 → 本地化 → 网络。
 
 ### 示例场景
+主场景 `Assets/Contents/Scenes/Main.unity`
 
-打开 `Assets/Contents/Scenes` 下对应场景即可运行：
+包含以下测试场景 `Assets/Contents/Scenes`：
 
 | 场景 | 内容 |
 | --- | --- |
@@ -128,7 +129,7 @@
 
 ## 独立服务器与客户端
 
-客户端与服务器通过链接同一批 Unity 源码共享协议、消息序列化、ECS 与定点数（`LMath`），避免两套定义漂移。
+客户端与服务器共享部分源码、消息序列化、ECS 与定点数（`LMath`）。
 
 ### 服务器 `VS/Server`
 
@@ -183,3 +184,6 @@ Server.exe --ip 0.0.0.0 --port 7788
 本仓库源码以 [MIT License](LICENSE) 发布，版权所有 © 2025 小学生名蒸蛋。
 
 第三方插件（Animancer、Behavior Designer、DOTween、UniTask、HybridCLR 等）遵循各自许可证，使用前请单独确认。
+
+## 提醒
+该README由AI生成
