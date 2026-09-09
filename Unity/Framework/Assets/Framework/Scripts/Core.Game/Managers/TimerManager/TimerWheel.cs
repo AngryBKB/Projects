@@ -27,9 +27,25 @@ namespace Framework.Core.Game
 
         public void AddTask(TimerTask task, long delayTime)
         {
-            var rounds = (int)(delayTime / span);
-            delayTime -= rounds * span;
-            var slotOffset = (int)(delayTime / tickInterval);
+            // currentSlot is the next slot to process.
+            // L0 fires on the first tick whose time >= expire: (delayTime - 1) / tickInterval.
+            // Higher wheels cascade one tick early so the remainder can fall to a lower wheel.
+            long ticks;
+            if (level == 0)
+            {
+                ticks = (delayTime - 1) / tickInterval;
+            }
+            else
+            {
+                ticks = delayTime / tickInterval - 1;
+                if (ticks < 0)
+                {
+                    ticks = 0;
+                }
+            }
+
+            var rounds = (int)(ticks / slotCount);
+            var slotOffset = (int)(ticks % slotCount);
             var slotIndex = (currentSlot + slotOffset) % slotCount;
 
             var slot = slots[slotIndex];
@@ -54,6 +70,8 @@ namespace Framework.Core.Game
                 slot.Remove(task);
                 CheckReleaseSlot(task.slotIndex, slot);
             }
+
+            task.timerWheel = null;
         }
         
         public void Tick()
@@ -62,6 +80,7 @@ namespace Framework.Core.Game
             currentSlot = (currentSlot + 1) % slotCount;
 
             var slot = slots[slotIndex];
+            List<TimerTask> expired = null;
             if (slot != null)
             {
                 for (var i = slot.Count - 1; i >= 0; i--)
@@ -72,12 +91,28 @@ namespace Framework.Core.Game
                         task.rounds -= 1;
                         continue;
                     }
-                    
+
                     slot.RemoveAt(i);
-                    onTaskExpired?.Invoke(level, task);
+                    task.timerWheel = null;
+                    if (expired == null)
+                    {
+                        expired = ListPool<TimerTask>.Get();
+                    }
+
+                    expired.Add(task);
                 }
                 
                 CheckReleaseSlot(slotIndex, slot);
+            }
+
+            if (expired != null)
+            {
+                for (var i = 0; i < expired.Count; i++)
+                {
+                    onTaskExpired?.Invoke(level, expired[i]);
+                }
+
+                ListPool<TimerTask>.Release(expired);
             }
             
             if (currentSlot == 0)

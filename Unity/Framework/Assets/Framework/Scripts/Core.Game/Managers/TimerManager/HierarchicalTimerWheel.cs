@@ -8,8 +8,10 @@ namespace Framework.Core.Game
         private readonly List<TimerWheel> timerWheels = new List<TimerWheel>();
         internal readonly Dictionary<TimerHandle, TimerTask> timerTasks = new Dictionary<TimerHandle, TimerTask>(TimerHandle.comparer);
         private readonly ITimeProvider timeProvider;
+        private readonly List<TimerTask> pendingRelease = new List<TimerTask>();
         private static int generateTaskId;
         private long lastUpdateTime;
+        private int busyCount;
         
         public HierarchicalTimerWheel(ITimeProvider timeProvider, List<TimerWheelLevel> timerWheelLevels)
         {
@@ -55,8 +57,8 @@ namespace Framework.Core.Game
                     task.timerWheel.RemoveTask(task);
                 }
                 
-                TimerTaskPool.Release(task);
                 timerTasks.Remove(handle);
+                ReleaseTask(task);
                 return true;
             }
 
@@ -73,21 +75,21 @@ namespace Framework.Core.Game
             var delayTime = ToMillisecond(task.expireTime) - lastUpdateTime;
             if (delayTime <= 0)
             {
-                InvokeTask(task);
-                return;
+                if (busyCount > 0 && task.rate > 0)
+                {
+                    delayTime = 1;
+                }
+                else
+                {
+                    InvokeTask(task);
+                    return;
+                }
             }
             
             var level = 0;
             var maxLevel = timerWheels.Count - 1;
-            while(level < maxLevel)
+            while (level < maxLevel && delayTime > timerWheels[level].span)
             {
-                var timerWheel = timerWheels[level];
-                if (delayTime < timerWheel.span)
-                {
-                    break;
-                }
-
-                delayTime -= timerWheel.span;
                 level += 1;
             }
 
@@ -96,6 +98,11 @@ namespace Framework.Core.Game
 
         private void OnTaskExpired(int level, TimerTask task)
         {
+            if (!timerTasks.ContainsKey(task.handle))
+            {
+                return;
+            }
+
             if (level == 0)
             {
                 InvokeTask(task);
@@ -108,26 +115,103 @@ namespace Framework.Core.Game
 
         private void InvokeTask(TimerTask task)
         {
-            task.action();
-            if (task.rate > 0)
+            var handle = task.handle;
+            var rate = task.rate;
+            var action = task.action;
+
+            if (rate <= 0)
             {
-                task.expireTime += task.rate;
-                AddTaskToWheel(task);
+                timerTasks.Remove(handle);
             }
-            else
+
+            busyCount += 1;
+            try
             {
-                TimerTaskPool.Release(task);
+                action();
+
+                if (rate > 0)
+                {
+                    if (!timerTasks.ContainsKey(handle))
+                    {
+                        return;
+                    }
+
+                    ScheduleNextRepeat(task);
+                    AddTaskToWheel(task);
+                }
             }
+            finally
+            {
+                busyCount -= 1;
+                if (rate <= 0)
+                {
+                    ReleaseTask(task);
+                }
+
+                FlushPendingRelease();
+            }
+        }
+
+        private void ScheduleNextRepeat(TimerTask task)
+        {
+            task.expireTime += task.rate;
+            if (ToMillisecond(task.expireTime) > lastUpdateTime)
+            {
+                return;
+            }
+
+            task.expireTime = timeProvider.time + task.rate;
+            if (ToMillisecond(task.expireTime) > lastUpdateTime)
+            {
+                return;
+            }
+
+            task.expireTime = (lastUpdateTime + timerWheels[0].tickInterval) / 1000.0;
+        }
+
+        private void ReleaseTask(TimerTask task)
+        {
+            if (busyCount > 0)
+            {
+                pendingRelease.Add(task);
+                return;
+            }
+
+            TimerTaskPool.Release(task);
+        }
+
+        private void FlushPendingRelease()
+        {
+            if (busyCount > 0 || pendingRelease.Count == 0)
+            {
+                return;
+            }
+
+            for (var i = 0; i < pendingRelease.Count; i++)
+            {
+                TimerTaskPool.Release(pendingRelease[i]);
+            }
+
+            pendingRelease.Clear();
         }
         
         public void Update()
         {
             var time = ToMillisecond(timeProvider.time);
             var timerWheel = timerWheels[0];
-            while (time - lastUpdateTime >= timerWheel.tickInterval)
+            busyCount += 1;
+            try
             {
-                lastUpdateTime += timerWheel.tickInterval;
-                timerWheel.Tick();
+                while (time - lastUpdateTime >= timerWheel.tickInterval)
+                {
+                    lastUpdateTime += timerWheel.tickInterval;
+                    timerWheel.Tick();
+                }
+            }
+            finally
+            {
+                busyCount -= 1;
+                FlushPendingRelease();
             }
         }
 
@@ -163,6 +247,13 @@ namespace Framework.Core.Game
             }
             
             timerTasks.Clear();
+
+            for (var i = 0; i < pendingRelease.Count; i++)
+            {
+                TimerTaskPool.Release(pendingRelease[i]);
+            }
+
+            pendingRelease.Clear();
         }
     }
 }
