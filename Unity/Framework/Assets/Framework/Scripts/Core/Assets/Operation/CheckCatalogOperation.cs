@@ -2,7 +2,6 @@
 using Framework.Logger;
 using UnityEngine;
 using UnityEngine.Networking;
-using Framework.Cryptography;
 using Framework.Hash;
 
 namespace Framework.Core
@@ -20,47 +19,13 @@ namespace Framework.Core
 
             public override IEnumerator Run()
             {
-                webRequest = UnityWebRequest.Get(context.loader.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogHashName));
-                webRequest.SendWebRequest();
-
-                var downloaded = 0UL;
-                var time = 0f;
-                while (!webRequest.isDone)
+                yield return WaitWebRequest(context.loader.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogHashName), true);
+                if (isDone)
                 {
-                    var prevDownloaded = downloaded;
-                    downloaded += webRequest.downloadedBytes;
-                    if (prevDownloaded == downloaded)
-                    {
-                        time += Time.unscaledDeltaTime;
-                        if (time >= Timeout)
-                        {
-                            OperationDone(true);
-                            yield break;
-                        }   
-                    }
-                    else
-                    {
-                        time = 0;
-                    }
-                    
-                    yield return null;
-                }
-
-                if (webRequest.responseCode == 404)
-                {
-                    Log.Error(webRequest.error);
-                    OperationDone();
                     yield break;
                 }
 
                 var data = webRequest.downloadHandler.data;
-                if (webRequest.IsError() || data == null)
-                {
-                    Log.Error(webRequest.error);
-                    OperationDone(true);
-                    yield break;
-                }
-
                 var checkHash = HashUtility.ToString(data);
                 if (context.loader.assetsManifest.GetAssetsCatalogHash() == checkHash)
                 {
@@ -70,31 +35,28 @@ namespace Framework.Core
                 }
                 
                 var loadPath = context.loader.GetAssetDownloadTempPath(AssetsCatalog.AssetsCatalogName);
-                webRequest.Dispose();
-                webRequest = UnityWebRequest.Get(PathUtility.GetFileLoadPath(loadPath));
-                yield return webRequest.SendWebRequest();
-                if (!webRequest.IsError())
+                yield return WaitWebRequest(PathUtility.GetFileLoadPath(loadPath), failOnError: false);
+                if (isDone)
+                {
+                    yield break;
+                }
+
+                if (!webRequest.IsError() && webRequest.downloadHandler.data != null)
                 {
                     data = webRequest.downloadHandler.data;
                     var hash = Crc32Utility.Value(data);
                     if (hash == checkHash)
                     {
-                        {
-                            using var buffer = BinaryBufferPool.Get(data);
-                            context.assetsCatalog.OnDeserialize(buffer);
-                        }
+                        using var buffer = BinaryBufferPool.Get(data);
+                        context.assetsCatalog.OnDeserialize(buffer);
                         OperationDone();
                         yield break;
                     }
                 }
 
-                webRequest.Dispose();
-                webRequest = UnityWebRequest.Get(context.loader.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogName));
-                yield return webRequest.SendWebRequest();
-                if (webRequest.IsError())
+                yield return WaitWebRequest(context.loader.GetAssetDownloadUrl(AssetsCatalog.AssetsCatalogName));
+                if (isDone)
                 {
-                    Log.Error(webRequest.error);
-                    OperationDone(true);
                     yield break;
                 }
 
@@ -108,14 +70,63 @@ namespace Framework.Core
                 OperationDone();
             }
 
-            public override void Dispose()
+            private IEnumerator WaitWebRequest(string path, bool check404Error = false, bool failOnError = true)
+            {
+                ClearWebRequest();
+                webRequest = UnityWebRequest.Get(path);
+                webRequest.SendWebRequest();
+                
+                var prevDownloaded = 0UL;
+                var time = 0f;
+                while (!webRequest.isDone)
+                {
+                    var downloaded = webRequest.downloadedBytes;
+                    if (downloaded == prevDownloaded)
+                    {
+                        time += Time.unscaledDeltaTime;
+                        if (time >= Timeout)
+                        {
+                            ClearWebRequest();
+                            OperationDone(true);
+                            yield break;
+                        }
+                    }
+                    else
+                    {
+                        time = 0;
+                        prevDownloaded = downloaded;
+                    }
+
+                    yield return null;
+                }
+                
+                if (check404Error && webRequest.responseCode == 404)
+                {
+                    Log.Error(webRequest.error);
+                    OperationDone();
+                    yield break;
+                }
+                
+                if (failOnError && (webRequest.IsError() || webRequest.downloadHandler.data == null))
+                {
+                    Log.Error(webRequest.error);
+                    OperationDone(true);
+                    yield break;
+                }
+            }
+
+            private void ClearWebRequest()
             {
                 if (webRequest != null)
                 {
                     webRequest.Dispose();
                     webRequest = null;
                 }
-                
+            }
+            
+            public override void Dispose()
+            {
+                ClearWebRequest();
                 base.Dispose();
             }
         }

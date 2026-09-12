@@ -10,26 +10,38 @@ namespace Framework.Editor
 
         public void Build(BuildParameters parameters)
         {
-            context.Init(parameters);
-            var buildTasks = CreateBuildTasks();
-
-            foreach (var task in buildTasks)
+            try
+            {
+                context.Init(parameters);
+                foreach (var task in CreateBuildTasks())
+                {
+                    try
+                    {
+                        task.Run(context);
+                    }
+                    catch (Exception e)
+                    {
+                        Log.ErrorFormat("{0} build failed: {1}", task.GetType(), e);
+                        break;
+                    }
+                }
+            }
+            finally
             {
                 try
                 {
-                    task.Run(context);
+                    new EndTask().Run(context);
                 }
                 catch (Exception e)
                 {
-                    Log.ErrorFormat("{0} build failed: {1}", task.GetType(), e);
-                    break;
+                    Log.ErrorFormat("{0} cleanup failed: {1}", typeof(EndTask), e);
                 }
             }
         }
 
         private static IEnumerable<IBuildTask> CreateBuildTasks()
         {
-            return new List<IBuildTask>(11)
+            return new List<IBuildTask>(10)
             {
                 new PrepareTask(),
                 new BuildAssemblyTask(),
@@ -41,7 +53,6 @@ namespace Framework.Editor
                 new CreateLinkTask(),
                 new CreateManifestTask(),
                 new CreateReporterTask(),
-                new EndTask(),
             };
         }
     }

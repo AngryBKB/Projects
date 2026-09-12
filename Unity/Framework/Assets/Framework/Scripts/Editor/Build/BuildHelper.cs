@@ -81,7 +81,7 @@ namespace Framework.Editor
             
             var assetsManifestCompare = new AssetsManifest();
             assetsManifestCompare.OnDeserialize(binaryBuffer);
-            var compareFiles = GetCompareAssetBundleFiles(assetsManifest);
+            var compareFiles = GetCompareAssetBundleFiles(assetsManifestCompare);
             
             var assetCatalogs = new List<AssetCatalog>(8);
             foreach (var file in sourceFiles)

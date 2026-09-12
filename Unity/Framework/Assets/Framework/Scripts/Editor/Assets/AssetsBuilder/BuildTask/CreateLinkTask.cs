@@ -77,6 +77,10 @@ namespace Framework.Editor
 
                 IOUtility.WriteAllText(PathUtility.Combine(context.buildPipelinePath, AssetSettings.AssetsLinkXmlFile), builder.ToString());
             }
+            
+            var sourceLinkXmlPath = PathUtility.Combine(context.buildPipelinePath, AssetSettings.AssetsLinkXmlFile);
+            var destLinkXmlPath = PathUtility.Combine(context.buildOutputPath, AssetSettings.AssetsLinkXmlFile);
+            IOUtility.CopyFile(sourceLinkXmlPath, destLinkXmlPath);
         }
     }
 }

@@ -18,10 +18,6 @@ namespace Framework.Editor
                 UpdateBundleInfo(context, info);
                 context.buildBundleInfos.Add(info.bundleName, info);
             }
-
-            var sourceLinkXmlPath = PathUtility.Combine(context.buildPipelinePath, AssetSettings.AssetsLinkXmlFile);
-            var destLinkXmlPath = PathUtility.Combine(context.buildOutputPath, AssetSettings.AssetsLinkXmlFile);
-            IOUtility.CopyFile(sourceLinkXmlPath, destLinkXmlPath);
         }
 
         private static void UpdateBundleInfo(BuildContext context, BuildBundleInfo info)

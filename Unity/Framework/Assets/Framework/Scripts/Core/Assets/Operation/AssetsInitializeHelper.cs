@@ -12,6 +12,8 @@ namespace Framework.Core
         
         public static IEnumerator InitAssetsManifest(AssetsManifest assetsManifest, string path)
         {
+            ClearWebRequest();
+            
             webRequest = UnityWebRequest.Get(path);
             yield return webRequest.SendWebRequest();
 
@@ -38,6 +40,8 @@ namespace Framework.Core
 
         public static IEnumerator InitAssetsCatalog(AssetsManifest assetsManifest, string path)
         {
+            ClearWebRequest();
+            
             webRequest = UnityWebRequest.Get(path);
             yield return webRequest.SendWebRequest();
             if (webRequest.responseCode != 404)
@@ -64,13 +68,18 @@ namespace Framework.Core
             Dispose();
         }
 
-        public static void Dispose()
+        private static void ClearWebRequest()
         {
             if (webRequest != null)
             {
                 webRequest.Dispose();
                 webRequest = null;
             }
+        }
+        
+        public static void Dispose()
+        {
+            ClearWebRequest();
         }
     }
 }

@@ -41,6 +41,7 @@ namespace Framework.Editor
 
                     Array.Copy(bytes, 0, tempBytes, 0, Math.Min(count, info.encryptionKey));
                     Array.Copy(bytes, 0, tempBytes, info.encryptionKey, count);
+                    info.size += info.encryptionKey;
                     IOUtility.WriteAllBytes(bundlePath, tempBytes, tempCount);
                 }
                     break;

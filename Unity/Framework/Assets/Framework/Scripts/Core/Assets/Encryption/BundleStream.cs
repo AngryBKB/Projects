@@ -14,12 +14,23 @@ namespace Framework.Core
         public override int Read(byte[] array, int offset, int count)
         {
             var index = base.Read(array, offset, count);
-            for (var i = 0; i < array.Length; i++)
+            for (var i = 0; i < index; i++)
             {
-                array[i] ^= key;
+                array[offset + i] ^= key;
             }
             
             return index;
+        }
+
+        public override int ReadByte()
+        {
+            var value = base.ReadByte();
+            if (value < 0)
+            {
+                return value;
+            }
+
+            return value ^ key;
         }
     }
 }

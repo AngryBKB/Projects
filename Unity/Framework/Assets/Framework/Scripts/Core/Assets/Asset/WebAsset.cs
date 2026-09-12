@@ -113,5 +113,16 @@ namespace Framework.Core
         {
             isError = asset == null;
         }
+
+        public override void Dispose()
+        {
+            if (webRequest != null)
+            {
+                webRequest.Dispose();
+                webRequest = null;
+            }
+            
+            base.Dispose();
+        }
     }
 }
