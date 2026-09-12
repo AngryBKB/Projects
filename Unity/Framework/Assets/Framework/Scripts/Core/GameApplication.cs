@@ -28,7 +28,7 @@ namespace Framework.Core
         [Indent(level = 1)]
         public LogType logType = LogType.Log;
         
-        public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
+        public static readonly GameEvent events = new GameEvent();
 
         public static bool isQuitting { get; private set; }
         public static event Action onBeforeQuit;
@@ -132,6 +132,7 @@ namespace Framework.Core
             
             isQuitting = true;
             InvokeBeforeQuit();
+            events.Clear();
         }
 
         private static void InvokeBeforeQuit()

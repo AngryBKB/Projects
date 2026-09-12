@@ -1,14 +1,23 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using Framework.Logger;
+using Framework.Pool;
 
 namespace Framework.Core
 {
     internal class EventContainer
     {
-        private readonly HashSet<EventDelegate> events = new HashSet<EventDelegate>();
+        private readonly List<EventDelegate> events = new List<EventDelegate>();
 
         public bool Add(EventDelegate onEvent)
         {
-            return events.Add(onEvent);
+            if (onEvent == null || events.Contains(onEvent))
+            {
+                return false;
+            }
+
+            events.Add(onEvent);
+            return true;
         }
 
         public bool Remove(EventDelegate onEvent)
@@ -22,20 +31,46 @@ namespace Framework.Core
             events.Clear();
         }
 
-        public void Action(params object[] args)
+        public void Action(object[] args)
         {
-            foreach (var onEvent in events)
+            var count = events.Count;
+            if (count == 0)
             {
-                onEvent.Invoke(args);
+                return;
+            }
+
+            if (count == 1)
+            {
+                Invoke(events[0], args);
+                return;
+            }
+
+            var snapshot = ListPool<EventDelegate>.Get();
+            try
+            {
+                snapshot.AddRange(events);
+                for (var i = 0; i < snapshot.Count; i++)
+                {
+                    Invoke(snapshot[i], args);
+                }
+            }
+            finally
+            {
+                ListPool<EventDelegate>.Release(snapshot);
             }
         }
 
-        public void TryAction(params object[] args)
+        private static void Invoke(EventDelegate onEvent, object[] args)
         {
-            foreach (var onEvent in events)
+            try
             {
-                onEvent.TryInvoke(args);
+                onEvent.Invoke(args);
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
             }
         }
     }
 }
+

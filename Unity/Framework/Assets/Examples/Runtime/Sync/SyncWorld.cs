@@ -24,7 +24,7 @@ namespace Examples
             }
         }
 
-        public readonly GameEvent<Enum> events = new GameEvent<Enum>();
+        public readonly GameEvent events = new GameEvent();
 
         public SyncWorld() : this(nameof(SyncWorld))
         {
