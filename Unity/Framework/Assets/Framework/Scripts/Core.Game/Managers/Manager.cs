@@ -5,29 +5,50 @@ namespace Framework.Core.Game
 {
     public class Manager : MonoBehaviour
     {
+        private bool shutdown;
+        private bool disposed;
+
         public virtual IEnumerator Init()
         {
             yield break;
         }
 
-        protected virtual void OnDisable()
+        internal void Shutdown()
         {
-            Dispose();
-        }
+            if (shutdown)
+            {
+                return;
+            }
 
-        protected virtual void Dispose()
+            shutdown = true;
+            OnShutdown();
+        }
+        
+        protected virtual void OnShutdown()
         {
             
         }
         
-        private void OnDestroy()
+        internal void Dispose()
         {
-            OnCleanUp();
+            if (disposed)
+            {
+                return;
+            }
+
+            disposed = true;
+            OnDispose();
         }
 
-        protected virtual void OnCleanUp()
+        protected virtual void OnDispose()
         {
             
+        }
+
+        protected virtual void OnDestroy()
+        {
+            Shutdown();
+            Dispose();
         }
 
 #if UNITY_EDITOR

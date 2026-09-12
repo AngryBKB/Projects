@@ -53,7 +53,7 @@ namespace Framework.Core.Game
             }
         }
 
-        protected override void Dispose()
+        protected override void OnShutdown()
         {
             Close();
         }

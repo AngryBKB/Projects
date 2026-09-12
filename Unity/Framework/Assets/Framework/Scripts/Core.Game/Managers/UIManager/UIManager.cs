@@ -398,7 +398,7 @@ namespace Framework.Core.Game
 			maskEscapeCount -= 1;
 		}
 		
-		protected override void OnCleanUp()
+		protected override void OnDispose()
 		{
 			uiRoot = null;
 			groups = null;

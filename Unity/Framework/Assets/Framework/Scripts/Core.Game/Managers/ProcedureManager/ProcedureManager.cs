@@ -133,7 +133,7 @@ namespace Framework.Core.Game
             datas.Clear();
         }
 
-        protected override void OnCleanUp()
+        protected override void OnDispose()
         {
             if (current != null)
             {

@@ -16,6 +16,10 @@ namespace Framework.Core.Game
         public static SettingsManager settings { get; private set; }
         public static FileManager file { get; private set; }
         public static NetManager net { get; private set; }
+        public static SDKManager sdk { get; private set; }
+
+        private bool shutdown;
+        private bool disposed;
 
         private void Awake()
         {
@@ -30,6 +34,12 @@ namespace Framework.Core.Game
             settings = transform.Find("Settings").GetComponent<SettingsManager>();
             file = transform.Find("File").GetComponent<FileManager>();
             net = transform.Find("Net").GetComponent<NetManager>();
+            var sdkTransform = transform.Find("SDK");
+            if (sdkTransform != null)
+            {
+                sdk = sdkTransform.GetComponent<SDKManager>();
+            }
+            GameApplication.onBeforeQuit += Release;
         }
 
         protected virtual IEnumerator Start()
@@ -42,6 +52,79 @@ namespace Framework.Core.Game
             yield return procedure.Init();
             yield return localization.Init();
             yield return net.Init();
+            if (sdk != null)
+            {
+                yield return sdk.Init();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            GameApplication.onBeforeQuit -= Release;
+            Release();
+        }
+
+        private void Release()
+        {
+            ShutdownManagers();
+            DisposeManagers();
+        }
+
+        private void ShutdownManagers()
+        {
+            if (shutdown)
+            {
+                return;
+            }
+
+            shutdown = true;
+            Shutdown(net);
+            Shutdown(sdk);
+            Shutdown(localization);
+            Shutdown(procedure);
+            Shutdown(ui);
+            Shutdown(sound);
+            Shutdown(settings);
+            Shutdown(config);
+            Shutdown(file);
+            Shutdown(pool);
+        }
+
+        private void DisposeManagers()
+        {
+            if (disposed)
+            {
+                return;
+            }
+
+            disposed = true;
+            Dispose(timer);
+            Dispose(net);
+            Dispose(sdk);
+            Dispose(localization);
+            Dispose(procedure);
+            Dispose(ui);
+            Dispose(sound);
+            Dispose(settings);
+            Dispose(config);
+            Dispose(file);
+            Dispose(pool);
+        }
+
+        private static void Shutdown(Manager manager)
+        {
+            if (manager != null)
+            {
+                manager.Shutdown();
+            }
+        }
+
+        private static void Dispose(Manager manager)
+        {
+            if (manager != null)
+            {
+                manager.Dispose();
+            }
         }
     }
 }

@@ -146,7 +146,7 @@ namespace Framework.Core.Game
             }
         }
 
-        protected override void OnCleanUp()
+        protected override void OnDispose()
         {
             settings.Dispose();
         }

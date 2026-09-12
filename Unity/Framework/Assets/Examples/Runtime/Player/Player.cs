@@ -37,12 +37,11 @@ namespace Examples
         {
             session.onDisconnect -= OnSessionDisconnect;
 
-#if UNITY_EDITOR
-            if (!GameApplication.hasInstance || GameApplication.Instance.isExitingPlayMode)
+            if (!GameApplication.isAlive)
             {
                 return;
             }
-#endif
+            
             Confirm.Show(tip, _ =>
             {
                 LoginProcedure.ExitTo();

@@ -85,12 +85,10 @@ namespace Examples
             current = mask;
             if (current == null)
             {
-#if UNITY_EDITOR
-                if (!GameApplication.hasInstance || GameApplication.Instance.isExitingPlayMode)
+                if (!GameApplication.isAlive)
                 {
                     return;
                 }
-#endif
                 
                 handler.SetActive(false);
                 handler.SetParent(transform);

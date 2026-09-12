@@ -116,7 +116,7 @@ namespace Framework.Core.Game
             bytes = aes.Decrypt(bytes);
         }
 
-        protected override void OnCleanUp()
+        protected override void OnDispose()
         {
             aes = null;
             rootPath = "";

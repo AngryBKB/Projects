@@ -16,20 +16,23 @@ namespace Framework.Core.Game
         public HierarchicalTimerWheel(ITimeProvider timeProvider, List<TimerWheelLevel> timerWheelLevels)
         {
             this.timeProvider = timeProvider;
-            lastUpdateTime = ToMillisecond(timeProvider.time);
+            lastUpdateTime = SecondsToMillisecond(timeProvider.time);
             
             for (var i = 0; i < timerWheelLevels.Count; i++)
             {
                 var timerWheelLevel = timerWheelLevels[i];
-                var timerWheel = new TimerWheel(i, timerWheelLevel.slotCount, timerWheelLevel.tickInterval);
-                timerWheel.onTickRound += OnWheelTickRound;
-                timerWheel.onTaskExpired += OnTaskExpired;
+                var timerWheel = new TimerWheel(this, i, timerWheelLevel.slotCount, timerWheelLevel.tickInterval);
                 timerWheels.Add(timerWheel);
             }
         }
-        
+
         public TimerHandle AddTimerTask(float delay, Callback action, float rate = 0)
         {
+            if (timerWheels.Count == 0)
+            {
+                return TimerHandle.empty;
+            }
+
             if (action == null)
             {
                 throw new ArgumentNullException(nameof(action));
@@ -39,9 +42,9 @@ namespace Framework.Core.Game
             var task = TimerTaskPool.Get();
             task.handle = new TimerHandle(generateTaskId);
             task.action = action;
-            task.delay = delay;
-            task.rate = rate;
-            task.expireTime = timeProvider.time + delay;
+            task.delay = SecondsToMillisecond(delay);
+            task.rate = SecondsToMillisecond(rate);
+            task.expireTime = SecondsToMillisecond(timeProvider.time) + task.delay;
 
             timerTasks.Add(task.handle, task);
             AddTaskToWheel(task);
@@ -67,12 +70,12 @@ namespace Framework.Core.Game
 
         private void AddTaskToWheel(TimerTask task)
         {
-            if (!task.handle.isValid)
+            if (timerWheels.Count == 0 || !task.handle.isValid)
             {
                 return;
             }
 
-            var delayTime = ToMillisecond(task.expireTime) - lastUpdateTime;
+            var delayTime = task.expireTime - lastUpdateTime;
             if (delayTime <= 0)
             {
                 if (busyCount > 0 && task.rate > 0)
@@ -96,7 +99,7 @@ namespace Framework.Core.Game
             timerWheels[level].AddTask(task, delayTime);
         }
 
-        private void OnTaskExpired(int level, TimerTask task)
+        internal void OnTaskExpired(int level, TimerTask task)
         {
             if (!timerTasks.ContainsKey(task.handle))
             {
@@ -128,45 +131,47 @@ namespace Framework.Core.Game
             try
             {
                 action();
-
-                if (rate > 0)
-                {
-                    if (!timerTasks.ContainsKey(handle))
-                    {
-                        return;
-                    }
-
-                    ScheduleNextRepeat(task);
-                    AddTaskToWheel(task);
-                }
             }
             finally
             {
-                busyCount -= 1;
-                if (rate <= 0)
+                try
                 {
-                    ReleaseTask(task);
+                    if (rate > 0)
+                    {
+                        if (timerTasks.ContainsKey(handle))
+                        {
+                            ScheduleNextRepeat(task);
+                            AddTaskToWheel(task);
+                        }
+                    }
+                    else
+                    {
+                        ReleaseTask(task);
+                    }
                 }
-
-                FlushPendingRelease();
+                finally
+                {
+                    busyCount -= 1;
+                    FlushPendingRelease();
+                }
             }
         }
 
         private void ScheduleNextRepeat(TimerTask task)
         {
             task.expireTime += task.rate;
-            if (ToMillisecond(task.expireTime) > lastUpdateTime)
+            if (task.expireTime > lastUpdateTime)
             {
                 return;
             }
 
-            task.expireTime = timeProvider.time + task.rate;
-            if (ToMillisecond(task.expireTime) > lastUpdateTime)
+            task.expireTime = SecondsToMillisecond(timeProvider.time) + task.rate;
+            if (task.expireTime > lastUpdateTime)
             {
                 return;
             }
 
-            task.expireTime = (lastUpdateTime + timerWheels[0].tickInterval) / 1000.0;
+            task.expireTime = lastUpdateTime + timerWheels[0].tickInterval;
         }
 
         private void ReleaseTask(TimerTask task)
@@ -197,12 +202,17 @@ namespace Framework.Core.Game
         
         public void Update()
         {
-            var time = ToMillisecond(timeProvider.time);
+            if (timerWheels.Count == 0)
+            {
+                return;
+            }
+
+            var time = SecondsToMillisecond(timeProvider.time);
             var timerWheel = timerWheels[0];
             busyCount += 1;
             try
             {
-                while (time - lastUpdateTime >= timerWheel.tickInterval)
+                while (timerWheels.Count > 0 && time - lastUpdateTime >= timerWheel.tickInterval)
                 {
                     lastUpdateTime += timerWheel.tickInterval;
                     timerWheel.Tick();
@@ -215,7 +225,7 @@ namespace Framework.Core.Game
             }
         }
 
-        private void OnWheelTickRound(int level)
+        internal void OnWheelTickRound(int level)
         {
             var nextLevel = level + 1;
             if (nextLevel >= timerWheels.Count)
@@ -227,33 +237,41 @@ namespace Framework.Core.Game
             timerWheel.Tick();
         }
 
-        private static long ToMillisecond(double time)
+        private static long SecondsToMillisecond(float seconds)
         {
-            return (long)(time * 1000);
+            return SecondsToMillisecond((double)seconds);
         }
         
-        public void Clear()
+        private static long SecondsToMillisecond(double seconds)
         {
+            if (seconds <= 0)
+            {
+                return 0;
+            }
+
+            return (long)Math.Round(seconds * 1000.0);
+        }
+
+        public void Dispose()
+        {
+            if (timerWheels.Count == 0)
+            {
+                return;
+            }
+
             foreach (var timerWheel in timerWheels)
             {
-                timerWheel.Clear();
+                timerWheel.Dispose();
             }
-            
-            timerWheels.Clear();
             
             foreach (var task in timerTasks.Values)
             {
-                TimerTaskPool.Release(task);
+                ReleaseTask(task);
             }
             
             timerTasks.Clear();
-
-            for (var i = 0; i < pendingRelease.Count; i++)
-            {
-                TimerTaskPool.Release(pendingRelease[i]);
-            }
-
-            pendingRelease.Clear();
+            FlushPendingRelease();
+            timerWheels.Clear();
         }
     }
 }

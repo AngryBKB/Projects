@@ -28,30 +28,35 @@ namespace Framework.Core
         [Indent(level = 1)]
         public LogType logType = LogType.Log;
         
-#if UNITY_EDITOR
-        public bool isExitingPlayMode { get; private set; }
-#endif
-
         public static readonly GameEvent<Enum> events = new GameEvent<Enum>();
 
-#if UNITY_EDITOR
-        protected override void Init()
+        public static bool isQuitting { get; private set; }
+        public static event Action onBeforeQuit;
+
+        public static bool isAlive
         {
-            EditorApplication.playModeStateChanged += PlayModeStateChanged;
+            get
+            {
+                return hasInstance && !isQuitting;
+            }
         }
 
-        private void PlayModeStateChanged(PlayModeStateChange playModeStateChange)
+        protected override void Init()
         {
-            isExitingPlayMode = playModeStateChange == PlayModeStateChange.ExitingPlayMode;
+            Application.lowMemory += OnLowMemory;
+            Application.wantsToQuit += OnWantsToQuit;
         }
-#endif
-        
+
+        private static bool OnWantsToQuit()
+        {
+            OnQuitting();
+            return true;
+        }
+
         private IEnumerator Start()
         {
             Log.Debug("GameApplication Start");
             Log.Debug(SystemHelper.systemInfo);
-
-            Application.lowMemory += OnLowMemory;
             
 #if UNITY_EDITOR
             var temp = FindObjectOfType<UIRoot>();
@@ -111,8 +116,6 @@ namespace Framework.Core
 
         private void QuitGame()
         {
-            Application.lowMemory -= OnLowMemory;
-            
 #if UNITY_EDITOR
             EditorApplication.isPlaying = false;
 #else
@@ -120,13 +123,35 @@ namespace Framework.Core
 #endif
         }
 
-#if UNITY_EDITOR
+        private static void OnQuitting()
+        {
+            if (isQuitting)
+            {
+                return;
+            }
+            
+            isQuitting = true;
+            InvokeBeforeQuit();
+        }
+
+        private static void InvokeBeforeQuit()
+        {
+            try
+            {
+                onBeforeQuit?.Invoke();
+            }
+            catch (Exception e)
+            {
+                Log.Error(e);
+            }
+        }
+
         protected override void OnDestroy()
         {
-            EditorApplication.playModeStateChanged -= PlayModeStateChanged;
+            Application.lowMemory -= OnLowMemory;
+            Application.wantsToQuit -= OnWantsToQuit;
             base.OnDestroy();
         }
-#endif
 
         private static void OnLowMemory()
         {

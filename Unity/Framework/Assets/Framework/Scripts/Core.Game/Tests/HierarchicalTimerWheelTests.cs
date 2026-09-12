@@ -32,7 +32,7 @@ namespace Framework.Core.Game.Tests
         {
             if (wheel != null)
             {
-                wheel.Clear();
+                wheel.Dispose();
                 wheel = null;
             }
 
@@ -207,9 +207,34 @@ namespace Framework.Core.Game.Tests
             Assert.Throws<ArgumentNullException>(() => wheel.AddTimerTask(0.01f, null));
         }
 
+        [Test]
+        public void Dispose_DuringCallback_DoesNotThrow()
+        {
+            wheel.AddTimerTask(0.01f, () => wheel.Dispose());
+
+            Assert.DoesNotThrow(() => StepToMs(TickMs));
+            Assert.AreEqual(0, wheel.timerTasks.Count);
+        }
+
+        [Test]
+        public void Dispose_DuringRepeatHitch_DoesNotThrow()
+        {
+            var fireCount = 0;
+            wheel.AddTimerTask(0.01f, () =>
+            {
+                fireCount += 1;
+                wheel.Dispose();
+            }, 0.01f);
+
+            time.TimeMs = 50;
+            Assert.DoesNotThrow(() => wheel.Update());
+            Assert.AreEqual(1, fireCount);
+            Assert.AreEqual(0, wheel.timerTasks.Count);
+        }
+
         private int ExpectedFireMs(int delayMs)
         {
-            var expireMs = (int)((time.time + delayMs / 1000f) * 1000);
+            var expireMs = (int)(time.time * 1000) + delayMs;
             var delayTime = expireMs - time.TimeMs;
             if (delayTime <= 0)
             {
@@ -223,14 +248,14 @@ namespace Framework.Core.Game.Tests
         {
             var fires = new List<int>(periods);
             var last = time.TimeMs;
-            var expireTime = time.time + periodMs / 1000f;
+            var expireTime = (int)(time.time * 1000) + periodMs;
             for (var i = 0; i < periods; i++)
             {
-                var delayTime = (int)(expireTime * 1000) - last;
+                var delayTime = expireTime - last;
                 var fireMs = delayTime <= 0 ? last : last + ((delayTime - 1) / TickMs + 1) * TickMs;
                 fires.Add(fireMs);
                 last = fireMs;
-                expireTime += periodMs / 1000f;
+                expireTime += periodMs;
             }
 
             return fires;

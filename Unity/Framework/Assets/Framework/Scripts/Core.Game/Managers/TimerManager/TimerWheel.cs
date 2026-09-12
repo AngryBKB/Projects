@@ -5,18 +5,18 @@ namespace Framework.Core.Game
 {
     internal class TimerWheel
     {
+        private readonly HierarchicalTimerWheel owner;
         private readonly int level;
         private int currentSlot;
         private readonly int slotCount;
-        internal readonly int tickInterval;
         private List<TimerTask>[] slots;
 
-        public readonly int span;
-        public event Callback<int> onTickRound;
-        public event Callback<int, TimerTask> onTaskExpired;
+        internal readonly int tickInterval;
+        internal readonly int span;
 
-        public TimerWheel(int level, int slotCount, int tickInterval)
+        public TimerWheel(HierarchicalTimerWheel owner, int level, int slotCount, int tickInterval)
         {
+            this.owner = owner;
             this.level = level;
             this.slotCount = slotCount;
             this.tickInterval = tickInterval;
@@ -27,6 +27,11 @@ namespace Framework.Core.Game
 
         public void AddTask(TimerTask task, long delayTime)
         {
+            if (slots == null)
+            {
+                return;
+            }
+
             // currentSlot is the next slot to process.
             // L0 fires on the first tick whose time >= expire: (delayTime - 1) / tickInterval.
             // Higher wheels cascade one tick early so the remainder can fall to a lower wheel.
@@ -64,6 +69,12 @@ namespace Framework.Core.Game
 
         public void RemoveTask(TimerTask task)
         {
+            if (slots == null)
+            {
+                task.timerWheel = null;
+                return;
+            }
+
             var slot = slots[task.slotIndex];
             if (slot != null)
             {
@@ -76,6 +87,11 @@ namespace Framework.Core.Game
         
         public void Tick()
         {
+            if (slots == null)
+            {
+                return;
+            }
+
             var slotIndex = currentSlot;
             currentSlot = (currentSlot + 1) % slotCount;
 
@@ -109,7 +125,7 @@ namespace Framework.Core.Game
             {
                 for (var i = 0; i < expired.Count; i++)
                 {
-                    onTaskExpired?.Invoke(level, expired[i]);
+                    owner.OnTaskExpired(level, expired[i]);
                 }
 
                 ListPool<TimerTask>.Release(expired);
@@ -117,21 +133,31 @@ namespace Framework.Core.Game
             
             if (currentSlot == 0)
             {
-                onTickRound?.Invoke(level);
+                owner.OnWheelTickRound(level);
             }
         }
 
         private void CheckReleaseSlot(int index, List<TimerTask> slot)
         {
+            if (slots == null)
+            {
+                return;
+            }
+
             if (slot.Count == 0)
             {
                 ListPool<TimerTask>.Release(slot);
                 slots[index] = null;
             }
         }
-        
-        public void Clear()
+
+        public void Dispose()
         {
+            if (slots == null)
+            {
+                return;
+            }
+
             for (var i = 0; i < slotCount; i++)
             {
                 var slot = slots[i];

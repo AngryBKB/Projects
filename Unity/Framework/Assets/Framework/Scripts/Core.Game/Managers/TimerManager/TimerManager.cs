@@ -52,7 +52,7 @@ namespace Framework.Core.Game
             
             timers[TimerScaledType] = new HierarchicalTimerWheel(new ScaledTimeProvider(), levels);
             timers[TimerUnscaledType] = new HierarchicalTimerWheel(new UnscaledTimeProvider(), levels);
-
+            
             InjectTimerToPlayerLoop();
         }
 
@@ -107,8 +107,13 @@ namespace Framework.Core.Game
         
         private void OnUpdate()
         {
-            timers[TimerScaledType].Update();
-            timers[TimerUnscaledType].Update();
+            foreach (var timer in timers)
+            {
+                if (timer != null)
+                {
+                    timer.Update();
+                }
+            }
         }
 
         public TimerHandle AddTimer(Callback action, float delay, float rate = 0)
@@ -125,6 +130,11 @@ namespace Framework.Core.Game
 
         private static TimerHandle AddTimerInternal(HierarchicalTimerWheel timer, Callback action, float delay, float rate)
         {
+            if (timer == null)
+            {
+                return TimerHandle.empty;
+            }
+
             if (action == null)
             {
                 throw new ArgumentNullException(nameof(action));
@@ -153,7 +163,7 @@ namespace Framework.Core.Game
         
         private static bool RemoveTimerInternal(HierarchicalTimerWheel timer, TimerHandle handle)
         {
-            if (!handle.isValid)
+            if (timer == null || !handle.isValid)
             {
                 return false;
             }
@@ -161,16 +171,19 @@ namespace Framework.Core.Game
             return timer.RemoveTimerTask(handle);
         }
 
-        protected override void OnCleanUp()
+        protected override void OnDispose()
         {
             RemoveTimerFromPlayerLoop();
             for (var i = 0; i < timers.Length; i++)
             {
                 var timer = timers[i];
-                timer.Clear();
-                timers[i] = null;
+                if (timer != null)
+                {
+                    timer.Dispose();
+                    timers[i] = null;
+                }
             }
-            
+
             TimerTaskPool.Clear();
         }
 
@@ -178,6 +191,10 @@ namespace Framework.Core.Game
         public override void ToString(System.Text.StringBuilder builder)
         {
             builder.AppendLine("Timer Manager:");
+            if (timers.Length == 0)
+            {
+                return;
+            }
             
             var timer = timers[TimerScaledType];
             builder.AppendFormat("Timer({0}):\n", timer.timerTasks.Count);
