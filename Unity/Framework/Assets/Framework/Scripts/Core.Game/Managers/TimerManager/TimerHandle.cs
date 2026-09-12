@@ -4,7 +4,7 @@ namespace Framework.Core.Game
 {
     public readonly struct TimerHandle
     {
-        private readonly int id;
+        private readonly uint id;
         
         public static readonly TimerHandle empty = new TimerHandle(0);
 
@@ -16,14 +16,14 @@ namespace Framework.Core.Game
             }
         }
 
-        public TimerHandle(int id)
+        public TimerHandle(uint id)
         {
             this.id = id;
         }
         
         public override int GetHashCode()
         {
-            return id;
+            return id.GetHashCode();
         }
         
         public override bool Equals(object obj)

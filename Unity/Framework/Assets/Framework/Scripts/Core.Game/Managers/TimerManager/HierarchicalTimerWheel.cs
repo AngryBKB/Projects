@@ -9,7 +9,7 @@ namespace Framework.Core.Game
         internal readonly Dictionary<TimerHandle, TimerTask> timerTasks = new Dictionary<TimerHandle, TimerTask>(TimerHandle.comparer);
         private readonly ITimeProvider timeProvider;
         private readonly List<TimerTask> pendingRelease = new List<TimerTask>();
-        private static int generateTaskId;
+        private static uint generateTaskId;
         private long lastUpdateTime;
         private int busyCount;
         
