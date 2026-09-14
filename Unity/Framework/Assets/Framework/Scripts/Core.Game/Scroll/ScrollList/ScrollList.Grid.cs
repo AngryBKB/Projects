@@ -147,11 +147,21 @@ namespace Framework.Core.Game
             
             if (gridAxis == GridAxis.Horizontal)
             {
+                if (horizontalCount <= 0)
+                {
+                    return Vector2.zero;
+                }
+
                 horizontalIndex = index % horizontalCount;
                 verticalIndex = index / horizontalCount;
             }
             else
             {
+                if (verticalCount <= 0)
+                {
+                    return Vector2.zero;
+                }
+
                 verticalIndex = index % verticalCount;
                 horizontalIndex = index / verticalCount;
             }
@@ -203,6 +213,14 @@ namespace Framework.Core.Game
             }
             
             JumpInternal();
+
+            if (itemCount <= 0 || horizontalCount <= 0 || verticalCount <= 0)
+            {
+                firstIndex = 0;
+                lastIndex = 0;
+                RecycleItems();
+                return;
+            }
 
             var startRenderPosX = -content.anchoredPosition.x;
             if (startRenderPosX < 0)
@@ -274,6 +292,11 @@ namespace Framework.Core.Game
             while (startIndex < itemCount)
             {
                 var isCreate = RequireItem(startIndex, out var item);
+                if (item == null)
+                {
+                    break;
+                }
+
                 if (isCreate || isCellSizeChange)
                 {
                     item.SetSizeAndPosition(cellSize, startPos);
@@ -327,7 +350,7 @@ namespace Framework.Core.Game
                 }
             }
 
-            lastIndex = startIndex - 1;
+            lastIndex = startIndex > 0 ? startIndex - 1 : 0;
             RecycleItems();
         }
 
@@ -335,41 +358,36 @@ namespace Framework.Core.Game
         {
             horizontalCount = 0;
             verticalCount = 0;
+
+            if (itemCount <= 0)
+            {
+                return;
+            }
             
             if (gridConstraint == GridConstraint.Flexible)
             {
                 if (gridAxis == GridAxis.Horizontal)
                 {
                     var size = viewportSize.x - gridLayoutSettings.paddingLeft - gridLayoutSettings.paddingRight;
-                    if (size > 0)
-                    {
-                        var count = Mathf.FloorToInt((size + gridLayoutSettings.spacing.x) / (gridLayoutSettings.cellSize.x + gridLayoutSettings.spacing.x));
-                        if (count > 0)
-                        {
-                            CalcCount(count, itemCount, out horizontalCount, out verticalCount);
-                        }
-                    }
+                    var unit = gridLayoutSettings.cellSize.x + gridLayoutSettings.spacing.x;
+                    var count = size > 0 && unit > 0 ? Mathf.FloorToInt((size + gridLayoutSettings.spacing.x) / unit) : 1;
+                    CalcCount(Math.Max(1, count), itemCount, out horizontalCount, out verticalCount);
                 }
                 else if (gridAxis == GridAxis.Vertical)
                 {
                     var size = viewportSize.y - gridLayoutSettings.paddingTop - gridLayoutSettings.paddingBottom;
-                    if (size > 0)
-                    {
-                        var count = Mathf.FloorToInt((size + gridLayoutSettings.spacing.y) / (gridLayoutSettings.cellSize.y + gridLayoutSettings.spacing.y));
-                        if (count > 0)
-                        {
-                            CalcCount(count, itemCount, out verticalCount, out horizontalCount);
-                        }
-                    }
+                    var unit = gridLayoutSettings.cellSize.y + gridLayoutSettings.spacing.y;
+                    var count = size > 0 && unit > 0 ? Mathf.FloorToInt((size + gridLayoutSettings.spacing.y) / unit) : 1;
+                    CalcCount(Math.Max(1, count), itemCount, out verticalCount, out horizontalCount);
                 }
             }
             else if (gridConstraint == GridConstraint.FixedColumnCount)
             {
-                CalcCount(gridConstraintCount, itemCount, out horizontalCount, out verticalCount);
+                CalcCount(Math.Max(1, gridConstraintCount), itemCount, out horizontalCount, out verticalCount);
             }
             else if (gridConstraint == GridConstraint.FixedRowCount)
             {
-                CalcCount(gridConstraintCount, itemCount, out verticalCount, out horizontalCount);
+                CalcCount(Math.Max(1, gridConstraintCount), itemCount, out verticalCount, out horizontalCount);
             }
             else
             {
@@ -379,6 +397,13 @@ namespace Framework.Core.Game
 
         private static void CalcCount(int count, int totalCount, out int count1, out int count2)
         {
+            if (count <= 0 || totalCount <= 0)
+            {
+                count1 = 0;
+                count2 = 0;
+                return;
+            }
+
             if (totalCount > count)
             {
                 count1 = count;

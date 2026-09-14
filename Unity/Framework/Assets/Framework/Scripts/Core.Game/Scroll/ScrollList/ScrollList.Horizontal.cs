@@ -104,6 +104,14 @@ namespace Framework.Core.Game
             }
             
             JumpInternal();
+
+            if (itemCount <= 0)
+            {
+                firstIndex = 0;
+                lastIndex = 0;
+                RecycleItems();
+                return;
+            }
             
             var startRenderPos = -content.anchoredPosition.x;
             if (startRenderPos < 0)
@@ -133,6 +141,11 @@ namespace Framework.Core.Game
             while (startIndex < itemCount)
             {
                 var isCreate = RequireItem(startIndex, out var item);
+                if (item == null)
+                {
+                    break;
+                }
+
                 if (isCreate || isCellSizeChange)
                 {
                     item.SetSizeAndPosition(cellSize, new Vector2(startPos, 0));
@@ -142,17 +155,16 @@ namespace Framework.Core.Game
                 {
                     InvokeItemUpdate(item);
                 }
-                
+
+                startIndex += 1;
                 startPos += unitSize;
                 if (startPos >= maxPosition)
                 {
                     break;
                 }
-                
-                startIndex += 1;
             }
 
-            lastIndex = startIndex;
+            lastIndex = startIndex > 0 ? startIndex - 1 : 0;
             RecycleItems();
         }
 

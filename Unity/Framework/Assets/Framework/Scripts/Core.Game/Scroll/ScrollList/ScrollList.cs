@@ -1,6 +1,7 @@
 ﻿using System;
 using UnityEngine;
 using Framework.Pool;
+using Framework.Logger;
 using UnityEngine.UI;
 using System.Collections.Generic;
 
@@ -244,6 +245,22 @@ namespace Framework.Core.Game
             {
                 ClearAllItemVersion();
             }
+
+            if (itemCount > 0)
+            {
+                if (itemPrefab == null)
+                {
+                    Log.Error("ScrollList itemPrefab is null", this);
+                    RecycleAllItems();
+                    InvokeUpdateFinish();
+                    return;
+                }
+
+                if (provider == null && isRefillDirty)
+                {
+                    Log.Error("ScrollList provider is null", this);
+                }
+            }
             
             viewportSize = viewport.rect.size;
             switch (layoutType)
@@ -363,6 +380,10 @@ namespace Framework.Core.Game
                 else
                 {
                     item = CreateItem();
+                    if (item == null)
+                    {
+                        return false;
+                    }
                 }
 
                 item.index = index;
@@ -383,6 +404,12 @@ namespace Framework.Core.Game
 
         private ScrollListItem CreateItem()
         {
+            if (itemPrefab == null)
+            {
+                Log.Error("ScrollList itemPrefab is null", this);
+                return null;
+            }
+
             var go = Instantiate(itemPrefab, content);
             var rect = go.GetComponent<RectTransform>();
             rect.anchorMin = Vector2.up;
