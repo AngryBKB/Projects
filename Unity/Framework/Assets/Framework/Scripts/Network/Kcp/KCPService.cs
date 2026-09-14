@@ -9,7 +9,7 @@ namespace Framework.Network
     public class KCPService : Service
     {
         private KCPServer kcpServer;
-        private readonly Dictionary<int, int> connectinToChannels = new Dictionary<int, int>();
+        private readonly Dictionary<int, int> connectionToChannels = new Dictionary<int, int>();
 
         public override EndPoint localEndPoint
         {
@@ -70,7 +70,7 @@ namespace Framework.Network
         {
             var channel = new KCPServerChannel(kcpServer, this);
             channel.OnAccept(connectionId);
-            connectinToChannels.Add(connectionId, channel.id);
+            connectionToChannels[connectionId] = channel.id;
             
             OnAccept(channel);
         }
@@ -89,7 +89,7 @@ namespace Framework.Network
         
         private bool TryGetChannelByConnectionId(int connectionId, out KCPChannel kcpChannel)
         {
-            if (connectinToChannels.TryGetValue(connectionId, out var channelId))
+            if (connectionToChannels.TryGetValue(connectionId, out var channelId))
             {
                 return TryGetChannel(channelId, out kcpChannel);
             }
@@ -112,6 +112,8 @@ namespace Framework.Network
             {
                 kcpChannel.OnDisconnected();
             }
+
+            connectionToChannels.Remove(connectionId);
         }
 
         private void OnError(int connectionId, ErrorCode error, string reason)

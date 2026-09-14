@@ -10,16 +10,20 @@ namespace Framework.Network
             Head,
             Body,
         }
+
+        private const int DefaultMaxBodySize = 1024 * 1024;
         
         private readonly CircularBuffer buffer;
+        private readonly int maxBodySize;
         private const int HeadSize = 4;
         private int headSize;
         private readonly byte[] cache = new byte[HeadSize];
         private PacketState state = PacketState.Head;
 
-        public PacketParser(CircularBuffer buffer)
+        public PacketParser(CircularBuffer buffer, int maxBodySize = DefaultMaxBodySize)
         {
             this.buffer = buffer;
+            this.maxBodySize = maxBodySize;
         }
 
         public bool Read(Stream stream)
@@ -36,7 +40,12 @@ namespace Framework.Network
                         }
 
                         _ = buffer.Read(cache, 0, HeadSize);
-                        headSize = BitConverter.ToInt32(cache, 0);
+                        headSize = ReadInt32LittleEndian(cache);
+                        if (headSize <= 0 || headSize > maxBodySize)
+                        {
+                            throw new InvalidDataException($"invalid packet size:{headSize} max:{maxBodySize}");
+                        }
+
                         state = PacketState.Body;
                     }
                         break;
@@ -60,12 +69,22 @@ namespace Framework.Network
 
         public byte[] Bit(int num)
         {
+            if (num <= 0 || num > maxBodySize)
+            {
+                throw new InvalidDataException($"invalid packet size:{num} max:{maxBodySize}");
+            }
+
             cache[0] = (byte)(num & 0xff);
             cache[1] = (byte)((num >> 8) & 0xff);
             cache[2] = (byte)((num >> 16) & 0xff);
             cache[3] = (byte)((num >> 24) & 0xff);
             
             return cache;
+        }
+
+        private static int ReadInt32LittleEndian(byte[] bytes)
+        {
+            return bytes[0] | (bytes[1] << 8) | (bytes[2] << 16) | (bytes[3] << 24);
         }
     }
 }

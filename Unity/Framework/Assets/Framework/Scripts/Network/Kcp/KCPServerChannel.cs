@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Net;
 using kcp2k;
-using Log = Framework.Logger.Log;
 
 namespace Framework.Network
 {
@@ -41,8 +40,16 @@ namespace Framework.Network
         
         internal override void OnClose()
         {
-            connectionId = 0;
+            var server = kcpServer;
+            var id = connectionId;
             kcpServer = null;
+            connectionId = 0;
+
+            if (server != null)
+            {
+                server.Disconnect(id);
+            }
+
             base.OnClose();
         }
     }

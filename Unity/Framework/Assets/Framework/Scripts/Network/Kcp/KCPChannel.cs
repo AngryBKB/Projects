@@ -62,8 +62,6 @@ namespace Framework.Network
                 
                 sendBuffer.AddFirstIndex(size);
             }
-            
-            service.AddNetSync(NetOperation.SendStart, id);
         }
 
         protected virtual void SendData(ArraySegment<byte> segment)
