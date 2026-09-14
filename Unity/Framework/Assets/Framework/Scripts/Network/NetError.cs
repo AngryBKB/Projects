@@ -8,6 +8,10 @@
         public const int ERR_TCPReadError = 100004;
 
         public const int ERR_KCPReadError = 100104;
+
+        public const int ERR_UDPSendError = 100202;
+        public const int ERR_UDPReceiveError = 100203;
+        public const int ERR_UDPReadError = 100204;
         
         public const int ERR_Login_AccountInvalid = 200001;
 

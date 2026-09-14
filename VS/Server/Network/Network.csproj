@@ -120,6 +120,24 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Tcp\TCPService.cs">
         <Link>Tcp\TCPService.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Udp\UDPChannel.cs">
+        <Link>Udp\UDPChannel.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Udp\UDPClientChannel.cs">
+        <Link>Udp\UDPClientChannel.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Udp\UDPPeer.cs">
+        <Link>Udp\UDPPeer.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Udp\UDPServerChannel.cs">
+        <Link>Udp\UDPServerChannel.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Udp\UDPService.cs">
+        <Link>Udp\UDPService.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\Udp\UDPSocket.cs">
+        <Link>Udp\UDPSocket.cs</Link>
+      </Compile>
     </ItemGroup>
 
     <ItemGroup>

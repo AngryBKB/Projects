@@ -108,17 +108,31 @@ namespace Framework.Network
 
         public override void Close()
         {
-            CloseAllChannel(false);
-            
-            if (socket != null)
-            {
-                socket.Close();
-                socket = null;
-            }
-            
-            acceptArgs.Completed -= OnCompleted;
-            acceptArgs.Dispose();
+            var args = acceptArgs;
             acceptArgs = null;
+            if (args != null)
+            {
+                args.Completed -= OnCompleted;
+                if (args.AcceptSocket != null)
+                {
+                    args.AcceptSocket.Close();
+                    args.AcceptSocket = null;
+                }
+            }
+
+            CloseAllChannel(true);
+
+            var listen = socket;
+            socket = null;
+            if (listen != null)
+            {
+                listen.Close();
+            }
+
+            if (args != null)
+            {
+                args.Dispose();
+            }
 
             base.Close();
         }

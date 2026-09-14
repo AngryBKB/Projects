@@ -26,6 +26,9 @@ namespace Framework.Network
                     service = new KCPService();
                     break;
                 case NetworkProtocol.Udp:
+                    // UDP code was AI-generated and has not been tested.
+                    service = new UDPService();
+                    break;
                 default:
                     throw new NotImplementedException(protocol.ToString());
             }
@@ -201,7 +204,6 @@ namespace Framework.Network
             }
 
             isClosed = true;
-            CloseAllChannel(true);
             sessions.Clear();
 
             if (service != null)

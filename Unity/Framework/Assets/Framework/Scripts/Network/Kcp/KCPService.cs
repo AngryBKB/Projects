@@ -129,7 +129,7 @@ namespace Framework.Network
 
         public override void Close()
         {
-            CloseAllChannel(false);
+            CloseAllChannel(true);
             
             if (kcpServer != null)
             {
