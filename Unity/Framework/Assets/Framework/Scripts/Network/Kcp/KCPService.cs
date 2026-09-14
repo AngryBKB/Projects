@@ -112,8 +112,6 @@ namespace Framework.Network
             {
                 kcpChannel.OnDisconnected();
             }
-
-            connectionToChannels.Remove(connectionId);
         }
 
         private void OnError(int connectionId, ErrorCode error, string reason)
@@ -122,6 +120,11 @@ namespace Framework.Network
             {
                 kcpChannel.OnError(error, reason);
             }
+        }
+
+        internal void RemoveConnectionId(int connectionId)
+        {
+            connectionToChannels.Remove(connectionId);
         }
 
         public override void Close()

@@ -41,13 +41,19 @@ namespace Framework.Network
         internal override void OnClose()
         {
             var server = kcpServer;
-            var id = connectionId;
+            var saveConnectionId = connectionId;
+            
             kcpServer = null;
             connectionId = 0;
 
+            if (service is KCPService kcpService)
+            {
+                kcpService.RemoveConnectionId(saveConnectionId);
+            }
+
             if (server != null)
             {
-                server.Disconnect(id);
+                server.Disconnect(saveConnectionId);
             }
 
             base.OnClose();
