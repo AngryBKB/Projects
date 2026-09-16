@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using Framework.Network;
 using UnityEditor;
 using UnityEngine;
 
@@ -116,14 +117,17 @@ namespace Framework.Editor
             private string path;
             private string ip;
             private int port;
+            private NetworkProtocol protocol;
 
             private const string default_path = "E:/Projects/Projects/VS/Server/Server/bin/Debug/net5.0/Server.exe";
             private const string default_ip = "127.0.0.1";
             private const int default_port = 7788;
+            private const NetworkProtocol default_protocol = NetworkProtocol.Tcp;
 
             private const string key_path = "server_path";
             private const string key_ip = "server_ip";
             private const string key_port = "server_port";
+            private const string key_protocol = "server_protocol";
             
             public void OnFocus()
             {
@@ -140,6 +144,11 @@ namespace Framework.Editor
                 if (port <= 0)
                 {
                     port = EditorPrefs.GetInt(key_port, default_port);
+                }
+
+                if (protocol <= 0)
+                {
+                    protocol = (NetworkProtocol)EditorPrefs.GetInt(key_protocol, (int)default_protocol);
                 }
             }
 
@@ -177,6 +186,13 @@ namespace Framework.Editor
                 if (EditorGUI.EndChangeCheck())
                 {
                     EditorPrefs.SetInt(key_port, port);
+                }
+                
+                EditorGUI.BeginChangeCheck();
+                protocol = (NetworkProtocol)EditorGUILayout.EnumPopup(new GUIContent("protocol"), protocol, GUILayout.ExpandWidth(true));
+                if (EditorGUI.EndChangeCheck())
+                {
+                    EditorPrefs.SetInt(key_protocol, (int)protocol);
                 }
             
                 GUILayout.EndHorizontal();
@@ -220,7 +236,7 @@ namespace Framework.Editor
                 }
             
                 var directory = Path.GetDirectoryName(path);
-                ProcessHelper.Run(path, $"-i {ip} -p {port}", directory, waitForExit:false);
+                ProcessHelper.Run(path, $"-i {ip} -p {port} -r {protocol}", directory, waitForExit:false);
             }
         }
     }

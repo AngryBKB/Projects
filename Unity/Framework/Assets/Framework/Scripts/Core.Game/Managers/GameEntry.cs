@@ -39,6 +39,7 @@ namespace Framework.Core.Game
             {
                 sdk = sdkTransform.GetComponent<SDKManager>();
             }
+            
             GameApplication.onBeforeQuit += Release;
         }
 
@@ -78,7 +79,6 @@ namespace Framework.Core.Game
             }
 
             shutdown = true;
-            Shutdown(net);
             Shutdown(sdk);
             Shutdown(localization);
             Shutdown(procedure);
@@ -88,6 +88,7 @@ namespace Framework.Core.Game
             Shutdown(config);
             Shutdown(file);
             Shutdown(pool);
+            Shutdown(net);
         }
 
         private void DisposeManagers()
@@ -99,7 +100,6 @@ namespace Framework.Core.Game
 
             disposed = true;
             Dispose(timer);
-            Dispose(net);
             Dispose(sdk);
             Dispose(localization);
             Dispose(procedure);
@@ -109,6 +109,7 @@ namespace Framework.Core.Game
             Dispose(config);
             Dispose(file);
             Dispose(pool);
+            Dispose(net);
         }
 
         private static void Shutdown(Manager manager)

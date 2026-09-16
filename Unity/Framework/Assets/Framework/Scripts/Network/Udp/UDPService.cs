@@ -121,7 +121,7 @@ namespace Framework.Network
                 return;
             }
 
-            if (datagram.Count < UDPPeer.HeaderSize || (datagram.Array[datagram.Offset] & UDPPeer.FlagSyn) == 0)
+            if (datagram.Count < UDPPeer.HeaderSize || datagram.Array == null || (datagram.Array[datagram.Offset] & UDPPeer.FlagSyn) == 0)
             {
                 return;
             }

@@ -7,6 +7,7 @@ namespace Examples
     public class Game
     {
         public static readonly Game instance = new Game();
+        public static Options globalOptions;
         
         public bool exit;
         public Entity root { get; private set; }

@@ -415,7 +415,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f610575288e4706957c4d8ebbc488d6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  entryFile: Prefabs/GameEntry.prefab
 --- !u!1 &7251201651820152402
 GameObject:
   m_ObjectHideFlags: 0

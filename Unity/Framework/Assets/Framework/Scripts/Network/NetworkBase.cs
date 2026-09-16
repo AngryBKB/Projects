@@ -12,11 +12,9 @@ namespace Framework.Network
         private readonly Dictionary<int, Session> sessions = new Dictionary<int, Session>();
 
         public bool disconnectOnReadError = true;
-        private bool isClosed;
 
         public void Setup(NetworkProtocol protocol)
         {
-            isClosed = false;
             switch (protocol)
             {
                 case NetworkProtocol.Tcp:
@@ -26,7 +24,7 @@ namespace Framework.Network
                     service = new KCPService();
                     break;
                 case NetworkProtocol.Udp:
-                    // UDP code was AI-generated and has not been tested.
+                    Log.Warning("UDP code was AI-generated and has not been tested.");
                     service = new UDPService();
                     break;
                 default:
@@ -198,19 +196,13 @@ namespace Framework.Network
 
         public void Close()
         {
-            if (isClosed)
-            {
-                return;
-            }
-
-            isClosed = true;
-            sessions.Clear();
-
             if (service != null)
             {
                 service.Close();
                 service = null;
             }
+
+            sessions.Clear();
         }
 
 #if UNITY_EDITOR

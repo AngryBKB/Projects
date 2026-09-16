@@ -56,7 +56,7 @@ namespace Framework.Netcode
 
             if (hasRotation)
             {
-                writer.Write(rotation.eulerAngles);
+                writer.Write(rotation);
             }
             
             if (hasScale)
@@ -77,8 +77,8 @@ namespace Framework.Netcode
 
             if (hasRotation)
             {
-                reader.Read(out Vector3 eulerAngles);
-                rotation = Quaternion.Euler(eulerAngles);
+                reader.Read(out rotation);
+                rotation.Normalize();
             }
             
             if (hasScale)
@@ -103,6 +103,33 @@ namespace Framework.Netcode
         {
             bitField = 0;
             isDirty = false;
+        }
+
+        /// <summary>
+        /// 把增量快照合并进当前状态：只覆盖包里带了的分量，未出现的 flag/数值保持原值。
+        /// </summary>
+        public void Merge(in NetworkTransformState incoming)
+        {
+            tick = incoming.tick;
+            isTeleportingNextFrame = incoming.isTeleportingNextFrame;
+
+            if (incoming.hasPosition)
+            {
+                hasPosition = true;
+                position = incoming.position;
+            }
+
+            if (incoming.hasRotation)
+            {
+                hasRotation = true;
+                rotation = incoming.rotation;
+            }
+
+            if (incoming.hasScale)
+            {
+                hasScale = true;
+                scale = incoming.scale;
+            }
         }
     }
 }

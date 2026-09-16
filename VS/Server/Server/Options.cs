@@ -1,4 +1,5 @@
 ﻿using CommandLine;
+using Framework.Network;
 
 namespace Examples
 {
@@ -9,5 +10,8 @@ namespace Examples
         
         [Option('p', "port", Required = false, Default = 7788)]
         public int port { get; set; }
+        
+        [Option('r', "protocol", Required = false, Default = NetworkProtocol.Tcp)]
+        public NetworkProtocol protocol { get; set; }
     }
 }

@@ -11,7 +11,7 @@ namespace Examples.Lockstep
         public override void Awake()
         {
             base.Awake();
-            Setup(NetworkProtocol.Tcp);
+            Setup(Game.globalOptions.protocol);
 
             var scene = (Scene) entity.parent;
             var config = scene.config;

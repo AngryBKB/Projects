@@ -245,9 +245,8 @@ namespace Framework.Netcode
             var state = new NetworkTransformState();
             state.Deserialize(ref reader);
 
-            ApplyTeleportingState(in state);
-            
             localAuthoritativeNetworkState = state;
+            ApplyTeleportingState(in localAuthoritativeNetworkState);
             localAuthoritativeNetworkState.isTeleportingNextFrame = false;
         }
 
@@ -289,19 +288,28 @@ namespace Framework.Netcode
         
         internal void TransformStateUpdate(in NetworkTransformState state)
         {
-            localAuthoritativeNetworkState = state;
+            if (!state.isTeleportingNextFrame && state.tick < localAuthoritativeNetworkState.tick)
+            {
+                return;
+            }
+
+            localAuthoritativeNetworkState.Merge(in state);
 
             if (localAuthoritativeNetworkState.isTeleportingNextFrame)
             {
-                ApplyTeleportingState(state);
+                ApplyTeleportingState(in localAuthoritativeNetworkState);
+                localAuthoritativeNetworkState.isTeleportingNextFrame = false;
             }
             else
             {
-                OnNetworkStateChanged(state);
+                OnNetworkStateChanged(in localAuthoritativeNetworkState);
             }
 
 #if UNITY_EDITOR
-            syncedPositions.Add(state.position);
+            if (localAuthoritativeNetworkState.hasPosition)
+            {
+                syncedPositions.Add(localAuthoritativeNetworkState.position);
+            }
 #endif
         }
 

@@ -29,6 +29,7 @@ namespace Examples
             Parser.Default.ParseArguments<Options>(args)
                 .WithNotParsed(err => throw new Exception(err.ToString()))
                 .WithParsed(o => options = o);
+            Game.globalOptions = options;
 
             MessageTypeHelper.Init();
 

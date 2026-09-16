@@ -7,7 +7,7 @@ namespace Examples
         public override void Awake()
         {
             base.Awake();
-            Setup(NetworkProtocol.Tcp);
+            Setup(Game.globalOptions.protocol);
             // serializer = new MessageSerializer();
             // dispatcher = new MessageDispatcher();
             
