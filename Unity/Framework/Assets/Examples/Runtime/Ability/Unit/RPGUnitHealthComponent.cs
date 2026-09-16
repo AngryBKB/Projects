@@ -35,7 +35,7 @@ namespace Examples
             }
 
             var target = owner.GetAbilityOwnerActor();
-            var eventTag = RPGGameplayTags.Event_Death_Pre;
+            var eventTag = RPGGameplayTags.Event_Death_Dying;
 
             var payload = new GameplayEventData(eventTag, instigator, target, 0, data);
             owner.HandleGameplayEvent(in payload);
@@ -53,7 +53,7 @@ namespace Examples
         
             state = RPGUnitHealthState.Death;
             var target = owner.GetAbilityOwnerActor();
-            var eventTag = RPGGameplayTags.Event_Death_Post;
+            var eventTag = RPGGameplayTags.Event_Death_Died;
 
             var payload = new GameplayEventData(eventTag, instigator, target, 0, data);
             owner.HandleGameplayEvent(in payload);
@@ -76,7 +76,7 @@ namespace Examples
 
             var instigator = owner.GetAbilityOwnerActor();
             
-            var eventTag = RPGGameplayTags.Event_Spawn_Pre;
+            var eventTag = RPGGameplayTags.Event_Spawn_Spawning;
             var payload = new GameplayEventData(eventTag, instigator, instigator);
             owner.HandleGameplayEvent(in payload);
                 
@@ -88,7 +88,7 @@ namespace Examples
             owner.SetAttributeBaseValue(RPGAttributeSet.GetHealthAttribute(), owner.GetAttributeValue(RPGAttributeSet.GetMaxHealthAttribute()));
             owner.SetAttributeBaseValue(RPGAttributeSet.GetManaAttribute(), owner.GetAttributeValue(RPGAttributeSet.GetMaxManaAttribute()));
             
-            eventTag = RPGGameplayTags.Event_Spawn_Post;
+            eventTag = RPGGameplayTags.Event_Spawn_Spawned;
             payload = new GameplayEventData(eventTag, instigator, instigator);
             owner.HandleGameplayEvent(in payload);
                 

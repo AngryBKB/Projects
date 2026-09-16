@@ -50,6 +50,7 @@ namespace Framework.Network
         internal void OnAccept(Socket acceptSocket)
         {
             socket = acceptSocket;
+            socket.NoDelay = true;
             isConnect = true;
             StartTransmission();
         }
@@ -112,6 +113,7 @@ namespace Framework.Network
 
 
             isConnect = true;
+            socket.NoDelay = true;
             sendArgs.RemoteEndPoint = null;
             StartTransmission();
             

@@ -16,7 +16,7 @@ namespace Examples
         {
             net = new Entity(nameof(net));
             var network = net.AddComponent<NetworkComponent>();
-            network.Setup(NetworkProtocol.Tcp);
+            network.Setup(NetworkProtocol.Kcp);
         }
         
         public Session Connect(EndPoint point)

@@ -929,6 +929,11 @@ namespace Framework.GameplayAbilities
             
         }
 
+        public void ResetForPool()
+        {
+            Clear();
+        }
+
         protected virtual void Clear()
         {
             isInstance = false;

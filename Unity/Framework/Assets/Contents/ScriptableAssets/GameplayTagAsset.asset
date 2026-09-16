@@ -35,15 +35,14 @@ MonoBehaviour:
   - Effect.Shield.Magical
   - Effect.Shield.Physical
   - Event.Attack.Landed
-  - Event.Attack.Post
-  - Event.Attack.Pre
+  - Event.Attack.Finished
+  - Event.Attack.Started
   - Event.Damage.Taken
-  - Event.Death.Post
-  - Event.Death.Pre
+  - Event.Death.Died
+  - Event.Death.Dying
   - Event.Health.Out
-  - Event.PreDeath
-  - Event.Spawn.Post
-  - Event.Spawn.Pre
+  - Event.Spawn.Spawned
+  - Event.Spawn.Spawning
   - GameplayCue.Actor
   - GameplayCue.LevelUp
   - GameplayCue.Static

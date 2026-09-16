@@ -57,7 +57,7 @@ namespace Examples
             var damageInstigator = data.modData.spec.GetContext().GetInstigator();
             Log.Debug($"Death:{gameplayTag} MessageInstigator:{message.instigator}, DamageInstigator:{damageInstigator}, Target:{message.target} Reincarnate:{unit.IsReincarnate()}", message.target);
             
-            if (gameplayTag == RPGGameplayTags.Event_Death_Post && !unit.IsReincarnate())
+            if (gameplayTag == RPGGameplayTags.Event_Death_Died && !unit.IsReincarnate())
             {
                 var abilitySystemComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(damageInstigator);
                 if (abilitySystemComponent != null)

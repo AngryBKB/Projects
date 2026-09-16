@@ -56,7 +56,7 @@ MonoBehaviour:
   instancingPolicy: 2
   abilityTriggers:
   - triggerTag:
-      tagName: Event.Death.Pre
+      tagName: Event.Death.Dying
     triggerSource: 0
   costGameplayEffect: {fileID: 11400000, guid: 74cc5c3ae3020714db7edaea0979521d, type: 2}
   cooldownGameplayEffect: {fileID: 11400000, guid: c91dd9d1eccb9b149a5ed288606f764b, type: 2}

@@ -20,7 +20,7 @@ namespace Examples
         
         protected override void ActivateAbility(GameplayAbilitySpecHandle handle, GameplayAbilityActorInfo actorInfo, in GameplayEventData eventData)
         {
-            if (!CommitAbility(handle, actorInfo))
+            if (!CommitCheck(handle, actorInfo))
             {
                 EndAbility(handle, actorInfo);
                 return;
@@ -33,6 +33,7 @@ namespace Examples
                 var actor = targetData.GetActor(0);
                 if (actor == null)
                 {
+                    //ignore
                     return;
                 }
                 
@@ -42,14 +43,15 @@ namespace Examples
                     return;
                 }
 
-                var abilitySystemComponent = actorInfo.abilitySystemComponent;
-                abilitySystemComponent.RegisterGameplayTagEvent(RPGGameplayTags.Ability_Attack_Cooldown, GameplayTagEventType.NewOrRemoved, OnGameplayEffectTagCountChanged);
+                // var abilitySystemComponent = actorInfo.abilitySystemComponent;
+                // abilitySystemComponent.RegisterGameplayTagEvent(RPGGameplayTags.Ability_Attack_Cooldown, GameplayTagEventType.NewOrRemoved, OnGameplayEffectTagCountChanged);
                 
                 var delayTask = AbilityTask_WaitDelay.WaitDelay(this, 0.5f);
                 delayTask.onReceived += _ =>
                 {
                     var actorAbilitySystemComponent = AbilitySystemHelper.GetAbilitySystemComponentFromActor(actor);
                     actorInfo.abilitySystemComponent.ApplyGameplayEffectToTarget(attackEffect, actorAbilitySystemComponent, GetAbilityLevel(handle, actorInfo));
+                    EndAbility(handle, actorInfo);
                 };
             };
 

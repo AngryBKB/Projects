@@ -60,7 +60,7 @@ namespace Examples
             unit.UnregisterUnitLevelChangedEvent(OnUnitLevelChanged);
             
             var abilitySystemComponent = unit.GetAbilitySystemComponent();
-            abilitySystemComponent.RegisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetExpAttribute(), OnGameplayExpAttributeValueChanged);
+            abilitySystemComponent.UnregisterGameplayAttributeValueChangedEvent(RPGAttributeSet.GetExpAttribute(), OnGameplayExpAttributeValueChanged);
         }
 
         private void OnUnitLevelChanged(int newLevel, int oldLevel)

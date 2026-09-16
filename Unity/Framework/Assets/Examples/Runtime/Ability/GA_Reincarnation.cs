@@ -18,7 +18,7 @@ namespace Examples
                 abilityTriggers = new AbilityTriggerData[1];
                 
                 var abilityTriggerData = new AbilityTriggerData();
-                abilityTriggerData.triggerTag = new GameplayTag("Event.PreDeath");
+                abilityTriggerData.triggerTag = new GameplayTag("Event.Death.Pre");
                 abilityTriggerData.triggerSource = GameplayAbilityTriggerSource.GameplayEvent;
 
                 abilityTriggers[0] = abilityTriggerData;

@@ -134,6 +134,9 @@ namespace Examples
             abilitySystemComponent.UnregisterActiveGameplayEffectTimeChanged(OnActiveGameplayEffectTimeChanged);
             abilitySystemComponent.UnregisterActiveGameplayEffectInhibitionChanged(OnActiveGameplayEffectInhibitionChanged);
             
+            abilitySystemComponent.UnregisterGameplayAbilityTargetingStart(OnGameplayAbilityTargetingStart);
+            abilitySystemComponent.UnregisterGameplayAbilityTargetingEnd(OnGameplayAbilityTargetingEnd);
+            
             var blockedMoveTags = RPGSystemGlobals.Get().GetBlockMoveTags();
             foreach (var blockedMoveTag in blockedMoveTags)
             {

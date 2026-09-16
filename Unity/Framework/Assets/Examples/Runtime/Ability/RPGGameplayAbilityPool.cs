@@ -1,59 +1,81 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Framework.GameplayAbilities;
+using UnityEngine;
 
 namespace Examples
 {
     public class RPGGameplayAbilityPool
     {
         public static readonly RPGGameplayAbilityPool Instance = new RPGGameplayAbilityPool();
-        
-        private readonly Dictionary<Type, List<GameplayAbility>> gameplayAbilities = new Dictionary<Type, List<GameplayAbility>>();
+
+        private readonly Dictionary<int, List<GameplayAbility>> pooledBySourceId = new Dictionary<int, List<GameplayAbility>>();
+        private readonly Dictionary<int, int> instanceIdToSourceId = new Dictionary<int, int>();
+        private readonly HashSet<int> usingInstanceIds = new HashSet<int>();
 
         private RPGGameplayAbilityPool()
         {
             
         }
 
-        public GameplayAbility Get(GameplayAbility gameplayAbility)
+        public GameplayAbility Get(GameplayAbility source)
         {
-            GameplayAbility newInstance = null;
-            
-            var type = gameplayAbility.GetType();
-            if (gameplayAbilities.TryGetValue(type, out var abilities))
+            if (source == null)
             {
-                var count = abilities.Count;
-                if (count > 0)
+                return null;
+            }
+
+            var sourceId = source.GetInstanceID();
+            if (pooledBySourceId.TryGetValue(sourceId, out var abilities))
+            {
+                while (abilities.Count > 0)
                 {
-                    var last = count - 1;
-                    newInstance = abilities[last];
+                    var last = abilities.Count - 1;
+                    var instance = abilities[last];
                     abilities.RemoveAt(last);
+                    if (instance != null)
+                    {
+                        instance.ResetForPool();
+                        usingInstanceIds.Add(instance.GetInstanceID());
+                        return instance;
+                    }
                 }
             }
-            
-            if (newInstance == null)
-            {
-                newInstance = UnityEngine.Object.Instantiate(gameplayAbility);
-            }
 
-            return newInstance;
+            var created = Object.Instantiate(source);
+            var createdId = created.GetInstanceID();
+            instanceIdToSourceId[createdId] = sourceId;
+            usingInstanceIds.Add(createdId);
+            return created;
         }
 
-        public void Release(GameplayAbility gameplayAbility)
+        public void Release(GameplayAbility instance)
         {
-            if (gameplayAbility == null)
+            if (instance == null)
             {
                 return;
             }
 
-            var type = gameplayAbility.GetType();
-            if (!gameplayAbilities.TryGetValue(type, out var abilities))
+            var instanceId = instance.GetInstanceID();
+            if (!usingInstanceIds.Remove(instanceId))
+            {
+                return;
+            }
+
+            if (!instanceIdToSourceId.TryGetValue(instanceId, out var sourceId))
+            {
+                Object.Destroy(instance);
+                return;
+            }
+
+            instance.ResetForPool();
+
+            if (!pooledBySourceId.TryGetValue(sourceId, out var abilities))
             {
                 abilities = new List<GameplayAbility>();
-                gameplayAbilities.Add(type, abilities);
+                pooledBySourceId.Add(sourceId, abilities);
             }
-            
-            abilities.Add(gameplayAbility);
+
+            abilities.Add(instance);
         }
     }
 }

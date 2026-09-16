@@ -89,7 +89,7 @@ namespace Examples
         public static void FindUnitsInRadius(uint team, Vector3 position, float radius, RPGUnitTeam targetTeam, RPGUnitType targetType, List<RPGUnit> units)
         {
             FindUnitsInRadius(position, radius, units);
-            for (var i = units.Count; i >= 0; i--)
+            for (var i = units.Count - 1; i >= 0; i--)
             {
                 var unit = units[i];
                 if ((unit.GetUnitType() & targetType) == 0)
@@ -99,10 +99,25 @@ namespace Examples
                 }
                 
                 var attitude = GenericTeamUtils.GetTeamAttitudeTowards(team, unit);
-                if (((int)attitude & (int)targetTeam) == 0)
+                if ((ToUnitTeam(attitude) & targetTeam) == 0)
                 {
                     units.RemoveAt(i);
                 }
+            }
+        }
+        
+        public static RPGUnitTeam ToUnitTeam(TeamAttitude attitude)
+        {
+            switch (attitude)
+            {
+                case TeamAttitude.Friendly: 
+                    return RPGUnitTeam.Friendly;
+                case TeamAttitude.Neutral:
+                    return RPGUnitTeam.Neutral;
+                case TeamAttitude.Hostile:
+                    return RPGUnitTeam.Enemy;
+                default:
+                    return RPGUnitTeam.None;
             }
         }
     }
