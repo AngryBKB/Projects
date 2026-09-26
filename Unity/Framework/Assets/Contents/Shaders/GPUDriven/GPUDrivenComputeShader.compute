@@ -1,0 +1,245 @@
+// Each #kernel tells which function to compile; you can have many kernels
+#pragma kernel CSTraverseQuadTree
+#pragma kernel CSBuildLodMap
+#pragma kernel CSBuildPatches
+
+#pragma multi_compile_local __ ENABLE_FRUS_CULL
+
+#include "GPUDrivenCommon.cginc"
+
+ConsumeStructuredBuffer<uint2> ConsumeNodeList;
+AppendStructuredBuffer<uint2> AppendNodeList;
+AppendStructuredBuffer<uint3> FinalNodeList;
+StructuredBuffer<uint3> FinalNodeList2;
+AppendStructuredBuffer<RenderPatch> CulledRenderPatchList;
+uniform uint TraverseQuadTreeLod;
+uniform float3 CameraPosition;
+uniform float4 CameraFrustumPlanes[6];
+Texture2D<float4> MinMaxHeightMap;
+RWTexture2D<float4> LodMap;
+
+/**
+- nodeSize为Node的边长(米)
+- nodeCount等于WorldSize/nodeSize
+- sectorCountPerNode等于2^lod
+**/
+uniform float4 WorldLodParams[6];
+
+float2 GetNodePositionWS2(uint3 node) {
+    float4 params = WorldLodParams[node.z];
+    float size = params.y;
+    float x = node.x - size * 0.5f + 0.5f;
+    float y = node.y - size * 0.5f + 0.5f;
+    return float2(x, y) * params.x;
+}
+
+float3 GetNodePositionWS(uint3 node) {
+    float2 position = GetNodePositionWS2(node);
+    const float2 minMaxHeight = MinMaxHeightMap.mips[node.z + 3][node.xy].xy;
+    return float3(position.x, (minMaxHeight.x + minMaxHeight.y) * 0.5f * 2048, position.y);
+}
+
+bool EvaluateNode(uint2 node, uint lod)
+{
+    const float3 pos = GetNodePositionWS(uint3(node, lod));
+    const float dis = distance(pos, CameraPosition);
+    return WorldLodParams[lod].x * 1.4143f >= dis;
+}
+
+[numthreads(1,1,1)]
+void CSTraverseQuadTree(uint3 id : SV_DispatchThreadID)
+{
+    uint2 node = ConsumeNodeList.Consume();
+    if (TraverseQuadTreeLod && EvaluateNode(node, TraverseQuadTreeLod))
+    {
+        const uint2 nextNode = node * 2;
+        AppendNodeList.Append(nextNode);
+        AppendNodeList.Append(nextNode + uint2(0, 1));
+        AppendNodeList.Append(nextNode + uint2(1, 1));
+        AppendNodeList.Append(nextNode + uint2(1, 0));
+    }
+    else
+    {
+        FinalNodeList.Append(uint3(node, TraverseQuadTreeLod));
+    }
+}
+
+uint4 GetSectorBounds(uint3 node)
+{
+    const uint sectorCount = (uint)WorldLodParams[node.z].z;
+    const uint2 sectorMin = node.xy * sectorCount;
+    const uint2 sectorMax = sectorMin + sectorCount - 1;
+    return uint4(sectorMin, sectorMax);
+}
+
+[numthreads(1,1,1)]
+void CSBuildLodMap(uint3 id : SV_DispatchThreadID)
+{
+    const uint3 node = FinalNodeList2[id.x];
+    const uint lod = node.z;
+    const uint4 sectorBounds = GetSectorBounds(node);
+    for (uint x = sectorBounds.x; x <= sectorBounds.z; x++)
+    {
+        for (uint y = sectorBounds.y; y <= sectorBounds.w; y++)
+        {
+            const uint2 nodeLoc = uint2(x, y);
+            LodMap[nodeLoc] = lod / 5.0;
+        }
+    }
+}
+
+bool FrustumCull(const float4 plane, const float3 p) {
+    return dot(plane.xyz, p) + plane.w < 0;
+}
+
+// bool FrustumCull(const float4 plane, const Bounds bounds)
+// {
+//     const float3 center = bounds.center;
+//     const float3 extents = bounds.extents;
+//     return FrustumCull(plane, center + float3(extents.x, extents.y, extents.z)) 
+//            && FrustumCull(plane, center + float3(extents.x, extents.y, -extents.z))
+//            && FrustumCull(plane, center + float3(extents.x, -extents.y, -extents.z))
+//            && FrustumCull(plane, center + float3(extents.x, -extents.y, extents.z))
+//            && FrustumCull(plane, center + float3(-extents.x, extents.y, extents.z)) 
+//            && FrustumCull(plane, center + float3(-extents.x, extents.y, -extents.z))
+//            && FrustumCull(plane, center + float3(-extents.x, -extents.y, -extents.z))
+//            && FrustumCull(plane, center + float3(-extents.x, -extents.y, extents.z));
+// }
+
+bool FrustumCull(const Bounds bounds)
+{
+    const float3 minPos = bounds.center - float3(bounds.extents.x, bounds.extents.y, bounds.extents.z);
+    const float3 maxPos = bounds.center + float3(bounds.extents.x, bounds.extents.y, bounds.extents.z);
+
+    [unroll]
+    for (int i = 0; i < 6; ++i)
+    {
+        float3 pos = minPos;
+        const float4 plane = CameraFrustumPlanes[i];
+        if (plane.x >= 0 )
+        {
+            pos.x = maxPos.x;
+        }
+
+        if (plane.y >= 0 )
+        {
+            pos.y = maxPos.y;
+        }
+
+        if (plane.z >= 0 )
+        {
+            pos.z = maxPos.z;
+        }
+        
+        if (FrustumCull(plane, pos))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool Cull(const Bounds bounds)
+{
+    #if ENABLE_FRUS_CULL
+    if (FrustumCull(bounds))
+    {
+        return true;
+    }
+    #endif
+
+    return false;
+}
+
+int GetSectorLod(uint2 sectorLoc)
+{
+    if (sectorLoc.x < 0 || sectorLoc.y < 0 || sectorLoc.x >= 160 || sectorLoc.y >= 160)
+    {
+        return 0;
+    }
+
+    return round(LodMap[sectorLoc].r * 5);
+}
+
+void SetLodDeltas(inout RenderPatch patch, uint3 node, uint2 offset)
+{
+    const int lod = node.z;
+    const uint4 sectorBounds = GetSectorBounds(node);
+
+    //左
+    if (offset.x == 0)
+    {
+        const int delta = GetSectorLod(sectorBounds.xy + uint2(-1, 0)) - lod;
+        if (delta > 0)
+        {
+            patch.lodDelta += (uint)delta;
+        }
+    }
+
+    //下
+    if (offset.y == 0)
+    {
+        const int delta = GetSectorLod(sectorBounds.xy + uint2(0, -1)) - lod;
+        if (delta > 0)
+        {
+            patch.lodDelta += (uint)delta << 8;
+        }
+    }
+
+    //右
+    if (offset.x == 7)
+    {
+        const int delta = GetSectorLod(sectorBounds.zw + uint2(1, 0)) - lod;
+        if (delta > 0)
+        {
+            patch.lodDelta += (uint)delta << 16;
+        }
+    }
+
+    //上
+    if (offset.y == 7)
+    {
+        const int delta = GetSectorLod(sectorBounds.zw + uint2(0, 1)) - lod;
+        if (delta > 0)
+        {
+            patch.lodDelta += (uint)delta << 24;
+        }
+    }
+}
+
+[numthreads(8, 8, 1)]
+void CSBuildPatches(uint3 id : SV_DispatchThreadID, uint3 groupId : SV_GroupID, uint3 groupThreadId : SV_GroupThreadID)
+{
+    const uint3 node = FinalNodeList2[groupId.x];
+    const uint2 offset = groupThreadId.xy;
+
+    const uint lod = node.z;
+    const float patchSize =  WorldLodParams[lod].x / 8;
+    const float2 patchOffset = float2(offset.x - 3.5, offset.y - 3.5) * patchSize;
+    const float2 nodePosition = GetNodePositionWS2(node);
+    const float2 patchPosition = nodePosition + patchOffset;
+
+    const uint2 patchLocal = node.xy * 8 + offset;
+    const float2 minMaxHeight = MinMaxHeightMap.mips[node.z][patchLocal].rg;
+    const float minHeight = minMaxHeight.x * 2048;
+    const float maxHeight = minMaxHeight.y * 2048;
+    const float center = (minHeight + maxHeight) / 2;
+    const float height = maxHeight - minHeight;
+
+    Bounds bounds;
+    bounds.center = float3(patchPosition.x, center, patchPosition.y);
+    bounds.extents = float3(patchSize, height, patchSize) / 2.0;
+    
+    if (Cull(bounds))
+    {
+        return;
+    }
+
+    RenderPatch patch;
+    patch.position = patchPosition;
+    patch.lod = lod;
+    patch.lodDelta = 0;
+    SetLodDeltas(patch, node, offset);
+    CulledRenderPatchList.Append(patch);
+}

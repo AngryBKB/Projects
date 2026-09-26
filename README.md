@@ -77,6 +77,7 @@
 | `Netcode/StarForce` | 射击同步演示 |
 | `Netcode/Counter` | 计数器同步 |
 | `QuadTree/Scene1` | 四叉树空间划分 |
+| `GPUDriven/SampleScene` | GPU 地形绘制（四叉树 LOD、视锥剔除、间接实例化） |
 | `Streamer/WorldStreamer` | 大世界分块加载 |
 | `Night/Scene1` | 场景流程示例 |
 | `Projectile/Scene1` | 弹道示例 |
