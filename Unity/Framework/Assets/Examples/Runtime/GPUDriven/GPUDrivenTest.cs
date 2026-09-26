@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using Examples;
+using Framework.Core;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -7,7 +9,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 
-public class GPUTest : MonoBehaviour {
+public class GPUDrivenTest : MonoBehaviour {
     [SerializeField]
     private ComputeShader computeShader;
     
@@ -94,7 +96,15 @@ public class GPUTest : MonoBehaviour {
     #endif
 
     private void OnEnable() {
-        cachedCamera = Camera.main;
+        if (GameApplication.hasInstance)
+        {
+            cachedCamera = CameraManager.Instance.main.GetCamera();
+        }
+        else
+        {
+            cachedCamera = Camera.main;
+        }
+        
         cameraTransform = cachedCamera.transform;
         for (var i = 0; i < 5; i++) {
             for (var j = 0; j < 5; j++) {

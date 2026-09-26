@@ -43,6 +43,7 @@ namespace Examples
         public XButton abilityBtn;
         public XButton quadTreeBtn;
         public XButton netcodeBtn;
+        public XButton gpuDrivenBtn;
         public XButton chatBtn;
         public XButton scrollListDemoBtn;
         
@@ -205,6 +206,7 @@ namespace Examples
             downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
             abilityBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());
             quadTreeBtn.AddListener(() => GameEntry.procedure.Change<QuadTreeProcedure>());
+            gpuDrivenBtn.AddListener(() => GameEntry.procedure.Change<GPUDrivenProcedure>());
             saveBtn.AddListener(() => StartCoroutine(Save()));
             loadBtn.AddListener(() => StartCoroutine(Load()));
             image0.transform.DOLocalMoveX(420, 1);
