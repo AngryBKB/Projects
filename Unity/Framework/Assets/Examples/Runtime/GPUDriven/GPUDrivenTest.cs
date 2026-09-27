@@ -229,7 +229,7 @@ public class GPUDrivenTest : MonoBehaviour {
 
             var bounds = meshBounds;
             bounds.center += position;
-            Graphics.DrawMeshInstancedIndirect(mesh, 0, material, bounds, argsBuffer);
+            Graphics.DrawMeshInstancedIndirect(mesh, 0, material, meshBounds, argsBuffer);
 
             // var argss = new uint[5];
             // argsBuffer.GetData(argss);
