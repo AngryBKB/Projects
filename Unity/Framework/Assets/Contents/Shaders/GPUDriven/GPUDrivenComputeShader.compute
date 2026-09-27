@@ -108,25 +108,25 @@ bool FrustumCull(const float4 plane, const float3 p) {
 
 bool FrustumCull(const Bounds bounds)
 {
-    const float3 minPos = bounds.center - float3(bounds.extents.x, bounds.extents.y, bounds.extents.z);
-    const float3 maxPos = bounds.center + float3(bounds.extents.x, bounds.extents.y, bounds.extents.z);
+    const float3 minPos = bounds.center - bounds.extents;
+    const float3 maxPos = bounds.center + bounds.extents;
 
     [unroll]
     for (int i = 0; i < 6; ++i)
     {
         float3 pos = minPos;
         const float4 plane = CameraFrustumPlanes[i];
-        if (plane.x >= 0 )
+        if (plane.x >= 0)
         {
             pos.x = maxPos.x;
         }
 
-        if (plane.y >= 0 )
+        if (plane.y >= 0)
         {
             pos.y = maxPos.y;
         }
 
-        if (plane.z >= 0 )
+        if (plane.z >= 0)
         {
             pos.z = maxPos.z;
         }
@@ -215,7 +215,7 @@ void CSBuildPatches(uint3 id : SV_DispatchThreadID, uint3 groupId : SV_GroupID, 
     const uint2 offset = groupThreadId.xy;
 
     const uint lod = node.z;
-    const float patchSize =  WorldLodParams[lod].x / 8;
+    const float patchSize = WorldLodParams[lod].x / 8;
     const float2 patchOffset = float2(offset.x - 3.5, offset.y - 3.5) * patchSize;
     const float2 nodePosition = GetNodePositionWS2(node);
     const float2 patchPosition = nodePosition + patchOffset;
@@ -227,9 +227,15 @@ void CSBuildPatches(uint3 id : SV_DispatchThreadID, uint3 groupId : SV_GroupID, 
     const float center = (minHeight + maxHeight) / 2;
     const float height = maxHeight - minHeight;
 
+    // HeightMap is bilinear and one texel larger than the patch grid, so a
+    // vertex can sit outside this texel's min/max. 4/255 is about 72m after sRGB.
+    const float heightPadding = 80.0;
+    const float xzPadding = PATCH_MESH_GRID_SIZE * exp2(lod);
+    const float3 padding = float3(xzPadding, heightPadding, xzPadding);
+
     Bounds bounds;
     bounds.center = float3(patchPosition.x, center, patchPosition.y);
-    bounds.extents = float3(patchSize, height, patchSize) / 2.0;
+    bounds.extents = float3(patchSize, height, patchSize) * 0.5 + padding;
     
     if (Cull(bounds))
     {

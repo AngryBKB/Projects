@@ -9,15 +9,13 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 
+[DefaultExecutionOrder(100000)]
 public class GPUDrivenTest : MonoBehaviour {
     [SerializeField]
     private ComputeShader computeShader;
     
     [SerializeField]
     private Transform plane;
-
-    [SerializeField]
-    private Mesh mesh;
 
     [SerializeField]
     private Material material;
@@ -47,8 +45,7 @@ public class GPUDrivenTest : MonoBehaviour {
     private readonly List<Vector3Int> finalList = new List<Vector3Int>();
     private readonly int[] sizes = new int[6] { 160, 80, 40, 20, 10, 5 };
     private readonly int[] cellSize = new int[6] { 64, 128, 256, 512, 1024, 2048 };
-    private readonly List<Vector3Int> maxNodePoss = new List<Vector3Int>(25);
-    private readonly List<Vector2Int> maxNodePoss2 = new List<Vector2Int>(25);
+    private readonly List<Vector2Int> maxNodePoss = new List<Vector2Int>(25);
 
     private readonly List<RenderPatch> renderPatches = new List<RenderPatch>();
 
@@ -60,6 +57,7 @@ public class GPUDrivenTest : MonoBehaviour {
     private readonly List<CBound> boundsList = new List<CBound>();
     private Camera cachedCamera;
     private Transform cameraTransform;
+    private Mesh mesh;
     private readonly uint[] args = new uint[5] { 0, 0, 0, 0, 0 };
     private ComputeBuffer argsBuffer;
 
@@ -72,6 +70,7 @@ public class GPUDrivenTest : MonoBehaviour {
     private static readonly int culledRenderPatchBufferId = Shader.PropertyToID("CulledRenderPatchList");
     private static readonly int cameraPositionId = Shader.PropertyToID("CameraPosition");
     private static readonly int cameraFrustumPlanesId = Shader.PropertyToID("CameraFrustumPlanes");
+    private static readonly int positionOffset = Shader.PropertyToID("PositionOffset");
     private ComputeBuffer consumeNodeBuffers;
     private ComputeBuffer appendNodeBuffers;
     private ComputeBuffer finalNodeBuffers;
@@ -108,8 +107,7 @@ public class GPUDrivenTest : MonoBehaviour {
         cameraTransform = cachedCamera.transform;
         for (var i = 0; i < 5; i++) {
             for (var j = 0; j < 5; j++) {
-                maxNodePoss.Add(new Vector3Int(i, j, 5));
-                maxNodePoss2.Add(new Vector2Int(i, j));
+                maxNodePoss.Add(new Vector2Int(i, j));
             }
         }
         
@@ -117,6 +115,11 @@ public class GPUDrivenTest : MonoBehaviour {
         buildLodMapKernal = computeShader.FindKernel("CSBuildLodMap");
         buildPatchesKernal = computeShader.FindKernel("CSBuildPatches");
         
+        const float gridSize = 0.5f;
+        const int gridCount = 16;
+        mesh = MeshHelper.CreatePlane(gridSize, gridCount, gridSize, gridCount);
+        plane.GetComponent<MeshFilter>().mesh = mesh;
+
         argsBuffer = new ComputeBuffer(1, args.Length * sizeof(uint), ComputeBufferType.IndirectArguments);
         
         args[0] = mesh.GetIndexCount(0);
@@ -157,12 +160,12 @@ public class GPUDrivenTest : MonoBehaviour {
         computeShader.SetBuffer(buildPatchesKernal, culledRenderPatchBufferId, culledRenderPatchBuffers);
 
         var minMaxHeightMapId = Shader.PropertyToID("MinMaxHeightMap");
-        minMaxHeightMapRT = CreateRenderTextureWithMipTextures(minMaxHeightTextures, RenderTextureFormat.RG32);
+        minMaxHeightMapRT = RenderTextureHelper.CreateRenderTextureWithMipTextures(minMaxHeightTextures, RenderTextureFormat.RG32);
         computeShader.SetTexture(traverseQuadTreeKernel, minMaxHeightMapId, minMaxHeightMapRT);
         computeShader.SetTexture(buildPatchesKernal, minMaxHeightMapId, minMaxHeightMapRT);
 
         var lodMapId = Shader.PropertyToID("LodMap");
-        lodMapRT = CreateRenderTexture(160, 160, RenderTextureFormat.R8);
+        lodMapRT = RenderTextureHelper.CreateRenderTexture(160, 160, RenderTextureFormat.R8);
         computeShader.SetTexture(buildLodMapKernal, lodMapId, lodMapRT);
         computeShader.SetTexture(buildPatchesKernal, lodMapId, lodMapRT);
 
@@ -179,32 +182,6 @@ public class GPUDrivenTest : MonoBehaviour {
         ApplySetting();
     }
 
-    private static RenderTexture CreateRenderTextureWithMipTextures(Texture2D[] mipmaps, RenderTextureFormat format) {
-        var mip0 = mipmaps[0];
-        var descriptor = new RenderTextureDescriptor(mip0.width, mip0.height, format, 0, mipmaps.Length);
-        descriptor.autoGenerateMips = false;
-        descriptor.useMipMap = true;
-        var rt = new RenderTexture(descriptor);
-        rt.filterMode = mip0.filterMode;
-        rt.Create();
-        for (var i = 0; i < mipmaps.Length; i++) {
-            Graphics.CopyTexture(mipmaps[i], 0, 0, rt, 0, i);
-        }
-
-        return rt;
-    }
-
-    private static RenderTexture CreateRenderTexture(int width, int height, RenderTextureFormat format) {
-        var descriptor = new RenderTextureDescriptor(width, height, format, 0, 1);
-        descriptor.autoGenerateMips = false;
-        descriptor.useMipMap = false;
-        descriptor.enableRandomWrite = true;
-        var rt = new RenderTexture(descriptor);
-        rt.filterMode = FilterMode.Point;
-        rt.Create();
-        return rt;
-    }
-
     private void LateUpdate() {
         GeometryUtility.CalculateFrustumPlanes(cachedCamera, cameraFrustumPlanes);
 
@@ -213,8 +190,8 @@ public class GPUDrivenTest : MonoBehaviour {
             commandBuffer.SetBufferCounterValue(finalNodeBuffers, 0);
             commandBuffer.SetBufferCounterValue(appendNodeBuffers, 0);
             commandBuffer.SetBufferCounterValue(culledRenderPatchBuffers, 0);
-            commandBuffer.SetBufferCounterValue(consumeNodeBuffers, (uint)maxNodePoss2.Count);
-            commandBuffer.SetBufferData(consumeNodeBuffers, maxNodePoss2);
+            commandBuffer.SetBufferCounterValue(consumeNodeBuffers, (uint)maxNodePoss.Count);
+            commandBuffer.SetBufferData(consumeNodeBuffers, maxNodePoss);
             
             commandBuffer.SetComputeVectorParam(computeShader, cameraPositionId, cameraTransform.position);
 
@@ -247,7 +224,12 @@ public class GPUDrivenTest : MonoBehaviour {
 
             Graphics.ExecuteCommandBuffer(commandBuffer);
             
-            Graphics.DrawMeshInstancedIndirect(mesh, 0, material, meshBounds, argsBuffer);
+            var position = transform.position;
+            material.SetVector(positionOffset, position);
+
+            var bounds = meshBounds;
+            bounds.center += position;
+            Graphics.DrawMeshInstancedIndirect(mesh, 0, material, bounds, argsBuffer);
 
             // var argss = new uint[5];
             // argsBuffer.GetData(argss);
@@ -278,7 +260,7 @@ public class GPUDrivenTest : MonoBehaviour {
             }
             
             foreach (var node in maxNodePoss) {
-                consumeList.Enqueue(node);
+                consumeList.Enqueue(new Vector3Int(node.x, node.y, 5));
             }
 
             for (var i = 5; i >= 0; i--) {
@@ -396,8 +378,11 @@ public class GPUDrivenTest : MonoBehaviour {
                 var maxHeight = color.g * 2048;
                 var center = (minHeight + maxHeight) / 2;
                 var height = maxHeight - minHeight;
+                const float heightPadding = 80f;
+                var xzPadding = 0.5f * Mathf.Pow(2f, node.z);
+                var padding = new Vector3(xzPadding, heightPadding, xzPadding) * 2;
                 
-                var bounds = new Bounds(new Vector3(patchPosition.x, center, patchPosition.y), new Vector3(patchSize, height, patchSize));
+                var bounds = new Bounds(new Vector3(patchPosition.x, center, patchPosition.y), new Vector3(patchSize, height, patchSize) + padding);
                 if (FrustumCull(bounds)) {
                     boundsList.Add(new CBound(bounds, true));
                     continue;
@@ -451,6 +436,7 @@ public class GPUDrivenTest : MonoBehaviour {
          }
          else {
              target = Instantiate(plane);
+             target.GetComponent<MeshFilter>().sharedMesh = mesh;
              renders.Add(target);
          }
 
@@ -572,6 +558,10 @@ public class GPUDrivenTest : MonoBehaviour {
         Array.Clear(args, 0, args.Length);
         
         maxNodePoss.Clear();
-        maxNodePoss2.Clear();
+
+        if (mesh != null) {
+            Destroy(mesh);
+            mesh = null;
+        }
     }
 }

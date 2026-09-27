@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e254b9648aa4a60881f93adec7afb71, type: 3}
+  m_Name: GPUTerrainAsset
+  m_EditorClassIdentifier: 
+  worldSize: 10240
+  worldHeight: 2048
+  subMesh: 0
+  material: {fileID: 2100000, guid: 74ddea9f2cc11ab40bed9453e01155d2, type: 2}
+  computeShader: {fileID: 7200000, guid: d45cae13d5b16034fbed75436d69c7c6, type: 3}
+  minMaxHeightTextures:
+  - {fileID: 2800000, guid: 4a27d924916a6452ebace8ea8a55be5f, type: 3}
+  - {fileID: 2800000, guid: e23e4ef0940fe49fb87c2559a2fcfaff, type: 3}
+  - {fileID: 2800000, guid: f0e526f4941294296868df07bcc1eab2, type: 3}
+  - {fileID: 2800000, guid: b4eae90cb7d934c9696ec766bd19ec8c, type: 3}
+  - {fileID: 2800000, guid: 337cb9c9463804454afdfb961acb355d, type: 3}
+  - {fileID: 2800000, guid: 859cece30a2fb4fb59107658fceaaa36, type: 3}
+  - {fileID: 2800000, guid: 85fbba1b113944cbc8d535f85677e694, type: 3}
+  - {fileID: 2800000, guid: 21dd4925f233a49169d0ad170b098600, type: 3}
+  - {fileID: 2800000, guid: 9c468ede7b13c40ecb89892106ad9407, type: 3}
+  enableFrustumCull: 1
+  fixLODConnectSeam: 1

@@ -59,6 +59,7 @@ Shader "Custom/Terrain"
             sampler2D _NormalMap;
 
             StructuredBuffer<RenderPatch> PatchList;
+            float4 PositionOffset;
 
             void FixLODConnectSeam(inout appdata v, uint lodDelta)
             {
@@ -140,6 +141,8 @@ Shader "Custom/Terrain"
                 float2 world_uv = (v.vertex.xz + 5120.0) / 10240.0;
                 const float height = tex2Dlod(_HeightMap, float4(world_uv, 0, 0)).r;
                 v.vertex.y += height * 2048;
+
+                v.vertex.xyz += PositionOffset.xyz;
                 
                 float3 normalWS = UnityObjectToWorldNormal(v.normal);
                 float3 tangentWS = UnityObjectToWorldDir(v.tangent.xyz);

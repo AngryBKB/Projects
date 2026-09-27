@@ -3,20 +3,23 @@
 [CreateAssetMenu(menuName = "GPUTerrain/Asset", fileName = "GPUTerrainAsset")]
 public class GPUTerrainAsset : ScriptableObject {
     [SerializeField]
-    private float worldSize = 10240;
+    public float worldSize = 10240;
     
     [SerializeField]
-    private float worldHeight = 2048;
-    
-    [SerializeField]
-    private Mesh mesh;
+    public float worldHeight = 2048;
 
     [SerializeField]
-    private int subMesh;
-
-    [SerializeField]
-    private Material material;
+    public Material material;
     
     [SerializeField]
-    private ComputeShader computeShader;
+    public ComputeShader computeShader;
+    
+    [SerializeField]
+    public Texture2D[] minMaxHeightTextures;
+    
+    [SerializeField]
+    public bool enableFrustumCull = true;
+
+    [SerializeField]
+    public bool fixLODConnectSeam = true;
 }
