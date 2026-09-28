@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Framework.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -49,7 +50,7 @@ namespace Examples
         }
 #endif
 
-        private void OnEnable()
+        private void Awake()
         {
             if (GameApplication.hasInstance)
             {
@@ -59,8 +60,16 @@ namespace Examples
             {
                 cachedCamera = Camera.main;
             }
-
+            
             cameraTransform = cachedCamera.transform;
+            
+            const float gridSize = 0.5f;
+            const int gridCount = 16;
+            mesh = MeshHelper.CreatePlane(gridSize, gridCount, gridSize, gridCount);
+        }
+
+        private void OnEnable()
+        {
             for (var i = 0; i < 5; i++)
             {
                 for (var j = 0; j < 5; j++)
@@ -73,10 +82,6 @@ namespace Examples
             traverseQuadTreeKernel = computeShader.FindKernel("CSTraverseQuadTree");
             buildLodMapKernal = computeShader.FindKernel("CSBuildLodMap");
             buildPatchesKernal = computeShader.FindKernel("CSBuildPatches");
-
-            const float gridSize = 0.5f;
-            const int gridCount = 16;
-            mesh = MeshHelper.CreatePlane(gridSize, gridCount, gridSize, gridCount);
 
             var args = new uint[5] { 0, 0, 0, 0, 0 };
             argsBuffer = new ComputeBuffer(1, args.Length * sizeof(uint), ComputeBufferType.IndirectArguments);
@@ -120,9 +125,7 @@ namespace Examples
             computeShader.SetBuffer(buildPatchesKernal, culledRenderPatchBufferId, culledRenderPatchBuffers);
 
             var minMaxHeightMapId = Shader.PropertyToID("MinMaxHeightMap");
-            minMaxHeightMapRT =
-                RenderTextureHelper.CreateRenderTextureWithMipTextures(asset.minMaxHeightTextures,
-                    RenderTextureFormat.RG32);
+            minMaxHeightMapRT = RenderTextureHelper.CreateRenderTextureWithMipTextures(asset.minMaxHeightTextures, RenderTextureFormat.RG32);
             computeShader.SetTexture(traverseQuadTreeKernel, minMaxHeightMapId, minMaxHeightMapRT);
             computeShader.SetTexture(buildPatchesKernal, minMaxHeightMapId, minMaxHeightMapRT);
 
@@ -235,7 +238,10 @@ namespace Examples
             lodMapRT.Release();
 
             maxNodePoss.Clear();
+        }
 
+        private void OnDestroy()
+        {
             if (mesh != null)
             {
                 Destroy(mesh);
