@@ -138,7 +138,7 @@ Shader "Custom/Terrain"
                 v.vertex.xz *= scale;
                 v.vertex.xz += patch.position.xy;
                 
-                float2 world_uv = (v.vertex.xz + 5120.0) / 10240.0;
+                float2 world_uv = (v.vertex.xz + 5120.5) / 10241.0;
                 const float height = tex2Dlod(_HeightMap, float4(world_uv, 0, 0)).r;
                 v.vertex.y += height * 2048;
 
