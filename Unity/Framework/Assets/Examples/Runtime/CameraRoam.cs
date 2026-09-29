@@ -27,17 +27,17 @@ namespace Examples
 
         private void Update()
         {
+            if (!Input.GetMouseButton(0))
+            {
+                return;
+            }
+            
             Look();
             Move();
         }
 
         private void Look()
         {
-            // if (!Input.GetMouseButton(1))
-            // {
-            //     return;
-            // }
-
             yaw += Input.GetAxis("Mouse X") * lookSpeed;
             pitch -= Input.GetAxis("Mouse Y") * lookSpeed;
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);

@@ -28,6 +28,9 @@ namespace Examples
         private bool enableFrustumCull = true;
 
         [SerializeField]
+        private bool enableHorizonCull = true;
+
+        [SerializeField]
         private bool fixLODConnectSeam = true;
 
         [SerializeField]
@@ -48,6 +51,9 @@ namespace Examples
         private readonly List<Vector2Int> maxNodePoss = new List<Vector2Int>(25);
 
         private readonly List<RenderPatch> renderPatches = new List<RenderPatch>();
+        private readonly List<HorizonCandidate> horizonCandidates = new List<HorizonCandidate>();
+        private const int HorizonBinCount = 360;
+        private readonly float[] horizonBins = new float[HorizonBinCount];
 
         private readonly Plane[] cameraFrustumPlanes = new Plane[6];
         private readonly List<Transform> renders = new List<Transform>();
@@ -140,6 +146,7 @@ namespace Examples
                 consumeList.Clear();
                 finalList.Clear();
                 renderPatches.Clear();
+                horizonCandidates.Clear();
                 for (var i = 0; i < lodMapArr.Length; i++)
                 {
                     var lodMap = lodMapArr[i];
@@ -162,6 +169,9 @@ namespace Examples
                 {
                     PatchNode(node);
                 }
+
+                // 视锥通过的 Patch 再按地平线从近到远剔一次，结果写入 renderPatches。
+                HorizonCull();
 
                 if (useInstance)
                 {
@@ -267,6 +277,7 @@ namespace Examples
             var minMaxHeightTexture = minMaxHeightTextures[node.z];
 
             var patchSize = cellSize[node.z] / 8;
+            var halfPatchSize = patchSize * 0.5f;
             for (var i = 0; i < 8; i++)
             {
                 for (var j = 0; j < 8; j++)
@@ -294,8 +305,17 @@ namespace Examples
 
                     SetLodDeltas(ref renderPatch, node, new Vector2Int(i, j));
 
-                    boundsList.Add(new CBound(bounds, false));
-                    renderPatches.Add(renderPatch);
+                    // 地平线用真实占地和 min/max，不用视锥那层外扩。
+                    var candidate = new HorizonCandidate();
+                    candidate.patch = renderPatch;
+                    candidate.minX = patchPosition.x - halfPatchSize;
+                    candidate.maxX = patchPosition.x + halfPatchSize;
+                    candidate.minZ = patchPosition.y - halfPatchSize;
+                    candidate.maxZ = patchPosition.y + halfPatchSize;
+                    candidate.minHeight = minHeight;
+                    candidate.maxHeight = maxHeight;
+                    candidate.bounds = bounds;
+                    horizonCandidates.Add(candidate);
                 }
             }
         }
@@ -362,6 +382,191 @@ namespace Examples
         private bool FrustumCull(Plane p, Vector3 point)
         {
             return Vector3.Dot(p.normal, point) + p.distance < 0;
+        }
+
+        private void HorizonCull()
+        {
+            if (!enableHorizonCull)
+            {
+                for (var i = 0; i < horizonCandidates.Count; i++)
+                {
+                    var candidate = horizonCandidates[i];
+                    boundsList.Add(new CBound(candidate.bounds, false));
+                    renderPatches.Add(candidate.patch);
+                }
+
+                return;
+            }
+
+            // 地平线初始为 -90°，表示还没有任何地形挡住视线。
+            for (var i = 0; i < HorizonBinCount; i++)
+            {
+                horizonBins[i] = -Mathf.PI * 0.5f;
+            }
+
+            var cameraPosition = cameraTransform.position;
+            var cameraXZ = new Vector2(cameraPosition.x, cameraPosition.z);
+            for (var i = 0; i < horizonCandidates.Count; i++)
+            {
+                var candidate = horizonCandidates[i];
+                // 用到包围盒最近点的水平距离，保证从近到远更新地平线。
+                candidate.nearDistance = ClosestHorizontalDistance(cameraXZ, candidate.minX, candidate.maxX, candidate.minZ, candidate.maxZ);
+                horizonCandidates[i] = candidate;
+            }
+
+            horizonCandidates.Sort(CompareHorizonCandidate);
+
+            for (var i = 0; i < horizonCandidates.Count; i++)
+            {
+                var candidate = horizonCandidates[i];
+                // 最高点按最近边估算：这个仰角仍低于地平线，整块都看不见。
+                var thetaTop = ElevationAngle(candidate.maxHeight, cameraPosition.y, candidate.nearDistance);
+                // 最低高度才是这块一定能挡住的高度，用来抬高地平线，避免误剔后面的山。
+                var thetaBlock = ElevationAngle(candidate.minHeight, cameraPosition.y, candidate.nearDistance);
+                GetAzimuthSpan(cameraXZ, candidate.minX, candidate.maxX, candidate.minZ, candidate.maxZ, out var angleStart, out var sweep);
+
+                if (IsBelowHorizon(angleStart, sweep, thetaTop))
+                {
+                    boundsList.Add(new CBound(candidate.bounds, true));
+                    continue;
+                }
+
+                RaiseHorizon(angleStart, sweep, thetaBlock);
+                boundsList.Add(new CBound(candidate.bounds, false));
+                renderPatches.Add(candidate.patch);
+            }
+        }
+
+        private static int CompareHorizonCandidate(HorizonCandidate a, HorizonCandidate b)
+        {
+            return a.nearDistance.CompareTo(b.nearDistance);
+        }
+
+        // 水平距离为 0 时相机就在这块正上方，用一个很小的距离避免除零，仰角会接近 ±90°。
+        private static float ElevationAngle(float height, float cameraY, float distance)
+        {
+            return Mathf.Atan2(height - cameraY, Mathf.Max(distance, 0.001f));
+        }
+
+        private static float ClosestHorizontalDistance(Vector2 camera, float minX, float maxX, float minZ, float maxZ)
+        {
+            var x = Mathf.Clamp(camera.x, minX, maxX);
+            var z = Mathf.Clamp(camera.y, minZ, maxZ);
+            var dx = camera.x - x;
+            var dz = camera.y - z;
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+
+        // 相机看向这块占地时覆盖的水平角范围。人在块内则占满 360°。
+        private static void GetAzimuthSpan(Vector2 camera, float minX, float maxX, float minZ, float maxZ, out float angleStart, out float sweep)
+        {
+            if (camera.x >= minX && camera.x <= maxX && camera.y >= minZ && camera.y <= maxZ)
+            {
+                angleStart = -Mathf.PI;
+                sweep = Mathf.PI * 2f;
+                return;
+            }
+
+            var a = Mathf.Atan2(minZ - camera.y, minX - camera.x);
+            var b = Mathf.Atan2(minZ - camera.y, maxX - camera.x);
+            var c = Mathf.Atan2(maxZ - camera.y, minX - camera.x);
+            var d = Mathf.Atan2(maxZ - camera.y, maxX - camera.x);
+            Sort4(ref a, ref b, ref c, ref d);
+
+            // 四个角中间最大的空隙是没被这块挡住的方向，剩下的弧才是它覆盖的方位。
+            var maxGap = a + Mathf.PI * 2f - d;
+            angleStart = a;
+            var gap = b - a;
+            if (gap > maxGap)
+            {
+                maxGap = gap;
+                angleStart = b;
+            }
+
+            gap = c - b;
+            if (gap > maxGap)
+            {
+                maxGap = gap;
+                angleStart = c;
+            }
+
+            gap = d - c;
+            if (gap > maxGap)
+            {
+                maxGap = gap;
+                angleStart = d;
+            }
+
+            sweep = Mathf.PI * 2f - maxGap;
+        }
+
+        private static void Sort4(ref float a, ref float b, ref float c, ref float d)
+        {
+            Sort2(ref a, ref b);
+            Sort2(ref c, ref d);
+            Sort2(ref a, ref c);
+            Sort2(ref b, ref d);
+            Sort2(ref b, ref c);
+        }
+
+        private static void Sort2(ref float x, ref float y)
+        {
+            if (x > y)
+            {
+                var t = x;
+                x = y;
+                y = t;
+            }
+        }
+
+        private bool IsBelowHorizon(float angleStart, float sweep, float thetaTop)
+        {
+            var binStart = AngleToBin(angleStart);
+            var binCount = Mathf.CeilToInt(sweep / (Mathf.PI * 2f) * HorizonBinCount);
+            binCount = Mathf.Clamp(binCount, 1, HorizonBinCount);
+            for (var i = 0; i < binCount; i++)
+            {
+                var bin = (binStart + i) % HorizonBinCount;
+                // 有一个方向的地平线还没挡住最高点，这块就还能看见。
+                if (horizonBins[bin] <= thetaTop)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private void RaiseHorizon(float angleStart, float sweep, float thetaBlock)
+        {
+            var binStart = AngleToBin(angleStart);
+            var binCount = Mathf.CeilToInt(sweep / (Mathf.PI * 2f) * HorizonBinCount);
+            binCount = Mathf.Clamp(binCount, 1, HorizonBinCount);
+            for (var i = 0; i < binCount; i++)
+            {
+                var bin = (binStart + i) % HorizonBinCount;
+                if (horizonBins[bin] < thetaBlock)
+                {
+                    horizonBins[bin] = thetaBlock;
+                }
+            }
+        }
+
+        private static int AngleToBin(float angle)
+        {
+            var normalized = (angle + Mathf.PI) / (Mathf.PI * 2f);
+            var bin = Mathf.FloorToInt(normalized * HorizonBinCount);
+            if (bin < 0)
+            {
+                return 0;
+            }
+
+            if (bin >= HorizonBinCount)
+            {
+                return HorizonBinCount - 1;
+            }
+
+            return bin;
         }
 
         private void DrawPatch(RenderPatch renderPatch)
@@ -473,6 +678,19 @@ namespace Examples
             // }
         }
 #endif
+
+        private struct HorizonCandidate
+        {
+            public RenderPatch patch;
+            public Bounds bounds;
+            public float minX;
+            public float maxX;
+            public float minZ;
+            public float maxZ;
+            public float minHeight;
+            public float maxHeight;
+            public float nearDistance;
+        }
 
         public readonly struct CBound
         {
