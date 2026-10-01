@@ -654,7 +654,10 @@ namespace Examples
                 material.DisableKeyword("ENABLE_FIX_LOD_CONNECT_SEAM");
             }
 
-            gpuTerrain.gameObject.SetActive(useComputeShader);
+            if (gpuTerrain != null)
+            {
+                gpuTerrain.gameObject.SetActive(useComputeShader);
+            }
         }
 
 #if UNITY_EDITOR

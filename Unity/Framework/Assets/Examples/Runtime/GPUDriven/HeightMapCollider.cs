@@ -14,13 +14,18 @@ namespace Examples
         private Transform target;
         
         [SerializeField]
-        private float updateInterval = 0.1f;
+        private float updateInterval = 0.5f;
 
         [SerializeField]
         private Texture2D heightMap;
+        
+        [SerializeField]
+        private Vector2 texelOffset = new Vector2(0.5f, 0.5f);
 
+#if UNITY_EDITOR
         [SerializeField]
         private bool drawMesh;
+#endif
         
         private MeshCollider meshCollider;
         private Mesh mesh;
@@ -147,8 +152,8 @@ namespace Examples
         
         private float SampleHeight(float x, float z)
         {
-            var u = (x + 5120.5f) / 10241f;
-            var v = (z + 5120.5f) / 10241f;
+            var u = (x + 5120.5f) / 10241f - texelOffset.x / heightMap.width;
+            var v = (z + 5120.5f) / 10241f - texelOffset.y / heightMap.height;
             var pixel = heightMap.GetPixelBilinear(u, v);
             return pixel.r * 2048f;
         }

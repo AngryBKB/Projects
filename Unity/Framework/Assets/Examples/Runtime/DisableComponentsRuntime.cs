@@ -15,10 +15,15 @@ namespace Examples
             if (GameApplication.hasInstance)
             {
                 foreach (var behaviour in behaviours)
-                { 
-                    behaviour.enabled = false;
+                {
+                    if (behaviour != null)
+                    {
+                        behaviour.enabled = false;
+                    }
                 }
             }
+
+            DestroyImmediate(this);
         }
     }
 }
