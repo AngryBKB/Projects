@@ -9,7 +9,7 @@ namespace Examples
         [SerializeField]
         private Texture m_Texture;
         
-        [SerializeField]
+        [SerializeField, Range(0, 360)]
         private float rotation;
         
         [SerializeField, Range(0, 1)]
