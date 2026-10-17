@@ -4,70 +4,73 @@ using Framework.Logger;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class RedDot : MonoBehaviour
+namespace Examples
 {
-    [SerializeField]
-    private GameplayTag redTag;
-
-    [SerializeField]
-    private GameObject img;
-    
-    [SerializeField]
-    private Text text;
-
-    private RedDotNode redDotNode;
-    private int lastValue;
-    
-    private void Awake()
+    public class RedDot : MonoBehaviour
     {
-        if (!RedDotSystem.Instance.TryFindRedDotNode(redTag, out redDotNode))
-        {
-            Log.ErrorFormat("can not find RedDotNode: {0}", redTag.ToString());
-        }
-    }
+        [SerializeField]
+        private GameplayTag redTag;
 
-    private void OnEnable()
-    {
-        if (redDotNode != null)
-        {
-            redDotNode.onValueChanged += OnValueChanged;
-            var value = redDotNode.GetValue();
-            lastValue = value > 0 ? 0 : 1;
-            OnValueChanged(value);
-        }
-        else
-        {
-            img.SetActive(false);
-            text.gameObject.SetActive(false);
-        }
-    }
+        [SerializeField]
+        private GameObject img;
 
-    private void OnValueChanged(int value)
-    {
-        if (value > 0)
+        [SerializeField]
+        private Text text;
+
+        private RedDotNode redDotNode;
+        private int lastValue;
+
+        private void Awake()
         {
-            if (lastValue <= 0)
+            if (!RedDotSystem.Instance.TryFindRedDotNode(redTag, out redDotNode))
             {
-                img.SetActive(true);
-                text.gameObject.SetActive(true);
+                Log.ErrorFormat("can not find RedDotNode: {0}", redTag.ToString());
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (redDotNode != null)
+            {
+                redDotNode.onValueChanged += OnValueChanged;
+                var value = redDotNode.GetValue();
+                lastValue = value > 0 ? 0 : 1;
+                OnValueChanged(value);
+            }
+            else
+            {
+                img.SetActive(false);
+                text.gameObject.SetActive(false);
+            }
+        }
+
+        private void OnValueChanged(int value)
+        {
+            if (value > 0)
+            {
+                if (lastValue <= 0)
+                {
+                    img.SetActive(true);
+                    text.gameObject.SetActive(true);
+                }
+
+                text.text = value > 1 ? StringUtility.ToString(value) : "";
+            }
+            else if (lastValue > 0)
+            {
+                img.SetActive(false);
+                text.gameObject.SetActive(false);
             }
 
-            text.text = value > 1 ? StringUtility.ToString(value) : "";
-        }
-        else if (lastValue > 0)
-        {
-            img.SetActive(false);
-            text.gameObject.SetActive(false);
+            lastValue = value;
         }
 
-        lastValue = value;
-    }
-
-    private void OnDisable()
-    {
-        if (redDotNode != null)
+        private void OnDisable()
         {
-            redDotNode.onValueChanged -= OnValueChanged;
+            if (redDotNode != null)
+            {
+                redDotNode.onValueChanged -= OnValueChanged;
+            }
         }
     }
 }

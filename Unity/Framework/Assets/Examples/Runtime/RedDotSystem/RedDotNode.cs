@@ -3,64 +3,67 @@ using System.Collections.Generic;
 using Framework.GameplayTags;
 using UnityEngine.Events;
 
-public class RedDotNode
+namespace Examples
 {
-    private readonly GameplayTag tag;
-    
-    private readonly RedDotNode parent;
-    private readonly Dictionary<GameplayTag, RedDotNode> childs = new Dictionary<GameplayTag, RedDotNode>();
-
-    private int value;
-    public event UnityAction<int> onValueChanged;
-
-    public RedDotNode(GameplayTag tag, RedDotNode parent)
+    public class RedDotNode
     {
-        this.tag = tag;
-        this.parent = parent;
-    }
+        private readonly GameplayTag tag;
 
-    public void AddChild(RedDotNode node)
-    {
-        childs.Add(node.tag, node);
-    }
+        private readonly RedDotNode parent;
+        private readonly Dictionary<GameplayTag, RedDotNode> childs = new Dictionary<GameplayTag, RedDotNode>();
 
-    public bool TryFindChild(GameplayTag child, out RedDotNode node)
-    {
-        return childs.TryGetValue(child, out node);
-    }
+        private int value;
+        public event UnityAction<int> onValueChanged;
 
-    public GameplayTag GetTag()
-    {
-        return tag;
-    }
-
-    public int GetValue()
-    {
-        return value;
-    }
-
-    public void SetValue(int newValue)
-    {
-        if (childs.Count > 0)
+        public RedDotNode(GameplayTag tag, RedDotNode parent)
         {
-            throw new Exception($"Cannot set values for non leaf nodes: {tag.ToString()}");
-        }
-        
-        if (value == newValue)
-        {
-            return;
+            this.tag = tag;
+            this.parent = parent;
         }
 
-        var oldValue = value;
-        value = newValue;
-        onValueChanged?.Invoke(value);
-        parent?.OnChildValueChanged(oldValue, newValue);
-    }
+        public void AddChild(RedDotNode node)
+        {
+            childs.Add(node.tag, node);
+        }
 
-    private void OnChildValueChanged(int oldValue, int newValue)
-    {
-        value += newValue - oldValue;
-        onValueChanged?.Invoke(value);
-        parent?.OnChildValueChanged(oldValue, newValue);
+        public bool TryFindChild(GameplayTag child, out RedDotNode node)
+        {
+            return childs.TryGetValue(child, out node);
+        }
+
+        public GameplayTag GetTag()
+        {
+            return tag;
+        }
+
+        public int GetValue()
+        {
+            return value;
+        }
+
+        public void SetValue(int newValue)
+        {
+            if (childs.Count > 0)
+            {
+                throw new Exception($"Cannot set values for non leaf nodes: {tag.ToString()}");
+            }
+
+            if (value == newValue)
+            {
+                return;
+            }
+
+            var oldValue = value;
+            value = newValue;
+            onValueChanged?.Invoke(value);
+            parent?.OnChildValueChanged(oldValue, newValue);
+        }
+
+        private void OnChildValueChanged(int oldValue, int newValue)
+        {
+            value += newValue - oldValue;
+            onValueChanged?.Invoke(value);
+            parent?.OnChildValueChanged(oldValue, newValue);
+        }
     }
 }

@@ -1,73 +1,76 @@
 ﻿using Framework.GameplayTags;
 
-public class RedDotTree
+namespace Examples
 {
-    private readonly RedDotNode root;
-
-    public RedDotTree(GameplayTag tag)
+    public class RedDotTree
     {
-        root = new RedDotNode(tag, null);
-        InitNode(root, tag);
-    }
+        private readonly RedDotNode root;
 
-    private static void InitNode(RedDotNode parent, GameplayTag tag)
-    {
-        using var tags = GameplayTagContainerPool.Get();
-        var temp = tags;
-        tag.GetGameplayTagChilds(ref temp, false);
-        
-        for (var i = 1; i < tags.Count; i++)
+        public RedDotTree(GameplayTag tag)
         {
-            InitChild(parent, tags[i]);
-        }
-    }
-
-    private static void InitChild(RedDotNode parent, GameplayTag tag)
-    {
-        if (!parent.TryFindChild(tag, out var child))
-        {
-            child = new RedDotNode(tag, parent);
-            parent.AddChild(child);
+            root = new RedDotNode(tag, null);
+            InitNode(root, tag);
         }
 
-        InitNode(child, tag);
-    }
-    
-    public RedDotNode AddNode(GameplayTagContainer tags, int index = 1)
-    {
-        var parent = root;
-        for (var i = index; i < tags.Count; i++)
+        private static void InitNode(RedDotNode parent, GameplayTag tag)
         {
-            var tag = tags[i];
-            if (!parent.TryFindChild(tag, out var node))
-            {
-                node = new RedDotNode(tag, parent);
-                parent.AddChild(node);
-            }
+            using var tags = GameplayTagContainerPool.Get();
+            var temp = tags;
+            tag.GetGameplayTagChilds(ref temp, false);
 
-            parent = node;
-        }
-
-        return parent;
-    }
-
-    public bool TryFindRedDotNode(GameplayTagContainer tags, out RedDotNode redDotNode, int index = 1)
-    {
-        var node = root;
-        for (var i = index; i < tags.Count; i++)
-        {
-            if (node.TryFindChild(tags[i], out var child))
+            for (var i = 1; i < tags.Count; i++)
             {
-                node = child;
-            }
-            else
-            {
-                redDotNode = null;
-                return false;
+                InitChild(parent, tags[i]);
             }
         }
 
-        redDotNode = node;
-        return true;
+        private static void InitChild(RedDotNode parent, GameplayTag tag)
+        {
+            if (!parent.TryFindChild(tag, out var child))
+            {
+                child = new RedDotNode(tag, parent);
+                parent.AddChild(child);
+            }
+
+            InitNode(child, tag);
+        }
+
+        public RedDotNode AddNode(GameplayTagContainer tags, int index = 1)
+        {
+            var parent = root;
+            for (var i = index; i < tags.Count; i++)
+            {
+                var tag = tags[i];
+                if (!parent.TryFindChild(tag, out var node))
+                {
+                    node = new RedDotNode(tag, parent);
+                    parent.AddChild(node);
+                }
+
+                parent = node;
+            }
+
+            return parent;
+        }
+
+        public bool TryFindRedDotNode(GameplayTagContainer tags, out RedDotNode redDotNode, int index = 1)
+        {
+            var node = root;
+            for (var i = index; i < tags.Count; i++)
+            {
+                if (node.TryFindChild(tags[i], out var child))
+                {
+                    node = child;
+                }
+                else
+                {
+                    redDotNode = null;
+                    return false;
+                }
+            }
+
+            redDotNode = node;
+            return true;
+        }
     }
 }

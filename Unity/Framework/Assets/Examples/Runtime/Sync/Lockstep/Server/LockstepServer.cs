@@ -123,7 +123,7 @@ namespace Examples.Lockstep
 
             state = LockstepServerState.Loading;
             startTime = DateTime.Now.Ticks;
-            Time.fixedDeltaTime = 0.5f;
+            //Time.fixedDeltaTime = 0.5f;
             
             var s_enterGameLan = new S_EnterGameLan();
             s_enterGameLan.gameData = GetGameData();

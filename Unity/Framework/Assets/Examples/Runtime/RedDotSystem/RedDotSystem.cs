@@ -2,75 +2,78 @@
 using Framework.Core;
 using Framework.GameplayTags;
 
-public class RedDotSystem : Singleton<RedDotSystem>
+namespace Examples
 {
-    private readonly Dictionary<GameplayTag, RedDotTree> trees = new Dictionary<GameplayTag, RedDotTree>(GameplayTag.comparer);
-
-    private RedDotSystem()
+    public class RedDotSystem : Singleton<RedDotSystem>
     {
-        
-    }
+        private readonly Dictionary<GameplayTag, RedDotTree> trees =
+            new Dictionary<GameplayTag, RedDotTree>(GameplayTag.comparer);
 
-    public void InitNode(GameplayTag node)
-    {
-        if (!node.IsRoot)
+        private RedDotSystem()
         {
-            return;
-        }
-        
-        if (trees.TryGetValue(node, out var tree))
-        {
-            return;
         }
 
-        tree = new RedDotTree(node);
-        trees.Add(node, tree);
-    }
-
-    public void InitNodes(GameplayTagContainer tags)
-    {
-        var count = tags.Count;
-        for (var i = 0; i < count; i++)
+        public void InitNode(GameplayTag node)
         {
-            var tag = tags[i];
-            InitNode(tag);
-        }
-    }
-
-    public void SetValue(GameplayTag tag, int value)
-    {
-        using var tags = GameplayTagContainerPool.Get();
-        var temp = tags;
-        tag.GetGameplayTagParents(ref temp);
-        
-        if (tags.Count > 0)
-        {
-            var root = tags.First;
-            if (trees.TryGetValue(root, out var tree))
+            if (!node.IsRoot)
             {
-                if (tree.TryFindRedDotNode(tags, out var node))
+                return;
+            }
+
+            if (trees.TryGetValue(node, out var tree))
+            {
+                return;
+            }
+
+            tree = new RedDotTree(node);
+            trees.Add(node, tree);
+        }
+
+        public void InitNodes(GameplayTagContainer tags)
+        {
+            var count = tags.Count;
+            for (var i = 0; i < count; i++)
+            {
+                var tag = tags[i];
+                InitNode(tag);
+            }
+        }
+
+        public void SetValue(GameplayTag tag, int value)
+        {
+            using var tags = GameplayTagContainerPool.Get();
+            var temp = tags;
+            tag.GetGameplayTagParents(ref temp);
+
+            if (tags.Count > 0)
+            {
+                var root = tags.First;
+                if (trees.TryGetValue(root, out var tree))
                 {
-                    node.SetValue(value);
+                    if (tree.TryFindRedDotNode(tags, out var node))
+                    {
+                        node.SetValue(value);
+                    }
                 }
             }
         }
-    }
 
-    public bool TryFindRedDotNode(GameplayTag tag, out RedDotNode redDotNode)
-    {
-        using var tags = GameplayTagContainerPool.Get();
-        var temp = tags;
-        tag.GetGameplayTagParents(ref temp);
-        
-        if (tags.Count > 0)
+        public bool TryFindRedDotNode(GameplayTag tag, out RedDotNode redDotNode)
         {
-            if (trees.TryGetValue(tags.First, out var tree))
-            {
-                return tree.TryFindRedDotNode(tags, out redDotNode);
-            }
-        }
+            using var tags = GameplayTagContainerPool.Get();
+            var temp = tags;
+            tag.GetGameplayTagParents(ref temp);
 
-        redDotNode = null;
-        return false;
+            if (tags.Count > 0)
+            {
+                if (trees.TryGetValue(tags.First, out var tree))
+                {
+                    return tree.TryFindRedDotNode(tags, out redDotNode);
+                }
+            }
+
+            redDotNode = null;
+            return false;
+        }
     }
 }
