@@ -1,6 +1,7 @@
 ﻿using Framework.Core;
 using UnityEngine.UI;
 using Framework.Core.Game;
+using Cysharp.Threading.Tasks;
 
 namespace Examples
 {
@@ -116,7 +117,12 @@ namespace Examples
             FloatingTextUI.ShowFloatingTextByKey("Server_connect_failed");
         }
 
-        private async void Login(string account, string password)
+        private void Login(string account, string password)
+        {
+            LoginAsync(account, password).ForgetWithLog(nameof(Login));
+        }
+
+        private async UniTask LoginAsync(string account, string password)
         {
             var c2s_login = new C2S_Login();
             c2s_login.account = account;

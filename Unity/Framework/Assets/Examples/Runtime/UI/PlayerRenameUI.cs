@@ -1,5 +1,6 @@
 ﻿using Framework.Core;
 using Framework.Core.Game;
+using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine.UI;
 
@@ -18,7 +19,12 @@ namespace Examples
             closeBtn.AddListener(CloseUI);
         }
 
-        private async void SureBtn()
+        private void SureBtn()
+        {
+            SureBtnAsync().ForgetWithLog(nameof(SureBtn));
+        }
+
+        private async UniTask SureBtnAsync()
         {
             var text = inputField.text;
             if (string.IsNullOrEmpty(text))

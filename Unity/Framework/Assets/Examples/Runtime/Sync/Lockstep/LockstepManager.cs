@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using Framework.Core;
 using Framework.Core.Extention;
 using Framework.ECS;
@@ -30,7 +31,12 @@ namespace Examples.Lockstep
             session.onDisconnect += OnDisconnect;
         }
 
-        private async void OnConnect()
+        private void OnConnect()
+        {
+            OnConnectAsync().ForgetWithLog(nameof(OnConnect));
+        }
+
+        private async UniTask OnConnectAsync()
         {
             var c2s_enterGame = new C2S_EnterGame();
             c2s_enterGame.userId = Player.current.userID;
@@ -77,13 +83,11 @@ namespace Examples.Lockstep
                 Start();
 
                 isInChasingFrame = true;
-                LockstepTicker.Instance.SetSpeed(6);
                 while (world.frame < world.serverFrame)
                 {
                     yield return null;
                 }
-            
-                LockstepTicker.Instance.SetSpeed(1);
+
                 isInChasingFrame = false;
             }
             else
@@ -99,6 +103,7 @@ namespace Examples.Lockstep
             world.Start();
             float deltaTime = world.deltaTime;
             LockstepTicker.Instance.SetDeltaTime(deltaTime);
+            LockstepTicker.Instance.StartTicking();
             if (world.isSinglePlayer)
             {
                 SimulatorServer.SetupInstance();
@@ -190,6 +195,11 @@ namespace Examples.Lockstep
         public override void Dispose()
         {
             CloseSession();
+
+            if (LockstepTicker.hasInstance)
+            {
+                LockstepTicker.Instance.StopTicking();
+            }
 
             LockstepTicker.TryDispose();
             SimulatorServer.TryDispose();

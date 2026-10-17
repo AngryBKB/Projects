@@ -5,6 +5,7 @@ using Examples.Lockstep;
 using Framework.Core;
 using UnityEngine;
 using Framework.Core.Game;
+using Cysharp.Threading.Tasks;
 
 namespace Examples
 {
@@ -78,7 +79,12 @@ namespace Examples
             LockstepServer.Instance.clientSession.onConnect += OnConnect;
         }
 
-        private async void OnConnect()
+        private void OnConnect()
+        {
+            OnConnectAsync().ForgetWithLog(nameof(OnConnect));
+        }
+
+        private async UniTask OnConnectAsync()
         {
             var c2s_loginLan = new C2S_LoginLan();
             var player = Player.current;

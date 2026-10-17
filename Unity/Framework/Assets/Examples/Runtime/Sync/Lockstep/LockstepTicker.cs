@@ -5,48 +5,86 @@ namespace Examples.Lockstep
 {
     public class LockstepTicker : MonoSingleton<LockstepTicker>
     {
+        [SerializeField, Min(1)]
+        private int maxTicksPerFrame = 3;
+
+        [SerializeField, Min(1)]
+        private int maxCatchUpTicksPerFrame = 20;
+
+        private float tickInterval = 1f / 30f;
+        private float accumulator;
+        private bool ticking;
+
+        public float speed { get; private set; } = 1f;
+
         public void SetDeltaTime(float deltaTime)
         {
-            Time.fixedDeltaTime = deltaTime;
+            tickInterval = Mathf.Max(0.0001f, deltaTime);
+            accumulator = 0f;
         }
 
-        public void SetSpeed(float speed)
+        public void StartTicking()
         {
-            speed = Mathf.Clamp(speed, 0.1f, 15);
-            Time.timeScale = speed;
+            accumulator = 0f;
+            ticking = true;
+        }
+
+        public void StopTicking()
+        {
+            ticking = false;
+            accumulator = 0f;
         }
 
         public void ChangeSpeed()
         {
-            var timeScale = Time.timeScale;
-            if (Mathf.Approximately(timeScale, 1))
-            {
-                Time.timeScale = 1.5f;
-            }
-            else if (Mathf.Approximately(timeScale, 1.5f))
-            {
-                Time.timeScale = 2f;
-            }
-            // else if (Mathf.Approximately(timeScale, 2f))
-            // {
-            //     Time.timeScale = 1f;
-            // }
-            else
-            {
-                Time.timeScale = 1f;
-            }
+            speed = Mathf.Approximately(speed, 1f) ? 1.5f
+                : Mathf.Approximately(speed, 1.5f) ? 2f
+                : 1f;
         }
 
-        private void FixedUpdate()
+        private void Update()
         {
-            if (!LockstepManager.Instance.isInChasingFrame)
+            if (!ticking)
             {
-                var world = LockstepManager.Instance.world;
-                var delta = world.serverFrame - world.frame - 1;
-                SetSpeed(1 + delta * 0.1f);
+                return;
             }
 
-            LockstepManager.Instance.Tick();
+            var manager = LockstepManager.Instance;
+            var world = manager.world;
+            if (world == null)
+            {
+                return;
+            }
+
+            // 用自己的累加器推进逻辑帧，不再修改 Time.timeScale / Time.fixedDeltaTime。
+            accumulator += Time.unscaledDeltaTime * speed;
+
+            var maxAccumulated = tickInterval * maxTicksPerFrame;
+            if (accumulator > maxAccumulated)
+            {
+                accumulator = maxAccumulated;
+            }
+
+            var tickCount = 0;
+            while (accumulator >= tickInterval && tickCount < maxTicksPerFrame)
+            {
+                accumulator -= tickInterval;
+                manager.Tick();
+                tickCount += 1;
+            }
+
+            // 落后服务端时在实时帧之外补帧，但总预算仍然受限。
+            var behind = world.serverFrame - world.frame - 1;
+            if (behind <= 0)
+            {
+                return;
+            }
+
+            var extra = Mathf.Min(behind, maxCatchUpTicksPerFrame - tickCount);
+            for (var i = 0; i < extra; i++)
+            {
+                manager.Tick();
+            }
         }
     }
 }
