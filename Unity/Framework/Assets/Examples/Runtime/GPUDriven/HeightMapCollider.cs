@@ -65,7 +65,10 @@ namespace Examples
             gridSize = length * 0.5f;
             halfGridSize = gridSize * 0.5f;
             Tick();
-
+        }
+        
+        private void OnEnable()
+        {
 #if UNITY_EDITOR
             OnValidate();
 #endif
