@@ -46,7 +46,12 @@ namespace Examples
             Player.Setup();
         }
 
-        public static async void OnLoginSuccess(S2C_Login s2c_login)
+        public static void OnLoginSuccess(S2C_Login s2c_login)
+        {
+            OnLoginSuccessAsync(s2c_login).ForgetWithLog(nameof(OnLoginSuccess));
+        }
+
+        private static async UniTask OnLoginSuccessAsync(S2C_Login s2c_login)
         {
             Network.current.netTime.SyncTime(s2c_login.time);
             Network.current.netTime.SetTimeZoneFromTicks(s2c_login.timeZoneFromTicks);
@@ -80,7 +85,12 @@ namespace Examples
             yield return base.Leave();
         }
 
-        public static async void ExitTo()
+        public static void ExitTo()
+        {
+            ExitToAsync().ForgetWithLog(nameof(ExitTo));
+        }
+
+        private static async UniTask ExitToAsync()
         {
             await GameEntry.procedure.Change<ExitProcedure>();
             await GameEntry.procedure.Change<LoginProcedure>();

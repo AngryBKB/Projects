@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using Examples.Lockstep;
+using Cysharp.Threading.Tasks;
 using Framework.Core;
 using Framework.Core.Extention;
 using UnityEngine;
@@ -69,7 +70,12 @@ namespace Examples
             LockstepManager.Instance.Send(c_gameLoading);
         }
 
-        public static async void ExitGame()
+        public static void ExitGame()
+        {
+            ExitGameAsync().ForgetWithLog(nameof(ExitGame));
+        }
+
+        private static async UniTask ExitGameAsync()
         {
             await LockstepManager.Instance.Exit();
             GameEntry.procedure.Change<MainProcedure>();

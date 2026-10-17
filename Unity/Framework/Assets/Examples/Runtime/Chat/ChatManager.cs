@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using Framework.Core;
 using Framework.Core.Game;
 using UnityEngine;
@@ -18,7 +19,12 @@ namespace Examples
             }
         }
 
-        public async void TryPullChatDatasFromServer()
+        public void TryPullChatDatasFromServer()
+        {
+            TryPullChatDatasFromServerAsync().ForgetWithLog(nameof(TryPullChatDatasFromServer));
+        }
+
+        private async UniTask TryPullChatDatasFromServerAsync()
         {
             if (pulledTime <= 0 || Time.time - pulledTime >= 5)
             {

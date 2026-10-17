@@ -1,7 +1,8 @@
 ﻿using Cysharp.Threading.Tasks;
+using System;
 using Framework.Core;
 using Framework.Core.Game;
-using Framework.Pool;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Examples
@@ -12,22 +13,31 @@ namespace Examples
         {
         }
 
-        protected override async void Start()
+        protected override void Start()
         {
-            var assetTask = LoadAssetTask();
-            var netTask = RequireNet();
+            OpenAsync().Forget();
+        }
 
-            var tasks = ListPool<UniTask>.Get();
-            tasks.Add(assetTask);
-            tasks.Add(netTask);
-            
-            await UniTask.WhenAll(tasks);
+        private async UniTaskVoid OpenAsync()
+        {
+            try
+            {
+                await UniTask.WhenAll(LoadAssetTask(), RequireNet());
 
-            ListPool<UniTask>.Release(tasks);
-
-            Instantiate();
-            await InitUITask();
-            Complete();
+                Instantiate();
+                await InitUITask();
+            }
+            catch (Exception e)
+            {
+                // 失败也要走 Complete，让 UIGroup 能关闭并释放这次操作；
+                // 否则所有 yield return op 的流程会永远等下去。
+                isError = true;
+                Log.Exception(e);
+            }
+            finally
+            {
+                Complete();
+            }
         }
 
         protected virtual async UniTask LoadAssetTask()

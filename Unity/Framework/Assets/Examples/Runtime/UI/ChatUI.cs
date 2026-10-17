@@ -1,5 +1,6 @@
 ﻿using Framework.Core;
 using Framework.Core.Game;
+using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -90,7 +91,12 @@ namespace Examples
             return rectTran.rect.size.y;
         }
 
-        private async void SendChat()
+        private void SendChat()
+        {
+            SendChatAsync().ForgetWithLog(nameof(SendChat));
+        }
+
+        private async UniTask SendChatAsync()
         {
             var content = inputField.text;
             if (string.IsNullOrEmpty(content))

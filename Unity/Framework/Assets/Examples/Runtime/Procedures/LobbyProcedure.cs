@@ -39,7 +39,12 @@ namespace Examples
             }
         }
 
-        public static async void LeaveLobby()
+        public static void LeaveLobby()
+        {
+            LeaveLobbyAsync().ForgetWithLog(nameof(LeaveLobby));
+        }
+
+        private static async UniTask LeaveLobbyAsync()
         {
             var c2s_leaveLobby = new C2S_LeaveLobby();
             await Player.current.session.Call(c2s_leaveLobby);
