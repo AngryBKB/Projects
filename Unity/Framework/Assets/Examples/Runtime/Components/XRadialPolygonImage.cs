@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace Examples
 {
     [RequireComponent(typeof(CanvasRenderer))]
-    public class XCircleImage : MaskableGraphic
+    public class XRadialPolygonImage : MaskableGraphic
     {
         [SerializeField]
         private Texture m_Texture;
@@ -56,6 +56,11 @@ namespace Examples
         {
             vh.Clear();
 
+            if (distances == null)
+            {
+                return;
+            }
+
             var pointCount = distances.Length;
             if (pointCount < 3)
             {
@@ -87,5 +92,13 @@ namespace Examples
             
             vh.AddTriangle(1, pointCount, 0);
         }
+
+#if UNITY_EDITOR
+        protected override void OnValidate()
+        {
+            base.OnValidate();
+            SetVerticesDirty();
+        }
+#endif
     }
 }

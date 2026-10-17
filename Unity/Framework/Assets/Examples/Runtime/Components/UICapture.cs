@@ -10,6 +10,7 @@ namespace Examples
         private UICaptureMethod uiCaptureMethod = UICaptureMethod.Full;
         
         protected RawImage rawImage;
+        private Material materialInstance;
         
         public UICapture()
         {
@@ -56,7 +57,7 @@ namespace Examples
                 return;
             }
             
-            var mat = rawImage.material;
+            var mat = GetMaterialInstance();
             if (mat == null)
             {
                 return;
@@ -70,6 +71,43 @@ namespace Examples
             {
                 mat.EnableKeyword("UNITY_UI_CAPTURE_RECT");
             }
+        }
+
+        private Material GetMaterialInstance()
+        {
+            if (rawImage == null)
+            {
+                return null;
+            }
+
+            var source = rawImage.material;
+            if (source == null)
+            {
+                return null;
+            }
+
+            // 编辑器下保持原来的预览行为，运行时再复制实例，
+            // 避免把运行时创建的材质序列化进预制体，也避免改到共享材质。
+            if (!Application.isPlaying)
+            {
+                return source;
+            }
+
+            if (materialInstance == null || rawImage.material != materialInstance)
+            {
+                if (materialInstance != null)
+                {
+                    Destroy(materialInstance);
+                }
+
+                materialInstance = new Material(source)
+                {
+                    name = source.name + " (UICapture)",
+                };
+                rawImage.material = materialInstance;
+            }
+
+            return materialInstance;
         }
 
         public void SetUICaptureMethod(UICaptureMethod method)
@@ -87,6 +125,15 @@ namespace Examples
         {
             rawImage.texture = null;
             base.OnDisable();
+        }
+
+        private void OnDestroy()
+        {
+            if (materialInstance != null)
+            {
+                Destroy(materialInstance);
+                materialInstance = null;
+            }
         }
     }
 

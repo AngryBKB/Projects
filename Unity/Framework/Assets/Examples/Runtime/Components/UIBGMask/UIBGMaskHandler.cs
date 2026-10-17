@@ -14,15 +14,26 @@ namespace Examples
         public CanvasGroup canvasGroup { get; private set; }
         public XButton button { get; private set; }
 
+        private Vector2Int lastScreenSize;
+
         private void Awake()
         {
             cachedGameObject = gameObject;
             cachedGameObject.layer = LayerMask.NameToLayer("UI");
             cachedTransform = cachedGameObject.AddComponent<RectTransform>();
-            cachedTransform.sizeDelta = UIRoot.GetMatchedScreenSize();
             
             canvas = cachedGameObject.AddComponent<Canvas>();
             canvas.vertexColorAlwaysGammaSpace = true;
+
+            // 和 UI 根保持同一种渲染模式，避免 Overlay 与 ScreenSpaceCamera 混用时
+            // sortingOrder 不可比、遮罩盖到 UI 上面的问题。
+            var uiRoot = FindObjectOfType<UIRoot>();
+            if (uiRoot != null && uiRoot.GetUICamera() != null)
+            {
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = uiRoot.GetUICamera();
+                canvas.planeDistance = UIRoot.DesignLayers[0].planeDistance;
+            }
 
             cachedGameObject.AddComponent<GraphicRaycaster>();
 
@@ -34,7 +45,39 @@ namespace Examples
             button.transition = Selectable.Transition.None;
             button.navigation = new Navigation() { mode = Navigation.Mode.None };
 
+            RefreshSize();
+            GameApplication.events.Add(ScreenEventType.ScreenResolutionChanged, OnScreenResolutionChanged);
             cachedGameObject.SetActive(false);
+        }
+
+#if UNITY_EDITOR
+        private void LateUpdate()
+        {
+            // 编辑器里拖动 Game 视图不会走 SetScreenResolution，这里兜底。
+            RefreshSize();
+        }
+#endif
+
+        private void OnDestroy()
+        {
+            GameApplication.events.Remove(ScreenEventType.ScreenResolutionChanged, OnScreenResolutionChanged);
+        }
+
+        private void OnScreenResolutionChanged(object[] args)
+        {
+            RefreshSize(true);
+        }
+
+        private void RefreshSize(bool force = false)
+        {
+            var screenSize = new Vector2Int(Screen.width, Screen.height);
+            if (!force && screenSize == lastScreenSize)
+            {
+                return;
+            }
+
+            lastScreenSize = screenSize;
+            cachedTransform.sizeDelta = UIRoot.GetMatchedScreenSize();
         }
 
         public void SetSortingOrder(int sortingOrder)
@@ -50,6 +93,11 @@ namespace Examples
 
         public void SetActive(bool active)
         {
+            if (active)
+            {
+                RefreshSize();
+            }
+
             cachedGameObject.SetActive(active);
         }
     }

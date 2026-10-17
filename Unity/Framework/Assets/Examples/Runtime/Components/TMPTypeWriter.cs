@@ -21,6 +21,8 @@ namespace Examples
         private bool isTyping;
         private float typingIndex;
         private int lastIndex;
+        private int visibleIndex;
+        private int visibleCount;
 
         protected void Awake()
         {
@@ -50,37 +52,46 @@ namespace Examples
 
             typingIndex += Time.deltaTime * typingSpeed;
 
-            var maxIndex  = targetText.textInfo.characterCount - 1;
-            var index = (int)typingIndex;
-            if (lastIndex != index)
+            var targetVisible = (int)typingIndex;
+            if (targetVisible <= visibleIndex)
             {
-                for (var i = lastIndex + 1; i <= index && i <= maxIndex; i++)
-                {
-                    if (!SetSingleCharacterAlpha(i, 255))
-                    {
-                        typingIndex += 1;
-                    }
-                }
-                
-                targetText.UpdateVertexData();
+                return;
+            }
 
-                lastIndex = index;
-                if (loopMethod == LoopMethod.Once)
+            var characterCount = targetText.textInfo.characterCount;
+            var changed = false;
+
+            for (var i = lastIndex + 1; i < characterCount && visibleIndex < targetVisible; i++)
+            {
+                lastIndex = i;
+                changed = true;
+
+                if (SetSingleCharacterAlpha(i, 255))
                 {
-                    if (lastIndex >= maxIndex)
-                    {
-                        isTyping = false;
-                    }
+                    visibleIndex++;
                 }
-                else if (loopMethod == LoopMethod.Loop)
-                {
-                    if (lastIndex > maxIndex)
-                    {
-                        typingIndex = 0;
-                        lastIndex = -1;
-                        SetAllCharacterAlpha(0);
-                    }
-                }
+            }
+
+            if (changed)
+            {
+                targetText.UpdateVertexData();
+            }
+
+            if (visibleIndex < visibleCount)
+            {
+                return;
+            }
+
+            if (loopMethod == LoopMethod.Once)
+            {
+                isTyping = false;
+            }
+            else
+            {
+                typingIndex = 0;
+                visibleIndex = 0;
+                lastIndex = -1;
+                SetAllCharacterAlpha(0);
             }
         }
 
@@ -97,22 +108,28 @@ namespace Examples
         private void PlayInternal(string txt)
         {
             typingIndex = 0;
-            isTyping = true;
             lastIndex = -1;
+            visibleIndex = 0;
             targetText.text = txt;
 
-            SetAllCharacterAlpha(0);
+            visibleCount = SetAllCharacterAlpha(0);
+            isTyping = visibleCount > 0;
         }
 
-        private void SetAllCharacterAlpha(byte alpha)
+        private int SetAllCharacterAlpha(byte alpha)
         {
             targetText.ForceMeshUpdate();
+            var count = 0;
             for (var i = 0; i < targetText.textInfo.characterCount; i++)
             {
-                SetSingleCharacterAlpha(i, alpha);
+                if (SetSingleCharacterAlpha(i, alpha))
+                {
+                    count++;
+                }
             }
 
             targetText.UpdateVertexData();
+            return count;
         }
 
         private bool SetSingleCharacterAlpha(int index, byte alpha)

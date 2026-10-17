@@ -139,13 +139,16 @@ namespace Examples
             return capture;
         }
 
-        public void Capture(CaptureOperation capture)
+        public bool Capture(CaptureOperation capture)
         {
             if (cameraHandlers.TryGetValue(capture.type, out var handlers) && handlers.Count > 0)
             {
                 var handler = handlers[0];
                 handler.Capture(capture);
+                return true;
             }
+
+            return false;
         }
     }
 }

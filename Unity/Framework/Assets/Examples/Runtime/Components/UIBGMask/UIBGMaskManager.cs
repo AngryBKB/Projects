@@ -21,10 +21,12 @@ namespace Examples
 
         public static void Add(UIBGMask mask)
         {
-            if (hasInstance)
+            if (!hasInstance && !SetupInstance())
             {
-                Instance.AddInternal(mask);
+                return;
             }
+
+            Instance.AddInternal(mask);
         }
 
         private void AddInternal(UIBGMask mask)

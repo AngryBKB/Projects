@@ -20,6 +20,7 @@ namespace Examples
         private bool isTyping;
         private float typingIndex;
         private int lastIndex;
+        private int visibleCharacterCount;
 
         protected override void Awake()
         {
@@ -49,7 +50,9 @@ namespace Examples
             }
 
             var vertCount = vh.currentVertCount;
-            var index = (int)typingIndex * 4;
+            visibleCharacterCount = vertCount / 4;
+            var revealCount = Mathf.Clamp((int)typingIndex, 0, visibleCharacterCount);
+            var index = revealCount * 4;
             for (var i = 0; i < vertCount; i++)
             {
                 var vertex = new UIVertex();
@@ -59,21 +62,6 @@ namespace Examples
                 color.a = i < index ? (byte)255 : (byte)0;
                 vertex.color = color;
                 vh.SetUIVertex(vertex, i);
-            }
-            
-            if (loopMethod == LoopMethod.Once)
-            {
-                if (index >= vertCount)
-                {
-                    isTyping = false;
-                }
-            }
-            else if (loopMethod == LoopMethod.Loop)
-            {
-                if (index > vertCount)
-                {
-                    typingIndex = 0;
-                }
             }
         }
 
@@ -91,6 +79,22 @@ namespace Examples
                 lastIndex = index;
                 targetText.SetVerticesDirty();
             }
+
+            if (visibleCharacterCount <= 0 || typingIndex < visibleCharacterCount)
+            {
+                return;
+            }
+
+            if (loopMethod == LoopMethod.Once)
+            {
+                isTyping = false;
+            }
+            else
+            {
+                typingIndex = 0;
+                lastIndex = -1;
+                targetText.SetVerticesDirty();
+            }
         }
 
         public void Play(string txt)
@@ -106,9 +110,10 @@ namespace Examples
         private void PlayInternal(string txt)
         {
             typingIndex = 0;
-            isTyping = true;
             lastIndex = -1;
+            visibleCharacterCount = 0;
             targetText.text = txt;
+            isTyping = !string.IsNullOrEmpty(txt);
         }
     }
 }

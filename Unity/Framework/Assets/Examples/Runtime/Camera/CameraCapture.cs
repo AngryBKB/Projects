@@ -49,12 +49,12 @@ namespace Examples
             captureOperation = new CaptureOperation(capture.cameraType, capture.sampleMethod, width, height, null);
             captureOperation.customRate = capture.customRate;
             captureOperation.onBeforeRender += OnBeforeRender;
-            if (CameraManager.hasInstance)
-            {
-                CameraManager.Instance.Capture(captureOperation);
-            }
-
             captureOperation.OnComplete += OnCaptured;
+
+            if (!CameraManager.hasInstance || !CameraManager.Instance.Capture(captureOperation))
+            {
+                Debug.LogWarning($"[CameraCapture] capture target not found: {capture.cameraType}", this);
+            }
         }
 
         private void OnBeforeRender()
@@ -102,7 +102,6 @@ namespace Examples
 
         public void Recapture()
         {
-            DisposeOperation();
             CreateOperation();
         }
         

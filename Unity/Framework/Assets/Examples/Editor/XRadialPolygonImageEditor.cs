@@ -3,8 +3,8 @@ using UnityEditor.UI;
 
 namespace Examples.Editor
 {
-    [CustomEditor(typeof(XCircleImage))]
-    public class XCircleImageEditor : GraphicEditor
+    [CustomEditor(typeof(XRadialPolygonImage))]
+    public class XRadialPolygonImageEditor : GraphicEditor
     {
         private SerializedProperty textureProp;
         private SerializedProperty rotationProp;

@@ -3,9 +3,9 @@ using UnityEditor.UI;
 
 namespace Examples.Editor
 {
-    [CustomEditor(typeof(MaskImage), true)]
+    [CustomEditor(typeof(RaycastTargetGraphic), true)]
     [CanEditMultipleObjects]
-    public class MaskImageEditor : GraphicEditor
+    public class RaycastTargetGraphicEditor : GraphicEditor
     {
         public override void OnInspectorGUI()
         {

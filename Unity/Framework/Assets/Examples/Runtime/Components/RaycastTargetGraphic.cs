@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace Examples
 {
     [RequireComponent(typeof(CanvasRenderer))]
-    public class MaskImage : Graphic
+    public class RaycastTargetGraphic : Graphic
     {
         protected override void OnPopulateMesh(VertexHelper vh)
         {
