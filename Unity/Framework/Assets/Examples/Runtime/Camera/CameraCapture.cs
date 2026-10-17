@@ -38,12 +38,21 @@ namespace Examples
 
         protected virtual void OnEnable()
         {
+            CreateOperation();
+        }
+
+        private void CreateOperation()
+        {
+            DisposeOperation();
             var width = Mathf.Max(1, (int)(Screen.width * capture.sample));
             var height = Mathf.Max(1, (int)(Screen.height * capture.sample));
             captureOperation = new CaptureOperation(capture.cameraType, capture.sampleMethod, width, height, null);
             captureOperation.customRate = capture.customRate;
             captureOperation.onBeforeRender += OnBeforeRender;
-            CameraManager.Instance.Capture(captureOperation);
+            if (CameraManager.hasInstance)
+            {
+                CameraManager.Instance.Capture(captureOperation);
+            }
 
             captureOperation.OnComplete += OnCaptured;
         }
@@ -75,7 +84,7 @@ namespace Examples
             
         }
 
-        protected virtual void OnDisable()
+        private void DisposeOperation()
         {
             if (captureOperation != null)
             {
@@ -85,7 +94,18 @@ namespace Examples
                 captureOperation = null;
             }
         }
+        
+        protected virtual void OnDisable()
+        {
+            DisposeOperation();
+        }
 
+        public void Recapture()
+        {
+            DisposeOperation();
+            CreateOperation();
+        }
+        
         public void SetSample(float value)
         {
             value = Mathf.Clamp(value, 0.01f, 2);

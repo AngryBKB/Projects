@@ -13,6 +13,7 @@ namespace Examples {
             {
                 if (RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, screenPoint, eventCamera, out var localPoint))
                 {
+                    localPoint = rectTransform.TransformPoint(localPoint);
                     if (cachedCollider.OverlapPoint(localPoint))
                     {
                         return true;

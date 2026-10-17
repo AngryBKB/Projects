@@ -1,5 +1,4 @@
-﻿using Framework.Pool;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 namespace Examples
@@ -68,7 +67,6 @@ namespace Examples
             var center = rect.center;
             vh.AddVert(center, color, new Vector4(0.5f, 0.5f, 0, 0));
 
-            var positions = ListPool<Vector3>.Get();
             var perRad = Mathf.PI * 2 / pointCount;
             var rotationRad = Mathf.Deg2Rad * rotation;
             
@@ -88,8 +86,6 @@ namespace Examples
             }
             
             vh.AddTriangle(1, pointCount, 0);
-            
-            ListPool<Vector3>.Release(positions);
         }
     }
 }

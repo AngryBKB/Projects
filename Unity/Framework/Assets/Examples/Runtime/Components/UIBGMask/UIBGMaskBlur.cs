@@ -23,17 +23,12 @@ namespace Examples
             cameraCapture = GetComponent<CameraCapture>();
         }
 
-        public override void OnSetup(UIBGMaskHandler inHandler)
-        {
-            base.OnSetup(inHandler);
-            cameraCapture.onCapturedEvent += OnCaptured;
-        }
-        
         public override void OnActive()
         {
             base.OnActive();
-            cameraCapture.onCapturedEvent += OnCaptured;
             handler.image.color = Color.clear;
+            cameraCapture.onCapturedEvent += OnCaptured;
+            cameraCapture.Recapture();
         }
         
         private void OnCaptured(RenderTexture texture)

@@ -6,6 +6,8 @@ namespace Examples
     {
         public Shader shader;
 
+        private Material cachedMaterial;
+
         public void Run(RenderTexture texture)
         {
             var material = GetRenderMaterial();
@@ -21,12 +23,31 @@ namespace Examples
 
         protected Material GetRenderMaterial()
         {
+            if (cachedMaterial != null)
+            {
+                if (cachedMaterial.shader == shader)
+                {
+                    return cachedMaterial;
+                }
+
+                Destroy(cachedMaterial);
+                cachedMaterial = null;
+            }
+            
             if (shader != null)
             {
-                return new Material(shader);
+                cachedMaterial = new Material(shader);
             }
 
-            return null;
+            return cachedMaterial;
+        }
+
+        private void OnDestroy()
+        {
+            if (cachedMaterial != null)
+            {
+                Destroy(cachedMaterial);
+            }
         }
     }
 }

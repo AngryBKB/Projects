@@ -31,7 +31,7 @@ namespace Examples
             }
 
             var x = eventData.delta.x;
-            transformer.transform.Rotate(new Vector3(0, x * speed * Time.deltaTime, 0), Space.World);
+            transformer.transform.Rotate(new Vector3(0, x * speed, 0), Space.World);
         }
     }
 }
