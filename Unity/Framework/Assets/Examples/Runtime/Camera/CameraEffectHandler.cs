@@ -6,16 +6,12 @@ namespace Examples
     [RequireComponent(typeof(Camera))]
     public class CameraEffectHandler : MonoBehaviour
     {
-        private RenderTexture temp;
+        private RenderTexture temp0;
+        private RenderTexture temp1;
         private readonly List<CameraEffect> effects = new List<CameraEffect>();
 
         private void OnEnable()
         {
-            if (temp == null)
-            {
-                temp = RenderTexture.GetTemporary(Screen.width, Screen.height);
-            }
-
             if (effects.Count == 0)
             {
                 enabled = false;
@@ -24,17 +20,37 @@ namespace Examples
 
         private void OnRenderImage(RenderTexture src, RenderTexture dest)
         {
+            EnsureTargets(src.width, src.height, src.format);
+
+            var source = src;
+            var target = temp0;
             foreach (var effect in effects)
             {
-                temp.DiscardContents();
-                effect.OnRender(src, temp);
-                (src, temp) = (temp, src);
+                target.DiscardContents();
+                effect.OnRender(source, target);
+                source = target;
+                target = target == temp0 ? temp1 : temp0;
             }
 
-            Graphics.Blit(src, dest);
+            Graphics.Blit(source, dest);
             if (effects.Count == 0)
             {
                 enabled = false;
+            }
+        }
+
+        private void EnsureTargets(int width, int height, RenderTextureFormat format)
+        {
+            if (temp0 != null &&
+                (temp0.width != width || temp0.height != height || temp0.format != format))
+            {
+                ReleaseTargets();
+            }
+
+            if (temp0 == null)
+            {
+                temp0 = RenderTexture.GetTemporary(width, height, 0, format);
+                temp1 = RenderTexture.GetTemporary(width, height, 0, format);
             }
         }
 
@@ -55,9 +71,21 @@ namespace Examples
 
         private void OnDestroy()
         {
-            if (temp != null)
+            ReleaseTargets();
+        }
+
+        private void ReleaseTargets()
+        {
+            if (temp0 != null)
             {
-                RenderTexture.ReleaseTemporary(temp);
+                RenderTexture.ReleaseTemporary(temp0);
+                temp0 = null;
+            }
+
+            if (temp1 != null)
+            {
+                RenderTexture.ReleaseTemporary(temp1);
+                temp1 = null;
             }
         }
     }
