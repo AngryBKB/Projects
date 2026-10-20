@@ -88,8 +88,8 @@ namespace Framework.Core
         private void InitLauncher(Transform parent)
         {
             var asset = Assets.current.LoadAsset<GameObject>(launcherFile);
+            using var assetScope = new AssetScope(asset);
             asset.Instantiate(parent);
-            asset.Release();
         }
 
         public IEnumerator StartGame()
@@ -101,8 +101,8 @@ namespace Framework.Core
             Log.filterLogType = logType;
             
             var asset = Assets.current.LoadAsset<GameObject>(entry);
+            using var assetScope = new AssetScope(asset);
             asset.Instantiate();
-            asset.Release();
             yield break;
         }
 

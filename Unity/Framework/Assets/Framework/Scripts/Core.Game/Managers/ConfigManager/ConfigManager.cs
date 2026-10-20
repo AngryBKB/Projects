@@ -15,6 +15,7 @@ namespace Framework.Core.Game
         {
             //yield return base.Init();
             var asset = Assets.current.LoadAssetAsync<TextAsset>("ConfigBytes/ConfigRecorder.bytes");
+            using var assetScope = new AssetScope(asset);
             yield return asset;
 
             using var recorder = BinaryBufferPool.Get(asset.textAsset.bytes);
@@ -47,8 +48,6 @@ namespace Framework.Core.Game
                 
                 a.Release();
             }
-
-            asset.Release();
         }
 
         public T Get<T>(int id) where T : Config

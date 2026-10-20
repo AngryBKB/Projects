@@ -25,10 +25,10 @@ namespace Framework.Core.Game
 
             var path = GetLanguagePath(language);
             var asset = Assets.current.LoadAssetAsync<TextAsset>(path);
+            using var assetScope = new AssetScope(asset);
             yield return asset;
 
             localizations.Parse(asset.textAsset.text);
-            asset.Release();
         }
 
         public string GetLanguagePath(Language l)
