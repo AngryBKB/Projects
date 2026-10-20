@@ -52,7 +52,7 @@
 | --- | --- |
 | **Core** | 资源加载（Editor AssetDatabase / AssetBundle）、事件、日志、下载、本地化、HybridCLR、异步 Operation |
 | **Core.Game** | `GameEntry` 入口与各 Manager：对象池、配置表、本地化、音频、定时器、UI、流程、设置、文件、网络 |
-| **ECS** | 轻量 Entity / Component 系统，与独立服务器共用同一套源码 |
+| **EntityComponent** | 轻量 Entity / Component 对象模型（由生命周期驱动，非数据导向 ECS），与独立服务器共用同一套源码 |
 | **Network** | KCP（kcp2k）与 TCP、会话、局域网 Discovery |
 | **Netcode** | 类似 Netcode for GameObjects 的物体同步：NetworkVariable、生成/销毁、场景切换、自定义消息 |
 | **GameplayTag** | Unreal Engine GameplayTag 的 Unity 实现 |
@@ -130,7 +130,7 @@
 
 ## 独立服务器与客户端
 
-客户端与服务器共享部分源码、消息序列化、ECS 与定点数（`LMath`）。
+客户端与服务器共享部分源码、消息序列化、EntityComponent 与定点数（`LMath`）。
 
 ### 服务器 `VS/Server`
 
@@ -139,7 +139,7 @@
 | 项目 | 说明 |
 | --- | --- |
 | **Server** | 可执行入口，默认监听 `0.0.0.0:7788` |
-| **ECS** | Entity / Component，链接自 Unity 框架 |
+| **EntityComponent** | Entity / Component 对象模型，链接自 Unity 框架 |
 | **Network** | KCP / TCP |
 | **Core.Game** | 与客户端共用的游戏层代码 |
 | **Utils** | 日志、对象池等 |
