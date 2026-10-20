@@ -2,7 +2,7 @@
   <assembly fullname="Framework.Core, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
   <assembly fullname="Framework.Core.Game, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
   <assembly fullname="Framework.Core.Extension, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
-  <assembly fullname="Framework.ECS, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
+  <assembly fullname="Framework.EntityComponent, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
   <assembly fullname="Framework.Utils, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
   <assembly fullname="Framework.Gameplay, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
   <assembly fullname="Framework.GameplayTag, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>

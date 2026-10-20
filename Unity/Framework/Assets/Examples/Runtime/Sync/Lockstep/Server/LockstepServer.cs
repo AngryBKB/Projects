@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using Framework.Core.Game;
-using Framework.ECS;
+using Framework.EntityComponent;
 using Framework.Logger;
 using Framework.Pool;
 using Newtonsoft.Json;

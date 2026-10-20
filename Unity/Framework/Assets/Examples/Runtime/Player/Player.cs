@@ -2,7 +2,7 @@
 using Examples.Lockstep;
 using Framework.Core;
 using Framework.Core.Game;
-using Framework.ECS;
+using Framework.EntityComponent;
 using UnityEngine;
 
 namespace Examples

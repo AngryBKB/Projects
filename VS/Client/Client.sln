@@ -2,7 +2,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client", "Client\Client.csproj", "{7E8CC802-8D4A-4784-81B8-AF2468307B46}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ECS", "..\Server\ECS\ECS.csproj", "{11206D76-5AE4-4979-9C0D-62D3501BD09C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EntityComponent", "..\Server\EntityComponent\EntityComponent.csproj", "{11206D76-5AE4-4979-9C0D-62D3501BD09C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Core.Game", "..\Server\Core.Game\Core.Game.csproj", "{80BB41A6-83B6-4AC5-AF46-BDDFA7870FE0}"
 EndProject

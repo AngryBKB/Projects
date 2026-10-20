@@ -15,7 +15,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Core.Game\Core.Game.csproj" />
-      <ProjectReference Include="..\ECS\ECS.csproj" />
+      <ProjectReference Include="..\EntityComponent\EntityComponent.csproj" />
       <ProjectReference Include="..\Network\Network.csproj" />
     </ItemGroup>
 

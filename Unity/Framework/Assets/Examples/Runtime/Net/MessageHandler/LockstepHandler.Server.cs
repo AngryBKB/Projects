@@ -2,7 +2,7 @@
 using Framework.Core.Game;
 using Framework.Network;
 using Framework.Pool;
-using Framework.ECS;
+using Framework.EntityComponent;
 
 namespace Examples.Lockstep
 {

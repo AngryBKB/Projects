@@ -1,6 +1,6 @@
 ﻿using System;
 using Framework.Logger;
-using Framework.ECS;
+using Framework.EntityComponent;
 using UnityEngine;
 
 namespace Examples

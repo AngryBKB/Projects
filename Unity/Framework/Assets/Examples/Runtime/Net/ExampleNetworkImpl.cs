@@ -1,4 +1,4 @@
-﻿using Framework.ECS;
+﻿using Framework.EntityComponent;
 using Framework.Network;
 
 namespace Examples

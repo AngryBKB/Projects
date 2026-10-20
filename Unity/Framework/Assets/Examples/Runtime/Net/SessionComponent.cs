@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Framework.Core.Game;
-using Framework.ECS;
+using Framework.EntityComponent;
 using Framework.Core;
 
 namespace Examples

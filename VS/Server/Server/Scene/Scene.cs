@@ -1,5 +1,5 @@
 ﻿using Examples.Lockstep;
-using Framework.ECS;
+using Framework.EntityComponent;
 
 namespace Examples
 {

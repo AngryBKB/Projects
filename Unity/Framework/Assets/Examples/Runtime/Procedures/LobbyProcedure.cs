@@ -2,7 +2,7 @@
 using Cysharp.Threading.Tasks;
 using Examples.StateSync;
 using Framework.Core;
-using Framework.ECS;
+using Framework.EntityComponent;
 using Framework.Core.Extention;
 using Framework.Core.Game;
 

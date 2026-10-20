@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Net;
 using Framework.Core.Game;
-using Framework.ECS;
+using Framework.EntityComponent;
 using Framework.Network;
 
 namespace Examples

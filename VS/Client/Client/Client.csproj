@@ -70,7 +70,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\Server\Core.Game\Core.Game.csproj" />
-      <ProjectReference Include="..\..\Server\ECS\ECS.csproj" />
+      <ProjectReference Include="..\..\Server\EntityComponent\EntityComponent.csproj" />
       <ProjectReference Include="..\..\Server\Network\Network.csproj" />
     </ItemGroup>
 

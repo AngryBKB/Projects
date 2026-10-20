@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Framework.ECS
+namespace Framework.EntityComponent
 {
     public class Entity : ObjectBase
     {

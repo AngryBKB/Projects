@@ -1,5 +1,5 @@
 ﻿using System.Collections;
-using Framework.ECS;
+using Framework.EntityComponent;
 using Framework.Core.Game;
 
 namespace Examples

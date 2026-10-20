@@ -12,8 +12,8 @@ namespace Examples
         private GPUTerrainAsset asset;
 
         private int traverseQuadTreeKernel;
-        private int buildLodMapKernal;
-        private int buildPatchesKernal;
+        private int buildLodMapKernel;
+        private int buildPatchesKernel;
         private static readonly int consumeNodeListId = Shader.PropertyToID("ConsumeNodeList");
         private static readonly int appendNodeListId = Shader.PropertyToID("AppendNodeList");
         private static readonly int finalNodeListId = Shader.PropertyToID("FinalNodeList");
@@ -80,8 +80,8 @@ namespace Examples
 
             var computeShader = asset.computeShader;
             traverseQuadTreeKernel = computeShader.FindKernel("CSTraverseQuadTree");
-            buildLodMapKernal = computeShader.FindKernel("CSBuildLodMap");
-            buildPatchesKernal = computeShader.FindKernel("CSBuildPatches");
+            buildLodMapKernel = computeShader.FindKernel("CSBuildLodMap");
+            buildPatchesKernel = computeShader.FindKernel("CSBuildPatches");
 
             var args = new uint[5] { 0, 0, 0, 0, 0 };
             argsBuffer = new ComputeBuffer(1, args.Length * sizeof(uint), ComputeBufferType.IndirectArguments);
@@ -120,19 +120,19 @@ namespace Examples
             computeShader.SetBuffer(traverseQuadTreeKernel, finalNodeListId, finalNodeBuffers);
 
             var finalNodeList2Id = Shader.PropertyToID("FinalNodeList2");
-            computeShader.SetBuffer(buildLodMapKernal, finalNodeList2Id, finalNodeBuffers);
-            computeShader.SetBuffer(buildPatchesKernal, finalNodeList2Id, finalNodeBuffers);
-            computeShader.SetBuffer(buildPatchesKernal, culledRenderPatchBufferId, culledRenderPatchBuffers);
+            computeShader.SetBuffer(buildLodMapKernel, finalNodeList2Id, finalNodeBuffers);
+            computeShader.SetBuffer(buildPatchesKernel, finalNodeList2Id, finalNodeBuffers);
+            computeShader.SetBuffer(buildPatchesKernel, culledRenderPatchBufferId, culledRenderPatchBuffers);
 
             var minMaxHeightMapId = Shader.PropertyToID("MinMaxHeightMap");
             minMaxHeightMapRT = RenderTextureHelper.CreateRenderTextureWithMipTextures(asset.minMaxHeightTextures, RenderTextureFormat.RG32);
             computeShader.SetTexture(traverseQuadTreeKernel, minMaxHeightMapId, minMaxHeightMapRT);
-            computeShader.SetTexture(buildPatchesKernal, minMaxHeightMapId, minMaxHeightMapRT);
+            computeShader.SetTexture(buildPatchesKernel, minMaxHeightMapId, minMaxHeightMapRT);
 
             var lodMapId = Shader.PropertyToID("LodMap");
             lodMapRT = RenderTextureHelper.CreateRenderTexture(160, 160, RenderTextureFormat.R8);
-            computeShader.SetTexture(buildLodMapKernal, lodMapId, lodMapRT);
-            computeShader.SetTexture(buildPatchesKernal, lodMapId, lodMapRT);
+            computeShader.SetTexture(buildLodMapKernel, lodMapId, lodMapRT);
+            computeShader.SetTexture(buildPatchesKernel, lodMapId, lodMapRT);
 
             asset.material.SetBuffer("PatchList", culledRenderPatchBuffers);
 
@@ -198,8 +198,8 @@ namespace Examples
             }
 
             commandBuffer.CopyCounterValue(finalNodeBuffers, indirectBuffers, 0);
-            commandBuffer.DispatchCompute(computeShader, buildLodMapKernal, indirectBuffers, 0);
-            commandBuffer.DispatchCompute(computeShader, buildPatchesKernal, indirectBuffers, 0);
+            commandBuffer.DispatchCompute(computeShader, buildLodMapKernel, indirectBuffers, 0);
+            commandBuffer.DispatchCompute(computeShader, buildPatchesKernel, indirectBuffers, 0);
 
             commandBuffer.CopyCounterValue(culledRenderPatchBuffers, argsBuffer, 4);
 

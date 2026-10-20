@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Examples.Lockstep.FSM;
-using Framework.ECS;
+using Framework.EntityComponent;
 
 namespace Examples.Lockstep
 {

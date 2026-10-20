@@ -1,5 +1,5 @@
 ﻿using Framework.Core.Game;
-using Framework.ECS;
+using Framework.EntityComponent;
 
 namespace Examples.Lockstep
 {

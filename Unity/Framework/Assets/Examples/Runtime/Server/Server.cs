@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Net;
 using Framework.Core;
-using Framework.ECS;
+using Framework.EntityComponent;
 using Framework.Logger;
 using UnityEngine;
 using Framework.Network;

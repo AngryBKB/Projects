@@ -2,7 +2,7 @@
 Microsoft Visual Studio Solution File, Format Version 12.00
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Server", "Server\Server.csproj", "{7C528543-C4BA-480F-9382-AD16320F5892}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ECS", "ECS\ECS.csproj", "{BF581D32-7194-4D97-A74E-8E01FF664668}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EntityComponent", "EntityComponent\EntityComponent.csproj", "{BF581D32-7194-4D97-A74E-8E01FF664668}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Utils", "Utils\Utils.csproj", "{23C196AB-75D0-4929-91F7-8832009E3207}"
 EndProject

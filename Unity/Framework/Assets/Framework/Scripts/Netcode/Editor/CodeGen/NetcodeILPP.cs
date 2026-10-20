@@ -34,15 +34,15 @@ namespace Framework.Netcode.CodeGen
         private MethodReference networkManager_GetIsListening_MethodReference;
 
         private const string NetworkBehaviour_Name = nameof(NetworkBehaviour);
-        private const string NetworkBehaivour_InitializeVariables_Name = nameof(NetworkBehaviour.InitializeVariables);
-        private const string NetworkBehaivour_InitializeRpcs_Name = nameof(NetworkBehaviour.InitializeRpcs);
-        private const string NetworkBehaivour_GetHash_Name = nameof(NetworkBehaviour.GetHash);
-        private TypeReference networkBehaivour_TypeReference;
+        private const string NetworkBehaviour_InitializeVariables_Name = nameof(NetworkBehaviour.InitializeVariables);
+        private const string NetworkBehaviour_InitializeRpcs_Name = nameof(NetworkBehaviour.InitializeRpcs);
+        private const string NetworkBehaviour_GetHash_Name = nameof(NetworkBehaviour.GetHash);
+        private TypeReference networkBehaviour_TypeReference;
         private MethodDefinition networkBehaviour_InitializeVariables_MethodDefinition;
         private MethodDefinition networkBehaviour_InitializeRpcs_MethodDefinition;
         private MethodDefinition networkBehaviour_GetHash_MethodDefinition;
-        private FieldReference networkBehaivour_NetworkVariables_FieldReference;
-        private FieldReference networkBehaivour_RpcStage_FieldReference;
+        private FieldReference networkBehaviour_NetworkVariables_FieldReference;
+        private FieldReference networkBehaviour_RpcStage_FieldReference;
         private MethodReference networkBehaviour_GetNetworkManager_MethodReference;
         private MethodReference networkBehaviour_GetIsOwned_MethodReference;
         private MethodReference networkBehaviour_GetIsLocalPlayer_MethodReference;
@@ -215,18 +215,18 @@ namespace Framework.Netcode.CodeGen
                         }
                     }
                 }
-                else if (networkBehaivour_TypeReference == null && name == NetworkBehaviour_Name)
+                else if (networkBehaviour_TypeReference == null && name == NetworkBehaviour_Name)
                 {
-                    networkBehaivour_TypeReference = moduleDefinition.ImportReference(typeDefinition);
+                    networkBehaviour_TypeReference = moduleDefinition.ImportReference(typeDefinition);
 
                     foreach (var methodDefinition in typeDefinition.Methods)
                     {
                         switch (methodDefinition.Name)
                         {
-                            case NetworkBehaivour_InitializeVariables_Name:
+                            case NetworkBehaviour_InitializeVariables_Name:
                                 networkBehaviour_InitializeVariables_MethodDefinition = methodDefinition;
                                 break;
-                            case NetworkBehaivour_InitializeRpcs_Name:
+                            case NetworkBehaviour_InitializeRpcs_Name:
                                 networkBehaviour_InitializeRpcs_MethodDefinition = methodDefinition;
                                 break;
                             case nameof(NetworkBehaviour.StartClientRpc):
@@ -247,7 +247,7 @@ namespace Framework.Netcode.CodeGen
                             case nameof(NetworkBehaviour.EndTargetRpc):
                                 networkBehaviour_EndTargetRpc_MethodReference = moduleDefinition.ImportReference(methodDefinition);
                                 break;
-                            case NetworkBehaivour_GetHash_Name:
+                            case NetworkBehaviour_GetHash_Name:
                                 networkBehaviour_GetHash_MethodDefinition = methodDefinition;
                                 break;
                         }
@@ -258,10 +258,10 @@ namespace Framework.Netcode.CodeGen
                         switch (fieldDefinition.Name)
                         {
                             case nameof(NetworkBehaviour.networkVariables):
-                                networkBehaivour_NetworkVariables_FieldReference = moduleDefinition.ImportReference(fieldDefinition);
+                                networkBehaviour_NetworkVariables_FieldReference = moduleDefinition.ImportReference(fieldDefinition);
                                 break;
                             case nameof(NetworkBehaviour.rpcStage):
-                                networkBehaivour_RpcStage_FieldReference = moduleDefinition.ImportReference(fieldDefinition);
+                                networkBehaviour_RpcStage_FieldReference = moduleDefinition.ImportReference(fieldDefinition);
                                 break;
                             case nameof(NetworkBehaviour.owner):
                                 networkBehaviour_Owner_FieldReference = moduleDefinition.ImportReference(fieldDefinition);
@@ -777,7 +777,7 @@ namespace Framework.Netcode.CodeGen
 
         private void ProcessNetworkBehaviours()
         {
-            var behaviours = moduleDefinition.GetAllTypes().Where(typeDefinition => typeDefinition.Is(networkBehaivour_TypeReference));
+            var behaviours = moduleDefinition.GetAllTypes().Where(typeDefinition => typeDefinition.Is(networkBehaviour_TypeReference));
             foreach (var behaviour in behaviours)
             {
                 ProcessNetworkBehaviour(behaviour);
@@ -797,13 +797,13 @@ namespace Framework.Netcode.CodeGen
 
         private void ProcessNetworkBehaviourHash(TypeDefinition typeDefinition)
         {
-            var methodDefinition = typeDefinition.Methods.FirstOrDefault(methodDefinition => methodDefinition.Name == NetworkBehaivour_GetHash_Name);
+            var methodDefinition = typeDefinition.Methods.FirstOrDefault(methodDefinition => methodDefinition.Name == NetworkBehaviour_GetHash_Name);
             if (methodDefinition != null)
             {
                 return;
             }
 
-            methodDefinition = new MethodDefinition(NetworkBehaivour_GetHash_Name, MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.HideBySig, networkBehaviour_GetHash_MethodDefinition.ReturnType);
+            methodDefinition = new MethodDefinition(NetworkBehaviour_GetHash_Name, MethodAttributes.Public | MethodAttributes.Virtual | MethodAttributes.HideBySig, networkBehaviour_GetHash_MethodDefinition.ReturnType);
             typeDefinition.Methods.Add(methodDefinition);
 
             var ilProcessor = methodDefinition.Body.GetILProcessor();
@@ -821,7 +821,7 @@ namespace Framework.Netcode.CodeGen
 
         private MethodDefinition ProcessNetworkBehaviourRpcs(TypeDefinition typeDefinition)
         {
-            var methodDefinition = typeDefinition.Methods.FirstOrDefault(methodDefinition => methodDefinition.Name == NetworkBehaivour_InitializeRpcs_Name);
+            var methodDefinition = typeDefinition.Methods.FirstOrDefault(methodDefinition => methodDefinition.Name == NetworkBehaviour_InitializeRpcs_Name);
             if (methodDefinition != null)
             {
                 return methodDefinition;
@@ -857,7 +857,7 @@ namespace Framework.Netcode.CodeGen
                 InjectAndBlockRpcMethod(md, rpcAttribute, methodId);
             }
 
-            methodDefinition = new MethodDefinition(NetworkBehaivour_InitializeRpcs_Name, MethodAttributes.Family | MethodAttributes.Virtual | MethodAttributes.HideBySig, moduleDefinition.TypeSystem.Void);
+            methodDefinition = new MethodDefinition(NetworkBehaviour_InitializeRpcs_Name, MethodAttributes.Family | MethodAttributes.Virtual | MethodAttributes.HideBySig, moduleDefinition.TypeSystem.Void);
             typeDefinition.Methods.Add(methodDefinition);
 
             var body = methodDefinition.Body;
@@ -891,7 +891,7 @@ namespace Framework.Netcode.CodeGen
 
             // base.InitializeRpcs();
             var baseTypeReference = typeDefinition.BaseType;
-            if (baseTypeReference.Is(networkBehaivour_TypeReference))
+            if (baseTypeReference.Is(networkBehaviour_TypeReference))
             {
                 var baseTypeDefinition = baseTypeReference.Resolve();
                 var parentMethodDefinition = ProcessNetworkBehaviourRpcs(baseTypeDefinition);
@@ -991,7 +991,7 @@ namespace Framework.Netcode.CodeGen
         private MethodDefinition GenerateRpcHandler(MethodDefinition methodDefinition, CustomAttribute attribute, uint methodId)
         {
             var handler = new MethodDefinition(string.Format("__RpcHandler_{0}", methodId), MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig, moduleDefinition.TypeSystem.Void);
-            handler.Parameters.Add(new ParameterDefinition("target", ParameterAttributes.None, networkBehaivour_TypeReference));
+            handler.Parameters.Add(new ParameterDefinition("target", ParameterAttributes.None, networkBehaviour_TypeReference));
             handler.Parameters.Add(new ParameterDefinition("reader", ParameterAttributes.None, bufferReader_TypeReference));
             handler.Parameters.Add(new ParameterDefinition("connection", ParameterAttributes.None, networkConnection_TypeReference));
 
@@ -1045,7 +1045,7 @@ namespace Framework.Netcode.CodeGen
             ilProcessor.Append(trueInstruction);
             ilProcessor.Emit(OpCodes.Ldarg_0);
             ilProcessor.Emit(OpCodes.Ldc_I4_1);
-            ilProcessor.Emit(OpCodes.Stfld, networkBehaivour_RpcStage_FieldReference);
+            ilProcessor.Emit(OpCodes.Stfld, networkBehaviour_RpcStage_FieldReference);
 
             // NetworkBehaviour.rpcContext.sendConnection = connection
             ilProcessor.Emit(OpCodes.Ldarg_0);
@@ -1108,7 +1108,7 @@ namespace Framework.Netcode.CodeGen
             // NetworkBehaviour.rpcStage = 0
             ilProcessor.Emit(OpCodes.Ldarg_0);
             ilProcessor.Emit(OpCodes.Ldc_I4_0);
-            ilProcessor.Emit(OpCodes.Stfld, networkBehaivour_RpcStage_FieldReference);
+            ilProcessor.Emit(OpCodes.Stfld, networkBehaviour_RpcStage_FieldReference);
 
             // NetworkBehaviour.rpcContext.Clear()
             ilProcessor.Emit(OpCodes.Ldarg_0);
@@ -1151,7 +1151,7 @@ namespace Framework.Netcode.CodeGen
             var falseInstruction = ilProcessor.Create(OpCodes.Nop);
             // if (rpcStage == 0)
             ilProcessor.Emit(OpCodes.Ldarg_0);
-            ilProcessor.Emit(OpCodes.Ldfld, networkBehaivour_RpcStage_FieldReference);
+            ilProcessor.Emit(OpCodes.Ldfld, networkBehaviour_RpcStage_FieldReference);
             ilProcessor.Emit(OpCodes.Brtrue, falseInstruction);
             ilProcessor.Emit(OpCodes.Ldloc, networkManagerLocIndex);
 
@@ -1326,7 +1326,7 @@ namespace Framework.Netcode.CodeGen
 
             // if (this.rpcStage == 0) return;
             ilProcessor.Emit(OpCodes.Ldarg_0);
-            ilProcessor.Emit(OpCodes.Ldfld, networkBehaivour_RpcStage_FieldReference);
+            ilProcessor.Emit(OpCodes.Ldfld, networkBehaviour_RpcStage_FieldReference);
             ilProcessor.Emit(OpCodes.Brfalse, returnInstruction);
 
             if (isServerRpc)
@@ -1347,7 +1347,7 @@ namespace Framework.Netcode.CodeGen
             // NetworkBehaviour.rpcStage = 0
             ilProcessor.Emit(OpCodes.Ldarg_0);
             ilProcessor.Emit(OpCodes.Ldc_I4_0);
-            ilProcessor.Emit(OpCodes.Stfld, networkBehaivour_RpcStage_FieldReference);
+            ilProcessor.Emit(OpCodes.Stfld, networkBehaviour_RpcStage_FieldReference);
 
             // user code
             ilProcessor.AppendRange(oriInstructions);
@@ -1382,7 +1382,7 @@ namespace Framework.Netcode.CodeGen
                         if (attributeType.Is(ownedAttribute_TypeDefinition))
                         {
                             var isValid = true;
-                            if (!methodDefinition.DeclaringType.Is(networkBehaivour_TypeReference))
+                            if (!methodDefinition.DeclaringType.Is(networkBehaviour_TypeReference))
                             {
                                 log.Warning($"{methodDefinition.Name} is not in NetworkBehaviour, OwnedAttribute will not be injected", methodDefinition);
                                 isValid = false;
@@ -1681,13 +1681,13 @@ namespace Framework.Netcode.CodeGen
 
         private MethodDefinition ProcessNetworkBehaviourVariables(TypeDefinition typeDefinition)
         {
-            var methodDefinition = typeDefinition.Methods.FirstOrDefault(methodDefinition => methodDefinition.Name == NetworkBehaivour_InitializeVariables_Name);
+            var methodDefinition = typeDefinition.Methods.FirstOrDefault(methodDefinition => methodDefinition.Name == NetworkBehaviour_InitializeVariables_Name);
             if (methodDefinition != null)
             {
                 return methodDefinition;
             }
 
-            methodDefinition = new MethodDefinition(NetworkBehaivour_InitializeVariables_Name, MethodAttributes.Family | MethodAttributes.Virtual | MethodAttributes.HideBySig, moduleDefinition.TypeSystem.Void);
+            methodDefinition = new MethodDefinition(NetworkBehaviour_InitializeVariables_Name, MethodAttributes.Family | MethodAttributes.Virtual | MethodAttributes.HideBySig, moduleDefinition.TypeSystem.Void);
             typeDefinition.Methods.Add(methodDefinition);
 
             var body = methodDefinition.Body;
@@ -1750,7 +1750,7 @@ namespace Framework.Netcode.CodeGen
 
                 // NetworkVariableFields.Add({variable});
                 ilProcessor.Emit(OpCodes.Ldarg_0);
-                ilProcessor.Emit(OpCodes.Ldfld, networkBehaivour_NetworkVariables_FieldReference);
+                ilProcessor.Emit(OpCodes.Ldfld, networkBehaviour_NetworkVariables_FieldReference);
                 ilProcessor.Emit(OpCodes.Ldarg_0);
                 ilProcessor.Emit(OpCodes.Ldfld, fieldReference);
                 ilProcessor.Emit(OpCodes.Callvirt, list_NetworkVariableBase_Add_MethodReference);
@@ -1762,14 +1762,14 @@ namespace Framework.Netcode.CodeGen
             // if (variableCount > 0)
             // {
             //     ilProcessor.InsertBefore(beginInstruction, ilProcessor.Create(OpCodes.Ldarg_0));
-            //     ilProcessor.InsertBefore(beginInstruction, ilProcessor.Create(OpCodes.Ldfld, networkBehaivour_NetworkVariables_FieldReference));
+            //     ilProcessor.InsertBefore(beginInstruction, ilProcessor.Create(OpCodes.Ldfld, networkBehaviour_NetworkVariables_FieldReference));
             //     ilProcessor.InsertBefore(beginInstruction, ilProcessor.Create(OpCodes.Ldc_I4, variableCount));
             //     ilProcessor.InsertBefore(beginInstruction, ilProcessor.Create(OpCodes.Callvirt, list_NetworkVariableBase_SetCapacity_MethodReference));
             // }
 
             // base.InitializeVariables();
             var baseTypeReference = typeDefinition.BaseType;
-            if (baseTypeReference.Is(networkBehaivour_TypeReference))
+            if (baseTypeReference.Is(networkBehaviour_TypeReference))
             {
                 var baseTypeDefinition = baseTypeReference.Resolve();
                 var parentMethodDefinition = ProcessNetworkBehaviourVariables(baseTypeDefinition);
@@ -1984,8 +1984,8 @@ namespace Framework.Netcode.CodeGen
 
             networkBehaviour_InitializeVariables_MethodDefinition.IsFamily = true;
             networkBehaviour_InitializeRpcs_MethodDefinition.IsFamily = true;
-            networkBehaivour_RpcStage_FieldReference.Resolve().IsFamily = true;
-            networkBehaivour_NetworkVariables_FieldReference.Resolve().IsFamily = true;
+            networkBehaviour_RpcStage_FieldReference.Resolve().IsFamily = true;
+            networkBehaviour_NetworkVariables_FieldReference.Resolve().IsFamily = true;
             networkBehaviour_StartServerRpc_MethodReference.Resolve().IsFamily = true;
             networkBehaviour_EndServerRpc_MethodReference.Resolve().IsFamily = true;
             networkBehaviour_StartClientRpc_MethodReference.Resolve().IsFamily = true;

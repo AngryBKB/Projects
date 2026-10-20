@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using Framework.Core.Game;
 using Framework.Network;
-using Framework.ECS;
+using Framework.EntityComponent;
 
 namespace Examples.Lockstep
 {

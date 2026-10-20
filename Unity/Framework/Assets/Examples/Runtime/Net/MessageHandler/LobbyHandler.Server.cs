@@ -2,7 +2,7 @@
 using Framework.Core.Game;
 using System.Collections.Generic;
 using Framework.Network;
-using Framework.ECS;
+using Framework.EntityComponent;
 
 namespace Examples.StateSync
 {

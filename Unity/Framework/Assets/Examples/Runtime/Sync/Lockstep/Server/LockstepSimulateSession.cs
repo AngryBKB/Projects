@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Framework.ECS;
+using Framework.EntityComponent;
 using Framework.Core.Extention;
 using Framework.Core.Game;
 

@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using Framework.ECS;
+using Framework.EntityComponent;
 
 namespace Examples.Lockstep.FSM
 {

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading;
-using Framework.ECS;
+using Framework.EntityComponent;
 
 namespace Examples
 {

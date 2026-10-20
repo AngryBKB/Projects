@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using Framework.Pool;
 
-namespace Framework.ECS
+namespace Framework.EntityComponent
 {
     public sealed class EntitySystem
     {

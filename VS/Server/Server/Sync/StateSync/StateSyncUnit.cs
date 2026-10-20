@@ -1,4 +1,4 @@
-﻿using Framework.ECS;
+﻿using Framework.EntityComponent;
 using System.Collections.Generic;
 
 namespace Examples.StateSync

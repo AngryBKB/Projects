@@ -1,5 +1,5 @@
 ﻿using System;
-using Framework.ECS;
+using Framework.EntityComponent;
 
 namespace Examples
 {

@@ -4,7 +4,7 @@ using System.IO;
 using System.Threading.Tasks;
 using Framework.Compress;
 using Framework.Core.Game;
-using Framework.ECS;
+using Framework.EntityComponent;
 using Framework.Logger;
 using Framework.Network;
 using Framework.Pool;

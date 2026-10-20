@@ -1,7 +1,7 @@
 ﻿#if Server
 using System.Collections.Generic;
 using Framework.Core.Game;
-using Framework.ECS;
+using Framework.EntityComponent;
 using Framework.Network;
 
 

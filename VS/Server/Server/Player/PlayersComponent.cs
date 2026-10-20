@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Examples.Lockstep;
 using Framework.Core.Game;
 using Framework.Network;
-using Framework.ECS;
+using Framework.EntityComponent;
 using Framework.Logger;
 using Framework.Pool;
 

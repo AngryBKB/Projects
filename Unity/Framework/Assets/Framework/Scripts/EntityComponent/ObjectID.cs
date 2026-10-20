@@ -1,4 +1,4 @@
-﻿namespace Framework.ECS
+﻿namespace Framework.EntityComponent
 {
     public static class ObjectID
     {

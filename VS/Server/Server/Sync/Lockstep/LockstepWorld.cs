@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using Framework.Network;
-using Framework.ECS;
+using Framework.EntityComponent;
 using Framework.Logger;
 using Framework.Pool;
 using Newtonsoft.Json;
