@@ -1,4 +1,5 @@
 using System.Collections;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Framework.Core.Game
@@ -58,6 +59,7 @@ namespace Framework.Core.Game
             else
             {
                 GameEntry.settings.SetInt(languageKey, (int)language);
+                Log.WarningFormat("Set language to {0}, restart game to apply", language);
             }
         }
 

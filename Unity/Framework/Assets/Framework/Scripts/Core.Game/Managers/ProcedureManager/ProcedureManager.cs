@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Framework.Logger;
 using UnityEngine;
 
 namespace Framework.Core.Game
@@ -11,6 +12,7 @@ namespace Framework.Core.Game
         public Procedure last { get; private set; }
         public Procedure current { get; private set; }
         private ProcedureOperation operation;
+        private ProcedureOperation pendingOperation;
         private CoroutineRunner coroutineRunner;
 
         public bool isLoading
@@ -48,15 +50,100 @@ namespace Framework.Core.Game
 
         public ProcedureOperation Change(Procedure target)
         {
-            if (isLoading)
+            if (target == null || coroutineRunner == null)
             {
-                coroutineRunner.Stop();
+                Log.Error("procedure change rejected");
+                return null;
+            }
+            
+            if (operation != null)
+            {
+                if (!operation.isTargetEntering)
+                {
+                    operation.target.Dispose();
+                    operation.Retarget(target);
+                    return operation;
+                }
+
+                if (pendingOperation != null)
+                {
+                    pendingOperation.ClearForPending();
+                }
+                
+                pendingOperation = new ProcedureOperation(null, target);
+                return pendingOperation;
             }
 
+            return ChangeInternal(new ProcedureOperation(current, target));
+        }
+
+        private ProcedureOperation ChangeInternal(ProcedureOperation op)
+        {
             last = current;
-            operation = new ProcedureOperation(current, target);
-            coroutineRunner.Run(operation.Change());
-            return operation;
+            coroutineRunner.Run(RunChange(op));
+            operation = op;
+            return op;
+        }
+
+        private IEnumerator RunChange(ProcedureOperation op)
+        {
+            yield return RunRoutine(op.Change(), op);
+        }
+
+        private IEnumerator RunRoutine(IEnumerator routine, ProcedureOperation op)
+        {
+            while (true)
+            {
+                object step;
+                try
+                {
+                    if (!routine.MoveNext())
+                    {
+                        yield break;
+                    }
+
+                    step = routine.Current;
+                }
+                catch (Exception e)
+                {
+                    Fail(e, op);
+                    yield break;
+                }
+
+                if (step is IEnumerator nested)
+                {
+                    yield return RunRoutine(nested, op);
+                    if (op.isError)
+                    {
+                        yield break;
+                    }
+                }
+                else if (step != null)
+                {
+                    yield return step;
+                }
+            }
+        }
+
+        private void Fail(Exception exception, ProcedureOperation op)
+        {
+            Log.Exception(exception);
+            op.ClearForPending();
+            if (operation != op)
+            {
+                return;
+            }
+
+            operation = null;
+            current = null;
+
+            if (pendingOperation != null)
+            {
+                var next = pendingOperation;
+                pendingOperation = null;
+                next.Recurrent(null);
+                ChangeInternal(next);
+            }
         }
 
         public bool CurrentIs<T>() where T : Procedure
@@ -66,16 +153,24 @@ namespace Framework.Core.Game
 
         private void Update()
         {
-            if (isLoading)
+            if (operation != null)
             {
                 if (operation.isProcedureDone)
                 {
                     current = operation.target;
-                    operation.Complete();
+                    var done = operation;
                     operation = null;
                     current.Start();
+                    done.Complete();
                     
                     GameApplication.events.Dispatch(ProcedureEventType.ProcedureChange, last, current);
+                    if (pendingOperation != null)
+                    {
+                        var next = pendingOperation;
+                        pendingOperation = null;
+                        next.Recurrent(current);
+                        ChangeInternal(next);
+                    }
                 }
             }
             else if (current != null)
@@ -135,13 +230,30 @@ namespace Framework.Core.Game
 
         protected override void OnDispose()
         {
-            if (current != null)
+            if (coroutineRunner != null)
             {
-                current.Dispose();
-                current = null;
+                coroutineRunner.Stop();
             }
 
-            operation = null;
+            if (pendingOperation != null)
+            {
+                pendingOperation.ClearForPending();
+                pendingOperation = null;
+            }
+            
+            if (operation != null)
+            {
+                operation.ClearForPending();
+                operation = null;
+            }
+            else
+            {
+                if (current != null)
+                {
+                    current.Dispose();
+                    current = null;
+                }
+            }
         }
         
 #if UNITY_EDITOR
