@@ -31,7 +31,6 @@ namespace Framework.Core.Game
         {
             asset.OnComplete += _ =>
             {
-                isDone = true;
                 if (asset.isError)
                 {
                     isError = true;
@@ -67,7 +66,7 @@ namespace Framework.Core.Game
                     pool.Release(this);
                 }
 
-                InvokeComplete();
+                Complete();
             };
         }
 

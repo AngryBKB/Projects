@@ -14,8 +14,7 @@
             protected virtual void OperationDone(bool error = false)
             {
                 isError = error;
-                isDone = true;
-                InvokeComplete();
+                Complete();
             }
 
             public class Context

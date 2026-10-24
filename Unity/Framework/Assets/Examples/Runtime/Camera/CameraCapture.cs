@@ -49,7 +49,7 @@ namespace Examples
             captureOperation = new CaptureOperation(capture.cameraType, capture.sampleMethod, width, height, null);
             captureOperation.customRate = capture.customRate;
             captureOperation.onBeforeRender += OnBeforeRender;
-            captureOperation.OnComplete += OnCaptured;
+            captureOperation.onComplete += OnCaptured;
 
             if (!CameraManager.hasInstance || !CameraManager.Instance.Capture(captureOperation))
             {
@@ -88,7 +88,7 @@ namespace Examples
         {
             if (captureOperation != null)
             {
-                captureOperation.OnComplete -= OnCaptured;
+                captureOperation.onComplete -= OnCaptured;
                 captureOperation.onBeforeRender -= OnBeforeRender;
                 captureOperation.Dispose();
                 captureOperation = null;

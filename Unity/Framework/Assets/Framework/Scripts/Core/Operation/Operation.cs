@@ -7,9 +7,9 @@ namespace Framework.Core
         public virtual bool isDone { get; protected set; }
         public virtual bool isError { get; protected set; }
 
-        private Callback<Operation> onComplete;
+        private Callback<Operation> onCompleteEvent;
 
-        public event Callback<Operation> OnComplete
+        public event Callback<Operation> onComplete
         {
             add
             {
@@ -19,10 +19,10 @@ namespace Framework.Core
                 }
                 else
                 {
-                    onComplete += value;
+                    onCompleteEvent += value;
                 }
             }
-            remove { onComplete -= value; }
+            remove { onCompleteEvent -= value; }
         }
         
         public virtual IEnumerator Run()
@@ -35,9 +35,26 @@ namespace Framework.Core
             get { return null; }
         }
 
+        public virtual void Complete()
+        {
+            if (isDone)
+            {
+                return;
+            }
+
+            isDone = true;
+            OnComplete();
+            InvokeComplete();
+        }
+
+        protected virtual void OnComplete()
+        {
+            
+        }
+        
         protected void InvokeComplete()
         {
-            onComplete.TryInvoke(this);
+            onCompleteEvent.TryInvoke(this);
         }
 
         public virtual bool MoveNext()
@@ -51,7 +68,7 @@ namespace Framework.Core
 
         public virtual void Dispose()
         {
-            onComplete = null;
+            onCompleteEvent = null;
         }
     }
 }

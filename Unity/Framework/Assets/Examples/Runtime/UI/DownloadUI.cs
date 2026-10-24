@@ -70,7 +70,7 @@ namespace Examples
                 // http://download.unitychina.cn/download_unity/0a5ca18544bf/TargetSupportInstaller/UnitySetup-WebGL-Support-for-Editor-2021.3.11f1.exe
                 var url = inputField.text;
                 request = Downloader.current.Download(url, PathUtility.Combine(GameEntry.file.rootPath, Path.GetFileName(url)));
-                request.OnComplete += OnDownloadComplete;
+                request.onComplete += OnDownloadComplete;
 
                 lastDownloadedBytes = request.GetDownloadedBytes();
                 request.Start();

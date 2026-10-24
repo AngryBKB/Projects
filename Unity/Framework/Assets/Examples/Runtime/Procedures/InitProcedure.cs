@@ -138,7 +138,7 @@ namespace Examples
         public override void Start()
         {
             var operation = GameEntry.procedure.Change<LoginProcedure>();
-            operation.OnComplete += _ =>
+            operation.onComplete += _ =>
             {
                 var launcher = Object.FindObjectOfType<Launcher>();
                 if (launcher != null)

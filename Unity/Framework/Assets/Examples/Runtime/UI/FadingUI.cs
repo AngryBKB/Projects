@@ -53,7 +53,6 @@ namespace Examples
             {
                 fadeTime = 0;
                 curTime = 0;
-                isDone = true;
                 
                 if (direction == -1)
                 {
@@ -65,7 +64,7 @@ namespace Examples
                     renderer.SetAlpha(1);
                 }
                 
-                InvokeComplete();
+                Complete();
             }
         }
     }

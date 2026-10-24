@@ -310,7 +310,7 @@ namespace Examples
             if (capture == null)
             {
                 capture = CameraManager.Instance.Capture(CameraType.Scene, SampleMethod.PerFrame);
-                capture.OnComplete += _ =>
+                capture.onComplete += _ =>
                 {
                     rawImage0.texture = capture.texture;
                 };

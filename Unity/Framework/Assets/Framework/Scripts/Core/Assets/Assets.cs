@@ -77,7 +77,7 @@ namespace Framework.Core
         {
             var context = AssetLoader.AssetOperation.Context.Create(assetLoader);
             var operation = new AssetLoader.InitializeOperation(context);
-            operation.OnComplete += op =>
+            operation.onComplete += op =>
             {
                 if (!op.isError)
                 {

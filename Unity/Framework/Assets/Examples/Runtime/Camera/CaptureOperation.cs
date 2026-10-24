@@ -75,8 +75,7 @@ namespace Examples
 
         private void CaptureComplete()
         {
-            isDone = true;
-            InvokeComplete();
+            Complete();
         }
 
         public void SetWidthAndHeight(int width, int height)

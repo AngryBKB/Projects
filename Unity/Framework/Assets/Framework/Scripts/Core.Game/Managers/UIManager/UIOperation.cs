@@ -126,11 +126,9 @@ namespace Framework.Core.Game
             }
         }
         
-        protected virtual void Complete()
+        protected override void OnComplete()
         {
-            isDone = true;
             state = UIState.Show;
-            InvokeComplete();
         }
 
         private void ClearAsset()

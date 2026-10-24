@@ -123,8 +123,7 @@ namespace Framework.Core
             state = newState;
             if (state != XConfirmState.Wait)
             {
-                isDone = true;
-                InvokeComplete();
+                Complete();
             }
         }
     }

@@ -10,7 +10,7 @@ namespace Framework.Core
         public void Run(Operation operation)
         {
             operations.Add(operation);
-            operation.OnComplete += OnOperationComplete;
+            operation.onComplete += OnOperationComplete;
 
             StartCoroutine(operation.Run());
         }

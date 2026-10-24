@@ -26,11 +26,5 @@ namespace Framework.Core.Game
             yield return Assets.current.UnloadUnusedAssets();
             isProcedureDone = true;
         }
-
-        internal void Complete()
-        {
-            isDone = true;
-            InvokeComplete();
-        }
     }
 }
