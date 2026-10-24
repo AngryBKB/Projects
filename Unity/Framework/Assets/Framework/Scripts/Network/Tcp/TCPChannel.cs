@@ -170,8 +170,11 @@ namespace Framework.Network
                         isSending = true;
                         break;
                     }
-            
-                    HandleSend();
+
+                    if (!HandleSend())
+                    {
+                        break;
+                    }
                 }
                 catch (Exception e)
                 {
@@ -189,28 +192,29 @@ namespace Framework.Network
             service.AddNetSync(NetOperation.SendStart, id);
         }
 
-        private void HandleSend()
+        private bool HandleSend()
         {
             if (socket == null)
             {
-                return;
+                return false;
             }
 
             var err = sendArgs.SocketError;
             if (err != SocketError.Success)
             {
                 Error((int)err);
-                return;
+                return false;
             }
 
             var count = sendArgs.BytesTransferred;
             if (count == 0)
             {
                 Error(NetError.ERR_TCPSendError);
-                return;
+                return false;
             }
 
             sendBuffer.AddFirstIndex(count);
+            return true;
         }
 
         internal override void ReceiveAsync()
@@ -230,7 +234,10 @@ namespace Framework.Network
                         break;
                     }
 
-                    HandleReceive();
+                    if (!HandleReceive())
+                    {
+                        break;
+                    }
                 }
                 catch (Exception e)
                 {
@@ -247,38 +254,38 @@ namespace Framework.Network
             service.AddNetSync(NetOperation.ReceiveStart, id);
         }
 
-        private void HandleReceive()
+        private bool HandleReceive()
         {
             if (socket == null)
             {
-                return;
+                return false;
             }
 
             var err = receiveArgs.SocketError;
             if (err != SocketError.Success)
             {
                 Error((int)err);
-                return;
+                return false;
             }
 
             var count = receiveArgs.BytesTransferred;
             if (count == 0)
             {
                 Error(NetError.ERR_TCPReceiveError);
-                return;
+                return false;
             }
 
             receiveBuffer.AddLastIndex(count);
-            Read();
+            return Read();
         }
 
-        private void Read()
+        private bool Read()
         {
             while (true)
             {
                 if (socket == null)
                 {
-                    return;
+                    return false;
                 }
 
                 var stream = service.pool.Get();
@@ -300,12 +307,15 @@ namespace Framework.Network
                 {
                     Log.Exception(e);
                     Error(NetError.ERR_TCPReadError);
+                    return false;
                 }
                 finally
                 {
                     service.pool.Release(stream);
                 }
             }
+
+            return true;
         }
 
         private void Error(int error)

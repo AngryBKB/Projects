@@ -25,10 +25,16 @@ namespace Examples
                 EndAbility(handle, actorInfo);
                 return;
             }
-            
-            var task = WaitTargetData(handle, actorInfo, this, targetActor, GameplayTargetingConfirmationType.Custom);
+
+            var isTargeting = true;
+            var task = WaitTargetData(handle, actorInfo, this, targetActor, GameplayTargetingConfirmationType.CustomMulti);
             task.onReceived += targetDataHandle =>
             {
+                if (!isTargeting)
+                {
+                    return;
+                }
+                
                 var targetData = targetDataHandle.Get(0);
                 var actor = targetData.GetActor(0);
                 if (actor == null)
@@ -43,6 +49,7 @@ namespace Examples
                     return;
                 }
 
+                isTargeting = false;
                 // var abilitySystemComponent = actorInfo.abilitySystemComponent;
                 // abilitySystemComponent.RegisterGameplayTagEvent(RPGGameplayTags.Ability_Attack_Cooldown, GameplayTagEventType.NewOrRemoved, OnGameplayEffectTagCountChanged);
                 

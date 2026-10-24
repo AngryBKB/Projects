@@ -37,6 +37,11 @@ namespace Framework.Core.Game
 
         public void Save()
         {
+            if (settings == null)
+            {
+                return;
+            }
+            
             using var buffer = BinaryBufferPool.Get();
             buffer.Write(settings.Count);
             foreach (var setting in settings)

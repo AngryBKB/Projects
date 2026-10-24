@@ -10,7 +10,7 @@ namespace Framework.Core.Game
 	public sealed class UIManager : Manager
 	{
 		public UIRoot uiRoot { get; private set; }
-		private List<UIGroup> groups;// = new List<UIGroup>();
+		private Dictionary<string, UIGroup> groups;// = new Dictionary<string, UIGroup>();
 		private int maskEscapeCount;
 
 		public bool enableEscape
@@ -37,9 +37,12 @@ namespace Framework.Core.Game
 				}
 
 				m_Offset = value;
-				foreach (var group in groups)
+				if (groups != null)
 				{
-					group.OnOffsetChange();
+					foreach (var group in groups.Values)
+					{
+						group.OnOffsetChange();
+					}
 				}
 			}
 		}
@@ -57,23 +60,29 @@ namespace Framework.Core.Game
 			//yield return base.Entry();
 			uiRoot.GetUICamera().allowMSAA = true;
 			var configs = GameEntry.config.GetAll<UIGroupConfig>();
-			groups = new List<UIGroup>(configs.Length);
+			groups = new Dictionary<string, UIGroup>(configs.Length);
 			var uiLayers = uiRoot.GetUILayers();
 			foreach (var config in configs)
 			{
+				if (groups.ContainsKey(config.Layer))
+				{
+					Log.ErrorFormat("duplicated ui layer: {0}", config.Layer);
+					continue;
+				}
+				
 				var layer = uiLayers.Find(config.Layer);
 				if (layer == null)
 				{
 					Log.ErrorFormat("not exist layer for {0}", config.ID);
 					continue;
 				}
-
+				
 				var group = layer.gameObject.AddComponent<UIGroup>();
 				group.Init(this, config);
 				group.onUIOpenedEvent += OnUIOpened;
 				group.onUIClosedEvent += OnUIClosed;
-
-				groups.Add(group);
+				
+				groups.Add(config.Layer, group);
 			}
 
 			offset = UIRoot.GetDefaultOffset();
@@ -108,16 +117,13 @@ namespace Framework.Core.Game
 
 		public bool TryGetGroup(int id, out UIGroup group)
 		{
-			group = null;
-			foreach (var g in groups)
+			var config = GameEntry.config.Get<UIGroupConfig>(id);
+			if (config != null)
 			{
-				if (g.GetConfig().ID == id)
-				{
-					group = g;
-					return true;
-				}
+				return groups.TryGetValue(config.Layer, out group);
 			}
-			
+
+			group = null;
 			return false;
 		}
 
@@ -141,7 +147,7 @@ namespace Framework.Core.Game
 
 		public void CloseAllUI(bool force = false, List<int> exclude = null)
 		{
-			foreach (var group in groups)
+			foreach (var group in groups.Values)
 			{
 				group.CloseAllUI(force, exclude);
 			}
@@ -154,16 +160,20 @@ namespace Framework.Core.Game
 			{
 				return;
 			}
-			
-			for (var i = groups.Count - 1; i >= 0; i--)
+
+			var layers = UIRoot.DesignLayers;
+			for (var i = layers.Count - 1; i >= 0; i--)
 			{
-				var handled = groups[i].OnEscape();
-				if (handled)
+				if (groups.TryGetValue(layers[i].name, out var group))
 				{
-					return;
+					var handled = group.OnEscape();
+					if (handled)
+					{
+						return;
+					}
 				}
 			}
-
+			
 			GameApplication.events.Dispatch(UIEventType.OnEscape);
 		}
 
@@ -173,39 +183,11 @@ namespace Framework.Core.Game
 			{
 				return;
 			}
-			
-			for (var i = group.GetConfig().ID - 1; i >= 0; i--)
-			{
-				var g = groups[i];
-				var openedOps = g.OpenedOps;
-				var c = openedOps.Count;
 
-				UIOperation o;
-				if (g == group)
-				{
-					if (c < 2)
-					{
-						continue;
-					}
-					
-					o = openedOps[c - 2];
-				}
-				else
-				{
-					if (c == 0)
-					{
-						continue;
-					}
-					
-					o = openedOps[c - 1];
-				}
-				
-				if (o.config.Style == UIStyle.Fullscreen)
-				{
-					o.ui.Hide();
-				}
-				
-				break;
+			var fullscreenBelow = FindFullscreenBelow(group, op);
+			if (fullscreenBelow != null)
+			{
+				fullscreenBelow.ui.Hide();
 			}
 		}
 
@@ -216,41 +198,105 @@ namespace Framework.Core.Game
 				return;
 			}
 
-			for (var i = group.GetConfig().ID - 1; i >= 0; i--)
+			if (HasFullscreenAbove(group, op))
 			{
-				var g = groups[i];
-				var openedOps = g.OpenedOps;
-				var c = openedOps.Count;
-
-				UIOperation o;
-				if (g == group)
-				{
-					if (c < 2)
-					{
-						continue;
-					}
-					
-					o = openedOps[c - 2];
-				}
-				else
-				{
-					if (c == 0)
-					{
-						continue;
-					}
-					
-					o = openedOps[c - 1];
-				}
-				
-				if (o.config.Style == UIStyle.Fullscreen)
-				{
-					o.ui.Show();
-				}
-				
-				break;
+				return;
+			}
+			
+			var fullscreenBelow = FindFullscreenBelow(group, op);
+			if (fullscreenBelow != null)
+			{
+				fullscreenBelow.ui.Show();
 			}
 		}
 
+		private bool HasFullscreenAbove(UIGroup group, UIOperation operation)
+		{
+			return FindFullscreenAbove(group, operation) != null;
+		}
+		
+		private UIOperation FindFullscreenAbove(UIGroup group, UIOperation operation)
+		{
+			var index = UIRoot.FindLayerIndex(group.GetConfig().Layer);
+			for (var i = index; i < UIRoot.DesignLayers.Count; i++)
+			{
+				var layerName = UIRoot.GetLayerNameByIndex(i);
+				if (!string.IsNullOrEmpty(layerName) && groups.TryGetValue(layerName, out var aboveGroup))
+				{
+					var openedOps = aboveGroup.OpenedOps;
+					int startIndex = openedOps.Count;
+					if (aboveGroup == group)
+					{
+						for (var j = 0; j < openedOps.Count; j++)
+						{
+							var aboveOperation = openedOps[j];
+							if (aboveOperation.id == operation.id)
+							{
+								startIndex = j + 1;
+								break;
+							}
+						}
+					}
+					else
+					{
+						startIndex = 0;
+					}
+					
+					for (var j = startIndex; j < openedOps.Count; j++)
+					{
+						var aboveOperation = openedOps[j];
+						if (aboveOperation.config.Style == UIStyle.Fullscreen)
+						{
+							return aboveOperation;
+						}
+					}
+				}
+			}
+			return null;
+		}
+		
+		private UIOperation FindFullscreenBelow(UIGroup group, UIOperation operation)
+		{
+			var index = UIRoot.FindLayerIndex(group.GetConfig().Layer);
+			for (var i = index; i >= 0; i--)
+			{
+				var layerName = UIRoot.GetLayerNameByIndex(i);
+				if (!string.IsNullOrEmpty(layerName) && groups.TryGetValue(layerName, out var belowGroup))
+				{
+					var openedOps = belowGroup.OpenedOps;
+					int startIndex = -1;
+
+					if (belowGroup == group)
+					{
+						for (var j = openedOps.Count - 1; j >= 0; j--)
+						{
+							var belowOperation = openedOps[j];
+							if (belowOperation.id == operation.id)
+							{
+								startIndex = j - 1;
+								break;
+							}
+						}
+					}
+					else
+					{
+						startIndex = openedOps.Count - 1;
+					}
+					
+					for (var j = startIndex; j >= 0; j--)
+					{
+						var belowOperation = openedOps[j];
+						if (belowOperation.config.Style == UIStyle.Fullscreen)
+						{
+							return belowOperation;
+						}
+					}
+				}
+			}
+			
+			return null;
+		}
+		
 		public void SendMessage(int to, object arg, int from = 0)
 		{
 			if (GetUI(to, out var ui))
@@ -292,20 +338,39 @@ namespace Framework.Core.Game
 		public UISnapshot CreateSnapshot(int groupId = 0)
 		{
 			var snapshot = new UISnapshot();
-			foreach (var group in groups)
+			if (groupId != 0)
 			{
-				if (groupId == 0 || group.GetConfig().ID == groupId)
+				if (TryGetGroup(groupId, out var group))
 				{
-					var ops = group.OpenedOps;
-					foreach (var op in ops)
+					CreateSnapshot(snapshot, group);
+				}
+			}
+			else
+			{
+				for (var i = 0; i < UIRoot.DesignLayers.Count; i++)
+				{
+					var layerName = UIRoot.DesignLayers[i].name;
+					if (groups.TryGetValue(layerName, out var group))
 					{
-						var node = new UISnapshotNode(op.id, op.args);
-						snapshot.nodes.Add(node);
+						CreateSnapshot(snapshot, group);
 					}
 				}
 			}
 			
 			return snapshot;
+		}
+		
+		private static void CreateSnapshot(UISnapshot snapshot, UIGroup group)
+		{
+			if (group != null)
+			{
+				var ops = group.OpenedOps;
+				foreach (var op in ops)
+				{
+					var node = new UISnapshotNode(op.id, op.args);
+					snapshot.nodes.Add(node);
+				}
+			}
 		}
 
 		public void OpenSnapshot(UISnapshot snapshot)
@@ -341,7 +406,7 @@ namespace Framework.Core.Game
 
 		public bool IsOpeningUI()
 		{
-			foreach (var group in groups)
+			foreach (var group in groups.Values)
 			{
 				if (group.IsOpeningUI())
 				{
@@ -390,12 +455,17 @@ namespace Framework.Core.Game
 
 		public void AddMaskEscapeCount(int count = 1)
 		{
-			maskEscapeCount += 1;
+			maskEscapeCount += count;
 		}
 
 		public void RemoveMaskEscapeCount(int count = 1)
 		{
-			maskEscapeCount -= 1;
+			maskEscapeCount -= count;
+			if (maskEscapeCount < 0)
+			{
+				maskEscapeCount = 0;
+				Log.Error("mask escape count less than 0!");
+			}
 		}
 		
 		protected override void OnDispose()
@@ -413,7 +483,7 @@ namespace Framework.Core.Game
 			}
 
 			builder.AppendLine("UI Manager:");
-			foreach (var group in groups)
+			foreach (var group in groups.Values)
 			{
 				group.ToString(builder);
 			}

@@ -181,6 +181,32 @@ namespace Framework.Core
 
             return size;
         }
+        
+        public static int FindLayerIndex(string layerName)
+        {
+            var index = -1;
+            for (var i = DesignLayers.Count - 1; i >= 0; i--)
+            {
+                var layer = DesignLayers[i];
+                if (layer.name == layerName)
+                {
+                    index = i;
+                    break;
+                }
+            }
+
+            return index;
+        }
+
+        public static string GetLayerNameByIndex(int index)
+        {
+            if (index >= 0 && index < DesignLayers.Count)
+            {
+                return DesignLayers[index].name;
+            }
+            
+            return string.Empty;
+        }
     }
     
     public struct UILayer
