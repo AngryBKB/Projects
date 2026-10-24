@@ -65,15 +65,15 @@ namespace Framework.Core.Game
             if (op == null)
             {
                 op = UIManager.RequireUIOperation(uiConfig);
-                op.args = args;
                 op.parent = rectTransform;
                 openingOps.Add(op);
             }
-            // else
-            // {
-            //     Log.Warning($"panel({panelConfig.ID}) is {op.state}");
-            // }
+            else
+            {
+                Log.WarningFormat("panel({0}) is {1}, only args will be set", uiConfig.ID, op.state);
+            }
 
+            op.args = args;
             return op;
         }
 
