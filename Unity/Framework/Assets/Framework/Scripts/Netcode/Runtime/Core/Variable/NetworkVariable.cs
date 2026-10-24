@@ -1,6 +1,7 @@
 ﻿using System;
 using Framework.Serialization;
 using UnityEngine;
+using Framework.Logger;
 
 namespace Framework.Netcode
 {
@@ -62,9 +63,19 @@ namespace Framework.Netcode
         {
             if (onValueChanged != null)
             {
-                isOnValueChanging = true;
-                onValueChanged.Invoke(in currentValue, in previousValue);
-                isOnValueChanging = false;
+                try
+                {
+                    isOnValueChanging = true;
+                    onValueChanged.Invoke(in currentValue, in previousValue);
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
+                finally
+                {
+                    isOnValueChanging = false;
+                }
             }
         }
         

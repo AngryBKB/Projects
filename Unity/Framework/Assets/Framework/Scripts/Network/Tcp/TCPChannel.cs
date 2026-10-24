@@ -177,6 +177,7 @@ namespace Framework.Network
                 {
                     Log.Exception(e);
                     Error(NetError.ERR_TCPSendError);
+                    break;
                 }
             }
         }
@@ -223,7 +224,7 @@ namespace Framework.Network
 
                 try
                 {
-                    receiveArgs.SetBuffer(receiveBuffer.last, receiveBuffer.lastIndex, sendBuffer.chunkSize - receiveBuffer.lastIndex);
+                    receiveArgs.SetBuffer(receiveBuffer.last, receiveBuffer.lastIndex, receiveBuffer.chunkSize - receiveBuffer.lastIndex);
                     if (socket.ReceiveAsync(receiveArgs))
                     {
                         break;
@@ -235,6 +236,7 @@ namespace Framework.Network
                 {
                     Log.Exception(e);
                     Error(NetError.ERR_TCPReceiveError);
+                    break;
                 }
             }
         }

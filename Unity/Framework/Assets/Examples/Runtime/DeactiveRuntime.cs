@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Examples
 {
-    public class DisableRuntime : MonoBehaviour
+    public class DeactiveRuntime : MonoBehaviour
     {
         private void Awake()
         {

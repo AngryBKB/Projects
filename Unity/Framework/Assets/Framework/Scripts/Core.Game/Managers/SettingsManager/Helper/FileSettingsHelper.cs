@@ -57,7 +57,7 @@ namespace Framework.Core.Game
         {
             if (settings.TryGetValue(key, out var s))
             {
-                if (int.TryParse(s, out var value))
+                if (int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
                 {
                     return value;
                 }
@@ -87,7 +87,7 @@ namespace Framework.Core.Game
         {
             if (settings.TryGetValue(key, out var s))
             {
-                if (float.TryParse(s, out var value))
+                if (float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
                 {
                     return value;
                 }

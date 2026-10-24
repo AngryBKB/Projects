@@ -148,7 +148,11 @@ namespace Framework.Core.Game
 
         protected override void OnDispose()
         {
-            settings.Dispose();
+            if (settings != null)
+            {
+                settings.Save();
+                settings.Dispose();
+            }
         }
 
 #if UNITY_EDITOR

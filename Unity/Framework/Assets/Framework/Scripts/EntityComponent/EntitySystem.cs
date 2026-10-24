@@ -354,10 +354,18 @@ namespace Framework.EntityComponent
                 return;
             }
 
-            component.componentState = ComponentState.Destroyed;
-            if (component is IDestroySystem destroySystem)
+            if (state == ComponentState.Enabled)
             {
-                destroySystem.OnDestroy();
+                Disable(component);
+            }
+            
+            component.componentState = ComponentState.Destroyed;
+            if (state != ComponentState.None)
+            {
+                if (component is IDestroySystem destroySystem)
+                {
+                    destroySystem.OnDestroy();
+                }
             }
 
             var id = component.instanceId;

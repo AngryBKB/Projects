@@ -151,16 +151,9 @@ namespace Framework.Core.Game
 
         public bool RemoveTimer(TimerHandle handle)
         {
-            var timer = timers[TimerScaledType];
-            return RemoveTimerInternal(timer, handle);
+            return RemoveTimerInternal(timers[TimerScaledType], handle) || RemoveTimerInternal(timers[TimerUnscaledType], handle);
         }
 
-        public bool RemoveTimerUnscaled(TimerHandle handle)
-        {
-            var timer = timers[TimerUnscaledType];
-            return RemoveTimerInternal(timer, handle);
-        }
-        
         private static bool RemoveTimerInternal(HierarchicalTimerWheel timer, TimerHandle handle)
         {
             if (timer == null || !handle.isValid)

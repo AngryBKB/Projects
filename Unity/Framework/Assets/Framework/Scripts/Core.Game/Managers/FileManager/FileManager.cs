@@ -35,7 +35,7 @@ namespace Framework.Core.Game
         {
             try
             {
-                var stream = new FileStream($"{rootPath}/{filename}", FileMode.Create);
+                using var stream = new FileStream($"{rootPath}/{filename}", FileMode.Create);
                 stream.WriteByte((byte)useEncrypt.GetHashCode());
 
                 var json = JsonConvert.SerializeObject(value);
@@ -46,7 +46,6 @@ namespace Framework.Core.Game
                 }
 
                 stream.Write(bytes, 0, bytes.Length);
-                stream.Close();
                 return true;
             }
             catch (Exception e)
@@ -68,17 +67,22 @@ namespace Framework.Core.Game
         {
             try
             {
-                var stream = new FileStream($"{rootPath}/{filename}", FileMode.Open);
+                using var stream = new FileStream($"{rootPath}/{filename}", FileMode.Open);
                 var encrypt = stream.ReadByte() == 1;
-                var bytes = new byte[stream.Length - 1];
-                var _ = stream.Read(bytes, 0, bytes.Length);
-                if (encrypt)
+                if (stream.Length >= 1)
                 {
-                    DecryptBytes(ref bytes);
+                    var bytes = new byte[stream.Length - 1];
+                    var _ = stream.Read(bytes, 0, bytes.Length);
+                    if (encrypt)
+                    {
+                        DecryptBytes(ref bytes);
+                    }
+
+                    var json = Encoding.UTF8.GetString(bytes);
+                    return JsonConvert.DeserializeObject<T>(json);
                 }
 
-                var json = Encoding.UTF8.GetString(bytes);
-                return JsonConvert.DeserializeObject<T>(json);
+                return default;
             }
             catch (Exception e)
             {

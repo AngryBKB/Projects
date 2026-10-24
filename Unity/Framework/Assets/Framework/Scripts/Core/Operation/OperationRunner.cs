@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Framework.Pool;
 using UnityEngine;
 
 namespace Framework.Core
@@ -37,14 +38,20 @@ namespace Framework.Core
             {
                 return;
             }
-            
+
+            var temps = ListPool<Operation>.Get();
+            temps.AddRange(operations);
+            operations.Clear();
+
             for(var i = 0; i < count; i++)
             {
-                var operation = operations[i];
+                var operation = temps[i];
+                operation.isError = true;
+                operation.Complete();
                 operation.Dispose();
             }
             
-            operations.Clear();
+            ListPool<Operation>.Release(temps);
         }
     }
 }

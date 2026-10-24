@@ -157,11 +157,14 @@ namespace Framework.EntityComponent
 
         public Entity GetChild(string n)
         {
-            foreach (var child in childs.Values)
+            if (childs != null)
             {
-                if (child.name == n)
+                foreach (var child in childs.Values)
                 {
-                    return child;
+                    if (child.name == n)
+                    {
+                        return child;
+                    }
                 }
             }
 
@@ -170,18 +173,17 @@ namespace Framework.EntityComponent
 
         public T GetChild<T>() where T : Entity
         {
-            if (childs == null)
+            if (childs != null)
             {
-                return default;
-            }
-            
-            foreach (var child in childs.Values)
-            {
-                if (child is T t)
+                foreach (var child in childs.Values)
                 {
-                    return t;
+                    if (child is T t)
+                    {
+                        return t;
+                    }
                 }
             }
+
             
             return default;
         }

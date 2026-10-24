@@ -15,12 +15,15 @@ namespace Framework.Core.Game
 
         public override IEnumerator Init()
         {
+#if UNITY_ANDROID
             javaObject = new AndroidJavaClass("com.unity3d.player.UnityPlayer").GetStatic<AndroidJavaObject>("currentActivity");
+#endif
             yield return base.Init();
         }
 
         public void SendUnityMessage(SDKType type, string msg = "", Callback<string> onReceiveASMessage = null)
         {
+#if UNITY_ANDROID
             if (onReceiveASMessage != null)
             {
                 if (!sdkEvents.TryGetValue(type, out var events))
@@ -38,6 +41,7 @@ namespace Framework.Core.Game
 
             var jObject = new JObject {["type"] = (int) type, ["msg"] = msg};
             javaObject.Call("ReceiveUnityMessage", jObject.ToString());
+#endif
         }
 
         public void ReceiveASMessage(string message)

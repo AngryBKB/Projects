@@ -15,7 +15,8 @@ namespace Framework.Netcode
         [ModuleInitialize]
         public static void Initialize()
         {
-            //UnregisterLoopSystems();
+            updateSystems.Clear();
+            UnregisterLoopSystems();
             RegisterLoopSystems();
         }
         
@@ -29,6 +30,7 @@ namespace Framework.Netcode
 
         public static void RegisterNetworkUpdate(this INetworkUpdateSystem networkUpdateSystem, NetworkUpdateStage updateStage)
         {
+            UnregisterNetworkUpdate(networkUpdateSystem, updateStage);
             if (!updateSystems.TryGetValue(updateStage, out var systems))
             {
                 systems = new List<INetworkUpdateSystem>();

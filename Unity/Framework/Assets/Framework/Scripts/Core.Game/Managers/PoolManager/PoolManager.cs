@@ -240,6 +240,11 @@ namespace Framework.Core.Game
         protected override void OnDispose()
         {
             cachePool.Clear();
+            foreach (var pool in objectPools.Values)
+            {
+                pool.ClearPool();
+            }
+
             objectPools.Clear();
             classPools.Clear();
         }

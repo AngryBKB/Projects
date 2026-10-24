@@ -65,7 +65,7 @@ namespace Framework.Core.Game
                 return;
             }
 
-            if (!op.reusable.inUse)
+            if (op.reusable != null && !op.reusable.inUse)
             {
                 Log.WarningFormat("{0} already released!", op.reusable.name);
                 return;
@@ -110,7 +110,10 @@ namespace Framework.Core.Game
             ReleaseAll();
             foreach (var op in allOps)
             {
-                Object.Destroy(op.reusable.gameObject);
+                if (op.reusable != null)
+                {
+                    Object.Destroy(op.reusable.gameObject);
+                }
             }
 
             if (root != null)
