@@ -36,7 +36,7 @@ namespace Examples
             }
             finally
             {
-                Complete();
+                OnLoadComplete();
             }
         }
 

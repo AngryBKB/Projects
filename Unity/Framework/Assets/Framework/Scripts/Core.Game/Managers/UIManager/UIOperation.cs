@@ -51,7 +51,7 @@ namespace Framework.Core.Game
         protected virtual void Start()
         {
             LoadAsset();
-            asset.OnComplete += OnLoadComplete;
+            asset.OnComplete += LoadComplete;
         }
 
         protected void LoadAsset()
@@ -59,14 +59,19 @@ namespace Framework.Core.Game
             asset = Assets.current.LoadAssetAsync<GameObject>(config.Asset);
         }
 
-        private void OnLoadComplete(Asset _)
+        private void LoadComplete(Asset _)
         {
             CheckAsset();
             Instantiate();
             InitUI();
-            Complete();
+            OnLoadComplete();
         }
 
+        protected void OnLoadComplete()
+        {
+            state = UIState.LoadComplete;
+        }
+        
         protected void CheckAsset()
         {
             if (asset == null || asset.isError)
@@ -135,13 +140,19 @@ namespace Framework.Core.Game
         {
             if (asset != null)
             {
-                asset.OnComplete -= OnLoadComplete;
+                asset.OnComplete -= LoadComplete;
                 asset.Release();
                 asset = null;
             }
         }
 
         internal void Close()
+        {
+            Clear();
+            isError = false;
+        }
+
+        internal void Clear()
         {
             if (ui != null)
             {
@@ -152,7 +163,6 @@ namespace Framework.Core.Game
             ClearAsset();
             
             args = null;
-            isError = false;
             config = null;
             state = UIState.None;
         }
@@ -163,6 +173,7 @@ namespace Framework.Core.Game
         None = 0,
         Waiting = 1,
         Loading = 2,
-        Show = 3,
+        LoadComplete = 3,
+        Show = 4,
     }
 }

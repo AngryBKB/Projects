@@ -94,8 +94,9 @@ namespace Examples
             player.SetId(s2c_loginLan.id);
             
             RoomManager.Instance.EnterRoom(s2c_loginLan.roomData);
-            GameEntry.ui.OpenUI(UIType.Room, true);
             Close();
+            
+            await GameEntry.ui.OpenUI(UIType.Room, true);
         }
 
         private void Refresh()

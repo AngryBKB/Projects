@@ -112,15 +112,14 @@ namespace Framework.Core.Game
             }
             else if (op.state != UIState.Loading)
             {
-                if (op.state == UIState.Show && !op.isError)
+                if (op.state == UIState.LoadComplete && !op.isError)
                 {
-                    openedOps.Add(op);
                     OnUIOpened(op);
-                    GameApplication.events.Dispatch(UIEventType.OnUIOpened, op.id);
                 }
                 else
                 {
-                    op.Close();
+                    op.Complete();
+                    op.Clear();
                     Log.ErrorFormat("open panel error: {0}", op.id);
                 }
 
@@ -215,6 +214,8 @@ namespace Framework.Core.Game
 
         private void OnUIOpened(UIOperation op)
         {
+            openedOps.Add(op);
+
             currentSortingOrder += 100;
             op.ui.SetSortingOrder(currentSortingOrder);
 
@@ -224,6 +225,9 @@ namespace Framework.Core.Game
             {
                 onUIOpenedEvent.Invoke(this, op);
             }
+            
+            op.Complete();
+            GameApplication.events.Dispatch(UIEventType.OnUIOpened, op.id);
         }
 
         private void OnUIClosed(UIOperation op)

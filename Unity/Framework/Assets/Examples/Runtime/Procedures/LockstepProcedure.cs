@@ -78,7 +78,7 @@ namespace Examples
         private static async UniTask ExitGameAsync()
         {
             await LockstepManager.Instance.Exit();
-            GameEntry.procedure.Change<MainProcedure>();
+            await GameEntry.procedure.Change<MainProcedure>();
         }
 
         protected override void OnEscape(params object[] args)
