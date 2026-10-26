@@ -176,11 +176,19 @@ namespace Framework.Serialization
         public unsafe void Read(out string value)
         {
             Read(out int count);
-            value = string.Empty.PadRight(count);
-            fixed (char* ptr = value)
+            if (count <= 0)
+            {
+                value = string.Empty;
+                return;
+            }
+            
+            var chars = new char[count];
+            fixed (char* ptr = chars)
             {
                 ReadBytes((byte*)ptr, sizeof(char) * count);
             }
+
+            value = new string(chars);
         }
         
         public unsafe byte* GetUnsafePtr()
