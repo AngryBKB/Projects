@@ -29,6 +29,7 @@ namespace Framework.Core.Game
                 coroutine.Start();
                 coroutines.Add(coroutine);
             }
+            
             return coroutine;
         }
 

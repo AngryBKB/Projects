@@ -76,6 +76,10 @@ namespace Framework.Core.Game
             {
                 child = c;
             }
+            else if (current == null)
+            {
+                yieldInstInfo = new XWaitForFramesInfo(new XWaitForFrames(1));
+            }
         }
 
         public void Stop()

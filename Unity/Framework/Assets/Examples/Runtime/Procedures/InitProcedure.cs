@@ -103,6 +103,9 @@ namespace Examples
             RedDotSystem.Instance.InitNode(GameplayTag.RequestGameplayTag("RedDot"));
             go = new GameObject(nameof(EntitySystemUpdater));
             go.AddComponent<EntitySystemUpdater>();
+            
+            go = new GameObject(nameof(XCoroutineUpdater));
+            go.AddComponent<XCoroutineUpdater>();
 
             var operations = new OperationContainer();
             op = GameEntry.ui.OpenUI(UIType.NetworkListener);
