@@ -32,6 +32,67 @@ namespace Framework.Core.Game
             public bool keepCenterHorizontal;
             public bool keepCenterVertical;
 
+            [NonSerialized]
+            public float? centerPaddingLeft;
+            [NonSerialized]
+            public float? centerPaddingRight;
+            [NonSerialized]
+            public float? centerPaddingTop;
+            [NonSerialized]
+            public float? centerPaddingBottom;
+
+            public float finalPaddingLeft
+            {
+                get
+                {
+                    if (keepCenterHorizontal && centerPaddingLeft != null)
+                    {
+                        return centerPaddingLeft.Value;
+                    }
+
+                    return paddingLeft;
+                }
+            }
+
+            public float finalPaddingRight
+            {
+                get
+                {
+                    if (keepCenterHorizontal && centerPaddingRight != null)
+                    {
+                        return centerPaddingRight.Value;
+                    }
+
+                    return paddingRight;
+                }
+            }
+
+            public float finalPaddingTop
+            {
+                get
+                {
+                    if (keepCenterVertical && centerPaddingTop != null)
+                    {
+                        return centerPaddingTop.Value;
+                    }
+
+                    return paddingTop;
+                }
+            }
+
+            public float finalPaddingBottom
+            {
+                get
+                {
+                    if (keepCenterVertical && centerPaddingBottom != null)
+                    {
+                        return centerPaddingBottom.Value;
+                    }
+
+                    return paddingBottom;
+                }
+            }
+
             public Vector2 GetStartAt(int horizontalIndex, int verticalIndex)
             {
                 return new Vector2(GetStartHorizontalAt(horizontalIndex), GetStartVerticalAt(verticalIndex));
@@ -39,7 +100,7 @@ namespace Framework.Core.Game
             
             public float GetStartHorizontalAt(int index)
             {
-                var pos = paddingLeft;
+                var pos = finalPaddingLeft;
                 if (index > 0)
                 {
                     pos += index * (cellSize.x + spacing.x);
@@ -50,7 +111,7 @@ namespace Framework.Core.Game
 
             public float GetStartVerticalAt(int index)
             {
-                var pos = -paddingTop;
+                var pos = -finalPaddingTop;
                 if (index > 0)
                 {
                     pos -= index * (cellSize.y + spacing.y);
@@ -62,8 +123,8 @@ namespace Framework.Core.Game
             public Vector2 GetSize(int horizontalCount, int verticalCount)
             {
                 var size = GetItemSize(horizontalCount, verticalCount);
-                size.x += paddingLeft + paddingRight;
-                size.y += paddingTop + paddingBottom;
+                size.x += finalPaddingLeft + finalPaddingRight;
+                size.y += finalPaddingTop + finalPaddingBottom;
                 
                 return size;
             }
@@ -182,28 +243,30 @@ namespace Framework.Core.Game
                     {
                         if (size.x < viewportSize.x)
                         {
-                            gridLayoutSettings.paddingLeft = (viewportSize.x - size.x) / 2;
+                            var padding = (viewportSize.x - size.x) / 2;
+                            gridLayoutSettings.centerPaddingLeft = padding;
+                            gridLayoutSettings.centerPaddingRight = padding;
                         }
                         else
                         {
-                            gridLayoutSettings.paddingLeft = 0;
+                            gridLayoutSettings.centerPaddingLeft = null;
+                            gridLayoutSettings.centerPaddingRight = null;
                         }
-
-                        gridLayoutSettings.paddingRight = 0;
                     }
                     
                     if (gridLayoutSettings.keepCenterVertical)
                     {
                         if (size.y < viewportSize.y)
                         {
-                            gridLayoutSettings.paddingTop = (viewportSize.y - size.y) / 2;
+                            var padding = (viewportSize.y - size.y) / 2;
+                            gridLayoutSettings.centerPaddingTop = padding;
+                            gridLayoutSettings.centerPaddingBottom = padding;
                         }
                         else
                         {
-                            gridLayoutSettings.paddingTop = 0;
+                            gridLayoutSettings.centerPaddingTop = null;
+                            gridLayoutSettings.centerPaddingBottom = null;
                         }
-
-                        gridLayoutSettings.paddingBottom = 0;
                     }
                 }
                 
@@ -256,12 +319,12 @@ namespace Framework.Core.Game
             var unitSize = new Vector2(gridLayoutSettings.cellSize.x + gridLayoutSettings.spacing.x, gridLayoutSettings.cellSize.y + gridLayoutSettings.spacing.y);
             if (gridAxis == GridAxis.Horizontal)
             {
-                startIndex = Mathf.FloorToInt((startRenderPosX - gridLayoutSettings.paddingLeft + gridLayoutSettings.spacing.x) / unitSize.x);
+                startIndex = Mathf.FloorToInt((startRenderPosX - gridLayoutSettings.finalPaddingLeft + gridLayoutSettings.spacing.x) / unitSize.x);
                 startIndex = Math.Max(startIndex, 0);
 
                 startPos.x = gridLayoutSettings.GetStartHorizontalAt(startIndex);
                 
-                var index = Mathf.FloorToInt((startRenderPosY - gridLayoutSettings.paddingTop + gridLayoutSettings.spacing.y) / unitSize.y);
+                var index = Mathf.FloorToInt((startRenderPosY - gridLayoutSettings.finalPaddingTop + gridLayoutSettings.spacing.y) / unitSize.y);
                 index = Math.Max(index, 0);
                 
                 startPos.y = gridLayoutSettings.GetStartVerticalAt(index);
@@ -269,12 +332,12 @@ namespace Framework.Core.Game
             }
             else if (gridAxis == GridAxis.Vertical)
             {
-                startIndex = Mathf.FloorToInt((startRenderPosY - gridLayoutSettings.paddingTop + gridLayoutSettings.spacing.y) / unitSize.y);
+                startIndex = Mathf.FloorToInt((startRenderPosY - gridLayoutSettings.finalPaddingTop + gridLayoutSettings.spacing.y) / unitSize.y);
                 startIndex = Math.Max(startIndex, 0);
 
                 startPos.y = gridLayoutSettings.GetStartVerticalAt(startIndex);
                 
-                var index = Mathf.FloorToInt((startRenderPosX - gridLayoutSettings.paddingLeft + gridLayoutSettings.spacing.x) / unitSize.x);
+                var index = Mathf.FloorToInt((startRenderPosX - gridLayoutSettings.finalPaddingLeft + gridLayoutSettings.spacing.x) / unitSize.x);
                 index = Math.Max(index, 0);
 
                 startPos.x = gridLayoutSettings.GetStartHorizontalAt(index);

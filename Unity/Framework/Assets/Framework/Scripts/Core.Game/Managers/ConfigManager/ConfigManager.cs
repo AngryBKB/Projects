@@ -18,12 +18,19 @@ namespace Framework.Core.Game
             using var assetScope = new AssetScope(asset);
             yield return asset;
 
+            configContainers = new Dictionary<Type, ConfigContainer>();
+            if (asset.textAsset == null)
+            {
+                Log.ErrorFormat("ConfigRecorder.bytes is null");
+                configBuffers = new Dictionary<string, BinaryBuffer>();
+                yield break;
+            }
+            
             using var recorder = BinaryBufferPool.Get(asset.textAsset.bytes);
             recorder.Read(out int count);
             
             var assets = new Asset[count];
             configBuffers = new Dictionary<string, BinaryBuffer>(count);
-            configContainers = new Dictionary<Type, ConfigContainer>();
             
             for (var i = 0; i < count; i++)
             {
@@ -94,13 +101,13 @@ namespace Framework.Core.Game
                 if (string.IsNullOrEmpty(fullName))
                 {
                     Log.ErrorFormat("not exist config for {0}", type);
-                    return null;
+                    return Array.Empty<Config>();
                 }
                 
                 if (!configBuffers.TryGetValue(fullName, out var buffer))
                 {
                     Log.ErrorFormat("not exist config for {0}", fullName);
-                    return null;
+                    return Array.Empty<Config>();
                 }
 
                 container = new ConfigContainer(type, buffer);

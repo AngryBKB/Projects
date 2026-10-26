@@ -17,12 +17,43 @@ namespace Framework.Core.Game
             public float spacing;
             public bool keepCenter;
 
+            [NonSerialized]
+            public float? centerPaddingLeft;
+            [NonSerialized]
+            public float? centerPaddingRight;
+
+            public float finalPaddingLeft
+            {
+                get
+                {
+                    if (keepCenter && centerPaddingLeft != null)
+                    {
+                        return centerPaddingLeft.Value;
+                    }
+
+                    return paddingLeft;
+                }
+            }
+
+            public float finalPaddingRight
+            {
+                get
+                {
+                    if (keepCenter && centerPaddingRight != null)
+                    {
+                        return centerPaddingRight.Value;
+                    }
+
+                    return paddingRight;
+                }
+            }
+
             public float GetStartAt(int index)
             {
-                var pos = paddingLeft;
+                var pos = finalPaddingLeft;
                 if (index > 0)
                 {
-                    pos = paddingLeft + index * (cellSize + spacing);
+                    pos = finalPaddingLeft + index * (cellSize + spacing);
                 }
 
                 return pos;
@@ -30,7 +61,7 @@ namespace Framework.Core.Game
 
             public float GetSize(int count)
             {
-                return GetItemSize(count) + paddingLeft + paddingRight;
+                return GetItemSize(count) + finalPaddingLeft + finalPaddingRight;
             }
 
             public float GetItemSize(int count)
@@ -84,14 +115,15 @@ namespace Framework.Core.Game
                     var x = horizontalLayoutSettings.GetItemSize(itemCount);
                     if (x < viewportSize.x)
                     {
-                        horizontalLayoutSettings.paddingLeft = (viewportSize.x - x) / 2;
+                        var padding = (viewportSize.x - x) / 2;
+                        horizontalLayoutSettings.centerPaddingLeft = padding;
+                        horizontalLayoutSettings.centerPaddingRight = padding;
                     }
                     else
                     {
-                        horizontalLayoutSettings.paddingLeft = 0;
+                        horizontalLayoutSettings.centerPaddingLeft = null;
+                        horizontalLayoutSettings.centerPaddingRight = null;
                     }
-
-                    horizontalLayoutSettings.paddingRight = 0;
                 }
 
                 contentSize.x = horizontalLayoutSettings.GetSize(itemCount);
@@ -128,7 +160,7 @@ namespace Framework.Core.Game
             // }
             
             var unitSize = horizontalLayoutSettings.cellSize + horizontalLayoutSettings.spacing;
-            var startIndex = Mathf.FloorToInt((startRenderPos - horizontalLayoutSettings.paddingLeft + horizontalLayoutSettings.spacing) / unitSize);
+            var startIndex = Mathf.FloorToInt((startRenderPos - horizontalLayoutSettings.finalPaddingLeft + horizontalLayoutSettings.spacing) / unitSize);
             startIndex = Math.Max(startIndex, 0);
             
             var startPos = horizontalLayoutSettings.GetStartAt(startIndex);

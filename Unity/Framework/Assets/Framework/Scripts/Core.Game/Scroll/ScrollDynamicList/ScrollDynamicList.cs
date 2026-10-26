@@ -449,6 +449,19 @@ namespace Framework.Core.Game
                 jumpIndex = null;
             }
 
+            if (itemCount <= 0)
+            {
+                firstIndex = 0;
+            }
+            else if (firstIndex >= itemCount)
+            {
+                firstIndex = itemCount - 1;
+            }
+            else if (firstIndex < 0)
+            {
+                firstIndex = 0;
+            }
+            
             if (jumpPosition != null)
             {
                 content.anchoredPosition = jumpPosition.Value;
