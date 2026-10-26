@@ -9,7 +9,7 @@ namespace Framework.GameplayAbilities
 {
     public delegate void AggregatorForEachDelegate(GameplayModifierEvaluationChannel channel, GameplayModOp modOp, AggregatorMod aggregatorMod);
     
-    public class Aggregator : IDisposable
+    public class Aggregator : IDisposable, IResettable
     {
         private float baseValue;
         private GameplayAttribute attribute;
@@ -354,8 +354,8 @@ namespace Framework.GameplayAbilities
                 }
             }
         }
-        
-        public void Dispose()
+
+        public void Reset()
         {
             foreach (var modChannel in modChannelMap.Values)
             {
@@ -374,6 +374,11 @@ namespace Framework.GameplayAbilities
             broadcastingDirtyCount = 0;
             onDirty = null;
             aggregatorCustomQualifiesFunc = null;
+        }
+        
+        public void Dispose()
+        {
+            Reset();
         }
     }
 
@@ -515,7 +520,7 @@ namespace Framework.GameplayAbilities
         }
     }
 
-    public class AggregatorMod : IDisposable
+    public class AggregatorMod : IDisposable, IResettable
     {
         public float magnitude;
         public ActiveGameplayEffectHandle handle;
@@ -580,13 +585,18 @@ namespace Framework.GameplayAbilities
             isQualified = true;
         }
 
-        public void Dispose()
+        public void Reset()
         {
             magnitude = 0;
             handle = ActiveGameplayEffectHandle.empty;
             sourceTagReqs = GameplayTagRequirements.empty;
             targetTagReqs = GameplayTagRequirements.empty;
             isQualified = false;
+        }
+        
+        public void Dispose()
+        {
+            Reset();
         }
     }
 

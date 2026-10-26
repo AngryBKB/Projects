@@ -6,7 +6,7 @@ using Framework.Pool;
 
 namespace Framework.GameplayAbilities
 {
-    public class ActiveGameplayEffect : IDisposable
+    public class ActiveGameplayEffect : IDisposable, IResettable
     {
         public ActiveGameplayEffectHandle handle;
         public GameplayEffectSpec spec;
@@ -167,7 +167,7 @@ namespace Framework.GameplayAbilities
             tickedPeriod = 0;
         }
 
-        public void Dispose()
+        public void Reset()
         {
             handle = ActiveGameplayEffectHandle.empty;
             //AbilitySystemGlobals.Get().ReleaseGameplayEffectSpec(spec);
@@ -179,6 +179,11 @@ namespace Framework.GameplayAbilities
             isPendingRemove = false;
 
             events.Clear();
+        }
+        
+        public void Dispose()
+        {
+            Reset();
         }
     }
 }

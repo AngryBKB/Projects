@@ -6,7 +6,7 @@ using Framework.Pool;
 
 namespace Framework.GameplayAbilities
 {
-    public class GameplayEffectSpec : IDisposable
+    public class GameplayEffectSpec : IDisposable, IResettable
     {
         internal GameplayEffect gameplayEffect;
         private GameplayEffectContextHandle context;
@@ -641,7 +641,7 @@ namespace Framework.GameplayAbilities
             return container;
         }
 
-        public void Dispose()
+        public void Reset()
         {
             gameplayEffect = null;
             if (context.IsValid())
@@ -694,6 +694,11 @@ namespace Framework.GameplayAbilities
             {
                 setByCallerTagMagnitudes.Clear();
             }
+        }
+        
+        public void Dispose()
+        {
+            Reset();
         }
     }
 }

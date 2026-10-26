@@ -26,7 +26,7 @@ namespace Framework.GameplayAbilities
                 return;
             }
 
-            using var spec = ReferencePool<GameplayEffectSpec>.Get();
+            var spec = ReferencePool<GameplayEffectSpec>.Get();
             spec.Initialize(gameplayEffect, context, level);
             spec.SetStackCount(stacks);
 
@@ -51,7 +51,7 @@ namespace Framework.GameplayAbilities
                     continue;
                 }
                 
-                using var applySpec = ReferencePool<GameplayEffectSpec>.Get();
+                var applySpec = ReferencePool<GameplayEffectSpec>.Get();
                 var context = spec.GetContext().Duplicate();
                 applySpec.CopyFrom(spec);
                 applySpec.SetContext(context);
@@ -64,7 +64,7 @@ namespace Framework.GameplayAbilities
                     appliedHandles.Add(handle);
                 }
                 
-                ReferencePool<GameplayEffectSpec>.Release(spec);
+                ReferencePool<GameplayEffectSpec>.Release(applySpec);
             }
         }
 
@@ -76,7 +76,7 @@ namespace Framework.GameplayAbilities
                 return ActiveGameplayEffectHandle.empty;
             }
                 
-            using var applySpec = ReferencePool<GameplayEffectSpec>.Get();
+            var applySpec = ReferencePool<GameplayEffectSpec>.Get();
             var context = spec.GetContext().Duplicate();
             applySpec.CopyFrom(spec);
             applySpec.SetContext(context);
@@ -84,7 +84,7 @@ namespace Framework.GameplayAbilities
             AddTargetDataToContext(context);
 
             var handle = context.GetInstigatorAbilitySystemComponent().ApplyGameplayEffectSpecToTarget(applySpec, targetComponent);
-            ReferencePool<GameplayEffectSpec>.Release(spec);
+            ReferencePool<GameplayEffectSpec>.Release(applySpec);
 
             return handle;
         }

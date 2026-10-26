@@ -34,9 +34,9 @@ namespace Framework.Pool
                 return;
             }
             
-            if (t is IDisposable disposable)
+            if (t is IResettable disposable)
             {
-                disposable.Dispose();
+                disposable.Reset();
             }
             
             references.Add(t);
