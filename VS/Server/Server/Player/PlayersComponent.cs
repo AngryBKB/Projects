@@ -6,6 +6,7 @@ using Examples.Lockstep;
 using Framework.Core.Game;
 using Framework.Network;
 using Framework.EntityComponent;
+using Framework.Hash;
 using Framework.Logger;
 using Framework.Pool;
 
@@ -42,7 +43,14 @@ namespace Examples
 
         public async Task<AccountData> TryFindOrCreateAccount(string account, string password)
         {
-            if (!accountDatas.TryGetValue(account, out var accountData))
+            if (accountDatas.TryGetValue(account, out var accountData))
+            {
+                if (accountData.password != password)
+                {
+                    return null;
+                }
+            }
+            else
             {
                 accountData = new AccountData();
                 accountData.account = account;
@@ -55,11 +63,26 @@ namespace Examples
                 accountData.playerData = playerData;
 
                 accountDatas.Add(accountData.account, accountData);
-
-                await WriteFiles();
             }
-            
+
+            accountData.token = EncryptionUtility.GenerateToken();
+            accountData.tokenHash = MD5Utility.Value(accountData.token);
+            await WriteFiles();
             return accountData;
+        }
+        
+        public AccountData TryFindAccountByToken(string token)
+        {
+            var tokenHash = MD5Utility.Value(token);
+            foreach (var accountData in accountDatas.Values)
+            {
+                if (accountData.tokenHash == tokenHash)
+                {
+                    return accountData;
+                }
+            }
+
+            return null;
         }
         
         public void AddPlayer(Session session, PlayerData playerData)

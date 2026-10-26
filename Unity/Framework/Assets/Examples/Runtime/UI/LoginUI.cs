@@ -15,6 +15,7 @@ namespace Examples
         private InputField portIf;
         private InputField accountIf;
         private InputField passwordIf;
+        private string token;
 
         protected override void OnInit()
         {
@@ -52,25 +53,33 @@ namespace Examples
             {
                 portIf.text = port;
             }
+
+            if (GameEntry.settings.HasKey(Keys.Player_Token.WithApplicationPath()))
+            {
+                token = GameEntry.settings.GetString(Keys.Player_Token.WithApplicationPath());
+                accountIf.text = GameEntry.settings.GetString(Keys.Player_Account.WithApplicationPath());
+                passwordIf.text = "00000000";
+            }
             
-            accountIf.text = GameEntry.settings.GetString(Keys.Player_Account.WithApplicationPath());
-            passwordIf.text = GameEntry.settings.GetString(Keys.Player_Password.WithApplicationPath());
+            accountIf.onValueChanged.AddListener(_ => token = null);
+            passwordIf.onValueChanged.AddListener(_ => token = null);
         }
 
         private void Connect()
         {
-            var account = accountIf.text;
-            if (string.IsNullOrEmpty(account))
+            if (string.IsNullOrEmpty(token))
             {
-                FloatingTextUI.ShowFloatingTextByKey("Account_Input_Empty");
-                return;
-            }
+                if (string.IsNullOrEmpty(accountIf.text))
+                {
+                    FloatingTextUI.ShowFloatingTextByKey("Account_Input_Empty");
+                    return;
+                }
 
-            var password = passwordIf.text;
-            if (string.IsNullOrEmpty(password))
-            {
-                FloatingTextUI.ShowFloatingTextByKey("Password_Input_Empty");
-                return;
+                if (string.IsNullOrEmpty(passwordIf.text))
+                {
+                    FloatingTextUI.ShowFloatingTextByKey("Password_Input_Empty");
+                    return;
+                }
             }
             
             enterBtn.interactable = false;
@@ -100,7 +109,7 @@ namespace Examples
         private void OnConnect()
         {
             UnbindSessionEvent();
-            Login(accountIf.text, passwordIf.text);
+            Login();
         }
 
         private void OnDisconnect()
@@ -117,22 +126,37 @@ namespace Examples
             FloatingTextUI.ShowFloatingTextByKey("Server_connect_failed");
         }
 
-        private void Login(string account, string password)
+        private void Login()
         {
-            LoginAsync(account, password).ForgetWithLog(nameof(Login));
+            LoginAsync().ForgetWithLog(nameof(Login));
         }
 
-        private async UniTask LoginAsync(string account, string password)
+        private async UniTask LoginAsync()
         {
             var c2s_login = new C2S_Login();
-            c2s_login.account = account;
-            c2s_login.password = password;
+            var account = accountIf.text;
+            var password = passwordIf.text;
+            var useToken = !string.IsNullOrEmpty(token);
+            if (useToken)
+            {
+                c2s_login.token = token;
+            }
+            else
+            {
+                c2s_login.account = account;
+                c2s_login.password = password;
+            }
+
             var sessionComponent = Player.current.session;
             var s2c_login = await sessionComponent.Call(c2s_login) as S2C_Login;
             if (s2c_login.IsSuccess())
             {
-                GameEntry.settings.SetString(Keys.Player_Account.WithApplicationPath(), account);
-                GameEntry.settings.SetString(Keys.Player_Password.WithApplicationPath(), password);
+                if (!useToken && !string.IsNullOrEmpty(s2c_login.token))
+                {
+                    GameEntry.settings.SetString(Keys.Player_Account.WithApplicationPath(), account);
+                    GameEntry.settings.SetString(Keys.Player_Token.WithApplicationPath(), s2c_login.token);
+                }
+
                 GameEntry.settings.SetString(Keys.Player_IP.WithApplicationPath(), ipIf.text);
                 GameEntry.settings.SetString(Keys.Player_Port.WithApplicationPath(), portIf.text);
 
@@ -140,6 +164,16 @@ namespace Examples
             }
             else
             {
+                if (useToken)
+                {
+                    GameEntry.settings.DeleteKey(Keys.Player_Account.WithApplicationPath());
+                    GameEntry.settings.DeleteKey(Keys.Player_Token.WithApplicationPath());
+                    
+                    token = null;
+                    accountIf.text = "";
+                    passwordIf.text = "";
+                }
+                
                 sessionComponent.Close();
                 enterBtn.interactable = true;
             }

@@ -1,4 +1,5 @@
-﻿
+﻿using Newtonsoft.Json;
+
 namespace Examples
 {
 #if Server
@@ -6,6 +7,9 @@ namespace Examples
     {
         public string account;
         public string password;
+        [JsonIgnore]
+        public string token;
+        public string tokenHash;
         public PlayerData playerData;
     }
 #endif

@@ -4,9 +4,44 @@
         <TargetFramework>net8.0</TargetFramework>
     </PropertyGroup>
 
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+      <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+      <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
     <ItemGroup>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Compress\GZipCompressor.cs">
         <Link>Compress\GZipCompressor.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Encryption\AES.cs">
+        <Link>Encryption\AES.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Encryption\CRC32.cs">
+        <Link>Encryption\CRC32.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Encryption\CRC32Algorithm.cs">
+        <Link>Encryption\CRC32Algorithm.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Encryption\EncryptionUtility.cs">
+        <Link>Encryption\EncryptionUtility.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Encryption\MD5.cs">
+        <Link>Encryption\MD5.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Hash\Crc32Utility.cs">
+        <Link>Hash\Crc32Utility.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Hash\HashUtility.cs">
+        <Link>Hash\HashUtility.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Hash\MD5Utility.cs">
+        <Link>Hash\MD5Utility.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Hash\XXHash.cs">
+        <Link>Hash\XXHash.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\Default\ConsoleLogger.cs">
         <Link>Log\Default\ConsoleLogger.cs</Link>

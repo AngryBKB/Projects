@@ -15,6 +15,10 @@ namespace Examples
 
         private PlayerMovement playerMovement;
         private QuadTreeSceneManager quadTreeSceneManager;
+
+        private bool hasChangeCamera = false;
+        private bool orthographic = false;
+        private float orthographicSize = 60f;
         
         public override IEnumerator Enter()
         {
@@ -48,8 +52,11 @@ namespace Examples
             yield return GameEntry.ui.OpenUI(UIType.NightForest);
             
             var camera = CameraManager.Instance.main.GetCamera();
+            orthographic = camera.orthographic;
+            orthographicSize = camera.orthographicSize;
             camera.orthographic = true;
             camera.orthographicSize = 55;
+            hasChangeCamera = true;
             
             yield return FadeOut();
         }
@@ -88,6 +95,20 @@ namespace Examples
         public override IEnumerator Leave()
         {
             yield return FadeIn();
+
+            if (hasChangeCamera && CameraManager.hasInstance)
+            {
+                var camera = CameraManager.Instance.main.GetCamera();
+                camera.orthographic = orthographic;
+                camera.orthographicSize = orthographicSize;
+            }
+            
+            GameEntry.ui.CloseUI(UIType.NightForest);
+            if (playerMovement != null)
+            {
+                Object.Destroy(playerMovement.gameObject);
+                playerMovement = null;
+            }
 
             foreach (var asset in loadedAsset)
             {

@@ -50,7 +50,7 @@ namespace Examples.StateSync
             }
             else
             {
-                response = S2C_Response.s2c_Response;
+                response = new S2C_Response();
                 response.error = NetError.ERR_ENTERLOBBY_FAILED;
             }
 
@@ -64,7 +64,8 @@ namespace Examples.StateSync
     {
         protected override void Run(Session session, C2S_LeaveLobby request)
         {
-            var response = S2C_Response.GetGlobalResponse(request.rpcId);
+            var response = new S2C_Response();
+            response.rpcId = request.rpcId;
 
             var lobby = session.GetEntityParent().GetChild<Lobby>();
             if (lobby != null)

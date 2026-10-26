@@ -14,6 +14,7 @@
         public const int ERR_UDPReadError = 100204;
         
         public const int ERR_Login_AccountInvalid = 200001;
+        public const int ERR_Login_TokenInvalid = 200002;
 
         public const int ERR_ENTERROOM_FAILED = 200010;
         public const int ERR_LEAVEROOM_FAILED = 200011;

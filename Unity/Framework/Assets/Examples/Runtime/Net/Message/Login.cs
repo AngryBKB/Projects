@@ -8,6 +8,7 @@ namespace Examples
         public int rpcId { get; set; }
         public string account;
         public string password;
+        public string token;
     }
 
     [Message(code = MessageCode.S2C_Login)]
@@ -15,6 +16,7 @@ namespace Examples
     {
         public int rpcId { get; set; }
         public int error { get; set; }
+        public string token;
         public double time;
         public long timeZoneFromTicks;
         public PlayerData player;

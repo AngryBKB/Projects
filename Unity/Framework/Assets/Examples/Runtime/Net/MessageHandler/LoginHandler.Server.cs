@@ -16,8 +16,7 @@ namespace Examples
             var playersComponent = session.GetEntityParent().GetComponent<PlayersComponent>();
             var c2s_login = (C2S_Login)request;
 
-            var account = await playersComponent.TryFindOrCreateAccount(c2s_login.account, c2s_login.password);
-            if (account.password == c2s_login.password)
+            var loginCallback = (AccountData account) =>
             {
                 s2c_login.player = account.playerData;
                 
@@ -27,13 +26,35 @@ namespace Examples
                     player.OnKick();
                 }
 
+                s2c_login.token = account.token;
                 s2c_login.time = Time.time;
                 s2c_login.timeZoneFromTicks = Time.timeZone.Ticks;
                 playersComponent.AddPlayer(session, s2c_login.player);
+            };
+
+            if (string.IsNullOrEmpty(c2s_login.token))
+            {
+                var accountData = await playersComponent.TryFindOrCreateAccount(c2s_login.account, c2s_login.password);
+                if (accountData != null)
+                {
+                    loginCallback(accountData);
+                }
+                else
+                {
+                    s2c_login.error = NetError.ERR_Login_AccountInvalid;
+                }
             }
             else
             {
-                s2c_login.error = NetError.ERR_Login_AccountInvalid;
+                var accountData = playersComponent.TryFindAccountByToken(c2s_login.token);
+                if (accountData != null)
+                {
+                    loginCallback(accountData);
+                }
+                else
+                {
+                    s2c_login.error = NetError.ERR_Login_TokenInvalid;
+                }
             }
             
             session.Reply(s2c_login);

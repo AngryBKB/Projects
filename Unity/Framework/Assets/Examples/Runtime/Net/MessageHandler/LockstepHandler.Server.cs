@@ -26,7 +26,7 @@ namespace Examples.Lockstep
             }
             else
             {
-                s2c_response = S2C_Response.s2c_Response;
+                s2c_response = new S2C_Response();
                 s2c_response.error = NetError.ERR_ENTERROOM_FAILED;
             }
             
@@ -85,7 +85,7 @@ namespace Examples.Lockstep
             }
             else
             {
-                s2c_response = S2C_Response.GetGlobalResponse();
+                s2c_response = new S2C_Response();
             }
 
             s2c_response.rpcId = request.rpcId;
@@ -113,7 +113,7 @@ namespace Examples.Lockstep
             }
             else
             {
-                s2c_response = S2C_Response.s2c_Response;
+                s2c_response = new S2C_Response();
                 s2c_response.error = NetError.ERR_ENTERROOM_FAILED;
             }
             
@@ -172,7 +172,7 @@ namespace Examples.Lockstep
             }
             else
             {
-                s2c_response = S2C_Response.s2c_Response;
+                s2c_response = new S2C_Response();
                 s2c_response.error = NetError.ERR_ENTERGAME_FAILED;
             }
 
