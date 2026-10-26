@@ -1,6 +1,6 @@
 {
     "name": "Framework.Gameplay.Editor",
-    "rootNamespace": "",
+    "rootNamespace": "Framework.Gameplay.Editor",
     "references": [
         "GUID:18ca93d410ef16149b55787a552ba520"
     ],
@@ -11,7 +11,7 @@
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [],
-    "autoReferenced": true,
+    "autoReferenced": false,
     "defineConstraints": [],
     "versionDefines": [],
     "noEngineReferences": false

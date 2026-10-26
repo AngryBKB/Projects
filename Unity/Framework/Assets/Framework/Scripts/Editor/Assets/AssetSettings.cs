@@ -19,7 +19,7 @@ namespace Framework.Editor
         public CompressMethod compressMethod = CompressMethod.LZ4;
         public BundleNamingMethod bundleNamingMethod = BundleNamingMethod.BundleName;
         public BundleEncryptionMethod encryptionMethod = BundleEncryptionMethod.None;
-        [ShowIf(field = nameof(encryptionMethod), value = BundleEncryptionMethod.None, method = ShowIfAttribute.CompareMethod.Greate)]
+        [ShowIf(field = nameof(encryptionMethod), value = BundleEncryptionMethod.None, method = ShowIfAttribute.CompareMethod.Greater)]
         public byte encryptionKey = 32;
         public AssemblyContainer assemblyContainer;
         public AssemblySettings assemblySettings;

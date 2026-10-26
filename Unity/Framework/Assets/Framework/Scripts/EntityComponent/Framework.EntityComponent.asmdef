@@ -1,6 +1,6 @@
 {
     "name": "Framework.EntityComponent",
-    "rootNamespace": "",
+    "rootNamespace": "Framework.EntityComponent",
     "references": [
         "GUID:538f42a7090a5b74ebc96e30e79ba6ff"
     ],
@@ -9,7 +9,7 @@
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [],
-    "autoReferenced": true,
+    "autoReferenced": false,
     "defineConstraints": [],
     "versionDefines": [],
     "noEngineReferences": true

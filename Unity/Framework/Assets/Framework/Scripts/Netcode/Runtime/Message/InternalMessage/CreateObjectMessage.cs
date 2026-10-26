@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Framework.Netcode
 {
-    internal struct CreateObjetMessage : INetworkMessage
+    internal struct CreateObjectMessage : INetworkMessage
     {
         internal SceneObject sceneObject;
         

@@ -160,7 +160,7 @@ namespace Framework.EntityComponent
                 return;
             }
 
-            if (!component.enalbe || !component.entity.active)
+            if (!component.enabled || !component.entity.active)
             {
                 return;
             }
@@ -225,7 +225,7 @@ namespace Framework.EntityComponent
                     continue;
                 }
 
-                if (!component.enalbe || !component.entity.active)
+                if (!component.enabled || !component.entity.active)
                 {
                     continue;
                 }
@@ -249,7 +249,7 @@ namespace Framework.EntityComponent
                     continue;
                 }
 
-                if (!component.enalbe || !component.entity.active)
+                if (!component.enabled || !component.entity.active)
                 {
                     continue;
                 }
@@ -273,7 +273,7 @@ namespace Framework.EntityComponent
                     continue;
                 }
 
-                if (!component.enalbe || !component.entity.active)
+                if (!component.enabled || !component.entity.active)
                 {
                     continue;
                 }

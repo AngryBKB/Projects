@@ -1,6 +1,6 @@
 {
     "name": "Framework.Netcode.Editor",
-    "rootNamespace": "",
+    "rootNamespace": "Framework.Netcode.Editor",
     "references": [
         "GUID:49711222e61a594408f131f387885b64"
     ],
@@ -11,7 +11,7 @@
     "allowUnsafeCode": false,
     "overrideReferences": false,
     "precompiledReferences": [],
-    "autoReferenced": true,
+    "autoReferenced": false,
     "defineConstraints": [],
     "versionDefines": [],
     "noEngineReferences": false

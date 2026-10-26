@@ -60,7 +60,7 @@ namespace Framework.Editor
                 return true;
             }
             
-            if ((method & ShowIfAttribute.CompareMethod.Greate) != 0 && result == 1)
+            if ((method & ShowIfAttribute.CompareMethod.Greater) != 0 && result == 1)
             {
                 return true;
             }

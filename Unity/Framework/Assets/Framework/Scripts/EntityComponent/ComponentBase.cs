@@ -16,24 +16,24 @@
             }
         }
 
-        public bool enalbe { get; private set; }
+        public bool enabled { get; private set; }
 
         internal ComponentState componentState = ComponentState.None;
 
         protected ComponentBase()
         {
-            enalbe = true;
+            enabled = true;
         }
 
         public void SetEnable(bool e)
         {
-            if (enalbe == e)
+            if (enabled == e)
             {
                 return;
             }
 
-            enalbe = e;
-            if (enalbe)
+            enabled = e;
+            if (enabled)
             {
                 EntitySystem.current.Enable(this);
             }

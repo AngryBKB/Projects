@@ -169,7 +169,7 @@ namespace Framework.Netcode
                 sceneObject.payload = Cache.ToArray(writer);
             }
 
-            var message = new CreateObjetMessage();
+            var message = new CreateObjectMessage();
             message.sceneObject = sceneObject;
             
             connection.Send(message);

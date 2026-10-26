@@ -12,6 +12,14 @@ namespace Examples
         public static Player current;
         public ConnectionMode mode { get; private set; }
 
+        public override int level
+        {
+            get
+            {
+                return exp / 100 + 1;
+            }
+        }
+
         public static void Setup()
         {
             current = new Player();

@@ -17,7 +17,7 @@ namespace Framework.Property
         {
             Less = 1,
             Equal = 2,
-            Greate = 4
+            Greater = 4
         }
 
         public ShowIfAttribute()

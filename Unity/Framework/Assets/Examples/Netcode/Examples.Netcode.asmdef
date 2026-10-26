@@ -1,6 +1,6 @@
 {
     "name": "Examples.Netcode",
-    "rootNamespace": "",
+    "rootNamespace": "Examples.Netcode",
     "references": [
         "GUID:538f42a7090a5b74ebc96e30e79ba6ff",
         "GUID:49711222e61a594408f131f387885b64",
