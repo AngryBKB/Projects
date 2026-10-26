@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Framework.Logger;
 using UnityEngine;
@@ -40,7 +41,7 @@ namespace Framework.Core.Game
             }
         }
 
-        protected void Awake()
+        public override IEnumerator Init()
         {
             var levels = new List<TimerWheelLevel>
             {
@@ -54,6 +55,7 @@ namespace Framework.Core.Game
             timers[TimerUnscaledType] = new HierarchicalTimerWheel(new UnscaledTimeProvider(), levels);
             
             InjectTimerToPlayerLoop();
+            yield break;
         }
 
         private void InjectTimerToPlayerLoop()
@@ -164,7 +166,7 @@ namespace Framework.Core.Game
             return timer.RemoveTimerTask(handle);
         }
 
-        protected override void OnDispose()
+        protected override void OnShutdown()
         {
             RemoveTimerFromPlayerLoop();
             for (var i = 0; i < timers.Length; i++)

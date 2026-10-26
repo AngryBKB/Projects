@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Text;
+using Framework.Logger;
 using Newtonsoft.Json;
 
 namespace Framework.Core.Game
@@ -12,6 +13,8 @@ namespace Framework.Core.Game
         private object value;
         private Type type;
         private FileStream stream;
+        private byte[] readBuffer;
+        private int readCount;
         
         public FileOperation(string filePath, IEncrypter encrypter)
         {
@@ -37,24 +40,31 @@ namespace Framework.Core.Game
             stream.BeginWrite(bytes, 0, bytes.Length, SaveAsyncCallback, bytes[0]);
         }
         
-        public void SaveAsyncCallback(IAsyncResult ar)
+        private void SaveAsyncCallback(IAsyncResult ar)
         {
-            stream.EndWrite(ar);
-            if (stream.Length == 1)
+            try
             {
-                var json = JsonConvert.SerializeObject(value);//JsonMapper.ToJson(value);
-                var bytes = Encoding.UTF8.GetBytes(json);
-                if ((byte)ar.AsyncState == 1)
+                stream.EndWrite(ar);
+                if (stream.Length == 1)
                 {
-                    encrypter.EncryptBytes(ref bytes);
-                }
+                    var json = JsonConvert.SerializeObject(value);//JsonMapper.ToJson(value);
+                    var bytes = Encoding.UTF8.GetBytes(json);
+                    if ((byte)ar.AsyncState == 1)
+                    {
+                        encrypter.EncryptBytes(ref bytes);
+                    }
                 
-                stream.BeginWrite(bytes, 0, bytes.Length, SaveAsyncCallback, null);
+                    stream.BeginWrite(bytes, 0, bytes.Length, SaveAsyncCallback, null);
+                }
+                else
+                {
+                    FinishLoad(false);
+                }
             }
-            else
+            catch (Exception e)
             {
-                stream.Close();
-                isDone = true;
+                Log.Exception(e);
+                FailLoad();
             }
         }
 
@@ -63,32 +73,109 @@ namespace Framework.Core.Game
             if (!File.Exists(filePath))
             {
                 isError = true;
+                Complete();
                 return;
             }
 
             type = t;
-            stream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
-            var bytes = new byte[stream.Length - 1];
-            stream.Seek(1, SeekOrigin.Begin);
-            stream.BeginRead(bytes, 0, bytes.Length, LoadAsyncCallback, bytes);
+            try
+            {
+                stream = new FileStream(filePath, FileMode.Open, FileAccess.Read);
+                if (stream.Length < 1)
+                {
+                    FailLoad();
+                    return;
+                }
+
+                readBuffer = new byte[stream.Length - 1];
+                if (readBuffer.Length == 0)
+                {
+                    DecodeLoad();
+                    return;
+                }
+
+                readCount = 0;
+                stream.Seek(1, SeekOrigin.Begin);
+                BeginRead();
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+                FailLoad();
+            }
+        }
+
+        private void BeginRead()
+        {
+            stream.BeginRead(readBuffer, readCount, readBuffer.Length - readCount, LoadAsyncCallback, null);
         }
         
-        public void LoadAsyncCallback(IAsyncResult ar)
+        private void LoadAsyncCallback(IAsyncResult ar)
         {
-            stream.EndRead(ar);
+            try
+            {
+                var count = stream.EndRead(ar);
+                if (count <= 0)
+                {
+                    FailLoad();
+                    return;
+                }
 
+                readCount += count;
+                if (readCount < readBuffer.Length)
+                {
+                    BeginRead();
+                    return;
+                }
+
+                DecodeLoad();
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+                FailLoad();
+            }
+        }
+
+        private void DecodeLoad()
+        {
             stream.Seek(0, SeekOrigin.Begin);
             var encrypt = stream.ReadByte() == 1;
-            var bytes = ar.AsyncState as byte[];
+            var bytes = readBuffer;
             if (encrypt)
             {
                 encrypter.DecryptBytes(ref bytes);
             }
-            
+
             var json = Encoding.UTF8.GetString(bytes);
-            value = JsonConvert.DeserializeObject(json, type);//JsonMapper.ToObject(json, type);
-            stream.Close();
-            isDone = true;
+            value = JsonConvert.DeserializeObject(json, type);
+            FinishLoad(false);
+        }
+
+        private void FailLoad()
+        {
+            FinishLoad(true);
+        }
+
+        private void FinishLoad(bool error)
+        {
+            if (isDone)
+            {
+                return;
+            }
+
+            if (error)
+            {
+                isError = true;
+            }
+
+            if (stream != null)
+            {
+                stream.Close();
+                stream = null;
+            }
+
+            Complete();
         }
     }
 }

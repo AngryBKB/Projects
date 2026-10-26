@@ -46,6 +46,7 @@ namespace Framework.Core.Game
         protected virtual IEnumerator Start()
         {
             Log.Debug("GameEntry Init");
+            yield return timer.Init();
             yield return config.Init();
             yield return settings.Init();
             yield return sound.Init();
@@ -69,6 +70,18 @@ namespace Framework.Core.Game
         {
             ShutdownManagers();
             DisposeManagers();
+
+            pool = null;
+            config = null;
+            localization = null;
+            timer = null;
+            sound = null;
+            ui = null;
+            procedure = null;
+            settings = null;
+            file = null;
+            net = null;
+            sdk = null;
         }
 
         private void ShutdownManagers()
@@ -79,6 +92,7 @@ namespace Framework.Core.Game
             }
 
             shutdown = true;
+            Shutdown(timer);
             Shutdown(sdk);
             Shutdown(localization);
             Shutdown(procedure);
