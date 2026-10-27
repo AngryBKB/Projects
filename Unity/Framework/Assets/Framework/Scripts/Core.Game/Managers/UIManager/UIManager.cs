@@ -145,6 +145,17 @@ namespace Framework.Core.Game
 			group.CloseUI(id, force);
 		}
 
+		public void CloseUI(UIOperation operation, bool force = false)
+		{
+			if (!TryGetGroup(operation.config.GroupId, out var group))
+			{
+				Log.ErrorFormat("not exist ui group for: {0}", operation.id);
+				return;
+			}
+			
+			group.CloseUI(operation, force);
+		}
+
 		public void CloseAllUI(bool force = false, List<int> exclude = null)
 		{
 			foreach (var group in groups.Values)
@@ -224,13 +235,13 @@ namespace Framework.Core.Game
 				if (!string.IsNullOrEmpty(layerName) && groups.TryGetValue(layerName, out var aboveGroup))
 				{
 					var openedOps = aboveGroup.OpenedOps;
-					int startIndex = openedOps.Count;
+					var startIndex = openedOps.Count;
 					if (aboveGroup == group)
 					{
 						for (var j = 0; j < openedOps.Count; j++)
 						{
 							var aboveOperation = openedOps[j];
-							if (aboveOperation.id == operation.id)
+							if (aboveOperation == operation)
 							{
 								startIndex = j + 1;
 								break;
@@ -264,14 +275,14 @@ namespace Framework.Core.Game
 				if (!string.IsNullOrEmpty(layerName) && groups.TryGetValue(layerName, out var belowGroup))
 				{
 					var openedOps = belowGroup.OpenedOps;
-					int startIndex = -1;
+					var startIndex = -1;
 
 					if (belowGroup == group)
 					{
 						for (var j = openedOps.Count - 1; j >= 0; j--)
 						{
 							var belowOperation = openedOps[j];
-							if (belowOperation.id == operation.id)
+							if (belowOperation == operation)
 							{
 								startIndex = j - 1;
 								break;

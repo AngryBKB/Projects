@@ -119,7 +119,7 @@ namespace Framework.Core.Game
 
 		protected void CloseUI()
 		{
-			GameEntry.ui.CloseUI(op.id);
+			GameEntry.ui.CloseUI(op);
 		}
 
 		internal bool Escape()

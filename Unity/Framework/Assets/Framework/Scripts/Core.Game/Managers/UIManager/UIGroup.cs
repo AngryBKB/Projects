@@ -61,19 +61,10 @@ namespace Framework.Core.Game
 
         public UIOperation OpenUI(UIConfig uiConfig, object[] args)
         {
-            var op = FindOperation(uiConfig.ID);
-            if (op == null)
-            {
-                op = UIManager.RequireUIOperation(uiConfig);
-                op.parent = rectTransform;
-                openingOps.Add(op);
-            }
-            else
-            {
-                Log.WarningFormat("panel({0}) is {1}, only args will be set", uiConfig.ID, op.state);
-            }
-
+            var op = UIManager.RequireUIOperation(uiConfig);
+            op.parent = rectTransform;
             op.args = args;
+            openingOps.Add(op);
             return op;
         }
 
@@ -157,25 +148,50 @@ namespace Framework.Core.Game
 
         public void CloseUI(int id, bool force)
         {
-            for (var i = 0; i < openingOps.Count; i++)
+            for (var i = openingOps.Count - 1; i >= 0; i--)
             {
                 var op = openingOps[i];
                 if (!op.locked && id == op.id && (force || op.config.Closable))
                 {
                     CloseUI(op);
                     openingOps.RemoveAt(i);
-                    break;
+                    return;
                 }
             }
             
-            for (var i = 0; i < openedOps.Count; i++)
+            for (var i = openedOps.Count - 1; i >= 0; i--)
             {
                 var op = openedOps[i];
                 if (!op.locked && id == op.id && (force || op.config.Closable))
                 {
                     CloseUI(op);
                     openedOps.RemoveAt(i);
-                    break;
+                    return;
+                }
+            }
+        }
+
+        public void CloseUI(UIOperation operation, bool force)
+        {
+            for (var i = 0; i < openingOps.Count; i++)
+            {
+                var op = openingOps[i];
+                if (!op.locked && operation == op && (force || op.config.Closable))
+                {
+                    CloseUI(op);
+                    openingOps.RemoveAt(i);
+                    return;
+                }
+            }
+            
+            for (var i = 0; i < openedOps.Count; i++)
+            {
+                var op = openedOps[i];
+                if (!op.locked && operation == op && (force || op.config.Closable))
+                {
+                    CloseUI(op);
+                    openedOps.RemoveAt(i);
+                    return;
                 }
             }
         }
@@ -262,8 +278,9 @@ namespace Framework.Core.Game
         
         public UI GetUI(int id)
         {
-            foreach (var op in openedOps)
+            for (var i = openedOps.Count - 1; i >= 0; i--)
             {
+                var op = openedOps[i];
                 if (op.id == id)
                 {
                     return op.ui;

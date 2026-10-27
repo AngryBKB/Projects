@@ -35,16 +35,22 @@ namespace Examples
     {
         public static void Show(string content, Callback<XConfirmState> callback = null, bool showCancel = true)
         {
-            var op = GameEntry.ui.OpenUI(UIType.Confirm);
-            var confirmPanel = op.Cast<ConfirmUI>();
-            confirmPanel.Show(content, callback, showCancel);
+            if (GameEntry.ui.GetUI(UIType.Confirm, out var ui))
+            {
+                var confirmPanel = (ConfirmUI)ui;
+                confirmPanel.Show(content, callback, showCancel);
+            }
         }
         
         public static XConfirmOperation ShowAsync(string content, bool showCancel = true)
         {
-            var op = GameEntry.ui.OpenUI(UIType.Confirm);
-            var confirmPanel = op.Cast<ConfirmUI>();
-            return confirmPanel.ShowAsync(content, showCancel);
+            if (GameEntry.ui.GetUI(UIType.Confirm, out var ui))
+            {
+                var confirmPanel = (ConfirmUI)ui;
+                return confirmPanel.ShowAsync(content, showCancel);
+            }
+
+            return null;
         }
     }
 }

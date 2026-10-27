@@ -30,28 +30,21 @@ namespace Examples
         protected static IEnumerator FadeIn()
         {
             GameEntry.ui.AddMaskEscapeCount();
-            var op = GameEntry.ui.OpenUI(UIType.Fading);
-            yield return op;
-            if (op.isError)
+            if (GameEntry.ui.GetUI(UIType.Fading, out var ui))
             {
-                yield break;
+                var fading = (FadingUI)ui;
+                yield return fading.FadeIn();
             }
-            
-            var fading = op.Cast<FadingUI>();
-            yield return fading.FadeIn();
         }
 
         protected static IEnumerator FadeOut()
         {
-            var op = GameEntry.ui.OpenUI(UIType.Fading);
-            yield return op;
-            if (op.isError)
+            if (GameEntry.ui.GetUI(UIType.Fading, out var ui))
             {
-                yield break;
+                var fading = (FadingUI)ui;
+                yield return fading.FadeOut();
             }
             
-            var fading = op.Cast<FadingUI>();
-            yield return fading.FadeOut();
             GameEntry.ui.RemoveMaskEscapeCount();
         }
     }
