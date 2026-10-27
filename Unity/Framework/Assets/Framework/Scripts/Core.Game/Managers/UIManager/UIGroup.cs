@@ -276,14 +276,14 @@ namespace Framework.Core.Game
             }
         }
         
-        public UI GetUI(int id)
+        public UIOperation GetUIOperation(int id)
         {
             for (var i = openedOps.Count - 1; i >= 0; i--)
             {
                 var op = openedOps[i];
                 if (op.id == id)
                 {
-                    return op.ui;
+                    return op;
                 }
             }
 

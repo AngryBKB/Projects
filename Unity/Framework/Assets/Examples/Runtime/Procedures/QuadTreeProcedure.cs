@@ -102,8 +102,7 @@ namespace Examples
                 camera.orthographic = orthographic;
                 camera.orthographicSize = orthographicSize;
             }
-            
-            GameEntry.ui.CloseUI(UIType.NightForest);
+
             if (playerMovement != null)
             {
                 Object.Destroy(playerMovement.gameObject);
@@ -118,6 +117,7 @@ namespace Examples
             ListPool<Asset>.Release(loadedAsset);
             loadedAsset = null;
             
+            GameEntry.ui.CloseAllUI(true);
             yield return sceneAsset.UnloadAsync();
             yield return base.Leave();
         }

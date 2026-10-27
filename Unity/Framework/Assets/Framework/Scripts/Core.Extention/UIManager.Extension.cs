@@ -36,6 +36,11 @@ namespace Framework.Core.Extention
             return self.GetUI(type.GetHashCode(), out ui);
         }
         
+        public static bool GetUIOperation(this UIManager self, Enum type, out UIOperation ui)
+        {
+            return self.GetUIOperation(type.GetHashCode(), out ui);
+        }
+        
         public static void CloseUI(this UIManager ui, Enum type, bool force = false)
         {
             ui.CloseUI(type.GetHashCode(), force);

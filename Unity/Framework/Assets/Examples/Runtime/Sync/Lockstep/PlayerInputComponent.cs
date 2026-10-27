@@ -4,6 +4,7 @@ using Framework.Pool;
 using UnityEngine;
 using Random = UnityEngine.Random;
 using Framework.Core.Game;
+using Framework.Core.Extention;
 
 namespace Examples.Lockstep
 {
@@ -25,7 +26,7 @@ namespace Examples.Lockstep
             unit = unitView.unit;
             c_unitCmd.cmds.id = unit.id;
 
-            if (GameEntry.ui.GetUI((int) UIType.Lockstep, out var ui))
+            if (GameEntry.ui.GetUI(UIType.Lockstep, out var ui))
             {
                 var lockstepUI = (LockstepUI) ui;
                 joystick = lockstepUI.joystick;

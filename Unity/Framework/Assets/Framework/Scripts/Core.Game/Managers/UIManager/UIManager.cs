@@ -319,7 +319,7 @@ namespace Framework.Core.Game
 				Log.WarningFormat("the ui({0}) accept message not opened!", to);
 			}
 		}
-
+		
 		public bool GetUI(int id, out UI ui)
 		{
 			ui = null;
@@ -335,17 +335,42 @@ namespace Framework.Core.Game
 
 		public bool GetUI(UIConfig config, out UI ui)
 		{
+			if (GetUIOperation(config, out var uiOperation))
+			{
+				ui = uiOperation.ui;
+				return true;
+			}
+
 			ui = null;
+			return false;
+		}
+
+		public bool GetUIOperation(int id, out UIOperation uiOperation)
+		{
+			uiOperation = null;
+			var config = GameEntry.config.Get<UIConfig>(id);
+			if (config == null)
+			{
+				Log.ErrorFormat("not exist UIConfig for type({0})", id);
+				return false;
+			}
+
+			return GetUIOperation(config, out uiOperation);
+		}
+
+		public bool GetUIOperation(UIConfig config, out UIOperation uiOperation)
+		{
+			uiOperation = null;
 			if (!TryGetGroup(config.GroupId, out var group))
 			{
 				Log.ErrorFormat("not exist ui group for: {0}", config.ID);
 				return false;
 			}
 
-			ui = group.GetUI(config.ID);
-			return ui != null;
+			uiOperation = group.GetUIOperation(config.ID);
+			return uiOperation != null;
 		}
-
+		
 		public UISnapshot CreateSnapshot(int groupId = 0)
 		{
 			var snapshot = new UISnapshot();
