@@ -35,7 +35,7 @@ namespace Framework.Core.Game
                 {
                     isError = true;
                 }
-                else
+                else if (!isDispose)
                 {
                     var prefab = asset.gameObject;
                     if (prefab == null)
@@ -76,11 +76,6 @@ namespace Framework.Core.Game
             {
                 reusable.SetParent(param.parent, false);
                 reusable.Spawn(param.args);
-            }
-
-            if (isDispose)
-            {
-                pool?.Release(this);
             }
         }
 

@@ -65,11 +65,7 @@ namespace Framework.Core.Game
                 return;
             }
 
-            if (op.reusable != null && !op.reusable.inUse)
-            {
-                Log.WarningFormat("{0} already released!", op.reusable.name);
-                return;
-            }
+
 
             if (op.isError)
             {
@@ -78,10 +74,20 @@ namespace Framework.Core.Game
             else if (op.reusable == null)
             {
                 op.Unspawn();
-            }
-            else if (ResetReusable(op))
-            {
                 allOps.Remove(op);
+            }
+            else
+            {
+                if (!op.reusable.inUse)
+                {
+                    Log.WarningFormat("{0} already released!", op.reusable.name);
+                    return;
+                }
+                
+                if (ResetReusable(op))
+                {
+                    allOps.Remove(op);
+                }
             }
         }
 
@@ -91,7 +97,12 @@ namespace Framework.Core.Game
             for (var i = 0; i < allOps.Count; i++)
             {
                 var op = allOps[i];
-                if (op.reusable.inUse)
+                if (op.reusable == null)
+                {
+                    op.Unspawn();
+                    allOps.RemoveAt(i--);
+                }
+                else if (op.reusable.inUse)
                 {
                     if (ResetReusable(op))
                     {
