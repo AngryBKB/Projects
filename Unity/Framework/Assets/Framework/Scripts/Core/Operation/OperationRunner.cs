@@ -33,6 +33,11 @@ namespace Framework.Core
 
         private void OnDisable()
         {
+            ClearOperations();
+        }
+
+        private void ClearOperations()
+        {
             var count = operations.Count;
             if (count == 0)
             {
@@ -52,6 +57,11 @@ namespace Framework.Core
             }
             
             ListPool<Operation>.Release(temps);
+        }
+
+        public void Dispose()
+        {
+            ClearOperations();
         }
     }
 }

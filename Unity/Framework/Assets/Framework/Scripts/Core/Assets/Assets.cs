@@ -14,6 +14,14 @@ namespace Framework.Core
         public AssetLoaderType loaderType;
 #endif
 
+        private enum State
+        {
+            None,
+            Initializing,
+            Initialized,
+        }
+
+        private State state = State.None;
         private AssetLoader loader;
         private OperationRunner operationRunner;
 
@@ -36,11 +44,12 @@ namespace Framework.Core
 
         public Operation InitializeAsync()
         {
-            if (loader != null)
+            if (state != State.None)
             {
                 throw new Exception("The assets is being initialized or has already been initialized!");
             }
 
+            state = State.Initializing;
             AssetLoader assetLoader = null;
 #if UNITY_EDITOR
             switch (loaderType)
@@ -82,6 +91,11 @@ namespace Framework.Core
                 if (!op.isError)
                 {
                     loader = context.loader;
+                    state = State.Initialized;
+                }
+                else
+                {
+                    state = State.None;
                 }
             };
 
@@ -254,7 +268,7 @@ namespace Framework.Core
 
         private void Update()
         {
-            if (loader != null)
+            if (state == State.Initialized)
             {
                 loader.Update();
             }
@@ -262,12 +276,18 @@ namespace Framework.Core
 
         public void Dispose()
         {
+            if (operationRunner != null)
+            {
+                operationRunner.Dispose();
+            }
+            
             if (loader != null)
             {
                 loader.Dispose();
                 loader = null;
             }
 
+            state = State.None;
             current = null;
         }
 

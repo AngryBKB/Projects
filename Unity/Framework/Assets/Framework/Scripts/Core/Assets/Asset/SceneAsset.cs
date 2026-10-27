@@ -6,7 +6,7 @@ using Object = UnityEngine.Object;
 
 namespace Framework.Core
 {
-    public class SceneAsset : Asset
+    public abstract class SceneAsset : Asset
     {
         public Scene scene { get; protected set; }
 
@@ -29,7 +29,6 @@ namespace Framework.Core
 
         internal override bool Update()
         {
-            AssetLoadCompleted();
             return false;
         }
 

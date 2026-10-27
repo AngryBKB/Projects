@@ -291,10 +291,16 @@ namespace Framework.Core
         
         public override void Dispose()
         {
+            base.Dispose();
+            
+            foreach (var file in allFiles.Values)
+            {
+                file.Dispose();
+            }
+            
             allFiles.Clear();
             assetsManifest.Dispose();
             AssetBundle.UnloadAllAssetBundles(true);
-            base.Dispose();
         }
         
         

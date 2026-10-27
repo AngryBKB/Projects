@@ -259,8 +259,19 @@ namespace Framework.Core
 
         public virtual void Dispose()
         {
+            foreach (var assets in allAssets.Values)
+            {
+                foreach (var asset in assets.Values)
+                {
+                    asset.Dispose();
+                }
+                
+                assets.Clear();
+            }
+            
             allAssets.Clear();
             loadingAssets.Clear();
+            initialized = false;
             AssetsMapper.TryDispose();
         }
 
