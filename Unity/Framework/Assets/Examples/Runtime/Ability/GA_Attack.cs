@@ -12,8 +12,8 @@ namespace Examples
         
         [SerializeField]
         private GameplayEffect attackEffect;
-        
-        GA_Attack()
+
+        private GA_Attack()
         { 
             instancingPolicy = GameplayAbilityInstancingPolicy.InstancedPerActor;
         }
@@ -26,20 +26,14 @@ namespace Examples
                 return;
             }
 
-            var isTargeting = true;
-            var task = WaitTargetData(handle, actorInfo, this, targetActor, GameplayTargetingConfirmationType.CustomMulti);
+            var task = WaitTargetData(handle, actorInfo, this, targetActor, GameplayTargetingConfirmationType.Custom);
             task.onReceived += targetDataHandle =>
             {
-                if (!isTargeting)
-                {
-                    return;
-                }
-                
                 var targetData = targetDataHandle.Get(0);
                 var actor = targetData.GetActor(0);
                 if (actor == null)
                 {
-                    //ignore
+                    EndAbility(handle, actorInfo);
                     return;
                 }
                 
@@ -49,7 +43,6 @@ namespace Examples
                     return;
                 }
 
-                isTargeting = false;
                 // var abilitySystemComponent = actorInfo.abilitySystemComponent;
                 // abilitySystemComponent.RegisterGameplayTagEvent(RPGGameplayTags.Ability_Attack_Cooldown, GameplayTagEventType.NewOrRemoved, OnGameplayEffectTagCountChanged);
                 
