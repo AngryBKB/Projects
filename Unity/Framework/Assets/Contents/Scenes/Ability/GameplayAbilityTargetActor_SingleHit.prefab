@@ -44,4 +44,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0a55bdf62474127b2eaef3fe36a9f55, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  destroyOnConfirmation: 1
+  destroyOnConfirmation: 0
+  cursor: {fileID: 0}
