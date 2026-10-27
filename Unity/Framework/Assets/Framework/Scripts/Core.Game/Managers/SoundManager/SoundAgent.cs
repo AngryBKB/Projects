@@ -18,6 +18,7 @@ namespace Framework.Core.Game
         private SoundAgentState state;
         private bool controlled;
         private Asset asset;
+        private bool pauseAfterLoading;
 
         public bool isUsing
         {
@@ -50,8 +51,7 @@ namespace Framework.Core.Game
             }
             else
             {
-                ReleaseAsset();
-                state = SoundAgentState.Idle;
+                ClearAsset();
             }
             
             source.volume = config.Volume;
@@ -71,8 +71,7 @@ namespace Framework.Core.Game
             }
             else
             {
-                ReleaseAsset();
-                state = SoundAgentState.Idle;
+                ClearAsset();
             }
             
             source.volume = volume;
@@ -104,7 +103,16 @@ namespace Framework.Core.Game
                         source.Play();
                     }
 
-                    state = SoundAgentState.Playing;
+                    if (pauseAfterLoading)
+                    {
+                        pauseAfterLoading = false;
+                        source.Pause();
+                        state = SoundAgentState.Paused;
+                    }
+                    else
+                    {
+                        state = SoundAgentState.Playing;
+                    }
                 }
             }
         }
@@ -118,7 +126,7 @@ namespace Framework.Core.Game
             }
             else if (state == SoundAgentState.LoadingAsset)
             {
-                throw new NotImplementedException();
+                pauseAfterLoading = true;
             }
         }
 
@@ -128,6 +136,10 @@ namespace Framework.Core.Game
             {
                 source.UnPause();
                 state = SoundAgentState.Playing;
+            }
+            else if (state == SoundAgentState.LoadingAsset)
+            {
+                pauseAfterLoading = false;
             }
         }
 
@@ -160,12 +172,10 @@ namespace Framework.Core.Game
         {
             source.Stop();
             source.clip = null;
-
-            ReleaseAsset();
-            state = SoundAgentState.Idle;
+            ClearAsset();
         }
 
-        private void ReleaseAsset()
+        private void ClearAsset()
         {
             if (asset != null)
             {
@@ -173,6 +183,9 @@ namespace Framework.Core.Game
                 asset.Release();
                 asset = null;
             }
+            
+            state = SoundAgentState.Idle;
+            pauseAfterLoading = false;
         }
         
         private void OnDestroy()
