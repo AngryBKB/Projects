@@ -24,12 +24,7 @@ namespace Framework.Core.Game
                 language = SystemHelper.systemLanguage;
             }
 
-            var path = GetLanguagePath(language);
-            var asset = Assets.current.LoadAssetAsync<TextAsset>(path);
-            using var assetScope = new AssetScope(asset);
-            yield return asset;
-
-            localizations.Parse(asset.textAsset.text);
+            yield return LoadLanguage(language);
         }
 
         public string GetLanguagePath(Language l)
@@ -59,10 +54,27 @@ namespace Framework.Core.Game
             else
             {
                 GameEntry.settings.SetInt(languageKey, (int)language);
-                Log.WarningFormat("Set language to {0}, restart game to apply", language);
             }
+
+            StartCoroutine(LoadLanguage(language));
         }
 
+        private IEnumerator LoadLanguage(Language loadLanguage)
+        {
+            var path = GetLanguagePath(loadLanguage);
+            var asset = Assets.current.LoadAssetAsync<TextAsset>(path);
+            using var assetScope = new AssetScope(asset);
+            yield return asset;
+
+            if (loadLanguage != language || asset.isError || asset.textAsset == null)
+            {
+                yield break;
+            }
+            
+            localizations.Parse(asset.textAsset.text);
+            GameApplication.events.Dispatch(LanguageEventType.LanguageChanged);
+        }
+        
         // public bool IsLanguageDirty
         // {
         //     get

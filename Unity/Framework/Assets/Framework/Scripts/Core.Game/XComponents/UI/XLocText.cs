@@ -15,11 +15,40 @@ namespace Framework.Core.Game
                 SetKey(value);
             }
         }
-        
-        protected override void Awake()
+
+        protected override void OnEnable()
         {
-            base.Awake();
+            base.OnEnable();
+#if UNITY_EDITOR
+            if (Application.isPlaying)
+            {
+                GameApplication.events.Add(LanguageEventType.LanguageChanged, LanguageChanged);
+            }
+#else
+            GameApplication.events.Add(LanguageEventType.LanguageChanged, LanguageChanged);
+#endif
+            
             UpdateValue();
+        }
+
+        private void LanguageChanged(params object[] args)
+        {
+            UpdateValue();
+        }
+
+        protected override void OnDisable()
+        {
+#if UNITY_EDITOR
+            if (Application.isPlaying)
+            {
+                GameApplication.events.Remove(LanguageEventType.LanguageChanged, LanguageChanged);
+
+            }
+#else
+            GameApplication.events.Remove(LanguageEventType.LanguageChanged, LanguageChanged);
+#endif
+            
+            base.OnDisable();
         }
 
         public void SetKey(string newKey)
