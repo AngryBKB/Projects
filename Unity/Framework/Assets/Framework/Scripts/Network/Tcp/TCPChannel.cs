@@ -271,7 +271,9 @@ namespace Framework.Network
             var count = receiveArgs.BytesTransferred;
             if (count == 0)
             {
-                Error(NetError.ERR_TCPReceiveError);
+                Log.DebugFormat("channel closed {0}", id);
+                service.OnError(id, NetError.ERR_TCPReceiveError);
+                service.CloseChannel(id, false);
                 return false;
             }
 

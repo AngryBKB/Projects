@@ -11,6 +11,7 @@ namespace Framework.Network
 
         public event Action onConnect;
         public event Action onDisconnect;
+        public event Action<int> onError;
         public event Action onDispose;
 
         private bool isClosed;
@@ -47,6 +48,14 @@ namespace Framework.Network
             if (onDisconnect != null)
             {
                 onDisconnect.Invoke();
+            }
+        }
+
+        internal void OnError(int error)
+        {
+            if (onError != null)
+            {
+                onError.Invoke(error);
             }
         }
 
@@ -94,6 +103,7 @@ namespace Framework.Network
             network = null;
             onConnect = null;
             onDisconnect = null;
+            onError = null;
             onDispose = null;
         }
     }

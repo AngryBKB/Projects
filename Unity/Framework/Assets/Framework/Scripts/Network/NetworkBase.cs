@@ -24,7 +24,7 @@ namespace Framework.Network
                     service = new KCPService();
                     break;
                 case NetworkProtocol.Udp:
-                    Log.Warning("UDP code was AI-generated and has not been tested.");
+                    //Log.Warning("UDP code was AI-generated and has not been tested.");
                     service = new UDPService();
                     break;
                 default:
@@ -138,7 +138,10 @@ namespace Framework.Network
 
         private void OnError(int channelId, int error)
         {
-
+            if (sessions.TryGetValue(channelId, out var session))
+            {
+                session.OnError(error);
+            }
         }
 
         public bool ChannelIsConnect(int channelId)
