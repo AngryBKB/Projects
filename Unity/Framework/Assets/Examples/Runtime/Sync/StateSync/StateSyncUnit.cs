@@ -20,8 +20,8 @@ namespace Examples.StateSync
         {
             if (isLocalPlayer)
             {
-                VerifyCommands(LFloat.zero);
-                ExecuteLocalCommand(LFloat.zero);
+                VerifyCommands(world.deltaTime);
+                ExecuteLocalCommand(world.deltaTime);
             }
         }
 
@@ -145,7 +145,7 @@ namespace Examples.StateSync
             //positionBeforeExecute = transform.position;
 
             var speed = sprint ? unit.config.sprintSpeed : unit.config.moveSpeed;
-            transform.MovePosition(new LVector3(move.x, 0, move.y) * (speed * deltaTime));
+            transform.MovePosition(transform.position + new LVector3(move.x, 0, move.y) * (speed * deltaTime));
             positionAfterExecute = transform.position;
         }
 

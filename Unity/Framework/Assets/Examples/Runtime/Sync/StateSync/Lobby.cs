@@ -3,17 +3,18 @@ using Framework.EntityComponent;
 
 namespace Examples.StateSync
 {
-    public class Lobby : Entity
+    public class Lobby : SyncWorld
     {
         private readonly List<StateSyncUnit> units = new List<StateSyncUnit>();
         private readonly FixedUpdate fixedUpdate;
-        public static readonly LFloat deltaTime = new LFloat(33);
 
         public StateSyncUnit localUnit { get; private set; }
         public int sequence { get; private set; }
         
         private Lobby(Entity p) : base(nameof(Lobby), p)
         {
+            deltaTime = new LFloat(33);
+            worldState = WorldState.Running;
             fixedUpdate = new FixedUpdate(deltaTime.ToFloat());
             fixedUpdate.onTick += Tick;
         }
@@ -112,6 +113,8 @@ namespace Examples.StateSync
         {
             sequence += 1;
             
+            TickWorldComponent();
+
             var count = units.Count;
             for (var i = 0; i < count; i++)
             {

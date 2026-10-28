@@ -125,9 +125,9 @@ namespace Examples.Lockstep
 
         public void Start()
         {
-            if (state == WorldState.Loading)
+            if (worldState == WorldState.Loading)
             {
-                state = WorldState.Running;
+                worldState = WorldState.Running;
                 events.Dispatch(LockstepEventType.Start);
             }
         }
@@ -162,7 +162,7 @@ namespace Examples.Lockstep
 
         public void Tick()
         {
-            if (state != WorldState.Running || isEnd)
+            if (worldState != WorldState.Running || isEnd)
             {
                 return;
             }
@@ -189,10 +189,7 @@ namespace Examples.Lockstep
             }
 
             commandSyncComponent.Execute(frame);
-            foreach (var worldComponent in worldComponents)
-            {
-                worldComponent.Tick();
-            }
+            TickWorldComponent();
 
             foreach (var unit in units)
             {
@@ -230,14 +227,6 @@ namespace Examples.Lockstep
             }
         }
 
-        public T AddWorldComponent<T>() where T : WorldComponent, new()
-        {
-            var t = AddComponent<T>();
-            worldComponents.Add(t);
-
-            return t;
-        }
-
         public Unit CreateUnit(int unitId, string unitName, LVector3 position, LVector3 direction)
         {
             var unit = new LockstepUnit(unitId, unitName, this);
@@ -257,7 +246,7 @@ namespace Examples.Lockstep
 
         public void DestroyUnit(Unit unit)
         {
-            if (state == WorldState.Running)
+            if (worldState == WorldState.Running)
             {
                 removeUnits.Add(unit);
             }
@@ -276,7 +265,7 @@ namespace Examples.Lockstep
 
         private void AddUnit(Unit unit)
         {
-            if (state == WorldState.Running)
+            if (worldState == WorldState.Running)
             {
                 addUnits.Add(unit);
             }

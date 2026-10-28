@@ -63,7 +63,7 @@ namespace Examples
 
         private void Update()
         {
-            if (world.state == WorldState.Running)
+            if (world.worldState == WorldState.Running)
             {
                 UnitViewManager.Instance.OnUpdate();
             }
