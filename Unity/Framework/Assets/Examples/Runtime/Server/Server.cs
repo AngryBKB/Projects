@@ -99,11 +99,6 @@ namespace Examples
             serverMode = ServerMode.None;
         }
 
-        protected virtual void FixedUpdate()
-        {
-            
-        }
-
         public override void Dispose()
         {
             if (clientSession != null)

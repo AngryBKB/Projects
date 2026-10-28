@@ -80,8 +80,8 @@ namespace Examples
 
         private void ChangeSpeed()
         {
-            LockstepTicker.Instance.ChangeSpeed();
-            speedTxt.text = StringUtility.Format("x{0}", LockstepTicker.Instance.speed);
+            world.ChangeSpeed();
+            speedTxt.text = StringUtility.Format("x{0}", world.speed);
         }
 
         protected override void OnClose()

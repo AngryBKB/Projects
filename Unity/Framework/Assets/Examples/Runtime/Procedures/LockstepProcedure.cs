@@ -35,7 +35,7 @@ namespace Examples
             GameEntry.ui.uiRoot.GetUICamera().orthographic = true;
             yield return GameEntry.ui.OpenUI(UIType.Lockstep);
 
-            LockstepManager.Instance.Init();
+            LockstepManager.Instance.Setup();
 
             // var wait = new WaitForSeconds(0.15f);
             // while (loadingValue < 1)

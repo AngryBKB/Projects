@@ -68,6 +68,11 @@ namespace Examples
             
             return null;
         }
+
+        public virtual void Dispose()
+        {
+            
+        }
     }
 
     public enum WorldState

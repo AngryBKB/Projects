@@ -30,6 +30,7 @@ namespace Examples.Lockstep
             private set;
         }
 
+        private readonly LockstepUpdater updater;
         private readonly CommandSyncComponent commandSyncComponent;
         public readonly Dictionary<int, GamePlayerData> gamePlayerDatas = new Dictionary<int, GamePlayerData>();
         private readonly FastList<int, Unit> units = new FastList<int, Unit>();
@@ -88,9 +89,19 @@ namespace Examples.Lockstep
             }
         }
 
+        public float speed
+        {
+            get
+            {
+                return updater.speed;
+            }
+        }
+
         public LockstepWorld(GameData gameData, GameMode gameMode) : base(nameof(LockstepWorld))
         {
             this.gameMode = gameMode;
+            updater = new LockstepUpdater();
+            updater.onTick += Tick;
             AddWorldComponent<StateSystemManager>();
 
             commandSyncComponent = AddComponent<CommandSyncComponent>();
@@ -128,6 +139,8 @@ namespace Examples.Lockstep
             if (worldState == WorldState.Loading)
             {
                 worldState = WorldState.Running;
+                updater.SetDeltaTime(deltaTime);
+                updater.StartTicking();
                 events.Dispatch(LockstepEventType.Start);
             }
         }
@@ -160,7 +173,13 @@ namespace Examples.Lockstep
             }
         }
 
-        public void Tick()
+        public void Update(float realDeltaTime)
+        {
+            var behind = serverFrame - frame - 1;
+            updater.Update(realDeltaTime, behind);
+        }
+        
+        private void Tick()
         {
             if (worldState != WorldState.Running || isEnd)
             {
@@ -284,6 +303,18 @@ namespace Examples.Lockstep
         {
             units.TryGetValue(id, out var unit);
             return unit;
+        }
+
+        public void ChangeSpeed()
+        {
+            updater.ChangeSpeed();
+        }
+        
+        public override void Dispose()
+        {
+            updater.onTick -= Tick;
+            updater.StopTicking();
+            base.Dispose();
         }
     }
 

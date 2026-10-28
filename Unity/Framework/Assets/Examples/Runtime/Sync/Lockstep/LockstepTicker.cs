@@ -69,7 +69,7 @@ namespace Examples.Lockstep
             while (accumulator >= tickInterval && tickCount < maxTicksPerFrame)
             {
                 accumulator -= tickInterval;
-                manager.Tick();
+                //manager.Tick();
                 tickCount += 1;
             }
 
@@ -83,7 +83,7 @@ namespace Examples.Lockstep
             var extra = Mathf.Min(behind, maxCatchUpTicksPerFrame - tickCount);
             for (var i = 0; i < extra; i++)
             {
-                manager.Tick();
+                //manager.Tick();
             }
         }
     }

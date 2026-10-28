@@ -8,10 +8,11 @@ using Framework.Core.Extention;
 using Framework.EntityComponent;
 using Framework.Logger;
 using Framework.Core.Game;
+using UnityEngine;
 
 namespace Examples.Lockstep
 {
-    public class LockstepManager : Singleton<LockstepManager>
+    public class LockstepManager : MonoSingleton<LockstepManager>
     {
         public LockstepWorld world { get; private set; }
         public ISession session { get; private set; }
@@ -65,9 +66,8 @@ namespace Examples.Lockstep
             GameEntry.procedure.Change<LockstepProcedure>();
         }
 
-        public void Init()
+        public void Setup()
         {
-            LockstepTicker.SetupInstance();
             world.Init();
         }
 
@@ -101,12 +101,10 @@ namespace Examples.Lockstep
         public void Start()
         {
             world.Start();
-            float deltaTime = world.deltaTime;
-            LockstepTicker.Instance.SetDeltaTime(deltaTime);
-            LockstepTicker.Instance.StartTicking();
             if (world.isSinglePlayer)
             {
                 SimulatorServer.SetupInstance();
+                float deltaTime = world.deltaTime;
                 SimulatorServer.Instance.SetDeltaTime(deltaTime);
             }
         }
@@ -117,11 +115,14 @@ namespace Examples.Lockstep
             world.Step(cmd);
         }
 
-        public void Tick()
+        private void Update()
         {
-            world.Tick();
+            if (world != null)
+            {
+                world.Update(Time.unscaledDeltaTime);
+            }
         }
-
+        
         private void SendLoadingValueHandler(IMessage message)
         {
             var c_gameLoading = (C_GameLoading) message;
@@ -196,21 +197,15 @@ namespace Examples.Lockstep
         {
             CloseSession();
 
-            if (LockstepTicker.hasInstance)
-            {
-                LockstepTicker.Instance.StopTicking();
-            }
-
-            LockstepTicker.TryDispose();
-            SimulatorServer.TryDispose();
-
-            SyncViewManager.RemoveAll();
-
             if (world != null)
             {
+                world.Dispose();
                 ObjectBase.Destroy(world);
                 world = null;
             }
+            
+            SimulatorServer.TryDispose();
+            SyncViewManager.RemoveAll();
 
             base.Dispose();
         }
