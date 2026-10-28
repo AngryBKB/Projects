@@ -3,7 +3,6 @@ using Examples.Lockstep;
 using Cysharp.Threading.Tasks;
 using Framework.Core;
 using Framework.Core.Extention;
-using UnityEngine;
 using Framework.Core.Game;
 
 namespace Examples
@@ -27,33 +26,33 @@ namespace Examples
             sceneAsset = Assets.current.LoadScene("Scenes/Lockstep/Scene1.unity") as SceneAsset;
             while (!sceneAsset.isDone)
             {
-                loadingValue = 0.1f + sceneAsset.progress * 0.5f;
+                loadingValue = 0.1f + sceneAsset.progress * 0.8f;
                 yield return null;
             }
 
-            loadingValue = 0.6f;
+            loadingValue = 0.9f;
             
             GameEntry.ui.uiRoot.GetUICamera().orthographic = true;
             yield return GameEntry.ui.OpenUI(UIType.Lockstep);
 
             LockstepManager.Instance.Init();
 
-            var wait = new WaitForSeconds(0.15f);
-            while (loadingValue < 1)
-            {
-                loadingValue += Random.Range(0.05f, 0.15f);
-                if (loadingValue > 1)
-                {
-                    break;
-                }
-                
-                yield return wait;
-            }
-
-            GameEntry.timer.RemoveTimer(loadingTimerHandle);
+            // var wait = new WaitForSeconds(0.15f);
+            // while (loadingValue < 1)
+            // {
+            //     loadingValue += Random.Range(0.05f, 0.15f);
+            //     if (loadingValue > 1)
+            //     {
+            //         break;
+            //     }
+            //     
+            //     yield return wait;
+            // }
 
             loadingValue = 1;
             SendLoadingValue(loadingValue);
+            
+            GameEntry.timer.RemoveTimer(loadingTimerHandle);
             
             yield return LockstepManager.Instance.TryStart();
         }
