@@ -30,7 +30,7 @@ namespace Examples.Lockstep
             private set;
         }
 
-        private readonly LockstepUpdater updater;
+        private readonly LockstepTicker ticker;
         private readonly CommandSyncComponent commandSyncComponent;
         public readonly Dictionary<int, GamePlayerData> gamePlayerDatas = new Dictionary<int, GamePlayerData>();
         private readonly FastList<int, Unit> units = new FastList<int, Unit>();
@@ -93,15 +93,15 @@ namespace Examples.Lockstep
         {
             get
             {
-                return updater.speed;
+                return ticker.speed;
             }
         }
 
         public LockstepWorld(GameData gameData, GameMode gameMode) : base(nameof(LockstepWorld))
         {
             this.gameMode = gameMode;
-            updater = new LockstepUpdater();
-            updater.onTick += Tick;
+            ticker = new LockstepTicker();
+            ticker.onTick += Tick;
             AddWorldComponent<StateSystemManager>();
 
             commandSyncComponent = AddComponent<CommandSyncComponent>();
@@ -139,8 +139,8 @@ namespace Examples.Lockstep
             if (worldState == WorldState.Loading)
             {
                 worldState = WorldState.Running;
-                updater.SetDeltaTime(deltaTime);
-                updater.StartTicking();
+                ticker.SetDeltaTime(deltaTime);
+                ticker.StartTicking();
                 events.Dispatch(LockstepEventType.Start);
             }
         }
@@ -176,7 +176,7 @@ namespace Examples.Lockstep
         public void Update(float realDeltaTime)
         {
             var behind = serverFrame - frame - 1;
-            updater.Update(realDeltaTime, behind);
+            ticker.Update(realDeltaTime, behind);
         }
         
         private void Tick()
@@ -307,13 +307,13 @@ namespace Examples.Lockstep
 
         public void ChangeSpeed()
         {
-            updater.ChangeSpeed();
+            ticker.ChangeSpeed();
         }
         
         public override void Dispose()
         {
-            updater.onTick -= Tick;
-            updater.StopTicking();
+            ticker.onTick -= Tick;
+            ticker.StopTicking();
             base.Dispose();
         }
     }
