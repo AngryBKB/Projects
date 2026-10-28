@@ -24,16 +24,34 @@ namespace Framework.Core.Game
 
         public void Setup()
         {
+            if (network == null)
+            {
+                Debug.LogError("Network is not initialized!");
+                return;
+            }
+            
             network.Setup(protocol);
         }
 
         public ISession Connect()
         {
+            if (network == null)
+            {
+                Debug.LogError("Network is not initialized!");
+                return null;
+            }
+            
             return network.Connect(new IPEndPoint(IPAddress.Parse(ip), port));
         }
 
         public ISession ConnectWith(string inIp, int inPort)
         {
+            if (network == null)
+            {
+                Debug.LogError("Network is not initialized!");
+                return null;
+            }
+            
             return network.Connect(new IPEndPoint(IPAddress.Parse(inIp), inPort));
         }
 

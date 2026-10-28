@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using Framework.Logger;
+using Framework.Pool;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -11,7 +12,7 @@ namespace Framework.Core.Game
     public class SDKManager : Manager
     {
         private AndroidJavaObject javaObject;
-        private readonly Dictionary<SDKType, HashSet<Callback<string>>> sdkEvents = new Dictionary<SDKType, HashSet<Callback<string>>>(128);
+        private readonly Dictionary<SDKType, List<Callback<string>>> sdkEvents = new Dictionary<SDKType, List<Callback<string>>>(128);
 
         public override IEnumerator Init()
         {
@@ -28,15 +29,11 @@ namespace Framework.Core.Game
             {
                 if (!sdkEvents.TryGetValue(type, out var events))
                 {
-                    events = new HashSet<Callback<string>>();
+                    events = new List<Callback<string>>();
                     sdkEvents.Add(type, events);
                 }
 
-                if (!events.Add(onReceiveASMessage))
-                {
-                    Log.WarningFormat("send message to AS with same callback: {0}", type);
-                    return;
-                }
+                events.Add(onReceiveASMessage);
             }
 
             var jObject = new JObject {["type"] = (int) type, ["msg"] = msg};
@@ -52,13 +49,26 @@ namespace Framework.Core.Game
                 var type = (SDKType) int.Parse(jsonData["type"].ToString());
                 if (sdkEvents.TryGetValue(type, out var events))
                 {
-                    var msg = (string) jsonData["msg"];
-                    foreach (var @event in events)
+                    var temps = ListPool<Callback<string>>.Get();
+                    try
                     {
-                        @event.Invoke(msg);
+                        temps.AddRange(events);
+                        events.Clear();
+                    
+                        var msg = (string) jsonData["msg"];
+                        foreach (var @event in temps)
+                        {
+                            @event.Invoke(msg);
+                        }
                     }
-
-                    events.Clear();
+                    catch (Exception e)
+                    {
+                        Log.Exception(e);
+                    }
+                    finally
+                    {
+                        ListPool<Callback<string>>.Release(temps);
+                    }
                 }
             }
             catch (Exception e)
