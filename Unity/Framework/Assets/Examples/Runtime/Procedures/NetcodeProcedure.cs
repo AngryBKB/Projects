@@ -18,7 +18,7 @@ namespace Examples
             sceneAsset = Assets.current.LoadScene(data.scene) as SceneAsset;
             yield return sceneAsset;
             
-            yield return GameEntry.ui.OpenUI(UIType.NightForest);
+            yield return GameEntry.ui.OpenUI(UIType.Netcode);
             yield return FadeOut();
         }
         

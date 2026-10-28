@@ -49,7 +49,7 @@ namespace Examples
             sceneAsset = Assets.current.LoadScene("Scenes/QuadTree/Scene1.unity") as SceneAsset;
             yield return sceneAsset;
 
-            yield return GameEntry.ui.OpenUI(UIType.NightForest);
+            yield return GameEntry.ui.OpenUI(UIType.QuadTree);
             
             var camera = CameraManager.Instance.main.GetCamera();
             orthographic = camera.orthographic;

@@ -72,7 +72,7 @@ namespace Examples.Lockstep
         
         public void OnLeaveRoom(int playerId)
         {
-            if (state != LockstepServerState.Room)
+            if (state == LockstepServerState.Room)
             {
                 var removedCount = players.RemoveAll(player => player.id == playerId);
                 if (removedCount > 0 && hasPlayer)
