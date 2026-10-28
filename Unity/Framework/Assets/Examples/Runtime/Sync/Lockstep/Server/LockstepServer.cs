@@ -4,6 +4,7 @@ using Framework.Core.Game;
 using Framework.EntityComponent;
 using Framework.Logger;
 using Framework.Pool;
+using UnityEngine;
 
 namespace Examples.Lockstep
 {
@@ -19,6 +20,8 @@ namespace Examples.Lockstep
 
         private int frame;
         private const float DeltaTime = 0.066f;
+        private const int MaxTicksPerFrame = 3;
+        private float accumulator;
         private static int PlayerId = 10000;
         private const int MaxPlayerCount = 4;
 
@@ -120,7 +123,7 @@ namespace Examples.Lockstep
 
             state = LockstepServerState.Loading;
             startTime = DateTime.Now.Ticks;
-            //Time.fixedDeltaTime = 0.5f;
+            accumulator = 0f;
             
             var s_enterGameLan = new S_EnterGameLan();
             s_enterGameLan.gameData = GetGameData();
@@ -149,16 +152,27 @@ namespace Examples.Lockstep
             Broadcast(s_startGame);
         }
 
-        protected override void FixedUpdate()
+        private void Update()
         {
-            base.FixedUpdate();
-            if (state == LockstepServerState.Loading)
+            if (state != LockstepServerState.Loading && state != LockstepServerState.Running)
             {
-                TickLoading();
+                return;
             }
-            else if (state == LockstepServerState.Running)
+
+            accumulator += Time.unscaledDeltaTime;
+            var tickCount = 0;
+            while (accumulator >= DeltaTime && tickCount < MaxTicksPerFrame)
             {
-                TickGame();
+                accumulator -= DeltaTime;
+                tickCount += 1;
+                if (state == LockstepServerState.Loading)
+                {
+                    TickLoading();
+                }
+                else if (state == LockstepServerState.Running)
+                {
+                    TickGame();
+                }
             }
         }
 
