@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Text;
+using Framework.Logger;
 
 namespace Framework.Pool
 {
@@ -72,6 +73,17 @@ namespace Framework.Pool
         private bool IsCurrent()
         {
             return entry != null && entry.IsCurrent(version);
+        }
+
+        private bool CanAppend()
+        {
+            if (IsCurrent())
+            {
+                return true;
+            }
+
+            Log.Warning("StringBuilderEx version mismatch. Append was ignored.");
+            return false;
         }
 
         public int Capacity
@@ -162,7 +174,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(bool value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -172,7 +184,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(byte value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -182,7 +194,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(char value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -192,7 +204,7 @@ namespace Framework.Pool
 
         public unsafe StringBuilderEx Append(char* value, int valueCount)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value, valueCount);
             }
@@ -202,7 +214,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(char value, int repeatCount)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value, repeatCount);
             }
@@ -212,7 +224,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(char[] value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -222,7 +234,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(char[] value, int startIndex, int charCount)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value, startIndex, charCount);
             }
@@ -232,7 +244,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(decimal value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -242,7 +254,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(double value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -252,7 +264,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(short value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -262,7 +274,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(int value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -272,7 +284,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(long value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -282,7 +294,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(object value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -292,7 +304,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(sbyte value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -302,7 +314,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(float value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -312,7 +324,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(string value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -322,7 +334,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(string value, int startIndex, int count)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value, startIndex, count);
             }
@@ -332,7 +344,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(StringBuilder value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -342,7 +354,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(ushort value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -352,7 +364,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(uint value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -362,7 +374,7 @@ namespace Framework.Pool
 
         public StringBuilderEx Append(ulong value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.Append(value);
             }
@@ -372,7 +384,7 @@ namespace Framework.Pool
 
         public StringBuilderEx AppendFormat(string format, object arg0)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.AppendFormat(format, arg0);
             }
@@ -382,7 +394,7 @@ namespace Framework.Pool
 
         public StringBuilderEx AppendFormat(string format, object arg0, object arg1)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.AppendFormat(format, arg0, arg1);
             }
@@ -392,7 +404,7 @@ namespace Framework.Pool
 
         public StringBuilderEx AppendFormat(string format, object arg0, object arg1, object arg2)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.AppendFormat(format, arg0, arg1, arg2);
             }
@@ -402,7 +414,7 @@ namespace Framework.Pool
 
         public StringBuilderEx AppendFormat(string format, params object[] args)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.AppendFormat(format, args);
             }
@@ -412,7 +424,7 @@ namespace Framework.Pool
 
         public StringBuilderEx AppendFormat(IFormatProvider provider, string format, object arg0)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.AppendFormat(provider, format, arg0);
             }
@@ -422,7 +434,7 @@ namespace Framework.Pool
 
         public StringBuilderEx AppendFormat(IFormatProvider provider, string format, object arg0, object arg1)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.AppendFormat(provider, format, arg0, arg1);
             }
@@ -432,7 +444,7 @@ namespace Framework.Pool
 
         public StringBuilderEx AppendFormat(IFormatProvider provider, string format, object arg0, object arg1, object arg2)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.AppendFormat(provider, format, arg0, arg1, arg2);
             }
@@ -442,7 +454,7 @@ namespace Framework.Pool
 
         public StringBuilderEx AppendFormat(IFormatProvider provider, string format, params object[] args)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.AppendFormat(provider, format, args);
             }
@@ -452,7 +464,7 @@ namespace Framework.Pool
 
         public StringBuilderEx AppendLine()
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.AppendLine();
             }
@@ -462,7 +474,7 @@ namespace Framework.Pool
 
         public StringBuilderEx AppendLine(string value)
         {
-            if (IsCurrent())
+            if (CanAppend())
             {
                 entry.builder.AppendLine(value);
             }
