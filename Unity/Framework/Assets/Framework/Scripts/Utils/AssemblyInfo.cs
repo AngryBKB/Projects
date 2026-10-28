@@ -2,4 +2,5 @@
 
 [assembly:InternalsVisibleTo("Framework.Netcode")]
 [assembly:InternalsVisibleTo("Examples.Launcher")]
+[assembly:InternalsVisibleTo("Framework.GameplayAbilities")]
 [assembly:InternalsVisibleTo("Unity.ModuleInitialize.CodeGen")]

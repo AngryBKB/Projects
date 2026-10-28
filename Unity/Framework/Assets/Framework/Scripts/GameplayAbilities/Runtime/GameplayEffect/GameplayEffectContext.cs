@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using Framework.Gameplay;
 
 using Framework.GameplayTags;
+using Framework.Pool;
 using UnityEngine;
 
 namespace Framework.GameplayAbilities
@@ -12,7 +13,7 @@ namespace Framework.GameplayAbilities
     /// Games can subclass this structure and add game-specific information
     /// It is passed throughout effect execution so it is a great place to track transient information about an execution
     /// </summary>
-    public class GameplayEffectContext : IDisposable
+    public class GameplayEffectContext : IDisposable, IResettable
     {
         private Actor instigator;
         private Actor effectCauser;
@@ -125,12 +126,7 @@ namespace Framework.GameplayAbilities
 
         public void Dispose()
         {
-            instigator = null;
-            effectCauser = null;
-            ability = null;
-            abilityLevel = 0;
-            source = null;
-            instigatorAbilitySystemComponent = null;
+            Reset();
         }
 
         public override string ToString()
@@ -141,6 +137,16 @@ namespace Framework.GameplayAbilities
             }
             
             return "none";
+        }
+
+        public void Reset()
+        {
+            instigator = null;
+            effectCauser = null;
+            ability = null;
+            abilityLevel = 0;
+            source = null;
+            instigatorAbilitySystemComponent = null;
         }
     }
 }

@@ -228,10 +228,12 @@ namespace Framework.GameplayAbilities
                 var abilitySystemComponent = actorInfo.abilitySystemComponent;
                 if (abilitySystemComponent != null)
                 {
-                    using var context = AbilitySystemGlobals.Get().GetGlobalCachedGameplayEffectContext();
+                    using var contextRef = AbilitySystemGlobals.Get().GetGlobalCachedGameplayEffectContext();
+                    var context = contextRef.value;
                     MakeEffectContextInternal(handle, actorInfo, context);
                     
-                    using var spec = AbilitySystemGlobals.Get().GetGlobalCachedGameplayEffectSpec();
+                    using var specRef = AbilitySystemGlobals.Get().GetGlobalCachedGameplayEffectSpec();
+                    var spec = specRef.value;
                     spec.Initialize(costGameplayEffect, new GameplayEffectContextHandle(context), GetAbilityLevel(handle, actorInfo));
                     
                     //if (!abilitySystemComponent.CanApplyAttributeModifies(costGameplayEffect, GetAbilityLevel(handle, actorInfo), MakeEffectContextInternal(handle, actorInfo, context)))
@@ -293,10 +295,12 @@ namespace Framework.GameplayAbilities
         {
             if (costGameplayEffect != null)
             {
-                using var context = AbilitySystemGlobals.Get().GetGlobalCachedGameplayEffectContext();
+                using var contextRef = AbilitySystemGlobals.Get().GetGlobalCachedGameplayEffectContext();
+                var context = contextRef.value;
                 MakeEffectContextInternal(handle, actorInfo, context);
                 
-                using var spec = AbilitySystemGlobals.Get().GetGlobalCachedGameplayEffectSpec();
+                using var specRef = AbilitySystemGlobals.Get().GetGlobalCachedGameplayEffectSpec();
+                var spec = specRef.value;
                 spec.Initialize(costGameplayEffect, new GameplayEffectContextHandle(context), GetAbilityLevel(handle, actorInfo));
                 actorInfo.abilitySystemComponent.ApplyGameplayEffectSpecToSelf(spec);
             }

@@ -149,6 +149,7 @@ namespace Framework.Core
 
         protected override void OnDestroy()
         {
+            events.Clear();
             Application.lowMemory -= OnLowMemory;
             Application.wantsToQuit -= OnWantsToQuit;
             base.OnDestroy();

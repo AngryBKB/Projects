@@ -701,7 +701,8 @@ namespace Framework.GameplayAbilities
         
         public bool CanApplyAttributeModifies(GameplayEffect gameplayEffect, int level, GameplayEffectContextHandle context)
         {
-            using var spec = AbilitySystemGlobals.Get().GetGlobalCachedGameplayEffectSpec();
+            using var specRef = AbilitySystemGlobals.Get().GetGlobalCachedGameplayEffectSpec();
+            var spec = specRef.value;
             spec.Initialize(gameplayEffect, context, level);
             return CanApplyAttributeModifies(spec);
         }

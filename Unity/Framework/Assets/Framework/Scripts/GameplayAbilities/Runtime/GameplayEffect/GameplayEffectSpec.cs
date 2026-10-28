@@ -100,8 +100,8 @@ namespace Framework.GameplayAbilities
             capturedRelevantAttributes.AddFrom(other.capturedRelevantAttributes);
             
             stackCount = other.stackCount;
-            
-            context = other.context;
+
+            context = other.context.Duplicate();
             level = other.level;
         }
 

@@ -111,7 +111,17 @@ namespace Framework.Core
 
         private static int ToKey<T>(T key) where T : struct, Enum
         {
-            return UnsafeUtility.As<T, int>(ref key);
+            switch (UnsafeUtility.SizeOf<T>())
+            {
+                case 1:
+                    return UnsafeUtility.As<T, byte>(ref key);
+                case 2:
+                    return UnsafeUtility.As<T, ushort>(ref key);
+                case 4:
+                    return UnsafeUtility.As<T, int>(ref key);
+                default:
+                    throw new NotSupportedException(typeof(T).ToString());
+            }
         }
     }
 }

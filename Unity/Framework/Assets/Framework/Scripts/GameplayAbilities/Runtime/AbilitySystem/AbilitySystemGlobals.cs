@@ -1,5 +1,6 @@
 ﻿using System.Runtime.CompilerServices;
 using Framework.GameplayTags;
+using Framework.Pool;
 using UnityEngine;
 
 namespace Framework.GameplayAbilities
@@ -31,8 +32,8 @@ namespace Framework.GameplayAbilities
         [SerializeField]
         private bool allowGameplayModEvaluationChannels;
 
-        private GameplayEffectContext globalCachedContext;
-        private GameplayEffectSpec globalCachedSpec;
+        private ResettableRef<GameplayEffectContext> globalCachedContext;
+        private ResettableRef<GameplayEffectSpec> globalCachedSpec;
 
         private static AbilitySystemGlobals instance;
 
@@ -56,8 +57,8 @@ namespace Framework.GameplayAbilities
 
         private void InitGlobalDatas()
         {
-            globalCachedContext = AllocGameplayEffectContext();
-            globalCachedSpec = new GameplayEffectSpec();
+            globalCachedContext = new ResettableRef<GameplayEffectContext>(AllocGameplayEffectContext());
+            globalCachedSpec = new ResettableRef<GameplayEffectSpec>(new GameplayEffectSpec());
         }
 
         internal GameplayAbility CreateGameplayAbilityInstance(GameplayAbility gameplayAbility)
@@ -122,14 +123,26 @@ namespace Framework.GameplayAbilities
         // }
         
         [MethodImpl((MethodImplOptions)256)]
-        public virtual GameplayEffectContext GetGlobalCachedGameplayEffectContext()
+        public ResettableRef<GameplayEffectContext> GetGlobalCachedGameplayEffectContext()
         {
+            if (globalCachedContext.isUsing)
+            {
+                return new ResettableRef<GameplayEffectContext>(AllocGameplayEffectContext());
+            }
+
+            globalCachedContext.isUsing = true;
             return globalCachedContext;
         }
 
         [MethodImpl((MethodImplOptions)256)]
-        public GameplayEffectSpec GetGlobalCachedGameplayEffectSpec()
+        public ResettableRef<GameplayEffectSpec> GetGlobalCachedGameplayEffectSpec()
         {
+            if (globalCachedSpec.isUsing)
+            {
+                return new ResettableRef<GameplayEffectSpec>(new GameplayEffectSpec());
+            }
+
+            globalCachedSpec.isUsing = true;
             return globalCachedSpec;
         }
 
