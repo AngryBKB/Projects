@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using Framework.Pool;
 
 namespace Framework.Core.Game
 {
@@ -23,7 +24,7 @@ namespace Framework.Core.Game
             var min = time / 60;
             var sec = time % 60;
 
-            var stringBuilder = StringUtility.GetSharedStringBuilder();
+            using var stringBuilder = StringBuilderEx.Get();
 
             var flag = false;
             ConcatTime(stringBuilder, day, ref flag, false);
@@ -33,7 +34,7 @@ namespace Framework.Core.Game
             return stringBuilder.ToString();
         }
         
-        private static void ConcatTime(StringBuilder stringBuilder, int value, ref bool flag, bool towDigit = true)
+        private static void ConcatTime(StringBuilderEx stringBuilder, int value, ref bool flag, bool towDigit = true)
         {
             if (value > 0)
             {

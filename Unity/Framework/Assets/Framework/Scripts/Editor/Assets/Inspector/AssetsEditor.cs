@@ -1,4 +1,5 @@
 ﻿using Framework.Core;
+using Framework.Pool;
 using UnityEditor;
 using UnityEngine;
 
@@ -39,8 +40,8 @@ namespace Framework.Editor
                 return;
             }
 
-            var builder = StringUtility.GetSharedStringBuilder();
-            assets.ToString(builder);
+            using var builder = StringBuilderEx.Get();;
+            assets.ToString(builder.builder);
             GUI.Label(r, builder.ToString(), previewLabelStyle);
         }
 

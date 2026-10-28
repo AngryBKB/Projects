@@ -9,6 +9,7 @@ using Framework.Core.Extention;
 using Framework.Logger;
 using UnityEngine.Profiling;
 using Framework.Core.Game;
+using Framework.Pool;
 
 namespace Examples
 {
@@ -336,7 +337,7 @@ namespace Examples
 
             //frameTxt.text = StringUtility.ToString(frame);
             
-            var builder = StringUtility.GetSharedStringBuilder();
+            using var builder = StringBuilderEx.Get();
             builder.AppendLine(Network.current.netTime.dateTime.ToString("yyyy/MM/dd HH:mm:ss.ff"));
             builder.Append((int)(Network.current.netTime.ping * 1000));
             builder.Append("ms");

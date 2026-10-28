@@ -2,6 +2,7 @@
 using System.IO;
 using Framework.Core;
 using Framework.Logger;
+using Framework.Pool;
 using Framework.Property;
 using UnityEditor;
 using UnityEngine;
@@ -162,7 +163,7 @@ namespace Framework.Editor
 
         private string GetFilter()
         {
-            var builder = StringUtility.GetSharedStringBuilder();
+            using var builder = StringBuilderEx.Get();
             var count = filters.Length;
             for (var i = 0; i < count; i++)
             {

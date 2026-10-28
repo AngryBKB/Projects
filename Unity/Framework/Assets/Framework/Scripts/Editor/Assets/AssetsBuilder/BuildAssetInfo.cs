@@ -45,7 +45,7 @@ namespace Framework.Editor
                 if (names != null && names.Length > 0)
                 {
                     Array.Sort(names, string.CompareOrdinal);
-                    var builder = StringUtility.GetSharedStringBuilder();
+                    using var builder = StringBuilderEx.Get();;
                     foreach (var name in names)
                     {
                         builder.Append(name);

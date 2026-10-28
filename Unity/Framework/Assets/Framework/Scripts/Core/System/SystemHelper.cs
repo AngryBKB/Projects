@@ -1,6 +1,7 @@
 ﻿using Framework.Logger;
 using UnityEngine;
 using System.Collections;
+using Framework.Pool;
 
 namespace Framework.Core
 {
@@ -20,7 +21,7 @@ namespace Framework.Core
         {
             get
             {
-                var builder = StringUtility.GetSharedStringBuilder();
+                using var builder = StringBuilderEx.Get();
                 builder.AppendLine("System Info:");
                 builder.AppendFormat("Identifier:{0}\n", Application.identifier);
                 builder.AppendFormat("Version:{0}\n", Application.version);

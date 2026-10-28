@@ -1,0 +1,838 @@
+﻿using System;
+using System.Text;
+
+namespace Framework.Pool
+{
+    public readonly struct StringBuilderEx : IDisposable
+    {
+        private readonly Entry entry;
+        private readonly int version;
+
+        public static StringBuilderEx Get()
+        {
+            var entry = ReferencePool<Entry>.Get();
+            entry.fromPool = true;
+            entry.version++;
+            entry.isUsing = true;
+            entry.builder.Clear();
+            return new StringBuilderEx(entry, entry.version);
+        }
+
+        public static void Release(StringBuilderEx sb)
+        {
+            sb.Dispose();
+        }
+        
+        public StringBuilderEx(int capacity)
+        {
+            entry = new Entry(capacity);
+            entry.isUsing = true;
+            entry.version = 1;
+            version = 1;
+        }
+
+        public StringBuilderEx(string value)
+        {
+            entry = new Entry(value);
+            entry.isUsing = true;
+            entry.version = 1;
+            version = 1;
+        }
+
+        public StringBuilderEx(string value, int capacity)
+        {
+            entry = new Entry(value, capacity);
+            entry.isUsing = true;
+            entry.version = 1;
+            version = 1;
+        }
+
+        public StringBuilderEx(string value, int startIndex, int length, int capacity)
+        {
+            entry = new Entry(value, startIndex, length, capacity);
+            entry.isUsing = true;
+            entry.version = 1;
+            version = 1;
+        }
+
+        public StringBuilderEx(int capacity, int maxCapacity)
+        {
+            entry = new Entry(capacity, maxCapacity);
+            entry.isUsing = true;
+            entry.version = 1;
+            version = 1;
+        }
+
+        private StringBuilderEx(Entry entry, int version)
+        {
+            this.entry = entry;
+            this.version = version;
+        }
+
+        private bool IsCurrent()
+        {
+            return entry != null && entry.IsCurrent(version);
+        }
+
+        public int Capacity
+        {
+            get
+            {
+                if (!IsCurrent())
+                {
+                    return 0;
+                }
+
+                return entry.builder.Capacity;
+            }
+            set
+            {
+                if (IsCurrent())
+                {
+                    entry.builder.Capacity = value;
+                }
+            }
+        }
+
+        public int MaxCapacity
+        {
+            get
+            {
+                if (!IsCurrent())
+                {
+                    return 0;
+                }
+
+                return entry.builder.MaxCapacity;
+            }
+        }
+
+        public int Length
+        {
+            get
+            {
+                if (!IsCurrent())
+                {
+                    return 0;
+                }
+
+                return entry.builder.Length;
+            }
+            set
+            {
+                if (IsCurrent())
+                {
+                    entry.builder.Length = value;
+                }
+            }
+        }
+
+        public char this[int index]
+        {
+            get
+            {
+                if (!IsCurrent())
+                {
+                    return '\0';
+                }
+
+                return entry.builder[index];
+            }
+            set
+            {
+                if (IsCurrent())
+                {
+                    entry.builder[index] = value;
+                }
+            }
+        }
+
+        public StringBuilder builder
+        {
+            get
+            {
+                if (!IsCurrent())
+                {
+                    return null;
+                }
+
+                return entry.builder;
+            }
+        }
+
+        public StringBuilderEx Append(bool value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(byte value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(char value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public unsafe StringBuilderEx Append(char* value, int valueCount)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value, valueCount);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(char value, int repeatCount)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value, repeatCount);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(char[] value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(char[] value, int startIndex, int charCount)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value, startIndex, charCount);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(decimal value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(double value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(short value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(int value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(long value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(object value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(sbyte value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(float value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(string value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(string value, int startIndex, int count)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value, startIndex, count);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(StringBuilder value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(ushort value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(uint value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Append(ulong value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Append(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx AppendFormat(string format, object arg0)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.AppendFormat(format, arg0);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx AppendFormat(string format, object arg0, object arg1)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.AppendFormat(format, arg0, arg1);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx AppendFormat(string format, object arg0, object arg1, object arg2)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.AppendFormat(format, arg0, arg1, arg2);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx AppendFormat(string format, params object[] args)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.AppendFormat(format, args);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx AppendFormat(IFormatProvider provider, string format, object arg0)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.AppendFormat(provider, format, arg0);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx AppendFormat(IFormatProvider provider, string format, object arg0, object arg1)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.AppendFormat(provider, format, arg0, arg1);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx AppendFormat(IFormatProvider provider, string format, object arg0, object arg1, object arg2)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.AppendFormat(provider, format, arg0, arg1, arg2);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx AppendFormat(IFormatProvider provider, string format, params object[] args)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.AppendFormat(provider, format, args);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx AppendLine()
+        {
+            if (IsCurrent())
+            {
+                entry.builder.AppendLine();
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx AppendLine(string value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.AppendLine(value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Clear()
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Clear();
+            }
+
+            return this;
+        }
+
+        public void CopyTo(int sourceIndex, char[] destination, int destinationIndex, int count)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.CopyTo(sourceIndex, destination, destinationIndex, count);
+            }
+        }
+
+        public int EnsureCapacity(int capacity)
+        {
+            if (!IsCurrent())
+            {
+                return 0;
+            }
+
+            return entry.builder.EnsureCapacity(capacity);
+        }
+
+        public bool Equals(StringBuilder sb)
+        {
+            if (!IsCurrent())
+            {
+                return false;
+            }
+
+            return entry.builder.Equals(sb);
+        }
+
+        public StringBuilderEx Insert(int index, bool value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, byte value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, char value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, char[] value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, char[] value, int startIndex, int charCount)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value, startIndex, charCount);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, decimal value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, double value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, short value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, int value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, long value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, object value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, sbyte value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, float value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, string value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, string value, int count)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value, count);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, ushort value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, uint value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Insert(int index, ulong value)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Insert(index, value);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Remove(int startIndex, int length)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Remove(startIndex, length);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Replace(char oldChar, char newChar)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Replace(oldChar, newChar);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Replace(char oldChar, char newChar, int startIndex, int count)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Replace(oldChar, newChar, startIndex, count);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Replace(string oldValue, string newValue)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Replace(oldValue, newValue);
+            }
+
+            return this;
+        }
+
+        public StringBuilderEx Replace(string oldValue, string newValue, int startIndex, int count)
+        {
+            if (IsCurrent())
+            {
+                entry.builder.Replace(oldValue, newValue, startIndex, count);
+            }
+
+            return this;
+        }
+
+        public override string ToString()
+        {
+            if (!IsCurrent())
+            {
+                return string.Empty;
+            }
+
+            return entry.builder.ToString();
+        }
+
+        public string ToString(int startIndex, int length)
+        {
+            if (!IsCurrent())
+            {
+                return string.Empty;
+            }
+
+            return entry.builder.ToString(startIndex, length);
+        }
+
+        public void Dispose()
+        {
+            if (entry == null)
+            {
+                return;
+            }
+
+            entry.Release(version);
+        }
+
+        private sealed class Entry : IResettable
+        {
+            internal readonly StringBuilder builder;
+            internal int version;
+            internal bool isUsing;
+            internal bool fromPool;
+
+            public Entry()
+            {
+                builder = new StringBuilder();
+            }
+
+            public Entry(int capacity)
+            {
+                builder = new StringBuilder(capacity);
+            }
+
+            public Entry(string value)
+            {
+                builder = new StringBuilder(value);
+            }
+
+            public Entry(string value, int capacity)
+            {
+                builder = new StringBuilder(value, capacity);
+            }
+
+            public Entry(string value, int startIndex, int length, int capacity)
+            {
+                builder = new StringBuilder(value, startIndex, length, capacity);
+            }
+
+            public Entry(int capacity, int maxCapacity)
+            {
+                builder = new StringBuilder(capacity, maxCapacity);
+            }
+
+            public void Reset()
+            {
+                isUsing = false;
+                builder.Clear();
+            }
+
+            internal bool IsCurrent(int currentVersion)
+            {
+                return isUsing && version == currentVersion;
+            }
+
+            public void Release(int releaseVersion)
+            {
+                if (!IsCurrent(releaseVersion))
+                {
+                    return;
+                }
+
+                isUsing = false;
+                if (fromPool)
+                {
+                    ReferencePool<Entry>.Release(this);
+                }
+                else
+                {
+                    builder.Clear();
+                }
+            }
+        }
+    }
+}

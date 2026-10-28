@@ -37,8 +37,11 @@ namespace Framework.Pool
             {
                 disposable.Reset();
             }
-            
-            references.Add(t);
+
+            if (references.Count < 1024)
+            {
+                references.Add(t);
+            }
         }
 
         public static void Precache(int count)

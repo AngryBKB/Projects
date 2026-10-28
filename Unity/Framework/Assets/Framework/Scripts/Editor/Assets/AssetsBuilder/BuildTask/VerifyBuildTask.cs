@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Framework.Core;
+using Framework.Pool;
 
 namespace Framework.Editor
 {
@@ -36,7 +37,7 @@ namespace Framework.Editor
             var enumerable = differences as string[] ?? differences.ToArray();
             if (enumerable != null && enumerable.Length > 0)
             {
-                var builder = StringUtility.GetSharedStringBuilder();
+                using var builder = StringBuilderEx.Get();
                 foreach (var difference in enumerable)
                 {
                     builder.Append(difference);

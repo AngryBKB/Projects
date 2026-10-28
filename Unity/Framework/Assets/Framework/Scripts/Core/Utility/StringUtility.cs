@@ -1,13 +1,11 @@
 ﻿using System.Runtime.CompilerServices;
 using System.Text;
+using Framework.Pool;
 
 namespace Framework.Core
 {
     public static class StringUtility
     {
-        private static readonly StringBuilder stringBuilder = new StringBuilder(1024);
-        public static readonly StringBuilder sharedStringBuilder = new StringBuilder(1024);
-
         private static readonly string[] integers = new string[]
         {
             "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
@@ -22,47 +20,41 @@ namespace Framework.Core
             "90", "91", "92", "93", "94", "95", "96", "97", "98", "99",
         };
 
-        [MethodImpl((MethodImplOptions)256)]
-        public static StringBuilder GetSharedStringBuilder(bool clear = true)
-        {
-            if (clear)
-            {
-                sharedStringBuilder.Clear();
-            }
-            
-            return sharedStringBuilder;
-        }
         
         [JetBrains.Annotations.StringFormatMethod("format")]
         public static string Format(string format, object arg0)
         {
-            stringBuilder.Clear();
+            using var stringBuilder = StringBuilderEx.Get();
             stringBuilder.AppendFormat(format, arg0);
-            return stringBuilder.ToString();            
+            var value = stringBuilder.ToString();
+            return value;
         }
         
         [JetBrains.Annotations.StringFormatMethod("format")]
         public static string Format(string format, object arg0, object arg1)
         {
-            stringBuilder.Clear();
+            using var stringBuilder = StringBuilderEx.Get();
             stringBuilder.AppendFormat(format, arg0, arg1);
-            return stringBuilder.ToString();            
+            var value = stringBuilder.ToString();
+            return value;
         }
         
         [JetBrains.Annotations.StringFormatMethod("format")]
         public static string Format(string format, object arg0, object arg1, object arg2)
         {
-            stringBuilder.Clear();
+            using var stringBuilder = StringBuilderEx.Get();
             stringBuilder.AppendFormat(format, arg0, arg1, arg2);
-            return stringBuilder.ToString();            
+            var value = stringBuilder.ToString();
+            return value;
         }
         
         [JetBrains.Annotations.StringFormatMethod("format")]
         public static string Format(string format, params object[] args)
         {
-            stringBuilder.Clear();
+            using var stringBuilder = StringBuilderEx.Get();
             stringBuilder.AppendFormat(format, args);
-            return stringBuilder.ToString();
+            var value = stringBuilder.ToString();
+            return value;   
         }
 
         [MethodImpl((MethodImplOptions)256)]

@@ -2,6 +2,7 @@ using Framework.Core;
 using UnityEditor;
 using UnityEngine;
 using Framework.Core.Game;
+using Framework.Pool;
 
 namespace Framework.Editor
 {
@@ -40,8 +41,8 @@ namespace Framework.Editor
                 return;
             }
 
-            var builder = StringUtility.GetSharedStringBuilder();
-            manager.ToString(builder);
+            using var builder = StringBuilderEx.Get();;
+            manager.ToString(builder.builder);
             GUI.Label(r, builder.ToString(), previewLabelStyle);
         }
 
