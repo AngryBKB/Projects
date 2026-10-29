@@ -1,7 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using Framework.Core;
-using Framework.Core.Extention;
+using Framework.Core.Extension;
 using Framework.Pool;
 using UnityEngine;
 using Framework.Core.Game;

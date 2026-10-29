@@ -57,6 +57,7 @@ namespace Framework.Core.Game.CodeGen
                 {
                     ImportReferences();
                     ProcessCustomUIOperations();
+                    ProcessConfigConstructors();
                     ProcessAccess();
                 }
             }
@@ -201,6 +202,314 @@ namespace Framework.Core.Game.CodeGen
             ModuleInitializeILPP.AddModuleInitializes(moduleDefinition, new List<MethodReference> { moduleDefinition.ImportReference(initialize_MethodDefinition) });
         }
         
+        private void ProcessConfigConstructors()
+        {
+            var coreModule = assemblyDefinition.FindBaseModule("Framework.Core.dll", assemblyResolver);
+            var binaryBufferType = coreModule?.GetType("Framework.Core.BinaryBuffer");
+            var configType = coreGameModuleDefinition.GetType("Framework.Core.Game.Config");
+            if (binaryBufferType == null || configType == null)
+            {
+                log.Error("can not find BinaryBuffer or Config for config constructor generation.");
+                return;
+            }
+
+            var extensionModule = assemblyDefinition.FindBaseModule("Framework.Core.Extension.dll", assemblyResolver);
+            var extensionType = extensionModule?.GetType("Framework.Core.Extension.Extensions");
+            var configCtor = ResolveConfigCtor(configType);
+
+            foreach (var typeDefinition in moduleDefinition.GetAllTypes())
+            {
+                if (typeDefinition.IsAbstract || typeDefinition.FullName == configType.FullName || !typeDefinition.IsSubClassOf(configType.FullName))
+                {
+                    continue;
+                }
+
+                if (!typeDefinition.IsPublic)
+                {
+                    log.Error($"{typeDefinition.FullName} is not public.", typeDefinition);
+                    continue;
+                }
+
+                var fields = new List<FieldDefinition>();
+                CollectConfigFields(typeDefinition, configType.FullName, fields);
+                if (!TryResolveReads(fields, binaryBufferType, extensionType, out var reads))
+                {
+                    continue;
+                }
+
+                var ctor = FindConfigCtor(typeDefinition, binaryBufferType.FullName);
+                if (ctor == null)
+                {
+                    ctor = CreateCtor(typeDefinition, MethodAttributes.Public,
+                        new ParameterDefinition("id", ParameterAttributes.None, moduleDefinition.TypeSystem.Int32),
+                        new ParameterDefinition("buffer", ParameterAttributes.None, moduleDefinition.ImportReference(binaryBufferType)));
+                    EmitConfigCtor(ctor, configCtor, reads);
+                }
+                else if (IsEmptyCtor(ctor))
+                {
+                    EmitConfigCtor(ctor, configCtor, reads);
+                }
+            }
+        }
+
+        private MethodReference ResolveConfigCtor(TypeDefinition referencedConfigType)
+        {
+            var localConfig = moduleDefinition.GetType("Framework.Core.Game.Config");
+            if (localConfig != null)
+            {
+                var ctor = FindConfigBaseCtor(localConfig);
+                if (ctor == null)
+                {
+                    ctor = CreateCtor(localConfig, MethodAttributes.Family, new ParameterDefinition("id", ParameterAttributes.None, moduleDefinition.TypeSystem.Int32));
+                    EmitConfigIdCtor(ctor);
+                }
+                else if (IsEmptyCtor(ctor))
+                {
+                    EmitConfigIdCtor(ctor);
+                }
+
+                return ctor;
+            }
+
+            var existing = FindConfigBaseCtor(referencedConfigType);
+            if (existing != null)
+            {
+                return moduleDefinition.ImportReference(existing);
+            }
+
+            var declaringType = moduleDefinition.ImportReference(referencedConfigType);
+            var reference = new MethodReference(".ctor", moduleDefinition.TypeSystem.Void, declaringType)
+            {
+                HasThis = true
+            };
+            reference.Parameters.Add(new ParameterDefinition(moduleDefinition.TypeSystem.Int32));
+            return reference;
+        }
+
+        private static MethodDefinition CreateCtor(TypeDefinition typeDefinition, MethodAttributes visibility, params ParameterDefinition[] parameters)
+        {
+            var ctor = new MethodDefinition(".ctor", visibility | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName, typeDefinition.Module.TypeSystem.Void);
+            foreach (var parameter in parameters)
+            {
+                ctor.Parameters.Add(parameter);
+            }
+
+            typeDefinition.Methods.Add(ctor);
+            return ctor;
+        }
+
+        private static MethodDefinition FindConfigBaseCtor(TypeDefinition configType)
+        {
+            foreach (var method in configType.Methods)
+            {
+                if (method.IsConstructor && !method.IsStatic && method.Parameters.Count == 1 && method.Parameters[0].ParameterType.MetadataType == MetadataType.Int32)
+                {
+                    return method;
+                }
+            }
+
+            return null;
+        }
+
+        private static void CollectConfigFields(TypeDefinition typeDefinition, string configFullName, List<FieldDefinition> fields)
+        {
+            if (typeDefinition == null || typeDefinition.FullName == configFullName)
+            {
+                return;
+            }
+
+            CollectConfigFields(typeDefinition.BaseType?.Resolve(), configFullName, fields);
+            var declared = new List<FieldDefinition>();
+            foreach (var field in typeDefinition.Fields)
+            {
+                if (!field.IsPublic || field.IsStatic || field.IsSpecialName || field.HasConstant)
+                {
+                    continue;
+                }
+
+                declared.Add(field);
+            }
+
+            declared.Sort((a, b) => a.MetadataToken.RID.CompareTo(b.MetadataToken.RID));
+            fields.AddRange(declared);
+        }
+
+        private bool TryResolveReads(List<FieldDefinition> fields, TypeDefinition binaryBufferType, TypeDefinition extensionType, out List<ConfigFieldRead> reads)
+        {
+            reads = new List<ConfigFieldRead>(fields.Count);
+            foreach (var field in fields)
+            {
+                var fieldType = field.FieldType.Resolve();
+                var isEnum = fieldType != null && fieldType.IsEnum;
+                if (isEnum && fieldType.GetEnumUnderlyingType().MetadataType != MetadataType.Int32)
+                {
+                    log.Error($"{field.FullName} enum underlying type is not int.", field);
+                    return false;
+                }
+
+                var readType = isEnum ? moduleDefinition.TypeSystem.Int32 : field.FieldType;
+                var readMethod = FindReadMethod(binaryBufferType, readType) ?? FindReadMethod(extensionType, readType);
+                if (readMethod == null)
+                {
+                    log.Error($"{field.FullName} has no BinaryBuffer.Read for {field.FieldType.FullName}.", field);
+                    return false;
+                }
+
+                reads.Add(new ConfigFieldRead(field, moduleDefinition.ImportReference(readMethod), isEnum));
+            }
+
+            return true;
+        }
+
+        private static MethodDefinition FindReadMethod(TypeDefinition declaringType, TypeReference valueType)
+        {
+            if (declaringType == null)
+            {
+                return null;
+            }
+
+            foreach (var method in declaringType.Methods)
+            {
+                if (method.Name != "Read" || method.Parameters.Count != 1)
+                {
+                    continue;
+                }
+
+                if (method.Parameters[0].ParameterType is ByReferenceType byReference && byReference.ElementType.FullName == valueType.FullName)
+                {
+                    return method;
+                }
+            }
+
+            return null;
+        }
+
+        private static MethodDefinition FindConfigCtor(TypeDefinition typeDefinition, string binaryBufferFullName)
+        {
+            foreach (var method in typeDefinition.Methods)
+            {
+                if (!method.IsConstructor || method.IsStatic || method.Parameters.Count != 2)
+                {
+                    continue;
+                }
+
+                if (method.Parameters[0].ParameterType.MetadataType == MetadataType.Int32 && method.Parameters[1].ParameterType.FullName == binaryBufferFullName)
+                {
+                    return method;
+                }
+            }
+
+            return null;
+        }
+
+        private static bool IsEmptyCtor(MethodDefinition ctor)
+        {
+            var baseCalls = 0;
+            foreach (var instruction in ctor.Body.Instructions)
+            {
+                var code = instruction.OpCode.Code;
+                if (code == Code.Nop || code == Code.Ldarg_0 || code == Code.Ldarg_1 || code == Code.Ret)
+                {
+                    continue;
+                }
+
+                if ((code == Code.Call || code == Code.Callvirt) && instruction.Operand is MethodReference methodReference && methodReference.Name == ".ctor")
+                {
+                    baseCalls++;
+                    continue;
+                }
+
+                return false;
+            }
+
+            return baseCalls == 1;
+        }
+
+        private void EmitConfigIdCtor(MethodDefinition ctor)
+        {
+            var objectType = moduleDefinition.ImportReference(typeof(object)).Resolve();
+            var objectCtor = objectType?.Methods.FirstOrDefault(method => method.IsConstructor && !method.IsStatic && method.Parameters.Count == 0);
+            var idField = ctor.DeclaringType.Fields.FirstOrDefault(field => field.Name == "ID");
+            if (objectCtor == null || idField == null)
+            {
+                log.Error("Config ID constructor can not be generated.", ctor);
+                return;
+            }
+
+            var body = ctor.Body;
+            var ilProcessor = body.GetILProcessor();
+            ilProcessor.Clear();
+            body.Variables.Clear();
+            body.ExceptionHandlers.Clear();
+
+            ilProcessor.Emit(OpCodes.Ldarg_0);
+            ilProcessor.Emit(OpCodes.Call, moduleDefinition.ImportReference(objectCtor));
+            ilProcessor.Emit(OpCodes.Ldarg_0);
+            ilProcessor.Emit(OpCodes.Ldarg_1);
+            ilProcessor.Emit(OpCodes.Stfld, idField);
+            ilProcessor.Emit(OpCodes.Ret);
+            body.Optimize();
+        }
+
+        private void EmitConfigCtor(MethodDefinition ctor, MethodReference configCtor, List<ConfigFieldRead> reads)
+        {
+            var body = ctor.Body;
+            var ilProcessor = body.GetILProcessor();
+            ilProcessor.Clear();
+            body.Variables.Clear();
+            body.ExceptionHandlers.Clear();
+
+            ilProcessor.Emit(OpCodes.Ldarg_0);
+            ilProcessor.Emit(OpCodes.Ldarg_1);
+            ilProcessor.Emit(OpCodes.Call, configCtor);
+
+            VariableDefinition enumLocal = null;
+            foreach (var read in reads)
+            {
+                var field = moduleDefinition.ImportReference(read.field);
+                if (read.isEnum)
+                {
+                    if (enumLocal == null)
+                    {
+                        enumLocal = new VariableDefinition(moduleDefinition.TypeSystem.Int32);
+                        body.Variables.Add(enumLocal);
+                        body.InitLocals = true;
+                    }
+
+                    ilProcessor.Emit(OpCodes.Ldarg_2);
+                    ilProcessor.Emit(OpCodes.Ldloca, enumLocal);
+                    ilProcessor.Emit(OpCodes.Call, read.readMethod);
+                    ilProcessor.Emit(OpCodes.Ldarg_0);
+                    ilProcessor.Emit(OpCodes.Ldloc, enumLocal);
+                    ilProcessor.Emit(OpCodes.Stfld, field);
+                }
+                else
+                {
+                    ilProcessor.Emit(OpCodes.Ldarg_2);
+                    ilProcessor.Emit(OpCodes.Ldarg_0);
+                    ilProcessor.Emit(OpCodes.Ldflda, field);
+                    ilProcessor.Emit(OpCodes.Call, read.readMethod);
+                }
+            }
+
+            ilProcessor.Emit(OpCodes.Ret);
+            body.Optimize();
+        }
+
+        private readonly struct ConfigFieldRead
+        {
+            public readonly FieldDefinition field;
+            public readonly MethodReference readMethod;
+            public readonly bool isEnum;
+
+            public ConfigFieldRead(FieldDefinition field, MethodReference readMethod, bool isEnum)
+            {
+                this.field = field;
+                this.readMethod = readMethod;
+                this.isEnum = isEnum;
+            }
+        }
+
         private void ProcessAccess()
         {
             if (!isFrameworkCoreGameAssembly)

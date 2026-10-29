@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Examples.Cursor;
 using Framework.Core;
-using Framework.Core.Extention;
+using Framework.Core.Extension;
 using Framework.GameplayAbilities;
 using Framework.Pool;
 using Framework.Core.Game;

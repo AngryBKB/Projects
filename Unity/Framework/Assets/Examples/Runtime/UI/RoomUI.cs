@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Examples.Lockstep;
 using Framework.Core;
-using Framework.Core.Extention;
+using Framework.Core.Extension;
 using UnityEngine;
 using Framework.Core.Game;
 

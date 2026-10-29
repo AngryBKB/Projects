@@ -1,4 +1,4 @@
-﻿using Framework.Core;
+﻿#pragma warning disable CS0649
 using Framework.Core.Game;
 
 namespace Examples
@@ -6,10 +6,5 @@ namespace Examples
     public class NetErrorConfig : Config
     {
         public readonly string Tip;
-        
-        public NetErrorConfig(int id, BinaryBuffer buffer) : base(id)
-        {
-            buffer.Read(out Tip);
-        }
     }
 }

@@ -1,3 +1,4 @@
+#pragma warning disable CS0649
 namespace Framework.Core.Game
 {
     public class UIConfig : Config
@@ -9,17 +10,6 @@ namespace Framework.Core.Game
         //public readonly string Layer;
         public readonly UIStyle Style;
         public readonly bool Closable;
-
-        public UIConfig(int id, BinaryBuffer buffer) : base(id)
-        {
-            buffer.Read(out Asset);
-            buffer.Read(out GroupId);
-            //buffer.Read(out Layer);
-            buffer.Read(out int style);
-            Style = (UIStyle) style;
-            
-            buffer.Read(out Closable);
-        }
     }
 
     public enum UIStyle

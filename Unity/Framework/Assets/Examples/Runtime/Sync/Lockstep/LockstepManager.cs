@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
 using Framework.Core;
-using Framework.Core.Extention;
+using Framework.Core.Extension;
 using Framework.EntityComponent;
 using Framework.Logger;
 using Framework.Core.Game;

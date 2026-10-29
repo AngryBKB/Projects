@@ -2,7 +2,7 @@
 using Examples.Lockstep;
 using Cysharp.Threading.Tasks;
 using Framework.Core;
-using Framework.Core.Extention;
+using Framework.Core.Extension;
 using Framework.Core.Game;
 
 namespace Examples

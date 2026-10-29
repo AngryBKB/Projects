@@ -1,4 +1,5 @@
-﻿namespace Framework.Core.Game
+﻿#pragma warning disable CS0649
+namespace Framework.Core.Game
 {
     public class SoundGroupConfig : Config
     {
@@ -6,13 +7,5 @@
         public readonly float Volume;
         public readonly bool Loop;
         public readonly int MaxAgentCount;
-        
-        public SoundGroupConfig(int id, BinaryBuffer buffer) : base(id)
-        {
-            buffer.Read(out Name);
-            buffer.Read(out Volume);
-            buffer.Read(out Loop);
-            buffer.Read(out MaxAgentCount);
-        }
     }
 }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Framework.Core.Extention
+namespace Framework.Core.Extension
 {
     public static partial class Extensions
     {

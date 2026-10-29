@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Net;
-using Framework.Core.Extention;
+using Framework.Core.Extension;
 using Examples.Lockstep;
 using Framework.Core;
 using UnityEngine;

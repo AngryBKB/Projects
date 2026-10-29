@@ -2,7 +2,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using Framework.Core.Game;
 
-namespace Framework.Core.Extention
+namespace Framework.Core.Extension
 {
     public static partial class Extensions
     {

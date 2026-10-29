@@ -1,4 +1,4 @@
-using Framework.Core;
+#pragma warning disable CS0649
 using Framework.Core.Game;
 
 namespace Examples
@@ -18,23 +18,6 @@ namespace Examples
         public readonly float _float;
         public readonly double _double;
         public readonly string _string;
-        
-        public TestConfig(int id, BinaryBuffer buffer) : base(id)
-        {
-            buffer.Read(out _bool);
-            buffer.Read(out _byte);
-            buffer.Read(out _sbyte);
-            buffer.Read(out _char);
-            buffer.Read(out _short);
-            buffer.Read(out _ushort);
-            buffer.Read(out _int);
-            buffer.Read(out _uint);
-            buffer.Read(out _long);
-            buffer.Read(out _ulong);
-            buffer.Read(out _float);
-            buffer.Read(out _double);
-            buffer.Read(out _string);
-        }
 
         public override string ToString()
         {

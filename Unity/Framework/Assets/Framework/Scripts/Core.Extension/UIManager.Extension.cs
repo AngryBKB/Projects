@@ -4,7 +4,7 @@ using System.Linq;
 using Cysharp.Threading.Tasks;
 using Framework.Core.Game;
 
-namespace Framework.Core.Extention
+namespace Framework.Core.Extension
 {
     public static partial class Extensions
     {

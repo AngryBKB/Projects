@@ -1,3 +1,4 @@
+#pragma warning disable CS0649
 namespace Framework.Core.Game
 {
     public class UIGroupConfig : Config
@@ -6,13 +7,5 @@ namespace Framework.Core.Game
         // public readonly string[] Panels;
         // public readonly bool Raycast;
         public readonly bool Escapable;
-        
-        public UIGroupConfig(int id, BinaryBuffer buffer) : base(id)
-        {
-            buffer.Read(out Layer);
-            //buffer.Read(out Panels);
-            //buffer.Read(out Raycast);
-            buffer.Read(out Escapable);
-        }
     }
 }

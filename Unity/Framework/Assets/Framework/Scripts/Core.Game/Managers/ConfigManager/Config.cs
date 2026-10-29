@@ -1,12 +1,8 @@
-﻿namespace Framework.Core.Game
+﻿#pragma warning disable CS0649
+namespace Framework.Core.Game
 {
     public abstract class Config
     {
-        public int ID { get; }
-
-        protected Config(int id)
-        {
-            ID = id;
-        }
+        public readonly int ID;
     }
 }

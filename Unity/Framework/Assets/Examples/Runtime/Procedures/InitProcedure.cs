@@ -1,10 +1,8 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
-using Cysharp.Threading.Tasks;
 using Examples.Lockstep;
 using Framework.Core;
-using Framework.Core.Extention;
+using Framework.Core.Extension;
 using Framework.Core.Game;
 using Framework.GameplayTags;
 using Framework.Initialize;

@@ -1,4 +1,4 @@
-﻿using Framework.Core.Extention;
+﻿using Framework.Core.Extension;
 using Framework.Network;
 using Framework.Core.Game;
 

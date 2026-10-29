@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Framework.EntityComponent;
-using Framework.Core.Extention;
+using Framework.Core.Extension;
 using Framework.Core.Game;
 
 namespace Examples.Lockstep

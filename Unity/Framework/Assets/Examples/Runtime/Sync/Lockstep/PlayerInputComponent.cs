@@ -4,7 +4,7 @@ using Framework.Pool;
 using UnityEngine;
 using Random = UnityEngine.Random;
 using Framework.Core.Game;
-using Framework.Core.Extention;
+using Framework.Core.Extension;
 
 namespace Examples.Lockstep
 {

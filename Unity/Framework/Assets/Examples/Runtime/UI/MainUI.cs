@@ -5,7 +5,7 @@ using DG.Tweening;
 using Examples.Lockstep;
 using Framework.Core;
 using UnityEngine;
-using Framework.Core.Extention;
+using Framework.Core.Extension;
 using Framework.Logger;
 using UnityEngine.Profiling;
 using Framework.Core.Game;
