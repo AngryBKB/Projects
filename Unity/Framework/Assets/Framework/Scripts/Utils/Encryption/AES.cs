@@ -1,10 +1,13 @@
+using System;
 using System.Security.Cryptography;
 using System.Text;
 
 namespace Framework.Cryptography
 {
-    public class AES
+    public class AES : IDisposable
     {
+        private Aes aes;
+        
         private string key;
 
         public string Key
@@ -12,86 +15,115 @@ namespace Framework.Cryptography
             get { return key; }
             set
             {
-                if (value != key)
+                if (value == key)
                 {
-                    key = value;
-                    var rijndaelManaged = new RijndaelManaged
-                    {
-                        Key = Encoding.UTF8.GetBytes(key), Mode = CipherMode.ECB, Padding = PaddingMode.PKCS7
-                    };
-
-                    encryptoTransform = rijndaelManaged.CreateEncryptor();
-                    decryptoTransform = rijndaelManaged.CreateDecryptor();
+                    return;
                 }
+                
+                key = value;
+                Clear();
+
+                aes = CreateAes(value);
+                encryptorTransform = aes.CreateEncryptor();
+                decryptorTransform = aes.CreateDecryptor();
             }
         }
 
-        private ICryptoTransform encryptoTransform;
-        private ICryptoTransform decryptoTransform;
+        private ICryptoTransform encryptorTransform;
+        private ICryptoTransform decryptorTransform;
 
         public AES(string key)
         {
             Key = key;
         }
 
-        public byte[] Encrypt(byte[] encrypt)
+        private static Aes CreateAes(string key)
         {
-            return Encrypt(encrypt, encrypt.Length);
+            var aes = Aes.Create();
+            aes.Key = Encoding.UTF8.GetBytes(key);
+            aes.Mode = CipherMode.ECB;
+            aes.Padding = PaddingMode.PKCS7;
+            return aes;
         }
 
-        public byte[] Encrypt(byte[] encrypt, int inputCount)
+        public byte[] Encrypt(byte[] encrypt)
         {
-            return encryptoTransform.TransformFinalBlock(encrypt, 0, inputCount);
+            return Encrypt(encrypt, 0, encrypt.Length);
+        }
+
+        public byte[] Encrypt(byte[] encrypt, int inputOffset, int inputCount)
+        {
+            return encryptorTransform.TransformFinalBlock(encrypt, inputOffset, inputCount);
         }
 
         public byte[] Decrypt(byte[] decrypt)
         {
-            return Decrypt(decrypt, decrypt.Length);
+            return Decrypt(decrypt, 0, decrypt.Length);
         }
 
-        public byte[] Decrypt(byte[] decrypt, int inputCount)
+        public byte[] Decrypt(byte[] decrypt, int inputOffset, int inputCount)
         {
-            return decryptoTransform.TransformFinalBlock(decrypt, 0, inputCount);
+            return decryptorTransform.TransformFinalBlock(decrypt, inputOffset, inputCount);
         }
 
         public static byte[] Encrypt(byte[] encrypt, string key)
         {
-            return Encrypt(encrypt, encrypt.Length, key);
+            return Encrypt(encrypt, 0, encrypt.Length, key);
         }
 
-        public static byte[] Encrypt(byte[] encrypt, int inputCount, string key)
+        public static byte[] Encrypt(byte[] encrypt, int inputOffset, int inputCount, string key)
         {
             if (string.IsNullOrEmpty(key))
             {
                 return encrypt;
             }
 
-            var rijndaelManaged = new RijndaelManaged
-            {
-                Key = Encoding.UTF8.GetBytes(key), Mode = CipherMode.ECB, Padding = PaddingMode.PKCS7
-            };
-
-            return rijndaelManaged.CreateEncryptor().TransformFinalBlock(encrypt, 0, inputCount);
+            using var aes = CreateAes(key);
+            using var encryptor = aes.CreateEncryptor();
+            return encryptor.TransformFinalBlock(encrypt, inputOffset, inputCount);
         }
 
         public static byte[] Decrypt(byte[] decrypt, string key)
         {
-            return Decrypt(decrypt, decrypt.Length, key);
+            return Decrypt(decrypt, 0, decrypt.Length, key);
         }
 
-        public static byte[] Decrypt(byte[] decrypt, int inputCount, string key)
+        public static byte[] Decrypt(byte[] decrypt, int inputOffset, int inputCount, string key)
         {
             if (string.IsNullOrEmpty(key))
             {
                 return decrypt;
             }
 
-            var rijndaelManaged = new RijndaelManaged
-            {
-                Key = Encoding.UTF8.GetBytes(key), Mode = CipherMode.ECB, Padding = PaddingMode.PKCS7
-            };
+            using var aes = CreateAes(key);
+            using var decryptor = aes.CreateDecryptor();
+            return decryptor.TransformFinalBlock(decrypt, inputOffset, inputCount);
+        }
 
-            return rijndaelManaged.CreateDecryptor().TransformFinalBlock(decrypt, 0, inputCount);
+        private void Clear()
+        {
+            if (encryptorTransform != null)
+            {
+                encryptorTransform.Dispose();
+                encryptorTransform = null;
+            }
+            
+            if (decryptorTransform != null)
+            {
+                decryptorTransform.Dispose();
+                decryptorTransform = null;
+            }
+            
+            if (aes != null)
+            {
+                aes.Dispose();
+                aes = null;
+            }
+        }
+        
+        public void Dispose()
+        {
+            Clear();
         }
     }
 }

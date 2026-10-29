@@ -129,9 +129,10 @@ namespace Examples.StateSync
             units.Clear();
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             fixedUpdate.onTick -= Tick;
+            base.Dispose();
         }
     }
 
