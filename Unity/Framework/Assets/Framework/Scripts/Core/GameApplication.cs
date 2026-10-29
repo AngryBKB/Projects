@@ -53,6 +53,12 @@ namespace Framework.Core
             return true;
         }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        public static void Initialize()
+        {
+            isQuitting = false;
+        }
+        
         private IEnumerator Start()
         {
             Log.Debug("GameApplication Start");
@@ -132,7 +138,6 @@ namespace Framework.Core
             
             isQuitting = true;
             InvokeBeforeQuit();
-            events.Clear();
         }
 
         private static void InvokeBeforeQuit()
