@@ -52,7 +52,7 @@
 | --- | --- |
 | **Core** | 资源加载（Editor AssetDatabase / AssetBundle）、事件、日志、下载、本地化、HybridCLR、异步 Operation |
 | **Core.Game** | `GameEntry` 入口与各 Manager：对象池、配置表、本地化、音频、定时器、UI、流程、设置、文件、网络 |
-| **EntityComponent** | 轻量 Entity / Component 对象模型（由生命周期驱动，非数据导向 ECS），与独立服务器共用同一套源码。组件开关属性是 `enabled` |
+| **EntityComponent** | 轻量 Entity / Component 对象模型（由生命周期驱动，非数据导向 ECS），与独立服务器共用同一套源码。 |
 | **Network** | KCP（kcp2k）与 TCP、会话、局域网 Discovery |
 | **Netcode** | 类似 Netcode for GameObjects 的物体同步：NetworkVariable、生成/销毁、场景切换、自定义消息 |
 | **GameplayTag** | Unreal Engine GameplayTag 的 Unity 实现 |
