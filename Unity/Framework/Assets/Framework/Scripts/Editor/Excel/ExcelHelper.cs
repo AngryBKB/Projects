@@ -20,6 +20,32 @@ namespace Framework.Editor
 		private const string ConfigRecorder = "ConfigRecorder.bytes";
 		private delegate bool FieldWriter(BinaryBuffer buffer, string value);
 
+		private static readonly Dictionary<int, char> separators = new Dictionary<int, char>
+		{
+			{ 3, '&' },
+			{ 2, '|' },
+			{ 1, '+' },
+		};
+
+		private static readonly Dictionary<Type, string> configTypeNames = new Dictionary<Type, string>
+		{
+			{ typeof(string), "string" },
+			{ typeof(bool), "bool" },
+			{ typeof(byte), "byte" },
+			{ typeof(sbyte), "sbyte" },
+			{ typeof(char), "char" },
+			{ typeof(short), "short" },
+			{ typeof(ushort), "ushort" },
+			{ typeof(int), "int" },
+			{ typeof(uint), "uint" },
+			{ typeof(long), "long" },
+			{ typeof(ulong), "ulong" },
+			{ typeof(float), "float" },
+			{ typeof(double), "double" },
+			{ typeof(Vector2), "vector2" },
+			{ typeof(Vector3), "vector3" },
+		};
+		
 		private struct ConfigField
 		{
 			public string name;
@@ -309,7 +335,11 @@ namespace Framework.Editor
 
 		private static bool WriteArray(BinaryBuffer buffer, string value, int rank, FieldWriter writeElement)
 		{
-			var separator = rank == 3 ? '&' : rank == 2 ? '|' : '+';
+			if (!separators.TryGetValue(rank, out var separator))
+			{
+				return false;
+			}
+			
 			var values = value.Split(separator);
 			buffer.Write(values.Length);
 			if (rank == 1)
@@ -345,72 +375,12 @@ namespace Framework.Editor
 				type = type.GetElementType();
 			}
 
-			string name;
 			if (type.IsEnum)
 			{
-				name = "int";
+				return "int" + array;
 			}
-			else if (type == typeof(string))
-			{
-				name = "string";
-			}
-			else if (type == typeof(bool))
-			{
-				name = "bool";
-			}
-			else if (type == typeof(byte))
-			{
-				name = "byte";
-			}
-			else if (type == typeof(sbyte))
-			{
-				name = "sbyte";
-			}
-			else if (type == typeof(char))
-			{
-				name = "char";
-			}
-			else if (type == typeof(short))
-			{
-				name = "short";
-			}
-			else if (type == typeof(ushort))
-			{
-				name = "ushort";
-			}
-			else if (type == typeof(int))
-			{
-				name = "int";
-			}
-			else if (type == typeof(uint))
-			{
-				name = "uint";
-			}
-			else if (type == typeof(long))
-			{
-				name = "long";
-			}
-			else if (type == typeof(ulong))
-			{
-				name = "ulong";
-			}
-			else if (type == typeof(float))
-			{
-				name = "float";
-			}
-			else if (type == typeof(double))
-			{
-				name = "double";
-			}
-			else if (type == typeof(Vector2))
-			{
-				name = "vector2";
-			}
-			else if (type == typeof(Vector3))
-			{
-				name = "vector3";
-			}
-			else
+
+			if (!configTypeNames.TryGetValue(type, out var name))
 			{
 				return null;
 			}
