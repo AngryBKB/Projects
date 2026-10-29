@@ -7,6 +7,9 @@ using Framework.Core.Game;
 
 namespace Examples
 {
+    /// <summary>
+    /// 帧同步演示。权威是同一条指令序列的演算结果，不以客户端上报的坐标为准。见 Sync/SyncAuthority.md。
+    /// </summary>
     public class LockstepProcedure : ExampleProcedure
     {
         private SceneAsset sceneAsset;

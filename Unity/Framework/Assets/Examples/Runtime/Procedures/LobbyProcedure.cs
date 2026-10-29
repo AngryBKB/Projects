@@ -8,6 +8,9 @@ using Framework.Core.Game;
 
 namespace Examples
 {
+    /// <summary>
+    /// 状态同步演示。权威是服务器上的 Lobby 下发的状态。客户端 Lobby 只做显示和预测。见 Sync/SyncAuthority.md。
+    /// </summary>
     public class LobbyProcedure : ExampleProcedure
     {
         private SceneAsset sceneAsset;

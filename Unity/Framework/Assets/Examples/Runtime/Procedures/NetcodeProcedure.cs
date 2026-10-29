@@ -6,6 +6,9 @@ using Framework.Netcode;
 
 namespace Examples
 {
+    /// <summary>
+    /// Netcode 演示。权威在 Netcode 服务端或对象所有者上，不使用帧同步和状态同步的世界。见 Sync/SyncAuthority.md。
+    /// </summary>
     public class NetcodeProcedure : ExampleProcedure
     {
         private SceneAsset sceneAsset;
