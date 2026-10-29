@@ -7,10 +7,10 @@ namespace Framework.Core.Game
     public class NetManager : Manager
     {
         [SerializeField]
-        private string ip = "127.0.0.1";
+        private string defaultIP = "127.0.0.1";
         
         [SerializeField]
-        private int port = 7788;
+        private int defaultPort = 7788;
 
         [SerializeField]
         private NetworkProtocol protocol = NetworkProtocol.Tcp;
@@ -22,11 +22,21 @@ namespace Framework.Core.Game
             network = newNetwork;
         }
 
-        public void Setup()
+        private bool CheckNetworkIsInitialized()
         {
             if (network == null)
             {
                 Debug.LogError("Network is not initialized!");
+                return false;
+            }
+            
+            return true;
+        }
+        
+        public void Setup()
+        {
+            if (!CheckNetworkIsInitialized())
+            {
                 return;
             }
             
@@ -35,24 +45,22 @@ namespace Framework.Core.Game
 
         public ISession Connect()
         {
-            if (network == null)
+            if (!CheckNetworkIsInitialized())
             {
-                Debug.LogError("Network is not initialized!");
+                return null;
+            }
+            
+            return network.Connect(new IPEndPoint(IPAddress.Parse(defaultIP), defaultPort));
+        }
+
+        public ISession ConnectWith(string ip, int port)
+        {
+            if (!CheckNetworkIsInitialized())
+            {
                 return null;
             }
             
             return network.Connect(new IPEndPoint(IPAddress.Parse(ip), port));
-        }
-
-        public ISession ConnectWith(string inIp, int inPort)
-        {
-            if (network == null)
-            {
-                Debug.LogError("Network is not initialized!");
-                return null;
-            }
-            
-            return network.Connect(new IPEndPoint(IPAddress.Parse(inIp), inPort));
         }
 
         private void LateUpdate()
