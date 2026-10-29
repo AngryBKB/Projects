@@ -23,6 +23,8 @@ namespace Examples
                 {
                     s2c_login.error = NetError.ERR_Login_AccountInvalid;
                 }
+
+                GameThread.Post(() => FinishLogin(session, s2c_login, accountData));
             }
             else
             {
@@ -31,8 +33,13 @@ namespace Examples
                 {
                     s2c_login.error = NetError.ERR_Login_TokenInvalid;
                 }
-            }
 
+                FinishLogin(session, s2c_login, accountData);
+            }
+        }
+    
+        private static void FinishLogin(Session session, S2C_Login s2c_login, AccountData accountData)
+        {
             if (!session.isConnect)
             {
                 return;
@@ -40,6 +47,7 @@ namespace Examples
             
             if (accountData != null)
             {
+                var playersComponent = session.GetEntityParent().GetComponent<PlayersComponent>();
                 s2c_login.player = accountData.playerData;
                 
                 var player = playersComponent.FindPlayer(accountData.playerData.id);

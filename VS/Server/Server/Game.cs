@@ -25,6 +25,7 @@ namespace Examples
         public void Tick()
         {
             Time.Tick();
+            GameThread.Run();
             Update();
             LateUpdate();
             fixedUpdate.Update();

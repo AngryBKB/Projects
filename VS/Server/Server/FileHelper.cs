@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading.Tasks;
+using Framework.Pool;
 using Newtonsoft.Json;
 
 namespace Examples
@@ -38,6 +39,21 @@ namespace Examples
         {
             var path = Path.Combine(Directory, fileName);
             var str = JsonConvert.SerializeObject(datas);
+            var bytes = Encoding.UTF8.GetBytes(str);
+            var file = File.Open(path, FileMode.Create, FileAccess.Write, FileShare.Write);
+            await file.WriteAsync(bytes);
+            file.Close();
+        }
+        
+        public static async Task WriteFiles<T>(string fileName, IEnumerable<T> datas)
+        {
+            var temps = ListPool<T>.Get();
+            temps.AddRange(datas);
+            
+            var path = Path.Combine(Directory, fileName);
+            var str = JsonConvert.SerializeObject(temps);
+            ListPool<T>.Release(temps);
+
             var bytes = Encoding.UTF8.GetBytes(str);
             var file = File.Open(path, FileMode.Create, FileAccess.Write, FileShare.Write);
             await file.WriteAsync(bytes);

@@ -1,6 +1,4 @@
-﻿using Framework.Network;
-
-namespace Examples
+﻿namespace Examples
 {
     public class SceneNetworkComponent : NetworkComponent
     {
@@ -10,7 +8,10 @@ namespace Examples
             Setup(Game.globalOptions.protocol);
             // serializer = new MessageSerializer();
             // dispatcher = new MessageDispatcher();
-            
+        }
+
+        public void StartAccept()
+        {
             var scene = (Scene)entity;
             Accept(scene.config.ipEndPoint);
         }

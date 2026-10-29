@@ -8,7 +8,6 @@ using Framework.Network;
 using Framework.EntityComponent;
 using Framework.Hash;
 using Framework.Logger;
-using Framework.Pool;
 
 namespace Examples
 {
@@ -20,20 +19,34 @@ namespace Examples
         private const string AccountsFile = "accounts.txt";
         private readonly Dictionary<string, AccountData> accountDatas = new Dictionary<string, AccountData>();
         
-        public async void Awake()
+        public void Awake()
+        {
+            LoadAccounts();
+        }
+
+        private async void LoadAccounts()
         {
             var datas = await FileHelper.ReadFiles<AccountData>(AccountsFile);
-            if (datas != null)
+            GameThread.Post(() =>
             {
-                foreach (var data in datas)
+                if (datas != null)
                 {
-                    accountDatas.Add(data.account, data);
-                    if (data.playerData.id > playerId)
+                    foreach (var data in datas)
                     {
-                        playerId = data.playerData.id;
+                        accountDatas.Add(data.account, data);
+                        if (data.playerData.id > playerId)
+                        {
+                            playerId = data.playerData.id;
+                        }
                     }
                 }
-            }
+
+                var sceneNetworkComponent = entity.GetComponent<SceneNetworkComponent>();
+                if (sceneNetworkComponent != null)
+                {
+                    sceneNetworkComponent.StartAccept();
+                }
+            });
         }
         
         public bool TryFindAccount(string account, out AccountData accountData)
@@ -157,10 +170,7 @@ namespace Examples
 
         private async Task WriteFiles()
         {
-            var datas = ListPool<AccountData>.Get();
-            datas.AddRange(accountDatas.Values);
-            await FileHelper.WriteFiles(AccountsFile, datas);
-            ListPool<AccountData>.Release(datas);
+            await FileHelper.WriteFiles(AccountsFile, accountDatas.Values);
         }
     }
 }
