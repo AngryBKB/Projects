@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using Framework.Core;
 using Framework.Logger;
 using JetBrains.Annotations;
@@ -12,26 +13,139 @@ using UnityEditor;
 
 namespace Framework.Editor
 {
-	public class ExcelHelper
+	public static class ExcelHelper
 	{
 		private const int IntLength = sizeof(int);
 		private const string ConfigExcelsPath = "Excels";
 		private const string OutputDirectory = "ConfigBytes";
 		private const string ConfigRecorder = "ConfigRecorder.bytes";
-		private static readonly Dictionary<string, Type> configTypes = new Dictionary<string, Type>(64);
+		private struct ConfigField
+		{
+			public string name;
+			public string type;
+		}
+
+		private static readonly Dictionary<string, ConfigField[]> configFields = new Dictionary<string, ConfigField[]>(64);
 
 		private static void CacheConfigTypes()
 		{
-			configTypes.Clear();
+			configFields.Clear();
+			var fields = new List<ConfigField>();
 			foreach (var type in TypeCache.GetTypesDerivedFrom<Config>())
 			{
 				if (type.IsAbstract || string.IsNullOrEmpty(type.FullName))
 				{
 					continue;
 				}
-				
-				configTypes.Add(type.FullName, type);
+
+				fields.Clear();
+				CollectFields(type, fields);
+				configFields.Add(type.FullName, fields.ToArray());
 			}
+		}
+
+		private static void CollectFields(Type type, List<ConfigField> fields)
+		{
+			if (type == null || type == typeof(Config))
+			{
+				return;
+			}
+
+			CollectFields(type.BaseType, fields);
+			var declared = type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly);
+			Array.Sort(declared, (a, b) => a.MetadataToken.CompareTo(b.MetadataToken));
+			foreach (var field in declared)
+			{
+				var configType = ToConfigType(field.FieldType);
+				if (configType == null)
+				{
+					throw new FormatException($"unsupported config field: {type.FullName}.{field.Name} ({field.FieldType})");
+				}
+
+				fields.Add(new ConfigField { name = field.Name, type = configType });
+			}
+		}
+
+		private static string ToConfigType(Type type)
+		{
+			var array = "";
+			while (type.IsArray)
+			{
+				array += "[]";
+				type = type.GetElementType();
+			}
+
+			string name;
+			if (type.IsEnum)
+			{
+				name = "int";
+			}
+			else if (type == typeof(string))
+			{
+				name = "string";
+			}
+			else if (type == typeof(bool))
+			{
+				name = "bool";
+			}
+			else if (type == typeof(byte))
+			{
+				name = "byte";
+			}
+			else if (type == typeof(sbyte))
+			{
+				name = "sbyte";
+			}
+			else if (type == typeof(char))
+			{
+				name = "char";
+			}
+			else if (type == typeof(short))
+			{
+				name = "short";
+			}
+			else if (type == typeof(ushort))
+			{
+				name = "ushort";
+			}
+			else if (type == typeof(int))
+			{
+				name = "int";
+			}
+			else if (type == typeof(uint))
+			{
+				name = "uint";
+			}
+			else if (type == typeof(long))
+			{
+				name = "long";
+			}
+			else if (type == typeof(ulong))
+			{
+				name = "ulong";
+			}
+			else if (type == typeof(float))
+			{
+				name = "float";
+			}
+			else if (type == typeof(double))
+			{
+				name = "double";
+			}
+			else if (type == typeof(Vector2))
+			{
+				name = "vector2";
+			}
+			else if (type == typeof(Vector3))
+			{
+				name = "vector3";
+			}
+			else
+			{
+				return null;
+			}
+
+			return name + array;
 		}
 		
 		public static void ParseExcels(string path)
@@ -64,7 +178,7 @@ namespace Framework.Editor
 
 		private static void ParseExcel(string file, Dictionary<string, BinaryBuffer> recorder)
 		{
-			var excelPackage = new ExcelPackage(new FileInfo(file));
+			using var excelPackage = new ExcelPackage(new FileInfo(file));
 			var worksheets = excelPackage.Workbook.Worksheets;
 			foreach (var worksheet in worksheets)
 			{
@@ -87,10 +201,9 @@ namespace Framework.Editor
 					key = file.Substring(index1 + 1, index2 - index1).Replace('/', '.') + key;
 				}
 
-				if (!configTypes.TryGetValue(key, out _))
+				if (!configFields.TryGetValue(key, out var fields))
 				{
-					Log.ErrorFormat("can not find config type: {0}", key);
-					continue;
+					throw new FormatException($"can not find config type: {key}");
 				}
 				
 				if (recorder.TryGetValue(key, out var buffer))
@@ -101,11 +214,22 @@ namespace Framework.Editor
 
 				var rows = worksheet.Dimension.End.Row;
 				var cols = worksheet.Dimension.End.Column;
+				if (cols - 1 != fields.Length)
+				{
+					throw new FormatException($"config field count mismatch: {key} excel:{cols - 1} type:{fields.Length}");
+				}
 
-				var types = new string[cols - 1];
+				var types = new string[fields.Length];
 				for (var j = 2; j <= cols; j++)
 				{
-					types[j - 2] = worksheet.Cells[1, j].Value.ToString().ToLower();
+					var index = j - 2;
+					types[index] = worksheet.Cells[1, j].Value.ToString().Trim().ToLower();
+					var fieldName = worksheet.Cells[3, j].Value?.ToString().Trim();
+					var field = fields[index];
+					if (fieldName != field.name || types[index] != field.type)
+					{
+						throw new FormatException($"config field mismatch: {key} column {j} excel:{fieldName}:{types[index]} type:{field.name}:{field.type}");
+					}
 				}
 
 				buffer = new BinaryBuffer(1024);
@@ -128,7 +252,6 @@ namespace Framework.Editor
 						var value = worksheet.Cells[i, j].Value?.ToString();
 						if (!WriteData(buffer, types[j - 2], value))
 						{
-							excelPackage.Dispose();
 							throw new FormatException($"parse excel failed: {types[j - 2]}-'{key}'-'{value}'({i},{j})");
 						}
 					}
@@ -136,8 +259,6 @@ namespace Framework.Editor
 
 				recorder.Add(key, buffer);
 			}
-
-			excelPackage.Dispose();
 		}
 
 		private static bool WriteData(BinaryBuffer buffer, string type, string value)
