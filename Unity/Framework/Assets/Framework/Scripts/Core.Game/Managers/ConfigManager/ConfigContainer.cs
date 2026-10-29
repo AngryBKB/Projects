@@ -56,14 +56,10 @@ namespace Framework.Core.Game
                 }
 
                 buffer.SetPosition(pos);
-                config = Activator.CreateInstance(type, id, buffer) as Config;
+                config = CreateConfig(id);
                 if (config != null)
                 {
                     configs.Add(id, config);
-                }
-                else
-                {
-                    Log.ErrorFormat("create config({0}) failed!", type);
                 }
             }
 
@@ -75,17 +71,25 @@ namespace Framework.Core.Game
             foreach (var idPos in idPosMaps.Where(idPos => !configs.ContainsKey(idPos.Key)))
             {
                 buffer.SetPosition(idPos.Value);
-                if (Activator.CreateInstance(type, idPos.Key, buffer) is Config config)
+                var config = CreateConfig(idPos.Key);
+                if (config != null)
                 {
                     configs.Add(idPos.Key, config);
-                }
-                else
-                {
-                    Log.ErrorFormat("create config({0}) failed!", type);
                 }
             }
 
             return configs.Values.ToArray();
+        }
+
+        private Config CreateConfig(int id)
+        {
+            var config = Config.Create(type, id, buffer);
+            if (config == null)
+            {
+                Log.ErrorFormat("create config({0}) failed!", type);
+            }
+
+            return config;
         }
 
         public void Dispose()

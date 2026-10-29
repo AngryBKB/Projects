@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Framework.CodeGen;
@@ -216,6 +217,17 @@ namespace Framework.Core.Game.CodeGen
             var extensionModule = assemblyDefinition.FindBaseModule("Framework.Core.Extension.dll", assemblyResolver);
             var extensionType = extensionModule?.GetType("Framework.Core.Extension.Extensions");
             var configCtor = ResolveConfigCtor(configType);
+            var factories = new List<MethodDefinition>();
+            var register = FindRegisterMethod(configType);
+            if (register == null)
+            {
+                log.Error("Config has no Register method.", configType);
+                return;
+            }
+
+            var registerReference = moduleDefinition.ImportReference(register);
+            var getTypeFromHandle = moduleDefinition.ImportReference(typeof(Type).GetMethod(nameof(Type.GetTypeFromHandle)));
+            var factoryCtor = ImportConfigFactoryCtor(moduleDefinition.ImportReference(binaryBufferType), moduleDefinition.ImportReference(configType));
 
             foreach (var typeDefinition in moduleDefinition.GetAllTypes())
             {
@@ -249,7 +261,89 @@ namespace Framework.Core.Game.CodeGen
                 {
                     EmitConfigCtor(ctor, configCtor, reads);
                 }
+
+                factories.Add(EmitConfigFactory(typeDefinition, ctor, binaryBufferType, configType));
             }
+
+            EmitConfigFactoryInitializer(factories, registerReference, getTypeFromHandle, factoryCtor);
+        }
+
+        private static MethodDefinition FindRegisterMethod(TypeDefinition configType)
+        {
+            foreach (var method in configType.Methods)
+            {
+                if (method.IsStatic && method.Name == "Register" && method.Parameters.Count == 2)
+                {
+                    return method;
+                }
+            }
+
+            return null;
+        }
+
+        private MethodReference ImportConfigFactoryCtor(TypeReference binaryBufferType, TypeReference configType)
+        {
+            var funcType = new GenericInstanceType(moduleDefinition.ImportReference(typeof(Func<,,>)));
+            funcType.GenericArguments.Add(moduleDefinition.TypeSystem.Int32);
+            funcType.GenericArguments.Add(binaryBufferType);
+            funcType.GenericArguments.Add(configType);
+            var ctor = new MethodReference(".ctor", moduleDefinition.TypeSystem.Void, funcType)
+            {
+                HasThis = true
+            };
+            ctor.Parameters.Add(new ParameterDefinition(moduleDefinition.TypeSystem.Object));
+            ctor.Parameters.Add(new ParameterDefinition(moduleDefinition.TypeSystem.IntPtr));
+            return ctor;
+        }
+
+        private MethodDefinition EmitConfigFactory(TypeDefinition typeDefinition, MethodDefinition ctor, TypeDefinition binaryBufferType, TypeDefinition configType)
+        {
+            var method = new MethodDefinition("__ILPost_Create", MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig, moduleDefinition.ImportReference(configType));
+            method.Parameters.Add(new ParameterDefinition("id", ParameterAttributes.None, moduleDefinition.TypeSystem.Int32));
+            method.Parameters.Add(new ParameterDefinition("buffer", ParameterAttributes.None, moduleDefinition.ImportReference(binaryBufferType)));
+            typeDefinition.Methods.Add(method);
+
+            var ilProcessor = method.Body.GetILProcessor();
+            ilProcessor.Emit(OpCodes.Ldarg_0);
+            ilProcessor.Emit(OpCodes.Ldarg_1);
+            ilProcessor.Emit(OpCodes.Newobj, ctor);
+            ilProcessor.Emit(OpCodes.Castclass, moduleDefinition.ImportReference(configType));
+            ilProcessor.Emit(OpCodes.Ret);
+            method.Body.Optimize();
+            return method;
+        }
+
+        private void EmitConfigFactoryInitializer(List<MethodDefinition> factories, MethodReference register, MethodReference getTypeFromHandle, MethodReference factoryCtor)
+        {
+            if (factories.Count == 0)
+            {
+                return;
+            }
+
+            var initializer = new TypeDefinition("__ILPost_Generate", "ConfigFactoryInitializer", TypeAttributes.AnsiClass | TypeAttributes.NotPublic | TypeAttributes.Sealed | TypeAttributes.Abstract | TypeAttributes.BeforeFieldInit, moduleDefinition.TypeSystem.Object);
+            moduleDefinition.Types.Add(initializer);
+            var initialize = new MethodDefinition("Initialize", MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig, moduleDefinition.TypeSystem.Void);
+            initializer.Methods.Add(initialize);
+            initialize.AddRuntimeInitializeOnLoadAttribute(assemblyDefinition, UnityEngine.RuntimeInitializeLoadType.BeforeSceneLoad);
+            if (isDefineEditor)
+            {
+                initialize.AddInitializeOnLoadAttribute(assemblyDefinition);
+            }
+
+            var ilProcessor = initialize.Body.GetILProcessor();
+            foreach (var factory in factories)
+            {
+                ilProcessor.Emit(OpCodes.Ldtoken, moduleDefinition.ImportReference(factory.DeclaringType));
+                ilProcessor.Emit(OpCodes.Call, getTypeFromHandle);
+                ilProcessor.Emit(OpCodes.Ldnull);
+                ilProcessor.Emit(OpCodes.Ldftn, factory);
+                ilProcessor.Emit(OpCodes.Newobj, factoryCtor);
+                ilProcessor.Emit(OpCodes.Call, register);
+            }
+
+            ilProcessor.Emit(OpCodes.Ret);
+            initialize.Body.Optimize();
+            ModuleInitializeILPP.AddModuleInitializes(moduleDefinition, new List<MethodReference> { initialize });
         }
 
         private MethodReference ResolveConfigCtor(TypeDefinition referencedConfigType)

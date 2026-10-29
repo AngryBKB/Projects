@@ -40,7 +40,7 @@ namespace Framework.CodeGen
             return reference;
         }
         
-        public static void AddRuntimeInitializeOnLoadAttribute(this MethodDefinition methodDefinition, AssemblyDefinition assemblyDefinition, RuntimeInitializeLoadType loadType = RuntimeInitializeLoadType.AfterSceneLoad)
+        public static void AddRuntimeInitializeOnLoadAttribute(this MethodDefinition methodDefinition, AssemblyDefinition assemblyDefinition, RuntimeInitializeLoadType loadType = RuntimeInitializeLoadType.BeforeSceneLoad)
         {
             var moduleDefinition = assemblyDefinition.MainModule;
             var typeReference = moduleDefinition.ImportReference(typeof(RuntimeInitializeOnLoadMethodAttribute));
