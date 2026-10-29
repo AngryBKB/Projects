@@ -1,5 +1,4 @@
-﻿#if Server
-using Framework.Core.Game;
+﻿using Framework.Core.Game;
 using System.Collections.Generic;
 using Framework.Network;
 using Framework.EntityComponent;
@@ -116,4 +115,3 @@ namespace Examples.StateSync
         }
     }
 }
-#endif

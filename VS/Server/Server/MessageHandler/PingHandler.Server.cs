@@ -1,5 +1,4 @@
-﻿#if Server
-using Framework.Core.Game;
+﻿using Framework.Core.Game;
 using Framework.Network;
 using Framework.EntityComponent;
 
@@ -26,4 +25,3 @@ namespace Examples
         }
     }
 }
-#endif

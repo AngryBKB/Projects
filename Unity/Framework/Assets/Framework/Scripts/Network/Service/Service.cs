@@ -101,7 +101,13 @@ namespace Framework.Network
 
         public virtual bool TryGetChannel(int channelId, out Channel channel)
         {
-            return channels.TryGetValue(channelId, out channel);
+            if (channelId > 0)
+            {
+                return channels.TryGetValue(channelId, out channel);
+            }
+            
+            channel = null;
+            return false;
         }
         
         internal virtual void CloseChannel(int channelId, bool immediate)

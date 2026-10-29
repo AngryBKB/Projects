@@ -1,5 +1,4 @@
-﻿#if Server
-using Framework.Network;
+﻿using Framework.Network;
 using Framework.EntityComponent;
 
 namespace Examples
@@ -18,4 +17,3 @@ namespace Examples
         }
     }
 }
-#endif

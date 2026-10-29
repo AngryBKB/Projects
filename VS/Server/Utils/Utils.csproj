@@ -67,6 +67,9 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\IObjectPool.cs">
         <Link>Pool\IObjectPool.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\IResettable.cs">
+        <Link>Pool\IResettable.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\ListPool.cs">
         <Link>Pool\ListPool.cs</Link>
       </Compile>

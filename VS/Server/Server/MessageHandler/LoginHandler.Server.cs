@@ -1,5 +1,4 @@
-﻿#if Server
-using Framework.Core.Game;
+﻿using Framework.Core.Game;
 using Framework.Network;
 using Framework.EntityComponent;
 
@@ -16,45 +15,43 @@ namespace Examples
             var playersComponent = session.GetEntityParent().GetComponent<PlayersComponent>();
             var c2s_login = (C2S_Login)request;
 
-            var loginCallback = (AccountData account) =>
-            {
-                s2c_login.player = account.playerData;
-                
-                var player = playersComponent.FindPlayer(account.playerData.id);
-                if (player != null)
-                {
-                    player.OnKick();
-                }
-
-                s2c_login.token = account.token;
-                s2c_login.time = Time.time;
-                s2c_login.timeZoneFromTicks = Time.timeZone.Ticks;
-                playersComponent.AddPlayer(session, s2c_login.player);
-            };
-
+            AccountData accountData;
             if (string.IsNullOrEmpty(c2s_login.token))
             {
-                var accountData = await playersComponent.TryFindOrCreateAccount(c2s_login.account, c2s_login.password);
-                if (accountData != null)
-                {
-                    loginCallback(accountData);
-                }
-                else
+                accountData = await playersComponent.TryFindOrCreateAccount(c2s_login.account, c2s_login.password);
+                if (accountData == null)
                 {
                     s2c_login.error = NetError.ERR_Login_AccountInvalid;
                 }
             }
             else
             {
-                var accountData = playersComponent.TryFindAccountByToken(c2s_login.token);
-                if (accountData != null)
-                {
-                    loginCallback(accountData);
-                }
-                else
+                accountData = playersComponent.TryFindAccountByToken(c2s_login.token);
+                if (accountData == null)
                 {
                     s2c_login.error = NetError.ERR_Login_TokenInvalid;
                 }
+            }
+
+            if (!session.isConnect)
+            {
+                return;
+            }
+            
+            if (accountData != null)
+            {
+                s2c_login.player = accountData.playerData;
+                
+                var player = playersComponent.FindPlayer(accountData.playerData.id);
+                if (player != null)
+                {
+                    player.OnKick();
+                }
+
+                s2c_login.token = accountData.token;
+                s2c_login.time = Time.time;
+                s2c_login.timeZoneFromTicks = Time.timeZone.Ticks;
+                playersComponent.AddPlayer(session, s2c_login.player);
             }
             
             session.Reply(s2c_login);
@@ -73,4 +70,3 @@ namespace Examples
         }
     }
 }
-#endif

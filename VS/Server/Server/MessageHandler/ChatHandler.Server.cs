@@ -1,9 +1,7 @@
-﻿#if Server
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Framework.Core.Game;
 using Framework.EntityComponent;
 using Framework.Network;
-
 
 namespace Examples
 {
@@ -51,5 +49,3 @@ namespace Examples
         }
     }
 }
-
-#endif

@@ -1,5 +1,4 @@
-﻿#if Server
-using Framework.Core.Game;
+﻿using Framework.Core.Game;
 using Framework.Network;
 using Framework.Pool;
 using Framework.EntityComponent;
@@ -220,4 +219,3 @@ namespace Examples.Lockstep
         }
     }
 }
-#endif

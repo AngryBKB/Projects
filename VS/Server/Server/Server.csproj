@@ -53,26 +53,8 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\ExampleSession.cs">
         <Link>Net\ExampleSession.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\ChatHandler.Server.cs">
-        <Link>Net\MessageHandler\ChatHandler.Server.cs</Link>
-      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\IHandler.cs">
         <Link>Net\MessageHandler\IHandler.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\InputHandler.Server.cs">
-        <Link>Net\MessageHandler\InputHandler.Server.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LobbyHandler.Server.cs">
-        <Link>Net\MessageHandler\LobbyHandler.Server.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LockstepHandler.Server.cs">
-        <Link>Net\MessageHandler\LockstepHandler.Server.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\LoginHandler.Server.cs">
-        <Link>Net\MessageHandler\LoginHandler.Server.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\PingHandler.Server.cs">
-        <Link>Net\MessageHandler\PingHandler.Server.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHelper\MessageAttribute.cs">
         <Link>Net\MessageHelper\MessageAttribute.cs</Link>
@@ -149,6 +131,7 @@
 
     <ItemGroup>
       <Folder Include="FixedUpdate" />
+      <Folder Include="MessageHandler\" />
     </ItemGroup>
 
 </Project>

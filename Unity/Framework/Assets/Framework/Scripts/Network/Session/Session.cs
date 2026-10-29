@@ -20,7 +20,7 @@ namespace Framework.Network
         {
             get
             {
-                return network.ChannelIsConnect(channelId);
+                return network != null && network.ChannelIsConnect(channelId);
             }
         }
 
@@ -94,17 +94,18 @@ namespace Framework.Network
             }
 
             isClosed = true;
-            if (onDispose != null)
-            {
-                onDispose.Invoke();
-            }
-            
             channelId = 0;
-            network = null;
+
+            //network = null;
             onConnect = null;
             onDisconnect = null;
             onError = null;
-            onDispose = null;
+            
+            if (onDispose != null)
+            {
+                onDispose.Invoke();
+                onDispose = null;
+            }
         }
     }
 }

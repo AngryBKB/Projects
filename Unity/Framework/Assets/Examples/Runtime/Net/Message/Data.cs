@@ -1,13 +1,11 @@
-﻿using Newtonsoft.Json;
-
-namespace Examples
+﻿namespace Examples
 {
 #if Server
     public class AccountData
     {
         public string account;
         public string password;
-        [JsonIgnore]
+        [Newtonsoft.Json.JsonIgnore]
         public string token;
         public string tokenHash;
         public PlayerData playerData;
