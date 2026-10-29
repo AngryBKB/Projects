@@ -53,14 +53,14 @@
 | **Core** | 资源加载（Editor AssetDatabase / AssetBundle）、事件、日志、下载、本地化、HybridCLR、异步 Operation |
 | **Core.Game** | `GameEntry` 入口与各 Manager：对象池、配置表、本地化、音频、定时器、UI、流程、设置、文件、网络 |
 | **EntityComponent** | 轻量 Entity / Component 对象模型（由生命周期驱动，非数据导向 ECS），与独立服务器共用同一套源码。 |
-| **Network** | KCP（kcp2k）与 TCP、会话、局域网 Discovery |
+| **Network** | KCP（kcp2k）、TCP、会话、局域网 Discovery。UDP 有实现，没有测试，不当可用协议 |
 | **Netcode** | 类似 Netcode for GameObjects 的物体同步：NetworkVariable、生成/销毁、场景切换、自定义消息 |
 | **GameplayTag** | Unreal Engine GameplayTag 的 Unity 实现 |
 | **GameplayAbilities** | Unreal GAS 的 Unity 实现（Ability / Effect / Attribute / Cue / Task）。当前不含网络复制 |
 | **Gameplay** | Pawn、Controller、Movement 等玩法基类 |
 | **Editor** | AssetBundle 打包管线、HybridCLR 热更程序集、资源分析与调试窗口 |
 
-`GameEntry.Start` 依次初始化：定时器 → 配置 → 设置 → 音频 → UI → 流程 → 本地化 → 网络；场景里有 SDK 节点时再初始化 SDK。退出时先 Shutdown、再 Dispose，然后把这些静态字段置空。
+`GameEntry` 收集子节点上已激活的 `Manager`。`Start` 先全部走完 `OnInit`，再全部走完 `OnStart`。顺序跟层级无关，跨管理器的读取放在 `OnStart`。场景里没有的管理器不会注册，对应属性为 null。退出时先全部 `OnShutdown`，再全部 `OnDispose`，然后清空注册表。
 
 
 ### 示例场景
@@ -84,6 +84,8 @@
 | `Projectile/Scene1` | 弹道示例 |
 
 流程由 Procedure 驱动，例如 `InitProcedure`、`LoginProcedure`、`LobbyProcedure`、`LockstepProcedure`、`NetcodeProcedure`。
+
+帧同步、状态同步、Netcode 是三份独立演示。权威说明在 `Assets/Examples/Runtime/Sync/SyncAuthority.md`：帧同步以同一条指令序列的演算结果为准；状态同步以服务器 `Lobby` 下发的状态为准，客户端 `Lobby` 只做显示和预测；Netcode 以服务端或对象所有者为准。
 
 ### 资源与热更
 
@@ -144,6 +146,8 @@
 | **Network** | KCP / TCP |
 | **Core.Game** | 与客户端共用的游戏层代码 |
 | **Utils** | 日志、对象池等 |
+
+服务端消息处理在 `VS/Server/Server/MessageHandler`，不编译进 Unity 工程。
 
 功能概览：
 
