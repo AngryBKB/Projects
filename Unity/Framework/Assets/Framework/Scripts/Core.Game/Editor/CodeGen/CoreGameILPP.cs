@@ -298,7 +298,7 @@ namespace Framework.Core.Game.CodeGen
 
         private MethodDefinition EmitConfigFactory(TypeDefinition typeDefinition, MethodDefinition ctor, TypeDefinition binaryBufferType, TypeDefinition configType)
         {
-            var method = new MethodDefinition("__ILPost_Create", MethodAttributes.Private | MethodAttributes.Static | MethodAttributes.HideBySig, moduleDefinition.ImportReference(configType));
+            var method = new MethodDefinition("__ILPost_Create", MethodAttributes.Assembly | MethodAttributes.Static | MethodAttributes.HideBySig, moduleDefinition.ImportReference(configType));
             method.Parameters.Add(new ParameterDefinition("id", ParameterAttributes.None, moduleDefinition.TypeSystem.Int32));
             method.Parameters.Add(new ParameterDefinition("buffer", ParameterAttributes.None, moduleDefinition.ImportReference(binaryBufferType)));
             typeDefinition.Methods.Add(method);
