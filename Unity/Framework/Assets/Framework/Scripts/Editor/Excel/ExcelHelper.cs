@@ -18,6 +18,7 @@ namespace Framework.Editor
 		private const string ConfigExcelsPath = "Excels";
 		private const string OutputDirectory = "ConfigBytes";
 		private const string ConfigRecorder = "ConfigRecorder.bytes";
+
 		private delegate bool FieldWriter(BinaryBuffer buffer, string value);
 
 		private static readonly Dictionary<int, char> separators = new Dictionary<int, char>
@@ -45,7 +46,117 @@ namespace Framework.Editor
 			{ typeof(Vector2), "vector2" },
 			{ typeof(Vector3), "vector3" },
 		};
-		
+
+		private static readonly Dictionary<Type, FieldWriter> elementWriters = new Dictionary<Type, FieldWriter>
+		{
+			{ typeof(int), TryWrite((buffer, value) => buffer.Write(int.Parse(NumberText(value)))) },
+			{ typeof(byte), TryWrite((buffer, value) => buffer.Write(byte.Parse(NumberText(value)))) },
+			{ typeof(sbyte), TryWrite((buffer, value) => buffer.Write(sbyte.Parse(NumberText(value)))) },
+			{ typeof(short), TryWrite((buffer, value) => buffer.Write(short.Parse(NumberText(value)))) },
+			{ typeof(ushort), TryWrite((buffer, value) => buffer.Write(ushort.Parse(NumberText(value)))) },
+			{ typeof(uint), TryWrite((buffer, value) => buffer.Write(uint.Parse(NumberText(value)))) },
+			{ typeof(long), TryWrite((buffer, value) => buffer.Write(long.Parse(NumberText(value)))) },
+			{ typeof(ulong), TryWrite((buffer, value) => buffer.Write(ulong.Parse(NumberText(value)))) },
+			{ typeof(float), TryWrite((buffer, value) => buffer.Write(float.Parse(NumberText(value)))) },
+			{ typeof(double), TryWrite((buffer, value) => buffer.Write(double.Parse(NumberText(value)))) },
+			{ typeof(char), TryWrite((buffer, value) => buffer.Write(char.Parse(NumberText(value)))) },
+			{
+				typeof(string), (buffer, value) =>
+				{
+					buffer.Write(value);
+					return true;
+				}
+			},
+			{
+				typeof(bool), (buffer, value) =>
+				{
+					value = NumberText(value);
+					if (bool.TryParse(value, out var result))
+					{
+						buffer.Write(result);
+					}
+					else if (int.TryParse(value, out var number))
+					{
+						buffer.Write(number > 0);
+					}
+					else
+					{
+						buffer.Write(false);
+					}
+
+					return true;
+				}
+			},
+			{
+				typeof(Vector2), TryWrite((buffer, value) =>
+				{
+					var vec = Vector2.zero;
+					var floats = Array.ConvertAll(NumberText(value).Split(','), float.Parse);
+					if (floats.Length > 0)
+					{
+						vec.x = floats[0];
+					}
+
+					if (floats.Length > 1)
+					{
+						vec.y = floats[1];
+					}
+
+					buffer.Write(vec);
+				})
+			},
+			{
+				typeof(Vector3), TryWrite((buffer, value) =>
+				{
+					var vec = Vector3.zero;
+					var floats = Array.ConvertAll(NumberText(value).Split(','), float.Parse);
+					if (floats.Length > 0)
+					{
+						vec.x = floats[0];
+					}
+
+					if (floats.Length > 1)
+					{
+						vec.y = floats[1];
+					}
+
+					if (floats.Length > 2)
+					{
+						vec.z = floats[2];
+					}
+
+					buffer.Write(vec);
+				})
+			},
+		};
+
+		private static readonly Dictionary<Type, FieldWriter> elementDefaultWriters = new Dictionary<Type, FieldWriter>()
+		{
+			{
+				typeof(string), (buffer, _) =>
+				{
+					buffer.Write(string.Empty);
+					return true;
+				}
+			},
+
+			{
+				typeof(bool), (buffer, _) =>
+				{
+					buffer.Write(false);
+					return true;
+				}
+			},
+
+			{
+				typeof(char), (buffer, _) =>
+				{
+					buffer.Write('\0');
+					return true;
+				}
+			},
+		};
+
 		private struct ConfigField
 		{
 			public string name;
@@ -145,31 +256,9 @@ namespace Framework.Editor
 
 		private static FieldWriter CreateDefaultWriter(Type type)
 		{
-			if (type == typeof(string))
+			if (elementDefaultWriters.TryGetValue(type, out var writer))
 			{
-				return (buffer, _) =>
-				{
-					buffer.Write(string.Empty);
-					return true;
-				};
-			}
-
-			if (type == typeof(bool))
-			{
-				return (buffer, _) =>
-				{
-					buffer.Write(false);
-					return true;
-				};
-			}
-
-			if (type == typeof(char))
-			{
-				return (buffer, _) =>
-				{
-					buffer.Write('\0');
-					return true;
-				};
+				return writer;
 			}
 
 			var writeElement = CreateElementWriter(type);
@@ -178,138 +267,18 @@ namespace Framework.Editor
 
 		private static FieldWriter CreateElementWriter(Type type)
 		{
-			if (type.IsEnum || type == typeof(int))
+			Type finaleType;
+			if (type.IsEnum)
 			{
-				return TryWrite((buffer, value) => buffer.Write(int.Parse(NumberText(value))));
+				finaleType = typeof(int);
+			}
+			else
+			{
+				finaleType = type;
 			}
 
-			if (type == typeof(byte))
-			{
-				return TryWrite((buffer, value) => buffer.Write(byte.Parse(NumberText(value))));
-			}
-
-			if (type == typeof(sbyte))
-			{
-				return TryWrite((buffer, value) => buffer.Write(sbyte.Parse(NumberText(value))));
-			}
-
-			if (type == typeof(bool))
-			{
-				return (buffer, value) =>
-				{
-					value = NumberText(value);
-					if (bool.TryParse(value, out var result))
-					{
-						buffer.Write(result);
-					}
-					else if (int.TryParse(value, out var number))
-					{
-						buffer.Write(number > 0);
-					}
-					else
-					{
-						buffer.Write(false);
-					}
-
-					return true;
-				};
-			}
-
-			if (type == typeof(char))
-			{
-				return TryWrite((buffer, value) => buffer.Write(char.Parse(NumberText(value))));
-			}
-
-			if (type == typeof(short))
-			{
-				return TryWrite((buffer, value) => buffer.Write(short.Parse(NumberText(value))));
-			}
-
-			if (type == typeof(ushort))
-			{
-				return TryWrite((buffer, value) => buffer.Write(ushort.Parse(NumberText(value))));
-			}
-
-			if (type == typeof(uint))
-			{
-				return TryWrite((buffer, value) => buffer.Write(uint.Parse(NumberText(value))));
-			}
-
-			if (type == typeof(long))
-			{
-				return TryWrite((buffer, value) => buffer.Write(long.Parse(NumberText(value))));
-			}
-
-			if (type == typeof(ulong))
-			{
-				return TryWrite((buffer, value) => buffer.Write(ulong.Parse(NumberText(value))));
-			}
-
-			if (type == typeof(float))
-			{
-				return TryWrite((buffer, value) => buffer.Write(float.Parse(NumberText(value))));
-			}
-
-			if (type == typeof(double))
-			{
-				return TryWrite((buffer, value) => buffer.Write(double.Parse(NumberText(value))));
-			}
-
-			if (type == typeof(string))
-			{
-				return (buffer, value) =>
-				{
-					buffer.Write(value);
-					return true;
-				};
-			}
-
-			if (type == typeof(Vector2))
-			{
-				return TryWrite((buffer, value) =>
-				{
-					var vec = Vector2.zero;
-					var floats = Array.ConvertAll(NumberText(value).Split(','), float.Parse);
-					if (floats.Length > 0)
-					{
-						vec.x = floats[0];
-					}
-
-					if (floats.Length > 1)
-					{
-						vec.y = floats[1];
-					}
-
-					buffer.Write(vec);
-				});
-			}
-
-			if (type == typeof(Vector3))
-			{
-				return TryWrite((buffer, value) =>
-				{
-					var vec = Vector3.zero;
-					var floats = Array.ConvertAll(NumberText(value).Split(','), float.Parse);
-					if (floats.Length > 0)
-					{
-						vec.x = floats[0];
-					}
-
-					if (floats.Length > 1)
-					{
-						vec.y = floats[1];
-					}
-
-					if (floats.Length > 2)
-					{
-						vec.z = floats[2];
-					}
-
-					buffer.Write(vec);
-				});
-			}
-
-			return null;
+			elementWriters.TryGetValue(finaleType, out var writer);
+			return writer;
 		}
 
 		private static FieldWriter TryWrite(Action<BinaryBuffer, string> write)
