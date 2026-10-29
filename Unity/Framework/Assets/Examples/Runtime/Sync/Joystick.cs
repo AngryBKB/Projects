@@ -42,17 +42,30 @@ namespace Examples
             cachedTransform = (RectTransform) transform;
             parent = (RectTransform) cachedTransform.parent;
             defaultPosition = cachedTransform.anchoredPosition;
-            
-            targetCamera = FindObjectOfType<Canvas>().worldCamera;
         }
 
+        public Camera GetTargetCamera()
+        {
+            if (targetCamera == null)
+            {
+                var canvas = GetComponentInParent<Canvas>();
+                if (canvas != null)
+                {
+                    canvas = canvas.rootCanvas;
+                    targetCamera = canvas.worldCamera;
+                }
+            }
+
+            return targetCamera;
+        }
+        
         public void OnBeginDrag(PointerEventData eventData)
         {
             isPress = true;
             var screenPosition = eventData.position;
             UpdateInput(screenPosition);
             
-            if (!isFixed && RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screenPosition, targetCamera, out var position))
+            if (!isFixed && RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screenPosition, GetTargetCamera(), out var position))
             {
                 cachedTransform.anchoredPosition = position;
             }
@@ -73,7 +86,7 @@ namespace Examples
         private void UpdateInput(Vector2 screenPosition)
         {
             var position = Vector2.zero;
-            if (isPress && RectTransformUtility.ScreenPointToLocalPointInRectangle(cachedTransform, screenPosition, targetCamera, out position))
+            if (isPress && RectTransformUtility.ScreenPointToLocalPointInRectangle(cachedTransform, screenPosition, GetTargetCamera(), out position))
             {
                 position = Vector3.ClampMagnitude(position, range);
                 if ((axisOptions & AxisOptions.Horizontal) == 0)
