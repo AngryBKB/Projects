@@ -214,50 +214,136 @@ namespace Framework.Editor
 
 				var rows = worksheet.Dimension.End.Row;
 				var cols = worksheet.Dimension.End.Column;
-				if (cols - 1 != fields.Length)
+				var fieldIndex = new Dictionary<string, int>(fields.Length);
+				for (var i = 0; i < fields.Length; i++)
 				{
-					throw new FormatException($"config field count mismatch: {key} excel:{cols - 1} type:{fields.Length}");
+					fieldIndex.Add(fields[i].name, i);
 				}
 
-				var types = new string[fields.Length];
+				var columns = new int[fields.Length];
+				for (var i = 0; i < columns.Length; i++)
+				{
+					columns[i] = -1;
+				}
+
 				for (var j = 2; j <= cols; j++)
 				{
-					var index = j - 2;
-					types[index] = worksheet.Cells[1, j].Value.ToString().Trim().ToLower();
 					var fieldName = worksheet.Cells[3, j].Value?.ToString().Trim();
-					var field = fields[index];
-					if (fieldName != field.name || types[index] != field.type)
+					if (string.IsNullOrEmpty(fieldName))
 					{
-						throw new FormatException($"config field mismatch: {key} column {j} excel:{fieldName}:{types[index]} type:{field.name}:{field.type}");
+						continue;
+					}
+
+					if (!fieldIndex.TryGetValue(fieldName, out var index))
+					{
+						Log.WarningFormat("unknown config field({0}) in {1} column {2}", fieldName, key, j);
+						continue;
+					}
+
+					if (columns[index] >= 0)
+					{
+						throw new FormatException($"duplicate config field: {key}.{fieldName}");
+					}
+
+					var excelType = worksheet.Cells[1, j].Value.ToString().Trim().ToLower();
+					var field = fields[index];
+					if (excelType != field.type)
+					{
+						throw new FormatException($"config field mismatch: {key} column {j} excel:{fieldName}:{excelType} type:{field.name}:{field.type}");
+					}
+
+					columns[index] = j;
+				}
+
+				for (var i = 0; i < fields.Length; i++)
+				{
+					if (columns[i] < 0)
+					{
+						Log.WarningFormat("missing config field({0}.{1}), write default {2}", key, fields[i].name, fields[i].type);
 					}
 				}
 
 				buffer = new BinaryBuffer(1024);
 
-				var count = rows - 3;
+				var count = 0;
+				for (var i = 4; i <= rows; i++)
+				{
+					if (!string.IsNullOrWhiteSpace(worksheet.Cells[i, 1].Value?.ToString()))
+					{
+						count++;
+					}
+				}
+
 				buffer.Write(count);
 				var pos = buffer.GetPosition();
 				buffer.SetPosition(buffer.GetPosition() + IntLength * count * 2);
 
+				var dataIndex = 0;
 				for (var i = 4; i <= rows; i++)
 				{
+					var idText = worksheet.Cells[i, 1].Value?.ToString();
+					if (string.IsNullOrWhiteSpace(idText))
+					{
+						continue;
+					}
+
 					var currentPos = buffer.GetPosition();
-					buffer.SetPosition(pos + (i - 4) * IntLength * 2);
-					buffer.Write(int.Parse(worksheet.Cells[i, 1].Value.ToString()));
+					buffer.SetPosition(pos + dataIndex * IntLength * 2);
+					dataIndex++;
+					buffer.Write(int.Parse(idText));
 					buffer.Write(currentPos);
 					buffer.SetPosition(currentPos);
 
-					for (var j = 2; j <= cols; j++)
+					for (var f = 0; f < fields.Length; f++)
 					{
-						var value = worksheet.Cells[i, j].Value?.ToString();
-						if (!WriteData(buffer, types[j - 2], value))
+						var column = columns[f];
+						if (column < 0)
 						{
-							throw new FormatException($"parse excel failed: {types[j - 2]}-'{key}'-'{value}'({i},{j})");
+							WriteDefault(buffer, fields[f].type);
+							continue;
+						}
+
+						var value = worksheet.Cells[i, column].Value?.ToString();
+						if (!WriteData(buffer, fields[f].type, value))
+						{
+							throw new FormatException($"parse excel failed: {fields[f].type}-'{key}'-'{value}'({i},{column})");
 						}
 					}
 				}
 
 				recorder.Add(key, buffer);
+			}
+		}
+
+		private static void WriteDefault(BinaryBuffer buffer, string type)
+		{
+			if (type.EndsWith("]"))
+			{
+				buffer.Write(0);
+				return;
+			}
+
+			if (type == "string")
+			{
+				buffer.Write(string.Empty);
+				return;
+			}
+
+			if (type == "bool")
+			{
+				buffer.Write(false);
+				return;
+			}
+
+			if (type == "char")
+			{
+				buffer.Write('\0');
+				return;
+			}
+
+			if (!WriteData(buffer, type, "0"))
+			{
+				throw new FormatException($"write default failed: {type}");
 			}
 		}
 
@@ -320,7 +406,7 @@ namespace Framework.Editor
 			var length = values.Length;
 			buffer.Write(length);
 			
-			for (int i = 0; i < length; i++)
+			for (var i = 0; i < length; i++)
 			{
 				if (!WriteArray1(buffer, type, values[i]))
 				{
