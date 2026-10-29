@@ -7,6 +7,8 @@ using JetBrains.Annotations;
 using OfficeOpenXml;
 using UnityEngine;
 using Framework.Core.Extention;
+using Framework.Core.Game;
+using UnityEditor;
 
 namespace Framework.Editor
 {
@@ -16,9 +18,25 @@ namespace Framework.Editor
 		private const string ConfigExcelsPath = "Excels";
 		private const string OutputDirectory = "ConfigBytes";
 		private const string ConfigRecorder = "ConfigRecorder.bytes";
+		private static readonly Dictionary<string, Type> configTypes = new Dictionary<string, Type>(64);
+
+		private static void CacheConfigTypes()
+		{
+			configTypes.Clear();
+			foreach (var type in TypeCache.GetTypesDerivedFrom<Config>())
+			{
+				if (type.IsAbstract || string.IsNullOrEmpty(type.FullName))
+				{
+					continue;
+				}
+				
+				configTypes.Add(type.FullName, type);
+			}
+		}
 		
 		public static void ParseExcels(string path)
 		{
+			CacheConfigTypes();
 			var files = IOUtility.GetFiles(ConfigExcelsPath, "*.xlsx", selector: file => file.AltDirStyle());
 
 			var recorder = new Dictionary<string, BinaryBuffer>(64);
@@ -67,6 +85,12 @@ namespace Framework.Editor
 				if (index1 != index2)
 				{
 					key = file.Substring(index1 + 1, index2 - index1).Replace('/', '.') + key;
+				}
+
+				if (!configTypes.TryGetValue(key, out _))
+				{
+					Log.ErrorFormat("can not find config type: {0}", key);
+					continue;
 				}
 				
 				if (recorder.TryGetValue(key, out var buffer))

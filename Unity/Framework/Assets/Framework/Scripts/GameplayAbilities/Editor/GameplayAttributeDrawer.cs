@@ -15,68 +15,57 @@ namespace Framework.GameplayAbilities.Editor
         static GameplayAttributeDrawer()
         {
             var list = new List<GameplayAttributeShowInfo>(16);
-            var attributeSetType = typeof(AttributeSet);
             var gameplayAttributeDefinitionType = typeof(GameplayAttributeDefinition);
             var hideGameplayAttributeAttributeType = typeof(HideGameplayAttributeAttribute);
-            var assemblies = AppDomain.CurrentDomain.GetAssemblies();
-            foreach (var assembly in assemblies)
+            foreach (var type in TypeCache.GetTypesDerivedFrom<AttributeSet>())
             {
-                var types = assembly.GetTypes();
-                foreach (var type in types)
+                var fields = type.GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
+                foreach (var field in fields)
                 {
-                    if (type.IsInterface || type != attributeSetType && !type.IsSubclassOf(attributeSetType))
+                    if (field.FieldType != gameplayAttributeDefinitionType)
                     {
                         continue;
                     }
-                    
-                    var fields = type.GetFields(BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly);
-                    foreach (var field in fields)
+
+                    var hide = false;
+                    foreach (var attribute in field.CustomAttributes)
                     {
-                        if (field.FieldType != gameplayAttributeDefinitionType)
+                        if (attribute.AttributeType == hideGameplayAttributeAttributeType)
                         {
-                            continue;
+                            hide = true;
+                            break;
                         }
-
-                        var hide = false;
-                        foreach (var attribute in field.CustomAttributes)
-                        {
-                            if (attribute.AttributeType == hideGameplayAttributeAttributeType)
-                            {
-                                hide = true;
-                                break;
-                            }
-                        }
-
-                        if (hide)
-                        {
-                            continue;
-                        }
-                        
-                        var info = new GameplayAttributeShowInfo();
-                        info.attributeSetClass = type.FullName;
-                        info.attribute = field.Name;
-                        info.UseSimpleName();
-                        var useIdentifierName = false;
-
-                        var count = list.Count;
-                        for (var i = 0; i < count; i++)
-                        {
-                            var l = list[i];
-                            if (string.Equals(l.showName, info.showName, StringComparison.CurrentCulture))
-                            {
-                                useIdentifierName = true;
-                                l.UseIdentifierName();
-                                list[i] = l;
-                            }
-                        }
-
-                        if (useIdentifierName)
-                        {
-                            info.UseIdentifierName();
-                        }
-                                
-                        list.Add(info);
                     }
+
+                    if (hide)
+                    {
+                        continue;
+                    }
+
+                    var info = new GameplayAttributeShowInfo();
+                    info.attributeSetClass = type.FullName;
+                    info.attribute = field.Name;
+                    info.UseSimpleName();
+                    var useIdentifierName = false;
+
+                    var count = list.Count;
+                    for (var i = 0; i < count; i++)
+                    {
+                        var l = list[i];
+                        if (string.Equals(l.showName, info.showName, StringComparison.CurrentCulture))
+                        {
+                            useIdentifierName = true;
+                            l.UseIdentifierName();
+                            list[i] = l;
+                        }
+                    }
+
+                    if (useIdentifierName)
+                    {
+                        info.UseIdentifierName();
+                    }
+
+                    list.Add(info);
                 }
             }
 
