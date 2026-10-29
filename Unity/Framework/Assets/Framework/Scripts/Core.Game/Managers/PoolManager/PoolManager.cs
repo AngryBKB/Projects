@@ -237,7 +237,7 @@ namespace Framework.Core.Game
         #endregion
 
 
-        protected override void OnDispose()
+        protected internal override void OnDispose()
         {
             cachePool.Clear();
             foreach (var pool in objectPools.Values)

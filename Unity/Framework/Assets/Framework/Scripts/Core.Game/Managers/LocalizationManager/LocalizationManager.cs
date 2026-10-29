@@ -14,7 +14,7 @@ namespace Framework.Core.Game
         private readonly Localizations localizations = new Localizations();
         private Language language;
 
-        public override IEnumerator Init()
+        protected internal override IEnumerator OnStart()
         {
             //yield return base.Entry();
             language = (Language) GameEntry.settings.GetInt(languageKey);
@@ -122,7 +122,7 @@ namespace Framework.Core.Game
             localizations.Clear();
         }
 
-        protected override void OnDispose()
+        protected internal override void OnDispose()
         {
             localizations.Dispose();
         }

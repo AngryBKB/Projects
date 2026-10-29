@@ -41,7 +41,7 @@ namespace Framework.Core.Game
             }
         }
 
-        public override IEnumerator Init()
+        private void Awake()
         {
             var levels = new List<TimerWheelLevel>
             {
@@ -55,7 +55,6 @@ namespace Framework.Core.Game
             timers[TimerUnscaledType] = new HierarchicalTimerWheel(new UnscaledTimeProvider(), levels);
             
             InjectTimerToPlayerLoop();
-            yield break;
         }
 
         private void InjectTimerToPlayerLoop()
@@ -166,7 +165,7 @@ namespace Framework.Core.Game
             return timer.RemoveTimerTask(handle);
         }
 
-        protected override void OnShutdown()
+        protected internal override void OnDispose()
         {
             RemoveTimerFromPlayerLoop();
             for (var i = 0; i < timers.Length; i++)

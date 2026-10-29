@@ -11,7 +11,7 @@ namespace Framework.Core.Game
         private Dictionary<string, BinaryBuffer> configBuffers;// = new Dictionary<string, BinaryBuffer>();
         private Dictionary<Type, ConfigContainer> configContainers;// = new Dictionary<Type, ConfigContainer>();
 
-        public override IEnumerator Init()
+        protected internal override IEnumerator OnInit()
         {
             //yield return base.Init();
             var asset = Assets.current.LoadAssetAsync<TextAsset>("ConfigBytes/ConfigRecorder.bytes");
@@ -127,7 +127,7 @@ namespace Framework.Core.Game
             }
         }
 
-        protected override void OnDispose()
+        protected internal override void OnDispose()
         {
             if (configContainers != null)
             {

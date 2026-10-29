@@ -5,52 +5,28 @@ namespace Framework.Core.Game
 {
     public class Manager : MonoBehaviour
     {
-        private bool shutdown;
-        private bool disposed;
-
-        public virtual IEnumerator Init()
+        protected internal virtual IEnumerator OnInit()
         {
             yield break;
         }
-
-        internal void Shutdown()
+        
+        protected internal virtual IEnumerator OnStart()
         {
-            if (shutdown)
-            {
-                return;
-            }
-
-            shutdown = true;
-            OnShutdown();
+            yield break;
         }
         
-        protected virtual void OnShutdown()
+        //可以访问别的Manager，不要清理数据
+        protected internal virtual void OnShutdown()
+        {
+
+        }
+        
+        //清理数据，不要访问别的Manager
+        protected internal virtual void OnDispose()
         {
             
         }
         
-        internal void Dispose()
-        {
-            if (disposed)
-            {
-                return;
-            }
-
-            disposed = true;
-            OnDispose();
-        }
-
-        protected virtual void OnDispose()
-        {
-            
-        }
-
-        protected virtual void OnDestroy()
-        {
-            Shutdown();
-            Dispose();
-        }
-
 #if UNITY_EDITOR
         public virtual void ToString(System.Text.StringBuilder builder)
         {

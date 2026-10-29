@@ -34,12 +34,7 @@ namespace Framework.Core.Game
             }
             
             settings.SetPath(filePath);
-        }
-
-        public override IEnumerator Init()
-        {
             settings.Init();
-            yield break;
         }
 
         private void Save()
@@ -146,7 +141,7 @@ namespace Framework.Core.Game
             }
         }
 
-        protected override void OnDispose()
+        protected internal override void OnDispose()
         {
             if (settings != null)
             {

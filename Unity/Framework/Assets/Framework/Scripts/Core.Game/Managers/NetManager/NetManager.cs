@@ -71,7 +71,7 @@ namespace Framework.Core.Game
             }
         }
 
-        protected override void OnShutdown()
+        protected internal override void OnShutdown()
         {
             Close();
         }

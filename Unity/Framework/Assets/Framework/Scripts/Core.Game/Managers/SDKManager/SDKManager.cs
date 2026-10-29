@@ -14,12 +14,11 @@ namespace Framework.Core.Game
         private AndroidJavaObject javaObject;
         private readonly Dictionary<SDKType, List<Callback<string>>> sdkEvents = new Dictionary<SDKType, List<Callback<string>>>(128);
 
-        public override IEnumerator Init()
+        private void Awake()
         {
 #if UNITY_ANDROID
             javaObject = new AndroidJavaClass("com.unity3d.player.UnityPlayer").GetStatic<AndroidJavaObject>("currentActivity");
 #endif
-            yield return base.Init();
         }
 
         public void SendUnityMessage(SDKType type, string msg = "", Callback<string> onReceiveASMessage = null)
@@ -77,7 +76,7 @@ namespace Framework.Core.Game
             }
         }
 
-        protected override void OnDispose()
+        protected internal override void OnDispose()
         {
             if (javaObject != null)
             {

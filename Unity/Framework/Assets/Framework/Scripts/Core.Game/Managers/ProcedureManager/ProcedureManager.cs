@@ -23,13 +23,11 @@ namespace Framework.Core.Game
             }
         }
 
-        public override IEnumerator Init()
+        private void Awake()
         {
             var go = new GameObject(nameof(CoroutineRunner));
             go.transform.SetParent(transform);
             coroutineRunner = go.AddComponent<CoroutineRunner>();
-            
-            yield break;
         }
 
         public ProcedureOperation Change<T>() where T : Procedure, new()
@@ -228,7 +226,7 @@ namespace Framework.Core.Game
             datas.Clear();
         }
 
-        protected override void OnDispose()
+        protected internal override void OnDispose()
         {
             if (coroutineRunner != null)
             {

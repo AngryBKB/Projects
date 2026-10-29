@@ -15,7 +15,7 @@ namespace Framework.Core.Game
         private bool isPaused;
         private Dictionary<int, SoundGroup> soundGroups;// = new Dictionary<int, SoundGroup>();
 
-        public override IEnumerator Init()
+        protected internal override IEnumerator OnStart()
         {
             //yield return base.Entry();
             var assets = Assets.current.LoadAssetAsync<AudioMixer>(audioMixerPath);
@@ -156,7 +156,7 @@ namespace Framework.Core.Game
             }
         }
 
-        protected override void OnDispose()
+        protected internal override void OnDispose()
         {
             soundGroups = null;
         }

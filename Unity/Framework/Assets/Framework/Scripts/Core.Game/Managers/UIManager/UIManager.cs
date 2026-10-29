@@ -55,7 +55,7 @@ namespace Framework.Core.Game
 			uiRoot = FindObjectOfType<UIRoot>();
 		}
 
-		public override IEnumerator Init()
+		protected internal override IEnumerator OnStart()
 		{
 			//yield return base.Entry();
 			uiRoot.GetUICamera().allowMSAA = true;
@@ -504,7 +504,7 @@ namespace Framework.Core.Game
 			}
 		}
 		
-		protected override void OnDispose()
+		protected internal override void OnDispose()
 		{
 			uiRoot = null;
 			groups = null;
