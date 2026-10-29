@@ -4,7 +4,6 @@ using System.IO;
 using System.Reflection;
 using Framework.Core;
 using Framework.Logger;
-using JetBrains.Annotations;
 using OfficeOpenXml;
 using UnityEngine;
 using Framework.Core.Extention;
@@ -19,10 +18,14 @@ namespace Framework.Editor
 		private const string ConfigExcelsPath = "Excels";
 		private const string OutputDirectory = "ConfigBytes";
 		private const string ConfigRecorder = "ConfigRecorder.bytes";
+		private delegate bool FieldWriter(BinaryBuffer buffer, string value);
+
 		private struct ConfigField
 		{
 			public string name;
 			public string type;
+			public FieldWriter write;
+			public FieldWriter writeDefault;
 		}
 
 		private static readonly Dictionary<string, ConfigField[]> configFields = new Dictionary<string, ConfigField[]>(64);
@@ -57,13 +60,280 @@ namespace Framework.Editor
 			foreach (var field in declared)
 			{
 				var configType = ToConfigType(field.FieldType);
-				if (configType == null)
+				CreateWriters(field.FieldType, out var write, out var writeDefault);
+				if (configType == null || write == null)
 				{
 					throw new FormatException($"unsupported config field: {type.FullName}.{field.Name} ({field.FieldType})");
 				}
 
-				fields.Add(new ConfigField { name = field.Name, type = configType });
+				fields.Add(new ConfigField
+				{
+					name = field.Name,
+					type = configType,
+					write = write,
+					writeDefault = writeDefault
+				});
 			}
+		}
+
+		private static void CreateWriters(Type type, out FieldWriter write, out FieldWriter writeDefault)
+		{
+			var rank = 0;
+			var element = type;
+			while (element.IsArray)
+			{
+				rank++;
+				element = element.GetElementType();
+			}
+
+			if (rank > 3)
+			{
+				write = null;
+				writeDefault = null;
+				return;
+			}
+
+			var writeElement = CreateElementWriter(element);
+			if (writeElement == null)
+			{
+				write = null;
+				writeDefault = null;
+				return;
+			}
+
+			if (rank == 0)
+			{
+				write = writeElement;
+				writeDefault = CreateDefaultWriter(element);
+				return;
+			}
+
+			var arrayRank = rank;
+			write = (buffer, value) => WriteArray(buffer, value ?? "", arrayRank, writeElement);
+			writeDefault = (buffer, _) =>
+			{
+				buffer.Write(0);
+				return true;
+			};
+		}
+
+		private static FieldWriter CreateDefaultWriter(Type type)
+		{
+			if (type == typeof(string))
+			{
+				return (buffer, _) =>
+				{
+					buffer.Write(string.Empty);
+					return true;
+				};
+			}
+
+			if (type == typeof(bool))
+			{
+				return (buffer, _) =>
+				{
+					buffer.Write(false);
+					return true;
+				};
+			}
+
+			if (type == typeof(char))
+			{
+				return (buffer, _) =>
+				{
+					buffer.Write('\0');
+					return true;
+				};
+			}
+
+			var writeElement = CreateElementWriter(type);
+			return (buffer, _) => writeElement(buffer, "0");
+		}
+
+		private static FieldWriter CreateElementWriter(Type type)
+		{
+			if (type.IsEnum || type == typeof(int))
+			{
+				return TryWrite((buffer, value) => buffer.Write(int.Parse(NumberText(value))));
+			}
+
+			if (type == typeof(byte))
+			{
+				return TryWrite((buffer, value) => buffer.Write(byte.Parse(NumberText(value))));
+			}
+
+			if (type == typeof(sbyte))
+			{
+				return TryWrite((buffer, value) => buffer.Write(sbyte.Parse(NumberText(value))));
+			}
+
+			if (type == typeof(bool))
+			{
+				return (buffer, value) =>
+				{
+					value = NumberText(value);
+					if (bool.TryParse(value, out var result))
+					{
+						buffer.Write(result);
+					}
+					else if (int.TryParse(value, out var number))
+					{
+						buffer.Write(number > 0);
+					}
+					else
+					{
+						buffer.Write(false);
+					}
+
+					return true;
+				};
+			}
+
+			if (type == typeof(char))
+			{
+				return TryWrite((buffer, value) => buffer.Write(char.Parse(NumberText(value))));
+			}
+
+			if (type == typeof(short))
+			{
+				return TryWrite((buffer, value) => buffer.Write(short.Parse(NumberText(value))));
+			}
+
+			if (type == typeof(ushort))
+			{
+				return TryWrite((buffer, value) => buffer.Write(ushort.Parse(NumberText(value))));
+			}
+
+			if (type == typeof(uint))
+			{
+				return TryWrite((buffer, value) => buffer.Write(uint.Parse(NumberText(value))));
+			}
+
+			if (type == typeof(long))
+			{
+				return TryWrite((buffer, value) => buffer.Write(long.Parse(NumberText(value))));
+			}
+
+			if (type == typeof(ulong))
+			{
+				return TryWrite((buffer, value) => buffer.Write(ulong.Parse(NumberText(value))));
+			}
+
+			if (type == typeof(float))
+			{
+				return TryWrite((buffer, value) => buffer.Write(float.Parse(NumberText(value))));
+			}
+
+			if (type == typeof(double))
+			{
+				return TryWrite((buffer, value) => buffer.Write(double.Parse(NumberText(value))));
+			}
+
+			if (type == typeof(string))
+			{
+				return (buffer, value) =>
+				{
+					buffer.Write(value);
+					return true;
+				};
+			}
+
+			if (type == typeof(Vector2))
+			{
+				return TryWrite((buffer, value) =>
+				{
+					var vec = Vector2.zero;
+					var floats = Array.ConvertAll(NumberText(value).Split(','), float.Parse);
+					if (floats.Length > 0)
+					{
+						vec.x = floats[0];
+					}
+
+					if (floats.Length > 1)
+					{
+						vec.y = floats[1];
+					}
+
+					buffer.Write(vec);
+				});
+			}
+
+			if (type == typeof(Vector3))
+			{
+				return TryWrite((buffer, value) =>
+				{
+					var vec = Vector3.zero;
+					var floats = Array.ConvertAll(NumberText(value).Split(','), float.Parse);
+					if (floats.Length > 0)
+					{
+						vec.x = floats[0];
+					}
+
+					if (floats.Length > 1)
+					{
+						vec.y = floats[1];
+					}
+
+					if (floats.Length > 2)
+					{
+						vec.z = floats[2];
+					}
+
+					buffer.Write(vec);
+				});
+			}
+
+			return null;
+		}
+
+		private static FieldWriter TryWrite(Action<BinaryBuffer, string> write)
+		{
+			return (buffer, value) =>
+			{
+				try
+				{
+					write(buffer, value);
+					return true;
+				}
+				catch
+				{
+					return false;
+				}
+			};
+		}
+
+		private static string NumberText(string value)
+		{
+			return string.IsNullOrEmpty(value) ? "0" : value;
+		}
+
+		private static bool WriteArray(BinaryBuffer buffer, string value, int rank, FieldWriter writeElement)
+		{
+			var separator = rank == 3 ? '&' : rank == 2 ? '|' : '+';
+			var values = value.Split(separator);
+			buffer.Write(values.Length);
+			if (rank == 1)
+			{
+				for (var i = 0; i < values.Length; i++)
+				{
+					if (!writeElement(buffer, values[i]))
+					{
+						return false;
+					}
+				}
+
+				return true;
+			}
+
+			for (var i = 0; i < values.Length; i++)
+			{
+				if (!WriteArray(buffer, values[i], rank - 1, writeElement))
+				{
+					return false;
+				}
+			}
+
+			return true;
 		}
 
 		private static string ToConfigType(Type type)
@@ -297,14 +567,9 @@ namespace Framework.Editor
 					for (var f = 0; f < fields.Length; f++)
 					{
 						var column = columns[f];
-						if (column < 0)
-						{
-							WriteDefault(buffer, fields[f].type);
-							continue;
-						}
-
-						var value = worksheet.Cells[i, column].Value?.ToString();
-						if (!WriteData(buffer, fields[f].type, value))
+						var value = column < 0 ? null : worksheet.Cells[i, column].Value?.ToString();
+						var write = column < 0 ? fields[f].writeDefault : fields[f].write;
+						if (!write(buffer, value))
 						{
 							throw new FormatException($"parse excel failed: {fields[f].type}-'{key}'-'{value}'({i},{column})");
 						}
@@ -313,243 +578,6 @@ namespace Framework.Editor
 
 				recorder.Add(key, buffer);
 			}
-		}
-
-		private static void WriteDefault(BinaryBuffer buffer, string type)
-		{
-			if (type.EndsWith("]"))
-			{
-				buffer.Write(0);
-				return;
-			}
-
-			if (type == "string")
-			{
-				buffer.Write(string.Empty);
-				return;
-			}
-
-			if (type == "bool")
-			{
-				buffer.Write(false);
-				return;
-			}
-
-			if (type == "char")
-			{
-				buffer.Write('\0');
-				return;
-			}
-
-			if (!WriteData(buffer, type, "0"))
-			{
-				throw new FormatException($"write default failed: {type}");
-			}
-		}
-
-		private static bool WriteData(BinaryBuffer buffer, string type, string value)
-		{
-			bool result;
-			if (type.EndsWith("]"))
-			{
-				var temp = type;
-				type = type.TrimEnd('[', ']');
-				value = value ?? "";
-				if (temp.EndsWith("[][][]"))
-				{
-					result = WriteArray3(buffer, type, value);
-				}
-				else if (temp.EndsWith("[][]"))
-				{
-					result = WriteArray2(buffer, type, value);
-				}
-				else if (temp.EndsWith("[]"))
-				{
-					result = WriteArray1(buffer, type, value);
-				}
-				else
-				{
-					result = false;
-				}
-			}
-			else
-			{
-				result = WriteBase(buffer, type, value);
-			}
-
-			return result;
-		}
-		
-		private static bool WriteArray3(BinaryBuffer buffer, string type, [NotNull] string value)
-		{
-			var result = true;
-			var values = value.Split('&');
-			var length = values.Length;
-			buffer.Write(length);
-			
-			for (int i = 0; i < length; i++)
-			{
-				if (!WriteArray2(buffer, type, values[i]))
-				{
-					result = false;
-					break;
-				}
-			}
-
-			return result;
-		}
-
-		private static bool WriteArray2(BinaryBuffer buffer, string type, [NotNull] string value)
-		{
-			var result = true;
-			var values = value.Split('|');
-			var length = values.Length;
-			buffer.Write(length);
-			
-			for (var i = 0; i < length; i++)
-			{
-				if (!WriteArray1(buffer, type, values[i]))
-				{
-					result = false;
-					break;
-				}
-			}
-			
-			return result;
-		}
-
-		private static bool WriteArray1(BinaryBuffer buffer, string type, [NotNull]string value)
-		{
-			var result = true;
-			var values = value.Split('+');
-			var length = values.Length;
-			buffer.Write(length);
-
-			for (int i = 0; i < length; i++)
-			{
-				if (!WriteBase(buffer, type, values[i]))
-				{
-					result = false;
-					break;
-				}
-			}
-
-			return result;
-		}
-
-		private static bool WriteBase(BinaryBuffer buffer, string type, string value)
-		{
-			if (string.IsNullOrEmpty(value) && type != "string")
-			{
-				value = "0";
-			}
-			
-			bool result = true;
-
-			try
-			{
-				switch (type)
-				{
-					case "byte":
-						buffer.Write(byte.Parse(value));
-						break;
-					case "sbyte":
-						buffer.Write(sbyte.Parse(value));
-						break;
-					case "bool":
-						if (bool.TryParse(value, out var res))
-						{
-							buffer.Write(res);
-						}
-						else if (int.TryParse(value, out var num))
-						{
-							buffer.Write(num > 0);
-						}
-						else
-						{
-							buffer.Write(false);
-						}
-						break;
-					case "char":
-						buffer.Write(char.Parse(value));
-						break;
-					case "short":
-						buffer.Write(short.Parse(value));
-						break;
-					case "ushort":
-						buffer.Write(ushort.Parse(value));
-						break;
-					case "int":
-						buffer.Write(int.Parse(value));
-						break;
-					case "uint":
-						buffer.Write(uint.Parse(value));
-						break;
-					case "long":
-						buffer.Write(long.Parse(value));
-						break;
-					case "ulong":
-						buffer.Write(ulong.Parse(value));
-						break;
-					case "float":
-						buffer.Write(float.Parse(value));
-						break;
-					case "double":
-						buffer.Write(double.Parse(value));
-						break;
-					case "string":
-						buffer.Write(value);
-						break;
-					case "vector2":
-					{
-						var vec2 = Vector2.zero;
-						var floats = Array.ConvertAll(value.Split(','), float.Parse);
-						if (floats.Length > 0)
-						{
-							vec2.x = floats[0];
-						}
-
-						if (floats.Length > 1)
-						{
-							vec2.y = floats[1];
-						}
-
-						buffer.Write(vec2);
-					}
-						break;
-					case "vector3":
-					{
-						var vec3 = Vector3.zero;
-						var floats = Array.ConvertAll(value.Split(','), float.Parse);
-						if (floats.Length > 0)
-						{
-							vec3.x = floats[0];
-						}
-
-						if (floats.Length > 1)
-						{
-							vec3.y = floats[1];
-						}
-
-						if (floats.Length > 2)
-						{
-							vec3.z = floats[2];
-						}
-
-						buffer.Write(vec3);
-					}
-						break;
-					default:
-						result = false;
-						break;
-				}
-			}
-			catch
-			{
-				result = false;
-			}
-
-			return result;
 		}
 
 		// private static void RemoveUnusedConfigBytes(string path, HashSet<string> names)
