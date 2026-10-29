@@ -118,7 +118,7 @@ namespace Framework.Core.Game
                         yield break;
                     }
                 }
-                else if (step != null)
+                else
                 {
                     yield return step;
                 }
