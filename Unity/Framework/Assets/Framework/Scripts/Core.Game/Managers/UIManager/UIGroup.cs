@@ -82,7 +82,18 @@ namespace Framework.Core.Game
             {
                 op.Open();
             }
-            else if (op.state != UIState.Loading)
+            else if (op.state == UIState.Loading)
+            {
+                if (op.openTime > 0)
+                {
+                    var waitTime = Time.realtimeSinceStartup - op.openTime;
+                    if (waitTime > 5)
+                    {
+                        op.LoadTimeout();
+                    }
+                }
+            }
+            else
             {
                 openingOps.RemoveAt(0);
                 if (op.state == UIState.LoadComplete && !op.isError)
@@ -95,7 +106,7 @@ namespace Framework.Core.Game
                     GameApplication.events.Dispatch(UIEventType.OnUIClosing, op);
                     
                     op.Complete();
-                    op.Clear();
+                    op.Close();
                     
                     GameApplication.events.Dispatch(UIEventType.OnUIClosed, op);
                 }
@@ -306,16 +317,29 @@ namespace Framework.Core.Game
             return null;
         }
         
-        public bool IsExistUI(int id)
+        public bool IsExistUI(int id, bool onlyOpened = true)
         {
-            foreach (var op in openedOps)
+            if (!onlyOpened)
+            {
+                if (IsExistUIInternal(openingOps, id))
+                {
+                    return true;
+                }
+            }
+            
+            return IsExistUIInternal(openedOps, id);
+        }
+        
+        private static bool IsExistUIInternal(IList<UIOperation> operations, int id)
+        {
+            foreach (var op in operations)
             {
                 if (op.id == id)
                 {
                     return true;
                 }
             }
-            
+
             return false;
         }
         

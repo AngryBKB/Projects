@@ -422,7 +422,7 @@ namespace Framework.Core.Game
 			}
 		}
 		
-		public bool IsExistUI(int id)
+		public bool IsExistUI(int id, bool onlyOpened = true)
 		{
 			var config = GameEntry.config.Get<UIConfig>(id);
 			if (config == null)
@@ -437,7 +437,7 @@ namespace Framework.Core.Game
 				return false;
 			}
 			
-			return group.IsExistUI(id);
+			return group.IsExistUI(id, onlyOpened);
 		}
 
 		public bool IsOpeningUI()

@@ -21,6 +21,7 @@ namespace Framework.Core.Game
         public UI ui { get; private set; }
         public bool locked { get; set; }
         public Transform parent { get; internal set; }
+        public float openTime { get; internal set; }
 
         public UIOperation(UIConfig config)
         {
@@ -41,6 +42,7 @@ namespace Framework.Core.Game
             }
 
             state = UIState.Loading;
+            openTime = Time.realtimeSinceStartup;
             Start();
         }
 
@@ -62,10 +64,19 @@ namespace Framework.Core.Game
             InitUI();
             OnLoadComplete();
         }
-
+        
         protected void OnLoadComplete()
         {
-            state = UIState.LoadComplete;
+            if (state == UIState.Loading)
+            {
+                state = UIState.LoadComplete;
+            }
+        }
+
+        internal void LoadTimeout()
+        {
+            isError = true;
+            OnLoadComplete();
         }
         
         protected void CheckAsset()
@@ -89,17 +100,23 @@ namespace Framework.Core.Game
 
         protected void InvokeUIInit()
         {
-            ui.Init();
+            if (ui != null)
+            {
+                ui.Init();
+            }
         }
 
         protected void InvokeUIShow()
         {
-            ui.Show();
+            if (ui != null)
+            {
+                ui.Show();
+            }
         }
         
         protected virtual void Instantiate()
         {
-            if (isError)
+            if (isError || state != UIState.Loading)
             {
                 return;
             }
@@ -144,12 +161,6 @@ namespace Framework.Core.Game
 
         internal void Close()
         {
-            Clear();
-            isError = false;
-        }
-
-        internal void Clear()
-        {
             if (ui != null)
             {
                 ui.Close();
@@ -157,7 +168,8 @@ namespace Framework.Core.Game
             }
 
             ClearAsset();
-            
+
+            openTime = 0;
             args = null;
             state = UIState.None;
         }

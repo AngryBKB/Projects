@@ -54,7 +54,7 @@ namespace Examples
 
         protected virtual async UniTask InitUITask()
         {
-            if (isError)
+            if (isError || ui == null)
             {
                 return;
             }
@@ -64,12 +64,17 @@ namespace Examples
             
             InvokeUIInit();
 
-            var uiBase = (UIBase)ui;
-            await uiBase.OnInitAsync();
+            if (ui is UIBase uiBase)
+            {
+                await uiBase.OnInitAsync();
+            }
             
             InvokeUIShow();
-            
-            canvasGroup.alpha = 1;
+
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = 1;
+            }
         }
     }
 }

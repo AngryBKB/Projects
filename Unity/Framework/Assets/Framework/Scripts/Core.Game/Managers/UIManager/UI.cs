@@ -3,31 +3,6 @@ using UnityEngine;
 
 namespace Framework.Core.Game
 {
-	// public interface IUI
-	// {
-	// 	int id { get; }
-	//
-	// 	object[] args { get; }
-	//
-	// 	Transform transform { get; }
-	//
-	// 	void Init(int inId, object[] inArgs);
-	//
-	// 	void Show();
-	//
-	// 	void Hide();
-	//
-	// 	void Close();
-	//
-	// 	bool Escape();
-	//
-	// 	void CloseUI();
-	//
-	// 	void SendMessage(int to, object arg, int from);
-	//
-	// 	void AcceptMessage(int from, object arg);
-	// }
-
 	[DisallowMultipleComponent]
 	public abstract class UI : MonoBehaviour//, IUI
 	{
@@ -42,7 +17,6 @@ namespace Framework.Core.Game
 		}
 
 		public Canvas canvas { get; private set; }
-		//private readonly List<KeyValuePair<Enum, OnEvent>> eventRecords = new List<KeyValuePair<Enum, OnEvent>>();
 
 		private protected void Awake()
 		{
@@ -166,28 +140,5 @@ namespace Framework.Core.Game
 		{
 			return canvas.sortingOrder;
 		}
-		
-//		protected void RegisterEvent(Enum key, OnEvent onEvent) {
-//			if (EventManager.Register(key, onEvent)) {
-//				eventRecords.Add(new KeyValuePair<Enum, OnEvent>(key, onEvent));
-//			}
-//		}
-//
-//		protected void UnregisterEvent(Enum key, OnEvent onEvent) {
-//			EventManager.Unregister(key, onEvent);
-//			eventRecords.RemoveAll(kv => Equals(kv.Key, key) && kv.Value == onEvent);
-//		}
-//
-//		protected void DispatchEvent(Enum key, params object[] args) {
-//			EventManager.Dispatch(key, args);
-//		}
-
-//		private void ClearEvents() {
-//			foreach (var eventRecord in eventRecords) {
-//				EventManager.Unregister(eventRecord.Key, eventRecord.Value);
-//			}
-//
-//			eventRecords.Clear();
-//		}
 	}
 }
