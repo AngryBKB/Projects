@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Framework.Logger;
 using UnityEngine;
+using LogType = Framework.Logger.LogType;
 
 namespace Framework.Core.Game
 {
@@ -65,6 +66,7 @@ namespace Framework.Core.Game
             op.parent = rectTransform;
             op.args = args;
             openingOps.Add(op);
+            GameApplication.events.Dispatch(UIEventType.OnUICreate, op.id);
             return op;
         }
 
@@ -109,9 +111,9 @@ namespace Framework.Core.Game
                 }
                 else
                 {
+                    Log.ErrorFormat("open panel error: {0}", op.id);
                     op.Complete();
                     op.Clear();
-                    Log.ErrorFormat("open panel error: {0}", op.id);
                 }
 
                 openingOps.RemoveAt(0);
@@ -132,11 +134,16 @@ namespace Framework.Core.Game
 
             var index = openedOps.Count - 1;
             var op = openedOps[index];
-            if (!op.config.Closable)
+            if (!CanCloseUI(op, UICloseFlag.Normal))
             {
                 return false;
             }
 
+            if (Log.IsLogTypeAllowed(LogType.Log))
+            {
+                Log.DebugFormat($"handle escape: {op.id}", op.ui);
+            }
+            
             if (op.ui.Escape())
             {
                 CloseUI(op);
@@ -146,85 +153,102 @@ namespace Framework.Core.Game
             return true;
         }
 
-        public void CloseUI(int id, bool force)
+        private static bool CanCloseUI(UIOperation operation, UICloseFlag type, List<int> exclude = null)
         {
-            for (var i = openingOps.Count - 1; i >= 0; i--)
+            var config = operation.config;
+            if (exclude != null && exclude.Contains(config.ID))
             {
-                var op = openingOps[i];
-                if (!op.locked && id == op.id && (force || op.config.Closable))
-                {
-                    CloseUI(op);
-                    openingOps.RemoveAt(i);
-                    return;
-                }
+                return false;
+            }
+
+            if (!config.Closable && (type & UICloseFlag.IgnoreClosable) == 0)
+            {
+                return false;
+            }
+
+            if (operation.locked && (type & UICloseFlag.IgnoreLocked) == 0)
+            {
+                return false;
             }
             
-            for (var i = openedOps.Count - 1; i >= 0; i--)
-            {
-                var op = openedOps[i];
-                if (!op.locked && id == op.id && (force || op.config.Closable))
-                {
-                    CloseUI(op);
-                    openedOps.RemoveAt(i);
-                    return;
-                }
-            }
+            return (type & UICloseFlag.Normal) != 0;
         }
 
-        public void CloseUI(UIOperation operation, bool force)
+        public void CloseUI(int id, UICloseFlag flag)
         {
-            for (var i = 0; i < openingOps.Count; i++)
+            if (!CloseUIInternal(openingOps, id, flag))
             {
-                var op = openingOps[i];
-                if (!op.locked && operation == op && (force || op.config.Closable))
-                {
-                    CloseUI(op);
-                    openingOps.RemoveAt(i);
-                    return;
-                }
-            }
-            
-            for (var i = 0; i < openedOps.Count; i++)
-            {
-                var op = openedOps[i];
-                if (!op.locked && operation == op && (force || op.config.Closable))
-                {
-                    CloseUI(op);
-                    openedOps.RemoveAt(i);
-                    return;
-                }
+                CloseUIInternal(openedOps, id, flag);
             }
         }
         
-        public void CloseAllUI(bool force, List<int> exclude = null)
+        private bool CloseUIInternal(IList<UIOperation> operations, int id, UICloseFlag flag)
         {
-            var hasExclude = exclude != null && exclude.Count > 0;
-            for (var i = openingOps.Count - 1; i >= 0; i--)
+            for (var i = operations.Count - 1; i >= 0; i--)
             {
-                var op = openingOps[i];
-                if (!op.locked && (force || op.config.Closable) && (!hasExclude || !exclude.Contains(op.config.ID)))
+                var op = operations[i];
+                if (id == op.id && CanCloseUI(op, flag))
                 {
                     CloseUI(op);
-                    openingOps.RemoveAt(i);
+                    operations.RemoveAt(i);
+                    return true;
                 }
             }
 
-            for (var i = openedOps.Count - 1; i >= 0; i--)
+            return false;
+        }
+        
+        public void CloseUI(UIOperation operation, UICloseFlag flag)
+        {
+            if (!CloseUIInternal(openingOps, operation, flag))
             {
-                var op = openedOps[i];
-                if (!op.locked && (force || op.config.Closable) && (!hasExclude || !exclude.Contains(op.config.ID)))
+                CloseUIInternal(openedOps, operation, flag);
+            }
+        }
+        
+        private bool CloseUIInternal(IList<UIOperation> operations, UIOperation operation, UICloseFlag flag)
+        {
+            for (var i = 0; i < operations.Count; i++)
+            {
+                var op = operations[i];
+                if (operation == op && CanCloseUI(op, flag))
                 {
                     CloseUI(op);
-                    openedOps.RemoveAt(i);
+                    operations.RemoveAt(i);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        
+        public void CloseAllUI(UICloseFlag type, List<int> exclude = null)
+        {
+            CloseAllUIInternal(openingOps, type, exclude);
+            CloseAllUIInternal(openedOps, type, exclude);
+        }
+
+        private void CloseAllUIInternal(IList<UIOperation> operations, UICloseFlag type, List<int> exclude)
+        {
+            for (var i = operations.Count - 1; i >= 0; i--)
+            {
+                var op = operations[i];
+                if (CanCloseUI(op, type, exclude))
+                {
+                    CloseUI(op);
+                    operations.RemoveAt(i);
                 }
             }
         }
         
         private void CloseUI(UIOperation op)
         {
-            OnUIClosed(op);
             var id = op.id;
+            GameApplication.events.Dispatch(UIEventType.OnUIClosing, id);
+            
+            OnUIClosed(op);
             op.Close();
+            
             GameApplication.events.Dispatch(UIEventType.OnUIClosed, id);
         }
 
@@ -276,8 +300,20 @@ namespace Framework.Core.Game
             }
         }
         
-        public UIOperation GetUIOperation(int id)
+        public UIOperation GetUIOperation(int id, bool onlyOpened = true)
         {
+            if (!onlyOpened)
+            {
+                for (var i = openingOps.Count - 1; i >= 0; i--)
+                {
+                    var op = openingOps[i];
+                    if (op.id == id)
+                    {
+                        return op;
+                    }
+                }
+            }
+            
             for (var i = openedOps.Count - 1; i >= 0; i--)
             {
                 var op = openedOps[i];

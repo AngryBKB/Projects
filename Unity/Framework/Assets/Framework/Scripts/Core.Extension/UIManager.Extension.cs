@@ -43,20 +43,30 @@ namespace Framework.Core.Extension
         
         public static void CloseUI(this UIManager ui, Enum type, bool force = false)
         {
-            ui.CloseUI(type.GetHashCode(), force);
+            var flag = force ? UICloseFlag.NormalAndIgnoreClosable : UICloseFlag.Normal;
+            CloseUI(ui, type, flag);
         }
 
+        public static void CloseUI(this UIManager ui, Enum type, UICloseFlag flag = UICloseFlag.Normal)
+        {
+            ui.CloseUI(type.GetHashCode(), flag);
+        }
+        
         public static void CloseAllUI(this UIManager ui, bool force = false, params Enum[] exclude)
         {
+            var flag = force ? UICloseFlag.NormalAndIgnoreClosable : UICloseFlag.Normal;
+            CloseAllUI(ui, flag, exclude);
+        }
+        
+        public static void CloseAllUI(this UIManager ui, UICloseFlag flag = UICloseFlag.Normal, params Enum[] exclude)
+        {
+            List<int> ex = null;
             if (exclude != null && exclude.Length > 0)
             {
-                List<int> ex = exclude.Select(e => e.GetHashCode()).ToList();
-                ui.CloseAllUI(force, ex);
+                ex = exclude.Select(e => e.GetHashCode()).ToList();
             }
-            else
-            {
-                ui.CloseAllUI(force);
-            }
+            
+            ui.CloseAllUI(flag, ex);
         }
     
         public static bool IsExistUI(this UIManager ui, Enum type)

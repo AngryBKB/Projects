@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Framework.Logger;
 using UnityEngine;
 
@@ -28,35 +29,27 @@ namespace Framework.Core.Game
             
             using var recorder = BinaryBufferPool.Get(asset.textAsset.bytes);
             recorder.Read(out int count);
-            
-            var assets = new Asset[count];
             configBuffers = new Dictionary<string, BinaryBuffer>(count);
             
             for (var i = 0; i < count; i++)
             {
-                recorder.Read(out string configName);
-                assets[i] = Assets.current.LoadAssetAsync<TextAsset>($"ConfigBytes/{configName}.bytes");
-            }
-
-            recorder.SetPosition(sizeof(int));
-            foreach (var a in assets)
-            {
-                yield return a;
-                recorder.Read(out string configName);
-                if (!configBuffers.ContainsKey(configName))
+                recorder.Read(out string fullName);
+                if (!configBuffers.ContainsKey(fullName))
                 {
-                    var buffer = new BinaryBuffer(a.textAsset.bytes);
-                    configBuffers.Add(configName, buffer);
+                    configBuffers.Add(fullName, null);
                 }
                 else
                 {
-                    Log.WarningFormat("already exist same config({0})", configName);
+                    Log.WarningFormat("already exist same config({0})", fullName);
                 }
-                
-                a.Release();
             }
         }
 
+        private static string GetConfigLoadPath(string configName)
+        {
+            return string.Format("ConfigBytes/{0}.bytes", configName);
+        }
+        
         public T Get<T>(int id) where T : Config
         {
             var type = typeof(T);
@@ -74,7 +67,7 @@ namespace Framework.Core.Game
                     return null;
                 }
 
-                if (!configBuffers.TryGetValue(typeName, out var buffer))
+                if (!TryGetConfigBuffer(typeName, out var buffer))
                 {
                     Log.ErrorFormat("not exist config for {0} {1}", typeName, id);
                     return null;
@@ -104,7 +97,7 @@ namespace Framework.Core.Game
                     return Array.Empty<Config>();
                 }
                 
-                if (!configBuffers.TryGetValue(fullName, out var buffer))
+                if (!TryGetConfigBuffer(fullName, out var buffer))
                 {
                     Log.ErrorFormat("not exist config for {0}", fullName);
                     return Array.Empty<Config>();
@@ -117,6 +110,35 @@ namespace Framework.Core.Game
             return container.GetConfigs();
         }
 
+        private bool TryGetConfigBuffer(string fullName, out BinaryBuffer buffer)
+        {
+            if (configBuffers.TryGetValue(fullName, out buffer))
+            {
+                if (buffer == null)
+                {
+                    var asset = Assets.current.LoadAsset<TextAsset>(GetConfigLoadPath(fullName));
+                    using var assetScope = new AssetScope(asset);
+
+                    var textAsset = asset.textAsset;
+                    if (textAsset != null)
+                    {
+                        buffer = new BinaryBuffer(textAsset.bytes);
+                        configBuffers[fullName] = buffer;
+                    }
+                    else
+                    {
+                        configBuffers.Remove(fullName);
+                        Log.ErrorFormat("load config({0}) failed", fullName);
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            return false;
+        }
+        
         public void Unload<T>() where T : Config
         {
             var type = typeof(T);
@@ -124,6 +146,16 @@ namespace Framework.Core.Game
             {
                 container.Dispose();
                 configContainers.Remove(type);
+                
+                var fullName = type.FullName;
+                if (!string.IsNullOrEmpty(fullName) && configBuffers.TryGetValue(fullName, out var buffer))
+                {
+                    if (buffer != null)
+                    {
+                        buffer.Dispose();
+                        configBuffers[fullName] = null;
+                    }
+                }
             }
         }
 
@@ -143,7 +175,10 @@ namespace Framework.Core.Game
             {
                 foreach (var buffer in configBuffers.Values)
                 {
-                    buffer.Dispose();
+                    if (buffer != null)
+                    {
+                        buffer.Dispose();
+                    }
                 }
 
                 configBuffers = null;
@@ -151,6 +186,20 @@ namespace Framework.Core.Game
         }
 
 #if UNITY_EDITOR
+        public void LoadAllConfigBuffersTest()
+        {
+            if (configBuffers == null)
+            {
+                return;
+            }
+            
+            var keys = configBuffers.Keys.ToArray();
+            foreach (var key in keys)
+            {
+                TryGetConfigBuffer(key, out _);
+            }
+        }
+        
         public override void ToString(System.Text.StringBuilder builder)
         {
             if (configBuffers == null || configContainers == null)
@@ -162,13 +211,13 @@ namespace Framework.Core.Game
             builder.AppendFormat("Configs({0}):\n", configBuffers.Count);
             foreach (var namePos in configBuffers)
             {
-                builder.AppendFormat("name:{0}   length:{1}\n", namePos.Key, namePos.Value.GetCount());
+                builder.AppendFormat("name:{0}   length:{1}\n", namePos.Key, namePos.Value == null ? 0 :namePos.Value.GetCount());
             }
 
             builder.AppendFormat("\nConfigContainers({0}):\n", configContainers.Count);
             foreach (var container in configContainers)
             {
-                builder.AppendFormat("type:{0}   count:{1}\n", container.Key, container.Value.count);
+                builder.AppendFormat("type:{0}   parsedCount:{1}\n   totalCount:{2}", container.Key, container.Value.parsedCount, container.Value.totalCount);
             }
         }
 #endif

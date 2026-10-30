@@ -2,10 +2,12 @@
 {
     public enum UIEventType
     {
-        OnUIOpened = 1,
-        OnUIClosed = 2,
-        OnUIHid = 3,
-        OnUIShowed = 4,
+        OnUICreate = 1,
+        OnUIOpened = 2,
+        OnUIClosing = 3,
+        OnUIClosed = 4,
+        OnUIHid = 5,
+        OnUIShowed = 6,
         OnEscape = 10,
     }
 }

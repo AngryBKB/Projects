@@ -127,7 +127,7 @@ namespace Framework.Core.Game
 			return false;
 		}
 
-		public void CloseUI(int id, bool force = false)
+		public void CloseUI(int id, UICloseFlag flag = UICloseFlag.Normal)
 		{
 			var config = GameEntry.config.Get<UIConfig>(id);
 			if (config == null)
@@ -142,10 +142,10 @@ namespace Framework.Core.Game
 				return;
 			}
 			
-			group.CloseUI(id, force);
+			group.CloseUI(id, flag);
 		}
 
-		public void CloseUI(UIOperation operation, bool force = false)
+		public void CloseUI(UIOperation operation, UICloseFlag flag = UICloseFlag.Normal)
 		{
 			if (!TryGetGroup(operation.config.GroupId, out var group))
 			{
@@ -153,14 +153,14 @@ namespace Framework.Core.Game
 				return;
 			}
 			
-			group.CloseUI(operation, force);
+			group.CloseUI(operation, flag);
 		}
-
-		public void CloseAllUI(bool force = false, List<int> exclude = null)
+		
+		public void CloseAllUI(UICloseFlag type = UICloseFlag.Normal, List<int> exclude = null)
 		{
 			foreach (var group in groups.Values)
 			{
-				group.CloseAllUI(force, exclude);
+				group.CloseAllUI(type, exclude);
 			}
 		}
 		
@@ -320,7 +320,7 @@ namespace Framework.Core.Game
 			}
 		}
 		
-		public bool GetUI(int id, out UI ui)
+		public bool GetUI(int id, out UI ui )
 		{
 			ui = null;
 			var config = GameEntry.config.Get<UIConfig>(id);
@@ -345,7 +345,7 @@ namespace Framework.Core.Game
 			return false;
 		}
 
-		public bool GetUIOperation(int id, out UIOperation uiOperation)
+		public bool GetUIOperation(int id, out UIOperation uiOperation, bool onlyOpened = true)
 		{
 			uiOperation = null;
 			var config = GameEntry.config.Get<UIConfig>(id);
@@ -355,10 +355,10 @@ namespace Framework.Core.Game
 				return false;
 			}
 
-			return GetUIOperation(config, out uiOperation);
+			return GetUIOperation(config, out uiOperation, onlyOpened);
 		}
 
-		public bool GetUIOperation(UIConfig config, out UIOperation uiOperation)
+		public bool GetUIOperation(UIConfig config, out UIOperation uiOperation, bool onlyOpened = true)
 		{
 			uiOperation = null;
 			if (!TryGetGroup(config.GroupId, out var group))
@@ -367,7 +367,7 @@ namespace Framework.Core.Game
 				return false;
 			}
 
-			uiOperation = group.GetUIOperation(config.ID);
+			uiOperation = group.GetUIOperation(config.ID, onlyOpened);
 			return uiOperation != null;
 		}
 		
@@ -503,11 +503,17 @@ namespace Framework.Core.Game
 				Log.Error("mask escape count less than 0!");
 			}
 		}
-		
+
+		protected internal override void OnShutdown()
+		{
+			CloseAllUI(UICloseFlag.All);
+		}
+
 		protected internal override void OnDispose()
 		{
 			uiRoot = null;
 			groups = null;
+			maskEscapeCount = 0;
 		}
 
 #if UNITY_EDITOR
@@ -525,5 +531,16 @@ namespace Framework.Core.Game
 			}
 		}
 #endif
+	}
+
+	[System.Flags]
+	public enum UICloseFlag
+	{
+		Normal = 1 << 0,
+		IgnoreClosable = 1 << 1,
+		NormalAndIgnoreClosable = Normal | IgnoreClosable,
+		IgnoreLocked = 1 << 2,
+		NormalAndIgnoreLocked = Normal | IgnoreLocked,
+		All = Normal | IgnoreClosable | IgnoreLocked
 	}
 }

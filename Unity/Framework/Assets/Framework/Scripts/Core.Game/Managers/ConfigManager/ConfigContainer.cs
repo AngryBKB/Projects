@@ -12,9 +12,30 @@ namespace Framework.Core.Game
         private Dictionary<int, int> idPosMaps;// = new Dictionary<int, int>();
         private Dictionary<int, Config> configs;// = new Dictionary<int, Config>();
         
-        public int count
+        public int parsedCount
         {
-            get { return configs.Count; }
+            get
+            {
+                if (configs != null)
+                {
+                    return configs.Count;
+                }
+
+                return 0;
+            }
+        }
+
+        public int totalCount
+        {
+            get
+            {
+                if (idPosMaps != null)
+                {
+                    return idPosMaps.Count;
+                }
+
+                return 0;
+            }
         }
 
         public ConfigContainer(Type type, BinaryBuffer buffer)
@@ -68,13 +89,16 @@ namespace Framework.Core.Game
 
         public Config[] GetConfigs()
         {
-            foreach (var idPos in idPosMaps.Where(idPos => !configs.ContainsKey(idPos.Key)))
+            foreach (var idPos in idPosMaps)
             {
-                buffer.SetPosition(idPos.Value);
-                var config = CreateConfig(idPos.Key);
-                if (config != null)
+                if (!configs.ContainsKey(idPos.Key))
                 {
-                    configs.Add(idPos.Key, config);
+                    buffer.SetPosition(idPos.Value);
+                    var config = CreateConfig(idPos.Key);
+                    if (config != null)
+                    {
+                        configs.Add(idPos.Key, config);
+                    }
                 }
             }
 
