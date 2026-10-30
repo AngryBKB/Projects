@@ -1,5 +1,4 @@
-﻿using System;
-using Framework.Logger;
+﻿using Framework.Logger;
 using UnityEngine;
 
 namespace Framework.Core.Game
@@ -18,7 +17,7 @@ namespace Framework.Core.Game
         private SoundAgentState state;
         private bool controlled;
         private Asset asset;
-        private bool pauseAfterLoading;
+        private bool isPaused;
 
         public bool isUsing
         {
@@ -103,9 +102,8 @@ namespace Framework.Core.Game
                         source.Play();
                     }
 
-                    if (pauseAfterLoading)
+                    if (isPaused)
                     {
-                        pauseAfterLoading = false;
                         source.Pause();
                         state = SoundAgentState.Paused;
                     }
@@ -119,27 +117,21 @@ namespace Framework.Core.Game
 
         public void Pause()
         {
+            isPaused = true;
             if (state == SoundAgentState.Playing)
             {
                 source.Pause();
                 state = SoundAgentState.Paused;
             }
-            else if (state == SoundAgentState.LoadingAsset)
-            {
-                pauseAfterLoading = true;
-            }
         }
 
         public void UnPause()
         {
+            isPaused = false;
             if (state == SoundAgentState.Paused)
             {
                 source.UnPause();
                 state = SoundAgentState.Playing;
-            }
-            else if (state == SoundAgentState.LoadingAsset)
-            {
-                pauseAfterLoading = false;
             }
         }
 
@@ -185,12 +177,13 @@ namespace Framework.Core.Game
             }
             
             state = SoundAgentState.Idle;
-            pauseAfterLoading = false;
         }
         
-        private void OnDestroy()
+        internal void OnDispose()
         {
             Clear();
+            source.outputAudioMixerGroup = null;
+            Destroy(gameObject);
         }
 
 #if UNITY_EDITOR

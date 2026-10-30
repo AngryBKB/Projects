@@ -12,16 +12,16 @@ namespace Framework.Core.Game
         private string audioMixerPath;
 
         private AudioMixer audioMixer;
+        private Asset audioMixerAsset;
         private bool isPaused;
         private Dictionary<int, SoundGroup> soundGroups;// = new Dictionary<int, SoundGroup>();
 
         protected internal override IEnumerator OnStart()
         {
-            //yield return base.Entry();
-            var assets = Assets.current.LoadAssetAsync<AudioMixer>(audioMixerPath);
-            yield return assets;
+            audioMixerAsset = Assets.current.LoadAssetAsync<AudioMixer>(audioMixerPath);
+            yield return audioMixerAsset;
             
-            audioMixer = (AudioMixer)assets.asset;
+            audioMixer = (AudioMixer)audioMixerAsset.asset;
 
             var configs = GameEntry.config.GetAll<SoundGroupConfig>();
             soundGroups = new Dictionary<int, SoundGroup>(configs.Length);
@@ -32,11 +32,14 @@ namespace Framework.Core.Game
                 var group = go.AddComponent<SoundGroup>();
                 soundGroups.Add(config.ID, group);
                 group.SetConfig(config);
-                
-                var groups = audioMixer.FindMatchingGroups($"Master/{config.Name}");
-                if (groups.Length > 0)
+
+                if (audioMixer != null)
                 {
-                    group.SetMixerGroup(groups[0]);
+                    var groups = audioMixer.FindMatchingGroups($"Master/{config.Name}");
+                    if (groups.Length > 0)
+                    {
+                        group.SetMixerGroup(groups[0]);
+                    }
                 }
 
                 SetVolume(group, config.Volume);
@@ -63,8 +66,10 @@ namespace Framework.Core.Game
 
         public void PlaySound(string assetPath, bool replay)
         {
-            var group = soundGroups[1];
-            group.PlaySound(assetPath, replay);
+            if (soundGroups.TryGetValue(1, out var group))
+            {
+                group.PlaySound(assetPath, replay);
+            }
         }
 
         public SoundAgent GetAgent(int groupId, int priority = 0)
@@ -93,8 +98,12 @@ namespace Framework.Core.Game
                 return 0;
             }
 
-            audioMixer.GetFloat($"{group.GetConfig().Name}-Volume", out var db);
-            return Mathf.Pow(10, db / 10);
+            if (audioMixer != null && audioMixer.GetFloat($"{group.GetConfig().Name}-Volume", out var db))
+            {
+                return Mathf.Pow(10, db / 10);
+            }
+
+            return 0;
         }
 
         public float GetDefaultVolume(int id)
@@ -121,6 +130,11 @@ namespace Framework.Core.Game
 
         private void SetVolume(SoundGroup group, float percent)
         {
+            if (audioMixer == null)
+            {
+                return;
+            }
+            
             percent = Mathf.Clamp(percent, float.Epsilon, 1);
             var db = 10 * Mathf.Log10(percent);
             audioMixer.SetFloat($"{group.GetConfig().Name}-Volume", db);
@@ -158,7 +172,25 @@ namespace Framework.Core.Game
 
         protected internal override void OnDispose()
         {
+            if (soundGroups != null)
+            {
+                foreach (var soundGroup in soundGroups.Values)
+                {
+                    soundGroup.OnDispose();
+                }
+
+                soundGroups = null;
+            }
+            
+            isPaused = false;
             soundGroups = null;
+            if (audioMixerAsset != null)
+            {
+                audioMixerAsset.Release();
+                audioMixerAsset = null;
+            }
+
+            audioMixer = null;
         }
 
 #if UNITY_EDITOR

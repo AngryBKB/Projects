@@ -46,32 +46,43 @@ namespace Framework.Core.Game
         public SoundAgent RequireAgent(int priority)
         {
             SoundAgent agent = null;
-            foreach (var soundAgent in soundAgents)
+            if (soundAgents.Count < config.MaxAgentCount)
             {
-                if (!soundAgent.isUsing && !soundAgent.GetControlled())
-                {
-                    agent = soundAgent;
-                    break;
-                }
-
-                if (soundAgent.Priority <= priority)
-                {
-                    agent = soundAgent;
-                }
-            }
-
-            if (agent == null && soundAgents.Count < config.MaxAgentCount)
-            {
-                var go = new GameObject($"SoundAgent {soundAgents.Count}");
-                var source = go.AddComponent<AudioSource>();
-                source.outputAudioMixerGroup = mixerGroup;
-                source.loop = config.Loop;
-                source.playOnAwake = false;
-                agent = go.AddComponent<SoundAgent>();
-                agent.SetParent(transform);
+                agent = CreateAgent();
                 soundAgents.Add(agent);
             }
+            else
+            {
+                var minPriority = int.MaxValue;
+                foreach (var soundAgent in soundAgents)
+                {
+                    if (!soundAgent.isUsing && !soundAgent.GetControlled())
+                    {
+                        agent = soundAgent;
+                        break;
+                    }
+
+                    var temp = soundAgent.Priority;
+                    if (temp <= priority && temp < minPriority)
+                    {
+                        minPriority = temp;
+                        agent = soundAgent;
+                    }
+                }
+            }
             
+            return agent;
+        }
+
+        private SoundAgent CreateAgent()
+        {
+            var go = new GameObject($"SoundAgent {soundAgents.Count}");
+            var source = go.AddComponent<AudioSource>();
+            source.outputAudioMixerGroup = mixerGroup;
+            source.loop = config.Loop;
+            source.playOnAwake = false;
+            var agent = go.AddComponent<SoundAgent>();
+            agent.SetParent(transform);
             return agent;
         }
 
@@ -89,6 +100,20 @@ namespace Framework.Core.Game
             {
                 agent.UnPause();
             }
+        }
+        
+        internal void OnDispose()
+        {
+            foreach (var agent in soundAgents)
+            {
+                agent.OnDispose();
+            }
+            
+            config = null;
+            mixerGroup = null;
+            soundAgents.Clear();
+
+            Destroy(gameObject);
         }
 
 #if UNITY_EDITOR

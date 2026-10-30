@@ -14,7 +14,6 @@ namespace Framework.Core.Game
 
         protected internal override IEnumerator OnInit()
         {
-            //yield return base.Init();
             var asset = Assets.current.LoadAssetAsync<TextAsset>("ConfigBytes/ConfigRecorder.bytes");
             using var assetScope = new AssetScope(asset);
             yield return asset;
