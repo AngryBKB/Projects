@@ -5,20 +5,16 @@ namespace Framework.Core.Game
 {
     public class UIOperation : Operation
     {
+        public readonly UIConfig config;
+
         public int id
         {
             get
             {
-                if (config == null)
-                {
-                    return 0;
-                }
-                
                 return config.ID;
             }
         }
-
-        public UIConfig config { get; private set; }
+        
         public Asset asset { get; private set; }
         public object[] args { get; internal set; }
         internal UIState state { get; private set; }
@@ -163,7 +159,6 @@ namespace Framework.Core.Game
             ClearAsset();
             
             args = null;
-            config = null;
             state = UIState.None;
         }
     }

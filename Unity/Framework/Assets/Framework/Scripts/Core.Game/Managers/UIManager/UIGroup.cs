@@ -66,29 +66,8 @@ namespace Framework.Core.Game
             op.parent = rectTransform;
             op.args = args;
             openingOps.Add(op);
-            GameApplication.events.Dispatch(UIEventType.OnUICreate, op.id);
+            GameApplication.events.Dispatch(UIEventType.OnUICreate, op);
             return op;
-        }
-
-        private UIOperation FindOperation(int id)
-        {
-            foreach (var op in openedOps)
-            {
-                if (op.id == id)
-                {
-                    return op;
-                }
-            }
-            
-            foreach (var op in openingOps)
-            {
-                if (op.id == id)
-                {
-                    return op;
-                }
-            }
-
-            return null;
         }
 
         private void Update()
@@ -105,6 +84,7 @@ namespace Framework.Core.Game
             }
             else if (op.state != UIState.Loading)
             {
+                openingOps.RemoveAt(0);
                 if (op.state == UIState.LoadComplete && !op.isError)
                 {
                     OnUIOpened(op);
@@ -112,11 +92,13 @@ namespace Framework.Core.Game
                 else
                 {
                     Log.ErrorFormat("open panel error: {0}", op.id);
+                    GameApplication.events.Dispatch(UIEventType.OnUIClosing, op);
+                    
                     op.Complete();
                     op.Clear();
+                    
+                    GameApplication.events.Dispatch(UIEventType.OnUIClosed, op);
                 }
-
-                openingOps.RemoveAt(0);
             }
         }
 
@@ -146,8 +128,7 @@ namespace Framework.Core.Game
             
             if (op.ui.Escape())
             {
-                CloseUI(op);
-                openedOps.RemoveAt(index);
+                CloseUI(openedOps, index, op);
             }
             
             return true;
@@ -189,8 +170,7 @@ namespace Framework.Core.Game
                 var op = operations[i];
                 if (id == op.id && CanCloseUI(op, flag))
                 {
-                    CloseUI(op);
-                    operations.RemoveAt(i);
+                    CloseUI(operations, i, op);
                     return true;
                 }
             }
@@ -213,8 +193,7 @@ namespace Framework.Core.Game
                 var op = operations[i];
                 if (operation == op && CanCloseUI(op, flag))
                 {
-                    CloseUI(op);
-                    operations.RemoveAt(i);
+                    CloseUI(operations, i, op);
                     return true;
                 }
             }
@@ -235,21 +214,20 @@ namespace Framework.Core.Game
                 var op = operations[i];
                 if (CanCloseUI(op, type, exclude))
                 {
-                    CloseUI(op);
-                    operations.RemoveAt(i);
+                    CloseUI(operations, i, op);
                 }
             }
         }
         
-        private void CloseUI(UIOperation op)
+        private void CloseUI(IList<UIOperation> operations, int index, UIOperation op)
         {
-            var id = op.id;
-            GameApplication.events.Dispatch(UIEventType.OnUIClosing, id);
+            GameApplication.events.Dispatch(UIEventType.OnUIClosing, op);
             
             OnUIClosed(op);
             op.Close();
+            operations.RemoveAt(index);
             
-            GameApplication.events.Dispatch(UIEventType.OnUIClosed, id);
+            GameApplication.events.Dispatch(UIEventType.OnUIClosed, op);
         }
 
         private void OnUIOpened(UIOperation op)
@@ -267,7 +245,7 @@ namespace Framework.Core.Game
             }
             
             op.Complete();
-            GameApplication.events.Dispatch(UIEventType.OnUIOpened, op.id);
+            GameApplication.events.Dispatch(UIEventType.OnUIOpened, op);
         }
 
         private void OnUIClosed(UIOperation op)
@@ -304,19 +282,21 @@ namespace Framework.Core.Game
         {
             if (!onlyOpened)
             {
-                for (var i = openingOps.Count - 1; i >= 0; i--)
+                var op = FindUIOperationInternal(openingOps, id);
+                if (op != null)
                 {
-                    var op = openingOps[i];
-                    if (op.id == id)
-                    {
-                        return op;
-                    }
+                    return op;
                 }
             }
             
-            for (var i = openedOps.Count - 1; i >= 0; i--)
+            return FindUIOperationInternal(openedOps, id);
+        }
+
+        private static UIOperation FindUIOperationInternal(IList<UIOperation> operations, int id)
+        {
+            for (var i = operations.Count - 1; i >= 0; i--)
             {
-                var op = openedOps[i];
+                var op = operations[i];
                 if (op.id == id)
                 {
                     return op;
