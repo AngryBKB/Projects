@@ -24,24 +24,24 @@ MonoBehaviour:
     m_FaceIndex: 0
     m_FamilyName: Microsoft YaHei
     m_StyleName: Regular
-    m_PointSize: 60
+    m_PointSize: 58
     m_Scale: 1
     m_UnitsPerEM: 2048
-    m_LineHeight: 79.189445
-    m_AscentLine: 63.486324
-    m_CapLine: 45
-    m_MeanLine: 32
+    m_LineHeight: 76.549805
+    m_AscentLine: 61.370117
+    m_CapLine: 44
+    m_MeanLine: 31
     m_Baseline: 0
-    m_DescentLine: -15.703124
-    m_SuperscriptOffset: 63.486324
+    m_DescentLine: -15.1796875
+    m_SuperscriptOffset: 61.370117
     m_SuperscriptSize: 0.5
-    m_SubscriptOffset: -15.703124
+    m_SubscriptOffset: -15.1796875
     m_SubscriptSize: 0.5
-    m_UnderlineOffset: -7.0898433
-    m_UnderlineThickness: 3.7792966
-    m_StrikethroughOffset: 12.8
-    m_StrikethroughThickness: 3.7792966
-    m_TabWidth: 18
+    m_UnderlineOffset: -6.8535156
+    m_UnderlineThickness: 3.6533203
+    m_StrikethroughOffset: 12.4
+    m_StrikethroughThickness: 3.6533203
+    m_TabWidth: 17
   m_GlyphTable: []
   m_CharacterTable: []
   m_AtlasTextures:
@@ -80,7 +80,7 @@ MonoBehaviour:
   atlas: {fileID: 0}
   m_AtlasWidth: 1024
   m_AtlasHeight: 1024
-  m_AtlasPadding: 6
+  m_AtlasPadding: 5
   m_AtlasRenderMode: 4165
   m_glyphInfoList: []
   m_KerningTable:
@@ -93,8 +93,8 @@ MonoBehaviour:
     sourceFontFileName: 
     sourceFontFileGUID: 6d1fc03ec2ccf0248a5fc076bfad992b
     pointSizeSamplingMode: 0
-    pointSize: 60
-    padding: 6
+    pointSize: 58
+    padding: 5
     packingMode: 0
     atlasWidth: 1024
     atlasHeight: 1024
@@ -196,7 +196,7 @@ Material:
     - _GlowOffset: 0
     - _GlowOuter: 0.05
     - _GlowPower: 0.75
-    - _GradientScale: 7
+    - _GradientScale: 6
     - _LightAngle: 3.1416
     - _MaskSoftnessX: 0
     - _MaskSoftnessY: 0
