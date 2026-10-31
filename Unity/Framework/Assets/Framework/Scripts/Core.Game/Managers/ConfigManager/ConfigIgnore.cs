@@ -3,7 +3,7 @@
 namespace Framework.Core.Game
 {
     [AttributeUsage(AttributeTargets.Field)]
-    public class ConfigIgnore : Attribute
+    public sealed class ConfigIgnoreAttribute : Attribute
     {
         
     }

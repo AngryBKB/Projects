@@ -12,7 +12,7 @@ using UnityEditor;
 
 namespace Framework.Editor
 {
-	public static class ExcelHelper
+	public class ConfigParser : IDisposable
 	{
 		private const int IntLength = sizeof(int);
 		private const string ConfigExcelsPath = "Excels";
@@ -21,14 +21,14 @@ namespace Framework.Editor
 
 		private delegate bool FieldWriter(BinaryBuffer buffer, string value);
 
-		private static readonly Dictionary<int, char> separators = new Dictionary<int, char>
+		private readonly Dictionary<int, char> separators = new Dictionary<int, char>
 		{
 			{ 3, '&' },
 			{ 2, '|' },
 			{ 1, '+' },
 		};
 
-		private static readonly Dictionary<Type, string> configTypeNames = new Dictionary<Type, string>
+		private readonly Dictionary<Type, string> configTypeNames = new Dictionary<Type, string>
 		{
 			{ typeof(string), "string" },
 			{ typeof(bool), "bool" },
@@ -47,7 +47,7 @@ namespace Framework.Editor
 			{ typeof(Vector3), "vector3" },
 		};
 
-		private static readonly Dictionary<Type, FieldWriter> elementWriters = new Dictionary<Type, FieldWriter>
+		private readonly Dictionary<Type, FieldWriter> elementWriters = new Dictionary<Type, FieldWriter>
 		{
 			{ typeof(int), TryWrite((buffer, value) => buffer.Write(int.Parse(NumberText(value)))) },
 			{ typeof(byte), TryWrite((buffer, value) => buffer.Write(byte.Parse(NumberText(value)))) },
@@ -130,7 +130,7 @@ namespace Framework.Editor
 			},
 		};
 
-		private static readonly Dictionary<Type, FieldWriter> elementDefaultWriters = new Dictionary<Type, FieldWriter>()
+		private readonly Dictionary<Type, FieldWriter> elementDefaultWriters = new Dictionary<Type, FieldWriter>()
 		{
 			{
 				typeof(string), (buffer, _) =>
@@ -165,9 +165,9 @@ namespace Framework.Editor
 			public FieldWriter writeDefault;
 		}
 
-		private static readonly Dictionary<string, ConfigField[]> configFields = new Dictionary<string, ConfigField[]>(64);
+		private readonly Dictionary<string, ConfigField[]> configFields = new Dictionary<string, ConfigField[]>(64);
 
-		private static void CacheConfigTypes()
+		private void CacheConfigTypes()
 		{
 			configFields.Clear();
 			var fields = new List<ConfigField>();
@@ -184,7 +184,7 @@ namespace Framework.Editor
 			}
 		}
 
-		private static void CollectFields(Type type, List<ConfigField> fields)
+		private void CollectFields(Type type, List<ConfigField> fields)
 		{
 			if (type == null || type == typeof(Config))
 			{
@@ -196,6 +196,11 @@ namespace Framework.Editor
 			Array.Sort(declared, (a, b) => a.MetadataToken.CompareTo(b.MetadataToken));
 			foreach (var field in declared)
 			{
+				if (field.IsDefined(typeof(ConfigIgnoreAttribute), false))
+				{
+					continue;
+				}
+
 				var configType = ToConfigType(field.FieldType);
 				CreateWriters(field.FieldType, out var write, out var writeDefault);
 				if (configType == null || write == null)
@@ -213,7 +218,7 @@ namespace Framework.Editor
 			}
 		}
 
-		private static void CreateWriters(Type type, out FieldWriter write, out FieldWriter writeDefault)
+		private void CreateWriters(Type type, out FieldWriter write, out FieldWriter writeDefault)
 		{
 			var rank = 0;
 			var element = type;
@@ -254,7 +259,7 @@ namespace Framework.Editor
 			};
 		}
 
-		private static FieldWriter CreateDefaultWriter(Type type)
+		private FieldWriter CreateDefaultWriter(Type type)
 		{
 			if (elementDefaultWriters.TryGetValue(type, out var writer))
 			{
@@ -265,7 +270,7 @@ namespace Framework.Editor
 			return (buffer, _) => writeElement(buffer, "0");
 		}
 
-		private static FieldWriter CreateElementWriter(Type type)
+		private FieldWriter CreateElementWriter(Type type)
 		{
 			Type finaleType;
 			if (type.IsEnum)
@@ -302,7 +307,7 @@ namespace Framework.Editor
 			return string.IsNullOrEmpty(value) ? "0" : value;
 		}
 
-		private static bool WriteArray(BinaryBuffer buffer, string value, int rank, FieldWriter writeElement)
+		private bool WriteArray(BinaryBuffer buffer, string value, int rank, FieldWriter writeElement)
 		{
 			if (!separators.TryGetValue(rank, out var separator))
 			{
@@ -335,7 +340,7 @@ namespace Framework.Editor
 			return true;
 		}
 
-		private static string ToConfigType(Type type)
+		private string ToConfigType(Type type)
 		{
 			var array = "";
 			while (type.IsArray)
@@ -357,7 +362,7 @@ namespace Framework.Editor
 			return name + array;
 		}
 		
-		public static void ParseExcels(string path)
+		public void ParseConfigs(string path)
 		{
 			CacheConfigTypes();
 			var files = IOUtility.GetFiles(ConfigExcelsPath, "*.xlsx", selector: file => file.AltDirStyle());
@@ -365,7 +370,7 @@ namespace Framework.Editor
 			var recorder = new Dictionary<string, BinaryBuffer>(64);
 			foreach (var file in files)
 			{
-				ParseExcel(file, recorder);
+				ParseConfig(file, recorder);
 			}
 
 			var configBytesPath = PathUtility.Combine(path, OutputDirectory);
@@ -385,7 +390,7 @@ namespace Framework.Editor
 			IOUtility.WriteAllBytes(PathUtility.Combine(configBytesPath, ConfigRecorder), buffer);
 		}
 
-		private static void ParseExcel(string file, Dictionary<string, BinaryBuffer> recorder)
+		private void ParseConfig(string file, Dictionary<string, BinaryBuffer> recorder)
 		{
 			using var excelPackage = new ExcelPackage(new FileInfo(file));
 			var worksheets = excelPackage.Workbook.Worksheets;
@@ -518,18 +523,13 @@ namespace Framework.Editor
 				recorder.Add(key, buffer);
 			}
 		}
-
-		// private static void RemoveUnusedConfigBytes(string path, HashSet<string> names)
-		// {
-		// 	var files = IOUtility.GetFiles(path);
-		// 	foreach (var file in files)
-		// 	{
-		// 		var name = Path.GetFileNameWithoutExtension(file);
-		// 		if (string.IsNullOrEmpty(name) || !names.Contains(name))
-		// 		{
-		// 			IOUtility.TryDelete(file);
-		// 		}
-		// 	}
-		// }
+		
+		public void Dispose()
+		{
+			separators.Clear();
+			elementWriters.Clear();
+			elementDefaultWriters.Clear();
+			configFields.Clear();
+		}
 	}
 }

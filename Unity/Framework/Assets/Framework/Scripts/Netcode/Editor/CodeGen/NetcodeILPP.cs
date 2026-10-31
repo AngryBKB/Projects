@@ -134,7 +134,7 @@ namespace Framework.Netcode.CodeGen
 
         public override ILPostProcessor GetInstance()
         {
-            return this;
+            return new NetcodeILPP();
         }
 
         public override bool WillProcess(ICompiledAssembly compiledAssembly)

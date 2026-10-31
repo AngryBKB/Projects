@@ -71,7 +71,7 @@ namespace Examples.CodeGen
         public override ILPostProcessor GetInstance()
         {
             
-            return this;
+            return new ExamplesILPP();
         }
 
         public override bool WillProcess(ICompiledAssembly compiledAssembly)

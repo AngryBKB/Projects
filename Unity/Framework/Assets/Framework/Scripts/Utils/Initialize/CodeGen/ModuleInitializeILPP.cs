@@ -29,7 +29,7 @@ namespace Framework.ModuleInitialize.CodeGen
 
         public override ILPostProcessor GetInstance()
         {
-            return this;
+            return new ModuleInitializeILPP();
         }
 
         public override bool WillProcess(ICompiledAssembly compiledAssembly)

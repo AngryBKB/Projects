@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using Framework.CodeGen;
 using Framework.ModuleInitialize.CodeGen;
-using Framework.Pool;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
 using Mono.Cecil.Rocks;
@@ -37,7 +36,7 @@ namespace Framework.Core.Game.CodeGen
         
         public override ILPostProcessor GetInstance()
         {
-            return this;
+            return new CoreGameILPP();
         }
 
         public override bool WillProcess(ICompiledAssembly compiledAssembly)
@@ -89,7 +88,7 @@ namespace Framework.Core.Game.CodeGen
                     continue;
                 }
 
-                var allCustomUIOperationIds = ListPool<int>.Get();
+                var allCustomUIOperationIds = new List<int>();
                 foreach (var customAttribute in typeDefinition.CustomAttributes)
                 {
                     if (customAttribute.AttributeType.Is(customUIOperationAttribute_TypeReference) && customAttribute.TryGetField<int>(nameof(CustomUIOperationAttribute.id), out var id))
@@ -104,19 +103,19 @@ namespace Framework.Core.Game.CodeGen
                     if (!typeDefinition.Is(uiOperation_TypeReference))
                     {
                         log.Error($"{typeDefinition.FullName} is not a UIOperation, please make it a UIOperation.", typeDefinition);
-                        goto A;
+                        continue;
                     }
 
                     if (typeDefinition.IsNotPublic)
                     {
                         log.Error($"{typeDefinition.FullName} is not public, please make it public.", typeDefinition);
-                        goto A;
+                        continue;
                     }
 
                     if (typeDefinition.HasGenericParameters)
                     {
                         log.Warning($"{typeDefinition.FullName} has generic parameters, not supported now.", typeDefinition);
-                        goto A;
+                        continue;
                     }
 
                     var ctor = typeDefinition.GetConstructors().FirstOrDefault(m =>
@@ -132,7 +131,7 @@ namespace Framework.Core.Game.CodeGen
                     if (ctor == null)
                     {
                         log.Error($"{typeDefinition.FullName} has no constructor with parameter of type {uiConfig_TypeReference.FullName}, please make it.", typeDefinition);
-                        goto A;
+                        continue;
                     }
                     
                     var methodDefinition = new MethodDefinition("__ILPost_Generate_CustomUIOperation", MethodAttributes.Public | MethodAttributes.Static | MethodAttributes.HideBySig, uiOperation_TypeReference);
@@ -153,9 +152,6 @@ namespace Framework.Core.Game.CodeGen
                         collectCustomUIOperations.Add(new CollectCustomUIOperation(id, methodDefinition));
                     }
                 }
-
-                A:
-                ListPool<int>.Release(allCustomUIOperationIds);
             }
 
             ProcessCollectCustomUIOperations();
@@ -416,7 +412,7 @@ namespace Framework.Core.Game.CodeGen
             var declared = new List<FieldDefinition>();
             foreach (var field in typeDefinition.Fields)
             {
-                if (!field.IsPublic || field.IsStatic || field.IsSpecialName || field.HasConstant)
+                if (!field.IsPublic || field.IsStatic || field.IsSpecialName || field.HasConstant || IsConfigIgnored(field))
                 {
                     continue;
                 }
@@ -426,6 +422,20 @@ namespace Framework.Core.Game.CodeGen
 
             declared.Sort((a, b) => a.MetadataToken.RID.CompareTo(b.MetadataToken.RID));
             fields.AddRange(declared);
+        }
+
+        private static bool IsConfigIgnored(FieldDefinition field)
+        {
+            foreach (var attribute in field.CustomAttributes)
+            {
+                var attributeType = attribute.AttributeType;
+                if (attributeType != null && attributeType.Name == nameof(ConfigIgnoreAttribute) && attributeType.Namespace == typeof(ConfigIgnoreAttribute).Namespace)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool TryResolveReads(List<FieldDefinition> fields, TypeDefinition binaryBufferType, TypeDefinition extensionType, out List<ConfigFieldRead> reads)

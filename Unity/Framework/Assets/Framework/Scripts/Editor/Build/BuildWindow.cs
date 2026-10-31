@@ -22,10 +22,10 @@ namespace Framework.Editor
         {
             scrPos = GUILayout.BeginScrollView(scrPos, GUILayout.Width(position.width), GUILayout.Height(position.height));
             
-            GUILayout.Label("Excel");
-            if (GUILayout.Button("Parse Excels"))
+            GUILayout.Label("Config");
+            if (GUILayout.Button("Parse Configs"))
             {
-                EditorApplication.delayCall += ParseExcels;
+                EditorApplication.delayCall += ParseConfigs;
             }
 
             EditorGUILayout.Space();
@@ -107,13 +107,14 @@ namespace Framework.Editor
             GUILayout.EndScrollView();
         }
 
-        private static void ParseExcels()
+        private static void ParseConfigs()
         {
             var settings = BuildSettings.GetDefault().GetAssetSettings();
-            ExcelHelper.ParseExcels(settings.rootEntryPath);
+            using var configParser = new ConfigParser();
+            configParser.ParseConfigs(settings.rootEntryPath);
             AssetDatabase.Refresh();
             
-            Log.Debug("Parse Excels Complete!");
+            Log.Debug("Parse Configs Complete!");
         }
 
         private static void BuildAssetBundle(bool force = false)

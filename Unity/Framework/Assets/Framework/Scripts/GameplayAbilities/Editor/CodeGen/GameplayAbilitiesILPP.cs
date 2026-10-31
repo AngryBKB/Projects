@@ -7,7 +7,6 @@ using Mono.Cecil.Cil;
 using Mono.Cecil.Rocks;
 using System.Collections.Generic;
 using Unity.CompilationPipeline.Common.ILPostProcessing;
-using UnityEngine.Pool;
 
 namespace Framework.GameplayAbilities.CodeGen
 {
@@ -42,7 +41,7 @@ namespace Framework.GameplayAbilities.CodeGen
 
         public override ILPostProcessor GetInstance()
         {
-            return this;
+            return new GameplayAbilitiesILPP();
         }
 
         public override bool WillProcess(ICompiledAssembly compiledAssembly)
@@ -222,7 +221,7 @@ namespace Framework.GameplayAbilities.CodeGen
             
             staticIlProcessor.Emit(OpCodes.Callvirt, dictionary_TypeMaps_Add_MethodReference);
             
-            //var cachedAttributeNames = ListPool<string>.Get();
+            //var cachedAttributeNames = new List<string>();
 
             foreach (var fieldDefinition in typeDefinition.Fields)
             {
@@ -268,7 +267,7 @@ namespace Framework.GameplayAbilities.CodeGen
             //             if (cachedAttributeNames.Contains(fieldDefinition.Name))
             //             {
             //                 log.Error($"GameplayAttributeDefinition field({fieldDefinition.Name}) is already defined in parent({parentTypeDefinition.FullName})", typeDefinition);
-            //                 goto A;
+            //                 break;
             //             }
             //         }
             //         
@@ -279,9 +278,6 @@ namespace Framework.GameplayAbilities.CodeGen
             //         break;
             //     }
             // }
-            //
-            // A:
-            // ListPool<string>.Release(cachedAttributeNames);
 
             ilProcessor.Emit(OpCodes.Ret);
             ilProcessor.Body.Optimize();
