@@ -10,64 +10,44 @@ namespace Framework.Core.Game
         private AudioMixerGroup mixerGroup;
         private readonly List<SoundAgent> soundAgents = new List<SoundAgent>();
 
-        public void SetConfig(SoundGroupConfig inConfig)
+        public void Init(SoundGroupConfig inConfig, AudioMixerGroup inMixerGroup)
         {
             config = inConfig;
-        }
-
-        public SoundGroupConfig GetConfig()
-        {
-            return config;
-        }
-
-        public void SetMixerGroup(AudioMixerGroup inMixerGroup)
-        {
             mixerGroup = inMixerGroup;
-        }
-
-        public void PlaySound(SoundConfig soundConfig)
-        {
-            var agent = RequireAgent(soundConfig.Priority);
-            if (agent != null)
+            var count = config.MaxAgentCount;
+            for (var i = 0; i < count; i++)
             {
-                agent.PlaySound(soundConfig);
+                var agent = CreateAgent();
+                soundAgents.Add(agent);
             }
         }
-
-        public void PlaySound(string assetPath, bool replay)
+        
+        public void PlaySound(SoundParams soundParams)
         {
-            var agent = RequireAgent(0);
+            var agent = RequireAgent(soundParams.Priority);
             if (agent != null)
             {
-                agent.PlaySound(assetPath, config.Volume, replay);
+                agent.PlaySound(soundParams);
             }
         }
 
         public SoundAgent RequireAgent(int priority)
         {
             SoundAgent agent = null;
-            if (soundAgents.Count < config.MaxAgentCount)
+            var minPriority = int.MaxValue;
+            foreach (var soundAgent in soundAgents)
             {
-                agent = CreateAgent();
-                soundAgents.Add(agent);
-            }
-            else
-            {
-                var minPriority = int.MaxValue;
-                foreach (var soundAgent in soundAgents)
+                if (!soundAgent.isUsing && !soundAgent.GetControlled())
                 {
-                    if (!soundAgent.isUsing && !soundAgent.GetControlled())
-                    {
-                        agent = soundAgent;
-                        break;
-                    }
+                    agent = soundAgent;
+                    break;
+                }
 
-                    var temp = soundAgent.Priority;
-                    if (temp <= priority && temp < minPriority)
-                    {
-                        minPriority = temp;
-                        agent = soundAgent;
-                    }
+                var temp = soundAgent.Priority;
+                if (temp <= priority && temp < minPriority)
+                {
+                    minPriority = temp;
+                    agent = soundAgent;
                 }
             }
             
@@ -79,13 +59,20 @@ namespace Framework.Core.Game
             var go = new GameObject($"SoundAgent {soundAgents.Count}");
             var source = go.AddComponent<AudioSource>();
             source.outputAudioMixerGroup = mixerGroup;
-            source.loop = config.Loop;
             source.playOnAwake = false;
             var agent = go.AddComponent<SoundAgent>();
             agent.SetParent(transform);
             return agent;
         }
 
+        internal void Tick()
+        {
+            foreach (var agent in soundAgents)
+            {
+                agent.Tick();
+            }
+        }
+        
         public void Pause()
         {
             foreach (var agent in soundAgents)
@@ -100,6 +87,11 @@ namespace Framework.Core.Game
             {
                 agent.UnPause();
             }
+        }
+
+        public SoundGroupConfig GetConfig()
+        {
+            return config;
         }
         
         internal void OnDispose()

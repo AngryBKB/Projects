@@ -16,6 +16,14 @@ namespace Framework.Core
     {
         public int refCount { get; protected set; }
 
+        public bool hasRef
+        {
+            get
+            {
+                return refCount > 0;
+            }
+        }
+
         public virtual bool inUse
         {
             get { return refCount > 0; }

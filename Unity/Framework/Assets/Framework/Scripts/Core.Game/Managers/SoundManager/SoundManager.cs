@@ -29,20 +29,12 @@ namespace Framework.Core.Game
             {
                 var go = new GameObject($"SoundGroup {config.Name} {soundGroups.Count}");
                 go.SetParent(transform);
+                
                 var group = go.AddComponent<SoundGroup>();
-                soundGroups.Add(config.ID, group);
-                group.SetConfig(config);
-
-                if (audioMixer != null)
-                {
-                    var groups = audioMixer.FindMatchingGroups($"Master/{config.Name}");
-                    if (groups.Length > 0)
-                    {
-                        group.SetMixerGroup(groups[0]);
-                    }
-                }
+                group.Init(config, GetAudioMixerGroup(config.Name));
 
                 SetVolume(group, config.Volume);
+                soundGroups.Add(config.ID, group);
             }
         }
 
@@ -55,21 +47,18 @@ namespace Framework.Core.Game
                 return;
             }
             
-            if (!soundGroups.TryGetValue(config.GroupId, out var group))
-            {
-                Log.ErrorFormat("not exist sound group for: {0}", id);
-                return;
-            }
-
-            group.PlaySound(config);
+            PlaySound(config.CreateSoundParams());
         }
 
-        public void PlaySound(string assetPath, bool replay)
+        public void PlaySound(SoundParams soundParams)
         {
-            if (soundGroups.TryGetValue(1, out var group))
+            if (!soundGroups.TryGetValue(soundParams.GroupId, out var group))
             {
-                group.PlaySound(assetPath, replay);
+                Log.ErrorFormat("not exist sound group for: {0}", soundParams.GroupId);
+                return;
             }
+            
+            group.PlaySound(soundParams);
         }
 
         public SoundAgent GetAgent(int groupId, int priority = 0)
@@ -140,6 +129,33 @@ namespace Framework.Core.Game
             audioMixer.SetFloat($"{group.GetConfig().Name}-Volume", db);
         }
 
+        private void Update()
+        {
+            if (soundGroups == null)
+            {
+                return;
+            }
+            
+            foreach (var group in soundGroups.Values)
+            {
+                group.Tick();
+            }
+        }
+
+        private AudioMixerGroup GetAudioMixerGroup(string groupName)
+        {
+            if (audioMixer != null)
+            {
+                var groups = audioMixer.FindMatchingGroups($"Master/{groupName}");
+                if (groups.Length > 0)
+                {
+                    return groups[0];
+                }
+            }
+
+            return null;
+        }
+        
         public void Pause()
         {
             if (isPaused)
@@ -184,7 +200,7 @@ namespace Framework.Core.Game
             
             isPaused = false;
             soundGroups = null;
-            if (audioMixerAsset != null)
+            if (audioMixerAsset != null && audioMixerAsset.hasRef)
             {
                 audioMixerAsset.Release();
                 audioMixerAsset = null;

@@ -42,9 +42,9 @@ namespace Framework.Core.Game
             source = GetComponent<AudioSource>();
         }
 
-        public void PlaySound(SoundConfig config)
+        public void PlaySound(SoundParams soundParams)
         {
-            if (config.Replay)
+            if (soundParams.Replay)
             {
                 Clear();
             }
@@ -53,30 +53,12 @@ namespace Framework.Core.Game
                 ClearAsset();
             }
             
-            source.volume = config.Volume;
-            source.priority = config.Priority;
-            source.spatialBlend = config.SpatialBlend;
-
+            source.volume = soundParams.Volume;
+            source.priority = soundParams.Priority;
+            source.loop = soundParams.Loop;
+            source.spatialBlend = soundParams.SpatialBlend;
             state = SoundAgentState.LoadingAsset;
-            asset = Assets.current.LoadAssetAsync<AudioClip>(config.Asset);
-            asset.OnComplete += OnAssetLoaded;
-        }
-
-        public void PlaySound(string assetPath, float volume, bool replay)
-        {
-            if (replay)
-            {
-                Clear();
-            }
-            else
-            {
-                ClearAsset();
-            }
-            
-            source.volume = volume;
-
-            state = SoundAgentState.LoadingAsset;
-            asset = Assets.current.LoadAssetAsync<AudioClip>(assetPath);
+            asset = Assets.current.LoadAssetAsync<AudioClip>(soundParams.Asset);
             asset.OnComplete += OnAssetLoaded;
         }
 
@@ -135,7 +117,7 @@ namespace Framework.Core.Game
             }
         }
 
-        private void Update()
+        internal void Tick()
         {
             if (state == SoundAgentState.Playing && !source.isPlaying)
             {

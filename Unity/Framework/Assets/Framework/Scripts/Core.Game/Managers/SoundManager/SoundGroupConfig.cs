@@ -5,7 +5,6 @@ namespace Framework.Core.Game
     {
         public readonly string Name;
         public readonly float Volume;
-        public readonly bool Loop;
         public readonly int MaxAgentCount;
     }
 }
