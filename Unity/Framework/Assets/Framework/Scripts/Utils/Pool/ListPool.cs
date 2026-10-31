@@ -2,8 +2,11 @@
 
 namespace Framework.Pool
 {
-    public class ListPool<T> : CollectionPool<List<T>, T>
+    public sealed class ListPool<T> : CollectionPool<List<T>, T>
     {
-
+        private ListPool()
+        {
+            
+        }
     }
 }

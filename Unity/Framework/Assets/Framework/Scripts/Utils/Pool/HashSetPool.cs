@@ -2,8 +2,11 @@
 
 namespace Framework.Pool
 {
-    public class HashSetPool<T> : CollectionPool<HashSet<T>, T>
+    public sealed class HashSetPool<T> : CollectionPool<HashSet<T>, T>
     {
-
+        private HashSetPool()
+        {
+            
+        }
     }
 }

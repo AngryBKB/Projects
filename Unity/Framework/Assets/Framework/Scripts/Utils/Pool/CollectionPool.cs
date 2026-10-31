@@ -6,6 +6,11 @@ namespace Framework.Pool
     {
         private static readonly ObjectPool<TCollection> pool = new ObjectPool<TCollection>(() => new TCollection(), onRelease: collection => collection.Clear());
 
+        protected CollectionPool()
+        {
+            
+        }
+        
         public static TCollection Get()
         {
             return pool.Get();
