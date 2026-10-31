@@ -13,6 +13,11 @@ namespace Examples.Editor
             var importerTypes = AssetDatabase.GetImporterTypes(importedAssets);
             for (var i = 0; i < importerTypes.Length; i++)
             {
+                if (importerTypes[i] == null)
+                {
+                    continue;
+                }
+
                 if (assetPostprocessorDic.TryGetValue(importerTypes[i], out var processors))
                 {
                     foreach (var processor in processors)
@@ -37,6 +42,11 @@ namespace Examples.Editor
             importerTypes = AssetDatabase.GetImporterTypes(movedAssets);
             for (var i = 0; i < importerTypes.Length; i++)
             {
+                if (importerTypes[i] == null)
+                {
+                    continue;
+                }
+
                 if (assetPostprocessorDic.TryGetValue(importerTypes[i], out var processors))
                 {
                     foreach (var processor in processors)
