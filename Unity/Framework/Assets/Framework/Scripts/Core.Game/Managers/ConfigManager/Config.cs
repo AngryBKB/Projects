@@ -15,7 +15,7 @@ namespace Framework.Core.Game
     {
         public readonly int ID;
 
-        static readonly Dictionary<Type, Func<int, BinaryBuffer, Config>> factories = new Dictionary<Type, Func<int, BinaryBuffer, Config>>();
+        private static readonly Dictionary<Type, Func<int, BinaryBuffer, Config>> factories = new Dictionary<Type, Func<int, BinaryBuffer, Config>>();
 
         public static void Register(Type type, Func<int, BinaryBuffer, Config> factory)
         {
