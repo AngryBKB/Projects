@@ -20,8 +20,8 @@ namespace Examples
             yield return base.Enter();
 
 #if !UNITY_EDITOR
-            var type = typeof(PlayerLoopHelper);
-            type.InvokeMember("Init", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.InvokeMethod, null, null, null);
+            var type = typeof(Cysharp.Threading.Tasks.PlayerLoopHelper);
+            type.InvokeMember("Init", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.InvokeMethod, null, null, null);
 #endif
             
             UIManager.defaultCustomCreateUIOperation = config => new ExampleUIOperation(config);

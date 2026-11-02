@@ -48,7 +48,7 @@ namespace Framework.Editor
                     using var builder = StringBuilderEx.Get();;
                     foreach (var name in names)
                     {
-                        builder.Append(name);
+                        builder.AppendFormat("{0}{1}", name, name.Length);
                     }
 
                     return builder.ToString();

@@ -2,6 +2,7 @@
 using Framework.Core;
 using Framework.Pool;
 using System.Collections.Generic;
+using Framework.Logger;
 
 namespace Framework.Editor
 {
@@ -196,10 +197,10 @@ namespace Framework.Editor
 
         private static int GetBundleID(AssetsManifest manifest, string bundleName)
         {
-            return GetBundleID(manifest.GetBundleManifests(), bundleName);
+            return GetBundleID(manifest.GetBundleManifests(), bundleName, false);
         }
 
-        private static int GetBundleID(List<BundleManifest> bundleManifests, string bundleName)
+        private static int GetBundleID(List<BundleManifest> bundleManifests, string bundleName, bool exceptionIfNotFound = true)
         {
             for (var i = 0; i < bundleManifests.Count; i++)
             {
@@ -210,6 +211,11 @@ namespace Framework.Editor
                 }
             }
 
+            if (exceptionIfNotFound)
+            {
+                throw new Exception("can not find bundle id for bundle name(" + bundleName + ")");
+            }
+            
             return -1;
         }
     }
