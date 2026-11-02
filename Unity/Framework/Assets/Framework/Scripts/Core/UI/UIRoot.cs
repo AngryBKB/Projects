@@ -19,31 +19,31 @@ namespace Framework.Core
         {
             new UILayer()
             {
-                name = "Back Layer",
+                name = "Background",
                 planeDistance = 250,
                 sortingOrder = 0,
             },
             new UILayer()
             {
-                name = "Bottom Layer",
+                name = "HUD",
                 planeDistance = 200,
                 sortingOrder = 5000,
             },
             new UILayer()
             {
-                name = "Main Layer",
+                name = "Page",
                 planeDistance = 150,
                 sortingOrder = 10000,
             },
             new UILayer()
             {
-                name = "Front Layer",
+                name = "Popup",
                 planeDistance = 100,
                 sortingOrder = 15000,
             },
             new UILayer()
             {
-                name = "Top Layer",
+                name = "Overlay",
                 planeDistance = 50,
                 sortingOrder = 20000,
             },

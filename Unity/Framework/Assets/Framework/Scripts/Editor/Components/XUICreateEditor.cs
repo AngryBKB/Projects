@@ -24,7 +24,7 @@ namespace Framework.Editor
                 root = UIRoot.CreateUIRoot();
             }
 
-            return root.transform.Find("UI Layers/Main Layer").gameObject;
+            return root.transform.Find("UI Layers/Page").gameObject;
         }
 
         [MenuItem("GameObject/UI/XText")]
