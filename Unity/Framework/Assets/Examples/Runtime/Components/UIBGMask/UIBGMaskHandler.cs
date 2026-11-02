@@ -32,7 +32,7 @@ namespace Examples
             {
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = uiRoot.GetUICamera();
-                canvas.planeDistance = UIRoot.DesignLayers[0].planeDistance;
+                canvas.planeDistance = UIRoot.firstDesignLayer.planeDistance;
             }
 
             cachedGameObject.AddComponent<GraphicRaycaster>();

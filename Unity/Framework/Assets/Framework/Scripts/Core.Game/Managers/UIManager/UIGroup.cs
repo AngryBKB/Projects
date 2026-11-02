@@ -342,6 +342,70 @@ namespace Framework.Core.Game
 
             return false;
         }
+
+        internal UIOperation FindFullscreenAbove(UIGroup group, UIOperation operation)
+        {
+            var startIndex = openedOps.Count;
+            if (this == group)
+            {
+                for (var j = 0; j < openedOps.Count; j++)
+                {
+                    var aboveOperation = openedOps[j];
+                    if (aboveOperation == operation)
+                    {
+                        startIndex = j + 1;
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                startIndex = 0;
+            }
+					
+            for (var j = startIndex; j < openedOps.Count; j++)
+            {
+                var aboveOperation = openedOps[j];
+                if (aboveOperation.config.Style == UIStyle.Fullscreen)
+                {
+                    return aboveOperation;
+                }
+            }
+            
+            return null;
+        }
+        
+        internal UIOperation FindFullscreenBelow(UIGroup group, UIOperation operation)
+        {
+            var startIndex = -1;
+            if (this == group)
+            {
+                for (var j = openedOps.Count - 1; j >= 0; j--)
+                {
+                    var belowOperation = openedOps[j];
+                    if (belowOperation == operation)
+                    {
+                        startIndex = j - 1;
+                        break;
+                    }
+                }
+            }
+            else
+            {
+                startIndex = openedOps.Count - 1;
+            }
+					
+            for (var j = startIndex; j >= 0; j--)
+            {
+                var belowOperation = openedOps[j];
+                if (belowOperation.config.Style == UIStyle.Fullscreen)
+                {
+                    return belowOperation;
+                }
+            }
+            
+            return null;
+        }
         
         public bool IsOpeningUI()
         {

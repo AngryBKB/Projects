@@ -87,8 +87,8 @@ namespace Framework.Core
 
             var uiRoot = UIRoot.CreateUIRoot();
 
-            var layer = UIRoot.DesignLayers[0];
-            InitLauncher(uiRoot.GetUILayers().Find(layer.name));
+            var layer = UIRoot.firstDesignLayer;
+            InitLauncher(uiRoot.GetUILayersRoot().Find(layer.name));
         }
 
         private void InitLauncher(Transform parent)

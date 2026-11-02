@@ -61,7 +61,7 @@ namespace Framework.Core.Game
 			uiRoot.GetUICamera().allowMSAA = true;
 			var configs = GameEntry.config.GetAll<UIGroupConfig>();
 			groups = new Dictionary<string, UIGroup>(configs.Length);
-			var uiLayers = uiRoot.GetUILayers();
+			var uiLayers = uiRoot.GetUILayersRoot();
 			foreach (var config in configs)
 			{
 				if (groups.ContainsKey(config.Layer))
@@ -229,40 +229,20 @@ namespace Framework.Core.Game
 		private UIOperation FindFullscreenAbove(UIGroup group, UIOperation operation)
 		{
 			var index = UIRoot.FindLayerIndex(group.GetConfig().Layer);
-			for (var i = index; i < UIRoot.DesignLayers.Count; i++)
+			var layers = UIRoot.DesignLayers;
+			for (var i = index; i < layers.Count; i++)
 			{
-				var layerName = UIRoot.GetLayerNameByIndex(i);
+				var layerName = layers[i].name;
 				if (!string.IsNullOrEmpty(layerName) && groups.TryGetValue(layerName, out var aboveGroup))
 				{
-					var openedOps = aboveGroup.OpenedOps;
-					var startIndex = openedOps.Count;
-					if (aboveGroup == group)
+					var aboveOperation = aboveGroup.FindFullscreenAbove(group, operation);
+					if (aboveOperation != null)
 					{
-						for (var j = 0; j < openedOps.Count; j++)
-						{
-							var aboveOperation = openedOps[j];
-							if (aboveOperation == operation)
-							{
-								startIndex = j + 1;
-								break;
-							}
-						}
-					}
-					else
-					{
-						startIndex = 0;
-					}
-					
-					for (var j = startIndex; j < openedOps.Count; j++)
-					{
-						var aboveOperation = openedOps[j];
-						if (aboveOperation.config.Style == UIStyle.Fullscreen)
-						{
-							return aboveOperation;
-						}
+						return aboveOperation;
 					}
 				}
 			}
+			
 			return null;
 		}
 		
@@ -274,33 +254,10 @@ namespace Framework.Core.Game
 				var layerName = UIRoot.GetLayerNameByIndex(i);
 				if (!string.IsNullOrEmpty(layerName) && groups.TryGetValue(layerName, out var belowGroup))
 				{
-					var openedOps = belowGroup.OpenedOps;
-					var startIndex = -1;
-
-					if (belowGroup == group)
+					var belowOperation = belowGroup.FindFullscreenBelow(group, operation);
+					if (belowOperation != null)
 					{
-						for (var j = openedOps.Count - 1; j >= 0; j--)
-						{
-							var belowOperation = openedOps[j];
-							if (belowOperation == operation)
-							{
-								startIndex = j - 1;
-								break;
-							}
-						}
-					}
-					else
-					{
-						startIndex = openedOps.Count - 1;
-					}
-					
-					for (var j = startIndex; j >= 0; j--)
-					{
-						var belowOperation = openedOps[j];
-						if (belowOperation.config.Style == UIStyle.Fullscreen)
-						{
-							return belowOperation;
-						}
+						return belowOperation;
 					}
 				}
 			}
@@ -383,9 +340,10 @@ namespace Framework.Core.Game
 			}
 			else
 			{
-				for (var i = 0; i < UIRoot.DesignLayers.Count; i++)
+				var layers = UIRoot.DesignLayers;
+				for (var i = 0; i < layers.Count; i++)
 				{
-					var layerName = UIRoot.DesignLayers[i].name;
+					var layerName = layers[i].name;
 					if (groups.TryGetValue(layerName, out var group))
 					{
 						CreateSnapshot(snapshot, group);

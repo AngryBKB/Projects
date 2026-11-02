@@ -15,7 +15,7 @@ namespace Framework.Core
         public const float OrthographicSize = 5;
         public const float FOV = 60;
         
-        public static readonly List<UILayer> DesignLayers = new List<UILayer>()
+        public static readonly List<UILayer> designLayers = new List<UILayer>()
         {
             new UILayer()
             {
@@ -49,6 +49,30 @@ namespace Framework.Core
             },
         };
 
+        public static IReadOnlyList<UILayer> DesignLayers
+        {
+            get
+            {
+                return designLayers;
+            }
+        }
+
+        public static UILayer firstDesignLayer
+        {
+            get
+            {
+                return designLayers[0];
+            }
+        }
+
+        public static UILayer lastDesignLayer
+        {
+            get
+            {
+                return designLayers[designLayers.Count - 1];
+            }
+        }
+
         [SerializeField]
         private Camera uiCamera;
         
@@ -56,7 +80,7 @@ namespace Framework.Core
         private EventSystem eventSystem;
 
         [SerializeField]
-        private Transform uiLayers;
+        private Transform uiLayersRoot;
 
         public Camera GetUICamera()
         {
@@ -73,9 +97,9 @@ namespace Framework.Core
             return eventSystem;
         }
 
-        public Transform GetUILayers()
+        public Transform GetUILayersRoot()
         {
-            return uiLayers;
+            return uiLayersRoot;
         }
 
         public static UIRoot CreateUIRoot()
@@ -106,14 +130,14 @@ namespace Framework.Core
 
             var tmp = new GameObject("UI Layers");
             var layers = tmp.transform;
-            root.uiLayers = tmp.transform;
-            root.uiLayers.SetParent(root.transform, false);
+            root.uiLayersRoot = tmp.transform;
+            root.uiLayersRoot.SetParent(root.transform, false);
             
             var layer = LayerMask.NameToLayer("UI");
-            var count = DesignLayers.Count;
+            var count = designLayers.Count;
             for (var i = 0; i < count; i++)
             {
-                var uiLayer = DesignLayers[i];
+                var uiLayer = designLayers[i];
                 var canvasName = uiLayer.name;
                 go = new GameObject(canvasName) {layer = layer};
 
@@ -123,6 +147,7 @@ namespace Framework.Core
                 canvas.worldCamera = uiCamera;
                 canvas.planeDistance = uiLayer.planeDistance;
                 canvas.sortingOrder = uiLayer.sortingOrder;
+                canvas.vertexColorAlwaysGammaSpace = true;
 
                 var scaler = go.AddComponent<CanvasScaler>();
                 scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -184,25 +209,24 @@ namespace Framework.Core
         
         public static int FindLayerIndex(string layerName)
         {
-            var index = -1;
-            for (var i = DesignLayers.Count - 1; i >= 0; i--)
+            var count = designLayers.Count;
+            for (var i = 0; i < count; i++)
             {
-                var layer = DesignLayers[i];
+                var layer = designLayers[i];
                 if (layer.name == layerName)
                 {
-                    index = i;
-                    break;
+                    return i;
                 }
             }
-
-            return index;
+            
+            return -1;
         }
 
         public static string GetLayerNameByIndex(int index)
         {
-            if (index >= 0 && index < DesignLayers.Count)
+            if (index >= 0 && index < designLayers.Count)
             {
-                return DesignLayers[index].name;
+                return designLayers[index].name;
             }
             
             return string.Empty;

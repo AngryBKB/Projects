@@ -34,11 +34,12 @@ namespace Examples
 
             if (GameApplication.hasInstance)
             {
-                var layer = UIRoot.DesignLayers[0];
                 var canvas = rpgUI.GetComponentInParent<Canvas>().rootCanvas;
 
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = GameEntry.ui.uiRoot.GetUICamera();
+
+                var layer = UIRoot.firstDesignLayer;
                 canvas.planeDistance = layer.planeDistance;
                 canvas.sortingOrder = layer.sortingOrder;
             }
