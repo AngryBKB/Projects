@@ -2,7 +2,6 @@
 using Framework.Core;
 using Framework.Pool;
 using System.Collections.Generic;
-using Framework.Logger;
 
 namespace Framework.Editor
 {
