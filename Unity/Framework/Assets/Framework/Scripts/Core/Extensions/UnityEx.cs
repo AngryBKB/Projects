@@ -46,22 +46,22 @@ namespace Framework.Core
             self.transform.localPosition = new Vector3(x, y, z);
         }
 
-        public static void Show(this GameObject self)
+        public static void Activate(this GameObject self)
         {
             self.SetActive(true);
         }
 
-        public static void Show<T>(this T self) where T : Component
+        public static void Activate<T>(this T self) where T : Component
         {
             self.gameObject.SetActive(true);
         }
 
-        public static void Hide(this GameObject self)
+        public static void Deactivate(this GameObject self)
         {
             self.SetActive(false);
         }
 
-        public static void Hide<T>(this T self) where T : Component
+        public static void Deactivate<T>(this T self) where T : Component
         {
             self.gameObject.SetActive(false);
         }

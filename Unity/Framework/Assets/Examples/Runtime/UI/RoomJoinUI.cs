@@ -52,13 +52,13 @@ namespace Examples
                     items.Add(item);
                 }
 
-                item.Show();
+                item.Activate();
                 item.Init(datas[i]);
             }
 
             for (var i = count; i < items.Count ; i++)
             {
-                items[i].Hide();
+                items[i].Deactivate();
             }
         }
 

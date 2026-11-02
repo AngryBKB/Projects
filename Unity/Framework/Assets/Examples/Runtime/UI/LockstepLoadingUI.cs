@@ -25,7 +25,7 @@ namespace Examples
             foreach (var data in datas)
             {
                 var item = Instantiate(prefab, parent);
-                item.Show();
+                item.Activate();
                 item.Init(data);
 
                 items.Add(data.id, item);

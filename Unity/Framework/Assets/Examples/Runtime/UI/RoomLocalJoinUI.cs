@@ -61,7 +61,7 @@ namespace Examples
                     items.Add(item);
                 }
 
-                item.Show();
+                item.Activate();
                 item.Init(data);
 
                 count += 1;
@@ -69,7 +69,7 @@ namespace Examples
 
             for (var i = count; i < items.Count ; i++)
             {
-                items[i].Hide();
+                items[i].Deactivate();
             }
         }
 
