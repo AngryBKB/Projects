@@ -105,9 +105,57 @@ namespace Examples
             var code = serializer.Deserialize(stream, out var message);
             pool.Release(stream);
 
+#if Server
+            if (!AllowCurrentConnection(code))
+            {
+                return;
+            }
+
+            MarkPlayerActivity();
+#endif
             DispatchMessage(code, message);
         }
         
+#if Server
+        private bool AllowCurrentConnection(ushort code)
+        {
+            if (code == MessageCode.C2S_Login || code == MessageCode.C2S_Reconnect)
+            {
+                return true;
+            }
+
+            var players = EntityOwnerEx.GetEntity(this).GetComponentInParent<PlayersComponent>();
+            if (players == null)
+            {
+                return true;
+            }
+
+            return players.AllowMessage(this);
+        }
+
+        private void MarkPlayerActivity()
+        {
+            var playerComponent = GetComponent<PlayerComponent>();
+            var player = playerComponent != null ? playerComponent.player : null;
+            if (player == null)
+            {
+                return;
+            }
+
+            var ping = player.GetComponent<PingComponent>();
+            if (ping != null)
+            {
+                ping.NotifyActivity();
+            }
+
+            var players = EntityOwnerEx.GetEntity(this).GetComponentInParent<PlayersComponent>();
+            if (players != null)
+            {
+                players.Touch(player);
+            }
+        }
+#endif
+
         private void DispatchMessage(ushort code, object value)
         {
             if (value is IRequest request)

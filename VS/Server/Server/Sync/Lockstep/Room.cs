@@ -77,9 +77,9 @@ namespace Examples.Lockstep
             }
         }
 
-        public bool RemovePlayer(Player player)
+        public bool RemovePlayer(Player player, bool force = false)
         {
-            if (state == RoomState.Game)
+            if (!force && state == RoomState.Game)
             {
                 return false;
             }

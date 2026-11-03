@@ -3,6 +3,8 @@
     public class Player : PlayerBase
     {
         public readonly PlayerData playerData;
+        public LoginSession loginSession;
+        public bool keepRuntimeOnDisconnect;
 
         public override string userName
         {

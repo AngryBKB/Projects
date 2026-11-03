@@ -84,6 +84,12 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\NetError.cs">
         <Link>NetError.cs</Link>
       </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\SilenceTimer.cs">
+        <Link>SilenceTimer.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\TcpSettings.cs">
+        <Link>TcpSettings.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Network\NetOperation.cs">
         <Link>NetOperation.cs</Link>
       </Compile>

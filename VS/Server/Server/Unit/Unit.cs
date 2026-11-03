@@ -18,6 +18,11 @@ namespace Examples
 
         private void OnDisconnect()
         {
+            if (player != null && player.keepRuntimeOnDisconnect)
+            {
+                return;
+            }
+
             if (onDisconnect != null)
             {
                 onDisconnect.Invoke(this);

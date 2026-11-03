@@ -138,7 +138,14 @@ namespace Framework.Network
         {
             if (TryGetChannel(channelId, out var channel))
             {
-                Log.ErrorFormat("channel close, id:{0} address:{1}", channelId, channel.remoteEndPoint);
+                if (channel is TCPChannel)
+                {
+                    Log.DebugFormat("channel close, id:{0} address:{1}", channelId, channel.remoteEndPoint);
+                }
+                else
+                {
+                    Log.ErrorFormat("channel close, id:{0} address:{1}", channelId, channel.remoteEndPoint);
+                }
                 RemoveChannelInternal(channel); 
                 OnDisconnect(channel);
                 channel.OnClose();

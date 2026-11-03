@@ -16,6 +16,10 @@ namespace Framework.Network
         private PacketParser parser;
         
         private bool isSending;
+        private bool closing;
+        private long connectStartedMs;
+        private int connectTimeoutMs;
+        private bool connectTimeoutFired;
 
         public override EndPoint remoteEndPoint
         {
@@ -57,9 +61,33 @@ namespace Framework.Network
         
         internal void Connect(EndPoint endPoint)
         {
+            connectTimeoutMs = TcpSettings.ConnectTimeoutMs;
+            connectStartedMs = TcpSettings.NowMs();
+            connectTimeoutFired = false;
             sendArgs.RemoteEndPoint = endPoint;
             socket = new Socket(endPoint.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
             service.AddNetSync(NetOperation.ConnectStart, id);
+        }
+
+        internal bool IsConnectTimedOut(long nowMs)
+        {
+            if (closing || connectTimeoutFired || isConnect || socket == null)
+            {
+                return false;
+            }
+
+            return TcpSettings.IsConnectExpired(connectStartedMs, nowMs, connectTimeoutMs);
+        }
+
+        internal void FailConnectTimeout()
+        {
+            if (connectTimeoutFired)
+            {
+                return;
+            }
+
+            connectTimeoutFired = true;
+            Error(NetError.ERR_TCPConnectTimeout);
         }
 
         private void StartTransmission()
@@ -322,6 +350,12 @@ namespace Framework.Network
 
         private void Error(int error)
         {
+            if (closing)
+            {
+                return;
+            }
+
+            closing = true;
             Log.ErrorFormat("channel error {0}", error);
             service.OnError(id, error);
             service.CloseChannel(id, false);

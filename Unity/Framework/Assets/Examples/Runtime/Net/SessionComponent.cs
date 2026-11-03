@@ -130,7 +130,18 @@ namespace Examples
         
         public void SetSession(ISession inSession)
         {
+            if (session == inSession)
+            {
+                return;
+            }
+
+            Unbind();
             session = inSession;
+            if (session == null)
+            {
+                return;
+            }
+
             session.onConnect += OnConnect;
             session.onDisconnect += OnDisconnect;
             session.onRequest += OnRequest;
@@ -152,8 +163,8 @@ namespace Examples
             GameApplication.events.Dispatch(NetEventType.OnNetDisconnect);
 #else
             var s = session as Framework.Network.Session;
-            var players = session.GetEntityParent().GetComponent<PlayersComponent>();
-            players.RemovePlayer(s);
+            var players = session.GetEntity().GetComponentInParent<PlayersComponent>();
+            players.OnConnectionLost(s);
 #endif
         }
 
@@ -227,14 +238,23 @@ namespace Examples
 
         private void OnDispose()
         {
+            Unbind();
+            session = null;
+        }
+
+        private void Unbind()
+        {
+            if (session == null)
+            {
+                return;
+            }
+
             session.onConnect -= OnConnect;
             session.onDisconnect -= OnDisconnect;
             session.onRequest -= OnRequest;
             session.onResponse -= OnResponse;
             session.onMessage -= OnMessage;
             session.onDispose -= OnDispose;
-            
-            session = null;
         }
     }
 }

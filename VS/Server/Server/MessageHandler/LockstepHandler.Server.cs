@@ -12,7 +12,7 @@ namespace Examples.Lockstep
         {
             IResponse s2c_response;
             var player = session.GetComponent<PlayerComponent>().player;
-            var roomsComponent = session.GetEntityParent().GetComponent<RoomsComponent>();
+            var roomsComponent = session.GetEntity().GetComponentInParent<RoomsComponent>();
             var room = roomsComponent.OnPlayerCreateRoom(player);
             if (room != null)
             {
@@ -44,7 +44,7 @@ namespace Examples.Lockstep
     {
         protected override void Run(Session session, C2S_GetRooms request, S2C_GetRooms response)
         {
-            var roomsComponent = session.GetEntityParent().GetComponent<RoomsComponent>();
+            var roomsComponent = session.GetEntity().GetComponentInParent<RoomsComponent>();
 
             var datas = ListPool<RoomSimpleData>.Get();
             roomsComponent.GetRoomSimpleDatas(datas);
@@ -64,7 +64,7 @@ namespace Examples.Lockstep
             IResponse s2c_response;
             
             var player = session.GetComponent<PlayerComponent>().player;
-            var roomsComponent = session.GetEntityParent().GetComponent<RoomsComponent>();
+            var roomsComponent = session.GetEntity().GetComponentInParent<RoomsComponent>();
             var room = roomsComponent.FindRoomByPlayerId(player.userID);
             if (room != null)
             {
@@ -99,7 +99,7 @@ namespace Examples.Lockstep
         {
             IResponse s2c_response;
             var player = session.GetComponent<PlayerComponent>().player;
-            var roomsComponent = session.GetEntityParent().GetComponent<RoomsComponent>();
+            var roomsComponent = session.GetEntity().GetComponentInParent<RoomsComponent>();
             var room = roomsComponent.OnPlayerEnterRoom(player, request.id);
             if (room != null)
             {
@@ -132,7 +132,7 @@ namespace Examples.Lockstep
         protected override void Run(Session session, C2S_LeaveRoom request, S2C_Response response)
         {
             var player = session.GetComponent<PlayerComponent>().player;
-            var roomsComponent = session.GetEntityParent().GetComponent<RoomsComponent>();
+            var roomsComponent = session.GetEntity().GetComponentInParent<RoomsComponent>();
             if (!roomsComponent.OnPlayerLeaveRoom(player))
             {
                 response.error = NetError.ERR_LEAVEROOM_FAILED;

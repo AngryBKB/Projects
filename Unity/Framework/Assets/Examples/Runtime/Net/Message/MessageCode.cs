@@ -11,6 +11,8 @@
         public const ushort S_Input = 10006;
         
         public const ushort S2C_Response = 10007;
+        public const ushort C2S_Reconnect = 10008;
+        public const ushort S2C_Reconnect = 10009;
 
         public const ushort C2S_Ping = 10101;
         public const ushort S2C_Ping = 10102;

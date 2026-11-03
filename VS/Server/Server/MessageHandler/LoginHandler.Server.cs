@@ -12,7 +12,7 @@ namespace Examples
             var s2c_login = new S2C_Login();
             s2c_login.rpcId = request.rpcId;
 
-            var playersComponent = session.GetEntityParent().GetComponent<PlayersComponent>();
+            var playersComponent = session.GetEntity().GetComponentInParent<PlayersComponent>();
             var c2s_login = (C2S_Login)request;
 
             AccountData accountData;
@@ -47,19 +47,19 @@ namespace Examples
             
             if (accountData != null)
             {
-                var playersComponent = session.GetEntityParent().GetComponent<PlayersComponent>();
+                var playersComponent = session.GetEntity().GetComponentInParent<PlayersComponent>();
                 s2c_login.player = accountData.playerData;
                 
                 var player = playersComponent.FindPlayer(accountData.playerData.id);
                 if (player != null)
                 {
-                    player.OnKick();
+                    playersComponent.ReplaceWithNewLogin(player);
                 }
 
+                s2c_login.reconnectToken = playersComponent.AddPlayer(session, accountData.account, s2c_login.player);
                 s2c_login.token = accountData.token;
                 s2c_login.time = Time.time;
                 s2c_login.timeZoneFromTicks = Time.timeZone.Ticks;
-                playersComponent.AddPlayer(session, s2c_login.player);
             }
             
             session.Reply(s2c_login);
@@ -71,7 +71,7 @@ namespace Examples
     {
         protected override void Run(Session session, C2S_Rename request, S2C_Response response)
         {
-            var playersComponent = session.GetEntityParent().GetComponent<PlayersComponent>();
+            var playersComponent = session.GetEntity().GetComponentInParent<PlayersComponent>();
             var player = session.GetComponent<PlayerComponent>().player;
             playersComponent.PlayerRename(player, request.name);
             session.Reply(response);

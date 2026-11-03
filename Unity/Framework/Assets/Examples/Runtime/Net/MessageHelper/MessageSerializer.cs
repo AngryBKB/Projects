@@ -73,6 +73,11 @@ namespace Examples
                     obj["token"] = "***";
                 }
 
+                if (obj.Property("reconnectToken") != null)
+                {
+                    obj["reconnectToken"] = "***";
+                }
+
                 foreach (var property in obj.Properties())
                 {
                     Mask(property.Value);

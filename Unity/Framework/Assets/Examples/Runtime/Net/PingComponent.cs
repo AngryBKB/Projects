@@ -1,52 +1,73 @@
-﻿using Framework.EntityComponent;
-
-#if !Server
+﻿using Framework.Core.Game;
+using Framework.EntityComponent;
+using Framework.Network;
 using UnityEngine;
-#endif
 
 namespace Examples
 {
-#if !Server
-    public class PingComponent : ComponentBase, IAwakeSystem, IUpdateSystem
+    public class PingComponent : ComponentBase, IAwakeSystem, IUpdateSystem, IDestroySystem
     {
         private SessionComponent sessionComponent;
         private NetTime netTime;
-
-        private readonly float interval = 5;
-        private float time;
-        private bool isInPing;
+        private SilenceTimer silence;
+        private float sendElapsed;
+        private bool running;
+        private bool subscribed;
 
         public void Awake()
         {
             sessionComponent = entity.GetComponent<SessionComponent>();
-            isInPing = true;
         }
 
         public void Start()
         {
-            time = interval;
-            isInPing = false;
+            running = true;
+            sendElapsed = 0f;
             netTime = Network.current.netTime;
+            silence = new SilenceTimer(HeartbeatConfig.ClientSilenceTimeoutSeconds, HeartbeatConfig.MaxSliceSeconds);
+            silence.Notify();
+            Subscribe();
         }
 
         public void Update()
         {
-            if (isInPing || sessionComponent.session == null)
+            if (!running || sessionComponent.session == null)
             {
                 return;
             }
 
-            time += UnityEngine.Time.unscaledDeltaTime;
-            if (time > interval)
+            var delta = Time.unscaledDeltaTime;
+            if (delta > HeartbeatConfig.MaxSliceSeconds)
             {
-                time -= interval;
-                Ping();
+                delta = HeartbeatConfig.MaxSliceSeconds;
             }
+
+            silence.TimeoutSeconds = HeartbeatConfig.ClientSilenceTimeoutSeconds;
+            silence.MaxSliceSeconds = HeartbeatConfig.MaxSliceSeconds;
+            if (silence.Tick(delta))
+            {
+                StopAndClose();
+                return;
+            }
+
+            sendElapsed += delta;
+            if (sendElapsed < HeartbeatConfig.ClientSendIntervalSeconds)
+            {
+                return;
+            }
+
+            sendElapsed = 0f;
+            Ping();
+        }
+
+        public void OnDestroy()
+        {
+            running = false;
+            Unsubscribe();
         }
 
         private void Ping()
         {
-            isInPing = true;
             var c2s_ping = new C2S_Ping
             {
                 clientTime = Time.realtimeSinceStartupAsDouble,
@@ -55,48 +76,81 @@ namespace Examples
 
             sessionComponent.Call(c2s_ping, response =>
             {
-                var s2c_ping = (S2C_Ping) response;
-                netTime.AddRtt((float) (Time.realtimeSinceStartupAsDouble - s2c_ping.clientTime));
-                netTime.SyncTime(s2c_ping.serverTime);
-                isInPing = false;
-            });
-            
-            sessionComponent.session.ForceUpdate();
-        }
-    }
-#else
-    public class PingComponent : ComponentBase, IAwakeSystem, IUpdateSystem
-    {
-        private double lastReceivePing;
-        private float maxWaitTime = 20;
-        private float time;
-        private float ping;
-        
-        public void Awake()
-        {
-            ResetTime();
-        }
+                if (!running || netTime == null || !(response is S2C_Ping s2c_ping))
+                {
+                    return;
+                }
 
-        public void Update()
-        {
-            time += Time.deltaTime;
-            if (time - lastReceivePing > maxWaitTime)
+                netTime.AddRtt((float)(Time.realtimeSinceStartupAsDouble - s2c_ping.clientTime));
+                netTime.SyncTime(s2c_ping.serverTime);
+            });
+
+            if (sessionComponent.session != null)
             {
-                var player = (Player)entity;
-                player.OnPingTimeout();
+                sessionComponent.session.ForceUpdate();
             }
         }
 
-        public void ReceivePing(float p)
+        private void StopAndClose()
         {
-            ping = p;
-            ResetTime();
+            running = false;
+            Unsubscribe();
+            sessionComponent.Close();
         }
 
-        private void ResetTime()
+        private void Subscribe()
         {
-            lastReceivePing = Time.time;
+            var session = sessionComponent.session;
+            if (subscribed || session == null)
+            {
+                return;
+            }
+
+            session.onMessage += OnMessage;
+            session.onResponse += OnResponse;
+            session.onRequest += OnRequest;
+            subscribed = true;
+        }
+
+        private void Unsubscribe()
+        {
+            if (!subscribed)
+            {
+                return;
+            }
+
+            var session = sessionComponent.session;
+            if (session != null)
+            {
+                session.onMessage -= OnMessage;
+                session.onResponse -= OnResponse;
+                session.onRequest -= OnRequest;
+            }
+
+            subscribed = false;
+        }
+
+        private void OnMessage(IMessage message)
+        {
+            NotifySilence();
+        }
+
+        private void OnResponse(IResponse response)
+        {
+            NotifySilence();
+        }
+
+        private void OnRequest(IRequest request)
+        {
+            NotifySilence();
+        }
+
+        private void NotifySilence()
+        {
+            if (silence != null)
+            {
+                silence.Notify();
+            }
         }
     }
-#endif
 }

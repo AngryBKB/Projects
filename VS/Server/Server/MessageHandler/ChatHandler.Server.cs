@@ -27,7 +27,7 @@ namespace Examples
             var s2c_getChatDatas = new S2C_GetChatDatas();
             s2c_getChatDatas.rpcId = request.rpcId;
 
-            var chatComponent = session.GetEntityParent().GetComponent<ChatComponent>();
+            var chatComponent = session.GetEntity().GetComponentInParent<ChatComponent>();
 
             s2c_getChatDatas.chatDatas = new List<ChatData>();
             s2c_getChatDatas.count = chatComponent.count;
@@ -41,7 +41,7 @@ namespace Examples
             var s2c_response = new S2C_Response();
             s2c_response.rpcId = request.rpcId;
 
-            var chatComponent = session.GetEntityParent().GetComponent<ChatComponent>();
+            var chatComponent = session.GetEntity().GetComponentInParent<ChatComponent>();
             var player = session.GetComponent<PlayerComponent>().player;
             chatComponent.ReceiveChat(player, request.content);
             

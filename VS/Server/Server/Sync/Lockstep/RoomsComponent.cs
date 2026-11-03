@@ -58,12 +58,12 @@ namespace Examples.Lockstep
             return null;
         }
 
-        public bool OnPlayerLeaveRoom(Player player)
+        public bool OnPlayerLeaveRoom(Player player, bool force = false)
         {
             var userId = player.userID;
             if (playerIdMap.TryGetValue(userId, out var roomId) && rooms.TryGetValue(roomId, out var room))
             {
-                var valid = room.RemovePlayer(player);
+                var valid = room.RemovePlayer(player, force);
                 if (valid)
                 {
                     playerIdMap.Remove(userId);

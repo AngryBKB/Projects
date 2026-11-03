@@ -1,4 +1,6 @@
-﻿using System.Net;
+﻿using System;
+using System.Collections.Generic;
+using System.Net;
 using System.Net.Sockets;
 using Framework.Logger;
 
@@ -55,6 +57,48 @@ namespace Framework.Network
             }
         }
         
+        public override void Update()
+        {
+            base.Update();
+            CheckConnectTimeouts();
+        }
+
+        private void CheckConnectTimeouts()
+        {
+            if (channels.Count == 0)
+            {
+                return;
+            }
+
+            List<int> timedOut = null;
+            var now = TcpSettings.NowMs();
+            foreach (var pair in channels)
+            {
+                if (pair.Value is TCPChannel tcp && tcp.IsConnectTimedOut(now))
+                {
+                    if (timedOut == null)
+                    {
+                        timedOut = new List<int>();
+                    }
+
+                    timedOut.Add(pair.Key);
+                }
+            }
+
+            if (timedOut == null)
+            {
+                return;
+            }
+
+            foreach (var id in timedOut)
+            {
+                if (channels.TryGetValue(id, out var channel) && channel is TCPChannel tcp)
+                {
+                    tcp.FailConnectTimeout();
+                }
+            }
+        }
+
         public override Channel Connect(EndPoint endPoint)
         {
             var channel = new TCPChannel(this);

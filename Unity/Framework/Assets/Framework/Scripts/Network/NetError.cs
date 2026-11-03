@@ -6,6 +6,7 @@
         public const int ERR_TCPSendError = 100002;
         public const int ERR_TCPReceiveError = 100003;
         public const int ERR_TCPReadError = 100004;
+        public const int ERR_TCPConnectTimeout = 100005;
 
         public const int ERR_KCPReadError = 100104;
 
@@ -15,6 +16,11 @@
         
         public const int ERR_Login_AccountInvalid = 200001;
         public const int ERR_Login_TokenInvalid = 200002;
+        public const int ERR_Reconnect_TokenInvalid = 200003;
+        public const int ERR_Reconnect_TokenExpired = 200004;
+        public const int ERR_Reconnect_TokenReplayed = 200005;
+        public const int ERR_Reconnect_SessionExpired = 200006;
+        public const int ERR_Reconnect_Kicked = 200007;
 
         public const int ERR_ENTERROOM_FAILED = 200010;
         public const int ERR_LEAVEROOM_FAILED = 200011;

@@ -270,6 +270,23 @@ namespace Framework.EntityComponent
             return default;
         }
 
+        public T GetComponentInParent<T>()
+        {
+            var curr = this;
+            while (curr != null)
+            {
+                var component = curr.GetComponent<T>();
+                if (component != null)
+                {
+                    return component;
+                }
+                
+                curr = curr.parent;
+            }
+            
+            return default;
+        }
+
         public void GetComponents<T>(List<T> list)
         {
             if (components == null)

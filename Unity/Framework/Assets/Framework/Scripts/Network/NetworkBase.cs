@@ -13,6 +13,14 @@ namespace Framework.Network
 
         public bool disconnectOnReadError = true;
 
+        public EndPoint localEndPoint
+        {
+            get
+            {
+                return service != null ? service.localEndPoint : null;
+            }
+        }
+
         public void Setup(NetworkProtocol protocol)
         {
             switch (protocol)
