@@ -1,8 +1,9 @@
 ﻿using System;
 using System.IO;
 using System.Text;
+using Framework.Logger;
 using UnityEngine;
-using System.Collections.Generic;
+using LogType = UnityEngine.LogType;
 
 namespace Framework.Core
 {
@@ -11,23 +12,22 @@ namespace Framework.Core
     {
         [SerializeField]
         private int maxLogFileCount = 10;
-
-        [SerializeField]
-        private int maxWriteCount = 10;
+        
+        [SerializeField, Min(1)]
+        private int bufferThreshold = 10;
+        
+        [SerializeField, Min(1)]
+        private float flushInterval = 5;
 
         [SerializeField]
         private string fileRootPath = "{UnityEngine.Application.persistentDataPath}/Files/Logs";
         
-        private readonly Queue<string> queues = new Queue<string>();
-        private readonly StringBuilder builder = new StringBuilder(1024);
-        private string filePath;
-        private FileStream fileStream;
-        private StreamWriter streamWriter;
-        private string rootPath;
+        private float flushTime;
+        private FileLogger fileLogger;
 
         private void Awake()
         {
-            rootPath = StringEvaluator.Evaluate(fileRootPath);
+            var rootPath = StringEvaluator.Evaluate(fileRootPath);
             if (Directory.Exists(rootPath))
             {
                 var files = Directory.GetFiles(rootPath, "*", SearchOption.TopDirectoryOnly);
@@ -40,7 +40,7 @@ namespace Framework.Core
                     }
                     
                     Array.Sort(infos, (a, b) => b.CreationTime.CompareTo(a.CreationTime));
-                    for (var i = maxWriteCount; i < infos.Length; i++)
+                    for (var i = maxLogFileCount; i < infos.Length; i++)
                     {
                         infos[i].Delete();
                     }
@@ -51,72 +51,50 @@ namespace Framework.Core
                 Directory.CreateDirectory(rootPath);
             }
             
-            filePath = StringUtility.Format("{0}/log_{1:yyyy_MM_dd_HH_mm_ss}.txt", rootPath, DateTime.Now);
+            var fileName = StringUtility.Format("log_{0:yyyy_MM_dd_HH_mm_ss}.txt", DateTime.Now);
+            fileLogger = new FileLogger(rootPath, fileName, bufferThreshold);
         }
 
         private void OnEnable()
         {
-            fileStream = new FileStream(filePath, FileMode.Append, FileAccess.Write);
-            streamWriter = new StreamWriter(fileStream);
-            
             Application.logMessageReceivedThreaded += OnReceivedLog;
         }
 
         private void OnReceivedLog(string log, string stack, LogType type)
         {
-            builder.AppendFormat("[{0:HH:mm:ss}]", DateTime.Now);
-            builder.AppendFormat("{0}:{1}\n{2}\n\n", type, log, stack);
-            queues.Enqueue(builder.ToString());
-            builder.Clear();
+            var message = string.Format("{0}\n{1}", log, stack);
+            var entry = new LogEntry(LogTypeConverter.FromUnityLogType(type), message, null, null, DateTime.Now);
+            fileLogger.Log(entry);
         }
 
         private void Update()
         {
-            if (queues.Count == 0)
+            flushTime += Time.deltaTime;
+            if (flushTime >= flushInterval)
             {
-                return;
+                flushTime = 0;
+                Flush();
             }
-            
-            var writeCount = 0;
-            while (writeCount < maxWriteCount && queues.Count > 0)
-            {
-                var str = queues.Dequeue();
-                streamWriter.Write(str);
-                writeCount += 1;
-            }
+        }
 
-            if (writeCount > 0)
-            {
-                streamWriter.Flush();
-            }
+        private void Flush()
+        {
+            fileLogger.Flush();
         }
 
         private void OnDisable()
         {
             Application.logMessageReceivedThreaded -= OnReceivedLog;
-            Dispose();
+            Flush();
         }
 
         private void OnDestroy()
         {
-            Dispose();
-        }
-
-        public void Dispose()
-        {
-            if (streamWriter != null)
+            if (fileLogger != null)
             {
-                streamWriter.Close();
-                streamWriter = null;
+                fileLogger.Dispose();
+                fileLogger = null;
             }
-            
-            if (fileStream != null)
-            {
-                fileStream.Close();
-                fileStream = null;
-            }
-
-            filePath = null;
         }
     }
 }
