@@ -46,14 +46,17 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\Default\ConsoleLogger.cs">
         <Link>Log\Default\ConsoleLogger.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\Default\UnityLogger.cs">
-        <Link>Log\Default\UnityLogger.cs</Link>
-      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\ILogger.cs">
         <Link>Log\ILogger.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\Log.cs">
         <Link>Log\Log.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\LogEntry.cs">
+        <Link>Log\LogEntry.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\LogType.cs">
+        <Link>Log\LogType.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\CollectionPool.cs">
         <Link>Pool\CollectionPool.cs</Link>

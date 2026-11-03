@@ -18,12 +18,6 @@ namespace Examples.Lockstep
             private set;
         }
 
-        public override LFloat time
-        {
-            get;
-            protected set;
-        }
-
         public GameMode gameMode
         {
             get;
@@ -195,7 +189,6 @@ namespace Examples.Lockstep
             }
 
             frame += 1;
-            time += deltaTime;
 
             if (onBeforeTick != null)
             {

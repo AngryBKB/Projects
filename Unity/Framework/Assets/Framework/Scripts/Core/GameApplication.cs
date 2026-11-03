@@ -26,7 +26,7 @@ namespace Framework.Core
         
         [ShowIf(field = nameof(logEnabled), value = true)]
         [Indent(level = 1)]
-        public LogType logType = LogType.Log;
+        public LogType logType = LogType.Debug;
         
         public static readonly GameEvent events = new GameEvent();
 

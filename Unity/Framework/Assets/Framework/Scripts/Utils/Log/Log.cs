@@ -5,94 +5,158 @@ namespace Framework.Logger
 {
     public static class Log
     {
-        public static ILogger logger { get; set; }
+        private static ILogger logger { get; set; }
+        
+        static Log()
+        {
+            logEnabled = true;
+            filterLogType = LogType.Debug;
 #if UNITY_5_3_OR_NEWER
-            = new UnityLogger();
+            logger = new UnityLogger();
 #else
-            = new ConsoleLogger();
+            logger = new ConsoleLogger();
 #endif
-
-        public static bool logEnabled
-        {
-            get { return logger.logEnabled; }
-            set { logger.logEnabled = value; }
         }
 
-        public static LogType filterLogType
-        {
-            get { return logger.filterLogType; }
-            set { logger.filterLogType = value; }
-        }
+        public static bool logEnabled { get; set; }
+
+        public static LogType filterLogType { get; set; }
 
         public static bool IsLogTypeAllowed(LogType logType)
         {
-            return logger.IsLogTypeAllowed(logType);
+            if (logEnabled)
+            {
+                if (logType == LogType.Exception)
+                {
+                    return true;
+                }
+                
+                if (filterLogType != LogType.Exception)
+                {
+                    return logType >= filterLogType;
+                }
+            }
+            
+            return false;
         }
 
-        public static void Debug(object message)
+        private static void Emit(LogType logType, object message, string tag, object context)
         {
-            logger.Log(LogType.Log, message);
+            var logEntry = new LogEntry(logType, message, tag, context, DateTime.Now);
+            logger.Log(logEntry);
         }
         
-#if UNITY_5_3_OR_NEWER
-        public static void Debug(object message, UnityEngine.Object context)
+        public static void Debug(object message)
         {
-            logger.Log(LogType.Log, message, context);
+            if (!IsLogTypeAllowed(LogType.Debug))
+            {
+                return;
+            }
+
+            Emit(LogType.Debug, message, null, null);
         }
-#endif
+        
+        public static void Debug(object message, object context)
+        {
+            if (!IsLogTypeAllowed(LogType.Debug))
+            {
+                return;
+            }
+            
+            Emit(LogType.Debug, message, null, context);
+        }
 
         [StringFormatMethod("format")]
         public static void DebugFormat(string format, params object[] args)
         {
-            logger.LogFormat(LogType.Log, format, args);
+            if (!IsLogTypeAllowed(LogType.Debug))
+            {
+                return;
+            }
+
+            Emit(LogType.Debug, string.Format(format, args), null, null);
         }
 
         public static void Warning(object message)
         {
-            logger.Log(LogType.Warning, message);
+            if (!IsLogTypeAllowed(LogType.Warning))
+            {
+                return;
+            }
+            
+            Emit(LogType.Warning, message, null, null);
         }
 
-#if UNITY_5_3_OR_NEWER
-        public static void Warning(object message, UnityEngine.Object context)
+        public static void Warning(object message, object context)
         {
-            logger.Log(LogType.Warning, message, context);
+            if (!IsLogTypeAllowed(LogType.Warning))
+            {
+                return;
+            }
+            
+            Emit(LogType.Warning, message, null, context);
         }
-#endif
         
         [StringFormatMethod("format")]
         public static void WarningFormat(string format, params object[] args)
         {
-            logger.LogFormat(LogType.Warning, format, args);
+            if (!IsLogTypeAllowed(LogType.Warning))
+            {
+                return;
+            }
+            
+            Emit(LogType.Warning, string.Format(format, args), null, null);
         }
 
         public static void Error(object message)
         {
-            logger.Log(LogType.Error, message);
+            if (!IsLogTypeAllowed(LogType.Error))
+            {
+                return;
+            }
+            
+            Emit(LogType.Error, message, null, null);
         }
         
-#if UNITY_5_3_OR_NEWER
-        public static void Error(object message, UnityEngine.Object context)
+        public static void Error(object message, object context)
         {
-            logger.Log(LogType.Error, message, context);
+            if (!IsLogTypeAllowed(LogType.Error))
+            {
+                return;
+            }
+            
+            Emit(LogType.Error, message, null, context);
         }
-#endif
         
         [StringFormatMethod("format")]
         public static void ErrorFormat(string format, params object[] args)
         {
-            logger.LogFormat(LogType.Error, format, args);
+            if (!IsLogTypeAllowed(LogType.Error))
+            {
+                return;
+            }
+            
+            Emit(LogType.Error, string.Format(format, args), null, null);
         }
 
         public static void Exception(Exception message)
         {
-            logger.Log(LogType.Exception, message);
+            if (!IsLogTypeAllowed(LogType.Exception))
+            {
+                return;
+            }
+            
+            Emit(LogType.Exception, message, null, null);
         }
         
-#if UNITY_5_3_OR_NEWER
-        public static void Exception(object message, UnityEngine.Object context)
+        public static void Exception(object message, object context)
         {
-            logger.Log(LogType.Exception, message, context);
+            if (!IsLogTypeAllowed(LogType.Exception))
+            {
+                return;
+            }
+            
+            Emit(LogType.Exception, message, null, context);
         }
-#endif
     }
 }

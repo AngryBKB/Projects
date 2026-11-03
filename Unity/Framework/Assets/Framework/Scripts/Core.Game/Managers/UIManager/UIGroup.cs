@@ -132,7 +132,7 @@ namespace Framework.Core.Game
                 return false;
             }
 
-            if (Log.IsLogTypeAllowed(LogType.Log))
+            if (Log.IsLogTypeAllowed(LogType.Debug))
             {
                 Log.DebugFormat($"handle escape: {op.id}", op.ui);
             }

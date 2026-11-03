@@ -8,7 +8,7 @@ namespace Framework.Gameplay
     {
         public static bool IsDebugAllowed()
         {
-            return Log.IsLogTypeAllowed(LogType.Log);
+            return Log.IsLogTypeAllowed(LogType.Debug);
         }
         
         public static void Debug(object message)

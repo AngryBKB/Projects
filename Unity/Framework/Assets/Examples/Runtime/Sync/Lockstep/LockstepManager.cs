@@ -19,7 +19,7 @@ namespace Examples.Lockstep
         public bool isInChasingFrame { get; private set; }
         private readonly Dictionary<ushort, Action<IMessage>> sendMethodMap = new Dictionary<ushort, Action<IMessage>>();
 
-        private LockstepManager()
+        protected override void Init()
         {
             sendMethodMap.Add(MessageCode.Lockstep.C_GameLoading, SendLoadingValueHandler);
             sendMethodMap.Add(MessageCode.Lockstep.C_UnitCmd, SendCommandHandler);
@@ -66,13 +66,9 @@ namespace Examples.Lockstep
             GameEntry.procedure.Change<LockstepProcedure>();
         }
 
-        public void Setup()
-        {
-            world.Init();
-        }
-
         public IEnumerator TryStart()
         {
+            world.Init();
             if (world.isMultiPlayer)
             {
                 if (world.serverFrame == 0)

@@ -17,10 +17,6 @@ namespace Examples
             {
                 return frame * deltaTime;
             }
-            protected set
-            {
-                
-            }
         }
 
         public readonly GameEvent events = new GameEvent();

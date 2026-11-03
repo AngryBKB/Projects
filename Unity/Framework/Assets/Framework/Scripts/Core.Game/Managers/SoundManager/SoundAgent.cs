@@ -42,7 +42,7 @@ namespace Framework.Core.Game
             source = GetComponent<AudioSource>();
         }
 
-        public void PlaySound(SoundParams soundParams)
+        public void PlaySound(in SoundParams soundParams)
         {
             if (soundParams.Replay)
             {

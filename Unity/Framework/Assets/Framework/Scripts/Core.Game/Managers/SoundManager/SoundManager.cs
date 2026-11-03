@@ -50,7 +50,7 @@ namespace Framework.Core.Game
             PlaySound(config.CreateSoundParams());
         }
 
-        public void PlaySound(SoundParams soundParams)
+        public void PlaySound(in SoundParams soundParams)
         {
             if (!soundGroups.TryGetValue(soundParams.GroupId, out var group))
             {

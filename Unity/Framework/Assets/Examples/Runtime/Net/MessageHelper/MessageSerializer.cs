@@ -21,7 +21,7 @@ namespace Examples
             stream.Write(bytes, 0, bytes.Length);
 
             var str = JsonConvert.SerializeObject(message);
-            if (Log.IsLogTypeAllowed(LogType.Log))
+            if (Log.IsLogTypeAllowed(LogType.Debug))
             {
                 Log.DebugFormat("{0}:{1}", type.Name, ForLog(str));
             }
@@ -43,7 +43,7 @@ namespace Examples
 
             var str = Encoding.UTF8.GetString(bytes);
 
-            if (Log.IsLogTypeAllowed(LogType.Log))
+            if (Log.IsLogTypeAllowed(LogType.Debug))
             {
                 Log.DebugFormat("{0}:{1}", type.Name, ForLog(str));
             }

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Framework.Core.Game;
 using Framework.EntityComponent;
+using Framework.Hash;
 using Framework.Logger;
 using Framework.Pool;
 using UnityEngine;
@@ -20,9 +21,8 @@ namespace Examples.Lockstep
 
         private int frame;
         private const float DeltaTime = 0.066f;
-        private const int MaxTicksPerFrame = 3;
-        private float accumulator;
-        private static int PlayerId = 10000;
+        private LockstepTicker ticker;
+        private static int playerId = 10000;
         private const int MaxPlayerCount = 4;
 
         public int count
@@ -41,6 +41,14 @@ namespace Examples.Lockstep
             }
         }
 
+        protected override void Init()
+        {
+            base.Init();
+            ticker = new LockstepTicker();
+            ticker.onTick += OnTick;
+            ticker.SetDeltaTime(DeltaTime);
+        }
+
         public int Login(string playerName, ISession session)
         {
             if (players.Count >= MaxPlayerCount || state != LockstepServerState.Room)
@@ -49,7 +57,7 @@ namespace Examples.Lockstep
             }
 
             var player = new PlayerLan();
-            player.id = PlayerId;
+            player.id = playerId;
             player.name = playerName;
 
             if (hasPlayer)
@@ -63,10 +71,10 @@ namespace Examples.Lockstep
 
             players.Add(player);
             player.session = session;
-            session.AddComponent<PlayerIDComponent>().playerID = PlayerId;
+            session.AddComponent<PlayerIDComponent>().playerID = playerId;
             session.AddComponent<LockstepSessionComponent>();
 
-            PlayerId += 1;
+            playerId += 1;
             return player.id;
         }
         
@@ -123,7 +131,7 @@ namespace Examples.Lockstep
 
             state = LockstepServerState.Loading;
             startTime = DateTime.Now.Ticks;
-            accumulator = 0f;
+            ticker.StartTicking();
             
             var s_enterGameLan = new S_EnterGameLan();
             s_enterGameLan.gameData = GetGameData();
@@ -148,34 +156,29 @@ namespace Examples.Lockstep
         private void StartRunning()
         {
             state = LockstepServerState.Running;
+            ticker.ResetTime();
+            
             var s_startGame = new S_StartGame();
             Broadcast(s_startGame);
         }
 
         private void Update()
         {
-            if (state != LockstepServerState.Loading && state != LockstepServerState.Running)
-            {
-                return;
-            }
-
-            accumulator += Time.unscaledDeltaTime;
-            var tickCount = 0;
-            while (accumulator >= DeltaTime && tickCount < MaxTicksPerFrame)
-            {
-                accumulator -= DeltaTime;
-                tickCount += 1;
-                if (state == LockstepServerState.Loading)
-                {
-                    TickLoading();
-                }
-                else if (state == LockstepServerState.Running)
-                {
-                    TickGame();
-                }
-            }
+            ticker.Update(Time.unscaledDeltaTime);
         }
 
+        private void OnTick()
+        {
+            if (state == LockstepServerState.Loading)
+            {
+                TickLoading();
+            }
+            else if (state == LockstepServerState.Running)
+            {
+                TickGame();
+            }
+        }
+        
         private void TickLoading()
         {
             var datas = ListPool<PlayerLoadingData>.Get();
@@ -264,7 +267,7 @@ namespace Examples.Lockstep
             var gameData = new GameData();
             gameData.frame = frame;
             gameData.deltaTime = DeltaTime;
-            gameData.seed = (int) startTime;
+            gameData.seed = HashUtility.Hash32(startTime);
             var datas = new List<GamePlayerData>(count);
             foreach (var data in players)
             {
@@ -290,6 +293,15 @@ namespace Examples.Lockstep
             data.playerNum = players.Count;
             data.maxPlayerNum = MaxPlayerCount;
             data.port = serverPort;
+        }
+        
+        public override void Dispose()
+        {
+            ticker.onTick -= OnTick;
+            ticker.StopTicking();
+            ticker = null;
+            
+            base.Dispose();
         }
     }
     

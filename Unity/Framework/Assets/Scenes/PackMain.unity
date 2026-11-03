@@ -337,7 +337,7 @@ MonoBehaviour:
   entry: Prefabs/ExampleEntry.prefab
   frameRate: 120
   logEnabled: 1
-  logType: 3
+  logType: 1
 --- !u!4 &1741076264
 Transform:
   m_ObjectHideFlags: 0

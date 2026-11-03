@@ -35,6 +35,11 @@ namespace Examples.Lockstep
             accumulator = 0f;
         }
 
+        public void ResetTime()
+        {
+            accumulator = 0;
+        }
+
         public void ChangeSpeed()
         {
             if (Mathf.Approximately(speed, 1f))

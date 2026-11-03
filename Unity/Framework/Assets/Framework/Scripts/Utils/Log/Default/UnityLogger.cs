@@ -1,60 +1,39 @@
-﻿#if UNITY_5_3_OR_NEWER
+﻿using System.Text;
 namespace Framework.Logger
 {
     public class UnityLogger : ILogger
     {
+        private readonly StringBuilder buffer = new StringBuilder(4096);
+
         private readonly UnityEngine.ILogger logger = UnityEngine.Debug.unityLogger;
 
-        public bool logEnabled
+        private static UnityEngine.LogType ToUnityLogType(LogType logType)
         {
-            get
+            switch (logType)
             {
-                return logger.logEnabled;
-            }
-            set
-            {
-                logger.logEnabled = value;
-            }
-        }
-
-        public LogType filterLogType
-        {
-            get
-            {
-                return (LogType)logger.filterLogType;
-            }
-            set
-            {
-                logger.filterLogType = (UnityEngine.LogType)value;
+                case LogType.Error:
+                    return UnityEngine.LogType.Error;
+                case LogType.Warning:
+                    return UnityEngine.LogType.Warning;
+                case LogType.Debug:
+                    return UnityEngine.LogType.Log;
+                case LogType.Exception:
+                    return UnityEngine.LogType.Exception;
+                default:
+                    return UnityEngine.LogType.Log;
             }
         }
 
-        public UnityLogger()
+        public void Log(in LogEntry logEntry)
         {
-            logEnabled = true;
-            filterLogType = LogType.Log;
+            buffer.Clear();
+            logEntry.Format(buffer);
+            logger.Log(ToUnityLogType(logEntry.logType), (object)buffer.ToString(), logEntry.context as UnityEngine.Object);
         }
 
-        public bool IsLogTypeAllowed(LogType logType)
+        public void Dispose()
         {
-            return logger.IsLogTypeAllowed((UnityEngine.LogType)logType);
-        }
-
-        public void Log(LogType logType, object message)
-        {
-            logger.Log((UnityEngine.LogType)logType, message);
-        }
-        
-        public void Log(LogType logType, object message, UnityEngine.Object context)
-        {
-            logger.Log((UnityEngine.LogType)logType, message, context);
-        }
-
-        [JetBrains.Annotations.StringFormatMethod("format")]
-        public void LogFormat(LogType logType, string format, params object[] args)
-        {
-            logger.LogFormat((UnityEngine.LogType)logType, format, args);
+            // Do nothing
         }
     }
 }
-#endif

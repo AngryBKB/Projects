@@ -22,7 +22,7 @@ namespace Framework.Core.Game
             }
         }
         
-        public void PlaySound(SoundParams soundParams)
+        public void PlaySound(in SoundParams soundParams)
         {
             var agent = RequireAgent(soundParams.Priority);
             if (agent != null)
