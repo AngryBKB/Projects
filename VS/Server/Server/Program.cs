@@ -40,7 +40,6 @@ namespace Examples
             
             // scene = Scene.Create("Scene2", new SceneConfig() { ip = options.ip, port = options.port + 1 });
             // scene.SetParent(root);
-            // scene.AddComponent<PlayersComponent>();
             
             var thread = new Thread(Run);
             thread.Start();
