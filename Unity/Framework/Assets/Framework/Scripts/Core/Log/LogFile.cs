@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Text;
 using Framework.Logger;
 using UnityEngine;
 using LogType = UnityEngine.LogType;

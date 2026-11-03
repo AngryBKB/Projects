@@ -38,7 +38,6 @@ namespace Framework.Logger
                 lineBuilder.Clear();
                 logEntry.Format(lineBuilder);
                 logBuffer.AppendLine(lineBuilder.ToString());
-                lineBuilder.Clear();
                 bufferCount += 1;
 
                 if (bufferCount >= bufferThreshold)
