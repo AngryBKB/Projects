@@ -6,19 +6,21 @@ namespace Framework.Logger
 {
     public static class Log
     {
+        private static readonly ILogger defaultLogger;
         private static readonly List<ILogger> loggers = new List<ILogger>();
         
         static Log()
         {
             logEnabled = true;
             filterLogType = LogType.Debug;
+            
 #if UNITY_5_3_OR_NEWER
-            AddLogger(new UnityLogger());
+            defaultLogger = new UnityLogger();
 #else
-            AddLogger(new ConsoleLogger());
+            defaultLogger = new ConsoleLogger();
 #endif
         }
-
+        
         public static bool logEnabled { get; set; }
 
         public static LogType filterLogType { get; set; }
@@ -54,6 +56,11 @@ namespace Framework.Logger
         private static void Emit(LogType logType, object message, string tag, object context)
         {
             var logEntry = new LogEntry(logType, message, tag, context, DateTime.Now);
+            if (defaultLogger != null)
+            {
+                defaultLogger.Log(logEntry);
+            }
+            
             foreach (var logger in loggers)
             {
                 logger.Log(logEntry);

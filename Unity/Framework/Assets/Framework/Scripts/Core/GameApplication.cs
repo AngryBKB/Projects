@@ -157,6 +157,7 @@ namespace Framework.Core
             events.Clear();
             Application.lowMemory -= OnLowMemory;
             Application.wantsToQuit -= OnWantsToQuit;
+            Log.Dispose();
             base.OnDestroy();
         }
 

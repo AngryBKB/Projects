@@ -61,6 +61,7 @@ namespace Examples
                 Game.instance.Tick();
             }
             
+            Log.Dispose();
             timeEndPeriod(1);
         }
 
