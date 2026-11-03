@@ -1,20 +1,21 @@
 using System;
+using System.Collections.Generic;
 using JetBrains.Annotations;
 
 namespace Framework.Logger
 {
     public static class Log
     {
-        private static ILogger logger { get; set; }
+        private static readonly List<ILogger> loggers = new List<ILogger>();
         
         static Log()
         {
             logEnabled = true;
             filterLogType = LogType.Debug;
 #if UNITY_5_3_OR_NEWER
-            logger = new UnityLogger();
+            AddLogger(new UnityLogger());
 #else
-            logger = new ConsoleLogger();
+            AddLogger(new ConsoleLogger());
 #endif
         }
 
@@ -40,30 +41,43 @@ namespace Framework.Logger
             return false;
         }
 
+        public static void AddLogger(ILogger logger)
+        {
+            loggers.Add(logger);
+        }
+
+        public static void RemoveLogger(ILogger logger)
+        {
+            loggers.Remove(logger);
+        }
+
         private static void Emit(LogType logType, object message, string tag, object context)
         {
             var logEntry = new LogEntry(logType, message, tag, context, DateTime.Now);
-            logger.Log(logEntry);
+            foreach (var logger in loggers)
+            {
+                logger.Log(logEntry);
+            }
         }
         
         public static void Debug(object message)
+        {
+            Debug(message, null, null);
+        }
+        
+        public static void Debug(object message, object context)
+        {
+            Debug(message, context, null);
+        }
+
+        public static void Debug(object message, object context, string tag)
         {
             if (!IsLogTypeAllowed(LogType.Debug))
             {
                 return;
             }
 
-            Emit(LogType.Debug, message, null, null);
-        }
-        
-        public static void Debug(object message, object context)
-        {
-            if (!IsLogTypeAllowed(LogType.Debug))
-            {
-                return;
-            }
-            
-            Emit(LogType.Debug, message, null, context);
+            Emit(LogType.Debug, message, tag, context);
         }
 
         [StringFormatMethod("format")]
@@ -79,22 +93,22 @@ namespace Framework.Logger
 
         public static void Warning(object message)
         {
-            if (!IsLogTypeAllowed(LogType.Warning))
-            {
-                return;
-            }
-            
-            Emit(LogType.Warning, message, null, null);
+            Warning(message, null, null);
         }
 
         public static void Warning(object message, object context)
+        {
+            Warning(message, context, null);
+        }
+
+        public static void Warning(object message, object context, string tag)
         {
             if (!IsLogTypeAllowed(LogType.Warning))
             {
                 return;
             }
             
-            Emit(LogType.Warning, message, null, context);
+            Emit(LogType.Warning, message, tag, context);
         }
         
         [StringFormatMethod("format")]
@@ -110,22 +124,22 @@ namespace Framework.Logger
 
         public static void Error(object message)
         {
-            if (!IsLogTypeAllowed(LogType.Error))
-            {
-                return;
-            }
-            
-            Emit(LogType.Error, message, null, null);
+            Error(message, null, null);
         }
         
         public static void Error(object message, object context)
+        {
+            Error(message, context, null);
+        }
+
+        public static void Error(object message, object context, string tag)
         {
             if (!IsLogTypeAllowed(LogType.Error))
             {
                 return;
             }
             
-            Emit(LogType.Error, message, null, context);
+            Emit(LogType.Error, message, tag, context);
         }
         
         [StringFormatMethod("format")]
@@ -141,22 +155,32 @@ namespace Framework.Logger
 
         public static void Exception(Exception message)
         {
-            if (!IsLogTypeAllowed(LogType.Exception))
-            {
-                return;
-            }
-            
-            Emit(LogType.Exception, message, null, null);
+            Exception(message, null, null);
         }
         
         public static void Exception(object message, object context)
+        {
+            Exception(message, context, null);
+        }
+
+        public static void Exception(object message, object context, string tag)
         {
             if (!IsLogTypeAllowed(LogType.Exception))
             {
                 return;
             }
             
-            Emit(LogType.Exception, message, null, context);
+            Emit(LogType.Exception, message, tag, context);
+        }
+
+        public static void Dispose()
+        {
+            foreach (var logger in loggers)
+            {
+                logger.Dispose();
+            }
+            
+            loggers.Clear();
         }
     }
 }
