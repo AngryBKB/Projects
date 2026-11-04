@@ -5,7 +5,7 @@ namespace Framework.EntityComponent
     public class Entity : ObjectBase
     {
         public Entity parent { get; private set; }
-        private Dictionary<long, Entity> childs;
+        private Dictionary<long, Entity> children;
         private Dictionary<long, ComponentBase> components;
         
         public bool active
@@ -24,12 +24,12 @@ namespace Framework.EntityComponent
         {
             get
             {
-                if (childs == null)
+                if (children == null)
                 {
                     return 0;
                 }
                 
-                return childs.Count;
+                return children.Count;
             }
         }
 
@@ -143,23 +143,23 @@ namespace Framework.EntityComponent
                 return;
             }
             
-            if (childs == null)
+            if (children == null)
             {
-                childs = new Dictionary<long, Entity>();
+                children = new Dictionary<long, Entity>();
             }
 
             var id = entity.instanceId;
-            if (!childs.ContainsKey(id))
+            if (!children.ContainsKey(id))
             {
-                childs.Add(id, entity);
+                children.Add(id, entity);
             }
         }
 
         public Entity GetChild(string n)
         {
-            if (childs != null)
+            if (children != null)
             {
-                foreach (var child in childs.Values)
+                foreach (var child in children.Values)
                 {
                     if (child.name == n)
                     {
@@ -173,9 +173,9 @@ namespace Framework.EntityComponent
 
         public T GetChild<T>() where T : Entity
         {
-            if (childs != null)
+            if (children != null)
             {
-                foreach (var child in childs.Values)
+                foreach (var child in children.Values)
                 {
                     if (child is T t)
                     {
@@ -188,35 +188,35 @@ namespace Framework.EntityComponent
             return default;
         }
         
-        public void GetChilds(List<Entity> list)
+        public void GetChildren(List<Entity> list)
         {
-            if (childs == null)
+            if (children == null)
             {
                 return;
             }
             
-            foreach (var child in childs.Values)
+            foreach (var child in children.Values)
             {
                 list.Add(child);
             }
         }
 
-        public T[] GetChilds<T>() where T : Entity
+        public T[] GetChildren<T>() where T : Entity
         {
             var lists = new List<T>();
-            GetChilds(lists);
+            GetChildren(lists);
 
             return lists.ToArray();
         }
 
-        public void GetChilds<T>(List<T> list) where T : Entity
+        public void GetChildren<T>(List<T> list) where T : Entity
         {
-            if (childs == null)
+            if (children == null)
             {
                 return;
             }
             
-            foreach (var child in childs.Values)
+            foreach (var child in children.Values)
             {
                 if (child is T t)
                 {
@@ -227,15 +227,15 @@ namespace Framework.EntityComponent
 
         internal void RemoveChild(long id)
         {
-            if (childs == null)
+            if (children == null)
             {
                 return;
             }
             
-            if (childs.TryGetValue(id, out var child))
+            if (children.TryGetValue(id, out var child))
             {
                 child.parent = null;
-                childs.Remove(id);
+                children.Remove(id);
             }
         }
 
@@ -270,15 +270,56 @@ namespace Framework.EntityComponent
             return default;
         }
 
+        public T GetComponentInChildren<T>()
+        {
+            return GetComponentInChildren<T>(false);
+        }
+        
+        public T GetComponentInChildren<T>(bool includeInactive)
+        {
+            var component = GetComponent<T>();
+            if (component != null)
+            {
+                return component;
+            }
+
+            if (children != null)
+            {
+                foreach (var child in children.Values)
+                {
+                    if (!includeInactive && !child.active)
+                    {
+                        continue;
+                    }
+
+                    component = child.GetComponentInChildren<T>(includeInactive);
+                    if (component != null)
+                    {
+                        return component;
+                    }
+                }
+            }
+            
+            return default;
+        }
+        
         public T GetComponentInParent<T>()
+        {
+            return GetComponentInParent<T>(false);
+        }
+
+        public T GetComponentInParent<T>(bool includeInactive)
         {
             var curr = this;
             while (curr != null)
             {
-                var component = curr.GetComponent<T>();
-                if (component != null)
+                if (includeInactive || curr.active)
                 {
-                    return component;
+                    var component = curr.GetComponent<T>();
+                    if (component != null)
+                    {
+                        return component;
+                    }
                 }
                 
                 curr = curr.parent;
@@ -286,7 +327,7 @@ namespace Framework.EntityComponent
             
             return default;
         }
-
+        
         public void GetComponents<T>(List<T> list)
         {
             if (components == null)
@@ -329,7 +370,7 @@ namespace Framework.EntityComponent
         internal override void Destroy()
         {
             parent = null;
-            childs = null;
+            children = null;
             components = null;
             base.Destroy();
         }

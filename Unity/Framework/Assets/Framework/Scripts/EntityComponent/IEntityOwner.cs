@@ -4,6 +4,7 @@
     {
         Entity GetEntity();
         T GetComponent<T>();
+        T GetComponentInParent<T>();
         T AddComponent<T>() where T : ComponentBase, new();
     }
     
@@ -34,6 +35,16 @@
             if (obj is IEntityOwner entityOwner)
             {
                 return entityOwner.GetComponent<T>();
+            }
+
+            return default;
+        }
+        
+        public static T GetComponentInParent<T>(this object obj)
+        {
+            if (obj is IEntityOwner entityOwner)
+            {
+                return entityOwner.GetComponentInParent<T>();
             }
 
             return default;

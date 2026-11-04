@@ -12,7 +12,7 @@ namespace Examples
             
             var s_input = new S_Input();
             s_input.input = request.input;
-            var players = session.GetEntity().GetComponentInParent<PlayersComponent>();
+            var players = session.GetComponentInParent<PlayersComponent>();
             players.SendToAll(s_input);
         }
     }

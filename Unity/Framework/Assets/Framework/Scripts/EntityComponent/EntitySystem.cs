@@ -132,7 +132,7 @@ namespace Framework.EntityComponent
                 ListPool<ComponentBase>.Release(components);
                 
                 var childs = ListPool<Entity>.Get();
-                entity.GetChilds(childs);
+                entity.GetChildren(childs);
                 foreach (var child in childs)
                 {
                     Active(child);
@@ -316,7 +316,7 @@ namespace Framework.EntityComponent
             entity.entityState = EntityState.Destroying;
             
             var childs = ListPool<Entity>.Get();
-            entity.GetChilds(childs);
+            entity.GetChildren(childs);
             foreach (var child in childs)
             {
                 Destroy(child);

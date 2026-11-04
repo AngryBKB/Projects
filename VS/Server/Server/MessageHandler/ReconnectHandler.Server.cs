@@ -13,7 +13,7 @@ namespace Examples
             var response = new S2C_Reconnect();
             response.rpcId = c2s.rpcId;
 
-            var players = session.GetEntity().GetComponentInParent<PlayersComponent>();
+            var players = session.GetComponentInParent<PlayersComponent>();
             var error = players.TryReconnect(session, c2s.reconnectToken, out var login, out var nextToken);
             response.error = error;
             if (error == 0 && login != null)

@@ -76,7 +76,7 @@ namespace Examples
                 
                 if (string.Equals(line, "exit", StringComparison.CurrentCultureIgnoreCase))
                 {
-                    foreach (var scene in Game.instance.root.GetChilds<Scene>())
+                    foreach (var scene in Game.instance.root.GetChildren<Scene>())
                     {
                         var players = scene.GetComponent<PlayersComponent>();
                         players.CloseAll();
@@ -89,7 +89,7 @@ namespace Examples
 
                 if (string.Equals(line, "kick", StringComparison.CurrentCultureIgnoreCase))
                 {
-                    foreach (var scene in Game.instance.root.GetChilds<Scene>())
+                    foreach (var scene in Game.instance.root.GetChildren<Scene>())
                     {
                         var players = scene.GetComponent<PlayersComponent>();
                         players.CloseAll();
@@ -100,7 +100,7 @@ namespace Examples
                 var s_input = new S_Input();
                 s_input.input = line;
                 var scenes = ListPool<Scene>.Get();
-                Game.instance.root.GetChilds(scenes);
+                Game.instance.root.GetChildren(scenes);
                 foreach (var scene in scenes)
                 {
                     var players = scene.GetComponent<PlayersComponent>();

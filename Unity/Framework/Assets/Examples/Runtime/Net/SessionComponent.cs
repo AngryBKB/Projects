@@ -163,7 +163,7 @@ namespace Examples
             GameApplication.events.Dispatch(NetEventType.OnNetDisconnect);
 #else
             var s = session as Framework.Network.Session;
-            var players = session.GetEntity().GetComponentInParent<PlayersComponent>();
+            var players = session.GetComponentInParent<PlayersComponent>();
             players.OnConnectionLost(s);
 #endif
         }

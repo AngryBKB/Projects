@@ -35,7 +35,7 @@ namespace Examples
         {
             return entity;
         }
-        
+
         public T AddComponent<T>() where T : ComponentBase, new()
         {
             return entity.AddComponent<T>();
@@ -44,6 +44,11 @@ namespace Examples
         public T GetComponent<T>()
         {
             return entity.GetComponent<T>();
+        }
+
+        public T GetComponentInParent<T>()
+        {
+            return entity.GetComponentInParent<T>();
         }
         
         public virtual void Call(IRequest request, Action<IResponse> action)
@@ -124,7 +129,7 @@ namespace Examples
                 return true;
             }
 
-            var players = EntityOwnerEx.GetEntity(this).GetComponentInParent<PlayersComponent>();
+            var players = GetComponentInParent<PlayersComponent>();
             if (players == null)
             {
                 return true;
@@ -148,7 +153,7 @@ namespace Examples
                 ping.NotifyActivity();
             }
 
-            var players = EntityOwnerEx.GetEntity(this).GetComponentInParent<PlayersComponent>();
+            var players = GetComponentInParent<PlayersComponent>();
             if (players != null)
             {
                 players.Touch(player);
