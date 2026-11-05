@@ -1,4 +1,5 @@
 using System;
+using Framework.Core.Extension;
 using Framework.Core.Game;
 using Framework.EntityComponent;
 using UnityEngine;
@@ -390,6 +391,11 @@ namespace Examples
             if (!Transition(terminal))
             {
                 state = terminal;
+            }
+
+            if (GameEntry.ui.GetUI(UIType.NetworkListener, out var ui) && ui is NetworkListenerUI listener)
+            {
+                listener.ClearConnectingCount();
             }
 
             var player = entity as Player;

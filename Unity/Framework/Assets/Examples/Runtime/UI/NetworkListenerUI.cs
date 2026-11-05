@@ -2,15 +2,27 @@
 using Framework.Core;
 using Framework.Core.Game;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Examples
 {
     public class NetworkListenerUI : UIBase
     {
+        private const float ReconnectMaskDelaySeconds = 3f;
+
         [SerializeField]
         private GameObject mask;
+
+        [SerializeField]
+        private GameObject reconnectOverlay;
+
+        [SerializeField]
+        private Text reconnectText;
         
         private int connectingCount;
+        private float maskElapsed = -1f;
+        private float reconnectElapsed = -1f;
+        private bool reconnectMaskShown;
         private readonly HashSet<ushort> noReconnectingCode = new HashSet<ushort>() { MessageCode.C2S_Ping, MessageCode.S2C_Ping };
         
         protected override void OnAwake()
@@ -20,6 +32,92 @@ namespace Examples
             GameApplication.events.Add(NetEventType.OnNetResponse, OnNetResponse);
             
             mask.SetActive(false);
+            if (reconnectOverlay != null)
+            {
+                reconnectOverlay.SetActive(false);
+            }
+        }
+
+        private void Update()
+        {
+            var show = Held(ref maskElapsed, mask.activeSelf)
+                || Held(ref reconnectElapsed, IsReconnecting());
+            if (show)
+            {
+                ShowReconnectOverlay();
+            }
+            else
+            {
+                HideReconnectOverlay();
+            }
+        }
+
+        private static bool Held(ref float elapsed, bool active)
+        {
+            if (!active)
+            {
+                elapsed = -1f;
+                return false;
+            }
+
+            if (elapsed < 0f)
+            {
+                elapsed = 0f;
+            }
+
+            elapsed += Time.unscaledDeltaTime;
+            return elapsed >= ReconnectMaskDelaySeconds;
+        }
+
+        private static bool IsReconnecting()
+        {
+            var player = Player.current;
+            if (player == null)
+            {
+                return false;
+            }
+
+            var connection = player.GetComponent<ClientConnection>();
+            if (connection == null)
+            {
+                return false;
+            }
+
+            return connection.state == ConnectionState.Reconnecting
+                || connection.state == ConnectionState.Authenticating;
+        }
+
+        private void ShowReconnectOverlay()
+        {
+            if (reconnectOverlay == null || reconnectMaskShown)
+            {
+                return;
+            }
+
+            reconnectMaskShown = true;
+            if (reconnectText != null)
+            {
+                reconnectText.text = GameEntry.localization.Get("Tips_Reconnecting");
+            }
+
+            reconnectOverlay.SetActive(true);
+            GameEntry.ui.AddMaskEscapeCount();
+        }
+
+        private void HideReconnectOverlay()
+        {
+            if (!reconnectMaskShown)
+            {
+                return;
+            }
+
+            reconnectMaskShown = false;
+            if (reconnectOverlay != null)
+            {
+                reconnectOverlay.SetActive(false);
+            }
+
+            GameEntry.ui.RemoveMaskEscapeCount();
         }
 
         private void OnNetCall(params object[] args)
@@ -48,10 +146,27 @@ namespace Examples
                 Confirm.Show(str);
             }
             
+            if (response is S2C_Reconnect)
+            {
+                ClearConnectingCount();
+                return;
+            }
+
             var code = MessageTypeHelper.GetCode(response.GetType());
             if (!noReconnectingCode.Contains(code))
             {
                 AddConnectingCount(-1);
+            }
+        }
+
+        public void ClearConnectingCount()
+        {
+            var showing = mask.activeSelf;
+            connectingCount = 0;
+            maskElapsed = -1f;
+            if (showing)
+            {
+                OnConnectingCountZero();
             }
         }
 
