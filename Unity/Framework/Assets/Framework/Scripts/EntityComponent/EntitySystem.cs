@@ -14,14 +14,14 @@ namespace Framework.EntityComponent
 
         private Queue<long> cache = new Queue<long>();
 
-        public Entity Find(string n)
+        public Entity Find(string path)
         {
-            if (string.IsNullOrEmpty(n))
+            if (string.IsNullOrEmpty(path))
             {
                 return null;
             }
             
-            var names = n.Split('/');
+            var names = path.Split('/');
             var name = names[0];
             foreach (var entity in allEntities.Values)
             {

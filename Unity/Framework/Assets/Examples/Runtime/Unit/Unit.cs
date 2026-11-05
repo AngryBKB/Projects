@@ -30,7 +30,7 @@ namespace Examples
 
         protected readonly List<UnitComponent> unitComponents = new List<UnitComponent>();
         
-        public Unit(int id, string name, Entity p) : base(nameof(Unit), p)
+        public Unit(int id, string name, Entity parent) : base(nameof(Unit), parent)
         {
             this.id = id;
             userName = name;

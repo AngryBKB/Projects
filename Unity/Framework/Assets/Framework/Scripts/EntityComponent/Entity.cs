@@ -4,10 +4,23 @@ namespace Framework.EntityComponent
 {
     public class Entity : ObjectBase
     {
+        private string entityName;
         public Entity parent { get; private set; }
         private Dictionary<long, Entity> children;
         private Dictionary<long, ComponentBase> components;
-        
+
+        public override string name
+        {
+            get
+            {
+                return entityName;
+            }
+            set
+            {
+                entityName = value;
+            }
+        }
+
         public bool active
         {
             get;
@@ -40,31 +53,32 @@ namespace Framework.EntityComponent
             
         }
 
-        public Entity(string n) : this(n, null)
+        public Entity(string name) : this(name, null)
         {
 
         }
 
-        public Entity(Entity p) : this(nameof(Entity), p)
+        public Entity(Entity parent) : this(nameof(Entity), parent)
         {
 
         }
 
-        public Entity(string n, Entity p) : base(n)
+        public Entity(string name, Entity parent)
         {
+            entityName = name;
             active = true;
             activeSelf = true;
             EntitySystem.current.Create(this);
 
-            if (p != null)
+            if (parent != null)
             {
-                SetParentInternal(p);
+                SetParentInternal(parent);
             }
         }
 
-        public Entity Find(string n)
+        public Entity Find(string path)
         {
-            var names = n.Split('/');
+            var names = path.Split('/');
             return Find(names, 0);
         }
 
@@ -72,8 +86,7 @@ namespace Framework.EntityComponent
         {
             if (index < names.Length)
             {
-                var n = names[index];
-                var child = GetChild(n);
+                var child = GetChild(names[index]);
                 if (child != null)
                 {
                     if (index == names.Length - 1)
@@ -88,9 +101,9 @@ namespace Framework.EntityComponent
             return default;
         }
 
-        public void SetParent(Entity p)
+        public void SetParent(Entity newParent)
         {
-            if (p == parent || p == this)
+            if (newParent == parent || newParent == this)
             {
                 return;
             }
@@ -106,12 +119,12 @@ namespace Framework.EntityComponent
                 parent.RemoveChild(instanceId);
             }
 
-            SetParentInternal(p);
+            SetParentInternal(newParent);
         }
 
-        private void SetParentInternal(Entity p)
+        private void SetParentInternal(Entity newParent)
         {
-            parent = p;
+            parent = newParent;
             if (parent != null)
             {
                 parent.AddChild(this);
@@ -155,13 +168,13 @@ namespace Framework.EntityComponent
             }
         }
 
-        public Entity GetChild(string n)
+        public Entity GetChild(string childName)
         {
             if (children != null)
             {
                 foreach (var child in children.Values)
                 {
-                    if (child.name == n)
+                    if (child.name == childName)
                     {
                         return child;
                     }

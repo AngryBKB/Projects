@@ -10,9 +10,9 @@ namespace Framework.Gameplay
         [SerializeField]
         private List<CurveTableItem> items = new List<CurveTableItem>();
 
-        public float GetValueAtLevel(string n, int level)
+        public float GetValueAtLevel(string itemName, int level)
         {
-            if (!string.IsNullOrEmpty(n))
+            if (!string.IsNullOrEmpty(itemName))
             {
                 level -= 1;
                 if (level < 0)
@@ -22,7 +22,7 @@ namespace Framework.Gameplay
                 
                 foreach (var item in items)
                 {
-                    if (item.name == n)
+                    if (item.name == itemName)
                     {
                         var count = item.columns.Count;
                         if (count > 0)
@@ -44,9 +44,9 @@ namespace Framework.Gameplay
             return 0;
         }
         
-        public float GetValueAtLevel(string n, float level)
+        public float GetValueAtLevel(string itemName, float level)
         {
-            if (!string.IsNullOrEmpty(n))
+            if (!string.IsNullOrEmpty(itemName))
             {
                 level -= 1;
                 if (level < 0)
@@ -56,7 +56,7 @@ namespace Framework.Gameplay
                 
                 foreach (var item in items)
                 {
-                    if (item.name == n)
+                    if (item.name == itemName)
                     {
                         var count = item.columns.Count;
                         if (count > 0)
@@ -88,13 +88,13 @@ namespace Framework.Gameplay
             return 0;
         }
 
-        public int GetMaxLevel(string n)
+        public int GetMaxLevel(string itemName)
         {
-            if (!string.IsNullOrEmpty(n))
+            if (!string.IsNullOrEmpty(itemName))
             {
                 foreach (var item in items)
                 {
-                    if (item.name == n)
+                    if (item.name == itemName)
                     {
                         return item.columns.Count;
                     }

@@ -31,7 +31,7 @@ namespace Examples
             
         }
 
-        public SyncWorld(string name, Entity p) : base(name, p)
+        public SyncWorld(string name, Entity parent) : base(name, parent)
         {
             
         }

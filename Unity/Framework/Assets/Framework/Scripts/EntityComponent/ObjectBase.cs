@@ -2,17 +2,10 @@
 {
     public class ObjectBase
     {
-        private string n;
         public virtual string name
         {
-            get
-            {
-                return n;
-            }
-            set
-            {
-                n = value;
-            }
+            get;
+            set;
         }
         
         public long instanceId
@@ -27,16 +20,6 @@
             {
                 return instanceId == 0;
             }
-        }
-
-        public ObjectBase()
-        {
-            
-        }
-
-        public ObjectBase(string n)
-        {
-            this.n = n;
         }
 
         public static void Destroy(Entity entity)
