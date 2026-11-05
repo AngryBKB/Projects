@@ -36,16 +36,16 @@ namespace Framework.Editor
 
         private class ServerBuild
         {
-            private string folder;
+            private string file;
             
-            private const string default_folder = "E:/Projects/Projects/VS/Server";
-            private const string key_folder = "server_folder";
+            private const string default_file = "E:/Projects/Projects/VS/Server/Server/Server.csproj";
+            private const string key_file = "server_file";
             
             public void OnFocus()
             {
-                if (string.IsNullOrEmpty(folder))
+                if (string.IsNullOrEmpty(file))
                 {
-                    folder = EditorPrefs.GetString(key_folder, default_folder);
+                    file = EditorPrefs.GetString(key_file, default_file);
                 }
             }
             
@@ -57,10 +57,10 @@ namespace Framework.Editor
 
                 EditorGUILayout.LabelField(new GUIContent("Folder"), GUILayout.Width(40));
                 EditorGUI.BeginChangeCheck();
-                folder = EditorGUILayout.TextField(folder);
+                file = EditorGUILayout.TextField(file);
                 if (EditorGUI.EndChangeCheck())
                 {
-                    EditorPrefs.SetString(key_folder, folder);
+                    EditorPrefs.SetString(key_file, file);
                 }
             
                 if (GUILayout.Button("Browse", GUILayout.Width(100)))
@@ -81,34 +81,34 @@ namespace Framework.Editor
             
             private void SelectServerFolder()
             {
-                string f;
-                if (File.Exists(folder))
+                string folder;
+                if (File.Exists(file))
                 {
-                    f = Path.GetDirectoryName(folder);
+                    folder = Path.GetDirectoryName(file);
                 }
                 else
                 {
-                    f = Environment.CurrentDirectory;
+                    folder = Environment.CurrentDirectory;
                 }
             
-                f = EditorUtility.OpenFolderPanel("Select server", f, "Server");
-                if (string.IsNullOrEmpty(f))
+                var selectFile = EditorUtility.OpenFilePanel("Select server", folder, "csproj");
+                if (string.IsNullOrEmpty(selectFile))
                 {
                     return;
                 }
 
-                folder = f;
-                EditorPrefs.SetString(key_folder, folder);
+                file = selectFile;
+                EditorPrefs.SetString(key_file, file);
             }
             
             private void BuildServer()
             {
-                if (!Directory.Exists(folder))
+                if (!File.Exists(file))
                 {
-                    throw new FileNotFoundException(folder);
+                    throw new FileNotFoundException(file);
                 }
             
-                ProcessHelper.Run("dotnet", $"build {folder}", useShell:false, waitForExit:false);
+                ProcessHelper.Run("dotnet", $"build {file}", useShell:false, waitForExit:false);
             }
         }
         
