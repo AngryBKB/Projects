@@ -1,4 +1,5 @@
 using System;
+using Framework.Core;
 using Framework.Core.Extension;
 using Framework.Core.Game;
 using Framework.EntityComponent;
@@ -6,7 +7,7 @@ using UnityEngine;
 
 namespace Examples
 {
-    public class ClientConnection : ComponentBase, IAwakeSystem, IUpdateSystem
+    public class ClientConnection : ComponentBase, IAwakeSystem, IUpdateSystem, IDestroySystem
     {
         private readonly System.Random jitter = new System.Random();
         private SessionComponent sessionComponent;
@@ -30,6 +31,26 @@ namespace Examples
             sessionComponent = entity.GetComponent<SessionComponent>();
             sessionComponent.onConnect += OnConnect;
             sessionComponent.onDisconnect += OnDisconnect;
+            GameApplication.events.Add(GameApplicationEventType.OnApplicationFocus, OnApplicationFocus);
+            GameApplication.events.Add(GameApplicationEventType.OnApplicationPause, OnApplicationPause);
+        }
+        
+        private void OnApplicationFocus(params object[] args)
+        {
+            var focus = (bool)args[0];
+            if (focus)
+            {
+                OnForeground();
+            }
+        }
+        
+        private void OnApplicationPause(params object[] args)
+        {
+            var pause = (bool)args[0];
+            if (!pause)
+            {
+                OnForeground();
+            }
         }
 
         public static bool AllowOutgoing(Entity entity, object message)
@@ -92,7 +113,7 @@ namespace Examples
             state = ConnectionState.Disconnected;
         }
 
-        public void OnForeground()
+        private void OnForeground()
         {
             if (abandoned || ending)
             {
@@ -449,6 +470,12 @@ namespace Examples
         private float NextJitter()
         {
             return (float)jitter.NextDouble();
+        }
+
+        public void OnDestroy()
+        {
+            GameApplication.events.Remove(GameApplicationEventType.OnApplicationFocus, OnApplicationFocus);
+            GameApplication.events.Remove(GameApplicationEventType.OnApplicationPause, OnApplicationPause);
         }
     }
 }

@@ -102,6 +102,9 @@ namespace Examples
             go = new GameObject(nameof(EntitySystemUpdater));
             go.AddComponent<EntitySystemUpdater>();
             
+            go = new GameObject(nameof(GameApplicationEventChecker));
+            go.AddComponent<GameApplicationEventChecker>();
+            
             go = new GameObject(nameof(XCoroutineUpdater));
             go.AddComponent<XCoroutineUpdater>();
 

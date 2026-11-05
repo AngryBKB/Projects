@@ -56,37 +56,6 @@ namespace Examples
             }
         }
 
-        private void OnApplicationPause(bool pause)
-        {
-            if (!pause)
-            {
-                NotifyForeground();
-            }
-        }
-
-        private void OnApplicationFocus(bool focus)
-        {
-            if (focus)
-            {
-                NotifyForeground();
-            }
-        }
-
-        private static void NotifyForeground()
-        {
-            var player = Player.current;
-            if (player == null)
-            {
-                return;
-            }
-
-            var connection = player.GetComponent<ClientConnection>();
-            if (connection != null)
-            {
-                connection.OnForeground();
-            }
-        }
-
         private void OnQuitting()
         {
             try
