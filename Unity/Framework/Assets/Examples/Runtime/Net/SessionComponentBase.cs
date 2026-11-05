@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Framework.ActionLists;
 using Framework.Core.Game;
 using Framework.EntityComponent;
 
@@ -18,17 +19,17 @@ namespace Examples
             }
         }
 
-        private readonly List<Action> connectHandlers = new List<Action>();
-        private readonly List<Action> disconnectHandlers = new List<Action>();
-        private readonly List<Action<IRequest>> requestHandlers = new List<Action<IRequest>>();
-        private readonly List<Action<IResponse>> responseHandlers = new List<Action<IResponse>>();
-        private readonly List<Action<IMessage>> messageHandlers = new List<Action<IMessage>>();
+        private readonly ActionList connectHandlers = new ActionList();
+        private readonly ActionList disconnectHandlers = new ActionList();
+        private readonly ActionTList<IRequest> requestHandlers = new ActionTList<IRequest>();
+        private readonly ActionTList<IResponse> responseHandlers = new ActionTList<IResponse>();
+        private readonly ActionTList<IMessage> messageHandlers = new ActionTList<IMessage>();
 
         public event Action onConnect
         {
             add
             {
-                AddHandler(connectHandlers, value);
+                connectHandlers.Add(value);
                 if (session != null && value != null)
                 {
                     session.onConnect += value;
@@ -36,7 +37,7 @@ namespace Examples
             }
             remove
             {
-                RemoveHandler(connectHandlers, value);
+                connectHandlers.Remove(value);
                 if (session != null && value != null)
                 {
                     session.onConnect -= value;
@@ -48,7 +49,7 @@ namespace Examples
         {
             add
             {
-                AddHandler(disconnectHandlers, value);
+                disconnectHandlers.Add(value);
                 if (session != null && value != null)
                 {
                     session.onDisconnect += value;
@@ -56,7 +57,7 @@ namespace Examples
             }
             remove
             {
-                RemoveHandler(disconnectHandlers, value);
+                disconnectHandlers.Remove(value);
                 if (session != null && value != null)
                 {
                     session.onDisconnect -= value;
@@ -68,7 +69,7 @@ namespace Examples
         {
             add
             {
-                AddHandler(requestHandlers, value);
+                requestHandlers.Add(value);
                 if (session != null && value != null)
                 {
                     session.onRequest += value;
@@ -76,7 +77,7 @@ namespace Examples
             }
             remove
             {
-                RemoveHandler(requestHandlers, value);
+                requestHandlers.Remove(value);
                 if (session != null && value != null)
                 {
                     session.onRequest -= value;
@@ -88,7 +89,7 @@ namespace Examples
         {
             add
             {
-                AddHandler(responseHandlers, value);
+                responseHandlers.Add(value);
                 if (session != null && value != null)
                 {
                     session.onResponse += value;
@@ -96,7 +97,7 @@ namespace Examples
             }
             remove
             {
-                RemoveHandler(responseHandlers, value);
+                responseHandlers.Remove(value);
                 if (session != null && value != null)
                 {
                     session.onResponse -= value;
@@ -108,7 +109,7 @@ namespace Examples
         {
             add
             {
-                AddHandler(messageHandlers, value);
+                messageHandlers.Add(value);
                 if (session != null && value != null)
                 {
                     session.onMessage += value;
@@ -116,7 +117,7 @@ namespace Examples
             }
             remove
             {
-                RemoveHandler(messageHandlers, value);
+                messageHandlers.Remove(value);
                 if (session != null && value != null)
                 {
                     session.onMessage -= value;
@@ -246,29 +247,29 @@ namespace Examples
 
         private void AttachExternal()
         {
-            for (var i = 0; i < connectHandlers.Count; i++)
+            foreach(var handler in connectHandlers)
             {
-                session.onConnect += connectHandlers[i];
+                session.onConnect += handler;
             }
 
-            for (var i = 0; i < disconnectHandlers.Count; i++)
+            foreach(var handler in disconnectHandlers)
             {
-                session.onDisconnect += disconnectHandlers[i];
+                session.onDisconnect += handler;
             }
 
-            for (var i = 0; i < requestHandlers.Count; i++)
+            foreach(var handler in requestHandlers)
             {
-                session.onRequest += requestHandlers[i];
+                session.onRequest += handler;
             }
 
-            for (var i = 0; i < responseHandlers.Count; i++)
+            foreach(var handler in responseHandlers)
             {
-                session.onResponse += responseHandlers[i];
+                session.onResponse += handler;
             }
 
-            for (var i = 0; i < messageHandlers.Count; i++)
+            foreach(var handler in messageHandlers)
             {
-                session.onMessage += messageHandlers[i];
+                session.onMessage += handler;
             }
         }
 
@@ -279,29 +280,29 @@ namespace Examples
                 return;
             }
 
-            for (var i = 0; i < connectHandlers.Count; i++)
+            foreach(var handler in connectHandlers)
             {
-                session.onConnect -= connectHandlers[i];
+                session.onConnect -= handler;
             }
 
-            for (var i = 0; i < disconnectHandlers.Count; i++)
+            foreach(var handler in disconnectHandlers)
             {
-                session.onDisconnect -= disconnectHandlers[i];
+                session.onDisconnect -= handler;
             }
 
-            for (var i = 0; i < requestHandlers.Count; i++)
+            foreach(var handler in requestHandlers)
             {
-                session.onRequest -= requestHandlers[i];
+                session.onRequest -= handler;
             }
 
-            for (var i = 0; i < responseHandlers.Count; i++)
+            foreach(var handler in responseHandlers)
             {
-                session.onResponse -= responseHandlers[i];
+                session.onResponse -= handler;
             }
 
-            for (var i = 0; i < messageHandlers.Count; i++)
+            foreach(var handler in messageHandlers)
             {
-                session.onMessage -= messageHandlers[i];
+                session.onMessage -= handler;
             }
         }
 

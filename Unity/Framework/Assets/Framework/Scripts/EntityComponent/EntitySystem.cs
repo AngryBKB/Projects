@@ -131,14 +131,14 @@ namespace Framework.EntityComponent
                 
                 ListPool<ComponentBase>.Release(components);
                 
-                var childs = ListPool<Entity>.Get();
-                entity.GetChildren(childs);
-                foreach (var child in childs)
+                var children = ListPool<Entity>.Get();
+                entity.GetChildren(children);
+                foreach (var child in children)
                 {
                     Active(child);
                 }
 
-                ListPool<Entity>.Release(childs);
+                ListPool<Entity>.Release(children);
 
                 if (entity.entityState == EntityState.Activating)
                 {

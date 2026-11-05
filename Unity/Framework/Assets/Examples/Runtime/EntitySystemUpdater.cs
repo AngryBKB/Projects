@@ -1,4 +1,5 @@
 ﻿using System;
+using Framework.Core;
 using Framework.Logger;
 using Framework.EntityComponent;
 using UnityEngine;
@@ -13,6 +14,10 @@ namespace Examples
         private void Awake()
         {
             entitySystem = EntitySystem.current;
+            if (GameApplication.hasInstance)
+            {
+                GameApplication.quittingAction.Add(OnQuitting);
+            }
         }
 
         private void Update()
@@ -82,7 +87,7 @@ namespace Examples
             }
         }
 
-        private void OnDestroy()
+        private void OnQuitting()
         {
             try
             {
@@ -92,6 +97,16 @@ namespace Examples
             {
                 Log.Exception(e);
             }
+        }
+        
+        private void OnDestroy()
+        {
+            if (GameApplication.hasInstance)
+            {
+                GameApplication.quittingAction.Remove(OnQuitting);
+            }
+            
+            OnQuitting();
         }
     }
 }

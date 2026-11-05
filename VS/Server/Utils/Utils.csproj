@@ -13,6 +13,12 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\ActionLists\ActionList.cs">
+        <Link>ActionLists\ActionList.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\ActionLists\ActionTList.cs">
+        <Link>ActionLists\ActionTList.cs</Link>
+      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Compress\GZipCompressor.cs">
         <Link>Compress\GZipCompressor.cs</Link>
       </Compile>

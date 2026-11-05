@@ -6,7 +6,6 @@ using LogType = UnityEngine.LogType;
 
 namespace Framework.Core
 {
-    [DefaultExecutionOrder(-10000)]
     public class LogFile : MonoBehaviour
     {
         [SerializeField]

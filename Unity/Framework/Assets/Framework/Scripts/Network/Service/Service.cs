@@ -29,7 +29,7 @@ namespace Framework.Network
             pool = new MemoryStreamPool();
             synchronizer = new NetSynchronizer(this);
             
-            Log.Debug("service create");
+            Log.DebugFormat("service create {0}", GetType().FullName);
         }
 
         internal void Accept(string address, int port)
@@ -138,14 +138,7 @@ namespace Framework.Network
         {
             if (TryGetChannel(channelId, out var channel))
             {
-                if (channel is TCPChannel)
-                {
-                    Log.DebugFormat("channel close, id:{0} address:{1}", channelId, channel.remoteEndPoint);
-                }
-                else
-                {
-                    Log.ErrorFormat("channel close, id:{0} address:{1}", channelId, channel.remoteEndPoint);
-                }
+                Log.DebugFormat("channel close, id:{0} address:{1}", channelId, channel.remoteEndPoint);
                 RemoveChannelInternal(channel); 
                 OnDisconnect(channel);
                 channel.OnClose();

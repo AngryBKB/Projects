@@ -4,6 +4,7 @@ using UnityEngine;
 using Framework.Property;
 using Framework.Logger;
 using LogType = Framework.Logger.LogType;
+using Framework.ActionLists;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -12,6 +13,7 @@ using UnityEditor;
 namespace Framework.Core
 {
     [DisallowMultipleComponent]
+    [DefaultExecutionOrder(int.MinValue)]
     public sealed class GameApplication : MonoSingleton<GameApplication>
     {
         [SerializeField]
@@ -31,7 +33,8 @@ namespace Framework.Core
         public static readonly GameEvent events = new GameEvent();
 
         public static bool isQuitting { get; private set; }
-        public static event Action onBeforeQuit;
+        public static readonly ActionList quittingAction = new ActionList();
+        public static readonly ActionList quitAction = new ActionList();
 
         public static bool isAlive
         {
@@ -137,19 +140,13 @@ namespace Framework.Core
             }
             
             isQuitting = true;
-            InvokeBeforeQuit();
+            InvokeQuitAction();
         }
 
-        private static void InvokeBeforeQuit()
+        private static void InvokeQuitAction()
         {
-            try
-            {
-                onBeforeQuit?.Invoke();
-            }
-            catch (Exception e)
-            {
-                Log.Error(e);
-            }
+            quittingAction.Invoke();
+            quitAction.Invoke();
         }
 
         protected override void OnDestroy()

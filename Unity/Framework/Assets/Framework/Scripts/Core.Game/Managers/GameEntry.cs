@@ -98,7 +98,7 @@ namespace Framework.Core.Game
         private void Awake()
         {
             Log.Debug("GameEntry Awake");
-            GameApplication.onBeforeQuit += Release;
+            GameApplication.quitAction.Add(Release);
             CreateManagers();
         }
         
@@ -142,7 +142,7 @@ namespace Framework.Core.Game
 
         private void OnDestroy()
         {
-            GameApplication.onBeforeQuit -= Release;
+            GameApplication.quitAction.Remove(Release);
             Release();
         }
 
