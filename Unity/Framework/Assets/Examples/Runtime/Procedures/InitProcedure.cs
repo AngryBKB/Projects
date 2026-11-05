@@ -81,8 +81,8 @@ namespace Examples
             cameraHandler.SetCameraType(CameraType.UI);
 
             var asset = Assets.current.LoadAsset<GameplayTagAsset>("ScriptableAssets/GameplayTagAsset.asset");
+            using var assetScore = new AssetScope(asset);
             GameplayTagsManager.Instance.Init(asset.Cast<GameplayTagAsset>());
-            asset.Release();
             
             // var keys = new string[]
             // {
@@ -109,15 +109,15 @@ namespace Examples
             go.AddComponent<XCoroutineUpdater>();
 
             var operations = new OperationContainer();
+            op = GameEntry.ui.OpenUI(UIType.FloatingText);
+            op.locked = true;
+            operations.Add(op);
+            
             op = GameEntry.ui.OpenUI(UIType.NetworkListener);
             op.locked = true;
             operations.Add(op);
             
             op = GameEntry.ui.OpenUI(UIType.Confirm);
-            op.locked = true;
-            operations.Add(op);
-            
-            op = GameEntry.ui.OpenUI(UIType.FloatingText);
             op.locked = true;
             operations.Add(op);
             
