@@ -12,6 +12,7 @@ namespace Examples
         public const string Player_Port = "Player-Port";
         public const string Player_Account = "Player-Account";
         public const string Player_Token = "Player-Token";
+        public const string Player_ReconnectToken = "Player-ReconnectToken";
 
         public const string Resolution_Index = "Resolution-Index";
 

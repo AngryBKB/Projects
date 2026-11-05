@@ -1,8 +1,8 @@
 # PROJECT_CONTEXT
 
-阶段一工程分析，以及阶段二 TCP 与心跳的实现记录。内容以当前仓库代码为准。未实现的断线重连、Session 保留、业务版本同步和幂等机制都记为未完成，不记为已完成。
+阶段一工程分析，以及阶段二至阶段四的实现记录。内容以当前仓库代码为准。未实现的业务版本同步和幂等机制都记为未完成，不记为已完成。
 
-分析日期：2026-11-03。阶段二完成 TCP 与 Ping。阶段三完成服务器登录会话保留和重连 token。服务器工程与 `SessionTests` 已通过。Unity 2022.3.35f1 已编译客户端脚本，控制台没有 C# 编译错误。客户端还不会自动重连。
+分析日期：2026-11-05。阶段二完成 TCP 与 Ping。阶段三完成服务器登录会话保留和重连 token。阶段四完成客户端进程内自动重连。服务器工程与 `SessionTests` 已通过。Unity 2022.3.35f1 已编译客户端脚本，控制台没有 `error CS`。没有进入 Play Mode。
 
 ## 项目工程结构
 
@@ -144,14 +144,15 @@ Projects/
    - 有 token：按 MD5 在全部账号里线性查找。失败码 `ERR_Login_TokenInvalid`。
 6. 若该 `playerId` 已在线，`Player.OnKick` 发送 `S_Kicked` 并关闭旧连接。
 7. `PlayersComponent.AddPlayer` 新建 `Player`，按 `channelId` 放进字典，并把 Session 绑到 Player。
-8. 客户端保存 token、账号、IP、端口，`LoginProcedure.OnLoginSuccess` 校正服务器时间，启动 Ping，再 `GameDatabaseContainer.OnEnterGame`。
+8. 客户端保存登录 token、重连 token、账号、IP、端口，`LoginProcedure.OnLoginSuccess` 校正服务器时间，启动 Ping，再 `GameDatabaseContainer.OnEnterGame`。重连 token 只在本次进程内使用。
 9. `OnEnterGame` 对已注册的 `IGameDatabase` 依次 `BeforePullData`、并行 `PullData`、`AfterPullData`。
 10. 若锁步房间需要进游戏则连房间服，否则进 `MainProcedure`。
 
 断线：
 
-- 客户端 `Player.OnSessionDisconnect` 弹确认框，确认后 `ExitProcedure` 再回 `LoginProcedure`。没有自动重连。
-- 被踢走 `S_Kicked`，同样回登录。
+- 已经拿到重连 token 的在线玩家断线后，由 `ClientConnection` 按退避自动重连，不回到登录界面。
+- 还没有重连 token、本地离线、主动退出、重连超时、会话失效或被踢时，弹确认框，确认后 `ExitProcedure` 再回 `LoginProcedure`。
+- 被踢走 `S_Kicked` 或重连返回 `ERR_Reconnect_Kicked`，清掉重连 token 并回登录。
 - 服务器 `SessionComponent.OnDisconnect` 调用 `PlayersComponent.OnConnectionLost`。普通断线保留 `LoginSession` 和 Player。踢人、`CloseAll` 和保留到期才销毁。
 
 登录 token 是“记住登录”，不是断线重连凭证。再次使用不会轮换，不绑定连接代次，成功后仍走完整登录，并踢掉旧 Player、新建 Player。
@@ -177,7 +178,7 @@ Projects/
 - 保留时间用 `SessionRetainConfig`：空闲 180 秒，锁步等待 120 秒，大厅 120 秒，锁步对局中 45 秒。
 - 登录成功时另外下发 `reconnectToken`。服务器只存 SHA-256。使用成功后轮换，旧 token 记为重放。
 - 每次绑新连接把 `generation` 加一。消息进入处理前核对 `ConnectionGuard` 的代次和 channel。旧连接的后续消息丢弃。
-- 重连协议是 `C2S_Reconnect` / `S2C_Reconnect`（10008 / 10009）。客户端还没有自动发送。
+- 重连协议是 `C2S_Reconnect` / `S2C_Reconnect`（10008 / 10009）。客户端在进程内断线后会自动发送。进程重启后不会自动发送。
 
 状态：Connected、Disconnected、Reconnecting、Expired、Kicked、Closed。`Reconnecting` 已定义，服务器在重连请求当帧内完成校验和绑定，不会停在这个状态。到期后销毁 Player，并离开锁步房间或大厅。
 
@@ -208,7 +209,7 @@ Projects/
 
 ## 连接代次
 
-未实现。计划在 `LoginSession` 每次绑定新 Channel 时递增 `ConnectionGeneration`。服务器处理玩家消息前核对 Channel 仍是当前代次。旧连接迟到的包丢弃，不关新连接。
+`LoginSession` 每次绑定新 Channel 时递增 generation。服务器处理玩家消息前核对 `ConnectionGuard` 的代次和 channel。旧连接迟到的包丢弃，不关新连接。
 
 本仓库是单进程场景，没有跨服迁移。代次只隔离同进程旧连接。不额外做跨进程 fencing，除非以后出现多实例。
 
@@ -359,12 +360,16 @@ TCP Channel 断开
 - `Unity/Framework/Assets/Examples/Runtime/Net/MessageHelper/MessageSerializer.cs`
 - `VS/Server/SessionTests`
 
-阶段四，客户端自动重连：
+阶段四已经改过：
 
-- `Unity/Framework/Assets/Examples/Runtime/Net/Network.cs`
 - `Unity/Framework/Assets/Examples/Runtime/Player/Player.cs`
 - `Unity/Framework/Assets/Examples/Runtime/UI/LoginUI.cs`
-- 新增客户端连接状态与重连策略，靠近 `Examples/Runtime/Net`
+- `Unity/Framework/Assets/Examples/Runtime/Net/SessionComponent.cs`
+- `Unity/Framework/Assets/Examples/Runtime/Net/PingComponent.cs`
+- `Unity/Framework/Assets/Examples/Runtime/Net/ClientConnection.cs`
+- `Unity/Framework/Assets/Examples/Runtime/Net/ReconnectPolicy.cs`
+- `Unity/Framework/Assets/Examples/Runtime/EntitySystemUpdater.cs`
+- `Unity/Framework/Assets/Contents/Languages/Language_zh-cn.txt`
 
 阶段五：锁步房间与状态同步大厅的快照消息，以及对应 Handler。只加恢复现有单位和房间所需字段。
 
@@ -386,18 +391,22 @@ TCP Channel 断开
 
 - 阶段一：工程分析与本文档。
 - 阶段二：TCP 连接超时、关闭只处理一次、TCP 关闭日志改为 Debug、Ping 静默心跳。KCP、UDP、帧格式未改。
-- 阶段三：服务器 `LoginSession`、断线保留 Player、重连 token 轮换和重放拒绝、连接代次隔离。客户端不会自动重连。
+- 阶段三：服务器 `LoginSession`、断线保留 Player、重连 token 轮换和重放拒绝、连接代次隔离。
+- 阶段四：客户端保存重连 token，断线后按 1、2、4、8、10、15 秒退避重连，总期限 120 秒，抖动 0～20%。踢人、会话失效和超时回登录。重连成功只恢复连接、时间和 `PlayerData`，不重新拉业务数据。
 
 ## 未完成
 
-- 阶段四至阶段十未开始。
-- 客户端自动重连、重连 token 的本地保存、房间/大厅快照、聊天游标补缺、幂等，均未实现。
+- 阶段五至阶段十未开始。
+- 房间/大厅快照、聊天游标补缺、幂等，均未实现。
+- 进程重启后仍进登录界面，不会用上次留下的重连 token 自动重连。点登录会清掉这份 token，再走普通登录。
 - 同一 `TCPService` 上仍允许多条 Connect。这是为了保留登录连接和锁步连接。
 
 ## 已知问题
 
 - 登录 token 仍用 MD5。账号密码重新登录会踢掉保留中的玩家并新建 Player。
-- 断线后客户端仍直接回登录界面，不会发送 `C2S_Reconnect`。
+- 进程内断线会发送 `C2S_Reconnect`。进程被杀掉之后，这次启动不会自动重连。
+- 重连过程中的普通业务消息直接丢弃，不排队。锁步那条独立连接这次不重连。
+- 重连 token 写在和登录 token 相同的本地设置里，链路和本地都是明文。
 - TCP 无 TLS。重连 token 下发时链路仍是明文。
 - 聊天历史按“某个 uid 之前的 10 条”拉取，断线期间的新消息没有补发协议。
 - 重连成功只绑回原来的 Player，并带回 `PlayerData`。房间和大厅成员还在，但没有快照或增量补发。
@@ -410,7 +419,9 @@ TCP Channel 断开
 - 2026-11-03：`dotnet build VS/Server/Server/Server.csproj -c Debug` 通过，0 警告 0 错误。
 - 2026-11-03：`dotnet run --project VS/Server/TcpTests/TcpTests.csproj -c Debug` 通过。覆盖静默计时、半包、粘包、非法长度、本机 TCP 收发和关闭、连接超时判断。
 - 2026-11-03：`dotnet run --project VS/Server/SessionTests/SessionTests.csproj -c Debug` 通过。覆盖 token 轮换、重放、无效 token、保留时间、踢人、连接代次判断。
-- Unity 2022.3.35f1 编辑器已编译客户端脚本，控制台没有 `error CS`。没有进入 Play Mode。
+- 2026-11-05：`dotnet build VS/Server/Server/Server.csproj -c Debug` 通过，0 警告 0 错误。
+- 2026-11-05：`dotnet run --project VS/Server/SessionTests/SessionTests.csproj -c Debug` 通过。新增重连间隔和状态切换检查。
+- 2026-11-05：Unity 2022.3.35f1 已编译客户端脚本，控制台没有 `error CS`。没有进入 Play Mode。`ClientConnection.cs` 有一条资源库时间戳警告，不是编译错误。
 - 未做 Wi-Fi 切换、进程崩溃、双连接抢同一个 Session 和多客户端压力测试。
 
 ## 已确认的技术决策
@@ -430,4 +441,4 @@ TCP Channel 断开
 
 ## 后续计划
 
-等待确认阶段三。确认后再做阶段四：客户端保存重连 token，断线后按退避自动重连，并处理踢人和会话过期。
+等待确认阶段四。确认后再做阶段五：锁步房间和状态同步大厅的快照。

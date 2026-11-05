@@ -21,12 +21,20 @@ namespace Examples
 
         public void Start()
         {
+            Stop();
             running = true;
             sendElapsed = 0f;
             netTime = Network.current.netTime;
             silence = new SilenceTimer(HeartbeatConfig.ClientSilenceTimeoutSeconds, HeartbeatConfig.MaxSliceSeconds);
             silence.Notify();
             Subscribe();
+        }
+
+        public void Stop()
+        {
+            running = false;
+            sendElapsed = 0f;
+            Unsubscribe();
         }
 
         public void Update()

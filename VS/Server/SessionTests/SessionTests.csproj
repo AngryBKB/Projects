@@ -11,4 +11,8 @@
     <ProjectReference Include="..\Server\Server.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\ReconnectPolicy.cs" />
+  </ItemGroup>
+
 </Project>

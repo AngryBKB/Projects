@@ -15,6 +15,8 @@ namespace SessionTests
             Run("retain window", TestRetainWindow);
             Run("kicked token", TestKicked);
             Run("current connection", TestCurrentConnection);
+            Run("reconnect delay", TestReconnectDelay);
+            Run("reconnect transitions", TestReconnectTransitions);
             if (failed > 0)
             {
                 Console.Error.WriteLine("FAILED {0}", failed);
@@ -77,6 +79,34 @@ namespace SessionTests
             Assert(!LoginSession.IsCurrentConnection(LoginSessionState.Connected, 2, 7, 1, 7), "old generation was accepted");
             Assert(!LoginSession.IsCurrentConnection(LoginSessionState.Connected, 2, 8, 2, 7), "old channel was accepted");
             Assert(!LoginSession.IsCurrentConnection(LoginSessionState.Disconnected, 2, 7, 2, 7), "disconnected session was treated as current");
+        }
+
+        private static void TestReconnectDelay()
+        {
+            Assert(Math.Abs(ReconnectPolicy.DelaySeconds(0, 0f) - 1f) < 0.0001f, "first delay");
+            Assert(Math.Abs(ReconnectPolicy.DelaySeconds(1, 0f) - 2f) < 0.0001f, "second delay");
+            Assert(Math.Abs(ReconnectPolicy.DelaySeconds(2, 0f) - 4f) < 0.0001f, "third delay");
+            Assert(Math.Abs(ReconnectPolicy.DelaySeconds(3, 0f) - 8f) < 0.0001f, "fourth delay");
+            Assert(Math.Abs(ReconnectPolicy.DelaySeconds(4, 0f) - 10f) < 0.0001f, "fifth delay");
+            Assert(Math.Abs(ReconnectPolicy.DelaySeconds(5, 0f) - 15f) < 0.0001f, "sixth delay");
+            Assert(Math.Abs(ReconnectPolicy.DelaySeconds(9, 0f) - 15f) < 0.0001f, "later delay was not capped");
+            Assert(Math.Abs(ReconnectPolicy.DelaySeconds(0, 1f) - 1.2f) < 0.0001f, "jitter was not applied");
+            Assert(Math.Abs(ReconnectPolicy.DelaySeconds(-1, -1f) - 1f) < 0.0001f, "negative input was not clamped");
+            Assert(ReconnectPolicy.TotalSeconds == 120f, "reconnect budget changed");
+        }
+
+        private static void TestReconnectTransitions()
+        {
+            Assert(ReconnectPolicy.CanTransition(ConnectionState.Connected, ConnectionState.Reconnecting), "connected could not reconnect");
+            Assert(!ReconnectPolicy.CanTransition(ConnectionState.Connected, ConnectionState.Authenticating), "connected skipped to authenticating");
+            Assert(ReconnectPolicy.CanTransition(ConnectionState.Reconnecting, ConnectionState.Authenticating), "reconnect could not authenticate");
+            Assert(ReconnectPolicy.CanTransition(ConnectionState.Authenticating, ConnectionState.Restoring), "auth could not restore");
+            Assert(ReconnectPolicy.CanTransition(ConnectionState.Restoring, ConnectionState.Connected), "restore could not finish");
+            Assert(ReconnectPolicy.CanTransition(ConnectionState.Authenticating, ConnectionState.SessionExpired), "expired session was not terminal");
+            Assert(ReconnectPolicy.CanTransition(ConnectionState.Reconnecting, ConnectionState.Kicked), "kicked reconnect was not terminal");
+            Assert(!ReconnectPolicy.CanTransition(ConnectionState.Kicked, ConnectionState.Reconnecting), "kicked session started another reconnect");
+            Assert(ReconnectPolicy.IsTerminalReconnectError(NetError.ERR_Reconnect_TokenReplayed), "replay was retryable");
+            Assert(!ReconnectPolicy.IsTerminalReconnectError(0), "success was terminal");
         }
 
         private static LoginSession NewConnected()

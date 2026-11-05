@@ -83,6 +83,7 @@ namespace Examples
             }
             
             enterBtn.interactable = false;
+            Player.current.GetComponent<ClientConnection>().BeginFreshLogin();
 
             var ip = ipIf.text;
             int.TryParse(portIf.text, out var port);
@@ -159,6 +160,8 @@ namespace Examples
 
                 GameEntry.settings.SetString(Keys.Player_IP.WithApplicationPath(), ipIf.text);
                 GameEntry.settings.SetString(Keys.Player_Port.WithApplicationPath(), portIf.text);
+                int.TryParse(portIf.text, out var savedPort);
+                Player.current.GetComponent<ClientConnection>().CompleteLogin(s2c_login.reconnectToken, ipIf.text, savedPort);
 
                 LoginProcedure.OnLoginSuccess(s2c_login);
             }

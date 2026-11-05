@@ -1,7 +1,6 @@
 ﻿using System.Net;
 using Examples.Lockstep;
 using Framework.Core;
-using Framework.Core.Game;
 using Framework.EntityComponent;
 using UnityEngine;
 
@@ -24,32 +23,29 @@ namespace Examples
         {
             current = new Player();
             current.AddComponent<PlayerComponent>();
+            current.AddComponent<ClientConnection>();
         }
         
         public void InitFromServer(PlayerData player)
+        {
+            ApplyServerData(player);
+        }
+
+        public void ApplyServerData(PlayerData player)
         {
             userID = player.id;
             userName = player.name;
             exp = player.exp;
             mode = ConnectionMode.Online;
-
-            session.onDisconnect += OnSessionDisconnect;
         }
 
-        private void OnSessionDisconnect()
+        public void ShowDisconnected(string tip)
         {
-            OnServerDisconnect(GameEntry.localization.Get("Tips_Disconnect"));
-        }
-        
-        public void OnServerDisconnect(string tip)
-        {
-            session.onDisconnect -= OnSessionDisconnect;
-
             if (!GameApplication.isAlive)
             {
                 return;
             }
-            
+
             Confirm.Show(tip, _ =>
             {
                 LoginProcedure.ExitTo();
@@ -69,7 +65,12 @@ namespace Examples
 
         public void OnDestroy()
         {
-            session.onDisconnect -= OnSessionDisconnect;
+            var connection = GetComponent<ClientConnection>();
+            if (connection != null)
+            {
+                connection.Abandon();
+            }
+
             if (mode == ConnectionMode.Online)
             {
                 GameDatabaseContainer.Instance.OnExitGame(); 

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Framework.Core.Game;
 using Framework.EntityComponent;
@@ -18,25 +19,29 @@ namespace Examples
             }
         }
 
+        private readonly List<Action> connectHandlers = new List<Action>();
+        private readonly List<Action> disconnectHandlers = new List<Action>();
+        private readonly List<Action<IRequest>> requestHandlers = new List<Action<IRequest>>();
+        private readonly List<Action<IResponse>> responseHandlers = new List<Action<IResponse>>();
+        private readonly List<Action<IMessage>> messageHandlers = new List<Action<IMessage>>();
+
         public event Action onConnect
         {
             add
             {
-                if (session == null)
+                AddHandler(connectHandlers, value);
+                if (session != null && value != null)
                 {
-                    return;
+                    session.onConnect += value;
                 }
-
-                session.onConnect += value;
             }
             remove
             {
-                if (session == null)
+                RemoveHandler(connectHandlers, value);
+                if (session != null && value != null)
                 {
-                    return;
+                    session.onConnect -= value;
                 }
-
-                session.onConnect -= value;
             }
         }
         
@@ -44,21 +49,19 @@ namespace Examples
         {
             add
             {
-                if (session == null)
+                AddHandler(disconnectHandlers, value);
+                if (session != null && value != null)
                 {
-                    return;
+                    session.onDisconnect += value;
                 }
-
-                session.onDisconnect += value;
             }
             remove
             {
-                if (session == null)
+                RemoveHandler(disconnectHandlers, value);
+                if (session != null && value != null)
                 {
-                    return;
+                    session.onDisconnect -= value;
                 }
-
-                session.onDisconnect -= value;
             }
         }
         
@@ -66,21 +69,19 @@ namespace Examples
         {
             add
             {
-                if (session == null)
+                AddHandler(requestHandlers, value);
+                if (session != null && value != null)
                 {
-                    return;
+                    session.onRequest += value;
                 }
-
-                session.onRequest += value;
             }
             remove
             {
-                if (session == null)
+                RemoveHandler(requestHandlers, value);
+                if (session != null && value != null)
                 {
-                    return;
+                    session.onRequest -= value;
                 }
-
-                session.onRequest -= value;
             }
         }
         
@@ -88,21 +89,19 @@ namespace Examples
         {
             add
             {
-                if (session == null)
+                AddHandler(responseHandlers, value);
+                if (session != null && value != null)
                 {
-                    return;
+                    session.onResponse += value;
                 }
-
-                session.onResponse += value;
             }
             remove
             {
-                if (session == null)
+                RemoveHandler(responseHandlers, value);
+                if (session != null && value != null)
                 {
-                    return;
+                    session.onResponse -= value;
                 }
-
-                session.onResponse -= value;
             }
         }
         
@@ -110,21 +109,19 @@ namespace Examples
         {
             add
             {
-                if (session == null)
+                AddHandler(messageHandlers, value);
+                if (session != null && value != null)
                 {
-                    return;
+                    session.onMessage += value;
                 }
-
-                session.onMessage += value;
             }
             remove
             {
-                if (session == null)
+                RemoveHandler(messageHandlers, value);
+                if (session != null && value != null)
                 {
-                    return;
+                    session.onMessage -= value;
                 }
-
-                session.onMessage -= value;
             }
         }
         
@@ -135,6 +132,7 @@ namespace Examples
                 return;
             }
 
+            DetachExternal();
             Unbind();
             session = inSession;
             if (session == null)
@@ -148,6 +146,7 @@ namespace Examples
             session.onResponse += OnResponse;
             session.onMessage += OnMessage;
             session.onDispose += OnDispose;
+            AttachExternal();
         }
         
         private void OnConnect()
@@ -187,7 +186,7 @@ namespace Examples
         
         public void Call(IRequest request, Action<IResponse> action)
         {
-            if (session == null)
+            if (session == null || !AllowOutgoing(request))
             {
                 return;
             }
@@ -201,9 +200,9 @@ namespace Examples
 
         public Task<IResponse> Call(IRequest request)
         {
-            if (session == null)
+            if (session == null || !AllowOutgoing(request))
             {
-                return null;
+                return Task.FromResult<IResponse>(null);
             }
             
             var response = session.Call(request);
@@ -216,7 +215,7 @@ namespace Examples
 
         public void Send(IMessage message)
         {
-            if (session == null)
+            if (session == null || !AllowOutgoing(message))
             {
                 return;
             }
@@ -255,6 +254,92 @@ namespace Examples
             session.onResponse -= OnResponse;
             session.onMessage -= OnMessage;
             session.onDispose -= OnDispose;
+        }
+
+        private void AttachExternal()
+        {
+            for (var i = 0; i < connectHandlers.Count; i++)
+            {
+                session.onConnect += connectHandlers[i];
+            }
+
+            for (var i = 0; i < disconnectHandlers.Count; i++)
+            {
+                session.onDisconnect += disconnectHandlers[i];
+            }
+
+            for (var i = 0; i < requestHandlers.Count; i++)
+            {
+                session.onRequest += requestHandlers[i];
+            }
+
+            for (var i = 0; i < responseHandlers.Count; i++)
+            {
+                session.onResponse += responseHandlers[i];
+            }
+
+            for (var i = 0; i < messageHandlers.Count; i++)
+            {
+                session.onMessage += messageHandlers[i];
+            }
+        }
+
+        private void DetachExternal()
+        {
+            if (session == null)
+            {
+                return;
+            }
+
+            for (var i = 0; i < connectHandlers.Count; i++)
+            {
+                session.onConnect -= connectHandlers[i];
+            }
+
+            for (var i = 0; i < disconnectHandlers.Count; i++)
+            {
+                session.onDisconnect -= disconnectHandlers[i];
+            }
+
+            for (var i = 0; i < requestHandlers.Count; i++)
+            {
+                session.onRequest -= requestHandlers[i];
+            }
+
+            for (var i = 0; i < responseHandlers.Count; i++)
+            {
+                session.onResponse -= responseHandlers[i];
+            }
+
+            for (var i = 0; i < messageHandlers.Count; i++)
+            {
+                session.onMessage -= messageHandlers[i];
+            }
+        }
+
+        private static void AddHandler<T>(List<T> handlers, T handler)
+        {
+            if (handler != null)
+            {
+                handlers.Add(handler);
+            }
+        }
+
+        private static void RemoveHandler<T>(List<T> handlers, T handler)
+        {
+            if (handler != null)
+            {
+                handlers.Remove(handler);
+            }
+        }
+
+        private bool AllowOutgoing(object message)
+        {
+#if !Server
+            return ClientConnection.AllowOutgoing(entity, message);
+#else
+            return true;
+#endif
         }
     }
 }

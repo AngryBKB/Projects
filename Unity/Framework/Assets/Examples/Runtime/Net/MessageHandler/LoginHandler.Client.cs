@@ -8,7 +8,11 @@ namespace Examples
     {
         public void Run(Session session, ushort code, IMessage message)
         {
-            Player.current.OnServerDisconnect(GameEntry.localization.Get("Tips_Kicked"));
+            var connection = Player.current.GetComponent<ClientConnection>();
+            if (connection != null)
+            {
+                connection.NotifyKicked();
+            }
         }
     }
 }
