@@ -392,7 +392,7 @@ TCP Channel 断开
 
 ## 风险
 
-- `ExampleSession` 和消息类仍是共享源文件。服务器与客户端必须一起改。`PingComponent` 和 `SessionComponent` 已拆开：公共逻辑分别在 `SilenceTimer` 和 `SessionComponentBase`，客户端实现留在 Unity 工程，服务器实现在 `VS/Server/Server/Player`。
+- 消息类仍是共享源文件。服务器与客户端必须一起改。`PingComponent`、`SessionComponent`、`ExampleSession` 已拆开：公共逻辑在 `SilenceTimer`、`SessionComponentBase`、`ExampleSessionBase`，客户端实现留在 Unity 工程，服务器实现在 `VS/Server/Server/Player`。
 - 断线不销毁 Player 会改变锁步房间和大厅的离开时机。保留期内不离开；到期、踢人或 `CloseAll` 才离开。对局中的到期清理使用 `RemovePlayer(player, force: true)`。还没有房间成员保留的自动化集成测试。
 - 顶号与重连同时发生时，必须以先完成的主线程登录结果为准。
 - 聊天整表写文件已有，重连补消息不应改写入格式。

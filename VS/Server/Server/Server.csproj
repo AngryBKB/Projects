@@ -53,8 +53,8 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\ExampleNetworkImpl.cs">
         <Link>Net\ExampleNetworkImpl.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\ExampleSession.cs">
-        <Link>Net\ExampleSession.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\ExampleSessionBase.cs">
+        <Link>Net\ExampleSessionBase.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\MessageHandler\IHandler.cs">
         <Link>Net\MessageHandler\IHandler.cs</Link>
