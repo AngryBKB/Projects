@@ -183,6 +183,19 @@ namespace Examples.Lockstep
             var roomData = new RoomData() { id = id, homeowner = homeowner, playerDatas = GetPlayerData(), };
             return roomData;
         }
+
+        public S_RoomSnapshot CreateSnapshot()
+        {
+            var endpoint = GetIpPort();
+            return new S_RoomSnapshot
+            {
+                inRoom = true,
+                roomData = GetRoomData(),
+                inGame = isInGame,
+                ip = endpoint.Item1,
+                port = endpoint.Item2
+            };
+        }
     }
 
     public enum RoomState

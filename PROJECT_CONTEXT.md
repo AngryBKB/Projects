@@ -1,8 +1,8 @@
 # PROJECT_CONTEXT
 
-阶段一工程分析，以及阶段二至阶段四的实现记录。内容以当前仓库代码为准。未实现的业务版本同步和幂等机制都记为未完成，不记为已完成。
+阶段一工程分析，以及阶段二至阶段五的实现记录。内容以当前仓库代码为准。未实现的聊天游标补缺和幂等机制都记为未完成，不记为已完成。
 
-分析日期：2026-11-05。阶段二完成 TCP 与 Ping。阶段三完成服务器登录会话保留和重连 token。阶段四完成客户端进程内自动重连。服务器工程与 `SessionTests` 已通过。Unity 2022.3.35f1 已编译客户端脚本，控制台没有 `error CS`。没有进入 Play Mode。
+分析日期：2026-11-05。阶段二完成 TCP 与 Ping。阶段三完成服务器登录会话保留和重连 token。阶段四完成客户端进程内自动重连。阶段五完成锁步房间和状态同步大厅的全量快照。服务器工程与 `SessionTests` 已通过。Unity 2022.3.35f1 已编译客户端脚本，控制台没有 `error CS`。没有进入 Play Mode。
 
 ## 项目工程结构
 
@@ -260,9 +260,9 @@ RPC：`ExampleSession.Call` 递增 `rpcId`，用字典等响应。`rpcId` 只关
 
 ## 运行时状态
 
-- 锁步：`RoomsComponent` 把玩家放进房间。断线 `OnPlayerLeaveRoom`。房间空了就删。重连若要回原房间，保留期内不能走这条离开逻辑。
-- 状态同步：`Lobby` 按玩家创建 `StateSyncUnit`，断线即离开并广播。单位状态在内存，无快照协议。
-- 玩家属性只有 id、name、exp。没有生命、魔法、Buff、技能冷却、AOI 的通用模型。阶段五只恢复代码里真实存在的玩家、房间和大厅单位，不编造战斗字段。
+- 锁步：`RoomsComponent` 把玩家放进房间。普通断线不离开房间。重连成功后服务器推送 `S_RoomSnapshot`（10263）：是否在房间、房间成员、房主、是否已开局、锁步地址。客户端覆盖 `RoomManager`。已经开局且锁步连接不在时，再走原来的 `C2S_EnterGame`，用已有的 `GameData` 追帧。
+- 状态同步：普通断线不离开大厅。重连成功后服务器推送 `S_LobbySnapshot`（10309）：是否在大厅，以及每个单位的 id、名字和当前位置。客户端清空本地单位后按这份列表重建。
+- 玩家属性只有 id、name、exp。没有生命、魔法、Buff、技能冷却、AOI。快照不含这些字段，也没有增量事件和版本确认。
 
 ## 可复用
 
@@ -371,9 +371,20 @@ TCP Channel 断开
 - `Unity/Framework/Assets/Examples/Runtime/EntitySystemUpdater.cs`
 - `Unity/Framework/Assets/Contents/Languages/Language_zh-cn.txt`
 
-阶段五：锁步房间与状态同步大厅的快照消息，以及对应 Handler。只加恢复现有单位和房间所需字段。
+阶段五已经改过：
 
-阶段六、七：`GameDatabase`、`ChatManager`、`ChatComponent`、`ChatHandler`、`RoomManager`。不新增不存在的业务模块。
+- `Unity/Framework/Assets/Examples/Runtime/Net/Message/MessageCode.cs`
+- `Unity/Framework/Assets/Examples/Runtime/Net/Message/Lockstep.cs`
+- `Unity/Framework/Assets/Examples/Runtime/Net/Message/Lobby.cs`
+- `Unity/Framework/Assets/Examples/Runtime/Net/MessageHandler/LockstepHandler.Client.cs`
+- `Unity/Framework/Assets/Examples/Runtime/Net/MessageHandler/LobbyHandler.Client.cs`
+- `Unity/Framework/Assets/Examples/Runtime/Sync/Lockstep/RoomManager.cs`
+- `Unity/Framework/Assets/Examples/Runtime/Sync/StateSync/Lobby.cs`
+- `VS/Server/Server/Sync/Lockstep/Room.cs`
+- `VS/Server/Server/Sync/StateSync/Lobby.cs`
+- `VS/Server/Server/MessageHandler/ReconnectHandler.Server.cs`
+
+阶段六、七：`GameDatabase`、`ChatManager`、`ChatComponent`、`ChatHandler`。不新增不存在的业务模块。聊天游标补缺放在这里。
 
 阶段八：在改名、发聊天等已有写操作上加 RequestId 和服务器结果缓存。缓存放内存，进程重启后失效并返回可识别错误，不假装文件里有幂等日志。
 
@@ -381,7 +392,7 @@ TCP Channel 断开
 
 ## 风险
 
-- `ExampleSession`、`SessionComponent`、消息类是共享源文件。服务器与客户端必须一起改。`PingComponent` 已拆开：客户端在 Unity 工程，服务器在 `VS/Server/Server/Player/PingComponent.cs`。
+- `ExampleSession` 和消息类仍是共享源文件。服务器与客户端必须一起改。`PingComponent` 和 `SessionComponent` 已拆开：公共逻辑分别在 `SilenceTimer` 和 `SessionComponentBase`，客户端实现留在 Unity 工程，服务器实现在 `VS/Server/Server/Player`。
 - 断线不销毁 Player 会改变锁步房间和大厅的离开时机。保留期内不离开；到期、踢人或 `CloseAll` 才离开。对局中的到期清理使用 `RemovePlayer(player, force: true)`。还没有房间成员保留的自动化集成测试。
 - 顶号与重连同时发生时，必须以先完成的主线程登录结果为准。
 - 聊天整表写文件已有，重连补消息不应改写入格式。
@@ -392,12 +403,13 @@ TCP Channel 断开
 - 阶段一：工程分析与本文档。
 - 阶段二：TCP 连接超时、关闭只处理一次、TCP 关闭日志改为 Debug、Ping 静默心跳。KCP、UDP、帧格式未改。
 - 阶段三：服务器 `LoginSession`、断线保留 Player、重连 token 轮换和重放拒绝、连接代次隔离。
-- 阶段四：客户端保存重连 token，断线后按 1、2、4、8、10、15 秒退避重连，总期限 120 秒，抖动 0～20%。踢人、会话失效和超时回登录。重连成功只恢复连接、时间和 `PlayerData`，不重新拉业务数据。
+- 阶段四：客户端保存重连 token，断线后按 1、2、4、8、10、15 秒退避重连，总期限 120 秒，抖动 0～20%。踢人、会话失效和超时回登录。重连成功先恢复连接、时间和 `PlayerData`。
+- 阶段五：重连成功后、重连响应之前，服务器推送房间快照和大厅快照。客户端覆盖本地房间成员；人在大厅时按服务器位置重建单位。对局中的锁步连接断开时，用已有 `C2S_EnterGame` 取 `GameData` 追帧。没有增量事件，没有版本确认。
 
 ## 未完成
 
-- 阶段五至阶段十未开始。
-- 房间/大厅快照、聊天游标补缺、幂等，均未实现。
+- 阶段六至阶段十未开始。
+- 聊天游标补缺、幂等，均未实现。
 - 进程重启后仍进登录界面，不会用上次留下的重连 token 自动重连。点登录会清掉这份 token，再走普通登录。
 - 同一 `TCPService` 上仍允许多条 Connect。这是为了保留登录连接和锁步连接。
 
@@ -405,11 +417,11 @@ TCP Channel 断开
 
 - 登录 token 仍用 MD5。账号密码重新登录会踢掉保留中的玩家并新建 Player。
 - 进程内断线会发送 `C2S_Reconnect`。进程被杀掉之后，这次启动不会自动重连。
-- 重连过程中的普通业务消息直接丢弃，不排队。锁步那条独立连接这次不重连。
+- 重连过程中的普通业务消息直接丢弃，不排队。房间快照发现对局还在、并且锁步连接已经没了，才会重新连接锁步地址。
 - 重连 token 写在和登录 token 相同的本地设置里，链路和本地都是明文。
 - TCP 无 TLS。重连 token 下发时链路仍是明文。
 - 聊天历史按“某个 uid 之前的 10 条”拉取，断线期间的新消息没有补发协议。
-- 重连成功只绑回原来的 Player，并带回 `PlayerData`。房间和大厅成员还在，但没有快照或增量补发。
+- 重连快照是当前全量，不补断线期间错过的增量。聊天仍没有补发。
 - 已作废重连 token 的记录超过 1024 条时会清空，之后这些 token 会变成无效而不是踢人或过期。
 - 本机对外 TCP 握手会被立刻接受，连接超时的真实黑盒路径没有在这台机器上跑到。超时判断函数已单测，超时检查挂在 `TCPService.Update`。
 - 没有进入 Play Mode 跑登录、断线和重连。
@@ -422,6 +434,7 @@ TCP Channel 断开
 - 2026-11-05：`dotnet build VS/Server/Server/Server.csproj -c Debug` 通过，0 警告 0 错误。
 - 2026-11-05：`dotnet run --project VS/Server/SessionTests/SessionTests.csproj -c Debug` 通过。新增重连间隔和状态切换检查。
 - 2026-11-05：Unity 2022.3.35f1 已编译客户端脚本，控制台没有 `error CS`。没有进入 Play Mode。`ClientConnection.cs` 有一条资源库时间戳警告，不是编译错误。
+- 2026-11-05：阶段五后再次 `dotnet build VS/Server/Server/Server.csproj -c Debug`，0 警告 0 错误。`SessionTests` 仍通过。Unity 再次编译，没有 `error CS`。没有进入 Play Mode。
 - 未做 Wi-Fi 切换、进程崩溃、双连接抢同一个 Session 和多客户端压力测试。
 
 ## 已确认的技术决策
@@ -441,4 +454,4 @@ TCP Channel 断开
 
 ## 后续计划
 
-等待确认阶段四。确认后再做阶段五：锁步房间和状态同步大厅的快照。
+等待确认阶段五。确认后再做阶段六：聊天游标补缺，不新增项目里不存在的业务模块。

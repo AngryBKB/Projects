@@ -129,6 +129,16 @@ namespace Examples.StateSync
             units.Clear();
         }
 
+        public void ApplySnapshot(List<UnitInfo> infos)
+        {
+            Exit();
+            sequence = 0;
+            if (infos != null)
+            {
+                Enter(infos);
+            }
+        }
+
         public override void Dispose()
         {
             fixedUpdate.onTick -= Tick;

@@ -129,6 +129,25 @@ namespace Examples.StateSync
             return flag;
         }
 
+        public S_LobbySnapshot CreateSnapshot()
+        {
+            var infos = new List<UnitInfo>(units.Count);
+            foreach (var unit in units)
+            {
+                infos.Add(new UnitInfo
+                {
+                    data = new UnitData { id = unit.player.userID, name = unit.player.userName },
+                    state = unit.GetCurrState()
+                });
+            }
+
+            return new S_LobbySnapshot
+            {
+                inLobby = true,
+                units = infos
+            };
+        }
+
         public StateSyncUnit FindUnit(int id)
         {
             foreach (var unit in units)

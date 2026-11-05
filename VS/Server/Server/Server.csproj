@@ -110,8 +110,8 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\NetworkComponent.cs">
         <Link>Net\NetworkComponent.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\SessionComponent.cs">
-        <Link>Net\SessionComponent.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Net\SessionComponentBase.cs">
+        <Link>Net\SessionComponentBase.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Examples\Runtime\Player\PlayerBase.cs">
         <Link>Player\PlayerBase.cs</Link>

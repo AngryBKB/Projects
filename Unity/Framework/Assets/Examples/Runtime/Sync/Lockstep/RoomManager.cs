@@ -60,6 +60,32 @@ namespace Examples.Lockstep
             datas.AddRange(roomData.playerDatas);
         }
 
+        public void ApplySnapshot(S_RoomSnapshot snapshot)
+        {
+            Clear();
+            if (snapshot == null || !snapshot.inRoom)
+            {
+                GameApplication.events.Dispatch(ExampleEventType.OnRoomPlayerEnter);
+                return;
+            }
+
+            id = snapshot.roomData.id;
+            homeowner = snapshot.roomData.homeowner;
+            if (snapshot.roomData.playerDatas != null)
+            {
+                datas.AddRange(snapshot.roomData.playerDatas);
+            }
+
+            if (snapshot.inGame)
+            {
+                ip = snapshot.ip;
+                port = snapshot.port;
+            }
+
+            GameApplication.events.Dispatch(ExampleEventType.OnRoomPlayerEnter);
+            GameApplication.events.Dispatch(ExampleEventType.OnSetHomeowner);
+        }
+
         public void OnPlayerEnter(RoomPlayerData data)
         {
             datas.Add(data);

@@ -47,6 +47,13 @@ namespace Examples.StateSync
     {
         public List<UnitState> states;
     }
+
+    [Message(code = MessageCode.S_LobbySnapshot)]
+    public class S_LobbySnapshot : IMessage
+    {
+        public bool inLobby;
+        public List<UnitInfo> units;
+    }
     
     [Message(code = MessageCode.C_UnitCommand)]
     public class C_UnitCommand : IMessage

@@ -1,3 +1,5 @@
+using Examples.Lockstep;
+using Examples.StateSync;
 using Framework.Core.Game;
 using Framework.EntityComponent;
 using Framework.Network;
@@ -23,9 +25,42 @@ namespace Examples
                 response.generation = login.generation;
                 response.time = Time.time;
                 response.timeZoneFromTicks = Time.timeZone.Ticks;
+                SendSnapshots(session, login.player);
             }
 
             session.Reply(response);
+        }
+
+        private static void SendSnapshots(Session session, Player player)
+        {
+            var owner = session.GetEntity();
+            var scene = owner != null ? owner.parent : null;
+            if (scene == null || player == null)
+            {
+                return;
+            }
+
+            var rooms = scene.GetComponent<RoomsComponent>();
+            var room = rooms != null ? rooms.FindRoomByPlayerId(player.userID) : null;
+            if (room != null)
+            {
+                session.Send(room.CreateSnapshot());
+            }
+            else
+            {
+                session.Send(new S_RoomSnapshot());
+            }
+
+            var lobby = scene.GetChild<Lobby>();
+            var unit = lobby != null ? lobby.FindUnit(player.userID) : null;
+            if (unit != null)
+            {
+                session.Send(lobby.CreateSnapshot());
+            }
+            else
+            {
+                session.Send(new S_LobbySnapshot());
+            }
         }
     }
 }

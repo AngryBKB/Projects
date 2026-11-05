@@ -26,6 +26,7 @@
         public const ushort C_UnitCommand = 10306;
         public const ushort S_UnitCommand = 10307;
         public const ushort S_UnitState = 10308;
+        public const ushort S_LobbySnapshot = 10309;
 
         public const ushort C2S_GetChatDatas = 10401;
         public const ushort S2C_GetChatDatas = 10402;
@@ -60,6 +61,7 @@
             public const ushort S_StartGame = 10260;
             public const ushort C_UnitCmd = 10261;
             public const ushort S_StepGame = 10262;
+            public const ushort S_RoomSnapshot = 10263;
 
             public const ushort C2S_Login = 10501;
             public const ushort S2C_Login = 10502;

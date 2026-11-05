@@ -77,4 +77,28 @@ namespace Examples.Lockstep
             LockstepManager.Instance.Step(message.cmd);
         }
     }
+
+    [MessageHandler(code = MessageCode.Lockstep.S_RoomSnapshot)]
+    public class RoomSnapshotHandler : MessageHandler<S_RoomSnapshot>
+    {
+        protected override void Run(Session session, S_RoomSnapshot message)
+        {
+            if (RoomManager.Instance == null)
+            {
+                return;
+            }
+
+            RoomManager.Instance.ApplySnapshot(message);
+            if (message == null || !message.inGame || string.IsNullOrEmpty(message.ip) || message.port <= 0)
+            {
+                return;
+            }
+
+            var manager = LockstepManager.Instance;
+            if (manager.session == null)
+            {
+                manager.Connect(message.ip, message.port);
+            }
+        }
+    }
 }

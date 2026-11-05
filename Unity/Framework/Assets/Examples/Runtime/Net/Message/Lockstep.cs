@@ -314,4 +314,14 @@ namespace Examples.Lockstep
     {
         public FrameCmd cmd;
     }
+
+    [Message(code = MessageCode.Lockstep.S_RoomSnapshot)]
+    public class S_RoomSnapshot : IMessage
+    {
+        public bool inRoom;
+        public RoomData roomData;
+        public bool inGame;
+        public string ip;
+        public int port;
+    }
 }

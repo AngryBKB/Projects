@@ -53,4 +53,35 @@ namespace Examples.StateSync
             }
         }
     }
+
+    [MessageHandler(code = MessageCode.S_LobbySnapshot)]
+    public class LobbySnapshotHandler : MessageHandler<S_LobbySnapshot>
+    {
+        protected override void Run(Session session, S_LobbySnapshot message)
+        {
+            if (Player.current == null || message == null)
+            {
+                return;
+            }
+
+            var lobby = Player.current.GetChild<Lobby>();
+            if (!message.inLobby)
+            {
+                if (lobby != null)
+                {
+                    lobby.Exit();
+                    Framework.EntityComponent.ObjectBase.Destroy(lobby);
+                }
+
+                return;
+            }
+
+            if (lobby == null)
+            {
+                lobby = Lobby.Create(Player.current);
+            }
+
+            lobby.ApplySnapshot(message.units);
+        }
+    }
 }
