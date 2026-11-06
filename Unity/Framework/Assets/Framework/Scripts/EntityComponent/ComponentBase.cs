@@ -1,4 +1,6 @@
-﻿namespace Framework.EntityComponent
+﻿using Framework.Logger;
+
+namespace Framework.EntityComponent
 {
     public abstract class ComponentBase : ObjectBase
     {
@@ -8,11 +10,14 @@
         {
             get
             {
-                return entity.name;
+                return entity != null ? entity.name : null;
             }
             set
             {
-                entity.name = value;
+                if (entity != null)
+                {
+                    entity.name = value;
+                }
             }
         }
 
@@ -25,14 +30,15 @@
             enabled = true;
         }
 
-        public void SetEnable(bool e)
+        public void SetEnable(bool value)
         {
-            if (enabled == e)
+            if (componentState == ComponentState.Destroyed || entity == null || entity.IsDead())
             {
+                Log.ErrorFormat("SetEnable on destroyed component {0}", this);
                 return;
             }
 
-            enabled = e;
+            enabled = value;
             if (enabled)
             {
                 EntitySystem.current.Enable(this);
@@ -45,11 +51,21 @@
         
         public T AddComponent<T>() where T : ComponentBase, new()
         {
+            if (entity == null)
+            {
+                return default;
+            }
+
             return entity.AddComponent<T>();
         }
 
         public T GetComponent<T>()
         {
+            if (entity == null)
+            {
+                return default;
+            }
+
             return entity.GetComponent<T>();
         }
         

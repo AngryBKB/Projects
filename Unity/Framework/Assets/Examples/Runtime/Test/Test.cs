@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Framework.Core;
 using Framework.Core.Game;
+using Framework.EntityComponent;
 using Framework.Gameplay;
 using Framework.GameplayAbilities;
 using Framework.GameplayTags;
@@ -101,33 +102,33 @@ namespace Examples
             //var lf1 = JsonConvert.DeserializeObject<LFloat>(s1);
             //Log.Debug(lf1.GetRaw());
 
-            if (GameApplication.hasInstance)
-            {
-                enabled = false;
-                return;
-            }
-
-            GenericTeamUtils.SetupDefaultSolver();
-#if UNITY_EDITOR
-            GameplayTagsManager.Instance.Init(GameplayTagAsset.defaultForEditor);
-            
-            var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystem/RPGAbilitySystemGlobals.asset");
-            abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoaderTest());
-            AbilitySystemGlobals.Set(abilitySystemGlobals);
-            
-            var rpgSystemGlobals = AssetDatabase.LoadAssetAtPath<RPGSystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystem/RPGSystemGlobals.asset");
-            RPGSystemGlobals.Set(rpgSystemGlobals);
-#endif
+//             if (GameApplication.hasInstance)
+//             {
+//                 enabled = false;
+//                 return;
+//             }
+//
+//             GenericTeamUtils.SetupDefaultSolver();
+// #if UNITY_EDITOR
+//             GameplayTagsManager.Instance.Init(GameplayTagAsset.defaultForEditor);
+//             
+//             var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystem/RPGAbilitySystemGlobals.asset");
+//             abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoaderTest());
+//             AbilitySystemGlobals.Set(abilitySystemGlobals);
+//             
+//             var rpgSystemGlobals = AssetDatabase.LoadAssetAtPath<RPGSystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystem/RPGSystemGlobals.asset");
+//             RPGSystemGlobals.Set(rpgSystemGlobals);
+// #endif
 
             //Log.Debug(gameplayTagContainer.HasTag(gameplayTag));
             
             //Log.Debug(gameplayTagContainer.HasTag(GameplayTag.RequestGameplayTag("X.Y")));
 
-            gameplayTagCountContainer = new GameplayTagCountContainer();
-            gameplayTagCountContainer.Init();
-            gameplayTagCountContainer.UpdateTagCount(gameplayTag, 10);
-            gameplayTagCountContainer.UpdateTagCount(gameplayTag2, 6);
-            gameplayTagCountContainer.UpdateTagCount(gameplayTagContainer, 5);
+            // gameplayTagCountContainer = new GameplayTagCountContainer();
+            // gameplayTagCountContainer.Init();
+            // gameplayTagCountContainer.UpdateTagCount(gameplayTag, 10);
+            // gameplayTagCountContainer.UpdateTagCount(gameplayTag2, 6);
+            // gameplayTagCountContainer.UpdateTagCount(gameplayTagContainer, 5);
 
             // var expression = GameplayTagQueryExpression.AnyExprMatch();
             // expression.AddExpr(GameplayTagQueryExpression.AllTagsMatch().AddTag(GameplayTag.RequestGameplayTag("A")));
@@ -140,6 +141,16 @@ namespace Examples
             //projectile.InitTrackingTarget(target, new Vector3(10, 0, 10), 0, 10, 10, 80, 0);
             //projectile.InitHomingTarget(target, new Vector3(0, 0, 10), 50, 10, 20);
             //projectile.Launch();
+
+            var ea = new Entity("ea");
+            var eb = new Entity("eb");
+            var ec = new Entity("ec");
+
+            eb.SetParent(ea);
+            ec.SetParent(eb);
+
+            ea.SetActive(false);
+            ec.SetParent(ea);
         }
 
         private void Update()

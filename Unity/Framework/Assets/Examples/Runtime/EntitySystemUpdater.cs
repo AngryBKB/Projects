@@ -1,6 +1,4 @@
-﻿using System;
-using Framework.Core;
-using Framework.Logger;
+﻿using Framework.Core;
 using Framework.EntityComponent;
 using UnityEngine;
 
@@ -22,50 +20,22 @@ namespace Examples
 
         private void Update()
         {
-            try
-            {
-                entitySystem.Update();
-            }
-            catch (Exception e)
-            {
-                Log.Exception(e);
-            }
+            entitySystem.Update();
         }
 
         private void LateUpdate()
         {
-            try
-            {
-                entitySystem.LateUpdate();
-            }
-            catch (Exception e)
-            {
-                Log.Exception(e);
-            }
+            entitySystem.LateUpdate();
         }
 
         private void FixedUpdate()
         {
-            try
-            {
-                entitySystem.FixedUpdate();
-            }
-            catch (Exception e)
-            {
-                Log.Exception(e);
-            }
+            entitySystem.FixedUpdate();
         }
 
         private void OnQuitting()
         {
-            try
-            {
-                entitySystem.Destroy();
-            }
-            catch (Exception e)
-            {
-                Log.Exception(e);
-            }
+            entitySystem.Destroy();
         }
         
         private void OnDestroy()

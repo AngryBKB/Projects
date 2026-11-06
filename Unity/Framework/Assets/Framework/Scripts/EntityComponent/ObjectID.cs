@@ -2,11 +2,16 @@
 {
     public static class ObjectID
     {
-        public static int id;
+        private static long id;
 
-        public static int Next()
+        public static long Next()
         {
-            id += 1;
+            id++;
+            if (id == 0)
+            {
+                id = 1;
+            }
+
             return id;
         }
     }

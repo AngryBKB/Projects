@@ -24,7 +24,11 @@
         {
             if (obj is IEntityOwner entityOwner)
             {
-                return entityOwner.GetEntity().parent;
+                var entity = entityOwner.GetEntity();
+                if (entity != null)
+                {
+                    return entity.parent;
+                }
             }
             
             return null;

@@ -16,7 +16,7 @@
     internal enum ComponentState
     {
         None,
-        Awaked,
+        Awake,
         Enabled,
         Disabled,
         Destroyed,

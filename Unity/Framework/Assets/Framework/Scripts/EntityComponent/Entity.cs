@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Text;
+using Framework.Logger;
 
 namespace Framework.EntityComponent
 {
@@ -79,6 +80,11 @@ namespace Framework.EntityComponent
 
         public Entity Find(string path)
         {
+            if (string.IsNullOrEmpty(path))
+            {
+                return null;
+            }
+
             var names = path.Split('/');
             return Find(names, 0);
         }
@@ -125,6 +131,18 @@ namespace Framework.EntityComponent
         
         public void SetParent(Entity newParent)
         {
+            if (IsDead())
+            {
+                Log.ErrorFormat("SetParent on destroyed entity {0}", this);
+                return;
+            }
+
+            if (newParent != null && newParent.IsDead())
+            {
+                Log.ErrorFormat("SetParent target is destroyed. child:{0} parent:{1}", this, newParent);
+                return;
+            }
+
             if (newParent == parent || newParent == this || HasChild(newParent))
             {
                 return;
@@ -132,12 +150,6 @@ namespace Framework.EntityComponent
             
             if (parent != null)
             {
-                if (parent.entityState == EntityState.Activating || parent.entityState == EntityState.Deactivating)
-                {
-                    //UnityEngine.Debug.LogError(parent.entityState);
-                    return;
-                }
-                
                 parent.RemoveChild(instanceId);
             }
 
@@ -146,6 +158,12 @@ namespace Framework.EntityComponent
 
         private void SetParentInternal(Entity newParent)
         {
+            if (newParent != null && newParent.IsDead())
+            {
+                Log.ErrorFormat("SetParent target is destroyed. child:{0} parent:{1}", this, newParent);
+                newParent = null;
+            }
+
             parent = newParent;
             if (parent != null)
             {
@@ -155,20 +173,21 @@ namespace Framework.EntityComponent
             EntitySystem.current.Active(this);
         }
 
-        public void SetActive(bool a)
+        public void SetActive(bool value)
         {
-            if (activeSelf == a)
+            if (IsDead())
             {
-                if (parent == null && activeSelf != active)
-                {
-                    EntitySystem.current.Active(this);
-                }
+                Log.ErrorFormat("SetActive on destroyed entity {0}", this);
+                return;
             }
-            else
-            {
-                activeSelf = a;
-                EntitySystem.current.Active(this);
-            }
+
+            activeSelf = value;
+            EntitySystem.current.Active(this);
+        }
+
+        internal bool IsDead()
+        {
+            return entityState == EntityState.Destroying || entityState == EntityState.Destroyed;
         }
 
         internal void AddChild(Entity entity)
@@ -225,6 +244,7 @@ namespace Framework.EntityComponent
         
         public void GetChildren(List<Entity> list)
         {
+            list.Clear();
             if (children == null)
             {
                 return;
@@ -246,6 +266,7 @@ namespace Framework.EntityComponent
 
         public void GetChildren<T>(List<T> list) where T : Entity
         {
+            list.Clear();
             if (children == null)
             {
                 return;
@@ -276,15 +297,23 @@ namespace Framework.EntityComponent
 
         public T AddComponent<T>() where T : ComponentBase, new()
         {
+            if (IsDead())
+            {
+                Log.ErrorFormat("AddComponent<{0}> on destroyed entity {1}", typeof(T).Name, this);
+                return null;
+            }
+
+            return EntitySystem.current.CreateComponent<T>(this);
+        }
+
+        internal void AttachComponent(ComponentBase component)
+        {
             if (components == null)
             {
                 components = new Dictionary<long, ComponentBase>();
             }
-            
-            var t = EntitySystem.current.Create<T>(this);
-            components.Add(t.instanceId, t);
-            
-            return t;
+
+            components.Add(component.instanceId, component);
         }
 
         public T GetComponent<T>()
@@ -365,6 +394,7 @@ namespace Framework.EntityComponent
         
         public void GetComponents<T>(List<T> list)
         {
+            list.Clear();
             if (components == null)
             {
                 return;
@@ -381,6 +411,7 @@ namespace Framework.EntityComponent
         
         public void GetComponents(List<ComponentBase> list)
         {
+            list.Clear();
             if (components == null)
             {
                 return;
@@ -425,6 +456,7 @@ namespace Framework.EntityComponent
                 curr = curr.parent;
             }
 
+            stringBuilder.AppendFormat("(active:{0} activeSelf:{1})", active, activeSelf);
             return stringBuilder.ToString();
         }
     }

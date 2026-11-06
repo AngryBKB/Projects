@@ -2,7 +2,7 @@
 
 阶段一工程分析，以及阶段二至阶段五的实现记录。内容以当前仓库代码为准。未实现的聊天游标补缺和幂等机制都记为未完成，不记为已完成。
 
-分析日期：2026-11-05。阶段二完成 TCP 与 Ping。阶段三完成服务器登录会话保留和重连 token。阶段四完成客户端进程内自动重连。阶段五完成锁步房间和状态同步大厅的全量快照。服务器工程与 `SessionTests` 已通过。Unity 2022.3.35f1 已编译客户端脚本，控制台没有 `error CS`。没有进入 Play Mode。
+分析日期：2026-11-05。阶段二完成 TCP 与 Ping。阶段三完成服务器登录会话保留和重连 token。阶段四完成客户端进程内自动重连。阶段五完成锁步房间和状态同步大厅的全量快照。服务器工程与 `SessionTests` 已通过。Unity 2022.3.35f1 已编译客户端脚本，控制台没有 `error CS`。没有进入 Play Mode。2026-11-06 的 EntityComponent 修改另记在文末，没有为此重新编译。
 
 ## 项目工程结构
 
@@ -451,6 +451,52 @@ TCP Channel 断开
 - 模块同步失败不因此关闭 TCP。
 - 每个阶段结束后等待确认再进入下一阶段。
 - 所有代码修改只能在 `NetworkReconnect` 分支进行。每次修改前用 `git branch --show-current` 确认。不是该分支时不改文件，也不自行切换分支，只提示开发者切换。规则文件：`.cursor/rules/network-reconnect-branch.mdc`。
+
+## EntityComponent 修改记录
+
+日期：2026-11-06。范围是 `Unity/Framework/Assets/Framework/Scripts/EntityComponent`。这次只改实体组件的生命周期和帧更新，不改网络协议。没有跑 Unity 编译，没有进入 Play Mode。
+
+改过的文件：
+
+- `Unity/Framework/Assets/Framework/Scripts/EntityComponent/Entity.cs`
+- `Unity/Framework/Assets/Framework/Scripts/EntityComponent/EntitySystem.cs`
+- `Unity/Framework/Assets/Framework/Scripts/EntityComponent/ComponentBase.cs`
+- `Unity/Framework/Assets/Framework/Scripts/EntityComponent/ObjectID.cs`
+- `Unity/Framework/Assets/Framework/Scripts/EntityComponent/IEntityOwner.cs`
+
+帧更新：
+
+- `EntitySystem` 持有三份 `TickScheduler`：`updateTicks`、`lateTicks`、`fixedTicks`。
+- 组件 `Enable` 成功后，按 `IUpdateSystem`、`ILateUpdateSystem`、`IFixedUpdateSystem` 把 `instanceId` 登记进对应名单。`Disable` 和组件销毁时从三份名单移除。
+- `TickScheduler` 用 `ids` 保存遍历顺序，用 `slots` 记录 id 到下标。同一个 id 只有一个下标。
+- 帧外移除时和列表末尾交换后删除。帧内移除不改列表，把下标按位取反当作废；同一帧再次加入则还原原来的下标。
+- `Tick` 开始时记下 `ids.Count`。本帧只执行这些 id。遍历期间新加入的排在末尾，下一帧才执行。
+- 下标和当前位置不一致就跳过。组件已禁用、实体未激活或实体已销毁时从名单移除。
+- 同一阶段重入 `Tick` 只打错误日志并返回。回调抛异常时不丢弃尚未执行的 id。只有出现作废项才在 `finally` 里压缩列表。
+
+激活：
+
+- `SetActive` 写入 `activeSelf` 后调用 `Active`。目标状态由自己的 `activeSelf` 和父节点的 `active` 决定。
+- 回调里再次 `SetActive` 或 `SetParent` 时，本轮结束后重新结算，最多 8 轮。
+- `Activating`、`Deactivating` 在 `finally` 里恢复成 `Activated`、`Deactivated`。回调抛异常不会把实体卡在切换中。
+- 父节点正在切换显隐时，`SetParent` 会改父子关系。
+- 单个组件或子节点回调抛异常时，其余对象继续处理。第一份异常在本轮结束后抛出。
+
+销毁：
+
+- `Destroy(Entity)` 先把 `activeSelf` 置为 false 并关闭这棵子树，再标记 `Destroying`。
+- `DestroyChildren` 和 `DestroyComponents` 各调用一次。循环内部对每个对象 `try/catch`，异常用 `Log.Exception` 记下，然后继续销毁后面的对象。
+- `finally` 始终把实体从 `allEntities` 移除、从父节点摘掉，并标记 `Destroyed`。
+- 组件的 `OnDisable` 或 `OnDestroy` 抛出后，仍会移出更新名单和 `allComponents`。
+- 正在销毁或已经销毁的实体上，`SetActive`、`SetParent`、`AddComponent` 拒绝并打错误日志。组件的 `SetEnable` 同样拒绝。这些异常不向外抛给 `Destroy` 的调用方。
+
+查找、编号和查询：
+
+- `EntitySystem.Find` 在路径只有一段时返回同名根节点。同名根有多个时，子路径没有命中就继续找下一个根。
+- `Entity.Find` 遇到空路径返回 null。
+- `ObjectID.Next` 返回 `long`。计数器私有，跳过 0。
+- `GetComponents`、`GetChildren` 先清空调用方传入的列表。
+- `ComponentBase.name` 在实体已经销毁时不再访问空实体。`GetEntityParent` 在没有实体时返回 null。
 
 ## 后续计划
 
