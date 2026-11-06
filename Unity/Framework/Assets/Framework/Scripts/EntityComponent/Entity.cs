@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Text;
 
 namespace Framework.EntityComponent
 {
@@ -101,9 +102,30 @@ namespace Framework.EntityComponent
             return default;
         }
 
+        public bool HasChild(Entity entity)
+        {
+            if (entity != null && children != null)
+            {
+                if (children.ContainsKey(entity.instanceId))
+                {
+                    return true;
+                }
+
+                foreach (var child in children.Values)
+                {
+                    if (child.HasChild(entity))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+        
         public void SetParent(Entity newParent)
         {
-            if (newParent == parent || newParent == this)
+            if (newParent == parent || newParent == this || HasChild(newParent))
             {
                 return;
             }
@@ -386,6 +408,24 @@ namespace Framework.EntityComponent
             children = null;
             components = null;
             base.Destroy();
+        }
+
+        public override string ToString()
+        {
+            var stringBuilder = new StringBuilder();
+            var curr = this;
+            while (curr != null)
+            {
+                if (curr != this)
+                {
+                    stringBuilder.Insert(0, "/");
+                }
+                
+                stringBuilder.Insert(0, curr.name);
+                curr = curr.parent;
+            }
+
+            return stringBuilder.ToString();
         }
     }
 }
