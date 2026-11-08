@@ -50,7 +50,7 @@
 
 | 模块 | 说明 |
 | --- | --- |
-| **Core** | 资源加载（Editor AssetDatabase / AssetBundle）、事件、日志、下载、本地化、HybridCLR、异步 Operation |
+| **Core** | 资源加载（Editor AssetDatabase / AssetBundle）、EventBus、日志、下载、本地化、HybridCLR、异步 Operation |
 | **Core.Game** | `GameEntry` 入口与各 Manager：对象池、配置表、本地化、音频、定时器、UI、流程、设置、文件、网络 |
 | **EntityComponent** | 轻量 Entity / Component 对象模型（由生命周期驱动，非数据导向 ECS），与独立服务器共用同一套源码。 |
 | **Network** | KCP（kcp2k）、TCP、会话、局域网 Discovery。UDP 有实现，没有测试，不当可用协议 |
@@ -61,6 +61,29 @@
 | **Editor** | AssetBundle 打包管线、HybridCLR 热更程序集、资源分析与调试窗口 |
 
 `GameEntry` 收集子节点上已激活的 `Manager`。`Start` 先全部走完 `OnInit`，再全部走完 `OnStart`。顺序跟层级无关，跨管理器的读取放在 `OnStart`。场景里没有的管理器不会注册，对应属性为 null。退出时先全部 `OnShutdown`，再全部 `OnDispose`，然后清空注册表。
+
+### 事件
+
+全局事件在 `GameApplication.eventBus`，一种 `struct` 载荷就是一个频道，回调是 `EventHandler<T>(in T arg)`，`Publish` 按只读引用把载荷传给监听者。
+
+```csharp
+public struct DamageEvent
+{
+    public int amount;
+}
+
+void OnDamage(in DamageEvent arg) { }
+
+GameApplication.eventBus.Subscribe<DamageEvent>(OnDamage);
+GameApplication.eventBus.Publish(new DamageEvent { amount = 10 });
+GameApplication.eventBus.Unsubscribe<DamageEvent>(OnDamage);
+```
+
+监听方法的参数要写成 `in T`。`Subscribe` 返回 `Subscription<T>`，对它 `Dispose` 就是退订。同一个委托再订一次会被忽略，并返回默认值，`Dispose` 这个默认值不会把已有订阅摘掉。
+
+一次 `Publish` 只调用进入时已经挂上的监听者。派发过程中新订的，要等下一次。退订会在这次派发结束后再生效。同一事件类型嵌套发布达到 8 层后，更里面的 `Publish` 会被丢掉并打警告。
+
+`GameApplication` 销毁时会 `Dispose` 全局总线。`SyncWorld.Dispose` 会 `Dispose` 该世界的总线。
 
 
 ### 示例场景

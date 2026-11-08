@@ -15,7 +15,7 @@ namespace Framework.Core
         
         public void Dispose()
         {
-            if (handler != null)
+            if (eventBus != null && handler != null)
             {
                 eventBus.Unsubscribe(handler);
                 handler = null;

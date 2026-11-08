@@ -5,18 +5,6 @@ namespace Framework.Core
 {
     public static class DelegateEx
     {
-        public static void TryInvoke(this EventDelegate self, params object[] args)
-        {
-            try
-            {
-                self?.Invoke(args);
-            }
-            catch (Exception e)
-            {
-                Log.Exception(e);
-            }
-        }
-
         public static void TryInvoke(this Callback self)
         {
             try
