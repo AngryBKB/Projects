@@ -64,10 +64,10 @@
 
 ### 事件
 
-全局事件在 `GameApplication.eventBus`，一种 `struct` 载荷就是一个频道，回调是 `EventHandler<T>(in T arg)`，`Publish` 按只读引用把载荷传给监听者。
+全局事件在 `GameApplication.eventBus`，一种 `IEvent` 载荷就是一个频道，回调是 `EventHandler<T>(in T arg)`，`Publish` 按只读引用把载荷传给监听者。
 
 ```csharp
-public struct DamageEvent
+public struct DamageEvent : IEvent
 {
     public int amount;
 }
