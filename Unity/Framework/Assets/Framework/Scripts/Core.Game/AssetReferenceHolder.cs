@@ -14,6 +14,14 @@ namespace Framework.Core.Game
         private float timer;
         private readonly List<AssetReference> references = new List<AssetReference>();
 
+        protected override void Init()
+        {
+            if (GameApplication.hasInstance)
+            {
+                GameApplication.quittingAction.Add(Clear);
+            }
+        }
+
         private void Update()
         {
             timer += Time.deltaTime;
@@ -81,6 +89,17 @@ namespace Framework.Core.Game
             }
             
             references.Clear();
+        }
+
+        protected override void OnDestroy()
+        {
+            if (GameApplication.hasInstance)
+            {
+                GameApplication.quittingAction.Remove(Clear);
+            }
+            
+            Clear();
+            base.OnDestroy();
         }
 
         private readonly struct AssetReference

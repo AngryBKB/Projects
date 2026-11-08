@@ -147,14 +147,14 @@ namespace Framework.Core.Game
                 throw new NullReferenceException("value is null");
             }
 
-            settings[key] = JsonConvert.SerializeObject(value); //JsonMapper.ToJson(value);
+            settings[key] = JsonConvert.SerializeObject(value);
         }
 
         public object GetObject(string key, Type type, object defaultValue = null)
         {
             if (settings.TryGetValue(key, out var str))
             {
-                return JsonConvert.DeserializeObject(str, type); //JsonMapper.ToObject(str, type);
+                return JsonConvert.DeserializeObject(str, type);
             }
 
             return defaultValue;

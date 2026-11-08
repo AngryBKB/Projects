@@ -199,6 +199,7 @@ namespace Framework.Core.Game
 			if (fullscreenBelow != null)
 			{
 				fullscreenBelow.ui.Hide();
+				GameApplication.events.Dispatch(UIEventType.OnUIHidden, fullscreenBelow);
 			}
 		}
 
@@ -218,6 +219,7 @@ namespace Framework.Core.Game
 			if (fullscreenBelow != null)
 			{
 				fullscreenBelow.ui.Show();
+				GameApplication.events.Dispatch(UIEventType.OnUIShown, fullscreenBelow);
 			}
 		}
 

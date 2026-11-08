@@ -6,8 +6,8 @@
         OnUIOpened = 2,
         OnUIClosing = 3,
         OnUIClosed = 4,
-        OnUIHid = 5,
-        OnUIShowed = 6,
+        OnUIHidden = 5,
+        OnUIShown = 6,
         OnEscape = 10,
     }
 }
