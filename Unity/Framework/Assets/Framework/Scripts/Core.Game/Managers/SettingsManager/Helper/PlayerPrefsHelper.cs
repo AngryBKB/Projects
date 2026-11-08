@@ -5,11 +5,8 @@ namespace Framework.Core.Game
 {
     public class PlayerPrefsHelper : ISettingsHelper
     {
-        private string filePath;
-
         public void SetPath(string path)
         {
-            filePath = path;
         }
 
         public void Init()
