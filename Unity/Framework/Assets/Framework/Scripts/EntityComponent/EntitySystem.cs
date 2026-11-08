@@ -96,25 +96,6 @@ namespace Framework.EntityComponent
             return component;
         }
 
-        internal void Awake(ComponentBase component)
-        {
-            if (component == null || component.componentState != ComponentState.None)
-            {
-                return;
-            }
-
-            if (component.entity == null || !component.entity.active || component.entity.IsDead())
-            {
-                return;
-            }
-
-            component.componentState = ComponentState.Awake;
-            if (component is IAwakeSystem awakeSystem)
-            {
-                awakeSystem.Awake();
-            }
-        }
-
         internal void Active(Entity entity)
         {
             if (entity == null || entity.IsDead())
@@ -178,6 +159,25 @@ namespace Framework.EntityComponent
             }
         }
 
+        internal void Awake(ComponentBase component)
+        {
+            if (component == null || component.componentState != ComponentState.None)
+            {
+                return;
+            }
+
+            if (!component.IsOwnerActive())
+            {
+                return;
+            }
+
+            component.componentState = ComponentState.Awake;
+            if (component is IAwakeSystem awakeSystem)
+            {
+                awakeSystem.Awake();
+            }
+        }
+
         internal void Enable(ComponentBase component)
         {
             if (component == null || component.entity == null || component.entity.IsDead())
@@ -213,11 +213,7 @@ namespace Framework.EntityComponent
                 }
                 finally
                 {
-                    if (component.componentState == ComponentState.Enabled
-                        && component.enabled
-                        && component.entity != null
-                        && component.entity.active
-                        && !component.entity.IsDead())
+                    if (component.CanTick())
                     {
                         RegisterTicks(component);
                     }
@@ -593,12 +589,7 @@ namespace Framework.EntityComponent
                 return false;
             }
 
-            var owner = component.entity;
-            if (!component.enabled
-                || component.componentState != ComponentState.Enabled
-                || owner == null
-                || !owner.active
-                || owner.IsDead())
+            if (!component.CanTick())
             {
                 component = null;
                 return false;
@@ -609,17 +600,24 @@ namespace Framework.EntityComponent
 
         private static void InvokeTick(TickPhase phase, ComponentBase component)
         {
-            switch (phase)
+            try
             {
-                case TickPhase.Update:
-                    ((IUpdateSystem)component).Update();
-                    break;
-                case TickPhase.LateUpdate:
-                    ((ILateUpdateSystem)component).LateUpdate();
-                    break;
-                case TickPhase.FixedUpdate:
-                    ((IFixedUpdateSystem)component).FixedUpdate();
-                    break;
+                switch (phase)
+                {
+                    case TickPhase.Update:
+                        ((IUpdateSystem)component).Update();
+                        break;
+                    case TickPhase.LateUpdate:
+                        ((ILateUpdateSystem)component).LateUpdate();
+                        break;
+                    case TickPhase.FixedUpdate:
+                        ((IFixedUpdateSystem)component).FixedUpdate();
+                        break;
+                }
+            }
+            catch (Exception exception)
+            {
+                Log.Exception(exception);
             }
         }
 

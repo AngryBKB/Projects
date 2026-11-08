@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Framework.Core;
 using NUnit.Framework;
 
 namespace Framework.Core.Game.Tests
@@ -127,7 +126,7 @@ namespace Framework.Core.Game.Tests
             var fireCount = 0;
             wheel.AddTimerTask(0.01f, () => fireCount += 1, 0.01f);
 
-            time.TimeMs = 50;
+            time.timeMs = 50;
             wheel.Update();
 
             Assert.AreEqual(5, fireCount);
@@ -169,8 +168,7 @@ namespace Framework.Core.Game.Tests
         public void Remove_OtherTimerInSameSlot_SkippedThisTick()
         {
             var fires = new List<string>();
-            var second = TimerHandle.empty;
-            second = wheel.AddTimerTask(0.01f, () => fires.Add("second"));
+            var second = wheel.AddTimerTask(0.01f, () => fires.Add("second"));
             wheel.AddTimerTask(0.01f, () =>
             {
                 fires.Add("first");
@@ -226,7 +224,7 @@ namespace Framework.Core.Game.Tests
                 wheel.Dispose();
             }, 0.01f);
 
-            time.TimeMs = 50;
+            time.timeMs = 50;
             Assert.DoesNotThrow(() => wheel.Update());
             Assert.AreEqual(1, fireCount);
             Assert.AreEqual(0, wheel.timerTasks.Count);
@@ -235,19 +233,19 @@ namespace Framework.Core.Game.Tests
         private int ExpectedFireMs(int delayMs)
         {
             var expireMs = (int)(time.time * 1000) + delayMs;
-            var delayTime = expireMs - time.TimeMs;
+            var delayTime = expireMs - time.timeMs;
             if (delayTime <= 0)
             {
-                return time.TimeMs;
+                return time.timeMs;
             }
 
-            return time.TimeMs + ((delayTime - 1) / TickMs + 1) * TickMs;
+            return time.timeMs + ((delayTime - 1) / TickMs + 1) * TickMs;
         }
 
         private List<int> ExpectedRepeatFires(int periodMs, int periods)
         {
             var fires = new List<int>(periods);
-            var last = time.TimeMs;
+            var last = time.timeMs;
             var expireTime = (int)(time.time * 1000) + periodMs;
             for (var i = 0; i < periods; i++)
             {
@@ -263,23 +261,23 @@ namespace Framework.Core.Game.Tests
 
         private void StepToMs(int targetMs)
         {
-            while (time.TimeMs < targetMs)
+            while (time.timeMs < targetMs)
             {
                 var step = random.Next(StepMinMs, StepMaxMs + 1);
-                var next = time.TimeMs + step;
+                var next = time.timeMs + step;
                 if (next > targetMs)
                 {
                     next = targetMs;
                 }
 
-                time.TimeMs = next;
+                time.timeMs = next;
                 wheel.Update();
             }
         }
 
         private int NowMs()
         {
-            return time.TimeMs;
+            return time.timeMs;
         }
 
         private static void AssertFiredOnOrAfter(List<int> fires, int expectedMs)
@@ -315,11 +313,11 @@ namespace Framework.Core.Game.Tests
 
         private sealed class FakeTimeProvider : ITimeProvider
         {
-            public int TimeMs;
+            public int timeMs;
 
             public double time
             {
-                get { return TimeMs / 1000.0 + 1e-9; }
+                get { return timeMs / 1000.0 + 1e-9; }
             }
 
             public float deltaTime { get; set; }

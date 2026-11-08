@@ -68,6 +68,16 @@ namespace Framework.EntityComponent
 
             return entity.GetComponent<T>();
         }
+
+        internal bool CanTick()
+        {
+            return enabled && componentState == ComponentState.Enabled && IsOwnerActive();
+        }
+
+        internal bool IsOwnerActive()
+        {
+            return entity != null && entity.active && !entity.IsDead();
+        }
         
         internal override void Destroy()
         {

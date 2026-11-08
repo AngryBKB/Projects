@@ -143,8 +143,14 @@ namespace Framework.EntityComponent
                 return;
             }
 
-            if (newParent == parent || newParent == this || HasChild(newParent))
+            if (newParent == parent || newParent == this)
             {
+                return;
+            }
+
+            if (HasChild(newParent))
+            {
+                Log.ErrorFormat("SetParent: child is parent's ancestor. child:{0} parent:{1}", this, newParent);
                 return;
             }
             
@@ -190,7 +196,7 @@ namespace Framework.EntityComponent
             return entityState == EntityState.Destroying || entityState == EntityState.Destroyed;
         }
 
-        internal void AddChild(Entity entity)
+        private void AddChild(Entity entity)
         {
             if (entity == null)
             {
