@@ -9,7 +9,7 @@ namespace Framework.Core
         
     }
 
-    internal class EventHandlerSet<T> : IEventHandlerSet where T : struct
+    internal class EventHandlerSet<T> : IEventHandlerSet where T : IEvent
     {
         private readonly List<EventHandler<T>> handlers = new List<EventHandler<T>>();
         private int publishDepth;

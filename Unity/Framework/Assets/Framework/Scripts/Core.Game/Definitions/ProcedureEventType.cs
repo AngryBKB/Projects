@@ -1,11 +1,6 @@
 namespace Framework.Core.Game
 {
-    // public enum ProcedureEventType
-    // {
-    //     ProcedureChange = 1,
-    // }
-    
-    public struct ProcedureChangedEvent
+    public struct ProcedureChangedEvent : IEvent
     {
         public Procedure last;
         public Procedure current;

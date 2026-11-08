@@ -1,6 +1,6 @@
 ﻿namespace Framework.Core.Game
 {
-    public struct UICreateEvent
+    public struct UICreateEvent : IEvent
     {
         public UIOperation operation;
         
@@ -10,7 +10,7 @@
         }
     }
     
-    public struct UIOpenedEvent
+    public struct UIOpenedEvent : IEvent
     {
         public UIOperation operation;
         
@@ -20,7 +20,7 @@
         }
     }
     
-    public struct UIClosingEvent
+    public struct UIClosingEvent : IEvent
     {
         public UIOperation operation;
         
@@ -30,7 +30,7 @@
         }
     }
     
-    public struct UIClosedEvent
+    public struct UIClosedEvent : IEvent
     {
         public UIOperation operation;
         
@@ -40,7 +40,7 @@
         }
     }
     
-    public struct UIHiddenEvent
+    public struct UIHiddenEvent : IEvent
     {
         public UIOperation operation;
         
@@ -50,7 +50,7 @@
         }
     }
     
-    public struct UIShownEvent
+    public struct UIShownEvent : IEvent
     {
         public UIOperation operation;
         
@@ -60,7 +60,7 @@
         }
     }
     
-    public struct UIEscapeEvent
+    public struct UIEscapeEvent : IEvent
     {
         
     }

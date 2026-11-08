@@ -1,16 +1,16 @@
 ﻿namespace Framework.Core.Game
 {
-    public struct NetConnectEvent
+    public struct NetConnectEvent : IEvent
     {
         
     }
     
-    public struct NetDisconnectEvent
+    public struct NetDisconnectEvent : IEvent
     {
         
     }
     
-    public struct NetSendEvent
+    public struct NetSendEvent : IEvent
     {
         public IMessage message;
         
@@ -20,7 +20,7 @@
         }
     }
     
-    public struct NetCallEvent
+    public struct NetCallEvent : IEvent
     {
         public IRequest request;
         public NetCallEvent(IRequest request)
@@ -29,7 +29,7 @@
         }
     }
     
-    public struct NetResponseEvent
+    public struct NetResponseEvent : IEvent
     {
         public IResponse response;
         public NetResponseEvent(IResponse response)

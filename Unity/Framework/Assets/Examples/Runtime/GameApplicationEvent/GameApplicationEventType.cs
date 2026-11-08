@@ -1,6 +1,8 @@
-﻿namespace Examples
+﻿using Framework.Core;
+
+namespace Examples
 {
-    public struct GameApplicationPauseEvent
+    public struct GameApplicationPauseEvent : IEvent
     {
         public bool pause;
         
@@ -10,7 +12,7 @@
         }
     }
 
-    public struct GameApplicationFocusEvent
+    public struct GameApplicationFocusEvent : IEvent
     {
         public bool focus;
         

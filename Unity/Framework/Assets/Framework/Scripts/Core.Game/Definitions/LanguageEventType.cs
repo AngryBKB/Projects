@@ -1,6 +1,6 @@
 ﻿namespace Framework.Core.Game
 {
-    public struct LanguageChangedEvent
+    public struct LanguageChangedEvent : IEvent
     {
     }
 }

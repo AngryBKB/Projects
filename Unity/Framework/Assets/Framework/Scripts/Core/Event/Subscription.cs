@@ -2,7 +2,7 @@
 
 namespace Framework.Core
 {
-    public struct Subscription<T> : IDisposable where T : struct
+    public struct Subscription<T> : IDisposable where T : IEvent
     {
         private readonly EventBus eventBus;
         private EventHandler<T> handler;

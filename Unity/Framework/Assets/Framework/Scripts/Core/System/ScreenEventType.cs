@@ -1,6 +1,6 @@
 ﻿namespace Framework.Core
 {
-    public struct ScreenResolutionChangedEvent
+    public struct ScreenResolutionChangedEvent : IEvent
     {
         
     }

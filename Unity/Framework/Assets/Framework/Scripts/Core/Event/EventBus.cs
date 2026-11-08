@@ -8,7 +8,7 @@ namespace Framework.Core
     {
         private readonly Dictionary<Type, IEventHandlerSet> eventHandlerSets = new Dictionary<Type, IEventHandlerSet>();
         
-        public Subscription<T> Subscribe<T>(EventHandler<T> handler) where T : struct
+        public Subscription<T> Subscribe<T>(EventHandler<T> handler) where T : IEvent
         {
             if (handler == null)
             {
@@ -25,7 +25,7 @@ namespace Framework.Core
             return default;
         }
         
-        public void Unsubscribe<T>(EventHandler<T> handler) where T : struct
+        public void Unsubscribe<T>(EventHandler<T> handler) where T : IEvent
         {
             if (handler == null)
             {
@@ -40,7 +40,7 @@ namespace Framework.Core
             }
         }
         
-        public void Publish<T>(in T arg) where T : struct
+        public void Publish<T>(in T arg) where T : IEvent
         {
             var eventHandlerSet = GetHandlerSet<T>();
             if (eventHandlerSet != null)
@@ -50,7 +50,7 @@ namespace Framework.Core
             }
         }
 
-        public void Clear<T>() where T : struct
+        public void Clear<T>() where T : IEvent
         {
             var eventHandlerSet = GetHandlerSet<T>();
             if (eventHandlerSet != null)
@@ -59,7 +59,7 @@ namespace Framework.Core
             }
         }
 
-        private void CheckRemoveEmptySet<T>(EventHandlerSet<T> eventHandlerSet) where T : struct
+        private void CheckRemoveEmptySet<T>(EventHandlerSet<T> eventHandlerSet) where T : IEvent
         {
             if (eventHandlerSet != null && !eventHandlerSet.isPublishing && eventHandlerSet.handlerCount <= 0)
             {
@@ -77,7 +77,7 @@ namespace Framework.Core
             eventHandlerSets.Clear();
         }
         
-        private EventHandlerSet<T> GetHandlerSet<T>(bool createIfNotExist = false) where T : struct
+        private EventHandlerSet<T> GetHandlerSet<T>(bool createIfNotExist = false) where T : IEvent
         {
             var type = typeof(T);
             if (!eventHandlerSets.TryGetValue(type, out var eventHandlerSet))

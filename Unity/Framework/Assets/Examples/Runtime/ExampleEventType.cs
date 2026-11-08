@@ -1,26 +1,28 @@
-﻿namespace Examples
+﻿using Framework.Core;
+
+namespace Examples
 {
-    public struct ExampleRoomPlayerEnterEvent
+    public struct ExampleRoomPlayerEnterEvent : IEvent
     {
         
     }
     
-    public struct ExampleRoomPlayerLeaveEvent
+    public struct ExampleRoomPlayerLeaveEvent : IEvent
     {
         
     }
     
-    public struct ExampleSetHomeownerEvent
+    public struct ExampleSetHomeownerEvent : IEvent
     {
         
     }
     
-    public struct ExampleHideMainUIEvent
+    public struct ExampleHideMainUIEvent : IEvent
     {
         
     }
     
-    public struct ExampleShowMainUIEvent
+    public struct ExampleShowMainUIEvent : IEvent
     {
         public bool playOpenAnim;
         
@@ -30,12 +32,12 @@
         }
     }
     
-    public struct ExampleReceiveChatEvent
+    public struct ExampleReceiveChatEvent : IEvent
     {
         
     }
     
-    public struct ExampleChatPulledEvent
+    public struct ExampleChatPulledEvent : IEvent
     {
         public int insertCount;
         

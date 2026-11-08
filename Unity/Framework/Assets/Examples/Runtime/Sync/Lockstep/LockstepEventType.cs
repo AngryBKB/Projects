@@ -1,11 +1,13 @@
-﻿namespace Examples.Lockstep
+﻿using Framework.Core;
+
+namespace Examples.Lockstep
 {
-    public struct LockstepStartEvent
+    public struct LockstepStartEvent : IEvent
     {
     
     }
     
-    public struct LockstepSpawnUnitEvent
+    public struct LockstepSpawnUnitEvent : IEvent
     {
         public Unit unit;
         
@@ -15,7 +17,7 @@
         }
     }
     
-    public struct LockstepDestroyUnitEvent
+    public struct LockstepDestroyUnitEvent : IEvent
     {
         public Unit unit;
         
