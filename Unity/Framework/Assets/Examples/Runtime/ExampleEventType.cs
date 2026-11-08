@@ -1,15 +1,47 @@
 ﻿namespace Examples
 {
-    public enum ExampleEventType
+    public struct ExampleRoomPlayerEnterEvent
     {
-        OnRoomPlayerEnter = 1,
-        OnRoomPlayerLeave = 2,
-        OnSetHomeowner = 3,
         
-        HideMainUI = 4,
-        ShowMainUI = 5,
+    }
+    
+    public struct ExampleRoomPlayerLeaveEvent
+    {
         
-        OnReceiveChat = 10,
-        OnChatPulled = 11,
+    }
+    
+    public struct ExampleSetHomeownerEvent
+    {
+        
+    }
+    
+    public struct ExampleHideMainUIEvent
+    {
+        
+    }
+    
+    public struct ExampleShowMainUIEvent
+    {
+        public bool playOpenAnim;
+        
+        public ExampleShowMainUIEvent(bool playOpenAnim)
+        {
+            this.playOpenAnim = playOpenAnim;
+        }
+    }
+    
+    public struct ExampleReceiveChatEvent
+    {
+        
+    }
+    
+    public struct ExampleChatPulledEvent
+    {
+        public int insertCount;
+        
+        public ExampleChatPulledEvent(int insertCount)
+        {
+            this.insertCount = insertCount;
+        }
     }
 }

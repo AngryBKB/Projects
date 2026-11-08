@@ -55,7 +55,7 @@ namespace Examples
             await GameEntry.procedure.Change<MainProcedure>();
         }
 
-        protected override void OnEscape(params object[] args)
+        protected override void OnEscape(in UIEscapeEvent arg)
         {
         }
 

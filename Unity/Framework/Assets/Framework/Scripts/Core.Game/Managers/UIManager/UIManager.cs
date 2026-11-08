@@ -185,7 +185,7 @@ namespace Framework.Core.Game
 				}
 			}
 			
-			GameApplication.events.Dispatch(UIEventType.OnEscape);
+			GameApplication.eventBus.Publish(new UIEscapeEvent());
 		}
 
 		private void OnUIOpened(UIGroup group, UIOperation op)
@@ -199,7 +199,7 @@ namespace Framework.Core.Game
 			if (fullscreenBelow != null)
 			{
 				fullscreenBelow.ui.Hide();
-				GameApplication.events.Dispatch(UIEventType.OnUIHidden, fullscreenBelow);
+				GameApplication.eventBus.Publish(new UIHiddenEvent(fullscreenBelow));
 			}
 		}
 
@@ -219,7 +219,7 @@ namespace Framework.Core.Game
 			if (fullscreenBelow != null)
 			{
 				fullscreenBelow.ui.Show();
-				GameApplication.events.Dispatch(UIEventType.OnUIShown, fullscreenBelow);
+				GameApplication.eventBus.Publish(new UIShownEvent(fullscreenBelow));
 			}
 		}
 

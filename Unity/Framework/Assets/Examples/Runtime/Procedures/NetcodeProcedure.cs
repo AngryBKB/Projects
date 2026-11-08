@@ -25,7 +25,7 @@ namespace Examples
             yield return FadeOut();
         }
         
-        protected override void OnEscape(params object[] args)
+        protected override void OnEscape(in UIEscapeEvent arg)
         {
         }
         

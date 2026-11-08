@@ -1,7 +1,7 @@
 ﻿namespace Framework.Core
 {
-    public enum ScreenEventType
+    public struct ScreenResolutionChangedEvent
     {
-        ScreenResolutionChanged = 1
+        
     }
 }

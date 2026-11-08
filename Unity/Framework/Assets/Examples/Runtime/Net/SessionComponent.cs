@@ -7,27 +7,27 @@ namespace Examples
     {
         protected override void OnConnect()
         {
-            GameApplication.events.Dispatch(NetEventType.OnNetConnect);
+            GameApplication.eventBus.Publish(new NetConnectEvent());
         }
 
         protected override void OnDisconnect()
         {
-            GameApplication.events.Dispatch(NetEventType.OnNetDisconnect);
+            GameApplication.eventBus.Publish(new NetDisconnectEvent());
         }
 
         protected override void OnResponse(IResponse response)
         {
-            GameApplication.events.Dispatch(NetEventType.OnNetResponse, response);
+            GameApplication.eventBus.Publish(new NetResponseEvent(response));
         }
 
         protected override void OnCall(IRequest request)
         {
-            GameApplication.events.Dispatch(NetEventType.OnNetCall, request);
+            GameApplication.eventBus.Publish(new NetCallEvent(request));
         }
 
         protected override void OnSend(IMessage message)
         {
-            GameApplication.events.Dispatch(NetEventType.OnNetSend);
+            GameApplication.eventBus.Publish(new NetSendEvent(message));
         }
 
         protected override bool AllowOutgoing(object message)

@@ -16,8 +16,8 @@ namespace Examples
 
         protected override void OnAwake()
         {
-            GameApplication.events.Add(ExampleEventType.OnReceiveChat, OnReceiveChat);
-            GameApplication.events.Add(ExampleEventType.OnChatPulled, OnChatPulled);
+            GameApplication.eventBus.Subscribe<ExampleReceiveChatEvent>(OnReceiveChat);
+            GameApplication.eventBus.Subscribe<ExampleChatPulledEvent>(OnChatPulled);
         }
 
         protected override void OnInit()
@@ -28,18 +28,17 @@ namespace Examples
             
             MoveToLast();
             
-            GameApplication.events.Dispatch(ExampleEventType.HideMainUI);
+            GameApplication.eventBus.Publish(new ExampleHideMainUIEvent());
         }
 
-        private void OnReceiveChat(params object[] args)
+        private void OnReceiveChat(in ExampleReceiveChatEvent arg)
         {
             RefreshChat();
         }
 
-        private void OnChatPulled(params object[] args)
+        private void OnChatPulled(in ExampleChatPulledEvent arg)
         {
-            var insertCount = (int)args[0];
-            RefreshChat(insertCount);
+            RefreshChat(arg.insertCount);
         }
 
         private void RefreshChat(int insertCount = 0) {
@@ -118,10 +117,10 @@ namespace Examples
         
         private void OnDestroy()
         {
-            GameApplication.events.Remove(ExampleEventType.OnReceiveChat, OnReceiveChat);
-            GameApplication.events.Remove(ExampleEventType.OnChatPulled, OnChatPulled);
+            GameApplication.eventBus.Unsubscribe<ExampleReceiveChatEvent>(OnReceiveChat);
+            GameApplication.eventBus.Unsubscribe<ExampleChatPulledEvent>(OnChatPulled);
             
-            GameApplication.events.Dispatch(ExampleEventType.ShowMainUI, true);
+            GameApplication.eventBus.Publish(new ExampleShowMainUIEvent(true));
         }
     }
 }

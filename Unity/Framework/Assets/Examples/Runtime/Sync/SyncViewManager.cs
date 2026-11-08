@@ -9,31 +9,24 @@ namespace Examples
         protected override void Init()
         {
             world = LockstepManager.Instance.world;
-            world.events.Add(LockstepEventType.SpawnUnit, OnSpawnUnit);
-            world.events.Add(LockstepEventType.DestroyUnit, OnDestroyUnit);
-            world.events.Add(LockstepEventType.Start, OnStart);
+            world.eventBus.Subscribe<LockstepStartEvent>(OnStart);
+            world.eventBus.Subscribe<LockstepSpawnUnitEvent>(OnSpawnUnit);
+            world.eventBus.Subscribe<LockstepDestroyUnitEvent>(OnDestroyUnit);
         }
 
-        private static void OnStart(params object[] args)
+        private static void OnStart(in LockstepStartEvent arg)
         {
             
         }
 
-        private static void OnSpawnUnit(params object[] args)
+        private static void OnSpawnUnit(in LockstepSpawnUnitEvent arg)
         {
-            if (args[0] is Unit unit)
-            {
-                CreateView(unit);
-            }
+            CreateView(arg.unit);
         }
 
-        private static void OnDestroyUnit(params object[] args)
+        private static void OnDestroyUnit(in LockstepDestroyUnitEvent arg)
         {
-            var unit = args[0] as Unit;
-            if (unit != null)
-            {
-                RemoveView(unit);
-            }
+            RemoveView(arg.unit);
         }
 
         public static void CreateView(Unit unit)
@@ -71,9 +64,9 @@ namespace Examples
 
         protected override void OnDestroy()
         {
-            world.events.Remove(LockstepEventType.SpawnUnit, OnSpawnUnit);
-            world.events.Remove(LockstepEventType.DestroyUnit, OnDestroyUnit);
-            world.events.Remove(LockstepEventType.Start, OnStart);
+            world.eventBus.Unsubscribe<LockstepDestroyUnitEvent>(OnDestroyUnit);
+            world.eventBus.Unsubscribe<LockstepSpawnUnitEvent>(OnSpawnUnit);
+            world.eventBus.Unsubscribe<LockstepStartEvent>(OnStart);
             world = null;
             base.OnDestroy();
         }

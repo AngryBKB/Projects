@@ -135,7 +135,7 @@ namespace Examples.Lockstep
                 worldState = WorldState.Running;
                 ticker.SetDeltaTime(deltaTime);
                 ticker.StartTicking();
-                events.Dispatch(LockstepEventType.Start);
+                eventBus.Publish(new LockstepStartEvent());
             }
         }
 
@@ -251,7 +251,7 @@ namespace Examples.Lockstep
             unit.transform.TeleportDirection(direction);
             
             AddUnit(unit);
-            events.Dispatch(LockstepEventType.SpawnUnit, unit);
+            eventBus.Publish(new LockstepSpawnUnitEvent(unit));
 
             return unit;
         }
@@ -270,7 +270,7 @@ namespace Examples.Lockstep
 
         private void DestroyUnitInternal(Unit unit)
         {
-            events.Dispatch(LockstepEventType.DestroyUnit, unit);
+            eventBus.Publish(new LockstepDestroyUnitEvent(unit));
             RemoveUnit(unit);
             Destroy(unit);
         }

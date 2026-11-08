@@ -24,10 +24,10 @@ namespace Examples
             mover = RequireMover();
             mover.OnCreate(unit);
 
-            LockstepManager.Instance.world.events.Add(LockstepEventType.Start, OnStartEvent);
+            unit.world.eventBus.Subscribe<LockstepStartEvent>(OnStartEvent);
         }
 
-        private void OnStartEvent(params object[] args)
+        private void OnStartEvent(in LockstepStartEvent _)
         {
             OnStart();
         }
@@ -54,7 +54,10 @@ namespace Examples
 
         public void Dispose()
         {
-            LockstepManager.Instance.world.events.Remove(LockstepEventType.Start, OnStartEvent);
+            if (unit.world != null)
+            {
+                unit.world.eventBus.Unsubscribe<LockstepStartEvent>(OnStartEvent);
+            }
             
             mover.Dispose();
 

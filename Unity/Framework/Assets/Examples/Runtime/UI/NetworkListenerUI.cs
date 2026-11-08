@@ -27,9 +27,9 @@ namespace Examples
         
         protected override void OnAwake()
         {
-            GameApplication.events.Add(NetEventType.OnNetCall, OnNetCall);
-            GameApplication.events.Add(NetEventType.OnNetSend, OnNetSend);
-            GameApplication.events.Add(NetEventType.OnNetResponse, OnNetResponse);
+            GameApplication.eventBus.Subscribe<NetCallEvent>(OnNetCall);
+            GameApplication.eventBus.Subscribe<NetSendEvent>(OnNetSend);
+            GameApplication.eventBus.Subscribe<NetResponseEvent>(OnNetResponse);
             
             mask.SetActive(false);
             if (reconnectOverlay != null)
@@ -120,24 +120,23 @@ namespace Examples
             GameEntry.ui.RemoveMaskEscapeCount();
         }
 
-        private void OnNetCall(params object[] args)
+        private void OnNetCall(in NetCallEvent arg)
         {
-            var request = (IRequest)args[0];
-            var code = MessageTypeHelper.GetCode(request.GetType());
+            var code = MessageTypeHelper.GetCode(arg.request.GetType());
             if (!noReconnectingCode.Contains(code))
             {
                 AddConnectingCount(1);
             }
         }
 
-        private void OnNetSend(params object[] args)
+        private void OnNetSend(in NetSendEvent arg)
         {
             
         }
         
-        private void OnNetResponse(params object[] args)
+        private void OnNetResponse(in NetResponseEvent arg)
         {
-            var response = (IResponse)args[0];
+            var response = arg.response;
             var error = response.error;
             if (error != 0)
             {
@@ -198,9 +197,9 @@ namespace Examples
 
         private void OnDestroy()
         {
-            GameApplication.events.Remove(NetEventType.OnNetCall, OnNetCall);
-            GameApplication.events.Remove(NetEventType.OnNetSend, OnNetSend);
-            GameApplication.events.Remove(NetEventType.OnNetResponse, OnNetResponse);
+            GameApplication.eventBus.Unsubscribe<NetCallEvent>(OnNetCall);
+            GameApplication.eventBus.Unsubscribe<NetSendEvent>(OnNetSend);
+            GameApplication.eventBus.Unsubscribe<NetResponseEvent>(OnNetResponse);
         }
     }
 }

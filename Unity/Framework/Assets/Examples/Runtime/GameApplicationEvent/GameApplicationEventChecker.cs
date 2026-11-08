@@ -7,12 +7,12 @@ namespace Examples
     {
         private void OnApplicationPause(bool pause)
         {
-            GameApplication.events.Dispatch(GameApplicationEventType.OnApplicationPause, pause);
+            GameApplication.eventBus.Publish(new GameApplicationPauseEvent(pause));
         }
 
         private void OnApplicationFocus(bool focus)
         {
-            GameApplication.events.Dispatch(GameApplicationEventType.OnApplicationFocus, focus);
+            GameApplication.eventBus.Publish(new GameApplicationFocusEvent(focus));
         }
     }
 }

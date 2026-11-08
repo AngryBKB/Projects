@@ -1,9 +1,27 @@
 ﻿namespace Examples.Lockstep
 {
-    public enum LockstepEventType
+    public struct LockstepStartEvent
     {
-        Start,
-        SpawnUnit,
-        DestroyUnit,
+    
+    }
+    
+    public struct LockstepSpawnUnitEvent
+    {
+        public Unit unit;
+        
+        public LockstepSpawnUnitEvent(Unit unit)
+        {
+            this.unit = unit;
+        }
+    }
+    
+    public struct LockstepDestroyUnitEvent
+    {
+        public Unit unit;
+        
+        public LockstepDestroyUnitEvent(Unit unit)
+        {
+            this.unit = unit;
+        }
     }
 }

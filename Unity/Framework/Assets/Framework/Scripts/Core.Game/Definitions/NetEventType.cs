@@ -1,11 +1,40 @@
 ﻿namespace Framework.Core.Game
 {
-    public enum NetEventType
+    public struct NetConnectEvent
     {
-        OnNetConnect = 1,
-        OnNetDisconnect = 2,
-        OnNetSend = 3,
-        OnNetCall = 4,
-        OnNetResponse = 5,
+        
+    }
+    
+    public struct NetDisconnectEvent
+    {
+        
+    }
+    
+    public struct NetSendEvent
+    {
+        public IMessage message;
+        
+        public NetSendEvent(IMessage message)
+        {
+            this.message = message;
+        }
+    }
+    
+    public struct NetCallEvent
+    {
+        public IRequest request;
+        public NetCallEvent(IRequest request)
+        {
+            this.request = request;
+        }
+    }
+    
+    public struct NetResponseEvent
+    {
+        public IResponse response;
+        public NetResponseEvent(IResponse response)
+        {
+            this.response = response;
+        }
     }
 }

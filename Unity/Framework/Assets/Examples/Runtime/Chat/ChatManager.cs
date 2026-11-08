@@ -45,7 +45,7 @@ namespace Examples
                 {
                     chatDatas.InsertRange(0, s2c_getChatDatas.chatDatas);
                     totalCount = s2c_getChatDatas.count;
-                    GameApplication.events.Dispatch(ExampleEventType.OnChatPulled, s2c_getChatDatas.chatDatas.Count);
+                    GameApplication.eventBus.Publish(new ExampleChatPulledEvent(s2c_getChatDatas.chatDatas.Count));
                 }
             }
         }
@@ -71,7 +71,7 @@ namespace Examples
         public void OnReceiveChat(ChatData chatData)
         {
             AddChatDataToLast(chatData);
-            GameApplication.events.Dispatch(ExampleEventType.OnReceiveChat);
+            GameApplication.eventBus.Publish(new ExampleReceiveChatEvent());
         }
         
         public void AddChatDataToLast(ChatData chatData)

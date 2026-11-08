@@ -1,7 +1,6 @@
 ﻿namespace Framework.Core.Game
 {
-    public enum LanguageEventType
+    public struct LanguageChangedEvent
     {
-        LanguageChanged,
     }
 }

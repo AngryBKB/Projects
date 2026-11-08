@@ -29,7 +29,7 @@ namespace Framework.Core
         [Indent(level = 1)]
         public LogType logType = LogType.Debug;
         
-        public static readonly GameEvent events = new GameEvent();
+        public static readonly EventBus eventBus = new EventBus();
 
         public static bool isQuitting { get; private set; }
         public static readonly ActionList quittingAction = new ActionList();
@@ -150,7 +150,7 @@ namespace Framework.Core
 
         protected override void OnDestroy()
         {
-            events.Clear();
+            eventBus.Dispose();
             Application.lowMemory -= OnLowMemory;
             Application.wantsToQuit -= OnWantsToQuit;
             Log.Dispose();

@@ -102,7 +102,6 @@ namespace Framework.Core
         {
             if (Screen.width == width && Screen.height == height)
             {
-                GameApplication.events.Dispatch(ScreenEventType.ScreenResolutionChanged);
                 return;
             }
 
@@ -121,7 +120,7 @@ namespace Framework.Core
                 }
             }
 
-            GameApplication.events.Dispatch(ScreenEventType.ScreenResolutionChanged);
+            GameApplication.eventBus.Publish(new ScreenResolutionChangedEvent());
         }
 
         private static IEnumerator DispatchResolutionChanged(int requestId, int width, int height)
@@ -144,7 +143,7 @@ namespace Framework.Core
 
             if (requestId == resolutionRequestId)
             {
-                GameApplication.events.Dispatch(ScreenEventType.ScreenResolutionChanged);
+                GameApplication.eventBus.Publish(new ScreenResolutionChangedEvent());
             }
         }
 

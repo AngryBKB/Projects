@@ -161,7 +161,7 @@ namespace Framework.Core.Game
                     current.Start();
                     done.Complete();
                     
-                    GameApplication.events.Dispatch(ProcedureEventType.ProcedureChange, last, current);
+                    GameApplication.eventBus.Publish(new ProcedureChangedEvent(last, current));
                     if (pendingOperation != null)
                     {
                         var next = pendingOperation;

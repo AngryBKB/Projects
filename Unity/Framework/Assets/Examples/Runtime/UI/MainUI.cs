@@ -65,20 +65,20 @@ namespace Examples
 
         protected override void OnAwake()
         {
-            GameApplication.events.Add(ExampleEventType.HideMainUI, OnHideMainUI);
-            GameApplication.events.Add(ExampleEventType.ShowMainUI, OnShowMainUI);
+            GameApplication.eventBus.Subscribe<ExampleHideMainUIEvent>(OnHideMainUI);
+            GameApplication.eventBus.Subscribe<ExampleShowMainUIEvent>(OnShowMainUI);
         }
 
-        private void OnHideMainUI(params object[] args)
+        private void OnHideMainUI(in ExampleHideMainUIEvent arg)
         {
             root.SetActive(false);
         }
         
-        private void OnShowMainUI(params object[] args)
+        private void OnShowMainUI(in ExampleShowMainUIEvent arg)
         {
             root.SetActive(true);
             
-            if (args != null && (bool)args[0])
+            if (arg.playOpenAnim)
             {
                 PlayOpenAnim();
             }
@@ -360,8 +360,8 @@ namespace Examples
 
         private void OnDestroy()
         {
-            GameApplication.events.Remove(ExampleEventType.HideMainUI, OnHideMainUI);
-            GameApplication.events.Remove(ExampleEventType.ShowMainUI, OnShowMainUI);
+            GameApplication.eventBus.Unsubscribe<ExampleHideMainUIEvent>(OnHideMainUI);
+            GameApplication.eventBus.Unsubscribe<ExampleShowMainUIEvent>(OnShowMainUI);
         }
     }
     

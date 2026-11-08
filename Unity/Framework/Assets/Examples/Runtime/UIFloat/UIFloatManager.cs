@@ -29,7 +29,7 @@ namespace Examples
             }
             
             cachedCamera = CameraManager.Instance.main.GetCamera();
-            GameApplication.events.Add(ScreenEventType.ScreenResolutionChanged, ScreenResolutionChanged);
+            GameApplication.eventBus.Subscribe<ScreenResolutionChangedEvent>(ScreenResolutionChanged);
             
             // var uiRoot = FindObjectOfType<UIRoot>();
             // root = uiRoot.transform.Find("UI Layers/Back Layer");
@@ -68,7 +68,7 @@ namespace Examples
             }
         }
 
-        private void ScreenResolutionChanged(object[] args)
+        private void ScreenResolutionChanged(in ScreenResolutionChangedEvent arg)
         {
             foreach (var uiFloat in uiFloats)
             {
@@ -113,7 +113,7 @@ namespace Examples
             RemoveAll();
             
             root = null;
-            GameApplication.events.Remove(ScreenEventType.ScreenResolutionChanged, ScreenResolutionChanged);
+            GameApplication.eventBus.Unsubscribe<ScreenResolutionChangedEvent>(ScreenResolutionChanged);
             base.OnDestroy();
         }
     }

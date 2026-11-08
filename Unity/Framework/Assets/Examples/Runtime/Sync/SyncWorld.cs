@@ -19,7 +19,7 @@ namespace Examples
             }
         }
 
-        public readonly GameEvent events = new GameEvent();
+        public readonly EventBus eventBus = new EventBus();
 
         public SyncWorld() : this(nameof(SyncWorld))
         {
@@ -67,7 +67,7 @@ namespace Examples
 
         public virtual void Dispose()
         {
-            
+            eventBus.Dispose();
         }
     }
 

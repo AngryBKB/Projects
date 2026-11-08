@@ -31,23 +31,21 @@ namespace Examples
             sessionComponent = entity.GetComponent<SessionComponent>();
             sessionComponent.onConnect += OnConnect;
             sessionComponent.onDisconnect += OnDisconnect;
-            GameApplication.events.Add(GameApplicationEventType.OnApplicationFocus, OnApplicationFocus);
-            GameApplication.events.Add(GameApplicationEventType.OnApplicationPause, OnApplicationPause);
+            GameApplication.eventBus.Subscribe<GameApplicationFocusEvent>(OnApplicationFocus);
+            GameApplication.eventBus.Subscribe<GameApplicationPauseEvent>(OnApplicationPause);
         }
         
-        private void OnApplicationFocus(params object[] args)
+        private void OnApplicationFocus(in GameApplicationFocusEvent arg)
         {
-            var focus = (bool)args[0];
-            if (focus)
+            if (arg.focus)
             {
                 OnForeground();
             }
         }
         
-        private void OnApplicationPause(params object[] args)
+        private void OnApplicationPause(in GameApplicationPauseEvent arg)
         {
-            var pause = (bool)args[0];
-            if (!pause)
+            if (!arg.pause)
             {
                 OnForeground();
             }
@@ -474,8 +472,8 @@ namespace Examples
 
         public void OnDestroy()
         {
-            GameApplication.events.Remove(GameApplicationEventType.OnApplicationFocus, OnApplicationFocus);
-            GameApplication.events.Remove(GameApplicationEventType.OnApplicationPause, OnApplicationPause);
+            GameApplication.eventBus.Unsubscribe<GameApplicationFocusEvent>(OnApplicationFocus);
+            GameApplication.eventBus.Unsubscribe<GameApplicationPauseEvent>(OnApplicationPause);
         }
     }
 }

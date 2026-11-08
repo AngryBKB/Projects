@@ -22,16 +22,16 @@ namespace Framework.Core.Game
 #if UNITY_EDITOR
             if (Application.isPlaying)
             {
-                GameApplication.events.Add(LanguageEventType.LanguageChanged, LanguageChanged);
+                GameApplication.eventBus.Subscribe<LanguageChangedEvent>(LanguageChanged);
             }
 #else
-            GameApplication.events.Add(LanguageEventType.LanguageChanged, LanguageChanged);
+            GameApplication.eventBus.Subscribe<LanguageChangedEvent>(LanguageChanged);
 #endif
             
             UpdateValue();
         }
 
-        private void LanguageChanged(params object[] args)
+        private void LanguageChanged(in LanguageChangedEvent arg)
         {
             UpdateValue();
         }
@@ -41,11 +41,11 @@ namespace Framework.Core.Game
 #if UNITY_EDITOR
             if (Application.isPlaying)
             {
-                GameApplication.events.Remove(LanguageEventType.LanguageChanged, LanguageChanged);
+                GameApplication.eventBus.Unsubscribe<LanguageChangedEvent>(LanguageChanged);
 
             }
 #else
-            GameApplication.events.Remove(LanguageEventType.LanguageChanged, LanguageChanged);
+            GameApplication.eventBus.Unsubscribe<LanguageChangedEvent>(LanguageChanged);
 #endif
             
             base.OnDisable();

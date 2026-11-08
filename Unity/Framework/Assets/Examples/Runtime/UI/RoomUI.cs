@@ -19,9 +19,9 @@ namespace Examples
 
         protected override void OnAwake()
         {
-            GameApplication.events.Add(ExampleEventType.OnRoomPlayerEnter, OnRoomChange);
-            GameApplication.events.Add(ExampleEventType.OnRoomPlayerLeave, OnRoomChange);
-            GameApplication.events.Add(ExampleEventType.OnSetHomeowner, OnSetHomeowner);
+            GameApplication.eventBus.Subscribe<ExampleRoomPlayerEnterEvent>(OnRoomPlayerEnter);
+            GameApplication.eventBus.Subscribe<ExampleRoomPlayerLeaveEvent>(OnRoomPlayerLeave);
+            GameApplication.eventBus.Subscribe<ExampleSetHomeownerEvent>(OnSetHomeowner);
         }
 
         protected override void OnInit()
@@ -36,12 +36,22 @@ namespace Examples
             UpdateRoom();
         }
 
+        private void OnRoomPlayerEnter(in ExampleRoomPlayerEnterEvent arg)
+        {
+            OnRoomChange();
+        }
+
+        private void OnRoomPlayerLeave(in ExampleRoomPlayerLeaveEvent arg)
+        {
+            OnRoomChange();
+        }
+        
         private void OnRoomChange(params object[] args)
         {
             UpdateRoom();
         }
 
-        private void OnSetHomeowner(params object[] args)
+        private void OnSetHomeowner(in ExampleSetHomeownerEvent arg)
         {
             UpdateRoom();
         }
@@ -112,9 +122,9 @@ namespace Examples
 
         private void OnDestroy()
         {
-            GameApplication.events.Remove(ExampleEventType.OnRoomPlayerEnter, OnRoomChange);
-            GameApplication.events.Remove(ExampleEventType.OnRoomPlayerLeave, OnRoomChange);
-            GameApplication.events.Remove(ExampleEventType.OnSetHomeowner, OnSetHomeowner);
+            GameApplication.eventBus.Unsubscribe<ExampleRoomPlayerEnterEvent>(OnRoomPlayerEnter);
+            GameApplication.eventBus.Unsubscribe<ExampleRoomPlayerLeaveEvent>(OnRoomPlayerLeave);
+            GameApplication.eventBus.Unsubscribe<ExampleSetHomeownerEvent>(OnSetHomeowner);
         }
     }
 }

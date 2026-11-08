@@ -192,16 +192,15 @@ namespace Examples.Lockstep
         public override void Dispose()
         {
             CloseSession();
-
+            SimulatorServer.TryDispose();
+            SyncViewManager.RemoveAll();
+            
             if (world != null)
             {
                 world.Dispose();
                 ObjectBase.Destroy(world);
                 world = null;
             }
-            
-            SimulatorServer.TryDispose();
-            SyncViewManager.RemoveAll();
 
             base.Dispose();
         }

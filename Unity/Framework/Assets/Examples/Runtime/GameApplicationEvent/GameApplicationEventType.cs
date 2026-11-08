@@ -1,8 +1,22 @@
 ﻿namespace Examples
 {
-    public enum GameApplicationEventType
+    public struct GameApplicationPauseEvent
     {
-        OnApplicationPause,
-        OnApplicationFocus,
+        public bool pause;
+        
+        public GameApplicationPauseEvent(bool pause)
+        {
+            this.pause = pause;
+        }
+    }
+
+    public struct GameApplicationFocusEvent
+    {
+        public bool focus;
+        
+        public GameApplicationFocusEvent(bool focus)
+        {
+            this.focus = focus;
+        }
     }
 }

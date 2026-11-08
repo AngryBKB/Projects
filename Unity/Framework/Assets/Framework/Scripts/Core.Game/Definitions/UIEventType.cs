@@ -1,13 +1,67 @@
 ﻿namespace Framework.Core.Game
 {
-    public enum UIEventType
+    public struct UICreateEvent
     {
-        OnUICreate = 1,
-        OnUIOpened = 2,
-        OnUIClosing = 3,
-        OnUIClosed = 4,
-        OnUIHidden = 5,
-        OnUIShown = 6,
-        OnEscape = 10,
+        public UIOperation operation;
+        
+        public UICreateEvent(UIOperation operation)
+        {
+            this.operation = operation;
+        }
+    }
+    
+    public struct UIOpenedEvent
+    {
+        public UIOperation operation;
+        
+        public UIOpenedEvent(UIOperation operation)
+        {
+            this.operation = operation;
+        }
+    }
+    
+    public struct UIClosingEvent
+    {
+        public UIOperation operation;
+        
+        public UIClosingEvent(UIOperation operation)
+        {
+            this.operation = operation;
+        }
+    }
+    
+    public struct UIClosedEvent
+    {
+        public UIOperation operation;
+        
+        public UIClosedEvent(UIOperation operation)
+        {
+            this.operation = operation;
+        }
+    }
+    
+    public struct UIHiddenEvent
+    {
+        public UIOperation operation;
+        
+        public UIHiddenEvent(UIOperation operation)
+        {
+            this.operation = operation;
+        }
+    }
+    
+    public struct UIShownEvent
+    {
+        public UIOperation operation;
+        
+        public UIShownEvent(UIOperation operation)
+        {
+            this.operation = operation;
+        }
+    }
+    
+    public struct UIEscapeEvent
+    {
+        
     }
 }

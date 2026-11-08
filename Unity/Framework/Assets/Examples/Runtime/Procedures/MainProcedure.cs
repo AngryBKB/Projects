@@ -16,8 +16,8 @@ namespace Examples
         public override IEnumerator Enter()
         {
             yield return base.Enter();
-            GameApplication.events.Add(UIEventType.OnUIOpened, OnUIOpened);
-            GameApplication.events.Add(UIEventType.OnUIClosed, OnUIClosed);
+            GameApplication.eventBus.Subscribe<UIOpenedEvent>(OnUIOpened);
+            GameApplication.eventBus.Subscribe<UIClosedEvent>(OnUIClosed);
             
             GameEntry.sound.PlaySound(1);
             yield return GameEntry.ui.OpenUI(UIType.Main);
@@ -33,23 +33,21 @@ namespace Examples
             yield return FadeOut();
         }
 
-        private static void OnUIOpened(object[] args)
+        private static void OnUIOpened(in UIOpenedEvent arg)
         {
-            var operation = (UIOperation)args[0];
-            Log.DebugFormat("{0} UI opened", (UIType) operation.id);
+            Log.DebugFormat("{0} UI opened", (UIType) arg.operation.id);
         }
 
-        private static void OnUIClosed(object[] args)
+        private static void OnUIClosed(in UIClosedEvent arg)
         {
-            var operation = (UIOperation)args[0];
-            Log.DebugFormat("{0} UI closed", (UIType) operation.id);
+            Log.DebugFormat("{0} UI closed", (UIType) arg.operation.id);
         }
 
         public override IEnumerator Leave()
         {
             yield return FadeIn();
-            GameApplication.events.Remove(UIEventType.OnUIClosed, OnUIClosed);
-            GameApplication.events.Remove(UIEventType.OnUIOpened, OnUIOpened);
+            GameApplication.eventBus.Unsubscribe<UIClosedEvent>(OnUIClosed);
+            GameApplication.eventBus.Unsubscribe<UIOpenedEvent>(OnUIOpened);
             GameEntry.pool.ClearObjectPool();
             GameEntry.pool.ClearClassPool();
 
