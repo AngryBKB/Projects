@@ -1,6 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Framework.Core;
+using Framework.Logger;
 
 namespace Examples
 {
@@ -24,60 +26,167 @@ namespace Examples
                 GameDatabase<T>.Instance = t;
             }
         }
+
+        private void ClearGameDatabaseBeforeEnter()
+        {
+            if (gameDatabases.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var gameDatabase in gameDatabases)
+            {
+                try
+                {
+                    gameDatabase.Dispose();
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
+            }
+            
+            gameDatabases.Clear();
+        }
         
         public async Task OnEnterGame()
         {
+            ClearGameDatabaseBeforeEnter();
             RegisterInstances();
 
+            foreach (var gameDatabase in gameDatabases)
+            {
+                try
+                {
+                    gameDatabase.BeforePullData();
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
+            }
+
             var count = gameDatabases.Count;
-            for (var i = 0; i < count; i++)
+            var tasks = new List<Task>(count);
+            foreach (var gameDatabase in gameDatabases)
             {
-                var gameDatabase = gameDatabases[i];
-                gameDatabase.BeforePullData();
+                try
+                {
+                    var task = gameDatabase.PullData();
+                    tasks.Add(task);
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
             }
             
-            var tasks = new Task[count];
-            for (var i = 0; i < count; i++)
+            try
             {
-                var gameDatabase = gameDatabases[i];
-                var task = gameDatabase.PullData();
-                tasks[i] = task;
+                await Task.WhenAll(tasks);
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
             }
             
-            await Task.WhenAll(tasks);
+            // var pullTask = Task.WhenAll(tasks);
+            // using (var timeout = new System.Threading.CancellationTokenSource())
+            // {
+            //     var pullTimeout = TimeSpan.FromSeconds(10);
+            //     var delayTask = Task.Delay(pullTimeout, timeout.Token);
+            //     var completed = await Task.WhenAny(pullTask, delayTask);
+            //     if (completed != pullTask && !pullTask.IsCompleted)
+            //     {
+            //         Log.ErrorFormat("PullData timeout: {0}", pullTimeout);
+            //         ObservePullTask(pullTask);
+            //     }
+            //     else
+            //     {
+            //         timeout.Cancel();
+            //         try
+            //         {
+            //             await pullTask;
+            //         }
+            //         catch (Exception e)
+            //         {
+            //             Log.Exception(e);
+            //         }
+            //     }
+            // }
             
-            for (var i = 0; i < count; i++)
+            foreach (var gameDatabase in gameDatabases)
             {
-                var gameDatabase = gameDatabases[i];
-                gameDatabase.AfterPullData();
+                try
+                {
+                    gameDatabase.AfterPullData();
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
             }
         }
 
+        // private static void ObservePullTask(Task pullTask)
+        // {
+        //     pullTask.ContinueWith(task =>
+        //     {
+        //         if (task.IsFaulted)
+        //         {
+        //             Log.Exception(task.Exception);
+        //         }
+        //     }, TaskContinuationOptions.OnlyOnFaulted);
+        // }
+        
         public void OnExitGame()
         {
-            var count = gameDatabases.Count;
-            for (var i = 0; i < count; i++)
+            foreach (var gameDatabase in gameDatabases)
             {
-                var gameDatabase = gameDatabases[i];
-                gameDatabase.BeforeClearData();
+                try
+                {
+                    gameDatabase.BeforeClearData();
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
             }
             
-            for (var i = 0; i < count; i++)
+            foreach (var gameDatabase in gameDatabases)
             {
-                var gameDatabase = gameDatabases[i];
-                gameDatabase.ClearData();
+                try
+                {
+                    gameDatabase.ClearData();
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
             }
             
-            for (var i = 0; i < count; i++)
+            foreach (var gameDatabase in gameDatabases)
             {
-                var gameDatabase = gameDatabases[i];
-                gameDatabase.AfterClearData();
+                try
+                {
+                    gameDatabase.AfterClearData();
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
             }
             
-            for (var i = 0; i < count; i++)
+            foreach (var gameDatabase in gameDatabases)
             {
-                var gameDatabase = gameDatabases[i];
-                gameDatabase.Dispose();
+                try
+                {
+                    gameDatabase.Dispose();
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
             }
             
             gameDatabases.Clear();
