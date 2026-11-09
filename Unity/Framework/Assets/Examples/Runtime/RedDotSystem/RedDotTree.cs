@@ -35,24 +35,6 @@ namespace Examples
             InitNode(child, tag);
         }
 
-        public RedDotNode AddNode(GameplayTagContainer tags, int index = 1)
-        {
-            var parent = root;
-            for (var i = index; i < tags.Count; i++)
-            {
-                var tag = tags[i];
-                if (!parent.TryFindChild(tag, out var node))
-                {
-                    node = new RedDotNode(tag, parent);
-                    parent.AddChild(node);
-                }
-
-                parent = node;
-            }
-
-            return parent;
-        }
-
         public bool TryFindRedDotNode(GameplayTagContainer tags, out RedDotNode redDotNode, int index = 1)
         {
             var node = root;

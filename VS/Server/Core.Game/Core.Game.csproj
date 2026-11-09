@@ -8,9 +8,6 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core.Game\Network\IMessage.cs">
         <Link>Network\IMessage.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core.Game\Network\INetwork.cs">
-        <Link>Network\INetwork.cs</Link>
-      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Core.Game\Network\ISession.cs">
         <Link>Network\ISession.cs</Link>
       </Compile>

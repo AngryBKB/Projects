@@ -1,13 +1,13 @@
 ﻿using System.Collections.Generic;
 using Framework.Core;
 using Framework.GameplayTags;
+using Framework.Logger;
 
 namespace Examples
 {
     public class RedDotSystem : Singleton<RedDotSystem>
     {
-        private readonly Dictionary<GameplayTag, RedDotTree> trees =
-            new Dictionary<GameplayTag, RedDotTree>(GameplayTag.comparer);
+        private readonly Dictionary<GameplayTag, RedDotTree> trees = new Dictionary<GameplayTag, RedDotTree>(GameplayTag.comparer);
 
         private RedDotSystem()
         {
@@ -17,6 +17,7 @@ namespace Examples
         {
             if (!node.IsRoot)
             {
+                Log.ErrorFormat("Node {0} is not a root node", node);
                 return;
             }
 
@@ -54,6 +55,14 @@ namespace Examples
                     {
                         node.SetValue(value);
                     }
+                    else
+                    {
+                        Log.ErrorFormat("Node {0} has no red dot node", tag);
+                    }
+                }
+                else
+                {
+                    Log.ErrorFormat("Node {0} has no tree", root);
                 }
             }
         }

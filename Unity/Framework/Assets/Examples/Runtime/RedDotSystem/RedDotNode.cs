@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Framework.GameplayTags;
 using UnityEngine.Events;
 
@@ -12,6 +11,7 @@ namespace Examples
         private readonly RedDotNode parent;
         private readonly Dictionary<GameplayTag, RedDotNode> childs = new Dictionary<GameplayTag, RedDotNode>();
 
+        private int selfValue;
         private int value;
         public event UnityAction<int> onValueChanged;
 
@@ -43,27 +43,26 @@ namespace Examples
 
         public void SetValue(int newValue)
         {
-            if (childs.Count > 0)
-            {
-                throw new Exception($"Cannot set values for non leaf nodes: {tag.ToString()}");
-            }
-
-            if (value == newValue)
+            if (selfValue == newValue)
             {
                 return;
             }
 
-            var oldValue = value;
-            value = newValue;
-            onValueChanged?.Invoke(value);
-            parent?.OnChildValueChanged(oldValue, newValue);
+            var deltaValue = newValue - selfValue;
+            selfValue = newValue;
+            AddValue(deltaValue);
         }
-
-        private void OnChildValueChanged(int oldValue, int newValue)
+        
+        private void OnChildValueChanged(int deltaValue)
         {
-            value += newValue - oldValue;
+            AddValue(deltaValue);
+        }
+        
+        private void AddValue(int deltaValue)
+        {
+            value += deltaValue;
             onValueChanged?.Invoke(value);
-            parent?.OnChildValueChanged(oldValue, newValue);
+            parent?.OnChildValueChanged(deltaValue);
         }
     }
 }

@@ -8,7 +8,7 @@ namespace Examples
 {
     public class Network : Entity, INetwork
     {
-        public static Network current { get; private set; }
+        public static readonly Network current = new Network();
         
         private NetworkBase network;
 
@@ -16,7 +16,6 @@ namespace Examples
 
         public Network() : base(nameof(Network))
         {
-            current = this;
             netTime = new NetTime();
         }
         

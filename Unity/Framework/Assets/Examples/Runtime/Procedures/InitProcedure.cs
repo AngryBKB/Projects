@@ -31,7 +31,7 @@ namespace Examples
 
             var initPanel = op.Cast<InitUI>();
             
-            GameEntry.net.Init(new Network());
+            GameEntry.net.Init(Network.current);
 
 #if UNITY_EDITOR
             var l = ListPool<int>.Get();
