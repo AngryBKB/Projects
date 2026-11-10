@@ -14,7 +14,7 @@
             eventBus.Unsubscribe(handler);
         }
         
-        public static void Publish<T>(T arg) where T : IEvent
+        public static void Publish<T>(in T arg) where T : IEvent
         {
             eventBus.Publish(arg);
         }
