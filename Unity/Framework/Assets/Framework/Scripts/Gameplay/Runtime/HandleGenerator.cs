@@ -7,6 +7,11 @@
         public static int GenerateNew()
         {
             handle += 1;
+            if (handle == 0)
+            {
+                handle = 1;
+            }
+            
             return handle;
         }
     }
