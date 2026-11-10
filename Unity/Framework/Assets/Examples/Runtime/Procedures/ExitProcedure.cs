@@ -15,7 +15,7 @@ namespace Examples
                 Player.current = null;
             }
             
-            GameEntry.net.Close();
+            GameContext.net.Close();
         }
     }
 }

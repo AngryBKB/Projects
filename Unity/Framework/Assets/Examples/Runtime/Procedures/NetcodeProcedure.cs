@@ -17,11 +17,11 @@ namespace Examples
         {
             yield return base.Enter();
             
-            var data = (NetcodeProcedureData)GameEntry.procedure.GetData(this);
+            var data = (NetcodeProcedureData)GameContext.procedure.GetData(this);
             sceneAsset = Assets.current.LoadScene(data.scene) as SceneAsset;
             yield return sceneAsset;
             
-            yield return GameEntry.ui.OpenUI(UIType.Netcode);
+            yield return GameContext.ui.OpenUI(UIType.Netcode);
             yield return FadeOut();
         }
         
@@ -32,7 +32,7 @@ namespace Examples
         public override IEnumerator Leave()
         {
             yield return FadeIn();
-            GameEntry.ui.CloseAllUI(true);
+            GameContext.ui.CloseAllUI(true);
             if (NetworkManager.Instance != null)
             {
                 NetworkManager.Instance.Shutdown();

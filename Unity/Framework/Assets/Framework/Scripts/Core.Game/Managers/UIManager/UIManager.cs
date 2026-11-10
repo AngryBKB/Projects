@@ -59,7 +59,7 @@ namespace Framework.Core.Game
 		{
 			//yield return base.Entry();
 			uiRoot.GetUICamera().allowMSAA = true;
-			var configs = GameEntry.config.GetAll<UIGroupConfig>();
+			var configs = GameContext.config.GetAll<UIGroupConfig>();
 			groups = new Dictionary<string, UIGroup>(configs.Length);
 			var uiLayers = uiRoot.GetUILayersRoot();
 			foreach (var config in configs)
@@ -99,7 +99,7 @@ namespace Framework.Core.Game
 
 		public UIOperation OpenUI(int id, params object[] args)
 		{
-			var config = GameEntry.config.Get<UIConfig>(id);
+			var config = GameContext.config.Get<UIConfig>(id);
 			if (config == null)
 			{
 				Log.ErrorFormat("not exist UIConfig, id:{0}", id);
@@ -117,7 +117,7 @@ namespace Framework.Core.Game
 
 		public bool TryGetGroup(int id, out UIGroup group)
 		{
-			var config = GameEntry.config.Get<UIGroupConfig>(id);
+			var config = GameContext.config.Get<UIGroupConfig>(id);
 			if (config != null)
 			{
 				return groups.TryGetValue(config.Layer, out group);
@@ -129,7 +129,7 @@ namespace Framework.Core.Game
 
 		public void CloseUI(int id, UICloseFlag flag = UICloseFlag.Normal)
 		{
-			var config = GameEntry.config.Get<UIConfig>(id);
+			var config = GameContext.config.Get<UIConfig>(id);
 			if (config == null)
 			{
 				Log.ErrorFormat("not exist UIConfig for type({0}) to open", id);
@@ -282,7 +282,7 @@ namespace Framework.Core.Game
 		public bool GetUI(int id, out UI ui )
 		{
 			ui = null;
-			var config = GameEntry.config.Get<UIConfig>(id);
+			var config = GameContext.config.Get<UIConfig>(id);
 			if (config == null)
 			{
 				Log.ErrorFormat("not exist UIConfig for type({0})", id);
@@ -307,7 +307,7 @@ namespace Framework.Core.Game
 		public bool GetUIOperation(int id, out UIOperation uiOperation, bool onlyOpened = true)
 		{
 			uiOperation = null;
-			var config = GameEntry.config.Get<UIConfig>(id);
+			var config = GameContext.config.Get<UIConfig>(id);
 			if (config == null)
 			{
 				Log.ErrorFormat("not exist UIConfig for type({0})", id);
@@ -384,7 +384,7 @@ namespace Framework.Core.Game
 		
 		public bool IsExistUI(int id, bool onlyOpened = true)
 		{
-			var config = GameEntry.config.Get<UIConfig>(id);
+			var config = GameContext.config.Get<UIConfig>(id);
 			if (config == null)
 			{
 				Log.ErrorFormat("not exist UIConfig for type({0})", id);

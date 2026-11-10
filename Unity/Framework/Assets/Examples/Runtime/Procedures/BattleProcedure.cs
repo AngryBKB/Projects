@@ -43,7 +43,7 @@ namespace Examples
 
             GameCursor.Instance.SetCursorType(CursorType.Default, true);
             
-            yield return GameEntry.ui.OpenUI(UIType.Battle);
+            yield return GameContext.ui.OpenUI(UIType.Battle);
             yield return FadeOut();
         }
 
@@ -78,7 +78,7 @@ namespace Examples
             ListPool<Asset>.Release(loadedAsset);
             loadedAsset = null;
 
-            GameEntry.ui.CloseAllUI(true);
+            GameContext.ui.CloseAllUI(true);
             yield return sceneAsset.UnloadAsync();
             yield return base.Leave();
         }

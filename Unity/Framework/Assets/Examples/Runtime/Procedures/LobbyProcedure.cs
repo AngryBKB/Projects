@@ -22,15 +22,15 @@ namespace Examples
             sceneAsset = Assets.current.LoadScene("Scenes/StateSync/Scene1.unity") as SceneAsset;
             yield return sceneAsset;
 
-            yield return GameEntry.ui.OpenUI(UIType.Lobby);
-            GameEntry.ui.uiRoot.GetUICamera().orthographic = true;
+            yield return GameContext.ui.OpenUI(UIType.Lobby);
+            GameContext.ui.uiRoot.GetUICamera().orthographic = true;
             
             yield return FadeOut();
         }
 
         public static async UniTaskVoid EnterLobby()
         {
-            await GameEntry.procedure.Change<LobbyProcedure>();
+            await GameContext.procedure.Change<LobbyProcedure>();
             
             var c2s_enterLobby = new C2S_EnterLobby();
             var response = await Player.current.session.Call(c2s_enterLobby);
@@ -52,7 +52,7 @@ namespace Examples
             var c2s_leaveLobby = new C2S_LeaveLobby();
             await Player.current.session.Call(c2s_leaveLobby);
             CloseLobby();
-            await GameEntry.procedure.Change<MainProcedure>();
+            await GameContext.procedure.Change<MainProcedure>();
         }
 
         protected override void OnEscape(in UIEscapeEvent arg)
@@ -62,7 +62,7 @@ namespace Examples
         public override IEnumerator Leave()
         {
             yield return FadeIn();
-            GameEntry.ui.CloseAllUI(true);
+            GameContext.ui.CloseAllUI(true);
             yield return sceneAsset.UnloadAsync();
             yield return base.Leave();
         }

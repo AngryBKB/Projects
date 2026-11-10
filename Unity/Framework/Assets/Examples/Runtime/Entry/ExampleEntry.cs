@@ -8,7 +8,7 @@ namespace Examples
         protected override IEnumerator Start()
         {
             yield return base.Start();
-            yield return procedure.Change<InitProcedure>();
+            yield return GameContext.procedure.Change<InitProcedure>();
         }
     }
 }

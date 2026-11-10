@@ -40,7 +40,7 @@ namespace Examples
 
         public static void ShowFloatingTextByKey(string key)
         {
-            ShowFloatingText(GameEntry.localization.Get(key));
+            ShowFloatingText(GameContext.localization.Get(key));
         }
 
         private void ShowFloatingTextInternal(string txt)

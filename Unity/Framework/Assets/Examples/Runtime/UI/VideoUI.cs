@@ -44,10 +44,10 @@ namespace Examples
             skipBtnKeepTimer = skipBtnKeepTime;
             skipBtnDisappearTimer = skipBtnDisappearTime;
 
-            musicVol = GameEntry.sound.GetVolume(1);
+            musicVol = GameContext.sound.GetVolume(1);
             if (musicVol > 0)
             {
-                GameEntry.sound.SetVolume(1, 0);
+                GameContext.sound.SetVolume(1, 0);
             }
 
             skipBtn.AddListener(CloseUI);
@@ -133,7 +133,7 @@ namespace Examples
 
             if (musicVol > 0)
             {
-                GameEntry.sound.SetVolume(1, musicVol);
+                GameContext.sound.SetVolume(1, musicVol);
             }
 
             videoPlayer.loopPointReached -= OnPlayEnd;

@@ -93,7 +93,7 @@ namespace Framework.Core.Game
 
 		protected void CloseUI()
 		{
-			GameEntry.ui.CloseUI(op);
+			GameContext.ui.CloseUI(op);
 		}
 
 		internal bool Escape()
@@ -108,7 +108,7 @@ namespace Framework.Core.Game
 
 		protected void SendMessage(int to, object arg)
 		{
-			GameEntry.ui.SendMessage(to, arg, op.id);
+			GameContext.ui.SendMessage(to, arg, op.id);
 		}
 
 		public virtual void AcceptMessage(int from, object arg)

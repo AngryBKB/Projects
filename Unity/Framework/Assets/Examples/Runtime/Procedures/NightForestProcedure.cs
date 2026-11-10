@@ -16,7 +16,7 @@ namespace Examples
             sceneAsset = Assets.current.LoadScene("Scenes/Night/Scene1.unity") as SceneAsset;
             yield return sceneAsset;
             
-            yield return GameEntry.ui.OpenUI(UIType.NightForest);
+            yield return GameContext.ui.OpenUI(UIType.NightForest);
             yield return FadeOut();
         }
 
@@ -27,7 +27,7 @@ namespace Examples
         public override IEnumerator Leave()
         {
             yield return FadeIn();
-            GameEntry.ui.CloseAllUI(true);
+            GameContext.ui.CloseAllUI(true);
             yield return sceneAsset.UnloadAsync();
             yield return base.Leave();
         }

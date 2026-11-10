@@ -49,7 +49,7 @@ namespace Examples
             sceneAsset = Assets.current.LoadScene("Scenes/QuadTree/Scene1.unity") as SceneAsset;
             yield return sceneAsset;
 
-            yield return GameEntry.ui.OpenUI(UIType.QuadTree);
+            yield return GameContext.ui.OpenUI(UIType.QuadTree);
             
             var camera = CameraManager.Instance.main.GetCamera();
             orthographic = camera.orthographic;
@@ -117,7 +117,7 @@ namespace Examples
             ListPool<Asset>.Release(loadedAsset);
             loadedAsset = null;
             
-            GameEntry.ui.CloseAllUI(true);
+            GameContext.ui.CloseAllUI(true);
             yield return sceneAsset.UnloadAsync();
             yield return base.Leave();
         }

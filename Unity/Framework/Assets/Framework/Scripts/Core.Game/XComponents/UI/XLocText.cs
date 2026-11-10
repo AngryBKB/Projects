@@ -78,10 +78,10 @@ namespace Framework.Core.Game
 #if UNITY_EDITOR
                 if (Application.isPlaying)
                 {
-                    text = GameEntry.localization.Get(key);
+                    text = GameContext.localization.Get(key);
                 }
 #else
-                text = GameEntry.localization.Get(key);
+                text = GameContext.localization.Get(key);
 #endif
             }
         }

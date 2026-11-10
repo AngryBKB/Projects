@@ -26,7 +26,7 @@ namespace Examples.Lockstep
             unit = unitView.unit;
             c_unitCmd.cmds.id = unit.id;
 
-            if (GameEntry.ui.GetUI(UIType.Lockstep, out var ui))
+            if (GameContext.ui.GetUI(UIType.Lockstep, out var ui))
             {
                 var lockstepUI = (LockstepUI) ui;
                 joystick = lockstepUI.joystick;

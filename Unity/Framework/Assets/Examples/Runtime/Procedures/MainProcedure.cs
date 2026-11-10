@@ -19,16 +19,16 @@ namespace Examples
             GlobalEvent.Subscribe<UIOpenedEvent>(OnUIOpened);
             GlobalEvent.Subscribe<UIClosedEvent>(OnUIClosed);
             
-            GameEntry.sound.PlaySound(1);
-            yield return GameEntry.ui.OpenUI(UIType.Main);
+            GameContext.sound.PlaySound(1);
+            yield return GameContext.ui.OpenUI(UIType.Main);
 
-            var sceneData = GameEntry.procedure.GetData(this);
+            var sceneData = GameContext.procedure.GetData(this);
             if (sceneData is MainSceneData data && data.snapshot != null)
             {
                 yield return data.snapshot.OpenAsync();
             }
 
-            GameEntry.ui.uiRoot.GetUICamera().orthographic = false;
+            GameContext.ui.uiRoot.GetUICamera().orthographic = false;
 
             yield return FadeOut();
         }
@@ -48,14 +48,14 @@ namespace Examples
             yield return FadeIn();
             GlobalEvent.Unsubscribe<UIClosedEvent>(OnUIClosed);
             GlobalEvent.Unsubscribe<UIOpenedEvent>(OnUIOpened);
-            GameEntry.pool.ClearObjectPool();
-            GameEntry.pool.ClearClassPool();
+            GameContext.pool.ClearObjectPool();
+            GameContext.pool.ClearClassPool();
 
-            var sceneData = new MainSceneData { snapshot = GameEntry.ui.CreateSnapshot(2) };
-            GameEntry.procedure.SaveData(this, sceneData);
-            GameEntry.ui.CloseAllUI(true);
+            var sceneData = new MainSceneData { snapshot = GameContext.ui.CreateSnapshot(2) };
+            GameContext.procedure.SaveData(this, sceneData);
+            GameContext.ui.CloseAllUI(true);
 
-            GameEntry.ui.uiRoot.GetUICamera().orthographic = true;
+            GameContext.ui.uiRoot.GetUICamera().orthographic = true;
 
             yield return base.Leave();
         }

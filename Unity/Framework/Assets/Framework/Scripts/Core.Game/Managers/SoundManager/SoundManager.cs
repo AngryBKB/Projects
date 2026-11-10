@@ -23,7 +23,7 @@ namespace Framework.Core.Game
             
             audioMixer = (AudioMixer)audioMixerAsset.asset;
 
-            var configs = GameEntry.config.GetAll<SoundGroupConfig>();
+            var configs = GameContext.config.GetAll<SoundGroupConfig>();
             soundGroups = new Dictionary<int, SoundGroup>(configs.Length);
             foreach (var config in configs)
             {
@@ -40,7 +40,7 @@ namespace Framework.Core.Game
 
         public void PlaySound(int id)
         {
-            var config = GameEntry.config.Get<SoundConfig>(id);
+            var config = GameContext.config.Get<SoundConfig>(id);
             if (config == null)
             {
                 Log.ErrorFormat("not exist sound config for: {0}", id);

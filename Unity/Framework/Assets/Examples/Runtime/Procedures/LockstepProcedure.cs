@@ -20,11 +20,11 @@ namespace Examples
         {
             yield return base.Enter();
 
-            yield return GameEntry.ui.OpenUI(UIType.LockstepLoading);
+            yield return GameContext.ui.OpenUI(UIType.LockstepLoading);
             yield return FadeOut();
 
             loadingValue = 0.1f;
-            loadingTimerHandle = GameEntry.timer.AddTimer(LoadingTimer, 0, 0.25f);
+            loadingTimerHandle = GameContext.timer.AddTimer(LoadingTimer, 0, 0.25f);
 
             sceneAsset = Assets.current.LoadScene("Scenes/Lockstep/Scene1.unity") as SceneAsset;
             while (!sceneAsset.isDone)
@@ -35,8 +35,8 @@ namespace Examples
 
             loadingValue = 0.9f;
             
-            GameEntry.ui.uiRoot.GetUICamera().orthographic = true;
-            yield return GameEntry.ui.OpenUI(UIType.Lockstep);
+            GameContext.ui.uiRoot.GetUICamera().orthographic = true;
+            yield return GameContext.ui.OpenUI(UIType.Lockstep);
 
             // var wait = new WaitForSeconds(0.15f);
             // while (loadingValue < 1)
@@ -53,7 +53,7 @@ namespace Examples
             loadingValue = 1;
             SendLoadingValue(loadingValue);
             
-            GameEntry.timer.RemoveTimer(loadingTimerHandle);
+            GameContext.timer.RemoveTimer(loadingTimerHandle);
             
             yield return LockstepManager.Instance.TryStart();
         }
@@ -78,7 +78,7 @@ namespace Examples
         private static async UniTask ExitGameAsync()
         {
             await LockstepManager.Instance.Exit();
-            await GameEntry.procedure.Change<MainProcedure>();
+            await GameContext.procedure.Change<MainProcedure>();
         }
 
         protected override void OnEscape(in UIEscapeEvent arg)
@@ -88,7 +88,7 @@ namespace Examples
         public override IEnumerator Leave()
         {
             yield return FadeIn();
-            GameEntry.ui.CloseAllUI(true);
+            GameContext.ui.CloseAllUI(true);
             yield return sceneAsset.UnloadAsync();
             LockstepManager.TryDispose();
             yield return base.Leave();

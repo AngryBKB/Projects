@@ -18,7 +18,7 @@ namespace Examples
 
             quitBtn.AddListener(GameApplication.TryQuitGame);
             cancelBtn.AddListener(CloseUI);
-            backToLoginBtn.SetActive(!GameEntry.procedure.CurrentIs<LoginProcedure>());
+            backToLoginBtn.SetActive(!GameContext.procedure.CurrentIs<LoginProcedure>());
             backToLoginBtn.AddListener(LoginProcedure.ExitTo);
         }
 

@@ -37,7 +37,7 @@ namespace Examples
                 var canvas = rpgUI.GetComponentInParent<Canvas>().rootCanvas;
 
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
-                canvas.worldCamera = GameEntry.ui.uiRoot.GetUICamera();
+                canvas.worldCamera = GameContext.ui.uiRoot.GetUICamera();
 
                 var layer = UIRoot.firstDesignLayer;
                 canvas.planeDistance = layer.planeDistance;

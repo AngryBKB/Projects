@@ -47,7 +47,7 @@ namespace Examples
             
             var s2c_createRoom = await Player.current.session.Call(new C2S_CreateRoom()) as S2C_CreateRoom;
             RoomManager.Instance.EnterRoom(s2c_createRoom.roomData);
-            await GameEntry.ui.OpenUI(UIType.Room);
+            await GameContext.ui.OpenUI(UIType.Room);
         }
         
         private static void JoinRoom()
@@ -58,7 +58,7 @@ namespace Examples
                 return;
             }
             
-            GameEntry.ui.OpenUI(UIType.RoomJoin);
+            GameContext.ui.OpenUI(UIType.RoomJoin);
         }
 
         private static void CreateLocalRoom()
@@ -72,12 +72,12 @@ namespace Examples
 
             RoomManager.Instance.EnterRoom(LockstepServer.Instance.GetRoomData());
             NetworkDiscoveryLockstep.instance.StartServer();
-            GameEntry.ui.OpenUI(UIType.Room, true);
+            GameContext.ui.OpenUI(UIType.Room, true);
         }
 
         private static void JoinLocalRoom()
         {
-            GameEntry.ui.OpenUI(UIType.RoomLocalJoin);
+            GameContext.ui.OpenUI(UIType.RoomLocalJoin);
         }
 
         private static void ClientMode()

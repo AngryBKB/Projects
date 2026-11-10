@@ -17,7 +17,7 @@ namespace Examples
         
         protected virtual void OnEscape(in UIEscapeEvent arg)
         {
-            GameEntry.ui.OpenUI(UIType.QuitApp);
+            GameContext.ui.OpenUI(UIType.QuitApp);
         }
         
         public override IEnumerator Leave()
@@ -29,8 +29,8 @@ namespace Examples
 
         protected static IEnumerator FadeIn()
         {
-            GameEntry.ui.AddMaskEscapeCount();
-            if (GameEntry.ui.GetUI(UIType.Fading, out var ui))
+            GameContext.ui.AddMaskEscapeCount();
+            if (GameContext.ui.GetUI(UIType.Fading, out var ui))
             {
                 var fading = (FadingUI)ui;
                 yield return fading.FadeIn();
@@ -39,13 +39,13 @@ namespace Examples
 
         protected static IEnumerator FadeOut()
         {
-            if (GameEntry.ui.GetUI(UIType.Fading, out var ui))
+            if (GameContext.ui.GetUI(UIType.Fading, out var ui))
             {
                 var fading = (FadingUI)ui;
                 yield return fading.FadeOut();
             }
             
-            GameEntry.ui.RemoveMaskEscapeCount();
+            GameContext.ui.RemoveMaskEscapeCount();
         }
     }
 }

@@ -97,11 +97,11 @@ namespace Examples
             reconnectMaskShown = true;
             if (reconnectText != null)
             {
-                reconnectText.text = GameEntry.localization.Get("Tips_Reconnecting");
+                reconnectText.text = GameContext.localization.Get("Tips_Reconnecting");
             }
 
             reconnectOverlay.SetActive(true);
-            GameEntry.ui.AddMaskEscapeCount();
+            GameContext.ui.AddMaskEscapeCount();
         }
 
         private void HideReconnectOverlay()
@@ -117,7 +117,7 @@ namespace Examples
                 reconnectOverlay.SetActive(false);
             }
 
-            GameEntry.ui.RemoveMaskEscapeCount();
+            GameContext.ui.RemoveMaskEscapeCount();
         }
 
         private void OnNetCall(in NetCallEvent arg)
@@ -140,8 +140,8 @@ namespace Examples
             var error = response.error;
             if (error != 0)
             {
-                var config = GameEntry.config.Get<NetErrorConfig>(error);
-                var str = GameEntry.localization.Get(config.Tip);
+                var config = GameContext.config.Get<NetErrorConfig>(error);
+                var str = GameContext.localization.Get(config.Tip);
                 Confirm.Show(str);
             }
             
@@ -186,13 +186,13 @@ namespace Examples
         private void OnConnectingCountZero()
         {
             mask.SetActive(false);
-            GameEntry.ui.RemoveMaskEscapeCount();
+            GameContext.ui.RemoveMaskEscapeCount();
         }
         
         private void OnConnectingCountOne()
         {
             mask.SetActive(true);
-            GameEntry.ui.AddMaskEscapeCount();
+            GameContext.ui.AddMaskEscapeCount();
         }
 
         private void OnDestroy()

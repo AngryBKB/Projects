@@ -96,7 +96,7 @@ namespace Examples
             RoomManager.Instance.EnterRoom(s2c_loginLan.roomData);
             Close();
             
-            await GameEntry.ui.OpenUI(UIType.Room, true);
+            await GameContext.ui.OpenUI(UIType.Room, true);
         }
 
         private void Refresh()

@@ -18,7 +18,7 @@ namespace Framework.Core.Game
 
             if (enableSound)
             {
-                GameEntry.sound.PlaySound(soundID);
+                GameContext.sound.PlaySound(soundID);
             }
 
 #if UNITY_EDITOR

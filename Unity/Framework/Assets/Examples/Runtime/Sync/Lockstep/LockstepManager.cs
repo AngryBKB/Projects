@@ -27,7 +27,7 @@ namespace Examples.Lockstep
 
         public void Connect(string ip, int port)
         {
-            session = GameEntry.net.ConnectWith(ip, port);
+            session = GameContext.net.ConnectWith(ip, port);
             session.onConnect += OnConnect;
             session.onDisconnect += OnDisconnect;
         }
@@ -63,7 +63,7 @@ namespace Examples.Lockstep
         public void Enter(GameData gameData, GameMode gameMode)
         {
             world = new LockstepWorld(gameData, gameMode);
-            GameEntry.procedure.Change<LockstepProcedure>();
+            GameContext.procedure.Change<LockstepProcedure>();
         }
 
         public IEnumerator TryStart()
@@ -91,7 +91,7 @@ namespace Examples.Lockstep
                 Start();
             }
             
-            GameEntry.ui.CloseUI(UIType.LockstepLoading, true);
+            GameContext.ui.CloseUI(UIType.LockstepLoading, true);
         }
         
         public void Start()

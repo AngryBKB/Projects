@@ -17,7 +17,7 @@ namespace Framework.Core.Game
         protected internal override IEnumerator OnStart()
         {
             //yield return base.Entry();
-            language = (Language) GameEntry.settings.GetInt(languageKey);
+            language = (Language) GameContext.settings.GetInt(languageKey);
             if (language == Language.Unspecified)
             {
                 language = SystemHelper.systemLanguage;
@@ -48,11 +48,11 @@ namespace Framework.Core.Game
             if (language == Language.Unspecified)
             {
                 language = SystemHelper.systemLanguage;
-                GameEntry.settings.DeleteKey(languageKey);
+                GameContext.settings.DeleteKey(languageKey);
             }
             else
             {
-                GameEntry.settings.SetInt(languageKey, (int)language);
+                GameContext.settings.SetInt(languageKey, (int)language);
             }
 
             StartCoroutine(LoadLanguage(language));
@@ -78,9 +78,9 @@ namespace Framework.Core.Game
         // {
         //     get
         //     {
-        //         if (GameEntry.settings.HasKey(languageKey))
+        //         if (GameContext.settings.HasKey(languageKey))
         //         {
-        //             return (Language)GameEntry.settings.GetInt(languageKey) != language;
+        //             return (Language)GameContext.settings.GetInt(languageKey) != language;
         //         }
         //         
         //         return false;

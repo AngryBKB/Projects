@@ -320,11 +320,11 @@ namespace Examples
             ISession next;
             if (!string.IsNullOrEmpty(host) && port > 0)
             {
-                next = GameEntry.net.ConnectWith(host, port);
+                next = GameContext.net.ConnectWith(host, port);
             }
             else
             {
-                next = GameEntry.net.Connect();
+                next = GameContext.net.Connect();
             }
 
             if (next == null)
@@ -412,7 +412,7 @@ namespace Examples
                 state = terminal;
             }
 
-            if (GameEntry.ui.GetUI(UIType.NetworkListener, out var ui) && ui is NetworkListenerUI listener)
+            if (GameContext.ui.GetUI(UIType.NetworkListener, out var ui) && ui is NetworkListenerUI listener)
             {
                 listener.ClearConnectingCount();
             }
@@ -420,7 +420,7 @@ namespace Examples
             var player = entity as Player;
             if (player != null)
             {
-                player.ShowDisconnected(GameEntry.localization.Get(tipKey));
+                player.ShowDisconnected(GameContext.localization.Get(tipKey));
             }
         }
 
@@ -438,13 +438,13 @@ namespace Examples
         private void SaveToken(string value)
         {
             token = value;
-            GameEntry.settings.SetString(Keys.Player_ReconnectToken.WithApplicationPath(), value);
+            GameContext.settings.SetString(Keys.Player_ReconnectToken.WithApplicationPath(), value);
         }
 
         private void ClearToken()
         {
             token = null;
-            GameEntry.settings.DeleteKey(Keys.Player_ReconnectToken.WithApplicationPath());
+            GameContext.settings.DeleteKey(Keys.Player_ReconnectToken.WithApplicationPath());
         }
 
         private void StopPing()

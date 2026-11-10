@@ -7,7 +7,7 @@ namespace Framework.Core.Extension
     {
         public static void SendMessage(this UI ui, Enum to, object arg)
         {
-            GameEntry.ui.SendMessage(to.GetHashCode(), arg, ui.id);
+            GameContext.ui.SendMessage(to.GetHashCode(), arg, ui.id);
         }
     }
 }

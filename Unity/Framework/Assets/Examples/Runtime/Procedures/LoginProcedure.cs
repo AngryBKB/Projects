@@ -14,23 +14,23 @@ namespace Examples
         public override IEnumerator Enter()
         {
             yield return base.Enter();
-            GameEntry.procedure.ClearDatas();
-            yield return GameEntry.ui.OpenUI(UIType.Login);
-            if (GameEntry.procedure.last is InitProcedure)
+            GameContext.procedure.ClearDatas();
+            yield return GameContext.ui.OpenUI(UIType.Login);
+            if (GameContext.procedure.last is InitProcedure)
             {
-                GameEntry.sound.PlaySound(1);
-                if (GameEntry.settings.TryGetFloat(Keys.ScreenHorizontalOffset, out var value))
+                GameContext.sound.PlaySound(1);
+                if (GameContext.settings.TryGetFloat(Keys.ScreenHorizontalOffset, out var value))
                 {
-                    GameEntry.ui.offset = new Vector4(value, value, 0, 0);
+                    GameContext.ui.offset = new Vector4(value, value, 0, 0);
                 }
                 
-                var groups = GameEntry.config.GetAll<SoundGroupConfig>();
+                var groups = GameContext.config.GetAll<SoundGroupConfig>();
                 foreach (var group in groups)
                 {
                     var key = string.Format(Keys.SoundVolume, (SoundGroupType)group.ID);
-                    if (GameEntry.settings.TryGetFloat(key, out var volume))
+                    if (GameContext.settings.TryGetFloat(key, out var volume))
                     {
-                        GameEntry.sound.SetVolume(group.ID, volume);
+                        GameContext.sound.SetVolume(group.ID, volume);
                     }
                 }
             }
@@ -42,7 +42,7 @@ namespace Examples
             var now = DateTimeOffset.Now;
             Network.current.netTime.SyncTime(now.ToUnixTimeMilliseconds() / 1000d);
             Network.current.netTime.SetTimeZone(now.Offset);
-            GameEntry.net.Setup();
+            GameContext.net.Setup();
             Player.Setup();
         }
 
@@ -75,13 +75,13 @@ namespace Examples
         
         private static void OpenMainProcedure()
         {
-            GameEntry.procedure.Change<MainProcedure>();
+            GameContext.procedure.Change<MainProcedure>();
         }
 
         public override IEnumerator Leave()
         {
             yield return FadeIn();
-            GameEntry.ui.CloseAllUI(true);
+            GameContext.ui.CloseAllUI(true);
             yield return base.Leave();
         }
 
@@ -92,8 +92,8 @@ namespace Examples
 
         private static async UniTask ExitToAsync()
         {
-            await GameEntry.procedure.Change<ExitProcedure>();
-            await GameEntry.procedure.Change<LoginProcedure>();
+            await GameContext.procedure.Change<ExitProcedure>();
+            await GameContext.procedure.Change<LoginProcedure>();
         }
     }
 }

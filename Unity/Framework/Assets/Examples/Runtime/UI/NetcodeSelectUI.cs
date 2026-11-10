@@ -34,8 +34,8 @@ namespace Examples
 
         private static void Open(string scene)
         {
-            GameEntry.procedure.SaveData<NetcodeProcedure>(new NetcodeProcedureData() { scene = scene });
-            GameEntry.procedure.Change<NetcodeProcedure>();
+            GameContext.procedure.SaveData<NetcodeProcedure>(new NetcodeProcedureData() { scene = scene });
+            GameContext.procedure.Change<NetcodeProcedure>();
         }
     }
 }

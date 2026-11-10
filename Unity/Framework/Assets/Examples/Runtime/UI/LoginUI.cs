@@ -30,7 +30,7 @@ namespace Examples
 
             fixBtn.AddListener(() =>
             {
-                Confirm.Show(GameEntry.localization.Get("FixTip"), state =>
+                Confirm.Show(GameContext.localization.Get("FixTip"), state =>
                 {
                     if (state == XConfirmState.Confirm)
                     {
@@ -43,21 +43,21 @@ namespace Examples
             enterBtn.AddListener(Connect);
             skipBtn.AddListener(Skip);
             
-            versionTxt.text = GameEntry.localization.Get("version", Assets.current.GetVersion(), SystemHelper.appVersion);
-            if (GameEntry.settings.TryGetString(Keys.Player_IP.WithApplicationPath(), out var ip))
+            versionTxt.text = GameContext.localization.Get("version", Assets.current.GetVersion(), SystemHelper.appVersion);
+            if (GameContext.settings.TryGetString(Keys.Player_IP.WithApplicationPath(), out var ip))
             {
                 ipIf.text = ip;
             }
 
-            if (GameEntry.settings.TryGetString(Keys.Player_Port.WithApplicationPath(), out var port))
+            if (GameContext.settings.TryGetString(Keys.Player_Port.WithApplicationPath(), out var port))
             {
                 portIf.text = port;
             }
 
-            if (GameEntry.settings.HasKey(Keys.Player_Token.WithApplicationPath()))
+            if (GameContext.settings.HasKey(Keys.Player_Token.WithApplicationPath()))
             {
-                token = GameEntry.settings.GetString(Keys.Player_Token.WithApplicationPath());
-                accountIf.text = GameEntry.settings.GetString(Keys.Player_Account.WithApplicationPath());
+                token = GameContext.settings.GetString(Keys.Player_Token.WithApplicationPath());
+                accountIf.text = GameContext.settings.GetString(Keys.Player_Account.WithApplicationPath());
                 passwordIf.text = "00000000";
             }
             
@@ -91,11 +91,11 @@ namespace Examples
             ISession session;
             if (!string.IsNullOrEmpty(ip) && port > 0)
             {
-                session = GameEntry.net.ConnectWith(ip, port);
+                session = GameContext.net.ConnectWith(ip, port);
             }
             else
             {
-                session = GameEntry.net.Connect();
+                session = GameContext.net.Connect();
             }
             
             Player.current.session.SetSession(session);
@@ -121,7 +121,7 @@ namespace Examples
             }
             
             UnbindSessionEvent();
-            //GameEntry.net.Close();
+            //GameContext.net.Close();
 
             enterBtn.interactable = true;
             FloatingTextUI.ShowFloatingTextByKey("Server_connect_failed");
@@ -154,12 +154,12 @@ namespace Examples
             {
                 if (!useToken && !string.IsNullOrEmpty(s2c_login.token))
                 {
-                    GameEntry.settings.SetString(Keys.Player_Account.WithApplicationPath(), account);
-                    GameEntry.settings.SetString(Keys.Player_Token.WithApplicationPath(), s2c_login.token);
+                    GameContext.settings.SetString(Keys.Player_Account.WithApplicationPath(), account);
+                    GameContext.settings.SetString(Keys.Player_Token.WithApplicationPath(), s2c_login.token);
                 }
 
-                GameEntry.settings.SetString(Keys.Player_IP.WithApplicationPath(), ipIf.text);
-                GameEntry.settings.SetString(Keys.Player_Port.WithApplicationPath(), portIf.text);
+                GameContext.settings.SetString(Keys.Player_IP.WithApplicationPath(), ipIf.text);
+                GameContext.settings.SetString(Keys.Player_Port.WithApplicationPath(), portIf.text);
                 int.TryParse(portIf.text, out var savedPort);
                 Player.current.GetComponent<ClientConnection>().CompleteLogin(s2c_login.reconnectToken, ipIf.text, savedPort);
 
@@ -169,8 +169,8 @@ namespace Examples
             {
                 if (useToken)
                 {
-                    GameEntry.settings.DeleteKey(Keys.Player_Account.WithApplicationPath());
-                    GameEntry.settings.DeleteKey(Keys.Player_Token.WithApplicationPath());
+                    GameContext.settings.DeleteKey(Keys.Player_Account.WithApplicationPath());
+                    GameContext.settings.DeleteKey(Keys.Player_Token.WithApplicationPath());
                     
                     token = null;
                     accountIf.text = "";

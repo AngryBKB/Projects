@@ -24,7 +24,7 @@ namespace Examples
         {
             if (root == null)
             {
-                GameEntry.ui.TryGetGroup(2, out var group);
+                GameContext.ui.TryGetGroup(2, out var group);
                 root = group.GetTransform();
             }
             

@@ -35,7 +35,7 @@ namespace Examples
     {
         public static void Show(string content, Callback<XConfirmState> callback = null, bool showCancel = true)
         {
-            if (GameEntry.ui.GetUI(UIType.Confirm, out var ui))
+            if (GameContext.ui.GetUI(UIType.Confirm, out var ui))
             {
                 var confirmPanel = (ConfirmUI)ui;
                 confirmPanel.Show(content, callback, showCancel);
@@ -44,7 +44,7 @@ namespace Examples
         
         public static XConfirmOperation ShowAsync(string content, bool showCancel = true)
         {
-            if (GameEntry.ui.GetUI(UIType.Confirm, out var ui))
+            if (GameContext.ui.GetUI(UIType.Confirm, out var ui))
             {
                 var confirmPanel = (ConfirmUI)ui;
                 return confirmPanel.ShowAsync(content, showCancel);

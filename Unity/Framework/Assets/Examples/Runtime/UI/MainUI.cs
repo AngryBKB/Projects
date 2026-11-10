@@ -94,7 +94,7 @@ namespace Examples
             button0.AddListenerAsync(async () =>
             {
                 Log.DebugFormat("start frame Button (1) 1: {0}", frame);
-                var temp = GameEntry.pool.GetObject("Prefabs/Reusables/Image2.prefab", args: new Vector3(-300, 0, 0));
+                var temp = GameContext.pool.GetObject("Prefabs/Reusables/Image2.prefab", args: new Vector3(-300, 0, 0));
                 ops.Add(temp);
                 await temp;
                 Log.DebugFormat("end frame Button (1) 2: {0} {1}", frame, temp.reusable.name);
@@ -107,7 +107,7 @@ namespace Examples
                 {
                     var temp = ops[0];
                     ops.RemoveAt(0);
-                    GameEntry.pool.ReleaseObject(temp);
+                    GameContext.pool.ReleaseObject(temp);
                 }
             });
             
@@ -115,7 +115,7 @@ namespace Examples
             // button2.AddListenerAsync(async () =>
             // {
             //     Log.Debug($"start frame Button (2) 1: {frame}");
-            //     var keeper = GameEntry.pool.GetObject("Prefabs/Reusables/Image2.prefab", args: new Vector3(-300, 0, 0));
+            //     var keeper = GameContext.pool.GetObject("Prefabs/Reusables/Image2.prefab", args: new Vector3(-300, 0, 0));
             //     await keeper;
             //     Log.Debug($"end frame Button (2) 2: {frame} {keeper.reusable.name}");
             // });
@@ -123,7 +123,7 @@ namespace Examples
             button3 = transform.Find("Root/RightPanel/Button (3)").GetComponent<XButton>();
             button3.AddListener(() =>
             {
-                GameEntry.pool.ClearObjectPool("Prefabs/Reusables/Image2.prefab");
+                GameContext.pool.ClearObjectPool("Prefabs/Reusables/Image2.prefab");
                 ops.Clear();
             });
 
@@ -159,25 +159,25 @@ namespace Examples
                 //await UniTask.NextFrame();
             });
             
-            transform.Find("Root/RightPanel/postEffectBtn").GetComponent<XButton>().AddListener(() => GameEntry.ui.OpenUI(UIType.PostEffect));
+            transform.Find("Root/RightPanel/postEffectBtn").GetComponent<XButton>().AddListener(() => GameContext.ui.OpenUI(UIType.PostEffect));
 
             //rawImage.LoadTexture("Textures/BackGround/2").Forget();
-            timerHandle = GameEntry.timer.AddTimer(TimerCall1, 0, 1);
-            //GameEntry.timer.AddTimer(TimerCall2, 0.5f, 1);
+            timerHandle = GameContext.timer.AddTimer(TimerCall1, 0, 1);
+            //GameContext.timer.AddTimer(TimerCall2, 0.5f, 1);
 
-            settingBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Setting));
-            playBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Video, "Videos/Dota 2.mp4"));
-            battleBtn.AddListener(() => GameEntry.procedure.Change<NightForestProcedure>());
-            netcodeBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.NetcodeSelect));
+            settingBtn.AddListener(() => GameContext.ui.OpenUI(UIType.Setting));
+            playBtn.AddListener(() => GameContext.ui.OpenUI(UIType.Video, "Videos/Dota 2.mp4"));
+            battleBtn.AddListener(() => GameContext.procedure.Change<NightForestProcedure>());
+            netcodeBtn.AddListener(() => GameContext.ui.OpenUI(UIType.NetcodeSelect));
             lockstepBtn.AddListener(() =>
             {
                 if (RoomManager.Instance.hasRoom)
                 {
-                    GameEntry.ui.OpenUI(UIType.Room);
+                    GameContext.ui.OpenUI(UIType.Room);
                 }
                 else
                 {
-                    GameEntry.ui.OpenUI(UIType.RoomModeSelect);
+                    GameContext.ui.OpenUI(UIType.RoomModeSelect);
                 }
             });
             
@@ -200,24 +200,24 @@ namespace Examples
                     return;
                 }
                 
-                GameEntry.ui.OpenUI(UIType.Chat);
+                GameContext.ui.OpenUI(UIType.Chat);
             });
             
-            scrollListDemoBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.ScrollListDemo));
-            downloadBtn.AddListener(() => GameEntry.ui.OpenUI(UIType.Download));
-            abilityBtn.AddListener(() => GameEntry.procedure.Change<BattleProcedure>());
-            quadTreeBtn.AddListener(() => GameEntry.procedure.Change<QuadTreeProcedure>());
-            gpuDrivenBtn.AddListener(() => GameEntry.procedure.Change<GPUDrivenProcedure>());
+            scrollListDemoBtn.AddListener(() => GameContext.ui.OpenUI(UIType.ScrollListDemo));
+            downloadBtn.AddListener(() => GameContext.ui.OpenUI(UIType.Download));
+            abilityBtn.AddListener(() => GameContext.procedure.Change<BattleProcedure>());
+            quadTreeBtn.AddListener(() => GameContext.procedure.Change<QuadTreeProcedure>());
+            gpuDrivenBtn.AddListener(() => GameContext.procedure.Change<GPUDrivenProcedure>());
             saveBtn.AddListener(() => StartCoroutine(Save()));
             loadBtn.AddListener(() => StartCoroutine(Load()));
             image0.transform.DOLocalMoveX(420, 1);
 
-            var config = GameEntry.config.Get<TestConfig>(1);
+            var config = GameContext.config.Get<TestConfig>(1);
             Log.Debug(config);
 
             image0.LoadSprite("Sprites/Login/apple.png");
 
-            typeWriter.Play(GameEntry.localization.Get("TestText"));
+            typeWriter.Play(GameContext.localization.Get("TestText"));
 
             LoadMainSheet();
 
@@ -272,7 +272,7 @@ namespace Examples
             };
 
             Log.DebugFormat("s:{0}", frame);
-            yield return GameEntry.file.SaveAsync("test.txt", tc);
+            yield return GameContext.file.SaveAsync("test.txt", tc);
             Log.DebugFormat("e:{0}", frame);
         }
 
@@ -280,7 +280,7 @@ namespace Examples
         {
             Log.DebugFormat("s:{0}", frame);
 
-            var tc = GameEntry.file.LoadAsync<TestClass>("test.txt");
+            var tc = GameContext.file.LoadAsync<TestClass>("test.txt");
             yield return tc;
             
             Log.DebugFormat("e:{0}", frame);
@@ -353,8 +353,8 @@ namespace Examples
                 capture = null;
             }
             
-            GameEntry.timer.RemoveTimer(timerHandle);
-            //GameEntry.timer.RemoveTimer(TimerCall2);
+            GameContext.timer.RemoveTimer(timerHandle);
+            //GameContext.timer.RemoveTimer(TimerCall2);
             base.OnClose();
         }
 

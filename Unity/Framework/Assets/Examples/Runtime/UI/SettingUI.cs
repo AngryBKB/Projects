@@ -39,16 +39,16 @@ namespace Examples
             englishToggle = transform.Find("grid/language/english").GetComponent<Toggle>();
             japaneseToggle = transform.Find("grid/language/japanese").GetComponent<Toggle>();
 
-            offsetSlider.value = GameEntry.ui.offset.x;
-            musicVolSlider.value = GameEntry.sound.GetVolume(1);
-            effectVolSlider.value = GameEntry.sound.GetVolume(2);
+            offsetSlider.value = GameContext.ui.offset.x;
+            musicVolSlider.value = GameContext.sound.GetVolume(1);
+            effectVolSlider.value = GameContext.sound.GetVolume(2);
 
             offsetSlider.onValueChanged.AddListener(value =>
             {
-                var offset = GameEntry.ui.offset;
+                var offset = GameContext.ui.offset;
                 offset.x = offset.y = value;
-                GameEntry.ui.offset = offset;
-                GameEntry.settings.SetFloat(Keys.ScreenHorizontalOffset, value);
+                GameContext.ui.offset = offset;
+                GameContext.settings.SetFloat(Keys.ScreenHorizontalOffset, value);
             });
             
             offsetResetBtn.AddListener(() =>
@@ -58,27 +58,27 @@ namespace Examples
             
             musicVolSlider.onValueChanged.AddListener(value =>
             {
-                GameEntry.sound.SetVolume((int)SoundGroupType.Music, value);
-                GameEntry.settings.SetFloat(string.Format(Keys.SoundVolume, SoundGroupType.Music), value);
+                GameContext.sound.SetVolume((int)SoundGroupType.Music, value);
+                GameContext.settings.SetFloat(string.Format(Keys.SoundVolume, SoundGroupType.Music), value);
             });
             
             musicResetBtn.AddListener(() =>
             {
-                musicVolSlider.value = GameEntry.sound.GetDefaultVolume((int)SoundGroupType.Music);;
+                musicVolSlider.value = GameContext.sound.GetDefaultVolume((int)SoundGroupType.Music);;
             });
             
             effectVolSlider.onValueChanged.AddListener(value =>
             {
-                GameEntry.sound.SetVolume((int)SoundGroupType.Effect, value);
-                GameEntry.settings.SetFloat(string.Format(Keys.SoundVolume, SoundGroupType.Effect), value);
+                GameContext.sound.SetVolume((int)SoundGroupType.Effect, value);
+                GameContext.settings.SetFloat(string.Format(Keys.SoundVolume, SoundGroupType.Effect), value);
             });
             
             effectResetBtn.AddListener(() =>
             {
-                effectVolSlider.value = GameEntry.sound.GetDefaultVolume((int)SoundGroupType.Effect);;
+                effectVolSlider.value = GameContext.sound.GetDefaultVolume((int)SoundGroupType.Effect);;
             });
 
-            switch (GameEntry.localization.GetLanguage())
+            switch (GameContext.localization.GetLanguage())
             {
                 case Language.ChineseSimplified:
                     chineseToggle.isOn = true;
@@ -95,7 +95,7 @@ namespace Examples
             {
                 if (isOn)
                 {
-                    GameEntry.localization.SetLanguage(Language.ChineseSimplified);
+                    GameContext.localization.SetLanguage(Language.ChineseSimplified);
                 }
             });
             
@@ -103,7 +103,7 @@ namespace Examples
             {
                 if (isOn)
                 {
-                    GameEntry.localization.SetLanguage(Language.English);
+                    GameContext.localization.SetLanguage(Language.English);
                 }
             });
             
@@ -111,7 +111,7 @@ namespace Examples
             {
                 if (isOn)
                 {
-                    GameEntry.localization.SetLanguage(Language.Japanese);
+                    GameContext.localization.SetLanguage(Language.Japanese);
                 }
             });
             
@@ -129,7 +129,7 @@ namespace Examples
                 {
                     if (SetResolutionTxt(resolutionIndex - 1))
                     {
-                        GameEntry.settings.SetInt(Keys.Resolution_Index, resolutionIndex);
+                        GameContext.settings.SetInt(Keys.Resolution_Index, resolutionIndex);
 
                         var resolution = Settings.GetResolutionByIndex(resolutionIndex);
                         ScreenHelper.SetScreenResolution((int)resolution.x, (int)resolution.y);
@@ -141,7 +141,7 @@ namespace Examples
                 {
                     if (SetResolutionTxt(resolutionIndex + 1))
                     {
-                        GameEntry.settings.SetInt(Keys.Resolution_Index, resolutionIndex);
+                        GameContext.settings.SetInt(Keys.Resolution_Index, resolutionIndex);
                         
                         var resolution = Settings.GetResolutionByIndex(resolutionIndex);
                         ScreenHelper.SetScreenResolution((int)resolution.x, (int)resolution.y);
@@ -155,7 +155,7 @@ namespace Examples
             }
 #endif
 
-            var index = GameEntry.settings.GetInt(Keys.Resolution_Index);
+            var index = GameContext.settings.GetInt(Keys.Resolution_Index);
             SetResolutionTxt(index);
 
             closeBtn.AddListener(CloseUI);

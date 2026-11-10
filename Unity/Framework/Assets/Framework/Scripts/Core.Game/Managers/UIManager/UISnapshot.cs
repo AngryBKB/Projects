@@ -28,7 +28,7 @@ namespace Framework.Core.Game
             
             foreach (var node in nodes)
             {
-                yield return GameEntry.ui.OpenUI(node.id, node.args);
+                yield return GameContext.ui.OpenUI(node.id, node.args);
             }
         }
         
@@ -41,7 +41,7 @@ namespace Framework.Core.Game
             
             foreach (var node in nodes)
             {
-                GameEntry.ui.OpenUI(node.id, node.args);
+                GameContext.ui.OpenUI(node.id, node.args);
             }
         }
     }

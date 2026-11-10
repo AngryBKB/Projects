@@ -26,12 +26,12 @@ namespace Examples
             
             UIManager.defaultCustomCreateUIOperation = config => new ExampleUIOperation(config);
             
-            var op = GameEntry.ui.OpenUI(UIType.Init);
+            var op = GameContext.ui.OpenUI(UIType.Init);
             yield return op;
 
             var initPanel = op.Cast<InitUI>();
             
-            GameEntry.net.Init(Network.current);
+            GameContext.net.Init(Network.current);
 
 #if UNITY_EDITOR
             var l = ListPool<int>.Get();
@@ -73,7 +73,7 @@ namespace Examples
             var cameraHandler = go.AddComponent<CameraHandler>();
             cameraHandler.SetCameraType(CameraType.Scene);
             
-            var uiCamera = GameEntry.ui.uiRoot.GetUICameraGameObject();
+            var uiCamera = GameContext.ui.uiRoot.GetUICameraGameObject();
             uiCamera.AddComponent<CameraEffectHandler>();
             uiCamera.AddComponent<CameraCaptureHandler>();
             
@@ -112,19 +112,19 @@ namespace Examples
             go.AddComponent<ScreenResolutionChangeChecker>();
 
             var operations = new OperationContainer();
-            op = GameEntry.ui.OpenUI(UIType.FloatingText);
+            op = GameContext.ui.OpenUI(UIType.FloatingText);
             op.locked = true;
             operations.Add(op);
             
-            op = GameEntry.ui.OpenUI(UIType.NetworkListener);
+            op = GameContext.ui.OpenUI(UIType.NetworkListener);
             op.locked = true;
             operations.Add(op);
             
-            op = GameEntry.ui.OpenUI(UIType.Confirm);
+            op = GameContext.ui.OpenUI(UIType.Confirm);
             op.locked = true;
             operations.Add(op);
             
-            op = GameEntry.ui.OpenUI(UIType.Fading);
+            op = GameContext.ui.OpenUI(UIType.Fading);
             op.locked = true;
             operations.Add(op);
 
@@ -139,12 +139,12 @@ namespace Examples
                 yield return null;
             }
 
-            GameEntry.ui.CloseUI(UIType.Init, true);
+            GameContext.ui.CloseUI(UIType.Init, true);
         }
 
         public override void Start()
         {
-            var operation = GameEntry.procedure.Change<LoginProcedure>();
+            var operation = GameContext.procedure.Change<LoginProcedure>();
             operation.onComplete += _ =>
             {
                 var launcher = Object.FindObjectOfType<Launcher>();

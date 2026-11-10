@@ -33,7 +33,7 @@ namespace Examples
             pauseTxt = transform.Find("pauseBtn/XText").GetComponent<Text>();
             closeBtn = transform.Find("closeBtn").GetComponent<Button>();
 
-            pauseTxt.text = GameEntry.localization.Get("Pause");
+            pauseTxt.text = GameContext.localization.Get("Pause");
             pauseBtn.interactable = false;
             startBtn.AddListener(OnStart);
             pauseBtn.AddListener(OnPause);
@@ -69,7 +69,7 @@ namespace Examples
                 // http://192.168.24.65:7788/Framework/test2.rar
                 // http://download.unitychina.cn/download_unity/0a5ca18544bf/TargetSupportInstaller/UnitySetup-WebGL-Support-for-Editor-2021.3.11f1.exe
                 var url = inputField.text;
-                request = Downloader.current.Download(url, PathUtility.Combine(GameEntry.file.rootPath, Path.GetFileName(url)));
+                request = Downloader.current.Download(url, PathUtility.Combine(GameContext.file.rootPath, Path.GetFileName(url)));
                 request.onComplete += OnDownloadComplete;
 
                 lastDownloadedBytes = request.GetDownloadedBytes();
@@ -95,12 +95,12 @@ namespace Examples
                 if (request.GetState() == DownloadState.Downloading)
                 {
                     request.Pause();
-                    pauseTxt.text = GameEntry.localization.Get("Resume");
+                    pauseTxt.text = GameContext.localization.Get("Resume");
                 }
                 else if (request.GetState() == DownloadState.Paused)
                 {
                     request.UnPause();
-                    pauseTxt.text = GameEntry.localization.Get("Pause");
+                    pauseTxt.text = GameContext.localization.Get("Pause");
                 }
             }
         }

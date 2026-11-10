@@ -70,7 +70,7 @@ namespace Examples
             if (s2c_enterRoom.IsSuccess())
             {
                 RoomManager.Instance.EnterRoom(s2c_enterRoom.roomData);
-                await GameEntry.ui.OpenUI(UIType.Room);
+                await GameContext.ui.OpenUI(UIType.Room);
                 Close();
             }
         }

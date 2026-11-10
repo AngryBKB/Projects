@@ -140,7 +140,7 @@ namespace Examples.Lockstep
         private static void OnStartGame(IMessage message)
         {
             LockstepManager.Instance.Start();
-            GameEntry.ui.CloseUI(UIType.LockstepLoading, true);
+            GameContext.ui.CloseUI(UIType.LockstepLoading, true);
         }
 
         private static void OnStepGame(IMessage message)

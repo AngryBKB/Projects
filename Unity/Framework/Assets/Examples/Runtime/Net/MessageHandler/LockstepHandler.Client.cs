@@ -69,7 +69,7 @@ namespace Examples.Lockstep
         private static void StartGameHandler(Session session, S_StartGame message)
         {
             LockstepManager.Instance.Start();
-            GameEntry.ui.CloseUI(UIType.LockstepLoading, true);
+            GameContext.ui.CloseUI(UIType.LockstepLoading, true);
         }
 
         private static void StepGameHandler(Session session, S_StepGame message)

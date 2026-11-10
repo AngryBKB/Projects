@@ -16,7 +16,7 @@ namespace Examples
         protected override void OnInit()
         {
             InitView();
-            updateViewTimer = GameEntry.timer.AddTimer(UpdateView, 0.2f, 0.2f);
+            updateViewTimer = GameContext.timer.AddTimer(UpdateView, 0.2f, 0.2f);
         }
 
         private void InitView()
@@ -46,7 +46,7 @@ namespace Examples
 
         protected override void OnClose()
         {
-            GameEntry.timer.RemoveTimer(updateViewTimer);
+            GameContext.timer.RemoveTimer(updateViewTimer);
         }
     }
 }
