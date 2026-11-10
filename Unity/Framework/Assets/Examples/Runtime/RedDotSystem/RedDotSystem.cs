@@ -42,28 +42,17 @@ namespace Examples
 
         public void SetValue(GameplayTag tag, int value)
         {
-            using var tags = GameplayTagContainerPool.Get();
-            var temp = tags;
-            tag.GetGameplayTagParents(ref temp);
-
-            if (tags.Count > 0)
+            if (TryFindRedDotNode(tag, out var node))
             {
-                var root = tags.First;
-                if (trees.TryGetValue(root, out var tree))
-                {
-                    if (tree.TryFindRedDotNode(tags, out var node))
-                    {
-                        node.SetValue(value);
-                    }
-                    else
-                    {
-                        Log.ErrorFormat("Node {0} has no red dot node", tag);
-                    }
-                }
-                else
-                {
-                    Log.ErrorFormat("Node {0} has no tree", root);
-                }
+                node.SetValue(value);
+            }
+        }
+
+        public void AddValue(GameplayTag tag, int addValue)
+        {
+            if (TryFindRedDotNode(tag, out var node))
+            {
+                node.AddValue(addValue);
             }
         }
 
@@ -77,7 +66,16 @@ namespace Examples
             {
                 if (trees.TryGetValue(tags.First, out var tree))
                 {
-                    return tree.TryFindRedDotNode(tags, out redDotNode);
+                    if (tree.TryFindRedDotNode(tags, out redDotNode))
+                    {
+                        return true;
+                    }
+
+                    Log.ErrorFormat("Node {0} has no red dot node", tag);
+                }
+                else
+                {
+                    Log.ErrorFormat("Node {0} has no tree", tag);
                 }
             }
 

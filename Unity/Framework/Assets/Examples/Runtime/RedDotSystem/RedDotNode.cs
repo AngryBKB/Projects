@@ -9,7 +9,7 @@ namespace Examples
         private readonly GameplayTag tag;
 
         private readonly RedDotNode parent;
-        private readonly Dictionary<GameplayTag, RedDotNode> childs = new Dictionary<GameplayTag, RedDotNode>();
+        private readonly Dictionary<GameplayTag, RedDotNode> childs = new Dictionary<GameplayTag, RedDotNode>(GameplayTag.comparer);
 
         private int selfValue;
         private int value;
@@ -50,15 +50,26 @@ namespace Examples
 
             var deltaValue = newValue - selfValue;
             selfValue = newValue;
-            AddValue(deltaValue);
+            AddValueInternal(deltaValue);
+        }
+
+        public void AddValue(int addValue)
+        {
+            if (addValue == 0)
+            {
+                return;
+            }
+            
+            selfValue += addValue;
+            AddValueInternal(addValue);
         }
         
         private void OnChildValueChanged(int deltaValue)
         {
-            AddValue(deltaValue);
+            AddValueInternal(deltaValue);
         }
         
-        private void AddValue(int deltaValue)
+        private void AddValueInternal(int deltaValue)
         {
             value += deltaValue;
             onValueChanged?.Invoke(value);

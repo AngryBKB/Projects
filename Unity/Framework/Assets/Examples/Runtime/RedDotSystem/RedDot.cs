@@ -1,6 +1,5 @@
 ﻿using Framework.Core;
 using Framework.GameplayTags;
-using Framework.Logger;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -22,10 +21,7 @@ namespace Examples
 
         private void Awake()
         {
-            if (!RedDotSystem.Instance.TryFindRedDotNode(redTag, out redDotNode))
-            {
-                Log.ErrorFormat("can not find RedDotNode: {0}", redTag.ToString());
-            }
+            RedDotSystem.Instance.TryFindRedDotNode(redTag, out redDotNode);
         }
 
         private void OnEnable()
