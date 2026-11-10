@@ -1,4 +1,5 @@
 ﻿using Framework.Core;
+using Framework.Core.Game;
 using UnityEngine;
 
 namespace Examples
@@ -26,7 +27,7 @@ namespace Examples
 
         public void Render()
         {
-            var size = SystemHelper.GetScreenSize();
+            var size = ScreenHelper.GetScreenSize();
             Render((int)size.x, (int)size.y);
         }
 
