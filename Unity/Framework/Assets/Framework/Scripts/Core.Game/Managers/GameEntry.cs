@@ -9,18 +9,18 @@ namespace Framework.Core.Game
         protected virtual void Awake()
         {
             Log.Debug("GameEntry Awake");
-            
-            var context = GameContext.CreateContext();
-            context.CreateManagers(transform.GetComponentsInChildren<Manager>());
-
-            GameContext.SetCurrent(context);
             GameApplication.quitAction.Add(Release);
         }
 
         protected virtual IEnumerator Start()
         {
             Log.Debug("GameEntry Start");
-            yield return GameContext.current.InitManagers();
+            
+            var context = GameContext.CreateContext();
+            GameContext.SetCurrent(context);
+
+            context.CreateManagers(transform.GetComponentsInChildren<Manager>());
+            yield return context.InitManagers();
         }
 
         private void OnDestroy()
