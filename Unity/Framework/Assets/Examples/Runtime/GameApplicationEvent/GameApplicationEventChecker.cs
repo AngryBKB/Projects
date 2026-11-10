@@ -1,4 +1,5 @@
 ﻿using Framework.Core;
+using Framework.Core.Game;
 using UnityEngine;
 
 namespace Examples
@@ -7,12 +8,12 @@ namespace Examples
     {
         private void OnApplicationPause(bool pause)
         {
-            GameApplication.eventBus.Publish(new GameApplicationPauseEvent(pause));
+            GlobalEvent.Publish(new GameApplicationPauseEvent(pause));
         }
 
         private void OnApplicationFocus(bool focus)
         {
-            GameApplication.eventBus.Publish(new GameApplicationFocusEvent(focus));
+            GlobalEvent.Publish(new GameApplicationFocusEvent(focus));
         }
     }
 }

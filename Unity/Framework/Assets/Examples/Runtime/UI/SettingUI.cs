@@ -132,7 +132,7 @@ namespace Examples
                         GameEntry.settings.SetInt(Keys.Resolution_Index, resolutionIndex);
 
                         var resolution = Settings.GetResolutionByIndex(resolutionIndex);
-                        SystemHelper.SetScreenResolution((int)resolution.x, (int)resolution.y);
+                        ScreenHelper.SetScreenResolution((int)resolution.x, (int)resolution.y);
                     }
                 });
 
@@ -144,7 +144,7 @@ namespace Examples
                         GameEntry.settings.SetInt(Keys.Resolution_Index, resolutionIndex);
                         
                         var resolution = Settings.GetResolutionByIndex(resolutionIndex);
-                        SystemHelper.SetScreenResolution((int)resolution.x, (int)resolution.y);
+                        ScreenHelper.SetScreenResolution((int)resolution.x, (int)resolution.y);
                     }
                 });
             }

@@ -1,14 +1,11 @@
 ﻿using Framework.Logger;
 using UnityEngine;
-using System.Collections;
 using Framework.Pool;
 
 namespace Framework.Core
 {
     public static class SystemHelper
     {
-        private static int resolutionRequestId;
-
         public static string appVersion
         {
             get
@@ -96,55 +93,6 @@ namespace Framework.Core
         private static Vector2 GetScreenSizeRuntime()
         {
             return new Vector2(Screen.width, Screen.height);
-        }
-        
-        public static void SetScreenResolution(int width, int height)
-        {
-            if (Screen.width == width && Screen.height == height)
-            {
-                return;
-            }
-
-            var requestId = ++resolutionRequestId;
-            Screen.SetResolution(width, height, false);
-
-            // Screen.SetResolution 要到下一帧才生效，等尺寸真正变化后再广播，
-            // 避免监听方读到旧尺寸。部分平台可能延迟几帧，这里最多等 10 帧。
-            if (GameApplication.isAlive)
-            {
-                var application = GameApplication.Instance;
-                if (application != null && application.isActiveAndEnabled)
-                {
-                    application.StartCoroutine(DispatchResolutionChanged(requestId, width, height));
-                    return;
-                }
-            }
-
-            GameApplication.eventBus.Publish(new ScreenResolutionChangedEvent());
-        }
-
-        private static IEnumerator DispatchResolutionChanged(int requestId, int width, int height)
-        {
-            const int maxFrames = 10;
-            for (var i = 0; i < maxFrames; i++)
-            {
-                yield return null;
-
-                if (requestId != resolutionRequestId)
-                {
-                    yield break;
-                }
-
-                if (Screen.width == width && Screen.height == height)
-                {
-                    break;
-                }
-            }
-
-            if (requestId == resolutionRequestId)
-            {
-                GameApplication.eventBus.Publish(new ScreenResolutionChangedEvent());
-            }
         }
 
         public static float GetScreenAspect()

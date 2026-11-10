@@ -12,7 +12,7 @@ namespace Examples
         {
             yield return base.Enter();
             Log.DebugFormat("enter {0}", GetType().FullName);
-            GameApplication.eventBus.Subscribe<UIEscapeEvent>(OnEscape);
+            GlobalEvent.Subscribe<UIEscapeEvent>(OnEscape);
         }
         
         protected virtual void OnEscape(in UIEscapeEvent arg)
@@ -23,7 +23,7 @@ namespace Examples
         public override IEnumerator Leave()
         {
             Log.DebugFormat("leave {0}", GetType().FullName);
-            GameApplication.eventBus.Unsubscribe<UIEscapeEvent>(OnEscape);
+            GlobalEvent.Unsubscribe<UIEscapeEvent>(OnEscape);
             yield return base.Leave();
         }
 

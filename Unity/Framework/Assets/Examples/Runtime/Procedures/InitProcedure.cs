@@ -107,6 +107,9 @@ namespace Examples
             
             go = new GameObject(nameof(XCoroutineUpdater));
             go.AddComponent<XCoroutineUpdater>();
+            
+            go = new GameObject(nameof(ScreenResolutionChangeChecker));
+            go.AddComponent<ScreenResolutionChangeChecker>();
 
             var operations = new OperationContainer();
             op = GameEntry.ui.OpenUI(UIType.FloatingText);

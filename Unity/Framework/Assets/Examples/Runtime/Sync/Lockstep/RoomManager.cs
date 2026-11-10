@@ -65,7 +65,7 @@ namespace Examples.Lockstep
             Clear();
             if (snapshot == null || !snapshot.inRoom)
             {
-                GameApplication.eventBus.Publish(new ExampleRoomPlayerEnterEvent());
+                GlobalEvent.Publish(new ExampleRoomPlayerEnterEvent());
                 return;
             }
 
@@ -82,14 +82,14 @@ namespace Examples.Lockstep
                 port = snapshot.port;
             }
 
-            GameApplication.eventBus.Publish(new ExampleRoomPlayerEnterEvent());
-            GameApplication.eventBus.Publish(new ExampleSetHomeownerEvent());
+            GlobalEvent.Publish(new ExampleRoomPlayerEnterEvent());
+            GlobalEvent.Publish(new ExampleSetHomeownerEvent());
         }
 
         public void OnPlayerEnter(RoomPlayerData data)
         {
             datas.Add(data);
-            GameApplication.eventBus.Publish(new ExampleRoomPlayerEnterEvent());
+            GlobalEvent.Publish(new ExampleRoomPlayerEnterEvent());
         }
 
         public void OnPlayerLeave(int playerId)
@@ -100,13 +100,13 @@ namespace Examples.Lockstep
                 id = 0;
             }
             
-            GameApplication.eventBus.Publish(new ExampleRoomPlayerLeaveEvent());
+            GlobalEvent.Publish(new ExampleRoomPlayerLeaveEvent());
         }
 
         public void OnSetHomeowner(int newHomeowner)
         {
             homeowner = newHomeowner;
-            GameApplication.eventBus.Publish(new ExampleSetHomeownerEvent());
+            GlobalEvent.Publish(new ExampleSetHomeownerEvent());
         }
 
         public List<RoomPlayerData> GetPlayerDatas()

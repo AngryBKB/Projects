@@ -66,7 +66,7 @@ namespace Framework.Core.Game
             op.parent = rectTransform;
             op.args = args;
             openingOps.Add(op);
-            GameApplication.eventBus.Publish(new UICreateEvent(op));
+            GlobalEvent.Publish(new UICreateEvent(op));
             return op;
         }
 
@@ -103,12 +103,12 @@ namespace Framework.Core.Game
                 else
                 {
                     Log.ErrorFormat("open panel error: {0}", op.id);
-                    GameApplication.eventBus.Publish(new UIClosingEvent(op));
+                    GlobalEvent.Publish(new UIClosingEvent(op));
                     
                     op.Complete();
                     op.Close();
                     
-                    GameApplication.eventBus.Publish(new UIClosedEvent(op));
+                    GlobalEvent.Publish(new UIClosedEvent(op));
                 }
             }
         }
@@ -232,13 +232,13 @@ namespace Framework.Core.Game
         
         private void CloseUI(IList<UIOperation> operations, int index, UIOperation op)
         {
-            GameApplication.eventBus.Publish(new UIClosingEvent(op));
+            GlobalEvent.Publish(new UIClosingEvent(op));
             
             OnUIClosed(op);
             op.Close();
             operations.RemoveAt(index);
             
-            GameApplication.eventBus.Publish(new UIClosedEvent(op));
+            GlobalEvent.Publish(new UIClosedEvent(op));
         }
 
         private void OnUIOpened(UIOperation op)
@@ -256,7 +256,7 @@ namespace Framework.Core.Game
             }
             
             op.Complete();
-            GameApplication.eventBus.Publish(new UIOpenedEvent(op));
+            GlobalEvent.Publish(new UIOpenedEvent(op));
         }
 
         private void OnUIClosed(UIOperation op)

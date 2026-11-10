@@ -46,7 +46,7 @@ namespace Examples
             button.navigation = new Navigation() { mode = Navigation.Mode.None };
 
             RefreshSize();
-            GameApplication.eventBus.Subscribe<ScreenResolutionChangedEvent>(OnScreenResolutionChanged);
+            GlobalEvent.Subscribe<ScreenResolutionChangedEvent>(OnScreenResolutionChanged);
             cachedGameObject.SetActive(false);
         }
 
@@ -60,7 +60,7 @@ namespace Examples
 
         private void OnDestroy()
         {
-            GameApplication.eventBus.Unsubscribe<ScreenResolutionChangedEvent>(OnScreenResolutionChanged);
+            GlobalEvent.Unsubscribe<ScreenResolutionChangedEvent>(OnScreenResolutionChanged);
         }
 
         private void OnScreenResolutionChanged(in ScreenResolutionChangedEvent arg)

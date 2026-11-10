@@ -16,8 +16,8 @@ namespace Examples
         public override IEnumerator Enter()
         {
             yield return base.Enter();
-            GameApplication.eventBus.Subscribe<UIOpenedEvent>(OnUIOpened);
-            GameApplication.eventBus.Subscribe<UIClosedEvent>(OnUIClosed);
+            GlobalEvent.Subscribe<UIOpenedEvent>(OnUIOpened);
+            GlobalEvent.Subscribe<UIClosedEvent>(OnUIClosed);
             
             GameEntry.sound.PlaySound(1);
             yield return GameEntry.ui.OpenUI(UIType.Main);
@@ -46,8 +46,8 @@ namespace Examples
         public override IEnumerator Leave()
         {
             yield return FadeIn();
-            GameApplication.eventBus.Unsubscribe<UIClosedEvent>(OnUIClosed);
-            GameApplication.eventBus.Unsubscribe<UIOpenedEvent>(OnUIOpened);
+            GlobalEvent.Unsubscribe<UIClosedEvent>(OnUIClosed);
+            GlobalEvent.Unsubscribe<UIOpenedEvent>(OnUIOpened);
             GameEntry.pool.ClearObjectPool();
             GameEntry.pool.ClearClassPool();
 

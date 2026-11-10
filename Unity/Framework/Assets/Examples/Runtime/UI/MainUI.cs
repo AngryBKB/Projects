@@ -65,8 +65,8 @@ namespace Examples
 
         protected override void OnAwake()
         {
-            GameApplication.eventBus.Subscribe<ExampleHideMainUIEvent>(OnHideMainUI);
-            GameApplication.eventBus.Subscribe<ExampleShowMainUIEvent>(OnShowMainUI);
+            GlobalEvent.Subscribe<ExampleHideMainUIEvent>(OnHideMainUI);
+            GlobalEvent.Subscribe<ExampleShowMainUIEvent>(OnShowMainUI);
         }
 
         private void OnHideMainUI(in ExampleHideMainUIEvent arg)
@@ -360,8 +360,8 @@ namespace Examples
 
         private void OnDestroy()
         {
-            GameApplication.eventBus.Unsubscribe<ExampleHideMainUIEvent>(OnHideMainUI);
-            GameApplication.eventBus.Unsubscribe<ExampleShowMainUIEvent>(OnShowMainUI);
+            GlobalEvent.Unsubscribe<ExampleHideMainUIEvent>(OnHideMainUI);
+            GlobalEvent.Unsubscribe<ExampleShowMainUIEvent>(OnShowMainUI);
         }
     }
     

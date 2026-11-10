@@ -71,7 +71,7 @@ namespace Framework.Core.Game
             }
             
             localizations.Parse(asset.textAsset.text);
-            GameApplication.eventBus.Publish(new LanguageChangedEvent());
+            GlobalEvent.Publish(new LanguageChangedEvent());
         }
         
         // public bool IsLanguageDirty

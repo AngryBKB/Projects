@@ -16,8 +16,8 @@ namespace Examples
 
         protected override void OnAwake()
         {
-            GameApplication.eventBus.Subscribe<ExampleReceiveChatEvent>(OnReceiveChat);
-            GameApplication.eventBus.Subscribe<ExampleChatPulledEvent>(OnChatPulled);
+            GlobalEvent.Subscribe<ExampleReceiveChatEvent>(OnReceiveChat);
+            GlobalEvent.Subscribe<ExampleChatPulledEvent>(OnChatPulled);
         }
 
         protected override void OnInit()
@@ -28,7 +28,7 @@ namespace Examples
             
             MoveToLast();
             
-            GameApplication.eventBus.Publish(new ExampleHideMainUIEvent());
+            GlobalEvent.Publish(new ExampleHideMainUIEvent());
         }
 
         private void OnReceiveChat(in ExampleReceiveChatEvent arg)
@@ -117,10 +117,10 @@ namespace Examples
         
         private void OnDestroy()
         {
-            GameApplication.eventBus.Unsubscribe<ExampleReceiveChatEvent>(OnReceiveChat);
-            GameApplication.eventBus.Unsubscribe<ExampleChatPulledEvent>(OnChatPulled);
+            GlobalEvent.Unsubscribe<ExampleReceiveChatEvent>(OnReceiveChat);
+            GlobalEvent.Unsubscribe<ExampleChatPulledEvent>(OnChatPulled);
             
-            GameApplication.eventBus.Publish(new ExampleShowMainUIEvent(true));
+            GlobalEvent.Publish(new ExampleShowMainUIEvent(true));
         }
     }
 }

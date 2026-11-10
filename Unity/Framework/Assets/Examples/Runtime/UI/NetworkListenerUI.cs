@@ -27,9 +27,9 @@ namespace Examples
         
         protected override void OnAwake()
         {
-            GameApplication.eventBus.Subscribe<NetCallEvent>(OnNetCall);
-            GameApplication.eventBus.Subscribe<NetSendEvent>(OnNetSend);
-            GameApplication.eventBus.Subscribe<NetResponseEvent>(OnNetResponse);
+            GlobalEvent.Subscribe<NetCallEvent>(OnNetCall);
+            GlobalEvent.Subscribe<NetSendEvent>(OnNetSend);
+            GlobalEvent.Subscribe<NetResponseEvent>(OnNetResponse);
             
             mask.SetActive(false);
             if (reconnectOverlay != null)
@@ -197,9 +197,9 @@ namespace Examples
 
         private void OnDestroy()
         {
-            GameApplication.eventBus.Unsubscribe<NetCallEvent>(OnNetCall);
-            GameApplication.eventBus.Unsubscribe<NetSendEvent>(OnNetSend);
-            GameApplication.eventBus.Unsubscribe<NetResponseEvent>(OnNetResponse);
+            GlobalEvent.Unsubscribe<NetCallEvent>(OnNetCall);
+            GlobalEvent.Unsubscribe<NetSendEvent>(OnNetSend);
+            GlobalEvent.Unsubscribe<NetResponseEvent>(OnNetResponse);
         }
     }
 }

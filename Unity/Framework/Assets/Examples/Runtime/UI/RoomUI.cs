@@ -19,9 +19,9 @@ namespace Examples
 
         protected override void OnAwake()
         {
-            GameApplication.eventBus.Subscribe<ExampleRoomPlayerEnterEvent>(OnRoomPlayerEnter);
-            GameApplication.eventBus.Subscribe<ExampleRoomPlayerLeaveEvent>(OnRoomPlayerLeave);
-            GameApplication.eventBus.Subscribe<ExampleSetHomeownerEvent>(OnSetHomeowner);
+            GlobalEvent.Subscribe<ExampleRoomPlayerEnterEvent>(OnRoomPlayerEnter);
+            GlobalEvent.Subscribe<ExampleRoomPlayerLeaveEvent>(OnRoomPlayerLeave);
+            GlobalEvent.Subscribe<ExampleSetHomeownerEvent>(OnSetHomeowner);
         }
 
         protected override void OnInit()
@@ -122,9 +122,9 @@ namespace Examples
 
         private void OnDestroy()
         {
-            GameApplication.eventBus.Unsubscribe<ExampleRoomPlayerEnterEvent>(OnRoomPlayerEnter);
-            GameApplication.eventBus.Unsubscribe<ExampleRoomPlayerLeaveEvent>(OnRoomPlayerLeave);
-            GameApplication.eventBus.Unsubscribe<ExampleSetHomeownerEvent>(OnSetHomeowner);
+            GlobalEvent.Unsubscribe<ExampleRoomPlayerEnterEvent>(OnRoomPlayerEnter);
+            GlobalEvent.Unsubscribe<ExampleRoomPlayerLeaveEvent>(OnRoomPlayerLeave);
+            GlobalEvent.Unsubscribe<ExampleSetHomeownerEvent>(OnSetHomeowner);
         }
     }
 }
