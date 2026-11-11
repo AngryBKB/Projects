@@ -138,7 +138,7 @@ namespace Framework.Editor
             importer.textureShape = textureShape;
             
             importer.sRGBTexture = sRGBTexture;
-            importer.alphaSource = TextureImporterAlphaSource.FromInput;
+            importer.alphaSource = alphaSource;
             importer.alphaIsTransparency = alphaIsTransparency;
             
             importer.npotScale = npotScale;

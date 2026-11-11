@@ -12,4 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 365ba77261934bb7a3884f4ff7401c86, type: 3}
   m_Name: AssetImportSetting
   m_EditorClassIdentifier: 
-  processors: []
+  processors:
+  - {fileID: 11400000, guid: ea4d416f6b39d12489b2e134ba5851a8, type: 2}

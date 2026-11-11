@@ -12,15 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea40b9278a8041b483a4a84e606b91de, type: 3}
   m_Name: TextureImporterProcessor
   m_EditorClassIdentifier: 
-  entries: []
+  entries:
+  - {fileID: 102900000, guid: aa137562b76c2694fa4d404909fce009, type: 3}
   textureType: 0
+  textureShape: 1
+  sRGBTexture: 1
+  alphaSource: 0
+  alphaIsTransparency: 0
+  npotScale: 0
+  isReadable: 0
+  vtOnly: 0
   mipmapEnabled: 0
-  maxTextureSize: 4096
   wrapMode: 1
   filterMode: 1
-  npotScale: 0
-  alphaSource: 1
-  alphaIsTransparency: 1
+  maxTextureSize: 4096
   platformSettings:
   - platform: Android
     overridden: 1
