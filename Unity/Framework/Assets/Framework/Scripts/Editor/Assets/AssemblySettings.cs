@@ -3,7 +3,7 @@ using HybridCLR.Editor.Settings;
 using UnityEditorInternal;
 using UnityEngine;
 
-namespace Framework.Core
+namespace Framework.Editor
 {
     [CreateAssetMenu(menuName = "Framework/Assets/Assembly/AssemblySettings", fileName = nameof(AssemblySettings), order = 6)]
     public class AssemblySettings : ScriptableObject

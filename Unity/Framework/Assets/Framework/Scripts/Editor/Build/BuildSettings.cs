@@ -13,6 +13,9 @@ namespace Framework.Editor
         private AssetSettings assetSettings;
 
         [SerializeField]
+        private AssetImportSetting assetImportSetting;
+
+        [SerializeField]
         private ShaderVariantSettings shaderVariantSettings;
         
         [SerializeField]
@@ -40,6 +43,11 @@ namespace Framework.Editor
         public AssetSettings GetAssetSettings()
         {
             return assetSettings;
+        }
+        
+        public AssetImportSetting GetAssetImportSetting()
+        {
+            return assetImportSetting;
         }
 
         public ShaderVariantSettings GetShaderVariantSettings()
