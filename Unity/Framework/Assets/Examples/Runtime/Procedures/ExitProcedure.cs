@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using Framework.EntityComponent;
 using Framework.Core.Game;
+using Framework.GameplayTags;
 
 namespace Examples
 {
@@ -16,6 +17,9 @@ namespace Examples
             }
             
             GameContext.net.Close();
+            
+            GameEntry.ClearPool();
+            GameplayTagContainerPool.Clear();
         }
     }
 }

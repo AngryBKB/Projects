@@ -1,45 +1,59 @@
 ﻿using System;
 using System.Collections.Generic;
+using Framework.Logger;
 
 namespace Framework.Pool
 {
-    public class ObjectPool<T> : IObjectPool<T> where T : class
+    public class ObjectPool<T> : IObjectPool<T>
     {
-        private readonly List<T> list;
+        private readonly Queue<T> queue;
         private readonly Func<T> createFunc;
-        private readonly Action<T> onGet;
-        private readonly Action<T> onRelease;
-        private readonly Action<T> onDestroy;
+        private readonly Action<T> getFunc;
+        private readonly Action<T> releaseFunc;
+        private readonly Action<T> destroyFunc;
         private readonly int maxSize;
 
-        public ObjectPool(Func<T> createFunc, Action<T> onGet = null, Action<T> onRelease = null, Action<T> onDestroy = null, int capacity = 32, int maxSize = 1000)
+        public int objectCount
         {
-            list = new List<T>(capacity);
+            get
+            {
+                return queue.Count;
+            }
+        }
+
+        public int poolMaxSize
+        {
+            get
+            {
+                return maxSize;
+            }
+        }
+
+        public ObjectPool(Func<T> createFunc, Action<T> getFunc = null, Action<T> releaseFunc = null, Action<T> destroyFunc = null, int capacity = 32, int maxSize = 1000)
+        {
+            queue = new Queue<T>(capacity);
             this.createFunc = createFunc;
-            this.onGet = onGet;
-            this.onRelease = onRelease;
-            this.onDestroy = onDestroy;
+            this.getFunc = getFunc;
+            this.releaseFunc = releaseFunc;
+            this.destroyFunc = destroyFunc;
             this.maxSize = maxSize;
         }
 
         public T Get()
         {
             T t;
-            var count = list.Count;
-            if (count > 0)
+            if (queue.Count > 0)
             {
-                var last = count - 1;
-                t = list[last];
-                list.RemoveAt(last);
+                t = queue.Dequeue();
             }
             else
             {
                 t = createFunc();
             }
 
-            if (onGet != null)
+            if (getFunc != null)
             {
-                onGet(t);
+                getFunc(t);
             }
             
             return t;
@@ -55,21 +69,23 @@ namespace Framework.Pool
 
         public void Release(T t)
         {
-            if (list.Count >= maxSize)
+            if (releaseFunc != null)
             {
-                if (onDestroy != null)
+                releaseFunc(t);
+            }
+            
+            if (queue.Count >= maxSize)
+            {
+                Log.WarningFormat("Object pool reached max size, releasing object instead of pooling {0}", t);
+
+                if (destroyFunc != null)
                 {
-                    onDestroy(t);
+                    destroyFunc(t);
                 }
             }
             else
             {
-                if (onRelease != null)
-                {
-                    onRelease(t);
-                }
-                
-                list.Add(t);
+                queue.Enqueue(t);
             }
         }
 
@@ -77,22 +93,43 @@ namespace Framework.Pool
         {
             for (var i = 0; i < count; i++)
             {
+                if (queue.Count >= maxSize)
+                {
+                    Log.WarningFormat("Object pool reached max size, cannot precache more objects {0}", typeof(T));
+                    return;
+                }
+                
                 var t = createFunc();
-                list.Add(t);
+                queue.Enqueue(t);
             }
         }
 
+        public void Remove(int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                if (queue.Count > 0)
+                {
+                    var t = queue.Dequeue();
+                    if (destroyFunc != null)
+                    {
+                        destroyFunc(t);
+                    }
+                }
+            }
+        }
+        
         public void Clear()
         {
-            if (onDestroy != null)
+            if (destroyFunc != null)
             {
-                foreach (var l in list)
+                foreach (var q in queue)
                 {
-                    onDestroy(l);
+                    destroyFunc(q);
                 }
             }
             
-            list.Clear();
+            queue.Clear();
         }
     }
 }

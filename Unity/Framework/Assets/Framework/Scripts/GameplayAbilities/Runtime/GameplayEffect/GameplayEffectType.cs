@@ -229,12 +229,12 @@ namespace Framework.GameplayAbilities
 
         public bool CanCalculateMagnitude(GameplayEffectSpec spec)
         {
-            var captureDefinitions = ListPool<GameplayEffectAttributeCaptureDefinition>.Get();
+            var captureDefinitions = ListPool.Get<GameplayEffectAttributeCaptureDefinition>();
 
             GetAttributeCaptureDefinitions(captureDefinitions);
             var valid = spec.HasValidCapturedAttributes(captureDefinitions);
 
-            ListPool<GameplayEffectAttributeCaptureDefinition>.Release(captureDefinitions);
+            ListPool.Release(captureDefinitions);
             return valid;
         }
 
@@ -245,7 +245,7 @@ namespace Framework.GameplayAbilities
 
         public bool AttemptRecalculateMagnitudeFromDependentAggregatorChange(GameplayEffectSpec spec, out float magnitude, Aggregator aggregator)
         {
-            var captureDefinitions = ListPool<GameplayEffectAttributeCaptureDefinition>.Get();
+            var captureDefinitions = ListPool.Get<GameplayEffectAttributeCaptureDefinition>();
             GetAttributeCaptureDefinitions(captureDefinitions);
 
             var isValid = false;
@@ -263,7 +263,7 @@ namespace Framework.GameplayAbilities
                 }
             }
 
-            ListPool<GameplayEffectAttributeCaptureDefinition>.Release(captureDefinitions);
+            ListPool.Release(captureDefinitions);
             return isValid;
         }
     }
@@ -409,7 +409,7 @@ namespace Framework.GameplayAbilities
         {
             if (gameplayEffect != null)
             {
-                var spec = ReferencePool<GameplayEffectSpec>.Get();
+                var spec = ReferencePool.Get<GameplayEffectSpec>();
                 spec.Initialize(gameplayEffect, context, level);
                 return new GameplayEffectSpecHandle(spec);
             }
@@ -818,7 +818,7 @@ namespace Framework.GameplayAbilities
             
             if (attributes == null)
             {
-                attributes = ListPool<GameplayEffectAttributeCaptureSpec>.Get(); //new List<GameplayEffectAttributeCaptureSpec>();
+                attributes = ListPool.Get<GameplayEffectAttributeCaptureSpec>(); //new List<GameplayEffectAttributeCaptureSpec>();
             }
             else
             {
@@ -948,11 +948,11 @@ namespace Framework.GameplayAbilities
                 {
                     if (spec.backingDefinition.snapshot)
                     {
-                        ReferencePool<Aggregator>.Release(spec.GetAggregator());
+                        ReferencePool.Release(spec.GetAggregator());
                     }
                 }
 
-                ListPool<GameplayEffectAttributeCaptureSpec>.Release(sourceAttributes);
+                ListPool.Release(sourceAttributes);
                 sourceAttributes = null;
             }
 
@@ -962,11 +962,11 @@ namespace Framework.GameplayAbilities
                 {
                     if (spec.backingDefinition.snapshot)
                     {
-                        ReferencePool<Aggregator>.Release(spec.GetAggregator());
+                        ReferencePool.Release(spec.GetAggregator());
                     }
                 }
 
-                ListPool<GameplayEffectAttributeCaptureSpec>.Release(targetAttributes);
+                ListPool.Release(targetAttributes);
                 targetAttributes = null;
             }
         }

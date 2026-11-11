@@ -29,13 +29,21 @@ namespace Framework.GameplayTags
         public static void Release(GameplayTagContainer container)
         {
             container.Clear();
-            containers.Add(container);
+            if (containers.Count < 1000)
+            {
+                containers.Add(container);
+            }
         }
         
         public static void Precache(int count)
         {
             for (var i = 0; i < count; i++)
             {
+                if (containers.Count >= 1000)
+                {
+                    return;
+                }
+                
                 var container = CreateGameplayTagContainer();
                 containers.Add(container);
             }
@@ -45,6 +53,11 @@ namespace Framework.GameplayTags
         {
             var container = GameplayTagContainer.CreateForPool(GameplayTagContainerCapacity);
             return container;
+        }
+
+        public static void Clear()
+        {
+            containers.Clear();
         }
     }
 }

@@ -35,7 +35,7 @@ namespace Examples
 
             var effectHandle = ApplyGameplayEffectToOwner(handle, actorInfo, effect, GetAbilityLevel(handle, actorInfo));
             
-            var abilities = ListPool<GameplayAbilitySpecHandle>.Get();
+            var abilities = ListPool.Get<GameplayAbilitySpecHandle>();
             actorInfo.abilitySystemComponent.FindAllAbilitiesWithTag(abilities, RPGGameplayTags.Ability_Death);
             if (abilities.Count > 0)
             {
@@ -43,7 +43,7 @@ namespace Examples
                 actorInfo.abilitySystemComponent.UpdateGameplayAbilitySetByCallerMagnitude(abilities[0], RPGGameplayTags.Status_Death, effectTime);
             }
             
-            ListPool<GameplayAbilitySpecHandle>.Release(abilities);
+            ListPool.Release(abilities);
 
             EndAbility(handle, actorInfo);
         }

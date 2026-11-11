@@ -124,14 +124,14 @@ namespace Framework.Network
 
         public void CloseAllChannel(bool immediate)
         {
-            var allChannels = ListPool<Channel>.Get();
+            var allChannels = ListPool.Get<Channel>();
             allChannels.AddRange(channels.Values);
             foreach (var channel in allChannels)
             {
                 CloseChannel(channel.id, immediate);
             }
 
-            ListPool<Channel>.Release(allChannels);
+            ListPool.Release(allChannels);
         }
 
         internal virtual void OnCloseChannel(int channelId)

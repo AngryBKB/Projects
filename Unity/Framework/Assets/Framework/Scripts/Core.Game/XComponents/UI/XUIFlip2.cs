@@ -1,5 +1,5 @@
 ﻿using UnityEngine;
-using UnityEngine.Pool;
+using Framework.Pool;
 using UnityEngine.UI;
 
 namespace Framework.Core.Game {
@@ -49,71 +49,78 @@ namespace Framework.Core.Game {
                 return;
             }
 
-            var vertexes = ListPool<UIVertex>.Get();
-            vh.GetUIVertexStream(vertexes);
-
-            var count = vertexes.Count;
-            if (count == 0)
+            var vertexes = ListPool.Get<UIVertex>();
+            try
             {
-                return;
+                vh.GetUIVertexStream(vertexes);
+
+                var count = vertexes.Count;
+                if (count == 0)
+                {
+                    return;
+                }
+
+                if (!horizontal && !vertical)
+                {
+                    return;
+                }
+
+                var minUV = vertexes[0].uv0;
+                var maxUV = minUV;
+                for (var i = 1; i < count; i++)
+                {
+                    var vertex = vertexes[i];
+                    var x = vertex.uv0[0];
+                    if (x < minUV.x)
+                    {
+                        minUV.x = x;
+                    }
+                    else if (x > maxUV.x)
+                    {
+                        maxUV.x = x;
+                    }
+
+                    var y = vertex.uv0[1];
+                    if (y < minUV.y)
+                    {
+                        minUV.y = y;
+                    }
+                    else if (y > maxUV.y)
+                    {
+                        maxUV.y = y;
+                    }
+                }
+
+                var deltaX = maxUV.x - minUV.x;
+                var deltaY = maxUV.y - minUV.y;
+                for (var i = 0; i < count; i++)
+                {
+                    var vertex = vertexes[i];
+                    var uv = vertex.uv0;
+
+                    if (horizontal)
+                    {
+                        uv.x = Mathf.Lerp(maxUV.x, minUV.x, (uv.x - minUV.x) / deltaX);
+                    }
+
+                    if (vertical)
+                    {
+                        uv.y = Mathf.Lerp(maxUV.y, minUV.y, (uv.y - minUV.y) / deltaY);
+                    }
+
+                    vertex.uv0 = uv;
+
+                    vertexes[i] = vertex;
+                }
+
+                vh.Clear();
+                vh.AddUIVertexTriangleStream(vertexes);
             }
 
-            if (!horizontal && !vertical)
+            finally
             {
-                return;
+                ListPool.Release(vertexes);
             }
-
-            var minUV = vertexes[0].uv0;
-            var maxUV = minUV;
-            for (var i = 1; i < count; i++)
-            {
-                var vertex = vertexes[i];
-                var x = vertex.uv0[0];
-                if (x < minUV.x)
-                {
-                    minUV.x = x;
-                }
-                else if (x > maxUV.x)
-                {
-                    maxUV.x = x;
-                }
-
-                var y = vertex.uv0[1];
-                if (y < minUV.y)
-                {
-                    minUV.y = y;
-                }
-                else if (y > maxUV.y)
-                {
-                    maxUV.y = y;
-                }
-            }
-
-            var deltaX = maxUV.x - minUV.x;
-            var deltaY = maxUV.y - minUV.y;
-            for (var i = 0; i < count; i++)
-            {
-                var vertex = vertexes[i];
-                var uv = vertex.uv0;
-
-                if (horizontal)
-                {
-                    uv.x = Mathf.Lerp(maxUV.x, minUV.x, (uv.x - minUV.x) / deltaX);
-                }
-
-                if (vertical)
-                {
-                    uv.y = Mathf.Lerp(maxUV.y, minUV.y, (uv.y - minUV.y) / deltaY);
-                }
-
-                vertex.uv0 = uv;
-
-                vertexes[i] = vertex;
-            }
-
-            vh.Clear();
-            vh.AddUIVertexTriangleStream(vertexes);
-            ListPool<UIVertex>.Release(vertexes);
         }
     }
 }

@@ -41,14 +41,14 @@ namespace Framework.Editor
                         {
                             if (assetInfo.collectType == CollectType.MainCollect)
                             {
-                                var bundleIDs = ListPool<int>.Get();
+                                var bundleIDs = ListPool.Get<int>();
                                 FindBundleIDs(bundleManifests, assetInfo, bundleIDs);
                                 
                                 var assetManifest = new AssetManifest(assetInfo.loadName, assetInfo.assetPath, bundleIDs.ToArray());
                                 assetManifests.Add(assetManifest.loadName, assetManifest);
                                 ProcessOtherLoadName(context, manifest, assetInfo);
 
-                                ListPool<int>.Release(bundleIDs);
+                                ListPool.Release(bundleIDs);
                             }
                         }
                     }
@@ -101,7 +101,7 @@ namespace Framework.Editor
                         {
                             if (assetInfo.collectType == CollectType.MainCollect)
                             {
-                                var bundleIDs = ListPool<int>.Get();
+                                var bundleIDs = ListPool.Get<int>();
                                 FindBundleIDs(bundleManifests, assetInfo, bundleIDs);
                                 if (shaderID >= 0 && updateShaderInfos.Contains(assetInfo.bundleName) && !bundleIDs.Contains(shaderID))
                                 {
@@ -117,7 +117,7 @@ namespace Framework.Editor
                                 assetManifests.Add(assetManifest.loadName, assetManifest);
                                 ProcessOtherLoadName(context, manifest, assetInfo);
                                 
-                                ListPool<int>.Release(bundleIDs);
+                                ListPool.Release(bundleIDs);
                             }
                         }
                     }

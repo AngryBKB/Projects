@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using Framework.Core.Game;
+using Framework.GameplayTags;
 
 namespace Examples
 {
@@ -9,6 +10,12 @@ namespace Examples
         {
             yield return base.Start();
             yield return GameContext.procedure.Change<InitProcedure>();
+        }
+
+        protected override void Release()
+        {
+            GameplayTagContainerPool.Clear();
+            base.Release();
         }
     }
 }

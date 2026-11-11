@@ -1,6 +1,6 @@
 ﻿namespace Framework.Pool
 {
-    public interface IObjectPool<T> where T : class
+    public interface IObjectPool<T>
     {
         T Get();
         PooledObject<T> Get(out T t);

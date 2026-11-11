@@ -9,7 +9,7 @@ namespace Examples
         {
             if (includeChild)
             {
-                var transforms = ListPool<Transform>.Get();
+                var transforms = ListPool.Get<Transform>();
                 gameObject.GetComponentsInChildren(true, transforms);
                 var count = transforms.Count;
                 for (var i = 0; i < count; i++)
@@ -18,7 +18,7 @@ namespace Examples
                     transform.gameObject.layer = layer;
                 }
 
-                ListPool<Transform>.Release(transforms);
+                ListPool.Release(transforms);
             }
             else
             {

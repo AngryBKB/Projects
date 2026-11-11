@@ -80,7 +80,7 @@ namespace Framework.Editor
             context.SetBuildResults(results);
             
             //remove unused asset bundle
-            var temps = ListPool<string>.Get();
+            var temps = ListPool.Get<string>();
             var usedFiles = Array.ConvertAll(builds, build => AssetBundleNameWithVariant(build.assetBundleName, build.assetBundleVariant));
             if (results.BundleInfos.ContainsKey(builtInShaderName))
             {
@@ -119,7 +119,7 @@ namespace Framework.Editor
             temps.Add(AssetsReporter.AssetsReporterFile);
             ArrayUtility.AddRange(ref usedFiles, temps.ToArray());
             BuildHelper.RemoveBundleFiles(context.buildOutputPath, usedFiles, false);
-            ListPool<string>.Release(temps);
+            ListPool.Release(temps);
         }
 
         private static string AssetBundleNameWithVariant(string name, string variant)

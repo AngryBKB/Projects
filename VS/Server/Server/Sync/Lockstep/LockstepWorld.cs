@@ -138,7 +138,7 @@ namespace Examples.Lockstep
 
         private void TickLoading()
         {
-            var datas = ListPool<PlayerLoadingData>.Get();
+            var datas = ListPool.Get<PlayerLoadingData>();
             foreach (var playerData in playerDatas.Values)
             {
                 datas.Add(new PlayerLoadingData(playerData.player.userID, playerData.loadingPercent));
@@ -154,7 +154,7 @@ namespace Examples.Lockstep
                 }
             }
 
-            ListPool<PlayerLoadingData>.Release(datas);
+            ListPool.Release(datas);
         }
 
         private void TickGame()

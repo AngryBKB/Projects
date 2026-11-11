@@ -225,7 +225,7 @@ namespace Framework.Network
             }
 
             var removed = false;
-            var keys = ListPool<uint>.Get();
+            var keys = ListPool.Get<uint>();
             foreach (var seq in pending.Keys)
             {
                 if (SeqDiff(seq, ack) < 0)
@@ -240,7 +240,7 @@ namespace Framework.Network
                 removed = true;
             }
 
-            ListPool<uint>.Release(keys);
+            ListPool.Release(keys);
 
             if (removed && onWindow != null)
             {

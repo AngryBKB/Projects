@@ -121,7 +121,7 @@ namespace Examples
                 return;
             }
 
-            var activeEffects = ListPool<ActiveGameplayEffect>.Get();
+            var activeEffects = ListPool.Get<ActiveGameplayEffect>();
             unit.GetAbilitySystemComponent().FindAllActiveGameplayEffectsWithTag(activeEffects, RPGGameplayTags.Effect, false);
             
             foreach (var activeEffect in activeEffects)
@@ -129,7 +129,7 @@ namespace Examples
                 ActiveGameplayEffectAdded(activeEffect);
             }
 
-            ListPool<ActiveGameplayEffect>.Release(activeEffects);
+            ListPool.Release(activeEffects);
         }
 
         public void OnUpdate(float deltaTime)

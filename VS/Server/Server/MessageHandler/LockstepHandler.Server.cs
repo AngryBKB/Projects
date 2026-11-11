@@ -46,13 +46,13 @@ namespace Examples.Lockstep
         {
             var roomsComponent = session.GetComponentInParent<RoomsComponent>();
 
-            var datas = ListPool<RoomSimpleData>.Get();
+            var datas = ListPool.Get<RoomSimpleData>();
             roomsComponent.GetRoomSimpleDatas(datas);
 
             response.datas = datas;
             session.Reply(response);
             
-            ListPool<RoomSimpleData>.Release(datas);
+            ListPool.Release(datas);
         }
     }
 

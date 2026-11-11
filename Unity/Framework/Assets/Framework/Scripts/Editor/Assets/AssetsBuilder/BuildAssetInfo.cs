@@ -23,14 +23,14 @@ namespace Framework.Editor
             {
                 if (bundleNames == null && referenceAsstInfos != null && referenceAsstInfos.Count > 0)
                 {
-                    var temp = HashSetPool<string>.Get();
+                    var temp = HashSetPool.Get<string>();
                     foreach (var info in referenceAsstInfos)
                     {
                         temp.Add(info.bundleName);
                     }
 
                     bundleNames = temp.ToArray();
-                    HashSetPool<string>.Release(temp);
+                    HashSetPool.Release(temp);
                 }
 
                 return bundleNames;

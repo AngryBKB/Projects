@@ -11,7 +11,7 @@ namespace Framework.Pool
 
         public static StringBuilderEx Get()
         {
-            var entry = ReferencePool<Entry>.Get();
+            var entry = ReferencePool.Get<Entry>();
             entry.fromPool = true;
             entry.version++;
             entry.isUsing = true;
@@ -382,6 +382,7 @@ namespace Framework.Pool
             return this;
         }
 
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public StringBuilderEx AppendFormat(string format, object arg0)
         {
             if (CanAppend())
@@ -392,6 +393,7 @@ namespace Framework.Pool
             return this;
         }
 
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public StringBuilderEx AppendFormat(string format, object arg0, object arg1)
         {
             if (CanAppend())
@@ -402,6 +404,7 @@ namespace Framework.Pool
             return this;
         }
 
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public StringBuilderEx AppendFormat(string format, object arg0, object arg1, object arg2)
         {
             if (CanAppend())
@@ -412,6 +415,7 @@ namespace Framework.Pool
             return this;
         }
 
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public StringBuilderEx AppendFormat(string format, params object[] args)
         {
             if (CanAppend())
@@ -422,6 +426,7 @@ namespace Framework.Pool
             return this;
         }
 
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public StringBuilderEx AppendFormat(IFormatProvider provider, string format, object arg0)
         {
             if (CanAppend())
@@ -432,6 +437,7 @@ namespace Framework.Pool
             return this;
         }
 
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public StringBuilderEx AppendFormat(IFormatProvider provider, string format, object arg0, object arg1)
         {
             if (CanAppend())
@@ -442,6 +448,7 @@ namespace Framework.Pool
             return this;
         }
 
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public StringBuilderEx AppendFormat(IFormatProvider provider, string format, object arg0, object arg1, object arg2)
         {
             if (CanAppend())
@@ -452,6 +459,7 @@ namespace Framework.Pool
             return this;
         }
 
+        [JetBrains.Annotations.StringFormatMethod("format")]
         public StringBuilderEx AppendFormat(IFormatProvider provider, string format, params object[] args)
         {
             if (CanAppend())
@@ -780,7 +788,7 @@ namespace Framework.Pool
             entry.Release(version);
         }
 
-        private sealed class Entry : IResettable
+        private sealed class Entry : IReference
         {
             internal readonly StringBuilder builder;
             internal int version;
@@ -817,7 +825,7 @@ namespace Framework.Pool
                 builder = new StringBuilder(capacity, maxCapacity);
             }
 
-            public void Reset()
+            public void Clear()
             {
                 isUsing = false;
                 builder.Clear();
@@ -838,7 +846,7 @@ namespace Framework.Pool
                 isUsing = false;
                 if (fromPool)
                 {
-                    ReferencePool<Entry>.Release(this);
+                    ReferencePool.Release(this);
                 }
                 else
                 {

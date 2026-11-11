@@ -266,7 +266,7 @@ namespace Framework.Core
         {
             UnloadAllAssets();
 
-            var ids = ListPool<int>.Get();
+            var ids = ListPool.Get<int>();
             foreach (var file in allFiles)
             {
                 if (!file.Value.inUse)
@@ -282,7 +282,7 @@ namespace Framework.Core
                 file.Dispose();
             }
 
-            ListPool<int>.Release(ids);
+            ListPool.Release(ids);
             
             var operation = Resources.UnloadUnusedAssets();
             //GC.Collect();

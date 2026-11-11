@@ -20,7 +20,7 @@ namespace Examples.Lockstep
         {
             if (commands == null)
             {
-                commands = ListPool<ICommand>.Get();
+                commands = ListPool.Get<ICommand>();
             }
 
             commands.Add(command);
@@ -30,7 +30,7 @@ namespace Examples.Lockstep
         {
             if (commands != null)
             {
-                ListPool<ICommand>.Release(commands);
+                ListPool.Release(commands);
                 commands = null;
             }
         }

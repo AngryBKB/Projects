@@ -129,7 +129,7 @@ namespace Framework.Editor
                 return Array.Empty<string>();
             }
 
-            var list = ListPool<string>.Get();
+            var list = ListPool.Get<string>();
             for (var i = 0; i < count; i++)
             {
                 var depend = depends[i];
@@ -153,7 +153,7 @@ namespace Framework.Editor
             }
 
             var result = list.ToArray();
-            ListPool<string>.Release(list);
+            ListPool.Release(list);
 
             return result;
         }

@@ -36,7 +36,7 @@ namespace Framework.ActionLists
 
         public void Invoke(T t)
         {
-            var temps = ListPool<Action<T>>.Get();
+            var temps = ListPool.Get<Action<T>>();
             temps.AddRange(actions);
             
             foreach (var action in temps)
@@ -51,7 +51,7 @@ namespace Framework.ActionLists
                 }
             }
 
-            ListPool<Action<T>>.Release(temps);
+            ListPool.Release(temps);
         }
 
         public void Clear()

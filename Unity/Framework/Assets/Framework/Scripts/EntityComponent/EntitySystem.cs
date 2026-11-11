@@ -257,7 +257,7 @@ namespace Framework.EntityComponent
 
         public void Destroy()
         {
-            var entities = ListPool<Entity>.Get();
+            var entities = ListPool.Get<Entity>();
             try
             {
                 foreach (var entity in allEntities.Values)
@@ -282,7 +282,7 @@ namespace Framework.EntityComponent
             }
             finally
             {
-                ListPool<Entity>.Release(entities);
+                ListPool.Release(entities);
             }
         }
 
@@ -383,7 +383,7 @@ namespace Framework.EntityComponent
                 return;
             }
 
-            var components = ListPool<ComponentBase>.Get();
+            var components = ListPool.Get<ComponentBase>();
             Exception error = null;
             try
             {
@@ -429,7 +429,7 @@ namespace Framework.EntityComponent
             }
             finally
             {
-                ListPool<ComponentBase>.Release(components);
+                ListPool.Release(components);
             }
 
             if (entity.IsDead())
@@ -442,7 +442,7 @@ namespace Framework.EntityComponent
                 return;
             }
 
-            var children = ListPool<Entity>.Get();
+            var children = ListPool.Get<Entity>();
             try
             {
                 entity.GetChildren(children);
@@ -465,7 +465,7 @@ namespace Framework.EntityComponent
             }
             finally
             {
-                ListPool<Entity>.Release(children);
+                ListPool.Release(children);
             }
 
             if (error != null)
@@ -476,7 +476,7 @@ namespace Framework.EntityComponent
 
         private void DestroyChildren(Entity entity)
         {
-            var children = ListPool<Entity>.Get();
+            var children = ListPool.Get<Entity>();
             try
             {
                 entity.GetChildren(children);
@@ -494,13 +494,13 @@ namespace Framework.EntityComponent
             }
             finally
             {
-                ListPool<Entity>.Release(children);
+                ListPool.Release(children);
             }
         }
 
         private void DestroyComponents(Entity entity)
         {
-            var components = ListPool<ComponentBase>.Get();
+            var components = ListPool.Get<ComponentBase>();
             try
             {
                 entity.GetComponents(components);
@@ -518,7 +518,7 @@ namespace Framework.EntityComponent
             }
             finally
             {
-                ListPool<ComponentBase>.Release(components);
+                ListPool.Release(components);
             }
         }
 

@@ -40,7 +40,7 @@ namespace Framework.GameplayAbilities.Editor
                 {
                     position.y += 19;
 
-                    var names = ListPool<string>.Get();
+                    var names = ListPool.Get<string>();
                     names.Add("None");
 
                     curveTable.GetNames(names);
@@ -87,7 +87,7 @@ namespace Framework.GameplayAbilities.Editor
                         }
                     }
                     
-                    ListPool<string>.Release(names);
+                    ListPool.Release(names);
                 }
             }
         }

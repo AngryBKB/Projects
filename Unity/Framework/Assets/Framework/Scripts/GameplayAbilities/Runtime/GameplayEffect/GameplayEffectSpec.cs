@@ -6,7 +6,7 @@ using Framework.Pool;
 
 namespace Framework.GameplayAbilities
 {
-    public class GameplayEffectSpec : IDisposable, IResettable
+    public class GameplayEffectSpec : IDisposable, IReference
     {
         internal GameplayEffect gameplayEffect;
         private GameplayEffectContextHandle context;
@@ -107,7 +107,7 @@ namespace Framework.GameplayAbilities
 
         private void SetupAttributeCaptureDefinitions()
         {
-            var captureDefinitions = ListPool<GameplayEffectAttributeCaptureDefinition>.Get();
+            var captureDefinitions = ListPool.Get<GameplayEffectAttributeCaptureDefinition>();
 
             // Gather capture definitions from duration	
             gameplayEffect.durationMagnitude.GetAttributeCaptureDefinitions(captureDefinitions);
@@ -142,7 +142,7 @@ namespace Framework.GameplayAbilities
                 }
             }
 
-            ListPool<GameplayEffectAttributeCaptureDefinition>.Release(captureDefinitions);
+            ListPool.Release(captureDefinitions);
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -641,7 +641,7 @@ namespace Framework.GameplayAbilities
             return container;
         }
 
-        public void Reset()
+        public void Clear()
         {
             gameplayEffect = null;
             if (context.IsValid())
@@ -679,7 +679,7 @@ namespace Framework.GameplayAbilities
             {
                 foreach (var specHandle in targetEffectSpecs)
                 {
-                    ReferencePool<GameplayEffectSpec>.Release(specHandle.Get());
+                    ReferencePool.Release(specHandle.Get());
                 }
                 
                 targetEffectSpecs.Clear();
@@ -698,7 +698,7 @@ namespace Framework.GameplayAbilities
         
         public void Dispose()
         {
-            Reset();
+            Clear();
         }
     }
 }

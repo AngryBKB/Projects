@@ -64,23 +64,23 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\LogType.cs">
         <Link>Log\LogType.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\CollectionPool.cs">
-        <Link>Pool\CollectionPool.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\CollectionPool\CollectionPool.cs">
+        <Link>Pool\CollectionPool\CollectionPool.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\DictionaryPool.cs">
-        <Link>Pool\DictionaryPool.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\CollectionPool\DictionaryPool.cs">
+        <Link>Pool\CollectionPool\DictionaryPool.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\HashSetPool.cs">
-        <Link>Pool\HashSetPool.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\CollectionPool\HashSetPool.cs">
+        <Link>Pool\CollectionPool\HashSetPool.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\CollectionPool\ICollectionPool.cs">
+        <Link>Pool\CollectionPool\ICollectionPool.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\CollectionPool\ListPool.cs">
+        <Link>Pool\CollectionPool\ListPool.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\IObjectPool.cs">
         <Link>Pool\IObjectPool.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\IResettable.cs">
-        <Link>Pool\IResettable.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\ListPool.cs">
-        <Link>Pool\ListPool.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\MemoryStreamPool.cs">
         <Link>Pool\MemoryStreamPool.cs</Link>
@@ -91,13 +91,28 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\PooledObject.cs">
         <Link>Pool\PooledObject.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\ReferencePool.cs">
-        <Link>Pool\ReferencePool.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\Reference\IReference.cs">
+        <Link>Pool\Reference\IReference.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\Reference\ReferencePool.cs">
+        <Link>Pool\Reference\ReferencePool.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\Reference\ReferenceRef.cs">
+        <Link>Pool\Reference\ReferenceRef.cs</Link>
+      </Compile>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\Reference\ReferenceScope.cs">
+        <Link>Pool\Reference\ReferenceScope.cs</Link>
       </Compile>
     </ItemGroup>
 
     <ItemGroup>
       <PackageReference Include="JetBrains.Annotations" Version="2023.3.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Content Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\CollectionPool\ListPool.cs.meta">
+        <Link>Pool\CollectionPool\ListPool.cs.meta</Link>
+      </Content>
     </ItemGroup>
 
 </Project>

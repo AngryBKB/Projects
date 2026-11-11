@@ -110,7 +110,7 @@ namespace Framework.GameplayAbilities
                 {
                     if (createFromPool)
                     {
-                        list = ListPool<T>.Get();
+                        list = ListPool.Get<T>();
                         list.AddRange(other);
                     }
                     else

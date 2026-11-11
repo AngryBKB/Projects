@@ -301,7 +301,7 @@ namespace Framework.Core.Game
         
         private void RecycleItems()
         {
-            var list = ListPool<ScrollListItem>.Get();
+            var list = ListPool.Get<ScrollListItem>();
             foreach (var item in items.Values)
             {
                 if (item.version != version)
@@ -315,12 +315,12 @@ namespace Framework.Core.Game
                 RecycleItem(item);
             }
 
-            ListPool<ScrollListItem>.Release(list);
+            ListPool.Release(list);
         }
         
         private void RecycleAllItems()
         {
-            var list = ListPool<ScrollListItem>.Get();
+            var list = ListPool.Get<ScrollListItem>();
             list.AddRange(items.Values);
             
             items.Clear();
@@ -330,7 +330,7 @@ namespace Framework.Core.Game
                 RecycleItem(item);
             }
             
-            ListPool<ScrollListItem>.Release(list);
+            ListPool.Release(list);
         }
 
         private void ClearAllItemVersion()

@@ -233,7 +233,7 @@ namespace Framework.GameplayAbilities
 
         public virtual void TargetConfirm()
         {
-            var targetActors = ListPool<GameplayAbilityTargetActor>.Get();
+            var targetActors = ListPool.Get<GameplayAbilityTargetActor>();
             targetActors.AddRange(spawnedTargetActors);
             spawnedTargetActors.Clear();
 
@@ -258,12 +258,12 @@ namespace Framework.GameplayAbilities
                 }
             }
             
-            ListPool<GameplayAbilityTargetActor>.Release(targetActors);
+            ListPool.Release(targetActors);
         }
 
         public virtual void TargetCancel()
         {
-            var targetActors = ListPool<GameplayAbilityTargetActor>.Get();
+            var targetActors = ListPool.Get<GameplayAbilityTargetActor>();
             targetActors.AddRange(spawnedTargetActors);
             spawnedTargetActors.Clear();
             
@@ -275,7 +275,7 @@ namespace Framework.GameplayAbilities
                 }
             }
             
-            ListPool<GameplayAbilityTargetActor>.Release(targetActors);
+            ListPool.Release(targetActors);
         }
 
         public GameplayAbilitySpecHandle GiveAbility(GameplayAbilitySpec spec)
@@ -374,7 +374,7 @@ namespace Framework.GameplayAbilities
                     var triggerAbilityMap = abilityTrigger.triggerSource == GameplayAbilityTriggerSource.GameplayEvent ? gameplayEventTriggeredAbilities : ownedTagTriggeredAbilities;
                     if (!triggerAbilityMap.TryGetValue(eventTag, out var specHandles))
                     {
-                        specHandles = ListPool<GameplayAbilitySpecHandle>.Get();
+                        specHandles = ListPool.Get<GameplayAbilitySpecHandle>();
                         triggerAbilityMap.Add(eventTag, specHandles);
                         
                         if (abilityTrigger.triggerSource != GameplayAbilityTriggerSource.GameplayEvent)
@@ -554,7 +554,7 @@ namespace Framework.GameplayAbilities
 
             using var locker = new ScopeLocker(this);
 
-            var handles = ListPool<GameplayAbilitySpecHandle>.Get();
+            var handles = ListPool.Get<GameplayAbilitySpecHandle>();
             handles.AddRange(specHandles);
 
             foreach (var handle in handles)
@@ -587,7 +587,7 @@ namespace Framework.GameplayAbilities
                 }
             }
 
-            ListPool<GameplayAbilitySpecHandle>.Release(handles);
+            ListPool.Release(handles);
         }
 
         public void SetRemoveAbilityOnEnd(GameplayAbilitySpecHandle handle)
@@ -635,7 +635,7 @@ namespace Framework.GameplayAbilities
             var gameplayTags = GameplayTagContainerPool.Get();
             gameplayTags.AddTag(gameplayTag);
             
-            var abilitiesToActivate = ListPool<GameplayAbilitySpec>.Get();
+            var abilitiesToActivate = ListPool.Get<GameplayAbilitySpec>();
             GetActivatableGameplayAbilitySpecsByAllMatchingTags(gameplayTags, abilitiesToActivate);
 
             var success = false;
@@ -644,14 +644,14 @@ namespace Framework.GameplayAbilities
                 success |= TryActivateAbility(abilitySpec.handle);
             }
 
-            ListPool<GameplayAbilitySpec>.Release(abilitiesToActivate);
+            ListPool.Release(abilitiesToActivate);
             GameplayTagContainerPool.Release(gameplayTags);
             return success;
         }
 
         public bool TryActivateAbilities(GameplayTagContainer gameplayTags)
         {
-            var abilitiesToActivate = ListPool<GameplayAbilitySpec>.Get();
+            var abilitiesToActivate = ListPool.Get<GameplayAbilitySpec>();
             GetActivatableGameplayAbilitySpecsByAllMatchingTags(gameplayTags, abilitiesToActivate);
 
             var success = false;
@@ -660,7 +660,7 @@ namespace Framework.GameplayAbilities
                 success |= TryActivateAbility(abilitySpec.handle);
             }
 
-            ListPool<GameplayAbilitySpec>.Release(abilitiesToActivate);
+            ListPool.Release(abilitiesToActivate);
             return success;
         }
         
@@ -889,7 +889,7 @@ namespace Framework.GameplayAbilities
                 var count = spec.GetAbilityInstanceCount();
                 if (count > 0)
                 {
-                    var instances = ListPool<GameplayAbility>.Get();
+                    var instances = ListPool.Get<GameplayAbility>();
                     spec.GetAbilityInstances(instances);
                     foreach (var instance in instances)
                     {
@@ -899,7 +899,7 @@ namespace Framework.GameplayAbilities
                         }
                     }
 
-                    ListPool<GameplayAbility>.Release(instances);
+                    ListPool.Release(instances);
                 }
             }
         }
@@ -993,7 +993,7 @@ namespace Framework.GameplayAbilities
 
         private void CheckForClearedAbilities()
         {
-            var removeTags = ListPool<GameplayTag>.Get();
+            var removeTags = ListPool.Get<GameplayTag>();
             foreach (var kv in gameplayEventTriggeredAbilities)
             {
                 var triggered = kv.Value;
@@ -1015,7 +1015,7 @@ namespace Framework.GameplayAbilities
 
             foreach (var gameplayTag in removeTags)
             {
-                ListPool<GameplayAbilitySpecHandle>.Release(gameplayEventTriggeredAbilities[gameplayTag]);
+                ListPool.Release(gameplayEventTriggeredAbilities[gameplayTag]);
                 gameplayEventTriggeredAbilities.Remove(gameplayTag);
             }
 
@@ -1042,13 +1042,13 @@ namespace Framework.GameplayAbilities
             
             foreach (var gameplayTag in removeTags)
             {
-                ListPool<GameplayAbilitySpecHandle>.Release(ownedTagTriggeredAbilities[gameplayTag]);
+                ListPool.Release(ownedTagTriggeredAbilities[gameplayTag]);
                 ownedTagTriggeredAbilities.Remove(gameplayTag);
                 
                 UnregisterGameplayTagEvent(gameplayTag, GameplayTagEventType.NewOrRemoved, MonitoredTagChanged);
             }
 
-            ListPool<GameplayTag>.Release(removeTags);
+            ListPool.Release(removeTags);
 
             foreach (var activeEffect in activeGameplayEffects)
             {
@@ -1092,7 +1092,7 @@ namespace Framework.GameplayAbilities
                         if (specHandles.Count == 0)
                         {
                             triggerAbilityMap.Remove(eventTag);
-                            ListPool<GameplayAbilitySpecHandle>.Release(specHandles);
+                            ListPool.Release(specHandles);
 
                             if (abilityTrigger.triggerSource != GameplayAbilityTriggerSource.GameplayEvent)
                             {
@@ -1138,7 +1138,7 @@ namespace Framework.GameplayAbilities
                 var count = spec.GetAbilityInstanceCount();
                 if (count > 0)
                 {
-                    var instances = ListPool<GameplayAbility>.Get();
+                    var instances = ListPool.Get<GameplayAbility>();
                     spec.GetAbilityInstances(instances);
                     foreach (var instance in instances)
                     {
@@ -1157,7 +1157,7 @@ namespace Framework.GameplayAbilities
                         }
                     }
 
-                    ListPool<GameplayAbility>.Release(instances);
+                    ListPool.Release(instances);
                 }
 
                 spec.ability.OnRemoveAbility(abilityActorInfo, spec);
@@ -1180,7 +1180,7 @@ namespace Framework.GameplayAbilities
                     var count = handles.Count;
                     if (count > 0)
                     {
-                        var specHandles = ListPool<GameplayAbilitySpecHandle>.Get();
+                        var specHandles = ListPool.Get<GameplayAbilitySpecHandle>();
                         specHandles.AddRange(handles);
                         foreach (var handle in specHandles)
                         {
@@ -1190,7 +1190,7 @@ namespace Framework.GameplayAbilities
                             }
                         }
 
-                        ListPool<GameplayAbilitySpecHandle>.Release(specHandles);
+                        ListPool.Release(specHandles);
                     }
                 }
                 
@@ -1207,7 +1207,7 @@ namespace Framework.GameplayAbilities
 
             if (gameplayEventTagContainerEvents.Count > 0)
             {
-                var delegates = ListPool<GameplayEventTagDelegate>.Get();
+                var delegates = ListPool.Get<GameplayEventTagDelegate>();
             
                 foreach (var temp in gameplayEventTagContainerEvents)
                 {
@@ -1223,7 +1223,7 @@ namespace Framework.GameplayAbilities
                     del.Invoke(in payload);
                 }
 
-                ListPool<GameplayEventTagDelegate>.Release(delegates);
+                ListPool.Release(delegates);
             }
             
             return triggeredCount;
@@ -1476,7 +1476,7 @@ namespace Framework.GameplayAbilities
             else
             {
                 appliedHandle = ActiveGameplayEffectHandle.empty;
-                appliedSpec = ReferencePool<GameplayEffectSpec>.Get();
+                appliedSpec = ReferencePool.Get<GameplayEffectSpec>();
                 appliedSpec.CopyFrom(spec);
                 appliedSpec.CaptureAttributeDataFromTarget(this);
             }
@@ -1532,7 +1532,7 @@ namespace Framework.GameplayAbilities
 
             if (spec.gameplayEffect.durationPolicy == GameplayEffectDurationType.Instant)
             {
-                ReferencePool<GameplayEffectSpec>.Release(appliedSpec);
+                ReferencePool.Release(appliedSpec);
             }
             
             return appliedHandle;
@@ -2512,8 +2512,8 @@ namespace Framework.GameplayAbilities
                 return;
             }
             
-            var changedTags = ListPool<GameplayTag>.Get();
-            var deferredChangeEventCaches = ListPool<GameplayTagCountContainer.DeferredChangeEvent>.Get();
+            var changedTags = ListPool.Get<GameplayTag>();
+            var deferredChangeEventCaches = ListPool.Get<GameplayTagCountContainer.DeferredChangeEvent>();
 
             foreach (var gameplayTag in gameplayTags)
             {
@@ -2533,7 +2533,7 @@ namespace Framework.GameplayAbilities
                 deferredChangeEvent.Execute();
             }
 
-            ListPool<GameplayTagCountContainer.DeferredChangeEvent>.Release(deferredChangeEventCaches);
+            ListPool.Release(deferredChangeEventCaches);
 
             var exist = countDelta > 0;
             foreach (var gameplayTag in changedTags)
@@ -2541,7 +2541,7 @@ namespace Framework.GameplayAbilities
                 OnTagUpdate(gameplayTag, exist);
             }
                 
-            ListPool<GameplayTag>.Release(changedTags);
+            ListPool.Release(changedTags);
         }
         
         protected virtual void OnTagUpdate(GameplayTag gameplayTag, bool exist)
@@ -2643,7 +2643,7 @@ namespace Framework.GameplayAbilities
             var count = abilityPendingAdds.Count;
             if (count > 0)
             {
-                var specs = ListPool<GameplayAbilitySpec>.Get();
+                var specs = ListPool.Get<GameplayAbilitySpec>();
                 specs.AddRange(abilityPendingAdds);
                 abilityPendingAdds.Clear();
 
@@ -2664,7 +2664,7 @@ namespace Framework.GameplayAbilities
                     }
                 }
 
-                ListPool<GameplayAbilitySpec>.Release(specs);
+                ListPool.Release(specs);
             }
 
             if (pendingRemoves > 0)

@@ -196,7 +196,7 @@ namespace Framework.Core
         {
             foreach (var allAsset in allAssets.Values)
             {
-                var unusedAssets = ListPool<Asset>.Get();
+                var unusedAssets = ListPool.Get<Asset>();
                 foreach (var asset in allAsset.Values)
                 {
                     if (!asset.inUse)
@@ -218,7 +218,7 @@ namespace Framework.Core
                     asset.Dispose();
                 }
 
-                ListPool<Asset>.Release(unusedAssets);
+                ListPool.Release(unusedAssets);
             }
         }
 

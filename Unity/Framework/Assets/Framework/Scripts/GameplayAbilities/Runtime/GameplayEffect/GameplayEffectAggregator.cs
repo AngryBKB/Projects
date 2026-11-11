@@ -9,7 +9,7 @@ namespace Framework.GameplayAbilities
 {
     public delegate void AggregatorForEachDelegate(GameplayModifierEvaluationChannel channel, GameplayModOp modOp, AggregatorMod aggregatorMod);
     
-    public class Aggregator : IDisposable, IResettable
+    public class Aggregator : IDisposable, IReference
     {
         private float baseValue;
         private GameplayAttribute attribute;
@@ -124,14 +124,14 @@ namespace Framework.GameplayAbilities
         {
             if (handle.isValid)
             {
-                var handles = ListPool<ActiveGameplayEffectHandle>.Get();
+                var handles = ListPool.Get<ActiveGameplayEffectHandle>();
                 var paramsExcludingHandle = new AggregatorEvaluateParameters(parameters.sourceTags, parameters.targetTags, parameters.appliedSourceTagFilter, parameters.appliedTargetTagFilter, handles);
                 paramsExcludingHandle.AddIgnoreHandel(handle);
 
                 var value0 = Evaluate(in parameters);
                 var value1 = Evaluate(in paramsExcludingHandle);
 
-                ListPool<ActiveGameplayEffectHandle>.Release(handles);
+                ListPool.Release(handles);
 
                 return value0 - value1;
             }
@@ -156,7 +156,7 @@ namespace Framework.GameplayAbilities
         {
             if (dependentHandles == null)
             {
-                dependentHandles = ListPool<ActiveGameplayEffectHandle>.Get();
+                dependentHandles = ListPool.Get<ActiveGameplayEffectHandle>();
             }
 
             dependentHandles.Add(handle);
@@ -172,7 +172,7 @@ namespace Framework.GameplayAbilities
             dependentHandles.Remove(handle);
             if (dependentHandles.Count == 0)
             {
-                ListPool<ActiveGameplayEffectHandle>.Release(dependentHandles);
+                ListPool.Release(dependentHandles);
                 dependentHandles = null;
             }
         }
@@ -208,7 +208,7 @@ namespace Framework.GameplayAbilities
 
             if (dependentHandles != null)
             {
-                var handles = ListPool<ActiveGameplayEffectHandle>.Get();
+                var handles = ListPool.Get<ActiveGameplayEffectHandle>();
                 handles.AddRange(dependentHandles);
                 dependentHandles.Clear();
                 
@@ -221,7 +221,7 @@ namespace Framework.GameplayAbilities
                     }
                 }
 
-                ListPool<ActiveGameplayEffectHandle>.Release(handles);
+                ListPool.Release(handles);
             }
 
             broadcastingDirtyCount -= 1;
@@ -289,11 +289,11 @@ namespace Framework.GameplayAbilities
                         continue;
                     }
                     
-                    var mods = ListPool<AggregatorMod>.Get(); //new List<AggregatorMod>(modMap.Value.Count);
+                    var mods = ListPool.Get<AggregatorMod>(); //new List<AggregatorMod>(modMap.Value.Count);
                     for (var i = 0; i < mods.Count; i++)
                     {
                         var other = mods[i];
-                        var mod = ReferencePool<AggregatorMod>.Get(); //new AggregatorMod(modMap.Value[i]);
+                        var mod = ReferencePool.Get<AggregatorMod>(); //new AggregatorMod(modMap.Value[i]);
                         mod.magnitude = other.magnitude;
                         mod.handle = other.handle;
                         mod.sourceTagReqs = other.sourceTagReqs;
@@ -311,7 +311,7 @@ namespace Framework.GameplayAbilities
 
         public Aggregator TakeSnapshotOf()
         {
-            var aggregator = ReferencePool<Aggregator>.Get(); //new Aggregator(baseValue, attribute);
+            var aggregator = ReferencePool.Get<Aggregator>(); //new Aggregator(baseValue, attribute);
             TakeSnapshotOf(aggregator);
             return aggregator;
         }
@@ -355,7 +355,7 @@ namespace Framework.GameplayAbilities
             }
         }
 
-        public void Reset()
+        public void Clear()
         {
             foreach (var modChannel in modChannelMap.Values)
             {
@@ -365,7 +365,7 @@ namespace Framework.GameplayAbilities
             modChannelMap.Clear();
             if (dependentHandles != null)
             {
-                ListPool<ActiveGameplayEffectHandle>.Release(dependentHandles);
+                ListPool.Release(dependentHandles);
                 dependentHandles = null;
             }
 
@@ -378,7 +378,7 @@ namespace Framework.GameplayAbilities
         
         public void Dispose()
         {
-            Reset();
+            Clear();
         }
     }
 
@@ -403,7 +403,7 @@ namespace Framework.GameplayAbilities
         {
             var mods = FindOrCreateMods(modOp);
 
-            var mod = ReferencePool<AggregatorMod>.Get();
+            var mod = ReferencePool.Get<AggregatorMod>();
             mod.magnitude = magnitude;
             mod.handle = handle;
             mod.sourceTagReqs = sourceTagReqs;
@@ -422,7 +422,7 @@ namespace Framework.GameplayAbilities
                     if (mod.handle == handle)
                     {
                         mods.RemoveAtSwap(i);
-                        ReferencePool<AggregatorMod>.Release(mod);
+                        ReferencePool.Release(mod);
                     }
                 }
             }
@@ -432,7 +432,7 @@ namespace Framework.GameplayAbilities
         {
             if (!modMap.TryGetValue(modOp, out var mods))
             {
-                mods = ListPool<AggregatorMod>.Get(); //new List<AggregatorMod>();
+                mods = ListPool.Get<AggregatorMod>(); //new List<AggregatorMod>();
                 modMap.Add(modOp, mods);
             }
 
@@ -508,10 +508,10 @@ namespace Framework.GameplayAbilities
             {
                 foreach (var mod in mods)
                 {
-                    ReferencePool<AggregatorMod>.Release(mod);
+                    ReferencePool.Release(mod);
                 }
 
-                ListPool<AggregatorMod>.Release(mods);
+                ListPool.Release(mods);
             }
 
             modMap.Clear();
@@ -520,7 +520,7 @@ namespace Framework.GameplayAbilities
         }
     }
 
-    public class AggregatorMod : IDisposable, IResettable
+    public class AggregatorMod : IDisposable, IReference
     {
         public float magnitude;
         public ActiveGameplayEffectHandle handle;
@@ -585,7 +585,7 @@ namespace Framework.GameplayAbilities
             isQualified = true;
         }
 
-        public void Reset()
+        public void Clear()
         {
             magnitude = 0;
             handle = ActiveGameplayEffectHandle.empty;
@@ -596,7 +596,7 @@ namespace Framework.GameplayAbilities
         
         public void Dispose()
         {
-            Reset();
+            Clear();
         }
     }
 
@@ -681,7 +681,7 @@ namespace Framework.GameplayAbilities
             globalBatchCount -= 1;
             if (globalBatchCount == 0 && dirtyAggregators.Count > 0)
             {
-                var aggregators = ListPool<Aggregator>.Get();
+                var aggregators = ListPool.Get<Aggregator>();
                 
                 aggregators.AddRange(dirtyAggregators);
                 dirtyAggregators.Clear();
@@ -691,7 +691,7 @@ namespace Framework.GameplayAbilities
                     aggregator.BroadcastOnDirty();
                 }
 
-                ListPool<Aggregator>.Release(aggregators);
+                ListPool.Release(aggregators);
             }
         }
     }

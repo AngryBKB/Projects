@@ -9,7 +9,7 @@ using Framework.Initialize;
 using Framework.Logger;
 using Newtonsoft.Json;
 using UnityEngine;
-using UnityEngine.Pool;
+using Framework.Pool;
 
 namespace Examples
 {
@@ -34,14 +34,14 @@ namespace Examples
             GameContext.net.Init(Network.current);
 
 #if UNITY_EDITOR
-            var l = ListPool<int>.Get();
+            var l = ListPool.Get<int>();
             l.Add(1);
 
             var s = JsonConvert.SerializeObject(l);
-            ListPool<int>.Release(l);
+            ListPool.Release(l);
 
             l = JsonConvert.DeserializeObject<List<int>>(s);
-            ListPool<int>.Release(l);
+            ListPool.Release(l);
 #endif
             
             SingletonCreator.Setup();

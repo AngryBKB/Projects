@@ -24,7 +24,7 @@ namespace Examples
             if (count > 0)
             {
                 count = Mathf.Min(count, maxProcessCount);
-                var removes = ListPool<INodeBehaviour>.Get();
+                var removes = ListPool.Get<INodeBehaviour>();
                 foreach (var node in openingNodes)
                 {
                     node.SwapIn();
@@ -41,14 +41,14 @@ namespace Examples
                     openingNodes.Remove(remove);
                 }
                 
-                ListPool<INodeBehaviour>.Release(removes);
+                ListPool.Release(removes);
             }
 
             count = closingNodes.Count;
             if (count > 0)
             {
                 count = Mathf.Min(count, maxProcessCount);
-                var removes = ListPool<INodeBehaviour>.Get();
+                var removes = ListPool.Get<INodeBehaviour>();
                 foreach (var node in closingNodes)
                 {
                     node.SwapOut();
@@ -64,7 +64,7 @@ namespace Examples
                     closingNodes.Remove(remove);
                 }
                 
-                ListPool<INodeBehaviour>.Release(removes);
+                ListPool.Release(removes);
             }
         }
 
@@ -75,25 +75,25 @@ namespace Examples
 
         public void Query(Vector2 position)
         {
-            var datas = ListPool<INodeBehaviour>.Get();
+            var datas = ListPool.Get<INodeBehaviour>();
             tree.Query(position, datas);
             CheckNodes(datas);
 
-            ListPool<INodeBehaviour>.Release(datas);
+            ListPool.Release(datas);
         }
 
         public void Query(Bounds2D bounds)
         {
-            var datas = ListPool<INodeBehaviour>.Get();
+            var datas = ListPool.Get<INodeBehaviour>();
             tree.Query(bounds, datas);
             CheckNodes(datas);
 
-            ListPool<INodeBehaviour>.Release(datas);
+            ListPool.Release(datas);
         }
 
         private void CheckNodes(List<INodeBehaviour> datas)
         {
-            var removes = ListPool<INodeBehaviour>.Get();
+            var removes = ListPool.Get<INodeBehaviour>();
 
             foreach (var data in openedNodes)
             {
@@ -109,7 +109,7 @@ namespace Examples
                 openedNodes.Remove(data);
             }
             
-            ListPool<INodeBehaviour>.Release(removes);
+            ListPool.Release(removes);
 
             foreach (var data in datas)
             {

@@ -760,7 +760,7 @@ namespace Framework.GameplayAbilities
         {
             if (activeTasks == null)
             {
-                activeTasks = ListPool<AbilityTask>.Get();
+                activeTasks = ListPool.Get<AbilityTask>();
             }
             
             activeTasks.Add(task);
@@ -773,7 +773,7 @@ namespace Framework.GameplayAbilities
                 activeTasks.Remove(task);
                 if (activeTasks.Count == 0)
                 {
-                    ListPool<AbilityTask>.Release(activeTasks);
+                    ListPool.Release(activeTasks);
                     activeTasks = null;
                 }
             }
@@ -950,7 +950,7 @@ namespace Framework.GameplayAbilities
 
             if (activeTasks != null)
             {
-                ListPool<AbilityTask>.Release(activeTasks);
+                ListPool.Release(activeTasks);
                 activeTasks = null;
             }
 

@@ -40,7 +40,7 @@ namespace Examples.Lockstep
             
             if (!frameCommands.TryGetValue(frame, out var lists))
             {
-                lists = ListPool<Commands>.Get();
+                lists = ListPool.Get<Commands>();
                 frameCommands.Add(frame, lists);
             }
 
@@ -69,7 +69,7 @@ namespace Examples.Lockstep
                     cmd.Dispose();
                 }
                 
-                ListPool<Commands>.Release(cmds);
+                ListPool.Release(cmds);
                 frameCommands.Remove(frame);
             }
         }

@@ -44,14 +44,14 @@ namespace Framework.Core.Game
 		internal void Show()
 		{
 			canvas.enabled = true;
-			var adders = ListPool<XCanvasOrderAdder>.Get();
+			var adders = ListPool.Get<XCanvasOrderAdder>();
 			transform.GetComponentsInChildren(true, adders);
 			foreach (var adder in adders)
 			{
 				adder.Show();
 			}
 
-			ListPool<XCanvasOrderAdder>.Release(adders);
+			ListPool.Release(adders);
 			
 			OnShow();
 		}
@@ -65,14 +65,14 @@ namespace Framework.Core.Game
 		{
 			OnHide();
 			canvas.enabled = false;
-			var adders = ListPool<XCanvasOrderAdder>.Get();
+			var adders = ListPool.Get<XCanvasOrderAdder>();
 			transform.GetComponentsInChildren(true, adders);
 			foreach (var adder in adders)
 			{
 				adder.Hide();
 			}
 
-			ListPool<XCanvasOrderAdder>.Release(adders);
+			ListPool.Release(adders);
 		}
 
 		protected virtual void OnHide()
@@ -119,14 +119,14 @@ namespace Framework.Core.Game
 		internal void SetSortingOrder(int sortingOrder)
 		{
 			canvas.sortingOrder = sortingOrder;
-			var adders = ListPool<XCanvasOrderAdder>.Get();
+			var adders = ListPool.Get<XCanvasOrderAdder>();
 			transform.GetComponentsInChildren(true, adders);
 			foreach (var adder in adders)
 			{
 				adder.SetOrder(sortingOrder);
 			}
 
-			ListPool<XCanvasOrderAdder>.Release(adders);
+			ListPool.Release(adders);
 
 			OnSortingOrderChange(sortingOrder);
 		}

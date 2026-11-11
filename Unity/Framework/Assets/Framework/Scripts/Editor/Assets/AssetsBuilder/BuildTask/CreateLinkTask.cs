@@ -19,7 +19,7 @@ namespace Framework.Editor
 
                 var buildBundleInfos = context.buildBundleInfos;
                 var gameObjectType = typeof(GameObject);
-                var components = ListPool<Component>.Get();
+                var components = ListPool.Get<Component>();
                 foreach (var info in buildBundleInfos.Values)
                 {
                     var assetInfos = info.assetInfos;
@@ -52,7 +52,7 @@ namespace Framework.Editor
                     }
                 }
 
-                ListPool<Component>.Release(components);
+                ListPool.Release(components);
 
                 var builder = new StringBuilder(1024);
                 builder.AppendLine("<linker>");

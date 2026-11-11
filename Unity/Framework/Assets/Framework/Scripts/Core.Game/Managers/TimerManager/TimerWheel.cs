@@ -56,7 +56,7 @@ namespace Framework.Core.Game
             var slot = slots[slotIndex];
             if (slot == null)
             {
-                slot = ListPool<TimerTask>.Get();
+                slot = ListPool.Get<TimerTask>();
                 slots[slotIndex] = slot;
             }
             
@@ -112,7 +112,7 @@ namespace Framework.Core.Game
                     task.timerWheel = null;
                     if (expired == null)
                     {
-                        expired = ListPool<TimerTask>.Get();
+                        expired = ListPool.Get<TimerTask>();
                     }
 
                     expired.Add(task);
@@ -128,7 +128,7 @@ namespace Framework.Core.Game
                     owner.OnTaskExpired(level, expired[i]);
                 }
 
-                ListPool<TimerTask>.Release(expired);
+                ListPool.Release(expired);
             }
             
             if (currentSlot == 0)
@@ -146,7 +146,7 @@ namespace Framework.Core.Game
 
             if (slot.Count == 0)
             {
-                ListPool<TimerTask>.Release(slot);
+                ListPool.Release(slot);
                 slots[index] = null;
             }
         }
@@ -163,7 +163,7 @@ namespace Framework.Core.Game
                 var slot = slots[i];
                 if (slot != null)
                 {
-                    ListPool<TimerTask>.Release(slot);
+                    ListPool.Release(slot);
                     slots[i] = null;
                 }
             }

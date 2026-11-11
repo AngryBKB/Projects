@@ -23,7 +23,7 @@ namespace Examples
         public override IEnumerator Enter()
         {
             yield return base.Enter();
-            loadedAsset = ListPool<Asset>.Get();
+            loadedAsset = ListPool.Get<Asset>();
 
             var asset = Assets.current.LoadAssetAsync<QuadTreeData>("ScriptableAssets/QuadTreeData.asset");
             yield return asset;
@@ -114,7 +114,7 @@ namespace Examples
                 asset.Release();
             }
 
-            ListPool<Asset>.Release(loadedAsset);
+            ListPool.Release(loadedAsset);
             loadedAsset = null;
             
             GameContext.ui.CloseAllUI(true);

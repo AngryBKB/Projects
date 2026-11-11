@@ -58,7 +58,7 @@ namespace Examples.Lockstep
                 historyCmds.Add(sendCmd);
                 
                 receivedUnitCmds.Remove(inputFrame);
-                ListPool<UnitCmds>.Release(list);
+                ListPool.Release(list);
             }
 
             LockstepManager.Instance.Step(sendCmd);
@@ -75,7 +75,7 @@ namespace Examples.Lockstep
             
             if (!receivedUnitCmds.TryGetValue(f, out var list))
             {
-                list = ListPool<UnitCmds>.Get();
+                list = ListPool.Get<UnitCmds>();
                 receivedUnitCmds.Add(f, list);
             }
 

@@ -99,7 +99,7 @@ namespace Examples
 
                 var s_input = new S_Input();
                 s_input.input = line;
-                var scenes = ListPool<Scene>.Get();
+                var scenes = ListPool.Get<Scene>();
                 Game.instance.root.GetChildren(scenes);
                 foreach (var scene in scenes)
                 {
@@ -107,7 +107,7 @@ namespace Examples
                     players.SendToAll(s_input);
                 }
 
-                ListPool<Scene>.Release(scenes);
+                ListPool.Release(scenes);
             }
         }
     }

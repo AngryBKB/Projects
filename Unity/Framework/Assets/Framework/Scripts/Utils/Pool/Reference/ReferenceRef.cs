@@ -2,12 +2,12 @@
 
 namespace Framework.Pool
 {
-    public class ResettableRef<T> : IDisposable where T : IResettable
+    public class ReferenceRef<T> : IDisposable where T : IReference
     {
         public bool isUsing { get; internal set; }
         public readonly T value;
         
-        public ResettableRef(T value)
+        public ReferenceRef(T value)
         {
             this.value = value;
         }
@@ -15,7 +15,7 @@ namespace Framework.Pool
         public void Dispose()
         {
             isUsing = false;
-            value.Reset();
+            value.Clear();
         }
     }
 }

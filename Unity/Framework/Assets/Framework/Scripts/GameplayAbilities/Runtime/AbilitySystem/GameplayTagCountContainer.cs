@@ -124,7 +124,7 @@ namespace Framework.GameplayAbilities
                 return false;
             }
 
-            var deferredChangeEventCaches = ListPool<DeferredChangeEvent>.Get();
+            var deferredChangeEventCaches = ListPool.Get<DeferredChangeEvent>();
 
             var significantChange = GatherTagChangeDelegates(tag, countDelta, deferredChangeEventCaches);
             foreach (var deferredChangeEvent in deferredChangeEventCaches)
@@ -132,7 +132,7 @@ namespace Framework.GameplayAbilities
                 deferredChangeEvent.Execute();
             }
 
-            ListPool<DeferredChangeEvent>.Release(deferredChangeEventCaches);
+            ListPool.Release(deferredChangeEventCaches);
             return significantChange;
         }
         
@@ -144,7 +144,7 @@ namespace Framework.GameplayAbilities
             }
 
             var updateAny = false;
-            var deferredChangeEventCaches = ListPool<DeferredChangeEvent>.Get();
+            var deferredChangeEventCaches = ListPool.Get<DeferredChangeEvent>();
 
             foreach (var tag in tags)
             {
@@ -161,7 +161,7 @@ namespace Framework.GameplayAbilities
                 deferredChangeEvent.Execute();
             }
 
-            ListPool<DeferredChangeEvent>.Release(deferredChangeEventCaches);
+            ListPool.Release(deferredChangeEventCaches);
         }
 
         public void SetTagCount(GameplayTagContainer tags, int count)
@@ -172,7 +172,7 @@ namespace Framework.GameplayAbilities
             }
             
             var updateAny = false;
-            var deferredChangeEventCaches = ListPool<DeferredChangeEvent>.Get();
+            var deferredChangeEventCaches = ListPool.Get<DeferredChangeEvent>();
 
             foreach (var tag in tags)
             {
@@ -194,7 +194,7 @@ namespace Framework.GameplayAbilities
                 deferredChangeEvent.Execute();
             }
 
-            ListPool<DeferredChangeEvent>.Release(deferredChangeEventCaches);
+            ListPool.Release(deferredChangeEventCaches);
         }
 
         public void NotifyStackCountChange(GameplayTag gameplayTag)

@@ -47,12 +47,12 @@ namespace Examples
         
         public static async Task WriteFiles<T>(string fileName, IEnumerable<T> datas)
         {
-            var temps = ListPool<T>.Get();
+            var temps = ListPool.Get<T>();
             temps.AddRange(datas);
             
             var path = Path.Combine(Directory, fileName);
             var str = JsonConvert.SerializeObject(temps);
-            ListPool<T>.Release(temps);
+            ListPool.Release(temps);
 
             var bytes = Encoding.UTF8.GetBytes(str);
             var file = File.Open(path, FileMode.Create, FileAccess.Write, FileShare.Write);

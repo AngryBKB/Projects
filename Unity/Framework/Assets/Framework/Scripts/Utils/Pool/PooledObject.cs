@@ -2,7 +2,7 @@
 
 namespace Framework.Pool
 {
-    public struct PooledObject<T> : IDisposable where T : class
+    public struct PooledObject<T> : IDisposable
     {
         private readonly T t;
         private readonly IObjectPool<T> pool;

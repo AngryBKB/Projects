@@ -67,7 +67,7 @@ namespace Examples
                     continue;
                 }
                 
-                var listeners = ListPool<RPGMessageListener>.Get();
+                var listeners = ListPool.Get<RPGMessageListener>();
                 listeners.AddRange(temp);
                 
                 foreach (var listener in listeners)
@@ -78,7 +78,7 @@ namespace Examples
                     }
                 }
                 
-                ListPool<RPGMessageListener>.Release(listeners);
+                ListPool.Release(listeners);
                 
                 initialTag = false;
             }

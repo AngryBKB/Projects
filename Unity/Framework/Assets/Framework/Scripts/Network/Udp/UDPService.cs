@@ -54,14 +54,14 @@ namespace Framework.Network
             base.Update();
             ReceiveFrom();
 
-            var allChannels = ListPool<Channel>.Get();
+            var allChannels = ListPool.Get<Channel>();
             allChannels.AddRange(channels.Values);
             foreach (var channel in allChannels)
             {
                 channel.Tick();
             }
 
-            ListPool<Channel>.Release(allChannels);
+            ListPool.Release(allChannels);
         }
 
         internal void SendTo(EndPoint endPoint, ArraySegment<byte> datagram)

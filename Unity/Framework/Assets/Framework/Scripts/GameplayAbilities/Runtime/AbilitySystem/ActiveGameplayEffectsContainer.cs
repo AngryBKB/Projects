@@ -231,10 +231,10 @@ namespace Framework.GameplayAbilities
             else
             {
                 var newHandle = ActiveGameplayEffectHandle.GenerateNew(owner);
-                var appliedSpec = ReferencePool<GameplayEffectSpec>.Get();
+                var appliedSpec = ReferencePool.Get<GameplayEffectSpec>();
                 appliedSpec.CopyFrom(spec);
                 
-                appliedActiveEffect = ReferencePool<ActiveGameplayEffect>.Get();
+                appliedActiveEffect = ReferencePool.Get<ActiveGameplayEffect>();
                 appliedActiveEffect.Init(newHandle, appliedSpec);
                 if (this.IsLocked())
                 {
@@ -416,7 +416,7 @@ namespace Framework.GameplayAbilities
 
             var gameplayCuesWereManuallyHandled = false;
 
-            var conditionalEffectSpecs = ListPool<GameplayEffectSpecHandle>.Get();
+            var conditionalEffectSpecs = ListPool.Get<GameplayEffectSpecHandle>();
             foreach (var execution in spec.gameplayEffect.executions)
             {
                 var runConditionalEffects = true; // Default to true if there is no CalculationClass specified.
@@ -490,7 +490,7 @@ namespace Framework.GameplayAbilities
                 }
             }
             
-            ListPool<GameplayEffectSpecHandle>.Release(conditionalEffectSpecs);
+            ListPool.Release(conditionalEffectSpecs);
             
             spec.gameplayEffect.OnExecuted(this, spec);
         }
@@ -1166,7 +1166,7 @@ namespace Framework.GameplayAbilities
             {
                 var attributeSet = owner.GetAttributeSet(in attribute);
                 var value = attributeSet.GetAttributeBaseValue(in attribute);
-                aggregator = ReferencePool<Aggregator>.Get(); //new Aggregator(value, attribute);
+                aggregator = ReferencePool.Get<Aggregator>(); //new Aggregator(value, attribute);
                 aggregator.Init(value, in attribute);
                 aggregator.onDirty += owner.OnAttributeAggregatorDirty;
                 attributeAggregatorMap.Add(attribute, aggregator);
@@ -1216,7 +1216,7 @@ namespace Framework.GameplayAbilities
         {
             foreach (var aggregator in attributeAggregatorMap.Values)
             {
-                ReferencePool<Aggregator>.Release(aggregator);
+                ReferencePool.Release(aggregator);
             }
             
             attributeAggregatorMap.Clear();
@@ -1923,7 +1923,7 @@ namespace Framework.GameplayAbilities
                     if (activeEffect.isPendingRemove)
                     {
                         pendingRemoves -= 1;
-                        ReferencePool<ActiveGameplayEffect>.Release(activeEffect);
+                        ReferencePool.Release(activeEffect);
                     }
                     else
                     {
@@ -1944,7 +1944,7 @@ namespace Framework.GameplayAbilities
                         gameplayEffects.RemoveAtSwap(i);
                         pendingRemoves -= 1;
 
-                        ReferencePool<ActiveGameplayEffect>.Release(activeEffect);
+                        ReferencePool.Release(activeEffect);
                     }
                 }
             }

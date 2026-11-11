@@ -181,7 +181,7 @@ namespace Examples.Lockstep
         
         private void TickLoading()
         {
-            var datas = ListPool<PlayerLoadingData>.Get();
+            var datas = ListPool.Get<PlayerLoadingData>();
             foreach (var playerData in LockstepManager.Instance.world.gamePlayerDatas.Values)
             {
                 datas.Add(new PlayerLoadingData(playerData.id, playerData.loadingPercent));
@@ -191,7 +191,7 @@ namespace Examples.Lockstep
             s_gameLoadings.datas = datas;
             Broadcast(s_gameLoadings);
 
-            ListPool<PlayerLoadingData>.Release(datas);
+            ListPool.Release(datas);
         }
 
         private void TickGame()
@@ -209,7 +209,7 @@ namespace Examples.Lockstep
                 historyCmds.Add(sendCmd);
 
                 receivedUnitCmds.Remove(inputFrame);
-                ListPool<UnitCmds>.Release(list);
+                ListPool.Release(list);
             }
 
             var s_stepGame = new S_StepGame()
@@ -230,7 +230,7 @@ namespace Examples.Lockstep
             
             if (!receivedUnitCmds.TryGetValue(f, out var list))
             {
-                list = ListPool<UnitCmds>.Get();
+                list = ListPool.Get<UnitCmds>();
                 receivedUnitCmds.Add(f, list);
             }
 

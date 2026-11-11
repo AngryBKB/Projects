@@ -112,7 +112,7 @@ namespace Examples
             var posX = center.x - gridSize;
             var posZ = center.z - gridSize;
 
-            var vertices = ListPool<Vector3>.Get();
+            var vertices = ListPool.Get<Vector3>();
             mesh.GetVertices(vertices);
             var minHeight = float.MaxValue;
             var maxHeight = float.MinValue;
@@ -137,7 +137,7 @@ namespace Examples
             
             meshCollider.sharedMesh = mesh;
 
-            ListPool<Vector3>.Release(vertices);
+            ListPool.Release(vertices);
         }
 
         private Vector2Int GetCurrentGrid()

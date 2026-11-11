@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using Framework.Logger;
+using Framework.Pool;
 using UnityEngine;
 
 namespace Framework.Core.Game
@@ -29,9 +30,18 @@ namespace Framework.Core.Game
             Release();
         }
 
-        private void Release()
+        protected virtual void Release()
         {
+            ClearPool();
             GameContext.ResetCurrent();
+        }
+
+        public static void ClearPool()
+        {
+            ListPool.Clear();
+            HashSetPool.Clear();
+            DictionaryPool.Clear();
+            ReferencePool.Clear();
         }
     }
 }

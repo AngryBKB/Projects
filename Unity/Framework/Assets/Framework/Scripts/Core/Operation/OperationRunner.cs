@@ -44,7 +44,7 @@ namespace Framework.Core
                 return;
             }
 
-            var temps = ListPool<Operation>.Get();
+            var temps = ListPool.Get<Operation>();
             temps.AddRange(operations);
             operations.Clear();
 
@@ -56,7 +56,7 @@ namespace Framework.Core
                 operation.Dispose();
             }
             
-            ListPool<Operation>.Release(temps);
+            ListPool.Release(temps);
         }
 
         public void Dispose()

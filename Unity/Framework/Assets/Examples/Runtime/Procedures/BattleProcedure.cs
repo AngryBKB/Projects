@@ -18,7 +18,7 @@ namespace Examples
         {
             yield return base.Enter();
 
-            loadedAsset = ListPool<Asset>.Get();
+            loadedAsset = ListPool.Get<Asset>();
             
             var asset = Assets.current.LoadAsset<AbilitySystemGlobals>("ScriptableAssets/AbilitySystem/RPGAbilitySystemGlobals.asset");
             AddLoadedAsset(asset);
@@ -75,7 +75,7 @@ namespace Examples
                 asset.Release();
             }
 
-            ListPool<Asset>.Release(loadedAsset);
+            ListPool.Release(loadedAsset);
             loadedAsset = null;
 
             GameContext.ui.CloseAllUI(true);

@@ -6,7 +6,7 @@ using Framework.Pool;
 
 namespace Framework.GameplayAbilities
 {
-    public class ActiveGameplayEffect : IDisposable, IResettable
+    public class ActiveGameplayEffect : IDisposable, IReference
     {
         public ActiveGameplayEffectHandle handle;
         public GameplayEffectSpec spec;
@@ -167,11 +167,11 @@ namespace Framework.GameplayAbilities
             tickedPeriod = 0;
         }
 
-        public void Reset()
+        public void Clear()
         {
             handle = ActiveGameplayEffectHandle.empty;
             //AbilitySystemGlobals.Get().ReleaseGameplayEffectSpec(spec);
-            ReferencePool<GameplayEffectSpec>.Release(spec);
+            ReferencePool.Release(spec);
             spec = null;
             tickedDuration = 0;
             tickedPeriod = 0;
@@ -183,7 +183,7 @@ namespace Framework.GameplayAbilities
         
         public void Dispose()
         {
-            Reset();
+            Clear();
         }
     }
 }

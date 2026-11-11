@@ -35,7 +35,7 @@ namespace Framework.Editor
             CopyHotAssemblies(context, container, folder);
             AssetDatabase.SaveAssetIfDirty(container);
             
-            var allUsedAssemblies = ListPool<string>.Get();
+            var allUsedAssemblies = ListPool.Get<string>();
             foreach (var assembly in container.aotAssemblies)
             {
                 allUsedAssemblies.Add(AssetDatabase.GetAssetPath(assembly));
@@ -56,7 +56,7 @@ namespace Framework.Editor
                 }
             }
 
-            ListPool<string>.Release(allUsedAssemblies);
+            ListPool.Release(allUsedAssemblies);
         }
 
         private static void CopyAOTAssemblies(BuildContext context, AssemblyContainer container, string folder)

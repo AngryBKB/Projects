@@ -249,7 +249,7 @@ namespace Framework.GameplayAbilities
 
                     if (count == 1)
                     {
-                        ListPool<GameplayCueNotify_Actor>.Release(notifyActors);
+                        ListPool.Release(notifyActors);
                         notifyActorCache.Remove(code);
                     }
                 }
@@ -283,7 +283,7 @@ namespace Framework.GameplayAbilities
             var code = actor.GetCode();
             if (!notifyActorCache.TryGetValue(code, out var notifyActors))
             {
-                notifyActors = ListPool<GameplayCueNotify_Actor>.Get();
+                notifyActors = ListPool.Get<GameplayCueNotify_Actor>();
                 notifyActorCache.Add(code, notifyActors);
             }
 

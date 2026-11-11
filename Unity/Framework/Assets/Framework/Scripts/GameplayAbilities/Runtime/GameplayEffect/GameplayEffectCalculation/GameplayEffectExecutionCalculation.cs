@@ -287,7 +287,7 @@ namespace Framework.GameplayAbilities
         {
             if (outputModifiers == null)
             {
-                outputModifiers = ListPool<GameplayModifierEvaluatedData>.Get();
+                outputModifiers = ListPool.Get<GameplayModifierEvaluatedData>();
             }
 
             outputModifiers.Add(mod);
@@ -314,7 +314,7 @@ namespace Framework.GameplayAbilities
         {
             if (outputModifiers != null)
             {
-                ListPool<GameplayModifierEvaluatedData>.Release(outputModifiers);
+                ListPool.Release(outputModifiers);
                 outputModifiers = null;
             }
         }

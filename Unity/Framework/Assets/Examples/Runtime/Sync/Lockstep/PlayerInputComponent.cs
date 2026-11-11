@@ -121,7 +121,7 @@ namespace Examples.Lockstep
                 return;
             }
 
-            var commands = ListPool<CommandJson>.Get();
+            var commands = ListPool.Get<CommandJson>();
             Consume(commands);
             if (commands.Count > 0)
             {
@@ -135,7 +135,7 @@ namespace Examples.Lockstep
                 c_unitCmd.cmds.commands.Clear();
             }
 
-            ListPool<CommandJson>.Release(commands);
+            ListPool.Release(commands);
         }
         
         public void Consume(List<CommandJson> commands)

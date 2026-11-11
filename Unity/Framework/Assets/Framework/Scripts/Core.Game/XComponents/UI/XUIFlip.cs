@@ -280,13 +280,13 @@ namespace Framework.Core.Game
                 return;
             }
 
-            var vertices = ListPool<UIVertex>.Get();
+            var vertices = ListPool.Get<UIVertex>();
             vh.GetUIVertexStream(vertices);
             ModifyVertices(vertices);
 
             vh.Clear();
             vh.AddUIVertexTriangleStream(vertices);
-            ListPool<UIVertex>.Release(vertices);
+            ListPool.Release(vertices);
         }
     }
 }

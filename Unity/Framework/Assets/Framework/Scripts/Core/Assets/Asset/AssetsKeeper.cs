@@ -10,7 +10,7 @@ namespace Framework.Core
 
         private void Awake()
         {
-            assets = ListPool<Asset>.Get();
+            assets = ListPool.Get<Asset>();
         }
 
         public void Add(Asset asset)
@@ -41,7 +41,7 @@ namespace Framework.Core
         {
             Release();
             
-            ListPool<Asset>.Release(assets);
+            ListPool.Release(assets);
             assets = null;
         }
     }

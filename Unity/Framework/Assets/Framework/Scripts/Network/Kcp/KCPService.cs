@@ -56,14 +56,14 @@ namespace Framework.Network
                 kcpServer.Tick();
             }
 
-            var allChannels = ListPool<Channel>.Get();
+            var allChannels = ListPool.Get<Channel>();
             allChannels.AddRange(channels.Values);
             foreach (var channel in allChannels)
             {
                 channel.Tick();
             }
 
-            ListPool<Channel>.Release(allChannels);
+            ListPool.Release(allChannels);
         }
 
         private void OnConnected(int connectionId)

@@ -48,7 +48,7 @@ namespace Framework.Core.Game
                 var type = (SDKType) int.Parse(jsonData["type"].ToString());
                 if (sdkEvents.TryGetValue(type, out var events))
                 {
-                    var temps = ListPool<Callback<string>>.Get();
+                    var temps = ListPool.Get<Callback<string>>();
                     try
                     {
                         temps.AddRange(events);
@@ -66,7 +66,7 @@ namespace Framework.Core.Game
                     }
                     finally
                     {
-                        ListPool<Callback<string>>.Release(temps);
+                        ListPool.Release(temps);
                     }
                 }
             }

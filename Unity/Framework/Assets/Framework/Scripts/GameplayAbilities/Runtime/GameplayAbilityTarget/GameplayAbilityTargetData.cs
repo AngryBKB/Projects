@@ -26,13 +26,13 @@ namespace Framework.GameplayAbilities
                 return;
             }
 
-            var spec = ReferencePool<GameplayEffectSpec>.Get();
+            var spec = ReferencePool.Get<GameplayEffectSpec>();
             spec.Initialize(gameplayEffect, context, level);
             spec.SetStackCount(stacks);
 
             ApplyGameplayEffectSpec(spec, appliedHandles);
 
-            ReferencePool<GameplayEffectSpec>.Release(spec);
+            ReferencePool.Release(spec);
         }
 
         protected virtual void ApplyGameplayEffectSpec(GameplayEffectSpec spec, List<ActiveGameplayEffectHandle> appliedHandles = null)
@@ -51,7 +51,7 @@ namespace Framework.GameplayAbilities
                     continue;
                 }
                 
-                var applySpec = ReferencePool<GameplayEffectSpec>.Get();
+                var applySpec = ReferencePool.Get<GameplayEffectSpec>();
                 var context = spec.GetContext().Duplicate();
                 applySpec.CopyFrom(spec);
                 applySpec.SetContext(context);
@@ -64,7 +64,7 @@ namespace Framework.GameplayAbilities
                     appliedHandles.Add(handle);
                 }
                 
-                ReferencePool<GameplayEffectSpec>.Release(applySpec);
+                ReferencePool.Release(applySpec);
             }
         }
 
@@ -76,7 +76,7 @@ namespace Framework.GameplayAbilities
                 return ActiveGameplayEffectHandle.empty;
             }
                 
-            var applySpec = ReferencePool<GameplayEffectSpec>.Get();
+            var applySpec = ReferencePool.Get<GameplayEffectSpec>();
             var context = spec.GetContext().Duplicate();
             applySpec.CopyFrom(spec);
             applySpec.SetContext(context);
@@ -84,7 +84,7 @@ namespace Framework.GameplayAbilities
             AddTargetDataToContext(context);
 
             var handle = context.GetInstigatorAbilitySystemComponent().ApplyGameplayEffectSpecToTarget(applySpec, targetComponent);
-            ReferencePool<GameplayEffectSpec>.Release(applySpec);
+            ReferencePool.Release(applySpec);
 
             return handle;
         }

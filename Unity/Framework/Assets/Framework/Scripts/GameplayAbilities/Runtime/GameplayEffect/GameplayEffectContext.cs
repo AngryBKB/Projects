@@ -13,7 +13,7 @@ namespace Framework.GameplayAbilities
     /// Games can subclass this structure and add game-specific information
     /// It is passed throughout effect execution so it is a great place to track transient information about an execution
     /// </summary>
-    public class GameplayEffectContext : IDisposable, IResettable
+    public class GameplayEffectContext : IDisposable, IReference
     {
         private Actor instigator;
         private Actor effectCauser;
@@ -126,7 +126,7 @@ namespace Framework.GameplayAbilities
 
         public void Dispose()
         {
-            Reset();
+            Clear();
         }
 
         public override string ToString()
@@ -139,7 +139,7 @@ namespace Framework.GameplayAbilities
             return "none";
         }
 
-        public void Reset()
+        public void Clear()
         {
             instigator = null;
             effectCauser = null;
