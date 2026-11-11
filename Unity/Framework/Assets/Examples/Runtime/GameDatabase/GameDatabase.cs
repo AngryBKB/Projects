@@ -32,7 +32,7 @@ namespace Examples
             
         }
 
-        public void BeforeClearData()
+        public virtual void BeforeClearData()
         {
             
         }
@@ -42,7 +42,7 @@ namespace Examples
             
         }
 
-        public void AfterClearData()
+        public virtual void AfterClearData()
         {
             
         }
