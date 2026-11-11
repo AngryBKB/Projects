@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using UnityEngine;
 using Framework.Property;
@@ -46,7 +45,6 @@ namespace Framework.Core
 
         protected override void Init()
         {
-            Application.lowMemory += OnLowMemory;
             Application.wantsToQuit += OnWantsToQuit;
         }
 
@@ -151,20 +149,10 @@ namespace Framework.Core
 
         protected override void OnDestroy()
         {
-            Application.lowMemory -= OnLowMemory;
             Application.wantsToQuit -= OnWantsToQuit;
             eventBus.Dispose();
             Log.Dispose();
             base.OnDestroy();
-        }
-
-        private static void OnLowMemory()
-        {
-            var assets = Assets.current;
-            if (assets == null || assets.UnloadUnusedAssets() == null)
-            {
-                Resources.UnloadUnusedAssets();
-            }
         }
     }
 }

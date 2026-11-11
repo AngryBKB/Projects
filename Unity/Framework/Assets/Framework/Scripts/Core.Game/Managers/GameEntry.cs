@@ -32,16 +32,7 @@ namespace Framework.Core.Game
 
         protected virtual void Release()
         {
-            ClearPool();
             GameContext.ResetCurrent();
-        }
-
-        public static void ClearPool()
-        {
-            ListPool.Clear();
-            HashSetPool.Clear();
-            DictionaryPool.Clear();
-            ReferencePool.Clear();
         }
     }
 }

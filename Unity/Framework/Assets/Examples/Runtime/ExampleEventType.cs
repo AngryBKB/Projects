@@ -46,4 +46,9 @@ namespace Examples
             this.insertCount = insertCount;
         }
     }
+
+    public struct LowMemoryEvent : IEvent
+    {
+        
+    }
 }
