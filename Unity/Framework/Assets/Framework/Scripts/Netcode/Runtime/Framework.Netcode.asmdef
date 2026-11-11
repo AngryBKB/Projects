@@ -3,7 +3,8 @@
     "rootNamespace": "Framework.Netcode",
     "references": [
         "GUID:6ffd5e9654138e6499fb8e92954015dd",
-        "GUID:538f42a7090a5b74ebc96e30e79ba6ff"
+        "GUID:538f42a7090a5b74ebc96e30e79ba6ff",
+        "GUID:d903675d4f2d443ba0c00be1182d691c"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

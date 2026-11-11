@@ -9,4 +9,5 @@
   <assembly fullname="Framework.GameplayAbilities, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
   <assembly fullname="Framework.Network, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all"/>
   <assembly fullname="Framework.Netcode, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve ="all"/>
+  <assembly fullname="Framework.Logger, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve ="all"/>
 </linker>

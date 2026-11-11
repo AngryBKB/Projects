@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.Assertions;
+using Framework.Logger;
 
 namespace Framework.GameplayTags
 {
@@ -353,7 +354,7 @@ namespace Framework.GameplayTags
                 return query.queryTokenStream[curStreamIdx++];
             }
 
-            Debug.LogError("Error parsing GameplayTagQuery!");
+            Log.Error("Error parsing GameplayTagQuery!");
             readError = true;
             return 0;
         }

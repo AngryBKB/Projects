@@ -49,21 +49,6 @@
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Hash\XXHash.cs">
         <Link>Hash\XXHash.cs</Link>
       </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\Default\ConsoleLogger.cs">
-        <Link>Log\Default\ConsoleLogger.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\ILogger.cs">
-        <Link>Log\ILogger.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\Log.cs">
-        <Link>Log\Log.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\LogEntry.cs">
-        <Link>Log\LogEntry.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Log\LogType.cs">
-        <Link>Log\LogType.cs</Link>
-      </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\CollectionPool\CollectionPool.cs">
         <Link>Pool\CollectionPool\CollectionPool.cs</Link>
       </Compile>
@@ -106,13 +91,13 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="JetBrains.Annotations" Version="2023.3.0" />
-    </ItemGroup>
-
-    <ItemGroup>
       <Content Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Utils\Pool\CollectionPool\ListPool.cs.meta">
         <Link>Pool\CollectionPool\ListPool.cs.meta</Link>
       </Content>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Logger\Logger.csproj" />
     </ItemGroup>
 
 </Project>

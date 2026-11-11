@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using Framework.GameplayTags;
+using Framework.Logger;
 
 namespace Framework.GameplayTags
 {
@@ -29,6 +29,13 @@ namespace Framework.GameplayTags
         public static void Release(GameplayTagQuery query)
         {
             query.Clear();
+            
+            if (queries.Count >= 1000)
+            {
+                Log.WarningFormat("Query pool is full");
+                return;
+            }
+            
             queries.Add(query);
         }
         
@@ -36,9 +43,20 @@ namespace Framework.GameplayTags
         {
             for (var i = 0; i < count; i++)
             {
+                if (queries.Count >= 1000)
+                {
+                    Log.WarningFormat("Query pool is full");
+                    return;
+                }
+                
                 var query = GameplayTagQuery.CreateForPool();
                 queries.Add(query);
             }
+        }
+
+        public static void Clear()
+        {
+            queries.Clear();
         }
     }
 }

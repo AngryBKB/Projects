@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Framework.Logger;
 
 namespace Framework.GameplayTags
 {
@@ -29,10 +30,13 @@ namespace Framework.GameplayTags
         public static void Release(GameplayTagContainer container)
         {
             container.Clear();
-            if (containers.Count < 1000)
+            if (containers.Count >= 1000)
             {
-                containers.Add(container);
+                Log.WarningFormat("Container pool is full");
+                return;
             }
+            
+            containers.Add(container);
         }
         
         public static void Precache(int count)
@@ -41,6 +45,7 @@ namespace Framework.GameplayTags
             {
                 if (containers.Count >= 1000)
                 {
+                    Log.WarningFormat("Container pool is full");
                     return;
                 }
                 

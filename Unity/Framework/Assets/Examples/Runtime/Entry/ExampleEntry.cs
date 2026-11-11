@@ -14,6 +14,8 @@ namespace Examples
 
         protected override void Release()
         {
+            GameplayTagQueryPool.Clear();
+            GameplayTagQueryExpressionPool.Clear();
             GameplayTagContainerPool.Clear();
             base.Release();
         }

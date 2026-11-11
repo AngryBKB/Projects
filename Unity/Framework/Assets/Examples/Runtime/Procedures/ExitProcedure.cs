@@ -19,6 +19,8 @@ namespace Examples
             GameContext.net.Close();
             
             GameEntry.ClearPool();
+            GameplayTagQueryPool.Clear();
+            GameplayTagQueryExpressionPool.Clear();
             GameplayTagContainerPool.Clear();
         }
     }

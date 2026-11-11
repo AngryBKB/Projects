@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Framework.Logger;
 
 namespace Framework.GameplayTags
 {
@@ -82,7 +83,7 @@ namespace Framework.GameplayTags
 
             if (errorIfNotFound)
             {
-                Debug.LogError($"Requested Gameplay Tag {tagName} was not found, tags must be loaded from asset config");
+                Log.ErrorFormat($"Requested Gameplay Tag {0} was not found, tags must be loaded from asset config", tagName);
             }
 
             return GameplayTag.Empty;
@@ -98,7 +99,7 @@ namespace Framework.GameplayTags
 
             if (errorIfNotFound)
             {
-                Debug.LogError($"Requested Gameplay Tag {tagName} was not found, tags must be loaded from asset config");
+                Log.ErrorFormat($"Requested Gameplay Tag {0} was not found, tags must be loaded from asset config", tagName);
             }
 
             gameplayTag = GameplayTag.Empty;

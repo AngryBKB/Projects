@@ -42,6 +42,7 @@ MonoBehaviour:
   - mscorlib
   - System
   - System.Core
+  - Framework.Logger
   - Framework.Utils
   - Framework.Core
   - Unity.TextMeshPro

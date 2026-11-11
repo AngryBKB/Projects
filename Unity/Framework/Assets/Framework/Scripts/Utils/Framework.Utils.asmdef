@@ -1,7 +1,9 @@
 {
     "name": "Framework.Utils",
     "rootNamespace": "Framework.Utils",
-    "references": [],
+    "references": [
+        "GUID:d903675d4f2d443ba0c00be1182d691c"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": true,
