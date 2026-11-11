@@ -9,6 +9,7 @@ using UnityEngine;
 using Framework.Core.Extension;
 using Framework.Core.Game;
 using UnityEditor;
+using Framework.Buffers;
 
 namespace Framework.Editor
 {

@@ -1,4 +1,6 @@
-﻿namespace Framework.Core
+﻿using Framework.Buffers;
+
+namespace Framework.Core
 {
     public struct AssetsCatalog : IBinaryBufferSerializer, IBinaryBufferDeserializer
     {

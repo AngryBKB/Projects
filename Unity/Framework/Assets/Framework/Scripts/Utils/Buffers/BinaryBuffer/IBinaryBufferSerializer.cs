@@ -1,4 +1,4 @@
-﻿namespace Framework.Core
+﻿namespace Framework.Buffers
 {
     public interface IBinaryBufferSerializer
     {

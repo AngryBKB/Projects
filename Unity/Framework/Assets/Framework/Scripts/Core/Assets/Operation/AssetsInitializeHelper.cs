@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 using Framework.Cryptography;
 using Framework.Hash;
+using Framework.Buffers;
 
 namespace Framework.Core
 {

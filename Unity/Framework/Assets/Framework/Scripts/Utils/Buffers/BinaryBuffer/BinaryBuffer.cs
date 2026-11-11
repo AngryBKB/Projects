@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 
-namespace Framework.Core
+namespace Framework.Buffers
 {
     public class BinaryBuffer : IDisposable
     {

@@ -201,8 +201,8 @@ namespace Framework.Core.Game.CodeGen
         
         private void ProcessConfigConstructors()
         {
-            var coreModule = assemblyDefinition.FindBaseModule("Framework.Core.dll", assemblyResolver);
-            var binaryBufferType = coreModule?.GetType("Framework.Core.BinaryBuffer");
+            var utilsModule = assemblyDefinition.FindBaseModule("Framework.Utils.dll", assemblyResolver);
+            var binaryBufferType = utilsModule?.GetType("Framework.Buffers.BinaryBuffer");
             var configType = coreGameModuleDefinition.GetType("Framework.Core.Game.Config");
             if (binaryBufferType == null || configType == null)
             {

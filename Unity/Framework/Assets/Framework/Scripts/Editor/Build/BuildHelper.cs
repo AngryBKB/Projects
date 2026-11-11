@@ -8,6 +8,7 @@ using Framework.Logger;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using Framework.Buffers;
 
 namespace Framework.Editor
 {

@@ -1,4 +1,5 @@
 using UnityEngine;
+using Framework.Buffers;
 
 namespace Framework.Core.Extension
 {

@@ -2,6 +2,7 @@
 using Framework.Core;
 using UnityEditor;
 using UnityEngine;
+using Framework.Buffers;
 
 namespace Framework.Editor
 {

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Framework.Core
+namespace Framework.Buffers
 {
     public static class BinaryBufferPool
     {
