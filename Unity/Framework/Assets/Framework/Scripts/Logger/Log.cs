@@ -56,6 +56,7 @@ namespace Framework.Logger
         private static void Emit(LogType logType, object message, string tag, object context)
         {
             var logEntry = new LogEntry(logType, message, tag, context, DateTime.Now);
+            
             if (defaultLogger != null)
             {
                 defaultLogger.Log(logEntry);
@@ -182,12 +183,33 @@ namespace Framework.Logger
 
         public static void Dispose()
         {
-            foreach (var logger in loggers)
-            {
-                logger.Dispose();
-            }
-            
+            var lastLoggers = new List<ILogger>(loggers);
             loggers.Clear();
+
+            foreach (var logger in lastLoggers)
+            {
+                try
+                {
+                    logger.Dispose();
+
+                }
+                catch (Exception e)
+                {
+                    Exception(e);
+                }
+            }
+
+            try
+            {
+                if (defaultLogger != null)
+                {
+                    defaultLogger.Dispose();
+                }
+            }
+            catch (Exception e)
+            {
+                Exception(e);
+            }
         }
     }
 }

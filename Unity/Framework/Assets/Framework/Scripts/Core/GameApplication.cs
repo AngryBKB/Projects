@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 using Framework.Property;
@@ -150,9 +151,9 @@ namespace Framework.Core
 
         protected override void OnDestroy()
         {
-            eventBus.Dispose();
             Application.lowMemory -= OnLowMemory;
             Application.wantsToQuit -= OnWantsToQuit;
+            eventBus.Dispose();
             Log.Dispose();
             base.OnDestroy();
         }

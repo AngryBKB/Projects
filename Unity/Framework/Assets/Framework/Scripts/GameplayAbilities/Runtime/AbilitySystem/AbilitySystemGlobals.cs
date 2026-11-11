@@ -130,7 +130,7 @@ namespace Framework.GameplayAbilities
                 return new ReferenceRef<GameplayEffectContext>(AllocGameplayEffectContext());
             }
 
-            globalCachedContext.isUsing = true;
+            globalCachedContext.Retain();
             return globalCachedContext;
         }
 
@@ -142,7 +142,7 @@ namespace Framework.GameplayAbilities
                 return new ReferenceRef<GameplayEffectSpec>(new GameplayEffectSpec());
             }
 
-            globalCachedSpec.isUsing = true;
+            globalCachedSpec.Retain();
             return globalCachedSpec;
         }
 

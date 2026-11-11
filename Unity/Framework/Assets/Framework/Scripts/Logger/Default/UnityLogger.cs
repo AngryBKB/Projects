@@ -1,4 +1,5 @@
 ﻿using System.Text;
+
 namespace Framework.Logger
 {
     public class UnityLogger : ILogger

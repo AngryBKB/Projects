@@ -2,16 +2,13 @@
 
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
+        <ImplicitUsings>disable</ImplicitUsings>
         <Nullable>disable</Nullable>
     </PropertyGroup>
 
     <ItemGroup>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Logger\Default\ConsoleLogger.cs">
-        <Link>Default\ConsoleLogger.cs</Link>
-      </Compile>
-      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Logger\Default\FileLogger.cs">
-        <Link>Default\FileLogger.cs</Link>
+      <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Logger\Custom\FileLogger.cs">
+        <Link>Custom\FileLogger.cs</Link>
       </Compile>
       <Compile Include="..\..\..\Unity\Framework\Assets\Framework\Scripts\Logger\ILogger.cs">
         <Link>ILogger.cs</Link>
