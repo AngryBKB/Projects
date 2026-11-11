@@ -35,7 +35,6 @@ namespace Framework.Network
             kcpServer = new KCPServer(OnConnected, OnData, OnDisconnected, OnError, config);
 
             kcpServer.Start(endPoint);
-            
             Logger.Log.DebugFormat("start accept {0}", kcpServer.LocalEndPoint);
         }
         
