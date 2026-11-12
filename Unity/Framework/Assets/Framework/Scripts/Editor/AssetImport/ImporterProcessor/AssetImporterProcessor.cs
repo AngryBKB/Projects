@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using System;
+using UnityEditor;
 
 namespace Framework.Editor
 {
@@ -10,6 +11,11 @@ namespace Framework.Editor
         public virtual bool CanProcess(string assetPath)
         {
             return true;
+        }
+
+        public virtual void OnPreprocessAsset(AssetImporter assetImporter, string assetPath)
+        {
+            
         }
         
         public virtual void OnImportedAsset(string assetPath)

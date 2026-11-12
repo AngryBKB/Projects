@@ -93,9 +93,9 @@ namespace Framework.Editor
             return false;
         }
 
-        public override void OnImportedAsset(string assetPath)
+        public override void OnPreprocessAsset(AssetImporter assetImporter, string assetPath)
         {
-            var importer = AssetImporter.GetAtPath(assetPath) as TextureImporter;
+            var importer = assetImporter as TextureImporter;
             if (importer == null)
             {
                 return;
@@ -121,7 +121,7 @@ namespace Framework.Editor
                 var isPlatformSettingMatch = true;
                 foreach (var platformSetting in platformSettings)
                 {
-                    if (PlatformMatches(importer, platformSetting))
+                    if (!PlatformMatches(importer, platformSetting))
                     {
                         isPlatformSettingMatch = false;
                         break;
@@ -182,11 +182,6 @@ namespace Framework.Editor
             settings.format = platformSettings.format;
             importer.SetPlatformTextureSettings(settings);
         }
-        
-        public override void OnMovedAsset(string assetPath, string movedFromAssetPath)
-        {
-            OnImportedAsset(assetPath);
-        }
 
         public override void ReimportAll()
         {
@@ -195,10 +190,11 @@ namespace Framework.Editor
                 return;
             }
 
+            const ImportAssetOptions options = ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ImportRecursive;
             foreach (var entry in entries)
             {
                 var assetPath = AssetDatabase.GetAssetPath(entry);
-                AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ImportRecursive);
+                AssetDatabase.ImportAsset(assetPath, options);
             }
         }
     }

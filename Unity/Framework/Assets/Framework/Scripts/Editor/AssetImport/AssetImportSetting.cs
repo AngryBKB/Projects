@@ -8,6 +8,17 @@ namespace Framework.Editor
     public class AssetImportSetting : ScriptableObject
     {
         public List<AssetImporterProcessor> processors = new List<AssetImporterProcessor>();
+
+        public void OnPreprocessTexture(AssetImporter assetImporter, string assetPath)
+        {
+            foreach (var processor in processors)
+            {
+                if (processor.CanProcess(assetImporter.GetType()) && processor.CanProcess(assetPath))
+                {
+                    processor.OnPreprocessAsset(assetImporter, assetPath);
+                }
+            }
+        }
         
         public void OnPostprocessAllAssets(string[] importedAssets, string[] deletedAssets, string[] movedAssets, string[] movedFromAssetPaths)
         {

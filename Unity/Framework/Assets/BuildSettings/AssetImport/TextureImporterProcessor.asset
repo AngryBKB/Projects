@@ -19,7 +19,7 @@ MonoBehaviour:
   sRGBTexture: 1
   alphaSource: 0
   alphaIsTransparency: 0
-  npotScale: 0
+  npotScale: 1
   isReadable: 0
   vtOnly: 0
   mipmapEnabled: 0

@@ -15,6 +15,8 @@ namespace Framework.Editor
             {
                 if (target is AssetImporterProcessor processor)
                 {
+                    EditorUtility.SetDirty(target);
+                    AssetDatabase.SaveAssetIfDirty(target);
                     processor.ReimportAll();
                 }
             }
