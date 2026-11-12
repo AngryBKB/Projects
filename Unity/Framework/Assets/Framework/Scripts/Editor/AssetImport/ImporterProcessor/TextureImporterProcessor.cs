@@ -32,6 +32,7 @@ namespace Framework.Editor
         public TextureWrapMode wrapMode = TextureWrapMode.Clamp;
         public FilterMode filterMode = FilterMode.Bilinear;
 
+        [MaxTextureSize]
         public int maxTextureSize = 4096;
 
         [Space]
@@ -58,6 +59,7 @@ namespace Framework.Editor
         {
             public string platform;
             public bool overridden;
+            [MaxTextureSize]
             public int maxTextureSize;
             public TextureImporterFormat format;
         }
