@@ -2,16 +2,12 @@
 using Framework.Logger;
 using UnityEditor;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace Framework.Editor
 {
     [CreateAssetMenu(menuName = "Framework/AssetImport/ImporterProcessor/TextureImporterProcessor", fileName = nameof(TextureImporterProcessor))]
     public class TextureImporterProcessor : AssetImporterProcessor
     {
-        [SerializeField]
-        private Object[] entries;
-
         public TextureImporterType textureType = TextureImporterType.Default;
         public TextureImporterShape textureShape = TextureImporterShape.Texture2D;
         
@@ -67,32 +63,6 @@ namespace Framework.Editor
         public override bool CanProcess(Type importerType)
         {
             return importerType == typeof(TextureImporter);
-        }
-
-        public override bool CanProcess(string assetPath)
-        {
-            if (entries == null)
-            {
-                return true;
-            }
-            
-            for (var i = 0; i < entries.Length; i++)
-            {
-                var entry = AssetDatabase.GetAssetPath(entries[i]);
-                if (AssetDatabase.IsValidFolder(entry))
-                {
-                    if (assetPath.StartsWith(entry))
-                    {
-                        return true;
-                    }
-                }
-                else if (entry == assetPath)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         public override void OnPreprocessAsset(AssetImporter assetImporter, string assetPath)
@@ -183,21 +153,6 @@ namespace Framework.Editor
             settings.overridden = platformSettings.overridden;
             settings.format = platformSettings.format;
             importer.SetPlatformTextureSettings(settings);
-        }
-
-        public override void ReimportAll()
-        {
-            if (entries == null)
-            {
-                return;
-            }
-
-            const ImportAssetOptions options = ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ImportRecursive;
-            foreach (var entry in entries)
-            {
-                var assetPath = AssetDatabase.GetAssetPath(entry);
-                AssetDatabase.ImportAsset(assetPath, options);
-            }
         }
     }
 }

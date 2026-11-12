@@ -23,7 +23,7 @@ namespace Examples
 
         private RPGUnit unit;
         private GameplayAbilitySpec abilitySpec;
-        private bool isCooldowning;
+        private bool isOnCooldown;
 
         private void Awake()
         {
@@ -43,7 +43,7 @@ namespace Examples
             abilitySpec = unit.GetAbilitySystemComponent().FindAbilitySpecFromHandle(newHandle);
             
             RegisterEvent();
-            CheckGameplayAbilityCooldowning();
+            CheckGameplayAbilityOnCooldown();
 
             var ability = (RPGGameplayAbility)abilitySpec.ability;
             image.sprite = ability.sprite;
@@ -88,8 +88,8 @@ namespace Examples
 
         private void OnGameplayEffectTagCountChanged(GameplayTag gameplayTag, int count)
         {
-            isCooldowning = count > 0;
-            mask.gameObject.SetActive(isCooldowning);
+            isOnCooldown = count > 0;
+            mask.gameObject.SetActive(isOnCooldown);
         }
 
         private void OnGameplayAbilityTargetingStart(GameplayAbilitySpecHandle handle)
@@ -118,24 +118,24 @@ namespace Examples
             }
         }
 
-        private void CheckGameplayAbilityCooldowning()
+        private void CheckGameplayAbilityOnCooldown()
         {
             var gameplayTag = abilitySpec.ability.GetCooldownTags().First;
             if (gameplayTag.IsValid)
             {
-                isCooldowning = unit.GetAbilitySystemComponent().GetTagCount(gameplayTag) > 0;
+                isOnCooldown = unit.GetAbilitySystemComponent().GetTagCount(gameplayTag) > 0;
             }
             else
             {
-                isCooldowning = false;
+                isOnCooldown = false;
             }
 
-            mask.gameObject.SetActive(isCooldowning);
+            mask.gameObject.SetActive(isOnCooldown);
         }
         
         public void OnUpdate(float deltaTime)
         {
-            if (isCooldowning)
+            if (isOnCooldown)
             {
                 var info = unit.GetAbilitySystemComponent().GetActiveGameplayEffectTimeInfo(abilitySpec.ability.cooldownGameplayEffect);
                 mask.fillAmount = info.durationRemaining / info.duration;
@@ -154,7 +154,7 @@ namespace Examples
 
         public void OnAbilityClicked()
         {
-            // if (isCooldowning)
+            // if (isOnCooldown)
             // {
             //     return;
             // }
