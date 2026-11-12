@@ -83,7 +83,7 @@ namespace Framework.GameplayTags
 
             if (errorIfNotFound)
             {
-                Log.ErrorFormat($"Requested Gameplay Tag {0} was not found, tags must be loaded from asset config", tagName);
+                Log.ErrorFormat("Requested Gameplay Tag {0} was not found, tags must be loaded from asset config", tagName);
             }
 
             return GameplayTag.Empty;
@@ -99,7 +99,7 @@ namespace Framework.GameplayTags
 
             if (errorIfNotFound)
             {
-                Log.ErrorFormat($"Requested Gameplay Tag {0} was not found, tags must be loaded from asset config", tagName);
+                Log.ErrorFormat("Requested Gameplay Tag {0} was not found, tags must be loaded from asset config", tagName);
             }
 
             gameplayTag = GameplayTag.Empty;

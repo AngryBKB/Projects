@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using Framework.Logger;
 using Framework.Pool;
 using UnityEngine;
 
@@ -51,9 +53,16 @@ namespace Framework.Core
             for(var i = 0; i < count; i++)
             {
                 var operation = temps[i];
-                operation.isError = true;
-                operation.Complete();
-                operation.Dispose();
+                try
+                {
+                    operation.isError = true;
+                    operation.Complete();
+                    operation.Dispose();
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
             }
             
             ListPool.Release(temps);
