@@ -6,11 +6,11 @@ namespace Framework.Pool
 {
     public static class ReferencePool
     {
-        private static readonly Dictionary<Type, ReferenceList> referenceLists = new Dictionary<Type, ReferenceList>();
+        private static readonly Dictionary<Type, IReferenceList> referenceLists = new Dictionary<Type, IReferenceList>();
 
         public static T Get<T>() where T : class, IReference, new()
         {
-            var referenceList = GetReferenceList(typeof(T), true);
+            var referenceList = GetReferenceList<T>(true);
             return (T)referenceList.Get();
         }
         
@@ -20,47 +20,48 @@ namespace Framework.Pool
             return new ReferenceScope<T>(reference);
         }
 
-        public static void Release<T>(T reference) where T : IReference
+        public static void Release<T>(T reference) where T : class, IReference, new()
         {
             if (reference == null)
             {
                 return;
             }
             
-            var referenceList = GetReferenceList(typeof(T), true);
+            var referenceList = GetReferenceList<T>(true);
             if (referenceList != null)
             {
                 referenceList.Release(reference);
             }
         }
 
-        public static void Precache<T>(int count)
+        public static void Precache<T>(int count) where T : class, IReference, new()
         {
-            var referenceList = GetReferenceList(typeof(T), true);
+            var referenceList = GetReferenceList<T>(true);
             referenceList.Precache(count);
         }
 
-        public static void Remove<T>(int count)
+        public static void Remove<T>(int count) where T : class, IReference, new()
         {
-            var referenceList = GetReferenceList(typeof(T));
+            var referenceList = GetReferenceList<T>();
             if (referenceList != null)
             {
                 referenceList.Remove(count);
             }
         }
 
-        private static ReferenceList GetReferenceList(Type type, bool createIfNotExist = false)
+        private static ReferenceList<T> GetReferenceList<T>(bool createIfNotExist = false) where T : class, IReference, new()
         {
+            var type = typeof(T);
             if (!referenceLists.TryGetValue(type, out var referenceList))
             {
                 if (createIfNotExist)
                 {
-                    referenceList = new ReferenceList(type);
+                    referenceList = new ReferenceList<T>();
                     referenceLists[type] = referenceList;
                 }
             }
 
-            return referenceList;
+            return (ReferenceList<T>)referenceList;
         }
 
         public static void Clear()
@@ -82,9 +83,16 @@ namespace Framework.Pool
 #endif
     }
 
-    internal class ReferenceList
+    internal interface IReferenceList
     {
-        private readonly Type type;
+        void Clear();
+#if UNITY_EDITOR
+        void ToString(StringBuilderEx stringBuilder);
+#endif
+    }
+    
+    internal class ReferenceList<T> : IReferenceList where T : class, IReference, new()
+    {
         private readonly ObjectPool<IReference> pool;
         
 #if UNITY_EDITOR
@@ -92,10 +100,9 @@ namespace Framework.Pool
         private int releaseCallCount;
 #endif
         
-        public ReferenceList(Type type, int maxSize = 1000)
+        public ReferenceList(int maxSize = 1000)
         {
             pool = new ObjectPool<IReference>(CreateReference, releaseFunc: ReleaseReference, maxSize: maxSize);
-            this.type = type;
         }
 
         public IReference Get()
@@ -128,7 +135,7 @@ namespace Framework.Pool
 
         private IReference CreateReference()
         {
-            return (IReference)Activator.CreateInstance(type);
+            return new T();
         }
 
         private static void ReleaseReference(IReference reference)
@@ -151,7 +158,7 @@ namespace Framework.Pool
 #if UNITY_EDITOR
         public void ToString(StringBuilderEx stringBuilder)
         {
-            stringBuilder.AppendFormat("type:{0}   count:{1}   maxSize:{2}   getCallCount:{3}   releaseCallCount:{4}", type, pool.objectCount, pool.poolMaxSize, getCallCount, releaseCallCount);
+            stringBuilder.AppendFormat("type:{0}   count:{1}   maxSize:{2}   getCallCount:{3}   releaseCallCount:{4}", typeof(T), pool.objectCount, pool.poolMaxSize, getCallCount, releaseCallCount);
             stringBuilder.Append(Environment.NewLine);
         }
 #endif

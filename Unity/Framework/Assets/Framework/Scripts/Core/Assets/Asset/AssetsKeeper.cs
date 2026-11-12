@@ -15,12 +15,22 @@ namespace Framework.Core
 
         public void Add(Asset asset)
         {
+            if (assets == null)
+            {
+                return;
+            }
+            
             asset.Retain();
             assets.Add(asset);
         }
 
         public void Remove(Asset asset)
         {
+            if (assets == null)
+            {
+                return;
+            }
+            
             if (assets.Remove(asset))
             {
                 asset.Release();
@@ -29,6 +39,11 @@ namespace Framework.Core
 
         public void Release()
         {
+            if (assets == null)
+            {
+                return;
+            }
+            
             foreach (var asset in assets)
             {
                 asset.Release();

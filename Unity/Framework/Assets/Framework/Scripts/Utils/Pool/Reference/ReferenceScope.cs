@@ -2,7 +2,7 @@
 
 namespace Framework.Pool
 {
-    public struct ReferenceScope<T> : IDisposable where T : class, IReference
+    public struct ReferenceScope<T> : IDisposable where T : class, IReference, new()
     {
         private T reference;
 

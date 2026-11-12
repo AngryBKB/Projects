@@ -196,6 +196,11 @@ namespace Framework.Core
         {
             try
             {
+                if (gameObject.TryGetComponent(out AssetsKeeper assetsKeeper))
+                {
+                    assetsKeeper.Release();
+                }
+
                 Assets.current.UnloadUnusedAssets();
             }
             catch

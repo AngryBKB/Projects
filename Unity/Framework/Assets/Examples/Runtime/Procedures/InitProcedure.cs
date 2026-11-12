@@ -84,13 +84,6 @@ namespace Examples
             using var assetScore = new AssetScope(asset);
             GameplayTagsManager.Instance.Init(asset.Cast<GameplayTagAsset>());
             
-            // var keys = new string[]
-            // {
-            //     RedDotKey.MainRedPanelView,
-            //     RedDotKey.MainRedPanelPage1,
-            //     RedDotKey.MainRedPanelPage2,
-            // };
-            
             kcp2k.Log.Info = Log.Debug;
             kcp2k.Log.Warning = Log.Warning;
             kcp2k.Log.Error = Log.Error;
