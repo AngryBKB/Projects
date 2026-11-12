@@ -17,9 +17,9 @@ MonoBehaviour:
   textureType: 0
   textureShape: 1
   sRGBTexture: 1
-  alphaSource: 0
-  alphaIsTransparency: 0
-  npotScale: 1
+  alphaSource: 1
+  alphaIsTransparency: 1
+  npotScale: 0
   isReadable: 0
   vtOnly: 0
   mipmapEnabled: 0
