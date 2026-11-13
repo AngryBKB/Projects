@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Text;
 using Framework.Cryptography;
 
@@ -39,9 +40,21 @@ namespace Framework.Hash
             return HashUtility.ToString(hash);
         }
         
+        public static string Value(ArraySegment<byte> segment)
+        {
+            var hash = crc32.Value(segment.Array, segment.Offset, segment.Count);
+            return HashUtility.ToString(hash);
+        }
+        
         public static byte[] RawValue(byte[] bytes, int offset, int count)
         {
             var hash = crc32.Value(bytes, offset, count);
+            return hash;
+        }
+        
+        public static byte[] RawValue(ArraySegment<byte> segment)
+        {
+            var hash = crc32.Value(segment.Array, segment.Offset, segment.Count);
             return hash;
         }
     }

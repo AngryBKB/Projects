@@ -77,7 +77,7 @@ namespace Framework.Core
 
         public static void WriteAllBytes(string path, BinaryBuffer buffer)
         {
-            WriteAllBytes(path, buffer.GetBuffer(), buffer.GetCount());
+            WriteAllBytes(path, buffer.GetBuffer());
         }
 
         public static void WriteAllBytes(string path, byte[] bytes)
@@ -89,11 +89,25 @@ namespace Framework.Core
         {
             MakeSureParentDirectory(path);
 
-            var stream = File.Create(path, count);
+            var stream = File.Create(path);
             stream.Write(bytes, 0, count);
             stream.Close();
         }
 
+        public static void WriteAllBytes(string path, ArraySegment<byte> segment)
+        {
+            if (segment.Array == null)
+            {
+                return;
+            }
+            
+            MakeSureParentDirectory(path);
+
+            var stream = File.Create(path);
+            stream.Write(segment.Array, segment.Offset, segment.Count);
+            stream.Close();
+        }
+        
         public static void WriteAllText(string path, string contents)
         {
             MakeSureParentDirectory(path);

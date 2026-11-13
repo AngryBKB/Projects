@@ -110,7 +110,7 @@ namespace Framework.Editor
             assetsCatalog.OnSerialize(binaryBuffer);
             IOUtility.WriteAllBytes(PathUtility.Combine(updatesPath, AssetsCatalog.AssetsCatalogName), binaryBuffer);
 
-            var hash = Crc32Utility.RawValue(binaryBuffer.GetBuffer(), 0, binaryBuffer.GetCount());
+            var hash = Crc32Utility.RawValue(binaryBuffer.GetBuffer());
             IOUtility.WriteAllBytes(PathUtility.Combine(updatesPath, AssetsCatalog.AssetsCatalogHashName), hash);
         }
 

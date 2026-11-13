@@ -1,9 +1,8 @@
-﻿using System;
-
-namespace Framework.Buffers
+﻿namespace Framework.Buffers
 {
-    public class BinaryBufferPooled : BinaryBuffer, IDisposable
+    public class BinaryBufferPooled : BinaryBuffer
     {
+        internal bool isUsing;
         public BinaryBufferPooled(int capacity = 128) : base(capacity)
         {
 

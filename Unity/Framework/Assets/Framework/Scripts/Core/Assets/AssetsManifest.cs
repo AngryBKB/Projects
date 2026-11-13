@@ -123,7 +123,7 @@ namespace Framework.Core
         {
             if (hash == null)
             {
-                hash = Crc32Utility.Value(buffer.GetBuffer(), 0, buffer.GetCount());
+                hash = Crc32Utility.Value(buffer.GetBuffer());
             }
 
             assetsCatalogHash = hash;
@@ -219,7 +219,7 @@ namespace Framework.Core
 
         public void OnDeserialize(BinaryBuffer buffer)
         {
-            assetsManifestHash = Crc32Utility.Value(buffer.GetBuffer(), 0, buffer.GetCount());
+            assetsManifestHash = Crc32Utility.Value(buffer.GetBuffer());
             
             buffer.Read(out version);
             buffer.Read(out downloadUrl);

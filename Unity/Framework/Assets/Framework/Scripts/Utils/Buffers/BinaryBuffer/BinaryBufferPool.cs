@@ -5,12 +5,12 @@ namespace Framework.Buffers
 {
     public static class BinaryBufferPool
     {
-        private static readonly List<BinaryBuffer> buffers = new List<BinaryBuffer>(64);
+        private static readonly List<BinaryBufferPooled> buffers = new List<BinaryBufferPooled>(64);
         private const int DefaultBufferCapacity = 10240;
 
-        public static BinaryBuffer Get(int capacity = DefaultBufferCapacity)
+        public static BinaryBufferPooled Get(int capacity = DefaultBufferCapacity)
         {
-            BinaryBuffer buffer;
+            BinaryBufferPooled buffer;
             var count = buffers.Count;
             if (count > 0)
             {
@@ -23,10 +23,11 @@ namespace Framework.Buffers
                 buffer = new BinaryBufferPooled(capacity);
             }
 
+            buffer.isUsing = true;
             return buffer;
         }
 
-        public static BinaryBuffer Get(byte[] bytes)
+        public static BinaryBufferPooled Get(byte[] bytes)
         {
             int capacity;
             if (bytes != null)
@@ -40,14 +41,25 @@ namespace Framework.Buffers
             
             var buffer = Get(capacity);
             buffer.CopyFrom(bytes);
+            buffer.isUsing = true;
 
             return buffer;
         }
 
-        public static void Release(BinaryBuffer buffer)
+        public static void Release(BinaryBufferPooled buffer)
         {
+            if (!buffer.isUsing)
+            {
+                return;
+            }
+            
+            buffer.isUsing = false;
             buffer.Clear();
-            buffers.Add(buffer);
+
+            if (buffers.Count < 100)
+            {
+                buffers.Add(buffer);
+            }
         }
     }
 }
