@@ -303,7 +303,7 @@ namespace Framework.Buffers
         public void Read(out byte[][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new byte[length][];
             for (var i = 0; i < length; i++)
             {
@@ -314,7 +314,7 @@ namespace Framework.Buffers
         public void Read(out byte[][][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new byte[length][][];
             for (var i = 0; i < length; i++)
             {
@@ -412,7 +412,7 @@ namespace Framework.Buffers
         public void Read(out sbyte[][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new sbyte[length][];
             for (var i = 0; i < length; i++)
             {
@@ -423,7 +423,7 @@ namespace Framework.Buffers
         public void Read(out sbyte[][][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new sbyte[length][][];
             for (var i = 0; i < length; i++)
             {
@@ -516,7 +516,7 @@ namespace Framework.Buffers
         public void Read(out char[] value)
         {
             Read(out int length);
-            CheckReadRange(length * 2);
+            CheckReadLength(length, 2);
             value = new char[length];
             for (var i = 0; i < length; i++)
             {
@@ -527,7 +527,7 @@ namespace Framework.Buffers
         public void Read(out char[][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new char[length][];
             for (var i = 0; i < length; i++)
             {
@@ -538,7 +538,7 @@ namespace Framework.Buffers
         public void Read(out char[][][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new char[length][][];
             for (var i = 0; i < length; i++)
             {
@@ -634,7 +634,7 @@ namespace Framework.Buffers
         public void Read(out short[] value)
         {
             Read(out int length);
-            CheckReadRange(length * 2);
+            CheckReadLength(length, 2);
             value = new short[length];
             for (var i = 0; i < length; i++)
             {
@@ -645,7 +645,7 @@ namespace Framework.Buffers
         public void Read(out short[][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new short[length][];
             for (var i = 0; i < length; i++)
             {
@@ -656,7 +656,7 @@ namespace Framework.Buffers
         public void Read(out short[][][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new short[length][][];
             for (var i = 0; i < length; i++)
             {
@@ -671,7 +671,7 @@ namespace Framework.Buffers
         public void Write(ushort value)
         {
             CheckRange(2);
-            for (int i = 0; i < 2; i++)
+            for (var i = 0; i < 2; i++)
             {
                 buffer[position + i] = (byte) (value >> (8 * i));
             }
@@ -752,7 +752,7 @@ namespace Framework.Buffers
         public void Read(out ushort[] value)
         {
             Read(out int length);
-            CheckReadRange(length * 2);
+            CheckReadLength(length, 2);
             value = new ushort[length];
             for (var i = 0; i < length; i++)
             {
@@ -763,7 +763,7 @@ namespace Framework.Buffers
         public void Read(out ushort[][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new ushort[length][];
             for (var i = 0; i < length; i++)
             {
@@ -774,7 +774,7 @@ namespace Framework.Buffers
         public void Read(out ushort[][][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new ushort[length][][];
             for (var i = 0; i < length; i++)
             {
@@ -870,7 +870,7 @@ namespace Framework.Buffers
         public void Read(out int[] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new int[length];
             for (var i = 0; i < length; i++)
             {
@@ -881,7 +881,7 @@ namespace Framework.Buffers
         public void Read(out int[][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new int[length][];
             for (var i = 0; i < length; i++)
             {
@@ -892,7 +892,7 @@ namespace Framework.Buffers
         public void Read(out int[][][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new int[length][][];
             for (var i = 0; i < length; i++)
             {
@@ -988,7 +988,7 @@ namespace Framework.Buffers
         public void Read(out uint[] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new uint[length];
             for (var i = 0; i < length; i++)
             {
@@ -999,7 +999,7 @@ namespace Framework.Buffers
         public void Read(out uint[][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new uint[length][];
             for (var i = 0; i < length; i++)
             {
@@ -1010,7 +1010,7 @@ namespace Framework.Buffers
         public void Read(out uint[][][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new uint[length][][];
             for (var i = 0; i < length; i++)
             {
@@ -1106,7 +1106,7 @@ namespace Framework.Buffers
         public void Read(out long[] value)
         {
             Read(out int length);
-            CheckReadRange(length * 8);
+            CheckReadLength(length, 8);
             value = new long[length];
             for (var i = 0; i < length; i++)
             {
@@ -1117,7 +1117,7 @@ namespace Framework.Buffers
         public void Read(out long[][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new long[length][];
             for (var i = 0; i < length; i++)
             {
@@ -1128,7 +1128,7 @@ namespace Framework.Buffers
         public void Read(out long[][][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new long[length][][];
             for (var i = 0; i < length; i++)
             {
@@ -1224,7 +1224,7 @@ namespace Framework.Buffers
         public void Read(out ulong[] value)
         {
             Read(out int length);
-            CheckReadRange(length * 8);
+            CheckReadLength(length, 8);
             value = new ulong[length];
             for (var i = 0; i < length; i++)
             {
@@ -1235,7 +1235,7 @@ namespace Framework.Buffers
         public void Read(out ulong[][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new ulong[length][];
             for (var i = 0; i < length; i++)
             {
@@ -1246,7 +1246,7 @@ namespace Framework.Buffers
         public void Read(out ulong[][][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new ulong[length][][];
             for (var i = 0; i < length; i++)
             {
@@ -1319,7 +1319,6 @@ namespace Framework.Buffers
 
         public unsafe void Read(out float value)
         {
-            CheckReadRange(4);
             Read(out uint temp);
             value = *(float*) &temp;
         }
@@ -1327,7 +1326,7 @@ namespace Framework.Buffers
         public void Read(out float[] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new float[length];
             for (var i = 0; i < length; i++)
             {
@@ -1338,7 +1337,7 @@ namespace Framework.Buffers
         public void Read(out float[][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new float[length][];
             for (var i = 0; i < length; i++)
             {
@@ -1349,7 +1348,7 @@ namespace Framework.Buffers
         public void Read(out float[][][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new float[length][][];
             for (var i = 0; i < length; i++)
             {
@@ -1422,7 +1421,6 @@ namespace Framework.Buffers
 
         public unsafe void Read(out double value)
         {
-            CheckReadRange(8);
             Read(out ulong temp);
             value = *(double*) &temp;
         }
@@ -1430,7 +1428,7 @@ namespace Framework.Buffers
         public void Read(out double[] value)
         {
             Read(out int length);
-            CheckReadRange(length * 8);
+            CheckReadLength(length, 8);
             value = new double[length];
             for (var i = 0; i < length; i++)
             {
@@ -1441,7 +1439,7 @@ namespace Framework.Buffers
         public void Read(out double[][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new double[length][];
             for (var i = 0; i < length; i++)
             {
@@ -1452,7 +1450,7 @@ namespace Framework.Buffers
         public void Read(out double[][][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new double[length][][];
             for (var i = 0; i < length; i++)
             {
@@ -1547,7 +1545,7 @@ namespace Framework.Buffers
         public void Read(out string value)
         {
             Read(out int length);
-            CheckReadRange(2 * length);
+            CheckReadLength(length, 2);
             value = string.Create(length, 0, (span, _) =>
             {
                 for (var i = 0; i < length; i++)
@@ -1564,7 +1562,7 @@ namespace Framework.Buffers
         public void Read(out string[] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new string[length];
             for (var i = 0; i < length; i++)
             {
@@ -1575,7 +1573,7 @@ namespace Framework.Buffers
         public void Read(out string[][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new string[length][];
             for (var i = 0; i < length; i++)
             {
@@ -1586,7 +1584,7 @@ namespace Framework.Buffers
         public void Read(out string[][][] value)
         {
             Read(out int length);
-            CheckReadRange(length * 4);
+            CheckReadLength(length, 4);
             value = new string[length][][];
             for (var i = 0; i < length; i++)
             {
@@ -1596,11 +1594,19 @@ namespace Framework.Buffers
 
         #endregion
 
-        private void CheckReadRange(int size)
+        public void CheckReadRange(int size)
         {
-            if (size < 0 || position + size > count)
+            if (size < 0 || size > count - position)
             {
                 throw new InvalidOperationException($"Read out of range: position={position}, count={count}, size={size}");
+            }
+        }
+        
+        public void CheckReadLength(int length, int elementSize)
+        {
+            if (length < 0 || length > (count - position) / elementSize)
+            {
+                throw new InvalidOperationException($"Invalid read length: length={length}, readable={count - position}");
             }
         }
         

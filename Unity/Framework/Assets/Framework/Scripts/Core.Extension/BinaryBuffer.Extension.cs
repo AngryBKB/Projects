@@ -441,6 +441,7 @@ namespace Framework.Core.Extension
         public static void Read(this BinaryBuffer buffer, out Vector2[] value)
         {
             buffer.Read(out int length);
+            buffer.CheckReadLength(length, 8);
             value = new Vector2[length];
             for (var i = 0; i < length; i++)
             {
@@ -451,6 +452,7 @@ namespace Framework.Core.Extension
         public static void Read(this BinaryBuffer buffer, out Vector2[][] value)
         {
             buffer.Read(out int length);
+            buffer.CheckReadLength(length, 4);
             value = new Vector2[length][];
             for (var i = 0; i < length; i++)
             {
@@ -461,6 +463,7 @@ namespace Framework.Core.Extension
         public static void Read(this BinaryBuffer buffer, out Vector2[][][] value)
         {
             buffer.Read(out int length);
+            buffer.CheckReadLength(length, 4);
             value = new Vector2[length][][];
             for (var i = 0; i < length; i++)
             {
@@ -568,6 +571,7 @@ namespace Framework.Core.Extension
         public static void Read(this BinaryBuffer buffer, out Vector3[] value)
         {
             buffer.Read(out int length);
+            buffer.CheckReadLength(length, 12);
             value = new Vector3[length];
             for (var i = 0; i < length; i++)
             {
@@ -578,6 +582,7 @@ namespace Framework.Core.Extension
         public static void Read(this BinaryBuffer buffer, out Vector3[][] value)
         {
             buffer.Read(out int length);
+            buffer.CheckReadLength(length, 4);
             value = new Vector3[length][];
             for (var i = 0; i < length; i++)
             {
@@ -588,6 +593,7 @@ namespace Framework.Core.Extension
         public static void Read(this BinaryBuffer buffer, out Vector3[][][] value)
         {
             buffer.Read(out int length);
+            buffer.CheckReadLength(length, 4);
             value = new Vector3[length][][];
             for (var i = 0; i < length; i++)
             {

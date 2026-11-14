@@ -41,7 +41,6 @@ namespace Framework.Buffers
             
             var buffer = Get(capacity);
             buffer.CopyFrom(bytes);
-            buffer.isUsing = true;
 
             return buffer;
         }
