@@ -2,13 +2,14 @@
 using System.Collections;
 using System.Collections.Generic;
 using Framework.Logger;
-using Framework.Pool;
 
 namespace Framework.ActionLists
 {
     public class ActionList : IEnumerable<Action>
     {
         private readonly List<Action> actions = new List<Action>();
+        private int depth;
+        private bool dirty;
 
         public IReadOnlyList<Action> Actions
         {
@@ -20,7 +21,12 @@ namespace Framework.ActionLists
         
         public void Add(Action action)
         {
-            if (action != null)
+            if (action == null)
+            {
+                return;
+            }
+
+            if (!actions.Contains(action))
             {
                 actions.Add(action);
             }
@@ -28,7 +34,23 @@ namespace Framework.ActionLists
         
         public void Remove(Action action)
         {
-            if (action != null)
+            if (action == null)
+            {
+                return;
+            }
+            
+            if (depth > 0)
+            {
+                for (var i = 0; i < actions.Count; i++)
+                {
+                    if (actions[i] == action)
+                    {
+                        actions[i] = null;
+                        dirty = true;
+                    }
+                }
+            }
+            else
             {
                 actions.Remove(action);
             }
@@ -36,24 +58,70 @@ namespace Framework.ActionLists
 
         public void Invoke()
         {
-            var temps = ListPool.Get<Action>();
-            temps.AddRange(actions);
-            
-            foreach (var action in temps)
+            try
             {
-                try
+                depth += 1;
+
+                var count = actions.Count;
+                for (var i = 0; i < count; i++)
                 {
-                    action?.Invoke();
+                    try
+                    {
+                        if (i >= actions.Count)
+                        {
+                            break;
+                        }
+                        
+                        var action = actions[i];
+                        if (action == null)
+                        {
+                            continue;
+                        }
+                        
+                        action.Invoke();
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Exception(e);
+                    }
                 }
-                catch (Exception e)
+            }
+            finally
+            {
+                depth -= 1;
+                if (depth == 0 && dirty)
                 {
-                    Log.Exception(e);
+                    Compact();
+                }
+            }
+        }
+
+        private void Compact()
+        {
+            var writeCount = 0;
+            var count = actions.Count;
+            for (var i = 0; i < count; i++)
+            {
+                var action = actions[i];
+                if (action != null)
+                {
+                    if (i != writeCount)
+                    {
+                        actions[writeCount] = action;
+                    }
+                    
+                    writeCount += 1;
                 }
             }
 
-            ListPool.Release(temps);
+            if (writeCount < count)
+            {
+                actions.RemoveRange(writeCount, count - writeCount);
+            }
+            
+            dirty = false;
         }
-
+        
         public void Clear()
         {
             actions.Clear();
