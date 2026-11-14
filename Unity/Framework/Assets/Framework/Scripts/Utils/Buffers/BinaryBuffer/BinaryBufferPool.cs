@@ -5,7 +5,7 @@ namespace Framework.Buffers
 {
     public static class BinaryBufferPool
     {
-        private static readonly List<BinaryBufferPooled> buffers = new List<BinaryBufferPooled>(64);
+        private static readonly Queue<BinaryBufferPooled> buffers = new Queue<BinaryBufferPooled>(64);
         private const int DefaultBufferCapacity = 10240;
 
         public static BinaryBufferPooled Get(int capacity = DefaultBufferCapacity)
@@ -14,9 +14,7 @@ namespace Framework.Buffers
             var count = buffers.Count;
             if (count > 0)
             {
-                var index = count - 1;
-                buffer = buffers[index];
-                buffers.RemoveAt(index);
+                buffer = buffers.Dequeue();
             }
             else
             {
@@ -57,7 +55,7 @@ namespace Framework.Buffers
 
             if (buffers.Count < 100)
             {
-                buffers.Add(buffer);
+                buffers.Enqueue(buffer);
             }
         }
     }
