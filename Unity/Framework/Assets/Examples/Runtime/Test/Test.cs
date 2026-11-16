@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Framework.ActionLists;
 using Framework.Core;
 using Framework.Core.Game;
 using Framework.EntityComponent;
@@ -142,15 +143,25 @@ namespace Examples
             //projectile.InitHomingTarget(target, new Vector3(0, 0, 10), 50, 10, 20);
             //projectile.Launch();
 
-            var ea = new Entity("ea");
-            var eb = new Entity("eb");
-            var ec = new Entity("ec");
+            // var ea = new Entity("ea");
+            // var eb = new Entity("eb");
+            // var ec = new Entity("ec");
+            //
+            // eb.SetParent(ea);
+            // ec.SetParent(eb);
+            //
+            // ea.SetActive(false);
+            // ec.SetParent(ea);
 
-            eb.SetParent(ea);
-            ec.SetParent(eb);
+            var a = new ActionList();
+            a.Add(TT);
+            
+            a.Invoke();
+        }
 
-            ea.SetActive(false);
-            ec.SetParent(ea);
+        private void TT()
+        {
+            Log.ErrorFormat("TT");
         }
 
         private void Update()
