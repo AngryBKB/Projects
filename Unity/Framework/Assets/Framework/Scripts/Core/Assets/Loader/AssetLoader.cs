@@ -211,10 +211,16 @@ namespace Framework.Core
                     allAsset.Remove(asset.key);
                     if (loadingAssetCount > 0)
                     {
-                        var removeCount = loadingAssets.RemoveAll(a => a.key == asset.key);
-                        loadingAssetCount -= removeCount;
+                        for (var i = loadingAssets.Count - 1; i >= 0; i--)
+                        {
+                            if (loadingAssets[i].key == asset.key)
+                            {
+                                loadingAssets.RemoveAt(i);
+                                loadingAssetCount--;
+                            }
+                        }
                     }
-                    
+
                     asset.Dispose();
                 }
 
