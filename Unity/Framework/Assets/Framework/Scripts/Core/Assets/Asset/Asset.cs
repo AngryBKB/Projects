@@ -286,22 +286,8 @@ namespace Framework.Core
 
         public virtual Sprite GetSprite(string spriteName)
         {
-            // if (string.IsNullOrEmpty(spriteName) || allAssets == null)
-            // {
-            //     return null;
-            // }
-            //
-            // foreach (var a in allAssets)
-            // {
-            //     if (a.name == spriteName && a is Sprite s)
-            //     {
-            //         return s;
-            //     }
-            // }
-            //
-            // return null;
-            AssetsMapper.Instance.FindAsset<Sprite>(this, spriteName, out var s);
-            return s;
+            AssetsMapper.Instance.FindAsset<Sprite>(this, spriteName, out var sprite);
+            return sprite;
         }
     }
 }

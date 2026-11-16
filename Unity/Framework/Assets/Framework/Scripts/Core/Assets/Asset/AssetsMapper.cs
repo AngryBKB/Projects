@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Framework.Pool;
 using Object = UnityEngine.Object;
 
 namespace Framework.Core
@@ -26,11 +27,11 @@ namespace Framework.Core
                 return null;
             }
 
-            var assetMap = new Dictionary<string, Object>(count);
+            var assetMap = DictionaryPool.Get<string, Object>();
             for (var i = 0; i < count; i++)
             {
-                var a = allAssets[i];
-                assetMap[a.name] = a;
+                var obj = allAssets[i];
+                assetMap[obj.name] = obj;
             }
 
             return assetMap;
@@ -61,11 +62,19 @@ namespace Framework.Core
 
         public void RemoveAsset(Asset asset)
         {
-            assetsMap.Remove(asset);
+            if (assetsMap.Remove(asset, out var assetMap))
+            {
+                DictionaryPool.Release(assetMap);
+            }
         }
 
         public override void Dispose()
         {
+            foreach (var assetMap in assetsMap.Values)
+            {
+                DictionaryPool.Release(assetMap);
+            }
+            
             assetsMap.Clear();
             base.Dispose();
         }

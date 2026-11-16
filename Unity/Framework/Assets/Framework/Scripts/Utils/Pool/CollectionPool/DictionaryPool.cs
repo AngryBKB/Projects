@@ -5,18 +5,18 @@ namespace Framework.Pool
 {
     public static class DictionaryPool
     {
-        private static readonly Dictionary<KeyValueType, ICollectionPool> collectionPools = new Dictionary<KeyValueType, ICollectionPool>(KeyValueType.comparer);
+        private static readonly Dictionary<KeyValueType, IObjectPool> pools = new Dictionary<KeyValueType, IObjectPool>(KeyValueType.comparer);
 
         public static Dictionary<TKey, TValue> Get<TKey, TValue>()
         {
-            var collectionPool = GetCollection<TKey, TValue>(true);
-            return collectionPool.Get();
+            var pool = GetPool<TKey, TValue>(true);
+            return pool.Get();
         }
 
         public static PooledObject<Dictionary<TKey, TValue>> Get<TKey, TValue>(out Dictionary<TKey, TValue> collection)
         {
-            var collectionPool = GetCollection<TKey, TValue>(true);
-            return collectionPool.Get(out collection);
+            var pool = GetPool<TKey, TValue>(true);
+            return pool.Get(out collection);
         }
         
         public static void Release<TKey, TValue>(Dictionary<TKey, TValue> collection)
@@ -26,60 +26,60 @@ namespace Framework.Pool
                 return;
             }
 
-            var collectionPool = GetCollection<TKey, TValue>(true);
-            if (collectionPool != null)
+            var pool = GetPool<TKey, TValue>(true);
+            if (pool != null)
             {
-                collectionPool.Release(collection);
+                pool.Release(collection);
             }
         }
 
         public static void Precache<TKey, TValue>(int count)
         {
-            var collectionPool = GetCollection<TKey, TValue>(true);
-            if (collectionPool != null)
+            var pool = GetPool<TKey, TValue>(true);
+            if (pool != null)
             {
-                collectionPool.Precache(count);
+                pool.Precache(count);
             }
         }
 
         public static void Remove<TKey, TValue>(int count)
         {
-            var collectionPool = GetCollection<TKey, TValue>();
-            if (collectionPool != null)
+            var pool = GetPool<TKey, TValue>();
+            if (pool != null)
             {
-                collectionPool.Remove(count);
+                pool.Remove(count);
             }
         }
 
-        private static CollectionPool<Dictionary<TKey, TValue>, KeyValuePair<TKey, TValue>> GetCollection<TKey, TValue>(bool createIfNotExist = false)
+        private static ObjectPool<Dictionary<TKey, TValue>> GetPool<TKey, TValue>(bool createIfNotExist = false)
         {
             var keyValueType = new KeyValueType(typeof(TKey), typeof(TValue));
-            if (!collectionPools.TryGetValue(keyValueType, out var collectionPool))
+            if (!pools.TryGetValue(keyValueType, out var collectionPool))
             {
                 if (createIfNotExist)
                 {
-                    collectionPool = new CollectionPool<Dictionary<TKey, TValue>, KeyValuePair<TKey, TValue>>();
-                    collectionPools[keyValueType] = collectionPool;
+                    collectionPool = new ObjectPool<Dictionary<TKey, TValue>>(() => new Dictionary<TKey, TValue>(1024), releaseFunc: collection => collection.Clear());
+                    pools[keyValueType] = collectionPool;
                 }
             }
 
-            return (CollectionPool<Dictionary<TKey, TValue>, KeyValuePair<TKey, TValue>>)collectionPool;
+            return (ObjectPool<Dictionary<TKey, TValue>>)collectionPool;
         }
 
         public static void Clear<TKey, TValue>()
         {
-            var collectionPool = GetCollection<TKey, TValue>();
-            if (collectionPool != null)
+            var pool = GetPool<TKey, TValue>();
+            if (pool != null)
             {
-                collectionPool.Clear();
+                pool.Clear();
             }
         }
 
         public static void Clear()
         {
-            foreach (var collectionPool in collectionPools.Values)
+            foreach (var pool in pools.Values)
             {
-                collectionPool.Clear();
+                pool.Clear();
             }
         }
 
