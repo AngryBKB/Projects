@@ -57,6 +57,11 @@ namespace Framework.Core
             onCompleteEvent.TryInvoke(this);
         }
 
+        public void MarkError()
+        {
+            isError = true;
+        }
+        
         public virtual bool MoveNext()
         {
             return !isDone;

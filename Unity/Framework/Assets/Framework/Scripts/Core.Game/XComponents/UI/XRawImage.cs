@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using State = Framework.Core.Game.XComponentLoadOperation.State;
 
 namespace Framework.Core.Game
 {
@@ -8,99 +9,148 @@ namespace Framework.Core.Game
         private Asset texAsset;
         private Asset matAsset;
 
-        private XComponentLoadInfo<XRawImage> textureInfo;
-        private XComponentLoadInfo<XRawImage> materialInfo;
+        private XComponentLoadOperation textureOperation;
+        private XComponentLoadOperation materialOperation;
         
-        public Asset LoadTexture(string texturePath, Callback<XRawImage> onLoaded = null, bool isWebAsset = false)
+        protected override void OnEnable()
         {
+            base.OnEnable();
+            if (textureOperation != null && textureOperation.state == State.Waiting)
+            {
+                LoadTextureInternal();
+            }
+            
+            if (materialOperation != null && materialOperation.state == State.Waiting)
+            {
+                LoadMaterialInternal();
+            }
+        }
+        
+        public XComponentLoadOperation LoadTexture(string texturePath, bool isWebAsset = false)
+        {
+            XComponentLoadOperation.CheckLastOperation(ref textureOperation);
+
             if (string.IsNullOrEmpty(texturePath))
             {
                 UnloadTexture();
-                return null;
+                return XComponentLoadOperation.errorOperation;
             }
  
             UnloadTextureAsset();
             
-            textureInfo = new XComponentLoadInfo<XRawImage>(texturePath, null, onLoaded);
-            texAsset = isWebAsset ? Assets.current.LoadWeb<Texture>(texturePath) : Assets.current.LoadAssetAsync<Texture>(texturePath);
-            texAsset.OnComplete += OnLoadTextureComplete;
-            AssetReferenceHolder.Instance.AddReference(this, texAsset);
-            return texAsset;
+            textureOperation = new XComponentLoadOperation(this, texturePath, null, isWebAsset);
+            
+            if (enabled)
+            {
+                LoadTextureInternal();
+            }
+            
+            return textureOperation;
         }
 
+        private void LoadTextureInternal()
+        {
+            texAsset = textureOperation.isWebAsset ? Assets.current.LoadWeb<Texture>(textureOperation.path) : Assets.current.LoadAssetAsync<Texture>(textureOperation.path);
+            textureOperation.state = State.Loading;
+            texAsset.OnComplete += OnLoadTextureComplete;
+        }
+        
         private void OnLoadTextureComplete(Asset _)
         {
-            texture = texAsset.texture;
-            if (textureInfo.onLoaded != null)
+            var info = textureOperation;
+            textureOperation = null;
+            
+            info.state = State.Loaded;
+            info.isError = texAsset.isError;
+            if (!info.isError)
             {
-                textureInfo.onLoaded.Invoke(this);
+                texture = texAsset.texture;
             }
+            else
+            {
+                texture = null;
+            }
+
+            info.Complete();
         }
 
         public void UnloadTexture()
         {
             texture = null;
-            textureInfo = XComponentLoadInfo<XRawImage>.empty;
             UnloadTextureAsset();
+            XComponentLoadOperation.CheckLastOperation(ref textureOperation);
         }
 
         private void UnloadTextureAsset()
         {
             if (texAsset != null)
             {
-                if (AssetReferenceHolder.hasInstance)
-                {
-                    AssetReferenceHolder.Instance.RemoveReference(this, texAsset);
-                }
-                
                 texAsset.OnComplete -= OnLoadTextureComplete;
                 texAsset.Release();
                 texAsset = null;
             }
         }
 
-        public Asset LoadMaterial(string materialPath, Callback<XRawImage> onLoaded = null)
+        public XComponentLoadOperation LoadMaterial(string materialPath)
         {
+            XComponentLoadOperation.CheckLastOperation(ref materialOperation);
+
             if (string.IsNullOrEmpty(materialPath))
             {
                 UnloadMaterial();
-                return null;
+                return XComponentLoadOperation.errorOperation;
             }
 
             UnloadMaterialAsset();
+
+            materialOperation = new XComponentLoadOperation(this, materialPath, null, false);
+
+            if (enabled)
+            {
+                LoadMaterialInternal();
+            }
             
-            materialInfo = new XComponentLoadInfo<XRawImage>(materialPath, null, onLoaded);
-            matAsset = Assets.current.LoadAssetAsync<Material>(materialPath);
-            matAsset.OnComplete += OnLoadMaterialComplete;
-            AssetReferenceHolder.Instance.AddReference(this, matAsset);
-            return matAsset;
+            return materialOperation;
         }
 
+        private void LoadMaterialInternal()
+        {
+            matAsset = Assets.current.LoadAssetAsync<Material>(materialOperation.path);
+            
+            materialOperation.state = State.Loading;
+            matAsset.OnComplete += OnLoadMaterialComplete;
+        }
+        
         private void OnLoadMaterialComplete(Asset _)
         {
-            material = matAsset.material;
-            if (materialInfo.onLoaded != null)
+            var info = materialOperation;
+            materialOperation = null;
+            
+            info.state = State.Loaded;
+            info.isError = matAsset.isError;
+            if (!info.isError)
             {
-                materialInfo.onLoaded.Invoke(this);
+                material = matAsset.material;
             }
+            else
+            {
+                material = null;
+            }
+
+            info.Complete();
         }
         
         public void UnloadMaterial()
         {
             material = null;
-            materialInfo = XComponentLoadInfo<XRawImage>.empty;
             UnloadMaterialAsset();
+            XComponentLoadOperation.CheckLastOperation(ref materialOperation);
         }
 
         private void UnloadMaterialAsset()
         {
             if (matAsset != null)
             {
-                if (AssetReferenceHolder.hasInstance)
-                {
-                    AssetReferenceHolder.Instance.RemoveReference(this, matAsset);
-                }
-                
                 matAsset.OnComplete -= OnLoadMaterialComplete;
                 matAsset.Release();
                 matAsset = null;

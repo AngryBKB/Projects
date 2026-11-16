@@ -1,5 +1,6 @@
 ﻿using TMPro;
 using UnityEngine;
+using State = Framework.Core.Game.XComponentLoadOperation.State;
 
 namespace Framework.Core.Game
 {
@@ -8,92 +9,127 @@ namespace Framework.Core.Game
         private Asset fntAsset;
         private Asset matAsset;
         
-        private XComponentLoadInfo<XTextMeshProUGUI> fontInfo;
-        private XComponentLoadInfo<XTextMeshProUGUI> materialInfo;
-
-        // public async UniTask Load(string fontPath, string materialPath, Callback<XTextMeshProUGUI> onLoaded = null)
-        // {
-        //     await (LoadFont(fontPath), LoadMaterial(materialPath));
-        //     if (IsDestroyed())
-        //     {
-        //         return;
-        //     }
-        //
-        //     onLoaded.SInvoke(this);
-        // }
-
-        public Asset LoadFont(string fontPath, Callback<XTextMeshProUGUI> onLoaded = null)
+        private XComponentLoadOperation fontOperation;
+        private XComponentLoadOperation materialOperation;
+        
+        protected override void OnEnable()
         {
+            base.OnEnable();
+            if (fontOperation != null && fontOperation.state == State.Waiting)
+            {
+                LoadFontInternal();
+            }
+            
+            if (materialOperation != null && materialOperation.state == State.Waiting)
+            {
+                LoadMaterialInternal();
+            }
+        }
+
+        public XComponentLoadOperation LoadFont(string fontPath)
+        {
+            XComponentLoadOperation.CheckLastOperation(ref fontOperation);
             if (string.IsNullOrEmpty(fontPath))
             {
                 UnloadFont();
-                return null;
+                return XComponentLoadOperation.errorOperation;
             }
 
             UnloadFontAsset();
+            
+            fontOperation = new XComponentLoadOperation(this, fontPath, null);
 
-            fontInfo = new XComponentLoadInfo<XTextMeshProUGUI>(fontPath, null, onLoaded);
-            fntAsset = Assets.current.LoadAssetAsync<TMP_FontAsset>(fontPath);
-            fntAsset.OnComplete += OnLoadFontComplete;
-            AssetReferenceHolder.Instance.AddReference(this, fntAsset);
-            return fntAsset;
+            if (enabled)
+            {
+                LoadFontInternal();
+            }
+            
+            return fontOperation;
         }
 
+        private void LoadFontInternal()
+        {
+            fntAsset = Assets.current.LoadAssetAsync<TMP_FontAsset>(fontOperation.path);
+            
+            fontOperation.state = State.Loading;
+            fntAsset.OnComplete += OnLoadFontComplete;
+        }
+        
         private void OnLoadFontComplete(Asset _)
         {
-            font = fntAsset.asset as TMP_FontAsset;
-            if (fontInfo.onLoaded != null)
+            var info = fontOperation;
+            fontOperation = null;
+            
+            info.state = State.Loaded;
+            info.isError = fntAsset.isError;
+            if (!info.isError)
             {
-                fontInfo.onLoaded.Invoke(this);
+                font = fntAsset.asset as TMP_FontAsset;
             }
+
+            info.Complete();
         }
 
         public void UnloadFont()
         {
             font = null;
-            fontInfo = XComponentLoadInfo<XTextMeshProUGUI>.empty;
             UnloadFontAsset();
+            XComponentLoadOperation.CheckLastOperation(ref fontOperation);
         }
 
         private void UnloadFontAsset()
         {
             if (fntAsset != null)
             {
-                if (AssetReferenceHolder.hasInstance)
-                {
-                    AssetReferenceHolder.Instance.RemoveReference(this, fntAsset);
-                }
-                
                 fntAsset.OnComplete -= OnLoadFontComplete;
                 fntAsset.Release();
                 fntAsset = null;
             }
         }
 
-        public Asset LoadMaterial(string materialPath, Callback<XTextMeshProUGUI> onLoaded = null)
+        public XComponentLoadOperation LoadMaterial(string materialPath)
         {
+            XComponentLoadOperation.CheckLastOperation(ref materialOperation);
+
             if (string.IsNullOrEmpty(materialPath))
             {
                 UnloadMaterial();
-                return null;
+                return XComponentLoadOperation.errorOperation;
             }
 
             UnloadMaterialAsset();
 
-            materialInfo = new XComponentLoadInfo<XTextMeshProUGUI>(materialPath, null, onLoaded);
-            matAsset = Assets.current.LoadAssetAsync<Material>(materialPath);
-            matAsset.OnComplete += OnLoadMaterialComplete;
-            AssetReferenceHolder.Instance.AddReference(this, matAsset);
-            return matAsset;
+            materialOperation = new XComponentLoadOperation(this, materialPath, null, false);
+
+            if (enabled)
+            {
+                LoadMaterialInternal();
+            }
+            
+            return materialOperation;
         }
 
+        private void LoadMaterialInternal()
+        {
+            matAsset = Assets.current.LoadAssetAsync<Material>(materialOperation.path);
+            
+            materialOperation.state = State.Loading;
+            matAsset.OnComplete += OnLoadMaterialComplete;
+        }
+        
         private void OnLoadMaterialComplete(Asset _)
         {
-            fontMaterial = matAsset.material;
-            if (materialInfo.onLoaded != null)
+            var info = materialOperation;
+            materialOperation = null;
+            
+            info.state = State.Loaded;
+            info.isError = matAsset.isError;
+            if (!info.isError)
             {
-                materialInfo.onLoaded.Invoke(this);
+                fontMaterial = matAsset.material;
             }
+
+            info.Complete();
         }
 
         public void UnloadMaterial()
@@ -103,19 +139,14 @@ namespace Framework.Core.Game
                 fontMaterial = m_fontAsset.material;
             }
             
-            materialInfo = XComponentLoadInfo<XTextMeshProUGUI>.empty;
             UnloadMaterialAsset();
+            XComponentLoadOperation.CheckLastOperation(ref materialOperation);
         }
 
         private void UnloadMaterialAsset()
         {
             if (matAsset != null)
             {
-                if (AssetReferenceHolder.hasInstance)
-                {
-                    AssetReferenceHolder.Instance.RemoveReference(this, matAsset);
-                }
-                
                 matAsset.OnComplete -= OnLoadMaterialComplete;
                 matAsset.Release();
                 matAsset = null;

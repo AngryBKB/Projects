@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Framework.Core.Game;
+using State = Framework.Core.Game.XComponentLoadOperation.State;
 
 namespace Examples
 {
@@ -23,7 +24,7 @@ namespace Examples
         private Asset asset;
         private bool isDragging;
 
-        private XComponentLoadInfo<ModelImage> modelInfo;
+        private XComponentLoadOperation modelOperation;
 
         public RawImage image
         {
@@ -38,12 +39,22 @@ namespace Examples
             }
         }
 
-        public Asset LoadModel(string path, Callback<ModelImage> onLoaded = null, int width = 512, int height = 512)
+        private void OnEnable()
         {
+            if (modelOperation != null && modelOperation.state == State.Waiting)
+            {
+                LoadModelInternal();
+            }
+        }
+        
+        public XComponentLoadOperation LoadModel(string path, int width = 512, int height = 512)
+        {
+            XComponentLoadOperation.CheckLastOperation(ref modelOperation);
+
             if (string.IsNullOrEmpty(path))
             {
                 UnloadModel();
-                return null;
+                return XComponentLoadOperation.errorOperation;
             }
             
             if (modelRenderer == null)
@@ -61,26 +72,47 @@ namespace Examples
             
             UnloadModelAsset();
 
-            modelInfo = new XComponentLoadInfo<ModelImage>(path, null, onLoaded);
-            asset = Assets.current.LoadAssetAsync<GameObject>(path);
-            asset.OnComplete += OnLoadModelComplete;
-            return asset;
+            modelOperation = new XComponentLoadOperation(this, path, null);
+            if (enabled)
+            {
+                LoadModelInternal();
+            }
+            
+            return modelOperation;
         }
 
+        private void LoadModelInternal()
+        {
+            asset = Assets.current.LoadAssetAsync<GameObject>(modelOperation.path);
+            
+            modelOperation.SetState(State.Loading);
+            asset.OnComplete += OnLoadModelComplete;
+        }
+        
         private void OnLoadModelComplete(Asset _)
         {
-            var go = asset.Instantiate();
-            modelRenderer.AddChild(go);
-            if (modelInfo.onLoaded != null)
+            var info = modelOperation;
+            modelOperation = null;
+            
+            info.SetState(State.Loaded);
+            if (asset.isError)
             {
-                modelInfo.onLoaded.Invoke(this);
+                info.MarkError();
             }
+            
+            if (!info.isError)
+            {
+                var go = asset.Instantiate();
+                modelRenderer.AddChild(go);
+            }
+
+            info.Complete();
         }
 
         private void UnloadModel()
         {
-            modelInfo = XComponentLoadInfo<ModelImage>.empty;
             UnloadModelAsset();
+            XComponentLoadOperation.CheckLastOperation(ref modelOperation);
         }
 
         private void UnloadModelAsset()
@@ -114,12 +146,13 @@ namespace Examples
         
         private void OnDestroy()
         {
-            UnloadModel();
-            if (ModelRendererPool.hasInstance)
+            if (modelRenderer != null && ModelRendererPool.hasInstance)
             {
                 ModelRendererPool.Instance.Release(modelRenderer);
+                modelRenderer = null;
             }
             
+            UnloadModel();
             modelRenderer = null;
         }
     }
