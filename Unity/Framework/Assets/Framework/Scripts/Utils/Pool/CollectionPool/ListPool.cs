@@ -68,10 +68,10 @@ namespace Framework.Pool
 
         public static void Clear<T>()
         {
-            var collectionPool = GetPool<T>();
-            if (collectionPool != null)
+            var pool = GetPool<T>();
+            if (pool != null)
             {
-                collectionPool.Clear();
+                pool.Clear();
             }
         }
         

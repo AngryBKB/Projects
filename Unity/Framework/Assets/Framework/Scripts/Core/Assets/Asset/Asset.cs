@@ -286,8 +286,8 @@ namespace Framework.Core
 
         public virtual Sprite GetSprite(string spriteName)
         {
-            AssetsMapper.Instance.FindAsset<Sprite>(this, spriteName, out var sprite);
-            return sprite;
+            AssetsMapper.Instance.FindAsset<Sprite>(this, spriteName, out var outSprite);
+            return outSprite;
         }
     }
 }
