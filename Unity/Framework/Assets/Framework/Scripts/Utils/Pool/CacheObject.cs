@@ -12,9 +12,9 @@ namespace Framework.Pool
             get
             {
                 var c = 0;
-                foreach (var cache in caches)
+                foreach (var list in caches.Values)
                 {
-                    c += cache.Value.Count;
+                    c += list.Count;
                 }
                 
                 return c;

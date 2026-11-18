@@ -1,6 +1,5 @@
 using System;
 using Framework.Pool;
-using UnityEngine.EventSystems;
 
 namespace Framework.Core.Game
 {
