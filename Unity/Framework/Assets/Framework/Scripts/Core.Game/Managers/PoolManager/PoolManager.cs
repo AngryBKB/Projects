@@ -33,19 +33,19 @@ namespace Framework.Core.Game
             return (T) cachePool.Get(key);
         }
 
-        public void ReleaseCache(string key)
+        public void ClearCache(string key)
         {
             if (string.IsNullOrEmpty(key))
             {
                 throw new ArgumentNullException();
             }
 
-            cachePool.Release(key);
+            cachePool.Clear(key);
         }
 
-        public void ReleaseAllCache()
+        public void ClearAllCache()
         {
-            cachePool.ReleaseAll();
+            cachePool.ClearAll();
         }
 
         #endregion

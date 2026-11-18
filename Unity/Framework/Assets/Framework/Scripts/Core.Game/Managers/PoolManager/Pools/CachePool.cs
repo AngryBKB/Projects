@@ -1,10 +1,13 @@
-using System.Collections.Generic;
-using Framework.Logger;
+using System;
+using Framework.Pool;
+using UnityEngine.EventSystems;
 
 namespace Framework.Core.Game
 {
-    public sealed class CachePool : IPool
+    internal sealed class CachePool : IPool
     {
+        private readonly CacheObject cacheObject = new CacheObject();
+
         public string name
         {
             get { return "CachePool"; }
@@ -12,47 +15,46 @@ namespace Framework.Core.Game
 
         public int count
         {
-            get { return caches.Count; }
-        }
-
-        private readonly Dictionary<string, object> caches = new Dictionary<string, object>();
-
-        public void Cache(string key, object value)
-        {
-            if (caches.ContainsKey(key))
-            {
-                Log.WarningFormat("cache pool already exist same key({0}), new value({1}) will replace it", key, value);
-            }
-
-            caches[key] = value;
+            get { return cacheObject.count; }
         }
 
         public object Get(string key)
         {
-            return caches.TryGetValue(key, out var value) ? value : default;
+            return cacheObject.Get(key);
         }
 
-        public void Release(string key)
+        public void Cache(string key, object value)
         {
-            caches.Remove(key);
+            cacheObject.Cache(key, value);
         }
 
-        public void ReleaseAll()
+        public void Clear(string key)
         {
-            caches.Clear();
+            cacheObject.Clear(key);
+        }
+
+        public void ClearAll()
+        {
+            cacheObject.Clear();
         }
 
         public void Clear()
         {
-            caches.Clear();
+            cacheObject.Clear();
         }
 
 #if UNITY_EDITOR
         public void ToString(System.Text.StringBuilder builder)
         {
-            foreach (var cache in caches)
+            foreach (var cache in cacheObject.caches)
             {
-                builder.AppendFormat("{0}  {1}\n", cache.Key, cache.Value);
+                builder.AppendFormat("key:{0}", cache.Key);
+                foreach (var value in cache.Value)
+                {
+                    builder.AppendFormat("{0} ", value);
+                }
+
+                builder.AppendFormat(Environment.NewLine);
             }
         }
 #endif

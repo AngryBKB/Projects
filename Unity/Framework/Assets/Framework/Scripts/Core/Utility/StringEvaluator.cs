@@ -83,7 +83,7 @@ namespace Framework.Core
             return result;
         }
 
-        public static void ClearCache()
+        public static void Clear()
         {
             cachedValues.Clear();
         }

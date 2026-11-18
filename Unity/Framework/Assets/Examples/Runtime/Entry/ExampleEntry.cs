@@ -4,6 +4,7 @@ using Framework.Core.Game;
 using Framework.GameplayTags;
 using Framework.Pool;
 using UnityEngine;
+using CachePool = Framework.Pool.CachePool;
 
 namespace Examples
 {
@@ -33,6 +34,8 @@ namespace Examples
             HashSetPool.Clear();
             DictionaryPool.Clear();
             ReferencePool.Clear();
+            CachePool.Clear();
+            StringEvaluator.Clear();
         }
         
         private static void OnLowMemory()

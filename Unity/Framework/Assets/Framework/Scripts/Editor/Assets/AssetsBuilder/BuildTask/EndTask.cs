@@ -9,7 +9,7 @@ namespace Framework.Editor
         public void Run(BuildContext context)
         {
             context.Clear();
-            StringEvaluator.ClearCache();
+            StringEvaluator.Clear();
             ListPool.Clear();
             HashSetPool.Clear();
             Resources.UnloadUnusedAssets();
