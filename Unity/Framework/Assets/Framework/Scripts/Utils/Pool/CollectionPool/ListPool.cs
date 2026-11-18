@@ -53,7 +53,7 @@ namespace Framework.Pool
         
         private static ObjectPool<List<T>> GetPool<T>(bool createIfNotExist = false)
         {
-            var type = typeof(T);
+            var type = typeof(List<T>);
             if (!pools.TryGetValue(type, out var pool))
             {
                 if (createIfNotExist)
@@ -81,6 +81,8 @@ namespace Framework.Pool
             {
                 pool.Clear();
             }
+            
+            pools.Clear();
         }
     }
 }

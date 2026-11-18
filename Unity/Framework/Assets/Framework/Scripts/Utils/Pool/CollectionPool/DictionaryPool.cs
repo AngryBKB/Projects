@@ -5,7 +5,7 @@ namespace Framework.Pool
 {
     public static class DictionaryPool
     {
-        private static readonly Dictionary<KeyValueType, IObjectPool> pools = new Dictionary<KeyValueType, IObjectPool>(KeyValueType.comparer);
+        private static readonly Dictionary<Type, IObjectPool> pools = new Dictionary<Type, IObjectPool>();
 
         public static Dictionary<TKey, TValue> Get<TKey, TValue>()
         {
@@ -53,13 +53,13 @@ namespace Framework.Pool
 
         private static ObjectPool<Dictionary<TKey, TValue>> GetPool<TKey, TValue>(bool createIfNotExist = false)
         {
-            var keyValueType = new KeyValueType(typeof(TKey), typeof(TValue));
-            if (!pools.TryGetValue(keyValueType, out var collectionPool))
+            var type = typeof(Dictionary<TKey, TValue>);
+            if (!pools.TryGetValue(type, out var collectionPool))
             {
                 if (createIfNotExist)
                 {
                     collectionPool = new ObjectPool<Dictionary<TKey, TValue>>(() => new Dictionary<TKey, TValue>(1024), releaseFunc: collection => collection.Clear());
-                    pools[keyValueType] = collectionPool;
+                    pools[type] = collectionPool;
                 }
             }
 
@@ -81,57 +81,8 @@ namespace Framework.Pool
             {
                 pool.Clear();
             }
-        }
-
-        private readonly struct KeyValueType : IEquatable<KeyValueType>
-        {
-            private readonly Type keyType;
-            private readonly Type valueType;
             
-            public KeyValueType(Type keyType, Type valueType)
-            {
-                this.keyType = keyType;
-                this.valueType = valueType;
-            }
-            
-            public bool Equals(KeyValueType other)
-            {
-                return keyType == other.keyType && valueType == other.valueType;
-            }
-
-            public override bool Equals(object obj)
-            {
-                return obj is KeyValueType other && Equals(other);
-            }
-
-            public static bool operator ==(KeyValueType left, KeyValueType right)
-            {
-                return left.keyType == right.keyType && left.valueType == right.valueType;
-            }
-
-            public static bool operator !=(KeyValueType left, KeyValueType right)
-            {
-                return !(left == right);
-            }
-            
-            public override int GetHashCode()
-            {
-                return HashCode.Combine(keyType, valueType);
-            }
-            
-            public static readonly Comparer comparer = new Comparer();
-            public class Comparer : IEqualityComparer<KeyValueType>
-            {
-                public bool Equals(KeyValueType x, KeyValueType y)
-                {
-                    return x.Equals(y);
-                }
-
-                public int GetHashCode(KeyValueType obj)
-                {
-                    return obj.GetHashCode();
-                }
-            }
+            pools.Clear();
         }
     }
 }
