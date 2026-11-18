@@ -63,7 +63,7 @@ namespace Framework.Netcode
         {
             var size = buffer.length;
             var writer = BufferPool.GetWriterInternal();
-            writer.WriteBytes(buffer.GetUnsafePtr(), size);
+            writer.Write(buffer);
             sendQueues.Enqueue(writer);
         }
 

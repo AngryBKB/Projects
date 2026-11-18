@@ -142,9 +142,29 @@ namespace Framework.Serialization
                 handle->length = handle->position;
             }
         }
-        
-        internal unsafe void WriteBytes(byte* bytes, int size, int offset = 0)
+
+        public unsafe void Write(in BufferWriter writer)
         {
+            if (handle == writer.handle)
+            {
+                throw new InvalidOperationException("Cannot copy a buffer into itself");
+            }
+            
+            WriteBytes(writer.handle->buffer, writer.handle->length);
+        }
+        
+        private unsafe void WriteBytes(byte* bytes, int size, int offset = 0)
+        {
+            if (size < 0)
+            {
+                throw new ArgumentException("size must be greater than or equal to zero");
+            }
+            
+            if (offset < 0)
+            {
+                throw new ArgumentException("offset must be greater than or equal to zero");
+            }
+            
             CheckRange(size);
             UnsafeUtility.MemCpy(handle->buffer + handle->position, bytes + offset, size);
             AddPosition(size);

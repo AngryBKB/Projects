@@ -19,7 +19,7 @@ namespace Framework.Netcode
         public unsafe void Serialize(BufferWriter writer)
         {
             writer.Write(metadata);
-            writer.WriteBytes(bufferWriter.GetUnsafePtr(), bufferWriter.length);
+            writer.Write(bufferWriter);
         }
 
         public unsafe bool Deserialize(NetworkConnection connection, BufferReader reader, in NetworkMessageContext context)
