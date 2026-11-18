@@ -36,7 +36,7 @@ namespace Framework.Netcode
         {
             foreach (var item in sendQueues)
             {
-                Cache.ToArray(item, out var bytes);
+                ByteCache.ToArray(item, out var bytes);
                 networkManager.networkClient.OnConnectionDataReceived(channelId, bytes, 0, item.length);
                 
                 BufferPool.Release(item);

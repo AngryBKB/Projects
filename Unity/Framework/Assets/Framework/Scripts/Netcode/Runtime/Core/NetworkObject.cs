@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using Framework.Hash;
 using Framework.Logger;
+using Framework.Pool;
 using Framework.Serialization;
-using Cache = Framework.Pool.Cache;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -363,7 +363,7 @@ namespace Framework.Netcode
                 {
                     var message = new VariableUpdateMessage();
                     message.networkObjectId = networkObjectId;
-                    message.payload = Cache.ToArray(writer);
+                    message.payload = ByteCache.ToArray(writer);
                     connection.Send(message);
                 }
             }
@@ -404,7 +404,7 @@ namespace Framework.Netcode
             {
                 var message = new VariableUpdateMessage();
                 message.networkObjectId = networkObjectId;
-                message.payload = Cache.ToArray(writer);
+                message.payload = ByteCache.ToArray(writer);
                 networkManager.networkClient.Send(message);
             }
         }

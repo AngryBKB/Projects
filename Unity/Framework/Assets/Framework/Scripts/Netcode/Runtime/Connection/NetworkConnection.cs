@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using Framework.Pool;
 using Framework.Serialization;
-using Cache = Framework.Pool.Cache;
 
 namespace Framework.Netcode
 {
@@ -95,7 +95,7 @@ namespace Framework.Netcode
             {
                 var writer = sendQueues.Dequeue();
                 
-                Cache.ToArray(writer, out var bytes);
+                ByteCache.ToArray(writer, out var bytes);
                 networkManager.connectionManager.Send(channelId, bytes, 0, writer.length);
                 
                 BufferPool.Release(writer);

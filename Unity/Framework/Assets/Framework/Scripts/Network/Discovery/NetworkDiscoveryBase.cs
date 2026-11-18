@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 using Framework.Logger;
 using UnityEngine;
 using Framework.Hash;
+using Framework.Pool;
 using Framework.Serialization;
-using Cache = Framework.Pool.Cache;
 
 namespace Framework.Network
 {
@@ -92,7 +92,7 @@ namespace Framework.Network
             writer.Write(broadcastVersion);
             writer.Write(response);
 
-            Cache.ToArray(writer, out var bytes);
+            ByteCache.ToArray(writer, out var bytes);
             await serverUdpClient.SendAsync(bytes, writer.length, remoteEndPoint);
         }
 
@@ -128,7 +128,7 @@ namespace Framework.Network
                     writer.Write(broadcastVersion);
                     writer.Write(GetRequest());
                 
-                    Cache.ToArray(writer, out var bytes);
+                    ByteCache.ToArray(writer, out var bytes);
                     clientUdpClient.SendAsync(bytes, writer.length, broadcastEndPoint);
                     Log.Debug("Broadcast request sent.");
                 }

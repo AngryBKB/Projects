@@ -64,6 +64,11 @@ namespace Framework.Serialization
 
         public unsafe BufferWriter(int size, Allocator allocator = Allocator.Temp)
         {
+            if (size < 0)
+            {
+                throw new ArgumentException("size must be greater than or equal to zero");
+            }
+            
             handle = (BufferWriterHandle*)UnsafeUtility.Malloc(sizeof(BufferWriterHandle), UnsafeUtility.AlignOf<BufferWriterHandle>(), allocator);
             handle->capacity = size;
             handle->allocator = allocator;
@@ -88,9 +93,20 @@ namespace Framework.Serialization
 
         public unsafe void Seek(int pos)
         {
-            handle->position = Math.Min(pos, handle->capacity);
+            if (pos < 0)
+            {
+                throw new ArgumentException("pos must be greater than or equal to zero");
+            }
+
+            if (pos > handle->capacity)
+            {
+                CheckRange(pos - handle->position);
+            }
+
+            handle->position = pos;
             if (handle->position > handle->length)
             {
+                UnsafeUtility.MemClear(handle->buffer + handle->length, handle->position - handle->length);
                 handle->length = handle->position;
             }
         }
@@ -151,75 +167,77 @@ namespace Framework.Serialization
 
         public unsafe void Write<T>(T[] value) where T : unmanaged
         {
-            var count = value.Length;
-            Write(count);
-            fixed (T* ptr = value)
-            {
-                WriteBytes((byte*)ptr, sizeof(T) * count);
-            }
+            Write(value, value.Length, 0);
         }
 
-        public unsafe void Write<T>(T[] value, int size, int offset) where T : unmanaged
+        public unsafe void Write<T>(T[] value, int count, int offset) where T : unmanaged
         {
-            Write(size);
-            fixed (T* ptr = value)
-            {
-                WriteBytes((byte*)ptr, sizeof(T) * size, sizeof(T) * offset);
-            }
+            Write(new ArraySegment<T>(value, offset, count));
         }
 
         public unsafe void Write<T>(ArraySegment<T> value) where T : unmanaged
         {
             var count = value.Count;
+            var byteSize = checked(sizeof(T) * count);
+            var byteOffset = checked(sizeof(T) * value.Offset);
+            CheckRange(checked(sizeof(int) + byteSize));
             Write(count);
             fixed (T* ptr = value.Array)
             {
-                WriteBytes((byte*)ptr, sizeof(T) * count, sizeof(T) * value.Offset);
+                WriteBytes((byte*)ptr, byteSize, byteOffset);
             }
         }
 
-        public unsafe void Write<T>(NativeArray<T> value) where T : unmanaged
+        public void Write<T>(NativeArray<T> value) where T : unmanaged
         {
-            var count = value.Length;
-            Write(count);
-            var ptr = (byte*)value.GetUnsafePtr();
-            WriteBytes(ptr, sizeof(T) * count);
+            Write(value, value.Length, 0);
         }
 
         public unsafe void Write<T>(NativeArray<T> value, int size, int offset) where T : unmanaged
         {
+            if (size < 0)
+            {
+                throw new ArgumentException("size must be greater than or equal to zero");
+            }
+            
+            if (offset < 0)
+            {
+                throw new ArgumentException("offset must be greater than or equal to zero");
+            }
+            
+            if (size > value.Length - offset)
+            {
+                throw new ArgumentException("size must be less than or equal to the number of elements in the array");
+            }
+            
+            var byteSize = checked(sizeof(T) * size);
+            var byteOffset = checked(sizeof(T) * offset);
+            CheckRange(checked(sizeof(int) + byteSize));
             Write(size);
             var ptr = (byte*)value.GetUnsafePtr();
-            WriteBytes(ptr, sizeof(T) * size, sizeof(T) * offset);
+            WriteBytes(ptr, byteSize, byteOffset);
         }
         
         public unsafe void Write(string value)
         {
             var count = value.Length;
+            var byteSize = checked(sizeof(char) * count);
+            CheckRange(checked(sizeof(int) + byteSize));
             Write(count);
             fixed (char* ptr = value)
             {
-                WriteBytes((byte*)ptr, sizeof(char) * count);
+                WriteBytes((byte*)ptr, byteSize);
             }
         }
         
         public unsafe void Write(byte[] value)
         {
-            var count = value.Length;
-            Write(count);
-            fixed (byte* ptr = value)
-            {
-                WriteBytes(ptr, sizeof(byte) * count);
-            }
+            Write(new ArraySegment<byte>(value));
         }
         
-        public unsafe void Write(byte[] value, int size, int offset)
+        public void Write(byte[] value, int size, int offset)
         {
-            Write(size);
-            fixed (byte* ptr = value)
-            {
-                WriteBytes(ptr, sizeof(byte)* size, sizeof(byte) * offset);
-            }
+            Write(new ArraySegment<byte>(value, offset, size));
         }
 
         public static unsafe int GetWriteSize<T>() where T : unmanaged
@@ -229,22 +247,23 @@ namespace Framework.Serialization
 
         public static unsafe int GetWriteSize<T>(T[] value) where T : unmanaged
         {
-            return sizeof(T) * value.Length;
+            return checked(sizeof(int) + sizeof(T) * value.Length);
         }
 
         public static unsafe int GetWriteSize(string value)
         {
-            return sizeof(int) + value.Length * sizeof(char);
+            return checked(sizeof(int) + value.Length * sizeof(char));
         }
         
         private unsafe void CheckRange(int size)
         {
-            if (handle->capacity - handle->position >= size)
+            var requiredSize = checked(handle->position + size);
+            if (requiredSize <= handle->capacity)
             {
                 return;
             }
 
-            var newSize = Math.Max(handle->capacity * 2, handle->position + size);
+            var newSize = (int)Math.Min(int.MaxValue, Math.Max((long)handle->capacity * 2, requiredSize));
             var temp = (byte*)UnsafeUtility.Malloc(newSize, UnsafeUtility.AlignOf<byte>(), handle->allocator);
 
             if (handle->buffer != null)

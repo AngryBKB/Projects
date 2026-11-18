@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using Framework.Logger;
+using Framework.Pool;
 using UnityEngine;
-using Cache = Framework.Pool.Cache;
 using Object = UnityEngine.Object;
 
 namespace Framework.Netcode
@@ -166,7 +166,7 @@ namespace Framework.Netcode
             if (!connection.isLocalConnection)
             {
                 networkObject.SynchronizeNetworkBehaviours(writer, connection);
-                sceneObject.payload = Cache.ToArray(writer);
+                sceneObject.payload = ByteCache.ToArray(writer);
             }
 
             var message = new CreateObjectMessage();

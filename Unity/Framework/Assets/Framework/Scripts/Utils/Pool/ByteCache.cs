@@ -3,7 +3,7 @@ using Framework.Serialization;
 
 namespace Framework.Pool
 {
-    public static class Cache
+    public static class ByteCache
     {
         private static readonly byte[] bytes = new byte[ushort.MaxValue];
 

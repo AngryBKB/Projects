@@ -10,45 +10,40 @@ namespace Framework.Serialization
         public unsafe int position
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get
-            {
-                return handle->position;
-            }
+            get { return handle->position; }
         }
 
         public unsafe int length
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get
-            {
-                return handle->length;
-            }
+            get { return handle->length; }
+        }
+
+        public unsafe int capacity
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get { return handle->capacity; }
         }
 
         public unsafe Allocator allocator
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get
-            {
-                return handle->allocator;
-            }
+            get { return handle->allocator; }
         }
 
         private unsafe BufferReaderHandle* handle;
 
         public unsafe bool isValid
         {
-            get
-            {
-                return handle != null;
-            }
+            get { return handle != null; }
         }
-        
+
         private struct BufferReaderHandle
         {
             public unsafe byte* buffer;
             public int position;
             public int length;
+            public int capacity;
             public Allocator allocator;
         }
 
@@ -56,40 +51,97 @@ namespace Framework.Serialization
         {
             handle = CreateHandle(size, allocator);
         }
-        
+
         public BufferReader(byte[] bytes) : this(bytes, bytes.Length)
         {
-            
         }
 
         public unsafe BufferReader(byte[] bytes, int size, int offset = 0, Allocator allocator = Allocator.Temp)
         {
+            CheckArgument(bytes, size, offset);
             handle = CreateHandle(size, allocator);
             CopyFrom(bytes, size, offset);
         }
 
-        public unsafe BufferReader(byte* bytes, int size, int offset = 0, Allocator allocator = Allocator.Temp)
+        public unsafe BufferReader(byte* bytes, int length, int size, int offset = 0,
+            Allocator allocator = Allocator.Temp)
         {
+            CheckArgument(bytes, length, size, offset);
             handle = CreateHandle(size, allocator);
-            CopyFrom(bytes, size, offset);
+            CopyFrom(bytes, length, size, offset);
+        }
+
+        private static void CheckArgument(byte[] bytes, int size, int offset)
+        {
+            if (bytes == null)
+            {
+                throw new ArgumentNullException(nameof(bytes));
+            }
+
+            CheckArgument(bytes.Length, size, offset);
+        }
+
+        private static unsafe void CheckArgument(byte* bytes, int length, int size, int offset)
+        {
+            CheckArgument(length, size, offset);
+            if (bytes == null && length > 0)
+            {
+                throw new ArgumentNullException(nameof(bytes));
+            }
+        }
+
+        private static void CheckArgument(int length, int size, int offset)
+        {
+            if (length < 0)
+            {
+                throw new ArgumentException("Length cannot be negative");
+            }
+
+            if (size < 0)
+            {
+                throw new ArgumentException("Size cannot be negative");
+            }
+
+            if (offset < 0)
+            {
+                throw new ArgumentException("Offset cannot be negative");
+            }
+
+            if (length - offset < size)
+            {
+                throw new ArgumentException("Size and offset cannot be larger than the length of the bytes array");
+            }
         }
 
         public unsafe void CopyFrom(byte[] bytes, int size, int offset, int desOffset = 0)
         {
+            CheckArgument(bytes, size, offset);
             fixed (byte* ptr = bytes)
             {
-                CopyFrom(ptr, size, offset, desOffset);
+                CopyFrom(ptr, bytes.Length, size, offset, desOffset);
             }
         }
 
-        public unsafe void CopyFrom(byte* bytes, int size, int offset, int desOffset = 0)
+        public unsafe void CopyFrom(byte* bytes, int byteLength, int size, int offset, int desOffset = 0)
         {
-            if (size + desOffset > handle->length)
+            CheckArgument(bytes, byteLength, size, offset);
+            if (desOffset < 0 || desOffset > handle->capacity)
             {
-                throw new Exception($"CopyFrom size {size} desOffset {desOffset} is larger than buffer size {handle->length}");
+                throw new Exception($"CopyFrom desOffset {desOffset} is out of range [0, {handle->capacity}]");
             }
-            
-            UnsafeUtility.MemCpy(handle->buffer + desOffset, bytes + offset, size);
+
+            if (size > handle->capacity - desOffset)
+            {
+                throw new Exception($"CopyFrom size {size} desOffset {desOffset} is larger than buffer size {handle->capacity}");
+            }
+
+            if (size > 0)
+            {
+                UnsafeUtility.MemCpy(handle->buffer + desOffset, bytes + offset, size);
+            }
+
+            handle->length = desOffset + size;
+            Seek(0);
         }
 
         private static unsafe BufferReaderHandle* CreateHandle(int size, Allocator allocator = Allocator.Temp)
@@ -97,6 +149,7 @@ namespace Framework.Serialization
             var readerHandle = (BufferReaderHandle*)UnsafeUtility.Malloc(sizeof(BufferReaderHandle), UnsafeUtility.AlignOf<BufferReaderHandle>(), allocator);
             readerHandle->buffer = (byte*)UnsafeUtility.Malloc(size, UnsafeUtility.AlignOf<byte>(), allocator);
             readerHandle->length = size;
+            readerHandle->capacity = size;
             readerHandle->position = 0;
             readerHandle->allocator = allocator;
             return readerHandle;
@@ -105,18 +158,14 @@ namespace Framework.Serialization
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public unsafe void Seek(int pos)
         {
+            if (pos < 0)
+            {
+                throw new ArgumentException("Position cannot be negative");
+            }
+
             handle->position = Math.Min(pos, handle->length);
         }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private unsafe void CheckRange(int size)
-        {
-            if (handle->position + size > handle->length)
-            {
-                throw new OverflowException("Reading past the end of the buffer");
-            }
-        }
-        
         private unsafe void ReadBytes(byte* bytes, int size, int offset = 0)
         {
             CheckRange(size);
@@ -148,6 +197,7 @@ namespace Framework.Serialization
         public unsafe void Read<T>(out NativeArray<T> value, Allocator arrayAllocator) where T : unmanaged
         {
             Read(out int count);
+            CheckLength(count, sizeof(T));
             value = new NativeArray<T>(count, arrayAllocator);
             var ptr = (byte*)value.GetUnsafePtr();
             ReadBytes(ptr, sizeof(T) * count);
@@ -156,6 +206,7 @@ namespace Framework.Serialization
         public unsafe void Read<T>(out T[] value) where T : unmanaged
         {
             Read(out int count);
+            CheckLength(count, sizeof(T));
             value = new T[count];
             fixed (T* ptr = value)
             {
@@ -166,41 +217,61 @@ namespace Framework.Serialization
         public unsafe void Read(out byte[] value)
         {
             Read(out int count);
+            CheckLength(count, 1);
             value = new byte[count];
             fixed (byte* ptr = value)
             {
-                ReadBytes(ptr, sizeof(byte) * count);
+                ReadBytes(ptr, count);
             }
         }
 
         public unsafe void Read(out string value)
         {
             Read(out int count);
-            if (count <= 0)
+            CheckLength(count, 2);
+
+            if (count == 0)
             {
                 value = string.Empty;
                 return;
             }
-            
+
             var chars = new char[count];
             fixed (char* ptr = chars)
             {
-                ReadBytes((byte*)ptr, sizeof(char) * count);
+                ReadBytes((byte*)ptr, 2 * count);
             }
 
             value = new string(chars);
         }
-        
+
         public unsafe byte* GetUnsafePtr()
         {
             return handle->buffer;
         }
-        
+
         public unsafe byte* GetUnsafePtrAtCurrentPosition()
         {
             return handle->buffer + handle->position;
         }
-        
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private unsafe void CheckRange(int size)
+        {
+            if (handle->position > handle->length - size)
+            {
+                throw new OverflowException("Reading past the end of the buffer");
+            }
+        }
+
+        private unsafe void CheckLength(int readLength, int elementSize)
+        {
+            if (readLength < 0 || readLength > (handle->length - handle->position) / elementSize)
+            {
+                throw new InvalidOperationException($"Invalid read length: length={readLength}, elementSize={elementSize}, readable={handle->length - handle->position}");
+            }
+        }
+
         public unsafe byte[] ToArray()
         {
             var bytes = new byte[handle->length];
@@ -211,7 +282,7 @@ namespace Framework.Serialization
 
             return bytes;
         }
-        
+
         public unsafe void Dispose()
         {
             if (handle != null)
@@ -221,7 +292,7 @@ namespace Framework.Serialization
                     UnsafeUtility.Free(handle->buffer, handle->allocator);
                     handle->buffer = null;
                 }
-                
+
                 UnsafeUtility.Free(handle, handle->allocator);
                 handle = null;
             }

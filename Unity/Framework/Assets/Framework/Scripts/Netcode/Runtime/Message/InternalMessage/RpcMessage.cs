@@ -28,7 +28,7 @@ namespace Framework.Netcode
 
             var size = reader.length - reader.position;
             bufferReader = BufferPool.GetReaderInternal(size);
-            bufferReader.CopyFrom(reader.GetUnsafePtrAtCurrentPosition(), size, 0);
+            bufferReader.CopyFrom(reader.GetUnsafePtrAtCurrentPosition(), size, size, 0);
             
             return true;
         }
