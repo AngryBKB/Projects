@@ -133,7 +133,7 @@ namespace Framework.Pool
             pool.Remove(count);
         }
 
-        private IReference CreateReference()
+        private static IReference CreateReference()
         {
             return new T();
         }
