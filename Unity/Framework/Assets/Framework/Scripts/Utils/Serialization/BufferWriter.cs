@@ -185,12 +185,12 @@ namespace Framework.Serialization
             }
         }
 
-        public unsafe void Write<T>(T[] value) where T : unmanaged
+        public void Write<T>(T[] value) where T : unmanaged
         {
             Write(value, value.Length, 0);
         }
 
-        public unsafe void Write<T>(T[] value, int count, int offset) where T : unmanaged
+        public void Write<T>(T[] value, int count, int offset) where T : unmanaged
         {
             Write(new ArraySegment<T>(value, offset, count));
         }
@@ -250,7 +250,7 @@ namespace Framework.Serialization
             }
         }
         
-        public unsafe void Write(byte[] value)
+        public void Write(byte[] value)
         {
             Write(new ArraySegment<byte>(value));
         }
@@ -270,7 +270,7 @@ namespace Framework.Serialization
             return checked(sizeof(int) + sizeof(T) * value.Length);
         }
 
-        public static unsafe int GetWriteSize(string value)
+        public static int GetWriteSize(string value)
         {
             return checked(sizeof(int) + value.Length * sizeof(char));
         }
