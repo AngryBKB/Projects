@@ -1,4 +1,6 @@
-﻿using Framework.Pool;
+﻿using System;
+using Framework.Logger;
+using Framework.Pool;
 
 namespace Framework.Netcode
 {
@@ -34,15 +36,23 @@ namespace Framework.Netcode
 
         internal override void ProcessSendMessageQueue()
         {
-            foreach (var item in sendQueues)
+            while (sendQueues.Count > 0)
             {
-                ByteCache.ToArray(item, out var bytes);
-                networkManager.networkServer.OnConnectionDataReceived(channelId, bytes, 0, item.length);
-                
-                BufferPool.Release(item);
+                var writer = sendQueues.Dequeue();
+                try
+                {
+                    ByteCache.ToArray(writer, out var bytes);
+                    networkManager.networkServer.OnConnectionDataReceived(channelId, bytes, 0, writer.length);
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
+                finally
+                {
+                    BufferPool.Release(writer);
+                }
             }
-            
-            sendQueues.Clear();
         }
 
         public override void Disconnect()

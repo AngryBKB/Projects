@@ -1799,7 +1799,10 @@ namespace Framework.GameplayAbilities
             // perform any removals.
             if (activeEffectTagDependencies.TryGetValue(gameplayTag, out var handles))
             {
-                foreach (var handle in handles)
+                var temps = ListPool.Get<ActiveGameplayEffectHandle>();
+                temps.AddRange(handles);
+
+                foreach (var handle in temps)
                 {
                     var effect = GetActiveGameplayEffect(handle);
                     if (effect != null)
@@ -1807,6 +1810,8 @@ namespace Framework.GameplayAbilities
                         effect.CheckOngoingTagRequirements(ownerTags, this, true, true);
                     }
                 }
+
+                ListPool.Release(temps);
             }
         }
 
