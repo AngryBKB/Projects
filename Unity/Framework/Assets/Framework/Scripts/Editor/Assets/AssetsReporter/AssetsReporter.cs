@@ -47,11 +47,11 @@ namespace Framework.Editor
         {
             buffer.Read(out startTime);
             buffer.Read(out buildTime);
-            buildTarget = (BuildTarget)buffer.ReadInt();
-            namingMethod = (BundleNamingMethod)buffer.ReadInt();
-            encryptionMethod = (BundleEncryptionMethod)buffer.ReadInt();
+            buildTarget = (BuildTarget)buffer.Read<int>();
+            namingMethod = (BundleNamingMethod)buffer.Read<int>();
+            encryptionMethod = (BundleEncryptionMethod)buffer.Read<int>();
             buffer.Read(out encryptionKey);
-            compressMethod = (CompressMethod)buffer.ReadInt();
+            compressMethod = (CompressMethod)buffer.Read<int>();
 
             assetsManifest = new AssetsManifest();
             assetsManifest.OnDeserialize(buffer);

@@ -452,7 +452,10 @@ namespace Framework.Core.Game.CodeGen
                 }
 
                 var readType = isEnum ? moduleDefinition.TypeSystem.Int32 : field.FieldType;
-                var readMethod = FindReadMethod(binaryBufferType, readType) ?? FindReadMethod(extensionType, readType);
+                var readMethod = FindReadMethod(binaryBufferType, readType)
+                              ?? FindGenericArrayRead(binaryBufferType, field.FieldType, moduleDefinition)
+                              ?? FindGenericValueRead(binaryBufferType, field.FieldType, moduleDefinition)
+                              ?? FindReadMethod(extensionType, readType);
                 if (readMethod == null)
                 {
                     log.Error($"{field.FullName} has no BinaryBuffer.Read for {field.FieldType.FullName}.", field);
@@ -482,6 +485,96 @@ namespace Framework.Core.Game.CodeGen
                 if (method.Parameters[0].ParameterType is ByReferenceType byReference && byReference.ElementType.FullName == valueType.FullName)
                 {
                     return method;
+                }
+            }
+
+            return null;
+        }
+
+        // 数组字段（int[]/int[][]/int[][][]/float[]/Vector2[]/…，jagged）→ 泛型 Read<T>(out T[]/T[][]/T[][][])
+        // 注意：jagged 数组每层 Rank 都是 1（T[][] 是「元素为 T[] 的 rank=1 数组」），按嵌套深度匹配而非 Rank
+        private MethodReference FindGenericArrayRead(TypeDefinition bufferType, TypeReference fieldType, ModuleDefinition module)
+        {
+            var depth = 0;
+            var element = fieldType;
+            while (element is ArrayType arrayType)
+            {
+                if (arrayType.Rank != 1)
+                {
+                    return null;   // 矩形数组（int[,] 等）不支持，走原路径报错
+                }
+
+                depth++;
+                element = arrayType.ElementType;
+                if (depth > 3)
+                {
+                    return null;
+                }
+            }
+
+            if (depth == 0 || element.Resolve()?.IsValueType != true)
+            {
+                return null;
+            }
+
+            foreach (var method in bufferType.Methods)
+            {
+                if (method.Name != "Read" || !method.HasGenericParameters || method.Parameters.Count != 1)
+                {
+                    continue;
+                }
+
+                if (method.Parameters[0].ParameterType is ByReferenceType byRef &&
+                    IsGenericArrayShape(byRef.ElementType, depth))
+                {
+                    var instance = new GenericInstanceMethod(module.ImportReference(method));
+                    instance.GenericArguments.Add(module.ImportReference(element));
+                    return instance;
+                }
+            }
+
+            return null;
+        }
+
+        // 参数形状是否为「深度为 depth 的 jagged 数组，最内层是泛型参数 T」
+        private static bool IsGenericArrayShape(TypeReference type, int depth)
+        {
+            for (var i = 0; i < depth; i++)
+            {
+                if (type is not ArrayType arrayType || arrayType.Rank != 1)
+                {
+                    return false;
+                }
+
+                type = arrayType.ElementType;
+            }
+
+            return type is GenericParameter gp && gp.Position == 0;
+        }
+
+        // 值类型标量字段（Vector2/Vector3/自定义 struct）→ 泛型 Read<T>(out T)
+        private MethodReference FindGenericValueRead(TypeDefinition bufferType, TypeReference fieldType, ModuleDefinition module)
+        {
+            var resolved = fieldType.Resolve();
+            if (resolved == null || !resolved.IsValueType || resolved.IsEnum || resolved.IsPrimitive)
+            {
+                return null;
+            }
+
+            foreach (var method in bufferType.Methods)
+            {
+                if (method.Name != "Read" || !method.HasGenericParameters || method.Parameters.Count != 1)
+                {
+                    continue;
+                }
+
+                if (method.Parameters[0].ParameterType is ByReferenceType byRef &&
+                    byRef.ElementType is GenericParameter gp &&
+                    gp.Position == 0)
+                {
+                    var instance = new GenericInstanceMethod(module.ImportReference(method));
+                    instance.GenericArguments.Add(module.ImportReference(fieldType));
+                    return instance;
                 }
             }
 

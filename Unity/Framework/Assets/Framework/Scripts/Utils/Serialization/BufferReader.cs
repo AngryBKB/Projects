@@ -236,13 +236,8 @@ namespace Framework.Serialization
                 return;
             }
 
-            var chars = new char[count];
-            fixed (char* ptr = chars)
-            {
-                ReadBytes((byte*)ptr, 2 * count);
-            }
-
-            value = new string(chars);
+            value = new string((char*)(handle->buffer + handle->position), 0, count);
+            handle->position += count * 2;
         }
 
         public unsafe byte* GetUnsafePtr()
