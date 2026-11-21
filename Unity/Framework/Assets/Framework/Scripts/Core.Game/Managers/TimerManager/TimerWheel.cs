@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using Framework.Logger;
 using Framework.Pool;
 
 namespace Framework.Core.Game
@@ -125,7 +127,16 @@ namespace Framework.Core.Game
             {
                 for (var i = 0; i < expired.Count; i++)
                 {
-                    owner.OnTaskExpired(level, expired[i]);
+                    try
+                    {
+                        owner.OnTaskExpired(level, expired[i]);
+                    }
+                    catch (Exception e)
+                    {
+                        // 单个任务回调异常只终止该任务（InvokeTask 的 finally 已完成其字典移除/
+                        // 回池/重排），不影响同批其余任务、后续追帧与轮层级联
+                        Log.Exception(e);
+                    }
                 }
 
                 ListPool.Release(expired);

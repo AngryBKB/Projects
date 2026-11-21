@@ -13,6 +13,9 @@ namespace Examples
 {
     public class ExampleSessionBase : Session, ISession, IEntityOwner
     {
+        // 压缩包上限 1MB（PacketParser），解压按 16 倍放大余量限制；超限视为 gzip 炸弹立即断连
+        private const int SessionMaxDecompressedBytes = 16 * 1024 * 1024;
+
         private Entity entity;
         private readonly Dictionary<int, Action<IResponse>> responseActions = new Dictionary<int, Action<IResponse>>();
 
@@ -104,18 +107,35 @@ namespace Examples
         public override void OnReceive(byte[] payload, int offset, int count)
         {
             var stream = pool.Get();
-            GZipCompressor.Decompress(payload, offset, count, stream);
-            stream.Seek(0, SeekOrigin.Begin);
-            
-            var code = serializer.Deserialize(stream, out var message);
-            pool.Release(stream);
-
-            if (!AcceptReceived(code, message))
+            try
             {
-                return;
-            }
+                GZipCompressor.Decompress(payload, offset, count, stream, SessionMaxDecompressedBytes);
+                stream.Seek(0, SeekOrigin.Begin);
 
-            DispatchMessage(code, message);
+                var code = serializer.Deserialize(stream, out var message);
+                pool.Release(stream);
+                stream = null;
+
+                if (!AcceptReceived(code, message))
+                {
+                    return;
+                }
+
+                DispatchMessage(code, message);
+            }
+            catch (GZipLimitExceededException e)
+            {
+                // 解压超限=恶意压缩包（gzip 炸弹），立即断开防止反复投递
+                Log.ErrorFormat("decompress limit exceeded from channel {0}, disconnect. {1}", channelId, e.Message);
+                Close();
+            }
+            finally
+            {
+                if (stream != null)
+                {
+                    pool.Release(stream);
+                }
+            }
         }
 
         protected virtual bool AcceptReceived(ushort code, object message)
