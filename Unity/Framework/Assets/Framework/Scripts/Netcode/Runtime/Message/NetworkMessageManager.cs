@@ -22,6 +22,11 @@ namespace Framework.Netcode
             {
                 throw new Exception($"Invalid message size, buffer message size {messageSize}, header message size {header.messageSize}");
             }
+
+            if (header.messageType < 0 || header.messageType >= NetworkMessageHandlers.messageHandlers.Count)
+            {
+                throw new Exception($"Invalid message type {header.messageType}");
+            }
             
             var handle = NetworkMessageHandlers.messageHandlers[header.messageType];
             var context = new NetworkMessageContext(networkManager, header);

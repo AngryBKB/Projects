@@ -61,7 +61,7 @@ namespace Framework.Core
                     yield return null;
                 }
 
-                OperationDone();
+                OperationDone(isError);
             }
 
             private void Update()

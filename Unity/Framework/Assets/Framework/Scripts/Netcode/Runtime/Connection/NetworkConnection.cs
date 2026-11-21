@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Framework.Logger;
 using Framework.Pool;
 using Framework.Serialization;
 
@@ -83,9 +84,18 @@ namespace Framework.Netcode
             while (receiveQueues.Count > 0)
             {
                 var reader = receiveQueues.Dequeue();
-                networkManager.messageManager.ProcessMessage(this, ref reader);
-                
-                BufferPool.Release(reader);
+                try
+                {
+                    networkManager.messageManager.ProcessMessage(this, ref reader);
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
+                finally
+                {
+                    BufferPool.Release(reader);
+                }
             }
         }
         
@@ -94,11 +104,20 @@ namespace Framework.Netcode
             while (sendQueues.Count > 0)
             {
                 var writer = sendQueues.Dequeue();
-                
-                ByteCache.ToArray(writer, out var bytes);
-                networkManager.connectionManager.Send(channelId, bytes, 0, writer.length);
-                
-                BufferPool.Release(writer);
+
+                try
+                {
+                    ByteCache.ToArray(writer, out var bytes);
+                    networkManager.connectionManager.Send(channelId, bytes, 0, writer.length);
+                }
+                catch (Exception e)
+                {
+                    Log.Exception(e);
+                }
+                finally
+                {
+                    BufferPool.Release(writer);
+                }
             }
         }
 

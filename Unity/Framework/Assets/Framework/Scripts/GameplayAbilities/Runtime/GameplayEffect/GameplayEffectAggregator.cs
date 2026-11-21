@@ -290,9 +290,9 @@ namespace Framework.GameplayAbilities
                     }
                     
                     var mods = ListPool.Get<AggregatorMod>(); //new List<AggregatorMod>(modMap.Value.Count);
-                    for (var i = 0; i < mods.Count; i++)
+                    for (var i = 0; i < modMap.Value.Count; i++)
                     {
-                        var other = mods[i];
+                        var other = modMap.Value[i];
                         var mod = ReferencePool.Get<AggregatorMod>(); //new AggregatorMod(modMap.Value[i]);
                         mod.magnitude = other.magnitude;
                         mod.handle = other.handle;
