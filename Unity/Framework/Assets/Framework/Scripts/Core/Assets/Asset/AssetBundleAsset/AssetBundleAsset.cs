@@ -45,6 +45,7 @@ namespace Framework.Core
                 }
                 else
                 {
+                    // 异步加载未完成时访问会阻塞（stall）直到加载完成才返回，见 Unity 文档 AssetBundleRequest.asset
                     asset = assetRequest.asset;
                 }
 
