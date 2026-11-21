@@ -104,9 +104,9 @@ namespace Framework.Cryptography
         /// <returns>CRC-32 of the data in the buffer.</returns>
         public static uint ComputeAndWriteToEnd(byte[] input, int offset, int length)
         {
-            if (length + 4 > input.Length)
+            if (offset + length + 4 > input.Length)
             {
-                throw new ArgumentOutOfRangeException(nameof(length), "Length of data should be less than array length - 4 bytes of CRC data");
+                throw new ArgumentOutOfRangeException(nameof(length), "Offset and length of data should be less than array length - 4 bytes of CRC data");
             }
             
             var andWriteToEnd = Append(0U, input, offset, length);
