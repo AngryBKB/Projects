@@ -2694,13 +2694,34 @@ namespace Framework.GameplayAbilities
 
         private void OnDestroy()
         {
+            // 取消未确认的目标选择者，避免池化 TargetActor 遗留在场景
+            TargetCancel();
+            // 移除全部激活 GameplayEffect：逐个走正式移除流程（回收 granted tags/modifiers、
+            // 触发移除事件与 cue 事件、handle.Clear() 从静态表移除）
+            RemoveAllActiveGameplayEffects();
+            // 移除全部能力：销毁 Instanced 能力实例、清理触发器映射与 granted tags
+            ClearAllAbilities();
+            // 兜底：若销毁发生在作用域锁内，上面的移除会延迟执行，这里直接清静态 handle 表
+            // 残留，解除静态表对本组件（连带整棵 GameObject）的钉住
+            SweepActiveGameplayEffectHandles();
+
             activeGameplayEffects.Unregister();
             foreach (var attributeSet in attributeSets)
             {
                 attributeSet.Unregister();
             }
-            
+
             attributeSets.Clear();
+        }
+
+        private void RemoveAllActiveGameplayEffects()
+        {
+            activeGameplayEffects.RemoveAll();
+        }
+
+        private void SweepActiveGameplayEffectHandles()
+        {
+            activeGameplayEffects.ClearAllHandles();
         }
         
         public Enumerator GetEnumerator()

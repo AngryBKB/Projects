@@ -599,7 +599,7 @@ namespace Framework.GameplayAbilities
         {
             using var locker = new ScopeLocker(this);
             var numRemoved = 0;
-            
+
             // Manually iterating through in reverse because this is a removal operation
             for (var i = GetNumGameplayEffects() - 1; i >= 0; i--)
             {
@@ -612,6 +612,25 @@ namespace Framework.GameplayAbilities
             }
 
             return numRemoved;
+        }
+
+        // 逆序一次性移除全部激活 GameplayEffect（内部走正式移除流程）
+        public void RemoveAll()
+        {
+            for (var i = GetNumGameplayEffects() - 1; i >= 0; i--)
+            {
+                RemoveActiveGameplayEffectInternal(i, -1, true);
+            }
+        }
+
+        // 兜底：清剩余 effect 的静态 handle 表残留（作用域锁内销毁时移除会延迟执行）
+        public void ClearAllHandles()
+        {
+            var count = GetNumGameplayEffects();
+            for (var i = 0; i < count; i++)
+            {
+                GetActiveGameplayEffect(i).handle.Clear();
+            }
         }
 
         private bool RemoveActiveGameplayEffectInternal(int index, int stacksToRemove, bool prematureRemoval)
