@@ -308,7 +308,15 @@ namespace Framework.Core
 
         private void DownloadComplete()
         {
-            Log.ErrorFormat("download \"{0}\" {1}", url, isError ? "failed" : "success");
+            if (isError)
+            {
+                Log.ErrorFormat("download failed. url:{0}", url);
+            }
+            else
+            {
+                Log.DebugFormat("download success. url:{0}", url);
+            }
+            
             state = DownloadState.Completed;
             DisposeRequest();
             InvokeComplete();

@@ -58,7 +58,7 @@ namespace Framework.Pool
             {
                 if (createIfNotExist)
                 {
-                    collectionPool = new ObjectPool<Dictionary<TKey, TValue>>(() => new Dictionary<TKey, TValue>(1024), releaseFunc: collection => collection.Clear());
+                    collectionPool = new ObjectPool<Dictionary<TKey, TValue>>(() => new Dictionary<TKey, TValue>(8), releaseFunc: collection => collection.Clear());
                     pools[type] = collectionPool;
                 }
             }

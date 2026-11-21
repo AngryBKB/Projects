@@ -19,7 +19,7 @@ namespace Framework.Cryptography
                 return null;
             }
             
-            var stream = info.Open(FileMode.Open, FileAccess.Read, FileShare.Read);
+            using var stream = info.Open(FileMode.Open, FileAccess.Read, FileShare.Read);
             var value = Value(stream);
             stream.Close();
             return value;

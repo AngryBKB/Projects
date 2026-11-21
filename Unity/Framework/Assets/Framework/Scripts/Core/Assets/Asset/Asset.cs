@@ -1,6 +1,7 @@
 ﻿using System;
 using UnityEngine;
 using System.Collections;
+using Framework.ActionLists;
 using Framework.Logger;
 using UnityEngine.Video;
 using Object = UnityEngine.Object;
@@ -39,22 +40,40 @@ namespace Framework.Core
             }
         }
 
-        private Callback<Asset> onComplete;
+        private ActionTList<Asset> onComplete;
 
-        public event Callback<Asset> OnComplete
+        public event Action<Asset> OnComplete
         {
             add
             {
                 if (isDone)
                 {
-                    value.TryInvoke(this);
+                    try
+                    {
+                        value.Invoke(this);
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Exception(e);
+                    }
                 }
                 else
                 {
-                    onComplete += value;
+                    if (onComplete == null)
+                    {
+                        onComplete = new ActionTList<Asset>();
+                    }
+                    
+                    onComplete.Add(value);
                 }
             }
-            remove { onComplete -= value; }
+            remove
+            {
+                if (onComplete != null)
+                {
+                    onComplete.Remove(value);
+                }
+            }
         }
 
         internal static Asset Empty(string name, Type type)
@@ -111,12 +130,11 @@ namespace Framework.Core
 
         protected void InvokeComplete()
         {
-            if (base.inUse)
+            if (onComplete != null)
             {
-                onComplete.TryInvoke(this);
+                onComplete.Invoke(this);
+                onComplete = null;
             }
-
-            onComplete = null;
         }
 
         public bool MoveNext()

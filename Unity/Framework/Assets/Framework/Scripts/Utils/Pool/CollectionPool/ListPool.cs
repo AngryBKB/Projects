@@ -58,7 +58,7 @@ namespace Framework.Pool
             {
                 if (createIfNotExist)
                 {
-                    pool = new ObjectPool<List<T>>(() => new List<T>(1024), releaseFunc: collection => collection.Clear());
+                    pool = new ObjectPool<List<T>>(() => new List<T>(8), releaseFunc: collection => collection.Clear());
                     pools[type] = pool;
                 }
             }
