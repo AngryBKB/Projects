@@ -146,7 +146,14 @@ namespace Framework.Core
                     download.SetActive(false);
                 }
 
-                yield return Assets.current.PostDownloadAssetAsync(context);
+                operation = Assets.current.PostDownloadAssetAsync(context);
+                yield return operation;
+
+                if (operation.isError)
+                {
+                    confirmAsync.Show(localizations.Get("Tip_DownAssetError"), QuitGameConfirm, false);
+                    yield break;
+                }
 
                 if (context.needRestart)
                 {

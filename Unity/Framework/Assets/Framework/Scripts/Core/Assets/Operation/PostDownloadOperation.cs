@@ -33,9 +33,13 @@ namespace Framework.Core
 
             private static void MoveFile(Context context)
             {
-                foreach (var catalog in context.assetsCatalog.catalogs)
+                var catalogs = context.assetsCatalog.catalogs;
+                if (catalogs != null)
                 {
-                    IOUtility.MoveFile(context.loader.GetAssetDownloadTempPath(catalog.name), context.loader.GetAssetDownloadPath(catalog.name));
+                    foreach (var catalog in catalogs)
+                    {
+                        IOUtility.MoveFile(context.loader.GetAssetDownloadTempPath(catalog.name), context.loader.GetAssetDownloadPath(catalog.name));
+                    }
                 }
                 
                 IOUtility.MoveFile(context.loader.GetAssetDownloadTempPath(AssetsCatalog.AssetsCatalogName), context.loader.GetAssetDownloadPath(AssetsCatalog.AssetsCatalogName));
