@@ -29,8 +29,18 @@ namespace Framework.Buffers
 
             if (bytes == null)
             {
+                if (length > 0)
+                {
+                    throw new ArgumentNullException(nameof(bytes), "bytes is null but length is greater than zero.");
+                }
+
                 buffer = Array.Empty<byte>();
                 return;
+            }
+
+            if (length > bytes.Length)
+            {
+                throw new ArgumentOutOfRangeException(nameof(length), length, $"Length is greater than the source array size {bytes.Length}.");
             }
 
             position = 0;
@@ -62,6 +72,11 @@ namespace Framework.Buffers
             }
 
             CheckRange(newPosition - position);
+            SetPositionInternal(newPosition);
+        }
+
+        private void SetPositionInternal(int newPosition)
+        {
             position = newPosition;
             if (position > count)
             {
@@ -112,12 +127,7 @@ namespace Framework.Buffers
             var size = sizeof(T);
             CheckRange(size);
             MemoryMarshal.Write(buffer.AsSpan(position, size), ref value);
-
-            position += size;
-            if (position > count)
-            {
-                count = position;
-            }
+            SetPositionInternal(position + size);
         }
 
         public unsafe T Read<T>() where T : unmanaged
@@ -141,11 +151,7 @@ namespace Framework.Buffers
         {
             CheckRange(1);
             buffer[position] = value ? (byte) 1 : (byte) 0;
-            position += 1;
-            if (position > count)
-            {
-                count = position;
-            }
+            SetPositionInternal(position + 1);
         }
 
         public void Write(bool[] value)
@@ -415,11 +421,7 @@ namespace Framework.Buffers
             var byteCount = bytes.Length;
             CheckRange(byteCount);
             bytes.CopyTo(buffer.AsSpan(position, byteCount));
-            position += byteCount;
-            if (position > count)
-            {
-                count = position;
-            }
+            SetPositionInternal(position + byteCount);
         }
 
         public void Write<T>(T[][] value) where T : unmanaged
@@ -503,14 +505,10 @@ namespace Framework.Buffers
                 var length = value.Length;
                 Write(length);
 
-                CheckRange(length * 2);
-                MemoryMarshal.AsBytes(value.AsSpan()).CopyTo(buffer.AsSpan(position, length * 2));
-
-                position += length * 2;
-                if (position > count)
-                {
-                    count = position;
-                }
+                var byteCount = length * 2;
+                CheckRange(byteCount);
+                MemoryMarshal.AsBytes(value.AsSpan()).CopyTo(buffer.AsSpan(position, byteCount));
+                SetPositionInternal(position + byteCount);
             }
         }
 

@@ -2591,7 +2591,7 @@ namespace Platformer
 
         public float GetMaxFlySpeed()
         {
-            return maxFallSpeed;
+            return maxFlySpeed;
         }
         
         public void SetMaxFlySpeed(float value)

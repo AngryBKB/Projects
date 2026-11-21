@@ -16,13 +16,18 @@ namespace Platformer
             {
                 return defaultGravity;
             }
-            
+
             var gravity = Vector3.zero;
             foreach (var volume in gravityVolumes)
             {
+                if (volume == null)
+                {
+                    continue;   // 防御：兜住 volume 侧 OnDestroy 兜底前的 fake-null 窗口
+                }
+
                 gravity += volume.GetGravity(position, rotation);
             }
-            
+
             return gravity;
         }
     

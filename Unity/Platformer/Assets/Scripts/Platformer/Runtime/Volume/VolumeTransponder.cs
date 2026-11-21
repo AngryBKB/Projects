@@ -16,7 +16,7 @@ namespace Platformer
                     return true;
                 }
 
-                parent = transform.parent;
+                parent = parent.parent;
             }
 
             volume = null;

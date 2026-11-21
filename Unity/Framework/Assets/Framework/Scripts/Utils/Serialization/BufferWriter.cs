@@ -187,12 +187,26 @@ namespace Framework.Serialization
 
         public void Write<T>(T[] value) where T : unmanaged
         {
-            Write(value, value.Length, 0);
+            if (value == null)
+            {
+                Write(0);
+            }
+            else
+            {
+                Write(value, value.Length, 0);
+            }
         }
 
         public void Write<T>(T[] value, int count, int offset) where T : unmanaged
         {
-            Write(new ArraySegment<T>(value, offset, count));
+            if (value == null)
+            {
+                Write(0);
+            }
+            else
+            {
+                Write(new ArraySegment<T>(value, offset, count));
+            }
         }
 
         public unsafe void Write<T>(ArraySegment<T> value) where T : unmanaged
@@ -240,24 +254,45 @@ namespace Framework.Serialization
         
         public unsafe void Write(string value)
         {
-            var count = value.Length;
-            var byteSize = checked(sizeof(char) * count);
-            CheckRange(checked(sizeof(int) + byteSize));
-            Write(count);
-            fixed (char* ptr = value)
+            if (value == null)
             {
-                WriteBytes((byte*)ptr, byteSize);
+                Write(0);
+            }
+            else
+            {
+                var count = value.Length;
+                var byteSize = checked(sizeof(char) * count);
+                CheckRange(checked(sizeof(int) + byteSize));
+                Write(count);
+                fixed (char* ptr = value)
+                {
+                    WriteBytes((byte*)ptr, byteSize);
+                }
             }
         }
         
         public void Write(byte[] value)
         {
-            Write(new ArraySegment<byte>(value));
+            if (value == null)
+            {
+                Write(0);
+            }
+            else
+            {
+                Write(new ArraySegment<byte>(value));
+            }
         }
         
         public void Write(byte[] value, int size, int offset)
         {
-            Write(new ArraySegment<byte>(value, offset, size));
+            if (value == null)
+            {
+                Write(0);
+            }
+            else
+            {
+                Write(new ArraySegment<byte>(value, offset, size));
+            }
         }
 
         public static unsafe int GetWriteSize<T>() where T : unmanaged
@@ -267,12 +302,12 @@ namespace Framework.Serialization
 
         public static unsafe int GetWriteSize<T>(T[] value) where T : unmanaged
         {
-            return checked(sizeof(int) + sizeof(T) * value.Length);
+            return value == null ? sizeof(int) : checked(sizeof(int) + sizeof(T) * value.Length);
         }
 
         public static int GetWriteSize(string value)
         {
-            return checked(sizeof(int) + value.Length * sizeof(char));
+            return value == null ? sizeof(int) : checked(sizeof(int) + value.Length * sizeof(char));
         }
         
         private unsafe void CheckRange(int size)
