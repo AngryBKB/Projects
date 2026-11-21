@@ -118,7 +118,13 @@ namespace Framework.Core.Game
 
             foreach (var manager in ms)
             {
-                managers[manager.GetType().Name] = manager;
+                var key = manager.GetType().Name;
+                if (managers.ContainsKey(key))
+                {
+                    Log.WarningFormat("[GameContext.CreateManagers] manager {0} already exists", key);
+                }
+                
+                managers[key] = manager;
             }
         }
         

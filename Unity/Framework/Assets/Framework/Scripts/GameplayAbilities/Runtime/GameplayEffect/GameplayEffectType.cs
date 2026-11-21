@@ -801,7 +801,7 @@ namespace Framework.GameplayAbilities
                     if (captureSpec.backingDefinition.snapshot)
                     {
                         var aggregator = captureSpec.GetAggregator();
-                        source[0].SetAggregator(aggregator.TakeSnapshotOf());
+                        source[i].SetAggregator(aggregator.TakeSnapshotOf());
                     }
                 }
             }

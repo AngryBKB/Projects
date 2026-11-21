@@ -452,6 +452,7 @@ namespace Framework.GameplayAbilities
                     }
                     
                     executionOutput.Dispose();
+                    executionParams.Dispose();
                 }
 
                 if (runConditionalEffects)

@@ -132,6 +132,10 @@ namespace Framework.Core.Game
             {
                 material = matAsset.material;
             }
+            else
+            {
+                material = null;
+            }
 
             info.Complete();
         }

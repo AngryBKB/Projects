@@ -136,6 +136,11 @@ namespace Framework.GameplayAbilities
             return false;
         }
 
+        /**
+         * 返回属性聚合器的一个新快照（叠加 scoped modifier 后的聚合结果）。
+         * 无论走 scoped 还是普通捕获路径，返回的都是新建的 Aggregator，所有权归调用方——
+         * 用完后必须 ReferencePool.Release(aggregator) 归还，否则池只借不还，每次执行都会新建一批对象。
+         */
         public bool AttemptGetCapturedAttributeAggregatorSnapshot(in GameplayEffectAttributeCaptureDefinition captureDefinition, out Aggregator aggregator)
         {
             if (scopedModifierAggregators != null && scopedModifierAggregators.TryGetValue(captureDefinition, out var scopedAggregator))
@@ -154,6 +159,10 @@ namespace Framework.GameplayAbilities
             return false;
         }
         
+        /**
+         * 将属性聚合器的快照填充到调用方传入的 aggregator（ref）中。
+         * aggregator 的所有权仍在调用方：若其来自 ReferencePool.Get，用完后同样需要 ReferencePool.Release 归还。
+         */
         public bool AttemptCapturedAttributeAggregatorSnapshot(in GameplayEffectAttributeCaptureDefinition captureDefinition, ref Aggregator aggregator)
         {
             if (scopedModifierAggregators != null && scopedModifierAggregators.TryGetValue(captureDefinition, out var scopedAggregator))
@@ -224,6 +233,21 @@ namespace Framework.GameplayAbilities
         public GameplayTagContainer GetPassedInTags()
         {
             return passedInTags;
+        }
+        
+        public void Dispose()
+        {
+            if (scopedModifierAggregators == null)
+            {
+                return;
+            }
+
+            foreach (var kv in scopedModifierAggregators)
+            {
+                ReferencePool.Release(kv.Value);
+            }
+            
+            scopedModifierAggregators.Clear();
         }
     }
 
