@@ -132,9 +132,30 @@ namespace Framework.Core.Game
                 var originalUI = prefab.GetComponent<UI>();
                 if (originalUI != null)
                 {
-                    ui = Object.Instantiate(originalUI, parent);
+                    // 先失活模板再实例化：克隆体的 Awake（→ OnAwake）延迟到 op 注入之后触发，
+                    // 子类在 OnAwake 里即可安全访问 op/id
+                    var originalGO = originalUI.gameObject;
+                    var wasActive = originalGO.activeSelf;
+                    try
+                    {
+                        if (wasActive)
+                        {
+                            originalGO.SetActive(false);
+                        }
+
+                        ui = Object.Instantiate(originalUI, parent);
+                    }
+                    finally
+                    {
+                        if (wasActive)
+                        {
+                            originalGO.SetActive(true);
+                        }
+                    }
+
                     ui.name = prefab.name;
                     ui.op = this;
+                    ui.gameObject.SetActive(true);
                 }
                 else
                 {

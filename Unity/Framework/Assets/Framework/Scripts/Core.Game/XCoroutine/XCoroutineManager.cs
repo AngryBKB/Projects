@@ -41,6 +41,10 @@ namespace Framework.Core.Game
                 coroutine.End();
                 coroutines.Remove(coroutine);
             }
+            else
+            {
+                pendingRemoves += 1;
+            }
         }
         
         public void Update(float deltaTime)
