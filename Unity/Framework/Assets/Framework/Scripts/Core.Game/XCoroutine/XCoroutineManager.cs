@@ -26,11 +26,19 @@ namespace Framework.Core.Game
             }
             else
             {
-                coroutine.Start();
-                coroutines.Add(coroutine);
+                StartCoroutineInternal(coroutine);
             }
             
             return coroutine;
+        }
+
+        private void StartCoroutineInternal(XCoroutine coroutine)
+        {
+            coroutine.Start();
+            if (coroutine.state == XCoroutineState.Running)
+            {
+                coroutines.Add(coroutine);
+            }
         }
 
         public void StopCoroutine(XCoroutine coroutine)
@@ -88,8 +96,7 @@ namespace Framework.Core.Game
                         var coroutine = pendingAddCoroutines[i];
                         if (coroutine.state == XCoroutineState.PendingStart)
                         {
-                            coroutine.Start();
-                            coroutines.Add(coroutine);
+                            StartCoroutineInternal(coroutine);
                         }
                         else if (coroutine.state == XCoroutineState.PendingStop)
                         {

@@ -1,4 +1,6 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
+using Framework.Logger;
 
 namespace Framework.Core.Game
 {
@@ -17,39 +19,54 @@ namespace Framework.Core.Game
         public void Start()
         {
             state = XCoroutineState.Running;
-            routine.MoveNext();
-            SetYieldInstInfo();
+            try
+            {
+                routine.MoveNext();
+                SetYieldInstInfo();
+            }
+            catch (Exception e)
+            {
+                Log.Exception(e);
+                state = XCoroutineState.Stop;
+            }
         }
 
         public bool Update(float deltaTime)
         {
             if (state == XCoroutineState.Running)
             {
-                if (child != null)
+                try
                 {
-                    if (child.state <= XCoroutineState.Running)
+                    if (child != null)
+                    {
+                        if (child.state <= XCoroutineState.Running)
+                        {
+                            return true;
+                        }
+
+                        child = null;
+                    }
+                    else if (routine.Current is XCustomYieldInstruction customYieldInstruction)
+                    {
+                        if (customYieldInstruction.keepAlive)
+                        {
+                            return true;
+                        }
+                    }
+                    else if (yieldInstInfo != null && yieldInstInfo.Update(deltaTime))
                     {
                         return true;
                     }
 
-                    child = null;
-                }
-                else if (routine.Current is XCustomYieldInstruction customYieldInstruction)
-                {
-                    if (customYieldInstruction.keepAlive)
+                    if (routine.MoveNext())
                     {
+                        SetYieldInstInfo();
                         return true;
                     }
                 }
-                else if (yieldInstInfo != null && yieldInstInfo.Update(deltaTime))
+                catch (Exception e)
                 {
-                    return true;
-                }
-
-                if (routine.MoveNext())
-                {
-                    SetYieldInstInfo();
-                    return true;
+                    Log.Exception(e);
                 }
             }
 
