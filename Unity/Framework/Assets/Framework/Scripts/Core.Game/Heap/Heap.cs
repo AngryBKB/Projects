@@ -141,7 +141,8 @@ namespace Framework.Core.Game
                 return;
             }
 
-            CapacityExpansion(capacity * 2);
+            var newCapacity = Math.Max(4, capacity * 2);
+            CapacityExpansion(newCapacity);
         }
         
         private void CapacityExpansion(int newCapacity)

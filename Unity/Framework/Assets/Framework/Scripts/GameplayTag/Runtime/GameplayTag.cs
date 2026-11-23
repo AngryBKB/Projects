@@ -205,7 +205,7 @@ namespace Framework.GameplayTags
         [MethodImpl((MethodImplOptions)256)]
         public readonly bool Equals(GameplayTag other)
         {
-            return string.Equals(tagName, other.tagName, StringComparison.CurrentCulture);
+            return string.Equals(tagName, other.tagName, StringComparison.Ordinal);
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -217,13 +217,13 @@ namespace Framework.GameplayTags
         [MethodImpl((MethodImplOptions)256)]
         public readonly override int GetHashCode()
         {
-            return tagName == null ? 0 : tagName.GetHashCode();
+            return tagName == null ? 0 : tagName.GetHashCode(StringComparison.Ordinal);
         }
 
         [MethodImpl((MethodImplOptions)256)]
         public static bool operator ==(GameplayTag left, GameplayTag right)
         {
-            return string.Equals(left.tagName, right.tagName, StringComparison.CurrentCulture);
+            return string.Equals(left.tagName, right.tagName, StringComparison.Ordinal);
         }
 
         [MethodImpl((MethodImplOptions)256)]
@@ -235,7 +235,7 @@ namespace Framework.GameplayTags
         [MethodImpl((MethodImplOptions)256)]
         public static int Compare(GameplayTag left, GameplayTag right)
         {
-            return string.Compare(left.tagName, right.tagName, StringComparison.CurrentCulture);
+            return string.Compare(left.tagName, right.tagName, StringComparison.Ordinal);
         }
 
         [MethodImpl((MethodImplOptions)256)]

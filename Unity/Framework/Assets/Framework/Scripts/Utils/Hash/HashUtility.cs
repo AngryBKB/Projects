@@ -1,10 +1,8 @@
-﻿using System.Text;
-
-namespace Framework.Hash
+﻿namespace Framework.Hash
 {
     public static class HashUtility
     {
-        private static readonly StringBuilder sb = new StringBuilder();
+        private const string HexChars = "0123456789abcdef";
     
         public static int Hash32(long value)
         {
@@ -22,18 +20,20 @@ namespace Framework.Hash
 
         public static string ToString(byte[] bytes)
         {
-            if (bytes == null)
+            if (bytes == null || bytes.Length == 0)
             {
                 return string.Empty;
             }
 
-            sb.Clear();
-            foreach (var t in bytes)
+            var chars = new char[bytes.Length * 2];
+            for (var i = 0; i < bytes.Length; i++)
             {
-                sb.AppendFormat("{0:x2}", t);
+                var b = bytes[i];
+                chars[i * 2] = HexChars[b >> 4];
+                chars[i * 2 + 1] = HexChars[b & 0xF];
             }
 
-            return sb.ToString();
+            return new string(chars);
         }
     }
 }

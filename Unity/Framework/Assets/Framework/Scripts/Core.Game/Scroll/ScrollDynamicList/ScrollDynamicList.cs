@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Framework.Logger;
 using UnityEngine;
 using Framework.Pool;
 
@@ -327,6 +328,10 @@ namespace Framework.Core.Game
                 else
                 {
                     item = CreateItem();
+                    if (item == null)
+                    {
+                        return false;
+                    }
                 }
 
                 item.index = index;
@@ -347,6 +352,12 @@ namespace Framework.Core.Game
 
         private ScrollListItem CreateItem()
         {
+            if (itemPrefab == null)
+            {
+                Log.Error("ScrollDynamicList itemPrefab is null", this);
+                return null;
+            }
+            
             var go = Instantiate(itemPrefab, content);
             var rect = go.GetComponent<RectTransform>();
             rect.anchorMin = Vector2.up;

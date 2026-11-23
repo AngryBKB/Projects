@@ -148,6 +148,7 @@ namespace Framework.Core.Game
         public void ForceUpdate()
         {
             RefreshScroll();
+            dirtyType = ScrollDirtyType.None;
         }
 
         private void JumpInternal()
