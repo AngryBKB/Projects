@@ -486,7 +486,7 @@ namespace Framework.CodeGen
         {
             if (typeDefinition != null)
             {
-                return typeDefinition.Properties.First(propertyDefinition => propertyDefinition.Name == name);
+                return typeDefinition.Properties.FirstOrDefault(propertyDefinition => propertyDefinition.Name == name);
             }
             
             return null;
