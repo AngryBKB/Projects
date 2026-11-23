@@ -196,9 +196,9 @@ namespace Framework.Core
 #if UNITY_EDITOR
                 asset.rootPath = rootPath;
 #endif
+                asset.Load(true);
                 allAsset.Add(assetName, asset);
                 AddToLoadingAsset(asset);
-                asset.Load(true);
             }
 
             asset.Retain();

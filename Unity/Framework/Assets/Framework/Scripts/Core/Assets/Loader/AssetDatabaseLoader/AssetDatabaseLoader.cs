@@ -79,9 +79,9 @@ namespace Framework.Core
             {
                 asset = new AssetDatabaseSceneAsset(path);
                 asset.rootPath = rootPath;
+                asset.Load(true);
                 allAsset.Add(path, asset);
                 AddToLoadingAsset(asset);
-                asset.Load(true);
             }
 
             asset.Retain();
