@@ -79,7 +79,7 @@ namespace Examples
             loadedAsset = null;
 
             GameContext.ui.CloseAllUI(true);
-            yield return sceneAsset.UnloadAsync();
+            yield return Assets.current.UnloadScene("Scenes/Ability/Ability.unity");
             yield return base.Leave();
         }
     }

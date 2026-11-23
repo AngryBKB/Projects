@@ -12,10 +12,11 @@ namespace Framework.Core
 
         protected readonly AssetsManifest assetsManifest = new AssetsManifest();
 
-        protected readonly Dictionary<AssetLoadMode, Dictionary<string, Asset>> allAssets = new Dictionary<AssetLoadMode, Dictionary<string, Asset>>(2)
+        protected readonly Dictionary<AssetLoadMode, Dictionary<string, Asset>> allAssets = new Dictionary<AssetLoadMode, Dictionary<string, Asset>>(3)
         {
             { AssetLoadMode.Asset, new Dictionary<string, Asset>(64) },
-            { AssetLoadMode.AssetWithSubAssets, new Dictionary<string, Asset>(64) }
+            { AssetLoadMode.AssetWithSubAssets, new Dictionary<string, Asset>(64) },
+            { AssetLoadMode.Scene, new Dictionary<string, Asset>(4) },
         };
 
         protected readonly List<Asset> loadingAssets = new List<Asset>(16);
@@ -23,7 +24,8 @@ namespace Framework.Core
         protected enum AssetLoadMode : short
         {
             Asset = 1,
-            AssetWithSubAssets = 2
+            AssetWithSubAssets = 2,
+            Scene = 3,
         }
 
 #if UNITY_EDITOR
@@ -89,15 +91,20 @@ namespace Framework.Core
             return null;
         }
 
+        public virtual AsyncOperation UnloadScene(string path)
+        {
+            return null;
+        }
+
         protected void AddToLoadingAsset(Asset asset)
         {
-            // foreach (var a in loadingAssets)
-            // {
-            //     if (a.key == asset.key)
-            //     {
-            //         return;
-            //     }
-            // }
+            for (var i = 0; i < loadingAssets.Count; i++)
+            {
+                if (loadingAssets[i] == asset)
+                {
+                    return;
+                }
+            }
 
             loadingAssets.Add(asset);
         }

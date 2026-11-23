@@ -1,6 +1,7 @@
 ﻿#if UNITY_EDITOR
 using System;
 using System.IO;
+using UnityEngine;
 
 namespace Framework.Core
 {
@@ -74,7 +75,7 @@ namespace Framework.Core
 
         public override Asset LoadScene(string path)
         {
-            var allAsset = allAssets[AssetLoadMode.Asset];
+            var allAsset = allAssets[AssetLoadMode.Scene];
             if (!allAsset.TryGetValue(path, out var asset))
             {
                 asset = new AssetDatabaseSceneAsset(path);
@@ -83,9 +84,28 @@ namespace Framework.Core
                 allAsset.Add(path, asset);
                 AddToLoadingAsset(asset);
             }
-
+            else if (!asset.isDone)
+            {
+                asset.Load(true);
+                AddToLoadingAsset(asset);
+            }
+            
             asset.Retain();
             return asset;
+        }
+
+        public override AsyncOperation UnloadScene(string path)
+        {
+            var allAsset = allAssets[AssetLoadMode.Scene];
+            if (allAsset.TryGetValue(path, out var asset) && asset is SceneAsset sceneAsset)
+            {
+                if (sceneAsset.CheckCanUnload() && sceneAsset.Release())
+                {
+                    return sceneAsset.UnloadAsync();
+                }
+            }
+
+            return null;
         }
 
         public override string GetAssetLoadName(string asset)

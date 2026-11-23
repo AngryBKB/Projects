@@ -89,7 +89,7 @@ namespace Examples
         {
             yield return FadeIn();
             GameContext.ui.CloseAllUI(true);
-            yield return sceneAsset.UnloadAsync();
+            yield return Assets.current.UnloadScene("Scenes/Lockstep/Scene1.unity");
             LockstepManager.TryDispose();
             yield return base.Leave();
         }

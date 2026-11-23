@@ -63,7 +63,7 @@ namespace Examples
         {
             yield return FadeIn();
             GameContext.ui.CloseAllUI(true);
-            yield return sceneAsset.UnloadAsync();
+            yield return Assets.current.UnloadScene("Scenes/StateSync/Scene1.unity");
             yield return base.Leave();
         }
 

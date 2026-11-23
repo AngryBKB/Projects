@@ -1,5 +1,4 @@
 ﻿using System.Runtime.CompilerServices;
-using System.Text;
 using Framework.Pool;
 
 namespace Framework.Core
@@ -93,7 +92,7 @@ namespace Framework.Core
         [MethodImpl((MethodImplOptions)256)]
         public static string ToString(ulong value)
         {
-            if ((uint)value < integers.Length)
+            if (value < (uint)integers.Length)
             {
                 return integers[value];
             }

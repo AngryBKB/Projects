@@ -184,7 +184,7 @@ namespace Framework.Core
             }
 
             var assetName = assetManifest.assetName;
-            var allAsset = allAssets[AssetLoadMode.Asset];
+            var allAsset = allAssets[AssetLoadMode.Scene];
             if (!allAsset.TryGetValue(assetName, out var asset))
             {
                 if (!TryGetAssetBundleFiles(assetManifest, out var files))
@@ -200,9 +200,35 @@ namespace Framework.Core
                 allAsset.Add(assetName, asset);
                 AddToLoadingAsset(asset);
             }
-
+            else if (!asset.isDone)
+            {
+                asset.Load(true);
+                AddToLoadingAsset(asset);
+            }
+            
             asset.Retain();
             return asset;
+        }
+        
+        public override AsyncOperation UnloadScene(string path)
+        {
+            if (!assetsManifest.TryGetValue(path, out AssetManifest assetManifest))
+            {
+                Log.ErrorFormat("not exist scene:{0}", path);
+                return null;
+            }
+            
+            var assetName = assetManifest.assetName;
+            var allAsset = allAssets[AssetLoadMode.Scene];
+            if (allAsset.TryGetValue(assetName, out var asset) && asset is SceneAsset sceneAsset)
+            {
+                if (sceneAsset.CheckCanUnload() && sceneAsset.Release())
+                {
+                    return sceneAsset.UnloadAsync();
+                }
+            }
+            
+            return null;
         }
 
         private bool TryGetAssetBundleFiles(AssetManifest manifest, out AssetBundleFile[] files)

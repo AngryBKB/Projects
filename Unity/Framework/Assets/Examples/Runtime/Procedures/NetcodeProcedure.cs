@@ -38,7 +38,8 @@ namespace Examples
                 NetworkManager.Instance.Shutdown();
             }
             
-            yield return sceneAsset.UnloadAsync();
+            var data = (NetcodeProcedureData)GameContext.procedure.GetData(this);
+            yield return Assets.current.UnloadScene(data.scene);
             yield return base.Leave();
         }
     }

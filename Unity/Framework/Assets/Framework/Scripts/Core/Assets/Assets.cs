@@ -211,6 +211,11 @@ namespace Framework.Core
             return loader.LoadScene(path);
         }
 
+        public AsyncOperation UnloadScene(string path)
+        {
+            return loader.UnloadScene(path);
+        }
+        
         public void DeleteDownloadAssets()
         {
             loader.DeleteDownloadAssets();

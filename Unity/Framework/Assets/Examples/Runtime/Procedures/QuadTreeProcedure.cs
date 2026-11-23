@@ -118,7 +118,7 @@ namespace Examples
             loadedAsset = null;
             
             GameContext.ui.CloseAllUI(true);
-            yield return sceneAsset.UnloadAsync();
+            yield return Assets.current.UnloadScene("Scenes/QuadTree/Scene1.unity");
             yield return base.Leave();
         }
     }

@@ -32,30 +32,53 @@ namespace Framework.Core
             return false;
         }
 
-        public AsyncOperation UnloadAsync()
+        public bool CheckCanUnload()
         {
             if (!isDone)
             {
                 Log.Error("Cannot unload scene while scene is not load complete!");
-                return null;
+                return false;
+            }
+            
+            if (loadOperation != null)
+            {
+                Log.Error("Cannot unload scene while scene is loading!");
+                return false;
+            }
+
+            if (unloadOperation != null)
+            {
+                Log.Error("Cannot unload scene while scene is unloading!");
+                return false;
             }
             
             if (mode == LoadSceneMode.Single)
             {
-                Log.ErrorFormat("Cannot unload main scene. Use {0} method to change the main scene!", nameof(Assets.LoadScene));
-                return null;
+                Log.ErrorFormat("Cannot unload the main scene. Release the asset manually and use the {0} method to change the main scene!", nameof(Assets.LoadScene));
+                return false;
             }
-            
-            Release();
+
+            if (!scene.IsValid())
+            {
+                Log.Error("Cannot unload scene while scene is not loaded!");
+                return false;
+            }
+
+            return true;
+        }
+        
+        internal AsyncOperation UnloadAsync()
+        {
+            // if (!CheckCanUnload())
+            // {
+            //     return null;
+            // }
+
             isDone = false;
             isError = false;
             progress = 0;
-
-            if (scene.IsValid())
-            {
-                unloadOperation = SceneManager.UnloadSceneAsync(scene);
-                scene = default;
-            }
+            unloadOperation = SceneManager.UnloadSceneAsync(scene);
+            scene = default;
             
             return unloadOperation;
         }
@@ -64,7 +87,11 @@ namespace Framework.Core
         {
             if (scene.IsValid())
             {
-                SceneManager.UnloadSceneAsync(scene);
+                if (mode == LoadSceneMode.Additive)
+                {
+                    SceneManager.UnloadSceneAsync(scene);
+                }
+                
                 scene = default;
             }
             
