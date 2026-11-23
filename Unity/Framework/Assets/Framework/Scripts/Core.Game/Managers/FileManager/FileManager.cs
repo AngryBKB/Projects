@@ -122,6 +122,7 @@ namespace Framework.Core.Game
 
         protected internal override void OnDispose()
         {
+            aes.Dispose();
             aes = null;
             rootPath = "";
             ops.Clear();
