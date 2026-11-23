@@ -262,10 +262,9 @@ namespace Framework.Core
             return "";
         }
 
-        public override AsyncOperation UnloadUnusedAssets()
+        protected override void UnloadAllAssets()
         {
-            UnloadAllAssets();
-
+            base.UnloadAllAssets();
             var ids = ListPool.Get<int>();
             foreach (var file in allFiles)
             {
@@ -283,12 +282,8 @@ namespace Framework.Core
             }
 
             ListPool.Release(ids);
-            
-            var operation = Resources.UnloadUnusedAssets();
-            //GC.Collect();
-            return operation;
         }
-        
+
         public override void Dispose()
         {
             base.Dispose();

@@ -62,7 +62,12 @@ namespace Framework.Core
 
         public override void Dispose()
         {
-            scene = default;
+            if (scene.IsValid())
+            {
+                SceneManager.UnloadSceneAsync(scene);
+                scene = default;
+            }
+            
             loadOperation = null;
             mode = LoadSceneMode.Additive;
             base.Dispose();
