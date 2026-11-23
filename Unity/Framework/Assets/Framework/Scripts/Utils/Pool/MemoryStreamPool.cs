@@ -38,14 +38,14 @@ namespace Framework.Pool
             {
                 return new MemoryStream(capacity);
             }
-
-            if (capacity < maxCapacity)
-            {
-                capacity = maxCapacity;
-            }
             
             if (streams.Count == 0)
             {
+                if (capacity < maxCapacity)
+                {
+                    capacity = maxCapacity;
+                }
+                
                 return new MemoryStream(capacity);
             }
 

@@ -133,7 +133,7 @@ namespace Framework.Compress
             }
         }
 
-        public static void Dispose()
+        public static void Clear()
         {
             pool.Dispose();
         }

@@ -2,7 +2,7 @@
 {
     public static class CachePool
     {
-        private static CacheObject cacheObject = new CacheObject();
+        private static readonly CacheObject cacheObject = new CacheObject();
 
         public static object Get(string name)
         {

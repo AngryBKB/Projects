@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using Framework.Compress;
 using Framework.Core;
 using Framework.Core.Game;
 using Framework.GameplayTags;
@@ -36,6 +37,7 @@ namespace Examples
             ReferencePool.Clear();
             CachePool.Clear();
             StringEvaluator.Clear();
+            GZipCompressor.Clear();
         }
         
         private static void OnLowMemory()
