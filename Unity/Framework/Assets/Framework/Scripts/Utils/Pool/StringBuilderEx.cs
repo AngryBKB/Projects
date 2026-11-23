@@ -6,6 +6,11 @@ namespace Framework.Pool
 {
     public readonly struct StringBuilderEx : IDisposable
     {
+        // 池中保留的 StringBuilder 最大容量（字符数）。StringBuilder.Clear() 只重置 Length，
+        // 不释放内部 chunk 数组；超过此阈值的 builder 归还时直接丢弃，避免偶发超大日志
+        // 撑大的 buffer 长期驻留池中。
+        private const int MaxPooledCapacity = 4096;
+
         private readonly Entry entry;
         private readonly int version;
 
@@ -846,6 +851,13 @@ namespace Framework.Pool
                 isUsing = false;
                 if (fromPool)
                 {
+                    // 容量超限时不回池：让 builder 连同被撑大的 chunk 一起被 GC 回收。
+                    // 若照常回池，这些大 buffer 会常驻池中并被后续 Get 反复复用。
+                    if (builder.Capacity > MaxPooledCapacity)
+                    {
+                        return;
+                    }
+
                     ReferencePool.Release(this);
                 }
                 else
