@@ -49,7 +49,10 @@ namespace Framework.Core.Game
             if (count > 0)
             {
                 var t = values[0];
-                values[0] = values[--count];
+                var lastIndex = count - 1;
+                values[0] = values[lastIndex];
+                values[lastIndex] = default;
+                count = lastIndex;
                 Down();
 
                 return t;
@@ -126,6 +129,7 @@ namespace Framework.Core.Game
 
         public void Clear()
         {
+            Array.Clear(values, 0, count);
             count = 0;
         }
         

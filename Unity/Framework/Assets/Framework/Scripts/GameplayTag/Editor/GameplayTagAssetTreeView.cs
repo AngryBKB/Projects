@@ -171,17 +171,17 @@ namespace Framework.GameplayTags.Editor
 
         private int CheckFilter(string tag)
         {
-            if (string.Equals(tag, filter, StringComparison.CurrentCulture))
+            if (string.Equals(tag, filter, StringComparison.Ordinal))
             {
                 return 1;
             }
 
-            if (filter.Length > tag.Length && filter[tag.Length] == '.' && filter.StartsWith(tag, StringComparison.CurrentCulture))
+            if (filter.Length > tag.Length && filter[tag.Length] == '.' && filter.StartsWith(tag, StringComparison.Ordinal))
             {
                 return 0;
             }
 
-            if (tag.Length > filter.Length && tag[filter.Length] == '.' && tag.StartsWith(filter, StringComparison.CurrentCulture))
+            if (tag.Length > filter.Length && tag[filter.Length] == '.' && tag.StartsWith(filter, StringComparison.Ordinal))
             {
                 return 2;
             }

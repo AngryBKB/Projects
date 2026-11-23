@@ -488,7 +488,7 @@ namespace Framework.Netcode
     {
         public bool IsEquals(ref string t1, ref string t2)
         {
-            return string.Equals(t1, t2, StringComparison.CurrentCulture);
+            return string.Equals(t1, t2, StringComparison.Ordinal);
         }
 
         public void Write(BufferWriter writer, ref string value)

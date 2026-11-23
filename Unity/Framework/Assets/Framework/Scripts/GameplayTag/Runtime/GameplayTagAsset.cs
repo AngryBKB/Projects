@@ -87,17 +87,17 @@ namespace Framework.GameplayTags
             for (var i = 0; i < count; i++)
             {
                 var tag = tags[i];
-                if (string.Equals(tag, tagName, StringComparison.CurrentCulture))
+                if (string.Equals(tag, tagName, StringComparison.Ordinal))
                 {
                     return false;
                 }
 
-                if (tag.Length > tagName.Length && tag[tagName.Length] == '.' && tag.StartsWith(tagName, StringComparison.CurrentCulture))
+                if (tag.Length > tagName.Length && tag[tagName.Length] == '.' && tag.StartsWith(tagName, StringComparison.Ordinal))
                 {
                     return false;
                 }
 
-                if (tag.Length < tagName.Length && tagName[tag.Length] == '.' && tagName.StartsWith(tag, StringComparison.CurrentCulture))
+                if (tag.Length < tagName.Length && tagName[tag.Length] == '.' && tagName.StartsWith(tag, StringComparison.Ordinal))
                 {
                     tags[i] = tagName;
                     replaced = true;
@@ -129,7 +129,7 @@ namespace Framework.GameplayTags
             for (var i = 0; i < count; i++)
             {
                 var tag = tags[i];
-                if (string.Equals(tag, tagName, StringComparison.CurrentCulture) || tag.Length > tagLength && tag[tagLength] == '.' && tag.StartsWith(tagName, StringComparison.CurrentCulture))
+                if (string.Equals(tag, tagName, StringComparison.Ordinal) || tag.Length > tagLength && tag[tagLength] == '.' && tag.StartsWith(tagName, StringComparison.Ordinal))
                 {
                     tags[i] = tag.Substring(0, length);
                     changed = true;
@@ -153,7 +153,7 @@ namespace Framework.GameplayTags
             for (var i = 0; i < count; i++)
             {
                 var tag = tags[i];
-                if (string.Equals(tag, oldName, StringComparison.CurrentCulture) || tag.Length > length && tag[length] == '.' && tag.StartsWith(oldName, StringComparison.CurrentCulture))
+                if (string.Equals(tag, oldName, StringComparison.Ordinal) || tag.Length > length && tag[length] == '.' && tag.StartsWith(oldName, StringComparison.Ordinal))
                 {
                     tags[i] = string.Format("{0}{1}", newName, tag.Substring(length));
                     changed = true;
@@ -171,7 +171,7 @@ namespace Framework.GameplayTags
 
         private void SortTags()
         {
-            tags.Sort((x, y) => string.Compare(x, y, StringComparison.CurrentCulture));
+            tags.Sort((x, y) => string.Compare(x, y, StringComparison.Ordinal));
             for (var i = 0; i < tags.Count; i++)
             {
                 var tag = tags[i];
@@ -186,7 +186,7 @@ namespace Framework.GameplayTags
                 for (var j = i + 1; j < tags.Count; j++)
                 {
                     var t = tags[j];
-                    if (string.Equals(t, tag, StringComparison.CurrentCulture) || t.Length > length && t[length] == '.' && t.StartsWith(tag, StringComparison.CurrentCulture))
+                    if (string.Equals(t, tag, StringComparison.Ordinal) || t.Length > length && t[length] == '.' && t.StartsWith(tag, StringComparison.Ordinal))
                     {
                         tags.RemoveAt(i);
                         i -= 1;

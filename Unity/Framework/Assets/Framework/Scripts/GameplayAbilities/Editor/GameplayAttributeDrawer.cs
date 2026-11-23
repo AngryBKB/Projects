@@ -52,7 +52,7 @@ namespace Framework.GameplayAbilities.Editor
                     for (var i = 0; i < count; i++)
                     {
                         var l = list[i];
-                        if (string.Equals(l.showName, info.showName, StringComparison.CurrentCulture))
+                        if (string.Equals(l.showName, info.showName, StringComparison.Ordinal))
                         {
                             useIdentifierName = true;
                             l.UseIdentifierName();
@@ -71,13 +71,13 @@ namespace Framework.GameplayAbilities.Editor
 
             list.Sort((a, b) =>
             {
-                var result = string.Compare(a.attributeSetClass, b.attributeSetClass, StringComparison.CurrentCulture);
+                var result = string.Compare(a.attributeSetClass, b.attributeSetClass, StringComparison.Ordinal);
                 if (result != 0)
                 {
                     return result;
                 }
 
-                return string.Compare(a.attribute, b.attribute, StringComparison.CurrentCulture);
+                return string.Compare(a.attribute, b.attribute, StringComparison.Ordinal);
             });
 
             showInfos = new GameplayAttributeShowInfo[list.Count + 1];

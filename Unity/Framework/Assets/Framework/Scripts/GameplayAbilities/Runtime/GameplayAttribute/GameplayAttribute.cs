@@ -69,13 +69,13 @@ namespace Framework.GameplayAbilities
         [MethodImpl((MethodImplOptions)256)]
         public readonly bool Equals(GameplayAttribute other)
         {
-            return string.Equals(attributeSetClass, other.attributeSetClass, StringComparison.CurrentCulture) && string.Equals(attribute, other.attribute, StringComparison.CurrentCulture);
+            return string.Equals(attributeSetClass, other.attributeSetClass, StringComparison.Ordinal) && string.Equals(attribute, other.attribute, StringComparison.Ordinal);
         }
 
         [MethodImpl((MethodImplOptions)256)]
         public static bool operator ==(GameplayAttribute left, GameplayAttribute right)
         {
-            return string.Equals(left.attributeSetClass, right.attributeSetClass, StringComparison.CurrentCulture) && string.Equals(left.attribute, right.attribute, StringComparison.CurrentCulture);
+            return string.Equals(left.attributeSetClass, right.attributeSetClass, StringComparison.Ordinal) && string.Equals(left.attribute, right.attribute, StringComparison.Ordinal);
         }
 
         [MethodImpl((MethodImplOptions)256)]

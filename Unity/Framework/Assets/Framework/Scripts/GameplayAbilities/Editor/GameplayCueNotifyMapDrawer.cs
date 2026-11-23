@@ -47,7 +47,7 @@ namespace Framework.GameplayAbilities.Editor
                     else
                     {
                         path = AssetDatabase.GetAssetPath(asset);
-                        if (!string.IsNullOrEmpty(entryPath) && path.StartsWith(entryPath, StringComparison.CurrentCulture))
+                        if (!string.IsNullOrEmpty(entryPath) && path.StartsWith(entryPath, StringComparison.Ordinal))
                         {
                             path = path.Substring(entryPath.Length);
                         }
