@@ -5,45 +5,52 @@ namespace Framework.Pool
 {
     public class MemoryStreamPool
     {
-        private const int DefaultCapacity = 20480;
-        
-        private readonly int maxCapacity;
+        private const int DefaultStreamCapacity = 20480;
+        private const int DefaultMaxSize = 1024;
+
+        private readonly int maxSize;
+        private readonly int streamCapacity;
         private readonly Queue<MemoryStream> streams = new Queue<MemoryStream>();
 
-        public MemoryStreamPool() : this(DefaultCapacity)
+        public MemoryStreamPool() : this(DefaultMaxSize, DefaultStreamCapacity)
         {
             
         }
         
-        public MemoryStreamPool(int capacity)
+        public MemoryStreamPool(int maxSize, int streamCapacity)
         {
-            if (capacity < 0)
+            if (streamCapacity <= 0)
             {
-                maxCapacity = DefaultCapacity;
+                streamCapacity = DefaultStreamCapacity;
             }
-            else
+
+            this.streamCapacity = streamCapacity;
+            
+            if (maxSize <= 0)
             {
-                maxCapacity = capacity;
+                maxSize = DefaultMaxSize;
             }
+            
+            this.maxSize = maxSize;
         }
 
         public MemoryStream Get()
         {
-            return Get(maxCapacity);
+            return Get(streamCapacity);
         }
         
         public MemoryStream Get(int capacity)
         {
-            if (capacity > maxCapacity)
+            if (capacity > streamCapacity)
             {
                 return new MemoryStream(capacity);
             }
             
             if (streams.Count == 0)
             {
-                if (capacity < maxCapacity)
+                if (capacity < streamCapacity)
                 {
-                    capacity = maxCapacity;
+                    capacity = streamCapacity;
                 }
                 
                 return new MemoryStream(capacity);
@@ -54,7 +61,7 @@ namespace Framework.Pool
 
         public void Release(MemoryStream stream)
         {
-            if (stream.Capacity > maxCapacity)
+            if (stream.Capacity > streamCapacity || streams.Count >= maxSize)
             {
                 stream.Close();
                 return;
