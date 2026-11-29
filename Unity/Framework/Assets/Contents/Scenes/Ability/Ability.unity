@@ -2677,7 +2677,7 @@ GameObject:
   - component: {fileID: 868320523}
   m_Layer: 0
   m_Name: Camera
-  m_TagString: Untagged
+  m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -2783,97 +2783,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 72e9fa1908bb4d1f9d02e8efaa17f7ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!1 &873660930
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 873660932}
-  - component: {fileID: 873660933}
-  m_Layer: 0
-  m_Name: GameObject
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &873660932
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 873660930}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &873660933
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 873660930}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f12c63e396764445a958b6ccaa7c4a43, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  f0:
-    value: 1586
-  f22: 10.27
-  gameplayTag:
-    tagName: A.B.C
-  gameplayTag2:
-    tagName: 
-  gameplayTagContainer:
-    isOrdered: 1
-    gameplayTags:
-    - tagName: A.B.C
-    parentTags:
-    - tagName: A
-    - tagName: A.B
-    - tagName: A.B.C
-  gameplayTagQuery:
-    tagDictionary: []
-    queryTokenStream: 
-  testA:
-    gameplayTag:
-      tagName: 
-    gameplayTagContainer:
-      isOrdered: 1
-      gameplayTags:
-      - tagName: A.B.C
-      - tagName: A.B.C1
-      parentTags:
-      - tagName: A
-      - tagName: A.B
-      - tagName: A.B.C1
-      - tagName: A.B.C
-    gameplayAttribute:
-      attributeSetClass: 
-      attribute: 
-    testB:
-      gameplayTag:
-        tagName: 
-      gameplayTagContainer:
-        isOrdered: 0
-        gameplayTags: []
-        parentTags: []
-      gameplayAttribute:
-        attributeSetClass: 
-        attribute: 
-  clip: {fileID: 0}
-  projectile: {fileID: 1343745404}
-  projectileCount: 2
 --- !u!1 &915406830
 GameObject:
   m_ObjectHideFlags: 0
@@ -2911,50 +2820,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!1 &937047134
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 937047136}
-  - component: {fileID: 937047135}
-  m_Layer: 0
-  m_Name: CameraManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &937047135
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 937047134}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0c68318fc9254004956b573e7671bda5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!4 &937047136
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 937047134}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &947247182
 GameObject:
   m_ObjectHideFlags: 0
@@ -7433,7 +7298,6 @@ PrefabInstance:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 873660932}
   - {fileID: 975406899}
   - {fileID: 1110089370}
   - {fileID: 649028080}
@@ -7446,7 +7310,6 @@ SceneRoots:
   - {fileID: 1837820403}
   - {fileID: 1943887687}
   - {fileID: 947247184}
-  - {fileID: 937047136}
   - {fileID: 1180076317}
   - {fileID: 1743123683}
   - {fileID: 1771772673}
