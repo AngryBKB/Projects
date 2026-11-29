@@ -4,6 +4,7 @@ using Framework.Property;
 using Framework.Logger;
 using LogType = Framework.Logger.LogType;
 using Framework.ActionLists;
+using UnityEngine.Rendering.Universal;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -70,6 +71,16 @@ namespace Framework.Core
             if (temp != null)
             {
                 temp.gameObject.SetActive(false);
+                
+                var mainCamera = Camera.main;
+                if (mainCamera != null)
+                {
+                    var additionalCameraData = mainCamera.GetUniversalAdditionalCameraData();
+                    if (additionalCameraData.renderType == CameraRenderType.Base)
+                    {
+                        additionalCameraData.cameraStack.Remove(temp.GetUICamera());
+                    }
+                }
             }
 #endif
 

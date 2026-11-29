@@ -1,7 +1,9 @@
 ﻿using System.Collections.Generic;
 using Framework.Logger;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 
 namespace Framework.Core
@@ -125,9 +127,24 @@ namespace Framework.Core
             uiCamera.farClipPlane = 300;
             uiCamera.allowHDR = false;
             uiCamera.allowMSAA = false;
-            uiCamera.useOcclusionCulling = false;
+            uiCamera.useOcclusionCulling = true;
             root.uiCamera = uiCamera;
 
+            var additionalCameraData = uiCamera.GetUniversalAdditionalCameraData();
+            additionalCameraData.renderType = CameraRenderType.Overlay;
+            additionalCameraData.SetRenderer(1);
+            additionalCameraData.renderShadows = false;
+
+            var mainCamera = Camera.main;
+            if (mainCamera != null)
+            {
+                additionalCameraData = mainCamera.GetUniversalAdditionalCameraData();
+                if (additionalCameraData.renderType == CameraRenderType.Base)
+                {
+                    additionalCameraData.cameraStack.Add(uiCamera);
+                }
+            }
+            
             var tmp = new GameObject("UI Layers");
             var layers = tmp.transform;
             root.uiLayersRoot = tmp.transform;
