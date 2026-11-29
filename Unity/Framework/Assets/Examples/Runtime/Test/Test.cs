@@ -109,17 +109,17 @@ namespace Examples
 //                 return;
 //             }
 //
-//             GenericTeamUtils.SetupDefaultSolver();
-// #if UNITY_EDITOR
-//             GameplayTagsManager.Instance.Init(GameplayTagAsset.defaultForEditor);
-//             
-//             var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystem/RPGAbilitySystemGlobals.asset");
-//             abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoaderTest());
-//             AbilitySystemGlobals.Set(abilitySystemGlobals);
-//             
-//             var rpgSystemGlobals = AssetDatabase.LoadAssetAtPath<RPGSystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystem/RPGSystemGlobals.asset");
-//             RPGSystemGlobals.Set(rpgSystemGlobals);
-// #endif
+            GenericTeamUtils.SetupDefaultSolver();
+#if UNITY_EDITOR
+            GameplayTagsManager.Instance.Init(GameplayTagAsset.defaultForEditor);
+            
+            var abilitySystemGlobals = AssetDatabase.LoadAssetAtPath<AbilitySystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystem/RPGAbilitySystemGlobals.asset");
+            abilitySystemGlobals.GetGameplayCueManager().SetGameplayCueNotifyLoader(new GameplayCueNotifyLoaderTest());
+            AbilitySystemGlobals.Set(abilitySystemGlobals);
+            
+            var rpgSystemGlobals = AssetDatabase.LoadAssetAtPath<RPGSystemGlobals>("Assets/Contents/ScriptableAssets/AbilitySystem/RPGSystemGlobals.asset");
+            RPGSystemGlobals.Set(rpgSystemGlobals);
+#endif
 
             //Log.Debug(gameplayTagContainer.HasTag(gameplayTag));
             
@@ -161,7 +161,7 @@ namespace Examples
 
         private void TT()
         {
-            Log.ErrorFormat("TT");
+            Log.DebugFormat("TT");
         }
 
         private void Update()

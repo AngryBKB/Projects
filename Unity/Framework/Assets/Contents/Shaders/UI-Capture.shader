@@ -1,3 +1,7 @@
+// URP 版重写：基于 Unity 内置 UI/Default 模板 + 截屏矩形采样（UICapture/UIBlur 组件用）。
+// 保留 UnityUI 裁剪/AlphaClip/CaptureRect 关键字与 Stencil 状态；
+// UnityObjectToClipPos→TransformObjectToHClip，ComputeScreenPos→GetVertexPositionInputs().positionNDC，
+// UnityCG 的 fixed4 → half4。渲染状态与关键字由 UICapture.cs 运行时控制，行为不变。
 Shader "Custom/UI/Capture"
 {
     Properties
@@ -46,13 +50,20 @@ Shader "Custom/UI/Capture"
         Pass
         {
             Name "Default"
-        CGPROGRAM
+
+            HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 2.0
 
-            #include "UnityCG.cginc"
-            #include "UnityUI.cginc"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            // 内联自引擎 UnityUI.cginc（该文件含 fixed4，URP Core.hlsl 链路无此定义，不能直接 include）
+            float UnityGet2DClipping(in float2 position, in float4 clipRect)
+            {
+                float2 inside = step(clipRect.xy, position.xy) * step(position.xy, clipRect.zw);
+                return inside.x * inside.y;
+            }
 
             #pragma multi_compile __ UNITY_UI_CLIP_RECT
             #pragma multi_compile __ UNITY_UI_ALPHACLIP
@@ -69,24 +80,27 @@ Shader "Custom/UI/Capture"
             struct v2f
             {
                 float4 vertex   : SV_POSITION;
-                fixed4 color    : COLOR;
-                
+                half4 color     : COLOR;
+
                 #ifdef UNITY_UI_CAPTURE_RECT
                 float4 texcoord  : TEXCOORD0;
                 #else
                 float2 texcoord  : TEXCOORD0;
                 #endif
-                
+
                 float4 worldPosition : TEXCOORD1;
 
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
-            UNITY_DECLARE_SCREENSPACE_TEXTURE(_MainTex);
-            fixed4 _Color;
-            fixed4 _TextureSampleAdd;
-            float4 _ClipRect;
-            float4 _MainTex_ST;
+            TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
+
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Color;
+                half4 _TextureSampleAdd;
+                float4 _ClipRect;
+                float4 _MainTex_ST;
+            CBUFFER_END
 
             v2f vert(appdata_t v)
             {
@@ -94,10 +108,11 @@ Shader "Custom/UI/Capture"
                 UNITY_SETUP_INSTANCE_ID(v);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(OUT);
                 OUT.worldPosition = v.vertex;
-                OUT.vertex = UnityObjectToClipPos(OUT.worldPosition);
+                OUT.vertex = TransformObjectToHClip(OUT.worldPosition.xyz);
 
                 #ifdef UNITY_UI_CAPTURE_RECT
-                OUT.texcoord = ComputeScreenPos(OUT.vertex);
+                // 等价于 UnityCG 的 ComputeScreenPos
+                OUT.texcoord = GetVertexPositionInputs(v.vertex.xyz).positionNDC;
                 #else
                 OUT.texcoord = TRANSFORM_TEX(v.texcoord, _MainTex);
                 #endif
@@ -106,7 +121,7 @@ Shader "Custom/UI/Capture"
                 return OUT;
             }
 
-            fixed4 frag(v2f IN) : SV_Target
+            half4 frag(v2f IN) : SV_Target
             {
                 #ifdef UNITY_UI_CAPTURE_RECT
                 float2 texcoord = IN.texcoord.xy / IN.texcoord.w;
@@ -115,7 +130,7 @@ Shader "Custom/UI/Capture"
                 float2 texcoord = IN.texcoord;
                 #endif
 
-                half4 color = (tex2D(_MainTex, texcoord) + _TextureSampleAdd) * IN.color;
+                half4 color = (SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, texcoord) + _TextureSampleAdd) * IN.color;
                 #ifdef UNITY_UI_CLIP_RECT
                 color.a *= UnityGet2DClipping(IN.worldPosition.xy, _ClipRect);
                 #endif
@@ -123,10 +138,10 @@ Shader "Custom/UI/Capture"
                 #ifdef UNITY_UI_ALPHACLIP
                 clip (color.a - 0.001);
                 #endif
-                
+
                 return color;
             }
-        ENDCG
+            ENDHLSL
         }
     }
 }

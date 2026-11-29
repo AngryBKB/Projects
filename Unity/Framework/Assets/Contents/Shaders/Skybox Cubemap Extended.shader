@@ -44,7 +44,8 @@ Shader "Skybox/Cubemap Extended"
 		Pass
 		{
 			Name "Unlit"
-			Tags { "LightMode"="ForwardBase" }
+			// 原 ASE 生成的 "LightMode"="ForwardBase" 标签在 URP 下不被渲染（天空盒变粉）；
+			// 无标签 pass 会被 URP 作为 SRPDefaultUnlit 渲染，与 Unity 官方天空盒 shader 一致
 			CGPROGRAM
 
 			#ifndef UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX
