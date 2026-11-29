@@ -2,4 +2,6 @@
 #        x        #
 # =============== #
 reviews
+.cursor 
+.workbuddy
 ~$*.xlsx
