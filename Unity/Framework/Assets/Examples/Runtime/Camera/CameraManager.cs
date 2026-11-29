@@ -30,6 +30,7 @@ namespace Examples
 
             handlers.Add(handler);
             UpdateHandlers(type, handlers);
+            //AlignStackedCameraOutput();
         }
 
         public static void Remove(CameraHandler handler)

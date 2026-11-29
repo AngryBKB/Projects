@@ -57,8 +57,6 @@ namespace Framework.Core.Game
 
 		protected internal override IEnumerator OnStart()
 		{
-			//yield return base.Entry();
-			uiRoot.GetUICamera().allowMSAA = true;
 			var configs = GameContext.config.GetAll<UIGroupConfig>();
 			groups = new Dictionary<string, UIGroup>(configs.Length);
 			var uiLayers = uiRoot.GetUILayersRoot();

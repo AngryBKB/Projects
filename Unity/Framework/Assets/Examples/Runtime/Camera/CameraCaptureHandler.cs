@@ -6,20 +6,34 @@ namespace Examples
     [RequireComponent(typeof(Camera))]
     public class CameraCaptureHandler : MonoBehaviour
     {
+        private Camera cachedCamera;
         private readonly List<CaptureOperation> captures = new List<CaptureOperation>();
 
         private void OnEnable()
         {
+            if (cachedCamera == null)
+            {
+                cachedCamera = GetComponent<Camera>();
+            }
+
+            CameraRenderPassRegistry.Register(cachedCamera, this);
             if (captures.Count == 0)
             {
                 enabled = false;
             }
         }
 
-        private void OnRenderImage(RenderTexture src, RenderTexture dest)
+        private void OnDisable()
+        {
+            CameraRenderPassRegistry.Unregister(cachedCamera, this);
+        }
+
+        internal bool HasActiveCaptures => captures.Count > 0;
+
+        internal void ExecuteCaptures(RenderTexture src)
         {
             var count = captures.Count;
-            for(var i = count - 1; i >= 0; i--)
+            for (var i = count - 1; i >= 0; i--)
             {
                 var capture = captures[i];
                 var method = capture.method;
@@ -40,8 +54,7 @@ namespace Examples
                     captures.RemoveAt(i);
                 }
             }
-            
-            Graphics.Blit(src, dest);
+
             if (captures.Count == 0)
             {
                 enabled = false;

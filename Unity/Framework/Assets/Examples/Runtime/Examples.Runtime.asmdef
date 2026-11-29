@@ -3,6 +3,8 @@
     "rootNamespace": "Examples",
     "references": [
         "GUID:900d5787580a4f1458c9c1fe104e0e24",
+        "GUID:15fc0a57446b3144c949da3e2b9737a9",
+        "GUID:df380645f10b7bc4b97d4f5eb6303d95",
         "GUID:82033df27f1bf45458ea8d630226543e",
         "GUID:ac20696b3f35bb54e86b265e762f5cd2",
         "GUID:190dc91cde6ed0d4ca0b44b123bc2a61",

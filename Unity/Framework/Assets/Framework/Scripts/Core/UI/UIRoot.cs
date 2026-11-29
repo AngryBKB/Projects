@@ -125,8 +125,6 @@ namespace Framework.Core
             uiCamera.orthographicSize = OrthographicSize;
             uiCamera.fieldOfView = FOV;
             uiCamera.farClipPlane = 300;
-            uiCamera.allowHDR = false;
-            uiCamera.allowMSAA = false;
             uiCamera.useOcclusionCulling = true;
             root.uiCamera = uiCamera;
 
