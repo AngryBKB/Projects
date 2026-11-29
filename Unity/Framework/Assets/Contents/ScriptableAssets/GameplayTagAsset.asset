@@ -22,7 +22,7 @@ MonoBehaviour:
   - Ability.Activate.Fail.Cooldown
   - Ability.Activate.Fail.Cost
   - Ability.Activate.Fail.Miss
-  - Ability.Attack
+  - Ability.Attack.Cooldown
   - Ability.Common.Cooldown
   - Ability.Death.Cooldown
   - Ability.Reincarnation.Cooldown
@@ -34,8 +34,8 @@ MonoBehaviour:
   - Effect.Remove.OnSpawn
   - Effect.Shield.Magical
   - Effect.Shield.Physical
-  - Event.Attack.Landed
   - Event.Attack.Finished
+  - Event.Attack.Landed
   - Event.Attack.Started
   - Event.Damage.Taken
   - Event.Death.Died

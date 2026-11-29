@@ -18,6 +18,14 @@ namespace Framework.Gameplay
 
         private Dictionary<Type, List<GameplayTask>> cachedTasks;
 
+        public static bool hasInstance
+        {
+            get
+            {
+                return instance != null;
+            }
+        }
+
         private void Awake()
         {
             instance = this;

@@ -15,7 +15,7 @@ namespace Examples
     {
         private GameplayEffect expGameplayEffect;
         
-        private void Start()
+        private void Awake()
         {
 #if UNITY_EDITOR
             if (!GameApplication.hasInstance)

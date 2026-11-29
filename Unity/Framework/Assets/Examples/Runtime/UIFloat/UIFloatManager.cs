@@ -27,8 +27,16 @@ namespace Examples
                 GameContext.ui.TryGetGroup(2, out var group);
                 root = group.GetTransform();
             }
+
+            if (CameraManager.hasInstance)
+            {
+                cachedCamera = CameraManager.Instance.main.GetCamera();
+            }
+            else
+            {
+                cachedCamera = Camera.main;
+            }
             
-            cachedCamera = CameraManager.Instance.main.GetCamera();
             GlobalEvent.Subscribe<ScreenResolutionChangedEvent>(ScreenResolutionChanged);
             
             // var uiRoot = FindObjectOfType<UIRoot>();
