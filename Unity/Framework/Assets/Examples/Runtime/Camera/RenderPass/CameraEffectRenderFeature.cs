@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -87,7 +88,9 @@ namespace Examples
                 return;
             }
             
+            //SavePngImmediate(cameraColor, Path.Combine(Application.persistentDataPath, "cameraColor.png"));
             BlitCameraTexture(context, cameraColor, tempHandle0);
+            //SavePngImmediate(tempHandle0, Path.Combine(Application.persistentDataPath, "tempHandle0.png"));
             if (entry.HasActiveCaptures)
             {
                 entry.capture.ExecuteCaptures(tempHandle0);
@@ -98,6 +101,29 @@ namespace Examples
                 entry.effect.ExecuteEffects(tempHandle0, tempHandle1);
                 BlitCameraTexture(context, tempHandle1, cameraColor);
             }
+        }
+        
+        public static void SavePngImmediate(RenderTexture source, string path)
+        {
+            var previous = RenderTexture.active;
+            RenderTexture.active = source;
+
+            var texture = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
+            texture.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0);
+            texture.Apply();
+
+            RenderTexture.active = previous;
+
+            var dir = Path.GetDirectoryName(path);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                Directory.CreateDirectory(dir);
+            }
+
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            Object.Destroy(texture);
+
+            Debug.Log($"[RenderTextureSaver] saved: {path}");
         }
         
         private static void BlitCameraTexture(ScriptableRenderContext context, RTHandle src, RTHandle dst)

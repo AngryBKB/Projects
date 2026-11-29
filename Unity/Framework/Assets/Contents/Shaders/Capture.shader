@@ -18,6 +18,7 @@ Shader "Hidden/Capture"
             #pragma fragment frag
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "UIClipRect.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Rect;
@@ -47,15 +48,10 @@ Shader "Hidden/Capture"
 
             half4 frag(Varyings i) : SV_Target
             {
-                half step1 = smoothstep(_Rect.x, _Rect.y, i.uv.x);
-                step1 = ceil(frac(step1));
-
-                half step2 = smoothstep(_Rect.w, _Rect.z, i.uv.y);
-                step2 = ceil(frac(step2));
-                const half step = step1 * step2;
-
                 const half4 col = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
-                return lerp(half4(0, 0, 0, 0), col, step);
+                const half inside = UIClipCaptureRect(i.uv, _Rect);
+                
+                return lerp(half4(0, 0, 0, 0), col, inside);
             }
             ENDHLSL
         }

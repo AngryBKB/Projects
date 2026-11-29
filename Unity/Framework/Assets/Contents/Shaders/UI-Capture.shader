@@ -57,13 +57,8 @@ Shader "Custom/UI/Capture"
             #pragma target 2.0
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-
-            // 内联自引擎 UnityUI.cginc（该文件含 fixed4，URP Core.hlsl 链路无此定义，不能直接 include）
-            float UnityGet2DClipping(in float2 position, in float4 clipRect)
-            {
-                float2 inside = step(clipRect.xy, position.xy) * step(position.xy, clipRect.zw);
-                return inside.x * inside.y;
-            }
+            // 替代引擎 UnityUI.cginc（含 fixed4，URP Core.hlsl 链路无此定义，不能直接 include）
+            #include "UIClipRect.hlsl"
 
             #pragma multi_compile __ UNITY_UI_CLIP_RECT
             #pragma multi_compile __ UNITY_UI_ALPHACLIP
@@ -132,7 +127,7 @@ Shader "Custom/UI/Capture"
 
                 half4 color = (SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, texcoord) + _TextureSampleAdd) * IN.color;
                 #ifdef UNITY_UI_CLIP_RECT
-                color.a *= UnityGet2DClipping(IN.worldPosition.xy, _ClipRect);
+                color.a *= UIClipRect2D(IN.worldPosition.xy, _ClipRect);
                 #endif
 
                 #ifdef UNITY_UI_ALPHACLIP

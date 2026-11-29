@@ -30,14 +30,16 @@ namespace Examples
 
             fixBtn.AddListener(() =>
             {
-                Confirm.Show(GameContext.localization.Get("FixTip"), state =>
-                {
-                    if (state == XConfirmState.Confirm)
-                    {
-                        Assets.current.DeleteDownloadAssets();
-                        GameApplication.TryQuitGame();
-                    }
-                });
+                // Confirm.Show(GameContext.localization.Get("FixTip"), state =>
+                // {
+                //     if (state == XConfirmState.Confirm)
+                //     {
+                //         Assets.current.DeleteDownloadAssets();
+                //         GameApplication.TryQuitGame();
+                //     }
+                // });
+
+                GameContext.ui.OpenUI(UIType.Setting.GetHashCode());
             });
             
             enterBtn.AddListener(Connect);
