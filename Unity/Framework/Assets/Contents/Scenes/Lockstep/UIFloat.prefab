@@ -53,7 +53,7 @@ MonoBehaviour:
   viewCam: {fileID: 0}
   modeType: 0
   targetOffset: {x: 0, y: 0.5, z: 0}
-  screenOffset: {x: 0, y: 0, z: 0}
+  screenOffset: {x: 0, y: 0}
 --- !u!1 &6812047164274223700
 GameObject:
   m_ObjectHideFlags: 0

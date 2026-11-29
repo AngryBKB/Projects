@@ -1001,7 +1001,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe8ba2fef9df4cf6a76bd8c5ec50daa7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  onSortingOrderChangedEvent:
+  sortingOrderChangedEvent:
     m_PersistentCalls:
       m_Calls: []
   inputField: {fileID: 1474304238574551243}

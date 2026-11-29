@@ -3500,7 +3500,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e909c411fda9fc64abc3ac79c2a78249, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  onSortingOrderChangedEvent:
+  sortingOrderChangedEvent:
     m_PersistentCalls:
       m_Calls: []
   inputField: {fileID: 5823128836244126703}

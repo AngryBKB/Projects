@@ -601,7 +601,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd9fc3e033e14c0689d7e034caf37b31, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  onSortingOrderChangedEvent:
+  sortingOrderChangedEvent:
     m_PersistentCalls:
       m_Calls: []
   scrollList: {fileID: 298490974630373292}

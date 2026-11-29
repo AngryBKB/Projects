@@ -462,7 +462,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9c628c1d24c4882905aac1a06dfde59, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  onSortingOrderChangedEvent:
+  sortingOrderChangedEvent:
     m_PersistentCalls:
       m_Calls: []
 --- !u!223 &4930551744668287208

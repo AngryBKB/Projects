@@ -115,7 +115,10 @@ namespace Framework.Gameplay
         {
             if (state != GameplayTaskState.Finished)
             {
-                GameplayTaskManager.Get().Unregister(this);
+                if (GameplayTaskManager.hasInstance)
+                {
+                    GameplayTaskManager.Get().Unregister(this);
+                }
             }
         }
 

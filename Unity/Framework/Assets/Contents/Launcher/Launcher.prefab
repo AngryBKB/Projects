@@ -404,7 +404,6 @@ MonoBehaviour:
   maxDownloadCount: 3
   sampleTime: 1
   patches: Patches/AssemblyContainer.asset
-  entry: Prefabs/ExampleEntry.prefab
 --- !u!223 &3870008667565354052
 Canvas:
   m_ObjectHideFlags: 0
