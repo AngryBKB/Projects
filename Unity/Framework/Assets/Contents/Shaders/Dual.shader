@@ -4,62 +4,40 @@ Shader "Hidden/Blur/Dual"
 {
     Properties
     {
-        _MainTex ("Texture", 2D) = "white" {}
+        _Range ("Range", Range(0.01, 10)) = 1
     }
+    
     SubShader
     {
         // No culling or depth
         Cull Off ZWrite Off ZTest Always
 
         HLSLINCLUDE
-        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+        #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
         CBUFFER_START(UnityPerMaterial)
-            float4 _MainTex_TexelSize;
             half _Range;
         CBUFFER_END
 
-        TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
-
-        struct Attributes
-        {
-            float4 positionOS : POSITION;
-            float2 uv : TEXCOORD0;
-        };
         ENDHLSL
 
         // Pass 0：下采样（5 tap）
         Pass
         {
             HLSLPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
+            #pragma vertex Vert
+            #pragma fragment FragDown
 
-            struct Varyings
+            half4 FragDown(Varyings input) : SV_Target
             {
-                float4 positionCS : SV_POSITION;
-                float2 uv[5] : TEXCOORD0;
-            };
-
-            Varyings vert(Attributes v)
-            {
-                Varyings o;
-                o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
-                o.uv[0] = v.uv;
-                o.uv[1] = v.uv + float2(-_Range, -_Range) * _MainTex_TexelSize.xy;
-                o.uv[2] = v.uv + float2(-_Range,  _Range) * _MainTex_TexelSize.xy;
-                o.uv[3] = v.uv + float2( _Range, -_Range) * _MainTex_TexelSize.xy;
-                o.uv[4] = v.uv + float2( _Range,  _Range) * _MainTex_TexelSize.xy;
-                return o;
-            }
-
-            half4 frag(Varyings i) : SV_Target
-            {
-                half4 col = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv[0]) * 4;
-                col += SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv[1]);
-                col += SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv[2]);
-                col += SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv[3]);
-                col += SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv[4]);
+                float2 texel = rcp(max(_BlitTextureSize, float2(1, 1)));
+                float2 uv = input.texcoord;
+                
+                half4 col = SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv) * 4;
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(-_Range, -_Range) * texel);
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(-_Range,  _Range) * texel);
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2( _Range, -_Range) * texel);
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2( _Range,  _Range) * texel);
                 return col * 0.125;
             }
             ENDHLSL
@@ -69,40 +47,22 @@ Shader "Hidden/Blur/Dual"
         Pass
         {
             HLSLPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
+            #pragma vertex Vert
+            #pragma fragment FragUp
 
-            struct Varyings
+            half4 FragUp(Varyings input) : SV_Target
             {
-                float4 positionCS : SV_POSITION;
-                float2 uv[8] : TEXCOORD0;
-            };
+                float2 texel = rcp(max(_BlitTextureSize, float2(1, 1)));
+                float2 uv = input.texcoord;
 
-            Varyings vert(Attributes v)
-            {
-                Varyings o;
-                o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
-                o.uv[0] = v.uv + float2(-_Range, -_Range) * _MainTex_TexelSize.xy;
-                o.uv[1] = v.uv + float2(-_Range,  _Range) * _MainTex_TexelSize.xy;
-                o.uv[2] = v.uv + float2( _Range, -_Range) * _MainTex_TexelSize.xy;
-                o.uv[3] = v.uv + float2( _Range,  _Range) * _MainTex_TexelSize.xy;
-                o.uv[4] = v.uv + float2(-2 * _Range, 0) * _MainTex_TexelSize.xy;
-                o.uv[5] = v.uv + float2(0, -2 * _Range) * _MainTex_TexelSize.xy;
-                o.uv[6] = v.uv + float2(2 * _Range,  0) * _MainTex_TexelSize.xy;
-                o.uv[7] = v.uv + float2(0,  2 * _Range) * _MainTex_TexelSize.xy;
-                return o;
-            }
-
-            half4 frag(Varyings i) : SV_Target
-            {
-                half4 col = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv[0]) * 2;
-                col += SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv[1]) * 2;
-                col += SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv[2]) * 2;
-                col += SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv[3]) * 2;
-                col += SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv[4]);
-                col += SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv[5]);
-                col += SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv[6]);
-                col += SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv[7]);
+                half4 col = SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(-_Range, -_Range) * texel) * 2;
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(-_Range,  _Range) * texel) * 2;
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2( _Range, -_Range) * texel) * 2;
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2( _Range,  _Range) * texel) * 2;
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(-2 * _Range, 0) * texel);
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(0, -2 * _Range) * texel);
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2( 2 * _Range, 0) * texel);
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(0,  2 * _Range) * texel);
                 return col * 0.0833;
             }
             ENDHLSL

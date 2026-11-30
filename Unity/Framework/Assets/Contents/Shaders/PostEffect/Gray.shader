@@ -4,7 +4,7 @@ Shader "Hidden/PostEffect/Gray"
 {
     Properties
     {
-        _MainTex ("Texture", 2D) = "white" {}
+        _RGB ("Color", color) = (1,1,1,1)
     }
     SubShader
     {
@@ -14,40 +14,18 @@ Shader "Hidden/PostEffect/Gray"
         Pass
         {
             HLSLPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
+            #pragma vertex Vert
+            #pragma fragment Frag
 
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _RGB;
             CBUFFER_END
 
-            TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
-
-            struct Attributes
+            half4 Frag(Varyings input) : SV_Target
             {
-                float4 positionOS : POSITION;
-                float2 uv : TEXCOORD0;
-            };
-
-            struct Varyings
-            {
-                float2 uv : TEXCOORD0;
-                float4 positionCS : SV_POSITION;
-            };
-
-            Varyings vert(Attributes v)
-            {
-                Varyings o;
-                o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
-                o.uv = v.uv;
-                return o;
-            }
-
-            half4 frag(Varyings i) : SV_Target
-            {
-                half4 col = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
+                half4 col = SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, input.texcoord);
                 half gray = col.r * _RGB.r + col.g * _RGB.g + col.b * _RGB.b;
                 return half4(gray, gray, gray, 1);
             }

@@ -10,6 +10,7 @@ namespace Examples
     {
         private Camera cachedCamera;
         private RTHandle temp0;
+        private RTHandle temp1;
         private readonly List<CameraEffect> effects = new List<CameraEffect>();
 
         private void OnEnable()
@@ -35,33 +36,21 @@ namespace Examples
 
         internal void ExecuteEffects(CommandBuffer cmd, in RenderTextureDescriptor desc, RTHandle src, RTHandle dest)
         {
-            RenderingUtils.ReAllocateIfNeeded(ref temp0, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: name);
-            
+            RenderingUtils.ReAllocateIfNeeded(ref temp0, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: name + nameof(temp0));
+            RenderingUtils.ReAllocateIfNeeded(ref temp1, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: name + nameof(temp1));
+
             var source = src;
-            var target = temp0;
-            var finalHandle = source;
+            var a = temp0;
+            var b = temp1;
+
             foreach (var effect in effects)
             {
-                effect.OnRender(cmd, source, target);
-                if (finalHandle == source)
-                {
-                    finalHandle = target;
-                }
-                else
-                {
-                    finalHandle = source;
-                }
-                
-                target = source;
-                source = finalHandle;
+                effect.OnRender(cmd, source, a);
+                source = a;
+                (a, b) = (b, a);
             }
 
-            Blitter.BlitCameraTexture(cmd, finalHandle, dest);
-            
-            if (effects.Count == 0)
-            {
-                enabled = false;
-            }
+            Blitter.BlitCameraTexture(cmd, source, dest);
         }
 
         public void AddEffect(CameraEffect effect)
@@ -90,6 +79,11 @@ namespace Examples
             {
                 temp0.Release();
                 temp0 = null;
+            }
+            if (temp1 != null)
+            {
+                temp1.Release();
+                temp1 = null;
             }
         }
     }

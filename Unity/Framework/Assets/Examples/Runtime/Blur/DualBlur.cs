@@ -13,44 +13,62 @@ namespace Examples
         public int sampleCount = 2;
 
         private static readonly int rangeId = Shader.PropertyToID("_Range");
-
+        private static readonly int blitSizeId = Shader.PropertyToID("_BlitTextureSize");
+        private static readonly Vector4 identityScaleBias = new Vector4(1, 1, 0, 0);
+        
         protected override void OnBlur(CommandBuffer cmd, RTHandle src, Material material)
         {
             material.SetFloat(rangeId, range);
-            var temps = new RenderTargetIdentifier[sampleCount + 1];
-            temps[0] = new RenderTargetIdentifier(src);
+
+            var blurParams = new BlurParam[sampleCount + 1];
+            blurParams[0] = new BlurParam(src.nameID, new Vector4(src.rt.width, src.rt.height));
 
             var instanceID = GetInstanceID();
-            var width = src.rt.width / 2;
-            var height = src.rt.height / 2;
+            var width = Mathf.Max(1, src.rt.width / 2);
+            var height = Mathf.Max(1, src.rt.height / 2);
+
+            // 下采样
             for (var i = 0; i < sampleCount - 1; i++)
             {
-                width = Mathf.Max(1, width);
-                height = Mathf.Max(1, height);
-                
-                var temp0 = temps[i];
-                cmd.GetTemporaryRT(instanceID + i, width, height, 0, FilterMode.Bilinear);
-                
-                var temp1 = new RenderTargetIdentifier(instanceID + i);
-                temps[i + 1] = temp1;
+                var id = instanceID + i;
+                cmd.GetTemporaryRT(id, width, height, 0, FilterMode.Bilinear);
 
-                cmd.Blit(temp0, temp1, material, 0);
                 
-                width /= 2;
-                height /= 2;
+                var blurParam = new BlurParam(new RenderTargetIdentifier(id), new Vector4(width, height));
+                blurParams[i + 1] = blurParam;
+
+                cmd.SetGlobalVector(blitSizeId, blurParams[i].size);
+                cmd.SetRenderTarget(blurParams[i + 1].identifier);
+                Blitter.BlitTexture(cmd, blurParams[i].identifier, identityScaleBias, material, 0);
+
+                width = Mathf.Max(1, width / 2);
+                height = Mathf.Max(1, height / 2);
             }
 
+            // 上采样
             for (var i = sampleCount - 1; i >= 1; i--)
             {
-                var temp0 = temps[i];
-                var temp1 = temps[i - 1];
-                cmd.Blit(temp0, temp1, material, 1);
+                cmd.SetGlobalVector(blitSizeId, blurParams[i].size);
+                cmd.SetRenderTarget(blurParams[i - 1].identifier);
+                Blitter.BlitTexture(cmd, blurParams[i].identifier, identityScaleBias, material, 1);
             }
 
             for (var i = 1; i < sampleCount; i++)
             {
                 cmd.ReleaseTemporaryRT(instanceID + i - 1);
             }
+        }
+    }
+    
+    public readonly struct BlurParam
+    {
+        public readonly RenderTargetIdentifier identifier;
+        public readonly Vector4 size;
+        
+        public BlurParam(RenderTargetIdentifier identifier, Vector4 size)
+        {
+            this.identifier = identifier;
+            this.size = size;
         }
     }
 }

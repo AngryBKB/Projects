@@ -4,8 +4,9 @@ Shader "Hidden/Capture"
 {
     Properties
     {
-        _MainTex ("Texture", 2D) = "white" {}
+        _Rect ("Rect (l,r,t,b)", Vector) = (0,1,1,0)
     }
+    
     SubShader
     {
         // No culling or depth
@@ -14,42 +15,22 @@ Shader "Hidden/Capture"
         Pass
         {
             HLSLPROGRAM
-            #pragma vertex vert
-            #pragma fragment frag
+            #pragma vertex Vert
+            #pragma fragment Frag
 
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
+
             #include "UIClipRect.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Rect;
             CBUFFER_END
 
-            TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
 
-            struct Attributes
+            half4 Frag(Varyings input) : SV_Target
             {
-                float4 positionOS : POSITION;
-                float2 uv : TEXCOORD0;
-            };
-
-            struct Varyings
-            {
-                float2 uv : TEXCOORD0;
-                float4 positionCS : SV_POSITION;
-            };
-
-            Varyings vert(Attributes v)
-            {
-                Varyings o;
-                o.positionCS = TransformObjectToHClip(v.positionOS.xyz);
-                o.uv = v.uv;
-                return o;
-            }
-
-            half4 frag(Varyings i) : SV_Target
-            {
-                const half4 col = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv);
-                const half inside = UIClipCaptureRect(i.uv, _Rect);
+                const half4 col = SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, input.texcoord);
+                const half inside = UIClipCaptureRect(input.texcoord, _Rect);
                 
                 return lerp(half4(0, 0, 0, 0), col, inside);
             }
