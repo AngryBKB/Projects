@@ -27,12 +27,7 @@ namespace Examples
         protected virtual void OnValidate()
         {
             capture.OnValidate();
-            if (captureOperation != null)
-            {
-                var width = (int)(Screen.width * capture.sample);
-                var height = (int)(Screen.height * capture.sample);
-                captureOperation.SetWidthAndHeight(width, height);
-            }
+            UpdateCaptureSize();
         }
 #endif
 
@@ -44,12 +39,12 @@ namespace Examples
         private void CreateOperation()
         {
             DisposeOperation();
-            var width = Mathf.Max(1, (int)(Screen.width * capture.sample));
-            var height = Mathf.Max(1, (int)(Screen.height * capture.sample));
-            captureOperation = new CaptureOperation(capture.cameraType, capture.sampleMethod, width, height, null);
+            
+            captureOperation = new CaptureOperation(capture.cameraType, capture.sampleMethod, 0, 0, null);
             captureOperation.customRate = capture.customRate;
             captureOperation.onBeforeRender += OnBeforeRender;
             captureOperation.onComplete += OnCaptured;
+            UpdateCaptureSize();
 
             if (!CameraManager.hasInstance || !CameraManager.Instance.Capture(captureOperation))
             {
@@ -111,15 +106,22 @@ namespace Examples
             if (!Mathf.Approximately(value, capture.sample))
             {
                 capture.sample = value;
-                if (captureOperation != null)
-                {
-                    var width = Mathf.Max(1, (int)(Screen.width * capture.sample));
-                    var height = Mathf.Max(1, (int)(Screen.height * capture.sample));
-                    captureOperation.SetWidthAndHeight(width, height);
-                }
+                UpdateCaptureSize();
             }
         }
 
+        private void UpdateCaptureSize()
+        {
+            if (captureOperation == null)
+            {
+                return;
+            }
+            
+            var width = Mathf.Max(1, (int)(Screen.width * capture.sample));
+            var height = Mathf.Max(1, (int)(Screen.height * capture.sample));
+            captureOperation.SetWidthAndHeight(width, height);
+        }
+        
         public void SetLeft(int value)
         {
             capture.left = Mathf.Clamp01(value);

@@ -15,12 +15,22 @@ namespace Examples
         [SerializeField]
         private float fadeTime;
         
+        [SerializeField]
+        private bool useOverrideSample = true;
+        
+        [SerializeField, Range(0.01f, 2)]
+        public float overrideSample = 0.7f;
+        
         private CameraCapture cameraCapture;
 
         protected override void Awake()
         {
             base.Awake();
             cameraCapture = GetComponent<CameraCapture>();
+            if (useOverrideSample && cameraCapture != null)
+            {
+                cameraCapture.SetSample(overrideSample);
+            }
         }
 
         public override void OnActive()
