@@ -13,6 +13,7 @@ Shader "Hidden/Blur/Dual"
         Cull Off ZWrite Off ZTest Always
 
         HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
 
         CBUFFER_START(UnityPerMaterial)

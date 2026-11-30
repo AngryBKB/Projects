@@ -32,7 +32,6 @@ namespace Examples
             {
                 var id = instanceID + i;
                 cmd.GetTemporaryRT(id, width, height, 0, FilterMode.Bilinear);
-
                 
                 var blurParam = new BlurParam(new RenderTargetIdentifier(id), new Vector4(width, height));
                 blurParams[i + 1] = blurParam;

@@ -1,8 +1,6 @@
-using System.IO;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
-using Framework.Logger;
 
 namespace Examples
 {
