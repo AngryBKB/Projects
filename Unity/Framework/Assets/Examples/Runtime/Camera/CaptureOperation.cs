@@ -65,7 +65,7 @@ namespace Examples
         {
             onBeforeRender?.Invoke();
 
-            RenderingUtils.ReAllocateIfNeeded(ref rtHandle, renderTextureDescriptor, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "CaptureTexture");
+            RenderingUtils.ReAllocateIfNeeded(ref rtHandle, renderTextureDescriptor, FilterMode.Bilinear, TextureWrapMode.Clamp, name: nameof(CaptureOperation));
             if (material == null)
             {
                 Blitter.BlitCameraTexture(cmd, src, rtHandle);
