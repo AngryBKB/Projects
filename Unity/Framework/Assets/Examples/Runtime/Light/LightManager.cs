@@ -45,12 +45,8 @@ namespace Examples
             mainLight.transform.rotation = cachedLight.transform.rotation;
             mainLight.color = cachedLight.color;
             mainLight.intensity = cachedLight.intensity;
-            mainLight.bounceIntensity = cachedLight.bounceIntensity;
             mainLight.cookie = cachedLight.cookie;
-            mainLight.cookieSize = cachedLight.cookieSize;
-            mainLight.flare = cachedLight.flare;
             mainLight.cullingMask = cachedLight.cullingMask;
-            mainLight.renderMode = cachedLight.renderMode;
 
             var shadows = cachedLight.shadows;
             mainLight.shadows = shadows;
@@ -58,8 +54,6 @@ namespace Examples
             if (shadows != LightShadows.None)
             {
                 mainLight.shadowStrength = cachedLight.shadowStrength;
-                mainLight.shadowResolution = cachedLight.shadowResolution;
-                mainLight.shadowCustomResolution = cachedLight.shadowCustomResolution;
                 mainLight.shadowBias = cachedLight.shadowBias;
                 mainLight.shadowNormalBias = cachedLight.shadowNormalBias;
                 mainLight.shadowNearPlane = cachedLight.shadowNearPlane;
