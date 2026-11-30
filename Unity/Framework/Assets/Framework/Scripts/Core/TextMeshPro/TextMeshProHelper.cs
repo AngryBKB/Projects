@@ -7,9 +7,10 @@ namespace Framework.Core
     public static class TextMeshProHelper
     {
 #if UNITY_EDITOR
-        private const string TMP_SettingsPathEditor = "Assets/Contents/TextMesh Pro/TMP Settings.asset";
+        public const string TMP_SettingsPathPrefixEditor = "Assets/Contents/";
+        public const string TMP_SettingsPathEditor = TMP_SettingsPathPrefixEditor + TMP_SettingsPathRuntime;
 #endif
-        private const string TMP_SettingsPathRuntime = "TextMesh Pro/TMP Settings.asset";
+        public const string TMP_SettingsPathRuntime = "TextMesh Pro/TMP Settings.asset";
         
         public static void LoadDefaultTMPSettingsInstance()
         {
