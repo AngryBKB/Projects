@@ -13,19 +13,6 @@ ShaderVariantCollection:
       variants:
       - keywords: 
         passType: 0
-  - first: {fileID: 46, guid: 0000000000000000f000000000000000, type: 0}
-    second:
-      variants:
-      - keywords: 
-        passType: 4
-      - keywords: DIRECTIONAL LIGHTPROBE_SH
-        passType: 4
-      - keywords: DIRECTIONAL LIGHTPROBE_SH SHADOWS_SCREEN
-        passType: 4
-      - keywords: 
-        passType: 8
-      - keywords: SHADOWS_DEPTH
-        passType: 8
   - first: {fileID: 106, guid: 0000000000000000f000000000000000, type: 0}
     second:
       variants:
@@ -82,7 +69,7 @@ ShaderVariantCollection:
     second:
       variants:
       - keywords: _ENABLEFOG_ON _ENABLEROTATION_ON
-        passType: 4
+        passType: 0
   - first: {fileID: 4800000, guid: 080b8fff7543c274d8b8daf6bf4326cb, type: 3}
     second:
       variants:
@@ -94,4 +81,43 @@ ShaderVariantCollection:
       - keywords: 
         passType: 0
       - keywords: UNDERLAY_ON
+        passType: 0
+  - first: {fileID: 4800000, guid: 111efd72a4ffb4b43879c9513d6a3cc4, type: 3}
+    second:
+      variants:
+      - keywords: ENABLE_FIX_LOD_CONNECT_SEAM INSTANCING_ON
+        passType: 8
+      - keywords: ENABLE_FIX_LOD_CONNECT_SEAM INSTANCING_ON _MAIN_LIGHT_SHADOWS
+        passType: 13
+  - first: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 8
+      - keywords: EVALUATE_SH_VERTEX _ADDITIONAL_LIGHTS _MAIN_LIGHT_SHADOWS
+        passType: 13
+  - first: {fileID: 4800000, guid: 13c02b14c4d048fa9653293d54f6e0e1, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 13
+  - first: {fileID: 4800000, guid: e6e9a19c3678ded42a3bc431ebef7dbd, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: 93446b5c5339d4f00b85c159e1159b7c, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: 36e335017ad71d54fbb10842863188ae, type: 3}
+    second:
+      variants:
+      - keywords: 
+        passType: 0
+  - first: {fileID: 4800000, guid: 650dd9526735d5b46b79224bc6e94025, type: 3}
+    second:
+      variants:
+      - keywords: 
         passType: 0
