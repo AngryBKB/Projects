@@ -74,8 +74,8 @@ namespace Examples
         {
             desc = data.cameraData.cameraTargetDescriptor;
             desc.depthBufferBits = 0;
-            RenderingUtils.ReAllocateIfNeeded(ref tempHandle0, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "_CameraRenderPass");
-            RenderingUtils.ReAllocateIfNeeded(ref tempHandle1, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "_CameraRenderPass");
+            RenderingUtils.ReAllocateIfNeeded(ref tempHandle0, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "_CameraRenderPass" + nameof(tempHandle0));
+            RenderingUtils.ReAllocateIfNeeded(ref tempHandle1, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "_CameraRenderPass" + nameof(tempHandle1));
         }
         
         public override void Execute(ScriptableRenderContext context, ref RenderingData renderingData)
@@ -92,10 +92,8 @@ namespace Examples
             }
             
             var cmd = CommandBufferPool.Get(nameof(CameraRenderPass));
+            Blitter.BlitCameraTexture(cmd, cameraColor, tempHandle0);
 
-            //SavePngImmediate(cameraColor, Path.Combine(Application.persistentDataPath, "cameraColor.png"));
-            BlitCameraTexture(context, cameraColor, tempHandle0);
-            //SavePngImmediate(tempHandle0, Path.Combine(Application.persistentDataPath, "tempHandle0.png"));
             if (entry.HasActiveCaptures)
             {
                 entry.capture.ExecuteCaptures(cmd, desc, tempHandle0);
@@ -104,44 +102,13 @@ namespace Examples
             if (entry.HasActiveEffects)
             {
                 entry.effect.ExecuteEffects(cmd, desc, tempHandle0, tempHandle1);
-                BlitCameraTexture(context, tempHandle1, cameraColor);
+                Blitter.BlitCameraTexture(cmd, tempHandle1, cameraColor);
             }
             
             context.ExecuteCommandBuffer(cmd);
             CommandBufferPool.Release(cmd);
         }
         
-        public static void SavePngImmediate(RenderTexture source, string path)
-        {
-            var previous = RenderTexture.active;
-            RenderTexture.active = source;
-
-            var texture = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
-            texture.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0);
-            texture.Apply();
-
-            RenderTexture.active = previous;
-
-            var dir = Path.GetDirectoryName(path);
-            if (!string.IsNullOrEmpty(dir))
-            {
-                Directory.CreateDirectory(dir);
-            }
-
-            File.WriteAllBytes(path, texture.EncodeToPNG());
-            Object.Destroy(texture);
-
-            Log.DebugFormat("[RenderTextureSaver] saved: {0}", path);
-        }
-        
-        private static void BlitCameraTexture(ScriptableRenderContext context, RTHandle src, RTHandle dst)
-        {
-            var cmd = CommandBufferPool.Get(nameof(CameraRenderPass));
-            Blitter.BlitCameraTexture(cmd, src, dst);
-            context.ExecuteCommandBuffer(cmd);
-            CommandBufferPool.Release(cmd);
-        }
-
         public void Dispose()
         {
             if (tempHandle0 != null)
