@@ -1,4 +1,7 @@
-﻿Shader "Custom/TestShader"
+﻿// URP 版重写：调试 shader（把 UV 当颜色输出）。
+// UnityCG.cginc→Core.hlsl，UnityObjectToClipPos→TransformObjectToHClip，
+// sampler2D→TEXTURE2D/SAMPLER，fixed4→half4（_MainTex 声明保留但未采样，行为不变）。
+Shader "Custom/TestShader"
 {
     Properties
     {
@@ -11,11 +14,14 @@
 
         Pass
         {
-            CGPROGRAM
+            HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma target 2.0
 
-            #include "UnityCG.cginc"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
 
             struct appdata
             {
@@ -32,18 +38,16 @@
             v2f vert (appdata v)
             {
                 v2f o;
-                o.vertex = UnityObjectToClipPos(v.vertex);
+                o.vertex = TransformObjectToHClip(v.vertex.xyz);
                 o.uv = v.uv;
                 return o;
             }
 
-            sampler2D _MainTex;
-
-            fixed4 frag (v2f i) : SV_Target
+            half4 frag (v2f i) : SV_Target
             {
-                return fixed4(i.uv.x, i.uv.y, 0, 1);
+                return half4(i.uv.x, i.uv.y, 0, 1);
             }
-            ENDCG
+            ENDHLSL
         }
     }
 }
