@@ -10,11 +10,4 @@ float UIClipRect2D(float2 position, float4 clipRect)
     return inside.x * inside.y;
 }
 
-// Capture.shader 的 _Rect 布局是 (left, right, top, bottom)，
-// 先转成 Unity 的 (minX, minY, maxX, maxY) 顺序再调用公共函数。
-float UIClipCaptureRect(float2 uv, float4 captureRect)
-{
-    return UIClipRect2D(uv, float4(captureRect.x, captureRect.w, captureRect.y, captureRect.z));
-}
-
 #endif // UI_CLIP_RECT_INCLUDED

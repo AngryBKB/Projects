@@ -63,7 +63,7 @@ namespace Examples
             var mat = capture.GetRenderMaterial();
             if (mat != null)
             {
-                mat.SetVector(rectId, new Vector4(capture.left, capture.right, capture.top, capture.down));
+                mat.SetVector(rectId, new Vector4(capture.left, capture.down, capture.right, capture.top));
             }
 
             captureOperation.SetMaterial(mat);
