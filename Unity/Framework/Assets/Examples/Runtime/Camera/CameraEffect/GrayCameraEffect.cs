@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Examples
 {
@@ -37,17 +38,17 @@ namespace Examples
             return material;
         }
         
-        public override void OnRender(RenderTexture src, RenderTexture dest)
+        public override void OnRender(CommandBuffer cmd, RTHandle src, RTHandle dest)
         {
             var mat = GetRenderMaterial();
             if (mat == null)
             {
-                Graphics.Blit(src, dest);
+                Blitter.BlitCameraTexture(cmd, src, dest);
             }
             else
             {
                 mat.SetColor(rgbId, new Color(r, g, b, 0));
-                Graphics.Blit(src, dest, mat);
+                Blitter.BlitCameraTexture(cmd, src, dest, mat, 0);
             }
         }
     }

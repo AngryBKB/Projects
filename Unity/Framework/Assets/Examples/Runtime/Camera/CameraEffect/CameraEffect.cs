@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Examples
 {
@@ -12,7 +13,7 @@ namespace Examples
             CameraManager.AddEffect(cameraType, this);
         }
 
-        public virtual void OnRender(RenderTexture src, RenderTexture dest)
+        public virtual void OnRender(CommandBuffer cmd, RTHandle src, RTHandle dest)
         {
             
         }

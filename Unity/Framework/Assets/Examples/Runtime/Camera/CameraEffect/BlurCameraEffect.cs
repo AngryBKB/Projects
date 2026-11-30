@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Examples
 {
@@ -7,10 +8,10 @@ namespace Examples
         [SerializeField]
         private Blur blur;
         
-        public override void OnRender(RenderTexture src, RenderTexture dest)
+        public override void OnRender(CommandBuffer cmd, RTHandle src, RTHandle dest)
         {
-            blur.Run(src);
-            Graphics.Blit(src, dest);
+            blur.Run(cmd, src);
+            Blitter.BlitCameraTexture(cmd, src, dest);
         }
     }
 }

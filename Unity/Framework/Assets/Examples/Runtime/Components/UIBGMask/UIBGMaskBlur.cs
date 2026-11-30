@@ -1,5 +1,6 @@
 ﻿using DG.Tweening;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Examples
 {
@@ -31,10 +32,11 @@ namespace Examples
             cameraCapture.Recapture();
         }
         
-        private void OnCaptured(RenderTexture texture)
+        private void OnCaptured(RTHandle src)
         {
-            blur.Run(texture);
-            handler.image.texture = texture;
+            blur.Run(src);
+
+            handler.image.texture = src.rt;
             handler.image.color = color;
 
             if (fadeTime > 0)

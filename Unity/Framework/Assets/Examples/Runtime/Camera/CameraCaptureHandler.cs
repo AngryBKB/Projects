@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Examples
 {
@@ -30,7 +31,7 @@ namespace Examples
 
         internal bool HasActiveCaptures => captures.Count > 0;
 
-        internal void ExecuteCaptures(RenderTexture src)
+        internal void ExecuteCaptures(CommandBuffer cmd, in RenderTextureDescriptor desc, RTHandle src)
         {
             var count = captures.Count;
             for (var i = count - 1; i >= 0; i--)
@@ -48,7 +49,7 @@ namespace Examples
                     continue;
                 }
 
-                capture.OnCaptured(src);
+                capture.OnCaptured(cmd, src);
                 if (method == SampleMethod.ScreenShot)
                 {
                     captures.RemoveAt(i);

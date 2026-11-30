@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 namespace Examples
@@ -45,9 +46,9 @@ namespace Examples
             ResetMaterialKeyword();
         }
 
-        protected override void OnCaptured(RenderTexture texture)
+        protected override void OnCaptured(RTHandle texture)
         {
-            rawImage.texture = texture;
+            rawImage.texture = texture.rt;
         }
 
         private void ResetMaterialKeyword()

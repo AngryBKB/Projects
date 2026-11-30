@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Examples
 {
@@ -7,8 +9,7 @@ namespace Examples
     public class CameraEffectHandler : MonoBehaviour
     {
         private Camera cachedCamera;
-        private RenderTexture temp0;
-        private RenderTexture temp1;
+        private RTHandle temp0;
         private readonly List<CameraEffect> effects = new List<CameraEffect>();
 
         private void OnEnable()
@@ -32,38 +33,34 @@ namespace Examples
 
         internal bool HasActiveEffects => effects.Count > 0;
 
-        internal void ExecuteEffects(RenderTexture src, RenderTexture dest)
+        internal void ExecuteEffects(CommandBuffer cmd, in RenderTextureDescriptor desc, RTHandle src, RTHandle dest)
         {
-            EnsureTargets(src.width, src.height, src.format);
-
+            RenderingUtils.ReAllocateIfNeeded(ref temp0, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: name);
+            
             var source = src;
             var target = temp0;
+            var finalHandle = source;
             foreach (var effect in effects)
             {
-                target.DiscardContents();
-                effect.OnRender(source, target);
-                source = target;
-                target = target == temp0 ? temp1 : temp0;
+                effect.OnRender(cmd, source, target);
+                if (finalHandle == source)
+                {
+                    finalHandle = target;
+                }
+                else
+                {
+                    finalHandle = source;
+                }
+                
+                target = source;
+                source = finalHandle;
             }
 
-            Graphics.Blit(source, dest);
+            Blitter.BlitCameraTexture(cmd, finalHandle, dest);
+            
             if (effects.Count == 0)
             {
                 enabled = false;
-            }
-        }
-
-        private void EnsureTargets(int width, int height, RenderTextureFormat format)
-        {
-            if (temp0 != null && (temp0.width != width || temp0.height != height || temp0.format != format))
-            {
-                ReleaseTargets();
-            }
-
-            if (temp0 == null)
-            {
-                temp0 = RenderTexture.GetTemporary(width, height, 0, format);
-                temp1 = RenderTexture.GetTemporary(width, height, 0, format);
             }
         }
 
@@ -91,14 +88,8 @@ namespace Examples
         {
             if (temp0 != null)
             {
-                RenderTexture.ReleaseTemporary(temp0);
+                temp0.Release();
                 temp0 = null;
-            }
-
-            if (temp1 != null)
-            {
-                RenderTexture.ReleaseTemporary(temp1);
-                temp1 = null;
             }
         }
     }

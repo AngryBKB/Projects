@@ -1,6 +1,9 @@
 ﻿using System;
+using Cysharp.Threading.Tasks;
 using Framework.Core;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Examples
 {
@@ -8,9 +11,10 @@ namespace Examples
     {
         public readonly CameraType type;
         public SampleMethod method { get; private set; }
-        public RenderTexture texture { get; private set; }
+        public RTHandle rtHandle;
         public float customRate = 10;
 
+        private RenderTextureDescriptor renderTextureDescriptor;
         private Material material;
         private float lastCaptureTime;
         public event Action onBeforeRender;
@@ -20,7 +24,7 @@ namespace Examples
             this.type = type;
             this.method = method;
             this.material = material;
-            SetWidthAndHeight(width, height);
+            renderTextureDescriptor = new RenderTextureDescriptor(width, height, RenderTextureFormat.ARGB32, 0, 0);
         }
 
         public bool CanCapture()
@@ -57,41 +61,34 @@ namespace Examples
             return false;
         }
 
-        public virtual void OnCaptured(RenderTexture src)
+        public virtual void OnCaptured(CommandBuffer cmd, RTHandle src)
         {
             onBeforeRender?.Invoke();
+
+            RenderingUtils.ReAllocateIfNeeded(ref rtHandle, renderTextureDescriptor, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "CaptureTexture");
             if (material == null)
             {
-                Graphics.Blit(src, texture);
+                Blitter.BlitCameraTexture(cmd, src, rtHandle);
             }
             else
             {
-                Graphics.Blit(src, texture, material);
+                Blitter.BlitCameraTexture(cmd, src, rtHandle, material, 0);
             }
 
             lastCaptureTime = Time.time;
-            CaptureComplete();
+            CaptureComplete().Forget();
         }
 
-        private void CaptureComplete()
+        private async UniTask CaptureComplete()
         {
+            await UniTask.NextFrame();
             Complete();
         }
 
         public void SetWidthAndHeight(int width, int height)
         {
-            if (texture != null)
-            {
-                if (texture.width == width && texture.height == height)
-                {
-                    return;
-                }
-                
-                RenderTexture.ReleaseTemporary(texture);
-            }
-            
-            texture = RenderTexture.GetTemporary(width, height, 0);
-            texture.filterMode = FilterMode.Bilinear;
+            renderTextureDescriptor.width = width;
+            renderTextureDescriptor.height = height;
         }
 
         public void SetMaterial(Material mat)
@@ -103,10 +100,10 @@ namespace Examples
         {
             method = SampleMethod.None;
             material = null;
-            if (texture != null)
+            if (rtHandle != null)
             {
-                RenderTexture.ReleaseTemporary(texture);
-                texture = null;
+                rtHandle.Release();
+                rtHandle = null;
             }
 
             base.Dispose();

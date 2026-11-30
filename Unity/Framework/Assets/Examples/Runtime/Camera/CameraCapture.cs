@@ -1,6 +1,7 @@
 ﻿using System;
 using Framework.Core;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Examples
 {
@@ -21,7 +22,7 @@ namespace Examples
         private CaptureOperation captureOperation;
         private static readonly int rectId = Shader.PropertyToID("_Rect");
 
-        public event Action<RenderTexture> onCapturedEvent;
+        public event Action<RTHandle> onCapturedEvent;
 
 #if UNITY_EDITOR
         protected virtual void OnValidate()
@@ -75,11 +76,11 @@ namespace Examples
                 return;
             }
 
-            OnCaptured(captureOperation.texture);
-            onCapturedEvent?.Invoke(captureOperation.texture);
+            OnCaptured(captureOperation.rtHandle);
+            onCapturedEvent?.Invoke(captureOperation.rtHandle);
         }
 
-        protected virtual void OnCaptured(RenderTexture texture)
+        protected virtual void OnCaptured(RTHandle texture)
         {
             
         }

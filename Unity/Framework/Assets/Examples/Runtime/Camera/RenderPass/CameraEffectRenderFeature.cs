@@ -2,6 +2,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using Framework.Logger;
 
 namespace Examples
 {
@@ -55,6 +56,8 @@ namespace Examples
     {
         private RTHandle tempHandle0;
         private RTHandle tempHandle1;
+
+        private RenderTextureDescriptor desc;
         private RTHandle cameraColor;
         
         public CameraRenderPass()
@@ -69,7 +72,7 @@ namespace Examples
 
         public override void OnCameraSetup(CommandBuffer cmd, ref RenderingData data)
         {
-            var desc = data.cameraData.cameraTargetDescriptor;
+            desc = data.cameraData.cameraTargetDescriptor;
             desc.depthBufferBits = 0;
             RenderingUtils.ReAllocateIfNeeded(ref tempHandle0, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "_CameraRenderPass");
             RenderingUtils.ReAllocateIfNeeded(ref tempHandle1, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "_CameraRenderPass");
@@ -88,19 +91,24 @@ namespace Examples
                 return;
             }
             
+            var cmd = CommandBufferPool.Get(nameof(CameraRenderPass));
+
             //SavePngImmediate(cameraColor, Path.Combine(Application.persistentDataPath, "cameraColor.png"));
             BlitCameraTexture(context, cameraColor, tempHandle0);
             //SavePngImmediate(tempHandle0, Path.Combine(Application.persistentDataPath, "tempHandle0.png"));
             if (entry.HasActiveCaptures)
             {
-                entry.capture.ExecuteCaptures(tempHandle0);
+                entry.capture.ExecuteCaptures(cmd, desc, tempHandle0);
             }
 
             if (entry.HasActiveEffects)
             {
-                entry.effect.ExecuteEffects(tempHandle0, tempHandle1);
+                entry.effect.ExecuteEffects(cmd, desc, tempHandle0, tempHandle1);
                 BlitCameraTexture(context, tempHandle1, cameraColor);
             }
+            
+            context.ExecuteCommandBuffer(cmd);
+            CommandBufferPool.Release(cmd);
         }
         
         public static void SavePngImmediate(RenderTexture source, string path)
@@ -123,7 +131,7 @@ namespace Examples
             File.WriteAllBytes(path, texture.EncodeToPNG());
             Object.Destroy(texture);
 
-            Debug.Log($"[RenderTextureSaver] saved: {path}");
+            Log.DebugFormat("[RenderTextureSaver] saved: {0}", path);
         }
         
         private static void BlitCameraTexture(ScriptableRenderContext context, RTHandle src, RTHandle dst)

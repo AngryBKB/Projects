@@ -313,7 +313,7 @@ namespace Examples
                 capture = CameraManager.Instance.Capture(CameraType.Scene, SampleMethod.PerFrame);
                 capture.onComplete += _ =>
                 {
-                    rawImage0.texture = capture.texture;
+                    rawImage0.texture = capture.rtHandle.rt;
                 };
             }
         }

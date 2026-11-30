@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Examples
 {
@@ -8,7 +9,15 @@ namespace Examples
 
         private Material cachedMaterial;
 
-        public void Run(RenderTexture texture)
+        public void Run(RTHandle src)
+        {
+            var cmd = CommandBufferPool.Get(nameof(Blur));
+            Run(cmd, src);
+            Graphics.ExecuteCommandBuffer(cmd);
+            CommandBufferPool.Release(cmd);
+        }
+        
+        public void Run(CommandBuffer cmd, RTHandle src)
         {
             var material = GetRenderMaterial();
             if (material == null)
@@ -16,10 +25,10 @@ namespace Examples
                 return;
             }
 
-            OnBlur(texture, material);
+            OnBlur(cmd, src, material);
         }
 
-        protected abstract void OnBlur(RenderTexture texture, Material material);
+        protected abstract void OnBlur(CommandBuffer cmd, RTHandle src, Material material);
 
         protected Material GetRenderMaterial()
         {

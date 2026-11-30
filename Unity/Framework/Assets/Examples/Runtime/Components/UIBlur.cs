@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Examples
 {
@@ -7,10 +8,10 @@ namespace Examples
         [SerializeField]
         private Blur blur;
 
-        protected override void OnCaptured(RenderTexture texture)
+        protected override void OnCaptured(RTHandle src)
         {
-            blur.Run(texture);
-            rawImage.texture = texture;
+            blur.Run(src);
+            rawImage.texture = src.rt;
         }
     }
 }

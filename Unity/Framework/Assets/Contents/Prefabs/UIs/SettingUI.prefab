@@ -2269,7 +2269,7 @@ MonoBehaviour:
     sampleMethod: 1
     customRate: 0
     cameraType: 1
-    sample: 1
+    sample: 0.7
     left: 0
     right: 1
     top: 1
