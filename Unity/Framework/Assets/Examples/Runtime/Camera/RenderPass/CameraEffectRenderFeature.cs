@@ -59,6 +59,9 @@ namespace Examples
 
         private RenderTextureDescriptor desc;
         private RTHandle cameraColor;
+
+        private const string Name0 = nameof(CameraRenderPass) + nameof(tempHandle0);
+        private const string Name1 = nameof(CameraRenderPass) + nameof(tempHandle1);
         
         public CameraRenderPass()
         {
@@ -74,8 +77,8 @@ namespace Examples
         {
             desc = data.cameraData.cameraTargetDescriptor;
             desc.depthBufferBits = 0;
-            RenderingUtils.ReAllocateIfNeeded(ref tempHandle0, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "_CameraRenderPass" + nameof(tempHandle0));
-            RenderingUtils.ReAllocateIfNeeded(ref tempHandle1, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "_CameraRenderPass" + nameof(tempHandle1));
+            RenderingUtils.ReAllocateIfNeeded(ref tempHandle0, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: Name0);
+            RenderingUtils.ReAllocateIfNeeded(ref tempHandle1, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: Name1);
         }
         
         public override void Execute(ScriptableRenderContext context, ref RenderingData renderingData)

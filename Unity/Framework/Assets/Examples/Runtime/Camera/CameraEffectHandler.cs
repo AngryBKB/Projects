@@ -13,6 +13,9 @@ namespace Examples
         private RTHandle temp1;
         private readonly List<CameraEffect> effects = new List<CameraEffect>();
 
+        private const string Name0 = nameof(CameraEffectHandler) + nameof(temp0);
+        private const string Name1 = nameof(CameraEffectHandler) + nameof(temp1);
+
         private void OnEnable()
         {
             if (cachedCamera == null)
@@ -36,8 +39,8 @@ namespace Examples
 
         internal void ExecuteEffects(CommandBuffer cmd, in RenderTextureDescriptor desc, RTHandle src, RTHandle dest)
         {
-            RenderingUtils.ReAllocateIfNeeded(ref temp0, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: name + nameof(temp0));
-            RenderingUtils.ReAllocateIfNeeded(ref temp1, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: name + nameof(temp1));
+            RenderingUtils.ReAllocateIfNeeded(ref temp0, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: Name0);
+            RenderingUtils.ReAllocateIfNeeded(ref temp1, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: Name1);
 
             var source = src;
             var a = temp0;
@@ -80,6 +83,7 @@ namespace Examples
                 temp0.Release();
                 temp0 = null;
             }
+            
             if (temp1 != null)
             {
                 temp1.Release();
