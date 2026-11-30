@@ -51,7 +51,7 @@ namespace Examples
             return cachedMaterial;
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             if (cachedMaterial != null)
             {

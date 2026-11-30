@@ -1,5 +1,5 @@
 // URP 版重写：原 CGPROGRAM 双 pass 双重模糊（Graphics.Blit 按索引取 pass），数学不变。
-// _Range 与 _BlurTexelSize 均由 DualBlur.cs 在每次 blit 前逐级设置。
+// _Range 由材质设置；_BlurTextureSize（源纹理尺寸 w,h）由 DualBlur.cs 在每次 blit 前逐级设置。
 Shader "Hidden/Blur/Dual"
 {
     Properties
@@ -20,12 +20,7 @@ Shader "Hidden/Blur/Dual"
             half _Range;
         CBUFFER_END
 
-        // 用专属纹理名采样当前级源纹理：Blitter 的 RenderTargetIdentifier 重载只写全局 _BlitTexture，
-        // 会被链路中 RTHandle 重载写入共享 MaterialPropertyBlock 的 _BlitTexture 覆盖（MPB 优先于全局）。
-        TEXTURE2D(_BlurSource);
-
-        // 当前源纹理的 texel(1/w,1/h)，由 DualBlur.cs 在每次 blit 前逐级下发。
-        float2 _BlurTexelSize;
+        uniform float2 _BlurTextureSize;
 
         ENDHLSL
 
@@ -38,14 +33,14 @@ Shader "Hidden/Blur/Dual"
 
             half4 FragDown(Varyings input) : SV_Target
             {
-                float2 texel = _BlurTexelSize;
+                float2 texel = rcp(max(_BlurTextureSize, float2(1, 1)));
                 float2 uv = input.texcoord;
 
-                half4 col = SAMPLE_TEXTURE2D(_BlurSource, sampler_LinearClamp, uv) * 4;
-                col += SAMPLE_TEXTURE2D(_BlurSource, sampler_LinearClamp, uv + float2(-_Range, -_Range) * texel);
-                col += SAMPLE_TEXTURE2D(_BlurSource, sampler_LinearClamp, uv + float2(-_Range,  _Range) * texel);
-                col += SAMPLE_TEXTURE2D(_BlurSource, sampler_LinearClamp, uv + float2( _Range, -_Range) * texel);
-                col += SAMPLE_TEXTURE2D(_BlurSource, sampler_LinearClamp, uv + float2( _Range,  _Range) * texel);
+                half4 col = SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv) * 4;
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(-_Range, -_Range) * texel);
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(-_Range,  _Range) * texel);
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2( _Range, -_Range) * texel);
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2( _Range,  _Range) * texel);
                 return col * 0.125;
             }
             ENDHLSL
@@ -60,17 +55,17 @@ Shader "Hidden/Blur/Dual"
 
             half4 FragUp(Varyings input) : SV_Target
             {
-                float2 texel = _BlurTexelSize;
+                float2 texel = rcp(max(_BlurTextureSize, float2(1, 1)));
                 float2 uv = input.texcoord;
 
-                half4 col = SAMPLE_TEXTURE2D(_BlurSource, sampler_LinearClamp, uv + float2(-_Range, -_Range) * texel) * 2;
-                col += SAMPLE_TEXTURE2D(_BlurSource, sampler_LinearClamp, uv + float2(-_Range,  _Range) * texel) * 2;
-                col += SAMPLE_TEXTURE2D(_BlurSource, sampler_LinearClamp, uv + float2( _Range, -_Range) * texel) * 2;
-                col += SAMPLE_TEXTURE2D(_BlurSource, sampler_LinearClamp, uv + float2( _Range,  _Range) * texel) * 2;
-                col += SAMPLE_TEXTURE2D(_BlurSource, sampler_LinearClamp, uv + float2(-2 * _Range, 0) * texel);
-                col += SAMPLE_TEXTURE2D(_BlurSource, sampler_LinearClamp, uv + float2(0, -2 * _Range) * texel);
-                col += SAMPLE_TEXTURE2D(_BlurSource, sampler_LinearClamp, uv + float2( 2 * _Range, 0) * texel);
-                col += SAMPLE_TEXTURE2D(_BlurSource, sampler_LinearClamp, uv + float2(0,  2 * _Range) * texel);
+                half4 col = SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(-_Range, -_Range) * texel) * 2;
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(-_Range,  _Range) * texel) * 2;
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2( _Range, -_Range) * texel) * 2;
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2( _Range,  _Range) * texel) * 2;
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(-2 * _Range, 0) * texel);
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(0, -2 * _Range) * texel);
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2( 2 * _Range, 0) * texel);
+                col += SAMPLE_TEXTURE2D(_BlitTexture, sampler_LinearClamp, uv + float2(0,  2 * _Range) * texel);
                 return col * 0.0833;
             }
             ENDHLSL
