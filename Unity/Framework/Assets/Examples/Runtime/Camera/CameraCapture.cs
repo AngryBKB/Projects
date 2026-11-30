@@ -40,11 +40,12 @@ namespace Examples
         {
             DisposeOperation();
             
-            captureOperation = new CaptureOperation(capture.cameraType, capture.sampleMethod, 0, 0, null);
+            var width = Mathf.Max(1, (int)(Screen.width * capture.sample));
+            var height = Mathf.Max(1, (int)(Screen.height * capture.sample));
+            captureOperation = new CaptureOperation(capture.cameraType, capture.sampleMethod, width, height, null);
             captureOperation.customRate = capture.customRate;
             captureOperation.onBeforeRender += OnBeforeRender;
             captureOperation.onComplete += OnCaptured;
-            UpdateCaptureSize();
 
             if (!CameraManager.hasInstance || !CameraManager.Instance.Capture(captureOperation))
             {
