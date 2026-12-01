@@ -16,6 +16,7 @@
 			#pragma fragment frag
 			
 			#include "UnityCG.cginc"
+			#include "UnityUI.cginc"
 
 			struct appdata
 			{
@@ -42,15 +43,9 @@
 
 			fixed4 frag (v2f i) : SV_Target
 			{
-				half step1 = smoothstep(_Rect.x, _Rect.y, i.uv.x);
-				step1 = ceil(frac(step1));
-
-				half step2 = smoothstep(_Rect.w, _Rect.z, i.uv.y);
-				step2 = ceil(frac(step2));
-				const half step = step1 * step2;
-
+				const half inside = UnityGet2DClipping(i.uv, _Rect);
 				const fixed4 col = tex2D(_MainTex, i.uv);
-				return lerp(fixed4(0, 0, 0, 0), col, step);
+				return lerp(fixed4(0, 0, 0, 0), col, inside);
 			}
 			ENDCG
 		}
