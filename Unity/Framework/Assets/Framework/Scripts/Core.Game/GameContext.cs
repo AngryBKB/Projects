@@ -122,6 +122,7 @@ namespace Framework.Core.Game
                 if (managers.ContainsKey(key))
                 {
                     Log.WarningFormat("[GameContext.CreateManagers] manager {0} already exists", key);
+                    continue;
                 }
                 
                 managers[key] = manager;
